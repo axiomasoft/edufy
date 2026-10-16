@@ -217,17 +217,7 @@
       "owner": "ai",
       "reason": "C4.2-X3-ai: exercised by AiCore owner tests with InteractiveWorld/CommerceEntitlements doubles"
     },
-    "ai.application.run.aitaskrunwriter.consumeCreditsOnComplete": {
-      "available": true,
-      "owner": "ai",
-      "reason": "C4.2-X3-ai: exercised by AiCore owner tests with InteractiveWorld/CommerceEntitlements doubles"
-    },
     "ai.application.run.aitaskrunwriter.create": {
-      "available": true,
-      "owner": "ai",
-      "reason": "C4.2 U3 owner task lifecycle"
-    },
-    "ai.application.run.aitaskrunwriter.insertSlot": {
       "available": true,
       "owner": "ai",
       "reason": "C4.2 U3 owner task lifecycle"
@@ -342,16 +332,6 @@
       "owner": "ai",
       "reason": "A2 owner integration pending; B/C business protocols are unavailable."
     },
-    "ai.infrastructure.billing.eloquentaitaskcreditscan.terminalTaskIdsWithConsume": {
-      "available": false,
-      "owner": "ai",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
-    },
-    "ai.infrastructure.billing.eloquentaitaskcreditscan.unconsumedCompletedTaskIds": {
-      "available": false,
-      "owner": "ai",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
-    },
     "ai.infrastructure.billing.eloquentslotreservationrepository.deleteByTaskId": {
       "available": false,
       "owner": "ai",
@@ -381,16 +361,6 @@
       "available": false,
       "owner": "ai",
       "reason": "A2 owner schema and business operation unavailable pending B/C integration."
-    },
-    "ai.infrastructure.billing.unpricedcreditgate.release": {
-      "available": false,
-      "owner": "ai",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
-    },
-    "ai.infrastructure.billing.unpricedcreditgate.reserve": {
-      "available": false,
-      "owner": "ai",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
     },
     "ai.infrastructure.crisis.crisisauditreader.find": {
       "available": true,

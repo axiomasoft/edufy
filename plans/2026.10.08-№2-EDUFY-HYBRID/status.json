@@ -310,7 +310,7 @@
       ]
     }
   },
-  "next_work": "C4.2: legacy audit/operator implemented; retire old task money branches and unused ports, then safe stale recovery/native batches and mandatory Notifications receipt. Principal deferred; external CI unverified.",
+  "next_work": "C4.2: safe stale execution recovery and remaining native migration batches; legacy credit audit and task money branch retirement implemented. Notifications receipt mandatory; principal deferred; external CI unverified.",
   "ci_mirror": {
     "repo": "edufier/edufy",
     "pr": 1,
@@ -436,8 +436,8 @@
   "continuation_2026_10_16": {
     "item": "C4.2",
     "status": "in_progress",
-    "completed_unit": "legacy_credit_audit",
-    "service_gate": "g0756302439124",
+    "completed_unit": "legacy_paid_task_retirement",
+    "service_gate": "g0803382474728",
     "service_gate_exit": 0,
     "pending": {
       "total": 31,
@@ -448,8 +448,8 @@
     },
     "ai": {
       "unit": 12,
-      "application": 296,
-      "integration": 296,
+      "application": 300,
+      "integration": 300,
       "skipped": 0,
       "deferred": 17
     },

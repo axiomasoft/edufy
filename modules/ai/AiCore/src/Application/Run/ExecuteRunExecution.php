@@ -56,6 +56,13 @@ final readonly class ExecuteRunExecution
                 return [null, null];
             }
             $task = AiTask::query()->where('ai_tasks.school_id', $schoolId)->whereKey($row->task_id)->lockForUpdate()->firstOrFail();
+            if ((bccomp($task->credits_cost, '0', 4) > 0 || $task->reservation_id !== null || $task->credit_account_id !== null)
+                && ($task->credit_account_id !== null || $intent?->state !== AiRunIntent::RESERVED
+                    || $task->reservation_id === null || $task->reservation_id !== $intent?->reservation_id)) {
+                $scoped()->update(['state' => AiRunExecution::UNCERTAIN, 'reason' => 'payment_not_reserved_operator_needed', 'updated_at' => now()]);
+
+                return [null, null];
+            }
             if ($task->status !== AiTaskStatus::Queued) {
                 $scoped()->update(['state' => AiRunExecution::UNCERTAIN, 'reason' => 'task_not_queued_operator_needed', 'updated_at' => now()]);
 

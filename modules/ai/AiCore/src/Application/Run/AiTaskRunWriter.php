@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace AiCore\Application\Run;
 
-use AiCore\Application\Ports\Commerce\CreditLedger;
-use AiCore\Application\Ports\Commerce\CreditReservations;
 use AiCore\Application\Profile\SerializePersonalArtifacts;
 use AiCore\Domain\Enums\AiTaskStatus;
 use AiCore\Domain\Events\AiTaskAwaitingConfirmation;
@@ -33,6 +31,10 @@ final readonly class AiTaskRunWriter
         OwnerAdmission::resolve($this->writes, AiTaskWriteGuard::class)->assertAllowed(insert: true, operation: 'create');
 
         OwnerAdmission::require('ai.application.run.aitaskrunwriter.create');
+        if (($payload['credit_account_id'] ?? null) !== null
+            || (bccomp((string) $payload['credits_cost'], '0', 4) > 0 && ! is_string($payload['reservation_id'] ?? null))) {
+            throw new LogicException('New paid tasks require a durable Commerce reservation; legacy credit accounts are operator work.');
+        }
         $task = AiTask::query()->create([
             'agent_id' => $payload['agent_id'],
             'agent_code' => $payload['agent_code'],
@@ -61,7 +63,6 @@ final readonly class AiTaskRunWriter
         }
         /** @var array<string, mixed> $input */
         $this->writePayload(taskId: $taskId, input: $input, output: null);
-        $this->insertSlot(taskId: $taskId, payload: $payload);
 
         return $taskId;
     }
@@ -132,6 +133,10 @@ final readonly class AiTaskRunWriter
         OwnerAdmission::resolve($this->writes, AiTaskWriteGuard::class)->assertAllowed(insert: false, operation: 'transition');
         $taskId = $this->stringField($snapshot, 'id');
         $agentCode = $this->stringField($snapshot, 'agent_code');
+        if (is_string($snapshot['credit_account_id'] ?? null) && ! is_string($snapshot['reservation_id'] ?? null)
+            && in_array($edge, ['task.complete', 'task.fail', 'task.timeout', 'task.cancel', 'task.reject'], true)) {
+            throw new LogicException('Legacy credit-account task requires operator review before termination.');
+        }
         if (in_array($edge, ['task.cancel', 'task.fail', 'task.timeout', 'task.reject'], true) && is_string($snapshot['reservation_id'] ?? null)) {
             $payment = AiRunIntent::query()->where('ai_run_intents.school_id', $snapshot['school_id'])->where('task_id', $taskId)->first();
             if ($payment?->settlement_action === 'capture' && ($payment->state !== 'captured'
@@ -154,12 +159,7 @@ final readonly class AiTaskRunWriter
         };
 
         if ($edge === 'task.complete') {
-            $this->consumeCreditsOnComplete(taskId: $taskId, snapshot: $snapshot, payload: $payload);
-        }
-
-        if (is_string($snapshot['credit_account_id'] ?? null) && ! is_string($snapshot['reservation_id'] ?? null)
-            && in_array($edge, ['task.complete', 'task.fail', 'task.timeout', 'task.cancel', 'task.reject'], true)) {
-            app(CreditReservations::class)->release(taskId: $taskId);
+            app(RunPaymentGuard::class)->assertCaptured(AiTask::query()->findOrFail($taskId));
         }
 
         if ($updates !== []) {
@@ -221,60 +221,6 @@ final readonly class AiTaskRunWriter
         }
 
         return $error === 'failed' ? 'unknown' : 'provider';
-    }
-
-    /**
-     * @param  array<string, mixed>  $snapshot
-     * @param  array<string, mixed>  $payload
-     */
-    private function consumeCreditsOnComplete(string $taskId, array $snapshot, array $payload): void
-    {
-        OwnerAdmission::require('ai.application.run.aitaskrunwriter.consumeCreditsOnComplete');
-        $task = AiTask::query()->findOrFail($taskId);
-        app(RunPaymentGuard::class)->assertCaptured($task);
-        if ($task->reservation_id !== null) {
-            return;
-        }
-
-        $creditsCost = is_numeric($snapshot['credits_cost'] ?? null) ? (float) $snapshot['credits_cost'] : 0.0;
-        $creditAccountId = is_string($snapshot['credit_account_id'] ?? null) ? $snapshot['credit_account_id'] : null;
-
-        if ($creditsCost <= 0 || $creditAccountId === null) {
-            return;
-        }
-
-        app(CreditLedger::class)->consume(
-            accountId: $creditAccountId,
-            amount: number_format($creditsCost, 4, '.', ''),
-            referenceType: (new AiTask)->getMorphClass(),
-            referenceId: $taskId,
-            actorId: is_string($payload['confirmed_by'] ?? null) ? $payload['confirmed_by'] : null,
-        );
-
-    }
-
-    /** @param array<string, mixed> $payload */
-    private function insertSlot(string $taskId, array $payload): void
-    {
-        $estimate = is_numeric($payload['estimate'] ?? null) ? number_format((float) $payload['estimate'], 4, '.', '') : '0.0000';
-        $creditAccountId = is_string($payload['credit_account_id'] ?? null) ? $payload['credit_account_id'] : null;
-
-        if (bccomp($estimate, '0', 4) <= 0 || $creditAccountId === null) {
-            return;
-        }
-
-        OwnerAdmission::require('ai.application.run.aitaskrunwriter.insertSlot');
-        DB::table('ai_task_slots')->insert([
-            'task_id' => $taskId,
-            'agent_code' => $payload['agent_code'],
-            'subject_type' => $payload['subject_type'],
-            'subject_id' => $payload['subject_id'],
-            'credit_account_id' => $creditAccountId,
-            'initiated_by' => $payload['initiated_by'] ?? null,
-            'estimate' => $estimate,
-            'started_at' => now(),
-            'contour' => is_string($payload['contour'] ?? null) ? $payload['contour'] : null,
-        ]);
     }
 
     /** @param array<string, mixed> $snapshot */

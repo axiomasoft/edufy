@@ -216,3 +216,5 @@ supported), restart dockerd, hello-world, rebuild edufy/base + edufy/tools:local
 - C4.2 legacy credit audit/operator, gate g0756302439124 PASS: reused existing bounded Commerce activity reader and native durable markers. Initial empty contract-list finding fixed by retiring the link; persisted-state assertions reload both snapshots. Keep preflight subprocesses checked so a failed command cannot silently continue into tests.
 
 - Legacy audit records: f7fe4108, gate g0756302439124 PASS. Staging already-indexed deletions a second time caused pathspec128; stage only the unstaged NUL-delimited diff plus explicit new files. Reused unchanged service evidence.
+
+- C4.2 legacy paid task retirement, gate g0803382474728 PASS: reuse RunPaymentGuard and native durable tests; retire unused inverse scan rather than invent a remote join. First scoped regression caught missing enum import before gate; verify names used by added cases and run those cases before suites.

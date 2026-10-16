@@ -110,8 +110,12 @@ The report is an observation across owners, not an atomic proof authorizing a
 payment. It never consumes, adjusts, compensates or changes tasks. The global
 daily repair schedule and its task-write exemption are removed. Automatic
 money recovery remains `ai:runs:reconcile <schoolId>` through the existing
-durable reserve/capture/release protocol. The old task-completion money ports
-are a separate retirement unit; Commerce owner APIs for other consumers remain.
+durable reserve/capture/release protocol. Old task-completion consume/release,
+unused gate/scan adapters and their foreign SQL are retired; Commerce owner APIs
+for other consumers remain. New tasks reject legacy credit-account admission.
+Legacy terminal edges require operator review and retain the task/slot. Before
+provider IO, a paid queued execution needs its matching reserved durable intent;
+absent or inconsistent payment proof becomes retained operator-needed uncertainty.
 
 ## Provider availability (C4.2)
 

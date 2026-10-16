@@ -2746,16 +2746,6 @@
       "owner": "ai",
       "reason": "A2 owner integration pending; B/C business protocols are unavailable."
     },
-    "ai.infrastructure.billing.unpricedcreditgate.reserve": {
-      "available": false,
-      "owner": "ai",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
-    },
-    "ai.infrastructure.billing.unpricedcreditgate.release": {
-      "available": false,
-      "owner": "ai",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
-    },
     "ai.infrastructure.erasure.aierasurehandler.erase": {
       "available": false,
       "owner": "ai",
@@ -2932,11 +2922,6 @@
       "reason": "C4.2-X2-ai: exercised by AiCore owner tests after SchoolRef/UserRef doubles"
     },
     "ai.application.run.aitaskrunwriter.transitionAction": {
-      "available": true,
-      "owner": "ai",
-      "reason": "C4.2-X3-ai: exercised by AiCore owner tests with InteractiveWorld/CommerceEntitlements doubles"
-    },
-    "ai.application.run.aitaskrunwriter.consumeCreditsOnComplete": {
       "available": true,
       "owner": "ai",
       "reason": "C4.2-X3-ai: exercised by AiCore owner tests with InteractiveWorld/CommerceEntitlements doubles"
@@ -3136,16 +3121,6 @@
       "owner": "ai",
       "reason": "A2 owner schema and business operation unavailable pending B/C integration."
     },
-    "ai.infrastructure.billing.eloquentaitaskcreditscan.unconsumedCompletedTaskIds": {
-      "available": false,
-      "owner": "ai",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
-    },
-    "ai.infrastructure.billing.eloquentaitaskcreditscan.terminalTaskIdsWithConsume": {
-      "available": false,
-      "owner": "ai",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
-    },
     "ai.application.interactive.readcrisisevent.readReviewQueue": {
       "available": true,
       "owner": "ai",
@@ -3225,11 +3200,6 @@
       "available": true,
       "owner": "ai",
       "reason": "C4.2-X2-ai: exercised by AiCore owner tests after SchoolRef/UserRef doubles"
-    },
-    "ai.application.run.aitaskrunwriter.insertSlot": {
-      "available": true,
-      "owner": "ai",
-      "reason": "C4.2 U3 owner task lifecycle"
     },
     "ai.application.maintenance.ensuretaskpartitions.execute": {
       "available": true,

@@ -13499,7 +13499,9 @@
      "owner_service": "commerce",
      "symbol": "Billing\\Contracts\\CreditLedger",
      "disposition": "pending:C4.1",
-     "via": "copy AiCore\\Application\\Ports\\Commerce\\CreditLedger + adapter AiCore\\Infrastructure\\Unavailable\\CommerceCreditLedger"
+     "via": "C4.2 retires legacy paid task consume/release and unused credit scan; new paid execution uses durable reservations only, legacy rows require operator review.",
+     "kind": "removed",
+     "iteration": "C4.2"
     },
     {
      "id": "code-2a757e6e841cea03bb77",
@@ -13525,7 +13527,9 @@
      "owner_service": "commerce",
      "symbol": "Billing\\Contracts\\CreditLedger",
      "disposition": "pending:C4.1",
-     "via": "copy AiCore\\Application\\Ports\\Commerce\\CreditLedger + adapter AiCore\\Infrastructure\\Unavailable\\CommerceCreditLedger"
+     "via": "C4.2 retires legacy paid task consume/release and unused credit scan; new paid execution uses durable reservations only, legacy rows require operator review.",
+     "kind": "removed",
+     "iteration": "C4.2"
     },
     {
      "id": "code-d62898438487b227c05e",
@@ -13559,7 +13563,9 @@
      "owner_service": "commerce",
      "symbol": "Billing\\Contracts\\CreditLedger",
      "disposition": "pending:C4.1",
-     "via": "copy AiCore\\Application\\Ports\\Commerce\\CreditLedger + adapter AiCore\\Infrastructure\\Unavailable\\CommerceCreditLedger"
+     "via": "C4.2 retires legacy paid task consume/release and unused credit scan; new paid execution uses durable reservations only, legacy rows require operator review.",
+     "kind": "removed",
+     "iteration": "C4.2"
     },
     {
      "id": "code-61e1f7b2d1d1df3a17f0",
@@ -13599,7 +13605,9 @@
      "owner_service": "commerce",
      "symbol": "Billing\\Contracts\\CreditLedger",
      "disposition": "pending:C4.1",
-     "via": "copy AiCore\\Application\\Ports\\Commerce\\CreditLedger + adapter AiCore\\Infrastructure\\Unavailable\\CommerceCreditLedger"
+     "via": "C4.2 retires legacy paid task consume/release and unused credit scan; new paid execution uses durable reservations only, legacy rows require operator review.",
+     "kind": "removed",
+     "iteration": "C4.2"
     },
     {
      "id": "code-1f265ee6461e990094f4",
@@ -13625,7 +13633,9 @@
      "owner_service": "commerce",
      "symbol": "Billing\\Contracts\\CreditLedger",
      "disposition": "pending:C4.1",
-     "via": "copy AiCore\\Application\\Ports\\Commerce\\CreditLedger + adapter AiCore\\Infrastructure\\Unavailable\\CommerceCreditLedger"
+     "via": "C4.2 retires legacy paid task consume/release and unused credit scan; new paid execution uses durable reservations only, legacy rows require operator review.",
+     "kind": "removed",
+     "iteration": "C4.2"
     },
     {
      "id": "code-94f59af7367fbe5276f2",
@@ -13689,7 +13699,9 @@
      "owner_service": "commerce",
      "symbol": "Billing\\Contracts\\CreditLedger",
      "disposition": "pending:C4.1",
-     "via": "copy AiCore\\Application\\Ports\\Commerce\\CreditLedger + adapter AiCore\\Infrastructure\\Unavailable\\CommerceCreditLedger"
+     "via": "C4.2 retires legacy paid task consume/release and unused credit scan; new paid execution uses durable reservations only, legacy rows require operator review.",
+     "kind": "removed",
+     "iteration": "C4.2"
     },
     {
      "id": "code-cc10d9ffc234ecfbd995",
@@ -13697,7 +13709,9 @@
      "owner_service": "commerce",
      "symbol": "Billing\\Contracts\\CreditLedger",
      "disposition": "pending:C4.1",
-     "via": "copy AiCore\\Application\\Ports\\Commerce\\CreditLedger + adapter AiCore\\Infrastructure\\Unavailable\\CommerceCreditLedger"
+     "via": "C4.2 retires legacy paid task consume/release and unused credit scan; new paid execution uses durable reservations only, legacy rows require operator review.",
+     "kind": "removed",
+     "iteration": "C4.2"
     },
     {
      "id": "code-d26bdfe879d037682d24",
@@ -13705,7 +13719,9 @@
      "owner_service": "commerce",
      "symbol": "Billing\\Contracts\\CreditLedger",
      "disposition": "pending:C4.1",
-     "via": "copy AiCore\\Application\\Ports\\Commerce\\CreditLedger + adapter AiCore\\Infrastructure\\Unavailable\\CommerceCreditLedger"
+     "via": "C4.2 retires legacy paid task consume/release and unused credit scan; new paid execution uses durable reservations only, legacy rows require operator review.",
+     "kind": "removed",
+     "iteration": "C4.2"
     },
     {
      "id": "code-80f86a790e5bd3831b68",
@@ -13721,7 +13737,9 @@
      "owner_service": "commerce",
      "symbol": "Billing\\Contracts\\CreditGate",
      "disposition": "pending:C4.1",
-     "via": "copy AiCore\\Application\\Ports\\Commerce\\CreditGate + adapter AiCore\\Infrastructure\\Unavailable\\CommerceCreditGate"
+     "via": "C4.2 retires legacy paid task consume/release and unused credit scan; new paid execution uses durable reservations only, legacy rows require operator review.",
+     "kind": "removed",
+     "iteration": "C4.2"
     },
     {
      "id": "code-e3dfef65d19326c1a736",
@@ -13729,7 +13747,9 @@
      "owner_service": "commerce",
      "symbol": "Billing\\Contracts\\CreditGateSubject",
      "disposition": "pending:C4.1",
-     "via": "copy AiCore\\Application\\Ports\\Commerce\\CreditGateSubject"
+     "via": "C4.2 retires legacy paid task consume/release and unused credit scan; new paid execution uses durable reservations only, legacy rows require operator review.",
+     "kind": "removed",
+     "iteration": "C4.2"
     },
     {
      "id": "code-93022ffc29f723ff4bcd",
@@ -13745,7 +13765,9 @@
      "owner_service": "commerce",
      "symbol": "Billing\\Contracts\\CreditGate",
      "disposition": "pending:C4.1",
-     "via": "copy AiCore\\Application\\Ports\\Commerce\\CreditGate + adapter AiCore\\Infrastructure\\Unavailable\\CommerceCreditGate"
+     "via": "C4.2 retires legacy paid task consume/release and unused credit scan; new paid execution uses durable reservations only, legacy rows require operator review.",
+     "kind": "removed",
+     "iteration": "C4.2"
     },
     {
      "id": "code-8c6d43e914dda28b15ed",
@@ -13753,7 +13775,9 @@
      "owner_service": "commerce",
      "symbol": "Billing\\Contracts\\CreditGateSubject",
      "disposition": "pending:C4.1",
-     "via": "copy AiCore\\Application\\Ports\\Commerce\\CreditGateSubject"
+     "via": "C4.2 retires legacy paid task consume/release and unused credit scan; new paid execution uses durable reservations only, legacy rows require operator review.",
+     "kind": "removed",
+     "iteration": "C4.2"
     },
     {
      "id": "code-53ffa95a2dac2453c75c",
@@ -31732,12 +31756,7 @@
      "kind": "api",
      "iteration": "C4.1",
      "contract": [
-      "commerce.credit_gate.release",
-      "commerce.credit_gate.reserve",
-      "commerce.credit_ledger.consume",
       "commerce.credit_ledger_query.entries_for",
-      "commerce.credit_reservations.release",
-      "commerce.credit_reservations.reserve",
       "commerce.entitlements.check"
      ]
     },
@@ -31749,12 +31768,7 @@
      "kind": "api",
      "iteration": "C4.1",
      "contract": [
-      "commerce.credit_gate.release",
-      "commerce.credit_gate.reserve",
-      "commerce.credit_ledger.consume",
       "commerce.credit_ledger_query.entries_for",
-      "commerce.credit_reservations.release",
-      "commerce.credit_reservations.reserve",
       "commerce.entitlements.check"
      ]
     },
@@ -31766,12 +31780,7 @@
      "kind": "api",
      "iteration": "C4.1",
      "contract": [
-      "commerce.credit_gate.release",
-      "commerce.credit_gate.reserve",
-      "commerce.credit_ledger.consume",
       "commerce.credit_ledger_query.entries_for",
-      "commerce.credit_reservations.release",
-      "commerce.credit_reservations.reserve",
       "commerce.entitlements.check"
      ]
     },
@@ -31839,12 +31848,7 @@
      "kind": "api",
      "iteration": "C4.1",
      "contract": [
-      "commerce.credit_gate.release",
-      "commerce.credit_gate.reserve",
-      "commerce.credit_ledger.consume",
       "commerce.credit_ledger_query.entries_for",
-      "commerce.credit_reservations.release",
-      "commerce.credit_reservations.reserve",
       "commerce.entitlements.check"
      ]
     },
@@ -31856,12 +31860,7 @@
      "kind": "api",
      "iteration": "C4.1",
      "contract": [
-      "commerce.credit_gate.release",
-      "commerce.credit_gate.reserve",
-      "commerce.credit_ledger.consume",
       "commerce.credit_ledger_query.entries_for",
-      "commerce.credit_reservations.release",
-      "commerce.credit_reservations.reserve",
       "commerce.entitlements.check"
      ]
     },
@@ -31873,12 +31872,7 @@
      "kind": "api",
      "iteration": "C4.1",
      "contract": [
-      "commerce.credit_gate.release",
-      "commerce.credit_gate.reserve",
-      "commerce.credit_ledger.consume",
       "commerce.credit_ledger_query.entries_for",
-      "commerce.credit_reservations.release",
-      "commerce.credit_reservations.reserve",
       "commerce.entitlements.check"
      ]
     },
@@ -31890,12 +31884,7 @@
      "kind": "api",
      "iteration": "C4.1",
      "contract": [
-      "commerce.credit_gate.release",
-      "commerce.credit_gate.reserve",
-      "commerce.credit_ledger.consume",
       "commerce.credit_ledger_query.entries_for",
-      "commerce.credit_reservations.release",
-      "commerce.credit_reservations.reserve",
       "commerce.entitlements.check"
      ]
     },
@@ -31907,12 +31896,7 @@
      "kind": "api",
      "iteration": "C4.1",
      "contract": [
-      "commerce.credit_gate.release",
-      "commerce.credit_gate.reserve",
-      "commerce.credit_ledger.consume",
       "commerce.credit_ledger_query.entries_for",
-      "commerce.credit_reservations.release",
-      "commerce.credit_reservations.reserve",
       "commerce.entitlements.check"
      ]
     },
@@ -31924,12 +31908,7 @@
      "kind": "api",
      "iteration": "C4.1",
      "contract": [
-      "commerce.credit_gate.release",
-      "commerce.credit_gate.reserve",
-      "commerce.credit_ledger.consume",
       "commerce.credit_ledger_query.entries_for",
-      "commerce.credit_reservations.release",
-      "commerce.credit_reservations.reserve",
       "commerce.entitlements.check"
      ]
     },
@@ -33937,7 +33916,6 @@
      "kind": "api",
      "iteration": "C4.1",
      "contract": [
-      "commerce.credit_ledger.consume",
       "commerce.credit_ledger_query.entries_for"
      ]
     },
@@ -33949,12 +33927,7 @@
      "kind": "api",
      "iteration": "C4.1",
      "contract": [
-      "commerce.credit_gate.release",
-      "commerce.credit_gate.reserve",
-      "commerce.credit_ledger.consume",
       "commerce.credit_ledger_query.entries_for",
-      "commerce.credit_reservations.release",
-      "commerce.credit_reservations.reserve",
       "commerce.entitlements.check"
      ]
     },
@@ -34008,7 +33981,6 @@
      "kind": "api",
      "iteration": "C4.1",
      "contract": [
-      "commerce.credit_ledger.consume",
       "commerce.credit_ledger_query.entries_for"
      ]
     },
@@ -34020,12 +33992,7 @@
      "kind": "api",
      "iteration": "C4.1",
      "contract": [
-      "commerce.credit_gate.release",
-      "commerce.credit_gate.reserve",
-      "commerce.credit_ledger.consume",
       "commerce.credit_ledger_query.entries_for",
-      "commerce.credit_reservations.release",
-      "commerce.credit_reservations.reserve",
       "commerce.entitlements.check"
      ]
     },
@@ -34037,7 +34004,6 @@
      "kind": "api",
      "iteration": "C4.1",
      "contract": [
-      "commerce.credit_ledger.consume",
       "commerce.credit_ledger_query.entries_for"
      ]
     },
@@ -34049,7 +34015,6 @@
      "kind": "api",
      "iteration": "C4.1",
      "contract": [
-      "commerce.credit_ledger.consume",
       "commerce.credit_ledger_query.entries_for"
      ]
     },
@@ -34070,7 +34035,6 @@
      "kind": "api",
      "iteration": "C4.1",
      "contract": [
-      "commerce.credit_ledger.consume",
       "commerce.credit_ledger_query.entries_for"
      ]
     },
@@ -34091,7 +34055,6 @@
      "kind": "api",
      "iteration": "C4.1",
      "contract": [
-      "commerce.credit_ledger.consume",
       "commerce.credit_ledger_query.entries_for"
      ]
     },
@@ -34100,11 +34063,9 @@
      "consumer_service": "ai",
      "owner_service": "commerce",
      "previous": "pending:C4.1",
-     "kind": "api",
-     "iteration": "C4.1",
-     "contract": [
-      "commerce.credit_ledger.consume"
-     ]
+     "kind": "removed",
+     "iteration": "C4.2",
+     "evidence": "C4.2 retires legacy paid task consume/release and unused credit scan; new paid execution uses durable reservations only, legacy rows require operator review."
     },
     {
      "id": "code-2a757e6e841cea03bb77",
@@ -34189,11 +34150,9 @@
      "consumer_service": "ai",
      "owner_service": "commerce",
      "previous": "pending:C4.1",
-     "kind": "api",
-     "iteration": "C4.1",
-     "contract": [
-      "commerce.credit_ledger.consume"
-     ]
+     "kind": "removed",
+     "iteration": "C4.2",
+     "evidence": "C4.2 retires legacy paid task consume/release and unused credit scan; new paid execution uses durable reservations only, legacy rows require operator review."
     },
     {
      "id": "code-d62898438487b227c05e",
@@ -34302,11 +34261,9 @@
      "consumer_service": "ai",
      "owner_service": "commerce",
      "previous": "pending:C4.1",
-     "kind": "api",
-     "iteration": "C4.1",
-     "contract": [
-      "commerce.credit_ledger.consume"
-     ]
+     "kind": "removed",
+     "iteration": "C4.2",
+     "evidence": "C4.2 retires legacy paid task consume/release and unused credit scan; new paid execution uses durable reservations only, legacy rows require operator review."
     },
     {
      "id": "code-61e1f7b2d1d1df3a17f0",
@@ -34327,7 +34284,6 @@
      "kind": "api",
      "iteration": "C4.1",
      "contract": [
-      "commerce.credit_ledger.consume",
       "commerce.credit_ledger_query.entries_for"
      ]
     },
@@ -34350,7 +34306,6 @@
      "kind": "api",
      "iteration": "C4.1",
      "contract": [
-      "commerce.credit_ledger.consume",
       "commerce.credit_ledger_query.entries_for"
      ]
     },
@@ -34359,11 +34314,9 @@
      "consumer_service": "ai",
      "owner_service": "commerce",
      "previous": "pending:C4.1",
-     "kind": "api",
-     "iteration": "C4.1",
-     "contract": [
-      "commerce.credit_ledger.consume"
-     ]
+     "kind": "removed",
+     "iteration": "C4.2",
+     "evidence": "C4.2 retires legacy paid task consume/release and unused credit scan; new paid execution uses durable reservations only, legacy rows require operator review."
     },
     {
      "id": "code-0c7692208ca3dad7189a",
@@ -34523,23 +34476,18 @@
      "consumer_service": "ai",
      "owner_service": "commerce",
      "previous": "pending:C4.2",
-     "kind": "api",
+     "kind": "removed",
      "iteration": "C4.2",
-     "contract": [
-      "commerce.credit_reservations.release",
-      "commerce.credit_reservations.reserve"
-     ]
+     "evidence": "C4.2 retires legacy paid task consume/release and unused credit scan; new paid execution uses durable reservations only, legacy rows require operator review."
     },
     {
      "id": "code-ebd317058e3c2803a2ec",
      "consumer_service": "ai",
      "owner_service": "commerce",
      "previous": "pending:C4.1",
-     "kind": "api",
-     "iteration": "C4.1",
-     "contract": [
-      "commerce.credit_ledger.consume"
-     ]
+     "kind": "removed",
+     "iteration": "C4.2",
+     "evidence": "C4.2 retires legacy paid task consume/release and unused credit scan; new paid execution uses durable reservations only, legacy rows require operator review."
     },
     {
      "id": "code-94f59af7367fbe5276f2",
@@ -34582,69 +34530,54 @@
      "consumer_service": "ai",
      "owner_service": "commerce",
      "previous": "pending:C4.2",
-     "kind": "api",
+     "kind": "removed",
      "iteration": "C4.2",
-     "contract": [
-      "commerce.credit_reservations.release",
-      "commerce.credit_reservations.reserve"
-     ]
+     "evidence": "C4.2 retires legacy paid task consume/release and unused credit scan; new paid execution uses durable reservations only, legacy rows require operator review."
     },
     {
      "id": "code-ccf08dc1d9606d091999",
      "consumer_service": "ai",
      "owner_service": "commerce",
      "previous": "pending:C4.2",
-     "kind": "api",
+     "kind": "removed",
      "iteration": "C4.2",
-     "contract": [
-      "commerce.credit_reservations.release",
-      "commerce.credit_reservations.reserve"
-     ]
+     "evidence": "C4.2 retires legacy paid task consume/release and unused credit scan; new paid execution uses durable reservations only, legacy rows require operator review."
     },
     {
      "id": "code-df3d51521dedbd8d0e08",
      "consumer_service": "ai",
      "owner_service": "commerce",
      "previous": "pending:C4.2",
-     "kind": "api",
+     "kind": "removed",
      "iteration": "C4.2",
-     "contract": [
-      "commerce.credit_reservations.release",
-      "commerce.credit_reservations.reserve"
-     ]
+     "evidence": "C4.2 retires legacy paid task consume/release and unused credit scan; new paid execution uses durable reservations only, legacy rows require operator review."
     },
     {
      "id": "code-b8d2af153e7271652063",
      "consumer_service": "ai",
      "owner_service": "commerce",
      "previous": "pending:C4.1",
-     "kind": "api",
-     "iteration": "C4.1",
-     "contract": [
-      "commerce.credit_ledger.consume"
-     ]
+     "kind": "removed",
+     "iteration": "C4.2",
+     "evidence": "C4.2 retires legacy paid task consume/release and unused credit scan; new paid execution uses durable reservations only, legacy rows require operator review."
     },
     {
      "id": "code-cc10d9ffc234ecfbd995",
      "consumer_service": "ai",
      "owner_service": "commerce",
      "previous": "pending:C4.1",
-     "kind": "api",
-     "iteration": "C4.1",
-     "contract": [
-      "commerce.credit_ledger.consume"
-     ]
+     "kind": "removed",
+     "iteration": "C4.2",
+     "evidence": "C4.2 retires legacy paid task consume/release and unused credit scan; new paid execution uses durable reservations only, legacy rows require operator review."
     },
     {
      "id": "code-d26bdfe879d037682d24",
      "consumer_service": "ai",
      "owner_service": "commerce",
      "previous": "pending:C4.1",
-     "kind": "api",
-     "iteration": "C4.1",
-     "contract": [
-      "commerce.credit_ledger.consume"
-     ]
+     "kind": "removed",
+     "iteration": "C4.2",
+     "evidence": "C4.2 retires legacy paid task consume/release and unused credit scan; new paid execution uses durable reservations only, legacy rows require operator review."
     },
     {
      "id": "code-ec586d21575a93363b01",
@@ -34741,38 +34674,27 @@
      "consumer_service": "ai",
      "owner_service": "commerce",
      "previous": "pending:C4.2",
-     "kind": "api",
+     "kind": "removed",
      "iteration": "C4.2",
-     "contract": [
-      "commerce.credit_reservations.release",
-      "commerce.credit_reservations.reserve"
-     ]
+     "evidence": "C4.2 retires legacy paid task consume/release and unused credit scan; new paid execution uses durable reservations only, legacy rows require operator review."
     },
     {
      "id": "code-dc20da684a5ed4adf894",
      "consumer_service": "ai",
      "owner_service": "commerce",
      "previous": "pending:C4.1",
-     "kind": "api",
-     "iteration": "C4.1",
-     "contract": [
-      "commerce.credit_gate.release",
-      "commerce.credit_gate.reserve"
-     ]
+     "kind": "removed",
+     "iteration": "C4.2",
+     "evidence": "C4.2 retires legacy paid task consume/release and unused credit scan; new paid execution uses durable reservations only, legacy rows require operator review."
     },
     {
      "id": "code-e3dfef65d19326c1a736",
      "consumer_service": "ai",
      "owner_service": "commerce",
      "previous": "pending:C4.1",
-     "kind": "api",
-     "iteration": "C4.1",
-     "contract": [
-      "commerce.credit_gate.release",
-      "commerce.credit_gate.reserve",
-      "commerce.credit_reservations.release",
-      "commerce.credit_reservations.reserve"
-     ]
+     "kind": "removed",
+     "iteration": "C4.2",
+     "evidence": "C4.2 retires legacy paid task consume/release and unused credit scan; new paid execution uses durable reservations only, legacy rows require operator review."
     },
     {
      "id": "code-e5ccb3ae5fc63fd8e2b4",
@@ -34819,24 +34741,18 @@
      "consumer_service": "ai",
      "owner_service": "commerce",
      "previous": "pending:C4.2",
-     "kind": "api",
+     "kind": "removed",
      "iteration": "C4.2",
-     "contract": [
-      "commerce.credit_reservations.release",
-      "commerce.credit_reservations.reserve"
-     ]
+     "evidence": "C4.2 retires legacy paid task consume/release and unused credit scan; new paid execution uses durable reservations only, legacy rows require operator review."
     },
     {
      "id": "code-d010afd0c85301b391e0",
      "consumer_service": "ai",
      "owner_service": "commerce",
      "previous": "pending:C4.1",
-     "kind": "api",
-     "iteration": "C4.1",
-     "contract": [
-      "commerce.credit_gate.release",
-      "commerce.credit_gate.reserve"
-     ]
+     "kind": "removed",
+     "iteration": "C4.2",
+     "evidence": "C4.2 retires legacy paid task consume/release and unused credit scan; new paid execution uses durable reservations only, legacy rows require operator review."
     },
     {
      "id": "code-38fee7d6caf72a89c947",
@@ -34870,14 +34786,9 @@
      "consumer_service": "ai",
      "owner_service": "commerce",
      "previous": "pending:C4.1",
-     "kind": "api",
-     "iteration": "C4.1",
-     "contract": [
-      "commerce.credit_gate.release",
-      "commerce.credit_gate.reserve",
-      "commerce.credit_reservations.release",
-      "commerce.credit_reservations.reserve"
-     ]
+     "kind": "removed",
+     "iteration": "C4.2",
+     "evidence": "C4.2 retires legacy paid task consume/release and unused credit scan; new paid execution uses durable reservations only, legacy rows require operator review."
     },
     {
      "id": "code-62a7a30cbbddb608b08f",
@@ -35553,12 +35464,7 @@
      "kind": "api",
      "iteration": "C4.1",
      "contract": [
-      "commerce.credit_gate.release",
-      "commerce.credit_gate.reserve",
-      "commerce.credit_ledger.consume",
       "commerce.credit_ledger_query.entries_for",
-      "commerce.credit_reservations.release",
-      "commerce.credit_reservations.reserve",
       "commerce.entitlements.check"
      ]
     },
@@ -35570,12 +35476,7 @@
      "kind": "api",
      "iteration": "C4.1",
      "contract": [
-      "commerce.credit_gate.release",
-      "commerce.credit_gate.reserve",
-      "commerce.credit_ledger.consume",
       "commerce.credit_ledger_query.entries_for",
-      "commerce.credit_reservations.release",
-      "commerce.credit_reservations.reserve",
       "commerce.entitlements.check"
      ]
     },
@@ -35587,12 +35488,7 @@
      "kind": "api",
      "iteration": "C4.1",
      "contract": [
-      "commerce.credit_gate.release",
-      "commerce.credit_gate.reserve",
-      "commerce.credit_ledger.consume",
       "commerce.credit_ledger_query.entries_for",
-      "commerce.credit_reservations.release",
-      "commerce.credit_reservations.reserve",
       "commerce.entitlements.check"
      ]
     },
@@ -35604,12 +35500,7 @@
      "kind": "api",
      "iteration": "C4.1",
      "contract": [
-      "commerce.credit_gate.release",
-      "commerce.credit_gate.reserve",
-      "commerce.credit_ledger.consume",
       "commerce.credit_ledger_query.entries_for",
-      "commerce.credit_reservations.release",
-      "commerce.credit_reservations.reserve",
       "commerce.entitlements.check"
      ]
     },
@@ -35621,12 +35512,7 @@
      "kind": "api",
      "iteration": "C4.1",
      "contract": [
-      "commerce.credit_gate.release",
-      "commerce.credit_gate.reserve",
-      "commerce.credit_ledger.consume",
       "commerce.credit_ledger_query.entries_for",
-      "commerce.credit_reservations.release",
-      "commerce.credit_reservations.reserve",
       "commerce.entitlements.check"
      ]
     },
@@ -35638,12 +35524,7 @@
      "kind": "api",
      "iteration": "C4.1",
      "contract": [
-      "commerce.credit_gate.release",
-      "commerce.credit_gate.reserve",
-      "commerce.credit_ledger.consume",
       "commerce.credit_ledger_query.entries_for",
-      "commerce.credit_reservations.release",
-      "commerce.credit_reservations.reserve",
       "commerce.entitlements.check"
      ]
     },
@@ -35664,12 +35545,7 @@
      "kind": "api",
      "iteration": "C4.1",
      "contract": [
-      "commerce.credit_gate.release",
-      "commerce.credit_gate.reserve",
-      "commerce.credit_ledger.consume",
       "commerce.credit_ledger_query.entries_for",
-      "commerce.credit_reservations.release",
-      "commerce.credit_reservations.reserve",
       "commerce.entitlements.check"
      ]
     },
@@ -35699,12 +35575,7 @@
      "kind": "api",
      "iteration": "C4.1",
      "contract": [
-      "commerce.credit_gate.release",
-      "commerce.credit_gate.reserve",
-      "commerce.credit_ledger.consume",
       "commerce.credit_ledger_query.entries_for",
-      "commerce.credit_reservations.release",
-      "commerce.credit_reservations.reserve",
       "commerce.entitlements.check"
      ]
     },
@@ -35716,12 +35587,7 @@
      "kind": "api",
      "iteration": "C4.1",
      "contract": [
-      "commerce.credit_gate.release",
-      "commerce.credit_gate.reserve",
-      "commerce.credit_ledger.consume",
       "commerce.credit_ledger_query.entries_for",
-      "commerce.credit_reservations.release",
-      "commerce.credit_reservations.reserve",
       "commerce.entitlements.check"
      ]
     },
@@ -35742,12 +35608,7 @@
      "kind": "api",
      "iteration": "C4.1",
      "contract": [
-      "commerce.credit_gate.release",
-      "commerce.credit_gate.reserve",
-      "commerce.credit_ledger.consume",
       "commerce.credit_ledger_query.entries_for",
-      "commerce.credit_reservations.release",
-      "commerce.credit_reservations.reserve",
       "commerce.entitlements.check"
      ]
     },
@@ -35777,12 +35638,7 @@
      "kind": "api",
      "iteration": "C4.1",
      "contract": [
-      "commerce.credit_gate.release",
-      "commerce.credit_gate.reserve",
-      "commerce.credit_ledger.consume",
       "commerce.credit_ledger_query.entries_for",
-      "commerce.credit_reservations.release",
-      "commerce.credit_reservations.reserve",
       "commerce.entitlements.check"
      ]
     },
@@ -35794,12 +35650,7 @@
      "kind": "api",
      "iteration": "C4.1",
      "contract": [
-      "commerce.credit_gate.release",
-      "commerce.credit_gate.reserve",
-      "commerce.credit_ledger.consume",
       "commerce.credit_ledger_query.entries_for",
-      "commerce.credit_reservations.release",
-      "commerce.credit_reservations.reserve",
       "commerce.entitlements.check"
      ]
     },
@@ -87300,39 +87151,10 @@
      "consumer_service": "ai",
      "owner_service": "commerce",
      "previous": "unclassified",
-     "kind": "blocked",
-     "iteration": "C4.1",
-     "contract": [
-      "commerce.credit_gate.release",
-      "commerce.credit_gate.reserve",
-      "commerce.credit_ledger.consume",
-      "commerce.credit_ledger_query.entries_for",
-      "commerce.credit_reservations.release",
-      "commerce.credit_reservations.reserve",
-      "commerce.entitlements.check"
-     ],
-     "blocked_by": [
-      "residual_foreign_sql"
-     ],
-     "sites": [
-      "modules/ai/AiCore/src/Infrastructure/Billing/EloquentAiTaskCreditScan.php:24",
-      "modules/ai/AiCore/src/Infrastructure/Billing/EloquentAiTaskCreditScan.php:42"
-     ],
-     "reason": "runtime code still queries a foreign table; fails closed under A3.1 grants; replaced by an owner op in the owning iteration",
-     "sql_sites": [
-      {
-       "site": "modules/ai/AiCore/src/Infrastructure/Billing/EloquentAiTaskCreditScan.php:26",
-       "table": "bil_credit_entries",
-       "offset": 918,
-       "sha256": "623df6c547cc4dbd3e561a17b46f83ae56357714a5b67eb3f991cd252cecb164"
-      },
-      {
-       "site": "modules/ai/AiCore/src/Infrastructure/Billing/EloquentAiTaskCreditScan.php:45",
-       "table": "bil_credit_entries",
-       "offset": 1668,
-       "sha256": "623df6c547cc4dbd3e561a17b46f83ae56357714a5b67eb3f991cd252cecb164"
-      }
-     ]
+     "kind": "removed",
+     "iteration": "C4.2",
+     "reason": "C4.2 retires legacy paid task consume/release and unused credit scan; new paid execution uses durable reservations only, legacy rows require operator review.",
+     "evidence": "Unused consumer scan removed; legacy audit uses entries_for with explicit school/account."
     },
     {
      "id": "data-5dcf08eca668ab4e",
@@ -87676,39 +87498,10 @@
      "consumer_service": "ai",
      "owner_service": "commerce",
      "previous": "unclassified",
-     "kind": "blocked",
-     "iteration": "C4.1",
-     "contract": [
-      "commerce.credit_gate.release",
-      "commerce.credit_gate.reserve",
-      "commerce.credit_ledger.consume",
-      "commerce.credit_ledger_query.entries_for",
-      "commerce.credit_reservations.release",
-      "commerce.credit_reservations.reserve",
-      "commerce.entitlements.check"
-     ],
-     "blocked_by": [
-      "residual_foreign_sql"
-     ],
-     "sites": [
-      "modules/ai/AiCore/src/Infrastructure/Billing/EloquentAiTaskCreditScan.php:24",
-      "modules/ai/AiCore/src/Infrastructure/Billing/EloquentAiTaskCreditScan.php:42"
-     ],
-     "reason": "runtime code still queries a foreign table; fails closed under A3.1 grants; replaced by an owner op in the owning iteration",
-     "sql_sites": [
-      {
-       "site": "modules/ai/AiCore/src/Infrastructure/Billing/EloquentAiTaskCreditScan.php:26",
-       "table": "bil_credit_entries",
-       "offset": 918,
-       "sha256": "623df6c547cc4dbd3e561a17b46f83ae56357714a5b67eb3f991cd252cecb164"
-      },
-      {
-       "site": "modules/ai/AiCore/src/Infrastructure/Billing/EloquentAiTaskCreditScan.php:45",
-       "table": "bil_credit_entries",
-       "offset": 1668,
-       "sha256": "623df6c547cc4dbd3e561a17b46f83ae56357714a5b67eb3f991cd252cecb164"
-      }
-     ]
+     "kind": "removed",
+     "iteration": "C4.2",
+     "reason": "C4.2 retires legacy paid task consume/release and unused credit scan; new paid execution uses durable reservations only, legacy rows require operator review.",
+     "evidence": "Unused consumer scan removed; legacy audit uses entries_for with explicit school/account."
     },
     {
      "id": "data-6a9023a6c04889e3",
@@ -91694,39 +91487,10 @@
      "consumer_service": "ai",
      "owner_service": "commerce",
      "previous": "unclassified",
-     "kind": "blocked",
-     "iteration": "C4.1",
-     "contract": [
-      "commerce.credit_gate.release",
-      "commerce.credit_gate.reserve",
-      "commerce.credit_ledger.consume",
-      "commerce.credit_ledger_query.entries_for",
-      "commerce.credit_reservations.release",
-      "commerce.credit_reservations.reserve",
-      "commerce.entitlements.check"
-     ],
-     "blocked_by": [
-      "residual_foreign_sql"
-     ],
-     "sites": [
-      "modules/ai/AiCore/src/Infrastructure/Billing/EloquentAiTaskCreditScan.php:24",
-      "modules/ai/AiCore/src/Infrastructure/Billing/EloquentAiTaskCreditScan.php:42"
-     ],
-     "reason": "runtime code still queries a foreign table; fails closed under A3.1 grants; replaced by an owner op in the owning iteration",
-     "sql_sites": [
-      {
-       "site": "modules/ai/AiCore/src/Infrastructure/Billing/EloquentAiTaskCreditScan.php:26",
-       "table": "bil_credit_entries",
-       "offset": 918,
-       "sha256": "623df6c547cc4dbd3e561a17b46f83ae56357714a5b67eb3f991cd252cecb164"
-      },
-      {
-       "site": "modules/ai/AiCore/src/Infrastructure/Billing/EloquentAiTaskCreditScan.php:45",
-       "table": "bil_credit_entries",
-       "offset": 1668,
-       "sha256": "623df6c547cc4dbd3e561a17b46f83ae56357714a5b67eb3f991cd252cecb164"
-      }
-     ]
+     "kind": "removed",
+     "iteration": "C4.2",
+     "reason": "C4.2 retires legacy paid task consume/release and unused credit scan; new paid execution uses durable reservations only, legacy rows require operator review.",
+     "evidence": "Unused consumer scan removed; legacy audit uses entries_for with explicit school/account."
     },
     {
      "id": "data-e8eb4b5d47a255ff",
@@ -92667,12 +92431,14 @@
       "reason": "Owner decision 2026-10-16: legacy discrepancies are read-only audit/operator work; automatic money recovery uses durable reserve/capture/release."
      },
      "ai.commerce.credit_gate.release": {
-      "contract": "commerce.credit_gate.release",
-      "iteration": "C4.2"
+      "kind": "removed",
+      "iteration": "C4.2",
+      "reason": "C4.2 retires legacy paid task consume/release and unused credit scan; new paid execution uses durable reservations only, legacy rows require operator review."
      },
      "ai.commerce.credit_gate.reserve": {
-      "contract": "commerce.credit_gate.reserve",
-      "iteration": "C4.2"
+      "kind": "removed",
+      "iteration": "C4.2",
+      "reason": "C4.2 retires legacy paid task consume/release and unused credit scan; new paid execution uses durable reservations only, legacy rows require operator review."
      },
      "ai.commerce.credit_ledger.adjustment": {
       "kind": "removed",
@@ -92685,8 +92451,9 @@
       "reason": "Unused copied consumer method: no AI production callsite. Existing durable reserve/capture/release remains the paid execution mechanism; consumed legacy repair methods remain separate."
      },
      "ai.commerce.credit_ledger.consume": {
-      "contract": "commerce.credit_ledger.consume",
-      "iteration": "C4.2"
+      "kind": "removed",
+      "iteration": "C4.2",
+      "reason": "C4.2 retires legacy paid task consume/release and unused credit scan; new paid execution uses durable reservations only, legacy rows require operator review."
      },
      "ai.commerce.credit_ledger.expiry": {
       "kind": "removed",
@@ -92748,12 +92515,14 @@
       "reason": "Unused copied consumer method: no AI production callsite. Existing durable reserve/capture/release remains the paid execution mechanism; consumed legacy repair methods remain separate."
      },
      "ai.commerce.credit_reservations.release": {
-      "contract": "commerce.credit_reservations.release",
-      "iteration": "C4.2"
+      "kind": "removed",
+      "iteration": "C4.2",
+      "reason": "C4.2 retires legacy paid task consume/release and unused credit scan; new paid execution uses durable reservations only, legacy rows require operator review."
      },
      "ai.commerce.credit_reservations.reserve": {
-      "contract": "commerce.credit_reservations.reserve",
-      "iteration": "C4.2"
+      "kind": "removed",
+      "iteration": "C4.2",
+      "reason": "C4.2 retires legacy paid task consume/release and unused credit scan; new paid execution uses durable reservations only, legacy rows require operator review."
      },
      "ai.commerce.entitlement_port.creditGrant": {
       "kind": "removed",
@@ -99347,6 +99116,18 @@
    "contract": "commerce.credit_ledger_query.entries_for",
    "evidence": "modules/ai/AiCore/tests/Feature/Reconciliation/CreditBijectionTest.php",
    "note": "Owner decision 2026-10-16: legacy discrepancies are read-only audit/operator work; automatic money recovery uses durable reserve/capture/release. Explicit school/account, all pages, native durable markers excluded; global schedule and write-guard exemption removed. Old task completion/release remain separate."
+  },
+  "legacy_paid_task_retirement": {
+   "disposition": "removed",
+   "operations": [
+    "ai.commerce.credit_gate.release",
+    "ai.commerce.credit_gate.reserve",
+    "ai.commerce.credit_ledger.consume",
+    "ai.commerce.credit_reservations.release",
+    "ai.commerce.credit_reservations.reserve"
+   ],
+   "note": "C4.2 retires legacy paid task consume/release and unused credit scan; new paid execution uses durable reservations only, legacy rows require operator review.",
+   "evidence": "modules/ai/AiCore/tests/Feature/Run/RunIntentTest.php"
   }
  }
 }

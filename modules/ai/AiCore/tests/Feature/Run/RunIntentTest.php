@@ -19,6 +19,7 @@ use AiCore\Contracts\AgentTaskReader;
 use AiCore\Contracts\LlmPort;
 use AiCore\Contracts\LlmResult;
 use AiCore\Domain\Enums\AgentCode;
+use AiCore\Domain\Enums\AiTaskStatus;
 use AiCore\Domain\Models\AiAgent;
 use AiCore\Domain\Models\AiRunExecution;
 use AiCore\Domain\Models\AiRunIntent;
@@ -125,6 +126,58 @@ function runIntentStart(ReservationAnswer ...$answers): object
 
     return $commerce;
 }
+
+it('refuses new paid tasks that bypass durable admission', function (): void {
+    seedAiTaskLifecycle();
+    $school = aiLifecycleSchool();
+    runIntentIn($school->id, function (): void {
+        expect(fn () => app(AiTaskRunWriter::class)->create(payload: ['credits_cost' => '1.0000', 'credit_account_id' => (string) Str::uuid7()], actorId: null))
+            ->toThrow(LogicException::class, 'durable Commerce reservation')
+            ->and(AiTask::query()->count())->toBe(0);
+    });
+});
+
+it('retains legacy task state and slot on every automatic terminal money edge', function (): void {
+    seedAiTaskLifecycle();
+    $school = aiLifecycleSchool();
+    $task = aiCreateTask(schoolId: $school->id, attributes: [
+        'status' => AiTaskStatus::Running, 'credits_cost' => '1.0000', 'credit_account_id' => (string) Str::uuid7(),
+    ]);
+    runIntentIn($school->id, function () use ($task): void {
+        DB::table('ai_task_slots')->insert(['task_id' => $task->id, 'agent_code' => $task->agent_code,
+            'credit_account_id' => $task->credit_account_id, 'estimate' => '1.0000', 'started_at' => now()]);
+        $before = AiTask::query()->findOrFail($task->id)->getRawOriginal();
+        foreach (['task.complete', 'task.fail', 'task.timeout', 'task.cancel', 'task.reject'] as $edge) {
+            expect(fn () => app(AiTaskRunWriter::class)->transitionAction(edge: $edge, snapshot: $before, payload: []))
+                ->toThrow(LogicException::class, 'operator review');
+        }
+        expect(AiTask::query()->findOrFail($task->id)->getRawOriginal())->toBe($before)
+            ->and(DB::table('ai_task_slots')->where('task_id', $task->id)->count())->toBe(1);
+    });
+});
+
+it('refuses provider IO for a queued paid execution without a matching reserved intent', function (bool $legacy): void {
+    $commerce = runIntentStart();
+    $school = aiLifecycleSchool();
+    $llm = Mockery::mock(LlmPort::class);
+    $llm->shouldNotReceive('complete');
+    app()->instance(LlmPort::class, $llm);
+    $task = aiCreateTask(schoolId: $school->id, attributes: [
+        'status' => AiTaskStatus::Queued, 'credits_cost' => '1.0000',
+        'credit_account_id' => $legacy ? (string) Str::uuid7() : null,
+        'reservation_id' => $legacy ? null : (string) Str::uuid7(),
+    ]);
+    runIntentIn($school->id, function () use ($school, $task, $commerce): void {
+        $execution = AiRunExecution::query()->create(['school_id' => $school->id, 'task_id' => $task->id,
+            'agent_code' => $task->agent_code, 'prompt' => 'never send', 'state' => AiRunExecution::QUEUED]);
+        app(ExecuteRunExecution::class)->execute(schoolId: $school->id, executionId: $execution->id);
+        app(ExecuteRunExecution::class)->execute(schoolId: $school->id, executionId: $execution->id);
+        $saved = AiRunExecution::query()->where('ai_run_executions.school_id', $school->id)->findOrFail($execution->id);
+        expect($saved->state)->toBe(AiRunExecution::UNCERTAIN)->and($saved->reason)->toBe('payment_not_reserved_operator_needed')
+            ->and($saved->result)->toBeNull()->and($commerce->calls)->toBe([])->and($commerce->settlements)->toBe([])
+            ->and(AiTask::query()->findOrFail($task->id)->status)->toBe(AiTaskStatus::Queued);
+    });
+})->with(['legacy account' => true, 'dangling reservation' => false]);
 
 it('commits the intent before commerce is asked, with a fresh operation id and pending state', function (): void {
     $school = SchoolRef::create();

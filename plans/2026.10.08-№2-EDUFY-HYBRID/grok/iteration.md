@@ -65,3 +65,5 @@ preflight subprocesses stop on nonzero status. Service gate g0756302439124 PASS,
 Pending:C4.2=31(ai17/root7/commerce6/school1), no closing/full or review.
 
 Implementation f7fe410894591e1d9192c7c673ec3843f7d2dbb1; mirror push and remote SHA verified.
+
+Next unit: legacy paid completion/release retired. New writer admission refuses old account-only tasks; terminal legacy edges retain task/slot for operator. Worker retains missing/mismatched reserve before LLM. RunIntent53/53 (four new cases), preflightcreate3/transition16/worker36 methods, no OFF owner flags. First run50passed/3errors(missing enum import), import fixed and scoped53/53. Gate g0803382474728 PASS: AI6/6,unit12,application/integration300/300,0failed/errors/skipped,17deferred; DB skipped. No pending migration or closing claimed.

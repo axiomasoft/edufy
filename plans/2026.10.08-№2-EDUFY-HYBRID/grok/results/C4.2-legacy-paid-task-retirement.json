@@ -1,0 +1,31 @@
+{
+  "unit": "C4.2 legacy_paid_task_retirement",
+  "status": "implemented",
+  "gate": {
+    "run": "g0803382474728",
+    "exit": 0,
+    "scope": [
+      "ai"
+    ],
+    "suites": 6
+  },
+  "tests": {
+    "source": "storage/hybrid/local/la0524f0ca8/AiCore.json",
+    "file": "RunIntentTest.php",
+    "passed": 53,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "assertions": 398,
+    "new_cases": 4,
+    "application": 300,
+    "integration": 300
+  },
+  "pending_C4_2": 31,
+  "closing_full_gate": "not_run",
+  "disposition": "No direct legacy consume/release or unused foreign credit scan. New paid writer admission/worker require durable reserve. Legacy terminal transitions retain task and slot for operator.",
+  "failures": [
+    "First scoped run50passed/3errors: missing AiTaskStatus import in added tests; imported explicitly; scoped retry53/53."
+  ],
+  "external_acceptance": "not_claimed"
+}

@@ -1,4 +1,4 @@
-# Продолжение C4.2 — legacy credit audit/operator, 2026-10-16
+# Продолжение C4.2 — legacy credit retirement, 2026-10-16
 
 C4.2 in_progress, next_iteration=C4.2. Выполнена первая единица продолжения (`f7fe410894591e1d9192c7c673ec3843f7d2dbb1`):
 legacy credit reconciliation теперь read-only audit/operator для явных школы/счёта.
@@ -11,8 +11,12 @@ Probe CreditBijection8/8, AI integration296/296,1225assertions,0failed/errors/sk
 DB skipped(no schema changes),contracts221/47,static27/0failed/errors.
 Pending:C4.2=31(ai17/root7/commerce6/school1). Closing full не запускался.
 
-Далее: отдельный retirement legacy completion/release/unused money ports;
-затем SweepStaleRuns safety и оставшиеся native migration batches. Notifications
+Вторая единица: completion/release и unused gate/foreign scan удалены.
+New paid admission/worker требуют durable reserve; legacy task/slot остаются оператору.
+Gate g0803382474728 PASS,AI6/6,unit12,application/integration300/300,17deferred.
+RunIntent53/53,398assertions (четыре новых случая).
+
+Далее: SweepStaleRuns safety и оставшиеся native migration batches. Notifications
 owner receipt и owner-deferred principal остаются открыты. Внешние providers,
 SocKit, mirror CI, C6.2 review и волна D не объявлены выполненными.
 

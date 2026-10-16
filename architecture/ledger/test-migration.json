@@ -16357,10 +16357,10 @@
         "kind": "test",
         "service": "ai",
         "status": "moved",
-        "note": "C4.2 U7a: 11 persistence-boundary cases (rollback versus lost commit acknowledgment), stable payment keys, no LLM replay, atomic output/metering and terminal retry-marker recovery",
+        "note": "C4.2 U7a: 11 persistence-boundary cases (rollback versus lost commit acknowledgment), stable payment keys, no LLM replay, atomic output/metering and terminal retry-marker recovery; legacy payment boundary: four additional actual cases retain operator work and refuse provider IO without durable reserve",
         "result": {
           "integration": {
-            "passed": 49,
+            "passed": 53,
             "failed": 0,
             "errors": 0,
             "skipped": 0

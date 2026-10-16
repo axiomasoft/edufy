@@ -48,12 +48,7 @@
   },
   "consumes": {
     "http": [
-      "commerce.credit_gate.release",
-      "commerce.credit_gate.reserve",
-      "commerce.credit_ledger.consume",
       "commerce.credit_ledger_query.entries_for",
-      "commerce.credit_reservations.release",
-      "commerce.credit_reservations.reserve",
       "commerce.entitlements.check",
       "commerce.reservations.capture",
       "commerce.reservations.release",
