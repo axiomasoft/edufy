@@ -144,7 +144,8 @@ final readonly class MinistryVettingProcessHandler implements MinistryVettingPro
         };
 
         return $this->machines()->fire(edge: 'gov_vetting.'.$verb, subjectType: 'gov_vetting', subjectId: $verificationId,
-            payload: [...$result, '_incomplete' => ! in_array($verdict, ['allow', 'hold', 'reject'], true), '_expected_request_id' => $generation]);
+            payload: [...$result, '_incomplete' => ! in_array($verdict, ['allow', 'hold', 'reject'], true),
+                '_expected_request_id' => $generation, '_expected_basis_revision' => $verification->basis_revision]);
     }
 
     /**
@@ -220,7 +221,8 @@ final readonly class MinistryVettingProcessHandler implements MinistryVettingPro
                 $updates['request_id'] = $payload['request_id'] ?? $subject['request_id'];
             }
         } elseif ($verb === 'resubmit') {
-            $updates = [...$this->basis($payload), 'submitted_at' => now(), 'request_id' => null, 'case_id' => null,
+            $updates = [...$this->basis($payload), 'basis_revision' => $subject['basis_revision'] + 1,
+                'submitted_at' => now(), 'request_id' => null, 'case_id' => null,
                 'prescreen_completed' => false, 'basis_verified_at' => null, 'basis_verified_offline' => false, 'reviewed_by' => null, 'review_notes' => null];
         } else {
             $updates = ['review_notes' => $payload['review_notes'] ?? null];

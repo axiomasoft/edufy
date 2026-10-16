@@ -21,6 +21,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $status
  * @property string $basis_kind
  * @property string $basis_reference
+ * @property int $basis_revision
  * @property string|null $basis_file_id
  * @property string|null $position
  * @property string|null $request_id
@@ -45,7 +46,7 @@ final class MinistryStaffVerification extends Model
 
     protected function casts(): array
     {
-        return ['requested_until' => 'immutable_date:Y-m-d', 'resolved_at' => 'immutable_datetime',
+        return ['basis_revision' => 'integer', 'requested_until' => 'immutable_date:Y-m-d', 'resolved_at' => 'immutable_datetime',
             'submitted_at' => 'immutable_datetime', 'prescreen_started_at' => 'immutable_datetime',
             'prescreen_completed' => 'boolean', 'basis_verified_offline' => 'boolean',
             'basis_verified_at' => 'immutable_datetime'];

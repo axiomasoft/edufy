@@ -6,6 +6,7 @@ namespace Government\Tests\Feature\Vetting;
 
 use Closure;
 use Composer\Autoload\ClassLoader;
+use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Runtime\CapabilityUnavailable;
@@ -26,6 +27,8 @@ use Government\Domain\Models\Ministry;
 use Government\Domain\Models\MinistryStaff;
 use Government\Domain\Models\MinistryStaffVerification;
 use Government\Infrastructure\Clients\Moderation\HttpPrescreenPort;
+use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\DB;
 use LogicException;
 use RuntimeException;
 
@@ -111,7 +114,7 @@ final class VettingOwnerTest extends ServiceTestCase
             $this->app->instance(PrescreenPort::class, new HttpPrescreenPort(new WireClient($catalog, $double->endpoint()),
                 fn (string $purpose): CallContext => new CallContext(CallContext::uuid(), CallContext::uuid(),
                     ['type' => 'platform', 'owner' => 'moderation', 'id' => null, 'purpose' => $purpose])));
-            $this->platform(function () use ($candidate, $reviewer, $basis, $requestId, $caseId): void {
+            $this->platform(function () use ($candidate, $reviewer, $basis, $requestId, $caseId, $double): void {
                 $id = $this->process()->submit($basis, $candidate);
                 $this->assertSame('prescreen_hold', $this->process()->startPrescreen($id));
                 $stored = MinistryStaffVerification::query()->findOrFail($id);
@@ -130,6 +133,20 @@ final class VettingOwnerTest extends ServiceTestCase
                 $this->assertSame('in_review', $this->process()->applyModerationResolution($id, $resolution));
                 $this->assertTrue(MinistryStaffVerification::query()->findOrFail($id)->prescreen_completed);
                 $this->assertSame(0, MinistryStaff::query()->count());
+                $this->process()->fire('gov_vetting.request_changes', $id, [], $reviewer);
+                $this->process()->fire('gov_vetting.resubmit', $id, [...$basis, 'basis_reference' => 'Changed order'], $candidate);
+                $nextRequest = CallContext::uuid();
+                $nextCase = CallContext::uuid();
+                $double->plan(['moderation.prescreen.request' => ['scenario' => 'success', 'data' => ['result' => [
+                    'prescreen_id' => $nextRequest, 'verdict' => 'held', 'status' => 'active', 'complete' => false, 'current' => true,
+                    'object_revision' => 1, 'policy_version' => 1, 'revision' => 1, 'held_id' => $nextCase, 'reasons' => [],
+                ]]]]);
+                $this->assertSame('prescreen_hold', $this->process()->startPrescreen($id));
+                $this->assertSame(1, MinistryStaffVerification::query()->findOrFail($id)->basis_revision);
+                $this->assertSame($nextRequest, MinistryStaffVerification::query()->findOrFail($id)->request_id);
+                $this->assertDenied(fn () => $this->process()->applyModerationResolution($id, $resolution));
+                $this->assertSame('in_review', $this->process()->applyModerationResolution($id,
+                    ['verdict' => 'allow', 'request_id' => $nextRequest, 'case_id' => $nextCase]));
                 $this->assertSame('approved', $this->process()->fire('gov_vetting.approve', $id, $approval, $reviewer));
                 $this->assertSame(1, MinistryStaff::query()->where('user_id', $candidate)->where('is_active', true)->count());
             });
@@ -154,6 +171,83 @@ final class VettingOwnerTest extends ServiceTestCase
             $this->assertDenied(fn () => $this->process()->fire(edge: 'gov_vetting.approve', verificationId: $id,
                 payload: ['basis_verified' => true, 'basis_verified_offline' => true], actorId: $reviewer));
             $this->assertSame(0, MinistryStaff::query()->count());
+        });
+    }
+
+    public function test_resubmission_versions_the_snapshot_and_rejects_a_late_result_even_with_the_current_request_id(): void
+    {
+        [$candidate, $reviewer, $basis] = $this->world();
+        $seen = [];
+        $this->prescreen = function (array $v) use (&$seen): array {
+            $seen[] = $v;
+
+            return ['verdict' => 'allow', 'request_id' => $v['request_id']];
+        };
+        $this->platform(function () use ($candidate, $reviewer, $basis, &$seen): void {
+            $id = $this->process()->submit([...$basis, 'basis_revision' => 500], $candidate);
+            $this->assertSame('in_review', $this->process()->startPrescreen($id));
+            $this->assertSame(0, $seen[0]['basis_revision']);
+            $this->process()->fire('gov_vetting.request_changes', $id, [], $reviewer);
+            $changed = [...$basis, 'basis_reference' => 'Order 13 of 2026-09-26', 'basis_revision' => 0];
+            $this->process()->fire('gov_vetting.resubmit', $id, $changed, $candidate);
+            $stored = MinistryStaffVerification::query()->findOrFail($id);
+            $this->assertSame(1, $stored->basis_revision);
+            $this->assertNull($stored->request_id);
+            $this->assertNull($stored->case_id);
+            $this->assertFalse($stored->prescreen_completed);
+            $this->prescreen = function (array $v) use (&$seen, $id): array {
+                $seen[] = $v;
+                $this->assertDenied(fn () => app(StateMachinePort::class)->fire(
+                    edge: 'gov_vetting.prescreen_allow', subjectType: 'gov_vetting', subjectId: $id,
+                    payload: ['verdict' => 'allow', '_expected_request_id' => $v['request_id'], '_expected_basis_revision' => 0]));
+                $this->assertSame('prescreen', MinistryStaffVerification::query()->findOrFail($id)->status);
+
+                return ['verdict' => 'hold', 'request_id' => $v['request_id'], 'case_id' => 'revision-one-case'];
+            };
+            $this->assertSame('prescreen_hold', $this->process()->startPrescreen($id));
+            $this->assertSame(1, $seen[1]['basis_revision']);
+            $this->assertSame($changed['basis_reference'], $seen[1]['content']['text']);
+            $this->assertNotSame($seen[0]['request_id'], $seen[1]['request_id']);
+            $this->assertDenied(fn () => $this->process()->applyModerationResolution($id,
+                ['verdict' => 'allow', 'request_id' => $seen[0]['request_id'], 'case_id' => 'revision-one-case']));
+            $this->assertFalse(MinistryStaffVerification::query()->findOrFail($id)->prescreen_completed);
+            $this->assertSame(0, MinistryStaff::query()->count());
+        });
+    }
+
+    public function test_basis_revision_is_atomic_and_used_revisions_refuse_destructive_downgrade(): void
+    {
+        [$candidate, $reviewer, $basis] = $this->world();
+        $this->prescreen = fn (array $v): array => ['verdict' => 'allow', 'request_id' => $v['request_id']];
+        $this->platform(function () use ($candidate, $reviewer, $basis): void {
+            $id = $this->process()->submit($basis, $candidate);
+            $this->assertSame('government_runtime', DB::selectOne('SELECT session_user AS login')->login);
+            $this->assertDenied(fn () => MinistryStaffVerification::query()->findOrFail($id)->update(['basis_reference' => 'Unversioned change']));
+            $this->assertDenied(fn () => MinistryStaffVerification::query()->findOrFail($id)->update(['basis_revision' => 1]));
+            $this->process()->startPrescreen($id);
+            $this->process()->fire('gov_vetting.request_changes', $id, [], $reviewer);
+            $files = $this->createMock(ReplaceAttachments::class);
+            $files->method('replace')->willThrowException(new RuntimeException('fixture Files failure'));
+            $this->app->instance(ReplaceAttachments::class, $files);
+            $changed = [...$basis, 'basis_reference' => 'Replacement order'];
+            $this->assertDenied(fn () => $this->process()->fire('gov_vetting.resubmit', $id, $changed, $candidate));
+            $stored = MinistryStaffVerification::query()->findOrFail($id);
+            $this->assertSame(0, $stored->basis_revision);
+            $this->assertSame($basis['basis_reference'], $stored->basis_reference);
+            $this->assertSame('changes_requested', $stored->status);
+            $this->app->instance(ReplaceAttachments::class, $this->createMock(ReplaceAttachments::class));
+            $this->process()->fire('gov_vetting.resubmit', $id, $changed, $candidate);
+            $this->assertSame(1, MinistryStaffVerification::query()->findOrFail($id)->basis_revision);
+            $migration = require dirname(__DIR__, 3).'/database/migrations/2026_10_16_200000_version_vetting_basis.php';
+            // Keep the runtime connection fixed (A01); only the downgrade DDL uses the separate fixture administrator.
+            DB::setDefaultConnection('fixture_admin');
+            try {
+                $this->expectException(QueryException::class);
+                $migration->down();
+            } finally {
+                DB::setDefaultConnection('pgsql');
+                $this->assertSame(1, MinistryStaffVerification::query()->findOrFail($id)->basis_revision);
+            }
         });
     }
 

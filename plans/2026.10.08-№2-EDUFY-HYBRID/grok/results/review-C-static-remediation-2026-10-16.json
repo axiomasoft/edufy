@@ -34,7 +34,7 @@
     },
     "F08": {
       "status": "partial",
-      "evidence_or_remaining": "F08a verified: current active held verdicts retain valid prescreen/case UUIDs despite complete=false; persisted hold never grants approval, mismatched case/request resolutions are rejected. Documentary basis revision/hash on resubmit, real resolution delivery/current owner checks, Files prepare/K2 and owner authorization remain separate; full F08 is not closed."
+      "evidence_or_remaining": "F08a/F08b verified within their bounded component scope: current active held verdicts retain valid request/case UUIDs; Government persists a monotonic basis_revision, increments it atomically on resubmit, transmits it with the unchanged deterministic snapshot/hash format, rejects another response revision and fences local result application by generation plus basis revision. Real resolution delivery/current owner observation, Files actor/object authority and prepare/K2 remain separate; full F08 is not closed."
     },
     "F09": {
       "status": "open",
@@ -437,6 +437,21 @@
       "run": "l70f1ec768f",
       "cause": "New component test tried resolving ContractCatalog from the application container, but contractsDir has no binding.",
       "repair": "Construct the test catalog from repository contracts as the existing consumer test does; repeat VettingOwnerTest passed5/44 (lf4707979b8). No production binding changed."
+    },
+    {
+      "run": "la6f6153e10",
+      "cause": "New migration used CREATE FUNCTION; migrate:fresh drops tables but retains trigger functions, so the repeated installation hit duplicate function.",
+      "repair": "Use CREATE OR REPLACE FUNCTION, matching existing Government migrations; VettingOwnerTest passed7/71 (l561fac0ddb), then final extended HTTP revision probe passed7/76 (l50a1622873)."
+    },
+    {
+      "run": "g192835913295",
+      "cause": "All15 isolation/suites passed, but DB68/70 failed C2 and clean-after-negatives C6/C7 because gov_verification_version_basis was absent from data-ownership.json (V1 unclassified function).",
+      "repair": "Register Government-owned function/trigger and regenerate its app catalog; saved-catalog verify passed. Standalone DB70 (f08bdb) passed before final normal gate g194003979788 passed all15/isolation15/DB70."
+    },
+    {
+      "run": "storage/hybrid/review-c-f08b-db.log",
+      "cause": "Standalone DB probe set TEST_RUN_ID in Compose interpolation only for run, after up had created the network without it; Compose refused replacing a network with active endpoints. No database checks ran in this attempt.",
+      "repair": "Pass TEST_RUN_ID only as the container environment, keeping Compose labels consistent with up. Corrected standalone db2 log passed70/70; task project cleaned up."
     }
   ],
   "additional_followup_outside_review": [
@@ -454,7 +469,7 @@
     }
   ],
   "scope_instruction": "Owner 2026-10-16: stay within the review; record any independent additional findings for a new session.",
-  "next_unit": "New session only: F08b documentary basis revision/hash for Government prescreen resubmit; bounded unit, then checks, commit/push and stop. Files prepare/K2 and F12 remain separate.",
+  "next_unit": "New session only: F08c1 Government vetting Files actor/object authority. First verify the frozen actor/object protocol; implement one bounded compatible step, or record the exact missing contract instead of substituting service authority. Prepare/K2, resolution delivery and full F12 remain separate.",
   "followups": {
     "F04": {
       "base": "141b30c9f05a1a07a7b1e9d3f2215146f1d7eece",
@@ -730,9 +745,85 @@
         "Documentary basis revision/hash and Files prepare/K2 remain F08; owner IO under FSM locks remains F12.",
         "F08 remains partial, six of eighteen findings fully verified; C4.2 pending19, C6.2/D unchanged."
       ]
+    },
+    "F08b_basis_revision": {
+      "base": "0f7a55383eabba29807f8bb23445e4596916bbaf",
+      "baseline_mirror_sha_verified": true,
+      "implementation": "Government owns integer basis_revision (existing rows/default zero). Resubmit increments it in the same FSM transaction as the basis update and resets prescreen custody/completion. SQL trigger refuses unversioned basis edits and revision jumps/out-of-state edits. Adapter transmits the owner revision, requires an exact response revision, and preserves the former snapshot serialization/SHA-256 for revision-zero compatibility. Local application also checks basis revision under the existing FSM lock. Payload-supplied revision is ignored.",
+      "preflight": {
+        "owners": [
+          "government"
+        ],
+        "fixture_companion": "identity canonical accounts under identity_runtime",
+        "dependencies": "Existing Laravel/Wire only; no PHP dependency, public wire contract, capability or fixture grouping changed. Government/Identity role/password/restore helpers checked; A01/A02 untouched. Migration DDL in the downgrade probe uses separate fixture_admin, without reconnecting the runtime."
+      },
+      "adapter_contract": {
+        "run": "storage/hybrid/review-c-f08b-unit.json",
+        "passed": 22,
+        "assertions": 23,
+        "failed": 0
+      },
+      "vetting_component": {
+        "run": "storage/hybrid/local/l50a1622873/Government.json",
+        "passed": 7,
+        "assertions": 76,
+        "failed": 0,
+        "coverage": [
+          "HTTP contract-double hold -> changed basis resubmit -> revision-one hold; old resolution rejected; separate current resolution/reviewer approval",
+          "owner ignores forged caller revision; durable revision and prescreen reset",
+          "late result with current request ID but old basis revision rejected",
+          "actual government_runtime cannot edit the basis without revision or advance it outside resubmit",
+          "failed Files replacement rolls back both basis and revision; retry commits revision one",
+          "used revision refuses destructive migration downgrade; unchanged runtime connection preserved"
+        ]
+      },
+      "pre_gate_static": {
+        "workspace": "PASS",
+        "contracts": "PASS",
+        "ledger": "PASS",
+        "pint": "PASS",
+        "isolation": "storage/hybrid/review-c-f08b-isolation/government.json",
+        "phpstan_errors": 0,
+        "cda_exit": 0,
+        "manifests": "Owning function/trigger registered; regenerated only apps/government/bootstrap/catalog/data-ownership.json. workspace manifest --check passed."
+      },
+      "db_repair_probe": {
+        "run": "storage/hybrid/review-c-f08b-db2.log",
+        "test_run_id": "f08bdb",
+        "passed": 70,
+        "failed": 0
+      },
+      "gate": {
+        "run": "g194003979788",
+        "exit": 0,
+        "command": "bash tools/bin/gate HEAD --suites",
+        "services": 15,
+        "isolation_passed": 15,
+        "totals": {
+          "suites": 114,
+          "passed": 100,
+          "no_tests": 10,
+          "skeleton": 4,
+          "failed": 0
+        },
+        "government_suites": {
+          "suites": 8,
+          "passed": 8,
+          "failed": 0
+        },
+        "db_passed": 70,
+        "db_failed": 0
+      },
+      "limits": [
+        "HTTP Moderation and Identity/Files/settings are explicit component doubles; no complete real-owner Government+Moderation+Files+Identity acceptance claimed.",
+        "No new human-resolution delivery or current Moderation observation at approval. Existing case/request matching remains; F08c work is separate.",
+        "Existing Files IO inside FSM actions remains F12. No grants, FSM policies or assertions were weakened.",
+        "A failed gate was repaired at the ownership registry; standalone DB70 passed before the normal final gate was rerun. Source remained frozen throughout each run.",
+        "Only six of eighteen findings are fully verified; F08 remains partial, C4.2 pending19, C6.2/D unchanged."
+      ]
     }
   },
   "first_unit_implementation": "141b30c9f05a1a07a7b1e9d3f2215146f1d7eece",
   "first_unit_mirror_sha_verified": true,
-  "session_stop_instruction": "F08a only completed; commit/push then stop. Continue only in a new session by grok/CONTINUE.md."
+  "session_stop_instruction": "F08b completed; commit/push then stop. Next bounded unit only by grok/CONTINUE.md."
 }

@@ -59,3 +59,10 @@ a finished local generation never upgrades partial source history to complete.
 The new provenance column refuses destructive downgrade once used. Government
 worker fencing/pointers, real vetting boundaries and resumable Files export
 remain open F08/F09/F11; this repair does not certify those protocols.
+
+Vetting basis has an owner-local `basis_revision` (legacy/default zero). Each
+resubmission advances it atomically with the documentary basis and resets the
+prescreen. SQL rejects unversioned basis edits. Moderation receives that revision
+with the existing snapshot/hash format; the adapter and local FSM reject results
+for a different revision. A used revision refuses destructive schema downgrade.
+Human-resolution delivery and Files actor/object prepare/K2 remain separate F08 work.

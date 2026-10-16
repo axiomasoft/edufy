@@ -32,12 +32,16 @@ final readonly class HttpPrescreenPort implements PrescreenPort
         if (! is_string($id)) {
             throw $this->unavailable('contract_violation:missing_subject');
         }
+        $revision = $verification['basis_revision'] ?? null;
+        if (! is_int($revision) || $revision < 0) {
+            throw $this->unavailable('contract_violation:missing_basis_revision');
+        }
         $body = json_encode(['content' => $verification['content'] ?? null, 'media' => $verification['media'] ?? []], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
         $result = $this->client->call(self::OPERATION, [
             'owner' => 'government',
             'object_type' => 'ministry_staff_verification',
             'object_id' => $id,
-            'object_revision' => 0,
+            'object_revision' => $revision,
             'content_hash' => hash('sha256', $body),
             'snapshot' => ['body' => $body],
             'age_band' => 'adult',
@@ -53,6 +57,7 @@ final readonly class HttpPrescreenPort implements PrescreenPort
         if ($verdict === null || ! is_string($data['prescreen_id'] ?? null) || ! Str::isUuid($data['prescreen_id'])
             || ($verdict !== 'hold' && ($data['complete'] ?? false) !== true)
             || ($data['current'] ?? false) !== true || ($data['status'] ?? null) !== 'active'
+            || ($data['object_revision'] ?? null) !== $revision
             || ($verdict === 'hold' && (! is_string($data['held_id'] ?? null) || ! Str::isUuid($data['held_id'])))) {
             throw $this->unavailable('incomplete_or_stale_verdict');
         }

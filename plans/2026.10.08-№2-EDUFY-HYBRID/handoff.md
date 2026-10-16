@@ -1,3 +1,41 @@
+# Static review C — F08b Government basis revision, 2026-10-16
+
+Gate g194003979788 PASS: all15/isolation15/DB70; suites114 total,
+100passed/10no-tests/4skeleton/0failed. Government8/8 suites green.
+Scoped adapter22/23assertions (storage/hybrid/review-c-f08b-unit.json),
+vetting7/76 (l50a1622873). Component proofs are not counted twice as new business
+coverage when repeated in application/integration. Baseline0f7a5538 matched mirror.
+
+Government persists basis_revision, default0 for existing requests. Resubmit
+increments it atomically with the basis and clears prior request/case/completion.
+A SQL trigger refuses unversioned basis edits and revision jumps outside resubmit.
+The adapter sends this revision with the former deterministic snapshot/hash format,
+rejects another response revision, and the local FSM checks generation plus basis
+revision before applying a result. Caller-supplied basis_revision is ignored.
+HTTP contract-double hold -> changed resubmit -> revision1 hold passed, as did old
+resolution denial, local late-result fencing, Files-failure rollback and used-revision
+downgrade refusal. Empty schema reset/re-migration passed in DB70 too.
+
+First gate g192835913295: all suites green, DB68/70 because the new trigger function
+was not registered (V1). Registered the owning function/trigger and regenerated the
+Government app catalog. Saved-catalog verification and standalone DB70 (f08bdb)
+passed before the final normal gate. Initial migrate:fresh duplicate-function fixture
+failure fixed with CREATE OR REPLACE, following existing migrations. All failures,
+including a Compose-label refusal before a standalone probe, are in result.
+
+F08 remains partial: real current Moderation observation/resolution delivery and
+Files actor/object prepare/K2 are separate. Identity/Files/settings and Moderation
+HTTP responses in these tests are explicit doubles; no full real-owner vetting
+acceptance claimed. Existing Files IO under FSM locks remains F12. Report still
+6verified/6partial/5open/1blocked; C4.2 pending19, C6.2/D unchanged.
+
+Next session ONLY F08c1 vetting Files actor/object authority: verify the exact frozen
+protocol first, then one compatible bounded step or a concrete missing-contract
+record. No automatic expansion into prepare/K2 or full F12. A01/A02 deferred;
+original Chatom deletion and untracked source review preserved. Commit/push and STOP.
+
+---
+
 # Static review C — F08a Government human hold, 2026-10-16
 
 Gate g191215835862 PASS: all15/isolation15; suites114 total,

@@ -26057,6 +26057,36 @@
       "status": "implemented_C4.2",
       "parent_object": "table:ai_sessions",
       "function_object": "function:guard_ai_session_closure"
+    },
+    {
+      "id": "function:gov_verification_version_basis",
+      "name": "gov_verification_version_basis",
+      "kind": "function",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "creator": {
+        "path": "modules/government/Government/database/migrations/2026_10_16_200000_version_vetting_basis.php",
+        "target_role": "government_migrator"
+      },
+      "ownership_basis": "C4.2 owner-local documentary basis revision guard; no cross-owner SQL capability",
+      "status": "implemented_C4.2"
+    },
+    {
+      "id": "trigger:idt_ministry_staff_verifications.gov_verification_revision",
+      "name": "idt_ministry_staff_verifications.gov_verification_revision",
+      "kind": "trigger",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "creator": {
+        "path": "modules/government/Government/database/migrations/2026_10_16_200000_version_vetting_basis.php",
+        "target_role": "government_migrator"
+      },
+      "ownership_basis": "C4.2 owner-local documentary basis revision guard; no cross-owner SQL capability",
+      "status": "implemented_C4.2",
+      "parent_object": "table:idt_ministry_staff_verifications",
+      "function_object": "function:gov_verification_version_basis"
     }
   ],
   "migrations": [

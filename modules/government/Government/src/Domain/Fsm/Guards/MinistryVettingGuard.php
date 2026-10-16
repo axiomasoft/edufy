@@ -73,7 +73,8 @@ final readonly class MinistryVettingGuard
      */
     public function generation(array $subject, array $payload): bool
     {
-        return is_string($subject['request_id'] ?? null) && $subject['request_id'] === ($payload['_expected_request_id'] ?? null);
+        return is_string($subject['request_id'] ?? null) && $subject['request_id'] === ($payload['_expected_request_id'] ?? null)
+            && $subject['basis_revision'] === ($payload['_expected_basis_revision'] ?? null);
     }
 
     /**
