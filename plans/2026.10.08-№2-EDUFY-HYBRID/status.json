@@ -613,8 +613,8 @@
       "F16",
       "F18"
     ],
-    "last_gate": "g2059191237032",
-    "last_gate_exit": 0,
+    "last_gate": "g0232202427057",
+    "last_gate_exit": 1,
     "verified_findings": [
       "F01",
       "F13",
@@ -650,14 +650,8 @@
     ],
     "execution_started": true,
     "execution_worktree": "/tmp/edufy-orch-execution",
-    "current_run": "g0232202427057",
-    "last_result": "orch/results/R01.json"
+    "current_run": null,
+    "last_result": "orch/results/G01-gate.json"
   },
-  "current_run": {
-    "kind": "group_gate",
-    "group": "G01",
-    "run_id": "g0232202427057",
-    "candidate_sha": "d0d3b1421d5ea2495249f7288f84c6b3696d6578",
-    "execution_directory": "/tmp/edufy-orch-execution"
-  }
+  "current_run": null
 }

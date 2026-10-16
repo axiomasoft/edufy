@@ -17,6 +17,9 @@
   "correction": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/R01--fix.json",
   "limits": "GREEN covers confirmed F3 correction and previous adjudication; round1 group available-scope audit + round2 changed closure together are retained. Original group acceptance OPEN Q01/Q03/Q04/Q05. Q06 product-policy uncertain. Warmed 3 SQL queries, plus bounded first-use catalog metadata; memory/rows grow, no compaction. Nine deferred files not passes. No new tests by reviewer, recorded actual evidence assessed.",
   "original_acceptance": "blocked",
-  "group_gate": "pending",
+  "group_gate": {
+    "status": "RED",
+    "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/G01-gate.json"
+  },
   "push": "not_done"
 }

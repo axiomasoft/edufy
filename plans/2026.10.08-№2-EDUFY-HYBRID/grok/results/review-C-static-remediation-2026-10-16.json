@@ -995,7 +995,11 @@
       "verdict": "GREEN",
       "report": "orch/results/R01.json",
       "original_acceptance": "not_granted",
-      "gate": "g0232202427057 in_progress"
+      "gate": {
+        "run_id": "g0232202427057",
+        "exit": 1,
+        "report": "orch/results/G01-gate.json"
+      }
     }
   }
 }

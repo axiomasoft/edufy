@@ -1,3 +1,22 @@
+# SwissKnifeMan orch — G01 ordinary gate RED; independent G02 next
+
+R01 available-code review GREEN, 2reviews/1correction cap retained. Actual ordinary
+g0232202427057 from realeb4bf126 base on d0d3b142 candidate exit1 suites-academy.
+All statics/contracts/ledger/Pint/Deptrac/29archrules/negatives/15isolation/CDA pass.
+Academy boot/component/container/unit pass; application+integration each76pass,
+2errors490assertions (same2scenarios),3deferred. Remaining14service suites anddb
+NOT RUN after stop. No push, no original acceptance. Receipt G01-gate.json.
+Unchanged Academy timezone baseline reproduced by actual failure plus UTC16Oct vs
+schoolEurope/Moscow17Oct observation: test date earlier than clamped start gives
+emptywindow. Same exact product/tests/fixtures/lock/testingfiles at groupbase.
+Not A01/A02; no full baseline rerun/fix claimed. Existing C3.1-reconcile owns this
+remaining criterion; linked STATE. Independent G02 Academy membership IO next,
+then Moderation; these bounded children must not absorb schedule/timezone work.
+Original Q01/Q03/Q04/Q05 OPEN, Q06 morningpolicy; Questionsfile updated. Worktree
+reusable, histories/evidence preserved, foreign main changes intact.
+
+---
+
 # SwissKnifeMan orch — R01 available-scope review GREEN; group gate next
 
 Final native cnd-20261016T232804Z-141b8f done. Sonnet/high round2 GREEN0findings,

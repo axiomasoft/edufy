@@ -146,6 +146,16 @@ Evidence: R01 round1 review/triage в `orch/results/`.
   residual risk для последующих исходных performance checks, не новый принятый
   продукт/pruning policy и не закрытый критерий производительности.
 
+## Технический остаток G01 gate — Academy дата materialization
+
+Это не требует решения владельца и не объявлено внешним blocker. Обычный gate
+`g0232202427057` RED на двух неизменённых Academy tests: UTC date уже на день
+раньше текущей Europe/Moscow school date, materializer получает пустое окно.
+Точные paths/хеши и наблюдение clock — `orch/results/G01-gate.json` и ignored
+`storage/hybrid/g01-gate-coordinator/`. A01/A02 не являются причиной этой ошибки.
+Исправление/приёмка относится к существующему `C3.1-reconcile`, пока OPEN.
+Групповой push не сделан, пропущенные после first failure suites/db NOT RUN.
+
 ## Правила обновления
 
 - Добавлять подтверждённые вопросы с исходным ID, evidence и точным условием
