@@ -375,3 +375,8 @@ comparison); corrected --base-dir with _shared, actual221operations before gate.
 No baseline/architecture gate weakened. Pending24; no closing full or live acceptance.
 
 AI crisis receipt implementation b85ac8792630722b77bd2a278389c7222d7413b7; ordinary mirror push and exact remote SHA verified. Owner requested stopping after this completed component checkpoint and preparing grok/CONTINUE.md; no next functional unit begun.
+
+
+87. Crisis reads authorize from a minimal id/student/source projection before loading transcript/private fields. Current actor membership/stakeholders decide access; actorRole is audit context only. Exact school scope must match the request. Durable sensitive-read audit precedes the full read; test audit failure and revoke after a successful read.
+
+C4.2 crisis object access: gate g1122223445283 PASS,AI6/6/unit12/application+integration348/348,13deferred,DB skipped. Canonical target5/5/62assertions,l94339cc110; root CrisisReadAudit -> executed native target. Pending23(ai13/root4/commerce5/school1). Native policy activated after OFF preflight; foreign flags unchanged. Metadata-only authorization and durable audit-before-full-read proven. Component doubles are not live Identity/School delivery. First fixtures failed source XOR, then real audit rejected an outer transaction; factual refs and CommittedDatabase repaired the harness. Preparation alias/hook refusals recorded; python3 + checked shell + host Pint + apply_patch used. No closing full/review acceptance.

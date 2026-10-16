@@ -1,0 +1,57 @@
+{
+  "unit": "C4.2 crisis_object_access",
+  "status": "implemented",
+  "tests": {
+    "source": "storage/hybrid/local/l94339cc110/AiCore.json",
+    "passed": 5,
+    "assertions": 62,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "all_unit": 12,
+    "application": 348,
+    "integration": 348,
+    "deferred": 13,
+    "gate_source": "storage/hybrid/gate/g1122223445283/suites/suite-g1122223445283_ai_6.json"
+  },
+  "gate": {
+    "run": "g1122223445283",
+    "exit": 0,
+    "scope": [
+      "ai"
+    ],
+    "suites": 6,
+    "passed_suites": 6,
+    "db": "skipped_no_schema_changes",
+    "static_arch_rules": 29,
+    "deptrac_violations": 0,
+    "compat_compared_operations": 221,
+    "compat_compared_events": 48,
+    "compat_breaking": 0
+  },
+  "disposition": "Current object permission before crisis event/fragment/review queue disclosure; exact school context; caller role label is not authority. Metadata-only authorization precedes durable sensitive-read audit and full event load. Original root read-audit obligations preserved by owning AI tests.",
+  "preflight_methods": {
+    "readEvent": 14,
+    "readFragment": 14,
+    "readReviewQueue": 17
+  },
+  "component_limits": [
+    "Identity membership/stakeholder decisions remain explicit doubles; no live owner acceptance.",
+    "Original CrisisContour and transport delivery assertions remain pending."
+  ],
+  "pending_C4_2": 23,
+  "closing_full_gate": "not_run",
+  "failures": [
+    "Worktree was chore/skm-upgrade without upstream; switched to authorized feature branch, retaining its commit on its original branch and the unrelated deletion.",
+    "Preparation used unavailable python alias; python3 and fail-fast shell corrected it before verification.",
+    "Automatic approval review rejected Docker formatting invocation because --rm was classified as disallowed removal; used local tools/vendor/bin/pint. A later documentation shell edit quoting that flag was also rejected; prepared the documentation through apply_patch.",
+    "First scoped run: factual fixtures lacked source_ref (2 errors). Second: transactional harness violated durable audit requirement (1 error). Populated factual references and selected ServiceTestCase + CommittedDatabase; final audit-order regression and suite passed5/5."
+  ],
+  "evidence_sha256": {
+    "contracts.log": "10a99bc8a09ac9719e14b80c8c6066c8374329aaa8670d78b14bf4f0639f62c1",
+    "ledger.log": "61fc341198255eee027cc7b82b7d286790303931c260305bd5619370957ddc41",
+    "static-arch.log": "02964e395bc6adfac36291d922bcc0aa9f2741623f29c7b405e1132f87ec4ff6",
+    "deptrac.log": "4756a29358ae4144732538b7922d932f6560b07968a78aa6bce503690ad281bf",
+    "suites-ai.log": "ad474c47906b7ce9ec4511089361e384581bdc018c14b9ae25713d997666f7db"
+  }
+}

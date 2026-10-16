@@ -40,7 +40,6 @@ deptrac:
     AiCore\Application\Interactive\Media\UpgradeMode:
       - AiCore\Infrastructure\Composition\OwnerAdmission
     AiCore\Application\Interactive\ReadCrisisEvent:
-      - AiCore\Infrastructure\Composition\OwnerAdmission
       - AiCore\Infrastructure\Crisis\CrisisAuditReader
     AiCore\Application\Interactive\RecordVlmResult:
       - AiCore\Infrastructure\Composition\OwnerAdmission

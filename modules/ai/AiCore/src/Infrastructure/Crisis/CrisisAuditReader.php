@@ -74,10 +74,12 @@ final readonly class CrisisAuditReader
         );
     }
 
-    public function find(string $eventId): ?AiCrisisEvent
+    public function find(string $eventId, bool $metadataOnly = false): ?AiCrisisEvent
     {
         OwnerAdmission::require('ai.infrastructure.crisis.crisisauditreader.find');
 
-        return AiCrisisEvent::query()->whereKey($eventId)->first();
+        return AiCrisisEvent::query()->whereKey($eventId)->first(
+            $metadataOnly ? ['id', 'student_id', 'source_type'] : ['*'],
+        );
     }
 }

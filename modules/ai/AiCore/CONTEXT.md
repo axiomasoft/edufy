@@ -185,3 +185,17 @@ real ai_runtime reception and foreign producer refusal. Remote publications are
 explicit transport fixtures; these components do not certify live
 AI→Notifications→AI or Identity/School acceptance. CrisisContour/root acceptance
 and closing full remain pending. Human read and external delivery are separate.
+
+
+## Crisis data access (C4.2)
+
+`ReadCrisisEvent` uses current `CrisisEventPolicy` for each event, fragment and
+review-queue entry. Explicit school context must equal the requested school;
+membership/stakeholder facts decide object access. The supplied actor role is an
+audit label, never a permission. Only id/student/source metadata is read for
+authorization; durable sensitive-read audit succeeds before loading the full
+event or transcript. Missing owner facts fail closed. The authenticated entrypoint
+remains responsible for actor identity, as with other local actions. Tests preserve
+original root actor/basis/no-transcript audit and unrelated staff denial, with
+explicit Identity doubles, revoke, context negatives and audit-failure order.
+These are native AI component facts, not live owner acceptance.

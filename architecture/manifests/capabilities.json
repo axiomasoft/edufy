@@ -2937,9 +2937,9 @@
       "reason": "C4.2-X2-ai: exercised by AiCore owner tests (pass 2)"
     },
     "ai.policies.crisiseventpolicy.canAccess": {
-      "available": false,
+      "available": true,
       "owner": "ai",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C4.2 current crisis object authorization with owning AI policy and explicit Identity doubles"
     },
     "ai.console.sweepaitaskscommand": {
       "available": true,

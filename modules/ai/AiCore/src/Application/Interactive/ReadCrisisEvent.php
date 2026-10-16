@@ -5,13 +5,20 @@ declare(strict_types=1);
 namespace AiCore\Application\Interactive;
 
 use AiCore\Domain\Models\AiCrisisEvent;
-use AiCore\Infrastructure\Composition\OwnerAdmission;
 use AiCore\Infrastructure\Crisis\CrisisAuditReader;
+use AiCore\Policies\CrisisEventPolicy;
+use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Runtime\ServiceCatalog;
 use Illuminate\Support\Collection;
+use LogicException;
 
 final readonly class ReadCrisisEvent
 {
-    public function __construct(private CrisisAuditReader|false|null $audit = null) {}
+    public function __construct(
+        private CrisisAuditReader $audit,
+        private CrisisEventPolicy $policy,
+        private TenantContext $tenant,
+    ) {}
 
     public function readEvent(
         string $actorId,
@@ -20,12 +27,19 @@ final readonly class ReadCrisisEvent
         string $eventId,
         ?string $basis = null,
     ): ?AiCrisisEvent {
-        $event = OwnerAdmission::resolve($this->audit, CrisisAuditReader::class)->readEvent(
+        $this->requireSchool($schoolId);
+        $event = $this->audit->find(eventId: $eventId, metadataOnly: true);
+        if ($event === null || ! $this->policy->view(actorId: $actorId, event: $event)) {
+            return null;
+        }
+
+        $event = $this->audit->readEvent(
             actorId: $actorId,
             actorRole: $actorRole,
             schoolId: $schoolId,
             eventId: $eventId,
-            read: fn (): ?AiCrisisEvent => OwnerAdmission::resolve($this->audit, CrisisAuditReader::class)->find(eventId: $eventId),
+            read: fn (): ?AiCrisisEvent => $this->audit->find(eventId: $eventId),
+            sourceType: $event->source_type,
             basis: $basis,
         );
 
@@ -39,17 +53,20 @@ final readonly class ReadCrisisEvent
         string $eventId,
         ?string $basis = null,
     ): ?string {
-        $fragment = OwnerAdmission::resolve($this->audit, CrisisAuditReader::class)->readFragment(
+        $this->requireSchool($schoolId);
+        $event = $this->audit->find(eventId: $eventId, metadataOnly: true);
+        if ($event === null || ! $this->policy->view(actorId: $actorId, event: $event)) {
+            return null;
+        }
+
+        $fragment = $this->audit->readFragment(
             actorId: $actorId,
             actorRole: $actorRole,
             schoolId: $schoolId,
             eventId: $eventId,
-            read: function () use ($eventId): ?string {
-                $event = OwnerAdmission::resolve($this->audit, CrisisAuditReader::class)->find(eventId: $eventId);
-
-                return $event?->transcript_fragment;
-            },
+            read: fn (): ?string => $this->audit->find(eventId: $eventId)?->transcript_fragment,
             basis: $basis,
+            sourceType: $event->source_type,
         );
 
         return is_string($fragment) ? $fragment : null;
@@ -58,7 +75,8 @@ final readonly class ReadCrisisEvent
     /** @return Collection<int, AiCrisisEvent> */
     public function readReviewQueue(string $actorId, string $actorRole, string $schoolId, int $limit = 100): Collection
     {
-        OwnerAdmission::require('ai.application.interactive.readcrisisevent.readReviewQueue');
+        ServiceCatalog::requireCapability('ai.application.interactive.readcrisisevent.readReviewQueue');
+        $this->requireSchool($schoolId);
         $ids = AiCrisisEvent::query()
             ->whereNull('reviewed_at')
             ->orderBy('detected_at')
@@ -89,5 +107,13 @@ final readonly class ReadCrisisEvent
 
             return $event;
         })->filter(fn (mixed $event): bool => $event instanceof AiCrisisEvent)->values();
+    }
+
+    private function requireSchool(string $schoolId): void
+    {
+        $scope = $this->tenant->key();
+        if ($scope->type !== 'school' || $scope->storedId() !== $schoolId) {
+            throw new LogicException('Crisis reads require the current school context.');
+        }
     }
 }

@@ -284,3 +284,5 @@ No baseline/architecture gate weakened. Pending24; no closing full or live accep
 
 AI crisis receipt implementation b85ac8792630722b77bd2a278389c7222d7413b7; ordinary mirror push and exact remote SHA verified. Owner requested stopping after this completed component checkpoint and preparing grok/CONTINUE.md; no next functional unit begun.
 Checkpoint doctor disk24.4GiB; no cleanup/prune during live checks. Skill catalog path omitted skills/; rg located the actual session-handoff skill, plan handoff destination retained.
+
+- 2026-10-16 C4.2 crisis object access: target5/5/62; gate g1122223445283,negatives53s,suites86s. Real committed audit adds per-case migration cost but proves refusal before private read. Fixture source XOR and transactional audit mismatch caught locally; reuse CommittedDatabase for durable access cases.

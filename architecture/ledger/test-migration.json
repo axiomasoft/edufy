@@ -7247,14 +7247,14 @@
         "kind": "test",
         "result": {
           "integration": {
-            "passed": 1,
+            "passed": 5,
             "failed": 0,
             "errors": 0,
             "skipped": 0
           }
         },
         "status": "moved",
-        "note": "A4.1: red in apps/ai (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [DatabaseSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.2; assertions kept → C4.2: C4.2-X3-ai: InteractiveWorld/CommerceEntitlements owner doubles"
+        "note": "C4.2 crisis object access: canonical l94339cc110, 5 passed/62 assertions, current permissions and tenant guard, durable audit before full read. Identity facts are component doubles."
       },
       {
         "file": "modules/ai/AiCore/tests/Feature/Interactive/MediaLadderTest.php",
@@ -12273,8 +12273,8 @@
       {
         "file": "tests/Feature/Crisis/CrisisReadAuditTest.php",
         "kind": "test",
-        "status": "pending:C4.2",
-        "note": "A4.1: cross-service chain (ai, identity); target tests/System against actual owners; runs in the iteration of the last-ready owner (C4.2); business assertions kept"
+        "status": "replaced_by:modules/ai/AiCore/tests/Feature/Interactive/CrisisReadAuditTest.php",
+        "note": "C4.2 crisis access: source actor/basis/no-transcript audit and unrelated-staff denial preserved in owning AI reader tests; current Identity facts are explicit component doubles, not live owner acceptance."
       },
       {
         "file": "tests/Feature/Crisis/support.php",
