@@ -116,6 +116,7 @@ A dependency (composer require, lock change) is added in the same unit as its fi
 - [x] DEBT-ai unused Commerce surface (d5215331): Nine unused Commerce methods retired from two AI ports; actual repair/report calls remain separate. Pending38 unchanged.
 - [x] DEBT-ai credit spend report (7a14c363): Read-only Commerce report wired; native12 cases cover paging, task/reservation attribution and explicit school CLI. Pending37 remain.
 - [x] U7b isolation perimeter (22af4212): Two perimeter files replaced by workspace AST/source audit3 actual rules; discovery nonempty, Government runtime stays D2.1. Pending35 remain.
+- [x] U7b production provider boundary (1d726c42): Production fake LLM/voice/recording refuse before fake effects; native7 cases preserve local fixtures. Pending35 unchanged.
 - U7b remaining pending-test migration by the Step 0 root-cause batches (ai 37, root 12, commerce 7, school 1 before U7a); do not close or re-point delivered-provider behavior merely to get green.
 
   U7b media boundary split (2026-10-16, pending43): first verify the existing Content clip-selection query on native owner records; then move the one producer ordering assertion out of AI MediaLadder and keep AI's nine media-control cases on explicit owner-selected facts. Content publication/wire/paid delivery remains C4.3. No selection algorithm is copied into an AI double and no original assertion is dropped before native producer evidence exists.
@@ -260,3 +261,5 @@ Causes: 3 School/User models; 4 cross-service public/community/moderation/platfo
 
 68. Pure cross-service source audits belong to the workspace runner. Parse metadata and native attributes without autoloading foreign business code; require nonempty declarations/production sources, retain an alias negative and separate runtime/physical acceptance. Static inputs must exist in the CI-negative positive copy.
 69. Before ledger relocation, resolve and validate the latest section/index for every source file; historical rows can carry a different iteration. Validate all targets before any write and preserve historical rows. A preparation command with nonzero exit stops dependent gate/commit orchestration; a missing output artifact is not permission to continue.
+
+70. Missing real providers stay unavailable: concrete fixture implementations must reject production use even when invoked directly. A facade selects/rejects its fake voice driver before consent/provider IO. Retain local fixture positives and direct/facade production negatives; a refusal test never establishes real provider or sandbox acceptance.
