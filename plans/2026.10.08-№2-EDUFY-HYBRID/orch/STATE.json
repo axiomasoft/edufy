@@ -103,7 +103,7 @@
     },
     "F09": {
       "status": "in_progress",
-      "run_id": "cnd-20261016T185802Z-45f7a0",
+      "run_id": "cnd-20261016T191715Z-a3a431",
       "head_sha": "1fcea98a0e0d3df37c08425f5078892cc47535cb",
       "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F09--daily-lease-fencing.json",
       "children": [
@@ -114,6 +114,12 @@
           "focus": "F09 daily rebuild only: persisted exclusive claim/lease/fence for the existing daily generation; prevent duplicate active generation creation and active-lease concurrent execution; fence every chunk/checkpoint/error/finalize write against current building generation and lease token, with bounded work and no remote IO under SQL locks. Prove actual two-worker contention, kill/checkpoint recovery and stale worker after takeover with owner runtime LOGINs. Keep original F09 open: school-list snapshot, HWM/catch-up/reconcile, atomic snapshot pointer, annual durable job and unavailable real directory are separate remaining parts; do not fake these or widen provider protocols.",
           "head_sha": "1fcea98a0e0d3df37c08425f5078892cc47535cb",
           "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F09--daily-lease-fencing.json"
+        },
+        {
+          "id": "F09/daily-directory-snapshot",
+          "status": "in_progress",
+          "run_id": "cnd-20261016T191715Z-a3a431",
+          "focus": "F09 bounded child daily-directory-snapshot: use the existing platform.lifecycle_school_directory.school_ids protocol (Academy HttpLifecycleSchoolDirectory is the existing pattern) for Government; inspect producer/caller capabilities, service consumes, contracts and all affected owner fixtures before code. Persist the exact school-list snapshot once for a daily generation and use it unchanged on resume/takeover, with fenced snapshot/checkpoint writes and all external IO outside SQL locks. Prove school added/removed before and after checkpoint, crash/takeover during snapshot preparation, empty list/outage, stale snapshot writer and actual owner runtime/HTTP directory behavior with honest doubles limits. Preserve the verified daily lease child (orch/results/F09--daily-lease-fencing.json) and used-generation migration custody. Do not invent missing historical school membership, source revision/as-of or pagination protocols. Source HWM/catch-up/reconcile, atomic complete snapshot pointer, persisted scheduling/separate production worker and annual job remain separate original F09 criteria; this child cannot close parent F09. If a frozen contract blocks any portion, record exact evidence and continue the independent compatible portion."
         }
       ],
       "execution_directory": "/tmp/edufy-orch-execution",

@@ -328,7 +328,7 @@
       "remaining": "F12: current parent/minor owner reads under membership/FSM locks; historical result remains execution evidence."
     }
   },
-  "next_work": "Continue SwissKnifeMan orch: complete ready remaining F09 children, then independent queue points. F08c2 blocked; F08-rest dependent. No original F09/C acceptance granted.",
+  "next_work": "Inspect/resume F09/daily-directory-snapshot native run cnd-20261016T191715Z-a3a431 in /tmp/edufy-orch-execution, then continue ready children/queue automatically. F09/daily-lease-fencing verified; original F09 partial. F08c2 blocked on admission.",
   "ci_mirror": {
     "repo": "edufier/edufy",
     "pr": 1,
@@ -643,7 +643,7 @@
     ],
     "execution_started": true,
     "execution_worktree": "/tmp/edufy-orch-execution",
-    "current_run": null,
+    "current_run": "cnd-20261016T191715Z-a3a431",
     "last_result": "orch/results/F09--daily-lease-fencing.json"
   }
 }
