@@ -1112,137 +1112,129 @@
       }
     },
     {
-      "id": "commerce.entitlement_port.credit_grant",
-      "method": "POST",
-      "path": "/internal/v1/entitlement-port/credit-grant",
-      "kind": "query",
-      "idempotent": true,
-      "idempotency_retention_days": 30,
-      "timeout_class": "default",
-      "request": "entitlement-port.credit-grant.request.schema.json",
-      "responses": {
-        "200": "entitlement-port.credit-grant.response.schema.json",
-        "error": "../../../_shared/error.schema.json"
+     "id": "commerce.entitlement_port.credit_grant",
+     "method": "POST",
+     "path": "/internal/v1/entitlement-port/credit-grant",
+     "kind": "query",
+     "idempotent": true,
+     "idempotency_retention_days": 30,
+     "timeout_class": "default",
+     "request": "entitlement-port.credit-grant.request.schema.json",
+     "responses": {
+      "200": "entitlement-port.credit-grant.response.schema.json",
+      "error": "../../../_shared/error.schema.json"
+     },
+     "source": "consumer_port",
+     "status": "draft",
+     "implemented_in": "C4.1",
+     "ports": [
+      {
+       "consumer_service": "content",
+       "consumer_module": "ContentStudio",
+       "port": "ContentStudio\\Application\\Ports\\Commerce\\EntitlementPort",
+       "method": "creditGrant",
+       "unavailable_adapter": "ContentStudio\\Infrastructure\\Unavailable\\CommerceEntitlementPort"
       },
-      "source": "consumer_port",
-      "status": "draft",
-      "implemented_in": "C4.1",
-      "ports": [
-        {
-          "consumer_service": "ai",
-          "consumer_module": "AiCore",
-          "port": "AiCore\\Application\\Ports\\Commerce\\EntitlementPort",
-          "method": "creditGrant",
-          "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\CommerceEntitlementPort"
-        },
-        {
-          "consumer_service": "content",
-          "consumer_module": "ContentStudio",
-          "port": "ContentStudio\\Application\\Ports\\Commerce\\EntitlementPort",
-          "method": "creditGrant",
-          "unavailable_adapter": "ContentStudio\\Infrastructure\\Unavailable\\CommerceEntitlementPort"
-        },
-        {
-          "consumer_service": "moderation",
-          "consumer_module": "Moderation",
-          "port": "Moderation\\Application\\Ports\\Commerce\\EntitlementPort",
-          "method": "creditGrant",
-          "unavailable_adapter": "Moderation\\Infrastructure\\Unavailable\\CommerceEntitlementPort"
-        }
-      ],
-      "examples": {
-        "request": {
-          "operation_id": "01920000-0000-7000-8000-00000000a001",
-          "correlation_id": "01920000-0000-7000-8000-00000000c001",
-          "causation_id": null,
-          "actor_credential": null,
-          "scope": {
-            "type": "school",
-            "owner": "commerce",
-            "id": "01920000-0000-7000-8000-000000000001",
-            "purpose": "entitlement_port.credit_grant"
-          },
-          "reason": null,
-          "payload": {
-            "school_id": "01920000-0000-7000-8000-000000000001"
-          }
-        },
-        "response": {
-          "operation_id": "01920000-0000-7000-8000-00000000a001",
-          "status": "done",
-          "revision": null,
-          "data": {
-            "result": "example"
-          }
-        }
+      {
+       "consumer_service": "moderation",
+       "consumer_module": "Moderation",
+       "port": "Moderation\\Application\\Ports\\Commerce\\EntitlementPort",
+       "method": "creditGrant",
+       "unavailable_adapter": "Moderation\\Infrastructure\\Unavailable\\CommerceEntitlementPort"
       }
+     ],
+     "examples": {
+      "request": {
+       "operation_id": "01920000-0000-7000-8000-00000000a001",
+       "correlation_id": "01920000-0000-7000-8000-00000000c001",
+       "causation_id": null,
+       "actor_credential": null,
+       "scope": {
+        "type": "school",
+        "owner": "commerce",
+        "id": "01920000-0000-7000-8000-000000000001",
+        "purpose": "entitlement_port.credit_grant"
+       },
+       "reason": null,
+       "payload": {
+        "school_id": "01920000-0000-7000-8000-000000000001"
+       }
+      },
+      "response": {
+       "operation_id": "01920000-0000-7000-8000-00000000a001",
+       "status": "done",
+       "revision": null,
+       "data": {
+        "result": "example"
+       }
+      }
+     }
     },
     {
-      "id": "commerce.entitlements.check",
-      "method": "POST",
-      "path": "/internal/v1/entitlements/check",
-      "kind": "query",
-      "idempotent": true,
-      "idempotency_retention_days": 30,
-      "timeout_class": "default",
-      "request": "entitlements.check.request.schema.json",
-      "responses": {
-        "200": "entitlements.check.response.schema.json",
-        "error": "../../../_shared/error.schema.json"
+     "id": "commerce.entitlements.check",
+     "method": "POST",
+     "path": "/internal/v1/entitlements/check",
+     "kind": "query",
+     "idempotent": true,
+     "idempotency_retention_days": 30,
+     "timeout_class": "default",
+     "request": "entitlements.check.request.schema.json",
+     "responses": {
+      "200": "entitlements.check.response.schema.json",
+      "error": "../../../_shared/error.schema.json"
+     },
+     "source": "catalog+consumer_port",
+     "status": "draft",
+     "implemented_in": "C4.1",
+     "ports": [
+      {
+       "consumer_service": "ai",
+       "consumer_module": "AiCore",
+       "port": "AiCore\\Application\\Ports\\Commerce\\EntitlementPort",
+       "method": "isAgentEnabled"
       },
-      "source": "catalog+consumer_port",
-      "status": "draft",
-      "implemented_in": "C4.1",
-      "ports": [
-        {
-          "consumer_service": "ai",
-          "consumer_module": "AiCore",
-          "port": "AiCore\\Application\\Ports\\Commerce\\EntitlementPort",
-          "method": "isAgentEnabled",
-          "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\CommerceEntitlementPort"
-        },
-        {
-          "consumer_service": "content",
-          "consumer_module": "ContentStudio",
-          "port": "ContentStudio\\Application\\Ports\\Commerce\\EntitlementPort",
-          "method": "isAgentEnabled",
-          "unavailable_adapter": "ContentStudio\\Infrastructure\\Unavailable\\CommerceEntitlementPort"
-        },
-        {
-          "consumer_service": "moderation",
-          "consumer_module": "Moderation",
-          "port": "Moderation\\Application\\Ports\\Commerce\\EntitlementPort",
-          "method": "isAgentEnabled",
-          "unavailable_adapter": "Moderation\\Infrastructure\\Unavailable\\CommerceEntitlementPort"
-        }
-      ],
-      "examples": {
-        "request": {
-          "operation_id": "01920000-0000-7000-8000-00000000a001",
-          "correlation_id": "01920000-0000-7000-8000-00000000c001",
-          "causation_id": null,
-          "actor_credential": null,
-          "scope": {
-            "type": "school",
-            "owner": "commerce",
-            "id": "01920000-0000-7000-8000-000000000001",
-            "purpose": "entitlements.check"
-          },
-          "reason": null,
-          "payload": {
-            "school_id": "01920000-0000-7000-8000-000000000001",
-            "agent_code": "example"
-          }
-        },
-        "response": {
-          "operation_id": "01920000-0000-7000-8000-00000000a001",
-          "status": "done",
-          "revision": null,
-          "data": {
-            "result": true
-          }
-        }
+      {
+       "consumer_service": "content",
+       "consumer_module": "ContentStudio",
+       "port": "ContentStudio\\Application\\Ports\\Commerce\\EntitlementPort",
+       "method": "isAgentEnabled",
+       "unavailable_adapter": "ContentStudio\\Infrastructure\\Unavailable\\CommerceEntitlementPort"
+      },
+      {
+       "consumer_service": "moderation",
+       "consumer_module": "Moderation",
+       "port": "Moderation\\Application\\Ports\\Commerce\\EntitlementPort",
+       "method": "isAgentEnabled",
+       "unavailable_adapter": "Moderation\\Infrastructure\\Unavailable\\CommerceEntitlementPort"
       }
+     ],
+     "examples": {
+      "request": {
+       "operation_id": "01920000-0000-7000-8000-00000000a001",
+       "correlation_id": "01920000-0000-7000-8000-00000000c001",
+       "causation_id": null,
+       "actor_credential": null,
+       "scope": {
+        "type": "school",
+        "owner": "commerce",
+        "id": "01920000-0000-7000-8000-000000000001",
+        "purpose": "entitlements.check"
+       },
+       "reason": null,
+       "payload": {
+        "school_id": "01920000-0000-7000-8000-000000000001",
+        "agent_code": "example"
+       }
+      },
+      "response": {
+       "operation_id": "01920000-0000-7000-8000-00000000a001",
+       "status": "done",
+       "revision": null,
+       "data": {
+        "result": true
+       }
+      }
+     }
     },
     {
       "id": "commerce.reservations.capture",

@@ -99,6 +99,7 @@ use AiCore\Infrastructure\Agents\CrisisDetectionParserService;
 use AiCore\Infrastructure\Billing\EloquentAgentDefaultStateReader;
 use AiCore\Infrastructure\Billing\EloquentAiTaskCreditScan;
 use AiCore\Infrastructure\Billing\EloquentSlotReservationRepository;
+use AiCore\Infrastructure\Clients\Commerce\HttpAgentEntitlements;
 use AiCore\Infrastructure\Clients\Commerce\HttpCommerceReservations;
 use AiCore\Infrastructure\Clients\Identity\HttpConsentHistory;
 use AiCore\Infrastructure\Clients\Identity\HttpConsentService;
@@ -427,7 +428,14 @@ final class AiCoreServiceProvider extends ServiceProvider
         $this->app->bind(CreditLedger::class, CommerceCreditLedger::class);
         $this->app->bind(LifecycleSchoolDirectory::class, PlatformLifecycleSchoolDirectory::class);
         $this->app->bind(CreditGate::class, CommerceCreditGate::class);
-        $this->app->bind(EntitlementPort::class, CommerceEntitlementPort::class);
+        $this->app->bind(EntitlementPort::class, function (Application $app): EntitlementPort {
+            [$url, $secret] = $this->commerceWire();
+            if ($url === null || $secret === null) {
+                return new CommerceEntitlementPort;
+            }
+
+            return new HttpAgentEntitlements(new WireClient(new ContractCatalog($this->wireContractsDir()), new OwnerEndpoint('ai', 'commerce', $url, $secret, ! $app->environment('production'))), $app->make(TenantContext::class));
+        });
         $this->app->bind(PartitionRetentionPort::class, PlatformPartitionRetentionPort::class);
         $this->app->bind(RetentionDays::class, PlatformRetentionDays::class);
         $this->app->bind(CategoryRegistry::class, NotificationsCategoryRegistry::class);

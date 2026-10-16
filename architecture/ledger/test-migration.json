@@ -16820,6 +16820,21 @@
             "skipped": 0
           }
         }
+      },
+      {
+        "file": "modules/ai/AiCore/tests/Feature/Run/AgentEntitlementsClientTest.php",
+        "kind": "test",
+        "service": "ai",
+        "status": "moved",
+        "note": "Actual owner HTTP double decisions and StartAgentRun refusal before tasks/intents; current configured binding",
+        "result": {
+          "integration": {
+            "passed": 8,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       }
     ]
   }

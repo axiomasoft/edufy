@@ -15,9 +15,6 @@ final class CommerceEntitlements implements EntitlementPort
     /** @var array<string, true> "school|agent" */
     private array $disabled = [];
 
-    /** @var array<string, string> schoolId => grant id */
-    private array $grants = [];
-
     public static function bind(): self
     {
         $double = new self;
@@ -32,18 +29,8 @@ final class CommerceEntitlements implements EntitlementPort
         $this->disabled[$schoolId.'|'.$agentCode] = true;
     }
 
-    public function grantCredits(string $schoolId, string $grantId): void
-    {
-        $this->grants[$schoolId] = $grantId;
-    }
-
     public function isAgentEnabled(string $schoolId, string $agentCode): bool
     {
         return ! isset($this->disabled[$schoolId.'|'.$agentCode]);
-    }
-
-    public function creditGrant(string $schoolId): ?string
-    {
-        return $this->grants[$schoolId] ?? null;
     }
 }

@@ -65,7 +65,6 @@
       "commerce.credit_ledger_query.tail_entry_count",
       "commerce.credit_reservations.release",
       "commerce.credit_reservations.reserve",
-      "commerce.entitlement_port.credit_grant",
       "commerce.entitlements.check",
       "commerce.reservations.reserve",
       "commerce.reservations.capture",

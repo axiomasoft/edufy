@@ -58,6 +58,12 @@ Tutor offline fixtures ship in `resources/eval/tutor`; `ai:eval:tutor` uses that
 
 ## B-wave delivery disposition (C4.2 B3)
 
+`EntitlementPort::isAgentEnabled` reads the current Commerce decision through
+`AI_COMMERCE_URL` / `AI_COMMERCE_CREDENTIAL`. Disabled and unanswered decisions
+both block admission before a task or reservation; unanswered facts remain
+unavailable. Local agent defaults do not grant Commerce entitlement. The unused
+copied `creditGrant` method is retired from the AI port.
+
 The 19 legacy lifecycle/retention and notification-category consumer methods
 remain explicitly unavailable until D2.1 under the owner decision of
 2026-10-15. Their current ledger links are blocked, not delivered APIs.

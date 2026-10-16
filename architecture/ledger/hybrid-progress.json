@@ -31755,7 +31755,6 @@
       "commerce.credit_ledger_query.tail_entry_count",
       "commerce.credit_reservations.release",
       "commerce.credit_reservations.reserve",
-      "commerce.entitlement_port.credit_grant",
       "commerce.entitlements.check"
      ]
     },
@@ -31784,7 +31783,6 @@
       "commerce.credit_ledger_query.tail_entry_count",
       "commerce.credit_reservations.release",
       "commerce.credit_reservations.reserve",
-      "commerce.entitlement_port.credit_grant",
       "commerce.entitlements.check"
      ]
     },
@@ -31813,7 +31811,6 @@
       "commerce.credit_ledger_query.tail_entry_count",
       "commerce.credit_reservations.release",
       "commerce.credit_reservations.reserve",
-      "commerce.entitlement_port.credit_grant",
       "commerce.entitlements.check"
      ]
     },
@@ -31898,7 +31895,6 @@
       "commerce.credit_ledger_query.tail_entry_count",
       "commerce.credit_reservations.release",
       "commerce.credit_reservations.reserve",
-      "commerce.entitlement_port.credit_grant",
       "commerce.entitlements.check"
      ]
     },
@@ -31927,7 +31923,6 @@
       "commerce.credit_ledger_query.tail_entry_count",
       "commerce.credit_reservations.release",
       "commerce.credit_reservations.reserve",
-      "commerce.entitlement_port.credit_grant",
       "commerce.entitlements.check"
      ]
     },
@@ -31956,7 +31951,6 @@
       "commerce.credit_ledger_query.tail_entry_count",
       "commerce.credit_reservations.release",
       "commerce.credit_reservations.reserve",
-      "commerce.entitlement_port.credit_grant",
       "commerce.entitlements.check"
      ]
     },
@@ -31985,7 +31979,6 @@
       "commerce.credit_ledger_query.tail_entry_count",
       "commerce.credit_reservations.release",
       "commerce.credit_reservations.reserve",
-      "commerce.entitlement_port.credit_grant",
       "commerce.entitlements.check"
      ]
     },
@@ -32014,7 +32007,6 @@
       "commerce.credit_ledger_query.tail_entry_count",
       "commerce.credit_reservations.release",
       "commerce.credit_reservations.reserve",
-      "commerce.entitlement_port.credit_grant",
       "commerce.entitlements.check"
      ]
     },
@@ -32043,7 +32035,6 @@
       "commerce.credit_ledger_query.tail_entry_count",
       "commerce.credit_reservations.release",
       "commerce.credit_reservations.reserve",
-      "commerce.entitlement_port.credit_grant",
       "commerce.entitlements.check"
      ]
     },
@@ -34090,7 +34081,6 @@
       "commerce.credit_ledger_query.tail_entry_count",
       "commerce.credit_reservations.release",
       "commerce.credit_reservations.reserve",
-      "commerce.entitlement_port.credit_grant",
       "commerce.entitlements.check"
      ]
     },
@@ -34195,7 +34185,6 @@
       "commerce.credit_ledger_query.tail_entry_count",
       "commerce.credit_reservations.release",
       "commerce.credit_reservations.reserve",
-      "commerce.entitlement_port.credit_grant",
       "commerce.entitlements.check"
      ]
     },
@@ -35084,9 +35073,8 @@
      "owner_service": "commerce",
      "previous": "pending:A5.1",
      "kind": "api",
-     "iteration": "C4.1",
+     "iteration": "C4.2",
      "contract": [
-      "commerce.entitlement_port.credit_grant",
       "commerce.entitlements.check"
      ]
     },
@@ -35114,9 +35102,8 @@
      "owner_service": "commerce",
      "previous": "pending:A5.1",
      "kind": "api",
-     "iteration": "C4.1",
+     "iteration": "C4.2",
      "contract": [
-      "commerce.entitlement_port.credit_grant",
       "commerce.entitlements.check"
      ]
     },
@@ -35876,7 +35863,6 @@
       "commerce.credit_ledger_query.tail_entry_count",
       "commerce.credit_reservations.release",
       "commerce.credit_reservations.reserve",
-      "commerce.entitlement_port.credit_grant",
       "commerce.entitlements.check"
      ]
     },
@@ -35905,7 +35891,6 @@
       "commerce.credit_ledger_query.tail_entry_count",
       "commerce.credit_reservations.release",
       "commerce.credit_reservations.reserve",
-      "commerce.entitlement_port.credit_grant",
       "commerce.entitlements.check"
      ]
     },
@@ -35934,7 +35919,6 @@
       "commerce.credit_ledger_query.tail_entry_count",
       "commerce.credit_reservations.release",
       "commerce.credit_reservations.reserve",
-      "commerce.entitlement_port.credit_grant",
       "commerce.entitlements.check"
      ]
     },
@@ -35963,7 +35947,6 @@
       "commerce.credit_ledger_query.tail_entry_count",
       "commerce.credit_reservations.release",
       "commerce.credit_reservations.reserve",
-      "commerce.entitlement_port.credit_grant",
       "commerce.entitlements.check"
      ]
     },
@@ -35992,7 +35975,6 @@
       "commerce.credit_ledger_query.tail_entry_count",
       "commerce.credit_reservations.release",
       "commerce.credit_reservations.reserve",
-      "commerce.entitlement_port.credit_grant",
       "commerce.entitlements.check"
      ]
     },
@@ -36021,7 +36003,6 @@
       "commerce.credit_ledger_query.tail_entry_count",
       "commerce.credit_reservations.release",
       "commerce.credit_reservations.reserve",
-      "commerce.entitlement_port.credit_grant",
       "commerce.entitlements.check"
      ]
     },
@@ -36059,7 +36040,6 @@
       "commerce.credit_ledger_query.tail_entry_count",
       "commerce.credit_reservations.release",
       "commerce.credit_reservations.reserve",
-      "commerce.entitlement_port.credit_grant",
       "commerce.entitlements.check"
      ]
     },
@@ -36106,7 +36086,6 @@
       "commerce.credit_ledger_query.tail_entry_count",
       "commerce.credit_reservations.release",
       "commerce.credit_reservations.reserve",
-      "commerce.entitlement_port.credit_grant",
       "commerce.entitlements.check"
      ]
     },
@@ -36135,7 +36114,6 @@
       "commerce.credit_ledger_query.tail_entry_count",
       "commerce.credit_reservations.release",
       "commerce.credit_reservations.reserve",
-      "commerce.entitlement_port.credit_grant",
       "commerce.entitlements.check"
      ]
     },
@@ -36173,7 +36151,6 @@
       "commerce.credit_ledger_query.tail_entry_count",
       "commerce.credit_reservations.release",
       "commerce.credit_reservations.reserve",
-      "commerce.entitlement_port.credit_grant",
       "commerce.entitlements.check"
      ]
     },
@@ -36220,7 +36197,6 @@
       "commerce.credit_ledger_query.tail_entry_count",
       "commerce.credit_reservations.release",
       "commerce.credit_reservations.reserve",
-      "commerce.entitlement_port.credit_grant",
       "commerce.entitlements.check"
      ]
     },
@@ -36249,7 +36225,6 @@
       "commerce.credit_ledger_query.tail_entry_count",
       "commerce.credit_reservations.release",
       "commerce.credit_reservations.reserve",
-      "commerce.entitlement_port.credit_grant",
       "commerce.entitlements.check"
      ]
     },
@@ -36718,9 +36693,8 @@
      "owner_service": "commerce",
      "previous": "pending:A5.1",
      "kind": "api",
-     "iteration": "C4.1",
+     "iteration": "C4.2",
      "contract": [
-      "commerce.entitlement_port.credit_grant",
       "commerce.entitlements.check"
      ]
     },
@@ -36748,9 +36722,8 @@
      "owner_service": "commerce",
      "previous": "pending:A5.1",
      "kind": "api",
-     "iteration": "C4.1",
+     "iteration": "C4.2",
      "contract": [
-      "commerce.entitlement_port.credit_grant",
       "commerce.entitlements.check"
      ]
     },
@@ -86516,7 +86489,6 @@
       "commerce.credit_ledger_query.tail_entry_count",
       "commerce.credit_reservations.release",
       "commerce.credit_reservations.reserve",
-      "commerce.entitlement_port.credit_grant",
       "commerce.entitlements.check"
      ],
      "blocked_by": [
@@ -87801,7 +87773,6 @@
       "commerce.credit_ledger_query.tail_entry_count",
       "commerce.credit_reservations.release",
       "commerce.credit_reservations.reserve",
-      "commerce.entitlement_port.credit_grant",
       "commerce.entitlements.check"
      ],
      "blocked_by": [
@@ -88189,7 +88160,6 @@
       "commerce.credit_ledger_query.tail_entry_count",
       "commerce.credit_reservations.release",
       "commerce.credit_reservations.reserve",
-      "commerce.entitlement_port.credit_grant",
       "commerce.entitlements.check"
      ],
      "blocked_by": [
@@ -92219,7 +92189,6 @@
       "commerce.credit_ledger_query.tail_entry_count",
       "commerce.credit_reservations.release",
       "commerce.credit_reservations.reserve",
-      "commerce.entitlement_port.credit_grant",
       "commerce.entitlements.check"
      ],
      "blocked_by": [
@@ -93262,8 +93231,9 @@
       "iteration": "C4.2"
      },
      "ai.commerce.entitlement_port.creditGrant": {
-      "contract": "commerce.entitlement_port.credit_grant",
-      "iteration": "C4.2"
+      "kind": "removed",
+      "iteration": "C4.2",
+      "reason": "No AI caller; copied grant query retired. Commerce owns grants; paid execution uses durable reservations."
      },
      "ai.content.topic_resolution.resolve_by_key": {
       "kind": "blocked",
@@ -99648,6 +99618,12 @@
     "commerce.credit_ledger_query.entries_for"
    ],
    "note": "The native School burn-rate calculation remains unchanged. Consumer streams complete frozen-sequence pages locally, verifies account/date/seq/frontier/cursor, and throws on failure/budget instead of returning a partial percentage. Retired seven unused copied methods/checkpoint DTO and all nine frozen School Commerce entries; current13 mappings narrowed to actual calls, source A1 preserved."
+  },
+  "agent_entitlements": {
+   "disposition": "api",
+   "path": "modules/ai/AiCore/src/Infrastructure/Clients/Commerce/HttpAgentEntitlements.php",
+   "test": "modules/ai/AiCore/tests/Feature/Run/AgentEntitlementsClientTest.php",
+   "note": "Current school/agent Commerce decisions before admission; no positive cache/local defaults. Eight actual test passes; unused creditGrant retired. Pending57 unchanged."
   }
  }
 }
