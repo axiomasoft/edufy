@@ -46,5 +46,7 @@
     "Generic carrier-intent rollback protection is a required next technical unit: existing down() can currently discard saved intents."
   ],
   "pending_C4_2": 24,
-  "closing_full_gate": "not_run"
+  "closing_full_gate": "not_run",
+  "implementation": "7ee34793180b0d1eaa10671f078aa64e2fa48a6a",
+  "mirror_remote_verified": true
 }

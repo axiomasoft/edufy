@@ -334,3 +334,5 @@ Native crisis inbox owner in verification: canonical target12/12,99assertions,0f
 85. JSONB object keys have no order. Compare decoded object contents semantically while retaining exact ordered-list and typed ID assertions; never weaken parent proof or remove fields to match PostgreSQL serialization.
 
 Native crisis inbox owner gate g1003312968667 PASS:Notifications6/6/unit12/application+integration32/32,0failed/errors/skipped,9deferred; schema unchanged DB skipped,static29. Next: generic carrier-intent down() currently drops saved custody/dedup state; protect it with a real migration negative, then AI receipt/source binding. Pending24 unchanged; no closing/full or live acceptance.
+
+Native crisis inbox implementation 7ee34793180b0d1eaa10671f078aa64e2fa48a6a; mirror SHA verified.

@@ -35,12 +35,14 @@ Ledger formatting in cancellation commit was corrected by b4e3c0dd, preserving
 complete JSON semantics; final net ledger insertion stayed8lines.
 All implementation push/remote SHA verified; records follow each unit.
 
+Native crisis inbox owner implemented 7ee34793, latest scoped gate g1003312968667 PASS:Notifications6/6/unit12/application+integration32/32,9deferred; target12/12,99assertions. Actual notifications_runtime receiver uses current contract facts and native atomic inbox/receipt/dedup. Earlier all15 gate applies to receipt-schema implementation, not this new source. AI receipt application still pending. Next technical finding: generic carrier-intent down() can discard saved custody; protect and test before remaining receipt work.
+
 ## Следующая работа
 
 1. Owner **одобрил** native inbox + E1 crisis receipt (2026-10-16), см.
    grok/wave-C-proposals.md. Доставка означает committed native parent inbox row,
    не human read и не внешний provider. Новый протокол уже разрешён, не спрашивать
-   повторно. Schema implemented a4dd2a9f. Native effects/AI consumer ещё не начаты. Изучить настоящие Notifications bindings,
+   повторно. Schema implemented a4dd2a9f. Native effects implemented 7ee34793; AI consumer ещё не начат. Изучить настоящие Notifications bindings,
    Identity/School facts и technical carrier intent/worker pattern до wiring.
 2. Cancellation readiness исправлена c62835fc, gate g0908132707413 PASS: shared local terminal guard, scoped63/63; object auth не менялась.
 3. CloseSession остаётся sync: AgentRunner внутри FSM transaction и чтение output
