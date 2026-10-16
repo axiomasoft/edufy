@@ -1,6 +1,6 @@
 {
     "phase": "P8",
-    "handlers": {"ai.biometric_consent": "AiCore\\Application\\Interactive\\Consent\\RecordBiometricConsentRevocation"},
+    "handlers": {"ai.biometric_consent": "AiCore\\Application\\Interactive\\Consent\\RecordBiometricConsentRevocation", "ai.crisis_receipt": "AiCore\\Application\\Crisis\\ApplyCrisisInboxReceipt"},
     "events": [
         {
             "name": "aicore.session.started",
@@ -207,6 +207,57 @@
           ],
           "subscribers": [
             "ai.biometric_consent"
+          ],
+          "cancellable": false,
+          "status": "active",
+          "deprecated_since": null,
+          "replaced_by": null
+        },
+        {
+          "name": "notifications.crisis.inbox_delivered",
+          "schema_version": 1,
+          "owner_module": "AiCore",
+          "class": "AiCore\\Domain\\Events\\NotificationsCrisisInboxDelivered",
+          "payload_fields": [
+            {
+              "name": "source_event_id",
+              "type": "uuid",
+              "required": true
+            },
+            {
+              "name": "crisis_event_id",
+              "type": "uuid",
+              "required": true
+            },
+            {
+              "name": "student_id",
+              "type": "uuid",
+              "required": true
+            },
+            {
+              "name": "parent_recipient_ids",
+              "type": "uuid_list",
+              "required": true
+            },
+            {
+              "name": "channel",
+              "type": "enum",
+              "required": true,
+              "values": [
+                "inapp"
+              ]
+            },
+            {
+              "name": "inbox_recorded_at",
+              "type": "datetime",
+              "required": true
+            }
+          ],
+          "emitters": [
+            "Notifications"
+          ],
+          "subscribers": [
+            "ai.crisis_receipt"
           ],
           "cancellable": false,
           "status": "active",

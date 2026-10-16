@@ -23,7 +23,7 @@ final readonly class CrisisSlaMetrics
 
     public function elapsedMinutes(AiCrisisEvent $event): ?float
     {
-        if ($event->parent_notified_at === null) {
+        if ($event->parent_notified_at === null || $event->notification_receipt_event_id === null) {
             return null;
         }
 

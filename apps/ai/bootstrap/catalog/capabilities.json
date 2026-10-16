@@ -32,6 +32,11 @@
       "owner": "ai",
       "reason": "C4.2-X2-ai: exercised by AiCore owner tests after SchoolRef/UserRef doubles"
     },
+    "ai.application.crisis.applycrisisinboxreceipt.handle": {
+      "available": true,
+      "owner": "ai",
+      "reason": "C4.2 source-bound native Notifications receipt; owning crisis/source/school validation before local timestamp and inbox ACK"
+    },
     "ai.application.crisis.escalatecrisisnotification.execute": {
       "available": false,
       "owner": "ai",

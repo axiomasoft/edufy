@@ -99185,6 +99185,13 @@
    "path": "packages/outbox/database/migrations/2026_10_10_100200_delivery_fence_carriers.php",
    "test": "modules/notifications/Notifications/tests/Feature/Transport/CarrierIntentRollbackTest.php",
    "note": "Generic durable carrier state stops schema rollback before DDL, including confirmed/failed idempotency facts. All5 states retained, empty down/up verified. No business rules in chassis."
+  },
+  "crisis_inbox_receipt": {
+   "disposition": "event",
+   "contract": "notifications.crisis.inbox_delivered",
+   "path": "modules/ai/AiCore/src/Application/Crisis/ApplyCrisisInboxReceipt.php",
+   "test": "modules/ai/AiCore/tests/Feature/Crisis/CrisisInboxReceiptTest.php",
+   "note": "Approved native inbox receipt, bound to AI-owned source/crisis/student/school. Fenced local update and inbox/ACK, first receipt only; AI observation time conservatively bounds latency. Legacy raw time is not proof. Own source binding rollback-safe. Native receiver14/14 and migration7/7; live cross-service acceptance remains separate."
   }
  }
 }

@@ -50,14 +50,16 @@ final readonly class CrisisReporterImpl implements CrisisReporter
                 'ai_session_id' => $data->aiSessionId,
             ]);
 
-            OwnerAdmission::resolve($this->events, EventBus::class)->publish(new CrisisDetected(
+            $signal = new CrisisDetected(
                 tenant: $this->tenant,
                 registry: OwnerAdmission::resolve($this->registry, EventRegistry::class),
                 payload: [
                     'crisis_event_id' => (string) $event->id,
                     'student_id' => $data->studentId,
                 ],
-            ));
+            );
+            $event->update(['notification_school_id' => $data->schoolId, 'notification_source_event_id' => $signal->eventId]);
+            OwnerAdmission::resolve($this->events, EventBus::class)->publish($signal);
 
             // The local outbox proves durable enqueue only. A Notifications owner receipt must confirm delivery.
             OwnerAdmission::resolve($this->sla, CrisisSlaMetrics::class)->alertIfBreached(event: $event->refresh(), schoolId: $data->schoolId);

@@ -23,6 +23,9 @@ use Illuminate\Database\Eloquent\Model;
  * @property string|null $transcript_fragment
  * @property string $action_taken
  * @property CarbonImmutable|null $parent_notified_at
+ * @property string|null $notification_school_id
+ * @property string|null $notification_source_event_id
+ * @property string|null $notification_receipt_event_id
  * @property string|null $reviewed_by
  * @property CarbonImmutable|null $reviewed_at
  * @property CrisisReviewVerdict|null $review_verdict

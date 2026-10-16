@@ -16984,6 +16984,36 @@
             "skipped": 0
           }
         }
+      },
+      {
+        "file": "modules/ai/AiCore/tests/Feature/Crisis/CrisisInboxReceiptTest.php",
+        "kind": "test",
+        "service": "ai",
+        "status": "moved",
+        "note": "C4.2 real ai_runtime fenced receipt/source-school-student binding, no queued-outbox delivery marker, invalid receipts retained without ACK, duplicate timestamp unchanged, actual foreign producer denied. Remote Notifications publication is an explicit transport fixture; not live cross-service acceptance.",
+        "result": {
+          "integration": {
+            "passed": 14,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/ai/AiCore/tests/Feature/Crisis/CrisisReceiptBindingMigrationTest.php",
+        "kind": "test",
+        "service": "ai",
+        "status": "moved",
+        "note": "C4.2 installed owning migration: exact explicit outbox origin backfill, no worker-scope or timestamp inference, missing/ambiguous origin stays unbound, used references block rollback, unused columns round trip preserving legacy time.",
+        "result": {
+          "integration": {
+            "passed": 7,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       }
     ]
   }

@@ -162,12 +162,26 @@ Native lifecycle declaration coverage reads the real chassis
 and erasure contours, registered in the required order. It does not invoke the
 Platform traversal/purge/erasure workflow, whose separate delivery remains D2.1.
 
-## Crisis enqueue and acknowledgment (C4.2, integration still open)
+## Crisis enqueue and acknowledgment (C4.2, component checkpoint)
 
-`CrisisReporterImpl` commits the native crisis event and local outbox before the
-optional answer callback. It does not stamp `parent_notified_at`: enqueue cannot
-prove delivery to a parent. Native fork cases use real commits and preserve the
-record after generation failure and without/revoked consent. Notifications owner
-receipt integration remains mandatory before C4.2 closes; its delivery invariant
-is still pending in CrisisContour/root scenarios. No new notification provider
-or successful external delivery is claimed by these local persistence cases.
+`CrisisReporterImpl` atomically commits the native crisis, exact school/source
+correlation and local outbox before optional generation. Enqueue never sets
+`parent_notified_at`. The approved Notifications native parent inbox emits
+`notifications.crisis.inbox_delivered`; AI consumes it as `ai.crisis_receipt`.
+The fenced receiver validates the typed receipt and matches its saved
+source/crisis/student/school before setting the receipt reference and timestamp
+once, in the inbox/ACK transaction. SQL transport authenticates the owning sender;
+a payload actor or recipient list grants no authority.
+
+`parent_notified_at` records AI's observation of the confirmed receipt, a
+conservative latency bound in AI's clock. The E1 payload retains Notifications'
+actual inbox-recording time. Legacy raw timestamps without receipt references
+are not confirmed delivery for SLA/detector queries. Backfill binds only one exact
+explicitly scoped owning outbox fact; absent or ambiguous provenance stays
+unbound. Used correlations refuse schema rollback rather than losing evidence.
+
+Native receiver/migration tests execute under disposable resources, including
+real ai_runtime reception and foreign producer refusal. Remote publications are
+explicit transport fixtures; these components do not certify live
+AI→Notifications→AI or Identity/School acceptance. CrisisContour/root acceptance
+and closing full remain pending. Human read and external delivery are separate.

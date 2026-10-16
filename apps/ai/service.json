@@ -86,7 +86,8 @@
       "platform.settings_port.resolve_many"
     ],
     "events": [
-      "identity.biometric_consent.revoked"
+      "identity.biometric_consent.revoked",
+      "notifications.crisis.inbox_delivered"
     ]
   }
 }

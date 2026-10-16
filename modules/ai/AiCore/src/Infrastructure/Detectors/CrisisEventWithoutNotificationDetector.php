@@ -16,7 +16,7 @@ final readonly class CrisisEventWithoutNotificationDetector
         OwnerAdmission::require('ai.infrastructure.detectors.crisiseventwithoutnotificationdetector.eventIds');
 
         return ModelSnapshot::stringList(DB::table('ai_crisis_events')
-            ->whereNull('parent_notified_at')
+            ->whereNull('notification_receipt_event_id')
             ->orderBy('id')->pluck('id')->all());
     }
 }

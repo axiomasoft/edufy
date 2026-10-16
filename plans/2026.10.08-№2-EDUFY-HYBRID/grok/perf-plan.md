@@ -254,3 +254,30 @@ Generic carrier intent schema rollback guard in verification: canonical RED1pass
 Carrier rollback follow-up: first service/schema gate g1015153011161 passed6/6 andDB70, but source review found a check/drop race. New actual second-connection insertion after the empty-check snapshot committed and was discarded (focused RED0passed/1failed, l39e846694f). Fence migration now locks inbox/intents/outbox in a transaction before the check and DDL. Canonical scoped GREEN7/7,35assertions,lcbdda77980; physical ingress blocked with exact55P03, empty round trip still works. Rerunning affected service/schema checks due this new correctness input; old gate is not final evidence for changed source.
 
 Carrier intent rollback final gate g1031363055845 PASS:Notifications6/6/unit12/application+integration39/39,0failed/errors/skipped,9deferred; DB70/70/static29. Target7/7/35assertions, includes physical second-connection ingress fence. Pending24 unchanged, no closing full. Next AI receipt source binding and application.
+
+AI crisis receipt component checkpoint: canonical scoped25/25,129assertions
+(receiver14, binding migration7, existing fork/order4),0failed/errors/skipped.
+New own receipt handler flag activated only after OFF preflight; source6 and
+detector1 indexed methods already ON, no foreign tables. AI now binds exact
+school/source at detection; fenced receipt validates source/crisis/student/school,
+sets receipt reference and AI observation time once. Legacy raw timestamps do not
+certify delivery. Additive own schema backfills only unambiguous explicit outbox
+origin and refuses rollback over used references. No foreign owner IO in receiver.
+First scoped run9passed/15errors/1failed: school policy fixture missing and raw
+SQL timestamp string normalization. Seeded exact school snapshot and compared
+same timestamp instants; subsequent25/25. Registry formatting/ledger preparation
+assertion stopped before mutation; actual compact handler anchor then used,
+whole-document semantic equality checked. An accidental non-fail-fast shell ran
+ledger before new rows were registered (2missing); subsequent checked sequence
+registered both actual runner facts and passed554files/0violations. Static29green.
+Pending24 unchanged; service/schema gate next, no closing full or live acceptance.
+
+AI crisis receipt final gate g1056543127898 PASS:AI6/6/unit12,
+application+integration344/344,1504assertions per contour,13deferred;
+DB44/44 (selected AI schema plus generic controls),static29rules,
+contracts221/48,compat221/48/breaking0. Earlier all-service DB70 is separate.
+Preflight Deptrac refused the new Application→Infrastructure admission dependency;
+native ServiceCatalog replaced it, fresh2method/ON report passed and final suites
+verify changed source. Initial compat used unsupported --base spelling (zero
+comparison); corrected --base-dir with _shared, actual221operations before gate.
+No baseline/architecture gate weakened. Pending24; no closing full or live acceptance.
