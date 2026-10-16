@@ -20,3 +20,5 @@ ai/AiCore/integration: tests=279, passed=279, failed=0, errors=0, skipped=0, def
 failures: none
 not_run: Actual provider transfer, current external compliance verdicts and sandbox are unverified/absent. Production recording is blocked by 1d726c42. Live owner commands/transport, OS SIGKILL, full closing, mirror green CI remain unconfirmed; /workspace still absent.
 rollback: revert this unit; keep durable pending work and compatible decoders.
+
+decisions_needed: existing nested owner→AI user commands need an approved AI-audience/deferred principal propagation mechanism; Identity exchange currently requires an Identity LoginSession. See wave-C-proposals.md (2026-10-16). No cookie forwarding, payload actor trust, wrong-audience validation or speculative delegation protocol implemented. Native migration continues.

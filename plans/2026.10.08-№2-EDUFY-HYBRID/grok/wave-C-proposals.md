@@ -200,3 +200,34 @@ Owner response 2026-10-16: SocKit does not exist; real LLM/sandbox inputs do not
 - C4.2 B2c-privacy-identity: native School-dependent privacy review now has a transport boundary. Identity has no implemented positive PlatformModerationReader (only an unused deny-by-default class existed). Its production binding stays named unavailable under the owner's migration-only scope; no platform role/provider or new service link is invented. This is missing platform behavior, not business acceptance; component fixtures cannot substitute for it.
 
 - C4.2 legacy money recovery (owner question pending, 2026-10-16): `ReconcileCreditBijection` still performs `consume`/`adjustment` and can classify a captured run awaiting local finalization as an orphan because its task is not yet Completed. README §2 assigns money to Commerce; U4/U5 already persist reserve/capture/release recovery. For old tasks without durable intents, propose audit/operator disposition, or an explicitly authorized separate guarded Commerce repair command. No new automatic money-repair architecture is selected; this legacy path remains unavailable while independent migration proceeds.
+
+
+## C4.2 — user principal across an existing owner-to-AI command (open, 2026-10-16)
+
+Existing declared callers include School/Journal, Content and Moderation for
+`ai.runs.request`; Journal also calls AI confirmation/rejection through consumer
+ports. This is an existing service relationship, not a proposed new product.
+`grok/wire.md` requires an owner-specific opaque actor credential (60s), fresh
+Identity validation and owner object rights; a service bearer alone grants no
+user/object permission. It also forbids forwarding the original Identity login
+cookie to other owners.
+
+Observed implementation: `Identity/Presentation/Internal/PrincipalHandlers.php`
+`exchange` requires a current Identity session id/account supplied by the
+Identity controller; `Application/Principals/ExchangeActorCredential.php` accepts
+only an Identity-audience LoginSession. There is no implemented exchange from an
+owner-audience actor credential to another owner audience. A School-owned command
+therefore cannot obtain an AI-audience user credential from its incoming
+School-audience credential through the existing contract. Forwarding the
+Identity cookie, accepting payload actor_id as proof or accepting the wrong
+audience would violate the fixed wire requirements.
+
+Owner input needed: choose the approved principal propagation/delegation mechanism
+for these already-declared nested owner commands (and deferred calls after the
+60s credential expires). Candidate boundaries requiring explicit architecture
+choice: a separately scoped owner credential supplied by the BFF, or a constrained
+Identity delegation/exchange contract. Neither is selected or implemented here.
+Native AI migration work continues independently. These user-principal HTTP paths
+remain draft/unavailable until the decision; this is not a forward disposition
+or a delivered API. README §2 requires recording architecture choices outside its
+fixed list and continuing independent work, rather than inventing a protocol.

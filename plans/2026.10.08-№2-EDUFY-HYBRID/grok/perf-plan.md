@@ -200,3 +200,5 @@ supported), restart dockerd, hello-world, rebuild edufy/base + edufy/tools:local
 - C4.2 U7b production provider boundary: 1d726c42, gate g0543031958375 PASS; One environment fence in the owning AI module protects three fixture implementations, with direct-call and facade negative controls. Run scoped regression red/green, then one service gate; preserve the existing local test doubles without inventing a provider.
 
 - C4.2 U7b cross-border policy: 3a394778, gate g0547051976807 PASS; Reuse existing owner fact store and native dossier rows; activate only the one missing owner report flag. Keep frozen policy/working-day assertions intact and label the recording fixture separately from real external delivery.
+
+- C4.2 principal propagation preflight: source inspection found missing nested-owner/deferred credential flow before HTTP implementation; recorded exact inputs and owner question. Native migration continues; no unsafe auth shortcut or speculative protocol built.

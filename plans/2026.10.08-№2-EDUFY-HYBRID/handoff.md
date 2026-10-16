@@ -1,5 +1,7 @@
 # Передача — C4.2 ai (волна C), 2026-10-16
 
+- C4.2 архитектурный вход: owner→AI user principal/deferred propagation не определён существующим Identity exchange; вопрос записан в grok/wave-C-proposals.md. Native units продолжаются, user HTTP остаётся draft/unavailable.
+
 - C4.2 U7b cross-border policy (`3a394778`): Native cross-border13 cases promoted with explicit consent facts; report reader enabled, production recording remains refused. Pending34 remain. Gate `g0547051976807` PASS.
 
 - C4.2 U7b production provider boundary (`1d726c42`): Production fake LLM/voice/recording refuse before fake effects; native7 cases preserve local fixtures. Pending35 unchanged. Gate `g0543031958375` PASS.

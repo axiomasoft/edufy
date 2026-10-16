@@ -357,5 +357,18 @@
       "annotation": "The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the Billing & plans section in your settings",
       "missing_input": "Account owner resolves billing/spending limit; then a green mirror ci-gate on final review head. No workflow weakening or blind rerun."
     }
+  },
+  "open_architecture_questions": {
+    "C4.2_owner_ai_principal": {
+      "status": "awaiting_owner_decision",
+      "record": "grok/wave-C-proposals.md#c42--user-principal-across-an-existing-owner-to-ai-command-open-2026-10-16",
+      "observed": "Identity exchange requires Identity LoginSession; no owner-to-owner actor exchange or deferred propagation exists.",
+      "forbidden_shortcuts": [
+        "forward original Identity cookie to an owner",
+        "trust payload actor_id",
+        "validate wrong owner audience"
+      ],
+      "independent_work": "native C4.2 migration continues; no API or forward disposition claimed"
+    }
   }
 }
