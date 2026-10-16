@@ -1,39 +1,17 @@
-# Продолжение исполнения static review C — 2026-10-16
+# Промпт новой сессии — static review C, F08a
 
-Работай от текущего HEAD ветки feat/edufy-hybrid-2026-10-08.
-Задача владельца — исполнить review-C-static-2026-10-16.md. Последнее уточнение:
-в рамках отчёта; новые независимые находки записать для новой сессии.
-Это продолжение программы, не разрешение D или self-acceptance C6.2.
+Продолжи исполнение `plans/2026.10.08-№2-EDUFY-HYBRID/grok/review-C-static-2026-10-16.md` от текущего HEAD ветки `feat/edufy-hybrid-2026-10-08`.
 
-Читай plans/ACTIVE.md → grok/README.md → status.json → голову handoff.md →
-grok/results/review-C-static-remediation-2026-10-16.json. Не повторяй выполненный
-StartSession repair и native AI→Commerce contour из предыдущего CONTINUE.
+Прочитай `plans/ACTIVE.md`, голову handoff, status.json, запись F08 в `grok/results/review-C-static-remediation-2026-10-16.json` и `grok/review-C-static-execution-rules.md`. **Одна законченная часть, затем commit/push и стоп.** Не продолжай весь остаток отчёта одним циклом.
 
-Уже проверены F01/F04/F13/F14/F17. F05 Commerce verified, весь F05 partial:
-SQL receipt+effect, guarded DB callbacks, native7/59, actual SIGKILL after commit,
-three concurrent workers; gate g172742397870 all15/isolation15/DB70 PASS.
-Другие9providers всё ещё memory; mutable owners Files/Moderation/School/Platform/
-Notifications требуют подготовки IO/authorization до local atomic transaction.
-Source package AtomicIdempotencyRegistry необязателен для query-only endpoints.
-F06 school staff native inbox verified: actual four owners2/27, component5/35,
-Moderation3/14; gate g181816580582 all15/isolation15/DB70 PASS.
-Следующий малый unit: F05 Notifications/Platform (текущие handlers local SQL),
-затем F08/F12 Government. Подготовка storage/hybrid/review-c-next-local-atomic.py
-ещё не применена; проверь её перед запуском. Не повторять F06. A01 fixture helper дефект
-записан отдельно для новой сессии, не исправлять в рамках текущего отчёта.
+Выполни только **F08a: usable human hold в Government prescreen adapter**. Начни с `modules/government/Government/src/Infrastructure/Clients/Moderation/HttpPrescreenPort.php` и текущего vetting FSM. Adapter требует complete=true для любого verdict, но настоящий Moderation возвращает complete=false для active/current held verdict. Сохрани валидные prescreen/case IDs и получи восстанавливаемый human hold, который сам не даёт approval. Incomplete allow, stale/inactive verdict и malformed/missing held ID остаются закрытыми. Проверь передачу сохранённого case в существующий FSM; добавь только необходимые проверки.
 
-Остальные задачи:
-F07/F08/F09/F11/F12/F15 по adopted contracts, F02 lease execution/reconciliation,
-F10 attested history coverage и F18 assertion mapping. Не выбирать новый payout
-provider (F16); cross-owner AI principal deferred by owner. Подтверждённая service
-authentication не закрывает holder authority F03. Реальные LLM/voice/SocKit отсутствуют.
+Не реализуй одновременно documentary basis revision, Files prepare/K2, Gov rebuild/export, remaining F05 или весь F12. Это отдельные части. Не объявляй весь F08 закрытым после adapter branch. Если узкое исправление потребует frozen-contract change, сохрани конкретный разбор вместо подмены протокола.
 
-Tests: только php tools/bin/test <service> [filter] с хоста для affected modules;
-committed fixtures там, где worker/owner reads требуют SQL level0. Runtime DB
-изолирован runner; не ослаблять tenant/FSM/grants, не менять role connection limits.
-Scoped tests first; не повторять неизменённые suites ради docs. Gate/DB/suites
-не запускать параллельно. Код не менять во время gate. Commit/push по README,
-closing full — только при действительном закрытии итерации в configured worktree.
-Существующее удаление Chatom link и untracked source review не stage/restore.
+Уже проверены F01/F04/F06/F13/F14/F17. F06: current school admin/director native inbox через реальные Moderation/Notifications/Identity/School, gate g181816580582 PASS all15/isolation15/DB70. F05 Commerce verified; Notifications/Platform verified portions: runtime3/39 и3/30, gate g185647758589 PASS all15/isolation15/DB70. SHA текущей части — HEAD ветки; сверить git log и remote, handoff/result содержат evidence. Не повторяй завершённые suites без новой причины.
 
-Результаты прежних checkpoints в handoff/history — история, не новое задание.
+F05 целиком partial: Files/Moderation/School требуют IO preparation. Остальные findings перечислены в result, на них эту сессию не расширяй. A01/A02 — независимые дефекты test helpers в `grok/review-C-static-additional-2026-10-16.md`; общий код здесь не исправлять. Реальные LLM/voice/SocKit/payout protocol отсутствуют; cross-owner AI principal отложен владельцем. Не подменять их doubles, service bearer, чужой audience или forwarding cookies.
+
+Tests — `php tools/bin/test government [filter]` с хоста, scoped first. Перед общим gate проверь затронутую isolation/CDA. Source freeze во время tests/gate; DB/suites не параллелить. Перед push — обычный зелёный `tools/bin/gate HEAD --suites`; full не нужен для этой малой части. Сохрани unrelated deletion `.composer-opt/chatom/packages/core` и untracked исходный review. C4.2 pending19; C6.2 не принята, D не начинать.
+
+В конце: результат, test/gate evidence, SHA push, конкретный остаток F08 и промпт следующей одной части. Ориентир реализации и узких проверок — до 25 минут; при росте объёма соседние подзадачи не начинать.

@@ -22,7 +22,7 @@
     },
     "F05": {
       "status": "partial",
-      "evidence_or_remaining": "Commerce now uses an owner-local PostgreSQL command registry serialized per caller/operation, with receipt and local money effects in one transaction. Current authorization precedes registry lock. Runtime restart, renewal replay, receipt failure rollback, lost commit ACK, actual post-commit SIGKILL and concurrent workers passed. Other nine owner registries and their IO preparation remain open. Gate g172742397870 all15/isolation15/DB70 passed. Nine other providers retain in-memory registries; remaining mutable surfaces are Files, Moderation, School, Platform and Notifications. Read-only bound surfaces are not certified as implemented commands."
+      "evidence_or_remaining": "Commerce, Notifications and Platform now bind owner-local PostgreSQL command outcomes to local SQL effects in one guarded transaction, after current authorization. Commerce includes actual SIGKILL and physical concurrency proof. New Notifications3/39 and Platform3/30 prove restart/body conflict, receipt failure rollback and lost commit ACK; legacy lifecycle5/25 retained. Files/Moderation/School mutable handlers still require IO preparation. Seven providers remain in-memory, including read-only surfaces; no unimplemented command is certified."
     },
     "F06": {
       "status": "implemented_verified",
@@ -422,6 +422,16 @@
       "run": "g181737578386",
       "cause": "Generated app manifest also needs its module third-party dependency.",
       "repair": "Regenerated only Notifications with tools/bin/new-service notifications --force and refreshed its lock content hash; workspace check passed."
+    },
+    {
+      "run": "lf28b343f42",
+      "cause": "Legacy Platform lifecycle role fixture overwrote the runner-selected platform_runtime password before new durability probes.",
+      "repair": "Declared WireDurabilityTest as isolated_tests, using the existing runner/service-suites split. New runtime3/30 and existing lifecycle5/25 passed separately; general legacy helper refactor deferred as A02."
+    },
+    {
+      "run": "g184545705396",
+      "cause": "Same legacy role-password mutation existed in Notifications NotificationPartitionTest; preflight checked the shared cause only in Platform.",
+      "repair": "Separated new Notifications durability probes with existing isolated_tests too. Require full suites of every affected owner and scan role mutations across the whole unit before the final gate. Legacy helper refactor deferred as expanded A02."
     }
   ],
   "additional_followup_outside_review": [
@@ -430,10 +440,16 @@
       "status": "deferred_to_new_session_per_owner",
       "record": "grok/review-C-static-additional-2026-10-16.md",
       "subject": "OwnerRuntimeFixture restore/reconnect preserves fixture_admin connection name and can misroute model saves."
+    },
+    {
+      "id": "A02",
+      "status": "deferred_to_new_session_per_owner",
+      "record": "grok/review-C-static-additional-2026-10-16.md",
+      "subject": "Legacy Platform and Notifications role fixtures overwrite canonical runtime credentials and conflict with later mixed-suite runtime probes."
     }
   ],
   "scope_instruction": "Owner 2026-10-16: stay within the review; record any independent additional findings for a new session.",
-  "next_unit": "F05 remaining mutable owners; prepare owner IO before atomic registry.",
+  "next_unit": "New session only: F08a current held verdict acceptance in Government prescreen adapter; one bounded unit, then stop.",
   "followups": {
     "F04": {
       "base": "141b30c9f05a1a07a7b1e9d3f2215146f1d7eece",
@@ -563,9 +579,95 @@
         "Cross-owner AI principal remains unavailable. Other Moderation owner IO under FSM locks remains F12.",
         "The exact authenticated E1 contract declares a fixed producer category. General category registration and generic event routing remain disabled.",
         "Unscoped platform reports remain in their existing queue; a new platform audience is not invented."
-      ]
+      ],
+      "implementation": "01133ba60bfda87634a06efdbc5910f7d2d92712",
+      "mirror_sha_verified": true
+    },
+    "F05_local_sql_owners": {
+      "base": "01133ba60bfda87634a06efdbc5910f7d2d92712",
+      "notifications": {
+        "run": "l3f54a79c1e",
+        "passed": 3,
+        "assertions": 39
+      },
+      "platform": {
+        "run": "ld9ea4be1a6",
+        "passed": 3,
+        "assertions": 30
+      },
+      "platform_legacy_lifecycle": {
+        "run": "l5ac1ab0bb6",
+        "passed": 5,
+        "assertions": 25
+      },
+      "gate": {
+        "run": "g185647758589",
+        "exit": 0,
+        "command": "bash tools/bin/gate HEAD --suites --keep-going",
+        "services": 15,
+        "totals": {
+          "suites": 114,
+          "passed": 100,
+          "no_tests": 10,
+          "skeleton": 4,
+          "failed": 0
+        },
+        "isolation_passed": 15,
+        "db_passed": 70,
+        "db_failed": 0
+      },
+      "limits": [
+        "No provider acceptance or holder-authority claim; the wire commands retain the existing service authority.",
+        "Only local SQL handlers use this adapter. Files/Moderation/School still need preparation before their atomic command boundary.",
+        "Used command custody refuses destructive downgrade; rollout/rollback must drain older memory handlers.",
+        "Both owners durability probes use isolated_tests because legacy Platform/Notifications role fixtures overwrite runtime credentials. Full owner integration suites passed after the split."
+      ],
+      "platform_full_integration": {
+        "run": "la14b766358",
+        "isolated": {
+          "passed": 3,
+          "assertions": 30
+        },
+        "main": {
+          "passed": 99,
+          "assertions": 551
+        },
+        "failed": 0
+      },
+      "pre_gate_isolation": {
+        "notifications": {
+          "exit": 0,
+          "phpstan_errors": 0,
+          "cda_exit": 0
+        },
+        "platform": {
+          "exit": 0,
+          "phpstan_errors": 0,
+          "cda_exit": 0
+        }
+      },
+      "notifications_full_integration": {
+        "run": "lb9c47a295d",
+        "isolated": {
+          "passed": 3,
+          "assertions": 39
+        },
+        "main": {
+          "passed": 44,
+          "assertions": 277
+        },
+        "failed": 0
+      },
+      "cleanup": {
+        "doctor_prune_projects": "completed",
+        "disk_gib": {
+          "before": 24.1,
+          "after": 24.1
+        }
+      }
     }
   },
   "first_unit_implementation": "141b30c9f05a1a07a7b1e9d3f2215146f1d7eece",
-  "first_unit_mirror_sha_verified": true
+  "first_unit_mirror_sha_verified": true,
+  "session_stop_instruction": "Owner requested finishing the current part, then stop with a new-session prompt and execution rules. Next session only F08a."
 }

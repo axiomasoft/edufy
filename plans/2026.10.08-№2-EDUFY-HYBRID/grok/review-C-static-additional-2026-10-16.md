@@ -25,3 +25,11 @@ Trigger: `connect()` → `restore()` → `connect()` внутри одного L
 В новой сессии: нормализовать connection name при переносе конфигурации и проверить
 полный restore/reconnect цикл, фактический LOGIN и INSERT/UPDATE модели. Сохранить
 отдельный административный DDL и существующие узкие runtime grants.
+
+## A02 — старые role fixtures меняют пароли canonical runtime-ролей
+
+Источник: `modules/platform/Platform/tests/Feature/Lifecycle/LifecycleCoordinationTest.php`, `ensurePlatformRoles()` и `switch()`. В run `lf28b343f42` legacy lifecycle5/5 прошли, затем все3 новых runtime probes получили password authentication failed: helper заменил случайный пароль canonical runner своим тестовым значением. Это конфликт тестовых фикстур, не production-инцидент.
+
+Для F05 новые probes вынесены существующим `isolated_tests` в отдельную группу; сам legacy helper не переписан. Новые runtime3/30 и прежние lifecycle5/25 зелёные отдельно. Новая сессия: унифицировать role fixtures с canonical runner либо использовать отдельные fixture roles; проверить совместный запуск и не менять боевые роли/лимиты/grants ради PASS.
+
+Дополнено: тот же механизм есть в `modules/notifications/Notifications/tests/Feature/NotificationPartitionTest.php`, `ensureRoles()`/`switch()`. Gate `g184545705396`: остальные44 Notifications cases прошли, последующие3 runtime probes получили password authentication failed. Preflight ошибочно проверил общую причину только для Platform. Новые probes обоих владельцев разделены существующим isolated_tests; legacy helpers не переписаны. Общий refactor — отдельная сессия.

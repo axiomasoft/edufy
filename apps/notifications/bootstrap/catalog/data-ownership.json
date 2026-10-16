@@ -525,6 +525,25 @@
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
+      "id": "table:ntf_wire_commands",
+      "name": "ntf_wire_commands",
+      "kind": "table",
+      "owner_module": "Notifications",
+      "owner_service": "notifications",
+      "schema": "notifications",
+      "creator": {
+        "migration_owner": "Notifications",
+        "path": "modules/notifications/Notifications/database/migrations/2026_10_16_210000_create_ntf_wire_commands.php",
+        "target_role": "notifications_migrator"
+      },
+      "ownership_basis": "Review F05: local SQL command effect and retained outcome in one guarded owner transaction; no provider or directory IO in handlers",
+      "status": "installed_C1.2",
+      "owning_slice": "C1",
+      "verification": [
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
       "id": "table:notification_partition_steps",
       "name": "notification_partition_steps",
       "kind": "table",

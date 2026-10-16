@@ -1,3 +1,19 @@
 {
-  "tests": [{"class": "DomainEventsTest", "owners": ["platform"]}]
+  "tests": [
+    {
+      "class": "DomainEventsTest",
+      "owners": [
+        "platform"
+      ]
+    },
+    {
+      "owners": [
+        "platform"
+      ],
+      "class": "WireDurabilityTest"
+    }
+  ],
+  "isolated_tests": [
+    "WireDurabilityTest"
+  ]
 }

@@ -1,3 +1,12 @@
+# Последний checkpoint — F05 local SQL owners, 2026-10-16
+
+Notifications3/39 + Platform3/30 runtime probes and legacy5/25 passed.
+Gate g185647758589: all15/isolation15/DB70 PASS; suites {'suites': 114, 'passed': 100, 'no_tests': 10, 'skeleton': 4, 'failed': 0}.
+F05 remains partial. Owner requested STOP after this part. New session ONLY
+F08a by CONTINUE/execution-rules; A01/A02 separate, C6.2/D unchanged.
+
+---
+
 # Последний checkpoint — F06, 2026-10-16
 
 Mandatory school staff native inbox verified; actual4owners2/27, component5/35,

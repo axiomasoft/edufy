@@ -17477,6 +17477,36 @@
     "source": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/review-C-static-2026-10-16.md",
     "new_or_changed": [
       {
+        "file": "modules/notifications/Notifications/tests/Feature/WireDurabilityTest.php",
+        "kind": "test",
+        "service": "notifications",
+        "status": "moved",
+        "note": "F05 actual owner runtime LOGIN; persisted restart/body conflict, outcome write rollback, lost commit ACK. Canonical l3f54a79c1e, 3/39; no external provider proof.",
+        "result": {
+          "integration": {
+            "passed": 3,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/platform/Platform/tests/Feature/WireDurabilityTest.php",
+        "kind": "test",
+        "service": "platform",
+        "status": "moved",
+        "note": "F05 actual owner runtime LOGIN; persisted restart/body conflict, outcome write rollback, lost commit ACK. Canonical ld9ea4be1a6, 3/30; no external provider proof.",
+        "result": {
+          "integration": {
+            "passed": 3,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
         "file": "modules/notifications/Notifications/tests/Feature/NativeManualCrisisInboxTest.php",
         "kind": "test",
         "service": "notifications",

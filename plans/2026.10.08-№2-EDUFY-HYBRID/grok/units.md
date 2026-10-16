@@ -554,3 +554,7 @@ F05 Commerce atomic registry: guarded SQL callback adapter + bil_wire_commands, 
 ## Static review F06 — completed 2026-10-16
 
 School/report manual signal + authenticated E1 + current Identity/School staff native inbox. Uses existing notify.route_event key, separate category from AI parents. Only accepted report row is seeded in actual contour; complaint actor admission has separate FSM component coverage. Gate g181816580582 all15/isolation15/DB70 PASS; scoped10 cases/76assertions. Next small F05 Notifications/Platform local handlers. A01 remains deferred.
+
+## Static review F05 — Notifications/Platform completed 2026-10-16
+
+Current local-only wire commands use PostgreSQL receipt/effect transactions; runtime restart/conflict/rollback/lost-ACK probes6/69assertions passed. Existing lifecycle5/25 and full Platform102/581 retained. Gate g185647758589 all15/isolation15/DB70 PASS. Remaining F05 mutable Files/Moderation/School require IO preparation. Session stops here per owner. Next session ONLY F08a, rules in review-C-static-execution-rules.md.

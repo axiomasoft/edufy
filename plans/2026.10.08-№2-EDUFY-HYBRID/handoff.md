@@ -1,3 +1,36 @@
+# Static review C — F05 Notifications/Platform, 2026-10-16
+
+Gate g185647758589 PASS: all15/isolation15/DB70. Suites: {'suites': 114, 'passed': 100, 'no_tests': 10, 'skeleton': 4, 'failed': 0}.
+New runtime probes: Notifications3/39assertions (l3f54a79c1e), Platform3/30
+(ld9ea4be1a6), legacy lifecycle5/25 (l5ac1ab0bb6). Full local Platform:
+isolated3/30 + main99/551 (la14b766358); Notifications isolated3/39 +
+main44/277 (lb9c47a295d). No duplicate application/integration
+cases are counted as new business evidence. Isolation/CDA checked before gate.
+
+Owner-local SQL receipt and command effects now commit together for current
+Notifications and Platform wire handlers. No directory/provider IO in these
+handlers. Restart/body conflict, outcome write rollback and lost commit ACK
+passed. Contract minimum retention: Notifications30days, Platform7days; used
+custody refuses downgrade. Existing service authority does not certify a new
+actor/holder grant or external provider acceptance. Old memory handlers must
+be drained for the asserted SQL guarantee. F05 remains partial: mutable Files,
+Moderation, School still need owner IO preparation; query-only memory bindings
+do not certify unimplemented commands.
+
+Owner asked to finish this part and STOP with instructions/prompt. Next session
+ONLY F08a held-verdict adapter branch, by grok/CONTINUE.md and
+grok/review-C-static-execution-rules.md. One bounded part, then commit/push and
+stop. No automatic next unit. F06 published01133ba6, remote SHA verified.
+Report6verified/5partial/6open/1blocked; C4.2 pending19, C6.2/D unchanged.
+
+A01 and A02 are deferred independent test-infrastructure findings. A02 old
+Platform/Notifications role fixtures overwrite runner passwords; new probes use existing
+isolated_tests, legacy role helper was not rewritten. Full details and failed
+runs lf28b343f42 and g184545705396 are recorded in result/additional. No closing full/fresh-clone/
+mirror-CI acceptance claimed. Original Chatom deletion and source review retained.
+
+---
+
 # Static review C — F06 mandatory school staff inbox, 2026-10-16
 
 Gate g181816580582 PASS: all15/isolation15, DB70/70; suites96passed/

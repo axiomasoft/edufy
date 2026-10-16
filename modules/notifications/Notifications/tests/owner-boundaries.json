@@ -28,10 +28,20 @@
         "identity",
         "notifications"
       ]
+    },
+    {
+      "owners": [
+        "identity",
+        "notifications"
+      ],
+      "class": "WireDurabilityTest"
     }
   ],
   "canonical_accounts": [
     "01920000-0000-7000-8000-0000000000b1",
     "01920000-0000-7000-8000-0000000000b2"
+  ],
+  "isolated_tests": [
+    "WireDurabilityTest"
   ]
 }

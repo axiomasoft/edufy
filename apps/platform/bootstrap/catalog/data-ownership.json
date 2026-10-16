@@ -2985,6 +2985,25 @@
       ]
     },
     {
+      "id": "table:platform_wire_commands",
+      "name": "platform_wire_commands",
+      "kind": "table",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_16_210000_create_platform_wire_commands.php",
+        "target_role": "platform_migrator"
+      },
+      "ownership_basis": "Review F05: local SQL command effect and retained outcome in one guarded owner transaction; no provider or directory IO in handlers",
+      "status": "installed_B1.1",
+      "owning_slice": "B1",
+      "verification": [
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
       "id": "table:lifecycle_directory_entries",
       "name": "lifecycle_directory_entries",
       "kind": "table",

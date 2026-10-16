@@ -9,9 +9,9 @@ use Database\Seeders\SetDefinitionsSeeder;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Runtime\CapabilityUnavailable;
+use Edufy\Testing\CommittedDatabase;
 use Edufy\Wire\Server\CredentialStore;
 use Edufy\Wire\Server\WireKernel;
-use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use LogicException;
@@ -28,7 +28,7 @@ use Tests\TestCase;
 
 final class LifecycleCoordinationTest extends TestCase
 {
-    use DatabaseMigrations;
+    use CommittedDatabase;
 
     private const BEARER = 'platform-lifecycle-bearer-secret';
 
