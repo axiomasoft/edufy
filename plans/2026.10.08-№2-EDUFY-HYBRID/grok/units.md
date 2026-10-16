@@ -314,3 +314,9 @@ TOOLS historical test discovery: receipt-schema all-service gate g0914312733059 
 Historical discovery gate g0921422774423 PASS: Commerce9suites/8passed/1no-tests/0failed; Billing130/130 and Marketplace80/80 in both contours. DB skipped. Pending24 unchanged.
 
 Historical discovery implementation 862e3cc07d0c61acb4e68d6efe5e6998453bb527; mirror SHA verified.
+
+Transport sender identity unit in verification: canonical RED g0925202797201 DB67passed/1failed, actual ai_runtime accepted a foreign notifications producer through13-argument append. Current code binds sender/event prefix/consumer aliases to owning runtime LOGIN from canonical module/service metadata, stores immutable publisher_role, and quarantines unproven legacy publication before receiver/ACK. All5/12/13 ABIs retained; schema receipt work stays in scoped stash. No dev database/provider or owner principal propagation changed.
+
+84. A new technical SQL relation needs an explicit owning manifest entry in the same unit. Preserve strict V1/V5/V6 checks and private table grants; a correct runtime guard alone cannot certify complete schema ownership.
+
+Sender identity gate g0931242837260 PASS, DB70/70/static29/0failed/errors; tests C13-C15 prove real LOGIN denials, ABI compatibility, legacy hold and no provenance upgrade. No service source changes or closing full. Pending24 unchanged. Receipt-schema stash remains to restore.

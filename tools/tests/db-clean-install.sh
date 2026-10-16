@@ -90,5 +90,10 @@ done
 as_runtime ai php tools/tests/carrier-scope.php > "$out/carrier-scope.log" 2>&1; ok $? "C11 real shared writer/relay/receiver preserve school and explicit platform scope"
 psql_admin "DO \$scope\$ BEGIN IF (SELECT count(*) FROM integration.publications p JOIN integration.deliveries d ON d.event_id = p.event_id AND d.producer = p.producer WHERE p.name = 'aicore.scope_fixture_legacy' AND d.consumer_key = 'aicore.scope_fixture' AND NOT p.explicit_platform AND d.state = 'dead' AND d.disposition = 'quarantined' AND d.last_error = 'origin_scope_unavailable') <> 2 THEN RAISE EXCEPTION 'Expected two retained legacy origin quarantines'; END IF; END \$scope\$" > "$out/carrier-scope-quarantine.log" 2>&1; ok $? "C12 legacy ambiguous origins retained without ACK or provenance upgrade"
 
+as_runtime ai php tools/tests/producer-identity.php > "$out/producer-identity.log" 2>&1; ok $? "C13 authenticated sender/name and consumer owner across all append ABIs"
+psql_admin "UPDATE integration.publications SET publisher_role = NULL WHERE event_id = '01920000-0000-7000-8000-0000faceffff'" > "$out/producer-identity-legacy-prepare.log" 2>&1 \
+  && as_runtime ai php tools/tests/producer-identity.php legacy > "$out/producer-identity-legacy.log" 2>&1; ok $? "C14 unauthenticated legacy publication cannot reach handler or ACK"
+psql_admin "DO \$sender\$ BEGIN IF (SELECT count(*) FROM integration.publications p JOIN integration.deliveries d ON d.event_id = p.event_id AND d.producer = p.producer WHERE p.event_id = '01920000-0000-7000-8000-0000faceffff' AND p.publisher_role IS NULL AND d.state = 'dead' AND d.disposition = 'quarantined' AND d.last_error = 'producer_identity_unavailable') <> 1 THEN RAISE EXCEPTION 'Expected retained legacy publisher quarantine without provenance upgrade'; END IF; END \$sender\$" > "$out/producer-identity-legacy-quarantine.log" 2>&1; ok $? "C15 publisher quarantine retained; no duplicate provenance upgrade"
+
 echo "db-clean-install: $pass passed, $fail failed ($EDUFY_DB_DATABASE)"
 [ "$fail" = 0 ]

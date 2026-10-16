@@ -222,12 +222,43 @@ function roleExists(\PDO $db, string $role): bool
     return $has->fetchColumn() !== false;
 }
 
+/** @return array<string, string> Service and module aliases bound to their actual owning runtime LOGIN. */
+function integrationPrincipalAliases(): array
+{
+    $schemas = schemas();
+    $aliases = [];
+    $add = static function (string $alias, string $login) use (&$aliases): void {
+        ident($alias);
+        if (isset($aliases[$alias]) && $aliases[$alias] !== $login) {
+            fail('db: ambiguous transport principal alias '.$alias);
+        }
+        $aliases[$alias] = $login;
+    };
+    foreach ($schemas as $service => $schema) {
+        $add($service, role($schema, 'runtime'));
+    }
+    foreach (readJson(root().'/architecture/manifests/modules.json')['modules'] as $module) {
+        $schema = $schemas[$module['service']] ?? null;
+        if ($schema !== null) {
+            $add($module['module_short'], role($schema, 'runtime'));
+            $add(strtolower($module['name']), role($schema, 'runtime'));
+        }
+    }
+    ksort($aliases);
+
+    return $aliases;
+}
+
 /** Transport catalog. Tables have no grants; runtime roles get USAGE plus EXECUTE on the narrow functions only. */
 function installIntegration(\PDO $db): void
 {
     $owner = ident(role('integration', 'owner'));
     $db->exec('SET ROLE '.$owner);
     $db->exec(<<<'SQL'
+CREATE TABLE IF NOT EXISTS integration.principal_aliases (
+    alias text PRIMARY KEY,
+    role_name text NOT NULL
+);
 CREATE TABLE IF NOT EXISTS integration.catalog (
     producer text NOT NULL,
     name text NOT NULL,
@@ -286,12 +317,26 @@ ALTER TABLE integration.publications ADD COLUMN IF NOT EXISTS actor_type text;
 ALTER TABLE integration.publications ADD COLUMN IF NOT EXISTS actor_id uuid;
 ALTER TABLE integration.publications ADD COLUMN IF NOT EXISTS school_id uuid;
 ALTER TABLE integration.publications ADD COLUMN IF NOT EXISTS delivered_at timestamptz;
+-- Legacy rows have no authenticated publisher proof; never infer or backfill one from payload/name.
+ALTER TABLE integration.publications ADD COLUMN IF NOT EXISTS publisher_role text;
 ALTER TABLE integration.deliveries ADD COLUMN IF NOT EXISTS available_at timestamptz NOT NULL DEFAULT now();
 ALTER TABLE integration.deliveries ADD COLUMN IF NOT EXISTS lease_token uuid;
 ALTER TABLE integration.deliveries ADD COLUMN IF NOT EXISTS lease_expires_at timestamptz;
 ALTER TABLE integration.deliveries ADD COLUMN IF NOT EXISTS last_error text;
 ALTER TABLE integration.deliveries ADD COLUMN IF NOT EXISTS disposition text;
 SQL);
+    $aliases = integrationPrincipalAliases();
+    $aliasRows = array_map(static fn (string $alias, string $login): array => ['alias' => $alias, 'role_name' => $login], array_keys($aliases), array_values($aliases));
+    // One metadata snapshot, read only by SECURITY DEFINER functions. No runtime can edit it.
+    $sync = $db->prepare(<<<'SQL'
+WITH expected AS (SELECT * FROM jsonb_to_recordset(?::jsonb) AS x(alias text, role_name text)),
+upserted AS (
+    INSERT INTO integration.principal_aliases (alias, role_name) SELECT alias, role_name FROM expected
+    ON CONFLICT (alias) DO UPDATE SET role_name = EXCLUDED.role_name RETURNING alias
+)
+DELETE FROM integration.principal_aliases WHERE alias NOT IN (SELECT alias FROM expected)
+SQL);
+    $sync->execute([json_encode($aliasRows, JSON_THROW_ON_ERROR)]);
     $db->exec(<<<'SQL'
 DO $do$ BEGIN
     ALTER TABLE integration.deliveries ADD CONSTRAINT deliveries_state_chk CHECK (state IN ('pending','leased','completed','dead'));
@@ -300,7 +345,7 @@ END $do$;
 CREATE OR REPLACE FUNCTION integration.regconsumer(p_key text) RETURNS void
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = integration, pg_temp AS $body$
 BEGIN
-    IF session_user !~ '^[a-z0-9_]+_runtime$' THEN
+    IF NOT EXISTS (SELECT 1 FROM integration.principal_aliases WHERE alias = split_part(p_key, '.', 1) AND role_name = session_user) THEN
         RAISE EXCEPTION 'regconsumer denied' USING ERRCODE = '42501';
     END IF;
     INSERT INTO integration.consumers (consumer_key, role_name) VALUES (p_key, session_user)
@@ -319,7 +364,8 @@ LANGUAGE plpgsql SECURITY DEFINER SET search_path = integration, pg_temp AS $bod
 DECLARE
     pinned text[];
 BEGIN
-    IF session_user !~ '^[a-z0-9_]+_runtime$' THEN
+    IF NOT EXISTS (SELECT 1 FROM integration.principal_aliases WHERE alias = p_producer AND role_name = session_user)
+        OR NOT EXISTS (SELECT 1 FROM integration.principal_aliases WHERE alias = split_part(p_name, '.', 1) AND role_name = session_user) THEN
         RAISE EXCEPTION 'appendevt denied' USING ERRCODE = '42501';
     END IF;
     INSERT INTO integration.catalog (producer, name, version, recipients)
@@ -329,10 +375,10 @@ BEGIN
     FROM integration.catalog WHERE producer = p_producer AND name = p_name AND version = p_version;
     INSERT INTO integration.publications (
         producer, event_id, name, version, recipients, payload, aggregate_id, aggregate_revision,
-        occurred_at, actor_type, actor_id, school_id
+        occurred_at, actor_type, actor_id, school_id, publisher_role
     ) VALUES (
         p_producer, p_event_id, p_name, p_version, pinned, COALESCE(p_payload, '{}'::jsonb),
-        p_aggregate_id, p_revision, p_occurred_at, p_actor_type, p_actor_id, p_school_id
+        p_aggregate_id, p_revision, p_occurred_at, p_actor_type, p_actor_id, p_school_id, session_user
     )
     ON CONFLICT (producer, event_id) DO NOTHING;
     IF NOT FOUND THEN
@@ -433,6 +479,14 @@ BEGIN
     END IF;
     SELECT * INTO v_publication FROM integration.publications p
     WHERE p.event_id = v_delivery.event_id AND p.producer = v_delivery.producer;
+    IF NOT EXISTS (SELECT 1 FROM integration.principal_aliases WHERE alias = v_publication.producer AND role_name = v_publication.publisher_role)
+        OR NOT EXISTS (SELECT 1 FROM integration.principal_aliases WHERE alias = split_part(v_publication.name, '.', 1) AND role_name = v_publication.publisher_role) THEN
+        UPDATE integration.deliveries
+        SET state = 'dead', disposition = 'quarantined', last_error = 'producer_identity_unavailable',
+            lease_token = NULL, lease_expires_at = NULL
+        WHERE integration.deliveries.event_id = p_event_id AND consumer_key = p_key;
+        RETURN;
+    END IF;
     -- Enforce origin evidence here so N-1 receivers cannot reinterpret an old lost school as platform either.
     IF v_publication.school_id IS NULL AND NOT v_publication.explicit_platform THEN
         UPDATE integration.deliveries
@@ -641,7 +695,8 @@ $body$;
 CREATE OR REPLACE FUNCTION integration.retirerecipient(p_producer text, p_name text, p_version integer, p_key text) RETURNS void
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = integration, pg_temp AS $body$
 BEGIN
-    IF session_user !~ '^[a-z0-9_]+_runtime$' THEN
+    IF NOT EXISTS (SELECT 1 FROM integration.principal_aliases WHERE alias = p_producer AND role_name = session_user)
+        OR NOT EXISTS (SELECT 1 FROM integration.principal_aliases WHERE alias = split_part(p_name, '.', 1) AND role_name = session_user) THEN
         RAISE EXCEPTION 'retirerecipient denied' USING ERRCODE = '42501';
     END IF;
     UPDATE integration.catalog

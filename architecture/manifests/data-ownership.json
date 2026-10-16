@@ -25917,6 +25917,16 @@
       "ownership_basis": "Wave B creating migration; local owner relation",
       "status": "installed_A3.1",
       "technical_carrier": true
+    },
+    {
+      "id": "table:principal_aliases",
+      "name": "principal_aliases",
+      "kind": "table",
+      "owner_module": null,
+      "owner_service": "integration",
+      "schema": "integration",
+      "ownership_basis": "C4.2 technical service/module alias to runtime LOGIN binding; no domain state or runtime table grants",
+      "status": "installed_C4.2"
     }
   ],
   "migrations": [
