@@ -1,5 +1,12 @@
 # Owner-local transport carriers
 
+The fence migration requires an empty `carrier_intents` table before schema
+rollback. Every saved state retains custody or idempotency evidence, so a
+nonempty carrier stops rollback before DDL. Empty carriers support the normal
+down/up cycle. Transactional carrier locks fence ingress before the empty check.
+Real migration tests exercise all five states, the empty control and a racing
+insert over a separate PostgreSQL connection on the owning disposable schema.
+
 `carrier_outbox` is a technical queue across the scopes of one owning service.
 Its `origin_scope_type/id` retain the explicit producer context separately from
 the event payload. OutboxWriter, transactional audit and the existing Files K2

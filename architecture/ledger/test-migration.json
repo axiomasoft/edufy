@@ -16969,6 +16969,21 @@
             "skipped": 0
           }
         }
+      },
+      {
+        "file": "modules/notifications/Notifications/tests/Feature/Transport/CarrierIntentRollbackTest.php",
+        "kind": "test",
+        "service": "notifications",
+        "status": "moved",
+        "note": "C4.2 technical schema rollback: installed package migration retains all5 durable intent states before any DDL; real empty owning carrier down/up. Canonical6/6; no business delivery acceptance. Two-connection ingress race: insert after the empty-check snapshot must be blocked until DDL completes.",
+        "result": {
+          "integration": {
+            "passed": 7,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       }
     ]
   }

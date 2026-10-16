@@ -99179,6 +99179,12 @@
    "path": "modules/notifications/Notifications/src/Application/Crisis/DeliverCrisisInbox.php",
    "test": "modules/notifications/Notifications/tests/Feature/NativeCrisisInboxTest.php",
    "note": "Stable notify.route_event key records scoped carrier intent only. Current parents via configured Identity/School facade and canonical in-app contacts, then native inbox rows + receipt + confirmation in one transaction. All mandatory parents required; no human-read/external-channel claim. Native target12/12. AI receipt application remains next."
+  },
+  "carrier_intent_rollback_guard": {
+   "disposition": "module-internal",
+   "path": "packages/outbox/database/migrations/2026_10_10_100200_delivery_fence_carriers.php",
+   "test": "modules/notifications/Notifications/tests/Feature/Transport/CarrierIntentRollbackTest.php",
+   "note": "Generic durable carrier state stops schema rollback before DDL, including confirmed/failed idempotency facts. All5 states retained, empty down/up verified. No business rules in chassis."
   }
  }
 }

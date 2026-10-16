@@ -1,0 +1,48 @@
+{
+  "unit": "C4.2 carrier_intent_rollback_guard",
+  "status": "implemented",
+  "gate": {
+    "run": "g1031363055845",
+    "exit": 0,
+    "scope": [
+      "notifications"
+    ],
+    "suites": 6,
+    "passed_suites": 6,
+    "db_passed": 70,
+    "db_failed": 0,
+    "static_arch_rules": 29
+  },
+  "tests": {
+    "source": "storage/hybrid/local/lcbdda77980/Notifications.json",
+    "file": "CarrierIntentRollbackTest.php",
+    "passed": 7,
+    "assertions": 35,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "all_unit": 12,
+    "application": 39,
+    "integration": 39,
+    "deferred": 9
+  },
+  "failures": [
+    {
+      "source": "storage/hybrid/local/le2f7ff8a09/Notifications.json",
+      "passed": 1,
+      "failed": 5,
+      "cause": "Old down() discarded each persisted intent state."
+    },
+    {
+      "source": "storage/hybrid/local/l39e846694f/Notifications.json",
+      "passed": 0,
+      "failed": 1,
+      "cause": "Pre-check guard permitted a second connection to insert after the empty snapshot; subsequent DROP discarded that intent."
+    },
+    "Initial README patch anchor was rejected before mutation; source heading refreshed."
+  ],
+  "disposition": "Generic technical fence migration locks inbox/intents/outbox and checks emptiness in the same transaction as DDL. Every saved state retains custody/dedup evidence. Empty carrier down/up works; exact55P03 proves racing ingress blocked on a separate physical PostgreSQL connection. No business rules in chassis.",
+  "earlier_intermediate_gate": "g1015153011161 passed6cases/DB70 but did not include the later ingress race fix; not final changed-source proof",
+  "pending_C4_2": 24,
+  "closing_full_gate": "not_run"
+}

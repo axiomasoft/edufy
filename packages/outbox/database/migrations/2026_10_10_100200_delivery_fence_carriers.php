@@ -36,12 +36,21 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('carrier_intents');
-        Schema::table('carrier_inbox', function (Blueprint $table): void {
-            $table->dropColumn(['disposition', 'aggregate_id', 'aggregate_revision']);
-        });
-        Schema::table('carrier_outbox', function (Blueprint $table): void {
-            $table->dropColumn(['aggregate_id', 'aggregate_revision']);
+        DB::transaction(function (): void {
+            if (Schema::hasTable('carrier_intents')) {
+                // Fence ingress before the empty check. The inbox comes first, as in the fenced consumer.
+                DB::statement('LOCK TABLE carrier_inbox, carrier_intents, carrier_outbox IN ACCESS EXCLUSIVE MODE');
+                if (DB::table('carrier_intents')->exists()) {
+                    throw new LogicException('Schema rollback cannot discard durable carrier intents.');
+                }
+            }
+            Schema::dropIfExists('carrier_intents');
+            Schema::table('carrier_inbox', function (Blueprint $table): void {
+                $table->dropColumn(['disposition', 'aggregate_id', 'aggregate_revision']);
+            });
+            Schema::table('carrier_outbox', function (Blueprint $table): void {
+                $table->dropColumn(['aggregate_id', 'aggregate_revision']);
+            });
         });
     }
 };
