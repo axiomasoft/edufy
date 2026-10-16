@@ -4,7 +4,7 @@
   "groups": {
     "G01": {
       "base_sha": "eb4bf1261c996d86df484d61674655fdbb26ec5a",
-      "head_sha": "efbac219896980aeac4dfcca8889b470e7983f32",
+      "head_sha": "691f2d50c5cbbe09c853ae6fd381f957338bc606",
       "gate_run": null,
       "push_sha": null,
       "review_rounds": 0,
@@ -104,8 +104,8 @@
     "F09": {
       "status": "in_progress",
       "run_id": "cnd-20261016T193301Z-efc2f8",
-      "head_sha": "efbac219896980aeac4dfcca8889b470e7983f32",
-      "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F09--daily-directory-snapshot.json",
+      "head_sha": "691f2d50c5cbbe09c853ae6fd381f957338bc606",
+      "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F09--daily-durable-worker.json",
       "children": [
         {
           "id": "F09/daily-lease-fencing",
@@ -125,18 +125,20 @@
         },
         {
           "id": "F09/daily-durable-worker",
-          "status": "in_progress",
+          "status": "done",
           "run_id": "cnd-20261016T193301Z-efc2f8",
-          "focus": "F09 bounded child daily-durable-worker: implement the original persisted daily intent/job and separate production worker (a test-only worker fixture or renaming a synchronous job is insufficient). Inspect existing owning service console/worker/scheduler, manifests and all relevant fixtures first; follow accepted local patterns. Durable admission/dispatch must commit owner intent before work, survive process death, admit idempotent duplicate requests without losing distinct pending work, and retain pending/used custody on rollback. The separate production execution entry must claim the persisted daily intent, perform a bounded school/day step with atomic checkpoint and existing lease/token fencing, and resume/take over safely after kill; external directory/facts IO remains outside SQL and delivery locks. Prove actual owner runtime production worker processes, duplicate/concurrent dispatch, bounded work, kill/restart and stale worker denial through the canonical host runner; fixtures are honest component limits. Reuse and preserve both verified F09 children and current directory snapshot semantics (including legacy no-snapshot fail-closed), do not rerun unrelated unchanged green or broad gates. Do not invent a public report/user endpoint, principal/delegation, new external event/queue protocol, or a general job framework. Local owner production console/worker wiring is in original scope; if a genuinely frozen input prevents a portion, report it precisely and complete independent compatible parts. Parent F09 remains open for source HWM/catch-up/reconcile, atomic complete snapshot pointer, annual durable job and full real-source acceptance; this child never closes them."
+          "focus": "F09 bounded child daily-durable-worker: implement the original persisted daily intent/job and separate production worker (a test-only worker fixture or renaming a synchronous job is insufficient). Inspect existing owning service console/worker/scheduler, manifests and all relevant fixtures first; follow accepted local patterns. Durable admission/dispatch must commit owner intent before work, survive process death, admit idempotent duplicate requests without losing distinct pending work, and retain pending/used custody on rollback. The separate production execution entry must claim the persisted daily intent, perform a bounded school/day step with atomic checkpoint and existing lease/token fencing, and resume/take over safely after kill; external directory/facts IO remains outside SQL and delivery locks. Prove actual owner runtime production worker processes, duplicate/concurrent dispatch, bounded work, kill/restart and stale worker denial through the canonical host runner; fixtures are honest component limits. Reuse and preserve both verified F09 children and current directory snapshot semantics (including legacy no-snapshot fail-closed), do not rerun unrelated unchanged green or broad gates. Do not invent a public report/user endpoint, principal/delegation, new external event/queue protocol, or a general job framework. Local owner production console/worker wiring is in original scope; if a genuinely frozen input prevents a portion, report it precisely and complete independent compatible parts. Parent F09 remains open for source HWM/catch-up/reconcile, atomic complete snapshot pointer, annual durable job and full real-source acceptance; this child never closes them.",
+          "head_sha": "691f2d50c5cbbe09c853ae6fd381f957338bc606",
+          "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F09--daily-durable-worker.json"
         }
       ],
       "execution_directory": "/tmp/edufy-orch-execution",
       "base_sha": "34ed5f280fa2f9f3cf7768be80d0953253d429b4",
       "remaining_criteria": [
-        "Source HWM/catch-up/reconcile",
-        "Atomic complete snapshot pointer and full/incremental deletion semantics",
-        "Persisted scheduling and separate production worker",
-        "Annual durable job"
+        "source HWM/catch-up/reconcile",
+        "atomic complete snapshot pointer and full/incremental disappearance semantics",
+        "annual durable job",
+        "full real-source acceptance"
       ]
     },
     "F10": {

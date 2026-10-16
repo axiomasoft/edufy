@@ -38,7 +38,7 @@
     },
     "F09": {
       "status": "partial",
-      "evidence_or_remaining": "Two bounded verified children: daily SQL lease/fencing (15/130 plus schema 3/32 at its revision), then stable school-list snapshot and actual Government-to-Platform directory HTTP. Latest affected set 32/223; full Government 59/447 plus isolated schema 3/32. Existing Platform query now has a Government adapter; snapshot is current acknowledged membership at preparation, not historical/as-of. Original F09 remains partial: HWM/catch-up/reconcile, atomic snapshot pointer, persisted scheduling/separate production worker and annual durable job remain. No distributed School source or parent acceptance claimed."
+      "evidence_or_remaining": "Three verified bounded children: daily lease/fences; stable current acknowledged school-list snapshot with existing Platform HTTP adapter; persisted idempotent daily requests plus separate bounded production console worker, scheduler and compose wiring. Latest affected run 38/632 covers prior children and natural lease expiry after SIGKILL. Government runtime processes real; directory/facts/settings fixtures explicit, separate real Government/Platform directory scenario retained. Remaining: source HWM/catch-up/reconcile, atomic snapshot pointer/full-incremental disappearance semantics, annual durable job and full real-source acceptance. Original F09 partial, not accepted."
     },
     "F10": {
       "status": "partial",
@@ -469,7 +469,7 @@
     }
   ],
   "scope_instruction": "Owner 2026-10-16: stay within the review; record any independent additional findings for a new session.",
-  "next_unit": "Continue SwissKnifeMan orch with remaining ready F09 children: durable production daily intent/worker, source HWM/catch-up/reconcile and atomic pointer, annual job. F08c2 blocked, F08-rest dependent; original C not accepted.",
+  "next_unit": "Continue ready F09 children: atomic generation publication, annual durable work and source HWM/catch-up/reconcile. Then independent ready queue automatically. Owner questions in orch/QUESTIONS.md; F08c2 remains blocked, F08-rest dependent.",
   "followups": {
     "F04": {
       "base": "141b30c9f05a1a07a7b1e9d3f2215146f1d7eece",
@@ -934,6 +934,17 @@
           "cda_exit": 0
         }
       },
+      "group_review": "pending R01",
+      "group_gate": "not run"
+    },
+    "F09_daily_durable_worker": {
+      "status": "verified_child_only",
+      "implementation": "691f2d50c5cbbe09c853ae6fd381f957338bc606",
+      "result": "orch/results/F09--daily-durable-worker.json",
+      "native_run": "cnd-20261016T193301Z-efc2f8",
+      "runtime_run": "l7efe1191de",
+      "tests": 38,
+      "assertions": 632,
       "group_review": "pending R01",
       "group_gate": "not run"
     }

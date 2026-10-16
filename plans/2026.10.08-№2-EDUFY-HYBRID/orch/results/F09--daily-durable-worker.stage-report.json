@@ -1,0 +1,100 @@
+{
+  "changed_paths": [
+    "architecture/ledger/test-migration.json",
+    "compose.yaml",
+    "modules/government/Government/database/migrations/2026_10_16_230000_admit_daily_rebuild_requests.php",
+    "modules/government/Government/docs/daily-stats-worker.md",
+    "modules/government/Government/src/Domain/Models/GovProjectionGeneration.php",
+    "modules/government/Government/src/Domain/Showcase/Jobs/DispatchDailyStatsRebuild.php",
+    "modules/government/Government/src/Domain/Showcase/Jobs/RebuildMinistryStatsDailyJob.php",
+    "modules/government/Government/src/GovernmentServiceProvider.php",
+    "modules/government/Government/src/Presentation/Console/DispatchDailyStatsCommand.php",
+    "modules/government/Government/src/Presentation/Console/WorkDailyStatsCommand.php",
+    "modules/government/Government/tests/Feature/Reporting/DailyDurableWorkerTest.php",
+    "modules/government/Government/tests/Feature/Reporting/Fixtures/DailyConsoleFixtureProvider.php",
+    "modules/government/Government/tests/Feature/Reporting/Fixtures/daily-console-bootstrap.php",
+    "modules/government/Government/tests/owner-boundaries.json"
+  ],
+  "checks_run": [
+    {
+      "cmd": "git diff --check",
+      "exit": 0,
+      "id": "V1"
+    },
+    {
+      "id": "V2",
+      "procedure": "Prove all applicable original-point acceptance criteria with actual commands, exits and evidence; coordinator verifies these before recording done.",
+      "verdict": "pass"
+    }
+  ],
+  "evidence": [
+    "storage/hybrid/f09-daily-durable-worker/verification.json",
+    "storage/hybrid/f09-daily-durable-worker/final-regression-recheck.log",
+    "storage/hybrid/local/l7efe1191de/Government.json",
+    "storage/hybrid/f09-daily-durable-worker/isolation-final/government.json",
+    "storage/hybrid/f09-daily-durable-worker/static-arch-final.log",
+    "storage/hybrid/f09-daily-durable-worker/contracts.log",
+    "storage/hybrid/f09-daily-durable-worker/ledger.log",
+    "storage/hybrid/f09-daily-durable-worker/diff-check-final.log"
+  ],
+  "open_issues": [
+    {
+      "impact": "This result closes only daily-durable-worker.",
+      "kind": "pending",
+      "next": "Coordinator retains the remaining parent obligations.",
+      "text": "Parent F09 remains open for source HWM/catch-up/reconcile, atomic complete snapshot pointer, annual durable job and full real-source acceptance."
+    },
+    {
+      "impact": "Proves owner runtime durability and fencing; does not claim full real-source acceptance.",
+      "kind": "note",
+      "next": "Retain these component limits in acceptance records.",
+      "text": "New process tests launch production artisan under government_runtime with explicit directory/facts/settings fixtures. Kill/restart waits for natural 60-second lease expiry; other stale-token scenarios advance persisted expiry."
+    },
+    {
+      "impact": "Defines local console duplicate-request behavior.",
+      "kind": "assumption",
+      "next": "Documented in the owning module.",
+      "text": "Idempotency uses an explicit owner-local request key and date window; nightly admission uses nightly:UTC-date. Intentional reruns require a new key."
+    },
+    {
+      "impact": "Resolved test setup/assertion failures; failed commands and logs are retained.",
+      "kind": "difficulty",
+      "next": "Use class-aware filters for these owner fixtures.",
+      "text": "Initial failures included JSONB key-order comparison and two filters that omitted declared owner fixtures. Corrected the assertion and filter; subsequent affected runs passed."
+    },
+    {
+      "impact": "No remaining environment blocker.",
+      "kind": "difficulty",
+      "next": "Evidence retains both failed launches and successful retries.",
+      "text": "Docker address-pool exhaustion and a subsequent PostgreSQL startup failure interrupted checks. Removed only this run's standalone check networks and successfully retried."
+    },
+    {
+      "impact": "Preserves lease behavior while satisfying existing architecture rules.",
+      "kind": "difficulty",
+      "next": "No remaining correction required.",
+      "text": "Static architecture exposed existing raw lease predicates in the touched job. Replaced them with equivalent conjunctive PostgreSQL clock predicates; final static and runtime checks passed."
+    },
+    {
+      "impact": "No pass is claimed for the deferred historical test or a broad clean-install/full gate.",
+      "kind": "note",
+      "next": "Coordinator retains the existing deferred and group-level checks.",
+      "text": "GovernmentSchemaTest remains deferred pending:D2.1 by the existing ledger. New migration installation, unused rollback/reapply and pending/used custody were exercised through the canonical runner."
+    }
+  ],
+  "review_recommendation": {
+    "focus": [
+      "DispatchDailyStatsRebuild admission and idempotency",
+      "RebuildMinistryStatsDailyJob bounded claim/checkpoint/fencing",
+      "2026_10_16_230000_admit_daily_rebuild_requests.php rollback custody",
+      "Production console and compose wiring"
+    ],
+    "reason_codes": [
+      "public_api_changed",
+      "schema_changed"
+    ],
+    "recommended": true,
+    "suggested_model_class": "implementation"
+  },
+  "status": "done",
+  "summary": "Implemented persisted, idempotent daily admission and a separate production console worker, nightly scheduling and compose wiring. Each worker step commits at most one school/day with existing snapshot and lease fencing; rollback retains pending/used custody. Ran php tools/bin/test government 'DailyDurableWorkerTest|DailyGenerationTest|DirectorySnapshotOwnerTest|GovernmentSchemaTest': exit 0, 38 passed, 632 assertions. Static architecture, isolation/CDA, contracts, workspace/catalog, compose, ledger and diff checks pass. Exact commands, exits, logs and matching runtime input digest are in verification.json."
+}

@@ -1,3 +1,28 @@
+# SwissKnifeMan orch — F09 production daily worker child verified
+
+Product commit `691f2d50c5cbbe09c853ae6fd381f957338bc606`; native run `cnd-20261016T193301Z-efc2f8` done.
+Result/stage-report: orch/results/F09--daily-durable-worker.json.
+Persisted idempotent pending requests and distinct pending custody, production
+console dispatch/one-step or continuous worker, nightly scheduler and owner-local
+compose processes. No public report/user admission protocol added.
+Final affected run l7efe1191de: 38/632, both prior children included. Actual
+government_runtime production artisan processes; SIGKILL and natural 60s expiry,
+continuous polling, duplicate/concurrent dispatch and stale workers checked.
+Directory/facts/settings are explicit fixtures; no full real-source claim.
+Static architecture 29/29, affected isolation/CDA, workspace/manifest/contracts,
+compose config, ledger and Pint green. Failed fixture filters, JSONB order, Docker
+pool exhaustion/DB startup and raw lease-rule repairs retained in verification.json.
+Content/input hashes and equal runtime/current closure digests independently verified.
+Group gate/full/closing checks not run; full Government owner check remains due
+at group checkpoint after changed fixture grouping. Parent F09 partial/in_progress:
+source HWM/catch-up/reconcile, atomic snapshot pointer, annual work still open.
+Next: daily atomic publication child; then remaining ready queue automatically.
+Owner questions go to orch/QUESTIONS.md for morning; no new owner approval assumed.
+G01 base retained, R01 not run/push absent. Native histories/logs copied to main;
+foreign Chatom deletion and untracked static source preserved. Disk: 21GiB free.
+
+---
+
 # SwissKnifeMan orch — F09 stable directory snapshot child verified
 
 Product commit `efbac219896980aeac4dfcca8889b470e7983f32`, native run `cnd-20261016T191715Z-a3a431` done.
