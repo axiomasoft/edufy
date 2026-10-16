@@ -199,3 +199,22 @@ remains responsible for actor identity, as with other local actions. Tests prese
 original root actor/basis/no-transcript audit and unrelated staff denial, with
 explicit Identity doubles, revoke, context negatives and audit-failure order.
 These are native AI component facts, not live owner acceptance.
+
+
+## Native crisis acceptance (C4.2)
+
+`CrisisContourTest` now drives actual separate Identity, School and Notifications
+apps with their runtime LOGINs and guarded run storage. The AI sender publishes
+its own outbox through Relay; Notifications resolves current parents/contacts
+through real Identity -> School -> Identity HTTP adapters, commits every native
+parent inbox and emits its own receipt, which the actual AI consumer applies.
+No synthetic publication or direct listener certifies this contour. Contact
+revocation retains uncertainty without an inbox/receipt; recovery and duplicates
+preserve once-only delivery. The actual AI reader also uses live membership facts
+for director access, spoofed-role denial and other-school denial, with durable
+local read audit. Optional preferences, consent and failed generation do not
+suppress this native floor. Target4/4/55assertions; gate g1143303540957 PASS,
+AI352/352,Identity83/83,Notifications39/39,School suites17passed/1no-tests.
+The earlier component-only limitations describe their historical test fixtures;
+this proof is run-owned local acceptance, not production SLA, a real LLM sandbox
+or the separately deferred Moderation-to-AI actor-principal protocol.

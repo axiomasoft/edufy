@@ -71,3 +71,12 @@ owned by `aicore` remains a required native configuration fact. General routing,
 other Identity capabilities and external provider availability are not enabled.
 Component tests use current owner contract facts and an explicit technical
 publication fixture, not live AI/Identity/School or parent-read acceptance.
+
+
+C4.2 native crisis integration is exercised from owning AI `CrisisContourTest`
+through independent runtime apps and current Identity/School HTTP facts. Actual
+relay publications on both sides establish the inbox/receipt round trip without
+synthetic sender facts. Mandatory inapp remains enabled by schema while optional
+channels are disabled. Revoked contacts retain uncertainty, recovery emits one
+receipt and duplicates do not add inbox rows. g1143303540957 PASS; the proof uses
+run-owned local resources, not production external delivery or human read.

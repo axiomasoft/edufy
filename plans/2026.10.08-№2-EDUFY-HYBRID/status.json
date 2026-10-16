@@ -565,5 +565,20 @@
       "school": 1
     },
     "next": "original crisis delivery acceptance and durable asynchronous CloseSession; principal remains owner-deferred"
+  },
+  "last_completed_unit": {
+    "item": "C4.2",
+    "unit": "native-crisis-contour",
+    "gate": "g1143303540957",
+    "gate_exit": 0,
+    "pending": {
+      "total": 21,
+      "ai": 12,
+      "commerce": 5,
+      "school": 1,
+      "root": 3
+    },
+    "result": "grok/results/C4.2-native-crisis-contour.json",
+    "next": "Native own session scope and asynchronous CloseSession repair in separate units; remaining21pending, then authorized wave C to C6.2 review package. D не начинать."
   }
 }

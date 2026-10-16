@@ -12,10 +12,8 @@ declare(strict_types=1);
  */
 function localServiceTests(string $root, string $service, ?string $filter): int
 {
-    $app = "{$root}/apps/{$service}";
     $env = 'EDUFY_TOOLS_UID='.getmyuid().' EDUFY_TOOLS_GID='.getmygid();
     $compose = "{$env} docker compose -f {$root}/docker/compose.tools.yaml";
-    $composerInstall = static fn (): int => localRun("{$compose} -p edufy-sync-{$service} run --rm --no-deps -T --entrypoint composer tools -d apps/{$service} install --prefer-dist --no-interaction --no-progress -q");
 
     if (localPint($root, $compose) !== 0) {
         fwrite(STDERR, "test: pint --test failed on changed files (fix: tools/vendor/bin/pint <files> in the tools container)\n");
@@ -24,18 +22,16 @@ function localServiceTests(string $root, string $service, ?string $filter): int
     }
 
     require_once __DIR__.'/vendor-sync.php';
-    $rc = vendorSync($root, $service, static fn (): int => localRun("{$compose} -p edufy-sync-{$service} run --rm --no-deps -T --entrypoint composer tools -d apps/{$service} dump-autoload -o -q"));
-    if ($rc === 2) {
-        echo "test: {$service}: composer install (no vendor, lock or package composer.json changed)\n";
-        localRun("rm -rf {$app}/vendor/edufy {$app}/vendor/axiomasoft");
-        if ($composerInstall() !== 0) {
+    $fixtureOwners = [];
+    exec('php '.escapeshellarg($root.'/tools/tests/owner-fixture-apps.php').' '.escapeshellarg($service), $fixtureOwners, $fixtureExit);
+    if ($fixtureExit !== 0) {
+        return 1;
+    }
+    $selected = array_values(array_unique([$service, ...preg_split('/\s+/', trim(implode(' ', $fixtureOwners)), flags: PREG_SPLIT_NO_EMPTY)]));
+    foreach ($selected as $selectedService) {
+        if (localSyncService($root, $selectedService, $compose) !== 0) {
             return 1;
         }
-        vendorMarkInstalled($root, $service);
-    } elseif ($rc !== 0) {
-        return 1;
-    } else {
-        echo "test: {$service}: vendor synced\n";
     }
 
     $modules = array_map('basename', glob("{$root}/modules/{$service}/*", GLOB_ONLYDIR) ?: []);
@@ -68,6 +64,26 @@ function localServiceTests(string $root, string $service, ?string $filter): int
     }
 
     return $rc;
+}
+
+function localSyncService(string $root, string $service, string $compose): int
+{
+    $app = "{$root}/apps/{$service}";
+    $rc = vendorSync($root, $service, static fn (): int => localRun("{$compose} -p edufy-sync-{$service} run --rm --no-deps -T --entrypoint composer tools -d apps/{$service} dump-autoload -o -q"));
+    if ($rc === 2) {
+        echo "test: {$service}: composer install (no vendor, lock or package composer.json changed)\n";
+        if (localRun("rm -rf {$app}/vendor/edufy {$app}/vendor/axiomasoft") !== 0
+            || localRun("{$compose} -p edufy-sync-{$service} run --rm --no-deps -T --entrypoint composer tools -d apps/{$service} install --prefer-dist --no-interaction --no-progress -q") !== 0) {
+            return 1;
+        }
+        vendorMarkInstalled($root, $service);
+    } elseif ($rc !== 0) {
+        return 1;
+    } else {
+        echo "test: {$service}: vendor synced\n";
+    }
+
+    return 0;
 }
 
 function localPint(string $root, string $compose): int

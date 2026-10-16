@@ -690,6 +690,7 @@ function moduleCommand(string $module, string $suite, array $opts): never
     $exit = 1;
     $result = null;
     $dbCreated = false;
+    $ownerStorages = [];
     try {
         if ($db !== null) {
             createDatabase($db, $serviceJson['db']['schema'], $service, true);
@@ -698,7 +699,7 @@ function moduleCommand(string $module, string $suite, array $opts): never
         $boundaryEnv = [];
         $boundaryFile = root().'/'.$testsDir.'/owner-boundaries.json';
         if ($db !== null && is_file($boundaryFile)) {
-            $boundaryEnv = ownerBoundaryFixtures(readJson($boundaryFile), $opts, $db, $storage, $service);
+            $boundaryEnv = ownerBoundaryFixtures(readJson($boundaryFile), $opts, $db, $storage, $service, $ownerStorages);
         }
         $harness = $storage['root'].'/harness';
         $scope = $suite === 'integration' ? array_values(serviceModules($service)) : $closure;
@@ -727,6 +728,9 @@ function moduleCommand(string $module, string $suite, array $opts): never
             if ($dbCreated) {
                 dropDatabase($db); // only the database this run created (a refused foreign one is never touched)
             }
+            foreach ($ownerStorages as $ownerStorage) {
+                removeStorage($ownerStorage);
+            }
             removeStorage($storage);
         }
     }
@@ -736,7 +740,7 @@ function moduleCommand(string $module, string $suite, array $opts): never
 }
 
 /** Selected module tests may require real SQL owner boundaries. They still boot only their own application. */
-function ownerBoundaryFixtures(array $manifest, array $opts, array $db, array $storage, string $service): array
+function ownerBoundaryFixtures(array $manifest, array $opts, array $db, array $storage, string $service, array &$ownerStorages): array
 {
     $selected = array_values(array_filter($manifest['tests'] ?? [], static fn (array $test): bool => ! isset($opts['filter']) || preg_match('~'.str_replace('~', '\\~', (string) $opts['filter']).'~', $test['class']) === 1));
     if ($selected === []) {
@@ -773,9 +777,25 @@ function ownerBoundaryFixtures(array $manifest, array $opts, array $db, array $s
         $accounts = $manifest['canonical_accounts'] ?? [];
         seedCanonicalFixtures($accounts, $db, $passwords);
         $runtime = services()[$service]['db']['schema'].'_runtime';
+        $runtimeApps = [];
+        foreach ($selected as $test) {
+            foreach ($test['runtime_apps'] ?? [] as $owner) {
+                if (! isset($owners[$owner]) || $owner === $service) {
+                    refuse('Runtime fixture apps must be separately declared migrated owners.');
+                }
+                if (! isset($runtimeApps[$owner])) {
+                    $ownerStorages[$owner] = createStorage(root().'/apps/'.$owner);
+                    $schema = services()[$owner]['db']['schema'];
+                    $runtimeApps[$owner] = ['username' => $schema.'_runtime',
+                        'password' => $passwords['EDUFY_DB_PASSWORD_'.strtoupper($schema.'_runtime')],
+                        'database_owner' => $db['user']];
+                }
+            }
+        }
 
         return ['EDUFY_TEST_OWNER_RUNTIME' => $runtime,
             'EDUFY_TEST_OWNER_PASSWORD' => $passwords['EDUFY_DB_PASSWORD_'.strtoupper($runtime)],
+            'EDUFY_TEST_RUNTIME_APPS' => json_encode($runtimeApps, JSON_THROW_ON_ERROR),
             'EDUFY_TEST_CANONICAL_ACCOUNTS' => json_encode($accounts, JSON_THROW_ON_ERROR)];
     } finally {
         $server->exec('SELECT pg_advisory_unlock('.COMPONENT_LOCK.')');

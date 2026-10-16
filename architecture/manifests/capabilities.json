@@ -3152,14 +3152,14 @@
       "reason": "C4.2 native person aggregate over AI-owned rows; explicit nonempty school origins and no per-topic export"
     },
     "ai.application.crisis.reviewcrisisevent.pendingQueue": {
-      "available": false,
+      "available": true,
       "owner": "ai",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.2 native crisis review queue preserves source assertions"
     },
     "ai.application.crisis.reviewcrisisevent.execute": {
-      "available": false,
+      "available": true,
       "owner": "ai",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.2 native crisis review with current owning policy"
     },
     "ai.application.crisis.escalatecrisisnotification.execute": {
       "available": false,

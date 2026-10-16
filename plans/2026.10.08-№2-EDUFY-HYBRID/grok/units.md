@@ -380,3 +380,44 @@ AI crisis receipt implementation b85ac8792630722b77bd2a278389c7222d7413b7; ordin
 87. Crisis reads authorize from a minimal id/student/source projection before loading transcript/private fields. Current actor membership/stakeholders decide access; actorRole is audit context only. Exact school scope must match the request. Durable sensitive-read audit precedes the full read; test audit failure and revoke after a successful read.
 
 C4.2 crisis object access: gate g1122223445283 PASS,AI6/6/unit12/application+integration348/348,13deferred,DB skipped. Canonical target5/5/62assertions,l94339cc110; root CrisisReadAudit -> executed native target. Pending23(ai13/root4/commerce5/school1). Native policy activated after OFF preflight; foreign flags unchanged. Metadata-only authorization and durable audit-before-full-read proven. Component doubles are not live Identity/School delivery. First fixtures failed source XOR, then real audit rejected an outer transaction; factual refs and CommittedDatabase repaired the harness. Preparation alias/hook refusals recorded; python3 + checked shell + host Pint + apply_patch used. No closing full/review acceptance.
+
+
+88. Real owner fixture apps need their own guarded storage, selected runtime credentials, synced vendor and full native bootstrap. Symfony Process merges the environment: unset in a supplied array does not remove a parent variable; explicitly clear narrowed provider-list overrides. Verify both application and integration contours. Mandatory inapp preference constraints remain active in all fixtures.
+
+# C4.2 — native crisis contour через реальные owner apps, 2026-10-16
+
+C4.2 in_progress; Step0 done; closing full not_run.
+
+Исходный CrisisContour перенесён на реальные отдельные Identity/School/Notifications runtime apps. AI local outbox -> actual relay -> Notifications durable intent -> current Identity/School HTTP facts -> committed inbox всех двух legal parents -> actual Notifications outbox/relay -> AI first receipt. Никакого TransportPublicationFixture или прямого listener call. Доказаны missing-consent/failed optional task independence, disabled external preferences, bounded transcript, duplicate/revoke/recovery, current object permission и durable read audit. Root INV27 теперь проверяет настоящий receipt вместо устаревшего enqueue-as-delivery. Read-audit unit 1d534ef7 ранее запушена, remote SHA проверен.
+
+Gate g1143303540957 PASS, exit0.
+
+- ai/AiCore/unit: 12 passed, 0 failed, 0 errors, 0 skipped, 0 deferred.
+- ai/AiCore/application: 352 passed, 0 failed, 0 errors, 0 skipped, 12 deferred.
+- ai/AiCore/integration: 352 passed, 0 failed, 0 errors, 0 skipped, 12 deferred.
+- identity/Identity/unit: 0 passed, 0 failed, 0 errors, 0 skipped, 0 deferred.
+- identity/Identity/application: 83 passed, 0 failed, 0 errors, 0 skipped, 0 deferred.
+- identity/Identity/integration: 83 passed, 0 failed, 0 errors, 0 skipped, 0 deferred.
+- notifications/Notifications/unit: 12 passed, 0 failed, 0 errors, 0 skipped, 0 deferred.
+- notifications/Notifications/application: 39 passed, 0 failed, 0 errors, 0 skipped, 9 deferred.
+- notifications/Notifications/integration: 39 passed, 0 failed, 0 errors, 0 skipped, 9 deferred.
+- school/Timetable/unit: 0 passed, 0 failed, 0 errors, 0 skipped, 0 deferred.
+- school/Timetable/application: 15 passed, 0 failed, 0 errors, 0 skipped, 0 deferred.
+- school/Timetable/integration: 52 passed, 0 failed, 0 errors, 0 skipped, 0 deferred.
+- school/Journal/unit: 10 passed, 0 failed, 0 errors, 0 skipped, 0 deferred.
+- school/Journal/application: 144 passed, 0 failed, 0 errors, 0 skipped, 1 deferred.
+- school/Journal/integration: 144 passed, 0 failed, 0 errors, 0 skipped, 1 deferred.
+- school/Analytics/unit: 6 passed, 0 failed, 0 errors, 0 skipped, 0 deferred.
+- school/Analytics/application: 34 passed, 0 failed, 0 errors, 0 skipped, 0 deferred.
+- school/Analytics/integration: 34 passed, 0 failed, 0 errors, 0 skipped, 0 deferred.
+- school/SchoolOrg/unit: 7 passed, 0 failed, 0 errors, 0 skipped, 0 deferred.
+- school/SchoolOrg/application: 31 passed, 0 failed, 0 errors, 0 skipped, 0 deferred.
+- school/SchoolOrg/integration: 31 passed, 0 failed, 0 errors, 0 skipped, 0 deferred.
+- school/Contingent/unit: 11 passed, 0 failed, 0 errors, 0 skipped, 0 deferred.
+- school/Contingent/application: 141 passed, 0 failed, 0 errors, 0 skipped, 0 deferred.
+- school/Contingent/integration: 212 passed, 0 failed, 0 errors, 0 skipped, 1 deferred.
+
+Pending C4.2=21: {'ai': 12, 'commerce': 5, 'school': 1, 'root': 3}.
+Следующее: Native own session scope and asynchronous CloseSession repair in separate units; remaining21pending, then authorized wave C to C6.2 review package. D не начинать.
+Предел: Live proof относится к одноразовой PostgreSQL, actual runtime LOGINs и локальным HTTP testing credentials; не production deployment или нагрузочный SLA. Moderation->AI user/deferred principal остаётся owner-deferred; original root prescreen/fork obligations не объявлены выполненными. Real LLM/voice/Commerce sandbox и SocKit по-прежнему отсутствуют. Closing full и exact-head green CI не подтверждены.
+Results: grok/results/C4.2-native-crisis-contour.json.

@@ -286,3 +286,5 @@ AI crisis receipt implementation b85ac8792630722b77bd2a278389c7222d7413b7; ordin
 Checkpoint doctor disk24.4GiB; no cleanup/prune during live checks. Skill catalog path omitted skills/; rg located the actual session-handoff skill, plan handoff destination retained.
 
 - 2026-10-16 C4.2 crisis object access: target5/5/62; gate g1122223445283,negatives53s,suites86s. Real committed audit adds per-case migration cost but proves refusal before private read. Fixture source XOR and transactional audit mismatch caught locally; reuse CommittedDatabase for durable access cases.
+
+- 2026-10-16 C4.2 native-crisis-contour: Scoped native contour4/4/55assertions in6.4s; first four-owner gate exposed narrowed-provider inheritance missed by integration. Explicit empty environment override fixed it; AI suites99s. Canonical local wrapper now syncs all declared fixture owners. No source edits during gates, no cleanup of live resources.

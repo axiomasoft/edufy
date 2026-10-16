@@ -1,9 +1,31 @@
 {
   "tests": [
-    {"class": "CrisisInboxReceiptTest", "owners": ["identity", "ai"]}
+    {
+      "class": "CrisisInboxReceiptTest",
+      "owners": [
+        "identity",
+        "ai"
+      ]
+    },
+    {
+      "class": "CrisisContourTest",
+      "owners": [
+        "identity",
+        "school",
+        "notifications",
+        "ai"
+      ],
+      "runtime_apps": [
+        "identity",
+        "school",
+        "notifications"
+      ]
+    }
   ],
   "canonical_accounts": [
     "01920000-0000-7000-8000-0000000000b1",
-    "01920000-0000-7000-8000-0000000000b2"
+    "01920000-0000-7000-8000-0000000000b2",
+    "01920000-0000-7000-8000-0000000000b3",
+    "01920000-0000-7000-8000-0000000000b4"
   ]
 }
