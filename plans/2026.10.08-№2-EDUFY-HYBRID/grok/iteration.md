@@ -1,22 +1,22 @@
-# C4.2 — U7b Content selection
+# C4.2 — U7b media ladder
 
-base: d0249731b32a3fe157484c85cc9705ae62654a31; implementation: c3d97903ef4dc3eebdc80bf79580fcc58ffb9e5b; status: in_progress (item).
-paths: apps/content/bootstrap/catalog/capabilities.json, architecture/ledger/hybrid-progress.json, architecture/ledger/test-migration.json, architecture/manifests/capabilities.json, modules/content/ContentStudio/CONTEXT.md, modules/content/ContentStudio/tests/Feature/Library/LibrarySegmentSelectionTest.php, plans/2026.10.08-№2-EDUFY-HYBRID/grok/units.md
-ledger: New owner case actual1passed/5assertions from storage/hybrid/local/l7992b292b5/ContentStudio.json. Existing pending MediaLadder retained until consumer migration; no pending rows forwarded.
+base: 7efc69485b57db88bc7aa98ce846bedbbf4ce6a6; implementation: f4631862fa1360c0a0e1f02d88c66d70b2002b5c; status: in_progress (item).
+paths: apps/ai/bootstrap/catalog/capabilities.json, architecture/ledger/hybrid-progress.json, architecture/ledger/test-migration.json, architecture/manifests/capabilities.json, modules/ai/AiCore/tests/Feature/Interactive/MediaLadderTest.php
+ledger: MediaLadder moved via probe --apply actual9passed; original file ten cases split into nine consumer cases and one actual Content selection case (c3d97903). Pending42=ai27/root8/commerce6/school1.
 
-Native Content selection1 preserves producer ordering on owner records; AI media-control migration follows. Pending43 unchanged.
+Media ladder9 promoted with typed Content facts and native audit; former ordering case runs on Content. Pending42 remain.
 
-local: capabilities path content ResolveLibrarySegment::resolveForTopic --enable scoped existing owner read ->exit0; workspace manifest --write and strict fresh preflight ->exit0. php tools/bin/test content LibrarySegmentSelectionTest: native ContentStudio1passed/5assertions/0skipped/23deferred, runner_exit0; Library declared skeleton no-tests, exit3/1deferred, not business PASS.
+local: capabilities path ai DegradeMode::forNetwork/UpgradeMode::restore: enabled only two native guards; StartSession::execute/createFromTransition and ResolveStartMode::execute/consentCeiling preflight ready, existing InteractiveWorld supplies adapters. workspace manifest --write and strict report checker exit0. php tools/bin/probe C4.2 ai --only=Interactive/MediaLadderTest.php --apply: exit0,241passed,974assertions,0skipped,27deferred; media9passed.
 checks:
-- `tools/vendor/bin/pint modules/content/ContentStudio/tests/Feature/Library/LibrarySegmentSelectionTest.php`: exit0, 0.13s.
+- `tools/vendor/bin/pint modules/ai/AiCore/tests/Feature/Interactive/MediaLadderTest.php`: exit0, 0.13s.
 - `php tools/bin/contracts check`: exit0, 0.19s.
 - `php tools/bin/test ledger`: exit0, 0.02s.
-- `../vendor/bin/deptrac analyse --config-file=layers.yaml --no-progress`: exit0, 2.2s.
-- `bash tools/bin/gate --only=content --suites`: exit0, 19.59s.
-service-suites content: 9 suites, passed 6, no-tests 0, skeleton 3 (neither counted as passed), failed 0
-content/ContentStudio/unit: tests=1, passed=1, failed=0, errors=0, skipped=0, deferred=1
-content/ContentStudio/application: tests=9, passed=9, failed=0, errors=0, skipped=0, deferred=23
-content/ContentStudio/integration: tests=9, passed=9, failed=0, errors=0, skipped=0, deferred=23
-failures: none
-not_run: Content publication, wire, real providers and paid acceptance remain C4.3. Real sandbox/SocKit absent per owner; /workspace and mirror CI billing remain external blockers; no closing full gate.
+- `../vendor/bin/deptrac analyse --config-file=layers.yaml --no-progress`: exit0, 2.16s.
+- `bash tools/bin/gate --only=ai --suites`: exit0, 72.77s.
+service-suites ai: 6 suites, passed 6, no-tests 0, skeleton 0 (neither counted as passed), failed 0
+ai/AiCore/unit: tests=12, passed=12, failed=0, errors=0, skipped=0, deferred=0
+ai/AiCore/application: tests=241, passed=241, failed=0, errors=0, skipped=0, deferred=27
+ai/AiCore/integration: tests=241, passed=241, failed=0, errors=0, skipped=0, deferred=27
+failures: No test failure. Preflight report reader initially received default text instead of JSON and stopped before tests; reports regenerated with --json and rule62 strict checker passed before execution. No capabilities or tests bypassed.
+not_run: Live transport/provider, OS SIGKILL, whole-item closing/full; absent products remain explicit unavailable per owner scope.
 rollback: revert this unit; keep durable pending work and compatible decoders.
