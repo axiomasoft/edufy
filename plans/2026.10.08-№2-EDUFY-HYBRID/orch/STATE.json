@@ -5,7 +5,7 @@
     "G01": {
       "base_sha": "eb4bf1261c996d86df484d61674655fdbb26ec5a",
       "head_sha": "0384197431c0fab5c7d180b33d5f8efb0c2f5bb5",
-      "gate_run": null,
+      "gate_run": "g0232202427057",
       "push_sha": null,
       "review_rounds": 2,
       "corrections": 1,
@@ -16,7 +16,9 @@
       ],
       "available_scope_review": "GREEN",
       "original_acceptance": "blocked Q01/Q03/Q04/Q05",
-      "gate_status": "pending"
+      "gate_status": "in_progress",
+      "gate_candidate_sha": "d0d3b1421d5ea2495249f7288f84c6b3696d6578",
+      "gate_command": "bash tools/bin/gate eb4bf1261c996d86df484d61674655fdbb26ec5a --suites"
     },
     "G02": {
       "base_sha": null,
@@ -820,5 +822,11 @@
     "A02"
   ],
   "execution_worktree": "/tmp/edufy-orch-execution",
-  "current_run": null
+  "current_run": {
+    "kind": "group_gate",
+    "group": "G01",
+    "run_id": "g0232202427057",
+    "candidate_sha": "d0d3b1421d5ea2495249f7288f84c6b3696d6578",
+    "execution_directory": "/tmp/edufy-orch-execution"
+  }
 }
