@@ -7,7 +7,7 @@
   "branch": "feat/edufy-hybrid-2026-10-08",
   "baseline_commit": "94bae3c5a1955a993d90527686206cadb0d3e3ac",
   "baseline_push_verified": true,
-  "implementation_checkpoint": "1d726c42",
+  "implementation_checkpoint": "3a394778",
   "execution_mode": "grok_code_implementation_codex_independent_review",
   "current_instruction": "grok/README.md",
   "slices": {
@@ -310,7 +310,7 @@
       ]
     }
   },
-  "next_work": "C4.2 U7b: CrossBorder native capability/consent-fixture migration, then remaining35 lifecycle/crisis/owner migrations and AI HTTP/durable interactive close. External prerequisites remain unresolved.",
+  "next_work": "C4.2 U7b: native lifecycle registry declaration coverage; then remaining34 lifecycle/crisis/owner migrations and AI HTTP/asynchronous interactive close. Legacy auto-repair and external closing inputs still pending.",
   "ci_mirror": {
     "repo": "edufier/edufy",
     "pr": 1,
