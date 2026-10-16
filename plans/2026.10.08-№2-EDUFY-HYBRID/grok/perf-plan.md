@@ -174,3 +174,5 @@ supported), restart dockerd, hello-world, rebuild edufy/base + edufy/tools:local
 - C4.2 U7b durable lifecycle: 7eebf0b9, gate g0426331639172 PASS; Reuse one real-commit database fixture across existing49 intent and migrated lifecycle cases. Keep HTTP admission and worker execution separate statements, and preserve the original free-agent scope instead of fabricating Commerce ledger facts.
 
 - C4.2 U7b dictation: 59618109, gate g0438251679497 PASS; Reuse the existing committed lifecycle fixture/worker and owner facts. No financial ledger double or new product-owner command is invented; free-draft rejection verifies local intent absence and foreign routes stay refused.
+
+- C4.2 U7b consent ceiling: 70199314, gate g0447041708009 PASS; Reuse existing committed carrier fixture and a single-result typed owner fact store. Avoid copying Content publication/clip ordering into a double. Scan current owned schema once and filter column names locally, preserving tenant/raw-query guards.

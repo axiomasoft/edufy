@@ -7,7 +7,7 @@
   "branch": "feat/edufy-hybrid-2026-10-08",
   "baseline_commit": "94bae3c5a1955a993d90527686206cadb0d3e3ac",
   "baseline_push_verified": true,
-  "implementation_checkpoint": "59618109",
+  "implementation_checkpoint": "70199314",
   "execution_mode": "grok_code_implementation_codex_independent_review",
   "current_instruction": "grok/README.md",
   "slices": {
@@ -310,7 +310,7 @@
       ]
     }
   },
-  "next_work": "C4.2: Interactive media owner-fact batch, remaining perimeter/entitlement detector and lifecycle/retention/invariant migrations; AI Commerce report and owner HTTP remain. Closing only after remaining44 dispositions and external prerequisites.",
+  "next_work": "C4.2: remaining MediaLadder owner-fact/producer-selection boundary, other Interactive and lifecycle/invariant migrations, perimeter/entitlement detector, Commerce/report and AI owner HTTP. Remaining43 and external prerequisites before closing.",
   "ci_mirror": {
     "repo": "edufier/edufy",
     "pr": 1,
