@@ -97,6 +97,7 @@ A dependency (composer require, lock change) is added in the same unit as its fi
 - [x] DEBT-school-commerce producer (9bbf9b18): Commerce serves existing school account and immutable ledger facts with bounded frozen-sequence pages; School client/retirement follows.
 - [x] DEBT-school-commerce (6d4efc28): Analytics uses two current Commerce reads with local bounded iteration; seven unused methods and all nine frozen debts retired. Native calculation preserved.
 - Unbound AiCore ports TopicResolution/SessionKnowledge/LibrarySegment: Unavailable adapters pending:C4.3 in the next convenient unit.
+- [x] DEBT-ai entitlement (60159556): Current Commerce entitlement is wired before run admission; unanswered facts block without task/intent. Unused grant query retired.
 - U7b remaining pending-test migration by the Step 0 root-cause batches (ai 37, root 12, commerce 7, school 1 before U7a); do not close or re-point delivered-provider behavior merely to get green.
 - U7c closing only after pending:C4.2 is zero or explicitly justified forward dispositions: results/C4.2.json, status transition, ledger section rename, one detached --full in /workspace/fullgate with a COPY of .private.
 
@@ -206,3 +207,6 @@ Causes: 3 School/User models; 4 cross-service public/community/moderation/platfo
 48. An authorized D-wave forward disposition is blocked work with its exact owner decision and target; it is not an api implementation in a D iteration. Keep the B/C implementation validator. Select the exact approved operation IDs and preserve already working local snapshot/adapters outside that set.
 
 49. Wire schemas retain the no-PHP/backslash check. Numeric patterns use [0-9] and [.] character classes rather than backslash escapes; validate schemas before running a use-case test. Do not weaken the guard for a pattern spelling.
+
+50. Durable AI models without an automatic tenant scope (AiRunIntent/AiRunExecution) need an explicit qualified school_id predicate in test assertions as well as implementation queries. A count/existence assertion is still a tenant-protected read; never disable TenantSqlGuard to inspect it.
+51. Negative fixtures that rewrite a source sentinel must assert a nonzero exact mutation count; a legitimate source-state change must never turn the fault injection into a silent no-op. Inject the forbidden state explicitly and retain the expected diagnostic.

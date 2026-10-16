@@ -1,33 +1,22 @@
-# C4.2 — DEBT-school-commerce
+# C4.2 — DEBT-ai entitlement
 
-base: eb57ba50ad8ee35fb9e8d17d75529cc80cea6564; implementation: 6d4efc2870d7cd61c4fc2739891e8fc974971890; status: in_progress (item).
-paths: apps/school/service.json, architecture/ledger/closed-iteration-debt.json, architecture/ledger/hybrid-progress.json, architecture/ledger/test-migration.json, contracts/commerce/http/v1/operations.json, modules/school/Analytics/CONTEXT.md, modules/school/Analytics/src/AnalyticsServiceProvider.php, modules/school/Analytics/src/Application/Ports/Commerce/BalanceCheckpointData.php, modules/school/Analytics/src/Application/Ports/Commerce/CreditAccountResolver.php, modules/school/Analytics/src/Application/Ports/Commerce/CreditEntryData.php, modules/school/Analytics/src/Application/Ports/Commerce/CreditEntryType.php, modules/school/Analytics/src/Application/Ports/Commerce/CreditGateSubject.php, modules/school/Analytics/src/Application/Ports/Commerce/CreditLedgerQuery.php, modules/school/Analytics/src/Infrastructure/Clients/Commerce/HttpSchoolCreditActivity.php, modules/school/Analytics/src/Infrastructure/Unavailable/CommerceCreditAccountResolver.php, modules/school/Analytics/src/Infrastructure/Unavailable/CommerceCreditLedgerQuery.php, modules/school/Analytics/tests/Feature/CommerceActivityClientTest.php
-ledger: Retired9frozen School Commerce entries; by_operation distinguishes actual2API reads and7removed methods. Current13links narrowed by original symbol, app consumes and owner consumer metadata updated; original A1 unchanged. New test row11actual passes; pending:C4.2 still57.
+base: 9093bb0c8fd3b32b897c260603ab8f73d9dfcddd; implementation: 60159556e3ead9118249fa959185db583c513e30; status: in_progress (item).
+paths: apps/ai/service.json, architecture/ledger/hybrid-progress.json, architecture/ledger/test-migration.json, contracts/commerce/http/v1/operations.json, modules/ai/AiCore/CONTEXT.md, modules/ai/AiCore/src/AiCoreServiceProvider.php, modules/ai/AiCore/src/Application/Ports/Commerce/EntitlementPort.php, modules/ai/AiCore/src/Infrastructure/Clients/Commerce/HttpAgentEntitlements.php, modules/ai/AiCore/src/Infrastructure/Unavailable/CommerceEntitlementPort.php, modules/ai/AiCore/tests/Feature/Run/AgentEntitlementsClientTest.php, modules/ai/AiCore/tests/Support/CommerceEntitlements.php, plans/2026.10.08-№2-EDUFY-HYBRID/grok/wave-C-proposals.md, tools/tests/contracts-negatives.sh
+ledger: New actual8-pass test row; unused creditGrant removed from AI port, app consumes and owner metadata; current links narrowed. Pending:C4.2 remains57.
 
-Analytics uses two current Commerce reads with local bounded iteration; seven unused methods and all nine frozen debts retired. Native calculation preserved.
+Current Commerce entitlement is wired before run admission; unanswered facts block without task/intent. Unused grant query retired.
 
-local: php tools/bin/test school CommerceActivityClientTest ->exit0,11passed,19assertions,0skipped. Actual BillingSource before broader gate over existing owner HTTP double; multipage, late failure, budget/stagnant cursor, snapshot/account/date/type corruption, missing/no-grant result, scope and configured/fallback bindings. Middleware only scripts the next owner-double plan; no reply bypasses its real schema/auth kernel.
+local: php tools/bin/capabilities path ai StartAgentRun::run --json ->exit0. php tools/bin/test ai AgentEntitlementsClientTest ->exit1 (6passed,2errors,15assertions); explicit tenant predicate fixed. Repeat ->exit0,8passed,17assertions,0skipped.
 checks:
-- `tools/vendor/bin/pint modules/school/Analytics/src/AnalyticsServiceProvider.php modules/school/Analytics/src/Application/Ports/Commerce/CreditAccountResolver.php modules/school/Analytics/src/Application/Ports/Commerce/CreditEntryData.php modules/school/Analytics/src/Application/Ports/Commerce/CreditEntryType.php modules/school/Analytics/src/Application/Ports/Commerce/CreditGateSubject.php modules/school/Analytics/src/Application/Ports/Commerce/CreditLedgerQuery.php modules/school/Analytics/src/Infrastructure/Clients/Commerce/HttpSchoolCreditActivity.php modules/school/Analytics/src/Infrastructure/Unavailable/CommerceCreditAccountResolver.php modules/school/Analytics/src/Infrastructure/Unavailable/CommerceCreditLedgerQuery.php modules/school/Analytics/tests/Feature/CommerceActivityClientTest.php`: exit0, 0.29s.
-- `php tools/bin/contracts check`: exit0, 0.18s.
+- `tools/vendor/bin/pint modules/ai/AiCore/src/AiCoreServiceProvider.php modules/ai/AiCore/src/Application/Ports/Commerce/EntitlementPort.php modules/ai/AiCore/src/Infrastructure/Clients/Commerce/HttpAgentEntitlements.php modules/ai/AiCore/src/Infrastructure/Unavailable/CommerceEntitlementPort.php modules/ai/AiCore/tests/Feature/Run/AgentEntitlementsClientTest.php modules/ai/AiCore/tests/Support/CommerceEntitlements.php`: exit0, 0.12s.
+- `php tools/bin/contracts check`: exit0, 0.19s.
 - `php tools/bin/test ledger`: exit0, 0.02s.
 - `../vendor/bin/deptrac analyse --config-file=layers.yaml --no-progress`: exit0, 2.15s.
-- `bash tools/bin/gate --only=school --suites`: exit0, 152.99s.
-service-suites school: 18 suites, passed 17, no-tests 1, skeleton 0 (neither counted as passed), failed 0
-school/SchoolOrg/unit: tests=7, passed=7, failed=0, errors=0, skipped=0, deferred=0
-school/Contingent/unit: tests=11, passed=11, failed=0, errors=0, skipped=0, deferred=0
-school/Journal/unit: tests=10, passed=10, failed=0, errors=0, skipped=0, deferred=0
-school/Analytics/unit: tests=6, passed=6, failed=0, errors=0, skipped=0, deferred=0
-school/SchoolOrg/application: tests=31, passed=31, failed=0, errors=0, skipped=0, deferred=0
-school/Contingent/application: tests=141, passed=141, failed=0, errors=0, skipped=0, deferred=0
-school/Timetable/application: tests=15, passed=15, failed=0, errors=0, skipped=0, deferred=0
-school/Journal/application: tests=144, passed=144, failed=0, errors=0, skipped=0, deferred=1
-school/Analytics/application: tests=34, passed=34, failed=0, errors=0, skipped=0, deferred=0
-school/SchoolOrg/integration: tests=31, passed=31, failed=0, errors=0, skipped=0, deferred=0
-school/Contingent/integration: tests=212, passed=212, failed=0, errors=0, skipped=0, deferred=1
-school/Timetable/integration: tests=52, passed=52, failed=0, errors=0, skipped=0, deferred=0
-school/Journal/integration: tests=144, passed=144, failed=0, errors=0, skipped=0, deferred=1
-school/Analytics/integration: tests=34, passed=34, failed=0, errors=0, skipped=0, deferred=0
-failures: none; eleven local cases passed on first run.
-not_run: Actual external Commerce/LLM sandbox (absent), live owner-chain routing/OS SIGKILL, closing/full and mirror ci-gate (billing blocked). No live acceptance is inferred from doubles.
+- `bash tools/bin/gate --only=ai --suites`: exit0, 92.45s.
+service-suites ai: 6 suites, passed 6, no-tests 0, skeleton 0 (neither counted as passed), failed 0
+ai/AiCore/unit: tests=12, passed=12, failed=0, errors=0, skipped=0, deferred=0
+ai/AiCore/application: tests=161, passed=161, failed=0, errors=0, skipped=0, deferred=37
+ai/AiCore/integration: tests=161, passed=161, failed=0, errors=0, skipped=0, deferred=37
+failures: Two test errors: unscoped AiRunIntent count triggered TenantSqlGuard. Qualified school predicate added; guard unchanged. Rule50 requires explicit scope for durable models. First gate g0323261341960 failed negatives: stale exact pending:C4.2 substitution made no mutation after configured fallback changed. Fixture now injects closed pending:C4.1 regardless current reason and requires exactly one replacement. bash tools/tests/contracts-negatives.sh ->exit0,22pass0fail.
+not_run: No actual Commerce/LLM sandbox exists; no live-owner acceptance. Legacy automatic monetary repair remains unavailable pending owner decision; full gate awaits writable /workspace; mirror CI billing remains blocked.
 rollback: revert this unit; keep durable pending work and compatible decoders.
