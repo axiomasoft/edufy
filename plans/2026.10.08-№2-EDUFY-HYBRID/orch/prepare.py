@@ -12,7 +12,6 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 PLAN = HERE.parent
 ROOT = HERE.parents[2]
-LAUNCHER = [sys.executable, '-I', str(ROOT / '.swissknifeman/launcher.py')]
 
 
 def read_json(path):
@@ -116,17 +115,27 @@ def prepare(args):
     if args.part and (review or not args.focus or re.fullmatch(r'[a-z0-9][a-z0-9-]*', args.part) is None):
         raise ValueError('a bounded child needs --part <slug> --focus <original sub-scope>; reviews stay grouped')
     group = next(group for group in queue()['groups'] if group['id'] == item['group'])
+    execution_root = Path(args.execution_root).resolve() if args.execution_root else ROOT
+    if execution_root != ROOT:
+        source_git = subprocess.check_output(['git', 'rev-parse', '--path-format=absolute', '--git-common-dir'],
+                                             cwd=ROOT, text=True).strip()
+        target_git = subprocess.check_output(['git', 'rev-parse', '--path-format=absolute', '--git-common-dir'],
+                                             cwd=execution_root, text=True).strip()
+        if source_git != target_git:
+            raise ValueError('--execution-root must be a worktree of this repository')
+    execution_here = execution_root / HERE.relative_to(ROOT)
+    launcher = [sys.executable, '-I', str(execution_root / '.swissknifeman/launcher.py')]
     route = group['reviewer'] if args.fix else queue()['executor']
     if review:
         if not args.base:
             raise ValueError('review requires the captured group --base SHA; never review HEAD..HEAD')
-        subprocess.run(['git', 'cat-file', '-e', args.base + '^{commit}'], cwd=ROOT, check=True)
-        subprocess.run(['git', 'merge-base', '--is-ancestor', args.base, 'HEAD'], cwd=ROOT, check=True)
-        base = subprocess.check_output(['git', 'rev-parse', args.base], cwd=ROOT, text=True).strip()
-        head = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
+        subprocess.run(['git', 'cat-file', '-e', args.base + '^{commit}'], cwd=execution_root, check=True)
+        subprocess.run(['git', 'merge-base', '--is-ancestor', args.base, 'HEAD'], cwd=execution_root, check=True)
+        base = subprocess.check_output(['git', 'rev-parse', args.base], cwd=execution_root, text=True).strip()
+        head = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=execution_root, text=True).strip()
         if base == head:
             raise ValueError('empty committed review range; use the recorded pre-group base')
-    runtime = HERE / 'runtime'
+    runtime = execution_here / 'runtime'
     runtime.mkdir(exist_ok=True)
     suffix = '-fix' if args.fix else ''
     stem = args.item + ('--' + args.part if args.part else '') + suffix
@@ -159,7 +168,7 @@ def prepare(args):
     if args.part:
         goal += (f' Bounded child {args.item}/{args.part}: {args.focus}. '
                  'Completing this child never closes the remaining parent acceptance criteria.')
-    command = LAUNCHER + ['orch', 'input', 'adhoc', '--goal', goal, '--include',
+    command = launcher + ['orch', 'input', 'adhoc', '--goal', goal, '--include',
                          'modules/', 'apps/', 'packages/', 'contracts/', 'tools/', 'architecture/', 'docs/',
                          'scripts/', '.ai/', '.github/', 'compose.yaml', 'Makefile',
                          '--exclude', str(PLAN.relative_to(ROOT)), '.composer-opt/', '.private/',
@@ -167,7 +176,7 @@ def prepare(args):
                          '--check', 'V1=git diff --check',
                          '--procedure', 'V2=Prove all applicable original-point acceptance criteria with actual commands, exits and evidence; coordinator verifies these before recording done.',
                          '--read', 'AGENTS.md', str((HERE / 'README.md').relative_to(ROOT)),
-                         str((HERE / 'CHECKS.md').relative_to(ROOT)), str(excerpt.relative_to(ROOT))]
+                         str((HERE / 'CHECKS.md').relative_to(ROOT)), str(excerpt.relative_to(execution_root))]
     if args.findings:
         findings = (ROOT / args.findings).resolve()
         if not findings.is_file() or not findings.is_relative_to(ROOT):
@@ -176,21 +185,21 @@ def prepare(args):
     if review:
         # Immutable endpoints make a correction's new candidate a different native input/digest.
         command += ['--review', base + '..' + head]
-    result = subprocess.run(command, cwd=ROOT, check=True, capture_output=True, text=True)
+    result = subprocess.run(command, cwd=execution_root, check=True, capture_output=True, text=True)
     input_file = runtime / (stem + '-input.json')
     input_file.write_text(result.stdout)
-    options = HERE / 'options' / ('review-' + group['reviewer']['provider'] + '.json' if review
+    options = execution_here / 'options' / ('review-' + group['reviewer']['provider'] + '.json' if review
                                 else 'fix-claude-code.json' if args.fix and route['provider'] == 'claude-code'
                                 else 'executor.json')
     config = runtime / (stem + '-runtime.toml')
-    content = 'schema_version = 1\n\n[orch.profiles]\ndirs = [' + json.dumps(str(HERE / 'policies')) + ']\n'
+    content = 'schema_version = 1\n\n[orch.profiles]\ndirs = [' + json.dumps(str(execution_here / 'policies')) + ']\n'
     # Invocation-local, matching the existing host's trusted Docker execution permissions; no machine edit.
     if not review and route['provider'] == 'codex':
         argv = ['codex', '-a', 'never', 'exec', '--json', '--sandbox', 'danger-full-access', '--model', '{model}',
                 '-c', 'model_reasoning_effort="{effort}"', '-']
         content += '\n[orch.conductor.argv]\nexecutor = ' + json.dumps(argv) + '\n'
     config.write_text(content)
-    launch = LAUNCHER + ['orch', '--config', str(config), 'conduct', 'run', '--input', str(input_file),
+    launch = launcher + ['orch', '--config', str(config), 'conduct', 'run', '--input', str(input_file),
                          '--options', str(options), '--scenario', 'controlled-audit' if review else 'solo']
     print(json.dumps({'item': args.item, 'input': str(input_file), 'options': str(options),
                       'runtime_config': str(config), 'argv': launch, 'executed': False}, ensure_ascii=False, indent=2))
@@ -209,6 +218,7 @@ def main():
     p.add_argument('--part')
     p.add_argument('--focus')
     p.add_argument('--force', action='store_true')
+    p.add_argument('--execution-root', help='clean reusable worktree; sources and canonical state stay in this checkout')
     p = sub.add_parser('source')
     p.add_argument('item')
     args = parser.parse_args()

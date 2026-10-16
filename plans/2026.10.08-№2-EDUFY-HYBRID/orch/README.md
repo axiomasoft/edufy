@@ -107,6 +107,19 @@ Commerce/durability и faults/concurrency. В остальных случаях 
 предметной программы остаётся в прежнем `status.json` и owner results; очередь
 не может своим done закрыть невыполненный original acceptance.
 
+Native conductor требует чистое дерево до claim, в том числе для file-input;
+`--adopt` с `--input` несовместим. При сохранённых посторонних dirty paths
+используй один отдельный worktree исполнения. Команда
+`prepare.py prepare <ID> --execution-root <worktree>` читает исходники и STATE
+из основного checkout, а input/config/argv готовит для этого worktree. Допускается
+только worktree того же Git-репозитория. Launcher/config и копия .private нужны
+внутри него; документацию-источник не коммитить ради чистоты. Coordinator
+коммитит product diff и переносит его fast-forward в рабочую ветку; обновления
+STATE/results/handoff коммитит отдельно и синхронизирует до следующего claim.
+Остановленный до claim run можно сохранить целиком в новом worktree и выполнить
+native resume того же ID; relocation receipt фиксирует обе директории, исходный
+run.json и журнал не переписываются. Исходный checkout сохраняет чужие changes.
+
 Если исходный пункт заблокирован внешним входом, запиши доказательство и не
 выдавай за done. Зависимые пункты не запускаются. Можно закончить независимые
 ветки до C6.2, записав причину недоступного review/родителя. Для review уже

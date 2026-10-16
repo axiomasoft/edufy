@@ -1,3 +1,18 @@
+# SwissKnifeMan orch — исполнение начато, 2026-10-16
+
+F08c2 native run `cnd-20261016T185025Z-e00816`: executor Codex/gpt-6.1-sol/xhigh.
+Основной checkout сохранил посторонние Chatom deletion и untracked static review.
+Native preflight отказал WORKTREE_DIRTY до claim/model; первый resume повторил отказ.
+Тот же run с неизменённым журналом/run.json перенесён в `/tmp/edufy-orch-execution`,
+затем native resume 2 запустил executor. Relocation receipt сохранён рядом с run.json.
+Подготовка committed: `eb4bf126`. Group G01 base: этот полный SHA в orch/STATE.json.
+`prepare.py prepare ID --execution-root /tmp/edufy-orch-execution` готовит следующие
+file-input из исходников основного checkout для этого же чистого worktree.
+Dry-run маршрута F09, project verify/doctor и queue/source coverage прошли.
+Это ещё не acceptance F08c2; текущий run/результат проверять в orch/STATE.json.
+
+---
+
 # Подготовка SwissKnifeMan orchestration — 2026-10-16
 
 Продукт в этой подготовке не исполнялся. Последний product checkpoint — F08c1,

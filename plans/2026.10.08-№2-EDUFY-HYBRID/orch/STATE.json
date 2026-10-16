@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "prepared_only": true,
+  "prepared_only": false,
   "groups": {
     "G01": {
-      "base_sha": null,
+      "base_sha": "eb4bf1261c996d86df484d61674655fdbb26ec5a",
       "head_sha": null,
       "gate_run": null,
       "push_sha": null,
@@ -77,10 +77,21 @@
   },
   "items": {
     "F08c2": {
-      "status": "pending",
-      "run_id": null,
+      "status": "in_progress",
+      "run_id": "cnd-20261016T185025Z-e00816",
       "head_sha": null,
-      "report": null
+      "report": null,
+      "attempts": [
+        {
+          "run_id": "cnd-20261016T185025Z-e00816",
+          "status": "running",
+          "reason": "WORKTREE_DIRTY",
+          "model_calls": 0,
+          "relocation_receipt": ".swissknifeman/state/orch/conductor/cnd-20261016T185025Z-e00816/relocation.json"
+        }
+      ],
+      "execution_directory": "/tmp/edufy-orch-execution",
+      "resume_count": 2
     },
     "F08-rest": {
       "status": "pending",
@@ -594,5 +605,6 @@
   "additional_deferred": [
     "A01",
     "A02"
-  ]
+  ],
+  "execution_worktree": "/tmp/edufy-orch-execution"
 }
