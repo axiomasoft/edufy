@@ -99502,6 +99502,13 @@
    "path": "modules/ai/AiCore/tests/Feature/Compliance/CrossBorderGateTest.php",
    "actual_cases": 13,
    "note": "Existing cross-border decisions, native dossier/report and frozen working-day cases preserved. Explicit existing Identity world distinguishes answered missing consent from unavailable owner. Only native report reader enabled; recording transfer is a testing fixture with the separately verified production fence."
+  },
+  "U7b_native_lifecycle_declarations": {
+   "disposition": "local",
+   "path": "modules/ai/AiCore/tests/Feature/Invariants/LifecycleRegistryCoverageTest.php",
+   "actual_cases": 1,
+   "models": 8,
+   "note": "Actual chassis LocalLifecycleRegistry declarations replace foreign Platform facade/detector in this owner metadata test. Original five personal models plus primary/session/VLM each resolve real local retention policy and erasure handler, with registration order flags. No purge/traversal/erasure effect is simulated; existing global delivery disposition stays D2.1."
   }
  }
 }

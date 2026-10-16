@@ -109,3 +109,8 @@ with `production_fake_forbidden`; fake voice selection fails before consent IO.
 Local fixtures remain available for isolated tests. This guard proves refusal,
 not successful provider delivery or sandbox acceptance; no new provider product
 was implemented as part of the architecture migration.
+
+Native lifecycle declaration coverage reads the real chassis
+`LocalLifecycleRegistry`: eight AI personal models have local retention policies
+and erasure contours, registered in the required order. It does not invoke the
+Platform traversal/purge/erasure workflow, whose separate delivery remains D2.1.

@@ -2,45 +2,49 @@
 
 declare(strict_types=1);
 
-use AiCore\Application\Ports\Platform\DataLifecycleRegistry;
 use AiCore\Domain\Models\AiCrisisEvent;
 use AiCore\Domain\Models\AiLessonSummary;
+use AiCore\Domain\Models\AiPrimaryCollection;
 use AiCore\Domain\Models\AiRecommendation;
 use AiCore\Domain\Models\AiTaskPayload;
 use AiCore\Domain\Models\KnowledgeMapEntry;
+use AiCore\Domain\Sessions\Models\AiSession;
+use AiCore\Domain\Sessions\Models\AiVlmResult;
 use Edufy\Kernel\Lifecycle\ErasureHandler;
-use Edufy\Kernel\Tenancy\TenantContext;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Platform\Domain\Detectors\UncoveredPersonalDataDetector;
+use Edufy\Kernel\Lifecycle\LocalLifecycleRegistry;
+use Edufy\Kernel\Lifecycle\RetentionPolicy;
 
-require_once __DIR__.'/../Lifecycle/support.php';
+// C4.2: verifies actual owning declarations. Platform traversal/purge/erasure delivery remains D2.1.
+uses()->group('AiCoreInvariants');
 
-uses(RefreshDatabase::class)->group('AiCoreInvariants');
-
-beforeEach(function (): void {
-    seedAiTaskLifecycle();
-});
-
-afterEach(function (): void {
-    app(TenantContext::class)->clear();
-});
-
-describe('AiCoreInvariants D53 lifecycle registry', function (): void {
-    it('covers every AiCore personal-data model with retention and erasure handlers', function (): void {
-        $registry = app(DataLifecycleRegistry::class);
+describe('AiCoreInvariants D53 native lifecycle declarations', function (): void {
+    it('declares retention and erasure for every existing AiCore personal-data model', function (): void {
+        $registry = app(LocalLifecycleRegistry::class);
+        $snapshot = $registry->snapshot();
         $models = [
             KnowledgeMapEntry::class,
             AiRecommendation::class,
             AiLessonSummary::class,
             AiCrisisEvent::class,
             AiTaskPayload::class,
+            AiPrimaryCollection::class,
+            AiSession::class,
+            AiVlmResult::class,
         ];
 
         foreach ($models as $model) {
-            expect($registry->policyFor(model: $model)->model())->toBe($model)
-                ->and($registry->erasureFor(model: $model))->toBeInstanceOf(ErasureHandler::class);
+            $policyClass = $registry->policyClass($model);
+            $contour = $registry->erasureContour($model);
+            expect($policyClass)->toBeString()->and($contour)->toBeString();
+            $policy = app($policyClass);
+            $declaration = $snapshot['erasures'][$contour];
+            expect($policy)->toBeInstanceOf(RetentionPolicy::class)
+                ->and($policy->model())->toBe($model)
+                ->and($declaration['models'])->toContain($model)
+                ->and($declaration['policies_present_at_registration'][$model])->toBeTrue()
+                ->and(app($declaration['handler']))->toBeInstanceOf(ErasureHandler::class);
         }
 
-        expect(aiRunDetector(fn () => app(UncoveredPersonalDataDetector::class)->models(models: $models)))->toBe([]);
+        expect(array_values(array_diff($models, array_keys($snapshot['policies']))))->toBe([]);
     });
 });
