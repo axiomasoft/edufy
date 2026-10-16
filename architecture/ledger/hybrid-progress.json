@@ -99141,6 +99141,11 @@
    "disposition": "local",
    "evidence": "modules/ai/AiCore/tests/Feature/Invariants/Inv46_48_CreditGateContractTest.php",
    "note": "Paying-context detector matches native CHECK: paid rows require a legacy account or opaque durable reservation; query uses the current tenant. Five actual target cases replace the three duplicate AI-only cases formerly loaded on Commerce. Missing Commerce configuration retains unknown intent without a legacy/unpriced fallback."
+  },
+  "native_person_aggregate": {
+   "disposition": "local",
+   "evidence": "modules/ai/AiCore/tests/Feature/Invariants/Inv77_78_PayingContextAndAggregateTest.php",
+   "note": "Native person aggregate and schema assertions: opaque references, two populated school origins, unrelated-person negative, DTO aggregate only and no topic listing APIs. Target actual3/3; duplicate root Inv77 assertions relocated. Reader own capability activated only after source/preflight verifies AI-owned query."
   }
  }
 }

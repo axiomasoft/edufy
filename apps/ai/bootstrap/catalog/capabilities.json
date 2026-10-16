@@ -193,9 +193,9 @@
       "reason": "A2 owner integration pending; B/C business protocols are unavailable."
     },
     "ai.application.profile.readknowledgeaggregate.forStudent": {
-      "available": false,
+      "available": true,
       "owner": "ai",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.2 native person aggregate over AI-owned rows; explicit nonempty school origins and no per-topic export"
     },
     "ai.application.reconciliation.creditspendreport.execute": {
       "available": true,
