@@ -99683,6 +99683,13 @@
     "billing_boundary": 1
    },
    "note": "Root source copies remain ledger history; native parser and workspace source-audit assertions execute through actual runners. Every declared payload path exists and each scanned directory contains PHP; static tooling loads pure contract metadata only, never another service application. No LLM/provider or runtime-service integration acceptance."
+  },
+  "U7b_voice_fixture": {
+   "disposition": "local",
+   "path": "modules/ai/AiCore/tests/Support/voice-fixtures.php",
+   "test": "modules/ai/AiCore/tests/Feature/Voice/DisclosureCadenceTest.php",
+   "actual_cases": 1,
+   "note": "SchoolRef/UserRef/TopicRef and existing InteractiveWorld owner facts replace foreign school/Identity/Contingent/Content ORM in the shared helper. Default consent/membership decisions remain scripted facts, no live acceptance. DictationFlow changes only helper path and remains pending (durable execution/foreign Journal expectation). Root support disposition completes a no-assertion fixture, not a cross-service scenario."
   }
  }
 }

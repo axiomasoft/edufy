@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-require_once dirname(__DIR__, 6).'/tests/Support/ai-voice-fixtures.php';
+require_once __DIR__.'/../../Support/voice-fixtures.php';
 
 use AiCore\Application\Maintenance\EnsureTaskPartitions;
 use AiCore\Database\Seeders\AiAgentsSeeder;
