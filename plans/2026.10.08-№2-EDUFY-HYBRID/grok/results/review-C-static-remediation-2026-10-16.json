@@ -38,11 +38,16 @@
     },
     "F09": {
       "status": "partial",
-      "evidence_or_remaining": "Verified daily lease/directory/production worker/atomic publication and annual durable worker retained; daily layer correction and F10 truthfulness verified. Remaining original HWM/event catch-up/reconcile and full real-source acceptance blocked by missing accepted source proof/coverage. Source-consistency run cnd-20261016T210328Z-ac71a5 V2 fail: optimistic prototype with unconditional publication barrier retains RED original switch test, saved ONLY in WIP cdc839fef42ddd2ae22914d74de657e7cf304a0f. Not integrated; accepted source remains unchanged. No global/history/complete-roster claim. Owner questions Q03/Q04; internal overstrict assertion rule corrected independently."
+      "evidence_or_remaining": "Verified daily lease/directory/production worker/atomic publication and annual durable worker retained; daily layer correction and F10 truthfulness verified. Remaining original HWM/event catch-up/reconcile and full real-source acceptance blocked by missing accepted source proof/coverage. Source-consistency run cnd-20261016T210328Z-ac71a5 V2 fail: optimistic prototype with unconditional publication barrier retains RED original switch test, saved ONLY in WIP cdc839fef42ddd2ae22914d74de657e7cf304a0f. Not integrated; accepted source remains unchanged. No global/history/complete-roster claim. Owner questions Q03/Q04; internal overstrict assertion rule corrected independently.",
+      "group_correction": {
+        "commit": "0384197431c0fab5c7d180b33d5f8efb0c2f5bb5",
+        "report": "orch/results/R01--fix.json",
+        "description": "F3 review finding: bounded latestVisible SQL round trips; 3 warmed plus bounded metadata probes, memory/rows still grow; original source acceptance blocked Q03/Q04."
+      }
     },
     "F10": {
       "status": "implemented_verified",
-      "evidence_or_remaining": "Conservative owner partial/missing completeness, historical known enrollment/employment intervals (undated staff excluded), complete daily/annual metadata retained in Government and JSON/CSV export. Both individual source completeness flags required for export. School7/50, daily38, provenance5/43, unit adapter12/14 and unchanged19 annual/Files cases verified with exact closure. Attested real complete history is unavailable, not claimed; that source availability remains F09 acceptance. R01 pending."
+      "evidence_or_remaining": "Conservative owner partial/missing completeness, historical known enrollment/employment intervals (undated staff excluded), complete daily/annual metadata retained in Government and JSON/CSV export. Both individual source completeness flags required for export. School7/50, daily38, provenance5/43, unit adapter12/14 and unchanged19 annual/Files cases verified with exact closure. Attested real complete history is unavailable, not claimed; that source availability remains F09 acceptance. R01 round1/triage and final changed-closure GREEN preserved in orch/results/R01.json; no full history acceptance claimed."
     },
     "F11": {
       "status": "partial",
@@ -983,5 +988,14 @@
   },
   "first_unit_implementation": "141b30c9f05a1a07a7b1e9d3f2215146f1d7eece",
   "first_unit_mirror_sha_verified": true,
-  "session_stop_instruction": "Owner requested the next bounded iteration then a new-session prompt. F08c1 completed; commit/push and stop. Next only by grok/CONTINUE.md."
+  "session_stop_instruction": "Owner requested the next bounded iteration then a new-session prompt. F08c1 completed; commit/push and stop. Next only by grok/CONTINUE.md.",
+  "group_reviews": {
+    "R01": {
+      "status": "available_scope_review_completed",
+      "verdict": "GREEN",
+      "report": "orch/results/R01.json",
+      "original_acceptance": "not_granted",
+      "gate": "g0232202427057 in_progress"
+    }
+  }
 }

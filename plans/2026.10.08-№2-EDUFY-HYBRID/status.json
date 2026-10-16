@@ -607,7 +607,6 @@
       "F07",
       "F08",
       "F09",
-      "F10",
       "F11",
       "F12",
       "F15",
@@ -622,10 +621,18 @@
       "F14",
       "F17",
       "F04",
-      "F06"
+      "F06",
+      "F10"
     ],
-    "last_unit": "F09-daily-publication-pointer-child",
-    "additional_followup": "grok/review-C-static-additional-2026-10-16.md"
+    "last_unit": "R01-available-scope-grouped-review",
+    "additional_followup": "grok/review-C-static-additional-2026-10-16.md",
+    "group_review": {
+      "R01": "GREEN available implemented scope only",
+      "original_acceptance": "not_granted",
+      "reviews": 2,
+      "corrections": 1,
+      "report": "orch/results/R01.json"
+    }
   },
   "orchestration": {
     "prepared_only": false,
@@ -643,8 +650,14 @@
     ],
     "execution_started": true,
     "execution_worktree": "/tmp/edufy-orch-execution",
-    "current_run": "cnd-20261016T225728Z-04dd2e",
-    "last_result": "orch/results/F12-government.json"
+    "current_run": "g0232202427057",
+    "last_result": "orch/results/R01.json"
   },
-  "current_run": null
+  "current_run": {
+    "kind": "group_gate",
+    "group": "G01",
+    "run_id": "g0232202427057",
+    "candidate_sha": "d0d3b1421d5ea2495249f7288f84c6b3696d6578",
+    "execution_directory": "/tmp/edufy-orch-execution"
+  }
 }
