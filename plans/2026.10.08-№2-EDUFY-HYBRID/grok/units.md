@@ -107,6 +107,7 @@ A dependency (composer require, lock change) is added in the same unit as its fi
 - [x] U7b durable lifecycle (7eebf0b9): FSM20/outbox3/runner7 promoted with explicit post-commit worker and native carriers; rejection checks initiator before no-op. Pending45 remain.
 - [x] U7b dictation (59618109): Dictation7 native cases promoted: explicit worker, AI-only reports, disabled/cross-student admission closes before provider IO. Pending44 remain.
 - [x] U7b consent ceiling (70199314): Consent ceiling6 promoted with committed revocation worker and typed owner facts; current-schema metadata scan is nonempty. Pending43 remain.
+- [x] U7b Content selection (c3d97903): Native Content selection1 preserves producer ordering on owner records; AI media-control migration follows. Pending43 unchanged.
 - U7b remaining pending-test migration by the Step 0 root-cause batches (ai 37, root 12, commerce 7, school 1 before U7a); do not close or re-point delivered-provider behavior merely to get green.
 
   U7b media boundary split (2026-10-16, pending43): first verify the existing Content clip-selection query on native owner records; then move the one producer ordering assertion out of AI MediaLadder and keep AI's nine media-control cases on explicit owner-selected facts. Content publication/wire/paid delivery remains C4.3. No selection algorithm is copied into an AI double and no original assertion is dropped before native producer evidence exists.

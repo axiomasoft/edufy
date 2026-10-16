@@ -1,5 +1,7 @@
 # Передача — C4.2 ai (волна C), 2026-10-16
 
+- C4.2 U7b Content selection (`c3d97903`): Native Content selection1 preserves producer ordering on owner records; AI media-control migration follows. Pending43 unchanged. Gate `g0455461736275` PASS.
+
 - C4.2 U7b consent ceiling (`70199314`): Consent ceiling6 promoted with committed revocation worker and typed owner facts; current-schema metadata scan is nonempty. Pending43 remain. Gate `g0447041708009` PASS.
 
 - C4.2 U7b dictation (`59618109`): Dictation7 native cases promoted: explicit worker, AI-only reports, disabled/cross-student admission closes before provider IO. Pending44 remain. Gate `g0438251679497` PASS.
@@ -63,7 +65,7 @@ C5.1, C1.1, C1.2, C2.1, C2.2, C3.1, C3.2, C4.1 закрыты (C4.1: --full g111
 - C4.2 DEBT-ai B2b1 (`15581b95`): AI consent wire reads and binding готовы; broken consent-ceiling container extension снят. Local 8/8 (16 assertions), gate g003729679776 PASS (6/6 suites; application/integration 102/102; unit 12/12). Три debt entries сняты; событийный отзыв, history и остальные Identity ports ещё открыты.
 - C4.2 DEBT-ai B2b2 (`12ff6b4f`): Identity biometric revoke/audit/outbox атомарны; AI слушатель сохраняет intent, ai:consents:apply обрабатывает после commit с current owner ceiling. Удалён ConsentCeilingRelay; понижение режима работает при avatar outage; interrupted/failed work остаётся operator work. Local identity2/2 (10 assertions), ai6/6 (19); gate g004815714827 PASS (ai108/108, identity57/57 application/integration). Реальная межсервисная доставка не заявлена.
 - C4.2 DEBT-ai B2c-age (`1689546b`): Identity age facts wired to AI; local6/6 (11 assertions), gate g005724752614 PASS (6/6 suites; application/integration114/114; unit12/12). В B2 осталось10 debt entries.
-- C4.2 следующее: C4.2: remaining MediaLadder owner-fact/producer-selection boundary, other Interactive and lifecycle/invariant migrations, perimeter/entitlement detector, Commerce/report and AI owner HTTP. Remaining43 and external prerequisites before closing.
+- C4.2 следующее: C4.2 U7b: migrate nine AI MediaLadder control cases onto owner-selected facts and refer producer ordering to native Content case; remaining43 and other migration/HTTP/debt work before closing.
 - Pending ai: 37; root 12; commerce 7; school 1 (см. units.md Pre-flight C4.2).
 - Открыто в tooling: tm.py — проверка статусов и отсутствующих строк реестра до gate (perf-plan C4.2-T).
 - Host input для closing: /workspace отсутствует, sudo требует пароль. security.safe-dirs отклонил container preparation (--rm вне allowlist); команда не выполнилась, хук не менялся. Владелец получил запрос `sudo install -d -o 1000 -g 1000 /workspace`; независимая C-работа продолжается. Для записи буквального флага в документацию нужен apply_patch (rule27).
