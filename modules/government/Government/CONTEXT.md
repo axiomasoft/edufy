@@ -147,6 +147,43 @@ command body/hash and logs. Owning consumer registration and deployment caller
 permissions must cover the agreed operations before real distributed acceptance.
 Full K2 commit/recovery and submit/resubmit staging remain separate work.
 
+## Vetting owner reads outside FSM locks (F12, partial)
+
+`MinistryVettingProcessHandler` prepares Identity account/reviewer facts, administrator
+recipients and appointment settings before its FSM transaction. `VettingOwnerReads`
+retains these observations only for that invocation and clears them on success or
+failure. The final guard/policy checks use the observed account IDs plus current
+Government-owned ministry/membership facts. User commands retain their actor and
+payload in local closures; the locked verification must still match its candidate,
+ministry, submitter, basis/revision, request, case and prescreen completion. Repeated
+approval refreshes reviewer authority before returning an existing result.
+The actual settings adapter uses a local policy snapshot and can pull Platform on
+a miss. Preparation binds its snapshot version/value/freshness and appointment
+override; final SQL checks reject a changed or expired binding before approval.
+
+Submit, user transitions, prescreen entry and moderation resolutions reject ambient
+caller transactions before owner IO. Direct guard/policy reads under SQL also refuse
+an absent observation. Expiry, membership grants, audit and notification outbox
+publication remain local SQL operations; K1/K2 retain their existing SQL semantics.
+
+Prescreen captures its request and basis in the same short transaction. Moderation
+and administrator discovery run after that transaction. A pending `prescreen` state
+can resume after a process/local-finalization failure; the HTTP adapter reuses its
+persisted request UUID as the existing wire operation ID. Finalization rechecks the
+captured binding, and a completed request cannot emit the same transition again.
+Unavailable/incomplete moderation retains the existing fail-closed behavior and
+cannot authorize approval. The owner tests use named collaborator fixtures and a
+Moderation HTTP contract double, with actual `government_runtime` LOGIN, independent
+connection locks, stale-basis/request checks and atomic audit/outbox rollback.
+
+**Still open:** Files replacement in submit/resubmit/approval remains in FSM actions.
+The actor-ID-only entry supplies no same-account opaque Files credential; the Q01 /
+F08c2 admission prerequisite above also blocks the documentary part of F12. Moving
+that mutation outside SQL without its accepted prepare/staging and recovery inputs
+would retain remote-success/local-rollback risk. Existing fixtures do not establish
+real Files preparation, exact-set K2 pending/used custody or distributed acceptance.
+F12 Government remains open until those original criteria are proved.
+
 ## Contingent export intent and Files callback (F11)
 
 The existing trusted `ContingentExportPublisher::publish` admission receives the

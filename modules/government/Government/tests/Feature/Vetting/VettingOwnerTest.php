@@ -6,9 +6,11 @@ namespace Government\Tests\Feature\Vetting;
 
 use Closure;
 use Composer\Autoload\ClassLoader;
+use Edufy\Kernel\Events\EventBus;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Outbox\PolicySnapshot;
 use Edufy\Runtime\CapabilityUnavailable;
 use Edufy\Testing\OwnerRuntimeFixture;
 use Edufy\Testing\ServiceTestCase;
@@ -28,6 +30,9 @@ use Government\Domain\Models\Ministry;
 use Government\Domain\Models\MinistryStaff;
 use Government\Domain\Models\MinistryStaffVerification;
 use Government\Infrastructure\Clients\Moderation\HttpPrescreenPort;
+use Government\Infrastructure\Unavailable\PlatformSettingsPort;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
@@ -44,6 +49,11 @@ final class VettingOwnerTest extends ServiceTestCase
     private array $admins = [];
 
     private bool $identityDown = false;
+
+    /** @var list<string> */
+    private array $ownerCalls = [];
+
+    private ?Closure $ownerReadHook = null;
 
     /** @var Closure(array<string, mixed>): array<string, mixed> */
     private Closure $prescreen;
@@ -386,6 +396,304 @@ final class VettingOwnerTest extends ServiceTestCase
         });
     }
 
+    public function test_ambient_transactions_refuse_entry_before_owner_io_or_prescreen_state_changes(): void
+    {
+        [$candidate, $reviewer, $basis] = $this->world();
+        $this->prescreen = fn (array $v): array => ['verdict' => 'allow'];
+        $this->platform(function () use ($candidate, $reviewer, $basis): void {
+            $id = $this->process()->submit($basis, $candidate);
+            $before = $this->ownerCalls;
+            foreach ([
+                fn () => $this->process()->submit($basis, $candidate),
+                fn () => $this->process()->startPrescreen($id),
+                fn () => $this->process()->fire('gov_vetting.request_changes', $id, [], $reviewer),
+                fn () => $this->process()->fire('gov_vetting.approve', $id, ['prepared_operation_id' => CallContext::uuid()], $reviewer),
+                fn () => $this->process()->applyModerationResolution($id, ['verdict' => 'allow']),
+            ] as $command) {
+                try {
+                    DB::transaction($command);
+                    $this->fail('Ambient transaction was admitted.');
+                } catch (LogicException $error) {
+                    $this->assertStringContainsString('outside a caller transaction', $error->getMessage());
+                }
+                $this->assertSame($before, $this->ownerCalls);
+                $this->assertSame('submitted', MinistryStaffVerification::query()->findOrFail($id)->status);
+            }
+            $this->assertSame('in_review', $this->process()->startPrescreen($id));
+        });
+    }
+
+    public function test_pending_prescreen_resumes_the_same_remote_intent_after_recipient_outage(): void
+    {
+        [$candidate, , $basis] = $this->world();
+        $contracts = __DIR__;
+        while (! is_dir($contracts.'/contracts/moderation') && $contracts !== dirname($contracts)) {
+            $contracts = dirname($contracts);
+        }
+        $catalog = new ContractCatalog($contracts.'/contracts');
+        $autoload = dirname((string) (new \ReflectionClass(ClassLoader::class))->getFileName(), 2).'/autoload.php';
+        $double = (new DoubleServer($catalog->contractsDir, 'moderation', 'government',
+            sys_get_temp_dir().'/edufy-wire-'.getenv('TEST_RUN_ID').'/gov-resume-'.bin2hex(random_bytes(4)), $autoload))->start();
+        $result = ['prescreen_id' => CallContext::uuid(), 'verdict' => 'allowed', 'status' => 'active', 'complete' => true,
+            'current' => true, 'object_revision' => 0, 'policy_version' => 1, 'revision' => 1, 'held_id' => null, 'reasons' => []];
+        try {
+            $double->plan(['moderation.prescreen.request' => ['scenario' => 'success', 'data' => ['result' => $result]]]);
+            $this->app->instance(PrescreenPort::class, new HttpPrescreenPort(new WireClient($catalog, $double->endpoint()),
+                function (string $purpose): CallContext {
+                    $this->ownerIO('prescreen');
+
+                    return new CallContext(CallContext::uuid(), CallContext::uuid(),
+                        ['type' => 'platform', 'owner' => 'moderation', 'id' => null, 'purpose' => $purpose]);
+                }));
+            $this->platform(function () use ($candidate, $basis, $double, $result): void {
+                $id = $this->process()->submit($basis, $candidate);
+                $this->ownerReadHook = function (string $owner): void {
+                    if ($owner === 'administrators') {
+                        $this->ownerReadHook = null;
+                        throw new CapabilityUnavailable('government.identity.administrators', 'identity', 'fixture outage');
+                    }
+                };
+                $this->assertDenied(fn () => $this->process()->startPrescreen($id));
+                $pending = MinistryStaffVerification::query()->findOrFail($id);
+                $this->assertSame('prescreen', $pending->status);
+                $this->assertFalse($pending->prescreen_completed);
+                $this->assertNotNull($pending->request_id);
+                $double->plan(['moderation.prescreen.request' => ['scenario' => 'success',
+                    'data' => ['result' => [...$result, 'verdict' => 'rejected']]]]);
+                // A fresh operation would receive rejected; the saved operation replays the original allowed result.
+                $this->assertSame('in_review', $this->process()->startPrescreen($id));
+                $this->assertSame($pending->request_id, $pending->fresh()->request_id);
+                $this->assertTrue($pending->fresh()->prescreen_completed);
+                $this->assertSame(1, $this->carrier('carrier_audit')->where('action', 'gov_vetting.start_prescreen')->count());
+                $this->assertSame(1, $this->carrier('carrier_audit')->where('action', 'gov_vetting.prescreen_allow')->count());
+                $before = $this->durableCounts();
+                $this->assertDenied(fn () => $this->process()->startPrescreen($id));
+                $this->assertSame($before, $this->durableCounts());
+            });
+        } finally {
+            $double->stop();
+        }
+    }
+
+    public function test_delayed_owner_reads_allow_an_independent_row_lock_and_revalidate_request_and_case(): void
+    {
+        [$candidate, $reviewer, $basis] = $this->world();
+        $this->prescreen = fn (array $v): array => ['verdict' => 'allow'];
+        $this->platform(function () use ($candidate, $reviewer, $basis): void {
+            foreach (['request_id', 'case_id', 'prescreen_completed'] as $field) {
+                $id = $this->process()->submit($basis, $candidate);
+                $this->process()->startPrescreen($id);
+                $this->ownerReadHook = function (string $owner) use ($id, $field): void {
+                    if ($owner !== 'settings') {
+                        return;
+                    }
+                    $this->ownerReadHook = null;
+                    $this->probe($id, [$field => $field === 'prescreen_completed' ? false : CallContext::uuid()]);
+                    usleep(10000);
+                };
+                $before = $this->durableCounts();
+                $this->assertDenied(fn () => $this->process()->fire('gov_vetting.approve', $id,
+                    ['basis_verified' => true, 'basis_verified_offline' => true], $reviewer));
+                $this->assertSame($before, $this->durableCounts());
+                $this->assertSame(0, MinistryStaff::query()->count());
+                $this->assertSame('in_review', MinistryStaffVerification::query()->findOrFail($id)->status);
+                $this->process()->fire('gov_vetting.withdraw', $id, [], $candidate);
+            }
+        });
+    }
+
+    public function test_prescreen_rejects_changed_basis_even_when_request_and_state_are_reused(): void
+    {
+        [$candidate, , $basis] = $this->world();
+        $this->platform(function () use ($candidate, $basis): void {
+            $id = $this->process()->submit($basis, $candidate);
+            $this->prescreen = function (array $v) use ($id, $candidate, $basis): array {
+                $this->probe($id, []);
+                app(StateMachinePort::class)->fire(edge: 'gov_vetting.prescreen_reject', subjectType: 'gov_vetting', subjectId: $id,
+                    payload: ['verdict' => 'reject', '_expected_request_id' => $v['request_id'], '_expected_basis_revision' => $v['basis_revision']]);
+                $this->process()->fire('gov_vetting.resubmit', $id, [...$basis, 'basis_reference' => 'Concurrent replacement'], $candidate);
+                app(StateMachinePort::class)->fire(edge: 'gov_vetting.start_prescreen', subjectType: 'gov_vetting', subjectId: $id,
+                    payload: ['request_id' => $v['request_id']]);
+
+                return ['verdict' => 'allow', 'request_id' => $v['request_id']];
+            };
+            $this->assertDenied(fn () => $this->process()->startPrescreen($id));
+            $current = MinistryStaffVerification::query()->findOrFail($id);
+            $this->assertSame(1, $current->basis_revision);
+            $this->assertSame('Concurrent replacement', $current->basis_reference);
+            $this->assertFalse($current->prescreen_completed);
+            $this->assertSame('prescreen', $current->status);
+            $this->assertSame(0, MinistryStaff::query()->count());
+        });
+    }
+
+    public function test_slow_recipient_discovery_refreshes_authority_and_settings_cannot_reuse_old_reviewer_facts(): void
+    {
+        [$candidate, $reviewer, $basis] = $this->world();
+        $this->prescreen = fn (array $v): array => ['verdict' => 'allow'];
+        $this->platform(function () use ($candidate, $reviewer, $basis): void {
+            $this->ownerReadHook = function (string $owner): void {
+                if ($owner === 'administrators') {
+                    $this->identityDown = true;
+                    $this->ownerReadHook = null;
+                }
+            };
+            $this->assertDenied(fn () => $this->process()->submit($basis, $candidate));
+            $this->assertSame(0, MinistryStaffVerification::query()->count());
+            $this->identityDown = false;
+            $id = $this->process()->submit($basis, $candidate);
+            $this->process()->startPrescreen($id);
+            $this->ownerReadHook = function (string $owner) use ($reviewer): void {
+                if ($owner === 'settings') {
+                    $this->admins[$reviewer] = false;
+                    $this->ownerReadHook = null;
+                }
+            };
+            $approval = ['basis_verified' => true, 'basis_verified_offline' => true];
+            $this->assertDenied(fn () => $this->process()->fire('gov_vetting.approve', $id, $approval, $reviewer));
+            $this->assertSame(0, MinistryStaff::query()->count());
+            $this->admins[$reviewer] = true;
+            $this->assertSame('approved', $this->process()->fire('gov_vetting.approve', $id, $approval, $reviewer));
+            $counts = $this->durableCounts();
+            $this->admins[$reviewer] = false;
+            $this->assertDenied(fn () => $this->process()->fire('gov_vetting.approve', $id, $approval, $reviewer));
+            $this->assertSame($counts, $this->durableCounts());
+        });
+    }
+
+    public function test_rollback_after_prepared_owner_reads_keeps_audit_outbox_membership_and_basis_atomic(): void
+    {
+        [$candidate, $reviewer, $basis] = $this->world();
+        $this->prescreen = fn (array $v): array => ['verdict' => 'allow'];
+        $this->platform(function () use ($candidate, $reviewer, $basis): void {
+            $id = $this->process()->submit($basis, $candidate);
+            $this->process()->startPrescreen($id);
+            $counts = $this->durableCounts();
+            $observed = MinistryStaffVerification::query()->findOrFail($id)->attributesToArray();
+            $real = app(EventBus::class);
+            $events = $this->createMock(EventBus::class);
+            $events->method('publish')->willReturnCallback(function ($event) use ($real): never {
+                $this->assertGreaterThan(0, DB::transactionLevel());
+                $real->publish($event);
+                throw new RuntimeException('fixture failure after durable publication');
+            });
+            $this->app->instance(EventBus::class, $events);
+            $approval = ['basis_verified' => true, 'basis_verified_offline' => true];
+            $this->assertDenied(fn () => $this->process()->fire('gov_vetting.approve', $id, $approval, $reviewer));
+            $this->assertSame($observed, MinistryStaffVerification::query()->findOrFail($id)->attributesToArray());
+            $this->assertSame($counts, $this->durableCounts());
+            $this->assertSame(0, MinistryStaff::query()->count());
+            $this->app->instance(EventBus::class, $real);
+            $this->admins[$reviewer] = false;
+            $this->assertDenied(fn () => $this->process()->fire('gov_vetting.approve', $id, $approval, $reviewer));
+            $this->admins[$reviewer] = true;
+            $this->assertSame('approved', $this->process()->fire('gov_vetting.approve', $id, $approval, $reviewer));
+        });
+    }
+
+    public function test_current_local_policy_version_and_override_are_revalidated_after_owner_observation(): void
+    {
+        [$candidate, $reviewer, $basis] = $this->world();
+        $this->prescreen = fn (array $v): array => ['verdict' => 'allow'];
+        $this->platform(function () use ($candidate, $reviewer, $basis): void {
+            $id = $this->process()->submit($basis, $candidate);
+            $this->process()->startPrescreen($id);
+            $store = app(PolicySnapshot::class);
+            $freshFor = max(600, time() - now()->getTimestamp() + 600);
+            $store->remember('platform', null, 1, ['gov.appointment_max_months' => 18], [], freshSeconds: $freshFor);
+            $this->app->instance(SettingsPort::class, new PlatformSettingsPort);
+            $this->ownerReadHook = function (string $owner) use ($store, $freshFor): void {
+                if ($owner === 'reviewer') {
+                    $this->ownerReadHook = null;
+                    $store->remember('platform', null, 2, ['gov.appointment_max_months' => 1], [], freshSeconds: $freshFor);
+                }
+            };
+            $approval = ['basis_verified' => true, 'basis_verified_offline' => true];
+            $counts = $this->durableCounts();
+            $this->assertDenied(fn () => $this->process()->fire('gov_vetting.approve', $id, $approval, $reviewer));
+            $this->assertSame(0, MinistryStaff::query()->count());
+            $this->assertSame($counts, $this->durableCounts());
+            $this->ownerReadHook = function (string $owner) use ($store): void {
+                if ($owner === 'reviewer') {
+                    $this->ownerReadHook = null;
+                    $store->putOverride('platform', null, 'gov.appointment_max_months', 2);
+                }
+            };
+            $this->assertDenied(fn () => $this->process()->fire('gov_vetting.approve', $id, $approval, $reviewer));
+            $this->assertSame(0, MinistryStaff::query()->count());
+            $this->assertSame($counts, $this->durableCounts());
+            $this->assertSame('approved', $this->process()->fire('gov_vetting.approve', $id, $approval, $reviewer));
+            $this->assertSame(today()->addMonthsNoOverflow(2)->toDateString(), MinistryStaff::query()->sole()->expires_at->toDateString());
+        });
+    }
+
+    public function test_renewal_revoke_expiry_and_notification_intents_preserve_history_with_prepared_reads(): void
+    {
+        [$candidate, $reviewer, $basis] = $this->world();
+        $this->prescreen = fn (array $v): array => ['verdict' => 'allow'];
+        $this->platform(function () use ($candidate, $reviewer, $basis): void {
+            $approval = ['basis_verified' => true, 'basis_verified_offline' => true];
+            $first = $this->process()->submit($basis, $candidate);
+            $this->process()->startPrescreen($first);
+            $this->process()->fire('gov_vetting.approve', $first, $approval, $reviewer);
+            $old = MinistryStaff::query()->sole();
+            $second = $this->process()->submit($basis, $candidate);
+            $this->process()->startPrescreen($second);
+            $this->process()->fire('gov_vetting.approve', $second, $approval, $reviewer);
+            $this->assertFalse($old->fresh()->is_active);
+            $this->assertSame(2, MinistryStaff::query()->count());
+            $this->assertSame(1, MinistryStaff::query()->where('is_active', true)->count());
+            $this->process()->fire('gov_vetting.revoke', $first, [], $reviewer);
+            $this->assertSame(1, MinistryStaff::query()->where('is_active', true)->count());
+            $current = MinistryStaff::query()->where('is_active', true)->sole();
+            $this->travelTo($current->expires_at->addDay());
+            $this->assertSame('closed', $this->process()->expire($current->id));
+            $counts = $this->durableCounts();
+            $this->assertSame('closed', $this->process()->expire($current->id));
+            $this->assertSame($counts, $this->durableCounts());
+            $this->assertSame(0, MinistryStaff::query()->where('is_active', true)->count());
+            $this->assertSame($basis['basis_reference'], MinistryStaffVerification::query()->findOrFail($first)->basis_reference);
+            $this->assertSame('approved', MinistryStaffVerification::query()->findOrFail($second)->status);
+            $this->assertSame(1, $this->carrier('carrier_audit')->where('action', 'gov_staff.expired')->count());
+        });
+    }
+
+    /** @return array{int, int} */
+    private function durableCounts(): array
+    {
+        return [$this->carrier('carrier_audit')->count(), $this->carrier('carrier_outbox')->count()];
+    }
+
+    private function carrier(string $table): Builder
+    {
+        $model = new class extends Model {};
+        $query = $model->setTable($table)->newQuery();
+
+        return $table === 'carrier_audit'
+            ? $query->whereNull($table.'.school_id')
+            : $query->where('origin_scope_type', 'platform')->whereNull('origin_scope_id');
+    }
+
+    /** @param array<string, mixed> $changes */
+    private function probe(string $id, array $changes): void
+    {
+        config()->set('database.connections.vetting_probe', config('database.connections.pgsql'));
+        $probe = DB::connection('vetting_probe');
+        try {
+            $this->assertSame('government_runtime', $probe->selectOne('SELECT session_user AS login')->login);
+            $probe->statement("SET lock_timeout = '200ms'");
+            $probe->transaction(function () use ($id, $changes): void {
+                $query = MinistryStaffVerification::on('vetting_probe')->whereKey($id);
+                $this->assertNotNull($query->lockForUpdate()->first());
+                if ($changes !== []) {
+                    $query->update($changes);
+                }
+            });
+        } finally {
+            DB::purge('vetting_probe');
+        }
+    }
+
     /** @return array{string, string, array<string, string>} */
     private function world(): array
     {
@@ -423,7 +731,7 @@ final class VettingOwnerTest extends ServiceTestCase
         $this->app->instance(PlatformAdministratorDirectory::class, $identity);
         $this->app->instance(ReplaceAttachments::class, $this->createMock(ReplaceAttachments::class));
         $settings = $this->createMock(SettingsPort::class);
-        $settings->method('resolve')->willReturnCallback(fn (string $key): ?int => $key === 'gov.appointment_max_months' ? 18 : null);
+        $settings->method('resolve')->willReturnCallback(fn (string $key): ?int => $this->setting($key));
         $this->app->instance(SettingsPort::class, $settings);
         $this->app->instance(PrescreenPort::class, new class($test) implements PrescreenPort
         {
@@ -446,6 +754,7 @@ final class VettingOwnerTest extends ServiceTestCase
      */
     public function known(array $ids): array
     {
+        $this->ownerIO('exists');
         if ($this->identityDown) {
             throw new CapabilityUnavailable('government.identity.account_reader.exists', 'identity', 'wire:unavailable:not_applied');
         }
@@ -455,6 +764,7 @@ final class VettingOwnerTest extends ServiceTestCase
 
     public function admin(string $id): bool
     {
+        $this->ownerIO('reviewer');
         if ($this->identityDown) {
             throw new CapabilityUnavailable('government.identity.account_reader.is_platform_administrator', 'identity', 'wire:unavailable:not_applied');
         }
@@ -465,6 +775,8 @@ final class VettingOwnerTest extends ServiceTestCase
     /** @return list<string> */
     public function adminIds(): array
     {
+        $this->ownerIO('administrators');
+
         return array_keys(array_filter($this->admins));
     }
 
@@ -474,7 +786,26 @@ final class VettingOwnerTest extends ServiceTestCase
      */
     public function screen(array $verification): array
     {
+        $this->ownerIO('prescreen');
+
         return ($this->prescreen)($verification);
+    }
+
+    public function setting(string $key): ?int
+    {
+        $this->ownerIO('settings');
+
+        return $key === 'gov.appointment_max_months' ? 18 : null;
+    }
+
+    private function ownerIO(string $owner): void
+    {
+        $this->assertSame(0, DB::transactionLevel(), $owner.' read holds a business transaction');
+        $this->assertSame('government_runtime', DB::selectOne('SELECT session_user AS login')->login);
+        $this->ownerCalls[] = $owner;
+        if ($this->ownerReadHook !== null) {
+            ($this->ownerReadHook)($owner);
+        }
     }
 
     private function process(): MinistryVettingProcess

@@ -51,7 +51,12 @@ final readonly class MinistryVettingProcessHandler implements MinistryVettingPro
     {
         GovernmentAdmission::require('government.vetting.execute');
 
-        return $this->machines()->create(edge: 'gov_vetting.submit', subjectType: 'gov_vetting', payload: $payload, actorId: $actorId);
+        return $this->reads()->run(function () use ($payload, $actorId): void {
+            $this->requireCreation($payload, $actorId);
+            $this->administratorIds();
+            // Recipient discovery may be slow: refresh authority before the local commit.
+            $this->requireCreation($payload, $actorId);
+        }, fn (): string => $this->machines()->create(edge: 'gov_vetting.submit', subjectType: 'gov_vetting', payload: $payload, actorId: $actorId));
     }
 
     /**
@@ -60,27 +65,43 @@ final readonly class MinistryVettingProcessHandler implements MinistryVettingPro
     public function fire(string $edge, string $verificationId, array $payload, string $actorId): string
     {
         GovernmentAdmission::require('government.vetting.execute');
+        VettingOwnerReads::outsideTransaction();
         if (! in_array($edge, ['gov_vetting.request_changes', 'gov_vetting.resubmit', 'gov_vetting.approve', 'gov_vetting.reject', 'gov_vetting.revoke', 'gov_vetting.withdraw'], true)) {
             throw new LogicException('System transitions are not user commands.');
         }
 
-        if ($edge === 'gov_vetting.approve') {
-            return $this->approveWithBinding($verificationId, $payload, $actorId);
-        }
+        $observed = MinistryStaffVerification::query()->findOrFail($verificationId)->attributesToArray();
 
-        return $this->fireLocked($edge, $verificationId, $payload, $actorId);
+        return $this->reads()->run(function () use ($edge, $observed, $payload, $actorId): void {
+            if ($edge === 'gov_vetting.resubmit') {
+                $this->administratorIds();
+            }
+            if ($edge === 'gov_vetting.approve' && $observed['status'] !== 'approved') {
+                if (! $this->guard()->approval($observed, $payload)) {
+                    throw new LogicException('Guard rejected approval.');
+                }
+                $this->guard()->expiry($this->requiredString($observed, 'requested_until'));
+            }
+            $reviewer = in_array($edge, ['gov_vetting.request_changes', 'gov_vetting.approve', 'gov_vetting.reject', 'gov_vetting.revoke'], true);
+            if (! ($reviewer ? $this->policy()->reviewer($actorId, $observed) : $this->policy()->applicant($actorId, $observed))) {
+                throw new LogicException('Policy rejected vetting command.');
+            }
+        }, fn (): string => $edge === 'gov_vetting.approve'
+            ? $this->approveWithBinding($verificationId, $payload, $actorId, $observed)
+            : $this->fireLocked($edge, $verificationId, $payload, $actorId, $observed));
     }
 
     /**
      * @param  array<string, mixed>  $payload
      */
-    private function approveWithBinding(string $verificationId, array $payload, string $actorId): string
+    private function approveWithBinding(string $verificationId, array $payload, string $actorId, array $observed): string
     {
         $operationId = $payload['prepared_operation_id'] ?? null;
         if (! is_string($operationId) || $operationId === '') {
-            return $this->fireLocked('gov_vetting.approve', $verificationId, $payload, $actorId);
+            return $this->fireLocked('gov_vetting.approve', $verificationId, $payload, $actorId, $observed);
         }
         $verification = MinistryStaffVerification::query()->findOrFail($verificationId);
+        $this->assertObservation($observed, $verification->attributesToArray());
         if (! $this->policy()->reviewer(actorId: $actorId, subject: $verification->attributesToArray())) {
             throw new LogicException('Policy rejected approval replay.');
         }
@@ -91,7 +112,7 @@ final readonly class MinistryVettingProcessHandler implements MinistryVettingPro
             return $stored;
         }
         try {
-            return $binding->retry(fn (): string => $this->fireLocked('gov_vetting.approve', $verificationId, [...$payload, '_request_hash' => $hash], $actorId));
+            return $binding->retry(fn (): string => $this->fireLocked('gov_vetting.approve', $verificationId, [...$payload, '_request_hash' => $hash], $actorId, $observed));
         } catch (LogicException $exception) {
             $stored = $binding->stored('ministry_staff_verification', $verificationId, $operationId, $hash);
 
@@ -102,10 +123,11 @@ final readonly class MinistryVettingProcessHandler implements MinistryVettingPro
     /**
      * @param  array<string, mixed>  $payload
      */
-    private function fireLocked(string $edge, string $verificationId, array $payload, string $actorId): string
+    private function fireLocked(string $edge, string $verificationId, array $payload, string $actorId, array $observed): string
     {
-        return DB::transaction(function () use ($edge, $verificationId, $payload, $actorId): string {
+        return DB::transaction(function () use ($edge, $verificationId, $payload, $actorId, $observed): string {
             $v = MinistryStaffVerification::query()->lockForUpdate()->findOrFail($verificationId);
+            $this->assertObservation($observed, $v->attributesToArray());
             // Retried decisions recheck authority and never replay durable effects.
             if ($edge === 'gov_vetting.approve' && $v->status === 'approved') {
                 if (! $this->policy()->reviewer(actorId: $actorId, subject: $v->attributesToArray())) {
@@ -113,6 +135,9 @@ final readonly class MinistryVettingProcessHandler implements MinistryVettingPro
                 }
 
                 return 'approved';
+            }
+            if ($edge === 'gov_vetting.approve') {
+                $this->guard()->expiry($this->requiredString($v->attributesToArray(), 'requested_until'));
             }
 
             return $this->machines()->fire(edge: $edge, subjectType: 'gov_vetting', subjectId: $verificationId,
@@ -123,14 +148,30 @@ final readonly class MinistryVettingProcessHandler implements MinistryVettingPro
     public function startPrescreen(string $verificationId): string
     {
         GovernmentAdmission::require('government.vetting.execute');
+        VettingOwnerReads::outsideTransaction();
+        if (! $this->policy()->system(actorId: null)) {
+            throw new LogicException('Prescreen requires the platform system context.');
+        }
         $generation = (string) Str::uuid7();
-        $this->machines()->fire(edge: 'gov_vetting.start_prescreen', subjectType: 'gov_vetting', subjectId: $verificationId,
-            payload: ['request_id' => $generation]);
-        $verification = MinistryStaffVerification::query()->findOrFail($verificationId);
+        // Capture the committed request and basis together, before releasing the short local lock.
+        $observed = DB::transaction(function () use ($verificationId, $generation): array {
+            $pending = MinistryStaffVerification::query()->lockForUpdate()->findOrFail($verificationId);
+            if ($pending->status === 'prescreen') {
+                if (! is_string($pending->request_id) || ! Str::isUuid($pending->request_id)) {
+                    throw new LogicException('Pending prescreen lacks its persisted operation ID.');
+                }
+
+                return $pending->attributesToArray();
+            }
+            $this->machines()->fire(edge: 'gov_vetting.start_prescreen', subjectType: 'gov_vetting', subjectId: $verificationId,
+                payload: ['request_id' => $generation]);
+
+            return MinistryStaffVerification::query()->findOrFail($verificationId)->attributesToArray();
+        });
         try {
-            $result = $this->prescreen()->start(verification: [...$verification->attributesToArray(),
-                'content' => ['kind' => 'profile_field', 'text' => $verification->basis_reference],
-                'media' => $verification->basis_file_id === null ? [] : [['file_id' => $verification->basis_file_id]],
+            $result = $this->prescreen()->start(verification: [...$observed,
+                'content' => ['kind' => 'profile_field', 'text' => $observed['basis_reference']],
+                'media' => $observed['basis_file_id'] === null ? [] : [['file_id' => $observed['basis_file_id']]],
                 'actor' => ['age_band' => 'adult']]);
         } catch (Throwable) {
             $result = ['unconfigured' => true];
@@ -143,9 +184,9 @@ final readonly class MinistryVettingProcessHandler implements MinistryVettingPro
             'allow' => 'prescreen_allow', 'hold' => 'prescreen_hold', 'reject' => 'prescreen_reject', default => 'prescreen_allow'
         };
 
-        return $this->machines()->fire(edge: 'gov_vetting.'.$verb, subjectType: 'gov_vetting', subjectId: $verificationId,
-            payload: [...$result, '_incomplete' => ! in_array($verdict, ['allow', 'hold', 'reject'], true),
-                '_expected_request_id' => $generation, '_expected_basis_revision' => $verification->basis_revision]);
+        return $this->systemTransition('gov_vetting.'.$verb, $verificationId,
+            [...$result, '_incomplete' => ! in_array($verdict, ['allow', 'hold', 'reject'], true),
+                '_expected_request_id' => $observed['request_id'], '_expected_basis_revision' => $observed['basis_revision']], $observed);
     }
 
     /**
@@ -154,12 +195,18 @@ final readonly class MinistryVettingProcessHandler implements MinistryVettingPro
     public function applyModerationResolution(string $verificationId, array $resolution): string
     {
         GovernmentAdmission::require('government.vetting.execute');
+        VettingOwnerReads::outsideTransaction();
+        if (! $this->policy()->system(actorId: null)) {
+            throw new LogicException('Prescreen resolution requires the platform system context.');
+        }
         $verb = match ($resolution['verdict'] ?? null) {
             'allow' => 'prescreen_resolved_allow', 'reject' => 'prescreen_resolved_reject',
             default => throw new LogicException('Unrecognized moderation resolution.'),
         };
 
-        return $this->machines()->fire(edge: 'gov_vetting.'.$verb, subjectType: 'gov_vetting', subjectId: $verificationId, payload: $resolution);
+        $observed = MinistryStaffVerification::query()->findOrFail($verificationId)->attributesToArray();
+
+        return $this->systemTransition('gov_vetting.'.$verb, $verificationId, $resolution, $observed);
     }
 
     public function expire(string $membershipId): string
@@ -324,6 +371,61 @@ final readonly class MinistryVettingProcessHandler implements MinistryVettingPro
             actorId: $actorId, payload: ['_closed_at' => today()->toDateString(), '_actor_id' => $actorId]);
     }
 
+    /** @param array<string, mixed> $payload */
+    private function requireCreation(array $payload, string $actorId): void
+    {
+        if (! $this->guard()->creation($payload) || ! $this->policy()->creation($actorId, $payload)) {
+            throw new LogicException('Guard or policy rejected submission.');
+        }
+    }
+
+    /**
+     * @param  array<string, mixed>  $payload
+     * @param  array<string, mixed>  $observed
+     */
+    private function systemTransition(string $edge, string $verificationId, array $payload, array $observed): string
+    {
+        return $this->reads()->run(function () use ($edge): void {
+            if (in_array($edge, ['gov_vetting.prescreen_allow', 'gov_vetting.prescreen_resolved_allow'], true)) {
+                $this->administratorIds();
+            }
+        }, fn (): string => DB::transaction(function () use ($edge, $verificationId, $payload, $observed): string {
+            $current = MinistryStaffVerification::query()->lockForUpdate()->findOrFail($verificationId)->attributesToArray();
+            $this->assertObservation($observed, $current);
+            if ($current['status'] !== $observed['status']) {
+                throw new LogicException('Prescreen state changed after observation.');
+            }
+
+            return $this->machines()->fire(edge: $edge, subjectType: 'gov_vetting', subjectId: $verificationId, payload: $payload);
+        }));
+    }
+
+    /**
+     * @param  array<string, mixed>  $observed
+     * @param  array<string, mixed>  $current
+     */
+    private function assertObservation(array $observed, array $current): void
+    {
+        // Status is checked by the FSM; an already approved identical basis retains idempotent replay.
+        foreach (['id', 'user_id', 'ministry_id', 'submitted_by', 'basis_revision', 'basis_kind', 'basis_reference', 'basis_file_id',
+            'requested_until', 'position', 'request_id', 'case_id', 'prescreen_completed'] as $field) {
+            if (($observed[$field] ?? null) !== ($current[$field] ?? null)) {
+                throw new LogicException('Vetting subject or basis changed after owner observation: '.$field);
+            }
+        }
+    }
+
+    private function reads(): VettingOwnerReads
+    {
+        return app(VettingOwnerReads::class);
+    }
+
+    /** @return list<string> */
+    private function administratorIds(): array
+    {
+        return $this->reads()->administratorIds(fn (): array => $this->administrators()->administratorIds());
+    }
+
     /** @param array<array-key, mixed> $values */
     private function requiredString(array $values, string $key): string
     {
@@ -390,7 +492,7 @@ final readonly class MinistryVettingProcessHandler implements MinistryVettingPro
         // or stale reviewer grants cross the event boundary.
         $ids = [$this->requiredString($subject, 'user_id')];
         if (in_array($status, ['submitted', 'in_review'], true)) {
-            $ids = array_merge($ids, $this->administrators()->administratorIds());
+            $ids = array_merge($ids, $this->administratorIds());
         }
         if (in_array($status, ['appointed', 'revoked', 'expired'], true)) {
             foreach (MinistryStaff::query()->where('ministry_id', $this->requiredString($subject, 'ministry_id'))->where('is_active', true)->get() as $membership) {

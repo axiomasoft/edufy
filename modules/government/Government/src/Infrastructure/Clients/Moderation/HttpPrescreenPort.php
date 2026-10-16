@@ -36,6 +36,15 @@ final readonly class HttpPrescreenPort implements PrescreenPort
         if (! is_int($revision) || $revision < 0) {
             throw $this->unavailable('contract_violation:missing_basis_revision');
         }
+        $context = ($this->context)('prescreen.request');
+        if (array_key_exists('request_id', $verification)) {
+            if (! is_string($verification['request_id']) || ! Str::isUuid($verification['request_id'])) {
+                throw $this->unavailable('contract_violation:missing_request_id');
+            }
+            // The local prescreen state persists this ID before IO; a resumed request keeps the same remote intent.
+            $context = new CallContext($verification['request_id'], $context->correlationId, $context->scope,
+                $context->actorCredential, $context->causationId, $context->expectedRevision, $context->reason);
+        }
         $body = json_encode(['content' => $verification['content'] ?? null, 'media' => $verification['media'] ?? []], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
         $result = $this->client->call(self::OPERATION, [
             'owner' => 'government',
@@ -48,7 +57,7 @@ final readonly class HttpPrescreenPort implements PrescreenPort
             'surface' => 'tenant_default',
             'minor_surface' => false,
             'school_id' => null,
-        ], ($this->context)('prescreen.request'));
+        ], $context);
         $data = $result->ok() ? ($result->data['result'] ?? null) : null;
         if (! is_array($data)) {
             throw $this->unavailable(($result->error->value ?? 'contract_violation').':'.$result->outcome->value);
