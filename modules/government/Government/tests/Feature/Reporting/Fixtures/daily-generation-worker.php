@@ -1,0 +1,143 @@
+<?php
+
+declare(strict_types=1);
+
+use Edufy\Testing\ServiceWorker;
+use Government\Application\Ports\Platform\LifecycleSchoolDirectory;
+use Government\Application\Ports\Platform\SettingsPort;
+use Government\Application\Ports\School\GovernmentSchoolFacts;
+use Government\Domain\Showcase\IncrementalWindow;
+use Government\Domain\Showcase\Jobs\DailyGenerationLeaseLost;
+use Government\Domain\Showcase\Jobs\RebuildMinistryStatsDailyJob;
+use Illuminate\Support\Facades\DB;
+
+require getenv('EDUFY_TEST_APP').'/vendor/autoload.php';
+$app = ServiceWorker::boot();
+$fixture = json_decode((string) file_get_contents($argv[1]), true, flags: JSON_THROW_ON_ERROR);
+$slot = $argv[2];
+// Boot proves run resource isolation with the runner's owner, then connect through the actual owner runtime LOGIN.
+config(['database.connections.pgsql.username' => getenv('EDUFY_TEST_OWNER_RUNTIME'),
+    'database.connections.pgsql.password' => getenv('EDUFY_TEST_OWNER_PASSWORD')]);
+DB::purge('pgsql');
+$login = DB::selectOne('SELECT session_user AS login, current_user AS role')->login;
+if ($login !== 'government_runtime') {
+    throw new LogicException('Daily worker requires the owning runtime LOGIN.');
+}
+DB::select('SELECT set_config(?, ?, false)', ['application_name', 'edufy-daily-'.$slot]);
+$event = static function (array $data) use ($fixture, $slot): void {
+    file_put_contents($fixture['barrier'].'/'.$slot.'.events', json_encode($data, JSON_THROW_ON_ERROR)."\n", FILE_APPEND);
+};
+$pause = static function (string $phase) use ($fixture, $slot, $event): void {
+    if (DB::transactionLevel() !== 0) {
+        throw new LogicException('Directory/facts IO must happen outside SQL locks.');
+    }
+    $event(['phase' => $phase]);
+    if (($fixture['pause'] ?? null) !== $phase) {
+        return;
+    }
+    touch($fixture['barrier'].'/'.$slot.'.paused');
+    $until = microtime(true) + 20;
+    while (! is_file($fixture['barrier'].'/'.$slot.'.release')) {
+        if (microtime(true) > $until) {
+            throw new RuntimeException('Daily worker barrier timeout.');
+        }
+        usleep(10_000);
+    }
+    if ($fixture['fail'] ?? false) {
+        throw new RuntimeException('Old daily facts failed after takeover.');
+    }
+};
+$app->instance(LifecycleSchoolDirectory::class, new class($fixture, $pause) implements LifecycleSchoolDirectory
+{
+    public function __construct(private array $fixture, private Closure $pause) {}
+
+    public function schoolIds(): array
+    {
+        ($this->pause)('directory');
+
+        return $this->fixture['schools'];
+    }
+});
+$app->instance(SettingsPort::class, new class implements SettingsPort
+{
+    public function resolve(string $key, array $scopeIds = []): mixed
+    {
+        return $key === 'gov.aggregate_suppression_k' ? 5 : null;
+    }
+
+    public function resolveMany(array $keys, array $scopeIds = []): array
+    {
+        throw new LogicException('Not used.');
+    }
+
+    public function explain(string $key, array $scopeIds = [], bool $authoritative = false): array
+    {
+        throw new LogicException('Not used.');
+    }
+
+    public function put(string $key, string $level, ?string $scopeId, mixed $value, ?string $updatedBy = null, ?int $expectedRevision = null): void
+    {
+        throw new LogicException('Not used.');
+    }
+
+    public function forget(string $key, string $level, ?string $scopeId, ?string $updatedBy = null, ?int $expectedRevision = null): void
+    {
+        throw new LogicException('Not used.');
+    }
+
+    public function registerScope(string $level, callable $authorize): void {}
+
+    public function registerParents(string $level, callable $parents): void {}
+});
+$app->instance(GovernmentSchoolFacts::class, new class($fixture, $pause) implements GovernmentSchoolFacts
+{
+    public function __construct(private array $fixture, private Closure $pause) {}
+
+    public function dailyFacts(string $schoolId, string $day): array
+    {
+        ($this->pause)('facts:'.$schoolId.':'.$day);
+
+        return ['attendance_rate' => null, 'avg_mark' => null, 'students_active_count' => 8, 'students_active_by_class' => [],
+            'classes_count' => 1, 'staff_active_count' => $this->fixture['staff'] ?? 4,
+            'source_provenance' => ['completeness' => 'partial', 'revision' => 'source-r1', 'as_of' => $day, 'generation' => 1]];
+    }
+
+    public function academicYearOn(string $schoolId, string $date): ?array
+    {
+        return null;
+    }
+
+    public function contingentCounts(string $schoolId, string $snapshotDate, string $yearStart): array
+    {
+        throw new LogicException('Not used.');
+    }
+
+    public function reportCounts(string $schoolId, string $academicYearId, string $snapshotDate, string $yearStart): array
+    {
+        throw new LogicException('Not used.');
+    }
+
+    public function contingentCountsWithMeta(string $schoolId, string $snapshotDate, string $yearStart): array
+    {
+        throw new LogicException('Not used.');
+    }
+
+    public function reportCountsWithMeta(string $schoolId, string $academicYearId, string $snapshotDate, string $yearStart): array
+    {
+        throw new LogicException('Not used.');
+    }
+});
+$event(['login' => $login]);
+touch($fixture['barrier'].'/'.$slot.'.ready');
+try {
+    $count = app(RebuildMinistryStatsDailyJob::class)->run(new DateTimeImmutable('2026-10-12 03:00:00 UTC'),
+        IncrementalWindow::backfill(new DateTimeImmutable($fixture['from'] ?? '2026-10-10'), new DateTimeImmutable('2026-10-10')));
+    echo json_encode(['login' => $login, 'count' => $count], JSON_THROW_ON_ERROR);
+} catch (DailyGenerationLeaseLost $e) {
+    echo json_encode(['login' => $login, 'lost' => true], JSON_THROW_ON_ERROR);
+} catch (RuntimeException $e) {
+    if (! ($fixture['fail'] ?? false) || $e->getMessage() !== 'Old daily facts failed after takeover.') {
+        throw $e;
+    }
+    echo json_encode(['login' => $login, 'old_error' => true], JSON_THROW_ON_ERROR);
+}

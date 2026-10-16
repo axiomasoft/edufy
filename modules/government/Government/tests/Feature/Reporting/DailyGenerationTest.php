@@ -21,9 +21,13 @@ use Government\Domain\Models\GovProjectionGeneration;
 use Government\Domain\Models\Ministry;
 use Government\Domain\Showcase\GovSourceRegistry;
 use Government\Domain\Showcase\IncrementalWindow;
+use Government\Domain\Showcase\Jobs\DailyGenerationLeaseLost;
 use Government\Domain\Showcase\Jobs\RebuildMinistryStatsDailyJob;
 use Government\Domain\Showcase\Services\MinistryDashboardBuilder;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
+use Symfony\Component\Process\Process;
 
 /**
  * C2.2 items 2 and 4: the daily rebuild is a durable generation. A run killed mid-way leaves an invisible building
@@ -41,8 +45,24 @@ final class DailyGenerationTest extends ServiceTestCase
 
     public bool $allow = true;
 
+    /** @var list<Process> */
+    private array $workers = [];
+
+    private ?string $barrier = null;
+
     protected function tearDown(): void
     {
+        foreach ($this->workers as $worker) {
+            if ($worker->isRunning()) {
+                $worker->stop(0, 9);
+            }
+        }
+        if ($this->barrier !== null) {
+            foreach (glob($this->barrier.'/*') ?: [] as $file) {
+                unlink($file);
+            }
+            rmdir($this->barrier);
+        }
         OwnerRuntimeFixture::restore();
         parent::tearDown();
     }
@@ -133,6 +153,293 @@ final class DailyGenerationTest extends ServiceTestCase
 
         $this->expectException(\InvalidArgumentException::class);
         app(GovSourceRegistry::class)->assertRegisterable('AiCore\\Domain\\Models\\KnowledgeMapEntry');
+    }
+
+    public function test_two_runtime_workers_contend_for_creation_and_only_one_runs_under_an_active_lease(): void
+    {
+        $this->world();
+        // Both workers reach claim while there is no building row. Release them against the real database together.
+        DB::beginTransaction();
+        DB::select('SELECT pg_advisory_xact_lock(hashtextextended(?, 0))', ['government:daily_stats:claim']);
+        try {
+            $first = $this->worker('first', ['pause' => 'directory']);
+            $second = $this->worker('second', ['pause' => 'directory']);
+            foreach (['first' => $first, 'second' => $second] as $slot => $worker) {
+                $this->await(function () use ($slot): bool {
+                    DB::select('SELECT pg_stat_clear_snapshot()');
+
+                    return (bool) DB::selectOne("SELECT EXISTS (SELECT 1 FROM pg_stat_activity WHERE application_name = ? AND wait_event_type = 'Lock') AS waiting", ['edufy-daily-'.$slot])->waiting;
+                }, $worker);
+            }
+        } finally {
+            DB::commit();
+        }
+        $this->await(fn (): bool => is_file($this->barrier.'/first.paused') || is_file($this->barrier.'/second.paused'), $first, $second);
+        $winner = is_file($this->barrier.'/first.paused') ? 'first' : 'second';
+        $loser = $winner === 'first' ? $second : $first;
+        $this->assertSame(['login' => 'government_runtime', 'count' => 0], $this->workerResult($loser));
+        $generation = $this->generation();
+        $this->assertSame(['building', 1, null], [$generation->status, $generation->attempts, $generation->checkpoint]);
+        $this->assertNotNull($generation->lease_token);
+        $this->assertGenerationUnlocked();
+        touch($this->barrier.'/'.$winner.'.release');
+        $this->assertSame(['login' => 'government_runtime', 'count' => 2], $this->workerResult($winner === 'first' ? $first : $second));
+        $this->assertSame(1, $this->platform(fn () => GovProjectionGeneration::query()->count()));
+        $this->assertSame('complete', $this->generation()->status);
+    }
+
+    public function test_sigkill_preserves_checkpoint_and_takeover_resumes_after_lease_expiry(): void
+    {
+        [$a, $b, $ministry] = $this->world();
+        $old = $this->worker('killed', ['pause' => 'facts:'.$b.':2026-10-10']);
+        $this->paused('killed', $old);
+        $generation = $this->generation();
+        $this->assertSame(['last_school' => $a], $generation->checkpoint);
+        $this->assertSame([], $this->visible($ministry));
+        $this->assertGenerationUnlocked();
+        $old->signal(9);
+        $old->wait();
+        $this->assertTrue($old->hasBeenSignaled());
+        $this->assertSame(9, $old->getTermSignal());
+        $busy = $this->worker('still-leased');
+        $this->assertSame(0, $this->workerResult($busy)['count']);
+        $this->assertSame($generation->lease_token, $this->generation()->lease_token);
+        $this->expireLease();
+        $next = $this->worker('resumed');
+        $this->assertSame(1, $this->workerResult($next)['count']);
+        $resumed = $this->generation();
+        $this->assertSame([$generation->id, 'complete', 2, ['last_school' => $b]], [$resumed->id, $resumed->status, $resumed->attempts, $resumed->checkpoint]);
+        $this->assertNotSame($generation->lease_token, $resumed->lease_token);
+        $this->assertSame([$a => 4, $b => 4], $this->visible($ministry));
+        $events = (string) file_get_contents($this->barrier.'/resumed.events');
+        $this->assertStringNotContainsString('facts:'.$a, $events);
+        $this->assertStringContainsString('facts:'.$b, $events);
+    }
+
+    public function test_stale_chunk_cannot_change_rows_checkpoint_or_error_during_successor_lease(): void
+    {
+        [$a, $b, $ministry] = $this->world();
+        $old = $this->worker('stale', ['pause' => 'facts:'.$b.':2026-10-10']);
+        $this->paused('stale', $old);
+        $this->expireLease();
+        $next = $this->worker('takeover', ['pause' => 'directory', 'staff' => 9]);
+        $this->paused('takeover', $next);
+        $before = $this->generation()->getAttributes();
+        touch($this->barrier.'/stale.release');
+        $this->assertSame(['login' => 'government_runtime', 'lost' => true], $this->workerResult($old));
+        $this->assertSame($before, $this->generation()->getAttributes());
+        $this->assertSame(['last_school' => $a], $this->generation()->checkpoint);
+        $this->assertSame(0, $this->schoolRows($b));
+        touch($this->barrier.'/takeover.release');
+        $this->assertSame(1, $this->workerResult($next)['count']);
+        $this->assertSame([$a => 4, $b => 9], $this->visible($ministry));
+    }
+
+    public function test_stale_error_cannot_change_a_completed_generation(): void
+    {
+        [, $b, $ministry] = $this->world();
+        $old = $this->worker('old-error', ['pause' => 'facts:'.$b.':2026-10-10', 'fail' => true]);
+        $this->paused('old-error', $old);
+        $this->expireLease();
+        $this->assertSame(1, $this->workerResult($this->worker('completed', ['staff' => 9]))['count']);
+        $before = $this->generation()->getAttributes();
+        $visible = $this->visible($ministry);
+        touch($this->barrier.'/old-error.release');
+        $this->assertSame(['login' => 'government_runtime', 'old_error' => true], $this->workerResult($old));
+        $this->assertSame($before, $this->generation()->getAttributes());
+        $this->assertSame($visible, $this->visible($ministry));
+    }
+
+    public function test_stale_chunk_cannot_change_a_completed_generation(): void
+    {
+        [, $b, $ministry] = $this->world();
+        $old = $this->worker('old-chunk', ['pause' => 'facts:'.$b.':2026-10-10']);
+        $this->paused('old-chunk', $old);
+        $this->expireLease();
+        $this->assertSame(1, $this->workerResult($this->worker('finished-chunk', ['staff' => 9]))['count']);
+        $before = $this->generation()->getAttributes();
+        $visible = $this->visible($ministry);
+        touch($this->barrier.'/old-chunk.release');
+        $this->assertTrue($this->workerResult($old)['lost']);
+        $this->assertSame($before, $this->generation()->getAttributes());
+        $this->assertSame($visible, $this->visible($ministry));
+    }
+
+    public function test_stale_finalize_is_rejected_while_successor_is_building(): void
+    {
+        $this->world();
+        $old = $this->worker('old-finalize', ['schools' => [], 'pause' => 'directory']);
+        $this->paused('old-finalize', $old);
+        $this->expireLease();
+        $next = $this->worker('new-finalize', ['schools' => [], 'pause' => 'directory']);
+        $this->paused('new-finalize', $next);
+        $before = $this->generation()->getAttributes();
+        touch($this->barrier.'/old-finalize.release');
+        $this->assertTrue($this->workerResult($old)['lost']);
+        $this->assertSame($before, $this->generation()->getAttributes());
+        touch($this->barrier.'/new-finalize.release');
+        $this->assertSame(0, $this->workerResult($next)['count']);
+        $this->assertSame('complete', $this->generation()->status);
+    }
+
+    public function test_expired_worker_cannot_renew_or_write_even_before_takeover(): void
+    {
+        [, $b] = $this->world();
+        $old = $this->worker('expired', ['pause' => 'facts:'.$b.':2026-10-10']);
+        $this->paused('expired', $old);
+        $this->expireLease();
+        $before = $this->generation()->getAttributes();
+        touch($this->barrier.'/expired.release');
+        $this->assertTrue($this->workerResult($old)['lost']);
+        $this->assertSame($before, $this->generation()->getAttributes());
+        $this->assertSame(0, $this->schoolRows($b));
+    }
+
+    public function test_expiry_during_chunk_rolls_back_rows_and_checkpoint_together(): void
+    {
+        [$a] = $this->world();
+        $connection = DB::connection();
+        $events = $connection->getEventDispatcher();
+        $connection->setEventDispatcher(clone $events);
+        DB::listen(function ($query): void {
+            if (str_starts_with($query->sql, 'insert into "gov_ministry_school_stats_daily"')) {
+                $this->expireLease();
+            }
+        });
+        try {
+            $this->job()->run(new DateTimeImmutable('2026-10-12'));
+            $this->fail('Expired chunk must roll back.');
+        } catch (DailyGenerationLeaseLost) {
+        } finally {
+            $connection->setEventDispatcher($events);
+        }
+        $this->assertSame(0, $this->schoolRows($a));
+        $this->assertNull($this->generation()->checkpoint);
+        $this->assertSame('building', $this->generation()->status);
+    }
+
+    public function test_backfill_commits_one_day_and_recovers_within_a_school(): void
+    {
+        [$a, $b] = $this->world();
+        $old = $this->worker('backfill-killed', ['from' => '2026-10-09', 'pause' => 'facts:'.$a.':2026-10-10']);
+        $this->paused('backfill-killed', $old);
+        $this->assertEquals(['last_school' => null, 'school' => $a, 'last_date' => '2026-10-09'], $this->generation()->checkpoint);
+        $this->assertSame(1, $this->schoolRows($a));
+        $old->signal(9);
+        $old->wait();
+        $this->expireLease();
+        $this->assertSame(3, $this->workerResult($this->worker('backfill-resumed'))['count']);
+        $this->assertSame(2, $this->schoolRows($a));
+        $this->assertSame(2, $this->schoolRows($b));
+        $this->assertStringNotContainsString('facts:'.$a.':2026-10-09', (string) file_get_contents($this->barrier.'/backfill-resumed.events'));
+    }
+
+    public function test_rebuild_refuses_an_ambient_transaction_before_remote_io(): void
+    {
+        $this->world();
+        $this->expectException(\LogicException::class);
+        $this->expectExceptionMessage('outside a SQL transaction');
+        DB::transaction(fn () => $this->job()->run(new DateTimeImmutable('2026-10-12')));
+    }
+
+    public function test_unused_lease_schema_rolls_back_and_reapplies(): void
+    {
+        $this->world();
+        $migration = require dirname(__DIR__, 3).'/database/migrations/2026_10_16_210000_lease_daily_projection_generations.php';
+        OwnerRuntimeFixture::restore();
+        DB::transaction(fn () => $migration->down());
+        $this->assertFalse(Schema::hasColumn('gov_projection_generations', 'lease_token'));
+        DB::transaction(fn () => $migration->up());
+        $this->assertTrue(Schema::hasColumn('gov_projection_generations', 'lease_expires_at'));
+    }
+
+    public function test_used_fences_retain_custody_on_rollback(): void
+    {
+        $this->world();
+        $this->job()->run(new DateTimeImmutable('2026-10-12'));
+        $migration = require dirname(__DIR__, 3).'/database/migrations/2026_10_16_210000_lease_daily_projection_generations.php';
+        OwnerRuntimeFixture::restore();
+        try {
+            DB::transaction(fn () => $migration->down());
+            $this->fail('Used fences must survive rollback.');
+        } catch (\LogicException $e) {
+            $this->assertStringContainsString('Retain generation custody', $e->getMessage());
+        }
+        $this->assertTrue(Schema::hasColumn('gov_projection_generations', 'lease_token'));
+        $this->assertNotNull($this->generation()->lease_token);
+    }
+
+    private function generation(): GovProjectionGeneration
+    {
+        return $this->platform(fn () => GovProjectionGeneration::query()->sole());
+    }
+
+    private function expireLease(): void
+    {
+        // Advance the persisted expiry, not PHP's clock; PostgreSQL is the protocol's clock authority.
+        $this->platform(fn () => GovProjectionGeneration::query()->where('status', 'building')
+            ->update(['lease_expires_at' => DB::raw("clock_timestamp() - interval '1 second'")]));
+    }
+
+    private function assertGenerationUnlocked(): void
+    {
+        $this->platform(fn () => DB::transaction(function (): void {
+            $this->assertNotNull(GovProjectionGeneration::query()->lock('FOR UPDATE NOWAIT')->sole());
+        }));
+    }
+
+    private function schoolRows(string $school): int
+    {
+        return app(TenantContext::class)->runFor(new TenantKey('school', $school), fn () => GovMinistrySchoolStatsDaily::query()
+            ->where('gov_ministry_school_stats_daily.school_id', $school)->count());
+    }
+
+    private function worker(string $slot, array $options = []): Process
+    {
+        if ($this->barrier === null) {
+            $this->barrier = storage_path('framework/testing/daily-'.Str::uuid7());
+            mkdir($this->barrier, 0o700, true);
+        }
+        $config = $this->barrier.'/'.$slot.'.json';
+        file_put_contents($config, json_encode($options + ['schools' => $this->schools, 'barrier' => $this->barrier], JSON_THROW_ON_ERROR));
+        $worker = new Process([PHP_BINARY, __DIR__.'/Fixtures/daily-generation-worker.php', $config, $slot], timeout: 25);
+        $worker->start();
+        $this->workers[] = $worker;
+
+        return $worker;
+    }
+
+    private function paused(string $slot, Process $worker): void
+    {
+        $this->await(fn (): bool => is_file($this->barrier.'/'.$slot.'.paused'), $worker);
+        $this->assertSame('government_runtime', DB::selectOne('SELECT session_user AS login')->login);
+    }
+
+    private function await(callable $ready, Process ...$workers): void
+    {
+        $until = microtime(true) + 15;
+        while (! $ready()) {
+            $running = false;
+            $output = '';
+            foreach ($workers as $worker) {
+                $running = $worker->isRunning() || $running;
+                $output .= $worker->getErrorOutput().$worker->getOutput();
+            }
+            if (! $running || microtime(true) > $until) {
+                $this->fail('Daily worker barrier failed: '.$output);
+            }
+            usleep(10_000);
+        }
+    }
+
+    private function workerResult(Process $worker): array
+    {
+        $this->assertSame(0, $worker->wait(), $worker->getErrorOutput().$worker->getOutput());
+        $result = json_decode($worker->getOutput(), true, flags: JSON_THROW_ON_ERROR);
+        $this->assertSame('government_runtime', $result['login']);
+        fwrite(STDOUT, 'F09 worker '.json_encode($result, JSON_THROW_ON_ERROR)."\n");
+
+        return $result;
     }
 
     /** @return array<string, int> staff count per school among visible rows (newest complete generation per school/date) */
