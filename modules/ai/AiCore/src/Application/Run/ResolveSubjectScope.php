@@ -6,6 +6,7 @@ namespace AiCore\Application\Run;
 
 use AiCore\Contracts\AgentDefinition;
 use AiCore\Contracts\AgentRunRequest;
+use AiCore\Domain\Sessions\Models\AiSession;
 use AiCore\Infrastructure\Composition\OwnerAdmission;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -38,7 +39,11 @@ final readonly class ResolveSubjectScope
             throw ValidationException::withMessages(['subject_type' => ['subject_type обязателен при указанном subject_id.']]);
         }
 
-        if (in_array($request->subjectType, ['ai_session', 'jrn_submissions', 'mkt_submissions', 'msg_messages', 'mod_reports', 'soc_posts', 'lsn_lessons', 'vid_scenes', 'cnt_modules'], true)) {
+        if ($request->subjectType === 'ai_session' && $request->externalSessionId !== null && $request->externalSessionId !== $request->subjectId) {
+            throw ValidationException::withMessages(['external_session_id' => ['Run session correlation does not match its owning session.']]);
+        }
+
+        if (in_array($request->subjectType, ['jrn_submissions', 'mkt_submissions', 'msg_messages', 'mod_reports', 'soc_posts', 'lsn_lessons', 'vid_scenes', 'cnt_modules'], true)) {
             return new ResolvedSubjectScope(
                 schoolId: $request->schoolId,
                 studentId: $request->studentId,
@@ -73,6 +78,7 @@ final readonly class ResolveSubjectScope
     {
         OwnerAdmission::require('ai.application.run.resolvesubjectscope.lookupOwnedSubject');
         $row = match ($subjectType) {
+            'ai_session' => AiSession::query()->whereKey($subjectId)->first(['school_id', 'student_id']),
             'ai_recommendations' => DB::table('ai_recommendations')->where('id', $subjectId)->first(['school_id', 'student_id']),
             'ai_lesson_summaries' => DB::table('ai_lesson_summaries')->where('id', $subjectId)->first(['school_id', 'student_id']),
             default => throw ValidationException::withMessages([

@@ -17008,6 +17008,21 @@
             "skipped": 0
           }
         }
+      },
+      {
+        "file": "modules/ai/AiCore/tests/Feature/Run/SessionRunScopeTest.php",
+        "kind": "test",
+        "service": "ai",
+        "status": "moved",
+        "note": "C4.2 native owning session school/student/correlation, actual run admission refuses mismatch before money/work. Canonical laf512a52e7,6passed/14assertions; actor custody and async closure remain separate pending units.",
+        "result": {
+          "integration": {
+            "passed": 6,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       }
     ]
   }

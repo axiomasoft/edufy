@@ -1,41 +1,20 @@
 <!-- current-continuation -->
-# C4.2 — native crisis contour через реальные owner apps, 2026-10-16
+# C4.2 — проверка owning session перед run admission, 2026-10-16
 
 C4.2 in_progress; Step0 done; closing full not_run.
 
-Исходный CrisisContour перенесён на реальные отдельные Identity/School/Notifications runtime apps. AI local outbox -> actual relay -> Notifications durable intent -> current Identity/School HTTP facts -> committed inbox всех двух legal parents -> actual Notifications outbox/relay -> AI first receipt. Никакого TransportPublicationFixture или прямого listener call. Доказаны missing-consent/failed optional task independence, disabled external preferences, bounded transcript, duplicate/revoke/recovery, current object permission и durable read audit. Root INV27 теперь проверяет настоящий receipt вместо устаревшего enqueue-as-delivery. Read-audit unit 1d534ef7 ранее запушена, remote SHA проверен.
+ResolveSubjectScope больше не принимает AI-owned ai_session как opaque foreign subject. Разрешает actual tenant-scoped AiSession, проверяет school/student и optional external-session correlation, выводит отсутствующий student из собственной записи. Публичный StartAgentRun отклоняет mismatch до Commerce reserve и создания task/intent. Кризисный live-контур 60f67443 запушен, remote SHA проверен.
 
-Gate g1143303540957 PASS, exit0.
+Gate g1152153593254 PASS, exit0.
 
 - ai/AiCore/unit: 12 passed, 0 failed, 0 errors, 0 skipped, 0 deferred.
-- ai/AiCore/application: 352 passed, 0 failed, 0 errors, 0 skipped, 12 deferred.
-- ai/AiCore/integration: 352 passed, 0 failed, 0 errors, 0 skipped, 12 deferred.
-- identity/Identity/unit: 0 passed, 0 failed, 0 errors, 0 skipped, 0 deferred.
-- identity/Identity/application: 83 passed, 0 failed, 0 errors, 0 skipped, 0 deferred.
-- identity/Identity/integration: 83 passed, 0 failed, 0 errors, 0 skipped, 0 deferred.
-- notifications/Notifications/unit: 12 passed, 0 failed, 0 errors, 0 skipped, 0 deferred.
-- notifications/Notifications/application: 39 passed, 0 failed, 0 errors, 0 skipped, 9 deferred.
-- notifications/Notifications/integration: 39 passed, 0 failed, 0 errors, 0 skipped, 9 deferred.
-- school/Timetable/unit: 0 passed, 0 failed, 0 errors, 0 skipped, 0 deferred.
-- school/Timetable/application: 15 passed, 0 failed, 0 errors, 0 skipped, 0 deferred.
-- school/Timetable/integration: 52 passed, 0 failed, 0 errors, 0 skipped, 0 deferred.
-- school/Journal/unit: 10 passed, 0 failed, 0 errors, 0 skipped, 0 deferred.
-- school/Journal/application: 144 passed, 0 failed, 0 errors, 0 skipped, 1 deferred.
-- school/Journal/integration: 144 passed, 0 failed, 0 errors, 0 skipped, 1 deferred.
-- school/Analytics/unit: 6 passed, 0 failed, 0 errors, 0 skipped, 0 deferred.
-- school/Analytics/application: 34 passed, 0 failed, 0 errors, 0 skipped, 0 deferred.
-- school/Analytics/integration: 34 passed, 0 failed, 0 errors, 0 skipped, 0 deferred.
-- school/SchoolOrg/unit: 7 passed, 0 failed, 0 errors, 0 skipped, 0 deferred.
-- school/SchoolOrg/application: 31 passed, 0 failed, 0 errors, 0 skipped, 0 deferred.
-- school/SchoolOrg/integration: 31 passed, 0 failed, 0 errors, 0 skipped, 0 deferred.
-- school/Contingent/unit: 11 passed, 0 failed, 0 errors, 0 skipped, 0 deferred.
-- school/Contingent/application: 141 passed, 0 failed, 0 errors, 0 skipped, 0 deferred.
-- school/Contingent/integration: 212 passed, 0 failed, 0 errors, 0 skipped, 1 deferred.
+- ai/AiCore/application: 358 passed, 0 failed, 0 errors, 0 skipped, 12 deferred.
+- ai/AiCore/integration: 358 passed, 0 failed, 0 errors, 0 skipped, 12 deferred.
 
 Pending C4.2=21: {'ai': 12, 'commerce': 5, 'school': 1, 'root': 3}.
-Следующее: Native own session scope and asynchronous CloseSession repair in separate units; remaining21pending, then authorized wave C to C6.2 review package. D не начинать.
-Предел: Live proof относится к одноразовой PostgreSQL, actual runtime LOGINs и локальным HTTP testing credentials; не production deployment или нагрузочный SLA. Moderation->AI user/deferred principal остаётся owner-deferred; original root prescreen/fork obligations не объявлены выполненными. Real LLM/voice/Commerce sandbox и SocKit по-прежнему отсутствуют. Closing full и exact-head green CI не подтверждены.
-Results: grok/results/C4.2-native-crisis-contour.json.
+Следующее: Stable run operation/request binding, durable session initiator/closure and finalize-once after known settlement/current consent, then remaining pending C4.2.
+Предел: Это проверка owning subject, не доказательство actor authority или async closure. Durable initiating-actor custody, stable operation id и finalize-once ещё предстоят. Owner-deferred principal и отсутствующие real providers не изменены. Closing full не запускался.
+Results: grok/results/C4.2-native-session-scope.json.
 
 Продолжать с актуального HEAD feature-ветки. Чужое удаление .composer-opt/chatom/packages/core сохранить. Ни D, ни принятие независимого review не разрешены. Исторический checkpoint ниже содержит устаревшие counts/next-step; свежий status/handoff/results имеют приоритет.
 <!-- /current-continuation -->

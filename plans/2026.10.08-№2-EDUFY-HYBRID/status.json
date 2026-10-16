@@ -568,8 +568,8 @@
   },
   "last_completed_unit": {
     "item": "C4.2",
-    "unit": "native-crisis-contour",
-    "gate": "g1143303540957",
+    "unit": "native-session-scope",
+    "gate": "g1152153593254",
     "gate_exit": 0,
     "pending": {
       "total": 21,
@@ -578,7 +578,7 @@
       "school": 1,
       "root": 3
     },
-    "result": "grok/results/C4.2-native-crisis-contour.json",
-    "next": "Native own session scope and asynchronous CloseSession repair in separate units; remaining21pending, then authorized wave C to C6.2 review package. D не начинать."
+    "result": "grok/results/C4.2-native-session-scope.json",
+    "next": "Stable run operation/request binding, durable session initiator/closure and finalize-once after known settlement/current consent, then remaining pending C4.2."
   }
 }

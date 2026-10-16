@@ -288,3 +288,5 @@ Checkpoint doctor disk24.4GiB; no cleanup/prune during live checks. Skill catalo
 - 2026-10-16 C4.2 crisis object access: target5/5/62; gate g1122223445283,negatives53s,suites86s. Real committed audit adds per-case migration cost but proves refusal before private read. Fixture source XOR and transactional audit mismatch caught locally; reuse CommittedDatabase for durable access cases.
 
 - 2026-10-16 C4.2 native-crisis-contour: Scoped native contour4/4/55assertions in6.4s; first four-owner gate exposed narrowed-provider inheritance missed by integration. Explicit empty environment override fixed it; AI suites99s. Canonical local wrapper now syncs all declared fixture owners. No source edits during gates, no cleanup of live resources.
+
+- 2026-10-16 C4.2 native-session-scope: Six owning scope cases passed first run,14assertions in0.45s. No capability activation or new schema needed; full AI suites validate unchanged live crisis fixtures too. New ledger row inserted byte-preserving with complete semantic equality.

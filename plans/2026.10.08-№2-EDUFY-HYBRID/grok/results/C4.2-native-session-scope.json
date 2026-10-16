@@ -1,0 +1,128 @@
+{
+  "unit": "C4.2 native-session-scope",
+  "status": "implemented",
+  "gate": {
+    "run": "g1152153593254",
+    "exit": 0,
+    "scope": [
+      "ai"
+    ],
+    "contours": [
+      {
+        "source": "storage/hybrid/gate/g1152153593254/suites/suite-g1152153593254_ai_1.json",
+        "kind": "service",
+        "service": "ai",
+        "target": "ai",
+        "suite": "boot",
+        "status": "passed",
+        "tests": 3,
+        "passed": 3,
+        "assertions": 8,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "deferred": 0
+      },
+      {
+        "source": "storage/hybrid/gate/g1152153593254/suites/suite-g1152153593254_ai_2.json",
+        "kind": "service",
+        "service": "ai",
+        "target": "ai",
+        "suite": "component",
+        "status": "passed",
+        "tests": 7,
+        "passed": 7,
+        "assertions": 58,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "deferred": 0
+      },
+      {
+        "source": "storage/hybrid/gate/g1152153593254/suites/suite-g1152153593254_ai_4.json",
+        "kind": "module",
+        "service": "ai",
+        "target": "AiCore",
+        "suite": "unit",
+        "status": "passed",
+        "tests": 12,
+        "passed": 12,
+        "assertions": 22,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "deferred": 0
+      },
+      {
+        "source": "storage/hybrid/gate/g1152153593254/suites/suite-g1152153593254_ai_5.json",
+        "kind": "module",
+        "service": "ai",
+        "target": "AiCore",
+        "suite": "application",
+        "status": "passed",
+        "tests": 358,
+        "passed": 358,
+        "assertions": 1628,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "deferred": 12
+      },
+      {
+        "source": "storage/hybrid/gate/g1152153593254/suites/suite-g1152153593254_ai_6.json",
+        "kind": "module",
+        "service": "ai",
+        "target": "AiCore",
+        "suite": "integration",
+        "status": "passed",
+        "tests": 358,
+        "passed": 358,
+        "assertions": 1628,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "deferred": 12
+      }
+    ],
+    "db": "skipped_no_schema_changes"
+  },
+  "tests": {
+    "source": "storage/hybrid/local/laf512a52e7/AiCore.json",
+    "passed": 6,
+    "assertions": 14,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "preflight_methods": {
+      "resolver": 2,
+      "public_admission": 19
+    },
+    "native_flags": "all ON, no foreign tables"
+  },
+  "disposition": "ResolveSubjectScope больше не принимает AI-owned ai_session как opaque foreign subject. Разрешает actual tenant-scoped AiSession, проверяет school/student и optional external-session correlation, выводит отсутствующий student из собственной записи. Публичный StartAgentRun отклоняет mismatch до Commerce reserve и создания task/intent. Кризисный live-контур 60f67443 запушен, remote SHA проверен.",
+  "limits": [
+    "Это проверка owning subject, не доказательство actor authority или async closure. Durable initiating-actor custody, stable operation id и finalize-once ещё предстоят.",
+    "Owner-deferred principal и отсутствующие real providers не изменены. Closing full не запускался."
+  ],
+  "failures": [],
+  "pending_C4_2": {
+    "total": 21,
+    "ai": 12,
+    "commerce": 5,
+    "school": 1,
+    "root": 3
+  },
+  "closing_full_gate": "not_run",
+  "evidence_sha256": {
+    "deptrac.log": "c76cf0d98c73e61798719962f1422ff59eef48f56350c911aea7fd52e1301779",
+    "pint.log": "1e01d02d2cb94fb59b56f79e03119ad172f19f4014e72ffc4c2de02625ba631e",
+    "isolation-ai.log": "ce5bcbd2cb8a2bf3faadd73ad4779eb04bf610104bd38ede1f07bfadac8a5586",
+    "locks.log": "72767aa5ba5c6253be3966fa25fd662aa9c4350b38c9f83d63d8e493164accf8",
+    "pgsql.log": "0502481a927a7ed893de6b2d74a7e68139ec04a44550c30912d14197d3352335",
+    "static-arch.log": "02964e395bc6adfac36291d922bcc0aa9f2741623f29c7b405e1132f87ec4ff6",
+    "suites-ai.log": "e56bc67693f2a9bca1ab6973c34c899812fd1320cd0ba648e420ab61eb337e94",
+    "ledger.log": "b31fc34eed8870338b9315770dcd9b946667e0cede1fdf32d2096fa17cf432a8",
+    "contracts.log": "10a99bc8a09ac9719e14b80c8c6066c8374329aaa8670d78b14bf4f0639f62c1",
+    "workspace.log": "ea49f3d4b4520266b74502b5fb0ade1dce19a0497c2f301bb7624164fee6adc6"
+  }
+}

@@ -218,3 +218,10 @@ AI352/352,Identity83/83,Notifications39/39,School suites17passed/1no-tests.
 The earlier component-only limitations describe their historical test fixtures;
 this proof is run-owned local acceptance, not production SLA, a real LLM sandbox
 or the separately deferred Moderation-to-AI actor-principal protocol.
+
+
+`ResolveSubjectScope` resolves AI-owned `ai_session` from the actual current-tenant
+model, checks its school/student and optional external-session correlation, and
+infers an omitted student only from that owning record. Run admission refuses a
+mismatch before reservation/task creation. This owning object validation does not
+supply initiating-actor custody or implement durable asynchronous session closure.
