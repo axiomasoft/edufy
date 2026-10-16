@@ -214,3 +214,5 @@ supported), restart dockerd, hello-world, rebuild edufy/base + edufy/tools:local
 - C4.2 checkpoint/config cbe304c5: host full-gate config validated, g0724302353804 PASS; docs-only change reused unchanged service evidence. Owner requested handoff after transport cc66b4bc/g0715062292092 (all15,DB67/67). Archived23 completed own runs with SHA/index,25.5→26.7GiB; no cleanup during tests. Source-backed continuation and short head replace historical scrolling. Legacy audit implementation remains next; no new functional unit started.
 
 - C4.2 legacy credit audit/operator, gate g0756302439124 PASS: reused existing bounded Commerce activity reader and native durable markers. Initial empty contract-list finding fixed by retiring the link; persisted-state assertions reload both snapshots. Keep preflight subprocesses checked so a failed command cannot silently continue into tests.
+
+- Legacy audit records: f7fe4108, gate g0756302439124 PASS. Staging already-indexed deletions a second time caused pathspec128; stage only the unstaged NUL-delimited diff plus explicit new files. Reused unchanged service evidence.

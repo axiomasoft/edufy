@@ -1,6 +1,6 @@
 # Продолжение C4.2 — legacy credit audit/operator, 2026-10-16
 
-C4.2 in_progress, next_iteration=C4.2. Выполнена первая единица продолжения:
+C4.2 in_progress, next_iteration=C4.2. Выполнена первая единица продолжения (`f7fe410894591e1d9192c7c673ec3843f7d2dbb1`):
 legacy credit reconciliation теперь read-only audit/operator для явных школы/счёта.
 Прямые repair consume/adjustment, foreign ledger SQL, global daily schedule и
 write-guard exemption удалены. Durable intents/executions/reservations не legacy

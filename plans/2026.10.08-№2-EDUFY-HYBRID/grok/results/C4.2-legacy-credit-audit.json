@@ -30,5 +30,6 @@
     "contracts: three retired API links had empty contracts; corrected to removed",
     "probe: factory versus hydrated SQL snapshot mismatch; compare two SQL snapshots"
   ],
-  "external_acceptance": "not_claimed"
+  "external_acceptance": "not_claimed",
+  "implementation": "f7fe410894591e1d9192c7c673ec3843f7d2dbb1"
 }
