@@ -99636,6 +99636,12 @@
     "commerce": 15
    },
    "note": "Native owner constraints and rollback remain tested; external references are opaque and no foreign owner table/FK is loaded. Billing settings persistence is covered by owner Platform SettingsSeedTest; Commerce tests only its required local snapshot. Real-commit AI test teardown invalidates RefreshDatabase state; protected rollback remains unchanged."
+  },
+  "tool_probe_counts": {
+   "disposition": "local",
+   "path": "tools/bin/lib/probe-results.php",
+   "test": "tools/tests/static-arch/ProbeRunnerCountsTest.php",
+   "note": "Probe promotes only actual per-file JUnit facts, never source declaration counts or PASS headers. Tool accounting four new rules; native dataset proof8cases from6declarations. Existing schema moved rows11/15 match actual runner; pending55 unchanged."
   }
  }
 }

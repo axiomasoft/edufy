@@ -40,6 +40,10 @@ function localServiceTests(string $root, string $service, ?string $filter): int
 
     $modules = array_map('basename', glob("{$root}/modules/{$service}/*", GLOB_ONLYDIR) ?: []);
     $run = 'l'.substr(md5($service.microtime()), 0, 10);
+    $results = 'storage/hybrid/local/'.$run;
+    if (! mkdir($root.'/'.$results, 0775, true)) {
+        throw new RuntimeException('Cannot create local test results directory.');
+    }
     $project = "edufy-local-{$run}";
     if (localRun("{$compose} -p {$project} --profile db up -d --wait pgsql >/dev/null 2>&1") !== 0) {
         fwrite(STDERR, "test: pgsql did not start\n");
@@ -50,8 +54,12 @@ function localServiceTests(string $root, string $service, ?string $filter): int
     try {
         foreach ($modules as $module) {
             $cmd = "{$compose} -p {$project} --profile db run --rm --no-deps -T -e TEST_RUN_ID={$run} test module {$module} --suite integration"
+                .' '.escapeshellarg('--out='.$results.'/'.$module.'.json')
                 .($filter !== null ? ' '.escapeshellarg("--filter={$filter}") : '');
             $code = localRun($cmd);
+            if (is_file($root.'/'.$results.'/'.$module.'.json')) {
+                echo 'test: result '.$results.'/'.$module.'.json'.PHP_EOL;
+            }
             // 3 = no tests discovered/all deferred: not a failure for a local run.
             $rc = ($code === 0 || $code === 3) ? $rc : 1;
         }

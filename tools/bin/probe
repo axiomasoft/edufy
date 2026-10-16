@@ -8,13 +8,14 @@ declare(strict_types=1);
  *
  * C4.1 Step 0 / closing helper: trial run of every `pending:<ID>` ledger row of <service>. Flips those rows to moved
  * in a scratch copy of architecture/ledger/test-migration.json, runs `php tools/bin/test <service>`, restores the
- * ledger byte for byte, and reports per file PASS / FAIL / not-run (from the PASS/FAIL headers of the run).
- * --apply then marks only the green files moved (note + integration count), rewriting only the touched sections in the
+ * ledger byte for byte, and reports per file PASS / FAIL / not-run from canonical per-file JUnit summaries.
+ * --apply then marks only the green files moved (note + actual integration counts), rewriting only the touched sections in the
  * ledger's own layout (2-space JSON). Red files stay pending:<ID>; the log groups their first error lines by cause.
  */
 
 $root = dirname(__DIR__);
 $root = dirname($root);
+require_once __DIR__.'/lib/probe-results.php';
 $args = array_values(array_filter(array_slice($argv, 1), fn (string $a): bool => ! str_starts_with($a, '--')));
 $opts = [];
 foreach (array_slice($argv, 1) as $a) {
@@ -111,22 +112,21 @@ for ($attempt = 0; $attempt < 15; $attempt++) {
     echo "probe: fatal while loading {$fm[2]}: {$fatal[$fm[2]]} — rerun without it\n";
 }
 
-// PASS/FAIL headers name the test case: Pest files as App\modules\<svc>\<Module>\tests\<path without _>, classes by namespace.
+// Console headers/declaration counts do not certify discovery or dataset execution: use actual per-file JUnit facts.
 $out = (string) preg_replace('/\e\[[0-9;]*m/', '', (string) file_get_contents($log));
-// WARN (risky: no assertions, skipped, incomplete) counts as red: a vacuous pass must never move a file (C4.1-U8b-4).
-preg_match_all('/^\s+(PASS|FAIL|WARN)\s+(\S+)\s*$/m', $out, $hm, PREG_SET_ORDER);
-$norm = fn (string $s): string => strtolower(str_replace(['_', '/'], ['', '\\'], $s));
 $result = [];
-foreach ($hm as [, $state, $name]) {
-    $n = $norm($name);
-    foreach (array_keys($pending) as $file) {
-        // modules/<svc>/<Module>/tests/<rel>.php -> <module>\tests\<rel>
-        if (preg_match('#^modules/[^/]+/([^/]+)/tests/(.+)\.php$#', $file, $fm) === 1 && str_ends_with($n, $norm($fm[1].'\\tests\\'.$fm[2]))) {
-            $result[$file] = ($result[$file] ?? 'PASS') === 'FAIL' || $state !== 'PASS' ? 'FAIL' : 'PASS';
-        }
+try {
+    $actual = EdufyTools\Probe\runnerFiles($root, $service, $out);
+} catch (Throwable $error) {
+    fwrite(STDERR, $error->getMessage().PHP_EOL);
+    exit(1);
+}
+foreach (array_keys($pending) as $file) {
+    if (isset($actual[$file])) {
+        $result[$file] = EdufyTools\Probe\green($actual[$file]) ? 'PASS' : 'FAIL';
     }
 }
-if ($hm === []) {
+if ($actual === []) {
     // The run stopped before any test (pint fail-fast, vendor sync, pgsql): never report that as "not run" silently.
     fwrite(STDERR, "probe: no test ran; tail of {$log}:\n".implode("\n", array_slice(explode("\n", trim($out)), -6))."\n");
     exit(1);
@@ -154,12 +154,10 @@ if (isset($opts['apply']) && $green !== []) {
     $note = is_string($opts['note'] ?? null) && $opts['note'] !== '' ? $opts['note'] : "{$id}: green on the {$service} owner runtime (tools/bin/probe)";
     foreach ($green as $file) {
         [$section, $i] = $pending[$file];
-        $code = (string) file_get_contents("{$root}/{$file}");
-        $count = preg_match_all('/(^|\s)(it|test)\(|public function test_/m', $code);
         $row = &$ledger[$section]['files'][$i];
         $row['status'] = 'moved';
         $row['note'] = str_ends_with($section, '_units') ? $note : explode(" → {$id}: ", (string) ($row['note'] ?? ''))[0]." → {$id}: {$note}";
-        $row['result'] = ['integration' => ['passed' => $count, 'failed' => 0, 'errors' => 0, 'skipped' => 0]];
+        $row['result'] = ['integration' => $actual[$file]];
         unset($row);
     }
     file_put_contents($ledgerPath, $serialize($ledger, array_map(fn (string $f): string => $pending[$f][0], $green), $original));
