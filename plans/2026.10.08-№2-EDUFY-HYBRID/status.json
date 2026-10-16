@@ -650,8 +650,13 @@
     ],
     "execution_started": true,
     "execution_worktree": "/tmp/edufy-orch-execution",
-    "current_run": null,
+    "current_run": "cnd-20261016T235953Z-aacde4",
     "last_result": "orch/results/F12-other--academy-membership-io.json"
   },
-  "current_run": null
+  "current_run": {
+    "item": "F12-other",
+    "child": "moderation-prescreen-io",
+    "run_id": "cnd-20261016T235953Z-aacde4",
+    "execution_directory": "/tmp/edufy-orch-execution"
+  }
 }
