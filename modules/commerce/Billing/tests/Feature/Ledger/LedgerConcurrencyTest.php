@@ -9,8 +9,8 @@ use Billing\Domain\Models\CreditEntry;
 use Billing\Tests\Support\BillingPolicy;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Testing\CommittedDatabase;
 use Edufy\Testing\TestResourceGuard;
-use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Support\Str;
 use Symfony\Component\Process\Process;
 use Tests\TestCase;
@@ -19,7 +19,7 @@ require_once __DIR__.'/support.php';
 
 final class LedgerConcurrencyTest extends TestCase
 {
-    use DatabaseMigrations;
+    use CommittedDatabase;
 
     protected function setUp(): void
     {

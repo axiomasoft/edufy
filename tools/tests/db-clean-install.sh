@@ -13,6 +13,7 @@
 set -uo pipefail
 cd "$(dirname "$0")/../.."
 : "${TEST_RUN_ID:?TEST_RUN_ID required}"
+[[ "$TEST_RUN_ID" =~ ^[a-z][a-z0-9_]{0,31}$ ]] || { echo 'db-clean-install: invalid TEST_RUN_ID'; exit 2; }
 export EDUFY_DB_DATABASE="edufy_clean_${TEST_RUN_ID//[^a-z0-9_]/_}" EDUFY_DB_DISPOSABLE=1
 out=${DB_TEST_OUT:-storage/hybrid/db-clean-install/$TEST_RUN_ID}; mkdir -p "$out"
 pass=0; fail=0
@@ -32,6 +33,7 @@ as_runtime() { local schema=$1 var="EDUFY_DB_PASSWORD_${1^^}_RUNTIME"; shift
 services=$(php -r 'foreach (glob("apps/*/service.json") as $f) { $j=json_decode(file_get_contents($f),true); if (($j["db"]["schema"]??null)!==null) echo $j["id"],"\n"; }' | sort -r)
 
 php tools/bin/db provision > "$out/provision.log" 2>&1; ok $? "C1 provision $EDUFY_DB_DATABASE (roles, schemas, default privileges)"
+psql_admin "COMMENT ON DATABASE \"$EDUFY_DB_DATABASE\" IS 'edufy-test-run:$TEST_RUN_ID'"; ok $? "C1 mark run-owned database"
 for s in $services; do php tools/bin/db migrate "$s" > "$out/migrate-$s.log" 2>&1; ok $? "C1 migrate $s as its migrator"; done
 php tools/bin/db catalog --out="$out/catalog.json" && php tools/bin/db verify --catalog="$out/catalog.json" --out="$out/verify.json"; ok $? "C2 verify catalog (V1-V6)"
 
@@ -84,6 +86,8 @@ for s in ${DB_ROLLBACK_SERVICES:-$services}; do
     && { [ "$s" != ai ] || php tools/bin/db maintenance ai ai:ensure-partitions >> "$out/remigrate-rb-$s.log" 2>&1; } && php tools/bin/db digest "$schema" > "$out/digest-rb-after-$s.txt" \
     && diff "$out/digest-rb-before-$s.txt" "$out/digest-rb-after-$s.txt" > /dev/null; ok $? "C10 $s: re-migrate after reset reproduces the catalog"
 done
+
+as_runtime ai php tools/tests/carrier-scope.php > "$out/carrier-scope.log" 2>&1; ok $? "C11 real shared writer/relay/receiver preserve school and explicit platform scope"
 
 echo "db-clean-install: $pass passed, $fail failed ($EDUFY_DB_DATABASE)"
 [ "$fail" = 0 ]

@@ -10,7 +10,7 @@ use Contingent\Domain\Models\EducationDocument;
 use Contingent\Domain\Models\SchoolStaff;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Illuminate\Foundation\Testing\DatabaseMigrations;
+use Edufy\Testing\CommittedDatabase;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Journal\Tests\Feature\Marks\JournalFixture;
 use LogicException;
@@ -27,7 +27,7 @@ uses(RefreshDatabase::class);
 
 final class DocumentAuthorizationTest extends TestCase
 {
-    use DatabaseMigrations;
+    use CommittedDatabase;
 
     #[DataProvider('deniedActors')]
     public function test_denies_student_file_export_without_permission(string $role): void

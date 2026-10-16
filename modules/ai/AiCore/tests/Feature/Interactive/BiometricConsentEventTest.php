@@ -11,13 +11,13 @@ use AiCore\Tests\Support\InteractiveWorld;
 use Edufy\Kernel\Events\EventEnvelopeData;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Testing\CommittedDatabase;
 use Edufy\Testing\ServiceTestCase;
-use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 // Real commits are required; each case gets a clean run-owned schema rather than leaking committed rows to the next.
-uses(ServiceTestCase::class, DatabaseMigrations::class);
+uses(ServiceTestCase::class, CommittedDatabase::class);
 
 require_once __DIR__.'/../../Support/biometric-fixtures.php';
 

@@ -6,6 +6,7 @@ namespace Identity\Tests\Feature\Consents;
 
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Testing\CommittedDatabase;
 use Identity\Application\Consents\ConsentAuthorizationException;
 use Identity\Contracts\ConsentRequest;
 use Identity\Contracts\ConsentScope;
@@ -13,13 +14,12 @@ use Identity\Contracts\ConsentService;
 use Identity\Domain\Models\Consent;
 use Identity\Domain\Models\ParentLink;
 use Identity\Domain\Models\User;
-use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
 final class AppendOnlyConsentServiceTest extends TestCase
 {
-    use DatabaseMigrations;
+    use CommittedDatabase;
 
     public function test_revoke_inserts_a_new_row_and_preserves_the_original_grant(): void
     {

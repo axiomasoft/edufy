@@ -9,7 +9,7 @@ use Contingent\Domain\Models\EnrollmentOrder;
 use Contingent\Domain\Models\SchoolStaff;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Illuminate\Foundation\Testing\DatabaseMigrations;
+use Edufy\Testing\CommittedDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use SchoolOrg\Domain\Models\AcademicYear;
@@ -24,7 +24,7 @@ use Tests\TestCase;
 
 final class ClassGroupMembershipConcurrencyTest extends TestCase
 {
-    use DatabaseMigrations;
+    use CommittedDatabase;
 
     public function test_competing_assignments_to_different_groups_of_one_kind_have_one_winner(): void
     {

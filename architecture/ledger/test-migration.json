@@ -16939,6 +16939,21 @@
             "skipped": 0
           }
         }
+      },
+      {
+        "file": "modules/ai/AiCore/tests/Feature/Transport/OutboxScopeTest.php",
+        "kind": "test",
+        "service": "ai",
+        "status": "moved",
+        "note": "C4.2: green on the ai owner runtime (tools/bin/probe)",
+        "result": {
+          "integration": {
+            "passed": 4,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       }
     ]
   }

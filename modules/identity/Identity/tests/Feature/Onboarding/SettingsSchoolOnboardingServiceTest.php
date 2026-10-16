@@ -6,19 +6,19 @@ namespace Identity\Tests\Feature\Onboarding;
 
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Testing\CommittedDatabase;
 use Identity\Application\Onboarding\SettingsSchoolOnboardingService;
 use Identity\Application\Ports\Platform\SettingsPort;
 use Identity\Contracts\OnboardingChannel;
 use Identity\Domain\Models\ParentLink;
 use Identity\Domain\Models\User;
-use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Support\Str;
 use LogicException;
 use Tests\TestCase;
 
 final class SettingsSchoolOnboardingServiceTest extends TestCase
 {
-    use DatabaseMigrations;
+    use CommittedDatabase;
 
     public function test_it_implements_all_child_account_creation_modes(): void
     {

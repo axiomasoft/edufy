@@ -9,8 +9,8 @@ use Contingent\Domain\Models\SchoolEnrollment;
 use Contingent\Domain\Models\StudentEnrollment;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Testing\CommittedDatabase;
 use Illuminate\Database\QueryException;
-use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Support\Facades\DB;
 use Journal\Application\Finalization\FinalizeTerm;
 use Journal\Application\Ports\Files\ArchiveAttachments;
@@ -30,7 +30,7 @@ use Tests\TestCase;
 /** @phpstan-type StatementFixture array{school: \SchoolOrg\Domain\Models\School, year: \SchoolOrg\Domain\Models\AcademicYear, class: \SchoolOrg\Domain\Models\SchoolClass, teacher: User, student: User, parent: User, scale: \Journal\Domain\Models\GradeScale, subject: \SchoolOrg\Domain\Models\ClassSubject, term: \SchoolOrg\Domain\Models\AcademicTerm, session: \Journal\Domain\Models\ClassSession, second: User, composition: non-empty-list<array{student_id:string,class_subject_id:string}>} */
 final class FinalizedStatementTest extends TestCase
 {
-    use DatabaseMigrations;
+    use CommittedDatabase;
 
     protected function setUp(): void
     {

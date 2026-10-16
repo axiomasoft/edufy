@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Contingent\Tests\Feature\Transfer;
 
+use Edufy\Testing\CommittedDatabase;
 use Edufy\Testing\TestResourceGuard;
-use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Symfony\Component\Process\Process;
 use Tests\TestCase;
 
 /** C1.1: moved from tests/Integration/Contingent; two real workers race on the committed school schema. */
 final class TransferRaceTest extends TestCase
 {
-    use DatabaseMigrations;
+    use CommittedDatabase;
 
     public function test_two_real_workers_leave_one_recipient_episode_and_one_opened_event(): void
     {

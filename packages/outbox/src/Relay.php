@@ -109,7 +109,7 @@ class Relay
             return $this->publishRows();
         };
         // The platform-owned outbox is a school carrier; its existing exemption applies only in the platform frame.
-        // The shared carrier table has no school_id column, so the generic guard does not treat it as one.
+        // The shared cross-tenant queue stores explicit origin metadata, restored per event below.
         if ($this->outboxTable === 'carrier_outbox') {
             return $read();
         }
@@ -123,6 +123,21 @@ class Relay
             $rows = DB::table($this->outboxTable)->whereNull('relayed_at')->whereIn('status', ['pending', 'delivering'])->orderBy('id')->limit(100)->lock('FOR UPDATE SKIP LOCKED')->get();
             $published = 0;
             foreach ($rows as $row) {
+                if ($this->outboxTable === 'carrier_outbox') {
+                    try {
+                        $row->school_id = CarrierScope::schoolId($row);
+                    } catch (LogicException $error) {
+                        DB::table($this->outboxTable)->where('id', $row->id)->whereNull('relayed_at')->update([
+                            'status' => 'dead', 'last_error' => 'origin_scope_unavailable',
+                            'claimed_at' => null, 'claimed_by' => null, 'updated_at' => now(),
+                        ]);
+                        Log::error('domain-event.origin-scope-quarantined', ['event_id' => $row->id, 'reason' => $error->getMessage()]);
+
+                        continue;
+                    }
+                } elseif (! property_exists($row, 'school_id')) {
+                    throw new LogicException('Outbox row has no explicit school/platform scope.');
+                }
                 try {
                     $recipients = $this->registry->definition(name: $row->name, version: (int) $row->schema_version)['subscribers'];
                 } catch (LogicException) {
@@ -204,6 +219,9 @@ class Relay
 
     private function runHandler(string $consumerKey, object $row): mixed
     {
+        if (! property_exists($row, 'school_id')) {
+            throw new LogicException('Delivery has no explicit school/platform scope.');
+        }
         $payload = json_decode((string) $row->payload, true, flags: JSON_THROW_ON_ERROR);
         if (! is_array($payload)) {
             throw new LogicException('Payload доставки должен быть объектом.');

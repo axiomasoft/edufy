@@ -8,9 +8,9 @@ use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Audit\AuditRecord;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Testing\CommittedDatabase;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\QueryException;
-use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Support\Facades\DB;
 use Moderation\Application\Ports\Identity\PrivacyReviewAuthority;
 use Moderation\Application\Ports\Platform\AuditReadFeed;
@@ -30,7 +30,7 @@ use Tests\TestCase;
  */
 final class PendingSnapshotAccessTest extends TestCase
 {
-    use DatabaseMigrations, ModerationTestSupport;
+    use CommittedDatabase, ModerationTestSupport;
 
     private string $schoolA;
 

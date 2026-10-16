@@ -7,18 +7,18 @@ namespace Identity\Tests\Feature;
 use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Testing\CommittedDatabase;
 use Identity\Application\Authorization\AuditedContingentRead;
 use Identity\Application\Authorization\SchoolContextException;
 use Identity\Contracts\SchoolPermissionReader;
 use Identity\Tests\Support\CarrierAuditProbe;
 use Illuminate\Database\QueryException;
-use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
 final class AuditedContingentReadTest extends TestCase
 {
-    use DatabaseMigrations;
+    use CommittedDatabase;
 
     public function test_sensitive_callback_runs_after_durable_audit_and_is_refused_when_permission_or_audit_fails(): void
     {

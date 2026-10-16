@@ -18,8 +18,8 @@ use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Runtime\CapabilityUnavailable;
+use Edufy\Testing\CommittedDatabase;
 use Illuminate\Database\QueryException;
-use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Support\Facades\DB;
 use Journal\Tests\Support\ScriptedAccountHistory;
 use SchoolOrg\Domain\Models\AcademicYear;
@@ -33,7 +33,7 @@ use Tests\TestCase;
 // file runs in the whole-app integration suite (tests/Integration), not in the Contingent-only application closure.
 final class ContingentDocumentsTest extends TestCase
 {
-    use DatabaseMigrations;
+    use CommittedDatabase;
 
     protected function setUp(): void
     {

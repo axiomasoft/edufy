@@ -6,17 +6,17 @@ namespace Identity\Tests\Feature;
 
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Testing\CommittedDatabase;
 use Identity\Application\Users\MergeDuplicateAccounts;
 use Identity\Domain\Models\User;
 use Identity\Tests\Support\CarrierAuditProbe;
-use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Support\Facades\DB;
 use Symfony\Component\Process\Process;
 use Tests\TestCase;
 
 final class CanonicalAccountConcurrencyTest extends TestCase
 {
-    use DatabaseMigrations;
+    use CommittedDatabase;
 
     /** @var list<Process> */
     private array $workers = [];

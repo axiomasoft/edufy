@@ -9,8 +9,8 @@ use Contingent\Domain\Models\StudentEnrollment;
 use Contingent\Tests\Support\ScriptedTransferNotifications;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Testing\CommittedDatabase;
 use Edufy\Testing\TestResourceGuard;
-use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Support\Facades\DB;
 use LogicException;
 use PDO;
@@ -31,7 +31,7 @@ require_once dirname(__DIR__).'/Enrollment/bootstrap.php';
  */
 final class TransferBoundaryTest extends TestCase
 {
-    use DatabaseMigrations;
+    use CommittedDatabase;
 
     protected function setUp(): void
     {

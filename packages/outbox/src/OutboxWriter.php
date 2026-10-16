@@ -44,6 +44,8 @@ final readonly class OutboxWriter
         ];
         if ($this->schoolColumn) {
             $row['school_id'] = $event->schoolId;
+        } else {
+            $row += CarrierScope::columns($this->tenant->key());
         }
         DB::table($this->table)->insert($row);
     }

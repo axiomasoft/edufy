@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Marketplace\Tests\Feature;
 
 use Billing\Tests\Support\AuditTrail;
-use Illuminate\Foundation\Testing\DatabaseMigrations;
+use Edufy\Testing\CommittedDatabase;
 use Illuminate\Support\Facades\DB;
 use Marketplace\Domain\Market\Enums\MktLedgerEntryType;
 use Marketplace\Domain\Market\Enums\MktPurchaseStatus;
@@ -21,7 +21,7 @@ use Tests\TestCase;
 
 final class AuthorPayoutConcurrencyTest extends TestCase
 {
-    use DatabaseMigrations;
+    use CommittedDatabase;
 
     /** @var list<Process> */
     private array $workers = [];

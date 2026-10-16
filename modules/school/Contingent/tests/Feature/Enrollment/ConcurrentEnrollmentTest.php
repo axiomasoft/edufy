@@ -9,7 +9,7 @@ use Contingent\Domain\Models\SchoolEnrollment;
 use Contingent\Domain\Models\StudentEnrollment;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Illuminate\Foundation\Testing\DatabaseMigrations;
+use Edufy\Testing\CommittedDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use SchoolOrg\Tests\Support\AuditRecord as AuditLog;
@@ -21,7 +21,7 @@ require_once __DIR__.'/bootstrap.php';
 
 final class ConcurrentEnrollmentTest extends TestCase
 {
-    use DatabaseMigrations;
+    use CommittedDatabase;
 
     public function test_parallel_activations_serialize_and_create_exactly_one_episode(): void
     {

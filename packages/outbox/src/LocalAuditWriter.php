@@ -43,7 +43,7 @@ final readonly class LocalAuditWriter implements AuditPort
         }
         if (DB::connection()->transactionLevel() > 0) {
             $eventId = (string) Str::uuid7();
-            DB::table('carrier_outbox')->insert([
+            DB::table('carrier_outbox')->insert(CarrierScope::columns($this->tenant->key()) + [
                 'id' => $eventId,
                 'name' => 'owner.audit.recorded',
                 'schema_version' => 1,

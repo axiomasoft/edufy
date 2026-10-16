@@ -882,7 +882,7 @@ BEGIN
     event_id := pg_catalog.gen_random_uuid();
     INSERT INTO files.carrier_outbox (
         id, name, schema_version, owner_module, actor_type, actor_id, payload, occurred_at, status, attempts,
-        next_attempt_at, created_at, updated_at, aggregate_id, aggregate_revision
+        next_attempt_at, created_at, updated_at, aggregate_id, aggregate_revision, origin_scope_type, origin_scope_id
     ) VALUES (
         event_id, 'files.binding.committed', 1, 'files', 'user', rec.actor_account_id,
         pg_catalog.jsonb_build_object(
@@ -890,7 +890,8 @@ BEGIN
             'object_type', rec.object_type, 'caller_service', rec.caller_service,
             'file_count', pg_catalog.cardinality(ids)
         ),
-        pg_catalog.now(), 'pending', 0, pg_catalog.now(), pg_catalog.now(), pg_catalog.now(), rec.object_id::text, expected_revision
+        pg_catalog.now(), 'pending', 0, pg_catalog.now(), pg_catalog.now(), pg_catalog.now(), rec.object_id::text, expected_revision,
+        rec.scope_type, rec.scope_id
     );
     PERFORM pg_catalog.set_config('lock_timeout', previous, true);
 END;
@@ -1061,6 +1062,10 @@ function grantsOn(\PDO $db, string $schema): void
             $db->exec('GRANT INSERT (actor_id, action, access_kind, object_type, object_id, scope_type, scope_id, school_id, payload, created_at) ON TABLE files.carrier_audit TO files_k2');
             $db->exec('GRANT USAGE, SELECT ON SEQUENCE files.carrier_audit_id_seq TO files_k2');
             $db->exec('GRANT INSERT (id, name, schema_version, owner_module, actor_type, actor_id, payload, occurred_at, status, attempts, next_attempt_at, created_at, updated_at, aggregate_id, aggregate_revision) ON TABLE files.carrier_outbox TO files_k2');
+            $scopeColumns = $db->query("SELECT count(*) FROM information_schema.columns WHERE table_schema = 'files' AND table_name = 'carrier_outbox' AND column_name IN ('origin_scope_type', 'origin_scope_id')");
+            if ((int) $scopeColumns->fetchColumn() === 2) {
+                $db->exec('GRANT INSERT (origin_scope_type, origin_scope_id) ON TABLE files.carrier_outbox TO files_k2');
+            }
             $db->exec('GRANT USAGE ON SCHEMA files TO files_k2');
         }
     }

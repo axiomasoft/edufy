@@ -7,13 +7,13 @@ namespace Files\Tests\Feature;
 use Carbon\CarbonImmutable;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Testing\CommittedDatabase;
 use Files\Contracts\Hold;
 use Files\Domain\Models\File;
 use Files\Infrastructure\Lifecycle\FileBytePurge;
 use Files\Infrastructure\Lifecycle\FileRetentionLock;
 use Files\Infrastructure\Lifecycle\SubjectFileTombstone;
 use Illuminate\Contracts\Filesystem\Factory;
-use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -21,7 +21,7 @@ use Tests\TestCase;
 
 final class FileLifecycleTest extends TestCase
 {
-    use DatabaseMigrations;
+    use CommittedDatabase;
 
     protected function connectionsToTransact(): array
     {
