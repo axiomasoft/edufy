@@ -10,7 +10,7 @@ C4.2 **in_progress**, next_iteration=C4.2. Closing full C4.2 не запуска
 - c22e66a6 — paying-context detector учитывает opaque reservation; probe5/5, duplicate Commerce Inv78 relocated, AI311/311.
 - 88537b19 — native person aggregate с двумя school origins и чужим student counterexample; probe3/3, root Inv77 relocated, AI314/314.
 - 08311887 — current Commerce entitlement audit, no local-default grant fallback; probe5/5, root Inv45 relocated, AI319/319.
-- Paid disclosure guard — implementation в текущем commit: current Commerce/consent после capture, owner outage explicit, без IO под local SQL transaction и повторного capture; RunIntent57/57,4newcases.
+- f31764c9 — paid disclosure guard: current Commerce/consent после capture, owner outage explicit, без IO под local SQL transaction и повторного capture; RunIntent57/57,4newcases.
 
 Последний service gate: **g0851592658670 PASS**, exit0, AI6/6 suites,
 unit12/12, application/integration323/323,0failed/errors/skipped,13deferred.

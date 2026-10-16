@@ -29,5 +29,7 @@
   ],
   "disposition": "Paid output and attestation require capture/current Commerce; paid personal output rechecks current consent. Denial retains private result; regrant never recaptures; local SQL transaction refuses before owner IO.",
   "owner_update": "Native parent inbox + E1 receipt approved; implementation not started. Principal propagation remains deferred.",
-  "external_acceptance": "not_claimed"
+  "external_acceptance": "not_claimed",
+  "implementation": "f31764c9a77f38c92af1321394d7123570213c1e",
+  "mirror_remote_verified": true
 }
