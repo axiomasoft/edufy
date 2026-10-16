@@ -138,3 +138,24 @@ it('answers only for the school of the scope', function (): void {
     expect(govFactsWire('daily-facts', ['school_id' => $other, 'day' => '2026-10-10', 'min_cell' => 5], $school)->status())->toBe(403)
         ->and(govFactsWire('daily-facts', ['school_id' => $school, 'day' => '2026-10-10', 'min_cell' => 0], $school)->status())->toBe(422);
 });
+
+it('distinguishes a recomputed generation from a changed facts revision without claiming completeness', function (): void {
+    $school = School::factory()->create()->id;
+    $class = '01920000-0000-7000-8000-0000000007c4';
+    $this->raw->byClass = [$class => 30];
+    analyticsRow($school, '2026-10-10', '2026-10-11T02:00:00Z');
+    $read = fn (): array => govFactsWire('daily-facts', ['school_id' => $school, 'day' => '2026-10-10', 'min_cell' => 5], $school)
+        ->assertOk()->json('data.result.meta');
+    $first = $read();
+    app(TenantContext::class)->runFor(new TenantKey('school', $school), fn () => SchoolAnalyticsDaily::query()
+        ->where('school_id', $school)->whereDate('date', '2026-10-10')->update(['updated_at' => '2026-10-12T08:00:00Z']));
+    $recomputed = $read();
+    $this->raw->byClass = [$class => 31];
+    $changed = $read();
+
+    expect($recomputed['revision'])->toBe($first['revision'])
+        ->and($recomputed['generation'])->toBeGreaterThan($first['generation'])
+        ->and($recomputed['as_of'])->toBe('2026-10-12T08:00:00.000+00:00')
+        ->and($changed['revision'])->not->toBe($first['revision'])
+        ->and($changed['completeness'])->toBe('partial');
+});

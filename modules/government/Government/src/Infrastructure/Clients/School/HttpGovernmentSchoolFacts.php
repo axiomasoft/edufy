@@ -65,19 +65,19 @@ final readonly class HttpGovernmentSchoolFacts implements GovernmentSchoolFacts
     /**
      * @param  array<string, mixed>  $payload
      * @param  array{string, string}  $period
-     * @return array{facts: array<string, mixed>, meta: array{completeness: string, revision: string, as_of: string, computed_at: string, generation: int}}
+     * @return array{facts: array<string, mixed>, meta: array<string, mixed>}
      */
     private function withMeta(string $operation, string $schoolId, array $payload, array $period): array
     {
         $meta = null;
         $facts = $this->read($operation, $schoolId, $payload, $period, $operation, $meta);
         if (! is_array($facts) || ! is_array($meta) || ! in_array($meta['completeness'] ?? null, ['complete', 'partial', 'missing'], true)
-            || ! is_string($meta['revision'] ?? null) || ! is_string($meta['as_of'] ?? null) || ! is_string($meta['computed_at'] ?? null) || ! is_int($meta['generation'] ?? null)) {
+            || ! is_string($meta['revision'] ?? null) || ! array_key_exists('as_of', $meta) || ($meta['as_of'] !== null && ! is_string($meta['as_of']))
+            || ! is_string($meta['computed_at'] ?? null) || ! is_int($meta['generation'] ?? null)) {
             throw $this->violation($operation);
         }
 
-        return ['facts' => $facts, 'meta' => ['completeness' => $meta['completeness'], 'revision' => $meta['revision'], 'as_of' => $meta['as_of'],
-            'computed_at' => $meta['computed_at'], 'generation' => $meta['generation']]];
+        return ['facts' => $facts, 'meta' => $meta];
     }
 
     /**

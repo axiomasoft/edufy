@@ -36,6 +36,8 @@ final class ContingentProvenanceTest extends ServiceTestCase
 {
     public string $reportCompleteness = 'complete';
 
+    public string $exportFormat = 'json';
+
     protected function tearDown(): void
     {
         OwnerRuntimeFixture::restore();
@@ -127,7 +129,35 @@ final class ContingentProvenanceTest extends ServiceTestCase
         $rows = $exporter->exportRows(schoolId: $school, officialUserId: $official, ministryId: $ministry);
         $this->assertCount(1, $rows);
         $this->assertSame('complete', $rows[0]['completeness']);
+        $this->assertEquals($complete->source_provenance, $rows[0]['source_provenance']);
         $this->assertNotSame('', $exporter->exportDocument(schoolId: $school, officialUserId: $official, ministryId: $ministry));
+        $document = json_decode($exporter->exportDocument($school, $official, $ministry), true, flags: JSON_THROW_ON_ERROR);
+        $this->assertEquals($complete->source_provenance, $document[0]['source_provenance']);
+        $this->exportFormat = 'csv';
+        $csv = $exporter->exportDocument($school, $official, $ministry);
+        $this->assertStringContainsString('source_provenance', strtok($csv, "\n"));
+        $this->assertStringContainsString($complete->source_provenance['report_counts']['revision'], $csv);
+        $this->exportFormat = 'json';
+
+        // A legacy or inconsistent aggregate flag cannot certify either underlying source.
+        $sourceProvenance = $complete->source_provenance;
+        $replaceProvenance = fn (array $provenance): int => app(TenantContext::class)->runFor(new TenantKey('school', $school),
+            fn (): int => GovSchoolContingentSnapshot::query()->where('gov_school_contingent_snapshots.school_id', $school)
+                ->whereKey($complete->id)->update(['source_provenance' => json_encode($provenance, JSON_THROW_ON_ERROR)]));
+        foreach (['contingent_counts', 'report_counts'] as $source) {
+            foreach (['partial', 'missing', 'unknown', null] as $completeness) {
+                $provenance = $sourceProvenance;
+                $provenance[$source]['completeness'] = $completeness;
+                $replaceProvenance($provenance);
+                try {
+                    $exporter->exportDocument($school, $official, $ministry);
+                    $this->fail('Incomplete source must close the document even with a complete snapshot flag.');
+                } catch (\LogicException $e) {
+                    $this->assertStringContainsString('incomplete', $e->getMessage());
+                }
+            }
+        }
+        $replaceProvenance($sourceProvenance);
 
         $this->reportCompleteness = 'partial';
         $this->build($school, '2026-07-31');
@@ -164,7 +194,7 @@ final class ContingentProvenanceTest extends ServiceTestCase
         $settings = $this->createMock(SettingsPort::class);
         $settings->method('resolve')->willReturnCallback(fn (string $key): ?string => match ($key) {
             'gov.contingent_wave_rollout_date' => '2025-09-01',
-            'gov.contingent_export_format' => 'json',
+            'gov.contingent_export_format' => $this->exportFormat,
             default => null,
         });
         $this->app->instance(SettingsPort::class, $settings);

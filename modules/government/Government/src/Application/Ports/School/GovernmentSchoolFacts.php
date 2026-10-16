@@ -22,10 +22,10 @@ interface GovernmentSchoolFacts
     /**
      * C2.2: the same reads with their school provenance (completeness, revision, as_of, computed_at, generation).
      *
-     * @return array{facts: array<string, mixed>, meta: array{completeness: string, revision: string, as_of: string, computed_at: string, generation: int}}
+     * @return array{facts: array<string, mixed>, meta: array<string, mixed>}
      */
     public function contingentCountsWithMeta(string $schoolId, string $snapshotDate, string $yearStart): array;
 
-    /** @return array{facts: array<string, mixed>, meta: array{completeness: string, revision: string, as_of: string, computed_at: string, generation: int}} */
+    /** @return array{facts: array<string, mixed>, meta: array<string, mixed>} */
     public function reportCountsWithMeta(string $schoolId, string $academicYearId, string $snapshotDate, string $yearStart): array;
 }

@@ -77,6 +77,27 @@ it('fails closed on facts about another school or period', function (array $meta
     'other form' => [govMeta('report_counts', '2026-09-01', '2026-10-11')],
 ]);
 
+it('preserves daily source metadata even when the source is partial or missing', function (string $completeness): void {
+    $meta = [...govMeta('daily_dashboard', '2026-10-10', '2026-10-10'), 'completeness' => $completeness,
+        'as_of' => $completeness === 'missing' ? null : '2026-10-11T02:00:00.000+00:00', 'generation' => $completeness === 'missing' ? 0 : 1];
+    $this->double->plan(['school.government_school_facts.daily_facts' => ['scenario' => 'success', 'data' => ['result' => [
+        'facts' => ['attendance_rate' => null, 'avg_mark' => null, 'students_active_count' => 0,
+            'students_active_by_class' => ['01920000-0000-7000-8000-0000000008c1' => 0],
+            'classes_count' => 1, 'staff_active_count' => 0], 'meta' => $meta]]]]);
+
+    expect($this->facts->dailyFacts(GOV_SCHOOL, '2026-10-10')['source_provenance'])->toBe($meta);
+})->with(['partial', 'missing']);
+
+it('preserves the full annual source metadata including unknown freshness', function (string $completeness): void {
+    $meta = [...govMeta('contingent_counts', '2026-09-01', '2026-10-10'), 'completeness' => $completeness,
+        'as_of' => $completeness === 'missing' ? null : '2026-10-11T02:00:00.000+00:00', 'generation' => $completeness === 'missing' ? 0 : 1];
+    $this->double->plan(['school.government_school_facts.contingent_counts' => ['scenario' => 'success', 'data' => ['result' => [
+        'facts' => ['students_total' => 0, 'students_by_grade' => ['5' => 0], 'admissions_count' => 0, 'withdrawals_count' => 0,
+            'graduates_count' => 0, 'staff_total' => 0], 'meta' => $meta]]]]);
+
+    expect($this->facts->contingentCountsWithMeta(GOV_SCHOOL, '2026-10-10', '2026-09-01')['meta'])->toBe($meta);
+})->with(['complete', 'partial', 'missing']);
+
 it('fails closed when the school does not answer', function (string $scenario, array $extra): void {
     $this->double->plan(['school.government_school_facts.report_counts' => ['scenario' => $scenario, ...$extra]]);
 

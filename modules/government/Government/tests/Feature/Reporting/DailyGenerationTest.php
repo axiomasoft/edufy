@@ -49,6 +49,10 @@ final class DailyGenerationTest extends ServiceTestCase
 
     public ?string $completeness = 'complete';
 
+    public string $sourceRevision = 'source-r1';
+
+    public int $sourceGeneration = 1;
+
     /** @var list<Process> */
     private array $workers = [];
 
@@ -458,6 +462,32 @@ final class DailyGenerationTest extends ServiceTestCase
         $this->staff = 9;
         $this->job()->run($runAt);
         $this->assertSame(['2026-10-11' => 9], $this->history($ministry, $a));
+    }
+
+    public function test_recompute_keeps_each_source_revision_and_generation_through_the_dashboard(): void
+    {
+        [$school, , $ministry] = $this->world();
+        $official = json_decode((string) getenv('EDUFY_TEST_CANONICAL_ACCOUNTS'), true, flags: JSON_THROW_ON_ERROR)[0];
+        $window = IncrementalWindow::backfill(new DateTimeImmutable('2026-10-10'), new DateTimeImmutable('2026-10-10'));
+        $runAt = new DateTimeImmutable('2026-10-12');
+        $reader = fn () => app(MinistrySchoolDashboardReader::class)->read($official, $ministry, $school);
+        $this->job()->run($runAt, $window);
+        $first = $this->acceptedHead();
+        $this->assertSame('source-r1', $reader()['source_provenance']['revision']);
+
+        $this->sourceRevision = 'source-r2';
+        $this->sourceGeneration = 2;
+        $this->staff = 9;
+        $this->job()->run($runAt, $window);
+        $this->assertNotSame($first, $this->acceptedHead());
+        $current = $reader();
+        $this->assertSame(['complete', 'source-r2', 2, 18], [$current['completeness'], $current['source_provenance']['revision'],
+            $current['source_provenance']['generation'], $current['students_active_count']]);
+        app(TenantContext::class)->runFor(new TenantKey('school', $school), function () use ($school, $first): void {
+            $previous = GovMinistrySchoolStatsDaily::query()->where('gov_ministry_school_stats_daily.school_id', $school)
+                ->where('generation_id', $first)->sole();
+            $this->assertSame(['source-r1', 1], [$previous->source_provenance['revision'], $previous->source_provenance['generation']]);
+        });
     }
 
     public function test_legacy_complete_and_unversioned_rows_are_never_inferred_as_verified_history(): void
@@ -932,7 +962,8 @@ final class DailyGenerationTest extends ServiceTestCase
 
                 return ['attendance_rate' => null, 'avg_mark' => null, 'students_active_count' => $this->test->staff * 2, 'students_active_by_class' => [],
                     'classes_count' => 1, 'staff_active_count' => $this->test->staff,
-                    'source_provenance' => ['completeness' => $this->test->completeness, 'revision' => 'source-r1', 'as_of' => $day, 'generation' => 1]];
+                    'source_provenance' => ['completeness' => $this->test->completeness, 'revision' => $this->test->sourceRevision,
+                        'as_of' => $day, 'generation' => $this->test->sourceGeneration]];
             }
 
             public function academicYearOn(string $schoolId, string $date): ?array

@@ -87,7 +87,9 @@ final readonly class ContingentSnapshotExporter
         $rows = $this->exportRows(schoolId: $schoolId, officialUserId: $officialUserId, ministryId: $ministryId);
         // C2.2: the statutory form is closed while any period is incomplete or of unknown completeness.
         foreach ($rows as $row) {
-            if (($row['completeness'] ?? null) !== 'complete') {
+            if (($row['completeness'] ?? null) !== 'complete'
+                || ($row['source_provenance']['contingent_counts']['completeness'] ?? null) !== 'complete'
+                || ($row['source_provenance']['report_counts']['completeness'] ?? null) !== 'complete') {
                 throw new \LogicException('Contingent export is closed: a snapshot period is incomplete.');
             }
         }
@@ -154,6 +156,7 @@ final readonly class ContingentSnapshotExporter
     {
         return [
             'completeness' => $row->completeness,
+            'source_provenance' => $row->source_provenance,
             'school_id' => $row->school_id,
             'ministry_id' => $row->ministry_id,
             'academic_year_id' => $row->academic_year_id,

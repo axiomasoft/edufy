@@ -177,7 +177,8 @@ final readonly class GovernmentSchoolFactsReader implements GovernmentSchoolFact
         $employed = (clone $staff)->whereNull('fired_at')->get()
             ->merge((clone $staff)->where('fired_at', '>', $snapshotDate)->get());
 
-        return $employed->filter(fn (SchoolStaff $row): bool => $row->hired_at === null || $row->hired_at->toDateString() <= $snapshotDate);
+        // An undated current staff row does not establish employment in a historical period.
+        return $employed->filter(fn (SchoolStaff $row): bool => $row->hired_at !== null && $row->hired_at->toDateString() <= $snapshotDate);
     }
 
     private function gradeLabel(mixed $grade): string
