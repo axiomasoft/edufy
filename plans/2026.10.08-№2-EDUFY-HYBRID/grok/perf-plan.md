@@ -166,3 +166,5 @@ supported), restart dockerd, hello-world, rebuild edufy/base + edufy/tools:local
 - C4.2 TOOLS probe final section: 9d0d8561, gate g0349271489990 PASS; Serialize only balanced requested JSON values instead of inferring the final section end from newlines. Exact whole-document equality protects every untouched field; regression includes escaped quotes/brackets and actual ledger shape.
 
 - C4.2 U7b registry settings: 73db592f, gate g0353271517732 PASS; One policy/registry migration cause covers the old Platform seeder/audit assumptions and the root registry test. Native definition hard floor protects AI behavior when the generic numeric policy carrier cannot compare enum ranks. Probe now records actual datasets.
+
+- C4.2 U7b root parser architecture: 59fc0719, gate g0357321534900 PASS; Root harness removal is handled by runtime placement: pure workspace source audits need no foreign service application; parser contract assertions stay on the AI owner. Original source copies are retained as ledger history.

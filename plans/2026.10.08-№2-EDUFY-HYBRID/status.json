@@ -7,7 +7,7 @@
   "branch": "feat/edufy-hybrid-2026-10-08",
   "baseline_commit": "94bae3c5a1955a993d90527686206cadb0d3e3ac",
   "baseline_push_verified": true,
-  "implementation_checkpoint": "73db592f",
+  "implementation_checkpoint": "59fc0719",
   "execution_mode": "grok_code_implementation_codex_independent_review",
   "current_instruction": "grok/README.md",
   "slices": {
@@ -310,7 +310,7 @@
       ]
     }
   },
-  "next_work": "C4.2: U7b root architecture/parser relocations and shared Interactive/Voice owner-fact fixtures, remaining AI Commerce report/owner HTTP. Legacy money decision and external workspace/CI inputs pending; no closing.",
+  "next_work": "C4.2: remaining native Interactive/Voice owner-fact fixture batch, AI perimeter/entitlement detector and durable lifecycle migrations, Commerce/report and AI owner HTTP. No closing before remaining49 dispositions; external questions unchanged.",
   "ci_mirror": {
     "repo": "edufier/edufy",
     "pr": 1,
