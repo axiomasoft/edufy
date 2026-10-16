@@ -1,22 +1,22 @@
-# C4.2 — U7b native lifecycle declarations
+# C4.2 — U7b crisis local truth
 
-base: c16a341a1469285a54b555c6792e1882ed3d9042; implementation: cf786bfa7969d64b669dd699c357719f6d38e947; status: in_progress (item).
-paths: architecture/ledger/hybrid-progress.json, architecture/ledger/test-migration.json, modules/ai/AiCore/CONTEXT.md, modules/ai/AiCore/tests/Feature/Invariants/LifecycleRegistryCoverageTest.php
-ledger: LifecycleRegistryCoverage moved only by probe --apply, actual1 case. Pending33={'ai': 19, 'commerce': 6, 'school': 1, 'root': 7}. No fake Platform registry or global detector was introduced; global delivery debt unchanged.
+base: cd2bd419e1605633ff84c2e0e1e1b4a805b049f8; implementation: c2071d214ddb5c747ba264c70bc484d225c6692e; status: in_progress (item).
+paths: architecture/ledger/hybrid-progress.json, architecture/ledger/test-migration.json, modules/ai/AiCore/CONTEXT.md, modules/ai/AiCore/src/Infrastructure/Crisis/CrisisReporterImpl.php, modules/ai/AiCore/tests/Feature/Interactive/CrisisForkOrderTest.php, plans/2026.10.08-№2-EDUFY-HYBRID/grok/units.md
+ledger: CrisisForkOrder moved only by probe --apply, actual4 cases. Pending32={'ai': 18, 'commerce': 6, 'school': 1, 'root': 7}. Original delivery obligation remains in pending CrisisContour/root tests and explicit CRISIS split, not forwarded or passed by a local outbox. Shared carrier scope prerequisite recorded before receipt integration.
 
-Native lifecycle declaration1 case promoted: eight actual policies/erasures and registration order; Platform effects remain D2.1. Pending33 remain.
+Crisis fork4 native committed cases promoted; false parent-notified stamp removed. Delivery receipt remains mandatory; pending32 remain.
 
-local: Eight owning retention policy model() preflights + strict readiness exit0; no capabilities enabled. php tools/bin/probe C4.2 ai --only=Invariants/LifecycleRegistryCoverageTest.php --apply:exit0,280passed/1139assertions/0skipped/19deferred; actual declaration case green first run. Actual Kernel registry resolves each concrete owning policy/handler; it is not a double.
+local: CrisisFork::release, CrisisReporterImpl::report, OutputSafetyFilter::screen and CrisisSlaMetrics::alertIfBreached preflight: no OFF owner flags/no foreign tables; no capability changed. Probe without apply reproduced fake ack: runner_exit1,283passed/1failed/1161assertions. First fixed probe retained pending due wrong test carrier school_id column: runner_exit1,283passed/1error. Corrected technical query to event type+payload.crisis_event_id after inspecting migrations. Final php tools/bin/probe C4.2 ai --only=Interactive/CrisisForkOrderTest.php --apply:exit0,runner_exit0,284passed/1162assertions/0skipped/18deferred. Native callback asserts SQL transactionLevel0; committed trait reused with explicit ServiceTestCase.
 checks:
-- `tools/vendor/bin/pint modules/ai/AiCore/tests/Feature/Invariants/LifecycleRegistryCoverageTest.php`: exit0, 0.13s.
-- `php tools/bin/contracts check`: exit0, 0.18s.
+- `tools/vendor/bin/pint modules/ai/AiCore/src/Infrastructure/Crisis/CrisisReporterImpl.php modules/ai/AiCore/tests/Feature/Interactive/CrisisForkOrderTest.php`: exit0, 0.2s.
+- `php tools/bin/contracts check`: exit0, 0.19s.
 - `php tools/bin/test ledger`: exit0, 0.02s.
-- `../vendor/bin/deptrac analyse --config-file=layers.yaml --no-progress`: exit0, 2.17s.
-- `bash tools/bin/gate --only=ai --suites`: exit0, 77.12s.
+- `../vendor/bin/deptrac analyse --config-file=layers.yaml --no-progress`: exit0, 2.16s.
+- `bash tools/bin/gate --only=ai --suites`: exit0, 78.48s.
 service-suites ai: 6 suites, passed 6, no-tests 0, skeleton 0 (neither counted as passed), failed 0
 ai/AiCore/unit: tests=12, passed=12, failed=0, errors=0, skipped=0, deferred=0
-ai/AiCore/application: tests=280, passed=280, failed=0, errors=0, skipped=0, deferred=19
-ai/AiCore/integration: tests=280, passed=280, failed=0, errors=0, skipped=0, deferred=19
-failures: none
-not_run: Platform global lifecycle execution/delivery remains D2.1, not covered by declaration metadata. Nested-owner/deferred AI principal architecture is awaiting owner; writable /workspace and mirror green CI unresolved. Real providers/SocKit/sandbox absent per owner; no closing full gate.
+ai/AiCore/application: tests=284, passed=284, failed=0, errors=0, skipped=0, deferred=18
+ai/AiCore/integration: tests=284, passed=284, failed=0, errors=0, skipped=0, deferred=18
+failures: Actual reporter stamped parent_notified_at immediately after enqueue; new native assertion reproduced false ack (283green/1red). Removed the timestamp assignment, preserving fail-closed existing SLA behavior. A new test mistakenly assumed carrier school_id; corrected to real typed event/reference fields, no guard weakened. Fixed three stale ConsentScope::SchoolRef references and retired foreign ParentLink/grant/revoke fixtures via the existing world. Shared outbox→relay scope loss found by source inspection is an explicit next prerequisite, not silently ignored.
+not_run: Live transport/provider, OS SIGKILL, whole-item closing/full; absent products remain explicit unavailable per owner scope.
 rollback: revert this unit; keep durable pending work and compatible decoders.
