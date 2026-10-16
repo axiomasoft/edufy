@@ -55,7 +55,15 @@
     },
     "F12": {
       "status": "partial",
-      "evidence_or_remaining": "AI StartSession owner observations before FSM and caller transaction refusal remain verified. Government compatible preparation now preserves current subject/basis/request/case/local policy binding, stable prescreen recovery and audit/outbox/membership rollback. Owning layer correction uses Contracts alias to same observation instance; actual replacement HTTP refuses locked calls before context/transport. Vetting20/684; full Government126/2475 + isolated3/33, nine deferred, Deptrac0/static green. Real Files actor/prepare/staging/intents/exact-set K2 remains Q01; no real Files success from fixtures. Academy/Moderation IO work remains queued. Original F12 partial."
+      "evidence_or_remaining": "AI StartSession owner observations before FSM and caller transaction refusal remain verified. Government compatible preparation now preserves current subject/basis/request/case/local policy binding, stable prescreen recovery and audit/outbox/membership rollback. Owning layer correction uses Contracts alias to same observation instance; actual replacement HTTP refuses locked calls before context/transport. Vetting20/684; full Government126/2475 + isolated3/33, nine deferred, Deptrac0/static green. Real Files actor/prepare/staging/intents/exact-set K2 remains Q01; no real Files success from fixtures. Academy/Moderation IO work remains queued. Original F12 partial.",
+      "academy": {
+        "status": "implemented_verified_for_bounded_IO_scope",
+        "commit": "d2b08571ee5eee50d04b03311039ca381f86cd73",
+        "run_id": "cnd-20261016T233855Z-78fcad",
+        "report": "orch/results/F12-other--academy-membership-io.json",
+        "checks": "53/490 affected; full114pass2baselineerrors930assertions,3deferred; static/isolation/CDA green",
+        "remaining": "Moderation/GovernmentQ01, full original acceptance OPEN"
+      }
     },
     "F13": {
       "status": "implemented_verified",

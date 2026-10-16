@@ -1,3 +1,25 @@
+# SwissKnifeMan orch — Academy IO child saved; Moderation next
+
+Native cnd-20261016T233855Z-78fcad done_with_deviations, productd2b08571ee5eee50d04b03311039ca381f86cd73. Receipt and exactstage
+orch/results/F12-other--academy-membership-io*.json; aggregateF12-other in_progress.
+Owner reads before local SQL, scoped exact actor/edge/payload/subject/tenant binding,
+club/member/localleader recheck, ambient refusal, atomic audit/outbox. Standalone
+predicates reused outsideSQL; no baseline changes. Real Identity parent/age HTTP
+and actual academy_runtime concurrent workers, delayed rowlock and rollback proved.
+Affected53/490 includes38newIOcases; fullAcademy114pass2baselineerrors930assertions,
+3deferred NOTpasses, exact l87d8abe157/lfb1f90f5e7. Baseline calendar files unchanged;
+G01gateRED/no push remains, C3.1-reconcile followup retained. No fakefullGREEN.
+All12candidate/665freeze hashes,7productionvendor mirrors verified; final scoped/full
+input digests identical. Static/isolation/CDA/contracts/workspace/manifest/ledger
+pass; intermediate failures retained. No schema/frozenprotocol/harness/grants edit.
+G02base c345fe8ccc5d1838a9df802d71b5271b99be480e before firstchange; review0/correction0.
+Next prepared F12-other/moderation-prescreen-io, then F05 Files bounded input and
+F02 lease integration inputs (prepared only, no modelcalls yet). Parent F12 notclosed
+while Moderation and GovernmentQ01 remain. Histories mirrored --update, foreignpaths
+preserved. Continue automatically, all ownerquestions remain QUESTIONS.md.
+
+---
+
 # SwissKnifeMan orch — G01 ordinary gate RED; independent G02 next
 
 R01 available-code review GREEN, 2reviews/1correction cap retained. Actual ordinary

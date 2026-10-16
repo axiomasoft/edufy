@@ -1,0 +1,90 @@
+{
+  "changed_paths": [
+    "architecture/ledger/test-migration.json",
+    "modules/academy/Clubs/src/Application/Membership/ClubMembershipWriter.php",
+    "modules/academy/Clubs/src/Application/Membership/MembershipAuthorization.php",
+    "modules/academy/Clubs/src/ClubsServiceProvider.php",
+    "modules/academy/Clubs/src/Contracts/ClubMembershipObservation.php",
+    "modules/academy/Clubs/src/Domain/Fsm/ClubMembershipMachine.php",
+    "modules/academy/Clubs/src/Domain/Fsm/Guards/ClubMembershipGuard.php",
+    "modules/academy/Clubs/src/Domain/Fsm/Policies/ClubMembershipPolicy.php",
+    "modules/academy/Clubs/tests/Feature/Membership/ClubMembershipIoTest.php",
+    "modules/academy/Clubs/tests/Fixtures/membership-worker.php",
+    "modules/academy/Clubs/tests/owner-boundaries.json",
+    "modules/identity/Identity/tests/Fixtures/academy-membership-facts.php"
+  ],
+  "checks_run": [
+    {
+      "cmd": "git diff --check",
+      "exit": 0,
+      "id": "V1"
+    },
+    {
+      "id": "V2",
+      "procedure": "Prove all applicable original-point acceptance criteria with actual commands, exits and evidence; coordinator verifies these before recording done.",
+      "verdict": "pass"
+    }
+  ],
+  "evidence": [
+    "storage/hybrid/f12-academy-membership-io/verification-commands.json",
+    "storage/hybrid/f12-academy-membership-io/criteria-coverage.json",
+    "storage/hybrid/f12-academy-membership-io/candidate-inputs.json",
+    "storage/hybrid/f12-academy-membership-io/source-freeze-final.json",
+    "storage/hybrid/f12-academy-membership-io/scoped-fixture-lifecycle.log",
+    "storage/hybrid/f12-academy-membership-io/academy-full.log",
+    "storage/hybrid/f12-academy-membership-io/unchanged-calendar-baseline.log",
+    "storage/hybrid/f12-academy-membership-io/deptrac-final.log",
+    "storage/hybrid/f12-academy-membership-io/isolation/academy.json",
+    "storage/hybrid/f12-academy-membership-io/static-arch.log",
+    "storage/hybrid/f12-academy-membership-io/v1.json",
+    "storage/hybrid/local/l87d8abe157/Clubs.json",
+    "storage/hybrid/local/lfb1f90f5e7/Clubs.json"
+  ],
+  "open_issues": [
+    {
+      "class": "test_env",
+      "evidence": [
+        "storage/hybrid/f12-academy-membership-io/academy-full.log:256",
+        "storage/hybrid/f12-academy-membership-io/academy-full.log:276"
+      ],
+      "impact": "Full Academy and the existing G01 group gate are not GREEN.",
+      "kind": "deviation",
+      "next": "Retain the existing C3.1-reconcile follow-up; no calendar repair or date override was applied.",
+      "outcome": "follow_up",
+      "text": "Full Academy remains RED: MaterializeClubSessionsJobTest and TemporalScheduleTest each retain the known ClubSession ModelNotFoundException. Their source, fixtures and lockfile are unchanged from the run base. V2 pass covers only the bounded membership criteria."
+    },
+    {
+      "impact": "Intermediate red evidence is retained; final affected tests and static checks pass.",
+      "kind": "difficulty",
+      "next": "Use the final scoped receipt and recorded command history.",
+      "text": "Intermediate failures were corrected inside scope: new fixture PDO/audit queries, valid staff-deactivation facts, changed-tenant refusal and cross-class fixture isolation. CommittedDatabase/k1-real resolved fixture leakage. Reusing standalone predicates before transactions resolved Deptrac unmatched-baseline errors without baseline edits."
+    },
+    {
+      "impact": "Evidence is limited to the existing compatible contracts and this child.",
+      "kind": "note",
+      "next": "Preserve these limits during coordinator verification.",
+      "text": "Real Identity HTTP proves existing parent/age reads. Named actor/settings facts do not prove deferred principal, delegation or provider availability. Existing current-observation semantics remain; no distributed lease, revision or atomicity protocol was added."
+    },
+    {
+      "impact": "This child does not close parent acceptance or deferred cross-owner delivery coverage.",
+      "kind": "pending",
+      "next": "Coordinator retains remaining work and records the child result. No plan mutation, review call, commit or push was performed.",
+      "text": "F12-other/F12 remains open for Moderation prescreen, retained Government scope, other owners and Q01.. Three existing Academy suites remain deferred pending:D2.1 and were not counted as passed."
+    }
+  ],
+  "review_recommendation": {
+    "focus": [
+      "Scheduled G02 grouped review: MembershipAuthorization observation lifetime and locked binding checks",
+      "ClubMembershipWriter parent approval and atomic rollback",
+      "FSM guard/policy observation matching and ambient fallback refusal"
+    ],
+    "reason_codes": [
+      "security_touched",
+      "public_api_changed"
+    ],
+    "recommended": true,
+    "suggested_model_class": "implementation"
+  },
+  "status": "done_with_deviations",
+  "summary": "Implemented F12-other/academy-membership-io: current owner reads precede SQL locks; ambient transactions are refused; exact request, actor, tenant, membership, club and leadership bindings are revalidated before atomic status/audit/outbox writes. Scoped host tests passed: 53 tests, including 38 new IO scenarios. Full Academy ran once: 114 passed, two retained baseline errors. Pint, isolation/PHPStan/CDA, Deptrac, contracts, workspace/manifest, ledger and static architecture checks passed. Exact commands/exits/logs and criteria coverage are in the evidence. Candidate digest: 30336245dd0ec44cc17e77eb15518c0c8d698825144ac4b034f1b5750391749d. Runtime-input digest: 71175a7f70b49b6cab7af79eee0eb24d30916b3d39439c24eba39e88e0c2e4e6."
+}
