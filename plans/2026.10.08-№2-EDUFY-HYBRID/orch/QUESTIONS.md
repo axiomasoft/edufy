@@ -87,6 +87,26 @@ F09/C2.2 открыт. Независимые F11/F12/другие группы 
 внутренней ошибкой orchestration options и исправлен координатором; он не требует
 решения владельца. Native Q2 разрешён координатором как defer integration.
 
+## Q05 — F11 / Files: действующий production antivirus scanner
+
+**Статус:** реальный scanner, выдающий clean verdict, не подключён. Проверка
+двух owner apps может доказывать workflow с именованным test scanner, но не
+наличие production antivirus provider.
+
+Какой принятый и доступный scanner должен реализовывать Files `AntivirusScanner`?
+Текущий `FilesServiceProvider` привязывает `PendingByDefaultScanner`, возвращающий
+только `pending` либо `skipped` при явно заданной причине. `ScanRecords` и download
+требуют актуальный `clean`; skipped не выдан за clean. Новый provider не выбран.
+
+**Условие полной production-приёмки:** принятый доступный scanner/adapter с реальным
+результатом и нужной конфигурацией. Независимые F11 intent/stages/idempotency и
+Gov↔Files authorization/recovery продолжаются; тестовый clean verdict обозначается
+как fixture. Окончательные проверки и статус F11 фиксируются после native run.
+
+**Evidence:** `modules/files/Files/src/FilesServiceProvider.php`,
+`Infrastructure/Scan/PendingByDefaultScanner.php`, `Application/Scans/ScanRecords.php`
+в том же Files package; текущий run `cnd-20261016T212421Z-18c37b`.
+
 ## Правила обновления
 
 - Добавлять подтверждённые вопросы с исходным ID, evidence и точным условием
