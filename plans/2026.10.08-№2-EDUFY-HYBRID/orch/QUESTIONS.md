@@ -6,7 +6,9 @@
 
 ## Q01 — F08c2: доверенный вход reviewer credential
 
-**Статус:** требуется решение/вход владельца; F08c2 blocked, F08-rest dependent.
+**Статус:** требуется решение/вход владельца; F08c2 blocked, F08-rest dependent. Government F12 documentary
+Files prepare/replace также зависит от этого входа; independent fact/IO work
+сохраняется отдельно в [F12 receipt](results/F12-government.json).
 
 Какой существующий trusted entry должен передавать Government текущего canonical
 reviewer вместе с opaque credential того же account для audience `files`?

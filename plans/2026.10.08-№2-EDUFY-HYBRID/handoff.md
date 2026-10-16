@@ -1,3 +1,25 @@
+# SwissKnifeMan orch — F12 Government partial; own layer/fence correction next
+
+Product `007e9cd4318917e8499661b74843729496b8ce5e`; native `cnd-20261016T221706Z-beee55` blocked/V2 fail.
+Receipt/stage orch/results/F12-government*.json. Owner facts prepared before FSM
+SQL; subject/basis/local policy revalidation, caller transaction refusal, bound
+prescreen snapshot and stable replay ID. Vetting17/622 (lbbbb048959), owner
+isolation/CDA/contracts/ledger/Pint pass; no full Government yet. Runtime LOGIN
+asserted, external facts named fixtures and Moderation HTTP contract double.
+Files replacement still under lock without trusted actor Q01; staging/K2 not proved.
+Coordinator verified1448 non-cache input hashes; sole1449th generated Deptrac
+cache changed by later coordinator check. Exact mismatch recorded, no source
+change or fabricated matching digest. Coordinator Deptrac: 4 new Domain->Application
+VettingOwnerReads violations on unchanged candidate; own defect, not owner question.
+Next bounded layer-and-io-boundary: fix direction without baseline changes, fail
+before actual replacement HTTP inside SQL, preserve Q01, affected checks and one
+full Government checkpoint for shared singleton/guard wiring. Then R01 partial
+review with explicit original blockers, independent queue continues.
+No R01/gate/push/full original closing. Logs/histories mirrored with --update;
+foreign main paths and rejected F09 WIP preserved.
+
+---
+
 # SwissKnifeMan orch — F11 upload recovery closure done, parent blocked Q05
 
 Product `0c1c1560da4f38809054def538ad639b05cb7fbb`; native `cnd-20261016T215406Z-7aa9ae` done.

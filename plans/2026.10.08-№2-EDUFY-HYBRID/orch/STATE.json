@@ -4,7 +4,7 @@
   "groups": {
     "G01": {
       "base_sha": "eb4bf1261c996d86df484d61674655fdbb26ec5a",
-      "head_sha": "0c1c1560da4f38809054def538ad639b05cb7fbb",
+      "head_sha": "007e9cd4318917e8499661b74843729496b8ce5e",
       "gate_run": null,
       "push_sha": null,
       "review_rounds": 0,
@@ -262,10 +262,28 @@
     "F12-government": {
       "status": "in_progress",
       "run_id": "cnd-20261016T221706Z-beee55",
-      "head_sha": null,
-      "report": null,
+      "head_sha": "007e9cd4318917e8499661b74843729496b8ce5e",
+      "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F12-government.json",
       "base_sha": "161df4ae3c45fc44b2802c433896fb5de1e37383",
-      "execution_directory": "/tmp/edufy-orch-execution"
+      "execution_directory": "/tmp/edufy-orch-execution",
+      "native_status": "blocked",
+      "external_blockers": [
+        "Q01/F08c2 trusted Files actor admission"
+      ],
+      "remaining_criteria": [
+        "Resolve new layer dependency without baseline changes.",
+        "Prevent actual HttpFilesReplaceAttachments HTTP inside SQL before context/transport call; documentary staging remains Q01.",
+        "Affected checks then full Government once on preserved candidate before R01.",
+        "Q01/F08c2 trusted same-account Files credential and compatible prepare/staging/intent remain absent."
+      ],
+      "attempts": [
+        {
+          "run_id": "cnd-20261016T221706Z-beee55",
+          "native_status": "blocked",
+          "head_sha": "007e9cd4318917e8499661b74843729496b8ce5e",
+          "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F12-government.json"
+        }
+      ]
     },
     "R01": {
       "status": "pending",

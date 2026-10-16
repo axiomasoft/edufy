@@ -50,7 +50,7 @@
     },
     "F12": {
       "status": "partial",
-      "evidence_or_remaining": "AI StartSession observations precede FSM; caller transaction refused. Academy/Government/Moderation owner IO paths remain open."
+      "evidence_or_remaining": "AI StartSession observations precede FSM; caller transaction refused. Academy/Government/Moderation owner IO paths remain open. Government preparation partial in 007e9cd4318917e8499661b74843729496b8ce5e: owner facts outside FSM SQL, bound policy/subject/basis snapshot and stable pending prescreen retry; 17/622 with named fixtures/Moderation HTTP double. Files replacement/prepare remains Q01. Coordinator found four fresh Deptrac layer violations; owning fix and full Government checkpoint pending before R01. Original F12 not closed."
     },
     "F13": {
       "status": "implemented_verified",
