@@ -7386,21 +7386,15 @@
         "file": "modules/ai/AiCore/tests/Feature/Interactive/SettingsSeedTest.php",
         "kind": "test",
         "result": {
-          "application": {
-            "passed": 0,
-            "failed": 0,
-            "errors": 2,
-            "skipped": 0
-          },
           "integration": {
-            "passed": 0,
+            "passed": 2,
             "failed": 0,
-            "errors": 2,
+            "errors": 0,
             "skipped": 0
           }
         },
-        "status": "pending:C4.2",
-        "note": "A4.1: red in apps/ai (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.2; assertions kept"
+        "status": "moved",
+        "note": "A4.1: red in apps/ai (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.2; assertions kept → C4.2: C4.2 U7b settings: local policy defaults and explicit Identity no-consent owner facts; actual two JUnit cases"
       },
       {
         "file": "modules/ai/AiCore/tests/Feature/Interactive/SocraticGateTest.php",
@@ -7972,21 +7966,15 @@
         "file": "modules/ai/AiCore/tests/Feature/Registry/AgentRegistryTest.php",
         "kind": "test",
         "result": {
-          "application": {
-            "passed": 0,
-            "failed": 0,
-            "errors": 7,
-            "skipped": 0
-          },
           "integration": {
-            "passed": 0,
+            "passed": 8,
             "failed": 0,
-            "errors": 7,
+            "errors": 0,
             "skipped": 0
           }
         },
-        "status": "pending:C4.2",
-        "note": "A4.1: red in apps/ai (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.2; assertions kept"
+        "status": "moved",
+        "note": "A4.1: red in apps/ai (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.2; assertions kept → C4.2: C4.2 U7b registry: native hard-floor guard and relocated registry coverage; actual JUnit counts including datasets"
       },
       {
         "file": "modules/ai/AiCore/tests/Feature/Schema/AiCoreSchemaTest.php",
@@ -12135,8 +12123,8 @@
       {
         "file": "tests/Arch/AgentRegistryCoverageTest.php",
         "kind": "test",
-        "status": "pending:C4.2",
-        "note": "A4.1: cross-service chain (ai, platform); target tests/System against actual owners; runs in the iteration of the last-ready owner (C4.2); business assertions kept"
+        "status": "replaced_by:modules/ai/AiCore/tests/Feature/Registry/AgentRegistryCoverageTest.php",
+        "note": "C4.2 U7b: source/persistence/capability assertions relocated to owning AI app, with nonempty module source scan and local policy snapshot; target promotion uses actual JUnit facts."
       },
       {
         "file": "tests/Arch/AiCoreBiometricBoundaryTest.php",
@@ -16818,6 +16806,21 @@
         "result": {
           "integration": {
             "passed": 8,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/ai/AiCore/tests/Feature/Registry/AgentRegistryCoverageTest.php",
+        "kind": "test",
+        "service": "ai",
+        "status": "moved",
+        "note": "C4.2 U7b registry: native hard-floor guard and relocated registry coverage; actual JUnit counts including datasets",
+        "result": {
+          "integration": {
+            "passed": 3,
             "failed": 0,
             "errors": 0,
             "skipped": 0

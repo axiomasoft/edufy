@@ -5,6 +5,7 @@ declare(strict_types=1);
 use AiCore\Application\Ports\Identity\ConsentService;
 use AiCore\Application\Ports\Platform\SettingsPort;
 use AiCore\Tests\Support\AiPolicy;
+use AiCore\Tests\Support\InteractiveWorld;
 use AiCore\Tests\Support\SchoolRef;
 use AiCore\Tests\Support\UserRef;
 use Edufy\Kernel\Tenancy\TenantContext;
@@ -15,6 +16,7 @@ uses(RefreshDatabase::class);
 
 beforeEach(function (): void {
     AiPolicy::forPlatform();
+    InteractiveWorld::bind();
 });
 
 describe('AiCoreInteractiveSchema settings', function (): void {

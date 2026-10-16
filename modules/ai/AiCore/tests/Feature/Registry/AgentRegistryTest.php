@@ -15,9 +15,9 @@ use AiCore\Tests\Support\AiPolicy;
 use AiCore\Tests\Support\SchoolRef;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Runtime\CapabilityUnavailable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Validation\ValidationException;
-use Platform\Domain\Models\AuditLog;
 
 uses(RefreshDatabase::class);
 
@@ -40,19 +40,16 @@ it('seeds ai_agents idempotently from the registry', function (): void {
         ->toBe($firstSnapshot);
 });
 
-it('rejects weakening a hard-floor agent autonomy at school scope', function (): void {
+it('rejects weakening a hard-floor agent autonomy at school scope', function (string $agentCode): void {
     $school = SchoolRef::create();
     $settings = app(SettingsPort::class);
 
-    app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($settings, $school): void {
-        expect(fn () => $settings->put(
-            key: 'ai.agent_autonomy.homework_check',
-            level: 'school',
-            scopeId: $school->id,
-            value: 'auto',
-        ))->toThrow(ValidationException::class);
+    app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($settings, $school, $agentCode): void {
+        $settings->put(key: 'ai.agent_autonomy.'.$agentCode, level: 'school', scopeId: $school->id, value: 'auto');
+        expect(fn () => app(AgentRegistry::class)->effectiveAutonomy(code: $agentCode, schoolId: $school->id))
+            ->toThrow(ValidationException::class);
     });
-});
+})->with(['homework_check', 'report_dictation']);
 
 it('allows tightening a configurable agent autonomy at school scope', function (): void {
     $school = SchoolRef::create();
@@ -82,19 +79,22 @@ it('resolves effective autonomy only through settings', function (): void {
     });
 });
 
-it('answers entitlement through default_enabled and is_active with an audit record', function (): void {
+it('does not grant entitlement from local defaults when Commerce is unconfigured', function (): void {
     $school = SchoolRef::create();
     $this->seed(AiAgentsSeeder::class);
-
-    $enabled = app(TenantContext::class)->runFor(new TenantKey('school', $school->id), fn (): bool => app(EntitlementPort::class)->isAgentEnabled(
-        schoolId: $school->id,
-        agentCode: AgentCode::Recommendations->value,
-    ));
-
-    $hasAudit = app(TenantContext::class)->runFor(new TenantKey('school', $school->id), fn (): bool => AuditLog::query()->where('action', 'billing.entitlement.agent_unchecked')->exists());
-
-    expect($enabled)->toBeFalse()
-        ->and($hasAudit)->toBeTrue();
+    AiAgent::query()->where('code', AgentCode::Recommendations->value)->update(['default_enabled' => true]);
+    $url = getenv('AI_COMMERCE_URL');
+    $credential = getenv('AI_COMMERCE_CREDENTIAL');
+    putenv('AI_COMMERCE_URL');
+    putenv('AI_COMMERCE_CREDENTIAL');
+    try {
+        expect(AiAgent::query()->where('code', AgentCode::Recommendations->value)->firstOrFail()->default_enabled)->toBeTrue();
+        expect(fn () => app(TenantContext::class)->runFor(new TenantKey('school', $school->id), fn () => app(EntitlementPort::class)->isAgentEnabled($school->id, AgentCode::Recommendations->value)))
+            ->toThrow(CapabilityUnavailable::class, 'wire_not_configured');
+    } finally {
+        $url === false ? putenv('AI_COMMERCE_URL') : putenv('AI_COMMERCE_URL='.$url);
+        $credential === false ? putenv('AI_COMMERCE_CREDENTIAL') : putenv('AI_COMMERCE_CREDENTIAL='.$credential);
+    }
 });
 
 it('rejects agent registration when capability slug is missing from api catalog', function (): void {

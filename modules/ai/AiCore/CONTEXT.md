@@ -32,6 +32,9 @@ Uses Platform, Identity and Billing Contracts; owns AgenTools, Loqum and ControL
 - AI cannot directly write product-domain truth such as marks.
 - Credit/entitlement checks precede billable publication.
 - Crisis handling remains independent from generative output success.
+- Registry resolution enforces each hard-floor agent definition after reading the
+  local policy snapshot. Enum overrides cannot weaken HomeworkCheck or
+  ReportDictation below confirmation; configurable autonomy still uses settings.
 
 ## Точки входа
 

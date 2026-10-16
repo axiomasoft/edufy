@@ -8,6 +8,7 @@ use AiCore\Application\Ports\Platform\SettingsPort;
 use AiCore\Contracts\AgentDefinition;
 use AiCore\Contracts\Enums\AgentAutonomy;
 use AiCore\Infrastructure\Composition\OwnerAdmission;
+use Illuminate\Validation\ValidationException;
 
 final readonly class ResolveEffectiveAutonomy
 {
@@ -25,7 +26,13 @@ final readonly class ResolveEffectiveAutonomy
             return $definition->autonomyFloor;
         }
 
-        return AgentAutonomy::from($value);
+        $autonomy = AgentAutonomy::from($value);
+        $order = [AgentAutonomy::Auto->value => 0, AgentAutonomy::Confirm->value => 1, AgentAutonomy::Assist->value => 2];
+        if ($definition->hardFloor && $order[$autonomy->value] < $order[$definition->autonomyFloor->value]) {
+            throw ValidationException::withMessages(['autonomy' => ['Автономность ниже обязательного минимума агента.']]);
+        }
+
+        return $autonomy;
     }
 
     public function autonomyKey(string $code): string

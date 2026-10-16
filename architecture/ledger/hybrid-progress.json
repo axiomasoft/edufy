@@ -99648,6 +99648,27 @@
    "path": "tools/bin/lib/probe-results.php",
    "test": "tools/tests/static-arch/ProbeRunnerCountsTest.php",
    "note": "Balanced JSON section scanning fixes final-section probe rewrite. Entire semantic result validated before any write; outside bytes preserved. Actual registry draft failure saved; no test or ledger write occurred at failure. Native registry/settings work remains isolated in storage draft."
+  },
+  "U7b_registry_settings": {
+   "disposition": "local",
+   "path": "modules/ai/AiCore/src/Application/Registry/ResolveEffectiveAutonomy.php",
+   "tests": [
+    "modules/ai/AiCore/tests/Feature/Registry/AgentRegistryTest.php",
+    "modules/ai/AiCore/tests/Feature/Registry/AgentRegistryCoverageTest.php",
+    "modules/ai/AiCore/tests/Feature/Interactive/SettingsSeedTest.php"
+   ],
+   "actual_cases": [
+    8,
+    3,
+    2
+   ],
+   "note": "Native hard-floor metadata remains enforced after policy snapshot migration. Owner settings defaults and answered absence of Identity consent use existing facts. Root source-read/capability/persistence coverage runs in AI; cross-service imports remain physically forbidden by isolation. Current Commerce availability replaces legacy unchecked local-entitlement/audit assumption. Probe actual JUnit8 from7declarations and final-section rewrite validated in real promotions.",
+   "pending_C4_2": {
+    "ai": 34,
+    "commerce": 6,
+    "school": 1,
+    "root": 11
+   }
   }
  }
 }
