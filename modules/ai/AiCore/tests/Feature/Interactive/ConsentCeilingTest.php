@@ -2,42 +2,33 @@
 
 declare(strict_types=1);
 
+use AiCore\Application\Interactive\Consent\ApplyBiometricConsentRevocations;
 use AiCore\Application\Interactive\Consent\InteractiveConsentGate;
 use AiCore\Application\Interactive\Consent\ResolveConsentCeiling;
 use AiCore\Application\Interactive\StartSession;
 use AiCore\Application\Maintenance\EnsureTaskPartitions;
-use AiCore\Application\Ports\Identity\ConsentRequest;
-use AiCore\Application\Ports\Identity\ConsentScope;
-use AiCore\Application\Ports\Identity\ConsentService;
 use AiCore\Application\Ports\Platform\SettingsPort;
 use AiCore\Contracts\AvatarAdapterCatalog;
+use AiCore\Contracts\LibrarySegment;
 use AiCore\Contracts\TopicRef;
 use AiCore\Database\Seeders\AiAgentsSeeder;
-use AiCore\Domain\Enums\AgentCode;
-use AiCore\Domain\Models\AiAgent;
-use AiCore\Domain\Models\AiTask;
 use AiCore\Domain\Sessions\Enums\RealtimeMediaMode;
 use AiCore\Domain\Sessions\Models\AiSession;
 use AiCore\Tests\Support\AiPolicy;
+use AiCore\Tests\Support\CommittedRunDatabase;
 use AiCore\Tests\Support\InteractiveWorld;
 use AiCore\Tests\Support\SchoolRef;
 use AiCore\Tests\Support\UserRef;
-use ContentStudio\Domain\Content\Enums\AgeRating;
-use ContentStudio\Domain\Content\Enums\ContentModuleStatus;
-use ContentStudio\Domain\Content\Enums\VidAssetType;
-use ContentStudio\Domain\Content\Models\CntCourse;
-use ContentStudio\Domain\Content\Models\CntModule;
-use ContentStudio\Domain\Content\Models\VidAsset;
-use ContentStudio\Domain\Content\Models\VidGenerationJob;
-use ContentStudio\Domain\Knowledge\Models\KbEntry;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Identity\Domain\Models\ParentLink;
-use Illuminate\Foundation\Testing\RefreshDatabase;
+use Edufy\Testing\ServiceTestCase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
-uses(RefreshDatabase::class);
+require_once __DIR__.'/../../Support/biometric-fixtures.php';
+
+uses(ServiceTestCase::class, CommittedRunDatabase::class);
 
 beforeEach(function (): void {
     AiPolicy::forPlatform();
@@ -65,7 +56,7 @@ it('refuses to start an interactive session without base consent', function (): 
 it('starts at library_assist when biometric consent is absent for any requested variant', function (): void {
     consentCeilingAllowAvatar();
     $fixture = consentCeilingFixture(withBaseConsent: true);
-    consentCeilingPublishClip($fixture['topic'], $fixture['actor']);
+    consentCeilingPublishClip($fixture['topic']);
     app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), function () use ($fixture): void {
         app(SettingsPort::class)->put(
             key: 'realtime_tutor.default_variant',
@@ -81,24 +72,11 @@ it('starts at library_assist when biometric consent is absent for any requested 
     expect($mode)->toBe(RealtimeMediaMode::LibraryAssist);
 });
 
-it('drops the active session to library_assist as soon as biometric consent is revoked', function (): void {
+it('drops the active session after a committed revocation event and current owner recheck', function (): void {
     consentCeilingAllowAvatar();
     $fixture = consentCeilingFixture(withBaseConsent: true);
-    consentCeilingPublishClip($fixture['topic'], $fixture['actor']);
-    ParentLink::factory()->create([
-        'parent_id' => $fixture['actor']->id,
-        'student_id' => $fixture['student']->id,
-    ]);
-    app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($fixture): void {
-        app(ConsentService::class)->grant(new ConsentRequest(
-            actorId: $fixture['actor']->id,
-            studentId: $fixture['student']->id,
-            type: ResolveConsentCeiling::BIOMETRIC_TYPE,
-            scope: ConsentScope::Platform,
-            schoolId: null,
-            policyVersion: '1.0',
-        ));
-    });
+    consentCeilingPublishClip($fixture['topic']);
+    InteractiveWorld::world()->consent($fixture['actor']->id, $fixture['student']->id, null, ResolveConsentCeiling::BIOMETRIC_TYPE, true);
     app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), function () use ($fixture): void {
         app(SettingsPort::class)->put(
             key: 'realtime_tutor.default_variant',
@@ -110,16 +88,11 @@ it('drops the active session to library_assist as soon as biometric consent is r
 
     $sessionId = consentCeilingStart($fixture);
 
-    app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($fixture): void {
-        app(ConsentService::class)->revoke(new ConsentRequest(
-            actorId: $fixture['actor']->id,
-            studentId: $fixture['student']->id,
-            type: ResolveConsentCeiling::BIOMETRIC_TYPE,
-            scope: ConsentScope::Platform,
-            schoolId: null,
-            policyVersion: '1.0',
-        ));
-    });
+    $before = app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), fn () => AiSession::query()->findOrFail($sessionId)->realtime_media_mode);
+    expect($before)->toBe(RealtimeMediaMode::Hybrid);
+    InteractiveWorld::world()->consent($fixture['actor']->id, $fixture['student']->id, null, ResolveConsentCeiling::BIOMETRIC_TYPE, false);
+    biometricIntent(biometricEvent($fixture['student']->id));
+    expect(app(ApplyBiometricConsentRevocations::class)->execute())->toBe(['applied' => 1, 'unresolved' => 0]);
 
     $mode = app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), fn (): ?RealtimeMediaMode => AiSession::query()->findOrFail($sessionId)->realtime_media_mode);
 
@@ -174,12 +147,11 @@ it('requires voice_processing before a voice session and keeps the interactive c
 });
 
 it('stores no voice or face embedding columns', function (): void {
-    $columns = DB::table('information_schema.columns')
-        ->where('table_schema', 'public')
-        ->whereRaw("column_name ~* '(embedding|voice_template|face_template|voice_vector|face_vector|biometric_template)'")
-        ->pluck('column_name');
-
-    expect($columns)->toBeEmpty();
+    $schema = DB::selectOne('SELECT current_schema() AS name')->name;
+    $columns = DB::table('information_schema.columns')->where('table_schema', $schema)->pluck('column_name');
+    expect($columns)->not->toBeEmpty();
+    $forbidden = $columns->filter(fn (string $column): bool => preg_match('/embedding|voice_template|face_template|voice_vector|face_vector|biometric_template/i', $column) === 1)->values()->all();
+    expect($forbidden)->toBe([]);
 });
 
 /** @return array{school: SchoolRef, student: UserRef, actor: UserRef, topic: TopicRef} */
@@ -222,33 +194,8 @@ function consentCeilingAllowAvatar(): void
     });
 }
 
-function consentCeilingPublishClip(TopicRef $topic, UserRef $author): void
+function consentCeilingPublishClip(TopicRef $topic): void
 {
-    app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($topic, $author): void {
-        $entry = KbEntry::factory()->create(['topic_id' => $topic->id, 'created_by' => $author->id]);
-        $course = CntCourse::factory()->create(['kb_entry_id' => $entry->id]);
-        CntModule::factory()->create([
-            'course_id' => $course->id,
-            'sequence' => 1,
-            'status' => ContentModuleStatus::Published->value,
-            'age_rating' => AgeRating::cases()[0]->value,
-            'age_rating_basis' => 'consent ceiling fixture',
-            'production_manifest' => ['schema_version' => 1],
-        ]);
-        $agent = AiAgent::query()->where('code', AgentCode::Tutor->value)->firstOrFail();
-        $task = AiTask::factory()->create([
-            'agent_id' => $agent->id,
-            'agent_code' => $agent->code,
-        ]);
-        $moduleId = CntModule::query()->where('course_id', $course->id)->value('id');
-        $job = VidGenerationJob::factory()->create([
-            'module_id' => $moduleId,
-            'ai_task_id' => $task->id,
-        ]);
-        VidAsset::factory()->create([
-            'module_id' => $moduleId,
-            'generation_job_id' => $job->id,
-            'asset_type' => VidAssetType::VideoClip->value,
-        ]);
-    });
+    $segment = new LibrarySegment(assetId: (string) Str::uuid7(), moduleId: (string) Str::uuid7(), topicId: $topic->id, storageRef: 'owner-test/approved-clip', durationSeconds: 60);
+    InteractiveWorld::world()->segment($segment);
 }

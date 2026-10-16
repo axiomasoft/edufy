@@ -99713,6 +99713,12 @@
    "test": "modules/ai/AiCore/tests/Feature/Voice/DictationFlowTest.php",
    "actual_cases": 7,
    "note": "Explicit post-commit worker and AI-only report effects replace synchronous/foreign Journal expectations. Own capability and native student/session relationship are checked before voice IO; disabled admission performs no SQL/voice call (run-owned catalog fault injection). Seeded zero-price scope checks own absence of payment intent, not foreign ledger truth. Removed retired foreign SQL baseline pin; no live provider acceptance."
+  },
+  "U7b_consent_ceiling": {
+   "disposition": "local",
+   "path": "modules/ai/AiCore/tests/Feature/Interactive/ConsentCeilingTest.php",
+   "actual_cases": 6,
+   "note": "Foreign Content/Identity ORM replaced by existing typed owner facts; InteractiveWorld stores one owner-selected LibrarySegment, no publication/ordering algorithm. Revocation explicitly records committed consumer intent and applies worker after current owner fact change; initial Hybrid mode asserted before degradation. Shared existing event fixture extracted, its six original cases retained. Current-schema column audit requires nonempty discovery and PHP regex instead of whereRaw; no live transport/provider acceptance."
   }
  }
 }

@@ -9,7 +9,6 @@ use AiCore\Domain\Sessions\Models\AiSession;
 use AiCore\Infrastructure\Unavailable\IdentityConsentService;
 use AiCore\Tests\Support\InteractiveWorld;
 use Edufy\Kernel\Events\EventEnvelopeData;
-use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Testing\ServiceTestCase;
@@ -20,24 +19,7 @@ use Illuminate\Support\Str;
 // Real commits are required; each case gets a clean run-owned schema rather than leaking committed rows to the next.
 uses(ServiceTestCase::class, DatabaseMigrations::class);
 
-function biometricEvent(string $student): EventEnvelopeData
-{
-    return new EventEnvelopeData((string) Str::uuid7(), 'identity.biometric_consent.revoked', 1, new DateTimeImmutable,
-        null, ['type' => 'system', 'id' => null], ['student_id' => $student, 'consent_id' => (string) Str::uuid7()]);
-}
-
-/** The generic fenced carrier protocol is tested by outbox; this fixture is its committed consumer work row. */
-function biometricIntent(EventEnvelopeData $event, string $state = 'pending'): string
-{
-    $callable = app(EventRegistry::class)->subscriber(RecordBiometricConsentRevocation::CONSUMER);
-    $intent = $callable($event);
-    $id = (string) Str::uuid7();
-    DB::table('carrier_intents')->insert(['id' => $id, 'event_id' => $event->eventId,
-        'consumer_key' => RecordBiometricConsentRevocation::CONSUMER, 'kind' => $intent->kind,
-        'state' => $state, 'idempotency_key' => $intent->idempotencyKey, 'created_at' => now()]);
-
-    return $id;
-}
+require_once __DIR__.'/../../Support/biometric-fixtures.php';
 
 beforeEach(function (): void {
     $this->world = InteractiveWorld::bind();

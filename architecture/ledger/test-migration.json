@@ -7224,21 +7224,15 @@
         "file": "modules/ai/AiCore/tests/Feature/Interactive/ConsentCeilingTest.php",
         "kind": "test",
         "result": {
-          "application": {
-            "passed": 0,
-            "failed": 0,
-            "errors": 6,
-            "skipped": 0
-          },
           "integration": {
-            "passed": 0,
+            "passed": 6,
             "failed": 0,
-            "errors": 6,
+            "errors": 0,
             "skipped": 0
           }
         },
-        "status": "pending:C4.2",
-        "note": "A4.1: red in apps/ai (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.2; assertions kept"
+        "status": "moved",
+        "note": "A4.1: red in apps/ai (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.2; assertions kept → C4.2: C4.2 U7b consent ceiling: explicit owner facts and committed revocation worker, native nonempty schema scan; actual six JUnit cases"
       },
       {
         "file": "modules/ai/AiCore/tests/Feature/Interactive/CrisisForkOrderTest.php",
@@ -16904,6 +16898,29 @@
           "consumers": {
             "modules/ai/AiCore/tests/Feature/Lifecycle/AiTaskFsmTest.php": {
               "passed": 20,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            }
+          }
+        }
+      },
+      {
+        "file": "modules/ai/AiCore/tests/Support/biometric-fixtures.php",
+        "kind": "support",
+        "service": "ai",
+        "status": "moved",
+        "note": "Existing carrier intent/event fixture extracted for explicit committed-consumer tests; consumer-suite counts are actual runner facts, not independent helper testcases. No live event transport acceptance.",
+        "result": {
+          "consumers": {
+            "modules/ai/AiCore/tests/Feature/Interactive/ConsentCeilingTest.php": {
+              "passed": 6,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "modules/ai/AiCore/tests/Feature/Interactive/BiometricConsentEventTest.php": {
+              "passed": 6,
               "failed": 0,
               "errors": 0,
               "skipped": 0

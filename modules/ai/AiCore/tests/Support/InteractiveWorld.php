@@ -32,6 +32,9 @@ final class InteractiveWorld implements ConsentService, LibrarySegmentPort, Scho
     /** @var array<string, TopicRef> topicKey => topic */
     private array $topics = [];
 
+    /** @var array<string, LibrarySegment> Owner-selected published segment facts. */
+    private array $segments = [];
+
     public static function bind(): self
     {
         $world = new self;
@@ -106,9 +109,14 @@ final class InteractiveWorld implements ConsentService, LibrarySegmentPort, Scho
         return new SchoolMembershipData(student: isset($this->students[$schoolId][$userId]), parent: false, positions: [], homeroomClassIds: []);
     }
 
+    public function segment(LibrarySegment $segment): void
+    {
+        $this->segments[$segment->topicId] = $segment;
+    }
+
     public function resolveForTopic(string $topicId): ?LibrarySegment
     {
-        return null; // Content reports no published library segment for these topics.
+        return $this->segments[$topicId] ?? null;
     }
 
     public function resolveByKey(string $topicKey): ?TopicRef
