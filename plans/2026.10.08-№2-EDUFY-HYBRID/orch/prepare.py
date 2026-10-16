@@ -168,6 +168,9 @@ def prepare(args):
     if args.part:
         goal += (f' Bounded child {args.item}/{args.part}: {args.focus}. '
                  'Completing this child never closes the remaining parent acceptance criteria.')
+    elif args.focus:
+        goal += (f' Execution/review focus: {args.focus}. '
+                 'This focus does not replace or reduce the original acceptance criteria.')
     command = launcher + ['orch', 'input', 'adhoc', '--goal', goal, '--include',
                          'modules/', 'apps/', 'packages/', 'contracts/', 'tools/', 'architecture/', 'docs/',
                          'scripts/', '.ai/', '.github/', 'compose.yaml', 'Makefile',

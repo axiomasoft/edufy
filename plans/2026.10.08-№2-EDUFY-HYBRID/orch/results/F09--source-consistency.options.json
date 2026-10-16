@@ -1,0 +1,55 @@
+{
+  "stages": [
+    {
+      "role": "executor",
+      "provider": "codex",
+      "model": "gpt-6.1-sol",
+      "model_class": "frontier",
+      "effort": "xhigh"
+    },
+    {
+      "role": "report-fixer",
+      "provider": "codex",
+      "model": "gpt-6.1-sol",
+      "model_class": "frontier",
+      "effort": "xhigh"
+    }
+  ],
+  "rules": [
+    "AGENTS.md and orch/CHECKS.md are authoritative for the service monorepo: host php tools/bin/test <owner> [filter], never root artisan or vendor tests.",
+    "One original queue point per worker; only coordinator proceeds to successors and records plan state.",
+    "Owner requested grouped reviews: dynamic per-item review is disabled; no unrequested model/provider substitution.",
+    "DB, suites and gates run serially. Reuse unchanged green evidence with input/closure proof; never skip a required changed behavior check.",
+    "Do not modify unrelated baseline paths, orch inputs/state, original requirements, grants, assertions or deferred principal/product scope.",
+    "Return exact commands, exits, logs, changed paths, remaining risks and blockers. No commit, push, merge or deployment."
+  ],
+  "checks": {
+    "parallel": 1,
+    "executor_runs_checks": true,
+    "kinds": [
+      "acceptance"
+    ]
+  },
+  "review": {
+    "dynamic": false,
+    "strategy": "none"
+  },
+  "instructions": {
+    "sandbox": "off"
+  },
+  "limits": {
+    "stage_timeout_s": 5400,
+    "stage_idle_timeout_s": 900,
+    "check_timeout_s": 2400,
+    "retries": 1,
+    "repairs": 1,
+    "check_fixes": 1,
+    "ceiling_factor": 1
+  },
+  "fallback_routes": [],
+  "on_blocked": "stop",
+  "session": {
+    "executor": "per-item"
+  },
+  "reviewer": "codex/gpt-6.1-sol/xhigh"
+}

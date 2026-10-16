@@ -1,3 +1,25 @@
+# SwissKnifeMan orch — F09 source remainder blocked, rejected candidate preserved
+
+Native `cnd-20261016T210328Z-ac71a5` blocked/V2 fail; parent F09 OPEN.
+Candidate saved ONLY in Git ref `orch/f09-source-consistency-wip-cnd-ac71a5`,
+commit `cdc839fef42ddd2ae22914d74de657e7cf304a0f`; NOT integrated into feature branch.
+It adds optimistic observation reconciliation and an unconditional publication
+barrier; original daily switch RED. Final mechanism10/969, annual4/182 do not
+prove original acceptance. All candidate/log hashes verified, native histories and
+logs copied. Exact reports orch/results/F09--source-consistency*.json; parent F09.json.
+Accepted runtime/fixtures remain unchanged from verified F10/daily/annual work.
+No full-owner rerun on rejected candidate, no group acceptance/gate/push.
+Q03 real history coverage and Q04 source HWM/event catch-up/roster proof recorded
+for morning. contracts.md G1 explicitly requires event catch-up after HWM; no
+accepted aggregate stream/current source fence found. Do not invent protocol.
+Native Q2 defer-integration answered --by coordinator. Overstrict assertions rule
+corrected to prohibit weakening; justified original behavior expectation updates
+allowed. prepare.py now preserves --focus for whole points/reviews (previously
+silently ignored unless --part). Next native F11, then F12/group R01, independent
+queue continues automatically. Foreign main dirty paths preserved.
+
+---
+
 # SwissKnifeMan orch — F10 truthfulness verified
 
 Product `381e0704b3d549d6925394828ac1f7d699b4af51`, native `cnd-20261016T204940Z-83e194` done_with_deviations.

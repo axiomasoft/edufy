@@ -34,7 +34,7 @@
     "One original queue point per worker; only coordinator proceeds to successors and records plan state.",
     "Owner requested grouped reviews: dynamic per-item review is disabled; no unrequested model/provider substitution.",
     "DB, suites and gates run serially. Reuse unchanged green evidence with input/closure proof; never skip a required changed behavior check.",
-    "Do not modify unrelated baseline paths, orch inputs/state, original requirements, grants, assertions or deferred principal/product scope.",
+    "Do not modify unrelated baseline paths, orch inputs/state, original requirements, grants or deferred principal/product scope. Do not weaken assertions or acceptance criteria. Update affected test expectations only when adopted original behavior requires it; retain meaningful positive/negative, concurrency, custody and authorization checks, and explain the changed contract.",
     "Return exact commands, exits, logs, changed paths, remaining risks and blockers. No commit, push, merge or deployment."
   ],
   "checks": {

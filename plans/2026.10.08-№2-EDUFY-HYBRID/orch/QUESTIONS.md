@@ -61,6 +61,32 @@ attestation/import/certification product или выдуманные истор�
 `modules/school/Analytics/src/Infrastructure/Government/GovernmentSchoolFactsFeedReader.php`;
 `storage/hybrid/f10-executor-7581ea42833d/acceptance.json`.
 
+## Q04 — F09: принятый source HWM/catch-up и roster proof
+
+**Статус:** native Q1 run `cnd-20261016T210328Z-ac71a5` pending; исходный
+F09/C2.2 открыт. Независимые F11/F12/другие группы продолжаются.
+
+Какой принятый совместимый источник даёт cutoff/fence и catch-up после HWM,
+а также достаточную authority для списка школ в требуемом scope? G1 в contracts.md
+прямо требует catch-up событий после high-water mark. Сейчас Government не
+потребляет событий; School facts дают hash revision и timestamps, Platform —
+текущие acknowledged IDs. Это не доказательство полного исторического roster
+или общей source boundary. Новые frozen wire fields/events агентом не выбраны.
+
+**Evidence:** [source-consistency receipt](results/F09--source-consistency.json),
+точный native stage-report рядом; `contracts.md` G1;
+`apps/government/service.json → consumes.events`; реальные School/Platform producers.
+Прототип ограниченной сверки сохранён только в Git ref
+`orch/f09-source-consistency-wip-cnd-ac71a5`, commit `cdc839fef42ddd2ae22914d74de657e7cf304a0f`.
+Он не принят и не включён в feature branch: исходный switch RED, новая публикация
+в нём безусловно unavailable. Механические 10/969 и annual4/182 не закрывают F09.
+
+**Условие продолжения:** указать существующий совместимый источник/гарантии либо
+согласовать отдельно owning protocol work. Затем довести оставшиеся механизмы и
+проверить реальную приёмку. Чрезмерный запрет любых test assertion edits был
+внутренней ошибкой orchestration options и исправлен координатором; он не требует
+решения владельца. Native Q2 разрешён координатором как defer integration.
+
 ## Правила обновления
 
 - Добавлять подтверждённые вопросы с исходным ID, evidence и точным условием

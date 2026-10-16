@@ -1,0 +1,146 @@
+{
+  "changed_paths": [
+    "modules/government/Government/database/migrations/2026_10_17_020000_checkpoint_daily_reconciliation.php",
+    "modules/government/Government/docs/daily-stats-worker.md",
+    "modules/government/Government/src/Domain/Models/GovProjectionGeneration.php",
+    "modules/government/Government/src/Domain/Showcase/Jobs/RebuildMinistryStatsDailyJob.php",
+    "modules/government/Government/src/Infrastructure/Tenancy/AnnualJurisdictionSqlExemption.php",
+    "modules/government/Government/tests/Feature/Reporting/DailyDurableWorkerTest.php",
+    "modules/government/Government/tests/Feature/Reporting/DailyGenerationTest.php",
+    "modules/government/Government/tests/Feature/Reporting/Fixtures/DailyConsoleFixtureProvider.php",
+    "modules/government/Government/tests/Feature/Reporting/Fixtures/daily-generation-worker.php"
+  ],
+  "checks_run": [
+    {
+      "cmd": "git diff --check",
+      "exit": 0,
+      "id": "V1"
+    },
+    {
+      "id": "V2",
+      "procedure": "Prove all applicable original-point acceptance criteria with actual commands, exits and evidence; coordinator verifies these before recording done.",
+      "verdict": "fail"
+    }
+  ],
+  "evidence": [
+    "storage/hybrid/f09-source-consistency/verification.json",
+    "storage/hybrid/f09-source-consistency/acceptance.json",
+    "storage/hybrid/f09-source-consistency/reconciliation-fail-closed.log",
+    "storage/hybrid/f09-source-consistency/annual-compatibility.log",
+    "storage/hybrid/f09-source-consistency/daily-compatibility-initial.log",
+    "storage/hybrid/f09-source-consistency/final-existing-criterion.log",
+    "storage/hybrid/f09-source-consistency/isolation/government.json",
+    "storage/hybrid/f09-source-consistency/isolation-gate.log",
+    "storage/hybrid/f09-source-consistency/static-arch.log",
+    "storage/hybrid/f09-source-consistency/candidate-tracked.diff",
+    "storage/hybrid/local/l64d9a13b58/Government.json",
+    "storage/hybrid/local/lf0fd232f5f/Government.json",
+    "storage/hybrid/local/l06f3b38112/Government.json"
+  ],
+  "open_issues": [
+    {
+      "evidence": [
+        "modules/school/Analytics/src/Infrastructure/Government/GovernmentSchoolFactsFeedReader.php:29",
+        "modules/school/Analytics/src/Infrastructure/Government/GovernmentSchoolFactsFeedReader.php:81",
+        "modules/platform/Platform/src/Infrastructure/Lifecycle/LocalLifecycleSchoolDirectory.php:16",
+        "modules/government/Government/src/Domain/Showcase/Jobs/RebuildMinistryStatsDailyJob.php:362",
+        "V2"
+      ],
+      "impact": "Original source-consistency and publication criteria remain OPEN. New daily generations intentionally cannot publish, including with complete doubles; the previous accepted head remains readable.",
+      "kind": "escalation",
+      "next": "Owner must identify an accepted trustworthy source proof or arrange separately scoped owning protocol work. Then implement the proof boundary and run original real-source acceptance.",
+      "severity": "high",
+      "text": "School revisions hash returned facts; generation/as_of are timestamps, while daily and annual production completeness remains missing/partial. Platform returns current acknowledged IDs without complete historical/global roster proof. No compatible source cutoff/fence was found."
+    },
+    {
+      "evidence": [
+        "modules/government/Government/tests/Feature/Reporting/DailyGenerationTest.php:99",
+        "modules/government/Government/tests/Feature/Reporting/DailyGenerationTest.php:669",
+        "storage/hybrid/f09-source-consistency/final-existing-criterion.log"
+      ],
+      "impact": "The candidate is not ready for acceptance or integration. The intermediate 42 passes are not claimed for the final candidate.",
+      "kind": "escalation",
+      "next": "Coordinator resolves the instruction to preserve assertions against the required new behavior before further correction.",
+      "severity": "high",
+      "text": "Preserved original assertions conflict with reconciliation rereads and fail-closed publication. The intermediate compatibility run had 42 passes and 17 failures; the final original switch test exits 1 at the missing-source-proof barrier. Original assertions were not changed."
+    },
+    {
+      "impact": "Ten passing process tests prove explicit-double mechanisms and refusal to publish, not production source completeness or parent closure.",
+      "kind": "pending",
+      "next": "After owner resolution, run the full affected Government suite and original source/publication cases.",
+      "text": "Full affected Government suite after fixture changes, complete real-owner acceptance and remaining original criteria were not completed. No broad gate, ALL15 or --full run occurred."
+    },
+    {
+      "evidence": [
+        "storage/hybrid/f09-source-consistency/db-preflight.log",
+        "storage/hybrid/f09-source-consistency/reconciliation-2.log",
+        "storage/hybrid/f09-source-consistency/reconciliation-fail-closed.log"
+      ],
+      "impact": "Failed attempts remain recorded with commands and logs; neither issue remains an environment blocker.",
+      "kind": "difficulty",
+      "next": "Retain the evidence chain.",
+      "text": "Docker subnet exhaustion stopped the first test startup; removing only this execution's unused formatter network restored testing. Initial new test probes also lacked qualified tenant predicates; those probes were corrected and final tests passed."
+    },
+    {
+      "impact": "Source-HWM acceptance remains blocked. Workspace, manifest, isolation/CDA and static architecture checks passed; annual production code and official snapshots remain unchanged.",
+      "kind": "note",
+      "next": "Keep these limits explicit in coordinator registration.",
+      "text": "HWM now rejects pre-admission envelope computation; it does not certify a source snapshot. Schema adds one nullable JSONB column to an already registered table, with pending/used rollback protection. No new SQL/catalog objects, frozen wire fields, grants or external authority were introduced."
+    }
+  ],
+  "questions": [
+    {
+      "blocking": true,
+      "default": "a",
+      "id": "Q1",
+      "kind": "decision",
+      "options": [
+        {
+          "id": "a",
+          "label": "Keep F09 OPEN and arrange separately scoped owner-source work."
+        },
+        {
+          "id": "b",
+          "label": "Identify an existing accepted compatible source and its proof semantics."
+        }
+      ],
+      "revision": 1,
+      "risk": "high",
+      "text": "Which accepted source can prove the required cutoff/fence and complete roster? Current School and Platform protocols cannot supply that proof."
+    },
+    {
+      "blocking": true,
+      "default": "a",
+      "id": "Q2",
+      "kind": "decision",
+      "options": [
+        {
+          "id": "a",
+          "label": "Retain the blocked candidate and authorize affected expectation updates in a correction run."
+        },
+        {
+          "id": "b",
+          "label": "Defer integration and retain the previous runtime while source proof remains OPEN."
+        }
+      ],
+      "revision": 1,
+      "risk": "high",
+      "text": "The input forbids changing assertions, but existing assertions require immediate publication and no rereads. How should the coordinator resolve this conflict?"
+    }
+  ],
+  "review_recommendation": {
+    "focus": [
+      "At the scheduled grouped review: daily reconciliation and publication barrier",
+      "Pending/used migration custody and exact-frame jurisdiction SQL exemption",
+      "Original RED acceptance versus explicit-double mechanism evidence"
+    ],
+    "reason_codes": [
+      "schema_changed",
+      "security_touched"
+    ],
+    "recommended": true,
+    "suggested_model_class": "frontier"
+  },
+  "status": "blocked",
+  "summary": "Implemented bounded durable daily reconciliation, fenced row/cursor replacement, roster removal handling and admission-HWM freshness validation. Added a fail-closed publication barrier because existing sources cannot prove a pinned cutoff and complete roster. Final mechanism tests: 10 passed, 969 assertions; annual compatibility: 4 passed, 182 assertions. Exact commands, exits, run IDs, logs and digests are in verification.json. Original daily switch acceptance remains RED; F09 is not closed."
+}

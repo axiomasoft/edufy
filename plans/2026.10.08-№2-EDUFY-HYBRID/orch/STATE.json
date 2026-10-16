@@ -102,10 +102,10 @@
       "report": null
     },
     "F09": {
-      "status": "in_progress",
+      "status": "blocked",
       "run_id": "cnd-20261016T210328Z-ac71a5",
-      "head_sha": "65b72841897c2a1e9ac52357a08056f0a55460c9",
-      "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F09--daily-admission-layer.json",
+      "head_sha": "381e0704b3d549d6925394828ac1f7d699b4af51",
+      "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F09.json",
       "children": [
         {
           "id": "F09/daily-lease-fencing",
@@ -158,16 +158,20 @@
         },
         {
           "id": "F09/source-consistency",
-          "status": "in_progress",
+          "status": "blocked",
           "run_id": "cnd-20261016T210328Z-ac71a5",
-          "focus": "Remaining original F09/C2.2 HWM/catch-up/reconcile, real source/roster acceptance limits; exact native input retained."
+          "focus": "Remaining original F09/C2.2 HWM/catch-up/reconcile, real source/roster acceptance limits; exact native input retained.",
+          "integrated": false,
+          "wip_head_sha": "cdc839fef42ddd2ae22914d74de657e7cf304a0f",
+          "wip_ref": "orch/f09-source-consistency-wip-cnd-ac71a5",
+          "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F09--source-consistency.json"
         }
       ],
       "execution_directory": "/tmp/edufy-orch-execution",
       "base_sha": "34ed5f280fa2f9f3cf7768be80d0953253d429b4",
       "remaining_criteria": [
-        "source HWM/catch-up/reconcile including roster/late-fact provenance",
-        "complete real-source coverage/availability and full real-source acceptance; F10 truthfulness verified"
+        "source HWM/catch-up/reconcile and roster/late-fact proof; prototype parked with RED original switch acceptance",
+        "complete real-source coverage/availability and full real-source acceptance"
       ],
       "pending_integration_probes": [
         {
@@ -179,11 +183,13 @@
         },
         {
           "scope": "real roster and HWM source consistency",
-          "status": "pending_parent_acceptance",
-          "evidence": "Platform LocalLifecycleSchoolDirectory reads latest current lifecycle acknowledgement; no complete global roster/history claim. Inspect existing Government-owned jurisdiction authority and School source semantics/F10 before declaring a missing external protocol.",
+          "status": "blocked_source_proof",
+          "evidence": "contracts.md G1 requires catch-up of events after HWM; Government consumes.events is empty. Actual School facts hash/time metadata and Platform acknowledged IDs do not certify a source cutoff/complete roster. Native source audit and failed prototype retained.",
           "policy": "Do not equate an acknowledged subset to a certified global roster; do not invent owner blockers when existing owning data/protocols suffice."
         }
-      ]
+      ],
+      "reason": "Real School remains partial/missing; no accepted source HWM/catch-up event/fence proof or complete roster. Optimistic candidate fails original switch acceptance and is parked, not integrated.",
+      "resumption_condition": "Identify accepted compatible source coverage and HWM/catch-up/fence/roster semantics; then finish remaining mechanism integration and real-source acceptance without changing original criteria."
     },
     "F10": {
       "status": "done",
