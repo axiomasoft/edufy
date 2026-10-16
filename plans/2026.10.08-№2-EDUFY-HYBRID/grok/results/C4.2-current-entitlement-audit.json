@@ -29,5 +29,6 @@
     "Native Notifications crisis receipt; owner question pending",
     "Owner-deferred principal propagation"
   ],
-  "external_acceptance": "not_claimed"
+  "external_acceptance": "not_claimed",
+  "implementation": "08311887a858e6e1234b9e105db92d359455020f"
 }

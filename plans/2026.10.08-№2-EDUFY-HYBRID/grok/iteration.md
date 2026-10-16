@@ -83,3 +83,5 @@ Native person aggregate unit in verification: target3/3,AI314/314,0failed/errors
 Native person aggregate implementation 88537b1940534a03aeb8626acfc2bee6b9b5e01a; mirror SHA verified.
 
 Current entitlement audit unit in verification: native target5/5,AI319/319,0failed/errors/skipped,13deferred; root Inv45 relocated. Current Commerce facts replace local defaults; unused local grant fallback removed, SQL baseline shrunk. Pending24(ai13/root5/commerce5/school1); gate g0836562604496 PASS,AI6/6/unit12/application/integration319/319,13deferred,DB skipped; no closing/full. New receipt protocol proposal/owner question recorded in wave-C-proposals.md; no protocol selected or implemented. Source observation: AgentTaskReader.output checks capture only and isAttested checks current consent but neither checks current Commerce grant; paid disclosure guard remains a separate necessary unit.
+
+Current entitlement audit implementation 08311887a858e6e1234b9e105db92d359455020f; mirror SHA verified.

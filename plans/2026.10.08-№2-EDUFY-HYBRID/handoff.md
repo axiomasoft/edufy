@@ -36,7 +36,7 @@ native target3/3. Preflight остановил OFF own reader до тестов;
 Gate g0824242565345 PASS:AI6/6,unit12,application/integration314/314,14deferred.
 Pending:C4.2=26(ai14/root6/commerce5/school1). Closing full не запускался.
 
-Шестая единица: audit current Commerce entitlement, native5/5; root Inv45
+Шестая единица (`08311887a858e6e1234b9e105db92d359455020f`): audit current Commerce entitlement, native5/5; root Inv45
 relocated. Нет fallback grant по локальным defaults, неиспользуемый resolver
 удалён, ambiguous SQL baseline уменьшен. Audit не означает publication PASS.
 Gate g0836562604496 PASS:AI6/6,unit12,application/integration319/319,13deferred.
