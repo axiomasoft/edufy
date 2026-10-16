@@ -177,13 +177,16 @@
           "evidence": "Platform LocalLifecycleSchoolDirectory reads latest current lifecycle acknowledgement; no complete global roster/history claim. Inspect existing Government-owned jurisdiction authority and School source semantics/F10 before declaring a missing external protocol.",
           "policy": "Do not equate an acknowledged subset to a certified global roster; do not invent owner blockers when existing owning data/protocols suffice."
         }
-      ]
+      ],
+      "internal_prerequisite": "F10 producer/completeness audit; resume source consistency after its result; parent remains partial."
     },
     "F10": {
-      "status": "pending",
-      "run_id": null,
+      "status": "in_progress",
+      "run_id": "cnd-20261016T204940Z-83e194",
       "head_sha": null,
-      "report": null
+      "report": null,
+      "base_sha": "a0d8a5281baa6f36bb95ba1922339c8a87c3f818",
+      "execution_directory": "/tmp/edufy-orch-execution"
     },
     "F11": {
       "status": "pending",
