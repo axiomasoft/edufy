@@ -99496,6 +99496,12 @@
    "test": "modules/ai/AiCore/tests/Feature/Run/ProviderAvailabilityTest.php",
    "actual_cases": 7,
    "note": "Shared production guard covers concrete fake LLM/voice/recording implementations, and fake voice selection before consent IO. Local fixtures stay explicit. No real driver added; missing providers and sandbox acceptance remain blocked per owner scope."
+  },
+  "U7b_crossborder": {
+   "disposition": "local",
+   "path": "modules/ai/AiCore/tests/Feature/Compliance/CrossBorderGateTest.php",
+   "actual_cases": 13,
+   "note": "Existing cross-border decisions, native dossier/report and frozen working-day cases preserved. Explicit existing Identity world distinguishes answered missing consent from unavailable owner. Only native report reader enabled; recording transfer is a testing fixture with the separately verified production fence."
   }
  }
 }

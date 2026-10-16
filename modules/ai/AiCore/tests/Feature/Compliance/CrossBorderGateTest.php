@@ -13,6 +13,7 @@ use AiCore\Domain\Compliance\Enums\RknVerdict;
 use AiCore\Domain\Compliance\RussianProductionCalendar;
 use AiCore\Infrastructure\Compliance\RecordingInteractiveTransfer;
 use AiCore\Tests\Support\AiPolicy;
+use AiCore\Tests\Support\InteractiveWorld;
 use AiCore\Tests\Support\SchoolRef;
 use DateTimeImmutable;
 use Edufy\Kernel\Tenancy\TenantContext;
@@ -26,6 +27,7 @@ uses(RefreshDatabase::class);
 
 beforeEach(function (): void {
     AiPolicy::forPlatform();
+    InteractiveWorld::bind();
     config()->set('aicore.interactive_adapters', [
         'fake_interactive_ru' => ['residency' => 'ru', 'kinds' => ['llm', 'stt', 'tts', 'avatar']],
         'fake_interactive_foreign' => ['residency' => 'foreign', 'kinds' => ['llm', 'stt', 'tts', 'avatar']],

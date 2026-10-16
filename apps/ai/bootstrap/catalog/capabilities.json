@@ -13,9 +13,9 @@
       "reason": "C4.2-X2-ai: exercised by AiCore owner tests after SchoolRef/UserRef doubles"
     },
     "ai.application.compliance.crossborderreport.execute": {
-      "available": false,
+      "available": true,
       "owner": "ai",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.2 native compliance dossier report on AI-owned assessment/notification rows; no external provider acceptance"
     },
     "ai.application.compliance.dispatchinteractivetransfer.execute": {
       "available": true,
