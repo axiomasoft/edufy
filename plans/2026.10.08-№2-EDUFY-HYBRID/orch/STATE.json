@@ -23,7 +23,7 @@
       "push_status": "blocked_by_group_gate"
     },
     "G02": {
-      "base_sha": null,
+      "base_sha": "c345fe8ccc5d1838a9df802d71b5271b99be480e",
       "head_sha": null,
       "gate_run": null,
       "push_sha": null,
