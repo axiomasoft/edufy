@@ -328,7 +328,7 @@
       "remaining": "F12: current parent/minor owner reads under membership/FSM locks; historical result remains execution evidence."
     }
   },
-  "next_work": "Continue SwissKnifeMan orch with remaining ready F09 children: durable production daily intent/worker, source HWM/catch-up/reconcile and atomic pointer, annual job. F08c2 blocked, F08-rest dependent; original C not accepted.",
+  "next_work": "Inspect/resume F09/daily-durable-worker native run cnd-20261016T193301Z-efc2f8 in /tmp/edufy-orch-execution. The first two F09 children are verified; parent F09 remains partial. Continue remaining children and queue automatically; F08c2 blocked on admission.",
   "ci_mirror": {
     "repo": "edufier/edufy",
     "pr": 1,
@@ -643,7 +643,7 @@
     ],
     "execution_started": true,
     "execution_worktree": "/tmp/edufy-orch-execution",
-    "current_run": null,
+    "current_run": "cnd-20261016T193301Z-efc2f8",
     "last_result": "orch/results/F09--daily-directory-snapshot.json"
   }
 }
