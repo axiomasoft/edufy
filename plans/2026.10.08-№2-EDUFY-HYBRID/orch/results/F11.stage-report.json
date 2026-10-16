@@ -1,0 +1,109 @@
+{
+  "changed_paths": [
+    "apps/files/bootstrap/catalog/data-ownership.json",
+    "apps/government/bootstrap/catalog/data-ownership.json",
+    "apps/government/service.json",
+    "architecture/ledger/test-migration.json",
+    "architecture/manifests/data-ownership.json",
+    "contracts/files/http/v1/operations.json",
+    "modules/files/Files/database/migrations/2026_10_17_000100_preserve_export_upload_custody.php",
+    "modules/files/Files/src/Application/AttachFile.php",
+    "modules/files/Files/src/Application/Downloads/DownloadAuthorization.php",
+    "modules/files/Files/src/Application/Downloads/ServeReceipt.php",
+    "modules/files/Files/src/Application/Uploads/AcceptBytes.php",
+    "modules/files/Files/src/Application/Uploads/CreateUpload.php",
+    "modules/files/Files/src/Infrastructure/Clients/HttpObjectPermission.php",
+    "modules/files/Files/src/Presentation/Internal/FilesHandlers.php",
+    "modules/files/Files/tests/Feature/UploadProtocolTest.php",
+    "modules/files/Files/tests/Fixtures/government-export.php",
+    "modules/government/Government/CONTEXT.md",
+    "modules/government/Government/database/migrations/2026_10_17_000000_durable_contingent_exports.php",
+    "modules/government/Government/src/Application/Ports/Files/StoreGeneratedFile.php",
+    "modules/government/Government/src/Application/Reporting/ContingentExportPublisher.php",
+    "modules/government/Government/src/Domain/Models/GovContingentExport.php",
+    "modules/government/Government/src/Domain/Reporting/Services/ContingentSnapshotExporter.php",
+    "modules/government/Government/src/Infrastructure/Clients/Files/HttpFilesStoreGeneratedFile.php",
+    "modules/government/Government/src/Presentation/Internal/VisibilityWireHandlers.php",
+    "modules/government/Government/tests/Feature/Reporting/ContingentExportFilesTest.php",
+    "modules/government/Government/tests/Feature/Reporting/ContingentExportRuntimeTest.php",
+    "modules/government/Government/tests/Fixtures/ExportSettings.php",
+    "modules/government/Government/tests/Fixtures/government-export-worker.php",
+    "modules/government/Government/tests/owner-boundaries.json",
+    "modules/identity/Identity/tests/Fixtures/government-export-actor.php"
+  ],
+  "checks_run": [
+    {
+      "cmd": "git diff --check",
+      "exit": 0,
+      "id": "V1"
+    },
+    {
+      "id": "V2",
+      "procedure": "Prove all applicable original-point acceptance criteria with actual commands, exits and evidence; coordinator verifies these before recording done.",
+      "verdict": "fail"
+    }
+  ],
+  "evidence": [
+    "storage/hybrid/f11/verification.json",
+    "storage/hybrid/f11/government-full.log",
+    "storage/hybrid/f11/files-full.log",
+    "storage/hybrid/f11/government-scoped-final.log",
+    "storage/hybrid/f11/pint-final.log",
+    "storage/hybrid/f11/contracts-final.json",
+    "storage/hybrid/f11/contracts-compat.json",
+    "storage/hybrid/f11/ledger-final.json",
+    "storage/hybrid/f11/isolation/government.json",
+    "storage/hybrid/f11/isolation/files.json",
+    "storage/hybrid/f11/owner-catalog.json",
+    "storage/hybrid/f11/owner-catalog-verification.json",
+    "storage/hybrid/f11/owner-catalog.log"
+  ],
+  "open_issues": [
+    {
+      "evidence": [
+        "modules/files/Files/src/FilesServiceProvider.php:89",
+        "modules/files/Files/src/Infrastructure/Scan/PendingByDefaultScanner.php:17",
+        "storage/hybrid/f11/government-scoped-final.log"
+      ],
+      "impact": "Original F11 cannot be recorded done; V2 fails despite passing implementation checks.",
+      "kind": "escalation",
+      "next": "Provide/configure an approved real AntivirusScanner provider, then repeat the real-owner export/download/revoke scenarios without the scanner fixture.",
+      "severity": "high",
+      "text": "Production Files binds PendingByDefaultScanner, which produces only pending/skipped. Actual external clean scanning remains unavailable."
+    },
+    {
+      "impact": "Fixture success does not prove production source/scanner availability or the separate F08 reviewer admission.",
+      "kind": "note",
+      "next": "Retain these limits when recording acceptance.",
+      "text": "Runtime proof uses real Government/Files/Identity apps, runtime LOGINs, storage and callbacks. Source/configuration, Identity session setup, revocation facts and clean scanning are explicitly named fixtures."
+    },
+    {
+      "impact": "Automatic recovery covers newly persisted intents; existing legacy pending custody remains unresolved.",
+      "kind": "note",
+      "next": "Reconcile any legacy pending records from original owner evidence.",
+      "text": "Legacy pending exports lack recoverable operation IDs and are not promoted to ready. Expired unwritten uploads fail closed rather than creating replacements."
+    },
+    {
+      "impact": "Evidence reuse and all initial red commands are documented in verification.json. Existing Government deferred files remain deferred.",
+      "kind": "difficulty",
+      "next": "Use the recorded closure proof for grouped review.",
+      "text": "Initial scoped failures exposed tenant SQL guard and fixture setup requirements; these were repaired without weakening assertions. Full Government evidence precedes only a capability-label correction and model documentation update; final scoped checks cover the corrected code. Subsequent catalog edits corrected source-line metadata only."
+    }
+  ],
+  "review_recommendation": {
+    "focus": [
+      "Government publisher lease fencing and immutable reconstruction",
+      "Government/Files callback purpose binding and receipt actor revalidation",
+      "Both custody migrations and phased StoreGeneratedFile interface"
+    ],
+    "reason_codes": [
+      "security_touched",
+      "schema_changed",
+      "public_api_changed"
+    ],
+    "recommended": true,
+    "suggested_model_class": "implementation"
+  },
+  "status": "blocked",
+  "summary": "Implemented separate pending-binding/download authorization, durable fenced export phases, stable operation IDs, immutable snapshot/content/file binding, restart reconciliation and rollback custody. Files now revalidates the receipt actor. Passed: php tools/bin/test government (111+3 tests); php tools/bin/test files (19); php tools/bin/test government ContingentExportRuntimeTest (7); php tools/bin/test files UploadProtocolTest (8); php tools/bin/test government 'ContingentExportRuntimeTest|ContingentExportFilesTest|ContingentProvenanceTest' (13). Static checks and owning schema install/reset/reinstall passed. Exact commands, exits, hashes and logs are retained in verification.json. Original F11 remains blocked on a real scanner provider."
+}

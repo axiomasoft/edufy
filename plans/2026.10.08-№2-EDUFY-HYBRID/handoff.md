@@ -1,3 +1,25 @@
+# SwissKnifeMan orch — F11 partial implementation saved; upload closure next
+
+Product `c2c89ee2a123a488f2db618f3250c5bf83726d20`; native `cnd-20261016T212421Z-18c37b` blocked/V2 fail.
+Receipt/stage-report orch/results/F11*.json. Original F11 OPEN due real production
+scanner missing (Q05); no clean fixture promoted to provider availability.
+Saved fenced durable export stages, stable IDs, pinned snapshot/content/file binding,
+pending attach vs ready download, canonical actor receipt revalidation, current
+revocation, bytes outside SQL and both owner rollback custody.
+Real Government/Files/Identity apps/runtime LOGINs/disk, named source/config/clean
+scanner fixtures. Gov111/1769+isolated3/33 (l91c68d6c53); Files19/159
+(l647146166c); final scoped13/203 (l68e6854917) after capability-label/docblock
+repair. Nine Gov deferred files NOT RUN. Owning install/reset/reinstall, contracts
+compat, ledger, isolation/CDA and Pint pass. Changed/mirror hashes verified.
+Next bounded F11 upload-recovery-closure: reproduce caller+operation namespace and
+post-create TTL probes; preserve accepted expiry fail-closed and original criteria.
+Pending-byte retry now reschedules existing pending version, source verified.
+No full/broad/group replay without trigger; no R01/group gate/push yet. Then F12
+and grouped R01; independent queue continues. Main foreign paths untouched,
+all native histories/evidence copied. F09 rejected WIP remains separate, OPEN.
+
+---
+
 # SwissKnifeMan orch — F09 source remainder blocked, rejected candidate preserved
 
 Native `cnd-20261016T210328Z-ac71a5` blocked/V2 fail; parent F09 OPEN.
