@@ -198,9 +198,9 @@
       "reason": "A2 owner schema and business operation unavailable pending B/C integration."
     },
     "ai.application.reconciliation.creditspendreport.execute": {
-      "available": false,
+      "available": true,
       "owner": "ai",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C4.2 native school-scoped report over bounded current Commerce facts; no money writes"
     },
     "ai.application.reconciliation.reconcilecreditbijection.backfillForScope": {
       "available": false,
@@ -328,9 +328,9 @@
       "reason": "Owner business protocols and integration acceptance pending."
     },
     "ai.console.creditspendreportcommand": {
-      "available": false,
+      "available": true,
       "owner": "ai",
-      "reason": "A2 console operation unavailable until owner schema and business protocol integration."
+      "reason": "C4.2 platform operator report requires explicit school/account; current Commerce owner read, no ledger mutation"
     },
     "ai.console.crossborderreportcommand": {
       "available": true,

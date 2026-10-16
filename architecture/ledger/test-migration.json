@@ -7895,24 +7895,18 @@
         "note": "A4.1: red in apps/ai (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.2; assertions kept"
       },
       {
-        "file": "modules/ai/AiCore/tests/Feature/Reconciliation/CreditSpendReportTest.php",
-        "kind": "test",
-        "result": {
-          "application": {
-            "passed": 0,
-            "failed": 0,
-            "errors": 1,
-            "skipped": 0
-          },
-          "integration": {
-            "passed": 0,
-            "failed": 0,
-            "errors": 1,
-            "skipped": 0
-          }
-        },
-        "status": "pending:C4.2",
-        "note": "A4.1: red in apps/ai (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.2; assertions kept"
+       "file": "modules/ai/AiCore/tests/Feature/Reconciliation/CreditSpendReportTest.php",
+       "kind": "test",
+       "result": {
+        "integration": {
+         "passed": 12,
+         "failed": 0,
+         "errors": 0,
+         "skipped": 0
+        }
+       },
+       "status": "moved",
+       "note": "C4.2: promoted via probe --apply; subsequent native attribution regressions actual 12 cases. Read-only Commerce pages, own task/reservation mapping and explicit school CLI; no auto-repair or live money claim."
       },
       {
         "file": "modules/ai/AiCore/tests/Feature/Registry/AgentRegistryTest.php",

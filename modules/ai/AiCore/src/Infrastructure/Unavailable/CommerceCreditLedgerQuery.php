@@ -7,14 +7,13 @@ namespace AiCore\Infrastructure\Unavailable;
 use AiCore\Application\Ports\Commerce\CreditLedgerQuery;
 use DateTimeInterface;
 use Edufy\Runtime\CapabilityUnavailable;
-use Illuminate\Support\Collection;
 
 /** A2.4: commerce capability is not available in the ai service until its C4.2 consumer wiring (pending:C4.2); every call throws before any SQL/IO. */
 final class CommerceCreditLedgerQuery implements CreditLedgerQuery
 {
-    public function entriesFor(string $accountId, ?DateTimeInterface $from = null, ?DateTimeInterface $to = null): Collection
+    public function entriesFor(string $accountId, ?DateTimeInterface $from = null, ?DateTimeInterface $to = null): iterable
     {
-        throw new CapabilityUnavailable('ai.commerce.credit_ledger_query.entriesFor', 'commerce', 'pending:C4.2');
+        throw new CapabilityUnavailable('ai.commerce.credit_ledger_query.entriesFor', 'commerce', 'wire_not_configured');
     }
 
     public function consumeEntryId(string $referenceType, string $referenceId): ?string

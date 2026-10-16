@@ -10,10 +10,11 @@ use DateTimeImmutable;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Console\Command;
+use Illuminate\Support\Str;
 
 final class CreditSpendReportCommand extends Command
 {
-    protected $signature = 'ai:credits:spend-report {accountId} {--from=} {--to=}';
+    protected $signature = 'ai:credits:spend-report {accountId} {--school=} {--from=} {--to=}';
 
     protected $description = 'Report where credits were spent for an account over a period.';
 
@@ -27,6 +28,12 @@ final class CreditSpendReportCommand extends Command
 
             return self::FAILURE;
         }
+        $school = $this->option('school');
+        if (! is_string($school) || ! Str::isUuid($school)) {
+            $this->error('Укажите --school с UUID школы: Commerce проверяет текущую связь школы и счёта.');
+
+            return self::FAILURE;
+        }
 
         $from = $this->option('from') !== null
             ? new DateTimeImmutable((string) $this->option('from'))
@@ -35,7 +42,7 @@ final class CreditSpendReportCommand extends Command
             ? new DateTimeImmutable((string) $this->option('to'))
             : now()->toDateTimeImmutable();
 
-        $result = $tenant->runFor(TenantKey::platform(),
+        $result = $tenant->runFor(new TenantKey('school', $school),
             operation: fn (): array => $report->execute(
                 accountId: (string) $this->argument('accountId'),
                 from: $from,

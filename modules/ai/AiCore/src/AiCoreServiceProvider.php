@@ -424,7 +424,17 @@ final class AiCoreServiceProvider extends ServiceProvider
         });
         $this->app->bind(ErasureReviewSource::class, PlatformErasureReviewSource::class);
         $this->app->bind(RetentionHoldFacts::class, PlatformRetentionHoldFacts::class);
-        $this->app->bind(CreditLedgerQuery::class, CommerceCreditLedgerQuery::class);
+        $this->app->bind(CreditLedgerQuery::class, function (Application $app): CreditLedgerQuery {
+            [$url, $secret] = $this->commerceWire();
+            if ($url === null || $secret === null) {
+                return new CommerceCreditLedgerQuery;
+            }
+
+            return new Infrastructure\Clients\Commerce\HttpCreditActivity(
+                new WireClient(new ContractCatalog($this->wireContractsDir()), new OwnerEndpoint('ai', 'commerce', $url, $secret, ! $app->environment('production'))),
+                $app->make(TenantContext::class),
+            );
+        });
         $this->app->bind(CreditLedger::class, CommerceCreditLedger::class);
         $this->app->bind(LifecycleSchoolDirectory::class, PlatformLifecycleSchoolDirectory::class);
         $this->app->bind(CreditGate::class, CommerceCreditGate::class);

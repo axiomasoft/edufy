@@ -84,3 +84,19 @@ remain explicitly unavailable until D2.1 under the owner decision of
 2026-10-15. Their current ledger links are blocked, not delivered APIs.
 The existing required local settings policy snapshot is separate and remains
 its current mechanism. These dispositions confer no production or business PASS.
+
+## Credit spend report (C4.2)
+
+`CreditLedgerQuery::entriesFor` uses configured Commerce wire pages with one
+frozen sequence frontier and a bounded read budget. Missing configuration and
+an unanswered or inconsistent later page fail the complete report. Other legacy
+repair selectors remain unavailable; this reader never repairs money.
+
+`CreditSpendReport` consumes at most 500 entries per native task lookup batch;
+page-local generator keys are normalized before chunking. It resolves legacy
+AI task references and current reservation references only inside the explicit
+school. Unmatched or differently typed references keep the existing unknown
+bucket; ambiguous native reservation attribution refuses instead of guessing.
+The operator command is `ai:credits:spend-report <accountId> --school=<UUID>`;
+Commerce checks the current school/account binding on every page. A global
+account report without a named school is unavailable through this boundary.

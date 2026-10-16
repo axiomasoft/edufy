@@ -747,6 +747,13 @@
           "port": "Analytics\\Application\\Ports\\Commerce\\CreditLedgerQuery",
           "method": "entriesFor",
           "unavailable_adapter": "Analytics\\Infrastructure\\Unavailable\\CommerceCreditLedgerQuery"
+        },
+        {
+          "consumer_service": "ai",
+          "consumer_module": "AiCore",
+          "port": "AiCore\\Application\\Ports\\Commerce\\CreditLedgerQuery",
+          "method": "entriesFor",
+          "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\CommerceCreditLedgerQuery"
         }
       ],
       "examples": {
