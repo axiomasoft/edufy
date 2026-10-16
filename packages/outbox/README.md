@@ -6,18 +6,22 @@ the event payload. OutboxWriter, transactional audit and the existing Files K2
 writer record it in the owner transaction. These columns do not grant business
 read/write authority or change the tenant SQL guard.
 
-The current 12-argument integration ABI represents a school UUID or explicit
-platform (`school_id = null`). Relay resolves that value from the committed
+The current 13-argument integration append declares platform explicitly; the
+5/12-argument APIs remain available. Relay resolves school/platform from the committed
 origin, independently of its worker context. A missing, invalid or unsupported
 origin is retained as a dead letter with `origin_scope_unavailable`; no origin is
 inferred from payload, actor or worker. Existing rows are not backfilled. Replay
 cannot bypass origin validation. Unpublished scoped rows prevent rolling back
 the additive scope columns.
 
-This fix does not reconstruct already published legacy events or introduce a
-new integration protocol for other scope types. Those outcomes require explicit
-origin evidence and the full typed E1 protocol; a legacy null is not proof of a
-platform origin. Local SQL-binding tests are technical boundary witnesses. The
+Already published ambiguous null-school events stay quarantined at
+`integration.lockdelivery`, before either current or N-1 receivers can see them.
+A duplicate cannot upgrade their provenance. Old nonnull-school publications
+remain usable. The original payload and publication remain retained.
+
+This fix does not reconstruct legacy origins or introduce an integration
+protocol for other scope types. Local SQL-binding tests are technical boundary witnesses. The
 clean-install gate additionally checks writer → real integration functions →
 fenced receiver under `ai_runtime`, with a fixture handler, actual inbox and
-school/platform context. Neither check establishes business notification delivery.
+school/platform context, actual legacy quarantines, duplicate provenance and
+5/12-argument compatibility. Neither check establishes business notification delivery.

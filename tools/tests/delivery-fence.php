@@ -138,7 +138,7 @@ $publish = static function (PDO $connection, string $event, array $recipients, s
     $literal = '{'.implode(',', array_map(static fn (string $key): string => '"'.$key.'"', $recipients)).'}';
     $bind($connection, Relay::APPEND_SQL, [
         'journal', $event, $name, $version, $literal, $payload, $aggregate, $revision,
-        '2026-10-10T00:00:00Z', 'system', null, null,
+        '2026-10-10T00:00:00Z', 'system', null, null, true,
     ]);
 };
 $ready = static function (PDO $admin, string $event, string $key): void {

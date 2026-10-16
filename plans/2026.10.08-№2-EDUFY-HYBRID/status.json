@@ -342,25 +342,44 @@
     "migration_scope": {
       "decision": "Полностью перейти на новую архитектуру, а не дорабатывать отсутствующие продукты. Владелец подтвердил: SocKit пока нет; реального LLM provider/sandbox тоже нет. Их создание не входит в эту программу; сохранять явный unavailable/skeleton, не выдавать doubles за live acceptance. Волна C до C6.2 и подготовка review остаются текущей задачей.",
       "source": "Owner replies in continuation session 2026-10-16"
+    },
+    "fullgate_worktree_config": {
+      "decision": "/workspace belonged to the Grok bot environment; adapt the detached full-gate worktree location through configuration for this host. No privileged /workspace creation is required. Keep a separate detached worktree, copied .private, live-run checks and completed-result inspection.",
+      "source": "Owner continuation reply 2026-10-16"
+    },
+    "legacy_credit_recovery": {
+      "decision": "New durable reserve/capture/release recovery; legacy discrepancies are audit plus operator only. Do not auto-consume/adjust legacy no-intent tasks.",
+      "source": "Owner selected recommended recovery option 2026-10-16"
+    },
+    "mirror_later": {
+      "decision": "Owner will create a mirror later. External exact-head mirror CI remains unverified; do not claim green CI or acceptance. Continue independent wave C implementation.",
+      "source": "Owner continuation reply 2026-10-16"
+    },
+    "owner_ai_principal": {
+      "decision": "Leave the principal/deferred propagation question open; owner will consider it. No protocol selected and no authorization shortcut.",
+      "source": "Owner continuation reply 2026-10-16"
     }
   },
   "external_blockers": {
     "fullgate_workspace": {
       "path": "/workspace/fullgate",
-      "missing_input": "writable /workspace parent for uid/gid1000",
-      "evidence": "/workspace absent, native creation denied; sudo -n requires password; container preparation rejected by security.safe-dirs (literal Docker removal flag). Owner asked to create parent; no retry/bypass."
+      "missing_input": "none; implement configurable host-local detached worktree location",
+      "evidence": "/workspace absent, native creation denied; sudo -n requires password; container preparation rejected by security.safe-dirs (literal Docker removal flag). Owner asked to create parent; no retry/bypass.",
+      "status": "owner_authorized_config_adaptation",
+      "owner_reply": "/workspace was the Grok bot environment; adapt through config"
     },
     "mirror_actions": {
       "run": "https://github.com/edufier/edufy/actions/runs/38812964958",
       "head": "f76b884e1f3238b3a2b3d83d8cbb715ae5234abd",
       "jobs_started": 0,
       "annotation": "The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the Billing & plans section in your settings",
-      "missing_input": "Account owner resolves billing/spending limit; then a green mirror ci-gate on final review head. No workflow weakening or blind rerun."
+      "missing_input": "Owner will create a mirror later; external exact-head ci-gate remains unverified.",
+      "status": "awaiting_owner_future_mirror"
     }
   },
   "open_architecture_questions": {
     "C4.2_owner_ai_principal": {
-      "status": "awaiting_owner_decision",
+      "status": "deferred_by_owner",
       "record": "grok/wave-C-proposals.md#c42--user-principal-across-an-existing-owner-to-ai-command-open-2026-10-16",
       "observed": "Identity exchange requires Identity LoginSession; no owner-to-owner actor exchange or deferred propagation exists.",
       "forbidden_shortcuts": [
@@ -368,7 +387,8 @@
         "trust payload actor_id",
         "validate wrong owner audience"
       ],
-      "independent_work": "native C4.2 migration continues; no API or forward disposition claimed"
+      "independent_work": "native C4.2 migration continues; no API or forward disposition claimed",
+      "owner_reply": "Оставь вопрос открытым, подумаю"
     }
   }
 }

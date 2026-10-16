@@ -12,6 +12,7 @@ use Edufy\Outbox\OutboxWriter;
 use Edufy\Outbox\Relay;
 use Edufy\Testing\TestResourceGuard;
 use Illuminate\Contracts\Console\Kernel;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -116,4 +117,36 @@ foreach (array_keys($expected) as $id) {
 if ($relay->consumeLocal('aicore.scope_fixture') !== 0) {
     throw new RuntimeException('Completed delivery repeated its effect.');
 }
-echo "carrier-scope: PASS school/platform origin, payload, worker restoration, inbox and duplicate delivery (2 real deliveries)\n";
+$legacy = (string) Str::uuid7();
+$oldAppend = 'SELECT integration.appendevt(?::text, ?::uuid, ?::text, 1, ARRAY[?]::text[], ?::jsonb, NULL, NULL, now(), ?::text, NULL, ?::uuid) AS created';
+$legacyBindings = ['aicore', $legacy, 'aicore.scope_fixture_legacy', 'aicore.scope_fixture', '{}', 'system', null];
+DB::selectOne($oldAppend, $legacyBindings);
+// A duplicate under a new API must not silently upgrade the provenance of an already published legacy row.
+$duplicate = DB::selectOne(Relay::APPEND_SQL, ['aicore', $legacy, 'aicore.scope_fixture_legacy', 1, '{"aicore.scope_fixture"}', '{}', null, null, now(), 'system', null, null, true]);
+if ($duplicate?->created !== false) {
+    throw new RuntimeException('Legacy duplicate unexpectedly replaced a publication.');
+}
+$oldFive = (string) Str::uuid7();
+DB::selectOne('SELECT integration.appendevt(?::text, ?::uuid, ?::text, 1, ARRAY[?]::text[])', ['aicore', $oldFive, 'aicore.scope_fixture_legacy', 'aicore.scope_fixture']);
+if ($relay->consumeLocal('aicore.scope_fixture') !== 2 || count($registry->observed) !== 2
+    || DB::table('carrier_inbox')->whereIn('event_id', [$legacy, $oldFive])->exists()) {
+    throw new RuntimeException('Unproven legacy platform origin reached a handler/inbox.');
+}
+// The old 12-argument school form remains usable: a nonnull school is unambiguous.
+$legacySchool = (string) Str::uuid7();
+$legacyBindings[1] = $legacySchool;
+$legacyBindings[2] = 'aicore.scope_fixture_school';
+$legacyBindings[6] = $school;
+DB::selectOne($oldAppend, $legacyBindings);
+if ($relay->consumeLocal('aicore.scope_fixture') !== 1 || ($registry->observed[$legacySchool] ?? null) !== ['school', $school, $school, []]) {
+    throw new RuntimeException('Compatible legacy school publication lost its scope.');
+}
+try {
+    DB::selectOne(Relay::APPEND_SQL, ['aicore', (string) Str::uuid7(), 'aicore.scope_fixture', 1, '{}', '{}', null, null, now(), 'system', null, $school, true]);
+    throw new RuntimeException('Inconsistent school/platform declaration was accepted.');
+} catch (QueryException $error) {
+    if (($error->errorInfo[0] ?? null) !== '22023') {
+        throw $error;
+    }
+}
+echo "carrier-scope: PASS 3 real deliveries, school/platform origin, payload, worker restoration, inbox, duplicates, 5/12-arg legacy quarantine, school compatibility and invalid scope rejection\n";

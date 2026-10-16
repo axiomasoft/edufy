@@ -36,7 +36,7 @@ function observedPublicationScope(TenantKey $origin): ?string
     $captured = [];
     $connection->beforeExecuting(function (string $sql, array $bindings) use (&$captured, $eventId): void {
         if ($sql === Relay::APPEND_SQL && ($bindings[1] ?? null) === $eventId) {
-            $captured[] = $bindings[11];
+            $captured[] = [$bindings[11], $bindings[12] ?? null];
             throw new RuntimeException('scope-boundary-captured');
         }
     });
@@ -50,8 +50,9 @@ function observedPublicationScope(TenantKey $origin): ?string
         $property->setValue($connection, $previous);
     }
     expect($fault?->getMessage())->toBe('scope-boundary-captured')->and($captured)->toHaveCount(1);
+    expect($captured[0][1])->toBe($origin->isPlatform());
 
-    return $captured[0];
+    return $captured[0][0];
 }
 
 it('preserves the committed school scope through the shared writer and relay boundary', function (): void {

@@ -88,6 +88,7 @@ for s in ${DB_ROLLBACK_SERVICES:-$services}; do
 done
 
 as_runtime ai php tools/tests/carrier-scope.php > "$out/carrier-scope.log" 2>&1; ok $? "C11 real shared writer/relay/receiver preserve school and explicit platform scope"
+psql_admin "DO \$scope\$ BEGIN IF (SELECT count(*) FROM integration.publications p JOIN integration.deliveries d ON d.event_id = p.event_id AND d.producer = p.producer WHERE p.name = 'aicore.scope_fixture_legacy' AND d.consumer_key = 'aicore.scope_fixture' AND NOT p.explicit_platform AND d.state = 'dead' AND d.disposition = 'quarantined' AND d.last_error = 'origin_scope_unavailable') <> 2 THEN RAISE EXCEPTION 'Expected two retained legacy origin quarantines'; END IF; END \$scope\$" > "$out/carrier-scope-quarantine.log" 2>&1; ok $? "C12 legacy ambiguous origins retained without ACK or provenance upgrade"
 
 echo "db-clean-install: $pass passed, $fail failed ($EDUFY_DB_DATABASE)"
 [ "$fail" = 0 ]

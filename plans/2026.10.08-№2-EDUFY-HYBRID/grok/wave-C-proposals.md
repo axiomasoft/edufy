@@ -231,3 +231,10 @@ Native AI migration work continues independently. These user-principal HTTP path
 remain draft/unavailable until the decision; this is not a forward disposition
 or a delivered API. README §2 requires recording architecture choices outside its
 fixed list and continuing independent work, rather than inventing a protocol.
+
+## Owner continuation decisions — 2026-10-16
+
+- Full gate: `/workspace` was specific to the Grok bot. Owner authorizes a configurable host-local detached worktree; no privileged directory creation. Preserve copied `.private`, no live-worktree removal, serial checks and completed-result inspection. Config implementation follows the current transport unit.
+- Mirror: owner will create it later. Exact-head external CI stays unverified; this is not independent review acceptance.
+- Legacy credits: owner selected durable reserve/capture/release recovery; old no-intent discrepancies get audit and operator disposition only. No direct AI consume/adjustment repair. Implementation remains pending.
+- Owner-to-AI user/deferred principal: owner explicitly leaves the question open. No delegation protocol or authorization shortcut is chosen. Continue independent wave C work.

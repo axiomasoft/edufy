@@ -30,8 +30,8 @@ class Relay
 {
     public const CLAIM_TIMEOUT_SECONDS = 300;
 
-    /** 12-arg append. The 5-arg overload stays for rows that have no envelope fields. */
-    public const APPEND_SQL = 'SELECT integration.appendevt(?::text, ?::uuid, ?::text, ?::int, ?::text[], ?::jsonb, ?::text, ?::bigint, ?::timestamptz, ?::text, ?::uuid, ?::uuid) AS created';
+    /** Explicit platform evidence in arg13; existing 5/12-argument producer APIs remain available. */
+    public const APPEND_SQL = 'SELECT integration.appendevt(?::text, ?::uuid, ?::text, ?::int, ?::text[], ?::jsonb, ?::text, ?::bigint, ?::timestamptz, ?::text, ?::uuid, ?::uuid, ?::boolean) AS created';
 
     public function __construct(
         private readonly TenantContext $tenant,
@@ -171,6 +171,7 @@ class Relay
                 explode('.', (string) $row->name, 2)[0], $row->id, $row->name, (int) $row->schema_version, $literal,
                 $payload === '' ? '{}' : $payload, $field($row, 'aggregate_id'), $field($row, 'aggregate_revision'),
                 $field($row, 'occurred_at'), $field($row, 'actor_type'), $field($row, 'actor_id'), $field($row, 'school_id'),
+                $row->school_id === null,
             ]);
         } catch (QueryException $error) {
             // Module-test databases are not provisioned and have no integration.appendevt. 42501 is a real denial.

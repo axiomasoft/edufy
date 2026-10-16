@@ -84,7 +84,7 @@ $create = function () use ($pdo, $key): array {
     $id = (string) Str::uuid7();
     $local = (string) Str::uuid7();
     $pdo->prepare("INSERT INTO domain_event_outbox(id,name,schema_version,owner_module,actor_type,payload,occurred_at,status,attempts,next_attempt_at,created_at,updated_at,claimed_at,claimed_by) VALUES(?::uuid,'platform.fix_fence',1,'platform','system','{}',now(),'delivering',0,now(),now(),now(),now()-interval '1000 seconds',?::uuid)")->execute([$id, $local]);
-    $pdo->prepare("SELECT integration.appendevt('platform',?::uuid,'platform.fix_fence',1,ARRAY[?]::text[],'{}'::jsonb,NULL,NULL,now(),'system',NULL,NULL)")->execute([$id, $key]);
+    $pdo->prepare("SELECT integration.appendevt('platform',?::uuid,'platform.fix_fence',1,ARRAY[?]::text[],'{}'::jsonb,NULL,NULL,now(),'system',NULL,NULL,true)")->execute([$id, $key]);
 
     return [$id, $local];
 };

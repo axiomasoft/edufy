@@ -280,6 +280,7 @@ CREATE TABLE IF NOT EXISTS integration.cursors (
 ALTER TABLE integration.publications ADD COLUMN IF NOT EXISTS payload jsonb NOT NULL DEFAULT '{}'::jsonb;
 ALTER TABLE integration.publications ADD COLUMN IF NOT EXISTS aggregate_id text;
 ALTER TABLE integration.publications ADD COLUMN IF NOT EXISTS aggregate_revision bigint;
+ALTER TABLE integration.publications ADD COLUMN IF NOT EXISTS explicit_platform boolean NOT NULL DEFAULT false;
 ALTER TABLE integration.publications ADD COLUMN IF NOT EXISTS occurred_at timestamptz;
 ALTER TABLE integration.publications ADD COLUMN IF NOT EXISTS actor_type text;
 ALTER TABLE integration.publications ADD COLUMN IF NOT EXISTS actor_id uuid;
@@ -352,6 +353,26 @@ BEGIN
     RETURN integration.appendevt(p_producer, p_event_id, p_name, p_version, p_recipients, NULL, NULL, NULL, NULL, NULL, NULL, NULL);
 END;
 $body$;
+CREATE OR REPLACE FUNCTION integration.appendevt(
+    p_producer text, p_event_id uuid, p_name text, p_version integer, p_recipients text[],
+    p_payload jsonb, p_aggregate_id text, p_revision bigint, p_occurred_at timestamptz,
+    p_actor_type text, p_actor_id uuid, p_school_id uuid, p_explicit_platform boolean
+) RETURNS boolean
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = integration, pg_temp AS $body$
+DECLARE created boolean;
+BEGIN
+    IF p_explicit_platform IS NULL OR (p_school_id IS NULL) IS DISTINCT FROM p_explicit_platform THEN
+        RAISE EXCEPTION 'inconsistent explicit origin' USING ERRCODE = '22023';
+    END IF;
+    created := integration.appendevt(p_producer, p_event_id, p_name, p_version, p_recipients,
+        p_payload, p_aggregate_id, p_revision, p_occurred_at, p_actor_type, p_actor_id, p_school_id);
+    IF created THEN
+        UPDATE integration.publications SET explicit_platform = p_explicit_platform
+        WHERE producer = p_producer AND event_id = p_event_id;
+    END IF;
+    RETURN created;
+END;
+$body$;
 DROP FUNCTION IF EXISTS integration.claimdelivery(text);
 CREATE FUNCTION integration.claimdelivery(p_key text)
 RETURNS TABLE (event_id uuid, producer text, lease_token uuid)
@@ -412,6 +433,14 @@ BEGIN
     END IF;
     SELECT * INTO v_publication FROM integration.publications p
     WHERE p.event_id = v_delivery.event_id AND p.producer = v_delivery.producer;
+    -- Enforce origin evidence here so N-1 receivers cannot reinterpret an old lost school as platform either.
+    IF v_publication.school_id IS NULL AND NOT v_publication.explicit_platform THEN
+        UPDATE integration.deliveries
+        SET state = 'dead', disposition = 'quarantined', last_error = 'origin_scope_unavailable',
+            lease_token = NULL, lease_expires_at = NULL
+        WHERE integration.deliveries.event_id = p_event_id AND consumer_key = p_key;
+        RETURN;
+    END IF;
     SELECT c.revision INTO v_cursor FROM integration.cursors c
     WHERE c.consumer_key = p_key AND c.aggregate_id IS NOT DISTINCT FROM v_publication.aggregate_id
       AND v_publication.aggregate_id IS NOT NULL;
@@ -628,6 +657,7 @@ SQL);
         'regconsumer(text)',
         'appendevt(text, uuid, text, integer, text[])',
         'appendevt(text, uuid, text, integer, text[], jsonb, text, bigint, timestamp with time zone, text, uuid, uuid)',
+        'appendevt(text, uuid, text, integer, text[], jsonb, text, bigint, timestamp with time zone, text, uuid, uuid, boolean)',
         'claimdelivery(text)',
         'lockdelivery(uuid, text, uuid)',
         'ackdelivery(uuid, text)',
