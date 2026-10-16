@@ -39,5 +39,9 @@ generation pipelines and publication jobs.
 
 ## Тесты
 
-Run `TEST_RUN_ID=<id> make test-module MODULE=ContentStudio`; its manifest explicitly
-owns the ContentEngine and KnowledgeBase cross-cutting invariant directories.
+Run `php tools/bin/test content [filter]` from the host; the wrapper synchronizes
+path packages and uses a run-owned disposable database.
+
+`LibrarySegmentSelectionTest` verifies the existing owner query on published input
+rows, with deterministic module sequence. Publication, entitlement and provider
+acceptance remain separate C4.3 work.

@@ -782,9 +782,9 @@
       "reason": "A2 owner integration pending; B/C business protocols are unavailable."
     },
     "content.application.content.library.resolvelibrarysegment.resolveForTopic": {
-      "available": false,
+      "available": true,
       "owner": "content",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C4.2 U7b native Content selection prerequisite; existing owning read query, no foreign records or publication claim"
     },
     "content.application.knowledge.ispretrainingsatisfied.isSatisfied": {
       "available": false,

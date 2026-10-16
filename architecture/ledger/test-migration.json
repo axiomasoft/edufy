@@ -16927,6 +16927,21 @@
             }
           }
         }
+      },
+      {
+        "file": "modules/content/ContentStudio/tests/Feature/Library/LibrarySegmentSelectionTest.php",
+        "kind": "test",
+        "service": "content",
+        "status": "moved",
+        "note": "C4.2 U7b prerequisite: native owner selection formerly asserted in AI MediaLadder; published rows are input facts, publication remains C4.3",
+        "result": {
+          "integration": {
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       }
     ]
   }

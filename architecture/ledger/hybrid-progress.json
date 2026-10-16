@@ -99719,6 +99719,13 @@
    "path": "modules/ai/AiCore/tests/Feature/Interactive/ConsentCeilingTest.php",
    "actual_cases": 6,
    "note": "Foreign Content/Identity ORM replaced by existing typed owner facts; InteractiveWorld stores one owner-selected LibrarySegment, no publication/ordering algorithm. Revocation explicitly records committed consumer intent and applies worker after current owner fact change; initial Hybrid mode asserted before degradation. Shared existing event fixture extracted, its six original cases retained. Current-schema column audit requires nonempty discovery and PHP regex instead of whereRaw; no live transport/provider acceptance."
+  },
+  "U7b_content_selection": {
+   "disposition": "local",
+   "path": "modules/content/ContentStudio/src/Application/Content/Library/ResolveLibrarySegment.php",
+   "test": "modules/content/ContentStudio/tests/Feature/Library/LibrarySegmentSelectionTest.php",
+   "actual_cases": 1,
+   "note": "Existing native Content query preserves deterministic module-sequence selection on owning records. No publication/wire/provider claim; AI producer assertion relocation follows independently."
   }
  }
 }
