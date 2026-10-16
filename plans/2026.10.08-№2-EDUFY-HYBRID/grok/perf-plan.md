@@ -162,3 +162,5 @@ supported), restart dockerd, hello-world, rebuild edufy/base + edufy/tools:local
 - C4.2 U7b schemas: 5c6a370d, gate g0335271422189 PASS; One native-schema root cause across two owning services; bounded probes isolate promotions and preserve all other pending rows. Existing owner doubles supply consent/erasure facts; no foreign seeders or ORM.
 
 - C4.2 TOOLS probe actual counts: da5f6570, gate g0340361452345 PASS; Reuse the JUnit file facts already parsed by tools/bin/test; local wrapper writes canonical summaries. Probe stops rather than estimating dataset discovery from source or display headers.
+
+- C4.2 TOOLS probe final section: 9d0d8561, gate g0349271489990 PASS; Serialize only balanced requested JSON values instead of inferring the final section end from newlines. Exact whole-document equality protects every untouched field; regression includes escaped quotes/brackets and actual ledger shape.
