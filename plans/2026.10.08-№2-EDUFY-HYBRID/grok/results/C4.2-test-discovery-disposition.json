@@ -34,5 +34,7 @@
   },
   "pending_C4_2": 24,
   "closing_full_gate": "not_run",
-  "disposition": "Canonical discovery now reports historical exclusions separately and counts no execution/PASS for them; native replacement proof remains required by migration unit. Pending/blocked stay deferred."
+  "disposition": "Canonical discovery now reports historical exclusions separately and counts no execution/PASS for them; native replacement proof remains required by migration unit. Pending/blocked stay deferred.",
+  "implementation": "862e3cc07d0c61acb4e68d6efe5e6998453bb527",
+  "mirror_remote_verified": true
 }

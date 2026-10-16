@@ -19,6 +19,8 @@ Pending:C4.2=**24: ai13 + root5 + commerce5 + school1**. Другие пункт
 по latest per-file ledger, не по старым сводкам. Каждый unit result — grok/results/.
 Все законченные implementation push/remote SHA проверены; records следуют за ними.
 
+Historical test discovery fixed 862e3cc0; gate g0921422774423 PASS, Commerce8passed/1no-tests, Billing130/130, Marketplace80/80, historical Inv78 excluded with no PASS credit. Native AI replacement5/5 preserved. Receipt-schema work remains in own scoped stash; initial all15 gate g0914312733059 failed at this discovery defect and is not PASS.
+
 ## Следующая работа
 
 1. Owner **одобрил** native inbox + E1 crisis receipt (2026-10-16), см.

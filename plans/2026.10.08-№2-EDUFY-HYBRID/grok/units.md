@@ -312,3 +312,5 @@ TOOLS historical test discovery: receipt-schema all-service gate g0914312733059 
 83. Migration disposition must drive execution discovery: replaced_by and obsolete sources remain historical and contribute zero executed/pass counts, separately from pending deferrals. Verify the canonical owner summary exclusion and actual replacement runner facts; green ledger validation alone does not prove source selection.
 
 Historical discovery gate g0921422774423 PASS: Commerce9suites/8passed/1no-tests/0failed; Billing130/130 and Marketplace80/80 in both contours. DB skipped. Pending24 unchanged.
+
+Historical discovery implementation 862e3cc07d0c61acb4e68d6efe5e6998453bb527; mirror SHA verified.
