@@ -222,7 +222,7 @@ final class DailyGenerationTest extends ServiceTestCase
         $old = $this->worker('stale', ['pause' => 'facts:'.$b.':2026-10-10']);
         $this->paused('stale', $old);
         $this->expireLease();
-        $next = $this->worker('takeover', ['pause' => 'directory', 'staff' => 9]);
+        $next = $this->worker('takeover', ['pause' => 'facts:'.$b.':2026-10-10', 'staff' => 9]);
         $this->paused('takeover', $next);
         $before = $this->generation()->getAttributes();
         touch($this->barrier.'/stale.release');
@@ -268,10 +268,10 @@ final class DailyGenerationTest extends ServiceTestCase
     public function test_stale_finalize_is_rejected_while_successor_is_building(): void
     {
         $this->world();
-        $old = $this->worker('old-finalize', ['schools' => [], 'pause' => 'directory']);
+        $old = $this->worker('old-finalize', ['schools' => [], 'pause' => 'finalize']);
         $this->paused('old-finalize', $old);
         $this->expireLease();
-        $next = $this->worker('new-finalize', ['schools' => [], 'pause' => 'directory']);
+        $next = $this->worker('new-finalize', ['schools' => [], 'pause' => 'finalize']);
         $this->paused('new-finalize', $next);
         $before = $this->generation()->getAttributes();
         touch($this->barrier.'/old-finalize.release');
@@ -280,6 +280,8 @@ final class DailyGenerationTest extends ServiceTestCase
         touch($this->barrier.'/new-finalize.release');
         $this->assertSame(0, $this->workerResult($next)['count']);
         $this->assertSame('complete', $this->generation()->status);
+        $this->assertSame([], $this->generation()->school_ids_snapshot, 'an explicit empty snapshot differs from unprepared null');
+        $this->assertStringNotContainsString('directory', (string) file_get_contents($this->barrier.'/new-finalize.events'));
     }
 
     public function test_expired_worker_cannot_renew_or_write_even_before_takeover(): void
@@ -367,6 +369,174 @@ final class DailyGenerationTest extends ServiceTestCase
         }
         $this->assertTrue(Schema::hasColumn('gov_projection_generations', 'lease_token'));
         $this->assertNotNull($this->generation()->lease_token);
+    }
+
+    public function test_membership_changes_before_first_checkpoint_do_not_change_the_prepared_snapshot(): void
+    {
+        [$a, $b, $ministry] = $this->world();
+        $c = $this->additionalSchool($ministry);
+        $old = $this->worker('before-checkpoint', ['pause' => 'facts:'.$a.':2026-10-10']);
+        $this->paused('before-checkpoint', $old);
+        $this->assertNull($this->generation()->checkpoint);
+        $this->assertSame([$a, $b], $this->generation()->school_ids_snapshot);
+        $this->assertGenerationUnlocked();
+        $old->signal(9);
+        $old->wait();
+        $this->expireLease();
+        $this->assertSame(2, $this->workerResult($this->worker('changed-before', ['schools' => [$b, $c]]))['count']);
+        $this->assertSame([$a, $b], $this->generation()->school_ids_snapshot);
+        $this->assertSame(1, $this->schoolRows($a), 'removed school stays in this generation');
+        $this->assertSame(0, $this->schoolRows($c), 'new school belongs to a later generation');
+        $this->assertStringNotContainsString('directory', (string) file_get_contents($this->barrier.'/changed-before.events'));
+    }
+
+    public function test_membership_changes_after_checkpoint_do_not_drop_remaining_schools_or_add_new_ones(): void
+    {
+        [$a, $b, $ministry] = $this->world();
+        $c = $this->additionalSchool($ministry);
+        $old = $this->worker('after-checkpoint', ['pause' => 'facts:'.$b.':2026-10-10']);
+        $this->paused('after-checkpoint', $old);
+        $this->assertSame(['last_school' => $a], $this->generation()->checkpoint);
+        $old->signal(9);
+        $old->wait();
+        $this->expireLease();
+        $this->assertSame(1, $this->workerResult($this->worker('changed-after', ['schools' => [$c]]))['count']);
+        $this->assertSame([$a, $b], $this->generation()->school_ids_snapshot);
+        $this->assertSame(1, $this->schoolRows($b));
+        $this->assertSame(0, $this->schoolRows($c));
+        $events = (string) file_get_contents($this->barrier.'/changed-after.events');
+        $this->assertStringNotContainsString('directory', $events);
+        $this->assertStringNotContainsString('facts:'.$a, $events);
+    }
+
+    public function test_kill_during_lazy_snapshot_preparation_publishes_no_partial_membership(): void
+    {
+        [$a, $b, $ministry] = $this->world();
+        $c = $this->additionalSchool($ministry);
+        $old = $this->worker('preparing', ['pause' => 'directory:partial']);
+        $this->paused('preparing', $old);
+        $this->assertNull($this->generation()->school_ids_snapshot);
+        $this->assertNull($this->generation()->checkpoint);
+        $this->assertSame(0, $this->schoolRows($a));
+        $this->assertGenerationUnlocked();
+        $old->signal(9);
+        $old->wait();
+        $this->expireLease();
+        $this->assertSame(2, $this->workerResult($this->worker('prepared-next', ['schools' => [$c, $b]]))['count']);
+        $this->assertSame([$b, $c], $this->generation()->school_ids_snapshot);
+        $this->assertSame(0, $this->schoolRows($a));
+    }
+
+    public function test_stale_snapshot_writer_cannot_overwrite_a_successors_snapshot(): void
+    {
+        [$a, $b] = $this->world();
+        $old = $this->worker('stale-snapshot', ['schools' => [$a], 'pause' => 'directory:partial']);
+        $this->paused('stale-snapshot', $old);
+        $this->expireLease();
+        $next = $this->worker('new-snapshot', ['schools' => [$b], 'pause' => 'facts:'.$b.':2026-10-10']);
+        $this->paused('new-snapshot', $next);
+        $before = $this->generation()->getAttributes();
+        $this->assertSame([$b], $this->generation()->school_ids_snapshot);
+        touch($this->barrier.'/stale-snapshot.release');
+        $this->assertTrue($this->workerResult($old)['lost']);
+        $this->assertSame($before, $this->generation()->getAttributes());
+        $this->assertSame(0, $this->schoolRows($a));
+        touch($this->barrier.'/new-snapshot.release');
+        $this->assertSame(1, $this->workerResult($next)['count']);
+    }
+
+    public function test_lazy_directory_outage_keeps_snapshot_null_and_resume_can_prepare_it(): void
+    {
+        [$a, $b] = $this->world();
+        $directory = $this->createMock(LifecycleSchoolDirectory::class);
+        $directory->method('schoolIds')->willReturnCallback(function () use ($a): iterable {
+            $this->assertSame(0, DB::transactionLevel());
+            yield $a;
+            throw new CapabilityUnavailable('platform.lifecycle_school_directory.school_ids', 'platform', 'directory outage');
+        });
+        $this->app->instance(LifecycleSchoolDirectory::class, $directory);
+        try {
+            $this->job()->run(new DateTimeImmutable('2026-10-12'));
+            $this->fail('Partial enumeration must not succeed.');
+        } catch (CapabilityUnavailable) {
+        }
+        $this->assertNull($this->generation()->school_ids_snapshot);
+        $this->assertNull($this->generation()->checkpoint);
+        $this->assertSame(0, $this->schoolRows($a));
+        $this->assertSame(1, $this->workerResult($this->worker('directory-recovered', ['schools' => [$b]]))['count']);
+        $this->assertSame([$b], $this->generation()->school_ids_snapshot);
+    }
+
+    public function test_stale_snapshot_writer_cannot_change_a_completed_generation(): void
+    {
+        [$a, $b] = $this->world();
+        $old = $this->worker('completed-snapshot-old', ['schools' => [$a], 'pause' => 'directory:partial']);
+        $this->paused('completed-snapshot-old', $old);
+        $this->expireLease();
+        $this->assertSame(1, $this->workerResult($this->worker('completed-snapshot-new', ['schools' => [$b]]))['count']);
+        $before = $this->generation()->getAttributes();
+        touch($this->barrier.'/completed-snapshot-old.release');
+        $this->assertTrue($this->workerResult($old)['lost']);
+        $this->assertSame($before, $this->generation()->getAttributes());
+        $this->assertSame(['complete', [$b]], [$this->generation()->status, $this->generation()->school_ids_snapshot]);
+        $this->assertSame(0, $this->schoolRows($a));
+    }
+
+    public function test_legacy_checkpoint_without_snapshot_requires_owner_resolution(): void
+    {
+        [$a] = $this->world();
+        $legacy = $this->platform(fn () => GovProjectionGeneration::query()->create([
+            'kind' => RebuildMinistryStatsDailyJob::KIND, 'status' => 'building', 'window_from' => '2026-10-10',
+            'window_to' => '2026-10-10', 'high_water_mark' => now('UTC'), 'checkpoint' => ['last_school' => $a],
+        ]));
+        $directory = $this->createMock(LifecycleSchoolDirectory::class);
+        $directory->expects($this->never())->method('schoolIds');
+        $this->app->instance(LifecycleSchoolDirectory::class, $directory);
+        try {
+            $this->job()->run(new DateTimeImmutable('2026-10-12'));
+            $this->fail('Historical membership cannot be invented.');
+        } catch (\LogicException $e) {
+            $this->assertStringContainsString('original membership requires owner resolution', $e->getMessage());
+        }
+        $legacy->refresh();
+        $this->assertSame(['building', ['last_school' => $a], null], [$legacy->status, $legacy->checkpoint, $legacy->school_ids_snapshot]);
+    }
+
+    public function test_unused_snapshot_schema_rolls_back_and_reapplies(): void
+    {
+        $this->world();
+        $migration = require dirname(__DIR__, 3).'/database/migrations/2026_10_16_220000_snapshot_daily_generation_schools.php';
+        OwnerRuntimeFixture::restore();
+        DB::transaction(fn () => $migration->down());
+        $this->assertFalse(Schema::hasColumn('gov_projection_generations', 'school_ids_snapshot'));
+        DB::transaction(fn () => $migration->up());
+        $this->assertTrue(Schema::hasColumn('gov_projection_generations', 'school_ids_snapshot'));
+    }
+
+    public function test_used_snapshot_retains_custody_on_rollback(): void
+    {
+        $this->world();
+        $this->job()->run(new DateTimeImmutable('2026-10-12'));
+        $snapshot = $this->generation()->school_ids_snapshot;
+        $migration = require dirname(__DIR__, 3).'/database/migrations/2026_10_16_220000_snapshot_daily_generation_schools.php';
+        OwnerRuntimeFixture::restore();
+        try {
+            DB::transaction(fn () => $migration->down());
+            $this->fail('Used snapshot must survive rollback.');
+        } catch (\LogicException $e) {
+            $this->assertStringContainsString('Retain generation custody', $e->getMessage());
+        }
+        $this->assertSame($snapshot, $this->generation()->school_ids_snapshot);
+    }
+
+    private function additionalSchool(string $ministry): string
+    {
+        $school = (string) Str::uuid7();
+        $actor = json_decode((string) getenv('EDUFY_TEST_CANONICAL_ACCOUNTS'), true, flags: JSON_THROW_ON_ERROR)[0];
+        app(TenantContext::class)->runFor(new TenantKey('school', $school), fn () => app(ChangeSchoolJurisdiction::class)
+            ->execute(schoolId: $school, newMinistryId: $ministry, actorId: $actor, effectiveFrom: '2026-01-01'));
+
+        return $school;
     }
 
     private function generation(): GovProjectionGeneration

@@ -9,6 +9,7 @@ use Government\Application\Ports\School\GovernmentSchoolFacts;
 use Government\Domain\Showcase\IncrementalWindow;
 use Government\Domain\Showcase\Jobs\DailyGenerationLeaseLost;
 use Government\Domain\Showcase\Jobs\RebuildMinistryStatsDailyJob;
+use Illuminate\Database\Events\TransactionCommitted;
 use Illuminate\Support\Facades\DB;
 
 require getenv('EDUFY_TEST_APP').'/vendor/autoload.php';
@@ -51,13 +52,25 @@ $app->instance(LifecycleSchoolDirectory::class, new class($fixture, $pause) impl
 {
     public function __construct(private array $fixture, private Closure $pause) {}
 
-    public function schoolIds(): array
+    public function schoolIds(): iterable
     {
         ($this->pause)('directory');
-
-        return $this->fixture['schools'];
+        foreach ($this->fixture['schools'] as $index => $school) {
+            yield $school;
+            if ($index === 0) {
+                ($this->pause)('directory:partial');
+            }
+        }
     }
 });
+// Test-only barrier after the empty snapshot/claim commits, before the production finalize transaction.
+if (($fixture['pause'] ?? null) === 'finalize') {
+    DB::connection()->getEventDispatcher()->listen(TransactionCommitted::class, static function () use ($pause): void {
+        if (DB::transactionLevel() === 0 && DB::table('gov_projection_generations')->where('status', 'building')->value('school_ids_snapshot') === '[]') {
+            $pause('finalize');
+        }
+    });
+}
 $app->instance(SettingsPort::class, new class implements SettingsPort
 {
     public function resolve(string $key, array $scopeIds = []): mixed

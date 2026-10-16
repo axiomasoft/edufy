@@ -16405,6 +16405,36 @@
             "skipped": 0
           }
         }
+      },
+      {
+        "file": "modules/government/Government/tests/Feature/Boundary/HttpLifecycleSchoolDirectoryTest.php",
+        "kind": "test",
+        "service": "government",
+        "status": "moved",
+        "note": "F09 daily-directory-snapshot: current directory and generation membership; no historical membership, source HWM or parent closure claimed.",
+        "result": {
+          "integration": {
+            "passed": 8,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/government/Government/tests/Feature/Reporting/DirectorySnapshotOwnerTest.php",
+        "kind": "test",
+        "service": "government",
+        "status": "moved",
+        "note": "F09 daily-directory-snapshot: current directory and generation membership; no historical membership, source HWM or parent closure claimed.",
+        "result": {
+          "integration": {
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       }
     ]
   },

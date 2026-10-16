@@ -708,7 +708,7 @@
           "consumer_module": "Government",
           "port": "Government\\Application\\Ports\\Platform\\LifecycleSchoolDirectory",
           "method": "schoolIds",
-          "unavailable_adapter": "Government\\Infrastructure\\Unavailable\\PlatformLifecycleSchoolDirectory"
+          "adapter": "Government\\Infrastructure\\Clients\\Platform\\HttpLifecycleSchoolDirectory"
         },
         {
           "consumer_service": "notifications",

@@ -61,6 +61,7 @@ use Government\Infrastructure\Clients\Files\HttpFilesResolveDownload;
 use Government\Infrastructure\Clients\Files\HttpFilesStoreGeneratedFile;
 use Government\Infrastructure\Clients\Identity\HttpIdentityAccountReader;
 use Government\Infrastructure\Clients\Moderation\HttpPrescreenPort;
+use Government\Infrastructure\Clients\Platform\HttpLifecycleSchoolDirectory;
 use Government\Infrastructure\Clients\School\HttpGovernmentSchoolFacts;
 use Government\Infrastructure\Clients\School\HttpSchoolAttestationCounts;
 use Government\Infrastructure\Composition\GovernmentAdmission;
@@ -68,7 +69,6 @@ use Government\Infrastructure\Composition\GovernmentOperations;
 use Government\Infrastructure\EloquentTerritoryReader;
 use Government\Infrastructure\Files\K2Binding;
 use Government\Infrastructure\Unavailable\NotificationsCategoryRegistry;
-use Government\Infrastructure\Unavailable\PlatformLifecycleSchoolDirectory;
 use Government\Infrastructure\Unavailable\PlatformRetentionDays;
 use Government\Infrastructure\Unavailable\PlatformSettingsPort;
 use Government\Presentation\Internal\ReferenceWireHandlers;
@@ -195,7 +195,8 @@ final class GovernmentServiceProvider extends ServiceProvider
         $this->app->bind(RetentionDays::class, PlatformRetentionDays::class);
         $this->app->bind(SchoolAttestationCountsReader::class, fn (): SchoolAttestationCountsReader => new HttpSchoolAttestationCounts($this->schoolClient(),
             fn (string $schoolId, string $purpose): CallContext => new CallContext(CallContext::uuid(), CallContext::uuid(), ['type' => 'school', 'owner' => 'school', 'id' => $schoolId, 'purpose' => $purpose])));
-        $this->app->bind(LifecycleSchoolDirectory::class, PlatformLifecycleSchoolDirectory::class);
+        $this->app->bind(LifecycleSchoolDirectory::class, fn (): LifecycleSchoolDirectory => new HttpLifecycleSchoolDirectory($this->ownerClient('platform'),
+            fn (string $purpose): CallContext => new CallContext(CallContext::uuid(), CallContext::uuid(), ['type' => 'platform', 'owner' => 'platform', 'id' => null, 'purpose' => $purpose])));
         $this->app->bind(CategoryRegistry::class, NotificationsCategoryRegistry::class);
         $this->app->bind(MinistryAuthorization::class, LocalMinistryAuthorization::class);
         $this->app->bind(GovernmentSchoolFacts::class, fn (): GovernmentSchoolFacts => new HttpGovernmentSchoolFacts($this->schoolClient(),

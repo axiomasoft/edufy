@@ -59,8 +59,7 @@ final readonly class RebuildMinistryStatsDailyJob
             $after = $generation->checkpoint['last_school'] ?? null;
             $written = 0;
             try {
-                $schools = $this->schools()->schoolIds();
-                sort($schools, SORT_STRING);
+                $schools = $this->schoolSnapshot($generation);
                 foreach ($schools as $schoolId) {
                     if (is_string($after) && strcmp($schoolId, $after) <= 0) {
                         continue;
@@ -168,6 +167,39 @@ final readonly class RebuildMinistryStatsDailyJob
     private function leaseExpiry(): Expression
     {
         return DB::raw("clock_timestamp() + interval '".self::LEASE_SECONDS." seconds'");
+    }
+
+    /** @return list<string> */
+    private function schoolSnapshot(GovProjectionGeneration $generation): array
+    {
+        if ($generation->school_ids_snapshot !== null) {
+            return $generation->school_ids_snapshot;
+        }
+        // A pre-snapshot checkpoint cannot be paired with today's directory without changing its membership.
+        if ($generation->checkpoint !== null) {
+            throw new \LogicException('Daily generation checkpoint has no school snapshot. Retain generation custody; original membership requires owner resolution.');
+        }
+        $this->renew($generation);
+        $schools = [];
+        // Materialize even a lazy directory completely before opening the snapshot write transaction.
+        foreach ($this->schools()->schoolIds() as $school) {
+            if (! is_string($school) || $school === '') {
+                throw new \UnexpectedValueException('Daily school directory must contain non-empty school ids.');
+            }
+            $schools[] = $school;
+        }
+        sort($schools, SORT_STRING);
+        DB::transaction(function () use ($generation, $schools): void {
+            $this->lockLease($generation);
+            if ($this->leaseQuery($generation)->whereNull('school_ids_snapshot')->update([
+                'school_ids_snapshot' => json_encode($schools, JSON_THROW_ON_ERROR),
+                'lease_expires_at' => $this->leaseExpiry(),
+            ]) !== 1) {
+                throw new DailyGenerationLeaseLost('Daily generation school snapshot lost its lease.');
+            }
+        });
+
+        return $schools;
     }
 
     private function leaseQuery(GovProjectionGeneration $generation): Builder

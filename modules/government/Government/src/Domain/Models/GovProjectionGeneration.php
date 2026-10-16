@@ -20,6 +20,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property CarbonImmutable $window_to
  * @property CarbonImmutable $high_water_mark
  * @property array<string, mixed>|null $checkpoint
+ * @property list<string>|null $school_ids_snapshot
  * @property int $attempts
  * @property string|null $lease_token
  * @property CarbonImmutable|null $lease_expires_at
@@ -40,6 +41,7 @@ final class GovProjectionGeneration extends Model
             'window_to' => 'immutable_date:Y-m-d',
             'high_water_mark' => 'immutable_datetime',
             'checkpoint' => 'array',
+            'school_ids_snapshot' => 'array',
             'attempts' => 'integer',
             'lease_expires_at' => 'immutable_datetime',
             'completed_at' => 'immutable_datetime',
