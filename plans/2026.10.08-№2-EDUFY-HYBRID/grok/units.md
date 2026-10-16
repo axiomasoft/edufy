@@ -306,3 +306,9 @@ Cancellation readiness gate g0908132707413 PASS: AI6/6/unit12/application+integr
 Cancellation readiness implementation c62835fcffc7b1d495d762161679c3caecb2e0aa; mirror SHA verified.
 
 82. Before committing a JSON ledger, compare changed-line counts against its base; preserve original bytes with a targeted insertion and assert complete semantic equality. Do not serialize a large ledger with a guessed indentation.
+
+TOOLS historical test discovery: receipt-schema all-service gate g0914312733059 stopped at Commerce, Billing130passed/3errors in each application/integration from the already-replaced foreign AI Inv78 source. Runner only deferred pending/blocked and erroneously executed replaced_by/obsolete history. Native AI replacement5/5 preserved. Partition now reports historical exclusions separately with zero passed credit; empty disposition refuses. Two actual workspace regression cases,29rules green. Receipt schema work temporarily stashed by exact own paths; unrelated deletion preserved. No service source was edited during gate.
+
+83. Migration disposition must drive execution discovery: replaced_by and obsolete sources remain historical and contribute zero executed/pass counts, separately from pending deferrals. Verify the canonical owner summary exclusion and actual replacement runner facts; green ledger validation alone does not prove source selection.
+
+Historical discovery gate g0921422774423 PASS: Commerce9suites/8passed/1no-tests/0failed; Billing130/130 and Marketplace80/80 in both contours. DB skipped. Pending24 unchanged.

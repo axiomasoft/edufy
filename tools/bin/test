@@ -672,19 +672,13 @@ function moduleCommand(string $module, string $suite, array $opts): never
         'application' => testFiles($testsDir, ['Unit', 'Integration']),
         'integration' => testFiles($testsDir, ['Unit']),
     };
-    $ledger = ledgerStatuses();
-    $deferred = [];
-    $files = [];
-    foreach ($discovered as $file) {
-        $status = $ledger[$file]['status'] ?? null;
-        if ($status !== null && (str_starts_with($status, 'pending:') || $status === 'blocked')) {
-            $deferred[$file] = $status;
-        } else {
-            $files[] = $file;
-        }
-    }
+    require_once __DIR__.'/lib/test-ledger.php';
+    $selection = partitionModuleTests($discovered, ledgerStatuses());
+    $files = $selection['files'];
+    $deferred = $selection['deferred'];
     $summary = ['kind' => 'module', 'target' => $module, 'service' => $service, 'suite' => $suite, 'run_id' => runId(),
-        'skeleton' => $skeleton, 'closure' => $closure, 'discovered' => count($discovered), 'deferred' => $deferred];
+        'skeleton' => $skeleton, 'closure' => $closure, 'discovered' => count($discovered), 'deferred' => $deferred,
+        'excluded' => $selection['excluded']];
     // Environment refusals come before discovery outcomes: a dev DSN is refused even when nothing would run.
     $withDatabase = $suite !== 'unit';
     $db = $withDatabase ? dbSettings() : null;

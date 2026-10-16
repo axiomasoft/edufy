@@ -232,3 +232,7 @@ supported), restart dockerd, hello-world, rebuild edufy/base + edufy/tools:local
 Cancellation readiness: shared terminal guard, scoped63/63/493assertions; own reader flag activated after OFF preflight, no test under OFF. Preflight command used nonexistent tools/bin/static-arch and stopped before gate; corrected to existing tools/tests/static-arch/run.php after enumerating tools. Green suites were not repeated for this command-path failure.
 
 Cancellation readiness gate g0908132707413 PASS: AI6/6/unit12/application+integration323/323,13deferred,DB skipped.
+
+TOOLS historical test discovery: receipt-schema all-service gate g0914312733059 stopped at Commerce, Billing130passed/3errors in each application/integration from the already-replaced foreign AI Inv78 source. Runner only deferred pending/blocked and erroneously executed replaced_by/obsolete history. Native AI replacement5/5 preserved. Partition now reports historical exclusions separately with zero passed credit; empty disposition refuses. Two actual workspace regression cases,29rules green. Receipt schema work temporarily stashed by exact own paths; unrelated deletion preserved. No service source was edited during gate.
+
+Historical discovery gate g0921422774423 PASS: Commerce9suites/8passed/1no-tests/0failed; Billing130/130 and Marketplace80/80 in both contours. DB skipped. Pending24 unchanged.

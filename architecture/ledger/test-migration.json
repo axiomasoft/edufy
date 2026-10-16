@@ -16924,6 +16924,21 @@
             "skipped": 0
           }
         }
+      },
+      {
+        "file": "tools/tests/static-arch/TestDiscoveryDispositionTest.php",
+        "kind": "test",
+        "status": "moved",
+        "runner": "php tools/tests/static-arch/run.php",
+        "note": "C4.2 runner selection: historical sources remain recorded and excluded; pending/blocked are deferred; only actual current tests execute. Source replacement target evidence remains in original ledger rows.",
+        "result": {
+          "static_arch": {
+            "passed": 2,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       }
     ]
   }

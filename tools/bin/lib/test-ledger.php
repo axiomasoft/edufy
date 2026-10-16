@@ -21,6 +21,34 @@ const ITERATIONS = ['P0', 'A2.1', 'A2.2', 'A2.3', 'A2.4', 'A2.5', 'A3.1', 'A3.2'
     'C5.1', 'C1.1', 'C1.2', 'C2.1', 'C2.2', 'C3.1', 'C3.2', 'C4.1', 'C4.2', 'C4.3', 'C5.2', 'C6.1', 'C6.2',
     'D1.1', 'D2.1', 'D2.2', 'D3.1', 'D3.2', 'D4.1'];
 
+/**
+ * Historical source stays in the ledger and on disk, but its replacement runs at its actual owner.
+ * Exclusions are accounting facts, never executed or passed tests.
+ *
+ * @param  list<string>  $discovered
+ * @param  array<string, array{status: string}>  $ledger
+ * @return array{files: list<string>, deferred: array<string, string>, excluded: array<string, string>}
+ */
+function partitionModuleTests(array $discovered, array $ledger): array
+{
+    $files = $deferred = $excluded = [];
+    foreach ($discovered as $file) {
+        $status = $ledger[$file]['status'] ?? null;
+        if ($status !== null && (str_starts_with($status, 'pending:') || $status === 'blocked')) {
+            $deferred[$file] = $status;
+        } elseif ($status !== null && (str_starts_with($status, 'replaced_by:') || str_starts_with($status, 'obsolete:'))) {
+            if (trim(explode(':', $status, 2)[1]) === '') {
+                throw new \RuntimeException('Historical test disposition requires a target or requirement: '.$file);
+            }
+            $excluded[$file] = $status;
+        } else {
+            $files[] = $file;
+        }
+    }
+
+    return ['files' => $files, 'deferred' => $deferred, 'excluded' => $excluded];
+}
+
 /** @return list<string> */
 function legacyTestFiles(): array
 {
