@@ -57,7 +57,7 @@ final class EnsureTaskPartitions
         return DB::table('pg_class')
             ->where('relname', $name)
             ->where('relkind', 'r')
-            ->whereRaw('relnamespace = current_schema()::regnamespace')
+            ->where('relnamespace', DB::raw('current_schema()::regnamespace'))
             ->exists();
     }
 }

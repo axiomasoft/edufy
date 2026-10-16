@@ -11,6 +11,8 @@ use AiCore\Domain\Models\AiRecommendation;
 use AiCore\Domain\Models\AiTask;
 use AiCore\Domain\Models\AiTaskPayload;
 use AiCore\Domain\Models\TchReport;
+use AiCore\Tests\Support\ErasureRequests;
+use AiCore\Tests\Support\InteractiveWorld;
 use AiCore\Tests\Support\SchoolRef;
 use AiCore\Tests\Support\UserRef;
 use Carbon\CarbonImmutable;
@@ -23,12 +25,6 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
-use Journal\Domain\Models\GradeScale;
-use Journal\Domain\Models\Mark;
-use SchoolOrg\Domain\Models\AcademicYear;
-use SchoolOrg\Domain\Models\ClassGroup;
-use SchoolOrg\Domain\Models\ClassSubject;
-use SchoolOrg\Domain\Models\Discipline;
 
 uses(RefreshDatabase::class);
 
@@ -146,57 +142,29 @@ it('rejects ai_tasks rows that charge credits without a credit account', functio
     ])))->toThrow(QueryException::class);
 });
 
-it('keeps journal marks when an ai_task is deleted', function (): void {
-    $school = SchoolRef::create();
-    $student = UserRef::create();
-    $teacher = UserRef::create();
-    $tenant = app(TenantContext::class);
-
-    app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($school, $student, $teacher): void {
-        $task = AiTask::factory()->create(['school_id' => $school->id]);
-        $year = AcademicYear::factory()->create(['school_id' => $school->id]);
-        $group = ClassGroup::factory()->create(['school_id' => $school->id, 'academic_year_id' => $year->id]);
-        $subject = ClassSubject::factory()->create([
-            'school_id' => $school->id,
-            'class_id' => null,
-            'group_id' => $group->id,
-            'discipline_id' => Discipline::factory(),
-        ]);
-        $scale = GradeScale::factory()->create(['school_id' => $school->id]);
-        $mark = Mark::factory()->create([
-            'school_id' => $school->id,
-            'student_id' => $student->id,
-            'class_subject_id' => $subject->id,
-            'scale_id' => $scale->id,
-            'graded_by' => $teacher->id,
-            'ai_task_id' => $task->id,
-        ]);
-
-        DB::connection()->getPdo()->prepare('DELETE FROM ai_tasks WHERE id = ?')->execute([$task->id]);
-
-        expect(Mark::query()->whereKey($mark->id)->value('ai_task_id'))->toBeNull();
-        expect(Mark::query()->whereKey($mark->id)->exists())->toBeTrue();
+it('stores external payment references without a foreign account table or FK', function (): void {
+    app(TenantContext::class)->runFor(TenantKey::platform(), function (): void {
+        $accountId = (string) Str::uuid7();
+        $task = AiTask::factory()->create(['credit_account_id' => $accountId]);
+        expect($task->fresh()->credit_account_id)->toBe($accountId)
+            ->and(Schema::hasTable('bil_credit_accounts'))->toBeFalse()
+            ->and(Schema::hasTable('jrn_marks'))->toBeFalse();
     });
 });
 
-it('exposes journal ai_task foreign keys with ON DELETE SET NULL', function (): void {
-    $foreignKeys = collect(DB::select(<<<'SQL'
-        SELECT c.conname, pg_get_constraintdef(c.oid) AS definition
+it('keeps task foreign keys inside the AI owner schema', function (): void {
+    $targets = collect(DB::select(<<<'SQL'
+        SELECT t.relname AS target
         FROM pg_constraint c
-        JOIN pg_class t ON t.oid = c.conrelid
-        WHERE c.contype = 'f'
-          AND t.relname IN ('jrn_marks', 'jrn_submissions', 'jrn_behavior_notes')
-          AND c.conname LIKE '%ai_task_id%'
-        SQL));
+        JOIN pg_class t ON t.oid = c.confrelid
+        WHERE c.conrelid = 'ai_tasks'::regclass AND c.contype = 'f'
+        SQL))->pluck('target')->all();
 
-    expect($foreignKeys)->toHaveCount(3);
-    foreach ($foreignKeys as $foreignKey) {
-        expect($foreignKey->definition)->toContain('ON DELETE SET NULL');
-    }
+    expect($targets)->toBe(['ai_agents']);
 });
 
 it('indexes the ai_crisis_events review queue and source reference lookup', function (): void {
-    $indexes = collect(DB::select("SELECT indexname, indexdef FROM pg_indexes WHERE schemaname = 'public' AND tablename = 'ai_crisis_events'"))
+    $indexes = collect(DB::select("SELECT indexname, indexdef FROM pg_indexes WHERE schemaname = current_schema() AND tablename = 'ai_crisis_events'"))
         ->pluck('indexdef', 'indexname');
 
     expect($indexes->keys())->toContain('ai_crisis_events_unreviewed_idx', 'ai_crisis_events_source_ref_idx');
@@ -204,6 +172,8 @@ it('indexes the ai_crisis_events review queue and source reference lookup', func
 });
 
 it('isolates school-scoped AiCore rows by denormalized school_id', function (): void {
+    InteractiveWorld::bind();
+    ErasureRequests::bind();
     $schoolA = SchoolRef::create();
     $schoolB = SchoolRef::create();
     $tenant = app(TenantContext::class);

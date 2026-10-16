@@ -13,8 +13,8 @@ use Billing\Domain\Models\Entitlement;
 use Billing\Domain\Models\Invoice;
 use Billing\Domain\Models\Payment;
 use Billing\Domain\Models\PaymentWebhook;
+use Billing\Tests\Support\BillingPolicy;
 use Billing\Tests\Support\SchoolRef;
-use Database\Seeders\SetDefinitionsSeeder;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Database\QueryException;
@@ -24,8 +24,6 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
-use Platform\Database\Seeders\SetScopeLevelsSeeder;
-use Platform\Infrastructure\Tenancy\Inv07TenancyAllowlist;
 
 uses(RefreshDatabase::class);
 
@@ -62,18 +60,21 @@ it('creates the seven billing wave tables with their database constraints', func
 });
 
 it('rolls back and reapplies the Billing migration path', function (): void {
-    $aiTasksCreditFkPath = 'modules/ai/AiCore/database/migrations/2026_09_18_090700_add_credit_fks_to_ai_tasks_table.php';
-    $marketplacePaymentFkPath = 'modules/commerce/Marketplace/database/migrations/2026_09_21_150070_add_payment_fk_to_mkt_purchases.php';
-    $path = 'modules/commerce/Billing/database/migrations';
+    $marketplacePaymentFkPath = dirname(__DIR__, 4).'/Marketplace/database/migrations/2026_09_21_150070_add_payment_fk_to_mkt_purchases.php';
+    $path = dirname(__DIR__, 3).'/database/migrations';
+    // The application suite boots Billing's declared closure; the integration suite also boots Marketplace.
+    $withMarketplace = Schema::hasTable('mkt_purchases');
 
-    expect(Artisan::call('migrate:rollback', ['--path' => $aiTasksCreditFkPath, '--force' => true]))->toBe(0);
-    expect(Artisan::call('migrate:rollback', ['--path' => $marketplacePaymentFkPath, '--force' => true]))->toBe(0);
-    expect(Artisan::call('migrate:rollback', ['--path' => $path, '--force' => true]))->toBe(0);
+    if ($withMarketplace) {
+        expect(Artisan::call('migrate:rollback', ['--path' => $marketplacePaymentFkPath, '--realpath' => true, '--force' => true]))->toBe(0);
+    }
+    expect(Artisan::call('migrate:rollback', ['--path' => $path, '--realpath' => true, '--force' => true]))->toBe(0);
     expect(Schema::hasTable('bil_credit_accounts'))->toBeFalse();
 
-    expect(Artisan::call('migrate', ['--path' => $path, '--force' => true]))->toBe(0);
-    expect(Artisan::call('migrate', ['--path' => $marketplacePaymentFkPath, '--force' => true]))->toBe(0);
-    expect(Artisan::call('migrate', ['--path' => $aiTasksCreditFkPath, '--force' => true]))->toBe(0);
+    expect(Artisan::call('migrate', ['--path' => $path, '--realpath' => true, '--force' => true]))->toBe(0);
+    if ($withMarketplace) {
+        expect(Artisan::call('migrate', ['--path' => $marketplacePaymentFkPath, '--realpath' => true, '--force' => true]))->toBe(0);
+    }
     expect(Schema::hasTable('bil_credit_accounts'))->toBeTrue();
 });
 
@@ -242,20 +243,17 @@ it('rejects a second entitlement for the same account feature code', function ()
     });
 });
 
-it('keeps only the account foreign key on ai_tasks and the canonical consume reference in the ledger', function (): void {
-    expect(Schema::hasColumn('ai_tasks', 'credit_entry_id'))->toBeFalse();
+it('keeps AI task data outside the Commerce schema and ledger references opaque', function (): void {
+    expect(Schema::hasTable('ai_tasks'))->toBeFalse();
+    $targets = collect(DB::select(<<<'SQL'
+        SELECT t.relname AS target
+        FROM pg_constraint c
+        JOIN pg_class t ON t.oid = c.confrelid
+        WHERE c.conrelid = 'bil_credit_entries'::regclass AND c.contype = 'f'
+        ORDER BY t.relname
+        SQL))->pluck('target')->all();
 
-    $foreignKeys = collect(DB::select(<<<'SQL'
-        SELECT conname, confdeltype::text AS delete_action
-        FROM pg_constraint
-        WHERE conrelid = 'ai_tasks'::regclass
-          AND contype = 'f'
-          AND conname IN ('ai_tasks_credit_account_id_foreign', 'ai_tasks_credit_entry_id_foreign')
-        SQL));
-
-    expect($foreignKeys->pluck('conname')->all())
-        ->toBe(['ai_tasks_credit_account_id_foreign']);
-    expect($foreignKeys->pluck('delete_action')->unique()->all())->toBe(['r']);
+    expect($targets)->toBe(['bil_credit_accounts', 'bil_credit_entries']);
 });
 
 it('marks all seven billing roots for the explicit platform visibility exception', function (): void {
@@ -272,8 +270,7 @@ it('marks all seven billing roots for the explicit platform visibility exception
     }
 });
 
-it('registers exactly seven new Inv07 allowlist rows for billing carriers', function (): void {
-    $allowlist = Inv07TenancyAllowlist::entries();
+it('keeps the seven platform billing carriers without a school_id column', function (): void {
 
     foreach ([
         'bil_credit_accounts',
@@ -284,34 +281,21 @@ it('registers exactly seven new Inv07 allowlist rows for billing carriers', func
         'bil_balance_checkpoints',
         'bil_payment_webhooks',
     ] as $table) {
-        expect($allowlist)->toHaveKey($table);
-        expect($allowlist[$table])->not->toBeEmpty();
         expect(Schema::hasColumn($table, 'school_id'))->toBeFalse();
     }
 });
 
-it('seeds billing settings keys idempotently and resolves them through SettingsPort', function (): void {
-    $billingKeys = collect(SetDefinitionsSeeder::definitions())
-        ->filter(fn (array $definition): bool => str_starts_with($definition['key'], 'billing.'))
-        ->pluck('key')
-        ->values()
-        ->all();
-
+it('reads canonical Billing settings from an idempotently refreshed local policy snapshot', function (): void {
+    $billingKeys = array_keys(array_filter(BillingPolicy::DEFAULTS, fn (string $key): bool => str_starts_with($key, 'billing.'), ARRAY_FILTER_USE_KEY));
     expect($billingKeys)->toHaveCount(11)
         ->and($billingKeys)->toContain('billing.reservation_ttl_minutes', 'billing.checkpoint_cadence_hours');
 
-    $this->seed(SetScopeLevelsSeeder::class);
-    $this->seed(SetDefinitionsSeeder::class);
-    $firstCount = DB::table('set_definitions')->where('category', 'billing')->count();
-    $this->seed(SetDefinitionsSeeder::class);
-
-    expect($firstCount)->toBe(11);
-
+    BillingPolicy::forPlatform();
+    BillingPolicy::forPlatform();
     app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($billingKeys): void {
         $settings = app(SettingsPort::class);
-
         foreach ($billingKeys as $key) {
-            expect($settings->resolve(key: $key))->not->toBeNull();
+            expect($settings->resolve(key: $key))->toBe(BillingPolicy::DEFAULTS[$key]);
         }
     });
 });

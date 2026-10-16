@@ -10,8 +10,6 @@
     "modules/commerce/Billing/tests/Feature/Invariants/Inv06_46_SingleConsumePerRunTest.php:ai_agents",
     "modules/commerce/Billing/tests/Feature/Invariants/Inv48_BalanceGateTest.php:ai_task_slots",
     "modules/commerce/Billing/tests/Feature/Invariants/Inv78_PayingContextTest.php:ai_tasks",
-    "modules/commerce/Billing/tests/Feature/Schema/BillingSchemaTest.php:ai_tasks",
-    "modules/commerce/Billing/tests/Feature/Schema/BillingSchemaTest.php:set_definitions",
     "modules/content/ContentStudio/tests/Feature/ProductionManifestTest.php:ai_task_payloads",
     "modules/content/ContentStudio/tests/Feature/ProductionManifestTest.php:ai_tasks"
   ]

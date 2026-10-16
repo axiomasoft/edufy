@@ -32,6 +32,7 @@ use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Database\Events\TransactionCommitted;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Foundation\Testing\RefreshDatabaseState;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -44,6 +45,15 @@ trait CommittedRunIntentDatabase
     protected function connectionsToTransact(): array
     {
         return [];
+    }
+
+    public function beginDatabaseTransaction(): void
+    {
+        // This case commits real rows. Force the next case to rebuild the run-owned DB,
+        // including when that next case uses ordinary transactional RefreshDatabase.
+        $this->beforeApplicationDestroyed(function (): void {
+            RefreshDatabaseState::$migrated = false;
+        });
     }
 }
 

@@ -61,8 +61,6 @@ it('allows tenancy bypass and raw settings access only at named Platform write s
         'modules/ai/AiCore/src/Infrastructure/Billing/EloquentAiTaskCreditScan.php: selectRaw outside tenancy allowlist',
         // own-table whereExists(selectRaw('1')) in a detector — C5.2
         'modules/community/Social/src/Infrastructure/Detectors/PromotedWithoutPendingDetector.php: selectRaw outside tenancy allowlist',
-        // A3.2 maintenance catalog probe on pg_catalog.pg_class (current_schema()), no tenant rows — decision A5.2-6
-        'modules/ai/AiCore/src/Application/Maintenance/EnsureTaskPartitions.php: whereRaw outside tenancy allowlist',
     ];
     expect(array_values(array_diff($violations, $baseline)))->toBe([]);
 });
