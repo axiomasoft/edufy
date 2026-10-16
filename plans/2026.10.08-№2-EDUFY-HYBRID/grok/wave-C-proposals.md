@@ -239,7 +239,7 @@ fixed list and continuing independent work, rather than inventing a protocol.
 - Legacy credits: owner selected durable reserve/capture/release recovery; old no-intent discrepancies get audit and operator disposition only. No direct AI consume/adjustment repair. Scoped audit implemented f7fe4108; completion/release retirement verified by g0803382474728.
 - Owner-to-AI user/deferred principal: owner explicitly leaves the question open. No delegation protocol or authorization shortcut is chosen. Continue independent wave C work.
 
-## C4.2 — native crisis delivery receipt (owner choice requested, 2026-10-16)
+## C4.2 — native crisis delivery receipt (owner approved, 2026-10-16)
 
 Source inspection: notifications.intents.submit/status are ExternalIntentMachine;
 SandboxExternalDeliveryProvider rejects submission and reports unknown status.
@@ -249,7 +249,7 @@ Notify does persist a native inbox Notification; InAppChannelDriver merely retur
 the delivery key. There is no Notifications receipt event/API for AI in the current
 contracts. These paths cannot justify parent_notified_at.
 
-Concrete proposed boundary for owner approval (not implemented):
+Owner-approved boundary (not implemented yet):
 - Delivery means a committed native Notifications inbox row for each mandatory
   current parent recipient. It does not mean a parent read it, push/SMS/email
   arrived, or the external sandbox accepted anything.
@@ -270,3 +270,5 @@ Concrete proposed boundary for owner approval (not implemented):
   actual external-channel receipt (currently absent), or explicitly leave the
   new receipt protocol open. CONTINUE.md forbids choosing a new protocol outside
   fixed README section 2 without an owner decision. Independent C work continues.
+
+Owner reply 2026-10-16: «Да: native inbox + E1 receipt (рекомендуется)». The boundary above is authorized. Implement it without treating native inbox persistence as human reading or external-channel delivery. The separate owner-to-AI user/deferred principal question remains open.

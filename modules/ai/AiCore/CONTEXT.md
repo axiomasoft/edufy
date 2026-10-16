@@ -139,8 +139,14 @@ certify the owner outcome of a reservation or enable a legacy money API.
 `PublishedWithoutEntitlementDetector` audits only the current native school slice
 and reads the current Commerce decision. Local agent defaults do not grant money
 authority; unanswered owner facts fail the audit. Its unused local-grant fallback
-is retired. These detector cases do not certify actual publication or delivery;
-the current-grant check on paid result disclosure is a separate required guard.
+is retired. These detector cases do not certify actual publication or delivery.
+
+Paid `AgentTaskReader` output and attestation require confirmed capture plus a
+current Commerce grant. Paid personal output also rechecks the same current
+`personal_data` consent used by attestation. Withdrawal hides the private result;
+regrant can reveal it without another capture. Unanswered facts fail closed.
+The Commerce read refuses a local transaction before IO, so a caller must check
+paid disclosure outside SQL locks. Stored private output and money history remain.
 
 ## Provider availability (C4.2)
 

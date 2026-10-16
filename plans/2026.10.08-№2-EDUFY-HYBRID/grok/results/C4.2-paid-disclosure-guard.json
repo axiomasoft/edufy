@@ -1,0 +1,33 @@
+{
+  "unit": "C4.2 paid_disclosure_guard",
+  "status": "implemented",
+  "gate": {
+    "run": "g0851592658670",
+    "exit": 0,
+    "scope": [
+      "ai"
+    ],
+    "suites": 6
+  },
+  "tests": {
+    "source": "storage/hybrid/local/ld08235112c/AiCore.json",
+    "file": "RunIntentTest.php",
+    "passed": 57,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "assertions": 424,
+    "new_cases": 4,
+    "application": 323,
+    "integration": 323
+  },
+  "pending_C4_2": 24,
+  "closing_full_gate": "not_run",
+  "failures": [
+    "Initial53passed/4errors: missing AgentRunRequest import; fixed and scoped57/57.",
+    "Supplemental symbol checker initially tried appPHP8.5 autoload on hostPHP8.4; changed to AST + Composer metadata only, no app execution. Injected missing import returns1; fixed source0."
+  ],
+  "disposition": "Paid output and attestation require capture/current Commerce; paid personal output rechecks current consent. Denial retains private result; regrant never recaptures; local SQL transaction refuses before owner IO.",
+  "owner_update": "Native parent inbox + E1 receipt approved; implementation not started. Principal propagation remains deferred.",
+  "external_acceptance": "not_claimed"
+}

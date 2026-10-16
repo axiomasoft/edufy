@@ -308,9 +308,16 @@
         "contracts-negatives (CI step) was red since 4f5fcfc3 (C2.2 U4 appended government.visibility.check; compat cases array_pop'ed it); fixed in c63d27d1, gate negatives now run it.",
         "closed-iteration debt 244 ports frozen; redistribution by consumer per units.md (owner decision 2026-10-15)."
       ]
+    },
+    "C4.2": {
+      "status": "in_progress",
+      "scope": "AiCore durable paid execution and native migration; partial units in grok/units.md",
+      "pending": 24,
+      "service_gate": "g0851592658670",
+      "closing_full_gate": "not_run"
     }
   },
-  "next_work": "C4.2: paid output/attestation current-entitlement guard, then asynchronous session close and remaining native batches. Native receipt protocol awaiting owner; owner-to-AI principal deferred; external CI unverified.",
+  "next_work": "C4.2: owner-approved native inbox + E1 crisis receipt; bounded cancellation-readiness consistency; asynchronous durable session close; remaining native batches. Owner-to-AI principal still deferred; external CI unverified.",
   "ci_mirror": {
     "repo": "edufier/edufy",
     "pr": 1,
@@ -358,6 +365,10 @@
     "owner_ai_principal": {
       "decision": "Leave the principal/deferred propagation question open; owner will consider it. No protocol selected and no authorization shortcut.",
       "source": "Owner continuation reply 2026-10-16"
+    },
+    "native_crisis_receipt": {
+      "decision": "Approve committed native parent inbox rows plus dedicated Notifications-to-AI E1 receipt. This is neither human read nor external-channel delivery. Implement the concrete boundary in wave-C-proposals.md.",
+      "source": "Owner reply to async protocol choice 2026-10-16: Да: native inbox + E1 receipt (рекомендуется)"
     }
   },
   "external_blockers": {
@@ -384,11 +395,13 @@
       "owner_reply": "Оставь вопрос открытым, подумаю"
     },
     "C4.2_native_crisis_receipt": {
-      "status": "awaiting_owner",
-      "record": "grok/wave-C-proposals.md#c42--native-crisis-delivery-receipt-owner-choice-requested-2026-10-16",
+      "status": "approved_by_owner",
+      "record": "grok/wave-C-proposals.md#c42--native-crisis-delivery-receipt-owner-approved-2026-10-16",
       "proposed_meaning": "Committed native parent inbox rows plus a dedicated E1 receipt; never external sandbox acceptance, human read or local AI enqueue.",
       "required_by": "grok/CONTINUE.md forbids selecting a new protocol outside fixed README section 2",
-      "independent_work": "Continue independent C implementation; no receipt protocol implementation selected."
+      "independent_work": "Continue independent C implementation; no receipt protocol implementation selected.",
+      "owner_reply": "Да: native inbox + E1 receipt (рекомендуется)",
+      "implementation": "not_started"
     }
   },
   "resolved_execution_inputs": {
@@ -443,8 +456,8 @@
   "continuation_2026_10_16": {
     "item": "C4.2",
     "status": "in_progress",
-    "completed_unit": "current_entitlement_audit",
-    "service_gate": "g0836562604496",
+    "completed_unit": "paid_disclosure_guard",
+    "service_gate": "g0851592658670",
     "service_gate_exit": 0,
     "pending": {
       "total": 24,
@@ -455,8 +468,8 @@
     },
     "ai": {
       "unit": 12,
-      "application": 319,
-      "integration": 319,
+      "application": 323,
+      "integration": 323,
       "skipped": 0,
       "deferred": 13
     },

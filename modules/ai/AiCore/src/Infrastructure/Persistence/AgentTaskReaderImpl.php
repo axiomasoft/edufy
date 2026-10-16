@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AiCore\Infrastructure\Persistence;
 
 use AiCore\Application\Ports\Identity\ConsentService;
+use AiCore\Application\Run\ReadRunEntitlement;
 use AiCore\Application\Run\RunPaymentGuard;
 use AiCore\Contracts\AgentTaskReader;
 use AiCore\Domain\Enums\AiTaskStatus;
@@ -31,6 +32,10 @@ final readonly class AgentTaskReaderImpl implements AgentTaskReader
         OwnerAdmission::require('ai.infrastructure.persistence.agenttaskreaderimpl.output');
         $task = AiTask::query()->whereKey($taskId)->first();
         if ($task === null || ! app(RunPaymentGuard::class)->captured($task)) {
+            return null;
+        }
+        if (! app(ReadRunEntitlement::class)->isGranted($task)
+            || ((bccomp($task->credits_cost, '0', 4) > 0 || $task->reservation_id !== null) && ! $this->hasCurrentConsent($task))) {
             return null;
         }
         $row = DB::table('ai_task_payloads')
@@ -82,8 +87,16 @@ final readonly class AgentTaskReaderImpl implements AgentTaskReader
         if (! app(RunPaymentGuard::class)->captured($task) || ! in_array($task->status, [AiTaskStatus::Confirmed, AiTaskStatus::Completed], true)) {
             return false;
         }
+        if (! app(ReadRunEntitlement::class)->isGranted($task)) {
+            return false;
+        }
 
         // Attestation is read by owner commands at acceptance time; a historical consent is insufficient.
+        return $this->hasCurrentConsent($task);
+    }
+
+    private function hasCurrentConsent(AiTask $task): bool
+    {
         return $task->student_id === null || app(ConsentService::class)->isGranted(
             studentId: $task->student_id, type: 'personal_data', schoolId: $task->school_id,
         );

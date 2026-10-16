@@ -99152,6 +99152,18 @@
    "contract": "commerce.entitlements.check",
    "evidence": "modules/ai/AiCore/tests/Feature/Invariants/Inv45_EntitlementOnPublishTest.php",
    "note": "Explicit-school publication audit queries current Commerce entitlement, never local default grants. Retired unused DefaultEntitlementResolver and its flag; ambiguous-SQL baseline shrunk. Native target5/5 covers positive/regrant/denial/outage/populated school isolation; duplicate root Inv45 relocated. Read/exposure guard remains a separate unit; no actual publication acceptance claimed."
+  },
+  "paid_disclosure_guard": {
+   "disposition": "api",
+   "contract": [
+    "commerce.entitlements.check",
+    "identity.consent_service.is_granted"
+   ],
+   "evidence": [
+    "modules/ai/AiCore/src/Application/Run/ReadRunEntitlement.php",
+    "modules/ai/AiCore/tests/Feature/Run/RunIntentTest.php"
+   ],
+   "note": "After confirmed capture, paid output/attestation require current Commerce grant; paid personal output rechecks current consent. Owner outage is explicit, denied read retains private output, regrant never recaptures. Owner read refuses a local SQL transaction before IO. Four new actual cases; RunIntent target57/57."
   }
  }
 }

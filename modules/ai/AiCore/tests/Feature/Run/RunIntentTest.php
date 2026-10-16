@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use AiCore\Application\Ports\Commerce\CommerceReservations;
+use AiCore\Application\Ports\Commerce\EntitlementPort;
 use AiCore\Application\Ports\Commerce\ReservationAnswer;
 use AiCore\Application\Run\AiTaskRunWriter;
 use AiCore\Application\Run\CancelAgentRun;
@@ -15,6 +16,7 @@ use AiCore\Application\Run\RunIntentGate;
 use AiCore\Application\Run\SettleRunExecution;
 use AiCore\Application\Run\StartAgentRun;
 use AiCore\Contracts\AgentRunner;
+use AiCore\Contracts\AgentRunRequest;
 use AiCore\Contracts\AgentTaskReader;
 use AiCore\Contracts\LlmPort;
 use AiCore\Contracts\LlmResult;
@@ -24,11 +26,17 @@ use AiCore\Domain\Models\AiAgent;
 use AiCore\Domain\Models\AiRunExecution;
 use AiCore\Domain\Models\AiRunIntent;
 use AiCore\Domain\Models\AiTask;
+use AiCore\Infrastructure\Unavailable\CommerceEntitlementPort;
+use AiCore\Tests\Support\CommerceEntitlements;
 use AiCore\Tests\Support\CommittedRunDatabase;
+use AiCore\Tests\Support\ErasureRequests;
+use AiCore\Tests\Support\InteractiveWorld;
 use AiCore\Tests\Support\SchoolRef;
+use AiCore\Tests\Support\UserRef;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Runtime\CapabilityUnavailable;
 use Edufy\Testing\ServiceTestCase;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Database\Events\TransactionCommitted;
@@ -126,6 +134,86 @@ function runIntentStart(ReservationAnswer ...$answers): object
 
     return $commerce;
 }
+
+/** A real native paid execution; Commerce answers are explicit owner facts, not a money implementation. */
+function runIntentDisclosureScenario(bool $withStudent = false): array
+{
+    $reservation = (string) Str::uuid7();
+    $commerce = runIntentStart(ReservationAnswer::reserved($reservation, now()->addMinutes(15)->toIso8601String()));
+    $commerce->settlementAnswers = [ReservationAnswer::settled('captured', $reservation)];
+    $school = aiLifecycleSchool();
+    $world = InteractiveWorld::bind();
+    ErasureRequests::bind();
+    $actor = UserRef::create()->id;
+    $student = $withStudent ? UserRef::create()->id : null;
+    if ($student !== null) {
+        $world->consent(actorId: $actor, studentId: $student, schoolId: $school->id, type: 'personal_data');
+        $world->consent(actorId: $actor, studentId: $student, schoolId: $school->id, type: 'ai_behavior_analysis');
+        $world->consent(actorId: $actor, studentId: $student, schoolId: null, type: 'ai_behavior_analysis');
+    }
+    $handle = runIntentIn($school->id, fn () => app(AgentRunner::class)->run(new AgentRunRequest(
+        agentCode: AgentCode::LessonSummary->value, schoolId: $school->id, input: ['prompt' => 'paid disclosure'],
+        subjectType: 'lsn_lessons', subjectId: (string) Str::uuid7(), studentId: $student, initiatedBy: $actor,
+    )));
+    runIntentIn($school->id, function () use ($school, $handle): void {
+        $execution = AiRunExecution::query()->where('ai_run_executions.school_id', $school->id)->where('task_id', $handle->taskId)->sole();
+        app(ExecuteRunExecution::class)->execute(schoolId: $school->id, executionId: $execution->id);
+    });
+
+    return ['school' => $school, 'taskId' => $handle->taskId, 'commerce' => $commerce, 'world' => $world, 'actor' => $actor, 'student' => $student];
+}
+
+it('rechecks current Commerce grant for a captured result without recapturing on withdrawal or regrant', function (): void {
+    ['school' => $school, 'taskId' => $taskId, 'commerce' => $commerce] = runIntentDisclosureScenario();
+    runIntentIn($school->id, function () use ($school, $taskId, $commerce): void {
+        $reader = app(AgentTaskReader::class);
+        $facts = app(CommerceEntitlements::class);
+        expect($reader->output($taskId))->toBeArray()->and($reader->isAttested($taskId))->toBeTrue();
+        $facts->disable(schoolId: $school->id, agentCode: 'lesson_summary');
+        expect($reader->output($taskId))->toBeNull()->and($reader->isAttested($taskId))->toBeFalse();
+        $facts->enable(schoolId: $school->id, agentCode: 'lesson_summary');
+        expect($reader->output($taskId))->toBeArray()->and($reader->isAttested($taskId))->toBeTrue()
+            ->and($commerce->settlements)->toHaveCount(1)
+            ->and(AiRunIntent::query()->where('ai_run_intents.school_id', $school->id)->sole()->state)->toBe('captured');
+    });
+});
+
+it('refuses an unavailable current entitlement even after capture and retains the private result', function (): void {
+    ['school' => $school, 'taskId' => $taskId, 'commerce' => $commerce] = runIntentDisclosureScenario();
+    app()->instance(EntitlementPort::class, new CommerceEntitlementPort);
+    runIntentIn($school->id, function () use ($taskId, $commerce): void {
+        $reader = app(AgentTaskReader::class);
+        expect(fn () => $reader->output($taskId))->toThrow(CapabilityUnavailable::class, 'wire_not_configured')
+            ->and(fn () => $reader->isAttested($taskId))->toThrow(CapabilityUnavailable::class, 'wire_not_configured');
+        expect(DB::table('ai_task_payloads')->where('ai_task_id', $taskId)->value('output'))->not->toBeNull()
+            ->and($commerce->settlements)->toHaveCount(1);
+    });
+});
+
+it('refuses a paid disclosure owner read under a local transaction before calling Commerce', function (): void {
+    ['school' => $school, 'taskId' => $taskId] = runIntentDisclosureScenario();
+    $owner = Mockery::mock(EntitlementPort::class);
+    $owner->shouldNotReceive('isAgentEnabled');
+    app()->instance(EntitlementPort::class, $owner);
+    runIntentIn($school->id, function () use ($taskId): void {
+        $reader = app(AgentTaskReader::class);
+        expect(fn () => DB::transaction(fn () => $reader->output($taskId)))->toThrow(LogicException::class, 'outside a local transaction')
+            ->and(fn () => DB::transaction(fn () => $reader->isAttested($taskId)))->toThrow(LogicException::class, 'outside a local transaction');
+    });
+});
+
+it('rechecks current personal consent for paid output as well as owner-command attestation', function (): void {
+    ['school' => $school, 'taskId' => $taskId, 'commerce' => $commerce, 'world' => $world, 'actor' => $actor, 'student' => $student] = runIntentDisclosureScenario(withStudent: true);
+    runIntentIn($school->id, function () use ($school, $taskId, $commerce, $world, $actor, $student): void {
+        $reader = app(AgentTaskReader::class);
+        expect($reader->output($taskId))->toBeArray()->and($reader->isAttested($taskId))->toBeTrue();
+        $world->consent(actorId: $actor, studentId: $student, schoolId: $school->id, type: 'personal_data', granted: false);
+        expect($reader->output($taskId))->toBeNull()->and($reader->isAttested($taskId))->toBeFalse();
+        $world->consent(actorId: $actor, studentId: $student, schoolId: $school->id, type: 'personal_data');
+        expect($reader->output($taskId))->toBeArray()->and($reader->isAttested($taskId))->toBeTrue()
+            ->and($commerce->settlements)->toHaveCount(1);
+    });
+});
 
 it('refuses new paid tasks that bypass durable admission', function (): void {
     seedAiTaskLifecycle();
