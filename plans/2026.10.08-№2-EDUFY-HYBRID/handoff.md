@@ -1,3 +1,44 @@
+# Static review C — F08c1 Government Files prepare authority, 2026-10-16
+
+Gate g2059191237032 PASS: all15/isolation15; suites114 total,
+100passed/10no-tests/4skeleton/0failed. Government8/8 suites green.
+DB clean-install skipped: no schema changes; previous DB70 is g194003979788.
+Scoped vetting + existing export visibility:10/122assertions (lf68fbac9e2),
+including2new scenarios; application/integration repetitions are not new coverage.
+Workspace/manifests/contracts/ledger/Pint and Government isolation/CDA green.
+Baseline8593df7d matched mirror. No failed test/gate attempt in this unit.
+
+Government now answers the existing visibility query for exact
+ministry_staff_verification/attachments.prepare. Only authenticated Files may
+assert the canonical account it resolves through Identity (audience files).
+Current non-candidate platform reviewer, exact ministry/object, in_review,
+stored completed prescreen and documentary basis are required. Allow returns
+current basis_revision; other purpose/caller/scope/type/state, revoked reviewer,
+Identity outage, incomplete/offline/withdrawn and unknown objects stay closed.
+Existing contingent_export visibility still passes unchanged. No new Files guard,
+principal, public schema, operation, dependency, SQL capability or schema change.
+
+Protocol analysis: grok/review-C-F08c1-files-authority-2026-10-16.md.
+Existing Files prepare can use ministry/ministry_id matching Government K2;
+Files maps that ID into government.visibility.check. No school ID is fabricated.
+The production replace path still lacks credential, uses a PHP FQCN and null
+scope, and runs before commit/under FSM locks. New callback does not enable it.
+Current submit/fire expose actorId only; Identity exchange needs an actual current
+Identity session. This unit introduces neither a session-forwarding workaround nor
+a user entrypoint. Government runtime/receiver are real; Identity/prescreen/Files
+mutation are component doubles. Full real-owner prepare/K2 is not certified.
+
+Next session ONLY F08c2: explicit trusted reviewer actor context and documentary
+approval prepare before locks, if supported by existing admission/principal contracts.
+Otherwise record the precise missing protocol without inventing service authority.
+Exact file set/operation/revision and final current-reviewer/revision checks remain
+required; no full K2/submit-resubmit staging/human-resolution/F12 expansion.
+F08 partial; report6verified/6partial/5open/1blocked. C4.2 pending19; C6.2/D unchanged.
+A01/A02 deferred. Original Chatom deletion and untracked source review preserved.
+Commit/push and STOP; new-session prompt is in grok/CONTINUE.md.
+
+---
+
 # Static review C — F08b Government basis revision, 2026-10-16
 
 Gate g194003979788 PASS: all15/isolation15/DB70; suites114 total,

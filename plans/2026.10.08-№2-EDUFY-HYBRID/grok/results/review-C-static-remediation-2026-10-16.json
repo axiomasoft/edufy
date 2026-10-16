@@ -34,7 +34,7 @@
     },
     "F08": {
       "status": "partial",
-      "evidence_or_remaining": "F08a/F08b verified within their bounded component scope: current active held verdicts retain valid request/case UUIDs; Government persists a monotonic basis_revision, increments it atomically on resubmit, transmits it with the unchanged deterministic snapshot/hash format, rejects another response revision and fences local result application by generation plus basis revision. Real resolution delivery/current owner observation, Files actor/object authority and prepare/K2 remain separate; full F08 is not closed."
+      "evidence_or_remaining": "F08a/F08b verified in their bounded component scope: recoverable active/current holds and monotonic documentary basis revision with response/local result fencing. F08c1 adds Government owner authorization for Files attachments.prepare on ministry_staff_verification: authenticated Files caller, exact ministry/object/purpose, current non-candidate platform reviewer, stored complete prescreen and documentary in_review state; returns current basis_revision. Actor-bound Government admission/credential propagation, prepare before locks/exact set, final revision/K2 integration and real Moderation observation/resolution remain separate. Full F08 is not closed."
     },
     "F09": {
       "status": "open",
@@ -469,7 +469,7 @@
     }
   ],
   "scope_instruction": "Owner 2026-10-16: stay within the review; record any independent additional findings for a new session.",
-  "next_unit": "New session only: F08c1 Government vetting Files actor/object authority. First verify the frozen actor/object protocol; implement one bounded compatible step, or record the exact missing contract instead of substituting service authority. Prepare/K2, resolution delivery and full F12 remain separate.",
+  "next_unit": "New session only: F08c2 documentary approval actor context and Files prepare before SQL locks. Verify a supported trusted entry can supply an audience=files credential bound to the same reviewer; no invented session/delegation protocol. One compatible bounded step or exact missing-protocol record; full K2/submit-resubmit staging/current Moderation/F12 remain separate.",
   "followups": {
     "F04": {
       "base": "141b30c9f05a1a07a7b1e9d3f2215146f1d7eece",
@@ -821,9 +821,69 @@
         "A failed gate was repaired at the ownership registry; standalone DB70 passed before the normal final gate was rerun. Source remained frozen throughout each run.",
         "Only six of eighteen findings are fully verified; F08 remains partial, C4.2 pending19, C6.2/D unchanged."
       ]
+    },
+    "F08c1_files_authority": {
+      "base": "8593df7d3aec32e7099d154206341cb09df191e1",
+      "baseline_mirror_sha_verified": true,
+      "implementation": "Government visibility query authorizes only authenticated Files attachments.prepare for ministry_staff_verification scoped by its exact ministry_id. Current MinistryVettingPolicy excludes the candidate and re-reads platform reviewer authority. Requires in_review, stored prescreen completion and a documentary basis_file_id. Returns basis_revision only on allow. Other purposes/callers/scopes/types and unknown/not-ready objects deny. Existing contingent_export branch unchanged.",
+      "protocol_record": "grok/review-C-F08c1-files-authority-2026-10-16.md",
+      "preflight": {
+        "owners": [
+          "government"
+        ],
+        "fixture_companion": "identity canonical accounts under identity_runtime",
+        "producer_consumer": "Existing government.visibility.check provided by Government and consumed by Files HttpObjectPermission. Files HttpCanonicalActor derives canonical account with audience=files before callback. Both frozen schema shapes already admit exact type/ministry ID/purpose/revision; no new operation/schema/principal was introduced.",
+        "dependencies": "Existing kernel, Laravel and Wire; no dependency/schema/capability/fixture grouping change. Role/password/transaction/restore helpers checked across Government/Identity fixtures; A01/A02 untouched."
+      },
+      "target_run": {
+        "run": "storage/hybrid/local/lf68fbac9e2/Government.json",
+        "passed": 10,
+        "assertions": 122,
+        "failed": 0,
+        "cases": "VettingOwnerTest9 (2 new scenarios) + existing ContingentExportFilesTest1; repetitions across application/integration are not new business coverage."
+      },
+      "pre_gate_static": {
+        "log": "storage/hybrid/review-c-f08c1-static.log",
+        "workspace": "PASS",
+        "manifests": "PASS, no changes",
+        "contracts": "PASS",
+        "ledger": "PASS",
+        "pint": "PASS",
+        "isolation": "storage/hybrid/review-c-f08c1-isolation/government.json",
+        "phpstan_errors": 0,
+        "cda_exit": 0
+      },
+      "gate": {
+        "run": "g2059191237032",
+        "exit": 0,
+        "command": "bash tools/bin/gate HEAD --suites",
+        "services": 15,
+        "isolation_passed": 15,
+        "totals": {
+          "suites": 114,
+          "passed": 100,
+          "no_tests": 10,
+          "skeleton": 4,
+          "failed": 0
+        },
+        "government_suites": {
+          "suites": 8,
+          "passed": 8,
+          "failed": 0
+        },
+        "db_clean_install": "skipped: no schema changes; prior g194003979788 DB70 remains prior evidence"
+      },
+      "security_boundary": "Only the authenticated Files service may assert its freshly resolved canonical account for this callback. Government rechecks current reviewer and local object state in platform TenantContext without adding SQL locks. Prepare permission does not authorize download/replace/approval, create membership, or prove file existence/scan. Ministry scope ID comes from the existing K2 binding, not an invented school ID.",
+      "limits": [
+        "Government runtime and WireKernel/HTTP receiver are real; Identity/prescreen/Files mutations are explicit component doubles. No actual distributed Files→Identity→Government prepare/K2 acceptance claimed.",
+        "Current Government production replace remains incompatible: no actor credential, PHP FQCN type, government/null scope and replace purpose under a FSM transaction. New callback does not enable this old path.",
+        "Existing vetting submit/fire receive actorId but no credential; supported Identity exchange needs a current Identity session. No service principal, forwarded cookies or new admission endpoint was invented.",
+        "Stored prescreen completion is not a fresh Moderation observation. Human-resolution delivery/current checks, Files exact-set preparation/recovery and full F12 remain separate.",
+        "F08 remains partial; six of eighteen findings fully verified. C4.2 pending19, C6.2/D unchanged."
+      ]
     }
   },
   "first_unit_implementation": "141b30c9f05a1a07a7b1e9d3f2215146f1d7eece",
   "first_unit_mirror_sha_verified": true,
-  "session_stop_instruction": "F08b completed; commit/push then stop. Next bounded unit only by grok/CONTINUE.md."
+  "session_stop_instruction": "Owner requested the next bounded iteration then a new-session prompt. F08c1 completed; commit/push and stop. Next only by grok/CONTINUE.md."
 }

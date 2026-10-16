@@ -15,6 +15,7 @@ use Edufy\Testing\ServiceTestCase;
 use Edufy\Wire\Client\CallContext;
 use Edufy\Wire\Client\WireClient;
 use Edufy\Wire\Contracts\ContractCatalog;
+use Edufy\Wire\Server\WireKernel;
 use Edufy\Wire\Testing\DoubleServer;
 use Government\Application\Ports\Files\ReplaceAttachments;
 use Government\Application\Ports\Identity\AccountReader;
@@ -29,6 +30,7 @@ use Government\Domain\Models\MinistryStaffVerification;
 use Government\Infrastructure\Clients\Moderation\HttpPrescreenPort;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Testing\TestResponse;
 use LogicException;
 use RuntimeException;
 
@@ -249,6 +251,95 @@ final class VettingOwnerTest extends ServiceTestCase
                 $this->assertSame(1, MinistryStaffVerification::query()->findOrFail($id)->basis_revision);
             }
         });
+    }
+
+    public function test_files_prepare_authority_is_bound_to_current_reviewer_ministry_purpose_and_basis_revision(): void
+    {
+        [$candidate, $reviewer, $basis] = $this->world();
+        $this->prescreen = fn (array $v): array => ['verdict' => 'allow', 'request_id' => $v['request_id']];
+        $this->configureVettingVisibility();
+        $this->platform(function () use ($candidate, $reviewer, $basis): void {
+            $documentary = [...$basis, 'basis_file_id' => CallContext::uuid()];
+            $id = $this->process()->submit($documentary, $candidate);
+            $scope = ['type' => 'government', 'owner' => 'government', 'id' => $basis['ministry_id'], 'purpose' => 'attachments.prepare'];
+            $payload = ['object_type' => 'ministry_staff_verification', 'object_id' => $id, 'account_id' => $reviewer];
+            $this->assertFalse($this->vettingVisibility($scope, $payload)->json('data.result.visible'), 'submitted is not ready for prepare');
+            $this->process()->startPrescreen($id);
+            $this->assertSame(['visible' => true, 'revision' => 0], $this->vettingVisibility($scope, $payload)->json('data.result'));
+            foreach ([
+                [...$payload, 'account_id' => $candidate],
+                [...$payload, 'account_id' => CallContext::uuid()],
+                [...$payload, 'object_id' => CallContext::uuid()],
+                [...$payload, 'object_type' => MinistryStaffVerification::class],
+            ] as $denied) {
+                $this->assertFalse($this->vettingVisibility($scope, $denied)->json('data.result.visible'));
+            }
+            foreach ([
+                [...$scope, 'id' => CallContext::uuid()], [...$scope, 'id' => null],
+                [...$scope, 'type' => 'school'], [...$scope, 'owner' => 'files'],
+                [...$scope, 'purpose' => 'downloads.authorize'], [...$scope, 'purpose' => 'replace_attachments.replace'],
+            ] as $denied) {
+                $this->assertFalse($this->vettingVisibility($denied, $payload)->json('data.result.visible'));
+            }
+            $this->assertFalse($this->vettingVisibility($scope, $payload, 'government-vetting-school-test-secret-32b')->json('data.result.visible'), 'only canonical account assertions from Files are admitted');
+            $this->admins[$reviewer] = false;
+            $this->assertFalse($this->vettingVisibility($scope, $payload)->json('data.result.visible'), 'revoked reviewer');
+            $this->admins[$reviewer] = true;
+            $this->identityDown = true;
+            $this->vettingVisibility($scope, $payload)->assertStatus(503);
+            $this->identityDown = false;
+            $this->process()->fire('gov_vetting.request_changes', $id, [], $reviewer);
+            $this->assertFalse($this->vettingVisibility($scope, $payload)->json('data.result.visible'), 'changes requested');
+            $this->process()->fire('gov_vetting.resubmit', $id, [...$documentary, 'basis_reference' => 'New documentary order'], $candidate);
+            $this->assertFalse($this->vettingVisibility($scope, $payload)->json('data.result.visible'), 'resubmit clears completion');
+            $this->process()->startPrescreen($id);
+            $this->assertSame(['visible' => true, 'revision' => 1], $this->vettingVisibility($scope, $payload)->json('data.result'));
+            $this->process()->fire('gov_vetting.withdraw', $id, [], $candidate);
+            $this->assertFalse($this->vettingVisibility($scope, $payload)->json('data.result.visible'), 'withdrawn verification');
+            $this->assertSame(0, MinistryStaff::query()->count(), 'prepare visibility creates no membership');
+        });
+    }
+
+    public function test_files_prepare_denies_incomplete_prescreen_and_an_offline_basis(): void
+    {
+        [$candidate, $reviewer, $basis] = $this->world();
+        $this->prescreen = fn (array $v): array => throw new CapabilityUnavailable('government.moderation.prescreen.request', 'moderation', 'fixture outage');
+        $this->configureVettingVisibility();
+        $this->platform(function () use ($candidate, $reviewer, $basis): void {
+            $id = $this->process()->submit([...$basis, 'basis_file_id' => CallContext::uuid()], $candidate);
+            $scope = ['type' => 'government', 'owner' => 'government', 'id' => $basis['ministry_id'], 'purpose' => 'attachments.prepare'];
+            $payload = ['object_type' => 'ministry_staff_verification', 'object_id' => $id, 'account_id' => $reviewer];
+            $this->process()->startPrescreen($id);
+            $this->assertFalse($this->vettingVisibility($scope, $payload)->json('data.result.visible'), 'incomplete prescreen');
+            $this->process()->fire('gov_vetting.request_changes', $id, [], $reviewer);
+            $this->process()->fire('gov_vetting.resubmit', $id, $basis, $candidate);
+            $this->prescreen = fn (array $v): array => ['verdict' => 'allow', 'request_id' => $v['request_id']];
+            $this->process()->startPrescreen($id);
+            $this->assertFalse($this->vettingVisibility($scope, $payload)->json('data.result.visible'), 'no documentary file');
+        });
+    }
+
+    private function configureVettingVisibility(): void
+    {
+        config()->set('government.wire.credentials', [
+            ['caller' => 'files', 'sha256' => hash('sha256', 'government-vetting-files-test-secret-32b'),
+                'operations' => ['government.visibility.check'], 'testing' => true],
+            ['caller' => 'school', 'sha256' => hash('sha256', 'government-vetting-school-test-secret-32b'),
+                'operations' => ['government.visibility.check'], 'testing' => true],
+        ]);
+        $this->app->forgetInstance(WireKernel::class);
+    }
+
+    /**
+     * @param  array<string, mixed>  $scope
+     * @param  array<string, mixed>  $payload
+     */
+    private function vettingVisibility(array $scope, array $payload, string $secret = 'government-vetting-files-test-secret-32b'): TestResponse
+    {
+        return $this->withToken($secret)->postJson('/internal/v1/visibility/check', [
+            'operation_id' => CallContext::uuid(), 'correlation_id' => CallContext::uuid(), 'causation_id' => null,
+            'actor_credential' => null, 'scope' => $scope, 'reason' => null, 'payload' => $payload,
+        ]);
     }
 
     public function test_approval_receipt_rechecks_reviewer_before_lookup_and_never_trusts_a_payload_hash(): void

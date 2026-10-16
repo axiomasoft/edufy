@@ -66,3 +66,11 @@ prescreen. SQL rejects unversioned basis edits. Moderation receives that revisio
 with the existing snapshot/hash format; the adapter and local FSM reject results
 for a different revision. A used revision refuses destructive schema downgrade.
 Human-resolution delivery and Files actor/object prepare/K2 remain separate F08 work.
+
+Files prepare authority for `ministry_staff_verification` is an authenticated
+Files-only `government.visibility.check` callback. Its Government scope ID is
+the verification's ministry ID; purpose is exactly `attachments.prepare`.
+Only the current non-candidate platform reviewer of an in-review documentary
+basis with stored completed prescreen is allowed; the response carries
+`basis_revision`. This grants no download, replace, approval or membership.
+Actor-bound input/prepare before locks and complete K2 integration remain F08 work.
