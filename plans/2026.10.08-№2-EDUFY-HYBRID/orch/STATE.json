@@ -300,11 +300,11 @@
     },
     "R01": {
       "status": "in_progress",
-      "run_id": "cnd-20261016T231456Z-42f6bc",
+      "run_id": "cnd-20261016T232804Z-141b8f",
       "head_sha": "0384197431c0fab5c7d180b33d5f8efb0c2f5bb5",
       "report": null,
       "base_sha": "eb4bf1261c996d86df484d61674655fdbb26ec5a",
-      "candidate_sha": "3d013bb869a3111767a86bce09db6471d7ec47ce",
+      "candidate_sha": "a9109dde430f096102c35d9e8989c521b4e11fda",
       "execution_directory": "/tmp/edufy-orch-execution",
       "scope_report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/R01-scope.json",
       "attempts": [
@@ -323,9 +323,17 @@
           "completed_review_round": false,
           "head_sha": "0384197431c0fab5c7d180b33d5f8efb0c2f5bb5",
           "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/R01--fix.json"
+        },
+        {
+          "run_id": "cnd-20261016T232804Z-141b8f",
+          "status": "in_progress",
+          "kind": "independent_review",
+          "intended_round": 2,
+          "completed_review_round": false,
+          "model": "claude-code/sonnet/high"
         }
       ],
-      "phase": "second_independent_review_pending",
+      "phase": "second_independent_review_in_progress",
       "fix_findings": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/R01--owning-correction.json"
     },
     "F12-other": {
@@ -806,5 +814,10 @@
     "A02"
   ],
   "execution_worktree": "/tmp/edufy-orch-execution",
-  "current_run": null
+  "current_run": {
+    "item": "R01",
+    "run_id": "cnd-20261016T232804Z-141b8f",
+    "phase": "second_independent_review",
+    "execution_directory": "/tmp/edufy-orch-execution"
+  }
 }

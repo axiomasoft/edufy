@@ -645,5 +645,11 @@
     "execution_worktree": "/tmp/edufy-orch-execution",
     "current_run": "cnd-20261016T225728Z-04dd2e",
     "last_result": "orch/results/F12-government.json"
+  },
+  "current_run": {
+    "item": "R01",
+    "run_id": "cnd-20261016T232804Z-141b8f",
+    "phase": "second_independent_review",
+    "execution_directory": "/tmp/edufy-orch-execution"
   }
 }

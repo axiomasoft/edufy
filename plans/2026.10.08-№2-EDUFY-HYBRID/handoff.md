@@ -1,3 +1,20 @@
+# SwissKnifeMan orch — R01 corrected; second independent review active
+
+Product03841974, one Sonnet/high owning correction native cnd-20261016T231456Z-42f6bc
+finished done_with_deviations. Both executor stages and first V2RED preserved;
+second bounded V2green. ThreeSQLroundtrips for1/30/365generations; realPG old
+stepwise3/61/731. FinalDaily41/360, scoped3/49, consumers19/457;9deferredNOTpasses.
+Canonical coordinator isolation/CDA+isolation-gate pass (host8.4errorresolved).
+Receipt R01--fix.json; /tmp logs archived under storage/hybrid; exact mirrored
+model hashes and candidate verified. No new guard exemption/grants/baselines.
+Second/final independent R01 native cnd-20261016T232804Z-141b8f, candidatea9109dde, realbaseeb4bf126,
+preparationGPT6.1xhigh only, auditSonnet/high changed closure/priorfindings.
+Counters1completed review/2,1owning correction/1. Original Q01/Q03/Q04/Q05open,
+Q06 morningpolicyfile; no fulloriginalclosing/gate/push. Native histories retained;
+mainforeignpaths preserved. Continue G02 automatically after boundedR01/gate.
+
+---
+
 # SwissKnifeMan orch — R01 round1 preserved; bounded Sonnet correction next
 
 Native cnd-20261016T225728Z-04dd2e finished done after independent Sonnet review
