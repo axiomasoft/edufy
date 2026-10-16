@@ -192,3 +192,5 @@ supported), restart dockerd, hello-world, rebuild edufy/base + edufy/tools:local
 - C4.2 U7b Socratic accounting: corrected preflight methods 5 → actual3 from saved JSON; test247/assertions996 and gate g0511121821034 unchanged. Use structured fact extraction (rule66), docs gate only.
 
 - C4.2 DEBT-ai unused Commerce surface: d5215331, gate g0515171838064 PASS; Remove unused copied capability surface instead of implementing unused remote money APIs. Reuse exact AST method spans and narrow current link lists/consumer metadata together; preserve all remaining actual callsites.
+
+- C4.2 DEBT-ai credit spend report: 7a14c363, gate g0528121889690 PASS; Reuse existing Commerce immutable pages without a new owner API. Stream and batch own task lookups instead of loading the whole ledger; verify multi-page totals before promotion. Schema shapes unchanged, so no redundant compatibility run.

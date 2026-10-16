@@ -114,6 +114,7 @@ A dependency (composer require, lock change) is added in the same unit as its fi
 - [x] U7b interactive invariant contexts (daea125b): Inv69/72 four cases promoted on named native contexts, populated positives and injected violations; empty context discovery refuses. Pending39 remain.
 - [x] U7b Socratic invariant (dbe46a81): Socratic invariant2 promoted: all media modes and deliberate bypass detection retained under current DI call syntax. Pending38 remain.
 - [x] DEBT-ai unused Commerce surface (d5215331): Nine unused Commerce methods retired from two AI ports; actual repair/report calls remain separate. Pending38 unchanged.
+- [x] DEBT-ai credit spend report (7a14c363): Read-only Commerce report wired; native12 cases cover paging, task/reservation attribution and explicit school CLI. Pending37 remain.
 - U7b remaining pending-test migration by the Step 0 root-cause batches (ai 37, root 12, commerce 7, school 1 before U7a); do not close or re-point delivered-provider behavior merely to get green.
 
   U7b media boundary split (2026-10-16, pending43): first verify the existing Content clip-selection query on native owner records; then move the one producer ordering assertion out of AI MediaLadder and keep AI's nine media-control cases on explicit owner-selected facts. Content publication/wire/paid delivery remains C4.3. No selection algorithm is copied into an AI double and no original assertion is dropped before native producer evidence exists.
@@ -253,3 +254,5 @@ Causes: 3 School/User models; 4 cross-service public/community/moderation/platfo
 65. Owner-local invariant test scans name their nonempty fixture contexts and include populated positive plus injected negative facts. They must not depend on a foreign global lifecycle traversal, and a scoped test does not establish Platform-wide discovery/delivery. Preserve the separate blocked cross-service disposition.
 
 66. Execution record counts come from saved JSON/log facts, including preflight method counts; do not retype them from memory. When correcting an accounting typo, preserve the actual test/gate evidence and use a documentation gate without repeating unchanged service suites.
+
+67. Paged generators may repeat integer keys on each page. Normalize values before key-preserving collection/chunk operations, or guarantee globally unique keys; a two-page aggregate must prove that earlier rows are not overwritten. Financial reports consume all pages before returning, retain unknown attribution for unmatched/other-type references, and never read another school to resolve a task.
