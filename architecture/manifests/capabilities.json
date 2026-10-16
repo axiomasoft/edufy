@@ -3610,6 +3610,21 @@
       "available": false,
       "owner": "admin",
       "reason": "Owner business protocols and integration acceptance pending."
+    },
+    "notifications.crisis.inbox.record": {
+      "available": true,
+      "owner": "notifications",
+      "reason": "C4.2 native mandatory inbox and owner E1 receipt; configured Identity facts, local atomic effects"
+    },
+    "notifications.crisis.inbox.deliver": {
+      "available": true,
+      "owner": "notifications",
+      "reason": "C4.2 native mandatory inbox and owner E1 receipt; configured Identity facts, local atomic effects"
+    },
+    "notifications.crisis.inbox.recipients": {
+      "available": true,
+      "owner": "notifications",
+      "reason": "C4.2 native mandatory inbox and owner E1 receipt; configured Identity facts, local atomic effects"
     }
   }
 }

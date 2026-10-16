@@ -16954,6 +16954,21 @@
             "skipped": 0
           }
         }
+      },
+      {
+        "file": "modules/notifications/Notifications/tests/Feature/NativeCrisisInboxTest.php",
+        "kind": "test",
+        "service": "notifications",
+        "status": "moved",
+        "note": "C4.2 native crisis owner: actual notifications_runtime receiver and atomic inbox/receipt/dedup, current Identity contract facts, rollback/lost ACK, no IO under delivery lock, no scope/recipient spoof; source publication is an explicit transport fixture, not a live AI call.",
+        "result": {
+          "integration": {
+            "passed": 12,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       }
     ]
   }

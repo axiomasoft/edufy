@@ -13,6 +13,13 @@
         "identity",
         "notifications"
       ]
+    },
+    {
+      "class": "NativeCrisisInboxTest",
+      "owners": [
+        "identity",
+        "notifications"
+      ]
     }
   ],
   "canonical_accounts": [

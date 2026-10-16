@@ -48,6 +48,7 @@ use Notifications\Domain\Models\NotificationDeliveryIntent;
 use Notifications\Domain\Models\NotificationPreference;
 use Notifications\Infrastructure\Channels\InAppChannelDriver;
 use Notifications\Infrastructure\Channels\UnconfiguredChannelDriver;
+use Notifications\Infrastructure\Clients\Identity\HttpCrisisStakeholderReader;
 use Notifications\Infrastructure\Clients\Identity\HttpIdentityContacts;
 use Notifications\Infrastructure\Clients\Identity\HttpParentRelationshipReader;
 use Notifications\Infrastructure\Clients\School\HttpParentVisibility;
@@ -68,6 +69,7 @@ use Notifications\Infrastructure\Unavailable\PlatformModuleCatalog;
 use Notifications\Infrastructure\Unavailable\PlatformPartitionRetentionPort;
 use Notifications\Infrastructure\Unavailable\PlatformRetentionDays;
 use Notifications\Infrastructure\Unavailable\PlatformSettingsPort;
+use Notifications\Presentation\Console\DeliverCrisisInboxCommand;
 use Notifications\Presentation\Console\RelayExternalIntentsCommand;
 use Notifications\Presentation\Console\RelayNotificationDeliveryIntentsCommand;
 use Notifications\Presentation\Console\SendDigestCommand;
@@ -133,12 +135,13 @@ final class NotificationsServiceProvider extends ServiceProvider
         $this->app->make(TenantSqlOwnerExemptions::class)->register(new NotificationsTenantSqlExemption);
         $this->app->make(LifecycleRegistrar::class)->register(model: Notification::class, policy: NotificationRetentionPolicy::class);
         if ($this->app->runningInConsole()) {
-            $this->commands(commands: [SendDigestCommand::class, RelayNotificationDeliveryIntentsCommand::class, RelayExternalIntentsCommand::class]);
+            $this->commands(commands: [SendDigestCommand::class, RelayNotificationDeliveryIntentsCommand::class, RelayExternalIntentsCommand::class, DeliverCrisisInboxCommand::class]);
         }
         $this->callAfterResolving(Schedule::class, static function (Schedule $schedule): void {
             $schedule->command('notifications:send-digest')->everyMinute()->withoutOverlapping();
             $schedule->command('notifications:relay-delivery-intents')->everyMinute()->withoutOverlapping();
             $schedule->command('notifications:relay-external-intents')->everyMinute()->withoutOverlapping();
+            $schedule->command('notifications:deliver-crisis-inbox')->everyMinute()->withoutOverlapping();
         });
 
         $this->app->make(LifecycleRegistrar::class)->registerErasure(contour: 'notifications', handler: NotificationErasureHandler::class, models: [Notification::class, NotificationPreference::class, NotificationDeliveryIntent::class], retentionBasis: 'DP-08 §2.3: каркас учётной записи и доказательства явной заявки на удаление.');
@@ -164,7 +167,15 @@ final class NotificationsServiceProvider extends ServiceProvider
         $this->app->bind(SchoolMembershipReader::class, IdentitySchoolMembershipReader::class);
         $this->app->bind(SettingsPort::class, PlatformSettingsPort::class);
         $this->app->bind(ClubVettingAudienceReader::class, AcademyClubVettingAudienceReader::class);
-        $this->app->bind(CrisisStakeholderReader::class, IdentityCrisisStakeholderReader::class);
+        $this->app->bind(CrisisStakeholderReader::class, function (): CrisisStakeholderReader {
+            $url = getenv('NOTIFICATIONS_IDENTITY_URL');
+            $secret = getenv('NOTIFICATIONS_IDENTITY_CREDENTIAL');
+            if (! is_string($url) || $url === '' || ! is_string($secret) || strlen($secret) < 32) {
+                return new IdentityCrisisStakeholderReader;
+            }
+
+            return new HttpCrisisStakeholderReader($this->identityParentClient(), $this->app->make(TenantContext::class));
+        });
         $this->app->bind(ParentRelationshipReader::class, fn (): ParentRelationshipReader => new HttpParentRelationshipReader($this->identityParentClient(), $this->identityParentContext()));
         $this->app->bind(PartitionRetentionPort::class, PlatformPartitionRetentionPort::class);
         $this->app->bind(RetentionDays::class, PlatformRetentionDays::class);

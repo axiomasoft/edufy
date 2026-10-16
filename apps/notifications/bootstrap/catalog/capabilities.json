@@ -32,6 +32,21 @@
       "owner": "notifications",
       "reason": "B5 real external sms channel provider is unconfigured."
     },
+    "notifications.crisis.inbox.deliver": {
+      "available": true,
+      "owner": "notifications",
+      "reason": "C4.2 native mandatory inbox and owner E1 receipt; configured Identity facts, local atomic effects"
+    },
+    "notifications.crisis.inbox.recipients": {
+      "available": true,
+      "owner": "notifications",
+      "reason": "C4.2 native mandatory inbox and owner E1 receipt; configured Identity facts, local atomic effects"
+    },
+    "notifications.crisis.inbox.record": {
+      "available": true,
+      "owner": "notifications",
+      "reason": "C4.2 native mandatory inbox and owner E1 receipt; configured Identity facts, local atomic effects"
+    },
     "notifications.delivery.parent": {
       "available": false,
       "owner": "notifications",

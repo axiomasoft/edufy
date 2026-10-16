@@ -76452,7 +76452,7 @@
      "owner_service": "identity",
      "previous": "pending:A5.1",
      "kind": "api",
-     "iteration": "B2.1",
+     "iteration": "C4.2",
      "contract": [
       "identity.crisis_stakeholder_reader.recipient_user_ids"
      ]
@@ -76556,7 +76556,7 @@
      "owner_service": "identity",
      "previous": "pending:A5.1",
      "kind": "api",
-     "iteration": "B2.1",
+     "iteration": "C4.2",
      "contract": [
       "identity.crisis_stakeholder_reader.recipient_user_ids"
      ]
@@ -76636,7 +76636,7 @@
      "owner_service": "identity",
      "previous": "pending:A5.1",
      "kind": "api",
-     "iteration": "B2.1",
+     "iteration": "C4.2",
      "contract": [
       "identity.crisis_stakeholder_reader.recipient_user_ids"
      ]
@@ -93723,7 +93723,7 @@
      },
      "notifications.identity.crisis_stakeholder_reader.recipientUserIds": {
       "contract": "identity.crisis_stakeholder_reader.recipient_user_ids",
-      "iteration": "B2.1"
+      "iteration": "C4.2"
      },
      "notifications.identity.parent_relationship_reader.childrenAmong": {
       "contract": "identity.parent_relationship_reader.children_among",
@@ -99172,6 +99172,13 @@
     "modules/ai/AiCore/tests/Feature/Lifecycle/SweepStaleRunsTest.php"
    ],
    "note": "Readiness and writer share terminal fences; not object authorization; scoped63/63."
+  },
+  "native_crisis_inbox": {
+   "disposition": "event",
+   "contract": "notifications.crisis.inbox_delivered",
+   "path": "modules/notifications/Notifications/src/Application/Crisis/DeliverCrisisInbox.php",
+   "test": "modules/notifications/Notifications/tests/Feature/NativeCrisisInboxTest.php",
+   "note": "Stable notify.route_event key records scoped carrier intent only. Current parents via configured Identity/School facade and canonical in-app contacts, then native inbox rows + receipt + confirmation in one transaction. All mandatory parents required; no human-read/external-channel claim. Native target12/12. AI receipt application remains next."
   }
  }
 }

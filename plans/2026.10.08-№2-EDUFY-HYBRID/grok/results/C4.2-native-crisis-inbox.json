@@ -1,0 +1,50 @@
+{
+  "unit": "C4.2 native_crisis_inbox",
+  "status": "implemented",
+  "gate": {
+    "run": "g1003312968667",
+    "exit": 0,
+    "scope": [
+      "notifications"
+    ],
+    "suites": 6,
+    "passed_suites": 6,
+    "failed_suites": 0,
+    "db": "skipped_no_schema_changes",
+    "static_arch_rules": 29
+  },
+  "tests": {
+    "source": "storage/hybrid/local/lbf265fb620/Notifications.json",
+    "file": "NativeCrisisInboxTest.php",
+    "passed": 12,
+    "assertions": 99,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "all_unit": 12,
+    "application": 32,
+    "integration": 32,
+    "deferred": 9,
+    "runtime": "notifications_runtime"
+  },
+  "preflight_methods": {
+    "record": 1,
+    "deliver": 12,
+    "current_recipients": 2
+  },
+  "failures": [
+    "Initial reports did not index NotificationsAdmission wrapper; canonical native ServiceCatalog calls expose the actual own guards. No test ran under OFF; exactly3 Notifications flags activated.",
+    "Contracts check caught stale frozen debt and a3-part local flag misclassified as wire operation in Clients. Retired exact debt +4current link iterations; used specific4-part native inbox capability names; checker unchanged.",
+    "Initial scoped run11passed/1failed: JSONB object key order differed. Object contents compared semantically, exact ordered parent lists retained; subsequent12/12."
+  ],
+  "disposition": "Pinned notify.route_event returns a saved scoped carrier reference under fenced lock, without owner IO. Current Identity/School legal parents and current canonical in-app contacts precede one local inbox/receipt/dedup transaction. Every parent required; preferences/digest/external-driver states cannot certify or suppress native floor. Confirmed commit survives lost ACK, rollback leaves no partial effects.",
+  "component_limits": [
+    "Source publication is an explicit privileged transport fixture; sender identity has separate actual LOGIN DB proofs.",
+    "Identity facts use existing contract double; no live Identity/School/AI parent delivery or human read acceptance.",
+    "Active aicore-owned crisis category is a required native configuration fact.",
+    "AI receipt application still not implemented.",
+    "Generic carrier-intent rollback protection is a required next technical unit: existing down() can currently discard saved intents."
+  ],
+  "pending_C4_2": 24,
+  "closing_full_gate": "not_run"
+}

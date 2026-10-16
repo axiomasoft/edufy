@@ -126,7 +126,6 @@
     "notifications.identity.account_reader.exists": "B2.1",
     "notifications.identity.account_reader.isPlatformAdministrator": "B2.1",
     "notifications.identity.account_reader.notificationRecipientIds": "B2.1",
-    "notifications.identity.crisis_stakeholder_reader.recipientUserIds": "B2.1",
     "notifications.identity.school_membership_reader.activeStaffUserIds": "B2.1",
     "notifications.identity.school_membership_reader.adminDirectorStaffUserIds": "B2.1",
     "notifications.identity.school_membership_reader.inSchool": "B2.1",

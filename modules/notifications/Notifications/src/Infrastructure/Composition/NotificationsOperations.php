@@ -38,7 +38,7 @@ final class NotificationsOperations
             RegisterModuleCategories::class => 'notifications.categories.synchronize',
             AccountReader::class => 'notifications.recipients.identity',
             ParentRelationshipReader::class => 'notifications.recipients.identity',
-            CrisisStakeholderReader::class => 'notifications.recipients.identity',
+            CrisisStakeholderReader::class => 'notifications.crisis.inbox.recipients',
             SchoolMembershipReader::class => 'notifications.recipients.school_membership',
             ParentVisibility::class => 'notifications.recipients.visibility',
             ClubVettingAudienceReader::class => 'notifications.recipients.academy_audience',

@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Notifications\Infrastructure\Listeners;
 
 use Edufy\Kernel\Events\EventEnvelopeData;
+use Edufy\Outbox\DeferredIntent;
 use Notifications\Application\Categories\TrustedNotificationProducer;
+use Notifications\Application\Crisis\RecordCrisisInbox;
 use Notifications\Application\Routing\EventRoutingRegistry;
 use Notifications\Application\Routing\ResolveRecipients;
 use Notifications\Contracts\CategoryKey;
@@ -21,10 +23,15 @@ final readonly class RouteDomainEventListener
         private NotificationBus|false|null $notifications = null,
     ) {}
 
-    public function handle(EventEnvelopeData $event): void
+    public function handle(EventEnvelopeData $event): ?DeferredIntent
     {
+        if ($event->name === 'aicore.crisis.detected') {
+            return app(RecordCrisisInbox::class)->intent(event: $event);
+        }
         NotificationsAdmission::require('notifications.events.route');
         app(TrustedNotificationProducer::class)->forEvent(event: $event, operation: fn () => $this->route(event: $event));
+
+        return null;
     }
 
     private function route(EventEnvelopeData $event): void

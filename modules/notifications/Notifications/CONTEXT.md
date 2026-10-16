@@ -52,7 +52,22 @@ consumer contract is also selected once by `MODULE=Contingent INCLUDE_CONSUMERS=
 
 C4.2 owner-approved notifications.crisis.inbox_delivered E1 schema declares
 source event/crisis/student, explicit school scope, bounded confirmed parent IDs
-and inapp-only inbox persistence. Schema validation is implemented; native effect
-and AI receipt consumer are separate pending work. This never means human read
+and inapp-only inbox persistence. Schema validation and native effects are implemented; AI receipt application remains pending. This never means human read
 or push/SMS/email delivery. inbox_recorded_at is recorded inside the atomic
 owner transaction; the receipt becomes publishable only when that transaction commits.
+
+Native crisis routing keeps the pinned `notify.route_event` consumer key. Its
+crisis branch returns a scoped carrier intent before the still-closed generic
+route. Three UUIDs encode the explicit school/student/crisis operation reference
+within the existing carrier key; no transcript or claimed recipient crosses it.
+`notifications:deliver-crisis-inbox` resolves current legal representatives via
+Identity/School and checks current canonical in-app contacts outside SQL locks.
+It commits every required native inbox row, E1 receipt and intent confirmation
+atomically. Missing parents, owner outage, revoked/merged contacts or invalid
+scope retain unresolved work; confirmed local commits survive lost ACKs. A retry
+never repeats a confirmed effect. Preferences/digest and external drivers cannot
+suppress or certify this mandatory native floor. An active `crisis` category
+owned by `aicore` remains a required native configuration fact. General routing,
+other Identity capabilities and external provider availability are not enabled.
+Component tests use current owner contract facts and an explicit technical
+publication fixture, not live AI/Identity/School or parent-read acceptance.
