@@ -550,3 +550,7 @@ F01/F13/F14/F17 verified by g162716137733 (15 owner suites, isolation15, DB70). 
 F04 generic replay follow-up: package wire20/881 and owner Files6/88, Moderation7/72 verified; gate g164735239378 all15/isolation15/DB70 PASS. Canonical actor binding/current result permission precedes replay, no repeat effect, denied attempts retain original outcome. F05 durable atomic registry is next, beginning with Commerce local-only effects.
 
 F05 Commerce atomic registry: guarded SQL callback adapter + bil_wire_commands, runtime7/59 including actual kill/parallel workers; gate g172742397870 all15/DB70 PASS. F05 remains partial for other mutable owners; never put owner IO under registry lock. Independent A01 helper name leakage recorded for next session per owner.
+
+## Static review F06 — completed 2026-10-16
+
+School/report manual signal + authenticated E1 + current Identity/School staff native inbox. Uses existing notify.route_event key, separate category from AI parents. Only accepted report row is seeded in actual contour; complaint actor admission has separate FSM component coverage. Gate g181816580582 all15/isolation15/DB70 PASS; scoped10 cases/76assertions. Next small F05 Notifications/Platform local handlers. A01 remains deferred.

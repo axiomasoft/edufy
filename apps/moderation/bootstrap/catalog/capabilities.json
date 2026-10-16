@@ -202,6 +202,11 @@
       "owner": "moderation",
       "reason": "Owner business protocols and integration acceptance pending."
     },
+    "moderation.crisis.manual_signal.record": {
+      "available": true,
+      "owner": "moderation",
+      "reason": "F06: retained mandatory school/report signal independent of AI"
+    },
     "moderation.domain.fsm.guards.sanctionsguard.canSubmitAppeal": {
       "available": true,
       "owner": "moderation",

@@ -840,6 +840,25 @@
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
+      "id": "table:mod_manual_crisis_signals",
+      "name": "mod_manual_crisis_signals",
+      "kind": "table",
+      "owner_module": "Moderation",
+      "owner_service": "moderation",
+      "schema": "moderation",
+      "creator": {
+        "migration_owner": "Moderation",
+        "path": "modules/moderation/Moderation/database/migrations/2026_10_16_200000_create_manual_crisis_signals.php",
+        "target_role": "moderation_migrator"
+      },
+      "ownership_basis": "Review F06: one retained school/report human delivery signal and authenticated outbox independently of optional AI",
+      "status": "installed_C5.1",
+      "owning_slice": "C5",
+      "verification": [
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
       "id": "table:mod_prescreen_verdicts",
       "name": "mod_prescreen_verdicts",
       "kind": "table",

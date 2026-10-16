@@ -25,8 +25,8 @@
       "evidence_or_remaining": "Commerce now uses an owner-local PostgreSQL command registry serialized per caller/operation, with receipt and local money effects in one transaction. Current authorization precedes registry lock. Runtime restart, renewal replay, receipt failure rollback, lost commit ACK, actual post-commit SIGKILL and concurrent workers passed. Other nine owner registries and their IO preparation remain open. Gate g172742397870 all15/isolation15/DB70 passed. Nine other providers retain in-memory registries; remaining mutable surfaces are Files, Moderation, School, Platform and Notifications. Read-only bound surfaces are not certified as implemented commands."
     },
     "F06": {
-      "status": "open",
-      "evidence_or_remaining": "Mandatory Moderation manual crisis delivery still needs durable Notifications intent/inbox for the owner audience."
+      "status": "implemented_verified",
+      "evidence_or_remaining": "School-scoped accepted danger reports and moderator crisis decisions now atomically retain one manual signal/outbox, independent of optional AI/Commerce or a missing student. Authenticated E1 declares the narrow Moderation native floor and records a durable Notifications intent. Current Identity-to-School admin/director roster and canonical contacts precede atomic inbox/dedup/confirmation. Actual four-owner runtime contour2/27 and component5/35 passed. Unscoped platform reports retain their existing queue; no platform audience is inferred. No human-read, AI parent receipt or external delivery claim."
     },
     "F07": {
       "status": "open",
@@ -382,6 +382,46 @@
       "run": "g172017375067",
       "cause": "Static tenancy bypass rule rejected module-level getPdo.",
       "repair": "Replaced raw PDO plumbing with guarded DB::select/transaction callbacks using the existing chassis pattern. All7 runtime probes passed again (le57fd58454); no allowlist or baseline expansion."
+    },
+    {
+      "run": "leeb3b11dd0",
+      "cause": "New manual signal used raw SQL against a school-scoped table.",
+      "repair": "Used owning tenant Eloquent model and explicit school predicates; no guard exemption."
+    },
+    {
+      "run": "l9a3065b5a2",
+      "cause": "Publication fixture used mod alias, but the registered module principal is moderation.",
+      "repair": "Used the real moderation producer/module identity throughout."
+    },
+    {
+      "run": "l330ece6fb8",
+      "cause": "Consumer schema registration was missing; E1 correctly quarantined the new version.",
+      "repair": "Added Notifications-local schema event class/registry entry; no foreign PHP import."
+    },
+    {
+      "run": "l3fcc4f8f96",
+      "cause": "Fixture attempted forbidden mandatory-floor opt out and compared JSON object insertion order.",
+      "repair": "Asserted floor refusal, disabled optional email only; compared exact data values independent of JSON object order."
+    },
+    {
+      "run": "leba4cef500",
+      "cause": "Inactive staff fixture omitted required fired_at.",
+      "repair": "Used valid historical staff state without weakening its constraint."
+    },
+    {
+      "run": "l6cc49038ef",
+      "cause": "Fixture updateOrCreate predicate passed a custom category object to the SQL builder.",
+      "repair": "Used the category string in query predicates; production casts unchanged."
+    },
+    {
+      "run": "g181426557639",
+      "cause": "CDA detected undeclared direct ramsey/uuid use in the Notifications deterministic inbox IDs.",
+      "repair": "Declared ^4.7 in the owning module; refreshed only the Notifications path package reference/requirements. No vendor version upgrade or analyser exception."
+    },
+    {
+      "run": "g181737578386",
+      "cause": "Generated app manifest also needs its module third-party dependency.",
+      "repair": "Regenerated only Notifications with tools/bin/new-service notifications --force and refreshed its lock content hash; workspace check passed."
     }
   ],
   "additional_followup_outside_review": [
@@ -393,7 +433,7 @@
     }
   ],
   "scope_instruction": "Owner 2026-10-16: stay within the review; record any independent additional findings for a new session.",
-  "next_unit": "F06 mandatory Moderation human/staff inbox independent of optional AI/Commerce; then remaining F05 owners and other report findings. A01 remains deferred to a new session by owner scope.",
+  "next_unit": "F05 remaining mutable owners; prepare owner IO before atomic registry.",
   "followups": {
     "F04": {
       "base": "141b30c9f05a1a07a7b1e9d3f2215146f1d7eece",
@@ -474,6 +514,56 @@
         "disk_gib_before": 25.5,
         "disk_gib_after": 25.5
       }
+    },
+    "F06_manual_crisis": {
+      "base": "ff1e4f10e7fe73a4d46fa5e4b440a13b47a4592d",
+      "moderation_component": {
+        "run": "l4459ed553b",
+        "passed": 3,
+        "assertions": 14
+      },
+      "notifications_component": {
+        "run": "l18b5c31b5d",
+        "passed": 5,
+        "assertions": 35
+      },
+      "actual_owner_contour": {
+        "run": "lbdaaad9dcb",
+        "passed": 2,
+        "assertions": 27,
+        "services": [
+          "moderation",
+          "notifications",
+          "identity",
+          "school"
+        ],
+        "runtime_logins": true,
+        "publication": "real owner relay",
+        "actor_admission": "accepted local report fixture; separate complaint FSM component tests"
+      },
+      "gate": {
+        "run": "g181816580582",
+        "exit": 0,
+        "command": "bash tools/bin/gate HEAD --suites",
+        "services": 15,
+        "totals": {
+          "suites": 110,
+          "passed": 96,
+          "no_tests": 10,
+          "skeleton": 4,
+          "failed": 0
+        },
+        "db_passed": 70,
+        "db_failed": 0,
+        "isolation_passed": 15,
+        "lock_reproducibility_seconds": 534
+      },
+      "limits": [
+        "Only current school admin/director native inbox is the adopted delivery result. No human read, push, SMS, email, external provider or AI parent receipt claimed.",
+        "Cross-owner AI principal remains unavailable. Other Moderation owner IO under FSM locks remains F12.",
+        "The exact authenticated E1 contract declares a fixed producer category. General category registration and generic event routing remain disabled.",
+        "Unscoped platform reports remain in their existing queue; a new platform audience is not invented."
+      ]
     }
   },
   "first_unit_implementation": "141b30c9f05a1a07a7b1e9d3f2215146f1d7eece",

@@ -1,3 +1,12 @@
+# Последний checkpoint — F06, 2026-10-16
+
+Mandatory school staff native inbox verified; actual4owners2/27, component5/35,
+Moderation3/14; gate g181816580582 all15/isolation15/DB70 PASS,96/10/4/0 suites.
+Report6verified/5partial/6open/1blocked; не общая приёмка C. Next: small F05
+Notifications/Platform SQL handlers, then Government F08/F12. A01 отдельно.
+
+---
+
 # Исполнение static review C — 2026-10-16
 
 base: 5c75842ef6509589deafcacdeb619d9aa4fa9e9d; status: in_progress.

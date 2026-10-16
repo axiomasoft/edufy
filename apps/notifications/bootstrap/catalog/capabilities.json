@@ -97,6 +97,21 @@
       "owner": "notifications",
       "reason": "A3.1: owner schema installed by tools/bin/db migrate as <service>_migrator (search_path = own schema)"
     },
+    "notifications.moderation_crisis.inbox.deliver": {
+      "available": true,
+      "owner": "notifications",
+      "reason": "F06: current staff/contact facts before atomic native floor"
+    },
+    "notifications.moderation_crisis.inbox.recipients": {
+      "available": true,
+      "owner": "notifications",
+      "reason": "F06: current staff/contact facts before atomic native floor"
+    },
+    "notifications.moderation_crisis.inbox.record": {
+      "available": true,
+      "owner": "notifications",
+      "reason": "F06: authenticated producer declaration and retained native staff inbox intent"
+    },
     "notifications.queue.delivery": {
       "available": false,
       "owner": "notifications",

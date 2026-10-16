@@ -41,6 +41,7 @@
       "moderation.appeal.resolved",
       "moderation.complaint.reported",
       "moderation.crisis.fork_failed",
+      "moderation.crisis.manual_required",
       "moderation.provider.unconfigured",
       "moderation.sanction.issued",
       "moderation.verdict.revoked"

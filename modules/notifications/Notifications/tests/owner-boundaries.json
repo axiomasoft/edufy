@@ -20,6 +20,14 @@
         "identity",
         "notifications"
       ]
+    },
+    {
+      "class": "NativeManualCrisisInboxTest",
+      "owners": [
+        "moderation",
+        "identity",
+        "notifications"
+      ]
     }
   ],
   "canonical_accounts": [

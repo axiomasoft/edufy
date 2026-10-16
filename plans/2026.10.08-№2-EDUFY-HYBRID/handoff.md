@@ -1,3 +1,29 @@
+# Static review C — F06 mandatory school staff inbox, 2026-10-16
+
+Gate g181816580582 PASS: all15/isolation15, DB70/70; suites96passed/
+10no-tests/4skeleton/0failed. Targeted: Moderation3/14assertions,
+Notifications5/35, actual four-owner contour2/27 (10 cases total, not all new).
+School-bound accepted danger reports and moderator crisis decisions retain one
+manual signal/outbox per report, even without a student subject or optional AI/
+Commerce. Failed mandatory outbox rolls back the complaint. The authenticated
+E1 declares only the fixed Moderation native category and a deferred intent.
+Current Identity→School admin/director roster and canonical in-app contacts are
+read outside SQL; inbox/dedup/intent confirmation commit locally together.
+Revoked/missing/outage facts retain uncertainty; current roster is re-read on
+recovery. Duplicate and lost-ACK effects do not repeat. No platform audience,
+AI parent receipt, external delivery or human read is inferred.
+
+Next: small F05 unit Notifications/Platform local-only wire handlers; use existing
+Postgres adapter. Files/Moderation/School still need owner IO preparation. Then
+F08/F12 Government. Report remains in_progress:6verified/5partial/6open/1blocked.
+C4.2 pending19; C6.2 and D unchanged. A01 fixture helper remains next-session work.
+
+Lock dependency declaration was fixed at owning module/app; no vendor version
+changed. Normal gate lock independence cost534s; record in perf-plan. All failed
+probes and exact limits are in grok/results/review-C-static-remediation-2026-10-16.json.
+
+---
+
 # Static review C — F05 Commerce atomic registry, 2026-10-16
 
 Gate g172742397870 PASS: все15сервисов, isolation15, DB70/70,

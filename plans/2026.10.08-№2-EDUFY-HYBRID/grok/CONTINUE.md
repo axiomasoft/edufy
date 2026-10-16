@@ -15,12 +15,14 @@ three concurrent workers; gate g172742397870 all15/isolation15/DB70 PASS.
 Другие9providers всё ещё memory; mutable owners Files/Moderation/School/Platform/
 Notifications требуют подготовки IO/authorization до local atomic transaction.
 Source package AtomicIdempotencyRegistry необязателен для query-only endpoints.
-Следующий unit: F06 mandatory Moderation human/staff native inbox независимо от
-optional AI/Commerce, с authenticated owner event и current Identity/School audience.
-Не выдать existing AI parent inbox за staff delivery. A01 fixture helper дефект
+F06 school staff native inbox verified: actual four owners2/27, component5/35,
+Moderation3/14; gate g181816580582 all15/isolation15/DB70 PASS.
+Следующий малый unit: F05 Notifications/Platform (текущие handlers local SQL),
+затем F08/F12 Government. Подготовка storage/hybrid/review-c-next-local-atomic.py
+ещё не применена; проверь её перед запуском. Не повторять F06. A01 fixture helper дефект
 записан отдельно для новой сессии, не исправлять в рамках текущего отчёта.
 
-Остальные задачи: mandatory Moderation inbox (не выдать AI parent inbox за staff delivery),
+Остальные задачи:
 F07/F08/F09/F11/F12/F15 по adopted contracts, F02 lease execution/reconciliation,
 F10 attested history coverage и F18 assertion mapping. Не выбирать новый payout
 provider (F16); cross-owner AI principal deferred by owner. Подтверждённая service

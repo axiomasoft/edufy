@@ -2,6 +2,38 @@
     "phase": "P5",
     "events": [
         {
+            "name": "moderation.crisis.manual_required",
+            "schema_version": 1,
+            "owner_module": "Notifications",
+            "class": "Notifications\\Domain\\Events\\ModerationManualCrisisRequested",
+            "payload_fields": [
+                {
+                    "name": "report_id",
+                    "type": "uuid",
+                    "required": true
+                },
+                {
+                    "name": "trigger_source",
+                    "type": "enum",
+                    "required": true,
+                    "values": [
+                        "manual_report_danger",
+                        "manual_moderator_crisis"
+                    ]
+                }
+            ],
+            "emitters": [
+                "Moderation"
+            ],
+            "subscribers": [
+                "notify.route_event"
+            ],
+            "cancellable": false,
+            "status": "active",
+            "deprecated_since": null,
+            "replaced_by": null
+        },
+        {
             "name": "notifications.crisis.inbox_delivered",
             "schema_version": 1,
             "owner_module": "Notifications",

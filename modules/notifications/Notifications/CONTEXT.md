@@ -80,3 +80,5 @@ synthetic sender facts. Mandatory inapp remains enabled by schema while optional
 channels are disabled. Revoked contacts retain uncertainty, recovery emits one
 receipt and duplicates do not add inbox rows. g1143303540957 PASS; the proof uses
 run-owned local resources, not production external delivery or human read.
+
+F06 adds a separate `moderation.crisis.manual_required` branch on the existing `notify.route_event` consumer. The authenticated versioned producer event declares only the fixed `moderation_crisis` category owned by `moderation`, with an active mandatory inapp floor. This narrow declaration does not enable generic category registration/routing. `notifications:deliver-manual-crisis-inbox` reads current Identity→School admin/director IDs and canonical in-app contacts outside SQL transactions, then commits deterministic report/recipient inbox IDs and intent confirmation together. Missing audience/contact facts retain uncertainty without partial rows. Confirmed commits survive lost ACKs; no AI parent receipt or external delivery is emitted. Real four-owner tests cover both signals, duplicate delivery and current roster changes after revocation.

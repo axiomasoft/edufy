@@ -3640,6 +3640,26 @@
       "available": true,
       "owner": "ai",
       "reason": "C4.2 native durable session worker with explicit owner fact doubles; no external principal grant"
+    },
+    "moderation.crisis.manual_signal.record": {
+      "available": true,
+      "owner": "moderation",
+      "reason": "F06: retained mandatory school/report signal independent of AI"
+    },
+    "notifications.moderation_crisis.inbox.record": {
+      "available": true,
+      "owner": "notifications",
+      "reason": "F06: authenticated producer declaration and retained native staff inbox intent"
+    },
+    "notifications.moderation_crisis.inbox.deliver": {
+      "available": true,
+      "owner": "notifications",
+      "reason": "F06: current staff/contact facts before atomic native floor"
+    },
+    "notifications.moderation_crisis.inbox.recipients": {
+      "available": true,
+      "owner": "notifications",
+      "reason": "F06: current staff/contact facts before atomic native floor"
     }
   }
 }
