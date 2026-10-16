@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 
 /**
  * @property string $id
@@ -110,8 +111,79 @@ final class GovMinistrySchoolStatsDaily extends Model
             self::visibleRows($ministryId, $schoolId))));
     }
 
+    /**
+     * Same accepted-snapshot semantics as visibleRows()[0] in three SQL round trips however long the lineage is (head,
+     * one recursive read of the verified chain, one tenant-scoped read of the rows its in-scope links own), instead of
+     * two queries per ancestor generation.
+     */
     public static function latestVisible(string $ministryId, string $schoolId): ?self
     {
-        return self::visibleRows($ministryId, $schoolId)[0] ?? null;
+        $head = GovProjectionPublication::query()->whereKey('daily_stats')->sole()->generation_id;
+        if ($head === null) {
+            return null;
+        }
+        $generations = (new GovProjectionGeneration)->getTable();
+        // UNION (not UNION ALL) stops a cyclic chain; the walk below then reports it exactly as the stepwise reader does.
+        $stored = [];
+        foreach ((new GovProjectionGeneration)->getConnection()->select(<<<SQL
+            WITH RECURSIVE lineage AS (
+                SELECT id, base_generation_id, status, published_at, publication_mode, scope_school_id, window_from, window_to
+                FROM {$generations} WHERE id = ?
+                UNION
+                SELECT g.id, g.base_generation_id, g.status, g.published_at, g.publication_mode, g.scope_school_id, g.window_from, g.window_to
+                FROM {$generations} g JOIN lineage l ON g.id = l.base_generation_id
+            )
+            SELECT id, base_generation_id, status, published_at, publication_mode, scope_school_id, window_from, window_to FROM lineage
+            SQL, [$head]) as $link) {
+            $stored[(string) $link->id] = $link;
+        }
+
+        // Newest first. Each in-scope link replaces its whole window, so a row is current only when its own link declared
+        // its date and no newer in-scope link covers it (absence is authoritative).
+        $seen = [];
+        $windows = [];
+        $newerThan = [];
+        $id = $head;
+        while ($id !== null) {
+            if (isset($seen[$id])) {
+                throw new \LogicException('Daily publication lineage contains a cycle.');
+            }
+            $seen[$id] = true;
+            $link = $stored[$id] ?? throw (new ModelNotFoundException)->setModel(GovProjectionGeneration::class, [$id]);
+            if ($link->status !== 'complete' || $link->published_at === null
+                || ! in_array($link->publication_mode, ['replace_window', 'replace_school_window'], true)) {
+                throw new \LogicException('Daily publication lineage is not verified.');
+            }
+            if ($link->scope_school_id === null || $link->scope_school_id === $schoolId) {
+                $newerThan[$id] = $windows;
+                $windows[] = [(string) $link->window_from, (string) $link->window_to];
+            }
+            $id = $link->base_generation_id;
+        }
+        if ($newerThan === []) {
+            return null;
+        }
+
+        $stats = new self;
+        $candidates = self::query()->where($stats->qualifyColumn('school_id'), $schoolId)
+            ->where($stats->qualifyColumn('ministry_id'), $ministryId)
+            ->whereIn($stats->qualifyColumn('generation_id'), array_keys($newerThan))
+            ->orderByDesc($stats->qualifyColumn('date'))->orderBy($stats->qualifyColumn('id'))->get();
+        foreach ($candidates as $row) {
+            $date = $row->date->toDateString();
+            [$from, $to] = [(string) $stored[$row->generation_id]->window_from, (string) $stored[$row->generation_id]->window_to];
+            if ($date < $from || $date > $to || ($row->source_provenance['completeness'] ?? null) !== 'complete') {
+                continue;
+            }
+            foreach ($newerThan[$row->generation_id] as [$start, $end]) {
+                if ($date >= $start && $date <= $end) {
+                    continue 2;
+                }
+            }
+
+            return $row;
+        }
+
+        return null;
     }
 }

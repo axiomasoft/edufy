@@ -25,6 +25,7 @@ use Government\Domain\Showcase\IncrementalWindow;
 use Government\Domain\Showcase\Jobs\DailyGenerationLeaseLost;
 use Government\Domain\Showcase\Jobs\RebuildMinistryStatsDailyJob;
 use Government\Domain\Showcase\Services\MinistryDashboardBuilder;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -506,6 +507,113 @@ final class DailyGenerationTest extends ServiceTestCase
         $this->assertSame(3, $this->schoolRows($a), 'legacy custody is retained without promotion');
     }
 
+    /** F3: the dashboard's latestVisible costs a constant number of SQL round trips however long the accepted lineage grows. */
+    public function test_latest_visible_costs_a_constant_number_of_round_trips_over_a_growing_lineage(): void
+    {
+        [$a, $b, $ministry] = $this->world();
+        $other = Ministry::factory()->create()->id;
+        $base = new DateTimeImmutable('2025-01-01');
+        $day = fn (int $n): string => $base->modify('+'.($n - 1).' days')->format('Y-m-d');
+        $built = 0;
+        $queries = [];
+        foreach ([1, 30, 365] as $target) {
+            for (; $built < $target; $built++) {
+                $date = $day($built + 1);
+                $this->appendGeneration('replace_window', null, $date, $date, [[$a, $ministry, $date, $built + 1], [$b, $ministry, $date, $built + 1]]);
+            }
+            if ($target === 1) {
+                // The tenant SQL guard probes the catalog once per process for every relation name it first sees (here the CTE).
+                $this->measuredLatest($ministry, $a);
+            }
+            [$row, $count] = $this->measuredLatest($ministry, $a);
+            $this->assertSame($target, $row->staff_active_count);
+            $this->assertSame($row->id, $this->stepwiseLatest($ministry, $a)->id);
+            $queries[$target] = $count;
+        }
+        fwrite(STDOUT, 'F3 latestVisible SELECT round trips by accepted generations '.json_encode($queries, JSON_THROW_ON_ERROR)."\n");
+        $this->assertSame([1, 30, 365], array_keys($queries));
+        $this->assertSame(1, count(array_unique($queries)), 'round trips do not grow with lineage length: '.json_encode($queries));
+        $this->assertLessThanOrEqual(3, $queries[365]);
+
+        // Newest all-school window replaces d364..d365 even though school A is absent from it; rows outside the declared
+        // window, of another ministry or of an incomplete source never become visible.
+        $this->appendGeneration('replace_window', null, $day(364), $day(365), [
+            [$b, $ministry, $day(365), 1000], [$a, $ministry, $day(366), 9999], [$a, $other, $day(365), 8888], [$a, $ministry, $day(364), 7777, 'partial'],
+        ]);
+        $this->assertSame(363, $this->measuredLatest($ministry, $a)[0]->staff_active_count, 'absence is authoritative inside the window');
+        $this->assertSame(1000, $this->measuredLatest($ministry, $b)[0]->staff_active_count);
+        $this->assertSame(8888, $this->measuredLatest($other, $a)[0]->staff_active_count, 'the other ministry only sees its own row');
+
+        // A school-scoped replacement for B covers d362..d365 with only an incomplete row: B falls back to d361 and A is untouched.
+        $this->appendGeneration('replace_school_window', $b, $day(362), $day(365), [[$b, $ministry, $day(362), 5555, 'missing']]);
+        [$latestB, $countB] = $this->measuredLatest($ministry, $b);
+        $this->assertSame(361, $latestB->staff_active_count);
+        $this->assertSame(363, $this->measuredLatest($ministry, $a)[0]->staff_active_count);
+        $this->assertLessThanOrEqual(3, $countB);
+        foreach ([[$ministry, $a], [$ministry, $b], [$other, $a], [$ministry, (string) Str::uuid7()]] as [$m, $s]) {
+            $this->assertSame($this->stepwiseLatest($m, $s)?->id, $this->measuredLatest($m, $s)[0]?->id);
+        }
+    }
+
+    public function test_latest_visible_has_no_row_before_the_first_publication(): void
+    {
+        [$a, , $ministry] = $this->world();
+        $this->assertNull($this->acceptedHead());
+        $this->assertNull($this->measuredLatest($ministry, $a)[0]);
+    }
+
+    public function test_latest_visible_refuses_cyclic_missing_and_unverified_ancestry_like_the_stepwise_reader(): void
+    {
+        [$a, , $ministry] = $this->world();
+        $ids = [];
+        foreach ([1, 2, 3] as $n) {
+            $date = '2026-10-0'.$n;
+            $ids[$n] = $this->appendGeneration('replace_window', null, $date, $date, [[$a, $ministry, $date, $n]]);
+        }
+        $admin = DB::connection('fixture_admin');
+        $table = (new GovProjectionGeneration)->getTable();
+        $corrupt = function (string $set, array $bindings, callable $assert) use ($admin, $table, $ids): void {
+            $admin->unprepared("ALTER TABLE {$table} DISABLE TRIGGER gov_daily_generation_immutable");
+            $original = $admin->selectOne("SELECT base_generation_id, status, publication_mode FROM {$table} WHERE id = ?", [$ids[1]]);
+            $admin->update("UPDATE {$table} SET {$set} WHERE id = ?", [...$bindings, $ids[1]]);
+            try {
+                $assert();
+            } finally {
+                $admin->update("UPDATE {$table} SET base_generation_id = ?, status = ?, publication_mode = ? WHERE id = ?",
+                    [$original->base_generation_id, $original->status, $original->publication_mode, $ids[1]]);
+                $admin->unprepared("ALTER TABLE {$table} ENABLE TRIGGER gov_daily_generation_immutable");
+            }
+        };
+        $refused = function (string $message) use ($a, $ministry): void {
+            $errors = [];
+            foreach ([fn () => $this->measuredLatest($ministry, $a), fn () => $this->stepwiseLatest($ministry, $a)] as $read) {
+                try {
+                    $read();
+                    $this->fail('Corrupt lineage must be refused.');
+                } catch (\LogicException $e) {
+                    $errors[] = $e->getMessage();
+                }
+            }
+            $this->assertSame([$message, $message], $errors);
+        };
+        $this->assertSame(3, $this->measuredLatest($ministry, $a)[0]->staff_active_count);
+        $corrupt('base_generation_id = ?', [$ids[3]], fn () => $refused('Daily publication lineage contains a cycle.'));
+        $corrupt('status = ?', ['building'], fn () => $refused('Daily publication lineage is not verified.'));
+        $corrupt('publication_mode = ?', ['append'], fn () => $refused('Daily publication lineage is not verified.'));
+        $missing = (string) Str::uuid7();
+        $corrupt('base_generation_id = ?', [$missing], function () use ($a, $ministry): void {
+            foreach ([fn () => $this->measuredLatest($ministry, $a), fn () => $this->stepwiseLatest($ministry, $a)] as $read) {
+                try {
+                    $read();
+                    $this->fail('Missing ancestry must be refused.');
+                } catch (ModelNotFoundException $e) {
+                    $this->assertSame([GovProjectionGeneration::class], [$e->getModel()]);
+                }
+            }
+        });
+        $this->assertSame(3, $this->measuredLatest($ministry, $a)[0]->staff_active_count);
+    }
+
     public function test_runtime_reader_pins_old_head_while_publication_switches(): void
     {
         [, $b, $ministry] = $this->world();
@@ -611,6 +719,59 @@ final class DailyGenerationTest extends ServiceTestCase
     private function acceptedHead(): ?string
     {
         return $this->platform(fn () => GovProjectionPublication::query()->whereKey('daily_stats')->sole()->generation_id);
+    }
+
+    /**
+     * Accept one more generation the way publication does (rows first, then the immutable published generation, then the
+     * pointer advancing from its parent), with explicit rows: [school, ministry, date, staff, completeness = 'complete'].
+     *
+     * @param  list<array{0: string, 1: string, 2: string, 3: int, 4?: string}>  $rows
+     */
+    private function appendGeneration(string $mode, ?string $scope, string $from, string $to, array $rows): string
+    {
+        $id = (string) Str::uuid7();
+        foreach ($rows as $row) {
+            [$school, $ministry, $date, $staff] = $row;
+            app(TenantContext::class)->runFor(new TenantKey('school', $school), fn () => GovMinistrySchoolStatsDaily::factory()->create([
+                'ministry_id' => $ministry, 'school_id' => $school, 'date' => $date, 'staff_active_count' => $staff, 'generation_id' => $id,
+                'source_provenance' => ['completeness' => $row[4] ?? 'complete'],
+            ]));
+        }
+        $base = $this->acceptedHead();
+        $this->platform(function () use ($id, $mode, $scope, $from, $to, $base): void {
+            GovProjectionGeneration::query()->create(['id' => $id, 'kind' => 'daily_stats', 'status' => 'complete', 'window_from' => $from,
+                'window_to' => $to, 'high_water_mark' => now('UTC'), 'published_at' => now('UTC'), 'publication_mode' => $mode,
+                'scope_school_id' => $scope, 'base_generation_id' => $base]);
+            GovProjectionPublication::query()->whereKey('daily_stats')->update(['generation_id' => $id]);
+        });
+
+        return $id;
+    }
+
+    /** @return array{0: ?GovMinistrySchoolStatsDaily, 1: int} the latest accepted row and the SQL statements it took */
+    private function measuredLatest(string $ministry, string $school): array
+    {
+        return app(TenantContext::class)->runFor(new TenantKey('school', $school), function () use ($ministry, $school): array {
+            DB::enableQueryLog();
+            DB::flushQueryLog();
+            try {
+                $row = GovMinistrySchoolStatsDaily::latestVisible($ministry, $school);
+                $statements = array_column(DB::getQueryLog(), 'query');
+            } finally {
+                DB::disableQueryLog();
+            }
+            $this->assertSame([], array_filter($statements, fn (string $sql): bool => preg_match('/^\s*(select|with)\b/i', $sql) !== 1),
+                'the read issues only SELECT statements');
+
+            return [$row, count($statements)];
+        });
+    }
+
+    /** Reference semantics: the stepwise accepted-snapshot reader. */
+    private function stepwiseLatest(string $ministry, string $school): ?GovMinistrySchoolStatsDaily
+    {
+        return app(TenantContext::class)->runFor(new TenantKey('school', $school),
+            fn () => GovMinistrySchoolStatsDaily::visibleRows($ministry, $school)[0] ?? null);
     }
 
     private function history(string $ministry, string $school): array
