@@ -5,6 +5,7 @@ declare(strict_types=1);
 use AiCore\Application\Jobs\SweepStaleRunsJob;
 use AiCore\Application\Ports\Commerce\CommerceReservations;
 use AiCore\Application\Run\CancelAgentRun;
+use AiCore\Contracts\AgentTaskReader;
 use AiCore\Contracts\LlmPort;
 use AiCore\Domain\Enums\AgentCode;
 use AiCore\Domain\Enums\AiTaskStatus;
@@ -53,6 +54,7 @@ it('retains a stale provider outcome as uncertain and keeps the active subject s
     $task = aiCreateTask(schoolId: $school->id, attributes: ['status' => AiTaskStatus::Running,
         'started_at' => now()->subMinutes(30), 'subject_type' => 'jrn_submissions', 'subject_id' => $subjectId]);
     $execution = sweepExecution($school->id, $task);
+    aiInSchool($school->id, fn () => expect(app(AgentTaskReader::class)->isCancellable($task->id))->toBeFalse());
     $job = app(SweepStaleRunsJob::class);
     expect($job->sweep(schoolId: $school->id))->toBe(1)->and($job->sweep(schoolId: $school->id))->toBe(0);
     aiInSchool($school->id, function () use ($school, $task, $execution): void {
@@ -60,6 +62,7 @@ it('retains a stale provider outcome as uncertain and keeps the active subject s
         $current = AiTask::query()->findOrFail($task->id);
         expect($saved->state)->toBe(AiRunExecution::UNCERTAIN)->and($saved->reason)->toBe('stale_worker_operator_needed')
             ->and($current->status)->toBe(AiTaskStatus::Running)->and($current->error)->toBeNull()->and($current->finished_at)->toBeNull();
+        expect(app(AgentTaskReader::class)->isCancellable($task->id))->toBeFalse();
         expect(fn () => app(CancelAgentRun::class)->execute(taskId: $task->id))
             ->toThrow(LogicException::class, 'Unknown provider outcome');
         foreach (['task.fail', 'task.timeout'] as $edge) {
@@ -98,7 +101,8 @@ it('leaves uncertain capture and capture-confirmed local finalization intact', f
     aiInSchool($school->id, function () use ($school, $task, $execution, $outcome): void {
         expect(AiRunExecution::query()->where('ai_run_executions.school_id', $school->id)->findOrFail($execution->id)->state)->toBe(AiRunExecution::READY)
             ->and(AiRunIntent::query()->where('ai_run_intents.school_id', $school->id)->sole()->settlement_outcome)->toBe($outcome)
-            ->and(AiTask::query()->findOrFail($task->id)->status)->toBe(AiTaskStatus::Running);
+            ->and(AiTask::query()->findOrFail($task->id)->status)->toBe(AiTaskStatus::Running)
+            ->and(app(AgentTaskReader::class)->isCancellable($task->id))->toBeFalse();
     });
 })->with(['unknown', 'confirmed']);
 
@@ -109,7 +113,8 @@ it('leaves a freshly claimed execution and month-old awaiting confirmation untou
     $waiting = aiCreateTask(schoolId: $school->id, attributes: ['status' => AiTaskStatus::AwaitingConfirmation, 'started_at' => now()->subDays(30)]);
     expect(app(SweepStaleRunsJob::class)->sweep(schoolId: $school->id))->toBe(0);
     aiInSchool($school->id, function () use ($school, $waiting, $execution): void {
-        expect(AiTask::query()->findOrFail($waiting->id)->status)->toBe(AiTaskStatus::AwaitingConfirmation)
+        expect(app(AgentTaskReader::class)->isCancellable($waiting->id))->toBeTrue()
+            ->and(AiTask::query()->findOrFail($waiting->id)->status)->toBe(AiTaskStatus::AwaitingConfirmation)
             ->and(AiRunExecution::query()->where('ai_run_executions.school_id', $school->id)->findOrFail($execution->id)->state)->toBe(AiRunExecution::RUNNING);
     });
 });

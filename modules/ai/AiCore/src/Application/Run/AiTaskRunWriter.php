@@ -9,8 +9,6 @@ use AiCore\Domain\Enums\AiTaskStatus;
 use AiCore\Domain\Events\AiTaskAwaitingConfirmation;
 use AiCore\Domain\Events\AiTaskCompleted;
 use AiCore\Domain\Events\AiTaskFailed;
-use AiCore\Domain\Models\AiRunExecution;
-use AiCore\Domain\Models\AiRunIntent;
 use AiCore\Domain\Models\AiTask;
 use AiCore\Infrastructure\Composition\OwnerAdmission;
 use AiCore\Infrastructure\Lifecycle\ConsentRevocationHandler;
@@ -134,22 +132,9 @@ final readonly class AiTaskRunWriter
         OwnerAdmission::resolve($this->writes, AiTaskWriteGuard::class)->assertAllowed(insert: false, operation: 'transition');
         $taskId = $this->stringField($snapshot, 'id');
         $agentCode = $this->stringField($snapshot, 'agent_code');
-        if (is_string($snapshot['credit_account_id'] ?? null) && ! is_string($snapshot['reservation_id'] ?? null)
-            && in_array($edge, ['task.complete', 'task.fail', 'task.timeout', 'task.cancel', 'task.reject'], true)) {
-            throw new LogicException('Legacy credit-account task requires operator review before termination.');
-        }
-        if (in_array($edge, ['task.complete', 'task.fail', 'task.timeout', 'task.cancel', 'task.reject'], true)) {
-            $execution = AiRunExecution::query()->where('ai_run_executions.school_id', $snapshot['school_id'])->where('task_id', $taskId)->first();
-            if (in_array($execution?->state, [AiRunExecution::RUNNING, AiRunExecution::UNCERTAIN], true)) {
-                throw new LogicException('Unknown provider outcome must be reconciled before terminating the task.');
-            }
-        }
-        if (in_array($edge, ['task.cancel', 'task.fail', 'task.timeout', 'task.reject'], true) && is_string($snapshot['reservation_id'] ?? null)) {
-            $payment = AiRunIntent::query()->where('ai_run_intents.school_id', $snapshot['school_id'])->where('task_id', $taskId)->first();
-            if ($payment?->settlement_action === 'capture' && ($payment->state !== 'captured'
-                || in_array($snapshot['status'] ?? null, [AiTaskStatus::Queued, AiTaskStatus::Running, 'queued', 'running'], true))) {
-                throw new LogicException('Capture outcome must be reconciled before terminating the task.');
-            }
+        $blockReason = app(RunTerminationGuard::class)->blockReason(snapshot: $snapshot, edge: $edge);
+        if ($blockReason !== null) {
+            throw new LogicException($blockReason);
         }
         $updates = match ($edge) {
             'task.start' => ['started_at' => now()],

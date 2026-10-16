@@ -7,6 +7,7 @@ namespace AiCore\Infrastructure\Persistence;
 use AiCore\Application\Ports\Identity\ConsentService;
 use AiCore\Application\Run\ReadRunEntitlement;
 use AiCore\Application\Run\RunPaymentGuard;
+use AiCore\Application\Run\RunTerminationGuard;
 use AiCore\Contracts\AgentTaskReader;
 use AiCore\Domain\Enums\AiTaskStatus;
 use AiCore\Domain\Models\AiTask;
@@ -114,6 +115,6 @@ final readonly class AgentTaskReaderImpl implements AgentTaskReader
             AiTaskStatus::Queued,
             AiTaskStatus::Running,
             AiTaskStatus::AwaitingConfirmation,
-        ], true);
+        ], true) && app(RunTerminationGuard::class)->blockReason(snapshot: $task->toArray(), edge: 'task.cancel') === null;
     }
 }

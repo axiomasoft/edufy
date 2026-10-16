@@ -91,3 +91,7 @@ Paid disclosure guard unit in verification: RunIntent57/57,424assertions,0failed
 Owner approved native parent inbox + E1 crisis receipt on 2026-10-16; implementation not begun. Owner-to-AI user/deferred principal remains deferred. A documentation edit used an outdated wrapped anchor and was rejected before mutation; actual range refreshed, source/test evidence unchanged.
 
 Paid disclosure guard implementation f31764c9a77f38c92af1321394d7123570213c1e; mirror SHA verified.
+
+Cancellation readiness: shared terminal guard, scoped63/63/493assertions; own reader flag activated after OFF preflight, no test under OFF. Preflight command used nonexistent tools/bin/static-arch and stopped before gate; corrected to existing tools/tests/static-arch/run.php after enumerating tools. Green suites were not repeated for this command-path failure.
+
+Cancellation readiness gate g0908132707413 PASS: AI6/6/unit12/application+integration323/323,13deferred,DB skipped.

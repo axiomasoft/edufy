@@ -1,0 +1,29 @@
+{
+  "unit": "C4.2 cancellation_readiness",
+  "status": "implemented",
+  "gate": {
+    "run": "g0908132707413",
+    "exit": 0,
+    "scope": [
+      "ai"
+    ],
+    "suites": 6
+  },
+  "tests": {
+    "source": "storage/hybrid/local/l0dedf33604/AiCore.json",
+    "passed": 63,
+    "assertions": 493,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "application": 323,
+    "integration": 323
+  },
+  "pending_C4_2": 24,
+  "closing_full_gate": "not_run",
+  "failures": [
+    "Reader capability OFF stopped preflight; only verified owning flag enabled before tests.",
+    "Nonexistent static tool path stopped preflight before gate; existing tools/tests/static-arch/run.php used after tool enumeration."
+  ],
+  "disposition": "Reader readiness and writer terminal mutation share the existing local provider/legacy/capture fences; readiness confers no user object authority."
+}

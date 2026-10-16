@@ -228,3 +228,7 @@ supported), restart dockerd, hello-world, rebuild edufy/base + edufy/tools:local
 - C4.2 current entitlement audit, gate g0836562604496 PASS: reuse the existing Commerce reader and explicit fact double; remove the unused local-grant implementation rather than enable its OFF fallback flag. A populated positive, withdrawal/regrant, outage and two-school controls prove the detector. Audit migration is separate from paid disclosure guards.
 
 - C4.2 paid disclosure guard, gate g0851592658670 PASS: one current-entitlement reader after capture proof, shared with attestation; preserve private output and avoid repeated money effects. Repeated missing test import now has an AST/classmap preflight with an injected negative; read metadata only on the older host, keeping PHP8.5 app execution in the canonical wrapper. Scoped57/57 before service gate.
+
+Cancellation readiness: shared terminal guard, scoped63/63/493assertions; own reader flag activated after OFF preflight, no test under OFF. Preflight command used nonexistent tools/bin/static-arch and stopped before gate; corrected to existing tools/tests/static-arch/run.php after enumerating tools. Green suites were not repeated for this command-path failure.
+
+Cancellation readiness gate g0908132707413 PASS: AI6/6/unit12/application+integration323/323,13deferred,DB skipped.

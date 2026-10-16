@@ -298,3 +298,7 @@ Causes: 3 School/User models; 4 cross-service public/community/moderation/platfo
 80. A stale timer is not proof of provider failure. Sweep locks execution -> task -> intent and retains unknown work without freeing its active subject slot or publishing failure. Test the public lifecycle action to reach its writer; direct FSM entry has a separate runner guard. Revisit already migrated timer-success assertions when fixing the owning lifecycle contract.
 
 81. Test helpers have their own imports; an import in a required support file does not resolve a new constructor/enum name here. Before the runner, check changed-test executable class references with AST NameResolver plus service Composer classmap/PSR metadata and owning source/test declarations. A missing import must fail an injected negative. This is source analysis only: never load an app on an older host PHP; canonical tests still run through tools/bin/test on their service runtime. Session helper is optional evidence, not a canonical runner or a fresh-clone dependency.
+
+Cancellation readiness: shared terminal guard, scoped63/63/493assertions; own reader flag activated after OFF preflight, no test under OFF. Preflight command used nonexistent tools/bin/static-arch and stopped before gate; corrected to existing tools/tests/static-arch/run.php after enumerating tools. Green suites were not repeated for this command-path failure.
+
+Cancellation readiness gate g0908132707413 PASS: AI6/6/unit12/application+integration323/323,13deferred,DB skipped.
