@@ -1,0 +1,64 @@
+{
+  "id": "R01/owning-correction",
+  "run_id": "cnd-20261016T231456Z-42f6bc",
+  "native_status": "done_with_deviations",
+  "status": "done_for_confirmed_F3_only",
+  "head_sha": "0384197431c0fab5c7d180b33d5f8efb0c2f5bb5",
+  "model": "claude-code/sonnet/high",
+  "changed_paths": [
+    "modules/government/Government/src/Domain/Models/GovMinistrySchoolStatsDaily.php",
+    "modules/government/Government/tests/Feature/Reporting/DailyGenerationTest.php"
+  ],
+  "candidate_hashes": {
+    "modules/government/Government/src/Domain/Models/GovMinistrySchoolStatsDaily.php": "754eafcf0a84f9fab1cd28dea027eef4f3a4268e55e926b487954efc19bda7b6",
+    "modules/government/Government/tests/Feature/Reporting/DailyGenerationTest.php": "4829bc6cdf92fca2152424594077d5da903316dcadfaf40e917022be6143a976"
+  },
+  "source_inputs_post_run": "storage/hybrid/r01-owning-correction-coordinator/inputs-post-run.json",
+  "evidence": "storage/hybrid/r01-owning-correction-coordinator",
+  "checks": {
+    "final_daily_class": {
+      "run_id": "l48b3ef91f8",
+      "tests": 41,
+      "assertions": 360,
+      "exit": 0
+    },
+    "final_scoped": {
+      "run_id": "lbbfdba9f0a",
+      "tests": 3,
+      "assertions": 49,
+      "exit": 0
+    },
+    "consumers": {
+      "run_id": "l3266d8eef0",
+      "tests": 19,
+      "assertions": 457,
+      "exit": 0
+    },
+    "baseline_stepwise_pg": {
+      "run_id": "l4066410a7c",
+      "tests": 1,
+      "assertions": 2,
+      "exit": 0,
+      "temporary_test_removed": true
+    },
+    "isolation": {
+      "exit": 0,
+      "receipt": "storage/hybrid/r01-owning-correction-coordinator/isolation-receipt.json"
+    },
+    "deptrac": {
+      "exit": 0,
+      "violations": 0,
+      "log": "storage/hybrid/local/F3/deptrac.log"
+    }
+  },
+  "coordinator_verification": [
+    "Read actual log counts and runner JSON; 9 deferred files not passes.",
+    "Corrected misleading executor note: School ParentDigestProjector::latestVisibleMarkAt is unrelated to Government model and imports no Government; no School recheck trigger.",
+    "Archived /tmp evidence under storage/hybrid/r01-owning-correction-coordinator. Prior overwritten attempt logs retained in exact native streams, no fabricated per-attempt log files.",
+    "Native executor1 V2 RED and environment failures preserved. Same native run executor2 check-fix produced green bounded V2. One owning correction workflow, two completed executor stages, no additional independent review yet.",
+    "Host isolation failure resolved via actual tools PHP8.5 container; isolation/CDA and isolation-gate pass. Empty own prior networks cleanup exact commands/exits archived coordinator log; no global prune.",
+    "Frozen candidate hashes verified after isolation; source/runtime production model hashes equal. No claims of pre-run complete source snapshot.",
+    "Three queries after guard metadata warmup; cold guard adds bounded metadata probes. Memory/row/lineage costs still grow and no compaction delivered.",
+    "Original Q01/Q03/Q04/Q05 remain OPEN, F1/F2/F4 untouched. No original full/gate/push."
+  ]
+}

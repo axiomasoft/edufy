@@ -1,0 +1,81 @@
+{
+  "changed_paths": [
+    "modules/government/Government/src/Domain/Models/GovMinistrySchoolStatsDaily.php",
+    "modules/government/Government/tests/Feature/Reporting/DailyGenerationTest.php"
+  ],
+  "checks_run": [
+    {
+      "cmd": "git diff --check",
+      "exit": 0,
+      "id": "V1"
+    }
+  ],
+  "evidence": [
+    "storage/hybrid/local/F3/before.log",
+    "storage/hybrid/local/F3/repro.php",
+    "storage/hybrid/local/F3/new2.log",
+    "storage/hybrid/local/F3/Government.scoped.json",
+    "storage/hybrid/local/F3/class.log",
+    "storage/hybrid/local/F3/Government.class.json",
+    "storage/hybrid/local/F3/consumers.log",
+    "storage/hybrid/local/F3/Government.consumers.json",
+    "storage/hybrid/local/F3/deptrac.log"
+  ],
+  "open_issues": [
+    {
+      "impact": "Any further DB-backed test run needs a free Docker network address pool. All required positive checks ran green before this happened; the final test file content was run green (new2.log).",
+      "kind": "blocker",
+      "next": "Coordinator: free unused edufy-*_tools networks (e.g. edufy-deptrac_tools, edufy-local-dbg_tools if present), then optionally rerun php tools/bin/test government 'DailyGenerationTest($|::test_latest_visible)' with the HEAD model to see the new test fail.",
+      "text": "Negative proof that the new regression test fails on the pre-fix implementation could not be run: after my Deptrac compose run, Docker reported 'all predefined address pools have been fully subnetted' and tools/bin/test failed with 'pgsql did not start' (three retries, also for the new code). Removing unused edufy-*_tools networks was denied (no approval surface), so no cleanup was done. Pre-fix behaviour is covered by the 3/61/731 reproduction instead."
+    },
+    {
+      "impact": "V2 stays for the coordinator; no GREEN is implied for the original queue point.",
+      "kind": "note",
+      "next": "Independent re-review of the changed closure per orch README.",
+      "text": "V2 (all applicable original-point acceptance criteria) was not run or claimed: this correction is F3-only and original blockers Q01/Q03/Q04/Q05 remain OPEN; F1/F2/F4 untouched."
+    },
+    {
+      "impact": "Dashboard-reader consumer coverage comes from DailyGenerationTest (including the pinned runtime reader) and DailyDurableWorkerTest.",
+      "kind": "note",
+      "next": "Coordinator: confirm via architecture/ledger/test-migration.json if needed.",
+      "text": "Selected consumer classes MinistryAccessTest, GovernmentAcceptanceTest, GovernmentSchemaTest and Inv82NoPiiTest did not run: the runner executed only 3 of the 7 classes in the filter and reports 9 deferred test files (not checked against the ledger)."
+    },
+    {
+      "impact": "Not reachable at nightly cadence.",
+      "kind": "note",
+      "next": "none",
+      "text": "Scale limit: the rows query binds the in-scope generation ids, so roughly 65k accepted generations on PostgreSQL; round trips stay constant. No lineage compaction was added (out of scope)."
+    },
+    {
+      "impact": "One extra metadata query on the first call per process.",
+      "kind": "note",
+      "next": "none",
+      "text": "The tenant SQL guard probes the catalog once per process for the CTE relation name 'lineage'; the regression test warms this up before counting."
+    },
+    {
+      "impact": "none",
+      "kind": "note",
+      "next": "none",
+      "text": "the conductor mended the form of this report: status done_with_deviations named no deviation issue; it is done"
+    },
+    {
+      "impact": "the role could not use them",
+      "kind": "note",
+      "next": "widen allowedTools in the launch catalog or change the plan",
+      "text": "tools denied without a prompt: Bash"
+    }
+  ],
+  "review_recommendation": {
+    "focus": [
+      "GovMinistrySchoolStatsDaily::latestVisible semantic equivalence with visibleRows (window replacement, school scope, complete-source, ancestry errors)",
+      "DailyGenerationTest new tests including the fixture_admin trigger-disabling corruption helper"
+    ],
+    "reason_codes": [
+      "shared_module_changed"
+    ],
+    "recommended": true,
+    "suggested_model_class": "implementation"
+  },
+  "status": "done",
+  "summary": "F3 only. GovMinistrySchoolStatsDaily::latestVisible now uses 3 SQL round trips regardless of accepted lineage length: the publication pointer, one recursive-CTE read of the lineage on the non-school generations table with PHP-side cycle/missing/unverified validation, and one tenant-scoped Eloquent read of the rows owned by in-scope links with PHP-side window, complete-source and newer-window coverage checks. A single recursive SQL against the school carrier was rejected by TenantSqlGuard (WITH/OR/quote), so the guard is untouched. Reproduced first: 3/61/731 SELECTs for 1/30/365 generations. After: 3/3/3 on PostgreSQL with the government_runtime LOGIN. Added three DailyGenerationTest tests: 1/30/365 constant round trips with differential comparison to visibleRows()[0], overlapping-window disappearance, school-scoped replacement, stray/other-ministry/partial rows; no publication; cycle/missing/unverified ancestry refused with identical messages to the stepwise reader. DailyGenerationTest full class (41 tests, 360 assertions), DailyDurableWorkerTest, MinistryAzGuardGrantTest and ContingentProvenanceTest (19 tests, 457 assertions) pass; four other consumer classes were selected but did not run (runner reports 9 deferred files). Deptrac 0 violations. Original blockers Q01/Q03/Q04/Q05 untouched."
+}
