@@ -1,0 +1,70 @@
+{
+  "changed_paths": [
+    "apps/files/bootstrap/catalog/data-ownership.json",
+    "apps/government/bootstrap/catalog/data-ownership.json",
+    "architecture/manifests/data-ownership.json",
+    "modules/files/Files/database/migrations/2026_10_17_000200_scope_upload_operation_receipts.php",
+    "modules/files/Files/src/Application/Uploads/CreateUpload.php",
+    "modules/files/Files/src/Domain/Models/UploadIntent.php",
+    "modules/files/Files/tests/Feature/UploadProtocolTest.php",
+    "modules/files/Files/tests/Fixtures/UploadRecoveryProvider.php",
+    "modules/files/Files/tests/Fixtures/upload-recovery.php",
+    "modules/government/Government/CONTEXT.md",
+    "modules/government/Government/database/migrations/2026_10_17_000200_bind_export_upload_receipts.php",
+    "modules/government/Government/src/Application/Ports/Files/StoreGeneratedFile.php",
+    "modules/government/Government/src/Application/Ports/Files/UploadUnavailable.php",
+    "modules/government/Government/src/Application/Reporting/ContingentExportPublisher.php",
+    "modules/government/Government/src/Domain/Models/GovContingentExport.php",
+    "modules/government/Government/src/Infrastructure/Clients/Files/HttpFilesStoreGeneratedFile.php",
+    "modules/government/Government/tests/Feature/Reporting/ContingentExportRuntimeTest.php"
+  ],
+  "checks_run": [
+    {
+      "cmd": "git diff --check",
+      "exit": 0,
+      "id": "V1"
+    },
+    {
+      "id": "V2",
+      "procedure": "Prove all applicable original-point acceptance criteria with actual commands, exits and evidence; coordinator verifies these before recording done.",
+      "verdict": "pass"
+    }
+  ],
+  "evidence": [
+    "storage/hybrid/f11-upload-recovery/verification.json",
+    "storage/hybrid/f11-upload-recovery/candidate-digests.json",
+    "storage/hybrid/f11-upload-recovery/input-digests-post-run-a.json",
+    "storage/hybrid/f11-upload-recovery/input-digests-post-run-b.json",
+    "storage/hybrid/f11-upload-recovery/reproduction-owner.log",
+    "storage/hybrid/f11-upload-recovery/caller-namespace-l6e2806ff8a.json",
+    "storage/hybrid/f11-upload-recovery/expired-l6e2806ff8a.json",
+    "storage/hybrid/f11-upload-recovery/enqueue-l6e2806ff8a.json",
+    "storage/hybrid/f11-upload-recovery/binding-l6e2806ff8a.json",
+    "storage/hybrid/f11-upload-recovery/owner-catalog-verification.json",
+    "storage/hybrid/local/l82775de68b/Government.json",
+    "storage/hybrid/local/lf6308d6095/Files.json",
+    "storage/hybrid/local/l6e2806ff8a/Government.json"
+  ],
+  "open_issues": [
+    {
+      "impact": "This child cannot close the parent’s remaining acceptance criteria.",
+      "kind": "pending",
+      "next": "Configure an approved actual AntivirusScanner provider and prove real-owner clean/current-content and revocation scenarios without the named clean scanner fixture.",
+      "text": "V2 passes only for F11/upload-recovery-closure. Parent F11 remains OPEN on Q05: production scanner availability and real clean-provider acceptance remain unproved."
+    },
+    {
+      "impact": "The same expired intent cannot automatically resume successfully; custody, operation IDs and content binding remain retained.",
+      "kind": "note",
+      "next": "Keep retries terminal. A deliberately admitted distinct export request is separate work.",
+      "text": "An expired upload remains a durable non-success at phase=bytes,outcome=rejected. Existing byte-intake 404 conflates missing and expired; no renewal/status protocol was invented."
+    },
+    {
+      "impact": "Early setup failures are retained separately from product-defect reproduction and final acceptance evidence.",
+      "kind": "difficulty",
+      "next": "Use the canonical class-aware commands and final evidence recorded in verification.json.",
+      "text": "Initial verification exposed method-filter owner-grouping and dedicated-provider composition mistakes; both were corrected before the confirmed reproduction. Class-aware final runs passed."
+    }
+  ],
+  "status": "done",
+  "summary": "Implemented caller-scoped durable upload receipts, one-time Government binding to Files’ returned UUID, and terminal bytes/rejected handling for expired uploads without renewal or replacement. Proved existing commit-before-enqueue recovery with the actual Files queue and default pending scanner. Passed: php tools/bin/test files UploadProtocolTest (9 tests); php tools/bin/test government 'ContingentExportRuntimeTest|ContingentExportFilesTest|ContingentProvenanceTest' (17 tests); final php tools/bin/test government ContingentExportRuntimeTest (11 tests). Owning schema fresh/reset, isolation, manifests, ledger and Pint checks passed. Exact commands, exits, logs and input digests are in verification.json. This completes only the bounded child; parent F11 remains OPEN on Q05."
+}

@@ -1,0 +1,326 @@
+{
+  "id": "F11/upload-recovery-closure",
+  "parent": "F11",
+  "status": "done",
+  "parent_status": "blocked",
+  "run_id": "cnd-20261016T215406Z-7aa9ae",
+  "native_report": ".swissknifeman/state/orch/conductor/cnd-20261016T215406Z-7aa9ae/adhoc-544d5427ff57/reports/executor.1.json",
+  "stage_report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F11--upload-recovery-closure.stage-report.json",
+  "base_sha": "6f6dd54be09657d7b2f41be8626c909c74488756",
+  "head_sha": "0c1c1560da4f38809054def538ad639b05cb7fbb",
+  "changed_paths": [
+    "apps/files/bootstrap/catalog/data-ownership.json",
+    "apps/government/bootstrap/catalog/data-ownership.json",
+    "architecture/manifests/data-ownership.json",
+    "modules/files/Files/database/migrations/2026_10_17_000200_scope_upload_operation_receipts.php",
+    "modules/files/Files/src/Application/Uploads/CreateUpload.php",
+    "modules/files/Files/src/Domain/Models/UploadIntent.php",
+    "modules/files/Files/tests/Feature/UploadProtocolTest.php",
+    "modules/files/Files/tests/Fixtures/UploadRecoveryProvider.php",
+    "modules/files/Files/tests/Fixtures/upload-recovery.php",
+    "modules/government/Government/CONTEXT.md",
+    "modules/government/Government/database/migrations/2026_10_17_000200_bind_export_upload_receipts.php",
+    "modules/government/Government/src/Application/Ports/Files/StoreGeneratedFile.php",
+    "modules/government/Government/src/Application/Ports/Files/UploadUnavailable.php",
+    "modules/government/Government/src/Application/Reporting/ContingentExportPublisher.php",
+    "modules/government/Government/src/Domain/Models/GovContingentExport.php",
+    "modules/government/Government/src/Infrastructure/Clients/Files/HttpFilesStoreGeneratedFile.php",
+    "modules/government/Government/tests/Feature/Reporting/ContingentExportRuntimeTest.php"
+  ],
+  "evidence": "storage/hybrid/f11-upload-recovery/verification.json",
+  "commands": [
+    {
+      "cmd": "php tools/bin/test government 'ContingentExportRuntimeTest::test_(upload_operation_is_scoped|killed_create_resumes|pending_byte_retry_recovers)'",
+      "exit": 1,
+      "log": "storage/hybrid/f11-upload-recovery/reproduction.log",
+      "receipt": "storage/hybrid/local/l326cb369c4/Government.json",
+      "run_id": "l326cb369c4",
+      "tests": 3,
+      "assertions": 0,
+      "input_sha256": "bf1e847578bd92b79f6a79c4bf2e7cc1ac83f2d4fca0d8a1570c6c84228be012"
+    },
+    {
+      "cmd": "php tools/bin/test government ContingentExportRuntimeTest",
+      "exit": 1,
+      "log": "storage/hybrid/f11-upload-recovery/reproduction-class.log",
+      "receipt": "storage/hybrid/local/l3f995a8d85/Government.json",
+      "run_id": "l3f995a8d85",
+      "tests": 10,
+      "assertions": 123,
+      "input_sha256": "bf1e847578bd92b79f6a79c4bf2e7cc1ac83f2d4fca0d8a1570c6c84228be012"
+    },
+    {
+      "cmd": "php tools/bin/test government ContingentExportRuntimeTest",
+      "exit": 1,
+      "log": "storage/hybrid/f11-upload-recovery/reproduction-owner.log",
+      "receipt": "storage/hybrid/local/le54c5299b3/Government.json",
+      "run_id": "le54c5299b3",
+      "tests": 10,
+      "assertions": 139,
+      "input_sha256": "f913c6459f6a758d216a47f37cdbae126d440287ec99e6a25545fe9e5dc7ac5c"
+    },
+    {
+      "cmd": "php tools/bin/test government ContingentExportRuntimeTest",
+      "exit": 1,
+      "log": "storage/hybrid/f11-upload-recovery/government-runtime-repair-1.log",
+      "receipt": "storage/hybrid/local/l38e0172993/Government.json",
+      "run_id": "l38e0172993",
+      "tests": 11,
+      "assertions": 211,
+      "input_sha256": "8147b976cc230e8c05e24fdc200c782610cbe03298b91b73060cf3ce91084b68"
+    },
+    {
+      "cmd": "php tools/bin/test government 'ContingentExportRuntimeTest|ContingentExportFilesTest|ContingentProvenanceTest'",
+      "exit": 0,
+      "log": "storage/hybrid/f11-upload-recovery/government-scoped-final.log",
+      "receipt": "storage/hybrid/local/l82775de68b/Government.json",
+      "run_id": "l82775de68b",
+      "tests": 17,
+      "assertions": 324,
+      "input_sha256": "68cfd025bd98f5a6d81f5d856da66c1ae8462964e44f28e33b719ac198e85d54"
+    },
+    {
+      "cmd": "php tools/bin/test files UploadProtocolTest",
+      "exit": 0,
+      "log": "storage/hybrid/f11-upload-recovery/files-scoped-final.log",
+      "receipt": "storage/hybrid/local/lf6308d6095/Files.json",
+      "run_id": "lf6308d6095",
+      "tests": 9,
+      "assertions": 120,
+      "input_sha256": "5e415d3299c5ba53f22f750a9b4218160ab8f81203d834fe01c51ad3d8220dc4"
+    },
+    {
+      "cmd": "php tools/bin/test government ContingentExportRuntimeTest",
+      "exit": 0,
+      "log": "storage/hybrid/f11-upload-recovery/government-runtime-final.log",
+      "receipt": "storage/hybrid/local/l6e2806ff8a/Government.json",
+      "run_id": "l6e2806ff8a",
+      "tests": 11,
+      "assertions": 259,
+      "input_sha256": "cf799744330da7ae306e9d2fb56cd558f273a14c11124f5e3e710b649171afab"
+    },
+    {
+      "cmd": "php tools/bin/workspace manifest --write",
+      "exit": 0,
+      "log": "storage/hybrid/f11-upload-recovery/manifest-write.log"
+    },
+    {
+      "cmd": "php tools/bin/workspace check",
+      "exit": 0,
+      "log": "storage/hybrid/f11-upload-recovery/workspace.log"
+    },
+    {
+      "cmd": "php tools/bin/workspace manifest --check",
+      "exit": 0,
+      "log": "storage/hybrid/f11-upload-recovery/manifest-check.log"
+    },
+    {
+      "cmd": "php tools/bin/test ledger --out=storage/hybrid/f11-upload-recovery/ledger.json",
+      "exit": 0,
+      "log": "storage/hybrid/f11-upload-recovery/ledger.log"
+    },
+    {
+      "cmd": "EDUFY_TOOLS_UID=1000 EDUFY_TOOLS_GID=1000 docker compose -f docker/compose.tools.yaml run --rm --no-deps -T tools tools/bin/isolation government --out=storage/hybrid/f11-upload-recovery/isolation",
+      "exit": 0,
+      "log": "storage/hybrid/f11-upload-recovery/isolation-government.log"
+    },
+    {
+      "cmd": "php tools/tests/isolation-gate.php storage/hybrid/f11-upload-recovery/isolation/government.json",
+      "exit": 0,
+      "log": "storage/hybrid/f11-upload-recovery/isolation-government-gate.log"
+    },
+    {
+      "cmd": "EDUFY_TOOLS_UID=1000 EDUFY_TOOLS_GID=1000 docker compose -f docker/compose.tools.yaml run --rm --no-deps -T tools tools/bin/isolation files --out=storage/hybrid/f11-upload-recovery/isolation",
+      "exit": 0,
+      "log": "storage/hybrid/f11-upload-recovery/isolation-files.log"
+    },
+    {
+      "cmd": "php tools/tests/isolation-gate.php storage/hybrid/f11-upload-recovery/isolation/files.json",
+      "exit": 0,
+      "log": "storage/hybrid/f11-upload-recovery/isolation-files-gate.log"
+    },
+    {
+      "cmd": "EDUFY_TOOLS_UID=1000 EDUFY_TOOLS_GID=1000 docker compose -f docker/compose.tools.yaml -p edufy-f11-upload-recovery-catalog --profile db up -d --wait pgsql",
+      "exit": 0,
+      "log": "storage/hybrid/f11-upload-recovery/catalog-db-up.log"
+    },
+    {
+      "cmd": "EDUFY_TOOLS_UID=1000 EDUFY_TOOLS_GID=1000 docker compose -f docker/compose.tools.yaml -p edufy-f11-upload-recovery-catalog --profile db run --rm --no-deps -T --entrypoint bash test storage/hybrid/f11-upload-recovery/owner-catalog.sh",
+      "exit": 0,
+      "log": "storage/hybrid/f11-upload-recovery/owner-catalog.log"
+    },
+    {
+      "cmd": "EDUFY_TOOLS_UID=1000 EDUFY_TOOLS_GID=1000 docker compose -f docker/compose.tools.yaml -p edufy-f11-upload-recovery-catalog --profile db down -v",
+      "exit": 0,
+      "log": "storage/hybrid/f11-upload-recovery/catalog-db-down.log"
+    },
+    {
+      "cmd": "git diff --check",
+      "exit": 0,
+      "log": "storage/hybrid/f11-upload-recovery/diff-check.log"
+    },
+    {
+      "cmd": "EDUFY_TOOLS_UID=1000 EDUFY_TOOLS_GID=1000 docker compose -f docker/compose.tools.yaml run --rm --no-deps -T --entrypoint tools/vendor/bin/pint tools modules/files/Files/tests/Fixtures/upload-recovery.php modules/files/Files/tests/Fixtures/UploadRecoveryProvider.php modules/government/Government/tests/Feature/Reporting/ContingentExportRuntimeTest.php",
+      "exit": 0,
+      "log": "storage/hybrid/f11-upload-recovery/pint-reproduction.log"
+    },
+    {
+      "cmd": "EDUFY_TOOLS_UID=1000 EDUFY_TOOLS_GID=1000 docker compose -f docker/compose.tools.yaml run --rm --no-deps -T --entrypoint tools/vendor/bin/pint tools modules/files/Files/tests/Fixtures/UploadRecoveryProvider.php modules/government/Government/tests/Feature/Reporting/ContingentExportRuntimeTest.php",
+      "exit": 0,
+      "log": "storage/hybrid/f11-upload-recovery/pint-fixture.log"
+    },
+    {
+      "cmd": "EDUFY_TOOLS_UID=1000 EDUFY_TOOLS_GID=1000 docker compose -f docker/compose.tools.yaml run --rm --no-deps -T --entrypoint tools/vendor/bin/pint tools modules/files/Files/src/Application/Uploads/CreateUpload.php modules/files/Files/src/Domain/Models/UploadIntent.php modules/files/Files/database/migrations/2026_10_17_000200_scope_upload_operation_receipts.php modules/files/Files/tests/Feature/UploadProtocolTest.php modules/government/Government/database/migrations/2026_10_17_000200_bind_export_upload_receipts.php modules/government/Government/src/Application/Ports/Files/UploadUnavailable.php modules/government/Government/src/Application/Ports/Files/StoreGeneratedFile.php modules/government/Government/src/Application/Reporting/ContingentExportPublisher.php modules/government/Government/src/Infrastructure/Clients/Files/HttpFilesStoreGeneratedFile.php modules/government/Government/src/Domain/Models/GovContingentExport.php modules/government/Government/tests/Feature/Reporting/ContingentExportRuntimeTest.php",
+      "exit": 0,
+      "log": "storage/hybrid/f11-upload-recovery/pint-repair.log"
+    },
+    {
+      "cmd": "EDUFY_TOOLS_UID=1000 EDUFY_TOOLS_GID=1000 docker compose -f docker/compose.tools.yaml run --rm --no-deps -T --entrypoint tools/vendor/bin/pint tools modules/files/Files/tests/Fixtures/upload-recovery.php modules/government/Government/tests/Feature/Reporting/ContingentExportRuntimeTest.php",
+      "exit": 0,
+      "log": "storage/hybrid/f11-upload-recovery/pint-runtime-final.log"
+    },
+    {
+      "cmd": "EDUFY_TOOLS_UID=1000 EDUFY_TOOLS_GID=1000 docker compose -f docker/compose.tools.yaml run --rm --no-deps -T --entrypoint tools/vendor/bin/pint tools modules/government/Government/tests/Feature/Reporting/ContingentExportRuntimeTest.php",
+      "exit": 0,
+      "log": "storage/hybrid/f11-upload-recovery/pint-binding-evidence.log"
+    }
+  ],
+  "results": {
+    "government_scoped": {
+      "receipt": "storage/hybrid/local/l82775de68b/Government.json",
+      "run_id": "l82775de68b",
+      "status": "passed",
+      "tests": 17,
+      "assertions": 324,
+      "source_inputs": {
+        "sha256": "68cfd025bd98f5a6d81f5d856da66c1ae8462964e44f28e33b719ac198e85d54",
+        "files": 397,
+        "dirs": [
+          "modules/government/Government",
+          "apps/government",
+          "packages"
+        ]
+      },
+      "database": {
+        "host": "pgsql",
+        "port": "5432",
+        "database": "edufy_l82775de68b_test",
+        "username": "edufy_baseline",
+        "search_path": "government"
+      }
+    },
+    "files_scoped": {
+      "receipt": "storage/hybrid/local/lf6308d6095/Files.json",
+      "run_id": "lf6308d6095",
+      "status": "passed",
+      "tests": 9,
+      "assertions": 120,
+      "source_inputs": {
+        "sha256": "5e415d3299c5ba53f22f750a9b4218160ab8f81203d834fe01c51ad3d8220dc4",
+        "files": 303,
+        "dirs": [
+          "modules/files/Files",
+          "apps/files",
+          "packages"
+        ]
+      },
+      "database": {
+        "host": "pgsql",
+        "port": "5432",
+        "database": "edufy_lf6308d6095_test",
+        "username": "edufy_baseline",
+        "search_path": "files"
+      }
+    },
+    "government_final_runtime": {
+      "receipt": "storage/hybrid/local/l6e2806ff8a/Government.json",
+      "run_id": "l6e2806ff8a",
+      "status": "passed",
+      "tests": 11,
+      "assertions": 259,
+      "source_inputs": {
+        "sha256": "cf799744330da7ae306e9d2fb56cd558f273a14c11124f5e3e710b649171afab",
+        "files": 397,
+        "dirs": [
+          "modules/government/Government",
+          "apps/government",
+          "packages"
+        ]
+      },
+      "database": {
+        "host": "pgsql",
+        "port": "5432",
+        "database": "edufy_l6e2806ff8a_test",
+        "username": "edufy_baseline",
+        "search_path": "government"
+      }
+    }
+  },
+  "reproduction": {
+    "caller_namespace": {
+      "command_log": "storage/hybrid/f11-upload-recovery/reproduction-owner.log",
+      "owner_evidence": "storage/hybrid/f11-upload-recovery/caller-namespace-le54c5299b3.json",
+      "finding": "Authenticated school succeeds; separately authenticated Government using the same operation UUID receives 409, including in a fresh Files runtime process.",
+      "repair_evidence": "storage/hybrid/f11-upload-recovery/caller-namespace-l6e2806ff8a.json",
+      "final_cases": "Both orders; identical and different bodies across callers; each caller same-body replay and changed-body 409 in same kernel, a new kernel, and a new process."
+    },
+    "expired_upload": {
+      "command_log": "storage/hybrid/f11-upload-recovery/reproduction-owner.log",
+      "owner_evidence": "storage/hybrid/f11-upload-recovery/expired-le54c5299b3.json",
+      "finding": "Actual Government SIGKILL after create before bytes; Files clock beyond the original 15-minute expiry; resumed Government errors with bytes:404.",
+      "repair_evidence": "storage/hybrid/f11-upload-recovery/expired-l6e2806ff8a.json",
+      "result": "phase=bytes,outcome=rejected; no File, no queue job, unchanged upload ID/hash/expiry, lease cleared, no automatic retry even when Files is unreachable.",
+      "resumption_condition": "The expired intent cannot succeed through the current missing/expired upload. A separately admitted new export request is explicit new work retaining old custody; retry never renews or replaces the expired upload."
+    },
+    "enqueue_recovery": {
+      "command_log": "storage/hybrid/f11-upload-recovery/reproduction-owner.log",
+      "pre_repair_proof": "storage/hybrid/f11-upload-recovery/enqueue-le54c5299b3.json",
+      "final_proof": "storage/hybrid/f11-upload-recovery/enqueue-l6e2806ff8a.json",
+      "result": "Existing AcceptBytes recovery was already correct: SIGKILL after File commit before enqueue leaves exactly one pending File and zero jobs; retry retains its upload and File, inserts one actual files job; actual queue consumption with PendingByDefaultScanner leaves no job and no clean verdict.",
+      "accept_bytes_unchanged": true
+    },
+    "binding": {
+      "evidence": "storage/hybrid/f11-upload-recovery/binding-l6e2806ff8a.json",
+      "result": "Government stored returned upload UUID differs from operation_id; Files ID, stored SHA256, actual bytes hash and bound Government object match exactly. Named clean scanner fixture only."
+    }
+  },
+  "digests": {
+    "candidate_content_sha256": "634a0ffb0370aff4b11799dcd5aa1600519d66c2ebcaafef83c06d4d9f481fe5",
+    "post_run_a": "storage/hybrid/f11-upload-recovery/input-digests-post-run-a.json",
+    "post_run_b": "storage/hybrid/f11-upload-recovery/input-digests-post-run-b.json",
+    "relevant_input_sha256": "16acb5a980f81e480ed33b74347cd6d52fbbb250ebdafb9c2f91982299cc19d0",
+    "runtime_mirrors_match": true
+  },
+  "reuse": {
+    "prior_verification": "storage/hybrid/f11/verification.json",
+    "prior_results_read": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F11.json",
+    "unchanged_closure_diff": "storage/hybrid/f11-upload-recovery/unchanged-closure.diff-names",
+    "unchanged_closure_diff_empty": true,
+    "basis": "Contracts, packages, Identity, original shared export fixtures, owner grouping and AcceptBytes are byte-for-byte unchanged versus c2c89ee2; candidate-digests.json compares each prior F11 product file. Changed SQL and upload/publisher paths have new scoped evidence."
+  },
+  "acceptance": {
+    "V1": {
+      "cmd": "git diff --check",
+      "exit": 0,
+      "log": "storage/hybrid/f11-upload-recovery/diff-check.log"
+    },
+    "V2": {
+      "procedure": "Prove all applicable original-point acceptance criteria with actual commands, exits and evidence; coordinator verifies these before recording done.",
+      "verdict": "pass",
+      "scope": "Only bounded F11/upload-recovery-closure; caller namespace, explicit expiry non-success and enqueue-recovery proof plus preservation checks.",
+      "parent_acceptance": "NOT CLOSED: real production scanner remains unproved (Q05). Named clean fixtures prove protocol behavior only."
+    }
+  },
+  "limits": [
+    "Parent F11 remains OPEN on Q05: configure an approved actual AntivirusScanner implementation and re-prove clean/current immutable bytes and revocation through real owners without the named clean scanner fixture.",
+    "An intentionally expired upload is a durable non-success, never a successful automatic resumption. Existing raw 404 does not distinguish missing from expired; Government records terminal rejection without inventing a renewal or status protocol.",
+    "Production scanning still uses PendingByDefaultScanner. Actual queue recovery deliberately remains pending with no clean verdict.",
+    "No commit, plan mutation, review, push, merge or deployment."
+  ],
+  "coordinator_verification": [
+    "All17 candidate SHA256 and1199 post-run input SHA256 match; both snapshots post-run (not pre/post test proof); runtime mirrors match.",
+    "Reviewed caller+operation unique receipt, legacy fallback, returned UUID atomic one-time SQL bind and explicit bytes/rejected terminal path. Caller/process, actual queue kill-before-enqueue, expired/missing 404 and binding evidence inspected.",
+    "Prior full owner runs reused only for unchanged closure; final scoped17/324, Files9/120 and strengthened runtime11/259 retained separately. Owning schema reset/reinstall and custody verified.",
+    "All3 integration probes resolved; original F11 real scanner remains unproved/Q05. No group gate/review/push or full original closure."
+  ]
+}

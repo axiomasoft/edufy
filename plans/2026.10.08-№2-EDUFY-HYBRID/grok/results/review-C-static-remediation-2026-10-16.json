@@ -22,7 +22,7 @@
     },
     "F05": {
       "status": "partial",
-      "evidence_or_remaining": "Commerce, Notifications and Platform now bind owner-local PostgreSQL command outcomes to local SQL effects in one guarded transaction, after current authorization. Commerce includes actual SIGKILL and physical concurrency proof. New Notifications3/39 and Platform3/30 prove restart/body conflict, receipt failure rollback and lost commit ACK; legacy lifecycle5/25 retained. Files/Moderation/School mutable handlers still require IO preparation. Seven providers remain in-memory, including read-only surfaces; no unimplemented command is certified."
+      "evidence_or_remaining": "Commerce, Notifications and Platform now bind owner-local PostgreSQL command outcomes to local SQL effects in one guarded transaction, after current authorization. Commerce includes actual SIGKILL and physical concurrency proof. New Notifications3/39 and Platform3/30 prove restart/body conflict, receipt failure rollback and lost commit ACK; legacy lifecycle5/25 retained. Files/Moderation/School mutable handlers still require IO preparation. Seven providers remain in-memory, including read-only surfaces; no unimplemented command is certified. F11 separately proves Files upload intent receipts by caller+operation and byte enqueue recovery; generic Files wire registry/remaining handlers are still F05 scope, not certified by that bounded repair."
     },
     "F06": {
       "status": "implemented_verified",
@@ -46,7 +46,7 @@
     },
     "F11": {
       "status": "partial",
-      "evidence_or_remaining": "Durable fenced export phases, pinned snapshot/content/file binding and exact callback purpose; ready download checks current canonical actor/grants/jurisdiction. Government/Files/Identity actual runtime apps and disk; source/config/clean scanner named fixtures. Government111/1769+isolated3/33, Files19/159, final scoped13/203 and owning clean install/custody pass with exact closure. V2 FAIL on missing production clean scanner Q05. Independent namespace/TTL upload probes remain for owning follow-up; no original F11 closure."
+      "evidence_or_remaining": "Durable fenced export phases, pinned snapshot/content/file binding and exact callback purpose; ready download checks current canonical actor/grants/jurisdiction. Government/Files/Identity actual runtime apps and disk; source/config/clean scanner named fixtures. Government111/1769+isolated3/33, Files19/159, final scoped13/203 and owning clean install/custody pass with exact closure. V2 FAIL on missing production clean scanner Q05. Independent namespace/TTL upload probes remain for owning follow-up; no original F11 closure. Owning upload closure 0c1c1560da4f38809054def538ad639b05cb7fbb: caller+operation namespace and returned UUID bind repaired, expired upload terminal bytes/rejected without renewal, actual File commit-before-enqueue SIGKILL recovered by real queue/default pending scanner. Gov17/324 and final11/259, Files9/120 plus owning fresh/reset/custody; all probes resolved. Full original F11 still OPEN/Q05."
     },
     "F12": {
       "status": "partial",

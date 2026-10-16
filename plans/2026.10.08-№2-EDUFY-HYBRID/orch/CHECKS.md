@@ -57,6 +57,12 @@
     для соседних правок. Длинный вывод — в ignored logs; в reports только counts,
     exits и evidence refs. Disk/зависшие процессы проверять на checkpoints,
     cleanup — только разрешённых Edufy resources после завершённого run.
+11. Для метода owner-boundary класса используй фильтр
+    `'ClassTest($|::test_name)'`: ветка `ClassTest$` подключает fixtures при discovery,
+    ветка `::test_name` выбирает PHPUnit-сценарий. Method-only и `ClassTest::method`
+    не выбирают нужную owner grouping и дают ошибки transaction/runtime fixture.
+    Полный фильтр имени класса также безопасен. Подтверждено scoped runs F09/F10/F11;
+    не исправлять A01/A02 или общий harness ради неверного фильтра.
 
 Ни один пункт этой матрицы не разрешает подменить real-owner acceptance double,
 пропустить обязательную negative/concurrency проверку, изменить frozen protocol

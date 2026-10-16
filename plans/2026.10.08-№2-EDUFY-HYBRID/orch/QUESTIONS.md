@@ -101,7 +101,9 @@ F09/C2.2 открыт. Независимые F11/F12/другие группы 
 **Условие полной production-приёмки:** принятый доступный scanner/adapter с реальным
 результатом и нужной конфигурацией. Независимые F11 intent/stages/idempotency и
 Gov↔Files authorization/recovery продолжаются; тестовый clean verdict обозначается
-как fixture. Окончательные проверки и статус F11 фиксируются после native run.
+как fixture. Native original F11 V2 fail подтверждён; [F11 aggregate](results/F11.json).
+Независимый [upload closure](results/F11--upload-recovery-closure.json) выполнен,
+но не доказывает наличие production scanner.
 
 **Evidence:** `modules/files/Files/src/FilesServiceProvider.php`,
 `Infrastructure/Scan/PendingByDefaultScanner.php`, `Application/Scans/ScanRecords.php`

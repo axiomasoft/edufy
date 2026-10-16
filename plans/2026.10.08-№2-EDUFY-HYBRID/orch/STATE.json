@@ -4,7 +4,7 @@
   "groups": {
     "G01": {
       "base_sha": "eb4bf1261c996d86df484d61674655fdbb26ec5a",
-      "head_sha": "c2c89ee2a123a488f2db618f3250c5bf83726d20",
+      "head_sha": "0c1c1560da4f38809054def538ad639b05cb7fbb",
       "gate_run": null,
       "push_sha": null,
       "review_rounds": 0,
@@ -201,29 +201,29 @@
       "native_status": "done_with_deviations"
     },
     "F11": {
-      "status": "in_progress",
+      "status": "blocked",
       "run_id": "cnd-20261016T215406Z-7aa9ae",
-      "head_sha": "c2c89ee2a123a488f2db618f3250c5bf83726d20",
+      "head_sha": "0c1c1560da4f38809054def538ad639b05cb7fbb",
       "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F11.json",
       "base_sha": "d47f887ec72c40df09e17e83ab8a8d7881d0c6b4",
       "execution_directory": "/tmp/edufy-orch-execution",
       "pending_integration_probes": [
         {
           "scope": "Files upload idempotency namespace",
-          "status": "not_yet_reproduced",
-          "evidence": "In-progress CreateUpload uses operationId as upload primary key. Inspect final implementation and reproduce same operation UUID from different authenticated caller services; compare accepted caller+operation idempotency semantics.",
+          "status": "resolved",
+          "evidence": "All three probes proved in plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F11--upload-recovery-closure.json; original source/scanner limits retained.",
           "policy": "Coordinator probe on unfinished code; no confirmed finding or owner question."
         },
         {
           "scope": "byte commit to scan dispatch recovery",
-          "status": "mechanism_verified",
-          "evidence": "Final AcceptBytes reschedules existing Pending File on identical byte retry outside SQL. Actual lost-byte-response runtime scenario repeats same immutable version; no second upload. Full Files19/159 and Government final export13/203 pass.",
+          "status": "resolved",
+          "evidence": "All three probes proved in plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F11--upload-recovery-closure.json; original source/scanner limits retained.",
           "policy": "Coordinator probe on unfinished code; scanner fixtures do not certify production provider availability."
         },
         {
           "scope": "upload TTL after persisted export admission",
-          "status": "not_yet_reproduced",
-          "evidence": "Inspect final create/bytes recovery for a Government process killed after upload create and resumed after the 15-minute UploadIntent expiry. Verify it reaches an explicit recoverable/terminal result with the same durable export binding, without blind orphan-producing re-create.",
+          "status": "resolved",
+          "evidence": "All three probes proved in plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F11--upload-recovery-closure.json; original source/scanner limits retained.",
           "policy": "Pending protocol/implementation check, not an owner decision or confirmed finding."
         }
       ],
@@ -235,8 +235,7 @@
         }
       ],
       "remaining_criteria": [
-        "real accepted production scanner (QUESTIONS Q05)",
-        "owning upload namespace/TTL integration probes; independent follow-up next"
+        "Q05 actual production clean scanner and full F11 real-provider acceptance"
       ],
       "attempts": [
         {
@@ -250,11 +249,15 @@
       "children": [
         {
           "id": "F11/upload-recovery-closure",
-          "status": "in_progress",
+          "status": "done",
           "run_id": "cnd-20261016T215406Z-7aa9ae",
-          "focus": "Caller+operation namespace, expired unwritten upload truthfulness and pending-byte scan enqueue recovery. Parent external scanner criterion remains open."
+          "focus": "Caller+operation namespace, expired unwritten upload truthfulness and pending-byte scan enqueue recovery. Parent external scanner criterion remains open.",
+          "head_sha": "0c1c1560da4f38809054def538ad639b05cb7fbb",
+          "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F11--upload-recovery-closure.json"
         }
-      ]
+      ],
+      "reason": "Actual clean AntivirusScanner unavailable; independent upload recovery probes resolved.",
+      "resumption_condition": "Q05 approved actual scanner, then real owner clean/current-content/download/revoke proof without scanner fixture."
     },
     "F12-government": {
       "status": "pending",

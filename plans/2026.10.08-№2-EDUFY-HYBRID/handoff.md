@@ -1,3 +1,26 @@
+# SwissKnifeMan orch — F11 upload recovery closure done, parent blocked Q05
+
+Product `0c1c1560da4f38809054def538ad639b05cb7fbb`; native `cnd-20261016T215406Z-7aa9ae` done.
+Receipt orch/results/F11--upload-recovery-closure.json; aggregate F11.json,
+original partial coordinator receipt preserved as F11-initial.json.
+Caller+operation namespace, legacy receipts, returned UUID bind-once, stale/replace
+denial and SQL custody verified. Expired/missing bytes404 is terminal bytes/rejected,
+same intent/IDs/hash/expiry retained, no renewal/replacement/blind retry. Real
+File commit-before-enqueue SIGKILL recovered to one actual queue job; actual
+default scanner consumed it and stayed pending, no fake clean.
+Gov17/324 (l82775de68b), Files9/120 (lf6308d6095); final strengthened runtime
+11/259 (l6e2806ff8a). Scope/closure exact, old full owners not relabeled fresh.
+New fixtures dedicated to recovery class; shared fixtures/dependencies/grouping
+unchanged. Fresh/reset/reinstall, custody, isolation/ledger/manifests/Pint pass.
+All17 changed and1199 post-run input hashes/mirrors independently verified.
+All3 probes resolved. Parent F11 blocked only Q05 real clean scanner acceptance;
+Gov nine deferred files NOT RUN. Native histories/logs copied, foreign dirty paths
+preserved. Next ready F12 Government, then grouped R01 partial scope with explicit
+F08/F09/F11 blockers, then remaining independent groups automatically. No gate/push
+or full original closing yet. F09 rejected candidate remains separate WIP ref.
+
+---
+
 # SwissKnifeMan orch — F11 partial implementation saved; upload closure next
 
 Product `c2c89ee2a123a488f2db618f3250c5bf83726d20`; native `cnd-20261016T212421Z-18c37b` blocked/V2 fail.
