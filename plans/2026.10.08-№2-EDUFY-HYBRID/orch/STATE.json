@@ -152,6 +152,21 @@
         "source HWM/catch-up/reconcile including roster/late-fact provenance",
         "annual durable job",
         "full real-source acceptance; F10 producer/completeness prerequisite"
+      ],
+      "pending_integration_probes": [
+        {
+          "scope": "shared daily/annual request-key admission",
+          "status": "not_yet_reproduced",
+          "evidence": "Daily DispatchDailyStatsRebuild currently compares an existing request_key window without kind; new annual dispatcher also checks kind. Inspect final annual diff, then reproduce reverse-kind reuse before any repair.",
+          "scenario": "Create annual request K for 2026-10-10, then daily request K for that same day (runAt 2026-10-11). A different kind must not be returned as successful daily admission.",
+          "policy": "This is a pending integration check, not a confirmed finding or owner question."
+        },
+        {
+          "scope": "real roster and HWM source consistency",
+          "status": "pending_parent_acceptance",
+          "evidence": "Platform LocalLifecycleSchoolDirectory reads latest current lifecycle acknowledgement; no complete global roster/history claim. Inspect existing Government-owned jurisdiction authority and School source semantics/F10 before declaring a missing external protocol.",
+          "policy": "Do not equate an acknowledged subset to a certified global roster; do not invent owner blockers when existing owning data/protocols suffice."
+        }
       ]
     },
     "F10": {
