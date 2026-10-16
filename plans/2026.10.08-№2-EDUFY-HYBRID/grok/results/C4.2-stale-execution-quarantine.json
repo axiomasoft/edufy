@@ -26,5 +26,6 @@
   "failures": [
     "First probe303passed/3failed: two existing timer-success assumptions, one direct FSM entry stopped by runner guard. Native expectations corrected; public cancel refusal verifies writer guard."
   ],
-  "external_acceptance": "not_claimed"
+  "external_acceptance": "not_claimed",
+  "implementation": "c6192a1dda50333e02f6ae8963772c16e90efb74"
 }

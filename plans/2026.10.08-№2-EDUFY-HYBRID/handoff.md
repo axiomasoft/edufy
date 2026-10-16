@@ -16,7 +16,7 @@ New paid admission/worker требуют durable reserve; legacy task/slot ос�
 Gate g0803382474728 PASS,AI6/6,unit12,application/integration300/300,17deferred.
 RunIntent53/53,398assertions (четыре новых случая).
 
-Третья единица: stale execution quarantine — unknown provider outcome не
+Третья единица (`c6192a1dda50333e02f6ae8963772c16e90efb74`): stale execution quarantine — unknown provider outcome не
 становится failed, task/active slot сохраняются; захваченная оплата не теряет
 local finalization. Legacy без execution остаётся оператору. Public cancel
 отказывает при неизвестном provider outcome; ложное failure-событие не создаётся.

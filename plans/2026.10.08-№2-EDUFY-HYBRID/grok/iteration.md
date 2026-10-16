@@ -71,3 +71,5 @@ Next unit: legacy paid completion/release retired. New writer admission refuses 
 Legacy paid task retirement implementation c5a80341dfe46187e38aa591419443a29cc014ed; mirror SHA verified.
 
 Stale execution quarantine unit in verification: no timer failure or money/slot release; execution/task/intent lock order, rechecks, native terminal-edge fence, legacy operator warning. Probe SweepStaleRuns6/6,whole AI306/306,1322assertions,0failed/errors/skipped,16deferred. First probe303passed/3failed: two existing timer-failure assumptions and one direct FSM entry rejected before writer; updated native FSM/outbox expectations and tested public CancelAgentRun refusal. No guard weakened. Pending:C4.2=30(ai16/root7/commerce6/school1). Gate g0812422517779 PASS:AI6/6,unit12,application/integration306/306,0failed/errors/skipped,16deferred; DB skipped(no schema). Closing full not run.
+
+Stale execution quarantine implementation c6192a1dda50333e02f6ae8963772c16e90efb74; mirror SHA verified.
