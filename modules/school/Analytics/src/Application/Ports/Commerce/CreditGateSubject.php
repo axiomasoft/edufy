@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Analytics\Application\Ports\Commerce;
 
-/** Local consumer copy of Billing/Contracts/CreditGateSubject (owner: commerce); disposition pending:C4.1 (A2.5). */
+/** Local consumer copy of Billing/Contracts/CreditGateSubject (owner: commerce); current owner read at C4.2. */
 final readonly class CreditGateSubject
 {
     public function __construct(

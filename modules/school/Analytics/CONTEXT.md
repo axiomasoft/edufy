@@ -38,3 +38,13 @@ Consumes the registry-declared source Contracts; it does not write producer tabl
 ## Тесты
 
 Run `TEST_RUN_ID=<id> make test-module MODULE=Analytics`.
+
+## Commerce credit activity (C4.2)
+
+SCHOOL_COMMERCE_URL/_CREDENTIAL selects consumer-owned account and ledger
+readers. BillingSource keeps its existing calculation and streams typed owner
+entries through the local iterable port. Pages are capped, their sequence
+frontier is stable, and account/time/cursor mismatches or any later failure
+abort the calculation. No partial percentage is returned. Only resolve and
+entriesFor are consumed; unused checkpoint/ledger mutation-adjacent copies
+were retired. Missing configuration stays named unavailable.

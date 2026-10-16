@@ -39564,10 +39564,11 @@
      "owner_service": "commerce",
      "previous": "pending:C4.1",
      "kind": "api",
-     "iteration": "C4.1",
+     "iteration": "C4.2",
      "contract": [
       "commerce.credit_account_resolver.resolve"
-     ]
+     ],
+     "evidence": "Consumer-owned School Analytics wire adapter; only resolve and lazy entriesFor are consumed. BillingSource keeps its native calculation; A1 rows unchanged."
     },
     {
      "id": "code-163a419bc610cc1fb67b",
@@ -39575,15 +39576,11 @@
      "owner_service": "commerce",
      "previous": "pending:C4.1",
      "kind": "api",
-     "iteration": "C4.1",
+     "iteration": "C4.2",
      "contract": [
-      "commerce.credit_account_resolver.resolve",
-      "commerce.credit_ledger_query.balance_at",
-      "commerce.credit_ledger_query.consume_entry_id",
-      "commerce.credit_ledger_query.last_checkpoint",
-      "commerce.credit_ledger_query.school_holder_id",
-      "commerce.credit_ledger_query.tail_entry_count"
-     ]
+      "commerce.credit_ledger_query.entries_for"
+     ],
+     "evidence": "Consumer-owned School Analytics wire adapter; only resolve and lazy entriesFor are consumed. BillingSource keeps its native calculation; A1 rows unchanged."
     },
     {
      "id": "code-5ba313418d06ebfefdac",
@@ -39591,10 +39588,11 @@
      "owner_service": "commerce",
      "previous": "pending:C4.1",
      "kind": "api",
-     "iteration": "C4.1",
+     "iteration": "C4.2",
      "contract": [
       "commerce.credit_account_resolver.resolve"
-     ]
+     ],
+     "evidence": "Consumer-owned School Analytics wire adapter; only resolve and lazy entriesFor are consumed. BillingSource keeps its native calculation; A1 rows unchanged."
     },
     {
      "id": "code-7cb464907f294c496551",
@@ -39602,14 +39600,11 @@
      "owner_service": "commerce",
      "previous": "pending:C4.1",
      "kind": "api",
-     "iteration": "C4.1",
+     "iteration": "C4.2",
      "contract": [
-      "commerce.credit_ledger_query.balance_at",
-      "commerce.credit_ledger_query.consume_entry_id",
-      "commerce.credit_ledger_query.last_checkpoint",
-      "commerce.credit_ledger_query.school_holder_id",
-      "commerce.credit_ledger_query.tail_entry_count"
-     ]
+      "commerce.credit_ledger_query.entries_for"
+     ],
+     "evidence": "Consumer-owned School Analytics wire adapter; only resolve and lazy entriesFor are consumed. BillingSource keeps its native calculation; A1 rows unchanged."
     },
     {
      "id": "code-893232f8d52d7d800fc7",
@@ -39626,14 +39621,11 @@
      "owner_service": "commerce",
      "previous": "pending:C4.1",
      "kind": "api",
-     "iteration": "C4.1",
+     "iteration": "C4.2",
      "contract": [
-      "commerce.credit_ledger_query.balance_at",
-      "commerce.credit_ledger_query.consume_entry_id",
-      "commerce.credit_ledger_query.last_checkpoint",
-      "commerce.credit_ledger_query.school_holder_id",
-      "commerce.credit_ledger_query.tail_entry_count"
-     ]
+      "commerce.credit_ledger_query.entries_for"
+     ],
+     "evidence": "Consumer-owned School Analytics wire adapter; only resolve and lazy entriesFor are consumed. BillingSource keeps its native calculation; A1 rows unchanged."
     },
     {
      "id": "code-b37a0280a509ee8cf4d3",
@@ -39641,10 +39633,11 @@
      "owner_service": "commerce",
      "previous": "pending:C4.1",
      "kind": "api",
-     "iteration": "C4.1",
+     "iteration": "C4.2",
      "contract": [
       "commerce.credit_account_resolver.resolve"
-     ]
+     ],
+     "evidence": "Consumer-owned School Analytics wire adapter; only resolve and lazy entriesFor are consumed. BillingSource keeps its native calculation; A1 rows unchanged."
     },
     {
      "id": "code-3fcf5af6dc9129829be1",
@@ -39652,10 +39645,11 @@
      "owner_service": "commerce",
      "previous": "pending:C4.1",
      "kind": "api",
-     "iteration": "C4.1",
+     "iteration": "C4.2",
      "contract": [
       "commerce.credit_account_resolver.resolve"
-     ]
+     ],
+     "evidence": "Consumer-owned School Analytics wire adapter; only resolve and lazy entriesFor are consumed. BillingSource keeps its native calculation; A1 rows unchanged."
     },
     {
      "id": "code-8988e3f71d257599b6a2",
@@ -39663,10 +39657,11 @@
      "owner_service": "commerce",
      "previous": "pending:C4.1",
      "kind": "api",
-     "iteration": "C4.1",
+     "iteration": "C4.2",
      "contract": [
       "commerce.credit_account_resolver.resolve"
-     ]
+     ],
+     "evidence": "Consumer-owned School Analytics wire adapter; only resolve and lazy entriesFor are consumed. BillingSource keeps its native calculation; A1 rows unchanged."
     },
     {
      "id": "code-4766d1ddb03792936ade",
@@ -39674,14 +39669,11 @@
      "owner_service": "commerce",
      "previous": "pending:C4.1",
      "kind": "api",
-     "iteration": "C4.1",
+     "iteration": "C4.2",
      "contract": [
-      "commerce.credit_ledger_query.balance_at",
-      "commerce.credit_ledger_query.consume_entry_id",
-      "commerce.credit_ledger_query.last_checkpoint",
-      "commerce.credit_ledger_query.school_holder_id",
-      "commerce.credit_ledger_query.tail_entry_count"
-     ]
+      "commerce.credit_ledger_query.entries_for"
+     ],
+     "evidence": "Consumer-owned School Analytics wire adapter; only resolve and lazy entriesFor are consumed. BillingSource keeps its native calculation; A1 rows unchanged."
     },
     {
      "id": "code-0fd11d9bfbd10d551362",
@@ -39707,15 +39699,11 @@
      "owner_service": "commerce",
      "previous": "pending:C4.1",
      "kind": "api",
-     "iteration": "C4.1",
+     "iteration": "C4.2",
      "contract": [
-      "commerce.credit_account_resolver.resolve",
-      "commerce.credit_ledger_query.balance_at",
-      "commerce.credit_ledger_query.consume_entry_id",
-      "commerce.credit_ledger_query.last_checkpoint",
-      "commerce.credit_ledger_query.school_holder_id",
-      "commerce.credit_ledger_query.tail_entry_count"
-     ]
+      "commerce.credit_ledger_query.entries_for"
+     ],
+     "evidence": "Consumer-owned School Analytics wire adapter; only resolve and lazy entriesFor are consumed. BillingSource keeps its native calculation; A1 rows unchanged."
     },
     {
      "id": "code-191f14c65cef2b9120e2",
@@ -39723,15 +39711,11 @@
      "owner_service": "commerce",
      "previous": "pending:C4.1",
      "kind": "api",
-     "iteration": "C4.1",
+     "iteration": "C4.2",
      "contract": [
-      "commerce.credit_account_resolver.resolve",
-      "commerce.credit_ledger_query.balance_at",
-      "commerce.credit_ledger_query.consume_entry_id",
-      "commerce.credit_ledger_query.last_checkpoint",
-      "commerce.credit_ledger_query.school_holder_id",
-      "commerce.credit_ledger_query.tail_entry_count"
-     ]
+      "commerce.credit_ledger_query.entries_for"
+     ],
+     "evidence": "Consumer-owned School Analytics wire adapter; only resolve and lazy entriesFor are consumed. BillingSource keeps its native calculation; A1 rows unchanged."
     },
     {
      "id": "code-e26acfd03a1fccdf610e",
@@ -39739,15 +39723,11 @@
      "owner_service": "commerce",
      "previous": "pending:C4.1",
      "kind": "api",
-     "iteration": "C4.1",
+     "iteration": "C4.2",
      "contract": [
-      "commerce.credit_account_resolver.resolve",
-      "commerce.credit_ledger_query.balance_at",
-      "commerce.credit_ledger_query.consume_entry_id",
-      "commerce.credit_ledger_query.last_checkpoint",
-      "commerce.credit_ledger_query.school_holder_id",
-      "commerce.credit_ledger_query.tail_entry_count"
-     ]
+      "commerce.credit_ledger_query.entries_for"
+     ],
+     "evidence": "Consumer-owned School Analytics wire adapter; only resolve and lazy entriesFor are consumed. BillingSource keeps its native calculation; A1 rows unchanged."
     },
     {
      "id": "code-a1b3b3228329aa0da099",
@@ -39755,15 +39735,11 @@
      "owner_service": "commerce",
      "previous": "pending:C4.1",
      "kind": "api",
-     "iteration": "C4.1",
+     "iteration": "C4.2",
      "contract": [
-      "commerce.credit_account_resolver.resolve",
-      "commerce.credit_ledger_query.balance_at",
-      "commerce.credit_ledger_query.consume_entry_id",
-      "commerce.credit_ledger_query.last_checkpoint",
-      "commerce.credit_ledger_query.school_holder_id",
-      "commerce.credit_ledger_query.tail_entry_count"
-     ]
+      "commerce.credit_ledger_query.entries_for"
+     ],
+     "evidence": "Consumer-owned School Analytics wire adapter; only resolve and lazy entriesFor are consumed. BillingSource keeps its native calculation; A1 rows unchanged."
     },
     {
      "id": "code-fab4b01f2c59ae84a3d2",
@@ -94818,42 +94794,46 @@
      },
      "school.commerce.credit_account_resolver.resolve": {
       "contract": "commerce.credit_account_resolver.resolve",
-      "iteration": "C4.1"
+      "iteration": "C4.2"
      },
      "school.commerce.credit_ledger_query.balanceAt": {
-      "contract": "commerce.credit_ledger_query.balance_at",
-      "iteration": "C4.1"
+      "kind": "removed",
+      "iteration": "C4.2",
+      "reason": "No School production or test caller; Analytics only consumes entriesFor. Unused copied ledger method and checkpoint/callback surface retired."
      },
      "school.commerce.credit_ledger_query.chunkConsumeEntriesByReferenceType": {
-      "kind": "blocked",
-      "iteration": "C4.1",
-      "reason": "in-process callback/registration (non-wire type _closure=callable); wire shape (manifest/event/stream) decided in C4.1"
+      "kind": "removed",
+      "iteration": "C4.2",
+      "reason": "No School production or test caller; Analytics only consumes entriesFor. Unused copied ledger method and checkpoint/callback surface retired."
      },
      "school.commerce.credit_ledger_query.consumeEntryId": {
-      "contract": "commerce.credit_ledger_query.consume_entry_id",
-      "iteration": "C4.1"
+      "kind": "removed",
+      "iteration": "C4.2",
+      "reason": "No School production or test caller; Analytics only consumes entriesFor. Unused copied ledger method and checkpoint/callback surface retired."
      },
      "school.commerce.credit_ledger_query.entriesAfterCheckpoint": {
-      "kind": "blocked",
-      "iteration": "C4.1",
-      "reason": "in-process callback/registration (non-wire type _untyped=True); wire shape (manifest/event/stream) decided in C4.1"
+      "kind": "removed",
+      "iteration": "C4.2",
+      "reason": "No School production or test caller; Analytics only consumes entriesFor. Unused copied ledger method and checkpoint/callback surface retired."
      },
      "school.commerce.credit_ledger_query.entriesFor": {
-      "kind": "blocked",
-      "iteration": "C4.1",
-      "reason": "in-process callback/registration (non-wire type _untyped=True); wire shape (manifest/event/stream) decided in C4.1"
+      "contract": "commerce.credit_ledger_query.entries_for",
+      "iteration": "C4.2"
      },
      "school.commerce.credit_ledger_query.lastCheckpoint": {
-      "contract": "commerce.credit_ledger_query.last_checkpoint",
-      "iteration": "C4.1"
+      "kind": "removed",
+      "iteration": "C4.2",
+      "reason": "No School production or test caller; Analytics only consumes entriesFor. Unused copied ledger method and checkpoint/callback surface retired."
      },
      "school.commerce.credit_ledger_query.schoolHolderId": {
-      "contract": "commerce.credit_ledger_query.school_holder_id",
-      "iteration": "C4.1"
+      "kind": "removed",
+      "iteration": "C4.2",
+      "reason": "No School production or test caller; Analytics only consumes entriesFor. Unused copied ledger method and checkpoint/callback surface retired."
      },
      "school.commerce.credit_ledger_query.tailEntryCount": {
-      "contract": "commerce.credit_ledger_query.tail_entry_count",
-      "iteration": "C4.1"
+      "kind": "removed",
+      "iteration": "C4.2",
+      "reason": "No School production or test caller; Analytics only consumes entriesFor. Unused copied ledger method and checkpoint/callback surface retired."
      },
      "school.files.archive_attachments.archive": {
       "contract": "files.archive_attachments.archive",
@@ -99658,6 +99638,16 @@
     "commerce.credit_ledger_query.entries_for"
    ],
    "note": "Existing school account resolver plus immutable ledger facts over bounded sequence pages (max500, frozen through_seq); current School/account binding checked before every page. School Analytics client/unused surface retirement follow separately. Nine frozen School Commerce debts remain until actual consumer work."
+  },
+  "school_commerce_consumer": {
+   "disposition": "api",
+   "path": "modules/school/Analytics/src/Infrastructure/Clients/Commerce/HttpSchoolCreditActivity.php",
+   "test": "modules/school/Analytics/tests/Feature/CommerceActivityClientTest.php",
+   "contract": [
+    "commerce.credit_account_resolver.resolve",
+    "commerce.credit_ledger_query.entries_for"
+   ],
+   "note": "The native School burn-rate calculation remains unchanged. Consumer streams complete frozen-sequence pages locally, verifies account/date/seq/frontier/cursor, and throws on failure/budget instead of returning a partial percentage. Retired seven unused copied methods/checkpoint DTO and all nine frozen School Commerce entries; current13 mappings narrowed to actual calls, source A1 preserved."
   }
  }
 }

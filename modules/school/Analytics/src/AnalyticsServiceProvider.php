@@ -30,6 +30,7 @@ use Analytics\Domain\Models\ParentDigest;
 use Analytics\Domain\Policies\ParentDigestPolicy;
 use Analytics\Domain\Policies\SchoolAnalyticsPolicy;
 use Analytics\Infrastructure\Authorization\LocalSchoolMembershipReader;
+use Analytics\Infrastructure\Clients\Commerce\HttpSchoolCreditActivity;
 use Analytics\Infrastructure\Clients\Identity\HttpParentRelationshipReader;
 use Analytics\Infrastructure\Clients\Moderation\HttpSchoolModerationAnalyticsReader;
 use Analytics\Infrastructure\Erasure\ParentDigestErasureHandler;
@@ -48,6 +49,7 @@ use Analytics\Infrastructure\Unavailable\PublicEnrollmentFunnelReader;
 use Analytics\Presentation\Console\BackfillCommand;
 use Analytics\Presentation\Internal\GovernmentSchoolFactsWireHandlers;
 use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantSqlCarrierPolicies;
 use Edufy\Runtime\CapabilityUnavailable;
 use Edufy\Wire\Client\CallContext;
@@ -124,13 +126,26 @@ final class AnalyticsServiceProvider extends ServiceProvider
         $this->app->bind(ParentDigestArtifactReader::class, AiParentDigestArtifactReader::class);
         $this->app->bind(ParentRelationshipReader::class, fn (): ParentRelationshipReader => new HttpParentRelationshipReader($this->identityParentClient(), $this->identityParentContext()));
         $this->app->bind(AtRiskStudentsReader::class, AiAtRiskStudentsReader::class);
-        $this->app->bind(CreditAccountResolver::class, CommerceCreditAccountResolver::class);
-        $this->app->bind(CreditLedgerQuery::class, CommerceCreditLedgerQuery::class);
+        $this->app->bind(CreditAccountResolver::class, fn (): CreditAccountResolver => $this->commerceActivity() ?? new CommerceCreditAccountResolver);
+        $this->app->bind(CreditLedgerQuery::class, fn (): CreditLedgerQuery => $this->commerceActivity() ?? new CommerceCreditLedgerQuery);
         $this->app->bind(SchoolModerationAnalyticsReader::class, fn (): SchoolModerationAnalyticsReader => new HttpSchoolModerationAnalyticsReader($this->moderationClient(), $this->moderationContext()));
         $this->app->bind(EnrollmentFunnelReader::class, PublicEnrollmentFunnelReader::class);
         $this->app->bind(SchoolMembershipReader::class, LocalSchoolMembershipReader::class);
         $this->app->bind(DataLifecycleRegistry::class, SchoolDataLifecycleRegistry::class); // C1.1: school-local after B4.2
         $this->app->bind(TombstoneRetention::class, PlatformTombstoneRetention::class);
+    }
+
+    private function commerceActivity(): ?HttpSchoolCreditActivity
+    {
+        $url = getenv('SCHOOL_COMMERCE_URL');
+        $secret = getenv('SCHOOL_COMMERCE_CREDENTIAL');
+        if (! is_string($url) || $url === '' || ! is_string($secret) || strlen($secret) < 32) {
+            return null;
+        }
+
+        return new HttpSchoolCreditActivity(new WireClient(new ContractCatalog($this->contractsDir()), new OwnerEndpoint(
+            'school', 'commerce', $url, $secret, ! $this->app->environment('production'),
+        )), $this->app->make(TenantContext::class));
     }
 
     /** C5.1: wire client of the moderation owner (SCHOOL_MODERATION_URL/_CREDENTIAL); an unset endpoint fails closed. */

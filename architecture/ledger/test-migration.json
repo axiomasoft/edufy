@@ -16805,6 +16805,21 @@
             "skipped": 0
           }
         }
+      },
+      {
+        "file": "modules/school/Analytics/tests/Feature/CommerceActivityClientTest.php",
+        "kind": "test",
+        "service": "school",
+        "status": "moved",
+        "note": "C4.2 DEBT-school-commerce consumer: native burn-rate calculation over real owner-double HTTP pages; no partial percentage on failure, bounded cursor/frontier and reference validation",
+        "result": {
+          "integration": {
+            "passed": 11,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       }
     ]
   }
