@@ -109,6 +109,7 @@ A dependency (composer require, lock change) is added in the same unit as its fi
 - [x] U7b consent ceiling (70199314): Consent ceiling6 promoted with committed revocation worker and typed owner facts; current-schema metadata scan is nonempty. Pending43 remain.
 - [x] U7b Content selection (c3d97903): Native Content selection1 preserves producer ordering on owner records; AI media-control migration follows. Pending43 unchanged.
 - [x] U7b media ladder (f4631862): Media ladder9 promoted with typed Content facts and native audit; former ordering case runs on Content. Pending42 remain.
+- [x] TOOLS probe empty companion (f0c533a9): Probe accepts canonical empty companion reports as zero evidence, retaining actual per-file counts and refusal of malformed reports.
 - U7b remaining pending-test migration by the Step 0 root-cause batches (ai 37, root 12, commerce 7, school 1 before U7a); do not close or re-point delivered-provider behavior merely to get green.
 
   U7b media boundary split (2026-10-16, pending43): first verify the existing Content clip-selection query on native owner records; then move the one producer ordering assertion out of AI MediaLadder and keep AI's nine media-control cases on explicit owner-selected facts. Content publication/wire/paid delivery remains C4.3. No selection algorithm is copied into an AI double and no original assertion is dropped before native producer evidence exists.
@@ -242,3 +243,5 @@ Causes: 3 School/User models; 4 cross-service public/community/moderation/platfo
 62. Before starting a test command, fail the execution step if any required preflight report has an OFF native owner capability or no indexed use-case method. Printing the OFF list is not a stop. After scoped activation regenerate catalogs and validate fresh reports; explicitly bind the existing owner doubles for adapter facts. Disabled admission and native object/subject mismatch must refuse before provider IO, with behavior-level fault tests on run-owned resources.
 
 63. Metadata/schema-negative tests must select the actual current owner schema and assert nonempty discovery before checking absence of forbidden columns. A hard-coded public schema can produce a vacuous pass in apps-per-service. Keep whereRaw out of module code/tests and filter catalog values through builder predicates or local pure checks.
+
+64. A canonical deferred-only/skeleton companion module contributes zero executed files to probe, not a business PASS and not a failure of another module. Match service/suite/zero counts/expected exit before ignoring it; contradictory or missing execution facts must refuse. Tool static rules use the minimal runner expectation surface (explicit catch/assert for exceptions). Read saved run markers before replaying a log.

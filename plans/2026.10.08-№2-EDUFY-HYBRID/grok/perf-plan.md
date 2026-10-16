@@ -180,3 +180,5 @@ supported), restart dockerd, hello-world, rebuild edufy/base + edufy/tools:local
 - C4.2 U7b Content selection: c3d97903, gate g0455461736275 PASS; Verify selection once on the owner, then retain only consumer media behavior in AI. Reuse native factories with opaque external ids; no selection algorithm in doubles.
 
 - C4.2 U7b media ladder: f4631862, gate g0458201748162 PASS; Preserve each behavior at its owner: one native Content ordering case plus nine AI media-control cases. Existing fact-only InteractiveWorld avoids foreign fixtures and copied algorithms.
+
+- C4.2 TOOLS probe empty companion: f0c533a9, gate g0502141765194 PASS; Read canonical statuses before demanding per-file facts; only exact empty states with zero counts and expected exit are ignored. Real executed cases still require JUnit per-file evidence; no empty business PASS.

@@ -1,22 +1,22 @@
-# C4.2 — U7b media ladder
+# C4.2 — TOOLS probe empty companion
 
-base: 7efc69485b57db88bc7aa98ce846bedbbf4ce6a6; implementation: f4631862fa1360c0a0e1f02d88c66d70b2002b5c; status: in_progress (item).
-paths: apps/ai/bootstrap/catalog/capabilities.json, architecture/ledger/hybrid-progress.json, architecture/ledger/test-migration.json, architecture/manifests/capabilities.json, modules/ai/AiCore/tests/Feature/Interactive/MediaLadderTest.php
-ledger: MediaLadder moved via probe --apply actual9passed; original file ten cases split into nine consumer cases and one actual Content selection case (c3d97903). Pending42=ai27/root8/commerce6/school1.
+base: 7ea0c26c31aa8125d6a8c22f55f3542064dc8861; implementation: f0c533a95ea7d83a1d779796c760eb2a0cdf2089; status: in_progress (item).
+paths: tools/bin/lib/probe-results.php, tools/tests/static-arch/ProbeRunnerCountsTest.php
+ledger: No promotion or pending disposition. Provider relocation draft saved/restored separately; pending42 unchanged.
 
-Media ladder9 promoted with typed Content facts and native audit; former ordering case runs on Content. Pending42 remain.
+Probe accepts canonical empty companion reports as zero evidence, retaining actual per-file counts and refusal of malformed reports.
 
-local: capabilities path ai DegradeMode::forNetwork/UpgradeMode::restore: enabled only two native guards; StartSession::execute/createFromTransition and ResolveStartMode::execute/consentCeiling preflight ready, existing InteractiveWorld supplies adapters. workspace manifest --write and strict report checker exit0. php tools/bin/probe C4.2 ai --only=Interactive/MediaLadderTest.php --apply: exit0,241passed,974assertions,0skipped,27deferred; media9passed.
+local: php tools/tests/static-arch/run.php: initial exit2 from unsupported toThrow on the minimal runner; changed to its existing explicit catch/assert pattern. Fixed exit0:24rules,0failed,0errors. Replayed actual failed content probe summaries l6637a70172 with new parser: native target3passed/0failed/0errors/0skipped; declared Library no-tests contributes no files. No service test or promotion claimed from replay.
 checks:
-- `tools/vendor/bin/pint modules/ai/AiCore/tests/Feature/Interactive/MediaLadderTest.php`: exit0, 0.13s.
+- `tools/vendor/bin/pint tools/bin/lib/probe-results.php tools/tests/static-arch/ProbeRunnerCountsTest.php`: exit0, 0.13s.
 - `php tools/bin/contracts check`: exit0, 0.19s.
 - `php tools/bin/test ledger`: exit0, 0.02s.
-- `../vendor/bin/deptrac analyse --config-file=layers.yaml --no-progress`: exit0, 2.16s.
-- `bash tools/bin/gate --only=ai --suites`: exit0, 72.77s.
-service-suites ai: 6 suites, passed 6, no-tests 0, skeleton 0 (neither counted as passed), failed 0
-ai/AiCore/unit: tests=12, passed=12, failed=0, errors=0, skipped=0, deferred=0
-ai/AiCore/application: tests=241, passed=241, failed=0, errors=0, skipped=0, deferred=27
-ai/AiCore/integration: tests=241, passed=241, failed=0, errors=0, skipped=0, deferred=27
-failures: No test failure. Preflight report reader initially received default text instead of JSON and stopped before tests; reports regenerated with --json and rule62 strict checker passed before execution. No capabilities or tests bypassed.
+- `../vendor/bin/deptrac analyse --config-file=layers.yaml --no-progress`: exit0, 2.17s.
+- `bash tools/bin/gate --only=content --suites`: exit0, 72.51s.
+service-suites content: 9 suites, passed 6, no-tests 0, skeleton 3 (neither counted as passed), failed 0
+content/ContentStudio/unit: tests=1, passed=1, failed=0, errors=0, skipped=0, deferred=1
+content/ContentStudio/application: tests=9, passed=9, failed=0, errors=0, skipped=0, deferred=23
+content/ContentStudio/integration: tests=9, passed=9, failed=0, errors=0, skipped=0, deferred=23
+failures: Provider relocation probe exit1 invalid runner summary Library.json: deferred-only companion has no files map. Fixed narrow recognition of canonical no-tests/skeleton empty reports; wrong service/count/exit or passed-without-facts still rejected. Added actual-report replay and two regression rules. First static run used an unsupported expectation method and stopped; corrected to established explicit exception assertions. A replay attempt used a missing log name and correctly refused; select the single captured run by its actual run_id instead.
 not_run: Live transport/provider, OS SIGKILL, whole-item closing/full; absent products remain explicit unavailable per owner scope.
 rollback: revert this unit; keep durable pending work and compatible decoders.
