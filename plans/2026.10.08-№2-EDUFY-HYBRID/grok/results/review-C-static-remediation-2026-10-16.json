@@ -38,7 +38,7 @@
     },
     "F09": {
       "status": "partial",
-      "evidence_or_remaining": "Three verified bounded children: daily lease/fences; stable current acknowledged school-list snapshot with existing Platform HTTP adapter; persisted idempotent daily requests plus separate bounded production console worker, scheduler and compose wiring. Latest affected run 38/632 covers prior children and natural lease expiry after SIGKILL. Government runtime processes real; directory/facts/settings fixtures explicit, separate real Government/Platform directory scenario retained. Remaining: source HWM/catch-up/reconcile, atomic snapshot pointer/full-incremental disappearance semantics, annual durable job and full real-source acceptance. Original F09 partial, not accepted."
+      "evidence_or_remaining": "Four verified children: daily lease/fences; stable current acknowledged school-list and existing Platform HTTP; durable production daily intent/worker/scheduler; atomic daily publication over one immutable accepted parent with scope replacement/deletion, source denial and rollback custody. Latest full Government 85/950 plus isolated 3/33; nine deferred files not passed. School source mechanism tests use explicit complete fixtures; actual School daily source remains missing/partial. Initial publication certifies its window only, not source-global history/as-of. Remaining: annual durable job, source HWM/catch-up/reconcile, authoritative roster/source completeness and real-source acceptance (F10 prerequisite). Original F09 remains partial."
     },
     "F10": {
       "status": "partial",
@@ -469,7 +469,7 @@
     }
   ],
   "scope_instruction": "Owner 2026-10-16: stay within the review; record any independent additional findings for a new session.",
-  "next_unit": "Continue ready F09 children: atomic generation publication, annual durable work and source HWM/catch-up/reconcile. Then independent ready queue automatically. Owner questions in orch/QUESTIONS.md; F08c2 remains blocked, F08-rest dependent.",
+  "next_unit": "Continue F09 annual durable job, then source HWM/catch-up/reconcile with actual producer/roster contract inspection and F10 prerequisites; continue independent ready work automatically. Owner questions in orch/QUESTIONS.md, no invented protocol or full acceptance.",
   "followups": {
     "F04": {
       "base": "141b30c9f05a1a07a7b1e9d3f2215146f1d7eece",
@@ -945,6 +945,38 @@
       "runtime_run": "l7efe1191de",
       "tests": 38,
       "assertions": 632,
+      "group_review": "pending R01",
+      "group_gate": "not run"
+    },
+    "F09_daily_publication_pointer": {
+      "status": "verified_child_only",
+      "implementation": "7533b619aa2d32be12168c3ec53f53ea0372a9eb",
+      "result": "orch/results/F09--daily-publication-pointer.json",
+      "native_run": "cnd-20261016T195149Z-9946b1",
+      "checks": {
+        "scoped": {
+          "run_id": "le5586d0b68",
+          "passed": 37,
+          "assertions": 306
+        },
+        "government": {
+          "run_id": "l92bc442b91",
+          "passed": 85,
+          "assertions": 950,
+          "isolated_passed": 3,
+          "isolated_assertions": 33,
+          "deferred_files": 9
+        },
+        "isolation": {
+          "scanned_php_files": 126,
+          "phpstan_exit": 0,
+          "cda_exit": 0
+        },
+        "static_arch": {
+          "rules": 29,
+          "failed": 0
+        }
+      },
       "group_review": "pending R01",
       "group_gate": "not run"
     }

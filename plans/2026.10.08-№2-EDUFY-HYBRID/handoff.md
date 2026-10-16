@@ -1,3 +1,26 @@
+# SwissKnifeMan orch — F09 atomic daily publication child verified
+
+Product commit `7533b619aa2d32be12168c3ec53f53ea0372a9eb`; native run `cnd-20261016T195149Z-9946b1` done.
+Result/stage-report: orch/results/F09--daily-publication-pointer.json.
+Explicit accepted-parent lineage and scoped window/school replacement; old head
+visible until atomic publication. Published generation/rows immutable by owning
+SQL triggers; stale token/finalize, replay, crash before/after switch, missing/partial
+source and rollback custody checked. Table +3 functions +3 triggers registered in
+ownership and generated catalog. Initial publication certifies only its window.
+Scoped 37/306 (le5586d0b68); full Government 85/950 + isolated 3/33
+(l92bc442b91), nine existing deferred files NOT RUN. Static29/29, isolation/CDA,
+workspace/catalog/contracts/ledger/Pint green; all content/input hashes verified.
+Actual School daily source currently returns missing/partial; complete fixtures
+prove only local publication mechanism. No source-global as-of/complete-roster
+acceptance. Platform directory is current lifecycle acknowledgement, lacks as-of
+revision and rejects empty acknowledgement; do not equate it to certified full roster.
+Parent F09 partial/in_progress. Next annual durable job; then source consistency
+work must inspect real School/roster semantics and F10, retain any actual gaps.
+No grouped R01, group gate/push/full closing yet. Questions in orch/QUESTIONS.md.
+Native histories/logs mirrored to main; foreign Chatom deletion/static source intact.
+
+---
+
 # SwissKnifeMan orch — F09 production daily worker child verified
 
 Product commit `691f2d50c5cbbe09c853ae6fd381f957338bc606`; native run `cnd-20261016T193301Z-efc2f8` done.

@@ -1,0 +1,99 @@
+{
+  "changed_paths": [
+    "apps/government/bootstrap/catalog/data-ownership.json",
+    "architecture/manifests/data-ownership.json",
+    "modules/government/Government/database/migrations/2026_10_17_000000_publish_daily_projection_snapshots.php",
+    "modules/government/Government/docs/daily-stats-worker.md",
+    "modules/government/Government/src/Domain/Models/GovMinistrySchoolStatsDaily.php",
+    "modules/government/Government/src/Domain/Models/GovProjectionGeneration.php",
+    "modules/government/Government/src/Domain/Models/GovProjectionPublication.php",
+    "modules/government/Government/src/Domain/Showcase/Jobs/RebuildMinistryStatsDailyJob.php",
+    "modules/government/Government/tests/Feature/Reporting/DailyGenerationTest.php",
+    "modules/government/Government/tests/Feature/Reporting/Fixtures/DailyConsoleFixtureProvider.php",
+    "modules/government/Government/tests/Feature/Reporting/Fixtures/daily-generation-worker.php"
+  ],
+  "checks_run": [
+    {
+      "cmd": "git diff --check",
+      "exit": 0,
+      "id": "V1"
+    },
+    {
+      "id": "V2",
+      "procedure": "Prove all applicable original-point acceptance criteria with actual commands, exits and evidence; coordinator verifies these before recording done.",
+      "verdict": "pass"
+    }
+  ],
+  "evidence": [
+    "storage/hybrid/f09-daily-publication-pointer/evidence.json",
+    "storage/hybrid/f09-daily-publication-pointer/daily-generation-4.log",
+    "storage/hybrid/f09-daily-publication-pointer/government-suite.log",
+    "storage/hybrid/local/l92bc442b91/Government.json",
+    "storage/hybrid/local/l92bc442b91/Government-isolated.json",
+    "storage/hybrid/f09-daily-publication-pointer/isolation/government.json",
+    "storage/hybrid/f09-daily-publication-pointer/static-arch.log",
+    "storage/hybrid/f09-daily-publication-pointer/v1.log"
+  ],
+  "open_issues": [
+    {
+      "evidence": [
+        "modules/school/Analytics/src/Infrastructure/Government/GovernmentSchoolFactsFeedReader.php:30"
+      ],
+      "impact": "V2 passes only for daily-publication-pointer. The unchanged School daily source returns partial/missing, so production publication remains denied.",
+      "kind": "pending",
+      "next": "Coordinator retains the remaining original criteria; resume real-source acceptance after honest complete-source evidence is available.",
+      "text": "Parent F09 remains open for source HWM/catch-up/reconcile, annual durable work, F10 producer/completeness repairs and full real-source acceptance."
+    },
+    {
+      "evidence": [
+        "modules/government/Government/src/Infrastructure/Clients/Platform/HttpLifecycleSchoolDirectory.php:24"
+      ],
+      "impact": "No full real-source or production zero-school membership acceptance is claimed.",
+      "kind": "note",
+      "next": "Retain these evidence limits. Production empty-roster acceptance requires an owner-approved complete-empty acknowledgement protocol.",
+      "text": "Concurrency, reader/switch and SIGKILL proofs use actual government_runtime processes with explicit source and authorization fixtures. The frozen Platform adapter rejects empty directory acknowledgements; empty-list doubles only exercise SQL finalization fences."
+    },
+    {
+      "impact": "Rollout does not fabricate verified history or import arbitrary old complete generations.",
+      "kind": "note",
+      "next": "Inspect active production generations before rollout and resolve legacy custody without inventing historical membership.",
+      "text": "Legacy rows remain stored and invisible; pre-protocol building work requires owner resolution. A first publication verifies only its requested window."
+    },
+    {
+      "impact": "Callers must not interpret zero synchronous writes as publication confirmation. Lineage compaction remains unimplemented.",
+      "kind": "note",
+      "next": "Use the documented worker/publication state and retain the reader-cost limitation.",
+      "text": "School recalculation now joins the serialized daily stream; a busy call returns zero and leaves its request pending. Reader cost grows with publication lineage and school history."
+    },
+    {
+      "evidence": [
+        "storage/hybrid/f09-daily-publication-pointer/evidence.json"
+      ],
+      "impact": "Failed attempts remain recorded; no shared helper, grants or acceptance checks were weakened.",
+      "kind": "difficulty",
+      "next": "No remaining correction required for this child.",
+      "text": "Initial runs exposed a Laravel helper-name collision, functions surviving migrate:fresh, a denied raw fixture write and fixture connection reuse causing a lock wait. Corrected these locally; cancelled only the waiting query in this run's disposable database. Final checks pass."
+    },
+    {
+      "impact": "Deferred files are not counted as passes.",
+      "kind": "note",
+      "next": "Coordinator retains deferred and group-level acceptance work.",
+      "text": "Nine existing Government files remain deferred pending:D2.1. No full/all15 gate, review, plan mutation or commit was performed."
+    }
+  ],
+  "review_recommendation": {
+    "focus": [
+      "Scheduled R01: publication migration, immutability triggers and rollback custody",
+      "RebuildMinistryStatsDailyJob finalize fence and scoped admission",
+      "GovMinistrySchoolStatsDaily pinned lineage and disappearance semantics"
+    ],
+    "reason_codes": [
+      "schema_changed",
+      "public_api_changed"
+    ],
+    "recommended": true,
+    "suggested_model_class": "implementation"
+  },
+  "status": "done",
+  "summary": "Implemented atomic Government daily publication with an immutable accepted-parent lineage, scoped replacement/deletion semantics, live-lease fencing, complete-source denial and rollback custody. `php tools/bin/test government DailyGenerationTest` passed 37 tests/306 assertions. `php tools/bin/test government` passed 85 tests/950 assertions plus 3 isolated tests/33 assertions. Workspace, catalog, contracts, ledger, static architecture and isolation/CDA checks passed. Exact commands, exits, logs and content hashes are retained in evidence. Parent F09 remains open."
+}

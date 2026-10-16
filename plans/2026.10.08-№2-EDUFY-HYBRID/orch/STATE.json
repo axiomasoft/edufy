@@ -4,7 +4,7 @@
   "groups": {
     "G01": {
       "base_sha": "eb4bf1261c996d86df484d61674655fdbb26ec5a",
-      "head_sha": "691f2d50c5cbbe09c853ae6fd381f957338bc606",
+      "head_sha": "7533b619aa2d32be12168c3ec53f53ea0372a9eb",
       "gate_run": null,
       "push_sha": null,
       "review_rounds": 0,
@@ -104,8 +104,8 @@
     "F09": {
       "status": "in_progress",
       "run_id": "cnd-20261016T195149Z-9946b1",
-      "head_sha": "691f2d50c5cbbe09c853ae6fd381f957338bc606",
-      "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F09--daily-durable-worker.json",
+      "head_sha": "7533b619aa2d32be12168c3ec53f53ea0372a9eb",
+      "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F09--daily-publication-pointer.json",
       "children": [
         {
           "id": "F09/daily-lease-fencing",
@@ -133,18 +133,19 @@
         },
         {
           "id": "F09/daily-publication-pointer",
-          "status": "in_progress",
+          "status": "done",
           "run_id": "cnd-20261016T195149Z-9946b1",
-          "focus": "F09 bounded child daily-publication-pointer: implement the original atomic complete generation publication for daily projections and its actual readers, with explicit recorded full/incremental semantics and disappearance handling. Read all three verified F09 child reports and inspect owner models/readers, migrations, fixtures and source metadata before code. Persist the publication pointer/state in Government, publish only after the entire intended result is safely complete, keep the previous accepted generation visible during building/crash, and fence finalize/pointer switch against the live generation/token; stale workers and replay cannot repoint or mutate a published snapshot. Define and prove how a scoped/incremental/backfill rebuild preserves legitimate outside-window/history rows while removing rows that disappeared within its rebuilt scope, without merging arbitrary old complete generations as a supposedly coherent new snapshot. Legacy incomplete data must not be fabricated or upgraded to verified history. Keep network IO outside SQL/delivery locks and retain pending/published custody on rollback; register any owning SQL objects and generated app catalog before gate. Prove actual owner-runtime concurrent reader/switch, crash before/after publication, stale takeover/finalize, repeated/overlapping rebuild, disappearing row and partial/missing source denial. Preserve production bounded dispatch/worker and snapshot behavior; run affected canonical checks only, no unchanged full/all15 gate. Source HWM/catch-up/reconcile, annual durable work, F10 producer/completeness repairs and full real-source acceptance remain separate original criteria; do not invent source as-of/history/principal protocols or claim parent F09 complete. If an exact frozen contract blocks a portion, retain its evidence/resumption condition and implement independent compatible work; coordinator records owner questions for morning."
+          "focus": "F09 bounded child daily-publication-pointer: implement the original atomic complete generation publication for daily projections and its actual readers, with explicit recorded full/incremental semantics and disappearance handling. Read all three verified F09 child reports and inspect owner models/readers, migrations, fixtures and source metadata before code. Persist the publication pointer/state in Government, publish only after the entire intended result is safely complete, keep the previous accepted generation visible during building/crash, and fence finalize/pointer switch against the live generation/token; stale workers and replay cannot repoint or mutate a published snapshot. Define and prove how a scoped/incremental/backfill rebuild preserves legitimate outside-window/history rows while removing rows that disappeared within its rebuilt scope, without merging arbitrary old complete generations as a supposedly coherent new snapshot. Legacy incomplete data must not be fabricated or upgraded to verified history. Keep network IO outside SQL/delivery locks and retain pending/published custody on rollback; register any owning SQL objects and generated app catalog before gate. Prove actual owner-runtime concurrent reader/switch, crash before/after publication, stale takeover/finalize, repeated/overlapping rebuild, disappearing row and partial/missing source denial. Preserve production bounded dispatch/worker and snapshot behavior; run affected canonical checks only, no unchanged full/all15 gate. Source HWM/catch-up/reconcile, annual durable work, F10 producer/completeness repairs and full real-source acceptance remain separate original criteria; do not invent source as-of/history/principal protocols or claim parent F09 complete. If an exact frozen contract blocks a portion, retain its evidence/resumption condition and implement independent compatible work; coordinator records owner questions for morning.",
+          "head_sha": "7533b619aa2d32be12168c3ec53f53ea0372a9eb",
+          "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F09--daily-publication-pointer.json"
         }
       ],
       "execution_directory": "/tmp/edufy-orch-execution",
       "base_sha": "34ed5f280fa2f9f3cf7768be80d0953253d429b4",
       "remaining_criteria": [
-        "source HWM/catch-up/reconcile",
-        "atomic complete snapshot pointer and full/incremental disappearance semantics",
+        "source HWM/catch-up/reconcile including roster/late-fact provenance",
         "annual durable job",
-        "full real-source acceptance"
+        "full real-source acceptance; F10 producer/completeness prerequisite"
       ]
     },
     "F10": {
