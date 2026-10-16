@@ -43,5 +43,7 @@
   ],
   "pending_C4_2": 24,
   "closing_full_gate": "not_run",
-  "disposition": "Canonical service/module aliases bind append/name/consumer registration and retirement to owning LOGIN. Server stamps immutable publisher_role; legacy missing or contradictory proof quarantines before N/N-1 handler authority. No runtime metadata/table grants or user-principal propagation."
+  "disposition": "Canonical service/module aliases bind append/name/consumer registration and retirement to owning LOGIN. Server stamps immutable publisher_role; legacy missing or contradictory proof quarantines before N/N-1 handler authority. No runtime metadata/table grants or user-principal propagation.",
+  "implementation": "f05c6d56d7e4a56350587811f378d538cd3d90b1",
+  "mirror_remote_verified": true
 }

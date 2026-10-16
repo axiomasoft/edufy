@@ -111,3 +111,5 @@ Transport sender identity unit in verification: canonical RED g0925202797201 DB6
 Sender guard first implementation gate g0928462818483: C13/C14/C15 passed (8foreign denials,3senderABIs,ownconsumer,retained legacy quarantine/no upgrade), but whole DB68passed/2failed because new technical principal_aliases table lacked an explicit data-ownership entry (V1 and clean-again control). Added the exact integration-owned metadata declaration; no ownership rule or grant weakened.
 
 Sender identity gate g0931242837260 PASS, DB70/70/static29/0failed/errors; tests C13-C15 prove real LOGIN denials, ABI compatibility, legacy hold and no provenance upgrade. No service source changes or closing full. Pending24 unchanged. Receipt-schema stash remains to restore.
+
+Sender identity implementation f05c6d56d7e4a56350587811f378d538cd3d90b1; mirror SHA verified.

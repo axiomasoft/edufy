@@ -21,6 +21,8 @@ Pending:C4.2=**24: ai13 + root5 + commerce5 + school1**. Другие пункт
 
 Historical test discovery fixed 862e3cc0; gate g0921422774423 PASS, Commerce8passed/1no-tests, Billing130/130, Marketplace80/80, historical Inv78 excluded with no PASS credit. Native AI replacement5/5 preserved. Receipt-schema work remains in own scoped stash; initial all15 gate g0914312733059 failed at this discovery defect and is not PASS.
 
+Transport sender identity fixed f05c6d56, gate g0931242837260 PASS, DB70/70. Confirmed13-argument spoof under ai_runtime is refused by owning alias->LOGIN binding; same5/12/13 ABI preserved, unknown legacy publisher held before handler/ACK, no duplicate upgrade. This is technical proof; business receipt still pending.
+
 ## Следующая работа
 
 1. Owner **одобрил** native inbox + E1 crisis receipt (2026-10-16), см.

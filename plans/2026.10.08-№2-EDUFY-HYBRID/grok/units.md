@@ -320,3 +320,5 @@ Transport sender identity unit in verification: canonical RED g0925202797201 DB6
 84. A new technical SQL relation needs an explicit owning manifest entry in the same unit. Preserve strict V1/V5/V6 checks and private table grants; a correct runtime guard alone cannot certify complete schema ownership.
 
 Sender identity gate g0931242837260 PASS, DB70/70/static29/0failed/errors; tests C13-C15 prove real LOGIN denials, ABI compatibility, legacy hold and no provenance upgrade. No service source changes or closing full. Pending24 unchanged. Receipt-schema stash remains to restore.
+
+Sender identity implementation f05c6d56d7e4a56350587811f378d538cd3d90b1; mirror SHA verified.
