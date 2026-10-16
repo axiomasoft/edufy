@@ -152,7 +152,9 @@ Full K2 commit/recovery and submit/resubmit staging remain separate work.
 `MinistryVettingProcessHandler` prepares Identity account/reviewer facts, administrator
 recipients and appointment settings before its FSM transaction. `VettingOwnerReads`
 retains these observations only for that invocation and clears them on success or
-failure. The final guard/policy checks use the observed account IDs plus current
+failure. Guards and policies consume the `Contracts\VettingOwnerFacts` interface;
+its container alias resolves the same scoped `VettingOwnerReads` instance used by
+the command handler. The final guard/policy checks use the observed account IDs plus current
 Government-owned ministry/membership facts. User commands retain their actor and
 payload in local closures; the locked verification must still match its candidate,
 ministry, submitter, basis/revision, request, case and prescreen completion. Repeated
@@ -177,6 +179,10 @@ Moderation HTTP contract double, with actual `government_runtime` LOGIN, indepen
 connection locks, stale-basis/request checks and atomic audit/outbox rollback.
 
 **Still open:** Files replacement in submit/resubmit/approval remains in FSM actions.
+The actual HTTP replacement adapter refuses any active transaction before building
+its call context or invoking transport; outside SQL its existing wire behavior is
+preserved. This precondition prevents forbidden IO and rolls back an attempted
+FSM replacement; it supplies no Files prepare, staging or approval authority.
 The actor-ID-only entry supplies no same-account opaque Files credential; the Q01 /
 F08c2 admission prerequisite above also blocks the documentary part of F12. Moving
 that mutation outside SQL without its accepted prepare/staging and recovery inputs

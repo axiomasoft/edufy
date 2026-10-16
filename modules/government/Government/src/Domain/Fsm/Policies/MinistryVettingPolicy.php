@@ -6,8 +6,8 @@ namespace Government\Domain\Fsm\Policies;
 
 use Edufy\Kernel\Tenancy\TenantContext;
 use Government\Application\Ports\Identity\AccountReader;
-use Government\Application\Vetting\VettingOwnerReads;
 use Government\Authorization\MinistryContextualRoleGrantSource;
+use Government\Contracts\VettingOwnerFacts;
 use Government\Domain\Models\Ministry;
 use Government\Domain\Models\MinistryStaff;
 use Government\Infrastructure\Composition\GovernmentAdmission;
@@ -22,7 +22,7 @@ final readonly class MinistryVettingPolicy
     public function creation(?string $actorId, array $payload): bool
     {
         GovernmentAdmission::require('government.vetting.execute');
-        if (! $this->tenant()->isPlatform() || $actorId === null || ! app(VettingOwnerReads::class)->exists($actorId,
+        if (! $this->tenant()->isPlatform() || $actorId === null || ! app(VettingOwnerFacts::class)->exists($actorId,
             fn (): bool => GovernmentAdmission::resolve($this->accounts, AccountReader::class)->exists(userId: $actorId))
             || ! Ministry::query()->whereKey($payload['ministry_id'])->exists()) {
             return false;
@@ -51,7 +51,7 @@ final readonly class MinistryVettingPolicy
         GovernmentAdmission::require('government.vetting.execute');
 
         return $this->tenant()->isPlatform() && $actorId !== null && $actorId !== $subject['user_id']
-            && app(VettingOwnerReads::class)->administrator($actorId,
+            && app(VettingOwnerFacts::class)->administrator($actorId,
                 fn (): bool => GovernmentAdmission::resolve($this->accounts, AccountReader::class)->isPlatformAdministrator(userId: $actorId));
     }
 

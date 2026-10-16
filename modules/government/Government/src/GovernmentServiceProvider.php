@@ -99,6 +99,7 @@ final class GovernmentServiceProvider extends ServiceProvider
         });
         $this->app->bind(Contracts\MinistryVettingProcess::class, Application\Vetting\MinistryVettingProcessHandler::class);
         $this->app->scoped(Application\Vetting\VettingOwnerReads::class);
+        $this->app->alias(Application\Vetting\VettingOwnerReads::class, Contracts\VettingOwnerFacts::class);
         $this->app->singleton(MinistryContextualRoleGrantSource::class);
         $this->app->singleton(MinistryGrantSource::class);
         $this->app->register(MinistryPanelProvider::class);

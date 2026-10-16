@@ -5,11 +5,12 @@ declare(strict_types=1);
 namespace Government\Application\Vetting;
 
 use Closure;
+use Government\Contracts\VettingOwnerFacts;
 use Illuminate\Support\Facades\DB;
 use LogicException;
 
 /** Ephemeral owner observations for one vetting command; never accepted from a command payload. */
-final class VettingOwnerReads
+final class VettingOwnerReads implements VettingOwnerFacts
 {
     /** @var array<string, mixed>|null */
     private ?array $facts = null;

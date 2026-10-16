@@ -9,6 +9,8 @@ use Edufy\Runtime\CapabilityUnavailable;
 use Edufy\Wire\Client\CallContext;
 use Edufy\Wire\Client\WireClient;
 use Government\Application\Ports\Files\ReplaceAttachments;
+use Illuminate\Support\Facades\DB;
+use LogicException;
 
 final readonly class HttpFilesReplaceAttachments implements ReplaceAttachments
 {
@@ -19,6 +21,9 @@ final readonly class HttpFilesReplaceAttachments implements ReplaceAttachments
 
     public function replace(string $attachableType, string $attachableId, array $fileIds): void
     {
+        if (DB::transactionLevel() !== 0) {
+            throw new LogicException('Files replacement HTTP requires a call outside a transaction.');
+        }
         $result = $this->client->call(self::OPERATION, [
             'attachable_type' => $attachableType,
             'attachable_id' => $attachableId,

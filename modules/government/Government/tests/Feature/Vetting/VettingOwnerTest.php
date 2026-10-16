@@ -15,6 +15,7 @@ use Edufy\Runtime\CapabilityUnavailable;
 use Edufy\Testing\OwnerRuntimeFixture;
 use Edufy\Testing\ServiceTestCase;
 use Edufy\Wire\Client\CallContext;
+use Edufy\Wire\Client\OwnerEndpoint;
 use Edufy\Wire\Client\WireClient;
 use Edufy\Wire\Contracts\ContractCatalog;
 use Edufy\Wire\Server\WireKernel;
@@ -24,13 +25,17 @@ use Government\Application\Ports\Identity\AccountReader;
 use Government\Application\Ports\Identity\PlatformAdministratorDirectory;
 use Government\Application\Ports\Platform\SettingsPort;
 use Government\Application\Ports\School\PrescreenPort;
+use Government\Application\Vetting\VettingOwnerReads;
 use Government\Contracts\MinistryVettingProcess;
 use Government\Contracts\PreparedFileBinding;
+use Government\Contracts\VettingOwnerFacts;
 use Government\Domain\Models\Ministry;
 use Government\Domain\Models\MinistryStaff;
 use Government\Domain\Models\MinistryStaffVerification;
+use Government\Infrastructure\Clients\Files\HttpFilesReplaceAttachments;
 use Government\Infrastructure\Clients\Moderation\HttpPrescreenPort;
 use Government\Infrastructure\Unavailable\PlatformSettingsPort;
+use GuzzleHttp\ClientInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\QueryException;
@@ -421,6 +426,124 @@ final class VettingOwnerTest extends ServiceTestCase
             }
             $this->assertSame('in_review', $this->process()->startPrescreen($id));
         });
+    }
+
+    public function test_domain_owner_facts_share_one_command_scope_and_clear_on_success_and_failure(): void
+    {
+        [$candidate] = $this->world();
+        $reads = app(VettingOwnerReads::class);
+        $facts = app(VettingOwnerFacts::class);
+        $this->assertSame($reads, $facts);
+        $this->assertSame($facts, app(VettingOwnerFacts::class));
+        $this->platform(function () use ($candidate, $reads, $facts): void {
+            foreach ([false, true] as $fail) {
+                try {
+                    $reads->run(fn (): bool => $facts->exists($candidate, fn (): bool => $this->known([$candidate]) !== []),
+                        function () use ($candidate, $facts, $fail): void {
+                            DB::transaction(function () use ($candidate, $facts, $fail): void {
+                                $this->assertTrue($facts->exists($candidate, fn (): bool => throw new RuntimeException('Unexpected owner IO under SQL.')));
+                                if ($fail) {
+                                    throw new RuntimeException('Abort observed command.');
+                                }
+                            });
+                        });
+                } catch (RuntimeException $error) {
+                    $this->assertTrue($fail);
+                    $this->assertSame('Abort observed command.', $error->getMessage());
+                }
+                // A later direct call must read again, including after an aborted command.
+                $this->assertFalse($facts->exists($candidate, fn (): bool => false));
+                try {
+                    DB::transaction(fn () => $facts->exists($candidate, fn (): bool => true));
+                    $this->fail('An expired command observation survived under SQL.');
+                } catch (LogicException $error) {
+                    $this->assertStringContainsString('outside a caller transaction', $error->getMessage());
+                }
+            }
+        });
+    }
+
+    public function test_files_http_refuses_transactions_before_context_or_transport_and_rolls_back_submission(): void
+    {
+        [$candidate, , $basis] = $this->world();
+        $contracts = __DIR__;
+        while (! is_dir($contracts.'/contracts/files') && $contracts !== dirname($contracts)) {
+            $contracts = dirname($contracts);
+        }
+        $http = $this->createMock(ClientInterface::class);
+        $http->expects($this->never())->method('request');
+        $contextCalls = 0;
+        $files = new HttpFilesReplaceAttachments(new WireClient(new ContractCatalog($contracts.'/contracts'),
+            new OwnerEndpoint('government', 'files', 'http://127.0.0.1:9', str_repeat('a', 32), testing: true), http: $http),
+            function (string $purpose) use (&$contextCalls): CallContext {
+                $contextCalls++;
+
+                return new CallContext(CallContext::uuid(), CallContext::uuid(), ['type' => 'government', 'owner' => 'files', 'id' => null, 'purpose' => $purpose]);
+            });
+        $this->app->instance(ReplaceAttachments::class, $files);
+        $this->platform(function () use ($candidate, $basis, $files, &$contextCalls): void {
+            $before = $this->durableCounts();
+            $replace = fn () => $files->replace('case', CallContext::uuid(), []);
+            foreach ([
+                fn () => DB::transaction($replace),
+                fn () => DB::transaction(fn () => DB::transaction($replace)),
+                fn () => $this->process()->submit($basis, $candidate),
+            ] as $command) {
+                try {
+                    $command();
+                    $this->fail('Files HTTP was admitted inside SQL.');
+                } catch (LogicException $error) {
+                    $this->assertSame('Files replacement HTTP requires a call outside a transaction.', $error->getMessage());
+                }
+                $this->assertSame(0, DB::transactionLevel());
+                $this->assertSame(0, $contextCalls);
+                $this->assertSame(0, MinistryStaffVerification::query()->count());
+                $this->assertSame(0, MinistryStaff::query()->count());
+                $this->assertSame($before, $this->durableCounts());
+            }
+        });
+    }
+
+    public function test_files_http_outside_transactions_keeps_success_and_wire_failure_behavior(): void
+    {
+        $this->world();
+        $contracts = __DIR__;
+        while (! is_dir($contracts.'/contracts/files') && $contracts !== dirname($contracts)) {
+            $contracts = dirname($contracts);
+        }
+        $catalog = new ContractCatalog($contracts.'/contracts');
+        $autoload = dirname((string) (new \ReflectionClass(ClassLoader::class))->getFileName(), 2).'/autoload.php';
+        $double = (new DoubleServer($catalog->contractsDir, 'files', 'government',
+            sys_get_temp_dir().'/edufy-wire-'.getenv('TEST_RUN_ID').'/gov-replace-'.bin2hex(random_bytes(4)), $autoload))->start();
+        $contextCalls = 0;
+        try {
+            $files = new HttpFilesReplaceAttachments(new WireClient($catalog, $double->endpoint()),
+                function (string $purpose) use (&$contextCalls): CallContext {
+                    $this->ownerIO('files-context');
+                    $this->assertSame('replace_attachments.replace', $purpose);
+                    $contextCalls++;
+
+                    return new CallContext(CallContext::uuid(), CallContext::uuid(), ['type' => 'government', 'owner' => 'files', 'id' => null, 'purpose' => $purpose]);
+                });
+            $this->platform(function () use ($files, $double, &$contextCalls): void {
+                $double->plan([HttpFilesReplaceAttachments::OPERATION => ['scenario' => 'success']]);
+                $files->replace('case', CallContext::uuid(), [7 => CallContext::uuid()]);
+                $files->replace('case', CallContext::uuid(), []);
+                $this->assertSame(2, $contextCalls);
+                foreach (['reject', 'unavailable'] as $scenario) {
+                    $double->plan([HttpFilesReplaceAttachments::OPERATION => ['scenario' => $scenario]]);
+                    try {
+                        $files->replace('case', CallContext::uuid(), []);
+                        $this->fail('Files wire failure was accepted.');
+                    } catch (CapabilityUnavailable $error) {
+                        $this->assertStringContainsString('government.files.replace_attachments.replace', $error->getMessage());
+                    }
+                }
+                $this->assertSame(4, $contextCalls);
+            });
+        } finally {
+            $double->stop();
+        }
     }
 
     public function test_pending_prescreen_resumes_the_same_remote_intent_after_recipient_outage(): void
