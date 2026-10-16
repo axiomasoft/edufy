@@ -172,7 +172,24 @@ Generated stages, vendor, Docker/OCI, scan output — только в ignored
 
 One unit per session ≤25 min; `--full` runs detached (`nohup`, log to `storage/hybrid/gate/`), never awaited in-session;
 next session reads its result. Список единиц — [units.md](units.md).
-Full gate runs in a separate worktree at the fixed path `/workspace/fullgate` (the watchdog expects it, no other path): `git worktree add --detach /workspace/fullgate <sha> && cp -a /workspace/edufy/.private /workspace/fullgate/` (a COPY, never a symlink: containers mount only the worktree, so a symlink to another checkout is unreadable there and the gate refuses it; the ignored private packages are needed by workspace W6/W10 and composer path repos; tools/vendor is installed by the gate itself), then `nohup bash tools/bin/gate <base> --full > /tmp/c41_full.log 2>&1 &` from it; main tree stays free; `git worktree remove --force /workspace/fullgate` after reading the result.
+Решение владельца 2026-10-16: `/workspace` относился к окружению Grok bot.
+Путь отдельного detached worktree задаёт [execution-config.json](execution-config.json):
+`full_gate.worktree` относительно корня актуального основного репозитория.
+На текущей машине это `/home/vostrikov/projects/edufy-fullgate`; создание `/workspace`
+и изменение разрешений окружения не нужны. Старое требование фиксированного пути
+заменено этим конфигом; остальные требования full gate сохраняются.
+
+Перед запуском вычисли абсолютный путь из конфига, проверь `git worktree list
+--porcelain` и процессы с этим cwd: живой gate/worktree не удалять, второй gate
+не запускать. Добавь worktree командой `git worktree add --detach <configured-path>
+<implementation-sha>` и скопируй `.private` **из актуального основного репозитория**
+в `<configured-path>/.private`. Это должна быть копия каталога, не symlink:
+контейнеры монтируют только worktree. `tools/vendor` установит сам gate.
+Из detached worktree запусти `nohup bash tools/bin/gate <base> --full` с логом в
+`storage/hybrid/`, сохрани PID и наблюдай результат по действующим разрешениям
+сессии. Только завершённый PASS считается PASS. После чтения/разбора результата
+сохрани доказательства в основном репозитории и убери завершённый worktree
+через `git worktree remove --force <configured-path>`.
 
 ## 6. Независимое review (Codex)
 
