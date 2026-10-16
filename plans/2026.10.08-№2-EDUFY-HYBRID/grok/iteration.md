@@ -79,3 +79,5 @@ Native paying-context unit in verification: detector accepts opaque durable rese
 Native paying context implementation c22e66a6b3802e6dbcf0ceaeff5f6935903d0c62; mirror SHA verified.
 
 Native person aggregate unit in verification: target3/3,AI314/314,0failed/errors/skipped,14deferred; two explicit school origins and unrelated-person counterexample; root Inv77 assertions relocated. Initial preflight refused OFF own reader before tests; exactly one local read capability enabled and catalogs regenerated. No test ran under OFF. Pending26(ai14/root6/commerce5/school1); gate g0824242565345 PASS,AI6/6/unit12/application/integration314/314,14deferred,DB skipped; no closing/full.
+
+Native person aggregate implementation 88537b1940534a03aeb8626acfc2bee6b9b5e01a; mirror SHA verified.

@@ -24,5 +24,6 @@
   "pending_C4_2": 26,
   "closing_full_gate": "not_run",
   "preflight": "OFF own reader stopped before tests; source verified, one own flag enabled, catalogs regenerated",
-  "external_acceptance": "not_claimed"
+  "external_acceptance": "not_claimed",
+  "implementation": "88537b1940534a03aeb8626acfc2bee6b9b5e01a"
 }

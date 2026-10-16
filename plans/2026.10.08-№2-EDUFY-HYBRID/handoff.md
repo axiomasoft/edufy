@@ -29,7 +29,7 @@ AI Inv46/48 probe5/5; duplicate Commerce Inv78 (только AI CHECK/detector) 
 Gate g0819152543511 PASS:AI6/6,unit12,application/integration311/311,15deferred.
 Pending:C4.2=28(ai15/root7/commerce5/school1). No closing/full.
 
-Пятая единица: native person aggregate — opaque IDs, две школы и чужой
+Пятая единица (`88537b1940534a03aeb8626acfc2bee6b9b5e01a`): native person aggregate — opaque IDs, две школы и чужой
 student counterexample; DTO без per-topic экспорта. Root Inv77 relocated к
 native target3/3. Preflight остановил OFF own reader до тестов; включён ровно
 один owner read flag после проверки исходников, catalogs regenerated.
