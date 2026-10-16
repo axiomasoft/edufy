@@ -202,3 +202,5 @@ supported), restart dockerd, hello-world, rebuild edufy/base + edufy/tools:local
 - C4.2 U7b cross-border policy: 3a394778, gate g0547051976807 PASS; Reuse existing owner fact store and native dossier rows; activate only the one missing owner report flag. Keep frozen policy/working-day assertions intact and label the recording fixture separately from real external delivery.
 
 - C4.2 principal propagation preflight: source inspection found missing nested-owner/deferred credential flow before HTTP implementation; recorded exact inputs and owner question. Native migration continues; no unsafe auth shortcut or speculative protocol built.
+
+- C4.2 U7b native lifecycle declarations: cf786bfa, gate g0555562008286 PASS; Read real per-service declarations directly, preserving existing five model checks and adding primary/session/VLM coverage. Remove unnecessary agent/partition seeding and foreign Platform business autoload; do not replace blocked traversal with a test implementation.
