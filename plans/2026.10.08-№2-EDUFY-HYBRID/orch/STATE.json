@@ -102,10 +102,27 @@
       "report": null
     },
     "F09": {
-      "status": "pending",
-      "run_id": null,
+      "status": "in_progress",
+      "run_id": "cnd-20261016T185802Z-45f7a0",
       "head_sha": null,
-      "report": null
+      "report": null,
+      "children": [
+        {
+          "id": "F09/daily-lease-fencing",
+          "status": "in_progress",
+          "run_id": "cnd-20261016T185802Z-45f7a0",
+          "focus": "F09 daily rebuild only: persisted exclusive claim/lease/fence for the existing daily generation; prevent duplicate active generation creation and active-lease concurrent execution; fence every chunk/checkpoint/error/finalize write against current building generation and lease token, with bounded work and no remote IO under SQL locks. Prove actual two-worker contention, kill/checkpoint recovery and stale worker after takeover with owner runtime LOGINs. Keep original F09 open: school-list snapshot, HWM/catch-up/reconcile, atomic snapshot pointer, annual durable job and unavailable real directory are separate remaining parts; do not fake these or widen provider protocols."
+        }
+      ],
+      "execution_directory": "/tmp/edufy-orch-execution",
+      "base_sha": "34ed5f280fa2f9f3cf7768be80d0953253d429b4",
+      "remaining_criteria": [
+        "durable persisted separate worker and bounded chunk protocol in full",
+        "stable school-list snapshot at HWM; catch-up and reconcile",
+        "atomic complete snapshot pointer; disappearing row semantics",
+        "annual durable checkpoint",
+        "real LifecycleSchoolDirectory provider and distributed acceptance"
+      ]
     },
     "F10": {
       "status": "pending",

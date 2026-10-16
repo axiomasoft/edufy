@@ -328,7 +328,7 @@
       "remaining": "F12: current parent/minor owner reads under membership/FSM locks; historical result remains execution evidence."
     }
   },
-  "next_work": "SwissKnifeMan orch: F08c2 blocked on trusted reviewer admission/delegation protocol. F08-rest remains dependent/open. Continue first independent ready point F09; grouped review and C6.2 acceptance still required.",
+  "next_work": "SwissKnifeMan orch: resume/inspect F09/daily-lease-fencing run cnd-20261016T185802Z-45f7a0 in /tmp/edufy-orch-execution; parent remains open. F08c2 blocked on trusted reviewer admission. Continue independent ready queue automatically after this child.",
   "ci_mirror": {
     "repo": "edufier/edufy",
     "pr": 1,
@@ -643,7 +643,7 @@
     ],
     "execution_started": true,
     "execution_worktree": "/tmp/edufy-orch-execution",
-    "current_run": null,
+    "current_run": "cnd-20261016T185802Z-45f7a0",
     "last_result": "orch/results/F08c2.json"
   }
 }

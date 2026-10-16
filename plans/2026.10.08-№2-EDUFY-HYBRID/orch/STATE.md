@@ -6,7 +6,7 @@ Generated from STATE.json; coordinator records evidence there.
 |---|---|---|---|
 | G01 | [ ] F08c2 F08c2 — trusted reviewer actor context и Files prepare до SQL locks | blocked | F08c2 |
 | G01 | [ ] F08-rest P1. Government vetting несовместим с реальными Moderation и Files | pending | F08 remaining |
-| G01 | [ ] F09 P1. Government report rebuild не реализует принятый durable generation protocol | pending | F09 |
+| G01 | [ ] F09 P1. Government report rebuild не реализует принятый durable generation protocol | in_progress | F09 |
 | G01 | [ ] F10 P1. Government получает недостоверную completeness и теряет provenance daily facts | pending | F10 |
 | G01 | [ ] F11 P1. Government export имеет циклическую Files authorization и не сохраняет стадии внешнего IO | pending | F11 |
 | G01 | [ ] F12-government P1. IO под локальными FSM transactions осталось в нескольких владельцах [Government] | pending | F12: Government remaining |
