@@ -158,3 +158,5 @@ supported), restart dockerd, hello-world, rebuild edufy/base + edufy/tools:local
 - C4.2 DEBT-school-commerce: 6d4efc28, gate g0313191299388 PASS; An iterable local consumer port avoids materializing the entire ledger and leaves burn-rate business logic in Analytics. The inherited unused ledger/checkpoint surface is removed instead of building transports without callers.
 
 - C4.2 DEBT-ai entitlement: 60159556, gate g0325031356593 PASS; Inspecting the actual admission chain exposed the missing entitlement binding before legacy test promotion; reuse Commerce configured endpoint and owner double.
+
+- C4.2 U7b schemas: 5c6a370d, gate g0335271422189 PASS; One native-schema root cause across two owning services; bounded probes isolate promotions and preserve all other pending rows. Existing owner doubles supply consent/erasure facts; no foreign seeders or ORM.

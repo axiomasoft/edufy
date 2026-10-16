@@ -98,6 +98,7 @@ A dependency (composer require, lock change) is added in the same unit as its fi
 - [x] DEBT-school-commerce (6d4efc28): Analytics uses two current Commerce reads with local bounded iteration; seven unused methods and all nine frozen debts retired. Native calculation preserved.
 - Unbound AiCore ports TopicResolution/SessionKnowledge/LibrarySegment: Unavailable adapters pending:C4.3 in the next convenient unit.
 - [x] DEBT-ai entitlement (60159556): Current Commerce entitlement is wired before run admission; unanswered facts block without task/intent. Unused grant query retired.
+- [x] U7b schemas (5c6a370d): AI11 and Billing15 native schema cases promoted by probe; external refs stay opaque. Real-commit tests rebuild before the next case.
 - U7b remaining pending-test migration by the Step 0 root-cause batches (ai 37, root 12, commerce 7, school 1 before U7a); do not close or re-point delivered-provider behavior merely to get green.
 - U7c closing only after pending:C4.2 is zero or explicitly justified forward dispositions: results/C4.2.json, status transition, ledger section rename, one detached --full in /workspace/fullgate with a COPY of .private.
 
@@ -210,3 +211,8 @@ Causes: 3 School/User models; 4 cross-service public/community/moderation/platfo
 
 50. Durable AI models without an automatic tenant scope (AiRunIntent/AiRunExecution) need an explicit qualified school_id predicate in test assertions as well as implementation queries. A count/existence assertion is still a tenant-protected read; never disable TenantSqlGuard to inspect it.
 51. Negative fixtures that rewrite a source sentinel must assert a nonzero exact mutation count; a legitimate source-state change must never turn the fault injection into a silent no-op. Inject the forbidden state explicitly and retain the expected diagnostic.
+
+52. Tests that commit real rows without an enclosing rollback must invalidate RefreshDatabaseState::$migrated at teardown, so the next case rebuilds its run-owned database even when it uses ordinary RefreshDatabase. Never clean up by bypassing live-intent rollback constraints.
+53. When replacing legacy cross-owner schema assertions, inspect current owning migrations, keep local FK/self-reference checks with deterministic ordering, and assert external IDs remain opaque. Owner settings-seeding behavior belongs to owner tests; consumer snapshot tests cannot certify owner persistence.
+54. When retiring a foreign SQL query or raw tenant bypass, shrink its exact baseline entries in the same unit and run static-arch before the service gate. Baselines must describe remaining source findings; do not enlarge them or weaken exact-match checks.
+55. Owner migration round-trip tests run in both the narrowed application closure and whole-service integration. Remove/restore an optional same-service dependent FK only when its local carrier actually exists; always execute the owning migration round trip. Do not require an unrelated module to make a schema test green.

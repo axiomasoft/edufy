@@ -1,22 +1,28 @@
-# C4.2 — DEBT-ai entitlement
+# C4.2 — U7b schemas
 
-base: 9093bb0c8fd3b32b897c260603ab8f73d9dfcddd; implementation: 60159556e3ead9118249fa959185db583c513e30; status: in_progress (item).
-paths: apps/ai/service.json, architecture/ledger/hybrid-progress.json, architecture/ledger/test-migration.json, contracts/commerce/http/v1/operations.json, modules/ai/AiCore/CONTEXT.md, modules/ai/AiCore/src/AiCoreServiceProvider.php, modules/ai/AiCore/src/Application/Ports/Commerce/EntitlementPort.php, modules/ai/AiCore/src/Infrastructure/Clients/Commerce/HttpAgentEntitlements.php, modules/ai/AiCore/src/Infrastructure/Unavailable/CommerceEntitlementPort.php, modules/ai/AiCore/tests/Feature/Run/AgentEntitlementsClientTest.php, modules/ai/AiCore/tests/Support/CommerceEntitlements.php, plans/2026.10.08-№2-EDUFY-HYBRID/grok/wave-C-proposals.md, tools/tests/contracts-negatives.sh
-ledger: New actual8-pass test row; unused creditGrant removed from AI port, app consumes and owner metadata; current links narrowed. Pending:C4.2 remains57.
+base: 42213a01636c3490fed05cecf680f39b24e3628a; implementation: 5c6a370d46bb52dc3932a4c204a7e8f9626c9b33; status: in_progress (item).
+paths: architecture/ledger/hybrid-progress.json, architecture/ledger/table-ownership-baseline.json, architecture/ledger/test-migration.json, modules/ai/AiCore/src/Application/Maintenance/EnsureTaskPartitions.php, modules/ai/AiCore/tests/Feature/Run/RunIntentTest.php, modules/ai/AiCore/tests/Feature/Schema/AiCoreSchemaTest.php, modules/commerce/Billing/tests/Feature/Schema/BillingSchemaTest.php, tools/tests/static-arch/TenantBypassTest.php
+ledger: probe --apply moved two pending:C4.2 rows with actual11/15 cases. Pending55=ai36/root12/commerce6/school1. Source A1 unchanged. Cross-owner FK assertions replaced by native-schema/opaque-reference assertions under ADR-006; not evidence of Journal commands or live owner reads.
 
-Current Commerce entitlement is wired before run admission; unanswered facts block without task/intent. Unused grant query retired.
+AI11 and Billing15 native schema cases promoted by probe; external refs stay opaque. Real-commit tests rebuild before the next case.
 
-local: php tools/bin/capabilities path ai StartAgentRun::run --json ->exit0. php tools/bin/test ai AgentEntitlementsClientTest ->exit1 (6passed,2errors,15assertions); explicit tenant predicate fixed. Repeat ->exit0,8passed,17assertions,0skipped.
+local: php tools/bin/probe C4.2 ai --only=Schema/AiCoreSchemaTest.php --apply: first6red (166green,678assertions), then1red (171green,690assertions), then green172/172,695assertions; schema11cases. commerce --only=Schema/BillingSchemaTest.php --apply: firstBilling129/130,544assertions, Marketplace80/80,260assertions; repeatBilling130/130,544assertions, Marketplace80/80,260assertions; schema15cases. Both moved rows carry actual counts.
 checks:
-- `tools/vendor/bin/pint modules/ai/AiCore/src/AiCoreServiceProvider.php modules/ai/AiCore/src/Application/Ports/Commerce/EntitlementPort.php modules/ai/AiCore/src/Infrastructure/Clients/Commerce/HttpAgentEntitlements.php modules/ai/AiCore/src/Infrastructure/Unavailable/CommerceEntitlementPort.php modules/ai/AiCore/tests/Feature/Run/AgentEntitlementsClientTest.php modules/ai/AiCore/tests/Support/CommerceEntitlements.php`: exit0, 0.12s.
+- `tools/vendor/bin/pint modules/ai/AiCore/src/Application/Maintenance/EnsureTaskPartitions.php modules/ai/AiCore/tests/Feature/Run/RunIntentTest.php modules/ai/AiCore/tests/Feature/Schema/AiCoreSchemaTest.php modules/commerce/Billing/tests/Feature/Schema/BillingSchemaTest.php tools/tests/static-arch/TenantBypassTest.php`: exit0, 0.19s.
 - `php tools/bin/contracts check`: exit0, 0.19s.
 - `php tools/bin/test ledger`: exit0, 0.02s.
-- `../vendor/bin/deptrac analyse --config-file=layers.yaml --no-progress`: exit0, 2.15s.
-- `bash tools/bin/gate --only=ai --suites`: exit0, 92.45s.
+- `../vendor/bin/deptrac analyse --config-file=layers.yaml --no-progress`: exit0, 2.16s.
+- `bash tools/bin/gate --only=ai,commerce --suites`: exit0, 151.75s.
 service-suites ai: 6 suites, passed 6, no-tests 0, skeleton 0 (neither counted as passed), failed 0
 ai/AiCore/unit: tests=12, passed=12, failed=0, errors=0, skipped=0, deferred=0
-ai/AiCore/application: tests=161, passed=161, failed=0, errors=0, skipped=0, deferred=37
-ai/AiCore/integration: tests=161, passed=161, failed=0, errors=0, skipped=0, deferred=37
-failures: Two test errors: unscoped AiRunIntent count triggered TenantSqlGuard. Qualified school predicate added; guard unchanged. Rule50 requires explicit scope for durable models. First gate g0323261341960 failed negatives: stale exact pending:C4.2 substitution made no mutation after configured fallback changed. Fixture now injects closed pending:C4.1 regardless current reason and requires exactly one replacement. bash tools/tests/contracts-negatives.sh ->exit0,22pass0fail.
-not_run: No actual Commerce/LLM sandbox exists; no live-owner acceptance. Legacy automatic monetary repair remains unavailable pending owner decision; full gate awaits writable /workspace; mirror CI billing remains blocked.
+ai/AiCore/application: tests=172, passed=172, failed=0, errors=0, skipped=0, deferred=36
+ai/AiCore/integration: tests=172, passed=172, failed=0, errors=0, skipped=0, deferred=36
+service-suites commerce: 9 suites, passed 8, no-tests 1, skeleton 0 (neither counted as passed), failed 0
+commerce/Marketplace/unit: tests=2, passed=2, failed=0, errors=0, skipped=0, deferred=0
+commerce/Billing/application: tests=130, passed=130, failed=0, errors=0, skipped=0, deferred=6
+commerce/Marketplace/application: tests=80, passed=80, failed=0, errors=0, skipped=0, deferred=0
+commerce/Billing/integration: tests=130, passed=130, failed=0, errors=0, skipped=0, deferred=6
+commerce/Marketplace/integration: tests=80, passed=80, failed=0, errors=0, skipped=0, deferred=0
+failures: AI probe exposed real-commit fixture contamination: RefreshDatabase process flag stayed migrated after committed rows. Teardown now invalidates that flag, so next case rebuilds; rollback safe constraints unchanged. Follow-up artifact case lacked current owner erasure/consent facts: reused existing doubles. Commerce FK expectation omitted the legitimate self-reference chain; inspected migration and added sorted explicit native targets. EnsureTaskPartitions whereRaw replaced by equivalent builder predicate without changing current-schema restriction. First gate g0331211395398 failed TableOwnership because two retired foreign-SQL pins remained. Removed exactly BillingSchema ai_tasks/set_definitions pins; removed resolved EnsureTaskPartitions whereRaw pin. php tools/tests/static-arch/run.php ->exit0,14rules0fail0errors. Gate g0332281399224: AI6/6 suites green; Billing application129/130 failed because rollback unconditionally restored Marketplace FK in narrowed Billing closure (mkt_purchases absent). Integration130/130 and Marketplace80/80 green. Conditional native dependency handling uses actual local table presence; Billing rollback/reapply always executes.
+not_run: Real Commerce/LLM sandbox and live Journal owner command unchanged/unverified. Detached closing/full still awaits owner-created writable /workspace; mirror ci-gate billing blocked. No DB schema changed by this unit.
 rollback: revert this unit; keep durable pending work and compatible decoders.
