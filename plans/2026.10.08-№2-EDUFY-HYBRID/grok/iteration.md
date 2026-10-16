@@ -1,22 +1,26 @@
-# C4.2 — TOOLS probe empty companion
+# C4.2 — U7b provider identification
 
-base: 7ea0c26c31aa8125d6a8c22f55f3542064dc8861; implementation: f0c533a95ea7d83a1d779796c760eb2a0cdf2089; status: in_progress (item).
-paths: tools/bin/lib/probe-results.php, tools/tests/static-arch/ProbeRunnerCountsTest.php
-ledger: No promotion or pending disposition. Provider relocation draft saved/restored separately; pending42 unchanged.
+base: e6c3bf59de44549d7795a92f2cc888ba6e23cf61; implementation: b150a717c2f1f1387285ccbf59958473056a6e77; status: in_progress (item).
+paths: architecture/ledger/hybrid-progress.json, architecture/ledger/test-migration.json, modules/ai/AiCore/tests/Feature/Interactive/ProviderIdentificationRejectionTest.php, modules/content/ContentStudio/tests/Feature/ProviderIdentificationRejectionTest.php
+ledger: AI source row replaced_by actual Content target, target moved only by probe --apply actual3cases. Pending41=ai26/root8/commerce6/school1; C4.3 unchanged45.
 
-Probe accepts canonical empty companion reports as zero evidence, retaining actual per-file counts and refusal of malformed reports.
+Three unchanged provider refusal cases execute on Content; foreign executable dependency removed from AI. Pending41 remain.
 
-local: php tools/tests/static-arch/run.php: initial exit2 from unsupported toThrow on the minimal runner; changed to its existing explicit catch/assert pattern. Fixed exit0:24rules,0failed,0errors. Replayed actual failed content probe summaries l6637a70172 with new parser: native target3passed/0failed/0errors/0skipped; declared Library no-tests contributes no files. No service test or promotion claimed from replay.
+local: capabilities path content ProviderRegistry::registerVideo --json:2methods,0guards,0tables; strict preflight exit0. php tools/bin/probe C4.2 content --only=ProviderIdentificationRejectionTest.php --apply after separate tooling fix: exit0,12passed/35assertions,0skipped,23deferred; target3passed. Library no-tests1deferred stays zero evidence.
 checks:
-- `tools/vendor/bin/pint tools/bin/lib/probe-results.php tools/tests/static-arch/ProbeRunnerCountsTest.php`: exit0, 0.13s.
+- `tools/vendor/bin/pint modules/content/ContentStudio/tests/Feature/ProviderIdentificationRejectionTest.php`: exit0, 0.14s.
 - `php tools/bin/contracts check`: exit0, 0.19s.
 - `php tools/bin/test ledger`: exit0, 0.02s.
-- `../vendor/bin/deptrac analyse --config-file=layers.yaml --no-progress`: exit0, 2.17s.
-- `bash tools/bin/gate --only=content --suites`: exit0, 72.51s.
+- `../vendor/bin/deptrac analyse --config-file=layers.yaml --no-progress`: exit0, 2.16s.
+- `bash tools/bin/gate --only=ai,content --suites`: exit0, 81.46s.
+service-suites ai: 6 suites, passed 6, no-tests 0, skeleton 0 (neither counted as passed), failed 0
+ai/AiCore/unit: tests=12, passed=12, failed=0, errors=0, skipped=0, deferred=0
+ai/AiCore/application: tests=241, passed=241, failed=0, errors=0, skipped=0, deferred=26
+ai/AiCore/integration: tests=241, passed=241, failed=0, errors=0, skipped=0, deferred=26
 service-suites content: 9 suites, passed 6, no-tests 0, skeleton 3 (neither counted as passed), failed 0
 content/ContentStudio/unit: tests=1, passed=1, failed=0, errors=0, skipped=0, deferred=1
-content/ContentStudio/application: tests=9, passed=9, failed=0, errors=0, skipped=0, deferred=23
-content/ContentStudio/integration: tests=9, passed=9, failed=0, errors=0, skipped=0, deferred=23
-failures: Provider relocation probe exit1 invalid runner summary Library.json: deferred-only companion has no files map. Fixed narrow recognition of canonical no-tests/skeleton empty reports; wrong service/count/exit or passed-without-facts still rejected. Added actual-report replay and two regression rules. First static run used an unsupported expectation method and stopped; corrected to established explicit exception assertions. A replay attempt used a missing log name and correctly refused; select the single captured run by its actual run_id instead.
-not_run: Live transport/provider, OS SIGKILL, whole-item closing/full; absent products remain explicit unavailable per owner scope.
+content/ContentStudio/application: tests=12, passed=12, failed=0, errors=0, skipped=0, deferred=23
+content/ContentStudio/integration: tests=12, passed=12, failed=0, errors=0, skipped=0, deferred=23
+failures: Initial probe report-parser refusal was fixed/pushed separately as f0c533a9. Retried affected probe after parser change; no provider refusal assertion changed or skipped.
+not_run: No real provider installed; generation/publication/cross-service delivery remain separate. Live sandbox and SocKit absent by owner; /workspace prerequisite and mirror CI billing remain external. No closing full gate.
 rollback: revert this unit; keep durable pending work and compatible decoders.

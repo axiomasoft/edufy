@@ -182,3 +182,5 @@ supported), restart dockerd, hello-world, rebuild edufy/base + edufy/tools:local
 - C4.2 U7b media ladder: f4631862, gate g0458201748162 PASS; Preserve each behavior at its owner: one native Content ordering case plus nine AI media-control cases. Existing fact-only InteractiveWorld avoids foreign fixtures and copied algorithms.
 
 - C4.2 TOOLS probe empty companion: f0c533a9, gate g0502141765194 PASS; Read canonical statuses before demanding per-file facts; only exact empty states with zero counts and expected exit are ignored. Real executed cases still require JUnit per-file evidence; no empty business PASS.
+
+- C4.2 U7b provider identification: b150a717, gate g0504271783847 PASS; Move the pure Content registry validation unchanged and run it on its existing implementation. Reuse repaired canonical runner accounting, with no test-double implementation of the producer rules.
