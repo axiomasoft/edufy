@@ -11,7 +11,7 @@ Probe CreditBijection8/8, AI integration296/296,1225assertions,0failed/errors/sk
 DB skipped(no schema changes),contracts221/47,static27/0failed/errors.
 Pending:C4.2=31(ai17/root7/commerce6/school1). Closing full не запускался.
 
-Вторая единица: completion/release и unused gate/foreign scan удалены.
+Вторая единица (`c5a80341dfe46187e38aa591419443a29cc014ed`): completion/release и unused gate/foreign scan удалены.
 New paid admission/worker требуют durable reserve; legacy task/slot остаются оператору.
 Gate g0803382474728 PASS,AI6/6,unit12,application/integration300/300,17deferred.
 RunIntent53/53,398assertions (четыре новых случая).

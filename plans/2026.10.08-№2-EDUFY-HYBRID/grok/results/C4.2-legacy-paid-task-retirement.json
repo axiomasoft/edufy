@@ -27,5 +27,6 @@
   "failures": [
     "First scoped run50passed/3errors: missing AiTaskStatus import in added tests; imported explicitly; scoped retry53/53."
   ],
-  "external_acceptance": "not_claimed"
+  "external_acceptance": "not_claimed",
+  "implementation": "c5a80341dfe46187e38aa591419443a29cc014ed"
 }
