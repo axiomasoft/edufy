@@ -348,10 +348,19 @@
       "group_gate": "RED, baseline Academy timezone case"
     },
     "F12-other": {
-      "status": "pending",
-      "run_id": null,
+      "status": "in_progress",
+      "run_id": "cnd-20261016T233855Z-78fcad",
       "head_sha": null,
-      "report": null
+      "report": null,
+      "execution_directory": "/tmp/edufy-orch-execution",
+      "children": [
+        {
+          "id": "F12-other/academy-membership-io",
+          "status": "in_progress",
+          "run_id": "cnd-20261016T233855Z-78fcad",
+          "focus": "Move Academy membership parent/minor/permission owner IO outside local SQL with bound observations and final local revalidation; ambient transaction refusal and runtime proof. Separate Moderation child remains open; no schedule/materialization baseline repair."
+        }
+      ]
     },
     "F05": {
       "status": "pending",
@@ -836,5 +845,10 @@
     "A02"
   ],
   "execution_worktree": "/tmp/edufy-orch-execution",
-  "current_run": null
+  "current_run": {
+    "item": "F12-other",
+    "child": "academy-membership-io",
+    "run_id": "cnd-20261016T233855Z-78fcad",
+    "execution_directory": "/tmp/edufy-orch-execution"
+  }
 }
