@@ -202,7 +202,7 @@
     },
     "F11": {
       "status": "in_progress",
-      "run_id": "cnd-20261016T212421Z-18c37b",
+      "run_id": "cnd-20261016T215406Z-7aa9ae",
       "head_sha": "c2c89ee2a123a488f2db618f3250c5bf83726d20",
       "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F11.json",
       "base_sha": "d47f887ec72c40df09e17e83ab8a8d7881d0c6b4",
@@ -245,6 +245,14 @@
           "head_sha": "c2c89ee2a123a488f2db618f3250c5bf83726d20",
           "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F11.json",
           "reason": "V2 fail: actual scanner unavailable. Implementation accepted as partial; independent upload probes continue."
+        }
+      ],
+      "children": [
+        {
+          "id": "F11/upload-recovery-closure",
+          "status": "in_progress",
+          "run_id": "cnd-20261016T215406Z-7aa9ae",
+          "focus": "Caller+operation namespace, expired unwritten upload truthfulness and pending-byte scan enqueue recovery. Parent external scanner criterion remains open."
         }
       ]
     },
