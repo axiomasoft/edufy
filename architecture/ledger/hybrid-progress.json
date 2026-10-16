@@ -99740,6 +99740,16 @@
    "test": "modules/content/ContentStudio/tests/Feature/ProviderIdentificationRejectionTest.php",
    "actual_cases": 3,
    "note": "Three unchanged identification/voice-cloning refusal cases relocated from AI onto the actual Content owner. No real provider installation or successful generation claim."
+  },
+  "U7b_interactive_invariant_contexts": {
+   "disposition": "local",
+   "path": "modules/ai/AiCore/tests/Feature/Invariants/interactive-support.php",
+   "tests": [
+    "modules/ai/AiCore/tests/Feature/Invariants/Inv69Test.php",
+    "modules/ai/AiCore/tests/Feature/Invariants/Inv72Test.php"
+   ],
+   "actual_cases": 4,
+   "note": "Owner-local invariant predicates run on explicitly named native test contexts, with populated valid facts and injected missing-task/consent violations. Empty context input refuses; other-school negative control retained. Does not certify Platform global traversal/delivery (already blocked D2.1)."
   }
  }
 }

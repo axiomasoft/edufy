@@ -3,10 +3,11 @@
 declare(strict_types=1);
 
 use AiCore\Application\Interactive\Consent\ResolveConsentCeiling;
-use AiCore\Application\Ports\Platform\DataLifecycleRegistry;
 use AiCore\Domain\Sessions\Enums\RealtimeMediaMode;
 use AiCore\Domain\Sessions\Models\AiSession;
 use AiCore\Domain\Sessions\StateMachines\MediaModeMachine;
+use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 
@@ -67,20 +68,22 @@ function interactiveUnguardedSolutions(): int
     return (int) ($row->violations ?? 0);
 }
 
-function interactiveMediaSessionsWithoutTask(): int
+/** @param non-empty-list<string> $schoolIds Explicit contexts of the isolated native test. */
+function interactiveMediaSessionsWithoutTask(array $schoolIds): int
 {
-    return interactiveCountedInSchools(count: fn (): int => AiSession::query()
+    return interactiveCountedInContexts(schoolIds: $schoolIds, count: fn (): int => AiSession::query()
         ->whereNotNull('realtime_media_mode')
         ->whereIn('status', ['ended', 'aborted', 'expired'])
         ->whereNull('ai_task_id')
         ->count());
 }
 
-function interactiveConsentCeilingViolations(): int
+/** @param non-empty-list<string> $schoolIds Explicit contexts of the isolated native test. */
+function interactiveConsentCeilingViolations(array $schoolIds): int
 {
     $ceiling = app(ResolveConsentCeiling::class);
 
-    return interactiveCountedInSchools(count: function () use ($ceiling): int {
+    return interactiveCountedInContexts(schoolIds: $schoolIds, count: function () use ($ceiling): int {
         return AiSession::query()
             ->whereIn('realtime_media_mode', ['hybrid', 'avatar_stream'])
             ->get()
@@ -94,12 +97,17 @@ function interactiveConsentCeilingViolations(): int
     });
 }
 
-function interactiveCountedInSchools(callable $count): int
+/** Visits only named test contexts; remote Platform-wide discovery/retention delivery remains D2.1. */
+function interactiveCountedInContexts(array $schoolIds, callable $count): int
 {
-    $total = 0;
-    app(DataLifecycleRegistry::class)->forEachContext(function () use (&$total, $count): void {
-        $total += $count();
-    });
+    if ($schoolIds === []) {
+        throw new LogicException('Name at least one native test school; empty discovery is not evidence.');
+    }
+    $tenant = app(TenantContext::class);
+    $total = $tenant->runFor(TenantKey::platform(), $count);
+    foreach (array_unique($schoolIds) as $schoolId) {
+        $total += $tenant->runFor(new TenantKey('school', $schoolId), $count);
+    }
 
     return $total;
 }
