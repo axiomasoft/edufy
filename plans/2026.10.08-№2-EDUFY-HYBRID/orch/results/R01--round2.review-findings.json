@@ -1,0 +1,9 @@
+{
+  "verdict": "GREEN",
+  "findings": [],
+  "questions": [
+    "GovMinistrySchoolStatsDaily.php:~166 `whereIn(generation_id, array_keys($newerThan))` binds one parameter per in-scope accepted generation, and `$newerThan[$id] = $windows` copies a growing array each iteration (O(n^2)). Is there a documented upper bound or pruning policy for accepted-lineage length? At realistic sizes (hundreds to low thousands) this is harmless. It would only matter near the PDO limit of 65535 binds, so I treat it as a design question, not a defect.",
+    "The first call per process adds one extra catalog probe for the `lineage` relation name, so it costs 4 statements instead of 3. The test warms this up deliberately. Is that acceptable for the 'constant 3 round trips' claim, or should the claim read 'constant, plus one first-use probe'?"
+  ],
+  "residual_risk": "The consumer path (MinistrySchoolDashboardReader) is covered only through test helpers that call latestVisible directly, because MinistryAccessTest and GovernmentAcceptanceTest are deferred (pending:D2.1). The original acceptance items (Q01/F08/F12, Q03/Q04/F09, Q05/F11) stay open on their known external-protocol blockers, and Q06 stays an uncertain product policy. This GREEN covers only the F3 correction closure plus adjudication of the previous findings. It does not close the original group acceptance."
+}

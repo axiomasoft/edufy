@@ -1,0 +1,22 @@
+{
+  "id": "R01",
+  "status": "done_for_implemented_available_scope_review",
+  "native_status": "done",
+  "run_id": "cnd-20261016T232804Z-141b8f",
+  "model": "claude-code/sonnet/high",
+  "review_round": 2,
+  "base_sha": "eb4bf1261c996d86df484d61674655fdbb26ec5a",
+  "candidate_sha": "a9109dde430f096102c35d9e8989c521b4e11fda",
+  "product_sha": "0384197431c0fab5c7d180b33d5f8efb0c2f5bb5",
+  "review_started": "2026-10-16T23:30:09Z",
+  "review_finished": "2026-10-16T23:31:36Z",
+  "duration_s": 87.3,
+  "verdict": "GREEN",
+  "findings": [],
+  "previous_review": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/R01--round1.receipt.json",
+  "correction": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/R01--fix.json",
+  "limits": "GREEN covers confirmed F3 correction and previous adjudication; round1 group available-scope audit + round2 changed closure together are retained. Original group acceptance OPEN Q01/Q03/Q04/Q05. Q06 product-policy uncertain. Warmed 3 SQL queries, plus bounded first-use catalog metadata; memory/rows grow, no compaction. Nine deferred files not passes. No new tests by reviewer, recorded actual evidence assessed.",
+  "original_acceptance": "blocked",
+  "group_gate": "pending",
+  "push": "not_done"
+}

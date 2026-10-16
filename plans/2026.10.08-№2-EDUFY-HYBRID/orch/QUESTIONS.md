@@ -136,6 +136,16 @@ Evidence: R01 round1 review/triage в `orch/results/`.
   content-key не создаёт новый файл; новый явный request key создаёт новый intent.
   Это принятая recovery semantics, не новый вопрос и не обещание успешного retry.
 
+## R01 round2 — вопросы, разрешённые координатором в пределах отчётности
+
+- Число SQL round trips постоянно: 3 после metadata warmup плюс ограниченные
+  first-use catalog probes. Формулировка «всегда ровно 3» не используется.
+- Lineage compaction/верхняя граница не реализованы; число rows/память растут,
+  `$newerThan` хранит O(n²) window entries, binding limit PostgreSQL около 65k.
+  Reviewer не установил дефект на проверенных 1/30/365 поколениях. Это явный
+  residual risk для последующих исходных performance checks, не новый принятый
+  продукт/pruning policy и не закрытый критерий производительности.
+
 ## Правила обновления
 
 - Добавлять подтверждённые вопросы с исходным ID, evidence и точным условием

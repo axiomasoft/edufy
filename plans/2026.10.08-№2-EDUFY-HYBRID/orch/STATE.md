@@ -10,7 +10,7 @@ Generated from STATE.json; coordinator records evidence there.
 | G01 | [x] F10 P1. Government получает недостоверную completeness и теряет provenance daily facts | done | F10 |
 | G01 | [ ] F11 P1. Government export имеет циклическую Files authorization и не сохраняет стадии внешнего IO | blocked | F11 |
 | G01 | [ ] F12-government P1. IO под локальными FSM transactions осталось в нескольких владельцах [Government] | blocked | F12: Government remaining |
-| G01 | [ ] R01 Групповое review: Government / Files: F08–F12, Government remainder | in_progress | F08c2, F08-rest, F09, F10, F11, F12-government |
+| G01 | [x] R01 Групповое review: Government / Files: F08–F12, Government remainder | done | F08c2, F08-rest, F09, F10, F11, F12-government |
 | G02 | [ ] F12-other P1. IO под локальными FSM transactions осталось в нескольких владельцах [Academy/Moderation remaining] | pending | F12 remaining non-Government owners |
 | G02 | [ ] F05 P1. Общая wire-идемпотентность недолговечна и не атомарна с mutation | pending | F05 remaining |
 | G02 | [ ] F02 P1. Reservation не обеспечивает сохранность зарезервированной суммы на всём жизненном цикле | pending | F02 remaining |
