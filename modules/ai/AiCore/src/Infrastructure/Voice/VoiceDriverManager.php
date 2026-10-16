@@ -9,6 +9,7 @@ use AiCore\Contracts\VoiceSessionHandle;
 use AiCore\Contracts\VoiceSessionPort;
 use AiCore\Contracts\VoiceSessionRequest;
 use AiCore\Domain\Voice\VoiceDriverNotConfigured;
+use AiCore\Infrastructure\Composition\FakeProviderGuard;
 use AiCore\Infrastructure\Composition\OwnerAdmission;
 
 final readonly class VoiceDriverManager implements VoiceSessionPort
@@ -37,6 +38,9 @@ final readonly class VoiceDriverManager implements VoiceSessionPort
     {
         $driver = config(key: 'aicore.voice.driver');
         $driverName = is_string($driver) ? $driver : '';
+        if ($driverName === 'fake') {
+            FakeProviderGuard::assertAllowed('fake_voice');
+        }
 
         return match ($driverName) {
             'fake' => OwnerAdmission::resolve($this->fake, FakeVoiceSessionDriver::class),

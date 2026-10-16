@@ -8,6 +8,7 @@ use AiCore\Contracts\VoiceSessionHandle;
 use AiCore\Contracts\VoiceSessionPort;
 use AiCore\Contracts\VoiceSessionRequest;
 use AiCore\Domain\Voice\VoiceDriverNotConfigured;
+use AiCore\Infrastructure\Composition\FakeProviderGuard;
 use Illuminate\Support\Str;
 
 final class FakeVoiceSessionDriver implements VoiceSessionPort
@@ -20,6 +21,7 @@ final class FakeVoiceSessionDriver implements VoiceSessionPort
 
     public function open(VoiceSessionRequest $request): VoiceSessionHandle
     {
+        FakeProviderGuard::assertAllowed('fake_voice');
         $handle = new VoiceSessionHandle(
             externalSessionId: 'fake-'.Str::uuid7()->toString(),
             hostContext: $request->hostContext(),
@@ -31,16 +33,19 @@ final class FakeVoiceSessionDriver implements VoiceSessionPort
 
     public function close(VoiceSessionHandle $handle): void
     {
+        FakeProviderGuard::assertAllowed('fake_voice');
         unset($this->open[$handle->externalSessionId]);
     }
 
     public function onTranscript(callable $listener): void
     {
+        FakeProviderGuard::assertAllowed('fake_voice');
         $this->listeners[] = $listener;
     }
 
     public function emitFinalTranscript(VoiceSessionHandle $handle, string $transcript): void
     {
+        FakeProviderGuard::assertAllowed('fake_voice');
         if (! isset($this->open[$handle->externalSessionId])) {
             throw new VoiceDriverNotConfigured('Голосовая сессия уже закрыта.');
         }

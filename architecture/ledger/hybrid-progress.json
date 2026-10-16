@@ -99489,6 +99489,13 @@
     "modules/ai/AiCore/tests/Feature/Invariants/Inv80_PerimeterTest.php"
    ],
    "note": "Workspace AST source audit avoids foreign executable autoload. Every actual AI PersonalData declaration must be explicitly covered; Government production sources scanned except named enforcer metadata. Positive sets nonempty, imported-alias negative detected. Government runtime/physical acceptance remains separate; D2.1 obligation retained."
+  },
+  "production_provider_boundary": {
+   "disposition": "local",
+   "path": "modules/ai/AiCore/src/Infrastructure/Composition/FakeProviderGuard.php",
+   "test": "modules/ai/AiCore/tests/Feature/Run/ProviderAvailabilityTest.php",
+   "actual_cases": 7,
+   "note": "Shared production guard covers concrete fake LLM/voice/recording implementations, and fake voice selection before consent IO. Local fixtures stay explicit. No real driver added; missing providers and sandbox acceptance remain blocked per owner scope."
   }
  }
 }

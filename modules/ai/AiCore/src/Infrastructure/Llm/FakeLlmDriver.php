@@ -6,6 +6,7 @@ namespace AiCore\Infrastructure\Llm;
 
 use AiCore\Contracts\LlmPort;
 use AiCore\Contracts\LlmResult;
+use AiCore\Infrastructure\Composition\FakeProviderGuard;
 
 final readonly class FakeLlmDriver implements LlmPort
 {
@@ -14,6 +15,7 @@ final readonly class FakeLlmDriver implements LlmPort
      */
     public function complete(string $prompt, array $options = []): LlmResult
     {
+        FakeProviderGuard::assertAllowed('fake_llm');
         $model = is_string($options['model'] ?? null) ? $options['model'] : 'fake-llm';
         $agentCode = $options['agent_code'] ?? null;
         $promptHash = substr(hash('sha256', $prompt), 0, 16);

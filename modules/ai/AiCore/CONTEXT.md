@@ -100,3 +100,12 @@ bucket; ambiguous native reservation attribution refuses instead of guessing.
 The operator command is `ai:credits:spend-report <accountId> --school=<UUID>`;
 Commerce checks the current school/account binding on every page. A global
 account report without a named school is unavailable through this boundary.
+
+## Provider availability (C4.2)
+
+The real LLM/voice/interactive provider is absent. `FakeProviderGuard` rejects
+concrete fake LLM, fake voice effects and recording-only transfers in production
+with `production_fake_forbidden`; fake voice selection fails before consent IO.
+Local fixtures remain available for isolated tests. This guard proves refusal,
+not successful provider delivery or sandbox acceptance; no new provider product
+was implemented as part of the architecture migration.
