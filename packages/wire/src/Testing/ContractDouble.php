@@ -48,7 +48,7 @@ final class ContractDouble
                     'stale' => throw new WireException(ErrorCode::StaleRevision, [['pointer' => '/expected_revision', 'reason' => 'double.stale']]),
                     default => throw new InvalidArgumentException('unknown double scenario'),
                 };
-            });
+            }, static fn (OperationRequest $r): string => 'double:'.$r->caller->service);
         }
 
         return new WireKernel($catalog, $owner, $credentials, $handlers, $registry);

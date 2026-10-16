@@ -23,7 +23,7 @@ final class FileIdempotencyRegistry implements IdempotencyRegistry
         }
         $r = json_decode((string) file_get_contents($file), false);
 
-        return new StoredOutcome($r->hash, $r->status, (array) $r->body); // nested JSON objects stay objects
+        return new StoredOutcome($r->hash, $r->status, (array) $r->body, $r->authorization_binding ?? null); // nested JSON objects stay objects
     }
 
     public function remember(string $caller, string $operationId, StoredOutcome $outcome, int $retentionDays): void
@@ -31,7 +31,7 @@ final class FileIdempotencyRegistry implements IdempotencyRegistry
         $file = $this->file($caller, $operationId);
         $h = fopen($file, 'x');
         if ($h !== false) {
-            fwrite($h, (string) json_encode(['hash' => $outcome->inputHash, 'status' => $outcome->status, 'body' => $outcome->body, 'retention_days' => $retentionDays]));
+            fwrite($h, (string) json_encode(['hash' => $outcome->inputHash, 'status' => $outcome->status, 'body' => $outcome->body, 'authorization_binding' => $outcome->authorizationBinding, 'retention_days' => $retentionDays]));
             fclose($h);
         }
     }

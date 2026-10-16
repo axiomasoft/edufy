@@ -41,3 +41,6 @@ and retention handlers.
 ## Тесты
 
 Run `TEST_RUN_ID=<id> make test-module MODULE=Files`.
+
+
+Wire command replay rechecks current Identity actor and owner object visibility. A refreshed credential retains the canonical actor binding; another actor cannot adopt a cached result. The owning prepared attachment also checks actor/caller/object/purpose/scope after a process reset. Authorization refusal never replaces the original stored outcome. Component Identity/permission doubles prove ordering; the generic durable registry remains F05.

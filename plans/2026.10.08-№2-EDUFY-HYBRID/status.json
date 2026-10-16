@@ -323,7 +323,7 @@
       "remaining": "F12: current parent/minor owner reads under membership/FSM locks; historical result remains execution evidence."
     }
   },
-  "next_work": "Исполнение review-C-static-2026-10-16.md продолжается: F04 generic replay authorization/binding, затем F05 durable atomic registry и остальные open/partial findings из remediation result. Текущий unit gate g162716137733 PASS (15 сервисов), C4.2 pending19; C6.2 не принята, D не начинать.",
+  "next_work": "Продолжить исполнение review-C-static-2026-10-16.md: F05 durable atomic registry, сначала Commerce local-only commands и runtime restart/lost-ACK/concurrency proof. F04 generic replay gate g164735239378 PASS; остальные open/partial findings в remediation result. C4.2 pending19; C6.2 не принята, D не начинать.",
   "ci_mirror": {
     "repo": "edufier/edufy",
     "pr": 1,
@@ -598,7 +598,6 @@
     "open_findings": [
       "F02",
       "F03",
-      "F04",
       "F05",
       "F06",
       "F07",
@@ -611,13 +610,14 @@
       "F16",
       "F18"
     ],
-    "last_gate": "g162716137733",
+    "last_gate": "g164735239378",
     "last_gate_exit": 0,
     "verified_findings": [
       "F01",
       "F13",
       "F14",
-      "F17"
+      "F17",
+      "F04"
     ]
   }
 }

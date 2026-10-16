@@ -13,7 +13,7 @@ use Throwable;
 
 /**
  * Owner side of the wire, framework-agnostic: route by declared path → authenticate caller (401) → allowlist (403) → JSON +
- * request schema (422) → idempotency registry for commands (replay / 409 idempotency_conflict) → bound handler (501 when unbound)
+ * request schema (422) → current owner result authorization → actor-bound command replay / 409 idempotency_conflict → bound handler
  * → response schema guard → success/error envelope. Errors never echo input values, credentials or exception messages.
  */
 final class WireKernel
@@ -65,16 +65,6 @@ final class WireKernel
         }
         /** @var string $operationId */
         $hash = $this->inputHash($op, $envelope);
-        if ($op->isCommand()) {
-            $stored = $this->registry->find($caller->service, $operationId);
-            if ($stored !== null) {
-                if (! hash_equals($stored->inputHash, $hash)) {
-                    return $this->error(ErrorCode::IdempotencyConflict, $operationId, $correlationId);
-                }
-
-                return new WireResponse($stored->status, $stored->body, ['Edufy-Idempotent-Replay' => 'true']);
-            }
-        }
         $handler = $this->handlers->handler($op->id);
         if ($handler === null) {
             return $this->error(ErrorCode::NotImplemented, $operationId, $correlationId);
@@ -82,12 +72,34 @@ final class WireKernel
         $request = new OperationRequest($op, $caller, $operationId, (string) $correlationId, $envelope['causation_id'] ?? null,
             $envelope['actor_credential'] ?? null, $envelope['scope'], $envelope['expected_revision'] ?? null, $envelope['reason'] ?? null,
             is_array($envelope['payload']) ? $envelope['payload'] : []);
+        $binding = null;
+        $ranHandler = false;
         try {
+            if ($op->isCommand()) {
+                // The owner authenticates the current actor and authorizes result access on every attempt.
+                // A refreshed credential can identify the same actor; credentials themselves are never retained.
+                $binding = $this->handlers->authorizationBinding($request);
+                if ($binding === null || $binding === '') {
+                    return $this->error(ErrorCode::NotImplemented, $operationId, $correlationId);
+                }
+                $stored = $this->registry->find($caller->service, $operationId);
+                if ($stored !== null) {
+                    if ($stored->authorizationBinding === null || ! hash_equals($stored->authorizationBinding, $binding)) {
+                        return $this->error(ErrorCode::Forbidden, $operationId, $correlationId);
+                    }
+                    if (! hash_equals($stored->inputHash, $hash)) {
+                        return $this->error(ErrorCode::IdempotencyConflict, $operationId, $correlationId);
+                    }
+
+                    return new WireResponse($stored->status, $stored->body, ['Edufy-Idempotent-Replay' => 'true']);
+                }
+            }
+            $ranHandler = true;
             $result = $handler($request);
         } catch (WireException $e) {
             $response = $this->error($e->error, $operationId, $correlationId, $e->details, $e->outcome);
-            if ($op->isCommand() && ! $e->error->retryable()) {
-                $this->registry->remember($caller->service, $operationId, new StoredOutcome($hash, $response->status, $response->body), $op->retentionDays);
+            if ($ranHandler && $op->isCommand() && ! $e->error->retryable()) {
+                $this->registry->remember($caller->service, $operationId, new StoredOutcome($hash, $response->status, $response->body, $binding), $op->retentionDays);
             }
 
             return $response;
@@ -106,7 +118,7 @@ final class WireKernel
         }
         $response = new WireResponse($status, $body);
         if ($op->isCommand()) {
-            $this->registry->remember($caller->service, $operationId, new StoredOutcome($hash, $status, $body), $op->retentionDays);
+            $this->registry->remember($caller->service, $operationId, new StoredOutcome($hash, $status, $body, $binding), $op->retentionDays);
         }
 
         return $response;

@@ -9,14 +9,14 @@
 grok/results/review-C-static-remediation-2026-10-16.json. Не повторяй выполненный
 StartSession repair и native AI→Commerce contour из предыдущего CONTINUE.
 
-Уже проверены F01/F13/F14/F17; частично F02/F04/F10/F12/F18. Gate
- g162716137733 PASS:15services, isolation15,DB70. Остаток точно указан в result.
-Следующий unit: F04 generic WireKernel replay. Авторизация результата и canonical
-actor binding должны предшествовать stored return; свежий credential того же actor
-должен работать, different actor/current revoke/unavailable — отказ до mutation.
-Править packages/wire source и owning consumers, не vendor. F05 остаётся отдельным
-обязательством: durable owner-local command registry, atomic local mutation+receipt,
-retention; запрещено заворачивать сетевые owner calls в общую registry transaction.
+Уже проверены F01/F04/F13/F14/F17; частично F02/F10/F12/F18. Первый repair
+commit141b30c9 опубликован. F04 gate g164735239378 PASS:15services,isolation15,DB70;
+package wire20/20, Files6, Moderation7, no second mutation on denied/recovered replay.
+Следующий unit: F05 durable owner-local registry и local mutation+receipt atomicity.
+Начать Commerce local-only commands: restart, lost commit ACK, same ID/different body,
+physical workers, renew replay and retained custody. Нельзя оборачивать сетевые
+owner calls в registry transaction. Новый F04 authorizer вызывается до replay;
+сохранять actor binding, свежую проверку и отсутствие raw credentials.
 
 Следом F06 mandatory Moderation inbox (не выдать AI parent inbox за staff delivery),
 F07/F08/F09/F11/F12/F15 по adopted contracts, F02 lease execution/reconciliation,

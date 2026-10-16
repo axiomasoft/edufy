@@ -84,12 +84,12 @@ final class PlatformServiceProvider extends ServiceProvider
             $handlers = new HandlerRegistry($catalog, 'platform');
             $handler = $this->app->make(PlatformHandlers::class);
             $handlers->bind('platform.settings.snapshot', fn ($request) => $handler->snapshot($request));
-            $handlers->bind('platform.settings_catalog_sync.synchronize', fn ($request) => $handler->synchronize($request));
+            $handlers->bind('platform.settings_catalog_sync.synchronize', fn ($request) => $handler->synchronize($request), static fn ($r): string => 'service:'.$r->caller->service);
             $handlers->bind('platform.scope_level_registry.active_levels_for', fn ($request) => $handler->activeLevels($request));
             $handlers->bind('platform.audit_read_feed.for_action', fn ($request) => $handler->auditForAction($request));
-            $handlers->bind('platform.lifecycle.submit', fn ($request) => $handler->submit($request));
+            $handlers->bind('platform.lifecycle.submit', fn ($request) => $handler->submit($request), static fn ($r): string => 'service:'.$r->caller->service);
             $handlers->bind('platform.lifecycle.status', fn ($request) => $handler->status($request));
-            $handlers->bind('platform.lifecycle.ack', fn ($request) => $handler->ack($request));
+            $handlers->bind('platform.lifecycle.ack', fn ($request) => $handler->ack($request), static fn ($r): string => 'service:'.$r->caller->service);
             $handlers->bind('platform.lifecycle_school_directory.school_ids', fn ($request) => $handler->schoolIds($request));
 
             return new WireKernel(

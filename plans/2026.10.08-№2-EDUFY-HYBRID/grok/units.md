@@ -546,3 +546,5 @@ Results: grok/results/C4.2-native-session-closure-worker.json.
 ## Static review C repair checkpoint — 2026-10-16
 
 F01/F13/F14/F17 verified by g162716137733 (15 owner suites, isolation15, DB70). F02/F04/F10/F12/F18 remain partial; all18 dispositions and exact evidence/limits are in results/review-C-static-remediation-2026-10-16.json. C4.2 pending19 unchanged. Next F04 generic result authorization/binding; do not mistake current Government-only K2 repair for the shared kernel fix. No C6.2 or wave D acceptance.
+
+F04 generic replay follow-up: package wire20/881 and owner Files6/88, Moderation7/72 verified; gate g164735239378 all15/isolation15/DB70 PASS. Canonical actor binding/current result permission precedes replay, no repeat effect, denied attempts retain original outcome. F05 durable atomic registry is next, beginning with Commerce local-only effects.

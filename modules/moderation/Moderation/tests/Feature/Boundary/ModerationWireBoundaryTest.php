@@ -137,6 +137,32 @@ final class ModerationWireBoundaryTest extends TestCase
         self::assertSame([], $this->outbox('moderation.verdict.revoked'));
     }
 
+    public function test_terminal_replay_rechecks_current_reviewer_session_and_actor_without_a_second_event(): void
+    {
+        $id = $this->allowedVerdict();
+        $operationId = $this->uuid();
+        $post = fn (string $actor): TestResponse => $this->wire('verdicts/revoke',
+            ['prescreen_id' => $id, 'reason' => 'policy breach'], actor: $actor, expectedRevision: 2, operationId: $operationId);
+        $done = $post('moderator-token');
+        self::assertSame(200, $done->status(), (string) $done->getContent());
+
+        $this->school->addReviewer($this->schoolA, $this->member);
+        self::assertError($post('member-token'), 403, 'forbidden');
+        $this->school->reviewers[$this->schoolA] = [];
+        self::assertError($post('moderator-token'), 403, 'forbidden');
+        $this->school->addReviewer($this->schoolA, $this->moderator);
+        $this->actors->down = true;
+        self::assertError($post('moderator-token'), 503, 'unavailable');
+        $this->actors->down = false;
+        self::assertError($post('revoked-token'), 401, 'unauthenticated');
+
+        $replay = $post('moderator-token');
+        self::assertSame(200, $replay->status(), (string) $replay->getContent());
+        self::assertSame('true', $replay->headers->get('Edufy-Idempotent-Replay'));
+        self::assertSame($done->json(), $replay->json());
+        self::assertCount(1, $this->outbox('moderation.verdict.revoked'));
+    }
+
     public function test_report_and_held_message_cascades_are_named_and_idempotent(): void
     {
         $listing = $this->uuid();
@@ -200,12 +226,12 @@ final class ModerationWireBoundaryTest extends TestCase
     }
 
     /** @param array<string, mixed> $payload */
-    private function wire(string $path, array $payload, ?string $actor = null, ?int $expectedRevision = null): TestResponse
+    private function wire(string $path, array $payload, ?string $actor = null, ?int $expectedRevision = null, ?string $operationId = null): TestResponse
     {
         $operation = str_replace(['-', '/'], ['_', '.'], $path);
 
         return $this->withToken(self::BEARER)->postJson('/internal/v1/'.$path, [
-            'operation_id' => $this->uuid(),
+            'operation_id' => $operationId ?? $this->uuid(),
             'correlation_id' => $this->uuid(),
             'causation_id' => null,
             'actor_credential' => $actor,

@@ -60,6 +60,12 @@ final readonly class PrepareAttachments
             return DB::transaction(function () use ($operationId, $callerService, $objectType, $objectId, $actorAccountId, $fileVersionIds, $expectedObjectRevision, $purpose, $scopeType, $scopeId): PreparedAttachment {
                 $existing = PreparedAttachment::query()->where('operation_id', $operationId)->first();
                 if ($existing instanceof PreparedAttachment) {
+                    if ($existing->caller_service !== $callerService || $existing->actor_account_id !== $actorAccountId
+                        || $existing->object_type !== $objectType || $existing->object_id !== $objectId
+                        || $existing->purpose !== $purpose || $existing->scope_type !== $scopeType || $existing->scope_id !== $scopeId) {
+                        throw new PrepareRejected('denied');
+                    }
+
                     return $existing;
                 }
                 $rows = [];

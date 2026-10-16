@@ -28,7 +28,7 @@ final class KernelTest extends WireTestCase
     /** @var list<string> */
     private array $reports = [];
 
-    private function kernel(?callable $handler = null, string $bind = 'commerce.reservations.reserve'): WireKernel
+    private function kernel(?callable $handler = null, string $bind = 'commerce.reservations.reserve', ?callable $authorize = null, bool $guarded = true): WireKernel
     {
         $catalog = self::catalog();
         $creds = new CredentialStore('commerce', [
@@ -40,7 +40,7 @@ final class KernelTest extends WireTestCase
             $this->calls++;
 
             return new HandlerResult(['result' => ['reservation_id' => self::uuid(77), 'lease_expires_at' => '2026-10-09T00:10:00Z']], revision: 1);
-        });
+        }, $guarded ? ($authorize ?? static fn (): string => 'actor:'.self::uuid(30)) : null);
 
         return new WireKernel($catalog, 'commerce', $creds, $handlers, new InMemoryIdempotencyRegistry, function (string $e, array $ctx): void {
             $this->reports[] = $e.' '.json_encode($ctx);
@@ -52,7 +52,7 @@ final class KernelTest extends WireTestCase
     {
         return ['operation_id' => self::uuid($op), 'correlation_id' => self::uuid(900), 'causation_id' => null, 'actor_credential' => 'opaque-actor-secret',
             'scope' => ['type' => 'school', 'owner' => 'commerce', 'id' => self::uuid(5), 'purpose' => 'ai.run'], 'expected_revision' => null, 'reason' => null,
-            'payload' => ['account_ref' => 'acct-1', 'amount' => ['amount' => $amount, 'currency' => 'RUB'], 'purpose' => 'ai.run', 'lease_seconds' => 600]];
+            'payload' => ['account_ref' => 'acct-1', 'amount' => ['minor_units' => $amount, 'unit' => 'XCR'], 'purpose' => 'ai.run', 'lease_seconds' => 600]];
     }
 
     private function post(WireKernel $k, array $env, string $secret = self::SECRET, string $path = '/internal/v1/reservations/reserve'): WireResponse
@@ -85,6 +85,77 @@ final class KernelTest extends WireTestCase
         self::assertSame(401, $k->handle('POST', '/internal/v1/reservations/reserve', [], (string) json_encode($this->envelope(3)))->status);
     }
 
+    public function test_replay_rechecks_current_authority_with_a_refreshed_credential_without_repeating_effect(): void
+    {
+        $allowed = true;
+        $observations = 0;
+        $k = $this->kernel(authorize: static function () use (&$allowed, &$observations): string {
+            $observations++;
+            if (! $allowed) {
+                throw new WireException(ErrorCode::Forbidden);
+            }
+
+            return 'actor:'.self::uuid(30);
+        });
+        $first = $this->post($k, $this->envelope());
+        self::assertSame(200, $first->status);
+        $refreshed = ['actor_credential' => 'refreshed-credential'] + $this->envelope();
+        self::assertSame($first->body, $this->post($k, $refreshed)->body);
+        $allowed = false;
+        $denied = $this->post($k, $refreshed);
+        self::assertSame([403, 'forbidden'], [$denied->status, $denied->body['code']]);
+        self::assertArrayNotHasKey('data', $denied->body);
+        $allowed = true;
+        self::assertSame($first->body, $this->post($k, $refreshed)->body, 'denial must not replace the retained success');
+        self::assertSame(4, $observations);
+        self::assertSame(1, $this->calls);
+    }
+
+    public function test_another_currently_authorized_actor_cannot_adopt_a_stored_command(): void
+    {
+        $actor = self::uuid(30);
+        $k = $this->kernel(authorize: static function () use (&$actor): string {
+            return 'actor:'.$actor;
+        });
+        $first = $this->post($k, $this->envelope());
+        self::assertSame(200, $first->status);
+        $actor = self::uuid(31);
+        $denied = $this->post($k, $this->envelope());
+        self::assertSame([403, 'forbidden'], [$denied->status, $denied->body['code']]);
+        self::assertArrayNotHasKey('data', $denied->body);
+        $actor = self::uuid(30);
+        self::assertSame($first->body, $this->post($k, $this->envelope())->body);
+        self::assertSame(1, $this->calls);
+    }
+
+    public function test_owner_authorization_outage_does_not_return_or_replace_a_stored_outcome(): void
+    {
+        $available = true;
+        $k = $this->kernel(authorize: static function () use (&$available): string {
+            if (! $available) {
+                throw new WireException(ErrorCode::Unavailable);
+            }
+
+            return 'actor:'.self::uuid(30);
+        });
+        $first = $this->post($k, $this->envelope());
+        self::assertSame(200, $first->status);
+        $available = false;
+        $denied = $this->post($k, $this->envelope());
+        self::assertSame(503, $denied->status);
+        self::assertArrayNotHasKey('data', $denied->body);
+        $available = true;
+        self::assertSame($first->body, $this->post($k, $this->envelope())->body);
+        self::assertSame(1, $this->calls);
+    }
+
+    public function test_a_command_without_explicit_owner_result_authorization_cannot_execute(): void
+    {
+        $denied = $this->post($this->kernel(guarded: false), $this->envelope());
+        self::assertSame([501, 'not_implemented'], [$denied->status, $denied->body['code']]);
+        self::assertSame(0, $this->calls);
+    }
+
     public function test_allowlist_unknown_path_invalid_input_and_unbound_operation(): void
     {
         $k = $this->kernel();
@@ -92,7 +163,7 @@ final class KernelTest extends WireTestCase
         self::assertSame(404, $this->post($k, $this->envelope(4), self::SECRET, '/internal/v1/Billing/CreditLedger')->status, 'no RPC by class/method');
         self::assertSame(404, $k->handle('GET', '/internal/v1/reservations/reserve', ['authorization' => 'Bearer '.self::SECRET], '')->status);
         $bad = $this->envelope(5);
-        $bad['payload']['amount']['amount'] = '10.50';
+        $bad['payload']['amount']['minor_units'] = '10.50';
         $r = $this->post($k, $bad);
         self::assertSame([422, 'invalid', 'not_applied'], [$r->status, $r->body['code'], $r->body['outcome']]);
         self::assertStringNotContainsString('10.50', $r->json());

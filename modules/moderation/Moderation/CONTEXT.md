@@ -40,3 +40,6 @@ complaint/sanction application services and queue handlers.
 ## Тесты
 
 Run `TEST_RUN_ID=<id> make test-module MODULE=Moderation`.
+
+
+Wire verdict/report commands authenticate the current actor before replay; verdict revoke also rechecks current moderator authority. Cached outcomes retain the original canonical actor, so another valid reviewer cannot adopt the operation. Revoke/session/owner-outage tests retain exactly one outbox effect. Service-only commands do not infer end-user authority. Durable atomic registry and mandatory manual crisis delivery remain F05/F06.

@@ -17,6 +17,17 @@ final readonly class StaffMembershipWireHandlers
 {
     public function __construct(private SchoolWireScope $scope, private PlatformBanStaffMembership $memberships) {}
 
+    public function authorizeCommand(OperationRequest $request): string
+    {
+        if (str_ends_with($request->operation->id, '_for_school')) {
+            $this->scope->assertSchool($request, (string) $request->payload['school_id']);
+        } else {
+            $this->scope->assertPlatform($request);
+        }
+
+        return 'service:'.$request->caller->service;
+    }
+
     public function deactivateAllForUser(OperationRequest $request): HandlerResult
     {
         $this->scope->assertPlatform($request);

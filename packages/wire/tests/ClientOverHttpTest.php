@@ -36,7 +36,7 @@ final class ClientOverHttpTest extends WireTestCase
     {
         $s = $this->server('commerce', 'ai');
         $client = new WireClient(self::catalog(), $s->endpoint(), ['default' => 0.5, 'sensitive' => 0.5]);
-        $payload = ['account_ref' => 'acct-1', 'amount' => ['amount' => 1000, 'currency' => 'RUB'], 'purpose' => 'ai.run', 'lease_seconds' => 600];
+        $payload = ['account_ref' => 'acct-1', 'amount' => ['minor_units' => 1000, 'unit' => 'XCR'], 'purpose' => 'ai.run', 'lease_seconds' => 600];
         $op = 'commerce.reservations.reserve';
 
         $s->plan([$op => ['scenario' => 'success']]);

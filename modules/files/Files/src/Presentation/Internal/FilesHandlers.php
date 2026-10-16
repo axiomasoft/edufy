@@ -40,6 +40,32 @@ final readonly class FilesHandlers
         private ObjectPermission $permission,
     ) {}
 
+    /** Current result access, with no upload, attachment or receipt mutation. */
+    public function authorizeCommand(OperationRequest $request): string
+    {
+        if ($request->operation->id === 'files.uploads.create') {
+            // Upload admission is an existing service operation; no end-user identity is inferred.
+            return 'service:'.$request->caller->service;
+        }
+        $account = $this->actors->accountId($request->actorCredential);
+        if ($account === null) {
+            throw new WireException(ErrorCode::Forbidden);
+        }
+        $prepared = $request->operation->id === 'files.attachments.prepare';
+        $type = (string) $request->payload[$prepared ? 'target_type' : 'attachable_type'];
+        $id = (string) $request->payload[$prepared ? 'target_id' : 'attachable_id'];
+        if (! $this->permission->allows(
+            ownerService: $request->caller->service, objectType: $type, objectId: $id,
+            accountId: $account, scopeId: $request->scope['id'], purpose: $request->scope['purpose'],
+            // Result access uses current authority; the original expected revision remains in the input hash.
+            expectedRevision: null,
+        )) {
+            throw new WireException(ErrorCode::Forbidden);
+        }
+
+        return 'actor:'.$account;
+    }
+
     public function createUpload(OperationRequest $request): HandlerResult
     {
         try {

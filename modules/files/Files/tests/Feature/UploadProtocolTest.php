@@ -235,6 +235,65 @@ it('authorizes only a current clean file, hides a foreign school, and denies a s
     expect($foreign->json('data.result'))->toBeNull();
 });
 
+it('reauthorizes a prepared response for its current actor without repeating the mutation', function (): void {
+    $actors = new class implements CanonicalActor
+    {
+        public ?string $account = FixedActor::ACCOUNT;
+
+        public bool $available = true;
+
+        public function accountId(?string $credential): ?string
+        {
+            if (! $this->available) {
+                throw new RuntimeException('Identity unavailable');
+            }
+
+            return in_array($credential, [FixedActor::SECRET, 'refreshed-credential'], true) ? $this->account : null;
+        }
+    };
+    app()->instance(CanonicalActor::class, $actors);
+    $uploadId = uploadBytes($this, 'prepared-replay');
+    $envelope = filesEnvelope('attachments.prepare', [
+        'file_version_ids' => [$uploadId],
+        'target_type' => 'note',
+        'target_id' => '01920000-0000-7000-8000-0000000000d1',
+    ]);
+    $post = fn () => $this->withToken(FILES_BEARER)->postJson('/internal/v1/attachments/prepare', $envelope);
+    $first = $post();
+    $first->assertOk();
+    $envelope['actor_credential'] = 'refreshed-credential';
+    $replay = $this->withToken(FILES_BEARER)->postJson('/internal/v1/attachments/prepare', $envelope);
+    $replay->assertOk()->assertHeader('Edufy-Idempotent-Replay', 'true');
+    expect($replay->json())->toBe($first->json());
+
+    $actors->account = '01920000-0000-7000-8000-00000000aa02';
+    $post()->assertForbidden()->assertJsonMissingPath('data');
+    $actors->account = FixedActor::ACCOUNT;
+    $this->permission->allow = false;
+    $post()->assertForbidden()->assertJsonMissingPath('data');
+    $this->permission->allow = true;
+    $actors->account = null;
+    $post()->assertForbidden()->assertJsonMissingPath('data');
+    $actors->account = FixedActor::ACCOUNT;
+    $actors->available = false;
+    $post()->assertStatus(503)->assertJsonMissingPath('data');
+    $actors->available = true;
+    $recovered = $post();
+    $recovered->assertOk()->assertHeader('Edufy-Idempotent-Replay', 'true');
+    expect($recovered->json())->toBe($first->json());
+    // A fresh process with an empty wire registry still cannot adopt another actor's owning prepare row.
+    app()->forgetInstance(WireKernel::class);
+    $actors->account = '01920000-0000-7000-8000-00000000aa02';
+    $post()->assertForbidden()->assertJsonMissingPath('data');
+    $actors->account = FixedActor::ACCOUNT;
+    app()->forgetInstance(WireKernel::class);
+    $post()->assertOk();
+    app(TenantContext::class)->runFor(new TenantKey('school', FILES_SCHOOL), function (): void {
+        expect(PreparedAttachment::query()->count())->toBe(1)
+            ->and(PreparedAttachmentFile::query()->count())->toBe(1);
+    });
+});
+
 it('prepares an exact set without binding it and denies an owner with no visibility check', function (): void {
     $uploadId = uploadBytes($this, 'prep');
     $object = '01920000-0000-7000-8000-0000000000d1';

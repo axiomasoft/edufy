@@ -33,3 +33,8 @@ Rollback: used money/intent custody and provenance require forward repair;
 не выполнять destructive down поверх использованных данных.
 Посторонние inputs: исходный untracked review и удалённая
 .composer-opt/chatom/packages/core сохраняются вне staging.
+
+F04 follow-up: g164735239378 PASS (15services/isolation15/DB70). Package20/881,
+Files6/88 and Moderation7/72; actor swap/revoke/outage denied, restored authority
+retrieves original once-only result. Files own prepare custody checks identity after
+an empty registry. F05 remains separate; next Commerce atomic durable command receipt.

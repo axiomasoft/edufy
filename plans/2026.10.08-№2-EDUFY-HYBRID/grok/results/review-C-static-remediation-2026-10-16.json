@@ -17,8 +17,8 @@
       "evidence_or_remaining": "Reserve admission and financial reads still require holder-specific authority; deferred principal is not replaced by service authentication."
     },
     "F04": {
-      "status": "partial",
-      "evidence_or_remaining": "Government K2 receipt lookup rechecks reviewer and server-derived command hash. Generic WireKernel replay authorization remains open."
+      "status": "implemented_verified",
+      "evidence_or_remaining": "Generic wire commands now require current owner result authorization and a canonical actor/service binding before replay; current actor cannot be replaced by a different valid actor, renewed credentials are not hashed. Files owning prepare rows also retain actor/caller/object binding across an empty wire registry. Government K2 reviewer/hash repair is verified by the preceding unit. Durable atomic registry remains F05."
     },
     "F05": {
       "status": "open",
@@ -346,9 +346,63 @@
       "run": "g162500121787",
       "cause": "Contracts negative fixture implicitly assumed C4.1 remained closed after the review reopened it.",
       "repair": "The disposable fixture now explicitly sets its own closed status; the production validator is unchanged."
+    },
+    {
+      "runs": [
+        "review-c-wire-tests.log",
+        "review-c-wire-tests2.log"
+      ],
+      "cause": "The package tests retained the former RUB amount shape after Commerce adopted XCR; the contract-double binding and file test registry also needed the new explicit authorization binding.",
+      "repair": "Aligned only the command fixtures with the existing owner schema, preserved every business assertion, explicitly labeled double-only service authority, retained binding in test-registry serialization; package20/20 passed."
     }
   ],
   "additional_followup_outside_review": [],
   "scope_instruction": "Owner 2026-10-16: stay within the review; record any independent additional findings for a new session.",
-  "next_unit": "F04 generic replay: current owner result authorization plus immutable actor binding before stored return, without repeating mutation. F05 atomic durable registry remains separate."
+  "next_unit": "F05 durable atomic command registry; begin with Commerce local-only effects and physical restart/commit-ACK/concurrency proofs. Never wrap owner IO under a registry transaction.",
+  "followups": {
+    "F04": {
+      "base": "141b30c9f05a1a07a7b1e9d3f2215146f1d7eece",
+      "package_checks": {
+        "log": "storage/hybrid/review-c-wire-tests3.log",
+        "passed": 20,
+        "assertions": 881,
+        "failed": 0
+      },
+      "owner_component_runs": {
+        "storage/hybrid/local/l45288b67af/Files.json": {
+          "passed": 6,
+          "failed": 0,
+          "assertions": 88
+        },
+        "storage/hybrid/local/l5fe0e73359/Moderation.json": {
+          "passed": 7,
+          "failed": 0,
+          "assertions": 72
+        }
+      },
+      "gate": {
+        "run": "g164735239378",
+        "exit": 0,
+        "command": "bash tools/bin/gate HEAD --suites",
+        "services": 15,
+        "suites": {
+          "suites": 110,
+          "passed": 96,
+          "no_tests": 10,
+          "skeleton": 4,
+          "failed": 0
+        },
+        "db_passed": 70,
+        "db_failed": 0,
+        "isolation_passed": 15
+      },
+      "limits": [
+        "Identity and object authority in these owner tests are explicit doubles, not a real distributed Identity acceptance.",
+        "Service-only commands retain their existing service authority; this does not resolve F03 holder admission.",
+        "In-memory registries still do not survive restart except the explicit owning Files row checked by its component test."
+      ]
+    }
+  },
+  "first_unit_implementation": "141b30c9f05a1a07a7b1e9d3f2215146f1d7eece",
+  "first_unit_mirror_sha_verified": true
 }

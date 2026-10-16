@@ -39,6 +39,25 @@ final readonly class ModerationHandlers
         private NamedReports $reports,
     ) {}
 
+    /** Current actor/result authority only; replay must not repeat a verdict or complaint mutation. */
+    public function authorizeCommand(OperationRequest $request): string
+    {
+        $key = $this->scopeKey($request);
+        if (! in_array($request->operation->id, ['moderation.verdicts.revoke', 'moderation.reports.submit'], true)) {
+            return 'service:'.$request->caller->service;
+        }
+        $actor = $this->actor($request);
+        if ($request->operation->id === 'moderation.verdicts.revoke') {
+            try {
+                $this->tenant->runFor($key, fn () => $this->assertModerator($request, $actor));
+            } catch (CapabilityUnavailable) {
+                throw new WireException(ErrorCode::Unavailable, [['reason' => 'moderation.authority_unavailable']]);
+            }
+        }
+
+        return 'actor:'.$actor;
+    }
+
     public function prescreenRequest(OperationRequest $request): HandlerResult
     {
         $payload = $request->payload;

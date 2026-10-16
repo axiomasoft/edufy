@@ -63,15 +63,15 @@ final class FilesServiceProvider extends ServiceProvider
             $catalog = $this->app->make(ContractCatalog::class);
             $handlers = new HandlerRegistry($catalog, 'files');
             $handler = $this->app->make(FilesHandlers::class);
-            $handlers->bind('files.uploads.create', fn ($request) => $handler->createUpload($request));
+            $handlers->bind('files.uploads.create', fn ($request) => $handler->createUpload($request), fn ($request): string => $handler->authorizeCommand($request));
             $handlers->bind('files.scans.status', fn ($request) => $handler->scanStatus($request));
-            $handlers->bind('files.attachments.prepare', fn ($request) => $handler->prepare($request));
+            $handlers->bind('files.attachments.prepare', fn ($request) => $handler->prepare($request), fn ($request): string => $handler->authorizeCommand($request));
             $handlers->bind('files.downloads.authorize', fn ($request) => $handler->authorizeDownload($request));
-            $handlers->bind('files.attach_file.attach', fn ($request) => $handler->attach($request));
-            $handlers->bind('files.replace_attachments.replace', fn ($request) => $handler->replace($request));
-            $handlers->bind('files.archive_attachments.archive', fn ($request) => $handler->archive($request));
-            $handlers->bind('files.archive_attachments.archive_file_if_archived', fn ($request) => $handler->archiveFileIfArchived($request));
-            $handlers->bind('files.archive_attachments.release_expired', fn ($request) => $handler->releaseExpired($request));
+            $handlers->bind('files.attach_file.attach', fn ($request) => $handler->attach($request), fn ($request): string => $handler->authorizeCommand($request));
+            $handlers->bind('files.replace_attachments.replace', fn ($request) => $handler->replace($request), fn ($request): string => $handler->authorizeCommand($request));
+            $handlers->bind('files.archive_attachments.archive', fn ($request) => $handler->archive($request), fn ($request): string => $handler->authorizeCommand($request));
+            $handlers->bind('files.archive_attachments.archive_file_if_archived', fn ($request) => $handler->archiveFileIfArchived($request), fn ($request): string => $handler->authorizeCommand($request));
+            $handlers->bind('files.archive_attachments.release_expired', fn ($request) => $handler->releaseExpired($request), fn ($request): string => $handler->authorizeCommand($request));
             $handlers->bind('files.has_attachment.has_attachment', fn ($request) => $handler->hasAttachment($request));
 
             return new WireKernel(

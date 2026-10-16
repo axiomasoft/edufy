@@ -20,6 +20,23 @@ final readonly class ReservationHandlers
 {
     public function __construct(private TenantContext $tenant, private ReserveCredits $reserve, private SettleReservation $settle) {}
 
+    /** Retained reservation settlement is bound to its authenticated service, separately from F03 admission. */
+    public function authorizeCommand(OperationRequest $request): string
+    {
+        if ($request->scope['type'] !== 'platform') {
+            throw new WireException(ErrorCode::Forbidden);
+        }
+        if ($request->operation->id !== 'commerce.reservations.reserve') {
+            $exists = $this->tenant->runFor(TenantKey::platform(), fn (): bool => Reservation::query()
+                ->whereKey((string) $request->payload['reservation_id'])->where('caller', $request->caller->service)->exists());
+            if (! $exists) {
+                throw new WireException(ErrorCode::NotFound);
+            }
+        }
+
+        return 'service:'.$request->caller->service;
+    }
+
     public function reserve(OperationRequest $request): HandlerResult
     {
         if ($request->scope['type'] !== 'platform') {

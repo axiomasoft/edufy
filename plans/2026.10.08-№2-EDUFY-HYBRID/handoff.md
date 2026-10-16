@@ -1,3 +1,33 @@
+# Static review C — F04 generic replay проверен, 2026-10-16
+
+Gate g164735239378 PASS: все15сервисов, isolation15, DB70/70;
+suites96passed/10no-tests/4skeleton/0failed. Package wire20/20/881assertions;
+Files scoped6/88, Moderation scoped7/72. Это component authorization proof
+с явными Identity/object doubles; прежний actual AI→Commerce runtime contour
+также прошёл общий gate. Первый repair commit141b30c9 опубликован, SHA подтверждён.
+
+Каждая bound wire command теперь имеет явную current result authority до replay.
+Сохранён canonical actor/service binding, raw credential не сохраняется. Fresh
+credential того же actor допускается; другой actor, revoke и owner outage не
+получают outcome и не заменяют прежний success отказом. Повтор не вызывает mutation.
+Files дополнительно проверяет actor/caller/object у собственной prepare-записи
+после очистки wire registry. Все25текущих command bindings адаптированы.
+Commands без authorizer closed; queries сохраняют существующую owner authorization.
+ContractDouble помечен как testing-only service authority, не бизнес-доказательство.
+
+F01/F04/F13/F14/F17 verified. F02/F10/F12/F18 partial; F03/F05/F06/F07/F08/F09/
+F11/F15 open, F16 missing payout protocol. C4.2 pending19, C6.2 не принята, D не начата.
+Следующее: F05 durable atomic registry. Начать Commerce: локальные money effects
+можно связать с outcome одной SQL transaction без owner IO. Для остальных owners
+сначала отдельная preparation/result authorization; нельзя обернуть весь сетевой
+handler в registry transaction. Продолжать в рамках отчёта, extras — новая сессия.
+Все dispositions, scoped runs, сбои и ограничения —
+grok/results/review-C-static-remediation-2026-10-16.json.
+
+---
+
+История предыдущего repair checkpoint:
+
 # Исполнение static review C — текущий checkpoint, 2026-10-16
 
 Исходный HEAD5c75842e; результат: grok/results/review-C-static-remediation-2026-10-16.json.

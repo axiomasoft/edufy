@@ -187,7 +187,7 @@ final class NotificationsServiceProvider extends ServiceProvider
             $catalog = new ContractCatalog($this->contractsDir());
             $entries = config('notifications.wire.credentials');
             $handlers = new HandlerRegistry($catalog, 'notifications');
-            $handlers->bind('notifications.intents.submit', fn ($request) => $this->app->make(IntentHandlers::class)->submit($request));
+            $handlers->bind('notifications.intents.submit', fn ($request) => $this->app->make(IntentHandlers::class)->submit($request), static fn ($r): string => 'service:'.$r->caller->service);
             $handlers->bind('notifications.intents.status', fn ($request) => $this->app->make(IntentHandlers::class)->status($request));
 
             return new WireKernel(

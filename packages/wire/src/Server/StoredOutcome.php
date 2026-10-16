@@ -8,5 +8,5 @@ namespace Edufy\Wire\Server;
 final readonly class StoredOutcome
 {
     /** @param array<string, mixed> $body */
-    public function __construct(public string $inputHash, public int $status, public array $body) {}
+    public function __construct(public string $inputHash, public int $status, public array $body, public ?string $authorizationBinding = null) {}
 }

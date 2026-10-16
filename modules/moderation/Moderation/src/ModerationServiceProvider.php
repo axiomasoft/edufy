@@ -171,18 +171,18 @@ final class ModerationServiceProvider extends ServiceProvider
             $catalog = new ContractCatalog($this->contractsDir());
             $entries = config('moderation.wire.credentials');
             $handlers = new HandlerRegistry($catalog, 'moderation');
-            $handlers->bind('moderation.prescreen.request', fn (OperationRequest $r): HandlerResult => $this->app->make(ModerationHandlers::class)->prescreenRequest($r));
+            $handlers->bind('moderation.prescreen.request', fn (OperationRequest $r): HandlerResult => $this->app->make(ModerationHandlers::class)->prescreenRequest($r), fn (OperationRequest $r): string => $this->app->make(ModerationHandlers::class)->authorizeCommand($r));
             $handlers->bind('moderation.prescreen.status', fn (OperationRequest $r): HandlerResult => $this->app->make(ModerationHandlers::class)->prescreenStatus($r));
-            $handlers->bind('moderation.verdicts.revoke', fn (OperationRequest $r): HandlerResult => $this->app->make(ModerationHandlers::class)->verdictRevoke($r));
+            $handlers->bind('moderation.verdicts.revoke', fn (OperationRequest $r): HandlerResult => $this->app->make(ModerationHandlers::class)->verdictRevoke($r), fn (OperationRequest $r): string => $this->app->make(ModerationHandlers::class)->authorizeCommand($r));
             $handlers->bind('moderation.prescreen_gate.resolve_held', fn (OperationRequest $r): HandlerResult => $this->app->make(ModerationHandlers::class)->resolveHeld($r));
-            $handlers->bind('moderation.held_prescreen_queue.enqueue', fn (OperationRequest $r): HandlerResult => $this->app->make(ModerationHandlers::class)->enqueueHeld($r));
-            $handlers->bind('moderation.held_message_reports.open', fn (OperationRequest $r): HandlerResult => $this->app->make(ModerationHandlers::class)->openHeldMessageReport($r));
-            $handlers->bind('moderation.reports.submit', fn (OperationRequest $r): HandlerResult => $this->app->make(ModerationHandlers::class)->submitReport($r));
+            $handlers->bind('moderation.held_prescreen_queue.enqueue', fn (OperationRequest $r): HandlerResult => $this->app->make(ModerationHandlers::class)->enqueueHeld($r), fn (OperationRequest $r): string => $this->app->make(ModerationHandlers::class)->authorizeCommand($r));
+            $handlers->bind('moderation.held_message_reports.open', fn (OperationRequest $r): HandlerResult => $this->app->make(ModerationHandlers::class)->openHeldMessageReport($r), fn (OperationRequest $r): string => $this->app->make(ModerationHandlers::class)->authorizeCommand($r));
+            $handlers->bind('moderation.reports.submit', fn (OperationRequest $r): HandlerResult => $this->app->make(ModerationHandlers::class)->submitReport($r), fn (OperationRequest $r): string => $this->app->make(ModerationHandlers::class)->authorizeCommand($r));
             $handlers->bind('moderation.active_complaint_reader.is_active', fn (OperationRequest $r): HandlerResult => $this->app->make(ModerationHandlers::class)->complaintIsActive($r));
             $handlers->bind('moderation.listing_report_status.has_open_report', fn (OperationRequest $r): HandlerResult => $this->app->make(ModerationHandlers::class)->listingHasOpenReport($r));
             $handlers->bind('moderation.listing_report_status.has_confirmed_violation', fn (OperationRequest $r): HandlerResult => $this->app->make(ModerationHandlers::class)->listingHasConfirmedViolation($r));
             $handlers->bind('moderation.teaching_sanction_lookup.has_blocking_sanction', fn (OperationRequest $r): HandlerResult => $this->app->make(ModerationHandlers::class)->hasBlockingSanction($r));
-            $handlers->bind('moderation.school_moderation_analytics_reader.open_report_count', fn (OperationRequest $r): HandlerResult => $this->app->make(ModerationHandlers::class)->openReportCount($r));
+            $handlers->bind('moderation.school_moderation_analytics_reader.open_report_count', fn (OperationRequest $r): HandlerResult => $this->app->make(ModerationHandlers::class)->openReportCount($r), fn (OperationRequest $r): string => $this->app->make(ModerationHandlers::class)->authorizeCommand($r));
 
             return new WireKernel(
                 catalog: $catalog,
