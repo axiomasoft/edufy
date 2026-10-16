@@ -17,18 +17,20 @@ use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Support\ModelSnapshot;
 use Edufy\Kernel\Tenancy\TenantContext;
-use Illuminate\Support\Facades\DB;
 use LogicException;
 
 final readonly class ClubMembershipWriter implements ClubMembershipService
 {
-    public function __construct(private StateMachinePort|\Closure|null $machines = null, private ParentRelationshipReader|\Closure|null $parents = null, private EventBus|\Closure|null $events = null, private EventRegistry|\Closure|null $registry = null, private TenantContext|\Closure|null $tenant = null, private AuditPort|\Closure|null $audit = null) {}
+    public function __construct(private StateMachinePort|\Closure|null $machines = null, private ParentRelationshipReader|\Closure|null $parents = null, private EventBus|\Closure|null $events = null, private EventRegistry|\Closure|null $registry = null, private TenantContext|\Closure|null $tenant = null, private AuditPort|\Closure|null $audit = null, private MembershipAuthorization|\Closure|null $authorization = null) {}
 
     public function request(string $clubId, string $studentId, string $createdBy): string
     {
         AcademyAdmission::require('academy.membership.execute');
 
-        return AcademyAdmission::resolve($this->machines, StateMachinePort::class)->create(edge: 'club.request', subjectType: 'club', payload: ['club_id' => $clubId, 'student_id' => $studentId, 'created_by' => $createdBy], actorId: $createdBy);
+        $payload = ['club_id' => $clubId, 'student_id' => $studentId, 'created_by' => $createdBy];
+
+        return $this->authorization()->run(edge: 'club.request', membershipId: null, actorId: $createdBy, payload: $payload,
+            operation: fn (): string => AcademyAdmission::resolve($this->machines, StateMachinePort::class)->create(edge: 'club.request', subjectType: 'club', payload: $payload, actorId: $createdBy));
     }
 
     /** @param array<string, mixed> $payload */
@@ -106,10 +108,10 @@ final readonly class ClubMembershipWriter implements ClubMembershipService
     public function recordParentApproval(string $membershipId, string $parentId): void
     {
         AcademyAdmission::require('academy.membership.execute');
-        AcademyAdmission::require('academy.membership.parent_relationship');
-        DB::transaction(function () use ($membershipId, $parentId): void {
+        $authorization = $this->authorization();
+        $authorization->run(edge: 'club.parent_approve', membershipId: $membershipId, actorId: $parentId, payload: [], operation: function () use ($membershipId, $parentId, $authorization): void {
             $member = ClubMember::query()->lockForUpdate()->findOrFail($membershipId);
-            if ($member->status->value !== 'pending' || ! in_array($member->student_id, AcademyAdmission::resolve($this->parents, ParentRelationshipReader::class)->childrenAmong($parentId, [$member->student_id]), true)) {
+            if (! $authorization->policy('club.parent_approve', $parentId, ModelSnapshot::encode($member), [])) {
                 throw new LogicException('Pending membership and parent relationship are required.');
             }
             $member->forceFill(['parent_approved_by' => $parentId, 'parent_approved_at' => now()])->save();
@@ -144,7 +146,18 @@ final readonly class ClubMembershipWriter implements ClubMembershipService
     /** @param array<string, mixed> $payload */
     private function fire(string $edge, string $membershipId, ?string $actorId, array $payload = []): void
     {
-        AcademyAdmission::resolve($this->machines, StateMachinePort::class)->fire(edge: $edge, subjectType: 'club', subjectId: $membershipId, actorId: $actorId, payload: $payload);
+        $fire = fn (): string => AcademyAdmission::resolve($this->machines, StateMachinePort::class)->fire(edge: $edge, subjectType: 'club', subjectId: $membershipId, actorId: $actorId, payload: $payload);
+        if ($edge === 'club.close_by_process') {
+            $fire();
+
+            return;
+        }
+        $this->authorization()->run(edge: $edge, membershipId: $membershipId, actorId: $actorId, payload: $payload, operation: $fire);
+    }
+
+    private function authorization(): MembershipAuthorization
+    {
+        return AcademyAdmission::resolve($this->authorization, MembershipAuthorization::class);
     }
 
     private function emit(string $membershipId, string $clubId, string $studentId, string $status, ?string $actorId): void

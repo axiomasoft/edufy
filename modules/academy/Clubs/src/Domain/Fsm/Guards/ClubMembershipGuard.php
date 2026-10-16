@@ -7,11 +7,14 @@ namespace Clubs\Domain\Fsm\Guards;
 use Clubs\Application\Membership\ClubMembershipWriter;
 use Clubs\Application\Ports\Identity\ParentRelationshipReader;
 use Clubs\Application\Ports\Platform\SettingsPort;
+use Clubs\Contracts\ClubMembershipObservation;
 use Clubs\Domain\Models\Club;
 use Clubs\Domain\Models\ClubMember;
 use Clubs\Domain\Predicates\IsMinorStudent;
 use Clubs\Infrastructure\Composition\AcademyAdmission;
 use Edufy\Runtime\CapabilityUnavailable;
+use Illuminate\Support\Facades\DB;
+use LogicException;
 use Throwable;
 
 final readonly class ClubMembershipGuard
@@ -27,7 +30,10 @@ final readonly class ClubMembershipGuard
             return false;
         }
 
-        return ! ClubMember::query()->where('club_id', $clubId)->where('student_id', $studentId)->whereIn('status', ['pending', 'active'])->exists();
+        $observation = app(ClubMembershipObservation::class);
+
+        return (! $observation->prepared() || $observation->guard('club.request', [], $payload))
+            && ! ClubMember::query()->where('club_id', $clubId)->where('student_id', $studentId)->whereIn('status', ['pending', 'active'])->exists();
     }
 
     public function invokedByMembershipService(): bool
@@ -42,24 +48,33 @@ final readonly class ClubMembershipGuard
     }
 
     /** @param array<string,mixed> $subject */
-    public function activate(array $subject): bool
+    public function activate(array $subject, array $payload = []): bool
     {
+        $observation = app(ClubMembershipObservation::class);
+        // The standalone predicate prepares the writer's observation. In the FSM, only that observation is read.
+        if (! $observation->prepared() && DB::connection()->transactionLevel() !== 0) {
+            throw new LogicException('Membership owner observation requires no caller transaction.');
+        }
         $clubId = $subject['club_id'] ?? null;
         if (! is_string($clubId)) {
             return false;
         }
         AcademyAdmission::require('academy.membership.settings');
         AcademyAdmission::require('academy.membership.parent_relationship');
-        $club = Club::query()->whereKey($clubId)->lockForUpdate()->first();
+        $query = Club::query()->whereKey($clubId);
+        $club = ($observation->prepared() ? $query->lockForUpdate() : $query)->first();
         if ($club === null || ! $club->is_active) {
             return false;
         }
-        $schoolId = $club->school_id;
         if ($club->capacity !== null && ClubMember::query()->where('club_id', $club->id)->where('status', 'active')->count() >= $club->capacity) {
             return false;
         }
+
+        if ($observation->prepared()) {
+            return $observation->guard('club.activate', $subject, $payload);
+        }
         try {
-            $requiresApproval = AcademyAdmission::resolve($this->settings, SettingsPort::class)->resolve('clubs.enrollment_parent_approval', $schoolId === null ? [] : ['school' => $schoolId]) === true;
+            $requiresApproval = AcademyAdmission::resolve($this->settings, SettingsPort::class)->resolve('clubs.enrollment_parent_approval', $club->school_id === null ? [] : ['school' => $club->school_id]) === true;
         } catch (CapabilityUnavailable $exception) {
             throw $exception;
         } catch (Throwable) {

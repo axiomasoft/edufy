@@ -24,11 +24,11 @@ final readonly class ClubMembershipMachine
     public function transitions(): array
     {
         return [
-            new NamedTransition(name: 'club.activate', from: ['pending'], to: 'active', guard: $this->guardActivate(...), policy: $this->policyLeader(...), action: $this->actionActivate(...)),
-            new NamedTransition(name: 'club.reject', from: ['pending'], to: 'rejected', guard: fn (): bool => app(ClubMembershipGuard::class)->invokedByMembershipService(), policy: $this->policyLeader(...), action: $this->actionReject(...)),
-            new NamedTransition(name: 'club.withdraw', from: ['pending'], to: 'left', guard: fn (): bool => app(ClubMembershipGuard::class)->invokedByMembershipService(), policy: $this->policyApplicant(...), action: $this->actionWithdraw(...)),
-            new NamedTransition(name: 'club.leave', from: ['active'], to: 'left', guard: fn (): bool => app(ClubMembershipGuard::class)->invokedByMembershipService(), policy: $this->policyApplicant(...), action: $this->actionLeave(...)),
-            new NamedTransition(name: 'club.remove', from: ['pending', 'active'], to: 'removed', guard: fn (): bool => app(ClubMembershipGuard::class)->invokedByMembershipService(), policy: $this->policyLeader(...), action: $this->actionRemove(...)),
+            new NamedTransition(name: 'club.activate', from: ['pending'], to: 'active', guard: $this->guardActivate(...), policy: fn (?string $a, array $s, array $p): bool => app(ClubMembershipPolicy::class)->leader($a, $s, $p, 'club.activate'), action: $this->actionActivate(...)),
+            new NamedTransition(name: 'club.reject', from: ['pending'], to: 'rejected', guard: fn (): bool => app(ClubMembershipGuard::class)->invokedByMembershipService(), policy: fn (?string $a, array $s, array $p): bool => app(ClubMembershipPolicy::class)->leader($a, $s, $p, 'club.reject'), action: $this->actionReject(...)),
+            new NamedTransition(name: 'club.withdraw', from: ['pending'], to: 'left', guard: fn (): bool => app(ClubMembershipGuard::class)->invokedByMembershipService(), policy: fn (?string $a, array $s, array $p): bool => app(ClubMembershipPolicy::class)->applicant($a, $s, $p, 'club.withdraw'), action: $this->actionWithdraw(...)),
+            new NamedTransition(name: 'club.leave', from: ['active'], to: 'left', guard: fn (): bool => app(ClubMembershipGuard::class)->invokedByMembershipService(), policy: fn (?string $a, array $s, array $p): bool => app(ClubMembershipPolicy::class)->applicant($a, $s, $p, 'club.leave'), action: $this->actionLeave(...)),
+            new NamedTransition(name: 'club.remove', from: ['pending', 'active'], to: 'removed', guard: fn (): bool => app(ClubMembershipGuard::class)->invokedByMembershipService(), policy: fn (?string $a, array $s, array $p): bool => app(ClubMembershipPolicy::class)->leader($a, $s, $p, 'club.remove'), action: $this->actionRemove(...)),
             new NamedTransition(name: 'club.close_by_process', from: ['pending', 'active'], to: 'left', guard: fn (): bool => app(ClubMembershipGuard::class)->invokedByMembershipService(), policy: fn (?string $a): bool => $a === null, action: $this->actionClose(...)),
         ];
     }
@@ -52,21 +52,9 @@ final readonly class ClubMembershipMachine
     }
 
     /** @param array<string, mixed> $subject */
-    private function guardActivate(array $subject): bool
+    private function guardActivate(array $subject, array $payload): bool
     {
-        return app(ClubMembershipGuard::class)->invokedByMembershipService() && app(ClubMembershipGuard::class)->activate($subject);
-    }
-
-    /** @param array<string, mixed> $subject */
-    private function policyLeader(?string $actorId, array $subject): bool
-    {
-        return app(ClubMembershipPolicy::class)->leader($actorId, $subject);
-    }
-
-    /** @param array<string, mixed> $subject */
-    private function policyApplicant(?string $actorId, array $subject): bool
-    {
-        return app(ClubMembershipPolicy::class)->applicant($actorId, $subject);
+        return app(ClubMembershipGuard::class)->invokedByMembershipService() && app(ClubMembershipGuard::class)->activate($subject, $payload);
     }
 
     /**

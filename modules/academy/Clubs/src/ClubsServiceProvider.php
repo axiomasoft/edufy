@@ -4,6 +4,7 @@ namespace Clubs;
 
 use Clubs\Application\Membership\ClubMembershipWriteGuard;
 use Clubs\Application\Membership\ClubMembershipWriter;
+use Clubs\Application\Membership\MembershipAuthorization;
 use Clubs\Application\Ports\Files\ReplaceAttachments;
 use Clubs\Application\Ports\Identity\ParentRelationshipReader;
 use Clubs\Application\Ports\Identity\PlatformModerationReader;
@@ -23,6 +24,7 @@ use Clubs\Application\Ports\School\SchoolReader;
 use Clubs\Application\Ports\School\StudentLessonReader;
 use Clubs\Application\Ports\School\TeachingSanctionReader;
 use Clubs\Contracts\ClubAttendanceWriter;
+use Clubs\Contracts\ClubMembershipObservation;
 use Clubs\Contracts\ClubMembershipReader;
 use Clubs\Contracts\ClubMembershipService;
 use Clubs\Contracts\ClubScheduleWriter;
@@ -105,6 +107,8 @@ final class ClubsServiceProvider extends ServiceProvider
         $this->app->scoped(abstract: ClubMembershipReader::class, concrete: Infrastructure\ClubMembershipEloquentReader::class);
         $this->app->scoped(abstract: Contracts\ClubVettingAudienceReader::class, concrete: Infrastructure\Vetting\ClubVettingAudienceReaderImpl::class);
         $this->app->bind(abstract: ClubMembershipService::class, concrete: ClubMembershipWriter::class);
+        $this->app->scoped(MembershipAuthorization::class);
+        $this->app->alias(MembershipAuthorization::class, ClubMembershipObservation::class);
         $this->app->scoped(abstract: ClubScheduleWriter::class, concrete: Application\Schedule\OpenScheduleRow::class);
         $this->app->scoped(abstract: ClubAttendanceWriter::class, concrete: Application\Sessions\MarkAttendance::class);
     }

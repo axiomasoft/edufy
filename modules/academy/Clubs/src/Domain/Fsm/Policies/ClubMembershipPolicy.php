@@ -7,8 +7,11 @@ namespace Clubs\Domain\Fsm\Policies;
 use Clubs\Application\Ports\Identity\ParentRelationshipReader;
 use Clubs\Application\Ports\Platform\SettingsPort;
 use Clubs\Contracts\ClubLeadership;
+use Clubs\Contracts\ClubMembershipObservation;
 use Clubs\Domain\Models\Club;
 use Clubs\Infrastructure\Composition\AcademyAdmission;
+use Illuminate\Support\Facades\DB;
+use LogicException;
 
 final readonly class ClubMembershipPolicy
 {
@@ -17,6 +20,11 @@ final readonly class ClubMembershipPolicy
     /** @param array<string,mixed> $payload */
     public function request(?string $actorId, array $payload): bool
     {
+        $observation = app(ClubMembershipObservation::class);
+        if ($observation->prepared()) {
+            return $observation->policy('club.request', $actorId, [], $payload);
+        }
+        $this->assertOutsideTransaction();
         if ($actorId === null || ! is_string($payload['student_id'] ?? null)) {
             return false;
         }
@@ -38,20 +46,27 @@ final readonly class ClubMembershipPolicy
     }
 
     /** @param array<string,mixed> $subject */
-    public function leader(?string $actorId, array $subject): bool
+    public function leader(?string $actorId, array $subject, array $payload = [], string $edge = 'club.activate'): bool
     {
+        $observation = app(ClubMembershipObservation::class);
+        if ($observation->prepared()) {
+            return $observation->policy($edge, $actorId, $subject, $payload);
+        }
+        $this->assertOutsideTransaction();
+
         return $actorId !== null && is_string($subject['club_id'] ?? null) && AcademyAdmission::resolve($this->leadership, ClubLeadership::class)->canLead($actorId, $subject['club_id']);
     }
 
     /** @param array<string,mixed> $subject */
-    public function applicant(?string $actorId, array $subject): bool
+    public function applicant(?string $actorId, array $subject, array $payload = [], string $edge = 'club.withdraw'): bool
     {
-        $studentId = $subject['student_id'] ?? null;
-        if (! is_string($studentId)) {
-            return false;
+        $observation = app(ClubMembershipObservation::class);
+        if ($observation->prepared()) {
+            return $observation->policy($edge, $actorId, $subject, $payload);
         }
-
-        if ($actorId === null) {
+        $this->assertOutsideTransaction();
+        $studentId = $subject['student_id'] ?? null;
+        if (! is_string($studentId) || $actorId === null) {
             return false;
         }
         if ($actorId === $studentId) {
@@ -60,5 +75,12 @@ final readonly class ClubMembershipPolicy
         AcademyAdmission::require('academy.membership.parent_relationship');
 
         return in_array($studentId, AcademyAdmission::resolve($this->parents, ParentRelationshipReader::class)->childrenAmong($actorId, [$studentId]), true);
+    }
+
+    private function assertOutsideTransaction(): void
+    {
+        if (DB::connection()->transactionLevel() !== 0) {
+            throw new LogicException('Membership owner observation requires no caller transaction.');
+        }
     }
 }

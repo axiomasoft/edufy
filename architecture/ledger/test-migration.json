@@ -17726,4 +17726,28 @@
       }
     ]
   }
+,
+  "f12_academy_membership_io": {
+    "new_or_changed": [
+      {
+        "file": "modules/academy/Clubs/tests/Feature/Membership/ClubMembershipIoTest.php",
+        "kind": "test",
+        "module": "Clubs",
+        "service": "academy",
+        "status": "moved",
+        "result": {
+          "integration": {
+            "passed": 38,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        },
+        "command": "php tools/bin/test academy '(ClubMembershipIoTest|ClubMembershipProcessTest|Inv86ParentGateTest|Inv85MembershipCloseOpenTest|MembershipWritePathContractTest|LeadershipResolverContractTest)($|::)'",
+        "exit": 0,
+        "log": "storage/hybrid/f12-academy-membership-io/scoped-fixture-lifecycle.log",
+        "note": "New owner-isolated membership IO coverage; CommittedDatabase/k1-real, actual academy_runtime LOGIN, real Identity parent/age HTTP plus explicitly named foreign-fact doubles. Existing deferred cross-owner suites remain deferred."
+      }
+    ]
+  }
 }
