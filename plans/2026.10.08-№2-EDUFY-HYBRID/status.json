@@ -328,7 +328,7 @@
       "remaining": "F12: current parent/minor owner reads under membership/FSM locks; historical result remains execution evidence."
     }
   },
-  "next_work": "Continue ready F09 children: atomic generation publication, annual durable work and source HWM/catch-up/reconcile. Then independent ready queue automatically. Owner questions in orch/QUESTIONS.md; F08c2 remains blocked, F08-rest dependent.",
+  "next_work": "Inspect/resume F09/daily-publication-pointer native run cnd-20261016T195149Z-9946b1 in /tmp/edufy-orch-execution. Three F09 children verified; parent partial. Continue remaining children/queue automatically; questions in orch/QUESTIONS.md for morning.",
   "ci_mirror": {
     "repo": "edufier/edufy",
     "pr": 1,
@@ -643,7 +643,7 @@
     ],
     "execution_started": true,
     "execution_worktree": "/tmp/edufy-orch-execution",
-    "current_run": null,
+    "current_run": "cnd-20261016T195149Z-9946b1",
     "last_result": "orch/results/F09--daily-durable-worker.json"
   }
 }
