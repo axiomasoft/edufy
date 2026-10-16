@@ -7232,21 +7232,15 @@
         "file": "modules/ai/AiCore/tests/Feature/Interactive/CrisisForkOrderTest.php",
         "kind": "test",
         "result": {
-          "application": {
-            "passed": 0,
-            "failed": 0,
-            "errors": 4,
-            "skipped": 0
-          },
           "integration": {
-            "passed": 0,
+            "passed": 4,
             "failed": 0,
-            "errors": 4,
+            "errors": 0,
             "skipped": 0
           }
         },
-        "status": "pending:C4.2",
-        "note": "A4.1: red in apps/ai (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [DatabaseSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.2; assertions kept"
+        "status": "moved",
+        "note": "A4.1: red in apps/ai (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [DatabaseSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.2; assertions kept → C4.2: C4.2: green on the ai owner runtime (tools/bin/probe)"
       },
       {
         "file": "modules/ai/AiCore/tests/Feature/Interactive/CrisisReadAuditTest.php",

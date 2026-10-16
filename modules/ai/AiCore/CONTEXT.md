@@ -114,3 +114,13 @@ Native lifecycle declaration coverage reads the real chassis
 `LocalLifecycleRegistry`: eight AI personal models have local retention policies
 and erasure contours, registered in the required order. It does not invoke the
 Platform traversal/purge/erasure workflow, whose separate delivery remains D2.1.
+
+## Crisis enqueue and acknowledgment (C4.2, integration still open)
+
+`CrisisReporterImpl` commits the native crisis event and local outbox before the
+optional answer callback. It does not stamp `parent_notified_at`: enqueue cannot
+prove delivery to a parent. Native fork cases use real commits and preserve the
+record after generation failure and without/revoked consent. Notifications owner
+receipt integration remains mandatory before C4.2 closes; its delivery invariant
+is still pending in CrisisContour/root scenarios. No new notification provider
+or successful external delivery is claimed by these local persistence cases.

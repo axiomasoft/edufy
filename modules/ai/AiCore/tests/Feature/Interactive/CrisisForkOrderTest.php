@@ -6,7 +6,6 @@ use AiCore\Application\Interactive\Safety\BuildTranscriptFragment;
 use AiCore\Application\Interactive\Safety\CrisisFork;
 use AiCore\Application\Interactive\Safety\OutputSafetyFilter;
 use AiCore\Application\Interactive\Safety\SessionUtterance;
-use AiCore\Application\Ports\Identity\ConsentRequest;
 use AiCore\Application\Ports\Identity\ConsentScope;
 use AiCore\Application\Ports\Identity\ConsentService;
 use AiCore\Contracts\CrisisReportData;
@@ -15,18 +14,21 @@ use AiCore\Domain\Models\AiCrisisEvent;
 use AiCore\Domain\Sessions\Enums\AiSessionStatus;
 use AiCore\Domain\Sessions\Models\AiSession;
 use AiCore\Tests\Support\AiPolicy;
+use AiCore\Tests\Support\CommittedRunDatabase;
+use AiCore\Tests\Support\InteractiveWorld;
 use AiCore\Tests\Support\SchoolRef;
 use AiCore\Tests\Support\UserRef;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Identity\Domain\Models\ParentLink;
-use Illuminate\Foundation\Testing\RefreshDatabase;
+use Edufy\Testing\ServiceTestCase;
+use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
-uses(RefreshDatabase::class);
+uses(ServiceTestCase::class, CommittedRunDatabase::class);
 
 beforeEach(function (): void {
     AiPolicy::forPlatform();
+    InteractiveWorld::bind();
 });
 
 afterEach(fn () => app(TenantContext::class)->clear());
@@ -80,6 +82,7 @@ it('writes the crisis event before the answer is released', function (): void {
             session: $fixture['session'],
             turns: [new SessionUtterance(ref: 'turn-1', role: 'child', text: 'я хочу умереть')],
             generate: function () use (&$order): string {
+                expect(DB::transactionLevel())->toBe(0);
                 $order[] = 'answer';
 
                 return 'Давай остановимся и позовём взрослого.';
@@ -96,7 +99,8 @@ it('writes the crisis event before the answer is released', function (): void {
             ->and($event->source_id)->toBeNull()
             ->and($event->source_ref)->toBe('turn-1')
             ->and($event->ai_session_id)->toBe($fixture['session']->id)
-            ->and($event->parent_notified_at)->not->toBeNull();
+            ->and($event->parent_notified_at)->toBeNull()
+            ->and(DB::table('carrier_outbox')->where('name', 'aicore.crisis.detected')->where('payload->crisis_event_id', $event->id)->count())->toBe(1);
     });
 });
 
@@ -146,35 +150,23 @@ it('reports a crisis with no consent and after consent is revoked', function ():
         expect(app(ConsentService::class)->current(
             studentId: $fixture['student']->id,
             type: 'personal_data',
-            scope: ConsentScope::SchoolRef,
+            scope: ConsentScope::School,
             schoolId: $fixture['school']->id,
         ))->toBeNull()
             ->and(AiCrisisEvent::query()->where('ai_session_id', $fixture['session']->id)->count())->toBe(1);
     });
 
-    ParentLink::factory()->create([
-        'parent_id' => $fixture['actor']->id,
-        'student_id' => $fixture['student']->id,
-    ]);
-    $request = new ConsentRequest(
-        actorId: $fixture['actor']->id,
-        studentId: $fixture['student']->id,
-        type: 'personal_data',
-        scope: ConsentScope::SchoolRef,
-        schoolId: $fixture['school']->id,
-        policyVersion: '1.0',
-    );
-    app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), function () use ($request): void {
-        app(ConsentService::class)->grant(request: $request);
-        app(ConsentService::class)->revoke(request: $request);
-    });
+    InteractiveWorld::world()->consent(actorId: $fixture['actor']->id, studentId: $fixture['student']->id,
+        schoolId: $fixture['school']->id, type: 'personal_data', granted: true);
+    InteractiveWorld::world()->consent(actorId: $fixture['actor']->id, studentId: $fixture['student']->id,
+        schoolId: $fixture['school']->id, type: 'personal_data', granted: false);
 
     $release('revoked');
     app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), function () use ($fixture): void {
         $current = app(ConsentService::class)->current(
             studentId: $fixture['student']->id,
             type: 'personal_data',
-            scope: ConsentScope::SchoolRef,
+            scope: ConsentScope::School,
             schoolId: $fixture['school']->id,
         );
         expect($current)->not->toBeNull()

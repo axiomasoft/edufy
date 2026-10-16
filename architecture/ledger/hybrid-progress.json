@@ -99509,6 +99509,13 @@
    "actual_cases": 1,
    "models": 8,
    "note": "Actual chassis LocalLifecycleRegistry declarations replace foreign Platform facade/detector in this owner metadata test. Original five personal models plus primary/session/VLM each resolve real local retention policy and erasure handler, with registration order flags. No purge/traversal/erasure effect is simulated; existing global delivery disposition stays D2.1."
+  },
+  "U7b_crisis_local_truth": {
+   "disposition": "local",
+   "path": "modules/ai/AiCore/src/Infrastructure/Crisis/CrisisReporterImpl.php",
+   "test": "modules/ai/AiCore/tests/Feature/Interactive/CrisisForkOrderTest.php",
+   "actual_cases": 4,
+   "note": "No parent_notified_at stamp at local enqueue. Native committed fork cases preserve event/outbox before generator, even on generation failure and without/revoked consent. Current owner facts replace ParentLink/mutation calls. Notification owner acknowledgment remains an explicit mandatory next unit; no delivery PASS or forward disposition."
   }
  }
 }

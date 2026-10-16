@@ -59,7 +59,7 @@ final readonly class CrisisReporterImpl implements CrisisReporter
                 ],
             ));
 
-            $event->update(['parent_notified_at' => now()]);
+            // The local outbox proves durable enqueue only. A Notifications owner receipt must confirm delivery.
             OwnerAdmission::resolve($this->sla, CrisisSlaMetrics::class)->alertIfBreached(event: $event->refresh(), schoolId: $data->schoolId);
 
             return (string) $event->id;
