@@ -294,15 +294,7 @@
       "source": "consumer_port",
       "status": "draft",
       "implemented_in": "C4.1",
-      "ports": [
-        {
-          "consumer_service": "ai",
-          "consumer_module": "AiCore",
-          "port": "AiCore\\Application\\Ports\\Commerce\\CreditLedger",
-          "method": "append",
-          "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\CommerceCreditLedger"
-        }
-      ],
+      "ports": [],
       "examples": {
         "request": {
           "operation_id": "01920000-0000-7000-8000-00000000a001",
@@ -425,15 +417,7 @@
       "source": "consumer_port",
       "status": "draft",
       "implemented_in": "C4.1",
-      "ports": [
-        {
-          "consumer_service": "ai",
-          "consumer_module": "AiCore",
-          "port": "AiCore\\Application\\Ports\\Commerce\\CreditLedger",
-          "method": "expiry",
-          "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\CommerceCreditLedger"
-        }
-      ],
+      "ports": [],
       "examples": {
         "request": {
           "operation_id": "01920000-0000-7000-8000-00000000a001",
@@ -488,15 +472,7 @@
       "source": "consumer_port",
       "status": "draft",
       "implemented_in": "C4.1",
-      "ports": [
-        {
-          "consumer_service": "ai",
-          "consumer_module": "AiCore",
-          "port": "AiCore\\Application\\Ports\\Commerce\\CreditLedger",
-          "method": "grant",
-          "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\CommerceCreditLedger"
-        }
-      ],
+      "ports": [],
       "examples": {
         "request": {
           "operation_id": "01920000-0000-7000-8000-00000000a001",
@@ -551,15 +527,7 @@
       "source": "consumer_port",
       "status": "draft",
       "implemented_in": "C4.1",
-      "ports": [
-        {
-          "consumer_service": "ai",
-          "consumer_module": "AiCore",
-          "port": "AiCore\\Application\\Ports\\Commerce\\CreditLedger",
-          "method": "purchase",
-          "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\CommerceCreditLedger"
-        }
-      ],
+      "ports": [],
       "examples": {
         "request": {
           "operation_id": "01920000-0000-7000-8000-00000000a001",
@@ -616,15 +584,7 @@
       "source": "consumer_port",
       "status": "draft",
       "implemented_in": "C4.1",
-      "ports": [
-        {
-          "consumer_service": "ai",
-          "consumer_module": "AiCore",
-          "port": "AiCore\\Application\\Ports\\Commerce\\CreditLedger",
-          "method": "refund",
-          "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\CommerceCreditLedger"
-        }
-      ],
+      "ports": [],
       "examples": {
         "request": {
           "operation_id": "01920000-0000-7000-8000-00000000a001",
@@ -681,15 +641,7 @@
       "source": "consumer_port",
       "status": "draft",
       "implemented_in": "C4.1",
-      "ports": [
-        {
-          "consumer_service": "ai",
-          "consumer_module": "AiCore",
-          "port": "AiCore\\Application\\Ports\\Commerce\\CreditLedgerQuery",
-          "method": "balanceAt",
-          "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\CommerceCreditLedgerQuery"
-        }
-      ],
+      "ports": [],
       "examples": {
         "request": {
           "operation_id": "01920000-0000-7000-8000-00000000a001",
@@ -849,15 +801,7 @@
       "source": "consumer_port",
       "status": "draft",
       "implemented_in": "C4.1",
-      "ports": [
-        {
-          "consumer_service": "ai",
-          "consumer_module": "AiCore",
-          "port": "AiCore\\Application\\Ports\\Commerce\\CreditLedgerQuery",
-          "method": "lastCheckpoint",
-          "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\CommerceCreditLedgerQuery"
-        }
-      ],
+      "ports": [],
       "examples": {
         "request": {
           "operation_id": "01920000-0000-7000-8000-00000000a001",
@@ -960,15 +904,7 @@
       "source": "consumer_port",
       "status": "draft",
       "implemented_in": "C4.1",
-      "ports": [
-        {
-          "consumer_service": "ai",
-          "consumer_module": "AiCore",
-          "port": "AiCore\\Application\\Ports\\Commerce\\CreditLedgerQuery",
-          "method": "tailEntryCount",
-          "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\CommerceCreditLedgerQuery"
-        }
-      ],
+      "ports": [],
       "examples": {
         "request": {
           "operation_id": "01920000-0000-7000-8000-00000000a001",

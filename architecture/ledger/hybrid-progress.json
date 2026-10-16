@@ -31577,11 +31577,8 @@
      "kind": "api",
      "iteration": "C4.1",
      "contract": [
-      "commerce.credit_ledger_query.balance_at",
       "commerce.credit_ledger_query.consume_entry_id",
-      "commerce.credit_ledger_query.last_checkpoint",
-      "commerce.credit_ledger_query.school_holder_id",
-      "commerce.credit_ledger_query.tail_entry_count"
+      "commerce.credit_ledger_query.school_holder_id"
      ]
     },
     {
@@ -31674,11 +31671,8 @@
      "kind": "api",
      "iteration": "C4.1",
      "contract": [
-      "commerce.credit_ledger_query.balance_at",
       "commerce.credit_ledger_query.consume_entry_id",
-      "commerce.credit_ledger_query.last_checkpoint",
-      "commerce.credit_ledger_query.school_holder_id",
-      "commerce.credit_ledger_query.tail_entry_count"
+      "commerce.credit_ledger_query.school_holder_id"
      ]
     },
     {
@@ -31689,11 +31683,8 @@
      "kind": "api",
      "iteration": "C4.1",
      "contract": [
-      "commerce.credit_ledger_query.balance_at",
       "commerce.credit_ledger_query.consume_entry_id",
-      "commerce.credit_ledger_query.last_checkpoint",
-      "commerce.credit_ledger_query.school_holder_id",
-      "commerce.credit_ledger_query.tail_entry_count"
+      "commerce.credit_ledger_query.school_holder_id"
      ]
     },
     {
@@ -31742,17 +31733,9 @@
       "commerce.credit_gate.release",
       "commerce.credit_gate.reserve",
       "commerce.credit_ledger.adjustment",
-      "commerce.credit_ledger.append",
       "commerce.credit_ledger.consume",
-      "commerce.credit_ledger.expiry",
-      "commerce.credit_ledger.grant",
-      "commerce.credit_ledger.purchase",
-      "commerce.credit_ledger.refund",
-      "commerce.credit_ledger_query.balance_at",
       "commerce.credit_ledger_query.consume_entry_id",
-      "commerce.credit_ledger_query.last_checkpoint",
       "commerce.credit_ledger_query.school_holder_id",
-      "commerce.credit_ledger_query.tail_entry_count",
       "commerce.credit_reservations.release",
       "commerce.credit_reservations.reserve",
       "commerce.entitlements.check"
@@ -31770,17 +31753,9 @@
       "commerce.credit_gate.release",
       "commerce.credit_gate.reserve",
       "commerce.credit_ledger.adjustment",
-      "commerce.credit_ledger.append",
       "commerce.credit_ledger.consume",
-      "commerce.credit_ledger.expiry",
-      "commerce.credit_ledger.grant",
-      "commerce.credit_ledger.purchase",
-      "commerce.credit_ledger.refund",
-      "commerce.credit_ledger_query.balance_at",
       "commerce.credit_ledger_query.consume_entry_id",
-      "commerce.credit_ledger_query.last_checkpoint",
       "commerce.credit_ledger_query.school_holder_id",
-      "commerce.credit_ledger_query.tail_entry_count",
       "commerce.credit_reservations.release",
       "commerce.credit_reservations.reserve",
       "commerce.entitlements.check"
@@ -31798,17 +31773,9 @@
       "commerce.credit_gate.release",
       "commerce.credit_gate.reserve",
       "commerce.credit_ledger.adjustment",
-      "commerce.credit_ledger.append",
       "commerce.credit_ledger.consume",
-      "commerce.credit_ledger.expiry",
-      "commerce.credit_ledger.grant",
-      "commerce.credit_ledger.purchase",
-      "commerce.credit_ledger.refund",
-      "commerce.credit_ledger_query.balance_at",
       "commerce.credit_ledger_query.consume_entry_id",
-      "commerce.credit_ledger_query.last_checkpoint",
       "commerce.credit_ledger_query.school_holder_id",
-      "commerce.credit_ledger_query.tail_entry_count",
       "commerce.credit_reservations.release",
       "commerce.credit_reservations.reserve",
       "commerce.entitlements.check"
@@ -31882,17 +31849,9 @@
       "commerce.credit_gate.release",
       "commerce.credit_gate.reserve",
       "commerce.credit_ledger.adjustment",
-      "commerce.credit_ledger.append",
       "commerce.credit_ledger.consume",
-      "commerce.credit_ledger.expiry",
-      "commerce.credit_ledger.grant",
-      "commerce.credit_ledger.purchase",
-      "commerce.credit_ledger.refund",
-      "commerce.credit_ledger_query.balance_at",
       "commerce.credit_ledger_query.consume_entry_id",
-      "commerce.credit_ledger_query.last_checkpoint",
       "commerce.credit_ledger_query.school_holder_id",
-      "commerce.credit_ledger_query.tail_entry_count",
       "commerce.credit_reservations.release",
       "commerce.credit_reservations.reserve",
       "commerce.entitlements.check"
@@ -31910,17 +31869,9 @@
       "commerce.credit_gate.release",
       "commerce.credit_gate.reserve",
       "commerce.credit_ledger.adjustment",
-      "commerce.credit_ledger.append",
       "commerce.credit_ledger.consume",
-      "commerce.credit_ledger.expiry",
-      "commerce.credit_ledger.grant",
-      "commerce.credit_ledger.purchase",
-      "commerce.credit_ledger.refund",
-      "commerce.credit_ledger_query.balance_at",
       "commerce.credit_ledger_query.consume_entry_id",
-      "commerce.credit_ledger_query.last_checkpoint",
       "commerce.credit_ledger_query.school_holder_id",
-      "commerce.credit_ledger_query.tail_entry_count",
       "commerce.credit_reservations.release",
       "commerce.credit_reservations.reserve",
       "commerce.entitlements.check"
@@ -31938,17 +31889,9 @@
       "commerce.credit_gate.release",
       "commerce.credit_gate.reserve",
       "commerce.credit_ledger.adjustment",
-      "commerce.credit_ledger.append",
       "commerce.credit_ledger.consume",
-      "commerce.credit_ledger.expiry",
-      "commerce.credit_ledger.grant",
-      "commerce.credit_ledger.purchase",
-      "commerce.credit_ledger.refund",
-      "commerce.credit_ledger_query.balance_at",
       "commerce.credit_ledger_query.consume_entry_id",
-      "commerce.credit_ledger_query.last_checkpoint",
       "commerce.credit_ledger_query.school_holder_id",
-      "commerce.credit_ledger_query.tail_entry_count",
       "commerce.credit_reservations.release",
       "commerce.credit_reservations.reserve",
       "commerce.entitlements.check"
@@ -31966,17 +31909,9 @@
       "commerce.credit_gate.release",
       "commerce.credit_gate.reserve",
       "commerce.credit_ledger.adjustment",
-      "commerce.credit_ledger.append",
       "commerce.credit_ledger.consume",
-      "commerce.credit_ledger.expiry",
-      "commerce.credit_ledger.grant",
-      "commerce.credit_ledger.purchase",
-      "commerce.credit_ledger.refund",
-      "commerce.credit_ledger_query.balance_at",
       "commerce.credit_ledger_query.consume_entry_id",
-      "commerce.credit_ledger_query.last_checkpoint",
       "commerce.credit_ledger_query.school_holder_id",
-      "commerce.credit_ledger_query.tail_entry_count",
       "commerce.credit_reservations.release",
       "commerce.credit_reservations.reserve",
       "commerce.entitlements.check"
@@ -31994,17 +31929,9 @@
       "commerce.credit_gate.release",
       "commerce.credit_gate.reserve",
       "commerce.credit_ledger.adjustment",
-      "commerce.credit_ledger.append",
       "commerce.credit_ledger.consume",
-      "commerce.credit_ledger.expiry",
-      "commerce.credit_ledger.grant",
-      "commerce.credit_ledger.purchase",
-      "commerce.credit_ledger.refund",
-      "commerce.credit_ledger_query.balance_at",
       "commerce.credit_ledger_query.consume_entry_id",
-      "commerce.credit_ledger_query.last_checkpoint",
       "commerce.credit_ledger_query.school_holder_id",
-      "commerce.credit_ledger_query.tail_entry_count",
       "commerce.credit_reservations.release",
       "commerce.credit_reservations.reserve",
       "commerce.entitlements.check"
@@ -32022,17 +31949,9 @@
       "commerce.credit_gate.release",
       "commerce.credit_gate.reserve",
       "commerce.credit_ledger.adjustment",
-      "commerce.credit_ledger.append",
       "commerce.credit_ledger.consume",
-      "commerce.credit_ledger.expiry",
-      "commerce.credit_ledger.grant",
-      "commerce.credit_ledger.purchase",
-      "commerce.credit_ledger.refund",
-      "commerce.credit_ledger_query.balance_at",
       "commerce.credit_ledger_query.consume_entry_id",
-      "commerce.credit_ledger_query.last_checkpoint",
       "commerce.credit_ledger_query.school_holder_id",
-      "commerce.credit_ledger_query.tail_entry_count",
       "commerce.credit_reservations.release",
       "commerce.credit_reservations.reserve",
       "commerce.entitlements.check"
@@ -34043,17 +33962,9 @@
      "iteration": "C4.1",
      "contract": [
       "commerce.credit_ledger.adjustment",
-      "commerce.credit_ledger.append",
       "commerce.credit_ledger.consume",
-      "commerce.credit_ledger.expiry",
-      "commerce.credit_ledger.grant",
-      "commerce.credit_ledger.purchase",
-      "commerce.credit_ledger.refund",
-      "commerce.credit_ledger_query.balance_at",
       "commerce.credit_ledger_query.consume_entry_id",
-      "commerce.credit_ledger_query.last_checkpoint",
-      "commerce.credit_ledger_query.school_holder_id",
-      "commerce.credit_ledger_query.tail_entry_count"
+      "commerce.credit_ledger_query.school_holder_id"
      ]
     },
     {
@@ -34068,17 +33979,9 @@
       "commerce.credit_gate.release",
       "commerce.credit_gate.reserve",
       "commerce.credit_ledger.adjustment",
-      "commerce.credit_ledger.append",
       "commerce.credit_ledger.consume",
-      "commerce.credit_ledger.expiry",
-      "commerce.credit_ledger.grant",
-      "commerce.credit_ledger.purchase",
-      "commerce.credit_ledger.refund",
-      "commerce.credit_ledger_query.balance_at",
       "commerce.credit_ledger_query.consume_entry_id",
-      "commerce.credit_ledger_query.last_checkpoint",
       "commerce.credit_ledger_query.school_holder_id",
-      "commerce.credit_ledger_query.tail_entry_count",
       "commerce.credit_reservations.release",
       "commerce.credit_reservations.reserve",
       "commerce.entitlements.check"
@@ -34092,11 +33995,8 @@
      "kind": "api",
      "iteration": "C4.1",
      "contract": [
-      "commerce.credit_ledger_query.balance_at",
       "commerce.credit_ledger_query.consume_entry_id",
-      "commerce.credit_ledger_query.last_checkpoint",
-      "commerce.credit_ledger_query.school_holder_id",
-      "commerce.credit_ledger_query.tail_entry_count"
+      "commerce.credit_ledger_query.school_holder_id"
      ]
     },
     {
@@ -34116,11 +34016,8 @@
      "kind": "api",
      "iteration": "C4.1",
      "contract": [
-      "commerce.credit_ledger_query.balance_at",
       "commerce.credit_ledger_query.consume_entry_id",
-      "commerce.credit_ledger_query.last_checkpoint",
-      "commerce.credit_ledger_query.school_holder_id",
-      "commerce.credit_ledger_query.tail_entry_count"
+      "commerce.credit_ledger_query.school_holder_id"
      ]
     },
     {
@@ -34131,11 +34028,8 @@
      "kind": "api",
      "iteration": "C4.1",
      "contract": [
-      "commerce.credit_ledger_query.balance_at",
       "commerce.credit_ledger_query.consume_entry_id",
-      "commerce.credit_ledger_query.last_checkpoint",
-      "commerce.credit_ledger_query.school_holder_id",
-      "commerce.credit_ledger_query.tail_entry_count"
+      "commerce.credit_ledger_query.school_holder_id"
      ]
     },
     {
@@ -34147,17 +34041,9 @@
      "iteration": "C4.1",
      "contract": [
       "commerce.credit_ledger.adjustment",
-      "commerce.credit_ledger.append",
       "commerce.credit_ledger.consume",
-      "commerce.credit_ledger.expiry",
-      "commerce.credit_ledger.grant",
-      "commerce.credit_ledger.purchase",
-      "commerce.credit_ledger.refund",
-      "commerce.credit_ledger_query.balance_at",
       "commerce.credit_ledger_query.consume_entry_id",
-      "commerce.credit_ledger_query.last_checkpoint",
-      "commerce.credit_ledger_query.school_holder_id",
-      "commerce.credit_ledger_query.tail_entry_count"
+      "commerce.credit_ledger_query.school_holder_id"
      ]
     },
     {
@@ -34172,17 +34058,9 @@
       "commerce.credit_gate.release",
       "commerce.credit_gate.reserve",
       "commerce.credit_ledger.adjustment",
-      "commerce.credit_ledger.append",
       "commerce.credit_ledger.consume",
-      "commerce.credit_ledger.expiry",
-      "commerce.credit_ledger.grant",
-      "commerce.credit_ledger.purchase",
-      "commerce.credit_ledger.refund",
-      "commerce.credit_ledger_query.balance_at",
       "commerce.credit_ledger_query.consume_entry_id",
-      "commerce.credit_ledger_query.last_checkpoint",
       "commerce.credit_ledger_query.school_holder_id",
-      "commerce.credit_ledger_query.tail_entry_count",
       "commerce.credit_reservations.release",
       "commerce.credit_reservations.reserve",
       "commerce.entitlements.check"
@@ -34197,17 +34075,9 @@
      "iteration": "C4.1",
      "contract": [
       "commerce.credit_ledger.adjustment",
-      "commerce.credit_ledger.append",
       "commerce.credit_ledger.consume",
-      "commerce.credit_ledger.expiry",
-      "commerce.credit_ledger.grant",
-      "commerce.credit_ledger.purchase",
-      "commerce.credit_ledger.refund",
-      "commerce.credit_ledger_query.balance_at",
       "commerce.credit_ledger_query.consume_entry_id",
-      "commerce.credit_ledger_query.last_checkpoint",
-      "commerce.credit_ledger_query.school_holder_id",
-      "commerce.credit_ledger_query.tail_entry_count"
+      "commerce.credit_ledger_query.school_holder_id"
      ]
     },
     {
@@ -34219,17 +34089,9 @@
      "iteration": "C4.1",
      "contract": [
       "commerce.credit_ledger.adjustment",
-      "commerce.credit_ledger.append",
       "commerce.credit_ledger.consume",
-      "commerce.credit_ledger.expiry",
-      "commerce.credit_ledger.grant",
-      "commerce.credit_ledger.purchase",
-      "commerce.credit_ledger.refund",
-      "commerce.credit_ledger_query.balance_at",
       "commerce.credit_ledger_query.consume_entry_id",
-      "commerce.credit_ledger_query.last_checkpoint",
-      "commerce.credit_ledger_query.school_holder_id",
-      "commerce.credit_ledger_query.tail_entry_count"
+      "commerce.credit_ledger_query.school_holder_id"
      ]
     },
     {
@@ -34250,17 +34112,9 @@
      "iteration": "C4.1",
      "contract": [
       "commerce.credit_ledger.adjustment",
-      "commerce.credit_ledger.append",
       "commerce.credit_ledger.consume",
-      "commerce.credit_ledger.expiry",
-      "commerce.credit_ledger.grant",
-      "commerce.credit_ledger.purchase",
-      "commerce.credit_ledger.refund",
-      "commerce.credit_ledger_query.balance_at",
       "commerce.credit_ledger_query.consume_entry_id",
-      "commerce.credit_ledger_query.last_checkpoint",
-      "commerce.credit_ledger_query.school_holder_id",
-      "commerce.credit_ledger_query.tail_entry_count"
+      "commerce.credit_ledger_query.school_holder_id"
      ]
     },
     {
@@ -34281,17 +34135,9 @@
      "iteration": "C4.1",
      "contract": [
       "commerce.credit_ledger.adjustment",
-      "commerce.credit_ledger.append",
       "commerce.credit_ledger.consume",
-      "commerce.credit_ledger.expiry",
-      "commerce.credit_ledger.grant",
-      "commerce.credit_ledger.purchase",
-      "commerce.credit_ledger.refund",
-      "commerce.credit_ledger_query.balance_at",
       "commerce.credit_ledger_query.consume_entry_id",
-      "commerce.credit_ledger_query.last_checkpoint",
-      "commerce.credit_ledger_query.school_holder_id",
-      "commerce.credit_ledger_query.tail_entry_count"
+      "commerce.credit_ledger_query.school_holder_id"
      ]
     },
     {
@@ -34303,12 +34149,7 @@
      "iteration": "C4.1",
      "contract": [
       "commerce.credit_ledger.adjustment",
-      "commerce.credit_ledger.append",
-      "commerce.credit_ledger.consume",
-      "commerce.credit_ledger.expiry",
-      "commerce.credit_ledger.grant",
-      "commerce.credit_ledger.purchase",
-      "commerce.credit_ledger.refund"
+      "commerce.credit_ledger.consume"
      ]
     },
     {
@@ -34319,11 +34160,8 @@
      "kind": "api",
      "iteration": "C4.1",
      "contract": [
-      "commerce.credit_ledger_query.balance_at",
       "commerce.credit_ledger_query.consume_entry_id",
-      "commerce.credit_ledger_query.last_checkpoint",
-      "commerce.credit_ledger_query.school_holder_id",
-      "commerce.credit_ledger_query.tail_entry_count"
+      "commerce.credit_ledger_query.school_holder_id"
      ]
     },
     {
@@ -34404,12 +34242,7 @@
      "iteration": "C4.1",
      "contract": [
       "commerce.credit_ledger.adjustment",
-      "commerce.credit_ledger.append",
-      "commerce.credit_ledger.consume",
-      "commerce.credit_ledger.expiry",
-      "commerce.credit_ledger.grant",
-      "commerce.credit_ledger.purchase",
-      "commerce.credit_ledger.refund"
+      "commerce.credit_ledger.consume"
      ]
     },
     {
@@ -34420,11 +34253,8 @@
      "kind": "api",
      "iteration": "C4.1",
      "contract": [
-      "commerce.credit_ledger_query.balance_at",
       "commerce.credit_ledger_query.consume_entry_id",
-      "commerce.credit_ledger_query.last_checkpoint",
-      "commerce.credit_ledger_query.school_holder_id",
-      "commerce.credit_ledger_query.tail_entry_count"
+      "commerce.credit_ledger_query.school_holder_id"
      ]
     },
     {
@@ -34517,11 +34347,8 @@
      "kind": "api",
      "iteration": "C4.1",
      "contract": [
-      "commerce.credit_ledger_query.balance_at",
       "commerce.credit_ledger_query.consume_entry_id",
-      "commerce.credit_ledger_query.last_checkpoint",
-      "commerce.credit_ledger_query.school_holder_id",
-      "commerce.credit_ledger_query.tail_entry_count"
+      "commerce.credit_ledger_query.school_holder_id"
      ]
     },
     {
@@ -34533,12 +34360,7 @@
      "iteration": "C4.1",
      "contract": [
       "commerce.credit_ledger.adjustment",
-      "commerce.credit_ledger.append",
-      "commerce.credit_ledger.consume",
-      "commerce.credit_ledger.expiry",
-      "commerce.credit_ledger.grant",
-      "commerce.credit_ledger.purchase",
-      "commerce.credit_ledger.refund"
+      "commerce.credit_ledger.consume"
      ]
     },
     {
@@ -34549,11 +34371,8 @@
      "kind": "api",
      "iteration": "C4.1",
      "contract": [
-      "commerce.credit_ledger_query.balance_at",
       "commerce.credit_ledger_query.consume_entry_id",
-      "commerce.credit_ledger_query.last_checkpoint",
-      "commerce.credit_ledger_query.school_holder_id",
-      "commerce.credit_ledger_query.tail_entry_count"
+      "commerce.credit_ledger_query.school_holder_id"
      ]
     },
     {
@@ -34565,17 +34384,9 @@
      "iteration": "C4.1",
      "contract": [
       "commerce.credit_ledger.adjustment",
-      "commerce.credit_ledger.append",
       "commerce.credit_ledger.consume",
-      "commerce.credit_ledger.expiry",
-      "commerce.credit_ledger.grant",
-      "commerce.credit_ledger.purchase",
-      "commerce.credit_ledger.refund",
-      "commerce.credit_ledger_query.balance_at",
       "commerce.credit_ledger_query.consume_entry_id",
-      "commerce.credit_ledger_query.last_checkpoint",
-      "commerce.credit_ledger_query.school_holder_id",
-      "commerce.credit_ledger_query.tail_entry_count"
+      "commerce.credit_ledger_query.school_holder_id"
      ]
     },
     {
@@ -34586,11 +34397,8 @@
      "kind": "api",
      "iteration": "C4.1",
      "contract": [
-      "commerce.credit_ledger_query.balance_at",
       "commerce.credit_ledger_query.consume_entry_id",
-      "commerce.credit_ledger_query.last_checkpoint",
-      "commerce.credit_ledger_query.school_holder_id",
-      "commerce.credit_ledger_query.tail_entry_count"
+      "commerce.credit_ledger_query.school_holder_id"
      ]
     },
     {
@@ -34602,17 +34410,9 @@
      "iteration": "C4.1",
      "contract": [
       "commerce.credit_ledger.adjustment",
-      "commerce.credit_ledger.append",
       "commerce.credit_ledger.consume",
-      "commerce.credit_ledger.expiry",
-      "commerce.credit_ledger.grant",
-      "commerce.credit_ledger.purchase",
-      "commerce.credit_ledger.refund",
-      "commerce.credit_ledger_query.balance_at",
       "commerce.credit_ledger_query.consume_entry_id",
-      "commerce.credit_ledger_query.last_checkpoint",
-      "commerce.credit_ledger_query.school_holder_id",
-      "commerce.credit_ledger_query.tail_entry_count"
+      "commerce.credit_ledger_query.school_holder_id"
      ]
     },
     {
@@ -34624,12 +34424,7 @@
      "iteration": "C4.1",
      "contract": [
       "commerce.credit_ledger.adjustment",
-      "commerce.credit_ledger.append",
-      "commerce.credit_ledger.consume",
-      "commerce.credit_ledger.expiry",
-      "commerce.credit_ledger.grant",
-      "commerce.credit_ledger.purchase",
-      "commerce.credit_ledger.refund"
+      "commerce.credit_ledger.consume"
      ]
     },
     {
@@ -34808,12 +34603,7 @@
      "iteration": "C4.1",
      "contract": [
       "commerce.credit_ledger.adjustment",
-      "commerce.credit_ledger.append",
-      "commerce.credit_ledger.consume",
-      "commerce.credit_ledger.expiry",
-      "commerce.credit_ledger.grant",
-      "commerce.credit_ledger.purchase",
-      "commerce.credit_ledger.refund"
+      "commerce.credit_ledger.consume"
      ]
     },
     {
@@ -34897,12 +34687,7 @@
      "iteration": "C4.1",
      "contract": [
       "commerce.credit_ledger.adjustment",
-      "commerce.credit_ledger.append",
-      "commerce.credit_ledger.consume",
-      "commerce.credit_ledger.expiry",
-      "commerce.credit_ledger.grant",
-      "commerce.credit_ledger.purchase",
-      "commerce.credit_ledger.refund"
+      "commerce.credit_ledger.consume"
      ]
     },
     {
@@ -34914,12 +34699,7 @@
      "iteration": "C4.1",
      "contract": [
       "commerce.credit_ledger.adjustment",
-      "commerce.credit_ledger.append",
-      "commerce.credit_ledger.consume",
-      "commerce.credit_ledger.expiry",
-      "commerce.credit_ledger.grant",
-      "commerce.credit_ledger.purchase",
-      "commerce.credit_ledger.refund"
+      "commerce.credit_ledger.consume"
      ]
     },
     {
@@ -34931,12 +34711,7 @@
      "iteration": "C4.1",
      "contract": [
       "commerce.credit_ledger.adjustment",
-      "commerce.credit_ledger.append",
-      "commerce.credit_ledger.consume",
-      "commerce.credit_ledger.expiry",
-      "commerce.credit_ledger.grant",
-      "commerce.credit_ledger.purchase",
-      "commerce.credit_ledger.refund"
+      "commerce.credit_ledger.consume"
      ]
     },
     {
@@ -35850,17 +35625,9 @@
       "commerce.credit_gate.release",
       "commerce.credit_gate.reserve",
       "commerce.credit_ledger.adjustment",
-      "commerce.credit_ledger.append",
       "commerce.credit_ledger.consume",
-      "commerce.credit_ledger.expiry",
-      "commerce.credit_ledger.grant",
-      "commerce.credit_ledger.purchase",
-      "commerce.credit_ledger.refund",
-      "commerce.credit_ledger_query.balance_at",
       "commerce.credit_ledger_query.consume_entry_id",
-      "commerce.credit_ledger_query.last_checkpoint",
       "commerce.credit_ledger_query.school_holder_id",
-      "commerce.credit_ledger_query.tail_entry_count",
       "commerce.credit_reservations.release",
       "commerce.credit_reservations.reserve",
       "commerce.entitlements.check"
@@ -35878,17 +35645,9 @@
       "commerce.credit_gate.release",
       "commerce.credit_gate.reserve",
       "commerce.credit_ledger.adjustment",
-      "commerce.credit_ledger.append",
       "commerce.credit_ledger.consume",
-      "commerce.credit_ledger.expiry",
-      "commerce.credit_ledger.grant",
-      "commerce.credit_ledger.purchase",
-      "commerce.credit_ledger.refund",
-      "commerce.credit_ledger_query.balance_at",
       "commerce.credit_ledger_query.consume_entry_id",
-      "commerce.credit_ledger_query.last_checkpoint",
       "commerce.credit_ledger_query.school_holder_id",
-      "commerce.credit_ledger_query.tail_entry_count",
       "commerce.credit_reservations.release",
       "commerce.credit_reservations.reserve",
       "commerce.entitlements.check"
@@ -35906,17 +35665,9 @@
       "commerce.credit_gate.release",
       "commerce.credit_gate.reserve",
       "commerce.credit_ledger.adjustment",
-      "commerce.credit_ledger.append",
       "commerce.credit_ledger.consume",
-      "commerce.credit_ledger.expiry",
-      "commerce.credit_ledger.grant",
-      "commerce.credit_ledger.purchase",
-      "commerce.credit_ledger.refund",
-      "commerce.credit_ledger_query.balance_at",
       "commerce.credit_ledger_query.consume_entry_id",
-      "commerce.credit_ledger_query.last_checkpoint",
       "commerce.credit_ledger_query.school_holder_id",
-      "commerce.credit_ledger_query.tail_entry_count",
       "commerce.credit_reservations.release",
       "commerce.credit_reservations.reserve",
       "commerce.entitlements.check"
@@ -35934,17 +35685,9 @@
       "commerce.credit_gate.release",
       "commerce.credit_gate.reserve",
       "commerce.credit_ledger.adjustment",
-      "commerce.credit_ledger.append",
       "commerce.credit_ledger.consume",
-      "commerce.credit_ledger.expiry",
-      "commerce.credit_ledger.grant",
-      "commerce.credit_ledger.purchase",
-      "commerce.credit_ledger.refund",
-      "commerce.credit_ledger_query.balance_at",
       "commerce.credit_ledger_query.consume_entry_id",
-      "commerce.credit_ledger_query.last_checkpoint",
       "commerce.credit_ledger_query.school_holder_id",
-      "commerce.credit_ledger_query.tail_entry_count",
       "commerce.credit_reservations.release",
       "commerce.credit_reservations.reserve",
       "commerce.entitlements.check"
@@ -35962,17 +35705,9 @@
       "commerce.credit_gate.release",
       "commerce.credit_gate.reserve",
       "commerce.credit_ledger.adjustment",
-      "commerce.credit_ledger.append",
       "commerce.credit_ledger.consume",
-      "commerce.credit_ledger.expiry",
-      "commerce.credit_ledger.grant",
-      "commerce.credit_ledger.purchase",
-      "commerce.credit_ledger.refund",
-      "commerce.credit_ledger_query.balance_at",
       "commerce.credit_ledger_query.consume_entry_id",
-      "commerce.credit_ledger_query.last_checkpoint",
       "commerce.credit_ledger_query.school_holder_id",
-      "commerce.credit_ledger_query.tail_entry_count",
       "commerce.credit_reservations.release",
       "commerce.credit_reservations.reserve",
       "commerce.entitlements.check"
@@ -35990,17 +35725,9 @@
       "commerce.credit_gate.release",
       "commerce.credit_gate.reserve",
       "commerce.credit_ledger.adjustment",
-      "commerce.credit_ledger.append",
       "commerce.credit_ledger.consume",
-      "commerce.credit_ledger.expiry",
-      "commerce.credit_ledger.grant",
-      "commerce.credit_ledger.purchase",
-      "commerce.credit_ledger.refund",
-      "commerce.credit_ledger_query.balance_at",
       "commerce.credit_ledger_query.consume_entry_id",
-      "commerce.credit_ledger_query.last_checkpoint",
       "commerce.credit_ledger_query.school_holder_id",
-      "commerce.credit_ledger_query.tail_entry_count",
       "commerce.credit_reservations.release",
       "commerce.credit_reservations.reserve",
       "commerce.entitlements.check"
@@ -36027,17 +35754,9 @@
       "commerce.credit_gate.release",
       "commerce.credit_gate.reserve",
       "commerce.credit_ledger.adjustment",
-      "commerce.credit_ledger.append",
       "commerce.credit_ledger.consume",
-      "commerce.credit_ledger.expiry",
-      "commerce.credit_ledger.grant",
-      "commerce.credit_ledger.purchase",
-      "commerce.credit_ledger.refund",
-      "commerce.credit_ledger_query.balance_at",
       "commerce.credit_ledger_query.consume_entry_id",
-      "commerce.credit_ledger_query.last_checkpoint",
       "commerce.credit_ledger_query.school_holder_id",
-      "commerce.credit_ledger_query.tail_entry_count",
       "commerce.credit_reservations.release",
       "commerce.credit_reservations.reserve",
       "commerce.entitlements.check"
@@ -36073,17 +35792,9 @@
       "commerce.credit_gate.release",
       "commerce.credit_gate.reserve",
       "commerce.credit_ledger.adjustment",
-      "commerce.credit_ledger.append",
       "commerce.credit_ledger.consume",
-      "commerce.credit_ledger.expiry",
-      "commerce.credit_ledger.grant",
-      "commerce.credit_ledger.purchase",
-      "commerce.credit_ledger.refund",
-      "commerce.credit_ledger_query.balance_at",
       "commerce.credit_ledger_query.consume_entry_id",
-      "commerce.credit_ledger_query.last_checkpoint",
       "commerce.credit_ledger_query.school_holder_id",
-      "commerce.credit_ledger_query.tail_entry_count",
       "commerce.credit_reservations.release",
       "commerce.credit_reservations.reserve",
       "commerce.entitlements.check"
@@ -36101,17 +35812,9 @@
       "commerce.credit_gate.release",
       "commerce.credit_gate.reserve",
       "commerce.credit_ledger.adjustment",
-      "commerce.credit_ledger.append",
       "commerce.credit_ledger.consume",
-      "commerce.credit_ledger.expiry",
-      "commerce.credit_ledger.grant",
-      "commerce.credit_ledger.purchase",
-      "commerce.credit_ledger.refund",
-      "commerce.credit_ledger_query.balance_at",
       "commerce.credit_ledger_query.consume_entry_id",
-      "commerce.credit_ledger_query.last_checkpoint",
       "commerce.credit_ledger_query.school_holder_id",
-      "commerce.credit_ledger_query.tail_entry_count",
       "commerce.credit_reservations.release",
       "commerce.credit_reservations.reserve",
       "commerce.entitlements.check"
@@ -36138,17 +35841,9 @@
       "commerce.credit_gate.release",
       "commerce.credit_gate.reserve",
       "commerce.credit_ledger.adjustment",
-      "commerce.credit_ledger.append",
       "commerce.credit_ledger.consume",
-      "commerce.credit_ledger.expiry",
-      "commerce.credit_ledger.grant",
-      "commerce.credit_ledger.purchase",
-      "commerce.credit_ledger.refund",
-      "commerce.credit_ledger_query.balance_at",
       "commerce.credit_ledger_query.consume_entry_id",
-      "commerce.credit_ledger_query.last_checkpoint",
       "commerce.credit_ledger_query.school_holder_id",
-      "commerce.credit_ledger_query.tail_entry_count",
       "commerce.credit_reservations.release",
       "commerce.credit_reservations.reserve",
       "commerce.entitlements.check"
@@ -36184,17 +35879,9 @@
       "commerce.credit_gate.release",
       "commerce.credit_gate.reserve",
       "commerce.credit_ledger.adjustment",
-      "commerce.credit_ledger.append",
       "commerce.credit_ledger.consume",
-      "commerce.credit_ledger.expiry",
-      "commerce.credit_ledger.grant",
-      "commerce.credit_ledger.purchase",
-      "commerce.credit_ledger.refund",
-      "commerce.credit_ledger_query.balance_at",
       "commerce.credit_ledger_query.consume_entry_id",
-      "commerce.credit_ledger_query.last_checkpoint",
       "commerce.credit_ledger_query.school_holder_id",
-      "commerce.credit_ledger_query.tail_entry_count",
       "commerce.credit_reservations.release",
       "commerce.credit_reservations.reserve",
       "commerce.entitlements.check"
@@ -36212,17 +35899,9 @@
       "commerce.credit_gate.release",
       "commerce.credit_gate.reserve",
       "commerce.credit_ledger.adjustment",
-      "commerce.credit_ledger.append",
       "commerce.credit_ledger.consume",
-      "commerce.credit_ledger.expiry",
-      "commerce.credit_ledger.grant",
-      "commerce.credit_ledger.purchase",
-      "commerce.credit_ledger.refund",
-      "commerce.credit_ledger_query.balance_at",
       "commerce.credit_ledger_query.consume_entry_id",
-      "commerce.credit_ledger_query.last_checkpoint",
       "commerce.credit_ledger_query.school_holder_id",
-      "commerce.credit_ledger_query.tail_entry_count",
       "commerce.credit_reservations.release",
       "commerce.credit_reservations.reserve",
       "commerce.entitlements.check"
@@ -86476,17 +86155,9 @@
       "commerce.credit_gate.release",
       "commerce.credit_gate.reserve",
       "commerce.credit_ledger.adjustment",
-      "commerce.credit_ledger.append",
       "commerce.credit_ledger.consume",
-      "commerce.credit_ledger.expiry",
-      "commerce.credit_ledger.grant",
-      "commerce.credit_ledger.purchase",
-      "commerce.credit_ledger.refund",
-      "commerce.credit_ledger_query.balance_at",
       "commerce.credit_ledger_query.consume_entry_id",
-      "commerce.credit_ledger_query.last_checkpoint",
       "commerce.credit_ledger_query.school_holder_id",
-      "commerce.credit_ledger_query.tail_entry_count",
       "commerce.credit_reservations.release",
       "commerce.credit_reservations.reserve",
       "commerce.entitlements.check"
@@ -87760,17 +87431,9 @@
       "commerce.credit_gate.release",
       "commerce.credit_gate.reserve",
       "commerce.credit_ledger.adjustment",
-      "commerce.credit_ledger.append",
       "commerce.credit_ledger.consume",
-      "commerce.credit_ledger.expiry",
-      "commerce.credit_ledger.grant",
-      "commerce.credit_ledger.purchase",
-      "commerce.credit_ledger.refund",
-      "commerce.credit_ledger_query.balance_at",
       "commerce.credit_ledger_query.consume_entry_id",
-      "commerce.credit_ledger_query.last_checkpoint",
       "commerce.credit_ledger_query.school_holder_id",
-      "commerce.credit_ledger_query.tail_entry_count",
       "commerce.credit_reservations.release",
       "commerce.credit_reservations.reserve",
       "commerce.entitlements.check"
@@ -88147,17 +87810,9 @@
       "commerce.credit_gate.release",
       "commerce.credit_gate.reserve",
       "commerce.credit_ledger.adjustment",
-      "commerce.credit_ledger.append",
       "commerce.credit_ledger.consume",
-      "commerce.credit_ledger.expiry",
-      "commerce.credit_ledger.grant",
-      "commerce.credit_ledger.purchase",
-      "commerce.credit_ledger.refund",
-      "commerce.credit_ledger_query.balance_at",
       "commerce.credit_ledger_query.consume_entry_id",
-      "commerce.credit_ledger_query.last_checkpoint",
       "commerce.credit_ledger_query.school_holder_id",
-      "commerce.credit_ledger_query.tail_entry_count",
       "commerce.credit_reservations.release",
       "commerce.credit_reservations.reserve",
       "commerce.entitlements.check"
@@ -92176,17 +91831,9 @@
       "commerce.credit_gate.release",
       "commerce.credit_gate.reserve",
       "commerce.credit_ledger.adjustment",
-      "commerce.credit_ledger.append",
       "commerce.credit_ledger.consume",
-      "commerce.credit_ledger.expiry",
-      "commerce.credit_ledger.grant",
-      "commerce.credit_ledger.purchase",
-      "commerce.credit_ledger.refund",
-      "commerce.credit_ledger_query.balance_at",
       "commerce.credit_ledger_query.consume_entry_id",
-      "commerce.credit_ledger_query.last_checkpoint",
       "commerce.credit_ledger_query.school_holder_id",
-      "commerce.credit_ledger_query.tail_entry_count",
       "commerce.credit_reservations.release",
       "commerce.credit_reservations.reserve",
       "commerce.entitlements.check"
@@ -93164,32 +92811,38 @@
       "iteration": "C4.2"
      },
      "ai.commerce.credit_ledger.append": {
-      "contract": "commerce.credit_ledger.append",
-      "iteration": "C4.2"
+      "kind": "removed",
+      "iteration": "C4.2",
+      "reason": "Unused copied consumer method: no AI production callsite. Existing durable reserve/capture/release remains the paid execution mechanism; consumed legacy repair methods remain separate."
      },
      "ai.commerce.credit_ledger.consume": {
       "contract": "commerce.credit_ledger.consume",
       "iteration": "C4.2"
      },
      "ai.commerce.credit_ledger.expiry": {
-      "contract": "commerce.credit_ledger.expiry",
-      "iteration": "C4.2"
+      "kind": "removed",
+      "iteration": "C4.2",
+      "reason": "Unused copied consumer method: no AI production callsite. Existing durable reserve/capture/release remains the paid execution mechanism; consumed legacy repair methods remain separate."
      },
      "ai.commerce.credit_ledger.grant": {
-      "contract": "commerce.credit_ledger.grant",
-      "iteration": "C4.2"
+      "kind": "removed",
+      "iteration": "C4.2",
+      "reason": "Unused copied consumer method: no AI production callsite. Existing durable reserve/capture/release remains the paid execution mechanism; consumed legacy repair methods remain separate."
      },
      "ai.commerce.credit_ledger.purchase": {
-      "contract": "commerce.credit_ledger.purchase",
-      "iteration": "C4.2"
+      "kind": "removed",
+      "iteration": "C4.2",
+      "reason": "Unused copied consumer method: no AI production callsite. Existing durable reserve/capture/release remains the paid execution mechanism; consumed legacy repair methods remain separate."
      },
      "ai.commerce.credit_ledger.refund": {
-      "contract": "commerce.credit_ledger.refund",
-      "iteration": "C4.2"
+      "kind": "removed",
+      "iteration": "C4.2",
+      "reason": "Unused copied consumer method: no AI production callsite. Existing durable reserve/capture/release remains the paid execution mechanism; consumed legacy repair methods remain separate."
      },
      "ai.commerce.credit_ledger_query.balanceAt": {
-      "contract": "commerce.credit_ledger_query.balance_at",
-      "iteration": "C4.2"
+      "kind": "removed",
+      "iteration": "C4.2",
+      "reason": "Unused copied consumer method: no AI production callsite. Existing durable reserve/capture/release remains the paid execution mechanism; consumed legacy repair methods remain separate."
      },
      "ai.commerce.credit_ledger_query.chunkConsumeEntriesByReferenceType": {
       "kind": "blocked",
@@ -93201,9 +92854,9 @@
       "iteration": "C4.2"
      },
      "ai.commerce.credit_ledger_query.entriesAfterCheckpoint": {
-      "kind": "blocked",
+      "kind": "removed",
       "iteration": "C4.2",
-      "reason": "in-process callback/registration (non-wire type _untyped=True); wire shape (manifest/event/stream) decided in C4.1"
+      "reason": "Unused copied consumer method: no AI production callsite. Existing durable reserve/capture/release remains the paid execution mechanism; consumed legacy repair methods remain separate."
      },
      "ai.commerce.credit_ledger_query.entriesFor": {
       "kind": "blocked",
@@ -93211,16 +92864,18 @@
       "reason": "in-process callback/registration (non-wire type _untyped=True); wire shape (manifest/event/stream) decided in C4.1"
      },
      "ai.commerce.credit_ledger_query.lastCheckpoint": {
-      "contract": "commerce.credit_ledger_query.last_checkpoint",
-      "iteration": "C4.2"
+      "kind": "removed",
+      "iteration": "C4.2",
+      "reason": "Unused copied consumer method: no AI production callsite. Existing durable reserve/capture/release remains the paid execution mechanism; consumed legacy repair methods remain separate."
      },
      "ai.commerce.credit_ledger_query.schoolHolderId": {
       "contract": "commerce.credit_ledger_query.school_holder_id",
       "iteration": "C4.2"
      },
      "ai.commerce.credit_ledger_query.tailEntryCount": {
-      "contract": "commerce.credit_ledger_query.tail_entry_count",
-      "iteration": "C4.2"
+      "kind": "removed",
+      "iteration": "C4.2",
+      "reason": "Unused copied consumer method: no AI production callsite. Existing durable reserve/capture/release remains the paid execution mechanism; consumed legacy repair methods remain separate."
      },
      "ai.commerce.credit_reservations.release": {
       "contract": "commerce.credit_reservations.release",
@@ -99756,6 +99411,21 @@
    "path": "modules/ai/AiCore/tests/Feature/Invariants/Inv70Test.php",
    "actual_cases": 2,
    "note": "Existing Socratic guard positive across media enum and deliberate mode-bypass negative run natively. Source-call assertion follows existing OwnerAdmission DI expression. Does not prove asynchronous CloseSession execution/provider integration."
+  },
+  "commerce_unused_surface": {
+   "disposition": "removed",
+   "operations": [
+    "ai.commerce.credit_ledger.append",
+    "ai.commerce.credit_ledger.expiry",
+    "ai.commerce.credit_ledger.grant",
+    "ai.commerce.credit_ledger.purchase",
+    "ai.commerce.credit_ledger.refund",
+    "ai.commerce.credit_ledger_query.balanceAt",
+    "ai.commerce.credit_ledger_query.entriesAfterCheckpoint",
+    "ai.commerce.credit_ledger_query.lastCheckpoint",
+    "ai.commerce.credit_ledger_query.tailEntryCount"
+   ],
+   "note": "Nine unused copied methods retired after exact no-call audit of AI production source; two internal ports narrowed, owner schemas preserved. Consumed legacy reconciliation/old-task branches and read report remain separate obligations; no new remote money command."
   }
  }
 }
