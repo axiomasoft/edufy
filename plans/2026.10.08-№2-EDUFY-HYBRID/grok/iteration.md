@@ -75,3 +75,5 @@ Stale execution quarantine unit in verification: no timer failure or money/slot 
 Stale execution quarantine implementation c6192a1dda50333e02f6ae8963772c16e90efb74; mirror SHA verified.
 
 Native paying-context unit in verification: detector accepts opaque durable reservation and queries current school; no configured Commerce means retained unknown intent, not legacy fallback. Probe target5/5,AI311/311,0failed/errors/skipped,15deferred. Three duplicate AI-only cases from Commerce Inv78 relocated to this executed owner target. Pending28(ai15/root7/commerce5/school1). Gate g0819152543511 PASS:AI6/6,unit12,application/integration311/311,0failed/errors/skipped,15deferred; DB skipped. No full/closing.
+
+Native paying context implementation c22e66a6b3802e6dbcf0ceaeff5f6935903d0c62; mirror SHA verified.

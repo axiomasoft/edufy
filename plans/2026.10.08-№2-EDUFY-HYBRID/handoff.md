@@ -23,7 +23,7 @@ local finalization. Legacy без execution остаётся оператору.
 Gate g0812422517779 PASS:AI6/6,unit12,application/integration306/306,16deferred.
 Probe SweepStaleRuns6/6,1322assertions whole AI. Pending:C4.2=30(ai16/root7/commerce6/school1).
 
-Четвёртая единица: paying-context detector принимает opaque reservation, а запрос
+Четвёртая единица (`c22e66a6b3802e6dbcf0ceaeff5f6935903d0c62`): paying-context detector принимает opaque reservation, а запрос
 ограничен текущей школой. Нет legacy/unpriced fallback при отсутствующем Commerce.
 AI Inv46/48 probe5/5; duplicate Commerce Inv78 (только AI CHECK/detector) relocated.
 Gate g0819152543511 PASS:AI6/6,unit12,application/integration311/311,15deferred.

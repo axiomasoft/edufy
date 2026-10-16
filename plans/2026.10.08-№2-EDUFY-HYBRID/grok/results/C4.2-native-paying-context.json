@@ -24,5 +24,6 @@
   "pending_C4_2": 28,
   "closing_full_gate": "not_run",
   "failures": [],
-  "external_acceptance": "not_claimed"
+  "external_acceptance": "not_claimed",
+  "implementation": "c22e66a6b3802e6dbcf0ceaeff5f6935903d0c62"
 }
