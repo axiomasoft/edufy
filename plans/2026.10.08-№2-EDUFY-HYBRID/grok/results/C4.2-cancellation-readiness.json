@@ -25,5 +25,7 @@
     "Reader capability OFF stopped preflight; only verified owning flag enabled before tests.",
     "Nonexistent static tool path stopped preflight before gate; existing tools/tests/static-arch/run.php used after tool enumeration."
   ],
-  "disposition": "Reader readiness and writer terminal mutation share the existing local provider/legacy/capture fences; readiness confers no user object authority."
+  "disposition": "Reader readiness and writer terminal mutation share the existing local provider/legacy/capture fences; readiness confers no user object authority.",
+  "implementation": "c62835fcffc7b1d495d762161679c3caecb2e0aa",
+  "mirror_remote_verified": true
 }

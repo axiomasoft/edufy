@@ -302,3 +302,5 @@ Causes: 3 School/User models; 4 cross-service public/community/moderation/platfo
 Cancellation readiness: shared terminal guard, scoped63/63/493assertions; own reader flag activated after OFF preflight, no test under OFF. Preflight command used nonexistent tools/bin/static-arch and stopped before gate; corrected to existing tools/tests/static-arch/run.php after enumerating tools. Green suites were not repeated for this command-path failure.
 
 Cancellation readiness gate g0908132707413 PASS: AI6/6/unit12/application+integration323/323,13deferred,DB skipped.
+
+Cancellation readiness implementation c62835fcffc7b1d495d762161679c3caecb2e0aa; mirror SHA verified.

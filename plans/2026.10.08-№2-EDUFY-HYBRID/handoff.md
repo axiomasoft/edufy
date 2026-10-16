@@ -26,9 +26,7 @@ Pending:C4.2=**24: ai13 + root5 + commerce5 + school1**. Другие пункт
    не human read и не внешний provider. Новый протокол уже разрешён, не спрашивать
    повторно. Implementation ещё не начата. Изучить настоящие Notifications bindings,
    Identity/School facts и technical carrier intent/worker pattern до wiring.
-2. Readiness hint AgentTaskReader.isCancellable ещё читает только task status,
-   хотя terminal writer теперь удерживает running/uncertain provider outcomes.
-   Нужен отдельный bounded consistency fix с native checks; не менять object auth.
+2. Cancellation readiness исправлена c62835fc, gate g0908132707413 PASS: shared local terminal guard, scoped63/63; object auth не менялась.
 3. CloseSession остаётся sync: AgentRunner внутри FSM transaction и чтение output
    сразу после queued run. Async durable close/finalization ещё не исправлены.
 4. Остальные native migration batches и owning Commerce/School/root cases из units.
