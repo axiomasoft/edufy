@@ -1,0 +1,77 @@
+{
+  "id": "R01",
+  "group": "G01",
+  "mode": "Grouped independent review of implemented available scope; original group/program acceptance remains OPEN for recorded blockers.",
+  "base_sha": "eb4bf1261c996d86df484d61674655fdbb26ec5a",
+  "status": "prepared_for_independent_review_not_reviewed",
+  "review_process": {
+    "preparation": "Codex executor only confirms immutable nonempty range, source/evidence paths and known blockers; do not audit. Its V2 is preparation readiness, not certification of implementation/original criteria.",
+    "independent_reviewer": "claude-code/sonnet/high, read-only product, full group integration scope.",
+    "correction": "Separate executor on same Sonnet/high for confirmed Major/Blocker code findings; max one owning correction.",
+    "rounds_max": 2,
+    "code_verdict_and_original_acceptance": "Report separately. Review every unchanged original criterion as proved/partial/blocked; a favorable partial code verdict never closes an unmet original requirement."
+  },
+  "reports": [
+    "orch/results/F08c2.json",
+    "orch/results/F09.json",
+    "orch/results/F10.json",
+    "orch/results/F11.json",
+    "orch/results/F11--upload-recovery-closure.json",
+    "orch/results/F12-government.json",
+    "orch/results/F12-government--layer-and-io-boundary.json"
+  ],
+  "original_blockers": [
+    {
+      "ids": [
+        "F08c2",
+        "F08-rest",
+        "F12-government"
+      ],
+      "question": "Q01",
+      "condition": "No accepted trusted current reviewer + same canonical account ephemeral audience=files credential admission. Files prepare/staging/exact-set K2/distributed acceptance remains open."
+    },
+    {
+      "ids": [
+        "F09"
+      ],
+      "questions": [
+        "Q03",
+        "Q04"
+      ],
+      "condition": "Real School coverage partial/missing; no accepted HWM/event catch-up/source fence and sufficient roster proof. Parent durable source consistency and real pipeline acceptance remain open."
+    },
+    {
+      "ids": [
+        "F11"
+      ],
+      "question": "Q05",
+      "condition": "Files production scanner is PendingByDefaultScanner (pending/skipped), no actual clean provider acceptance. Real owner protocol tests name clean/source fixtures."
+    }
+  ],
+  "not_in_candidate": {
+    "ref": "orch/f09-source-consistency-wip-cnd-ac71a5",
+    "sha": "cdc839fef42ddd2ae22914d74de657e7cf304a0f",
+    "reason": "Rejected reconciliation prototype with unconditional publication barrier/original switch RED. Retained negative research evidence only; not merged into feature branch. Review actual candidate source, not this WIP as if current product."
+  },
+  "review_focus": [
+    "Daily lease/token fencing, independent pending custody, stable initial acknowledged roster versus source-coverage limits, immutable publication lineage/window disappearance and live accepted head.",
+    "Annual stable dated local jurisdiction membership, source unknown denial, immutable official row/checkpoint atomicity and exact-frame SELECT exemption.",
+    "F10 exact period/source provenance through consumer/model/dashboard/JSON/CSV and per-source completeness export denial.",
+    "F11 durable phases, caller+operation receipt namespace/legacy replay, returned file UUID bind-once, SHA/content/basis integrity, timeout/kill/stale outcomes, actual enqueue recovery and expired non-success.",
+    "Current Files canonical actor, pending attach versus ready download, exact callback purpose/file/hash and current grant/jurisdiction checks, both owners custody.",
+    "F12 observation lifetime/shared instance, current local policy version/value/override and subject/basis/request/case fences, pending prescreen stable operation ID, outside-SQL HTTP precondition.",
+    "New SQL objects/catalog and production compose/worker/scheduler wiring from all G01 commits, source/evidence closure and retained deferred tests.",
+    "Evaluate missing history/empty eligible export basis against the adopted completeness requirement; reproduce and cite the actual requirement before classifying a code defect."
+  ],
+  "check_cadence": "Diff/evidence first, specific reproduction only for an unsupported concrete risk. No automatic all-owner/broad/full matrix. Retain named fixture limits and exact hashes/runs; do not claim root gate/push/iteration closure.",
+  "candidate_product_sha": "28c676795f1993ed647616d552ed9e85d09dd2a6",
+  "review_range": "Recorded pre-group base through committed HEAD captured by native prepare; its Git range is authoritative.",
+  "checks_available": {
+    "government_latest": "l126c893772: 126/2475 integration +3/33 isolated, nine deferred, frozen4676 inputs",
+    "files": "l647146166c full19/159 before upload namespace follow-up; changed upload closure lf6308d6095 9/120 and Gov l6e2806ff8a 11/259, exact reuse closure in receipts",
+    "deptrac": "F12 layer correction current exit0; baseline unchanged",
+    "group_gate": "NOT RUN",
+    "original_iteration_full": "NOT RUN; original acceptance OPEN"
+  },
+  "questions_file": "orch/QUESTIONS.md"
+}
