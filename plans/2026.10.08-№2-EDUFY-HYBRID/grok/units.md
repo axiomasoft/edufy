@@ -250,3 +250,5 @@ Causes: 3 School/User models; 4 cross-service public/community/moderation/platfo
 64. A canonical deferred-only/skeleton companion module contributes zero executed files to probe, not a business PASS and not a failure of another module. Match service/suite/zero counts/expected exit before ignoring it; contradictory or missing execution facts must refuse. Tool static rules use the minimal runner expectation surface (explicit catch/assert for exceptions). Read saved run markers before replaying a log.
 
 65. Owner-local invariant test scans name their nonempty fixture contexts and include populated positive plus injected negative facts. They must not depend on a foreign global lifecycle traversal, and a scoped test does not establish Platform-wide discovery/delivery. Preserve the separate blocked cross-service disposition.
+
+66. Execution record counts come from saved JSON/log facts, including preflight method counts; do not retype them from memory. When correcting an accounting typo, preserve the actual test/gate evidence and use a documentation gate without repeating unchanged service suites.

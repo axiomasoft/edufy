@@ -6,7 +6,7 @@ ledger: Inv70 moved only by probe --apply actual2passed. Pending38=ai23/root8/co
 
 Socratic invariant2 promoted: all media modes and deliberate bypass detection retained under current DI call syntax. Pending38 remain.
 
-local: capabilities path ai SocraticOutputGuard::guard --json and strict preflight exit0:5methods,0capabilities,0tables. php tools/bin/probe C4.2 ai --only=Invariants/Inv70Test.php --apply:exit0,247passed/996assertions/0skipped/23deferred; native guard2cases green.
+local: capabilities path ai SocraticOutputGuard::guard --json and strict preflight exit0:3methods,0capabilities,0tables. php tools/bin/probe C4.2 ai --only=Invariants/Inv70Test.php --apply:exit0,247passed/996assertions/0skipped/23deferred; native guard2cases green.
 checks:
 - `tools/vendor/bin/pint modules/ai/AiCore/tests/Feature/Invariants/Inv70Test.php`: exit0, 0.12s.
 - `php tools/bin/contracts check`: exit0, 0.19s.

@@ -188,3 +188,5 @@ supported), restart dockerd, hello-world, rebuild edufy/base + edufy/tools:local
 - C4.2 U7b interactive invariant contexts: daea125b, gate g0508181805102 PASS; Give local test predicates explicit fixture school IDs rather than using a remote global registry. Required nonempty list and other-school controls prevent silent empty traversal; no new Platform double or production traversal implementation.
 
 - C4.2 U7b Socratic invariant: dbe46a81, gate g0511121821034 PASS; Update only the obsolete source-call spelling to current dependency resolution; preserve positive guard behavior and original injected conditional-bypass negative. Existing durable lifecycle and provider coverage are not replaced by this source audit.
+
+- C4.2 U7b Socratic accounting: corrected preflight methods 5 → actual3 from saved JSON; test247/assertions996 and gate g0511121821034 unchanged. Use structured fact extraction (rule66), docs gate only.
