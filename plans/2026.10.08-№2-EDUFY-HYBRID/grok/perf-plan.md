@@ -206,3 +206,5 @@ supported), restart dockerd, hello-world, rebuild edufy/base + edufy/tools:local
 - C4.2 U7b native lifecycle declarations: cf786bfa, gate g0555562008286 PASS; Read real per-service declarations directly, preserving existing five model checks and adding primary/session/VLM coverage. Remove unnecessary agent/partition seeding and foreign Platform business autoload; do not replace blocked traversal with a test implementation.
 
 - C4.2 U7b crisis local truth: c2071d21, gate g0612162061478 PASS; Separate truthful local persistence from actual delivery. Reuse committed-run test isolation and existing Identity owner fact world; inspect technical carrier fields before queries. No business logic or fake notification driver added to packages.
+
+- C4.2 U7b shared carrier origin: aec8bf38, gate g0653452195308 PASS; Fix the shared technical origin once; preserve existing ABI and tenant SQL guard, cover all three production carrier writers and every affected service serially. No domain behavior in packages and no fake business delivery PASS.
