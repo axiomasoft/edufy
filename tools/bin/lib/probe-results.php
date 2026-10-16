@@ -20,7 +20,24 @@ function runnerFiles(string $root, string $service, string $output): array
             throw new RuntimeException('probe: missing runner summary '.$relative);
         }
         $summary = json_decode((string) file_get_contents($path), true, flags: JSON_THROW_ON_ERROR);
-        if (($summary['kind'] ?? null) !== 'module' || ($summary['suite'] ?? null) !== 'integration' || ! is_array($summary['files'] ?? null)) {
+        if (($summary['kind'] ?? null) !== 'module' || ($summary['service'] ?? null) !== $service || ($summary['suite'] ?? null) !== 'integration') {
+            throw new RuntimeException('probe: invalid runner summary '.$relative);
+        }
+        // A deferred/skeleton companion module contributes no runner facts. It must never invalidate
+        // another module's actual execution or supply a moved row of its own.
+        $status = $summary['status'] ?? null;
+        $emptyExit = match ($status) {
+            'no-tests' => 3,
+            'skeleton' => 0,
+            default => null,
+        };
+        if ($emptyExit !== null && ($summary['exit'] ?? null) === $emptyExit && ($summary['tests'] ?? null) === 0
+            && ($summary['files'] ?? []) === []
+            && ($summary['passed'] ?? 0) === 0 && ($summary['failed'] ?? 0) === 0
+            && ($summary['errors'] ?? 0) === 0 && ($summary['skipped'] ?? 0) === 0) {
+            continue;
+        }
+        if (! is_array($summary['files'] ?? null) || $emptyExit !== null) {
             throw new RuntimeException('probe: invalid runner summary '.$relative);
         }
         foreach ($summary['files'] as $file => $counts) {
