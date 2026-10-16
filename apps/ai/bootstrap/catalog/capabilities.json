@@ -108,9 +108,9 @@
       "reason": "C4.2-X3-ai: exercised by AiCore owner tests with InteractiveWorld/CommerceEntitlements doubles"
     },
     "ai.application.interactive.media.degrademode.forNetwork": {
-      "available": false,
+      "available": true,
       "owner": "ai",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C4.2 U7b native adjacent media degradation; AI-owned sessions and normal state machine audit"
     },
     "ai.application.interactive.media.resolvestartmode.requestedVariant": {
       "available": true,
@@ -118,9 +118,9 @@
       "reason": "C4.2-X3-ai: exercised by AiCore owner tests with InteractiveWorld/CommerceEntitlements doubles"
     },
     "ai.application.interactive.media.upgrademode.restore": {
-      "available": false,
+      "available": true,
       "owner": "ai",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C4.2 U7b native adjacent media restoration; current consent and owner-selected library facts"
     },
     "ai.application.interactive.readcrisisevent.readReviewQueue": {
       "available": true,

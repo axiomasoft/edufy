@@ -99726,6 +99726,13 @@
    "test": "modules/content/ContentStudio/tests/Feature/Library/LibrarySegmentSelectionTest.php",
    "actual_cases": 1,
    "note": "Existing native Content query preserves deterministic module-sequence selection on owning records. No publication/wire/provider claim; AI producer assertion relocation follows independently."
+  },
+  "U7b_media_ladder": {
+   "disposition": "local",
+   "path": "modules/ai/AiCore/tests/Feature/Interactive/MediaLadderTest.php",
+   "actual_cases": 9,
+   "producer_test": "modules/content/ContentStudio/tests/Feature/Library/LibrarySegmentSelectionTest.php",
+   "note": "Nine consumer media-control cases use typed owner-selected facts and local audit. Former deterministic-ordering case executes natively on Content (c3d97903); no publication/provider claim."
   }
  }
 }

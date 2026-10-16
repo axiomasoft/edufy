@@ -9,12 +9,10 @@ use AiCore\Application\Interactive\StartSession;
 use AiCore\Application\Maintenance\EnsureTaskPartitions;
 use AiCore\Application\Ports\Platform\SettingsPort;
 use AiCore\Contracts\AvatarAdapterCatalog;
+use AiCore\Contracts\LibrarySegment;
 use AiCore\Contracts\LibrarySegmentPort;
 use AiCore\Contracts\TopicRef;
 use AiCore\Database\Seeders\AiAgentsSeeder;
-use AiCore\Domain\Enums\AgentCode;
-use AiCore\Domain\Models\AiAgent;
-use AiCore\Domain\Models\AiTask;
 use AiCore\Domain\Sessions\Enums\AiSessionStatus;
 use AiCore\Domain\Sessions\Enums\RealtimeMediaMode;
 use AiCore\Domain\Sessions\Exceptions\AvatarModeUnavailable;
@@ -22,22 +20,15 @@ use AiCore\Domain\Sessions\Models\AiSession;
 use AiCore\Domain\Sessions\StateMachines\MediaModeMachine;
 use AiCore\Tests\Support\AiPolicy;
 use AiCore\Tests\Support\InteractiveWorld;
+use AiCore\Tests\Support\LocalAuditRow;
 use AiCore\Tests\Support\SchoolRef;
 use AiCore\Tests\Support\UserRef;
-use ContentStudio\Domain\Content\Enums\AgeRating;
-use ContentStudio\Domain\Content\Enums\ContentModuleStatus;
-use ContentStudio\Domain\Content\Enums\VidAssetType;
-use ContentStudio\Domain\Content\Models\CntCourse;
-use ContentStudio\Domain\Content\Models\CntModule;
-use ContentStudio\Domain\Content\Models\VidAsset;
-use ContentStudio\Domain\Content\Models\VidGenerationJob;
-use ContentStudio\Domain\Knowledge\Models\KbEntry;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Str;
 use LogicException;
-use Platform\Domain\Models\AuditLog;
 
 uses(RefreshDatabase::class);
 
@@ -77,36 +68,19 @@ function mediaLadderStart(array $fixture): string
     ));
 }
 
-function mediaLadderPublishClip(TopicRef $topic, UserRef $author, int $sequence = 1): VidAsset
+/** Input supplied by the Content owner; deterministic selection is tested in ContentStudio's LibrarySegmentSelectionTest. */
+function mediaLadderSelectedClip(TopicRef $topic): LibrarySegment
 {
-    return app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($topic, $author, $sequence): VidAsset {
-        $entry = KbEntry::factory()->create(['topic_id' => $topic->id, 'created_by' => $author->id]);
-        $course = CntCourse::factory()->create(['kb_entry_id' => $entry->id]);
-        $module = CntModule::factory()->create([
-            'course_id' => $course->id,
-            'sequence' => $sequence,
-            'status' => ContentModuleStatus::Published->value,
-            'age_rating' => AgeRating::cases()[0]->value,
-            'age_rating_basis' => 'library segment fixture',
-            'production_manifest' => ['schema_version' => 1],
-        ]);
+    $segment = new LibrarySegment(
+        assetId: (string) Str::uuid7(),
+        moduleId: (string) Str::uuid7(),
+        topicId: $topic->id,
+        storageRef: 'content-owner/selected-clip',
+        durationSeconds: 60,
+    );
+    InteractiveWorld::world()->segment($segment);
 
-        $agent = AiAgent::query()->where('code', AgentCode::Tutor->value)->firstOrFail();
-        $task = AiTask::factory()->create([
-            'agent_id' => $agent->id,
-            'agent_code' => $agent->code,
-        ]);
-        $job = VidGenerationJob::factory()->create([
-            'module_id' => $module->id,
-            'ai_task_id' => $task->id,
-        ]);
-
-        return VidAsset::factory()->create([
-            'module_id' => $module->id,
-            'generation_job_id' => $job->id,
-            'asset_type' => VidAssetType::VideoClip->value,
-        ]);
-    });
+    return $segment;
 }
 
 /** @param array{school: SchoolRef, student: UserRef, actor: UserRef, topic: TopicRef} $fixture */
@@ -154,7 +128,7 @@ describe('media ladder', function (): void {
     it('fires the six adjacent edges and rejects jumps that are not in the topology', function (): void {
         mediaLadderAllowAvatar();
         $fixture = mediaLadderFixture();
-        mediaLadderPublishClip($fixture['topic'], $fixture['actor']);
+        mediaLadderSelectedClip($fixture['topic']);
         mediaLadderPreferHybrid($fixture);
         $sessionId = mediaLadderStart($fixture);
 
@@ -197,7 +171,7 @@ describe('media ladder', function (): void {
 
     it('drops the visual layer on network loss and keeps the session audible', function (): void {
         $fixture = mediaLadderFixture();
-        mediaLadderPublishClip($fixture['topic'], $fixture['actor']);
+        mediaLadderSelectedClip($fixture['topic']);
         $sessionId = mediaLadderStart($fixture);
 
         app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), function () use ($fixture, $sessionId): void {
@@ -205,7 +179,7 @@ describe('media ladder', function (): void {
 
             $path = app(DegradeMode::class)->forNetwork(sessionId: $sessionId, actorId: $fixture['actor']->id);
             $session = AiSession::query()->findOrFail($sessionId);
-            $actions = AuditLog::query()->where('object_id', $sessionId)->orderBy('id')->pluck('action')->all();
+            $actions = LocalAuditRow::query()->where('object_id', $sessionId)->orderBy('id')->pluck('action')->all();
 
             expect($path)->toBe(['library_assist', 'audio_only'])
                 ->and($session->realtime_media_mode)->toBe(RealtimeMediaMode::AudioOnly)
@@ -217,13 +191,13 @@ describe('media ladder', function (): void {
     it('walks adjacent visual steps when an avatar adapter is available', function (): void {
         mediaLadderAllowAvatar();
         $fixture = mediaLadderFixture();
-        mediaLadderPublishClip($fixture['topic'], $fixture['actor']);
+        mediaLadderSelectedClip($fixture['topic']);
         mediaLadderPreferHybrid($fixture);
         $sessionId = mediaLadderStart($fixture);
 
         app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), function () use ($fixture, $sessionId): void {
             $path = app(DegradeMode::class)->forNetwork(sessionId: $sessionId, actorId: $fixture['actor']->id);
-            $actions = AuditLog::query()
+            $actions = LocalAuditRow::query()
                 ->where('object_id', $sessionId)
                 ->orderBy('id')
                 ->pluck('action')
@@ -244,7 +218,7 @@ describe('media ladder', function (): void {
         $started = app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), fn (): ?RealtimeMediaMode => AiSession::query()->findOrFail($sessionId)->realtime_media_mode);
         expect($started)->toBe(RealtimeMediaMode::AudioOnly);
 
-        mediaLadderPublishClip($fixture['topic'], $fixture['actor']);
+        mediaLadderSelectedClip($fixture['topic']);
 
         $mode = app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), fn (): RealtimeMediaMode => app(UpgradeMode::class)->restore(sessionId: $sessionId, actorId: $fixture['actor']->id));
 
@@ -254,7 +228,7 @@ describe('media ladder', function (): void {
     it('caps a session without biometric consent at library_assist', function (): void {
         mediaLadderAllowAvatar();
         $fixture = mediaLadderFixture();
-        mediaLadderPublishClip($fixture['topic'], $fixture['actor']);
+        mediaLadderSelectedClip($fixture['topic']);
 
         app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), function () use ($fixture): void {
             app(SettingsPort::class)->put(
@@ -274,7 +248,7 @@ describe('media ladder', function (): void {
 
     it('refuses avatar_stream when no avatar adapter is registered', function (): void {
         $fixture = mediaLadderFixture();
-        mediaLadderPublishClip($fixture['topic'], $fixture['actor']);
+        mediaLadderSelectedClip($fixture['topic']);
         app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($fixture): void {
             InteractiveWorld::world()->consent(actorId: $fixture['actor']->id, studentId: $fixture['student']->id, schoolId: null, type: 'ai_video_biometric', granted: true);
         });
@@ -292,7 +266,7 @@ describe('media ladder', function (): void {
     it('degrades to audio_only when the topic has no published clip and ignores other topics', function (): void {
         $fixture = mediaLadderFixture();
         $other = InteractiveWorld::world()->topic();
-        $foreign = mediaLadderPublishClip($other, $fixture['actor']);
+        $foreign = mediaLadderSelectedClip($other);
 
         $sessionId = mediaLadderStart($fixture);
         $segment = app(LibrarySegmentPort::class)->resolveForTopic(topicId: $fixture['topic']->id);
@@ -300,19 +274,10 @@ describe('media ladder', function (): void {
 
         expect($mode)->toBe(RealtimeMediaMode::AudioOnly)
             ->and($segment)->toBeNull()
-            ->and(app(LibrarySegmentPort::class)->resolveForTopic(topicId: $other->id)?->assetId)->toBe($foreign->id);
+            ->and(app(LibrarySegmentPort::class)->resolveForTopic(topicId: $other->id)?->assetId)->toBe($foreign->assetId);
     });
 
-    it('picks the published clip deterministically by module sequence', function (): void {
-        $fixture = mediaLadderFixture();
-        $later = mediaLadderPublishClip($fixture['topic'], $fixture['actor'], sequence: 2);
-        $first = mediaLadderPublishClip($fixture['topic'], $fixture['actor'], sequence: 1);
-
-        $segment = app(LibrarySegmentPort::class)->resolveForTopic(topicId: $fixture['topic']->id);
-
-        expect($segment?->assetId)->toBe($first->id)
-            ->and($segment?->assetId)->not->toBe($later->id);
-    });
+    // Producer ordering moved to ContentStudio/tests/Feature/Library/LibrarySegmentSelectionTest.php (actual owner case).
 
     it('resolves the consent ceiling before the requested variant', function (): void {
         $fixture = mediaLadderFixture();
