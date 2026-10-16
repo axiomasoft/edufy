@@ -206,7 +206,21 @@
       "head_sha": null,
       "report": null,
       "base_sha": "d47f887ec72c40df09e17e83ab8a8d7881d0c6b4",
-      "execution_directory": "/tmp/edufy-orch-execution"
+      "execution_directory": "/tmp/edufy-orch-execution",
+      "pending_integration_probes": [
+        {
+          "scope": "Files upload idempotency namespace",
+          "status": "not_yet_reproduced",
+          "evidence": "In-progress CreateUpload uses operationId as upload primary key. Inspect final implementation and reproduce same operation UUID from different authenticated caller services; compare accepted caller+operation idempotency semantics.",
+          "policy": "Coordinator probe on unfinished code; no confirmed finding or owner question."
+        },
+        {
+          "scope": "byte commit to scan dispatch recovery",
+          "status": "not_yet_reproduced",
+          "evidence": "Inspect final AcceptBytes/scan scheduling: kill after File commit before enqueue, then retry accepted bytes. A pending version must retain/recover a scan intent without replaying another upload. Check actual existing owner recovery before concluding a gap.",
+          "policy": "Coordinator probe on unfinished code; scanner fixtures do not certify production provider availability."
+        }
+      ]
     },
     "F12-government": {
       "status": "pending",
