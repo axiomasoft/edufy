@@ -84,7 +84,7 @@
         "deferred": 12
       }
     ],
-    "db": "44/44 passed, selected AI schema + generic controls; not every owner schema"
+    "db": "70/70 passed; ownership manifest change selected every owner schema plus generic controls"
   },
   "tests": {
     "source": "storage/hybrid/local/le8e1ddf898/AiCore.json",

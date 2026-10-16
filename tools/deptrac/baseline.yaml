@@ -82,7 +82,6 @@ deptrac:
       - AiCore\Infrastructure\Composition\OwnerAdmission
     AiCore\Application\Run\AiTaskRunWriter:
       - AiCore\Infrastructure\Composition\OwnerAdmission
-      - AiCore\Infrastructure\Lifecycle\ConsentRevocationHandler
       - AiCore\Infrastructure\Persistence\AiTaskWriteGuard
     AiCore\Application\Run\CancelAgentRun:
       - AiCore\Infrastructure\Composition\OwnerAdmission

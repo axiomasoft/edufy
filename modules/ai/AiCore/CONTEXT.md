@@ -270,3 +270,16 @@ rollback; K1 validates the added actor reference without foreign FK. Worker
 admission/finalization are separate unfinished work, and pending historical
 session tests remain pending. This local binding does not supply the deferred
 cross-owner user/deferred principal protocol or outer actor authentication.
+
+
+## Personal task settlement authorization (C4.2)
+
+For personal lesson-summary/recommendation output, settlement reads current
+consent/erasure before taking its local execution/task/intent locks. The payload
+writer participates only in that exact active student/school operation; an
+unprepared caller transaction refuses before owner IO. All settlement state is
+rechecked under lock. Capture confirmation stays durable even when current
+consent blocks local output; bounded local retries retain custody without
+release or recapture. Backoff/operator rows do not request a fresh write grant.
+The facts are current observations, not an atomic cross-service revocation
+promise or Platform lifecycle acceptance. Native tests use explicit owner doubles.

@@ -6,6 +6,7 @@ namespace AiCore\Application\Run;
 
 use AiCore\Application\Ports\Commerce\CommerceReservations;
 use AiCore\Application\Ports\Commerce\ReservationAnswer;
+use AiCore\Contracts\PersonalArtifactWriter;
 use AiCore\Domain\Enums\AiTaskStatus;
 use AiCore\Domain\Models\AiRunExecution;
 use AiCore\Domain\Models\AiRunIntent;
@@ -38,7 +39,7 @@ final readonly class SettleRunExecution
 
     private function attempt(string $schoolId, string $executionId, string $action): void
     {
-        [$intent, $send] = DB::transaction(function () use ($schoolId, $executionId, $action): array {
+        [$intent, $send] = $this->localTransaction($schoolId, $executionId, $action, function () use ($schoolId, $executionId, $action): array {
             [$execution, $task, $intent] = $this->locked($schoolId, $executionId);
             if ($intent === null) {
                 bccomp($task->credits_cost, '0', 4) <= 0 || throw new LogicException('Paid execution has no intent.');
@@ -104,6 +105,26 @@ final readonly class SettleRunExecution
         });
         // Capture confirmation is durable even if local finalization crashes. A replay only redoes local work.
         $this->attempt($schoolId, $executionId, $action);
+    }
+
+    /** Observe current facts before local finalization locks; the locked path still rechecks all settlement state. */
+    private function localTransaction(string $schoolId, string $executionId, string $action, callable $operation): array
+    {
+        $transaction = static fn (): array => DB::transaction($operation);
+        if ($action === 'capture') {
+            $execution = AiRunExecution::query()->where('ai_run_executions.school_id', $schoolId)->whereKey($executionId)->firstOrFail();
+            $task = AiTask::query()->where('ai_tasks.school_id', $schoolId)->whereKey($execution->task_id)->firstOrFail();
+            $intent = AiRunIntent::query()->where('ai_run_intents.school_id', $schoolId)->where('task_id', $task->id)->first();
+            if ($execution->state === AiRunExecution::READY && $task->status === AiTaskStatus::Running
+                && $task->student_id !== null && in_array($task->agent_code, ['lesson_summary', 'recommendations'], true)
+                && ($intent === null || $intent->settlement_outcome === 'confirmed')
+                && $intent?->reason !== 'operator_needed'
+                && ! ($intent?->reconcile_error === 'local_finalization_failed' && $intent->reconcile_after?->isFuture())) {
+                return app(PersonalArtifactWriter::class)->write($task->student_id, $task->school_id, $transaction);
+            }
+        }
+
+        return $transaction();
     }
 
     private function recordLocalFailure(string $schoolId, string $executionId): void

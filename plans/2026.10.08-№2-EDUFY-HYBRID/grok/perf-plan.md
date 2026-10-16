@@ -296,3 +296,5 @@ Checkpoint doctor disk24.4GiB; no cleanup/prune during live checks. Skill catalo
 - 2026-10-16 C4.2 profile-authorization-before-lock: RED1/1 exposed foreign owner IO at transactionLevel1. Final scoped29/29/161assertions in5.74s; committed fixtures support real rollback and current reads outside transactions. Stale baseline entries caught before gate; corrected without rerunning unchanged suites. No source edits during gate.
 
 - 2026-10-16 C4.2 durable-session-close-intent: Scoped7/7/70assertions in1.24s; source frozen during gate. AI387/387,unit12; db44/44. No duplicate green suites for docs.
+
+- 2026-10-16 C4.2 personal-settlement-before-lock: RED1failed then whole RunIntent70/70/511 in13.78s; gate AI389/389,unit12,negative harnessPASS,Deptrac0; DB skipped no schema change. Source frozen during gate.

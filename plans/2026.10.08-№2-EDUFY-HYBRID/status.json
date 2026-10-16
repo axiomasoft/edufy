@@ -568,8 +568,8 @@
   },
   "last_completed_unit": {
     "item": "C4.2",
-    "unit": "durable-session-close-intent",
-    "gate": "g1244253981058",
+    "unit": "personal-settlement-before-lock",
+    "gate": "g1251314015395",
     "gate_exit": 0,
     "pending": {
       "total": 21,
@@ -578,7 +578,7 @@
       "school": 1,
       "root": 3
     },
-    "result": "grok/results/C4.2-durable-session-close-intent.json",
-    "next": "Repair task result consent/erasure reads under settlement locks, then durable session worker admission/finalize-once. Continue21pending and C4.3/C5.2/C6.1/C6.2; no D/self-acceptance."
+    "result": "grok/results/C4.2-personal-settlement-before-lock.json",
+    "next": "Implement native durable session worker admission and once-only finalization, preserve original lifecycle/billing assertions with real worker steps; continue pending21 and C4.3/C5.2/C6.1/C6.2. No D/self-acceptance."
   }
 }

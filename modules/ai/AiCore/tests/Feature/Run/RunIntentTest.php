@@ -5,6 +5,8 @@ declare(strict_types=1);
 use AiCore\Application\Ports\Commerce\CommerceReservations;
 use AiCore\Application\Ports\Commerce\EntitlementPort;
 use AiCore\Application\Ports\Commerce\ReservationAnswer;
+use AiCore\Application\Ports\Identity\ConsentService;
+use AiCore\Application\Ports\Platform\ErasureReviewSource;
 use AiCore\Application\Run\AiTaskRunWriter;
 use AiCore\Application\Run\CancelAgentRun;
 use AiCore\Application\Run\ExecuteRunExecution;
@@ -1243,5 +1245,86 @@ it('does not let an unkeyed caller adopt an active task with a durable operation
         expect(fn () => app(AgentRunner::class)->run(new AgentRunRequest('lesson_summary', $school->id, ['prompt' => 'adopted'],
             subjectType: 'lsn_lessons', subjectId: $subject)))->toThrow(ValidationException::class)
             ->and($commerce->calls)->toBe([$operation])->and(AiTask::query()->count())->toBe(1);
+    });
+});
+
+it('checks personal settlement owner facts before local SQL locks', function (): void {
+    $reservation = (string) Str::uuid7();
+    $commerce = runIntentStart(ReservationAnswer::reserved($reservation, now()->addMinutes(15)->toIso8601String()));
+    $commerce->settlementAnswers = [ReservationAnswer::settled('captured', $reservation)];
+    $school = aiLifecycleSchool();
+    $student = UserRef::create()->id;
+    $actor = UserRef::create()->id;
+    $world = InteractiveWorld::bind();
+    $world->consent($actor, $student, $school->id, 'personal_data');
+    $transactions = [];
+    $consents = Mockery::mock(ConsentService::class);
+    $consents->shouldReceive('current')->andReturnUsing(function (...$arguments) use ($world, &$transactions) {
+        $transactions[] = DB::transactionLevel();
+        expect(DB::transactionLevel())->toBe(0);
+
+        return $world->current(...$arguments);
+    });
+    $consents->shouldReceive('isGranted')->andReturnUsing(function (...$arguments) use ($world, &$transactions): bool {
+        $transactions[] = DB::transactionLevel();
+        expect(DB::transactionLevel())->toBe(0);
+
+        return $world->isGranted(...$arguments);
+    });
+    app()->instance(ConsentService::class, $consents);
+    $erasure = Mockery::mock(ErasureReviewSource::class);
+    $erasure->shouldReceive('requests')->andReturnUsing(function () use (&$transactions): array {
+        $transactions[] = DB::transactionLevel();
+        expect(DB::transactionLevel())->toBe(0);
+
+        return [];
+    });
+    app()->instance(ErasureReviewSource::class, $erasure);
+    runIntentIn($school->id, function () use ($school, $student, $actor, $commerce, &$transactions): void {
+        $handle = app(AgentRunner::class)->run(new AgentRunRequest('lesson_summary', $school->id, ['prompt' => 'personal result'],
+            studentId: $student, initiatedBy: $actor));
+        $execution = AiRunExecution::query()->where('ai_run_executions.school_id', $school->id)->sole();
+        app(ExecuteRunExecution::class)->execute($school->id, $execution->id);
+        expect(AiRunExecution::query()->where('ai_run_executions.school_id', $school->id)->whereKey($execution->id)->sole()->state)->toBe(AiRunExecution::PUBLISHED)
+            ->and(app(AgentTaskReader::class)->output($handle->taskId))->toBeArray()
+            ->and(array_unique($transactions))->toBe([0])->and($commerce->settlements)->toHaveCount(1);
+    });
+});
+
+it('retains confirmed personal capture through revoked local finalization and recovers without a second capture', function (): void {
+    $reservation = (string) Str::uuid7();
+    $commerce = runIntentStart(ReservationAnswer::reserved($reservation, now()->addMinutes(15)->toIso8601String()));
+    $commerce->settlementAnswers = [ReservationAnswer::settled('captured', $reservation)];
+    $school = aiLifecycleSchool();
+    $student = UserRef::create()->id;
+    $actor = UserRef::create()->id;
+    $world = InteractiveWorld::bind();
+    ErasureRequests::bind();
+    $world->consent($actor, $student, $school->id, 'personal_data');
+    $llm = Mockery::mock(LlmPort::class);
+    $llm->shouldReceive('complete')->once()->andReturnUsing(function () use ($world, $actor, $student, $school): LlmResult {
+        expect(DB::transactionLevel())->toBe(0);
+        $world->consent($actor, $student, $school->id, 'ai_behavior_analysis', false);
+
+        return new LlmResult('{"preview":"private"}', 'test-model', 1, 1, 1);
+    });
+    app()->instance(LlmPort::class, $llm);
+    runIntentIn($school->id, function () use ($school, $student, $actor, $world, $commerce): void {
+        $handle = app(AgentRunner::class)->run(new AgentRunRequest('lesson_summary', $school->id, ['prompt' => 'revoke during execution'],
+            studentId: $student, initiatedBy: $actor));
+        $execution = AiRunExecution::query()->where('ai_run_executions.school_id', $school->id)->sole();
+        expect(fn () => app(ExecuteRunExecution::class)->execute($school->id, $execution->id))->toThrow(ValidationException::class);
+        $intent = AiRunIntent::query()->where('ai_run_intents.school_id', $school->id)->sole();
+        expect($intent->state)->toBe('captured')->and($intent->settlement_outcome)->toBe('confirmed')
+            ->and($intent->reconcile_error)->toBe('local_finalization_failed')->and($intent->reconcile_attempts)->toBe(1)
+            ->and(AiTask::query()->findOrFail($handle->taskId)->status)->toBe(AiTaskStatus::Running)
+            ->and(DB::table('ai_task_payloads')->where('ai_task_id', $handle->taskId)->value('output'))->toBeNull()
+            ->and($commerce->settlements)->toHaveCount(1);
+        $world->consent($actor, $student, $school->id, 'ai_behavior_analysis', true);
+        $this->travel(61)->seconds();
+        app(ReconcileRunPayments::class)->execute($school->id);
+        expect(app(AgentTaskReader::class)->output($handle->taskId))->toBe(['preview' => 'private'])
+            ->and(AiTask::query()->findOrFail($handle->taskId)->status)->toBe(AiTaskStatus::Completed)
+            ->and($commerce->settlements)->toHaveCount(1)->and($commerce->statuses)->toBe([]);
     });
 });

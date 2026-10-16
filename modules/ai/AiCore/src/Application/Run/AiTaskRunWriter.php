@@ -4,14 +4,13 @@ declare(strict_types=1);
 
 namespace AiCore\Application\Run;
 
-use AiCore\Application\Profile\SerializePersonalArtifacts;
+use AiCore\Contracts\PersonalArtifactWriter;
 use AiCore\Domain\Enums\AiTaskStatus;
 use AiCore\Domain\Events\AiTaskAwaitingConfirmation;
 use AiCore\Domain\Events\AiTaskCompleted;
 use AiCore\Domain\Events\AiTaskFailed;
 use AiCore\Domain\Models\AiTask;
 use AiCore\Infrastructure\Composition\OwnerAdmission;
-use AiCore\Infrastructure\Lifecycle\ConsentRevocationHandler;
 use AiCore\Infrastructure\Persistence\AiTaskWriteGuard;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -94,21 +93,22 @@ final readonly class AiTaskRunWriter
         OwnerAdmission::resolve($this->writes, AiTaskWriteGuard::class)->assertAllowed(insert: false, operation: 'payload');
         $task = AiTask::query()->findOrFail($taskId);
         app(RunPaymentGuard::class)->assertCaptured($task);
+        $write = function () use ($taskId, $output): void {
+            $updated = DB::table('ai_task_payloads')
+                ->where('ai_task_id', $taskId)
+                ->orderByDesc('created_at')
+                ->limit(1)
+                ->update(['output' => json_encode($output, JSON_THROW_ON_ERROR)]);
+            if ($updated !== 1) {
+                throw new LogicException('Ai task payload row is required before writing output.');
+            }
+        };
         if ($task->student_id !== null && in_array($task->agent_code, ['lesson_summary', 'recommendations'], true)) {
-            // Serialize AI mutations locally and recheck current owner consent; no cross-owner lock is held.
-            app(SerializePersonalArtifacts::class)->synchronized(studentId: $task->student_id, operation: function () use ($task): void {
-                app(ConsentRevocationHandler::class)->assertProfileUpdatesAllowed(
-                    studentId: $task->student_id, schoolId: $task->school_id);
-            });
-        }
-        $updated = DB::table('ai_task_payloads')
-            ->where('ai_task_id', $taskId)
-            ->orderByDesc('created_at')
-            ->limit(1)
-            ->update(['output' => json_encode($output, JSON_THROW_ON_ERROR)]);
-
-        if ($updated !== 1) {
-            throw new LogicException('Ai task payload row is required before writing output.');
+            // Settlement establishes the current exact-subject operation before
+            // taking SQL locks. An unprepared caller transaction refuses before IO.
+            app(PersonalArtifactWriter::class)->write($task->student_id, $task->school_id, $write);
+        } else {
+            $write();
         }
     }
 

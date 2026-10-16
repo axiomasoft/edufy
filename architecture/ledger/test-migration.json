@@ -16327,10 +16327,10 @@
         "kind": "test",
         "service": "ai",
         "status": "moved",
-        "note": "C4.2 U7a: 11 persistence-boundary cases (rollback versus lost commit acknowledgment), stable payment keys, no LLM replay, atomic output/metering and terminal retry-marker recovery; legacy payment boundary: four additional actual cases retain operator work and refuse provider IO without durable reserve; four paid disclosure cases verify current Commerce/consent, retained private output and no owner read under local SQL transaction; C4.2 stable operation request/task/intent binding and post-commit/unknown reserve/interleaved admission recovery: lc49e0bdd9f,68passed/484assertions.",
+        "note": "C4.2 U7a: 11 persistence-boundary cases (rollback versus lost commit acknowledgment), stable payment keys, no LLM replay, atomic output/metering and terminal retry-marker recovery; legacy payment boundary: four additional actual cases retain operator work and refuse provider IO without durable reserve; four paid disclosure cases verify current Commerce/consent, retained private output and no owner read under local SQL transaction; C4.2 stable operation request/task/intent binding and post-commit/unknown reserve/interleaved admission recovery: lc49e0bdd9f,68passed/484assertions. C4.2 personal settlement current consent/erasure reads before local locks, confirmed capture retained through revoke/regrant without recapture: lde2c73eaf7,70passed/511assertions.",
         "result": {
           "integration": {
-            "passed": 68,
+            "passed": 70,
             "failed": 0,
             "errors": 0,
             "skipped": 0
