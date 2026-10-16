@@ -80,7 +80,7 @@ final class DailyConsoleFixtureProvider extends ServiceProvider
 
                 return ['attendance_rate' => null, 'avg_mark' => null, 'students_active_count' => 8, 'students_active_by_class' => [],
                     'classes_count' => 1, 'staff_active_count' => $fixture['staff'] ?? 4,
-                    'source_provenance' => ['completeness' => 'partial', 'revision' => 'fixture-r1', 'as_of' => $day, 'generation' => 1]];
+                    'source_provenance' => ['completeness' => 'complete', 'revision' => 'fixture-r1', 'as_of' => $day, 'generation' => 1]];
             });
             $this->app->instance(GovernmentSchoolFacts::class, $facts);
             if (in_array($fixture['pause'] ?? null, ['checkpoint', 'admitted'], true)) {

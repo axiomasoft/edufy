@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * C2.2: one run of a Government projection (the persisted intent). `building` resumes from its checkpoint after a kill
- * and is invisible to readers; marking it `complete` is the atomic switch. At most one generation per kind is building.
+ * and is invisible to readers; completion and the publication head advance together. At most one daily generation builds.
  *
  * @property string $id
  * @property string $kind
@@ -27,6 +27,10 @@ use Illuminate\Database\Eloquent\Model;
  * @property CarbonImmutable|null $lease_expires_at
  * @property string|null $last_error
  * @property CarbonImmutable|null $completed_at
+ * @property string|null $publication_mode
+ * @property string|null $base_generation_id
+ * @property string|null $scope_school_id
+ * @property CarbonImmutable|null $published_at
  */
 #[Table(name: 'gov_projection_generations')]
 final class GovProjectionGeneration extends Model
@@ -46,6 +50,7 @@ final class GovProjectionGeneration extends Model
             'attempts' => 'integer',
             'lease_expires_at' => 'immutable_datetime',
             'completed_at' => 'immutable_datetime',
+            'published_at' => 'immutable_datetime',
         ];
     }
 }

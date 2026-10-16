@@ -8,9 +8,11 @@ use Carbon\CarbonImmutable;
 use DateTimeImmutable;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Runtime\CapabilityUnavailable;
 use Government\Application\Ports\Platform\LifecycleSchoolDirectory;
 use Government\Domain\Models\GovMinistrySchoolStatsDaily;
 use Government\Domain\Models\GovProjectionGeneration;
+use Government\Domain\Models\GovProjectionPublication;
 use Government\Domain\Showcase\IncrementalWindow;
 use Government\Domain\Showcase\Services\JurisdictionFilter;
 use Government\Domain\Showcase\Services\MinistryDashboardBuilder;
@@ -120,11 +122,23 @@ final readonly class RebuildMinistryStatsDailyJob
                 }
                 $after = $schoolId;
             }
-            DB::transaction(function () use ($generation): void {
+            DB::transaction(function () use ($generation, $schools): void {
                 $this->lockLease($generation);
-                if ($this->leaseQuery($generation)->update(['status' => 'complete', 'completed_at' => now('UTC'), 'last_error' => null, 'lease_expires_at' => null]) !== 1) {
+                $current = $generation->fresh();
+                $expected = $schools === [] ? null : ['last_school' => $schools[array_key_last($schools)]];
+                if ($current->checkpoint !== $expected) {
+                    throw new \LogicException('Daily publication requires the entire intended scope checkpoint.');
+                }
+                $head = GovProjectionPublication::query()->whereKey(self::KIND)->lockForUpdate()->sole();
+                if ($head->generation_id !== $generation->base_generation_id) {
+                    throw new DailyGenerationLeaseLost('Daily publication accepted parent changed.');
+                }
+                if ($this->leaseQuery($generation)->update(['status' => 'complete', 'completed_at' => now('UTC'), 'published_at' => now('UTC'), 'last_error' => null, 'lease_expires_at' => null]) !== 1) {
                     throw new DailyGenerationLeaseLost('Daily generation completion lost its lease.');
                 }
+                // Both completion and head change roll back together. Readers pin this head once and follow only
+                // its immutable parent lineage; a complete generation outside that lineage is never a candidate.
+                $head->update(['generation_id' => $generation->id]);
             });
         } catch (Throwable $e) {
             // Retain the token as custody, but release only this still-live claim. Never overwrite a successor.
@@ -141,31 +155,32 @@ final readonly class RebuildMinistryStatsDailyJob
         return $written;
     }
 
-    /** One school, bounded window: rows and their (already complete) generation commit in one transaction. */
+    /** Admit a school-scoped replacement into the same serialized daily stream. Busy work remains pending. */
     public function recalculateSchool(string $schoolId, DateTimeImmutable $from, DateTimeImmutable $to): int
     {
         GovernmentAdmission::require('government.school.daily_projection');
+        if (DB::transactionLevel() !== 0) {
+            throw new \LogicException('Daily rebuild must run outside a SQL transaction.');
+        }
         $fromDay = CarbonImmutable::instance($from)->startOfDay();
         $toDay = CarbonImmutable::instance($to)->startOfDay();
-        $rows = $this->tenant()->runFor(new TenantKey('school', $schoolId), fn (): array => $this->rowsFor($schoolId, $fromDay, $toDay));
+        if ($schoolId === '' || $fromDay > $toDay) {
+            throw new \InvalidArgumentException('Daily school replacement requires a school and valid window.');
+        }
 
-        return $this->tenant()->runFor(TenantKey::platform(), fn (): int => DB::transaction(function () use ($rows, $schoolId, $fromDay, $toDay): int {
-            $generation = GovProjectionGeneration::query()->create(['kind' => self::KIND.':school', 'status' => 'complete', 'window_from' => $fromDay->toDateString(),
-                'window_to' => $toDay->toDateString(), 'high_water_mark' => now('UTC'), 'checkpoint' => ['last_school' => $schoolId], 'completed_at' => now('UTC')]);
-            $this->tenant()->runFor(new TenantKey('school', $schoolId), function () use ($rows, $generation, $schoolId): void {
-                foreach ($rows as $row) {
-                    GovMinistrySchoolStatsDaily::query()->create(['generation_id' => $generation->id, 'ministry_id' => $row['ministry_id'],
-                        'school_id' => $schoolId, 'date' => $row['date'], ...$row['values']]);
-                }
-            });
+        return $this->tenant()->runFor(TenantKey::platform(), function () use ($schoolId, $fromDay, $toDay): int {
+            $request = GovProjectionGeneration::query()->create(['kind' => self::KIND, 'status' => 'pending',
+                'scope_school_id' => $schoolId, 'window_from' => $fromDay->toDateString(), 'window_to' => $toDay->toDateString(),
+                'high_water_mark' => now('UTC')]);
+            $generation = $this->claim(requestId: $request->id);
 
-            return count($rows);
-        }));
+            return $generation === null ? 0 : $this->build($generation);
+        });
     }
 
-    private function claim(?DateTimeImmutable $runAt = null, ?IncrementalWindow $window = null): ?GovProjectionGeneration
+    private function claim(?DateTimeImmutable $runAt = null, ?IncrementalWindow $window = null, ?string $requestId = null): ?GovProjectionGeneration
     {
-        return DB::transaction(function () use ($runAt, $window): ?GovProjectionGeneration {
+        return DB::transaction(function () use ($runAt, $window, $requestId): ?GovProjectionGeneration {
             // A row lock cannot serialize creation when no building row exists yet.
             DB::select('SELECT pg_advisory_xact_lock(hashtextextended(?, 0))', ['government:daily_stats:claim']);
             $open = GovProjectionGeneration::query()->where('kind', self::KIND)->where('status', 'building')->lockForUpdate()->first();
@@ -184,7 +199,18 @@ final readonly class RebuildMinistryStatsDailyJob
                 }
 
                 $open = GovProjectionGeneration::query()->create(['kind' => self::KIND, 'status' => 'building', 'window_from' => $from->format('Y-m-d'),
-                    'window_to' => $to->format('Y-m-d'), 'high_water_mark' => $runAt->format(DATE_ATOM), 'checkpoint' => null, 'attempts' => 0]);
+                    'window_to' => $to->format('Y-m-d'), 'high_water_mark' => $runAt->format(DATE_ATOM), 'checkpoint' => null, 'attempts' => 0,
+                    'publication_mode' => 'replace_window', 'base_generation_id' => GovProjectionPublication::query()->whereKey(self::KIND)->sole()->generation_id]);
+            }
+            if ($requestId !== null && $open->id !== $requestId) {
+                return null;
+            }
+            if ($open->publication_mode === null) {
+                if ($open->status !== 'pending' || $open->checkpoint !== null || $open->school_ids_snapshot !== null) {
+                    throw new \LogicException('Legacy daily progress cannot become verified publication; original membership requires owner resolution. Retain generation custody.');
+                }
+                $open->update(['publication_mode' => $open->scope_school_id === null ? 'replace_window' : 'replace_school_window',
+                    'base_generation_id' => GovProjectionPublication::query()->whereKey(self::KIND)->sole()->generation_id]);
             }
             $claimed = GovProjectionGeneration::query()->whereKey($open->id)->whereIn('status', ['pending', 'building'])
                 ->where(DB::raw("COALESCE(lease_expires_at, '-infinity'::timestamptz)"), '<=', DB::raw('clock_timestamp()'))
@@ -215,12 +241,14 @@ final readonly class RebuildMinistryStatsDailyJob
         $this->renew($generation);
         $schools = [];
         // Materialize even a lazy directory completely before opening the snapshot write transaction.
-        foreach ($this->schools()->schoolIds() as $school) {
+        $directory = $generation->scope_school_id === null ? $this->schools()->schoolIds() : [$generation->scope_school_id];
+        foreach ($directory as $school) {
             if (! is_string($school) || $school === '') {
                 throw new \UnexpectedValueException('Daily school directory must contain non-empty school ids.');
             }
             $schools[] = $school;
         }
+        $schools = array_values(array_unique($schools));
         sort($schools, SORT_STRING);
         DB::transaction(function () use ($generation, $schools): void {
             $this->lockLease($generation);
@@ -268,8 +296,9 @@ final readonly class RebuildMinistryStatsDailyJob
             $day = $cursor->toDateString();
             foreach ($this->jurisdiction()->jurisdictionPairsForSchoolOn(schoolId: $schoolId, date: $day) as $pair) {
                 $payload = $this->builder()->buildRow(ministryId: $pair['ministry_id'], schoolId: $schoolId, date: $cursor->toDateTimeImmutable());
-                if ($payload === null || ! is_string($payload['date'] ?? null)) {
-                    continue;
+                if ($payload === null || ($payload['date'] ?? null) !== $day
+                    || ($payload['source_provenance']['completeness'] ?? null) !== 'complete') {
+                    throw new CapabilityUnavailable('government.school.government_school_facts.daily_facts', 'school', 'Daily publication requires complete source facts for every intended school/day.');
                 }
                 $rows[] = ['ministry_id' => $pair['ministry_id'], 'date' => $payload['date'], 'values' => [
                     'attendance_rate' => $payload['attendance_rate'],

@@ -26087,6 +26087,184 @@
       "status": "implemented_C4.2",
       "parent_object": "table:idt_ministry_staff_verifications",
       "function_object": "function:gov_verification_version_basis"
+    },
+    {
+      "id": "table:gov_projection_publications",
+      "name": "gov_projection_publications",
+      "kind": "table",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "creator": {
+        "migration_owner": "Government",
+        "path": "modules/government/Government/database/migrations/2026_10_17_000000_publish_daily_projection_snapshots.php",
+        "target_role": "government_migrator"
+      },
+      "source": {
+        "path": "modules/government/Government/database/migrations/2026_10_17_000000_publish_daily_projection_snapshots.php",
+        "line": 28,
+        "sha256": "95be9727309cee2b15dd47c38b9ece838401a2745bf68231d596c3859d98502b"
+      },
+      "ownership_basis": "F09 daily publication: Government owns its accepted head and immutable projection lineage",
+      "status": "source_declared",
+      "owning_slice": "C2",
+      "verification": [
+        "owner fresh-install",
+        "actual government_runtime publication and replay denial"
+      ]
+    },
+    {
+      "id": "function:gov_daily_preserve_generation",
+      "name": "gov_daily_preserve_generation",
+      "kind": "function",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "creator": {
+        "migration_owner": "Government",
+        "path": "modules/government/Government/database/migrations/2026_10_17_000000_publish_daily_projection_snapshots.php",
+        "target_role": "government_migrator"
+      },
+      "source": {
+        "path": "modules/government/Government/database/migrations/2026_10_17_000000_publish_daily_projection_snapshots.php",
+        "line": 35,
+        "sha256": "95be9727309cee2b15dd47c38b9ece838401a2745bf68231d596c3859d98502b"
+      },
+      "ownership_basis": "F09 daily publication: Government owns its accepted head and immutable projection lineage",
+      "status": "source_declared",
+      "owning_slice": "C2",
+      "verification": [
+        "owner fresh-install",
+        "actual government_runtime publication and replay denial"
+      ]
+    },
+    {
+      "id": "function:gov_daily_preserve_rows",
+      "name": "gov_daily_preserve_rows",
+      "kind": "function",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "creator": {
+        "migration_owner": "Government",
+        "path": "modules/government/Government/database/migrations/2026_10_17_000000_publish_daily_projection_snapshots.php",
+        "target_role": "government_migrator"
+      },
+      "source": {
+        "path": "modules/government/Government/database/migrations/2026_10_17_000000_publish_daily_projection_snapshots.php",
+        "line": 46,
+        "sha256": "95be9727309cee2b15dd47c38b9ece838401a2745bf68231d596c3859d98502b"
+      },
+      "ownership_basis": "F09 daily publication: Government owns its accepted head and immutable projection lineage",
+      "status": "source_declared",
+      "owning_slice": "C2",
+      "verification": [
+        "owner fresh-install",
+        "actual government_runtime publication and replay denial"
+      ]
+    },
+    {
+      "id": "function:gov_daily_advance_publication",
+      "name": "gov_daily_advance_publication",
+      "kind": "function",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "creator": {
+        "migration_owner": "Government",
+        "path": "modules/government/Government/database/migrations/2026_10_17_000000_publish_daily_projection_snapshots.php",
+        "target_role": "government_migrator"
+      },
+      "source": {
+        "path": "modules/government/Government/database/migrations/2026_10_17_000000_publish_daily_projection_snapshots.php",
+        "line": 63,
+        "sha256": "95be9727309cee2b15dd47c38b9ece838401a2745bf68231d596c3859d98502b"
+      },
+      "ownership_basis": "F09 daily publication: Government owns its accepted head and immutable projection lineage",
+      "status": "source_declared",
+      "owning_slice": "C2",
+      "verification": [
+        "owner fresh-install",
+        "actual government_runtime publication and replay denial"
+      ]
+    },
+    {
+      "id": "trigger:gov_projection_generations.gov_daily_generation_immutable",
+      "name": "gov_projection_generations.gov_daily_generation_immutable",
+      "kind": "trigger",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "creator": {
+        "migration_owner": "Government",
+        "path": "modules/government/Government/database/migrations/2026_10_17_000000_publish_daily_projection_snapshots.php",
+        "target_role": "government_migrator"
+      },
+      "source": {
+        "path": "modules/government/Government/database/migrations/2026_10_17_000000_publish_daily_projection_snapshots.php",
+        "line": 43,
+        "sha256": "95be9727309cee2b15dd47c38b9ece838401a2745bf68231d596c3859d98502b"
+      },
+      "ownership_basis": "F09 daily publication: Government owns its accepted head and immutable projection lineage",
+      "status": "source_declared",
+      "owning_slice": "C2",
+      "verification": [
+        "owner fresh-install",
+        "actual government_runtime publication and replay denial"
+      ],
+      "parent_object": "table:gov_projection_generations"
+    },
+    {
+      "id": "trigger:gov_ministry_school_stats_daily.gov_daily_rows_immutable",
+      "name": "gov_ministry_school_stats_daily.gov_daily_rows_immutable",
+      "kind": "trigger",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "creator": {
+        "migration_owner": "Government",
+        "path": "modules/government/Government/database/migrations/2026_10_17_000000_publish_daily_projection_snapshots.php",
+        "target_role": "government_migrator"
+      },
+      "source": {
+        "path": "modules/government/Government/database/migrations/2026_10_17_000000_publish_daily_projection_snapshots.php",
+        "line": 60,
+        "sha256": "95be9727309cee2b15dd47c38b9ece838401a2745bf68231d596c3859d98502b"
+      },
+      "ownership_basis": "F09 daily publication: Government owns its accepted head and immutable projection lineage",
+      "status": "source_declared",
+      "owning_slice": "C2",
+      "verification": [
+        "owner fresh-install",
+        "actual government_runtime publication and replay denial"
+      ],
+      "parent_object": "table:gov_ministry_school_stats_daily"
+    },
+    {
+      "id": "trigger:gov_projection_publications.gov_daily_publication_advance",
+      "name": "gov_projection_publications.gov_daily_publication_advance",
+      "kind": "trigger",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "creator": {
+        "migration_owner": "Government",
+        "path": "modules/government/Government/database/migrations/2026_10_17_000000_publish_daily_projection_snapshots.php",
+        "target_role": "government_migrator"
+      },
+      "source": {
+        "path": "modules/government/Government/database/migrations/2026_10_17_000000_publish_daily_projection_snapshots.php",
+        "line": 77,
+        "sha256": "95be9727309cee2b15dd47c38b9ece838401a2745bf68231d596c3859d98502b"
+      },
+      "ownership_basis": "F09 daily publication: Government owns its accepted head and immutable projection lineage",
+      "status": "source_declared",
+      "owning_slice": "C2",
+      "verification": [
+        "owner fresh-install",
+        "actual government_runtime publication and replay denial"
+      ],
+      "parent_object": "table:gov_projection_publications"
     }
   ],
   "migrations": [
@@ -32046,6 +32224,37 @@
       ],
       "effect": "schema",
       "applied_state": "applied in A3.1 clean install per consuming schema"
+    },
+    {
+      "path": "modules/government/Government/database/migrations/2026_10_17_000000_publish_daily_projection_snapshots.php",
+      "sha256": "95be9727309cee2b15dd47c38b9ece838401a2745bf68231d596c3859d98502b",
+      "module": "Government",
+      "service": "government",
+      "origin": "module",
+      "load_state": "module_discovery",
+      "creates": [
+        "table:gov_projection_publications",
+        "function:gov_daily_preserve_generation",
+        "function:gov_daily_preserve_rows",
+        "function:gov_daily_advance_publication",
+        "trigger:gov_projection_generations.gov_daily_generation_immutable",
+        "trigger:gov_ministry_school_stats_daily.gov_daily_rows_immutable",
+        "trigger:gov_projection_publications.gov_daily_publication_advance"
+      ],
+      "alters": [
+        "table:gov_projection_generations",
+        "table:gov_ministry_school_stats_daily"
+      ],
+      "references": [
+        "table:gov_projection_generations",
+        "table:gov_ministry_school_stats_daily",
+        "table:gov_projection_publications"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
     }
   ],
   "limitations": [

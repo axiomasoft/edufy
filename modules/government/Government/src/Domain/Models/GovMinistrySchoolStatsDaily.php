@@ -51,49 +51,67 @@ final class GovMinistrySchoolStatsDaily extends Model
     }
 
     /**
-     * C2.2: complete generation ids among this school's rows. Two single-table reads keep every school query
-     * tenant-predicated (the SQL guard rejects a mixed school/platform subquery); bounded by the school's own rows.
+     * Pin the accepted head once. Each link replaces its whole declared window (including absent rows), preserving
+     * only outside-scope history from its explicit accepted parent. Never union unrelated complete generations.
      *
-     * @return list<string>
+     * @return list<self>
      */
-    public static function completeGenerationIds(string $ministryId, string $schoolId): array
+    public static function visibleRows(string $ministryId, string $schoolId): array
     {
+        $head = GovProjectionPublication::query()->whereKey('daily_stats')->sole()->generation_id;
+        $covered = [];
+        $seen = [];
+        $rows = [];
         $stats = new self;
-        $ids = self::query()
-            ->where($stats->qualifyColumn('ministry_id'), $ministryId)
-            ->where($stats->qualifyColumn('school_id'), $schoolId)
-            ->whereNotNull($stats->qualifyColumn('generation_id'))
-            ->distinct()
-            ->pluck($stats->qualifyColumn('generation_id'))
-            ->all();
-        if ($ids === []) {
-            return [];
+        while ($head !== null) {
+            if (isset($seen[$head])) {
+                throw new \LogicException('Daily publication lineage contains a cycle.');
+            }
+            $seen[$head] = true;
+            $generation = GovProjectionGeneration::query()->findOrFail($head);
+            if ($generation->status !== 'complete' || $generation->published_at === null
+                || ! in_array($generation->publication_mode, ['replace_window', 'replace_school_window'], true)) {
+                throw new \LogicException('Daily publication lineage is not verified.');
+            }
+            if ($generation->scope_school_id === null || $generation->scope_school_id === $schoolId) {
+                $from = $generation->window_from->toDateString();
+                $to = $generation->window_to->toDateString();
+                $candidates = self::query()->where($stats->qualifyColumn('school_id'), $schoolId)
+                    ->where($stats->qualifyColumn('ministry_id'), $ministryId)
+                    ->where($stats->qualifyColumn('generation_id'), $head)
+                    ->whereBetween($stats->qualifyColumn('date'), [$from, $to])->get();
+                foreach ($candidates as $row) {
+                    $date = $row->date->toDateString();
+                    $replaced = false;
+                    foreach ($covered as [$start, $end]) {
+                        if ($date >= $start && $date <= $end) {
+                            $replaced = true;
+                            break;
+                        }
+                    }
+                    if (! $replaced && ($row->source_provenance['completeness'] ?? null) === 'complete') {
+                        $rows[] = $row;
+                    }
+                }
+                // Absence is authoritative within scope, even for schools absent from the new directory snapshot.
+                $covered[] = [$from, $to];
+            }
+            $head = $generation->base_generation_id;
         }
+        usort($rows, fn (self $a, self $b): int => $b->date <=> $a->date);
 
-        return GovProjectionGeneration::query()->whereIn('id', $ids)->where('status', 'complete')->pluck('id')->map(fn ($id): string => (string) $id)->all();
+        return $rows;
     }
 
-    /**
-     * C2.2: newest visible row of a school: rows of complete generations or legacy rows without one. The SQL guard
-     * forbids OR on school tables, so both candidates are read separately and the newer one wins.
-     */
+    /** @return list<string> IDs contributing rows to the accepted snapshot, never arbitrary complete generations. */
+    public static function completeGenerationIds(string $ministryId, string $schoolId): array
+    {
+        return array_values(array_unique(array_map(fn (self $row): string => (string) $row->generation_id,
+            self::visibleRows($ministryId, $schoolId))));
+    }
+
     public static function latestVisible(string $ministryId, string $schoolId): ?self
     {
-        $stats = new self;
-        $base = fn () => self::query()
-            ->where($stats->qualifyColumn('ministry_id'), $ministryId)
-            ->where($stats->qualifyColumn('school_id'), $schoolId)
-            ->orderByDesc($stats->qualifyColumn('date'))
-            ->orderByDesc($stats->qualifyColumn('updated_at'));
-        $ids = self::completeGenerationIds($ministryId, $schoolId);
-        $candidates = array_filter([
-            $base()->whereNull($stats->qualifyColumn('generation_id'))->first(),
-            $ids === [] ? null : $base()->whereIn($stats->qualifyColumn('generation_id'), $ids)->reorder()
-                ->orderByDesc($stats->qualifyColumn('date'))->orderByDesc($stats->qualifyColumn('generation_id'))->first(),
-        ]);
-        // Newer date wins; on the same date a generation row (newest uuid7 generation) beats a legacy row.
-        usort($candidates, fn (self $a, self $b): int => [$b->date?->format('Y-m-d'), $b->generation_id !== null] <=> [$a->date?->format('Y-m-d'), $a->generation_id !== null]);
-
-        return $candidates[0] ?? null;
+        return self::visibleRows($ministryId, $schoolId)[0] ?? null;
     }
 }

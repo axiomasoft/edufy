@@ -18,12 +18,14 @@ use Government\Application\Ports\School\GovernmentSchoolFacts;
 use Government\Domain\Ministry\Actions\ChangeSchoolJurisdiction;
 use Government\Domain\Models\GovMinistrySchoolStatsDaily;
 use Government\Domain\Models\GovProjectionGeneration;
+use Government\Domain\Models\GovProjectionPublication;
 use Government\Domain\Models\Ministry;
 use Government\Domain\Showcase\GovSourceRegistry;
 use Government\Domain\Showcase\IncrementalWindow;
 use Government\Domain\Showcase\Jobs\DailyGenerationLeaseLost;
 use Government\Domain\Showcase\Jobs\RebuildMinistryStatsDailyJob;
 use Government\Domain\Showcase\Services\MinistryDashboardBuilder;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
@@ -44,6 +46,8 @@ final class DailyGenerationTest extends ServiceTestCase
     public int $staff = 4;
 
     public bool $allow = true;
+
+    public ?string $completeness = 'complete';
 
     /** @var list<Process> */
     private array $workers = [];
@@ -114,7 +118,7 @@ final class DailyGenerationTest extends ServiceTestCase
         $this->assertSame(8, $reader()['students_active_count'] ?? null);
         app(TenantContext::class)->runFor(new TenantKey('school', $b), function () use ($b): void {
             $row = GovMinistrySchoolStatsDaily::query()->where('gov_ministry_school_stats_daily.school_id', $b)->sole();
-            $this->assertSame('partial', $row->source_provenance['completeness']);
+            $this->assertSame('complete', $row->source_provenance['completeness']);
             $this->assertSame('source-r1', $row->source_provenance['revision']);
         });
 
@@ -297,6 +301,56 @@ final class DailyGenerationTest extends ServiceTestCase
         $this->assertSame(0, $this->schoolRows($b));
     }
 
+    public function test_stale_finalize_cannot_repoint_after_successor_publication(): void
+    {
+        $this->world();
+        $old = $this->worker('stale-publish', ['schools' => [], 'pause' => 'finalize']);
+        $this->paused('stale-publish', $old);
+        $this->expireLease();
+        $this->assertSame(0, $this->workerResult($this->worker('successor-publish', ['schools' => []]))['count']);
+        $head = $this->acceptedHead();
+        $before = $this->generation()->getAttributes();
+        touch($this->barrier.'/stale-publish.release');
+        $this->assertTrue($this->workerResult($old)['lost']);
+        $this->assertSame($head, $this->acceptedHead());
+        $this->assertSame($before, $this->generation()->getAttributes());
+    }
+
+    public function test_school_replacement_queues_behind_an_active_generation_without_remote_io(): void
+    {
+        [$a, $b, $ministry] = $this->world();
+        $active = $this->worker('active-daily', ['pause' => 'facts:'.$b.':2026-10-10']);
+        $this->paused('active-daily', $active);
+        $this->assertSame(0, $this->job()->recalculateSchool($a, new DateTimeImmutable('2026-10-10'), new DateTimeImmutable('2026-10-10')));
+        $this->assertSame([], $this->fetches);
+        $this->assertSame($a, $this->platform(fn () => GovProjectionGeneration::query()->where('status', 'pending')->sole()->scope_school_id));
+        touch($this->barrier.'/active-daily.release');
+        $this->workerResult($active);
+        $this->staff = 9;
+        $this->assertSame(1, $this->job()->workNext());
+        $this->assertSame([$a => 9, $b => 4], $this->visible($ministry));
+    }
+
+    public function test_owner_catalog_contains_registered_publication_table_functions_and_triggers(): void
+    {
+        $this->world();
+        $functions = DB::select("SELECT p.proname AS name, p.prosecdef AS security_definer FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname = 'government' AND p.proname LIKE 'gov_daily_%' ORDER BY p.proname");
+        $this->assertSame(['gov_daily_advance_publication', 'gov_daily_preserve_generation', 'gov_daily_preserve_rows'], array_column($functions, 'name'));
+        $this->assertSame([false, false, false], array_column($functions, 'security_definer'));
+        $triggers = DB::select("SELECT c.relname AS table_name, t.tgname AS name FROM pg_trigger t JOIN pg_class c ON c.oid = t.tgrelid JOIN pg_namespace n ON n.oid = c.relnamespace WHERE n.nspname = 'government' AND t.tgname LIKE 'gov_daily_%' ORDER BY t.tgname");
+        $this->assertSame(['gov_daily_generation_immutable', 'gov_daily_publication_advance', 'gov_daily_rows_immutable'], array_column($triggers, 'name'));
+        $catalog = json_decode((string) file_get_contents(base_path('bootstrap/catalog/data-ownership.json')), true, flags: JSON_THROW_ON_ERROR);
+        $ids = array_column($catalog['objects'], 'id');
+        $this->assertContains('table:gov_projection_publications', $ids);
+        foreach ($functions as $function) {
+            $this->assertContains('function:'.$function->name, $ids);
+        }
+        foreach ($triggers as $trigger) {
+            $this->assertContains('trigger:'.$trigger->table_name.'.'.$trigger->name, $ids);
+        }
+        fwrite(STDOUT, 'F09 owner catalog '.json_encode(['functions' => $functions, 'triggers' => $triggers], JSON_THROW_ON_ERROR)."\n");
+    }
+
     public function test_expiry_during_chunk_rolls_back_rows_and_checkpoint_together(): void
     {
         [$a] = $this->world();
@@ -342,6 +396,203 @@ final class DailyGenerationTest extends ServiceTestCase
         $this->expectException(\LogicException::class);
         $this->expectExceptionMessage('outside a SQL transaction');
         DB::transaction(fn () => $this->job()->run(new DateTimeImmutable('2026-10-12')));
+    }
+
+    public function test_explicit_lineage_preserves_history_and_removes_disappeared_schools_in_overlapping_windows(): void
+    {
+        [$a, $b, $ministry] = $this->world();
+        $runAt = new DateTimeImmutable('2026-10-12');
+        $this->job()->run($runAt, IncrementalWindow::backfill(new DateTimeImmutable('2026-10-08'), new DateTimeImmutable('2026-10-10')));
+        $parent = $this->acceptedHead();
+        $directory = $this->createMock(LifecycleSchoolDirectory::class);
+        $directory->method('schoolIds')->willReturn([$a]);
+        $this->app->instance(LifecycleSchoolDirectory::class, $directory);
+        $this->staff = 9;
+        $window = IncrementalWindow::backfill(new DateTimeImmutable('2026-10-09'), new DateTimeImmutable('2026-10-10'));
+        $this->assertSame(2, $this->job()->run($runAt, $window));
+        $child = $this->acceptedHead();
+        $this->assertSame($parent, $this->platform(fn () => GovProjectionGeneration::query()->findOrFail($child)->base_generation_id));
+        $this->assertSame(['2026-10-10' => 9, '2026-10-09' => 9, '2026-10-08' => 4], $this->history($ministry, $a));
+        $this->assertSame(['2026-10-08' => 4], $this->history($ministry, $b), 'absence in a rebuilt all-school window deletes, outside history survives');
+        $this->job()->run($runAt, $window);
+        $this->assertSame(['2026-10-08' => 4], $this->history($ministry, $b));
+        $this->job()->run($runAt, IncrementalWindow::backfill(new DateTimeImmutable('2026-10-08'), new DateTimeImmutable('2026-10-08')));
+        $this->assertSame([], $this->history($ministry, $b), 'a later window can remove the last inherited row');
+    }
+
+    public function test_school_replacement_removes_disappeared_jurisdiction_and_preserves_other_scopes(): void
+    {
+        [$a, $b, $ministry] = $this->world();
+        $this->job()->run(new DateTimeImmutable('2026-10-12'), IncrementalWindow::backfill(new DateTimeImmutable('2026-10-09'), new DateTimeImmutable('2026-10-10')));
+        $other = Ministry::factory()->create()->id;
+        $actor = json_decode((string) getenv('EDUFY_TEST_CANONICAL_ACCOUNTS'), true, flags: JSON_THROW_ON_ERROR)[0];
+        app(TenantContext::class)->runFor(new TenantKey('school', $a), fn () => app(ChangeSchoolJurisdiction::class)
+            ->execute(schoolId: $a, newMinistryId: $other, actorId: $actor, effectiveFrom: '2026-10-10'));
+        $this->assertSame(1, $this->job()->recalculateSchool($a, new DateTimeImmutable('2026-10-10'), new DateTimeImmutable('2026-10-10')));
+        $this->assertSame(['2026-10-09' => 4], $this->history($ministry, $a));
+        $this->assertSame(['2026-10-10' => 4], $this->history($other, $a));
+        $this->assertSame(['2026-10-10' => 4, '2026-10-09' => 4], $this->history($ministry, $b));
+        $this->assertSame('replace_school_window', $this->platform(fn () => GovProjectionGeneration::query()->findOrFail($this->acceptedHead())->publication_mode));
+    }
+
+    public function test_partial_missing_and_unknown_sources_cannot_publish_or_advance_the_failed_chunk(): void
+    {
+        [$a, , $ministry] = $this->world();
+        $runAt = new DateTimeImmutable('2026-10-12');
+        $this->job()->run($runAt);
+        $accepted = $this->acceptedHead();
+        foreach (['partial', 'missing', null] as $completeness) {
+            $this->completeness = $completeness;
+            try {
+                $this->job()->run($runAt);
+                $this->fail('Incomplete source must deny publication.');
+            } catch (CapabilityUnavailable) {
+            }
+            $this->assertSame($accepted, $this->acceptedHead());
+            $pending = $this->platform(fn () => GovProjectionGeneration::query()->where('status', 'building')->sole());
+            $this->assertNull($pending->checkpoint);
+            $this->assertNull($pending->published_at);
+            $this->assertSame(['2026-10-11' => 4], $this->history($ministry, $a));
+        }
+        $this->completeness = 'complete';
+        $this->staff = 9;
+        $this->job()->run($runAt);
+        $this->assertSame(['2026-10-11' => 9], $this->history($ministry, $a));
+    }
+
+    public function test_legacy_complete_and_unversioned_rows_are_never_inferred_as_verified_history(): void
+    {
+        [$a, , $ministry] = $this->world();
+        $legacy = $this->platform(fn () => GovProjectionGeneration::query()->create(['kind' => 'daily_stats', 'status' => 'complete',
+            'window_from' => '2026-10-10', 'window_to' => '2026-10-10', 'high_water_mark' => now('UTC')]));
+        app(TenantContext::class)->runFor(new TenantKey('school', $a), function () use ($a, $ministry, $legacy): void {
+            foreach ([null, $legacy->id] as $id) {
+                GovMinistrySchoolStatsDaily::factory()->create(['ministry_id' => $ministry, 'school_id' => $a, 'date' => '2026-10-10', 'generation_id' => $id]);
+            }
+        });
+        $this->assertSame([], $this->history($ministry, $a));
+        $this->job()->run(new DateTimeImmutable('2026-10-12'));
+        $this->assertSame(['2026-10-11' => 4], $this->history($ministry, $a));
+        $this->assertSame(3, $this->schoolRows($a), 'legacy custody is retained without promotion');
+    }
+
+    public function test_runtime_reader_pins_old_head_while_publication_switches(): void
+    {
+        [, $b, $ministry] = $this->world();
+        $this->job()->run(new DateTimeImmutable('2026-10-12'), IncrementalWindow::backfill(new DateTimeImmutable('2026-10-10'), new DateTimeImmutable('2026-10-10')));
+        $reader = $this->worker('pinned-reader', ['read' => ['school' => $b, 'ministry' => $ministry], 'pause' => 'reader-head']);
+        $this->paused('pinned-reader', $reader);
+        $old = $this->acceptedHead();
+        $this->staff = 9;
+        $this->job()->run(new DateTimeImmutable('2026-10-12'), IncrementalWindow::backfill(new DateTimeImmutable('2026-10-10'), new DateTimeImmutable('2026-10-10')));
+        $this->assertNotSame($old, $this->acceptedHead());
+        touch($this->barrier.'/pinned-reader.release');
+        $this->assertSame(8, $this->workerResult($reader)['dashboard']['students_active_count']);
+        $this->assertSame(9, $this->visible($ministry)[$b]);
+    }
+
+    public function test_sigkill_before_publication_rolls_back_completion_and_keeps_the_old_head(): void
+    {
+        [$a, $b, $ministry] = $this->world();
+        $window = IncrementalWindow::backfill(new DateTimeImmutable('2026-10-10'), new DateTimeImmutable('2026-10-10'));
+        $this->job()->run(new DateTimeImmutable('2026-10-12'), $window);
+        $old = $this->acceptedHead();
+        $worker = $this->worker('before-publication', ['pause' => 'publication-transaction', 'staff' => 9]);
+        $this->paused('before-publication', $worker);
+        $this->assertSame($old, $this->acceptedHead());
+        $this->assertSame([$a => 4, $b => 4], $this->visible($ministry));
+        $worker->signal(9);
+        $worker->wait();
+        $this->assertSame(9, $worker->getTermSignal());
+        $this->assertSame($old, $this->acceptedHead());
+        $this->expireLease();
+        $this->assertSame(0, $this->workerResult($this->worker('publish-recovery', ['staff' => 9]))['count']);
+        $this->assertSame([$a => 9, $b => 9], $this->visible($ministry));
+    }
+
+    public function test_sigkill_after_publication_keeps_new_head_and_replay_cannot_mutate_it(): void
+    {
+        [$a, $b, $ministry] = $this->world();
+        $worker = $this->worker('after-publication', ['pause' => 'publication-committed']);
+        $this->paused('after-publication', $worker);
+        $published = $this->acceptedHead();
+        $this->assertNotNull($published);
+        $worker->signal(9);
+        $worker->wait();
+        $this->assertSame(9, $worker->getTermSignal());
+        $this->assertSame([$a => 4, $b => 4], $this->visible($ministry));
+        foreach ([
+            fn () => $this->platform(fn () => GovProjectionPublication::query()->whereKey('daily_stats')->update(['generation_id' => $published])),
+            fn () => $this->platform(fn () => GovProjectionGeneration::query()->whereKey($published)->update(['checkpoint' => null])),
+            fn () => app(TenantContext::class)->runFor(new TenantKey('school', $a), fn () => GovMinistrySchoolStatsDaily::query()->where('gov_ministry_school_stats_daily.school_id', $a)->update(['staff_active_count' => 99])),
+        ] as $replay) {
+            try {
+                DB::transaction($replay);
+                $this->fail('Published custody must be immutable.');
+            } catch (QueryException $e) {
+                $this->assertStringContainsString('daily', strtolower($e->getMessage()));
+            }
+        }
+        $this->assertSame($published, $this->acceptedHead());
+        $this->assertSame([$a => 4, $b => 4], $this->visible($ministry));
+    }
+
+    public function test_unused_publication_schema_rolls_back_and_reapplies(): void
+    {
+        $this->world();
+        $migration = require dirname(__DIR__, 3).'/database/migrations/2026_10_17_000000_publish_daily_projection_snapshots.php';
+        OwnerRuntimeFixture::restore();
+        DB::transaction(fn () => $migration->down());
+        $this->assertFalse(Schema::hasTable('gov_projection_publications'));
+        DB::transaction(fn () => $migration->up());
+        $this->assertNull($this->acceptedHead());
+    }
+
+    public function test_pending_custody_refuses_publication_rollback(): void
+    {
+        $this->world();
+        $this->platform(fn () => GovProjectionGeneration::query()->create(['kind' => 'daily_stats', 'status' => 'pending',
+            'window_from' => '2026-10-10', 'window_to' => '2026-10-10', 'high_water_mark' => now('UTC')]));
+        $this->assertPublicationRollbackRefused();
+    }
+
+    public function test_published_custody_refuses_publication_rollback(): void
+    {
+        $this->world();
+        $this->job()->run(new DateTimeImmutable('2026-10-12'));
+        $head = $this->acceptedHead();
+        $this->assertPublicationRollbackRefused();
+        $this->assertSame($head, $this->acceptedHead());
+    }
+
+    private function assertPublicationRollbackRefused(): void
+    {
+        OwnerRuntimeFixture::restore();
+        $migration = require dirname(__DIR__, 3).'/database/migrations/2026_10_17_000000_publish_daily_projection_snapshots.php';
+        try {
+            DB::transaction(fn () => $migration->down());
+            $this->fail('Pending/published custody must survive rollback.');
+        } catch (\LogicException $e) {
+            $this->assertStringContainsString('Retain generation custody', $e->getMessage());
+        }
+        $this->assertTrue(Schema::hasTable('gov_projection_publications'));
+    }
+
+    private function acceptedHead(): ?string
+    {
+        return $this->platform(fn () => GovProjectionPublication::query()->whereKey('daily_stats')->sole()->generation_id);
+    }
+
+    private function history(string $ministry, string $school): array
+    {
+        return app(TenantContext::class)->runFor(new TenantKey('school', $school), function () use ($ministry, $school): array {
+            $out = [];
+            foreach (GovMinistrySchoolStatsDaily::visibleRows($ministry, $school) as $row) {
+                $out[$row->date->toDateString()] = $row->staff_active_count;
+            }
+
+            return $out;
+        });
     }
 
     public function test_unused_lease_schema_rolls_back_and_reapplies(): void
@@ -681,7 +932,7 @@ final class DailyGenerationTest extends ServiceTestCase
 
                 return ['attendance_rate' => null, 'avg_mark' => null, 'students_active_count' => $this->test->staff * 2, 'students_active_by_class' => [],
                     'classes_count' => 1, 'staff_active_count' => $this->test->staff,
-                    'source_provenance' => ['completeness' => 'partial', 'revision' => 'source-r1', 'as_of' => $day, 'generation' => 1]];
+                    'source_provenance' => ['completeness' => $this->test->completeness, 'revision' => 'source-r1', 'as_of' => $day, 'generation' => 1]];
             }
 
             public function academicYearOn(string $schoolId, string $date): ?array

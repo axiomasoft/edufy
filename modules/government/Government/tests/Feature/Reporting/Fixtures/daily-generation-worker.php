@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 use Edufy\Testing\ServiceWorker;
+use Government\Application\Ministry\MinistrySchoolDashboardReader;
+use Government\Application\Ports\Identity\MinistryAuthorization;
 use Government\Application\Ports\Platform\LifecycleSchoolDirectory;
 use Government\Application\Ports\Platform\SettingsPort;
 use Government\Application\Ports\School\GovernmentSchoolFacts;
@@ -29,7 +31,7 @@ $event = static function (array $data) use ($fixture, $slot): void {
     file_put_contents($fixture['barrier'].'/'.$slot.'.events', json_encode($data, JSON_THROW_ON_ERROR)."\n", FILE_APPEND);
 };
 $pause = static function (string $phase) use ($fixture, $slot, $event): void {
-    if (DB::transactionLevel() !== 0) {
+    if (DB::transactionLevel() !== 0 && $phase !== 'publication-transaction') {
         throw new LogicException('Directory/facts IO must happen outside SQL locks.');
     }
     $event(['phase' => $phase]);
@@ -48,6 +50,49 @@ $pause = static function (string $phase) use ($fixture, $slot, $event): void {
         throw new RuntimeException('Old daily facts failed after takeover.');
     }
 };
+if (($fixture['pause'] ?? null) === 'publication-transaction') {
+    DB::listen(static function ($query) use ($pause): void {
+        if (str_starts_with($query->sql, 'update "gov_projection_generations"') && str_contains($query->sql, '"published_at"')) {
+            $pause('publication-transaction');
+        }
+    });
+}
+if (($fixture['pause'] ?? null) === 'publication-committed') {
+    $initialHead = DB::table('gov_projection_publications')->where('kind', 'daily_stats')->value('generation_id');
+    DB::connection()->getEventDispatcher()->listen(TransactionCommitted::class, static function () use ($pause, $initialHead): void {
+        if (DB::transactionLevel() === 0 && DB::table('gov_projection_publications')->where('kind', 'daily_stats')->value('generation_id') !== $initialHead) {
+            $pause('publication-committed');
+        }
+    });
+}
+if (isset($fixture['read'])) {
+    $app->instance(MinistryAuthorization::class, new class implements MinistryAuthorization
+    {
+        public function grants(string $userId, string $panelId, string $permission): bool
+        {
+            return true;
+        }
+
+        public function isPlatformAdmin(string $userId): bool
+        {
+            return false;
+        }
+
+        public function withinContext(string $userId, string $panelId, string $type, string $id, callable $operation): mixed
+        {
+            return $operation();
+        }
+    });
+    DB::listen(static function ($query) use ($pause): void {
+        if (str_starts_with($query->sql, 'select') && str_contains($query->sql, '"gov_projection_publications"')) {
+            $pause('reader-head');
+        }
+    });
+    $actor = json_decode((string) getenv('EDUFY_TEST_CANONICAL_ACCOUNTS'), true, flags: JSON_THROW_ON_ERROR)[0];
+    $dashboard = app(MinistrySchoolDashboardReader::class)->read($actor, $fixture['read']['ministry'], $fixture['read']['school']);
+    echo json_encode(['login' => $login, 'dashboard' => $dashboard], JSON_THROW_ON_ERROR);
+    exit(0);
+}
 $app->instance(LifecycleSchoolDirectory::class, new class($fixture, $pause) implements LifecycleSchoolDirectory
 {
     public function __construct(private array $fixture, private Closure $pause) {}
@@ -112,7 +157,7 @@ $app->instance(GovernmentSchoolFacts::class, new class($fixture, $pause) impleme
 
         return ['attendance_rate' => null, 'avg_mark' => null, 'students_active_count' => 8, 'students_active_by_class' => [],
             'classes_count' => 1, 'staff_active_count' => $this->fixture['staff'] ?? 4,
-            'source_provenance' => ['completeness' => 'partial', 'revision' => 'source-r1', 'as_of' => $day, 'generation' => 1]];
+            'source_provenance' => ['completeness' => 'complete', 'revision' => 'source-r1', 'as_of' => $day, 'generation' => 1]];
     }
 
     public function academicYearOn(string $schoolId, string $date): ?array

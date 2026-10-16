@@ -29,7 +29,40 @@ exists. Keep its schema and generation custody until the owner resolves that dat
 The legacy synchronous `run()` remains for existing callers and component proofs;
 production polling uses `workNext()` and never creates work when idle.
 
-This worker does not implement source HWM/catch-up/reconciliation, full snapshot
-pointer publication, annual durable work or full real-source acceptance. Those
+Publication uses the Government `gov_projection_publications` head. Completion and
+head advancement commit together under the live generation lease. A reader pins
+that head once and follows its immutable `base_generation_id` lineage. A replay
+cannot repoint the head backwards or change published rows/generation metadata.
+Building or failed work leaves the previous accepted head visible.
+
+`replace_window` means a full replacement of the intended inclusive date window
+for all schools, using the persisted directory snapshot. It removes inherited rows
+inside that window even when a school or jurisdiction row disappeared. Nightly and
+backfill requests are incremental relative to the accepted snapshot: dates outside
+the window survive through the explicit parent, with their original provenance.
+The first publication has no parent and establishes only its verified window; it
+does not certify all history. A full historical rebuild requires an explicit
+window covering that history. No source-wide as-of consistency is asserted.
+
+`recalculateSchool()` admits `replace_school_window` into the same serialized
+stream. It replaces that school's window across all ministries, preserving other
+schools and outside-window history. If another intent is ahead, it returns zero
+and leaves the admitted request pending for the production worker. Its return
+value is the number of rows written synchronously, not proof of publication.
+
+Every fetched school/day must carry `completeness=complete`; partial, missing or
+unknown facts leave the generation retryable without advancing its checkpoint.
+An absent jurisdiction is a verified empty local result. Legacy rows and unrelated
+old complete generations are retained as custody but never imported into the
+accepted lineage. Legacy progress without publication metadata requires owner
+resolution; rollback refuses to discard pending or published custody. No migration
+fabricates source metadata or promotes old data to verified history.
+
+The immutable lineage avoids copying all historical rows while a bounded worker
+holds locks. Reader cost grows with accepted publications and a school's history;
+lineage compaction is not implemented here.
+
+This worker does not implement source HWM/catch-up/reconciliation,
+annual durable work or full real-source acceptance. Those
 remain separate F09 obligations. Console process tests use explicit directory,
 facts and settings fixtures; they prove owner SQL/runtime behavior only.
