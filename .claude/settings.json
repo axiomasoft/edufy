@@ -39,6 +39,16 @@
           }
         ]
       }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash /home/vostrikov/projects/edufy/.claude/maind-memory.sh"
+          }
+        ]
+      }
     ]
   },
   "autoMemoryEnabled": false,

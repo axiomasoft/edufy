@@ -51,5 +51,5 @@ The complete tree of all layers is in the dock maind «Decision Tree: Project Se
 
 ## Project Communications
 
-- namespaces: `axioma` · scope: `project:edufy` · linked to: —.
+- namespaces: `axioma` · scope: `project:edufy` · linked to: azguard, chatom.
 - current connections: `maind graph --project edufy`.

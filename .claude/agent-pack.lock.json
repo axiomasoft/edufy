@@ -17,10 +17,10 @@
         "ACCESS_ROOT": "app",
         "SCAFFOLDS_SCHEMA": false,
         "DOCS_DIR": "docs/05_AI/guidelines",
-        "MODEL_REVIEWER": "opus",
-        "MODEL_SLICE_BUILDER": "sonnet",
-        "MODEL_TEST_WRITER": "sonnet",
-        "MODEL_SPEC_WRITER": "opus",
+        "MODEL_REVIEWER": "frontier",
+        "MODEL_SLICE_BUILDER": "implementation",
+        "MODEL_TEST_WRITER": "implementation",
+        "MODEL_SPEC_WRITER": "frontier",
         "MODEL_RECON": "haiku",
         "GATE_COVERAGE_MIN": "80",
         "GATE_MAX_CRITICAL": "0",
@@ -111,7 +111,7 @@
           "src": "hooks/review-gate.sh",
           "target": ".claude/hooks/review-gate.sh",
           "kind": "verbatim",
-          "base_sha256": "a7806d32fac7c41eb01a246f84b9336c0badc56405ba3c4343899d74899471f0",
+          "base_sha256": "fff707d4f592678226948382a4a4a75961b65c7b7b743c2644f1c30c255f3078",
           "local_modified": false,
           "user_owned": false
         },
@@ -135,7 +135,7 @@
           "src": "docs/subagents-and-workflows.md",
           "target": "docs/05_AI/guidelines/subagents-and-workflows.md",
           "kind": "template",
-          "base_sha256": "570c45629dd9069c71417bacb7d49600930678c85acbbae5a71116d7ba082022",
+          "base_sha256": "df1e6d4f5ad1e7264557cc6381625e9d5fdd4216b3bcb7c8d9f1c23a9bdf9d46",
           "local_modified": true,
           "user_owned": false
         },
@@ -179,7 +179,7 @@
       "source": "harness:configs/claude-code/agent-packs/_common",
       "answers": {
         "PACK_PREFIX": "edufy",
-        "MODEL_ORCHESTRATOR": "opus"
+        "MODEL_ORCHESTRATOR": "frontier"
       },
       "files": [
         {
