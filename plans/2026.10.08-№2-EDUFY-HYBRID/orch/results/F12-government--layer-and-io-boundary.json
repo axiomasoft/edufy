@@ -1,0 +1,230 @@
+{
+  "id": "F12-government/layer-and-io-boundary",
+  "parent": "F12-government",
+  "status": "done",
+  "parent_status": "blocked",
+  "run_id": "cnd-20261016T224129Z-f24250",
+  "native_report": ".swissknifeman/state/orch/conductor/cnd-20261016T224129Z-f24250/adhoc-ab468d09207b/reports/executor.1.json",
+  "stage_report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F12-government--layer-and-io-boundary.stage-report.json",
+  "base_sha": "578d4fc7eed57941f1c8a4a60315519dbcc4ce3e",
+  "head_sha": "28c676795f1993ed647616d552ed9e85d09dd2a6",
+  "changed_paths": [
+    "modules/government/Government/CONTEXT.md",
+    "modules/government/Government/src/Application/Vetting/VettingOwnerReads.php",
+    "modules/government/Government/src/Contracts/VettingOwnerFacts.php",
+    "modules/government/Government/src/Domain/Fsm/Guards/MinistryVettingGuard.php",
+    "modules/government/Government/src/Domain/Fsm/Policies/MinistryVettingPolicy.php",
+    "modules/government/Government/src/GovernmentServiceProvider.php",
+    "modules/government/Government/src/Infrastructure/Clients/Files/HttpFilesReplaceAttachments.php",
+    "modules/government/Government/tests/Feature/Vetting/VettingOwnerTest.php"
+  ],
+  "evidence": "storage/hybrid/f12-government-layer-and-io-ab468d09207b/verification.json",
+  "content_digest": "0b5f05ab50bfccb7820359ae815154ef8a262dea549843b42e6925efcd063cd0",
+  "source_digest": "a005b67015da5438da4cffa590fd6f4ebb88f7b6529c82dc7353fac17d1e93e5",
+  "source_files": 4676,
+  "commands": [
+    {
+      "id": "deptrac-red",
+      "cmd": "EDUFY_TOOLS_UID=$(id -u) EDUFY_TOOLS_GID=$(id -g) docker compose -f docker/compose.tools.yaml -p edufy-orch-deptrac run --no-deps -T --entrypoint bash tools -c 'cd tools/deptrac && ../vendor/bin/deptrac analyse --config-file=layers.yaml --no-progress' > storage/hybrid/f12-government-layer-and-io-ab468d09207b/deptrac-red.log 2>&1",
+      "exit": 1,
+      "log": "storage/hybrid/f12-government-layer-and-io-ab468d09207b/deptrac-red.log"
+    },
+    {
+      "id": "http-red",
+      "cmd": "php tools/bin/test government 'VettingOwnerTest($|::test_files_http_refuses_transactions_before_context_or_transport_and_rolls_back_submission|::test_files_http_outside_transactions_keeps_success_and_wire_failure_behavior)' > storage/hybrid/f12-government-layer-and-io-ab468d09207b/http-red.log 2>&1",
+      "exit": 1,
+      "log": "storage/hybrid/f12-government-layer-and-io-ab468d09207b/http-red.log"
+    },
+    {
+      "id": "pint-fix",
+      "cmd": "EDUFY_TOOLS_UID=$(id -u) EDUFY_TOOLS_GID=$(id -g) docker compose -f docker/compose.tools.yaml -p edufy-f12-boundary-static run --rm --no-deps -T --entrypoint tools/vendor/bin/pint tools modules/government/Government/src/Application/Vetting/VettingOwnerReads.php modules/government/Government/src/Contracts/VettingOwnerFacts.php modules/government/Government/src/Domain/Fsm/Guards/MinistryVettingGuard.php modules/government/Government/src/Domain/Fsm/Policies/MinistryVettingPolicy.php modules/government/Government/src/GovernmentServiceProvider.php modules/government/Government/src/Infrastructure/Clients/Files/HttpFilesReplaceAttachments.php modules/government/Government/tests/Feature/Vetting/VettingOwnerTest.php > storage/hybrid/f12-government-layer-and-io-ab468d09207b/pint-fix.log 2>&1",
+      "exit": 0,
+      "log": "storage/hybrid/f12-government-layer-and-io-ab468d09207b/pint-fix.log"
+    },
+    {
+      "id": "boundary-scoped",
+      "cmd": "php tools/bin/test government 'VettingOwnerTest($|::test_files_http_refuses_transactions_before_context_or_transport_and_rolls_back_submission|::test_files_http_outside_transactions_keeps_success_and_wire_failure_behavior|::test_domain_owner_facts_share_one_command_scope_and_clear_on_success_and_failure)' > storage/hybrid/f12-government-layer-and-io-ab468d09207b/boundary-scoped.log 2>&1",
+      "exit": 0,
+      "log": "storage/hybrid/f12-government-layer-and-io-ab468d09207b/boundary-scoped.log"
+    },
+    {
+      "id": "vetting-owner",
+      "cmd": "php tools/bin/test government VettingOwnerTest > storage/hybrid/f12-government-layer-and-io-ab468d09207b/vetting-owner.log 2>&1",
+      "exit": 0,
+      "log": "storage/hybrid/f12-government-layer-and-io-ab468d09207b/vetting-owner.log"
+    },
+    {
+      "id": "deptrac-green",
+      "cmd": "EDUFY_TOOLS_UID=$(id -u) EDUFY_TOOLS_GID=$(id -g) docker compose -f docker/compose.tools.yaml -p edufy-orch-deptrac run --no-deps -T --entrypoint bash tools -c 'cd tools/deptrac && ../vendor/bin/deptrac analyse --config-file=layers.yaml --no-progress' > storage/hybrid/f12-government-layer-and-io-ab468d09207b/deptrac-green.log 2>&1",
+      "exit": 0,
+      "log": "storage/hybrid/f12-government-layer-and-io-ab468d09207b/deptrac-green.log"
+    },
+    {
+      "id": "isolation",
+      "cmd": "EDUFY_TOOLS_UID=$(id -u) EDUFY_TOOLS_GID=$(id -g) docker compose -f docker/compose.tools.yaml -p edufy-f12-boundary-static run --rm --no-deps -T --entrypoint php tools tools/bin/isolation government --out=storage/hybrid/f12-government-layer-and-io-ab468d09207b/isolation > storage/hybrid/f12-government-layer-and-io-ab468d09207b/isolation.log 2>&1",
+      "exit": 0,
+      "log": "storage/hybrid/f12-government-layer-and-io-ab468d09207b/isolation.log"
+    },
+    {
+      "id": "isolation-gate",
+      "cmd": "php tools/tests/isolation-gate.php storage/hybrid/f12-government-layer-and-io-ab468d09207b/isolation/government.json > storage/hybrid/f12-government-layer-and-io-ab468d09207b/isolation-gate.log 2>&1",
+      "exit": 0,
+      "log": "storage/hybrid/f12-government-layer-and-io-ab468d09207b/isolation-gate.log"
+    },
+    {
+      "id": "workspace",
+      "cmd": "php tools/bin/workspace check > storage/hybrid/f12-government-layer-and-io-ab468d09207b/workspace.log 2>&1",
+      "exit": 0,
+      "log": "storage/hybrid/f12-government-layer-and-io-ab468d09207b/workspace.log"
+    },
+    {
+      "id": "manifest",
+      "cmd": "php tools/bin/workspace manifest --check > storage/hybrid/f12-government-layer-and-io-ab468d09207b/manifest.log 2>&1",
+      "exit": 0,
+      "log": "storage/hybrid/f12-government-layer-and-io-ab468d09207b/manifest.log"
+    },
+    {
+      "id": "contracts",
+      "cmd": "EDUFY_TOOLS_UID=$(id -u) EDUFY_TOOLS_GID=$(id -g) docker compose -f docker/compose.tools.yaml -p edufy-f12-boundary-static run --rm --no-deps -T --entrypoint php tools tools/bin/contracts check --out=storage/hybrid/f12-government-layer-and-io-ab468d09207b/contracts.json > storage/hybrid/f12-government-layer-and-io-ab468d09207b/contracts.log 2>&1",
+      "exit": 0,
+      "log": "storage/hybrid/f12-government-layer-and-io-ab468d09207b/contracts.log"
+    },
+    {
+      "id": "ledger",
+      "cmd": "php tools/bin/test ledger --out=storage/hybrid/f12-government-layer-and-io-ab468d09207b/ledger.json > storage/hybrid/f12-government-layer-and-io-ab468d09207b/ledger.log 2>&1",
+      "exit": 0,
+      "log": "storage/hybrid/f12-government-layer-and-io-ab468d09207b/ledger.log"
+    },
+    {
+      "id": "government-full",
+      "cmd": "php tools/bin/test government > storage/hybrid/f12-government-layer-and-io-ab468d09207b/government-full.log 2>&1",
+      "exit": 0,
+      "log": "storage/hybrid/f12-government-layer-and-io-ab468d09207b/government-full.log"
+    },
+    {
+      "id": "V1",
+      "cmd": "git diff --check",
+      "exit": 0,
+      "log": "storage/hybrid/f12-government-layer-and-io-ab468d09207b/V1.log"
+    }
+  ],
+  "runner_results": "storage/hybrid/f12-government-layer-and-io-ab468d09207b/runner-results.json",
+  "acceptance": {
+    "run": "adhoc@ab468d09207b executor.1",
+    "child": "F12-government/layer-and-io-boundary",
+    "scope_verdict": "pass",
+    "parent_status": "OPEN",
+    "acceptance": [
+      {
+        "id": "V1",
+        "cmd": "git diff --check",
+        "exit": 0,
+        "log": "storage/hybrid/f12-government-layer-and-io-ab468d09207b/V1.log"
+      },
+      {
+        "id": "V2",
+        "procedure": "Prove all applicable original-point acceptance criteria with actual commands, exits and evidence; coordinator verifies these before recording done.",
+        "verdict": "pass",
+        "qualification": "Only the explicit layer-and-io-boundary child is accepted here; original Government F12 remains OPEN."
+      }
+    ],
+    "coverage": [
+      {
+        "criterion": "Fix new Domain guard/policy -> Application observation dependencies without baseline/suppression changes",
+        "evidence": [
+          "deptrac-red.log: four violations, exit 1",
+          "deptrac-green.log: zero violations, 1640 unchanged baseline skips, exit 0",
+          "src/Contracts/VettingOwnerFacts.php consumed by guards/policies; application implementation remains in place"
+        ]
+      },
+      {
+        "criterion": "Preserve one scoped observation instance/lifetime and policy/basis/current-actor behavior",
+        "evidence": [
+          "test_domain_owner_facts_share_one_command_scope_and_clear_on_success_and_failure",
+          "All 17 preceding VettingOwnerTest cases retained unchanged; final class 20 passed / 684 assertions",
+          "Current reviewer replay denial, local policy version/value/override, subject/basis/request/case fences, prescreen persisted request operation ID, membership/expiry and audit/outbox rollback cases pass"
+        ]
+      },
+      {
+        "criterion": "Actual Files adapter fails before context and transport in SQL",
+        "evidence": [
+          "http-red.log: transport invoked on pre-fix adapter; one failure / one positive pass, exit 1",
+          "test_files_http_refuses_transactions_before_context_or_transport_and_rolls_back_submission: transaction levels 1 and 2 plus real FSM submission; zero context calls and transport expects never; local verification/membership/audit/outbox unchanged"
+        ]
+      },
+      {
+        "criterion": "Existing valid outside-transaction wire behavior remains compatible",
+        "evidence": [
+          "test_files_http_outside_transactions_keeps_success_and_wire_failure_behavior: actual HTTP contract double accepts non-empty sparse input and empty file set; reject/unavailable remain CapabilityUnavailable",
+          "Context checks actual government_runtime LOGIN and transactionLevel 0; no trusted Files admission or real-owner success inferred"
+        ]
+      },
+      {
+        "criterion": "Canonical owner/class-aware scoped verification and mandatory full Government checkpoint",
+        "evidence": [
+          "boundary-scoped.log: 3 passed / 62 assertions",
+          "vetting-owner.log: 20 passed / 684 assertions",
+          "government-full.log: strict isolation 3 passed / 33 assertions plus remaining 126 passed / 2475 assertions; one host command, exit 0",
+          "All final runner receipts use source digest 659c20efeddeed5062c107161339042b51c7904e8ba6e2dcdb214f0d267e7c8a"
+        ]
+      },
+      {
+        "criterion": "Affected static/contract checks and source freeze",
+        "evidence": [
+          "Pint --test on seven changed PHP files via canonical runner, including full final owner command",
+          "isolation/CDA, isolation-gate, workspace, manifest, contracts and ledger all exit 0",
+          "source-freeze-final.json: all 4676 source inputs unchanged; generated caches excluded",
+          "relevant-input-hashes.json: runtime, fixtures, dependencies, contracts and Deptrac config/baseline hashes"
+        ]
+      }
+    ],
+    "remaining": [
+      {
+        "id": "Q01",
+        "status": "OPEN",
+        "not_implemented": "Trusted same-account canonical reviewer audience=files admission/credential; Files prepare/staging/durable mutation intent and exact-set K2 real-owner acceptance.",
+        "resumption_condition": "Owner supplies an existing trusted compatible admission or approves the delivery contract for the current reviewer and that same account opaque Files credential; then implement and prove the remaining original Files prepare/staging/K2 scope against real owners."
+      }
+    ],
+    "not_run": [
+      {
+        "check": "Unchanged Files/Identity full suites; group/ALL15/full original-closing gate; per-child formal review",
+        "reason": "Explicitly excluded from this bounded child; grouped R01 remains coordinator-owned."
+      },
+      {
+        "check": "New schema/fresh-install/rollback gates",
+        "reason": "No schema, SQL, grants, fixture, contract format, service registration or harness change; existing migration guards run in the preserved owner tests."
+      }
+    ],
+    "existing_deferrals": {
+      "files": 9,
+      "status": "pending:D2.1",
+      "source": "unchanged test-migration ledger",
+      "qualification": "Not represented as executed or passed; executed Government partitions have zero skipped/failed/errors."
+    }
+  },
+  "checks": {
+    "vetting": {
+      "passed": 20,
+      "assertions": 684
+    },
+    "government": {
+      "run_id": "l126c893772",
+      "integration_passed": 126,
+      "integration_assertions": 2475,
+      "isolated_passed": 3,
+      "isolated_assertions": 33,
+      "deferred_files": 9
+    },
+    "deptrac": {
+      "exit": 0,
+      "new_violations": 0
+    }
+  },
+  "coordinator_verification": [
+    "All4676 frozen source hashes and8 candidate hashes matched before metadata ff; source freeze before/after full verified. Generated caches excluded, original cache mismatch retained explicitly.",
+    "Reviewed narrow Contracts interface alias to same existing scoped instance, Domain consumers and adapter guard before context/transport. Real locked replacement now fails before HTTP and rolls back. Outside-transaction wire semantics preserved.",
+    "New full Government owner partitions passed on final frozen source; exact counts126/2475 +3/33. Nine deferred files not passes.",
+    "Child done only for boundary/layer/checkpoint scope; original Q01 Files prepare/staging/intents/K2 real-owner acceptance OPEN. No per-child formal review/group gate/push/original --full."
+  ]
+}
