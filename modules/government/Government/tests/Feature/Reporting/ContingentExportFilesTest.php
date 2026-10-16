@@ -81,7 +81,8 @@ final class ContingentExportFilesTest extends ServiceTestCase
 
     private function visible(string $school, string $type, string $id, string $account): bool
     {
-        $response = $this->wire(['type' => 'government', 'owner' => 'government', 'id' => $school, 'purpose' => 'downloads.authorize'],
+        $purpose = 'downloads.authorize.file_'.str_replace('-', '', $this->stored['file']).'.sha256_'.$this->stored['sha256'];
+        $response = $this->wire(['type' => 'government', 'owner' => 'government', 'id' => $school, 'purpose' => $purpose],
             ['object_type' => $type, 'object_id' => $id, 'account_id' => $account]);
         $response->assertOk();
         $this->assertSame(1, $response->json('data.result.revision'));
@@ -132,12 +133,27 @@ final class ContingentExportFilesTest extends ServiceTestCase
         {
             public function __construct(private ContingentExportFilesTest $test) {}
 
-            public function store(string $schoolId, string $purpose, string $contentType, string $bytes, string $attachableType, string $attachableId, string $actorCredential): string
+            public function create(string $schoolId, string $purpose, string $contentType, string $sha256, int $sizeBytes, string $operationId): string
+            {
+                $this->test->stored = ['school' => $schoolId, 'sha256' => $sha256, 'content_type' => $contentType, 'file' => $operationId];
+
+                return $operationId;
+            }
+
+            public function write(string $fileId, string $bytes): void
+            {
+                $this->test->assertSame($this->test->stored['sha256'], hash('sha256', $bytes));
+            }
+
+            public function scan(string $schoolId, string $fileId, string $operationId): array
+            {
+                return ['file_version_id' => $fileId, 'sha256' => $this->test->stored['sha256'], 'scan_status' => 'clean'];
+            }
+
+            public function attach(string $schoolId, string $fileId, string $attachableType, string $attachableId, string $actorCredential, string $operationId): void
             {
                 $this->test->stored = ['school' => $schoolId, 'type' => $attachableType, 'id' => $attachableId, 'credential' => $actorCredential,
-                    'sha256' => hash('sha256', $bytes), 'content_type' => $contentType, 'file' => (string) Str::uuid7()];
-
-                return $this->test->stored['file'];
+                    'sha256' => $this->test->stored['sha256'], 'content_type' => $this->test->stored['content_type'], 'file' => $fileId];
             }
         });
 

@@ -17708,6 +17708,21 @@
             "skipped": 0
           }
         }
+      },
+      {
+        "file": "modules/government/Government/tests/Feature/Reporting/ContingentExportRuntimeTest.php",
+        "kind": "test",
+        "service": "government",
+        "status": "moved",
+        "note": "F11: actual Government/Files/Identity HTTP apps and runtime LOGINs, pending/clean callback, exact binding, current revoke, four SIGKILL and lost-response stages, concurrency/stale takeover, frozen basis and custody. Explicit source/config, authority-revoke fact and scanner fixtures; production scanner availability is not proven. Canonical full owner run l91c68d6c53.",
+        "result": {
+          "integration": {
+            "passed": 7,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       }
     ]
   }

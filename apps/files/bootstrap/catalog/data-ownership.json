@@ -392,6 +392,31 @@
       "function_owner": "Identity",
       "function_object": "function:idt_guard_canonical_reference",
       "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "function:att_export_upload_custody",
+      "name": "att_export_upload_custody",
+      "kind": "function",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_10_17_000100_preserve_export_upload_custody.php",
+        "target_role": "files_migrator"
+      },
+      "ownership_basis": "F11: Files retains immutable Government export upload intent across retries, pending or used",
+      "status": "source_declared",
+      "owning_slice": "C2",
+      "verification": [
+        "owner fresh-install",
+        "Files pending and used rollback custody"
+      ],
+      "source": {
+        "path": "modules/files/Files/database/migrations/2026_10_17_000100_preserve_export_upload_custody.php",
+        "line": 13,
+        "sha256": "770b4d941131e1c7568fd4bfd4780726ef90069983b4a7c07ae85af4f0eaa6bc"
+      }
     }
   ],
   "migrations": [
@@ -438,6 +463,27 @@
       ],
       "references": [
         "table:att_files"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "modules/files/Files/database/migrations/2026_10_17_000100_preserve_export_upload_custody.php",
+      "sha256": "770b4d941131e1c7568fd4bfd4780726ef90069983b4a7c07ae85af4f0eaa6bc",
+      "module": "Files",
+      "service": "files",
+      "origin": "module",
+      "load_state": "module_discovery",
+      "creates": [
+        "function:att_export_upload_custody",
+        "trigger:att_uploads.att_export_upload_custody"
+      ],
+      "alters": [],
+      "references": [
+        "table:att_uploads"
       ],
       "candidates": [],
       "up_reachable_methods": [

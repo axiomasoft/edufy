@@ -41,6 +41,7 @@
       "files.attach_file.attach",
       "files.downloads.authorize",
       "files.replace_attachments.replace",
+      "files.scans.status",
       "files.uploads.create",
       "identity.account_reader.exists",
       "identity.account_reader.is_platform_administrator",

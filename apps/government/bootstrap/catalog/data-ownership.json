@@ -1524,6 +1524,31 @@
         "sha256": "04079680ef37627bc5610cce448e9f4b345c4160dbb8b81e99423d4422250998"
       },
       "parent_object": "table:gov_projection_generations"
+    },
+    {
+      "id": "function:gov_contingent_export_intent_guard",
+      "name": "gov_contingent_export_intent_guard",
+      "kind": "function",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "creator": {
+        "migration_owner": "Government",
+        "path": "modules/government/Government/database/migrations/2026_10_17_000000_durable_contingent_exports.php",
+        "target_role": "government_migrator"
+      },
+      "ownership_basis": "F11: immutable export intent and pending/released custody remain Government-owned; bytes remain in Files",
+      "status": "source_declared",
+      "owning_slice": "C2",
+      "verification": [
+        "owner fresh-install",
+        "actual Government/Files runtime and rollback custody"
+      ],
+      "source": {
+        "path": "modules/government/Government/database/migrations/2026_10_17_000000_durable_contingent_exports.php",
+        "line": 26,
+        "sha256": "dda0e9882991888bda57382f22b9c0e5a0a6d9a2a22563f0991508c89f7cf645"
+      }
     }
   ],
   "migrations": [
@@ -1908,6 +1933,30 @@
       ],
       "references": [
         "table:gov_projection_generations"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "modules/government/Government/database/migrations/2026_10_17_000000_durable_contingent_exports.php",
+      "sha256": "dda0e9882991888bda57382f22b9c0e5a0a6d9a2a22563f0991508c89f7cf645",
+      "module": "Government",
+      "service": "government",
+      "origin": "module",
+      "load_state": "module_discovery",
+      "creates": [
+        "function:gov_contingent_export_intent_guard",
+        "trigger:gov_contingent_exports.gov_contingent_export_intent_guard",
+        "trigger:gov_contingent_exports.k1_canonical_reference_export"
+      ],
+      "alters": [
+        "table:gov_contingent_exports"
+      ],
+      "references": [
+        "table:gov_contingent_exports"
       ],
       "candidates": [],
       "up_reachable_methods": [

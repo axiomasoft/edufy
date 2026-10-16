@@ -6,6 +6,7 @@ namespace Files\Infrastructure\Clients;
 
 use Edufy\Wire\Client\CallContext;
 use Files\Application\Permissions\ObjectPermission;
+use Illuminate\Support\Facades\DB;
 use Throwable;
 
 /**
@@ -27,6 +28,13 @@ final readonly class HttpObjectPermission implements ObjectPermission
 
     public function allows(string $ownerService, string $objectType, string $objectId, ?string $accountId, ?string $scopeId, string $purpose, ?int $expectedRevision): bool
     {
+        if ($ownerService === 'government' && $objectType === 'contingent_export') {
+            // File-level callers must supply an exact binding, constructed from a Files-owned immutable version.
+            if (! preg_match('/^(attach_file\.attach|downloads\.authorize)\.file_[0-9a-f]{32}\.sha256_[0-9a-f]{64}$/D', $purpose)
+                || DB::transactionLevel() !== 0) {
+                return false;
+            }
+        }
         $operation = self::OPERATIONS[$ownerService] ?? null;
         if ($operation === null) {
             return false;

@@ -26316,6 +26316,56 @@
         "sha256": "04079680ef37627bc5610cce448e9f4b345c4160dbb8b81e99423d4422250998"
       },
       "parent_object": "table:gov_projection_generations"
+    },
+    {
+      "id": "function:gov_contingent_export_intent_guard",
+      "name": "gov_contingent_export_intent_guard",
+      "kind": "function",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "creator": {
+        "migration_owner": "Government",
+        "path": "modules/government/Government/database/migrations/2026_10_17_000000_durable_contingent_exports.php",
+        "target_role": "government_migrator"
+      },
+      "ownership_basis": "F11: immutable export intent and pending/released custody remain Government-owned; bytes remain in Files",
+      "status": "source_declared",
+      "owning_slice": "C2",
+      "verification": [
+        "owner fresh-install",
+        "actual Government/Files runtime and rollback custody"
+      ],
+      "source": {
+        "path": "modules/government/Government/database/migrations/2026_10_17_000000_durable_contingent_exports.php",
+        "line": 26,
+        "sha256": "dda0e9882991888bda57382f22b9c0e5a0a6d9a2a22563f0991508c89f7cf645"
+      }
+    },
+    {
+      "id": "function:att_export_upload_custody",
+      "name": "att_export_upload_custody",
+      "kind": "function",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_10_17_000100_preserve_export_upload_custody.php",
+        "target_role": "files_migrator"
+      },
+      "ownership_basis": "F11: Files retains immutable Government export upload intent across retries, pending or used",
+      "status": "source_declared",
+      "owning_slice": "C2",
+      "verification": [
+        "owner fresh-install",
+        "Files pending and used rollback custody"
+      ],
+      "source": {
+        "path": "modules/files/Files/database/migrations/2026_10_17_000100_preserve_export_upload_custody.php",
+        "line": 13,
+        "sha256": "770b4d941131e1c7568fd4bfd4780726ef90069983b4a7c07ae85af4f0eaa6bc"
+      }
     }
   ],
   "migrations": [
@@ -32323,6 +32373,51 @@
       ],
       "references": [
         "table:gov_projection_generations"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "modules/government/Government/database/migrations/2026_10_17_000000_durable_contingent_exports.php",
+      "sha256": "dda0e9882991888bda57382f22b9c0e5a0a6d9a2a22563f0991508c89f7cf645",
+      "module": "Government",
+      "service": "government",
+      "origin": "module",
+      "load_state": "module_discovery",
+      "creates": [
+        "function:gov_contingent_export_intent_guard",
+        "trigger:gov_contingent_exports.gov_contingent_export_intent_guard",
+        "trigger:gov_contingent_exports.k1_canonical_reference_export"
+      ],
+      "alters": [
+        "table:gov_contingent_exports"
+      ],
+      "references": [
+        "table:gov_contingent_exports"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "modules/files/Files/database/migrations/2026_10_17_000100_preserve_export_upload_custody.php",
+      "sha256": "770b4d941131e1c7568fd4bfd4780726ef90069983b4a7c07ae85af4f0eaa6bc",
+      "module": "Files",
+      "service": "files",
+      "origin": "module",
+      "load_state": "module_discovery",
+      "creates": [
+        "function:att_export_upload_custody",
+        "trigger:att_uploads.att_export_upload_custody"
+      ],
+      "alters": [],
+      "references": [
+        "table:att_uploads"
       ],
       "candidates": [],
       "up_reachable_methods": [

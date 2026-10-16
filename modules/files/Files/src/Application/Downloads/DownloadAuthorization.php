@@ -54,6 +54,9 @@ final readonly class DownloadAuthorization
     public function assertAllowed(File $file, string $callerService, ?string $accountId, string $purpose, ?int $expectedRevision, ?string $scopeId = null): array
     {
         $owner = $this->owner($file, $callerService);
+        if ($owner['service'] === 'government' && $owner['type'] === 'contingent_export' && $callerService !== 'government') {
+            throw new DownloadDenied('denied');
+        }
         if ($expectedRevision !== null && $expectedRevision !== (int) $file->scan_revision) {
             throw new DownloadDenied('stale');
         }
@@ -73,7 +76,7 @@ final readonly class DownloadAuthorization
             objectId: $owner['id'],
             accountId: $accountId,
             scopeId: $scopeId ?? $file->school_id,
-            purpose: $purpose,
+            purpose: $this->permissionPurpose($file, $owner['service'], $owner['type'], $purpose),
             expectedRevision: $owner['expected_object_revision'],
         )) {
             throw new DownloadDenied('denied');
@@ -103,7 +106,7 @@ final readonly class DownloadAuthorization
             objectId: $receipt->object_id,
             accountId: $receipt->actor_account_id,
             scopeId: $receipt->scope_id ?? $file->school_id,
-            purpose: $receipt->purpose,
+            purpose: $this->permissionPurpose($file, $receipt->owner_service, $receipt->object_type, $receipt->purpose),
             expectedRevision: $receipt->expected_object_revision,
         )) {
             throw new DownloadDenied('denied');
@@ -149,5 +152,17 @@ final readonly class DownloadAuthorization
         if ($any && ! $active) {
             throw new DownloadDenied('revoked');
         }
+    }
+
+    private function permissionPurpose(File $file, string $owner, string $type, string $purpose): string
+    {
+        if ($owner !== 'government' || $type !== 'contingent_export') {
+            return $purpose;
+        }
+        if ($purpose !== 'downloads.authorize') {
+            throw new DownloadDenied('denied');
+        }
+
+        return $purpose.'.file_'.str_replace('-', '', $file->id).'.sha256_'.$file->sha256;
     }
 }

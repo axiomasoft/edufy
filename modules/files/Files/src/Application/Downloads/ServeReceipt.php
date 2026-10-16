@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Files\Application\Downloads;
 
+use Files\Application\Permissions\CanonicalActor;
 use Files\Application\ScopeTenant;
 use Files\Contracts\FileBytes;
 use Files\Domain\Models\DownloadReceipt;
@@ -16,12 +17,16 @@ final readonly class ServeReceipt
         private DownloadAuthorization $authorization,
         private ScopeTenant $scopes,
         private FileBytes $disk,
+        private CanonicalActor $actors,
     ) {}
 
     public function execute(string $receiptId, string $callerService, ?string $principal): string
     {
         $receipt = DownloadReceipt::query()->find($receiptId);
         if (! $receipt instanceof DownloadReceipt || $receipt->caller_service !== $callerService) {
+            throw new DownloadDenied('revoked');
+        }
+        if ($this->actors->accountId($principal) !== $receipt->actor_account_id) {
             throw new DownloadDenied('revoked');
         }
 

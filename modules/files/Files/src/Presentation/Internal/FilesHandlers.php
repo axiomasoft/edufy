@@ -17,11 +17,14 @@ use Files\Application\Permissions\ObjectPermission;
 use Files\Application\Prepare\PrepareAttachments;
 use Files\Application\Prepare\PrepareRejected;
 use Files\Application\ReplaceAttachments;
+use Files\Application\Scans\ScanRecords;
 use Files\Application\ScopeTenant;
 use Files\Application\Uploads\CreateUpload;
 use Files\Application\Uploads\UploadRejected;
 use Files\Domain\Models\DownloadReceipt;
 use Files\Domain\Models\File;
+use Files\Domain\Models\UploadIntent;
+use Illuminate\Support\Facades\DB;
 use LogicException;
 use Throwable;
 
@@ -56,7 +59,7 @@ final readonly class FilesHandlers
         $id = (string) $request->payload[$prepared ? 'target_id' : 'attachable_id'];
         if (! $this->permission->allows(
             ownerService: $request->caller->service, objectType: $type, objectId: $id,
-            accountId: $account, scopeId: $request->scope['id'], purpose: $request->scope['purpose'],
+            accountId: $account, scopeId: $request->scope['id'], purpose: $this->objectPurpose($request, $type),
             // Result access uses current authority; the original expected revision remains in the input hash.
             expectedRevision: null,
         )) {
@@ -68,6 +71,10 @@ final readonly class FilesHandlers
 
     public function createUpload(OperationRequest $request): HandlerResult
     {
+        if ($request->caller->service === 'government' && ($request->scope['type'] !== 'school' || $request->scope['owner'] !== 'files'
+            || $request->scope['purpose'] !== 'uploads.create' || $request->payload['purpose'] !== 'government.contingent_export')) {
+            throw new WireException(ErrorCode::Forbidden);
+        }
         try {
             $upload = $this->uploads->execute(
                 callerService: $request->caller->service,
@@ -77,9 +84,10 @@ final readonly class FilesHandlers
                 sha256: (string) $request->payload['sha256'],
                 scopeType: $request->scope['type'],
                 scopeId: $request->scope['id'],
+                operationId: $request->operationId,
             );
-        } catch (UploadRejected) {
-            throw new WireException(ErrorCode::Invalid);
+        } catch (UploadRejected $error) {
+            throw new WireException($error->reason === 'idempotency_conflict' ? ErrorCode::IdempotencyConflict : ErrorCode::Invalid);
         }
 
         return new HandlerResult(['result' => [
@@ -94,6 +102,14 @@ final readonly class FilesHandlers
         $file = $this->scopes->run($request->scope['type'], $request->scope['id'], fn () => File::query()->find($id));
         if (! $file instanceof File || $file->sha256 === null) {
             throw new WireException(ErrorCode::NotFound);
+        }
+        if ($request->caller->service === 'government') {
+            $upload = UploadIntent::query()->find($id);
+            if ($request->scope['purpose'] !== 'scans.status' || $request->scope['owner'] !== 'files'
+                || $upload === null || $upload->caller_service !== 'government' || $upload->purpose !== 'government.contingent_export'
+                || $upload->scope_type !== $request->scope['type'] || $upload->scope_id !== $request->scope['id']) {
+                throw new WireException(ErrorCode::Forbidden);
+            }
         }
 
         return new HandlerResult(['result' => [
@@ -287,10 +303,34 @@ final readonly class FilesHandlers
             objectId: $id,
             accountId: $this->actors->accountId($request->actorCredential),
             scopeId: is_string($request->scope['id'] ?? null) ? $request->scope['id'] : null,
-            purpose: $request->scope['purpose'],
+            purpose: $this->objectPurpose($request, $type),
             expectedRevision: $request->expectedRevision,
         )) {
             throw new WireException(ErrorCode::Forbidden);
         }
+    }
+
+    private function objectPurpose(OperationRequest $request, string $type): string
+    {
+        if ($request->caller->service !== 'government' || $type !== 'contingent_export') {
+            return $request->scope['purpose'];
+        }
+        if (DB::transactionLevel() !== 0 || $request->operation->id !== 'files.attach_file.attach'
+            || $request->scope['type'] !== 'school' || $request->scope['owner'] !== 'files'
+            || $request->scope['purpose'] !== 'attach_file.attach') {
+            throw new WireException(ErrorCode::Forbidden);
+        }
+        $id = $request->payload['file_id'];
+        $upload = UploadIntent::query()->find($id);
+        $file = $this->scopes->run('school', $request->scope['id'], fn () => File::query()->find($id));
+        if ($upload === null || $file === null || $upload->caller_service !== 'government'
+            || $upload->scope_type !== 'school' || $upload->scope_id !== $request->scope['id']
+            || $upload->purpose !== 'government.contingent_export' || $file->school_id !== $upload->scope_id
+            || $file->sha256 !== $upload->sha256 || $file->size_bytes !== $upload->size_bytes
+            || ! app(ScanRecords::class)->isCurrentClean($id)) {
+            throw new WireException(ErrorCode::Forbidden);
+        }
+
+        return 'attach_file.attach.file_'.str_replace('-', '', $id).'.sha256_'.$file->sha256;
     }
 }

@@ -4,13 +4,19 @@ declare(strict_types=1);
 
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Testing\ServiceTestCase;
+use Edufy\Tools\Testing\CanonicalReferenceDouble;
 use Edufy\Wire\Server\CredentialStore;
 use Edufy\Wire\Server\WireKernel;
 use Files\Application\Downloads\RevokeReceipt;
 use Files\Application\Permissions\CanonicalActor;
 use Files\Application\Permissions\ObjectPermission;
 use Files\Application\Scans\ScanRecords;
+use Files\Application\Uploads\AcceptBytes;
+use Files\Application\Uploads\CreateUpload;
+use Files\Application\Uploads\UploadRejected;
 use Files\Contracts\AntivirusScanner;
+use Files\Contracts\FileBytes;
 use Files\Contracts\FileVisibility;
 use Files\Contracts\ScanStatus;
 use Files\Domain\Models\DownloadReceipt;
@@ -26,12 +32,17 @@ use Files\Tests\Support\AllowPermission;
 use Files\Tests\Support\FixedActor;
 use Files\Tests\Support\FixedScanner;
 use Files\Tests\Support\ThrowingScanner;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Bus;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 
 const FILES_SCHOOL = '01920000-0000-7000-8000-0000000000a1';
 const FILES_BEARER = 'files-school-bearer-secret-32b!!';
+
+// Byte storage and actor/owner IO must run outside a business transaction, just as at the HTTP boundary.
+uses(ServiceTestCase::class);
 
 function filesBoot(): AllowPermission
 {
@@ -71,7 +82,80 @@ function filesEnvelope(string $purpose, array $payload, ?int $expected = null): 
 }
 
 beforeEach(function (): void {
+    $this->artisan('migrate:fresh')->assertSuccessful();
+    // Same explicit canonical double formerly installed by the RefreshDatabase setup hook in this local suite.
+    // ContingentExportRuntimeTest separately proves real Identity and Files runtime LOGINs.
+    CanonicalReferenceDouble::accept();
     $this->permission = filesBoot();
+});
+
+it('retains a stable export upload receipt across new kernels and protects pending and used rollback custody', function (): void {
+    $migration = require dirname(__DIR__, 2).'/database/migrations/2026_10_17_000100_preserve_export_upload_custody.php';
+    $migration->down();
+    $migration->up();
+    $operation = (string) Str::uuid7();
+    $args = ['government', 'government.contingent_export', 'text/csv', 4, hash('sha256', 'abcd'), 'school', FILES_SCHOOL, $operation];
+    $a = app(CreateUpload::class)->execute(...$args);
+    app()->forgetInstance(WireKernel::class);
+    $b = app(CreateUpload::class)->execute(...$args);
+    expect($a->id)->toBe($operation)->and($b->id)->toBe($a->id)->and($b->expires_at->toIso8601String())->toBe($a->expires_at->toIso8601String());
+    $changed = $args;
+    $changed[4] = hash('sha256', 'abce');
+    try {
+        app(CreateUpload::class)->execute(...$changed);
+        test()->fail('Operation ID accepted a changed body.');
+    } catch (UploadRejected $error) {
+        expect($error->reason)->toBe('idempotency_conflict');
+    }
+    foreach (['pending', 'used'] as $state) {
+        if ($state === 'used') {
+            app(AcceptBytes::class)->execute($operation, 'abcd', 'government');
+        }
+        try {
+            $migration->down();
+            test()->fail('Downgrade discarded '.$state.' export custody.');
+        } catch (QueryException $error) {
+            expect($error->getMessage())->toContain('custody');
+        }
+    }
+    expect(fn () => UploadIntent::query()->whereKey($operation)->delete())->toThrow(QueryException::class);
+    expect(app(FilesDisk::class)->get('versions/'.$operation))->toBe('abcd');
+});
+
+it('does storage IO outside SQL transactions and refuses an ambient transaction before storage', function (): void {
+    $disk = new class implements FileBytes
+    {
+        public array $levels = [];
+
+        public function put(string $key, string $bytes): void
+        {
+            $this->levels[] = DB::transactionLevel();
+            (new FilesDisk)->put($key, $bytes);
+        }
+
+        public function get(string $key): string
+        {
+            return (new FilesDisk)->get($key);
+        }
+
+        public function exists(string $key): bool
+        {
+            return (new FilesDisk)->exists($key);
+        }
+
+        public function delete(string $key): void
+        {
+            (new FilesDisk)->delete($key);
+        }
+    };
+    app()->instance(FileBytes::class, $disk);
+    $upload = app(CreateUpload::class)->execute('school', 'proof', 'text/plain', 4, hash('sha256', 'abcd'), 'school', FILES_SCHOOL);
+    expect(fn () => DB::transaction(fn () => app(AcceptBytes::class)->execute($upload->id, 'abcd', 'school')))->toThrow(LogicException::class);
+    expect($disk->levels)->toBe([]);
+    app(AcceptBytes::class)->execute($upload->id, 'abcd', 'school');
+    expect($disk->levels)->toBe([0]);
+    expect(fn () => app(AcceptBytes::class)->execute($upload->id, 'abce', 'school'))->toThrow(UploadRejected::class);
+    expect($disk->get('versions/'.$upload->id))->toBe('abcd');
 });
 
 it('keeps no version when declared bytes do not match and rejects a second different write', function (): void {

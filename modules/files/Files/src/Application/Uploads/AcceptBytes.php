@@ -13,7 +13,7 @@ use Files\Contracts\ScanStatus;
 use Files\Domain\Models\File;
 use Files\Domain\Models\UploadIntent;
 use Illuminate\Support\Facades\DB;
-use Throwable;
+use LogicException;
 
 /** Writes declared bytes onto the files disk and creates one immutable version whose id is the upload id. */
 final readonly class AcceptBytes
@@ -26,6 +26,9 @@ final readonly class AcceptBytes
 
     public function execute(string $uploadId, string $bytes, string $callerService): File
     {
+        if (DB::transactionLevel() !== 0) {
+            throw new LogicException('Byte intake refuses an ambient transaction.');
+        }
         if (strlen($bytes) > CreateUpload::MAX_BYTES) {
             throw new UploadRejected('mismatch');
         }
@@ -33,14 +36,30 @@ final readonly class AcceptBytes
         if (! $upload instanceof UploadIntent || $upload->caller_service !== $callerService) {
             throw new UploadRejected('missing');
         }
-        if ($upload->expires_at->isPast()) {
-            throw new UploadRejected('expired');
-        }
         $hash = hash('sha256', $bytes);
         $size = strlen($bytes);
 
         return $this->scopes->run($upload->scope_type, $upload->scope_id, function () use ($upload, $bytes, $hash, $size): File {
-            $file = DB::transaction(function () use ($upload, $bytes, $hash, $size): File {
+            $existing = File::query()->find($upload->id);
+            if (! hash_equals($upload->sha256, $hash) || $size !== (int) $upload->size_bytes) {
+                // Never delete bytes already accepted for this immutable upload on a bad retry.
+                throw new UploadRejected($existing instanceof File ? 'immutable' : 'mismatch');
+            }
+            if ($existing instanceof File) {
+                if ($existing->scan_status === ScanStatus::Pending) {
+                    $this->scans->schedule($existing->id, $existing->school_id);
+                }
+
+                return $existing;
+            }
+            if ($upload->expires_at->isPast()) {
+                throw new UploadRejected('expired');
+            }
+            // All contenders write identical, declared bytes to the one durable intent's key. A crash here is
+            // reconciled by rewriting that same key; it never needs a second upload or a delete on rollback.
+            $key = $this->key($upload->id);
+            $this->disk->put($key, $bytes);
+            $file = DB::transaction(function () use ($upload, $hash, $size, $key): File {
                 $locked = UploadIntent::query()->lockForUpdate()->find($upload->id);
                 if (! $locked instanceof UploadIntent) {
                     throw new UploadRejected('missing');
@@ -54,42 +73,29 @@ final readonly class AcceptBytes
                     return $existing;
                 }
                 if (! hash_equals($locked->sha256, $hash) || $size !== (int) $locked->size_bytes) {
-                    $this->disk->delete($this->key($locked->id));
-
                     throw new UploadRejected('mismatch');
                 }
-                $key = $this->key($locked->id);
-                $this->disk->put($key, $bytes);
-                try {
-                    $file = new File;
-                    $file->forceFill([
-                        'id' => $locked->id,
-                        'school_id' => $locked->scope_type === 'school' ? $locked->scope_id : null,
-                        'uploaded_by' => null,
-                        'disk' => 'files',
-                        'storage_key' => $key,
-                        'original_name' => mb_substr($locked->purpose, 0, 255),
-                        'mime' => $locked->content_type,
-                        'size_bytes' => $size,
-                        'sha256' => $hash,
-                        'version_number' => 1,
-                        'scan_revision' => 0,
-                        'kind' => $this->kind($locked->content_type),
-                        'scan_status' => ScanStatus::Pending,
-                        'visibility' => FileVisibility::Private,
-                    ])->save();
-                } catch (Throwable $e) {
-                    $this->disk->delete($key);
-
-                    throw $e;
-                }
-                $schoolId = $file->school_id;
-                DB::afterCommit(function () use ($file, $schoolId): void {
-                    $this->scans->schedule($file->id, $schoolId);
-                });
+                $file = new File;
+                $file->forceFill([
+                    'id' => $locked->id,
+                    'school_id' => $locked->scope_type === 'school' ? $locked->scope_id : null,
+                    'uploaded_by' => null,
+                    'disk' => 'files',
+                    'storage_key' => $key,
+                    'original_name' => mb_substr($locked->purpose, 0, 255),
+                    'mime' => $locked->content_type,
+                    'size_bytes' => $size,
+                    'sha256' => $hash,
+                    'version_number' => 1,
+                    'scan_revision' => 0,
+                    'kind' => $this->kind($locked->content_type),
+                    'scan_status' => ScanStatus::Pending,
+                    'visibility' => FileVisibility::Private,
+                ])->save();
 
                 return $file;
             });
+            $this->scans->schedule($file->id, $file->school_id);
 
             return $file;
         });

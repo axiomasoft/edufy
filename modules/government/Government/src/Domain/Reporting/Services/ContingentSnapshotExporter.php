@@ -35,19 +35,19 @@ final readonly class ContingentSnapshotExporter
     /**
      * @return list<array<string, mixed>>
      */
-    public function exportRows(string $schoolId, string $officialUserId, string $ministryId): array
+    public function exportRows(string $schoolId, string $officialUserId, string $ministryId, ?array $basisIds = null, bool $includeIds = false): array
     {
         GovernmentAdmission::require('government.contingent.export');
         $rolloutDate = $this->platformString(key: 'gov.contingent_wave_rollout_date');
 
         /** @var list<array<string, mixed>> $rows */
-        $rows = $this->tenant()->runFor(new TenantKey('school', $schoolId), function () use ($schoolId, $rolloutDate, $officialUserId, $ministryId): array {
+        $rows = $this->tenant()->runFor(new TenantKey('school', $schoolId), function () use ($schoolId, $rolloutDate, $officialUserId, $ministryId, $basisIds, $includeIds): array {
             if (! $this->jurisdiction()->isSchoolUnderMinistry(ministryId: $ministryId, schoolId: $schoolId)) {
                 throw new AuthorizationException('School is outside ministry jurisdiction.');
             }
 
             /** @var list<array<string, mixed>> $authorizedRows */
-            $authorizedRows = $this->context()->runForMinistry(userId: $officialUserId, ministryId: $ministryId, operation: function () use ($schoolId, $rolloutDate, $officialUserId, $ministryId): array {
+            $authorizedRows = $this->context()->runForMinistry(userId: $officialUserId, ministryId: $ministryId, operation: function () use ($schoolId, $rolloutDate, $officialUserId, $ministryId, $basisIds, $includeIds): array {
                 if (! $this->permissions()->grants(userId: $officialUserId, panelId: 'gov', permission: 'gov.'.GovPermission::SchoolsDashboardView->value)) {
                     throw new AuthorizationException('Ministry export permission required.');
                 }
@@ -59,16 +59,18 @@ final readonly class ContingentSnapshotExporter
                     panel: 'gov', schoolId: $schoolId, accessKind: 'read',
                     objectType: 'gov_school_contingent_snapshots', objectId: $schoolId,
                     scopeType: 'ministry', scopeId: $ministryId,
-                ), read: function () use ($schoolId, $rolloutDate, $ministryId): array {
+                ), read: function () use ($schoolId, $rolloutDate, $ministryId, $basisIds, $includeIds): array {
                     $snapshotModel = new GovSchoolContingentSnapshot;
 
                     return array_values(GovSchoolContingentSnapshot::query()
                         ->where(column: $snapshotModel->qualifyColumn('school_id'), operator: '=', value: $schoolId)
                         ->where(column: $snapshotModel->qualifyColumn('ministry_id'), operator: '=', value: $ministryId)
+                        ->when($basisIds !== null, fn ($query) => $query->whereIn('id', $basisIds))
                         ->orderBy($snapshotModel->qualifyColumn('snapshot_date'))
+                        ->orderBy('id')
                         ->get()
                         ->filter(fn (GovSchoolContingentSnapshot $row): bool => $this->isExportable(row: $row, rolloutDate: $rolloutDate))
-                        ->map(fn (GovSchoolContingentSnapshot $row): array => $this->serializeRow(row: $row))
+                        ->map(fn (GovSchoolContingentSnapshot $row): array => $this->serializeRow(row: $row) + ($includeIds ? ['_snapshot_id' => $row->id] : []))
                         ->all());
                 });
 
@@ -83,8 +85,22 @@ final readonly class ContingentSnapshotExporter
 
     public function exportDocument(string $schoolId, string $officialUserId, string $ministryId): string
     {
+        return $this->exportPackage($schoolId, $officialUserId, $ministryId)['bytes'];
+    }
+
+    /** Frozen snapshot identities plus reproducible bytes; never persist the bytes in Government. */
+    public function exportPackage(string $schoolId, string $officialUserId, string $ministryId, ?array $basisIds = null, ?string $format = null): array
+    {
         GovernmentAdmission::require('government.contingent.export');
-        $rows = $this->exportRows(schoolId: $schoolId, officialUserId: $officialUserId, ministryId: $ministryId);
+        $rows = $this->exportRows(schoolId: $schoolId, officialUserId: $officialUserId, ministryId: $ministryId, basisIds: $basisIds, includeIds: true);
+        $ids = array_column($rows, '_snapshot_id');
+        if ($basisIds !== null && $ids !== $basisIds) {
+            throw new \LogicException('Export basis is no longer reproducible.');
+        }
+        foreach ($rows as &$row) {
+            unset($row['_snapshot_id']);
+        }
+        unset($row);
         // C2.2: the statutory form is closed while any period is incomplete or of unknown completeness.
         foreach ($rows as $row) {
             if (($row['completeness'] ?? null) !== 'complete'
@@ -93,7 +109,7 @@ final readonly class ContingentSnapshotExporter
                 throw new \LogicException('Contingent export is closed: a snapshot period is incomplete.');
             }
         }
-        $format = $this->format();
+        $format ??= $this->format();
         $document = match ($format) {
             'csv' => $this->toCsv(rows: $rows),
             default => json_encode($rows, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE),
@@ -102,7 +118,7 @@ final readonly class ContingentSnapshotExporter
         // while it was being built yields nothing (the authority is Government history, never the school projection).
         $this->assertStillAuthorized(schoolId: $schoolId, officialUserId: $officialUserId, ministryId: $ministryId);
 
-        return $document;
+        return ['bytes' => $document, 'format' => $format, 'basis_ids' => $ids];
     }
 
     /** C2.2: the export format setting ('csv' or 'json'). */

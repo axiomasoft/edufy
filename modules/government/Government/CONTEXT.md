@@ -147,6 +147,51 @@ command body/hash and logs. Owning consumer registration and deployment caller
 permissions must cover the agreed operations before real distributed acceptance.
 Full K2 commit/recovery and submit/resubmit staging remain separate work.
 
+## Contingent export intent and Files callback (F11)
+
+The existing trusted `ContingentExportPublisher::publish` admission receives the
+official account and its ephemeral Files credential. An optional request key
+resumes one intent; without it, identical account/school/ministry/content selects
+the same intent. Government retains snapshot IDs, format, request/content hashes,
+size, exact file ID, phase operation IDs, outcome and a fenced lease. It retains
+neither bytes nor credentials. Reconstruction uses only the captured snapshot
+set and rejects a changed body; new snapshots cannot silently enter a retry.
+
+Phases are `upload → bytes → scan → attach → ready`. Each external call starts
+with a persisted unknown outcome. A kill or lost response reuses the same phase
+and operation ID after lease expiry. Files uses the upload-create operation UUID
+as its immutable upload resource ID, including across owner process restarts.
+Raw bytes use that upload resource as their idempotency key. Status is a current
+query under a stable ID, so pending never becomes a cached clean answer. Expired
+unwritten uploads fail closed; they do not silently create a replacement.
+
+For `contingent_export`, Files constructs the existing visibility scope purpose
+as `attach_file.attach.file_<32 lowercase UUID hex>.sha256_<64 lowercase hex>`
+or `downloads.authorize.file_<UUID hex>.sha256_<hash>`. Frozen envelope/payload
+schemas are unchanged. Government accepts these only from Files in the exact
+school scope. Binding requires the captured file/hash, attach phase, canonical
+requesting account and current ministry authority. Download additionally requires
+ready; Files independently requires a current clean verdict. Existing legacy
+releases retain download authorization; legacy pending rows lack recoverable
+operation IDs and are not promoted to ready.
+
+Files checks upload caller/school/purpose, current Identity account and current
+Government object permission. Serving a receipt validates that same account's
+credential again. Changed grants or jurisdiction deny an existing receipt.
+External IO runs outside SQL transactions; phase commits fence request, phase,
+lease token and expiry. Both owners refuse downgrade while pending or used export
+custody exists. No service credential grants user authority.
+
+`ContingentExportRuntimeTest` runs real Government/Files/Identity apps and runtime
+LOGINs. Its snapshot/configuration, current-authority revocation fact and clean
+scanner are explicit fixtures. SIGKILL and lost-response transport fixtures cover
+every external phase; concurrent publish, stale takeover, body conflict and
+pending/used downgrade refusal are covered separately. These fixtures do not
+certify production source/scanner availability. The production scanner binding
+is still `PendingByDefaultScanner` (pending/skipped); original F11 production
+completion remains blocked until an actual scanner/provider is configured and
+proven with the same Files-owned immutable content.
+
 The existing `VettingOwnerTest::world()` doubles Identity facts, Files replacement
 and prescreen (`tests/Feature/Vetting/VettingOwnerTest.php:390`); the runtime
 fixture checks an actual owner LOGIN and rejects a surrounding transaction

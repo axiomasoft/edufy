@@ -41,8 +41,16 @@ final readonly class VisibilityWireHandlers
         if ($request->scope['type'] !== 'government' || ! is_string($schoolId) || preg_match(self::UUID, $schoolId) !== 1) {
             throw new WireException(ErrorCode::Forbidden, [['pointer' => '/scope', 'reason' => 'government.school_scope_required']]);
         }
-        $visible = (string) $request->payload['object_type'] === GovContingentExport::OBJECT_TYPE
-            && $this->exports->mayDownload($schoolId, (string) $request->payload['object_id'], (string) $request->payload['account_id']);
+        $visible = false;
+        // Existing scope.purpose carries the exact immutable file binding; no frozen payload fields are added.
+        if ($request->caller->service === 'files' && $request->scope['owner'] === 'government'
+            && $request->payload['object_type'] === GovContingentExport::OBJECT_TYPE
+            && preg_match('/^(attach_file\.attach|downloads\.authorize)\.file_([0-9a-f]{32})\.sha256_([0-9a-f]{64})$/D', $request->scope['purpose'], $parts) === 1) {
+            $h = $parts[2];
+            $file = substr($h, 0, 8).'-'.substr($h, 8, 4).'-'.substr($h, 12, 4).'-'.substr($h, 16, 4).'-'.substr($h, 20);
+            $args = [$schoolId, $request->payload['object_id'], $request->payload['account_id'], $file, $parts[3]];
+            $visible = $parts[1] === 'attach_file.attach' ? $this->exports->mayBind(...$args) : $this->exports->mayDownload(...$args);
+        }
 
         return new HandlerResult(['result' => ['visible' => $visible, 'revision' => 1]]);
     }

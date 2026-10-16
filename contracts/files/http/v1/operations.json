@@ -199,7 +199,7 @@
           "consumer_service": "government",
           "consumer_module": "Government",
           "port": "Government\\Application\\Ports\\Files\\StoreGeneratedFile",
-          "method": "store",
+          "method": "attach",
           "adapter": "Government\\Infrastructure\\Clients\\Files\\HttpFilesStoreGeneratedFile"
         }
       ],
@@ -506,7 +506,15 @@
       "source": "catalog",
       "status": "draft",
       "implemented_in": "B3.1",
-      "ports": [],
+      "ports": [
+        {
+          "consumer_service": "government",
+          "consumer_module": "Government",
+          "port": "Government\\Application\\Ports\\Files\\StoreGeneratedFile",
+          "method": "scan",
+          "adapter": "Government\\Infrastructure\\Clients\\Files\\HttpFilesStoreGeneratedFile"
+        }
+      ],
       "examples": {
         "request": {
           "operation_id": "01920000-0000-7000-8000-00000000a001",
@@ -559,7 +567,7 @@
           "consumer_service": "government",
           "consumer_module": "Government",
           "port": "Government\\Application\\Ports\\Files\\StoreGeneratedFile",
-          "method": "store",
+          "method": "create",
           "adapter": "Government\\Infrastructure\\Clients\\Files\\HttpFilesStoreGeneratedFile"
         }
       ],
