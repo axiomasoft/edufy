@@ -7,9 +7,9 @@ namespace Government\Domain\Showcase\Jobs;
 use DateTimeImmutable;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Runtime\ServiceCatalog;
 use Government\Domain\Models\GovProjectionGeneration;
 use Government\Domain\Showcase\IncrementalWindow;
-use Government\Infrastructure\Composition\GovernmentAdmission;
 use Illuminate\Support\Facades\DB;
 
 /** Owner-local admission only: no directory, facts, queue transport or report principal. */
@@ -17,7 +17,7 @@ final readonly class DispatchDailyStatsRebuild
 {
     public function dispatch(string $requestKey, DateTimeImmutable $runAt, ?IncrementalWindow $window = null): GovProjectionGeneration
     {
-        GovernmentAdmission::require('government.school.daily_projection');
+        ServiceCatalog::requireCapability('government.school.daily_projection');
         if (DB::transactionLevel() !== 0) {
             throw new \LogicException('Daily dispatch must commit outside a SQL transaction.');
         }
