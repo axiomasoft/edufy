@@ -115,6 +115,9 @@ final class GovernmentServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        if ($this->app->runningInConsole()) {
+            $this->commands([Presentation\Console\DispatchDailyStatsCommand::class, Presentation\Console\WorkDailyStatsCommand::class]);
+        }
         // Review A F1 / owner decision R1: this owner's tenant SQL rules, read by the generic runtime guard.
         $this->app->make(ScopeAncestryLeases::class)->register(self::class, 'org_regions', 'region', ['country_id', 'region_id', 'network_id', 'type_id']);
         $machines = $this->app->make(StateMachineRegistrar::class);
@@ -128,6 +131,7 @@ final class GovernmentServiceProvider extends ServiceProvider
             return $this->app->make(Infrastructure\Files\MinistryVerificationAttachable::class);
         });
         $this->callAfterResolving(Schedule::class, static function (Schedule $schedule): void {
+            $schedule->command('government:daily-stats:dispatch')->dailyAt('03:00')->timezone('UTC')->withoutOverlapping();
             $schedule->job(Domain\Ministry\Jobs\ExpireMinistryMembershipsJob::class)->daily()->withoutOverlapping();
         });
         Relation::morphMap([

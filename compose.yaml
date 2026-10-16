@@ -606,6 +606,45 @@ services:
       - edufy_network
   # END generated service profiles
 
+  # Government's owner-local durable intents use SQL custody, independently of queue delivery.
+  svc-government-daily-worker:
+    working_dir: /repo/apps/government
+    profiles: ["government", "services"]
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+      target: development
+    command: ["php", "artisan", "government:daily-stats:work"]
+    restart: unless-stopped
+    healthcheck:
+      disable: true
+    volumes:
+      - ./:/repo
+    depends_on:
+      pgsql: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    networks:
+      - edufy_network
+
+  svc-government-scheduler:
+    working_dir: /repo/apps/government
+    profiles: ["government", "services"]
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+      target: development
+    command: ["php", "artisan", "schedule:work"]
+    restart: unless-stopped
+    healthcheck:
+      disable: true
+    volumes:
+      - ./:/repo
+    depends_on:
+      pgsql: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    networks:
+      - edufy_network
+
   pgsql:
     # PostgreSQL 16 + pgvector (официальный образ). Альтернатива «как в sova» — собрать из
     # docker/postgres/Dockerfile (postgres:16-alpine + pgvector), но alpine-mirror в этом

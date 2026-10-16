@@ -15,7 +15,8 @@ use Illuminate\Database\Eloquent\Model;
  *
  * @property string $id
  * @property string $kind
- * @property string $status building|complete|abandoned
+ * @property string $status pending|building|complete|abandoned
+ * @property string|null $request_key
  * @property CarbonImmutable $window_from
  * @property CarbonImmutable $window_to
  * @property CarbonImmutable $high_water_mark

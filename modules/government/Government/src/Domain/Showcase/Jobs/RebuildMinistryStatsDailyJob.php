@@ -53,65 +53,92 @@ final readonly class RebuildMinistryStatsDailyJob
 
         return $this->tenant()->runFor(TenantKey::platform(), function () use ($runAt, $window): int {
             $generation = $this->claim($runAt, $window);
-            if ($generation === null) {
-                return 0;
-            }
-            $after = $generation->checkpoint['last_school'] ?? null;
-            $written = 0;
-            try {
-                $schools = $this->schoolSnapshot($generation);
-                foreach ($schools as $schoolId) {
-                    if (is_string($after) && strcmp($schoolId, $after) <= 0) {
-                        continue;
-                    }
-                    $from = $generation->window_from;
-                    if (($generation->checkpoint['school'] ?? null) === $schoolId) {
-                        $from = CarbonImmutable::parse($generation->checkpoint['last_date'])->addDay();
-                    }
-                    for ($day = $from; $day <= $generation->window_to; $day = $day->addDay()) {
-                        $this->renew($generation);
-                        $rows = $this->tenant()->runFor(new TenantKey('school', $schoolId), fn (): array => $this->rowsFor($schoolId, $day, $day));
-                        $checkpoint = $day->equalTo($generation->window_to)
-                            ? ['last_school' => $schoolId]
-                            : ['last_school' => $after, 'school' => $schoolId, 'last_date' => $day->toDateString()];
-                        DB::transaction(function () use ($rows, $generation, $schoolId, $checkpoint): void {
-                            $this->lockLease($generation);
-                            $this->tenant()->runFor(new TenantKey('school', $schoolId), function () use ($rows, $generation, $schoolId): void {
-                                foreach ($rows as $row) {
-                                    GovMinistrySchoolStatsDaily::query()->where((new GovMinistrySchoolStatsDaily)->qualifyColumn('school_id'), $schoolId)->updateOrCreate(
-                                        ['generation_id' => $generation->id, 'ministry_id' => $row['ministry_id'], 'school_id' => $schoolId, 'date' => $row['date']],
-                                        $row['values'],
-                                    );
-                                }
-                            });
-                            // Recheck expiry at the end; a slow chunk rolls back all its rows if it lost the lease.
-                            $this->renew($generation, $checkpoint);
-                        });
-                        $written += count($rows);
-                    }
-                    $after = $schoolId;
-                }
-                DB::transaction(function () use ($generation): void {
-                    $this->lockLease($generation);
-                    if ($this->leaseQuery($generation)->update(['status' => 'complete', 'completed_at' => now('UTC'), 'last_error' => null, 'lease_expires_at' => null]) !== 1) {
-                        throw new DailyGenerationLeaseLost('Daily generation completion lost its lease.');
-                    }
-                });
-            } catch (Throwable $e) {
-                // Retain the token as custody, but release only this still-live claim. Never overwrite a successor.
-                $this->leaseQuery($generation)->update(['last_error' => mb_substr($e::class.': '.$e->getMessage(), 0, 200), 'lease_expires_at' => null]);
-                throw $e;
-            }
 
-            Log::info('government.ministry_stats_daily.completed', [
-                'generation_id' => $generation->id,
-                'row_count' => $written,
-                'last_recalc_at' => $runAt->format(DATE_ATOM),
-                'backfill' => $window->backfill,
-            ]);
-
-            return $written;
+            return $generation === null ? 0 : $this->build($generation);
         });
+    }
+
+    /** Production worker: claim only persisted work; commit at most one school/day per invocation. Null means idle. */
+    public function workNext(): ?int
+    {
+        GovernmentAdmission::require('government.school.daily_projection');
+        if (DB::transactionLevel() !== 0) {
+            throw new \LogicException('Daily worker must run outside a SQL transaction.');
+        }
+
+        return $this->tenant()->runFor(TenantKey::platform(), function (): ?int {
+            $generation = $this->claim();
+
+            return $generation === null ? null : $this->build($generation, bounded: true);
+        });
+    }
+
+    private function build(GovProjectionGeneration $generation, bool $bounded = false): int
+    {
+        $after = $generation->checkpoint['last_school'] ?? null;
+        $written = 0;
+        $stepped = false;
+        try {
+            $schools = $this->schoolSnapshot($generation);
+            foreach ($schools as $schoolId) {
+                if (is_string($after) && strcmp($schoolId, $after) <= 0) {
+                    continue;
+                }
+                $from = $generation->window_from;
+                if (($generation->checkpoint['school'] ?? null) === $schoolId) {
+                    $from = CarbonImmutable::parse($generation->checkpoint['last_date'])->addDay();
+                }
+                for ($day = $from; $day <= $generation->window_to; $day = $day->addDay()) {
+                    if ($bounded && $stepped) {
+                        // Yield only after the previous school/day and its checkpoint committed together.
+                        if ($this->leaseQuery($generation)->update(['lease_expires_at' => null]) !== 1) {
+                            throw new DailyGenerationLeaseLost('Daily generation yield lost its lease.');
+                        }
+
+                        return $written;
+                    }
+                    $this->renew($generation);
+                    $rows = $this->tenant()->runFor(new TenantKey('school', $schoolId), fn (): array => $this->rowsFor($schoolId, $day, $day));
+                    $checkpoint = $day->equalTo($generation->window_to)
+                        ? ['last_school' => $schoolId]
+                        : ['last_school' => $after, 'school' => $schoolId, 'last_date' => $day->toDateString()];
+                    DB::transaction(function () use ($rows, $generation, $schoolId, $checkpoint): void {
+                        $this->lockLease($generation);
+                        $this->tenant()->runFor(new TenantKey('school', $schoolId), function () use ($rows, $generation, $schoolId): void {
+                            foreach ($rows as $row) {
+                                GovMinistrySchoolStatsDaily::query()->where((new GovMinistrySchoolStatsDaily)->qualifyColumn('school_id'), $schoolId)->updateOrCreate(
+                                    ['generation_id' => $generation->id, 'ministry_id' => $row['ministry_id'], 'school_id' => $schoolId, 'date' => $row['date']],
+                                    $row['values'],
+                                );
+                            }
+                        });
+                        // Recheck expiry at the end; a slow chunk rolls back all its rows if it lost the lease.
+                        $this->renew($generation, $checkpoint);
+                    });
+                    $written += count($rows);
+                    $stepped = true;
+                }
+                $after = $schoolId;
+            }
+            DB::transaction(function () use ($generation): void {
+                $this->lockLease($generation);
+                if ($this->leaseQuery($generation)->update(['status' => 'complete', 'completed_at' => now('UTC'), 'last_error' => null, 'lease_expires_at' => null]) !== 1) {
+                    throw new DailyGenerationLeaseLost('Daily generation completion lost its lease.');
+                }
+            });
+        } catch (Throwable $e) {
+            // Retain the token as custody, but release only this still-live claim. Never overwrite a successor.
+            $this->leaseQuery($generation)->update(['last_error' => mb_substr($e::class.': '.$e->getMessage(), 0, 200), 'lease_expires_at' => null]);
+            throw $e;
+        }
+
+        Log::info('government.ministry_stats_daily.completed', [
+            'generation_id' => $generation->id,
+            'row_count' => $written,
+            'last_recalc_at' => $generation->high_water_mark->format(DATE_ATOM),
+        ]);
+
+        return $written;
     }
 
     /** One school, bounded window: rows and their (already complete) generation commit in one transaction. */
@@ -136,13 +163,19 @@ final readonly class RebuildMinistryStatsDailyJob
         }));
     }
 
-    private function claim(DateTimeImmutable $runAt, IncrementalWindow $window): ?GovProjectionGeneration
+    private function claim(?DateTimeImmutable $runAt = null, ?IncrementalWindow $window = null): ?GovProjectionGeneration
     {
         return DB::transaction(function () use ($runAt, $window): ?GovProjectionGeneration {
             // A row lock cannot serialize creation when no building row exists yet.
             DB::select('SELECT pg_advisory_xact_lock(hashtextextended(?, 0))', ['government:daily_stats:claim']);
             $open = GovProjectionGeneration::query()->where('kind', self::KIND)->where('status', 'building')->lockForUpdate()->first();
             if ($open === null) {
+                $open = GovProjectionGeneration::query()->where('kind', self::KIND)->where('status', 'pending')->orderBy('id')->lockForUpdate()->first();
+            }
+            if ($open === null) {
+                if ($runAt === null || $window === null) {
+                    return null;
+                }
                 // Validate endpoints without materializing an unbounded backfill while holding the claim lock.
                 $from = $window->targetDate;
                 $to = $window->rangeEnd ?? $from;
@@ -153,9 +186,9 @@ final readonly class RebuildMinistryStatsDailyJob
                 $open = GovProjectionGeneration::query()->create(['kind' => self::KIND, 'status' => 'building', 'window_from' => $from->format('Y-m-d'),
                     'window_to' => $to->format('Y-m-d'), 'high_water_mark' => $runAt->format(DATE_ATOM), 'checkpoint' => null, 'attempts' => 0]);
             }
-            $claimed = GovProjectionGeneration::query()->whereKey($open->id)->where('status', 'building')
-                ->where(fn ($query) => $query->whereNull('lease_expires_at')->orWhereRaw('lease_expires_at <= clock_timestamp()'))
-                ->update(['lease_token' => (string) Str::uuid7(), 'lease_expires_at' => $this->leaseExpiry(), 'attempts' => DB::raw('attempts + 1')]);
+            $claimed = GovProjectionGeneration::query()->whereKey($open->id)->whereIn('status', ['pending', 'building'])
+                ->where(DB::raw("COALESCE(lease_expires_at, '-infinity'::timestamptz)"), '<=', DB::raw('clock_timestamp()'))
+                ->update(['status' => 'building', 'lease_token' => (string) Str::uuid7(), 'lease_expires_at' => $this->leaseExpiry(), 'attempts' => DB::raw('attempts + 1')]);
             if ($claimed !== 1) {
                 return null;
             }
@@ -205,7 +238,7 @@ final readonly class RebuildMinistryStatsDailyJob
     private function leaseQuery(GovProjectionGeneration $generation): Builder
     {
         return GovProjectionGeneration::query()->whereKey($generation->id)->where('kind', self::KIND)->where('status', 'building')
-            ->where('lease_token', $generation->lease_token)->whereRaw('lease_expires_at > clock_timestamp()');
+            ->where('lease_token', $generation->lease_token)->where('lease_expires_at', '>', DB::raw('clock_timestamp()'));
     }
 
     private function lockLease(GovProjectionGeneration $generation): void

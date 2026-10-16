@@ -16377,6 +16377,21 @@
         }
       },
       {
+        "file": "modules/government/Government/tests/Feature/Reporting/DailyDurableWorkerTest.php",
+        "kind": "test",
+        "service": "government",
+        "status": "moved",
+        "note": "F09 daily-durable-worker: production artisan admission/polling under government_runtime; duplicate/concurrent requests, bounded steps, natural 60s lease expiry after SIGKILL, stale tokens and rollback custody. Explicit source fixtures; no parent F09 closure. Runner l7efe1191de.",
+        "result": {
+          "integration": {
+            "passed": 13,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
         "file": "modules/government/Government/tests/Feature/Reporting/ContingentExportFilesTest.php",
         "kind": "test",
         "service": "government",
