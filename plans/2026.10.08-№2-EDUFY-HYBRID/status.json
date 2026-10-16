@@ -328,7 +328,7 @@
       "remaining": "F12: current parent/minor owner reads under membership/FSM locks; historical result remains execution evidence."
     }
   },
-  "next_work": "Continue F09 annual durable job, then source HWM/catch-up/reconcile with actual producer/roster contract inspection and F10 prerequisites; continue independent ready work automatically. Owner questions in orch/QUESTIONS.md, no invented protocol or full acceptance.",
+  "next_work": "Inspect/resume F09/annual-durable-worker native run cnd-20261016T201242Z-ae3a43 in /tmp/edufy-orch-execution. Four daily F09 children verified; parent partial. Then source consistency/F10 prerequisites and all independent ready work automatically. Questions in orch/QUESTIONS.md for morning.",
   "ci_mirror": {
     "repo": "edufier/edufy",
     "pr": 1,
@@ -643,7 +643,7 @@
     ],
     "execution_started": true,
     "execution_worktree": "/tmp/edufy-orch-execution",
-    "current_run": null,
+    "current_run": "cnd-20261016T201242Z-ae3a43",
     "last_result": "orch/results/F09--daily-publication-pointer.json"
   }
 }
