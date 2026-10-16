@@ -99733,6 +99733,13 @@
    "actual_cases": 9,
    "producer_test": "modules/content/ContentStudio/tests/Feature/Library/LibrarySegmentSelectionTest.php",
    "note": "Nine consumer media-control cases use typed owner-selected facts and local audit. Former deterministic-ordering case executes natively on Content (c3d97903); no publication/provider claim."
+  },
+  "U7b_provider_identification": {
+   "disposition": "local",
+   "path": "modules/content/ContentStudio/src/Infrastructure/Providers/ProviderRegistry.php",
+   "test": "modules/content/ContentStudio/tests/Feature/ProviderIdentificationRejectionTest.php",
+   "actual_cases": 3,
+   "note": "Three unchanged identification/voice-cloning refusal cases relocated from AI onto the actual Content owner. No real provider installation or successful generation claim."
   }
  }
 }

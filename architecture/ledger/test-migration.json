@@ -7297,24 +7297,24 @@
         "note": "A4.1: red in apps/ai (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [DatabaseSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.2; assertions kept → C4.2: C4.2-X2-ai: SchoolRef/UserRef opaque-id doubles"
       },
       {
-        "file": "modules/ai/AiCore/tests/Feature/Interactive/ProviderIdentificationRejectionTest.php",
-        "kind": "test",
-        "result": {
-          "application": {
-            "passed": 0,
-            "failed": 0,
-            "errors": 3,
-            "skipped": 0
-          },
-          "integration": {
-            "passed": 0,
-            "failed": 0,
-            "errors": 3,
-            "skipped": 0
-          }
+       "file": "modules/ai/AiCore/tests/Feature/Interactive/ProviderIdentificationRejectionTest.php",
+       "kind": "test",
+       "result": {
+        "application": {
+         "passed": 0,
+         "failed": 0,
+         "errors": 3,
+         "skipped": 0
         },
-        "status": "pending:C4.2",
-        "note": "A4.1: red in apps/ai (Error: Class \"ContentStudio\\Infrastructure\\Providers\\ProviderRegistry\" not found); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.2; assertions kept"
+        "integration": {
+         "passed": 0,
+         "failed": 0,
+         "errors": 3,
+         "skipped": 0
+        }
+       },
+       "status": "replaced_by:modules/content/ContentStudio/tests/Feature/ProviderIdentificationRejectionTest.php",
+       "note": "C4.2 U7b: pure provider descriptor validation belongs to Content, relocated unchanged; target stays pending until actual owner runner facts."
       },
       {
         "file": "modules/ai/AiCore/tests/Feature/Interactive/SchemaTest.php",
@@ -16931,6 +16931,21 @@
         "result": {
           "integration": {
             "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/content/ContentStudio/tests/Feature/ProviderIdentificationRejectionTest.php",
+        "kind": "test",
+        "service": "content",
+        "status": "moved",
+        "note": "C4.2: green on the content owner runtime (tools/bin/probe)",
+        "result": {
+          "integration": {
+            "passed": 3,
             "failed": 0,
             "errors": 0,
             "skipped": 0
