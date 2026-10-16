@@ -7685,24 +7685,24 @@
         "note": "A4.1: red in apps/ai (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.; CHECKIlluminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.2; assertions kept"
       },
       {
-        "file": "modules/ai/AiCore/tests/Feature/Invariants/Inv80_PerimeterTest.php",
-        "kind": "test",
-        "result": {
-          "application": {
-            "passed": 0,
-            "failed": 0,
-            "errors": 3,
-            "skipped": 0
-          },
-          "integration": {
-            "passed": 0,
-            "failed": 0,
-            "errors": 3,
-            "skipped": 0
-          }
+       "file": "modules/ai/AiCore/tests/Feature/Invariants/Inv80_PerimeterTest.php",
+       "kind": "test",
+       "result": {
+        "application": {
+         "passed": 0,
+         "failed": 0,
+         "errors": 3,
+         "skipped": 0
         },
-        "status": "pending:C4.2",
-        "note": "A4.1: red in apps/ai (Error: Class \"Platform\\Infrastructure\\Isolation\\PerimeterModelList\" not found; ReflectionException: Class \"Government\\Infrastructure\\Isolation\\GovernmentPerimeterModelList\" does not exist); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.2; assertions kept"
+        "integration": {
+         "passed": 0,
+         "failed": 0,
+         "errors": 3,
+         "skipped": 0
+        }
+       },
+       "status": "replaced_by:tools/tests/static-arch/IsolationPerimeterTest.php",
+       "note": "C4.2 U7b: isolation source/metadata assertions execute in blocking workspace audit without foreign business autoload. Actual AI PersonalData declarations (including Sessions) and central explicit metadata parsed; nonempty Government production scan and deliberate alias violation retained. Government runtime discovery remains existing pending:D2.1."
       },
       {
         "file": "modules/ai/AiCore/tests/Feature/Invariants/LifecycleRegistryCoverageTest.php",
@@ -13075,10 +13075,10 @@
         "note": "A5.2: unit test of Platform\\Application\\Registry\\ModuleRegistryReader (platform module class) — moves into modules/platform/Platform/tests/Unit with the platform owner iteration; assertions kept."
       },
       {
-        "file": "tests/Arch/IsolationPerimeterTest.php",
-        "kind": "test",
-        "status": "pending:C4.2",
-        "note": "A5.2: \"government contour free of AiCore perimeter models\" is replaced by isolation government (classes absent); the AiCore PersonalData perimeter listing is an ai-owner rule -> modules/ai/AiCore/tests/Unit in C4.2; assertions kept."
+       "file": "tests/Arch/IsolationPerimeterTest.php",
+       "kind": "test",
+       "status": "replaced_by:tools/tests/static-arch/IsolationPerimeterTest.php",
+       "note": "C4.2 U7b: isolation source/metadata assertions execute in blocking workspace audit without foreign business autoload. Actual AI PersonalData declarations (including Sessions) and central explicit metadata parsed; nonempty Government production scan and deliberate alias violation retained. Government runtime discovery remains existing pending:D2.1."
       },
       {
         "file": "tests/Arch/BillingPerimeterTest.php",
@@ -16921,6 +16921,21 @@
         "note": "C4.2: green on the content owner runtime (tools/bin/probe)",
         "result": {
           "integration": {
+            "passed": 3,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "tools/tests/static-arch/IsolationPerimeterTest.php",
+        "kind": "test",
+        "status": "moved",
+        "note": "C4.2 U7b: two historical perimeter source-audit files replaced by actual blocking workspace rules; nonempty metadata/source controls and imported-alias negative. No Government runtime discovery claim.",
+        "runner": "php tools/tests/static-arch/run.php",
+        "result": {
+          "static_arch": {
             "passed": 3,
             "failed": 0,
             "errors": 0,
