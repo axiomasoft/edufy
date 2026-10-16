@@ -1,0 +1,58 @@
+{
+  "changed_paths": [
+    "modules/government/Government/CONTEXT.md"
+  ],
+  "checks_run": [
+    {
+      "cmd": "git diff --check",
+      "exit": 0,
+      "id": "V1"
+    },
+    {
+      "id": "V2",
+      "procedure": "Prove all applicable original-point acceptance criteria with actual commands, exits and evidence; coordinator verifies these before recording done.",
+      "verdict": "fail"
+    }
+  ],
+  "evidence": [
+    "modules/government/Government/CONTEXT.md",
+    "storage/hybrid/f08c2-admission-20261016/source-audit.py",
+    "storage/hybrid/f08c2-admission-20261016/source-audit.log",
+    "storage/hybrid/f08c2-admission-20261016/inputs.json",
+    "storage/hybrid/f08c2-admission-20261016/verification.json"
+  ],
+  "open_issues": [
+    {
+      "evidence": [
+        "modules/government/Government/CONTEXT.md:78",
+        "modules/government/Government/src/Contracts/MinistryVettingProcess.php:10",
+        "modules/government/Government/routes.php:9",
+        "modules/identity/Identity/src/Presentation/Internal/PrincipalHandlers.php:25",
+        "modules/files/Files/src/Infrastructure/Clients/HttpCanonicalActor.php:17"
+      ],
+      "impact": "Ephemeral actor context and documentary Files prepare before SQL locks cannot be implemented compatibly; V2 remains failed.",
+      "kind": "escalation",
+      "next": "Resume when the owner identifies a compatible existing trusted entry or approves an admission/delegation contract delivering the reviewer and the same account's Files credential.",
+      "severity": "high",
+      "text": "No existing Government vetting admission supplies the current canonical reviewer's opaque audience=files credential. submit/fire receive actorId only; Identity exchange requires its own current session. F08c2 explicitly forbids inventing the missing protocol."
+    },
+    {
+      "evidence": [
+        "modules/government/Government/CONTEXT.md:112",
+        "modules/government/Government/CONTEXT.md:138"
+      ],
+      "impact": "Credential forwarding alone cannot satisfy F08c2. Existing component doubles do not establish distributed acceptance.",
+      "kind": "pending",
+      "next": "After admission is resolved, implement the bounded prepare flow with stable operation ID, exact snapshot versions, basis revision, ministry scope and final authority/revision/binding rechecks.",
+      "text": "Existing replacement still uses incompatible type/purpose/scope and performs owner IO under the FSM lock. Government also lacks prepare/Identity-validation consumer registration."
+    },
+    {
+      "impact": "No behavioral or distributed success is asserted.",
+      "kind": "note",
+      "next": "Run affected owner checks when compatible implementation becomes possible.",
+      "text": "Service tests, PHP/SQL checks and gates were not run: only documentation changed. Existing F08c1 green evidence is not claimed as F08c2 acceptance."
+    }
+  ],
+  "summary": "Documented F08c2's missing reviewer admission contract and resumption requirements in Government/CONTEXT.md. Runtime code remains unchanged. Source audit exited 0; exact command, output and input hashes are retained in evidence. No suites or broad gates were repeated.",
+  "status": "blocked"
+}

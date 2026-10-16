@@ -328,7 +328,7 @@
       "remaining": "F12: current parent/minor owner reads under membership/FSM locks; historical result remains execution evidence."
     }
   },
-  "next_work": "SwissKnifeMan orch: F08c2 is the next implementation point. Continue the ready queue through grouped reviews and the unchanged original C/D criteria. Preserve verified work and real external blockers; do not stop after one worker.",
+  "next_work": "SwissKnifeMan orch: F08c2 blocked on trusted reviewer admission/delegation protocol. F08-rest remains dependent/open. Continue first independent ready point F09; grouped review and C6.2 acceptance still required.",
   "ci_mirror": {
     "repo": "edufier/edufy",
     "pr": 1,
@@ -643,6 +643,7 @@
     ],
     "execution_started": true,
     "execution_worktree": "/tmp/edufy-orch-execution",
-    "current_run": "cnd-20261016T185025Z-e00816"
+    "current_run": null,
+    "last_result": "orch/results/F08c2.json"
   }
 }

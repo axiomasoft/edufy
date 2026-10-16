@@ -1,3 +1,20 @@
+# SwissKnifeMan orch — F08c2 blocked, очередь продолжается
+
+Native run `cnd-20261016T185025Z-e00816` завершил F08c2 **blocked**, V2 fail.
+Проверенный разбор: `modules/government/Government/CONTEXT.md:78`; настоящий
+stage-report, receipt и exact evidence refs: `orch/results/F08c2.json`.
+Government submit/fire получают actorId; нет существующего trusted vetting admission,
+который передаёт opaque audience=files credential того же current canonical reviewer.
+Identity exchange требует текущую Identity-owned session. Условие продолжения —
+совместимый существующий entry либо согласованный admission/delegation contract.
+Runtime не менялся; только documentation/source audit, без suites/full gate.
+Коммит результата: `692787859bfbcb83cd374101b0f3bed9eb41fae2`. F08 остаётся partial; F08-rest не запускать
+до prerequisite. Следующий независимый пункт F09. G01/R01 ещё не приняты/не опубликованы.
+Native history и storage evidence скопированы в основной checkout; execution worktree
+`/tmp/edufy-orch-execution` переиспользуется. Посторонние изменения сохранены.
+
+---
+
 # SwissKnifeMan orch — исполнение начато, 2026-10-16
 
 F08c2 native run `cnd-20261016T185025Z-e00816`: executor Codex/gpt-6.1-sol/xhigh.
