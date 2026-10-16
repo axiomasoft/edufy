@@ -9,6 +9,7 @@ use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
 use Edufy\Kernel\Settings\ScopeAncestryLeases;
 use Edufy\Kernel\Settings\SettingsScopeRegistrar;
 use Edufy\Kernel\StateMachine\StateMachineRegistrar;
+use Edufy\Kernel\Tenancy\TenantSqlOwnerExemptions;
 use Edufy\Runtime\CapabilityUnavailable;
 use Edufy\Wire\Client\CallContext;
 use Edufy\Wire\Client\OwnerEndpoint;
@@ -85,6 +86,7 @@ final class GovernmentServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->app->make(TenantSqlOwnerExemptions::class)->register(new Infrastructure\Tenancy\AnnualJurisdictionSqlExemption);
         $this->registerWire();
         $this->app->bind(PreparedFileBinding::class, K2Binding::class);
         $this->registerUnavailableAdapters();
@@ -116,7 +118,7 @@ final class GovernmentServiceProvider extends ServiceProvider
     public function boot(): void
     {
         if ($this->app->runningInConsole()) {
-            $this->commands([Presentation\Console\DispatchDailyStatsCommand::class, Presentation\Console\WorkDailyStatsCommand::class]);
+            $this->commands([Presentation\Console\DispatchDailyStatsCommand::class, Presentation\Console\WorkDailyStatsCommand::class, Presentation\Console\DispatchAnnualContingentCommand::class, Presentation\Console\WorkAnnualContingentCommand::class]);
         }
         // Review A F1 / owner decision R1: this owner's tenant SQL rules, read by the generic runtime guard.
         $this->app->make(ScopeAncestryLeases::class)->register(self::class, 'org_regions', 'region', ['country_id', 'region_id', 'network_id', 'type_id']);

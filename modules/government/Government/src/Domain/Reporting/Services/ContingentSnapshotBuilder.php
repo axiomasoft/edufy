@@ -15,6 +15,7 @@ use Government\Domain\Reporting\ContingentFormRevision;
 use Government\Domain\Reporting\Schema\PayloadSchemaValidator;
 use Government\Domain\Showcase\Services\JurisdictionFilter;
 use Government\Infrastructure\Composition\GovernmentAdmission;
+use Illuminate\Support\Facades\DB;
 
 final readonly class ContingentSnapshotBuilder
 {
@@ -38,6 +39,18 @@ final readonly class ContingentSnapshotBuilder
         ?ContingentFormRevision $revision = null,
         array $payload = [],
     ): GovSchoolContingentSnapshot {
+        return $this->storePreparedAnnual($this->prepareAnnual($schoolId, $snapshotDate, $submittedAt, $ministryId, $revision, $payload));
+    }
+
+    /** Collect owner IO before the worker opens its fenced write transaction. Existing official rows are reused. */
+    public function prepareAnnual(
+        string $schoolId,
+        string $snapshotDate,
+        ?DateTimeImmutable $submittedAt = null,
+        ?string $ministryId = null,
+        ?ContingentFormRevision $revision = null,
+        array $payload = [],
+    ): GovSchoolContingentSnapshot {
         GovernmentAdmission::require('government.school.contingent_projection');
 
         return $this->tenant()->runFor(new TenantKey('school', $schoolId), function () use ($schoolId, $snapshotDate, $submittedAt, $ministryId, $revision, $payload): GovSchoolContingentSnapshot {
@@ -51,6 +64,9 @@ final readonly class ContingentSnapshotBuilder
                 return $existing;
             }
 
+            if (DB::transactionLevel() !== 0) {
+                throw new \LogicException('Annual source collection must run outside a SQL transaction.');
+            }
             $academicYear = $this->facts()->academicYearOn(schoolId: $schoolId, date: $snapshotDate)
                 ?? throw new \LogicException('No academic year covers the snapshot date.');
 
@@ -73,13 +89,18 @@ final readonly class ContingentSnapshotBuilder
                 ...$report['facts']];
             // C2.2: the snapshot is only as complete as its weakest school source; nothing is reconstructed by assumption.
             $rank = ['complete' => 2, 'partial' => 1, 'missing' => 0];
+            foreach ([$contingent, $report] as $source) {
+                if (! isset($rank[$source['meta']['completeness'] ?? ''])) {
+                    throw new \UnexpectedValueException('Annual source completeness is unknown.');
+                }
+            }
             $completeness = $rank[$contingent['meta']['completeness']] <= $rank[$report['meta']['completeness']]
                 ? $contingent['meta']['completeness'] : $report['meta']['completeness'];
             $validatedPayload = $this->payloadValidator()->assertValid(payload: $payload);
             $rolloutDate = $this->platformString(key: 'gov.contingent_wave_rollout_date');
             $isBackfill = $snapshotDate < $rolloutDate;
 
-            return GovSchoolContingentSnapshot::query()->create([
+            return new GovSchoolContingentSnapshot([
                 ...$reportCounts,
                 'school_id' => $schoolId,
                 'ministry_id' => $ministryId,
@@ -102,6 +123,17 @@ final readonly class ContingentSnapshotBuilder
                 'source_provenance' => ['contingent_counts' => $contingent['meta'], 'report_counts' => $report['meta']],
             ]);
         });
+    }
+
+    /** Local SQL only. The unique school/date key arbitrates concurrent builders without changing the first row. */
+    public function storePreparedAnnual(GovSchoolContingentSnapshot $snapshot): GovSchoolContingentSnapshot
+    {
+        GovernmentAdmission::require('government.school.contingent_projection');
+
+        return $this->tenant()->runFor(new TenantKey('school', $snapshot->school_id), fn (): GovSchoolContingentSnapshot => GovSchoolContingentSnapshot::query()->where($snapshot->qualifyColumn('school_id'), $snapshot->school_id)->firstOrCreate(
+            ['school_id' => $snapshot->school_id, 'snapshot_date' => $snapshot->snapshot_date->toDateString()],
+            $snapshot->attributesToArray(),
+        ));
     }
 
     private function resolveMinistryId(string $schoolId, string $date): ?string

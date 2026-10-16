@@ -1473,6 +1473,57 @@
         "actual government_runtime publication and replay denial"
       ],
       "parent_object": "table:gov_projection_publications"
+    },
+    {
+      "id": "function:gov_annual_preserve_generation",
+      "name": "gov_annual_preserve_generation",
+      "kind": "function",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "creator": {
+        "migration_owner": "Government",
+        "path": "modules/government/Government/database/migrations/2026_10_17_010000_preserve_annual_generation_custody.php",
+        "target_role": "government_migrator"
+      },
+      "ownership_basis": "F09 annual durable worker: Government owns persisted annual intent, captured jurisdiction and immutable completion custody",
+      "status": "source_declared",
+      "owning_slice": "C2",
+      "verification": [
+        "owner fresh-install",
+        "actual government_runtime dispatch, checkpoint, fencing and rollback custody"
+      ],
+      "source": {
+        "path": "modules/government/Government/database/migrations/2026_10_17_010000_preserve_annual_generation_custody.php",
+        "line": 21,
+        "sha256": "04079680ef37627bc5610cce448e9f4b345c4160dbb8b81e99423d4422250998"
+      }
+    },
+    {
+      "id": "trigger:gov_projection_generations.gov_annual_generation_immutable",
+      "name": "gov_projection_generations.gov_annual_generation_immutable",
+      "kind": "trigger",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "creator": {
+        "migration_owner": "Government",
+        "path": "modules/government/Government/database/migrations/2026_10_17_010000_preserve_annual_generation_custody.php",
+        "target_role": "government_migrator"
+      },
+      "ownership_basis": "F09 annual durable worker: Government owns persisted annual intent, captured jurisdiction and immutable completion custody",
+      "status": "source_declared",
+      "owning_slice": "C2",
+      "verification": [
+        "owner fresh-install",
+        "actual government_runtime dispatch, checkpoint, fencing and rollback custody"
+      ],
+      "source": {
+        "path": "modules/government/Government/database/migrations/2026_10_17_010000_preserve_annual_generation_custody.php",
+        "line": 41,
+        "sha256": "04079680ef37627bc5610cce448e9f4b345c4160dbb8b81e99423d4422250998"
+      },
+      "parent_object": "table:gov_projection_generations"
     }
   ],
   "migrations": [
@@ -1834,6 +1885,29 @@
         "table:gov_projection_generations",
         "table:gov_ministry_school_stats_daily",
         "table:gov_projection_publications"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "modules/government/Government/database/migrations/2026_10_17_010000_preserve_annual_generation_custody.php",
+      "sha256": "04079680ef37627bc5610cce448e9f4b345c4160dbb8b81e99423d4422250998",
+      "module": "Government",
+      "service": "government",
+      "origin": "module",
+      "load_state": "module_discovery",
+      "creates": [
+        "function:gov_annual_preserve_generation",
+        "trigger:gov_projection_generations.gov_annual_generation_immutable"
+      ],
+      "alters": [
+        "table:gov_projection_generations"
+      ],
+      "references": [
+        "table:gov_projection_generations"
       ],
       "candidates": [],
       "up_reachable_methods": [

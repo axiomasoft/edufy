@@ -626,6 +626,25 @@ services:
     networks:
       - edufy_network
 
+  svc-government-annual-worker:
+    working_dir: /repo/apps/government
+    profiles: ["government", "services"]
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+      target: development
+    command: ["php", "artisan", "government:annual-contingent:work"]
+    restart: unless-stopped
+    healthcheck:
+      disable: true
+    volumes:
+      - ./:/repo
+    depends_on:
+      pgsql: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    networks:
+      - edufy_network
+
   svc-government-scheduler:
     working_dir: /repo/apps/government
     profiles: ["government", "services"]

@@ -16377,6 +16377,14 @@
         }
       },
       {
+        "file": "modules/government/Government/tests/Feature/Reporting/AnnualDurableWorkerTest.php",
+        "kind": "test",
+        "service": "government",
+        "status": "moved",
+        "note": "F09 annual-durable-worker: current owner-runtime production process tests with explicit School/Platform IO fixtures; no parent F09 or real-source closure. Full owner runner lae2fc7dffb; final annual runner l01e5970dad: 18 passed after scoped fixture corrections and annual/daily key isolation.",
+        "result": {"integration": {"passed": 18, "failed": 0, "errors": 0, "skipped": 0}}
+      },
+      {
         "file": "modules/government/Government/tests/Feature/Reporting/DailyDurableWorkerTest.php",
         "kind": "test",
         "service": "government",
