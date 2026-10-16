@@ -1,0 +1,73 @@
+{
+  "changed_paths": [
+    "modules/government/Government/database/migrations/2026_10_16_210000_lease_daily_projection_generations.php",
+    "modules/government/Government/src/Domain/Models/GovProjectionGeneration.php",
+    "modules/government/Government/src/Domain/Showcase/Jobs/DailyGenerationLeaseLost.php",
+    "modules/government/Government/src/Domain/Showcase/Jobs/RebuildMinistryStatsDailyJob.php",
+    "modules/government/Government/tests/Feature/Reporting/DailyGenerationTest.php",
+    "modules/government/Government/tests/Feature/Reporting/Fixtures/daily-generation-worker.php"
+  ],
+  "checks_run": [
+    {
+      "cmd": "git diff --check",
+      "exit": 0,
+      "id": "V1"
+    },
+    {
+      "id": "V2",
+      "procedure": "Prove all applicable original-point acceptance criteria with actual commands, exits and evidence; coordinator verifies these before recording done.",
+      "verdict": "pass"
+    }
+  ],
+  "evidence": [
+    "storage/hybrid/f09-daily-lease-fencing/evidence.json",
+    "storage/hybrid/f09-daily-lease-fencing/v1.log",
+    "storage/hybrid/f09-daily-lease-fencing/daily-generation-5.log",
+    "storage/hybrid/local/l8815f5138b/Government.json",
+    "storage/hybrid/f09-daily-lease-fencing/government-isolation-schema.log",
+    "storage/hybrid/local/ld49d13be64/Government.json",
+    "storage/hybrid/f09-daily-lease-fencing/isolation-final/government.json",
+    "storage/hybrid/f09-daily-lease-fencing/isolation-gate-final.log"
+  ],
+  "open_issues": [
+    {
+      "impact": "Child completion does not close parent acceptance criteria.",
+      "kind": "pending",
+      "next": "Coordinator retains the remaining F09 obligations.",
+      "text": "Original F09 remains open: school-list snapshot, HWM/catch-up/reconcile, atomic snapshot pointer, annual durable job and unavailable real directory remain outside this child. No durable scheduling was added."
+    },
+    {
+      "impact": "Evidence proves the bounded SQL protocol, without claiming live provider acceptance.",
+      "kind": "note",
+      "next": "Verify real providers separately when available.",
+      "text": "Concurrency and SIGKILL recovery used actual government_runtime LOGIN processes and production rebuild code. Directory/facts were local doubles; recovery tests explicitly advanced persisted lease expiry."
+    },
+    {
+      "impact": "Final scoped tests pass; repeated fixture switching remains a test-helper limitation.",
+      "kind": "difficulty",
+      "next": "Address the shared helper separately if repeated switching is required.",
+      "text": "Initial setup and test failures were repaired; their logs remain in evidence.json. Repeated restore/connect of OwnerRuntimeFixture within one test exposed connection-name reuse. Migration scenarios now use independent tests with one runtime switch each; the shared helper was unchanged."
+    },
+    {
+      "impact": "Used generation custody must survive application rollback.",
+      "kind": "note",
+      "next": "Retain the lease schema during rollback.",
+      "text": "Migration rollback refuses to remove lease columns after a token has been used, including completed generations."
+    }
+  ],
+  "review_recommendation": {
+    "focus": [
+      "RebuildMinistryStatsDailyJob claim and fenced write predicates",
+      "Lease migration and used-custody rollback guard",
+      "DailyGenerationTest worker contention and takeover scenarios"
+    ],
+    "reason_codes": [
+      "schema_changed",
+      "public_api_changed"
+    ],
+    "recommended": true,
+    "suggested_model_class": "implementation"
+  },
+  "status": "done",
+  "summary": "Implemented persisted exclusive claim, 60-second lease and token fencing for daily rebuild. School/day chunks commit rows and checkpoints together; expired or superseded workers cannot write checkpoints, errors or completion. Remote reads occur outside SQL transactions. php tools/bin/test government DailyGenerationTest: exit 0, 15 tests/130 assertions. php tools/bin/test government GovernmentRunsAloneTest: exit 0, 3 tests/32 assertions. Pint, workspace, contracts, ledger and Government isolation/CDA passed. Exact commands, exits and logs are recorded in evidence.json."
+}

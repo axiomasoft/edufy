@@ -1,3 +1,25 @@
+# SwissKnifeMan orch — F09 daily lease/fencing child verified
+
+Product commit `1fcea98a0e0d3df37c08425f5078892cc47535cb`; native run `cnd-20261016T185802Z-45f7a0` done.
+Only child F09/daily-lease-fencing; parent F09 partial/in_progress. C2.2/C6.2
+not accepted. R01 and group gate/push not run; G01 base retained.
+DailyGenerationTest: 15/130 (l8815f5138b); GovernmentRunsAloneTest: 3/32
+(ld49d13be64). Actual government_runtime workers: contention, SIGKILL,
+checkpoint/takeover, stale chunk/error/finalize deny. Directory/facts are local
+doubles; expiry for takeover explicitly advanced. No live-provider claim.
+Workspace/contracts/ledger/Pint and affected isolation/CDA green. Final six-path
+Pint --test repeated after PHP test repairs: exit0. Recorded content/input hashes
+verified. Initial failures and isolated custody traces retained in evidence.
+Shared OwnerRuntimeFixture/A01/A02 unchanged; used lease custody survives rollback.
+Result and native stage-report: orch/results/F09--daily-lease-fencing.json.
+Continue remaining F09 children, then independent ready queue. Existing Platform
+school-directory query and Academy adapter pattern are available: a missing
+Government adapter alone is not an external protocol blocker. F08c2 remains
+blocked on admission; F08-rest dependent/open. Native histories and logs copied
+to main checkout; foreign Chatom deletion/static review remain untouched.
+
+---
+
 # SwissKnifeMan orch — F08c2 blocked, очередь продолжается
 
 Native run `cnd-20261016T185025Z-e00816` завершил F08c2 **blocked**, V2 fail.

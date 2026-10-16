@@ -37,8 +37,8 @@
       "evidence_or_remaining": "F08a/F08b verified in their bounded component scope: recoverable active/current holds and monotonic documentary basis revision with response/local result fencing. F08c1 adds Government owner authorization for Files attachments.prepare on ministry_staff_verification: authenticated Files caller, exact ministry/object/purpose, current non-candidate platform reviewer, stored complete prescreen and documentary in_review state; returns current basis_revision. Actor-bound Government admission/credential propagation, prepare before locks/exact set, final revision/K2 integration and real Moderation observation/resolution remain separate. Full F08 is not closed."
     },
     "F09": {
-      "status": "open",
-      "evidence_or_remaining": "Durable Government worker, lease/fence/HWM/catch-up and generation pointer remain open."
+      "status": "partial",
+      "evidence_or_remaining": "Daily SQL claim/60s lease/fencing verified by F09/daily-lease-fencing: bounded school/day checkpoint; actual runtime workers contention, SIGKILL/recovery and stale writes denied. 15/130 assertions, schema/isolation 3/32. Directory/facts are local doubles. Remaining: persisted scheduling/separate production worker, school-list snapshot/HWM/catch-up/reconcile, atomic snapshot pointer/full-incremental semantics, annual durable job and real provider acceptance. Original F09 remains open."
     },
     "F10": {
       "status": "partial",
@@ -469,7 +469,7 @@
     }
   ],
   "scope_instruction": "Owner 2026-10-16: stay within the review; record any independent additional findings for a new session.",
-  "next_unit": "New session only: F08c2 documentary approval actor context and Files prepare before SQL locks. Verify a supported trusted entry can supply an audience=files credential bound to the same reviewer; no invented session/delegation protocol. One compatible bounded step or exact missing-protocol record; full K2/submit-resubmit staging/current Moderation/F12 remain separate.",
+  "next_unit": "Continue SwissKnifeMan orch: complete ready remaining F09 children, then independent queue points. F08c2 blocked; F08-rest dependent. No original F09/C acceptance granted.",
   "followups": {
     "F04": {
       "base": "141b30c9f05a1a07a7b1e9d3f2215146f1d7eece",
@@ -881,6 +881,33 @@
         "Stored prescreen completion is not a fresh Moderation observation. Human-resolution delivery/current checks, Files exact-set preparation/recovery and full F12 remain separate.",
         "F08 remains partial; six of eighteen findings fully verified. C4.2 pending19, C6.2/D unchanged."
       ]
+    },
+    "F08c2": {
+      "status": "blocked",
+      "result": "orch/results/F08c2.json",
+      "reason": "Missing compatible trusted reviewer admission/delegation; no invented protocol."
+    },
+    "F09_daily_lease_fencing": {
+      "status": "verified_child_only",
+      "implementation": "1fcea98a0e0d3df37c08425f5078892cc47535cb",
+      "result": "orch/results/F09--daily-lease-fencing.json",
+      "native_run": "cnd-20261016T185802Z-45f7a0",
+      "daily": {
+        "run_id": "l8815f5138b",
+        "report": "storage/hybrid/local/l8815f5138b/Government.json",
+        "tests": 15,
+        "assertions": 130,
+        "exit": 0
+      },
+      "schema": {
+        "run_id": "ld49d13be64",
+        "report": "storage/hybrid/local/ld49d13be64/Government.json",
+        "tests": 3,
+        "assertions": 32,
+        "exit": 0
+      },
+      "group_review": "pending R01",
+      "group_gate": "not run"
     }
   },
   "first_unit_implementation": "141b30c9f05a1a07a7b1e9d3f2215146f1d7eece",

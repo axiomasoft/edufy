@@ -1,0 +1,152 @@
+{
+  "id": "F09/daily-lease-fencing",
+  "parent": "F09",
+  "source_ref": "F09 / C2.2#2,#4: bounded daily lease/fence portion",
+  "status": "done",
+  "parent_status": "in_progress",
+  "run_id": "cnd-20261016T185802Z-45f7a0",
+  "stage_report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F09--daily-lease-fencing.stage-report.json",
+  "native_report": ".swissknifeman/state/orch/conductor/cnd-20261016T185802Z-45f7a0/adhoc-6198ab0c09ab/reports/executor.1.json",
+  "receipt": ".swissknifeman/state/orch/conductor/cnd-20261016T185802Z-45f7a0/adhoc-6198ab0c09ab/register-report.json",
+  "base_sha": "34ed5f280fa2f9f3cf7768be80d0953253d429b4",
+  "head_sha": "1fcea98a0e0d3df37c08425f5078892cc47535cb",
+  "changed_paths": [
+    "modules/government/Government/database/migrations/2026_10_16_210000_lease_daily_projection_generations.php",
+    "modules/government/Government/src/Domain/Models/GovProjectionGeneration.php",
+    "modules/government/Government/src/Domain/Showcase/Jobs/DailyGenerationLeaseLost.php",
+    "modules/government/Government/src/Domain/Showcase/Jobs/RebuildMinistryStatsDailyJob.php",
+    "modules/government/Government/tests/Feature/Reporting/DailyGenerationTest.php",
+    "modules/government/Government/tests/Feature/Reporting/Fixtures/daily-generation-worker.php"
+  ],
+  "execution_directory": "/tmp/edufy-orch-execution",
+  "evidence": "storage/hybrid/f09-daily-lease-fencing/evidence.json",
+  "content_digest": "f1b1a7d62c6ba05b2ff11e816e3d40eeb0a4eba220efc19f1dcdf15046e97fe7",
+  "relevant_input_digest": "54e76d658bf61f2b834ea930dcd993714469b11dfd490f56321e476a5985537d",
+  "commands": [
+    {
+      "cmd": "EDUFY_TOOLS_UID=$(id -u) EDUFY_TOOLS_GID=$(id -g) docker compose -f docker/compose.tools.yaml -p edufy-f09-style run --rm --no-deps -T --entrypoint composer tools -d tools install --prefer-dist --no-interaction --no-progress > storage/hybrid/f09-daily-lease-fencing/tools-install.log 2>&1",
+      "exit": 0,
+      "log": "storage/hybrid/f09-daily-lease-fencing/tools-install.log"
+    },
+    {
+      "cmd": "php tools/bin/test government DailyGenerationTest > storage/hybrid/f09-daily-lease-fencing/daily-generation-1.log 2>&1",
+      "exit": 1,
+      "log": "storage/hybrid/f09-daily-lease-fencing/daily-generation-1.log"
+    },
+    {
+      "cmd": "php tools/bin/test government DailyGenerationTest > storage/hybrid/f09-daily-lease-fencing/daily-generation-2.log 2>&1",
+      "exit": 1,
+      "log": "storage/hybrid/f09-daily-lease-fencing/daily-generation-2.log"
+    },
+    {
+      "cmd": "php tools/bin/test government DailyGenerationTest > storage/hybrid/f09-daily-lease-fencing/daily-generation-3.log 2>&1",
+      "exit": 1,
+      "log": "storage/hybrid/f09-daily-lease-fencing/daily-generation-3.log"
+    },
+    {
+      "cmd": "php tools/bin/test government DailyGenerationTest > storage/hybrid/f09-daily-lease-fencing/daily-generation-4.log 2>&1",
+      "exit": 1,
+      "log": "storage/hybrid/f09-daily-lease-fencing/daily-generation-4.log"
+    },
+    {
+      "cmd": "php tools/bin/test government DailyGenerationTest > storage/hybrid/f09-daily-lease-fencing/daily-generation-5.log 2>&1",
+      "exit": 0,
+      "log": "storage/hybrid/f09-daily-lease-fencing/daily-generation-5.log"
+    },
+    {
+      "cmd": "php tools/bin/test government 'DailyGenerationTest$|DailyGenerationTest::test_unused_lease_schema' > storage/hybrid/f09-daily-lease-fencing/custody-isolated.log 2>&1",
+      "exit": 1,
+      "log": "storage/hybrid/f09-daily-lease-fencing/custody-isolated.log"
+    },
+    {
+      "cmd": "php tools/bin/test government 'DailyGenerationTest$|DailyGenerationTest::test_unused_lease_schema' > storage/hybrid/f09-daily-lease-fencing/custody-trace.log 2>&1",
+      "exit": 1,
+      "log": "storage/hybrid/f09-daily-lease-fencing/custody-trace.log"
+    },
+    {
+      "cmd": "php tools/bin/test government 'DailyGenerationTest$|DailyGenerationTest::test_unused_lease_schema' > storage/hybrid/f09-daily-lease-fencing/custody-row-trace.log 2>&1",
+      "exit": 1,
+      "log": "storage/hybrid/f09-daily-lease-fencing/custody-row-trace.log"
+    },
+    {
+      "cmd": "php tools/bin/test government 'DailyGenerationTest$|DailyGenerationTest::test_unused_lease_schema' > storage/hybrid/f09-daily-lease-fencing/custody-model-trace.log 2>&1",
+      "exit": 1,
+      "log": "storage/hybrid/f09-daily-lease-fencing/custody-model-trace.log"
+    },
+    {
+      "cmd": "php tools/bin/test government GovernmentRunsAloneTest > storage/hybrid/f09-daily-lease-fencing/government-isolation-schema.log 2>&1",
+      "exit": 0,
+      "log": "storage/hybrid/f09-daily-lease-fencing/government-isolation-schema.log"
+    },
+    {
+      "cmd": "php tools/bin/workspace check > storage/hybrid/f09-daily-lease-fencing/workspace.log 2>&1",
+      "exit": 0,
+      "log": "storage/hybrid/f09-daily-lease-fencing/workspace.log"
+    },
+    {
+      "cmd": "php tools/bin/contracts check > storage/hybrid/f09-daily-lease-fencing/contracts.log 2>&1",
+      "exit": 0,
+      "log": "storage/hybrid/f09-daily-lease-fencing/contracts.log"
+    },
+    {
+      "cmd": "php tools/bin/test ledger --out=storage/hybrid/f09-daily-lease-fencing/ledger.json > storage/hybrid/f09-daily-lease-fencing/ledger.log 2>&1",
+      "exit": 0,
+      "log": "storage/hybrid/f09-daily-lease-fencing/ledger.log"
+    },
+    {
+      "cmd": "EDUFY_TOOLS_UID=$(id -u) EDUFY_TOOLS_GID=$(id -g) docker compose -f docker/compose.tools.yaml -p edufy-f09-isolation run --rm --no-deps -T tools tools/bin/isolation government --out=storage/hybrid/f09-daily-lease-fencing/isolation-final > storage/hybrid/f09-daily-lease-fencing/isolation-final.log 2>&1",
+      "exit": 0,
+      "log": "storage/hybrid/f09-daily-lease-fencing/isolation-final.log"
+    },
+    {
+      "cmd": "php tools/tests/isolation-gate.php storage/hybrid/f09-daily-lease-fencing/isolation-final/government.json > storage/hybrid/f09-daily-lease-fencing/isolation-gate-final.log 2>&1",
+      "exit": 0,
+      "log": "storage/hybrid/f09-daily-lease-fencing/isolation-gate-final.log"
+    },
+    {
+      "cmd": "git diff --check",
+      "exit": 0,
+      "log": "storage/hybrid/f09-daily-lease-fencing/v1.log"
+    },
+    {
+      "cmd": "EDUFY_TOOLS_UID=$(id -u) EDUFY_TOOLS_GID=$(id -g) docker compose -f docker/compose.tools.yaml -p edufy-f09-style run --rm --no-deps -T --entrypoint tools/vendor/bin/pint tools modules/government/Government/src/Domain/Models/GovProjectionGeneration.php modules/government/Government/src/Domain/Showcase/Jobs/RebuildMinistryStatsDailyJob.php modules/government/Government/src/Domain/Showcase/Jobs/DailyGenerationLeaseLost.php modules/government/Government/database/migrations/2026_10_16_210000_lease_daily_projection_generations.php modules/government/Government/tests/Feature/Reporting/DailyGenerationTest.php modules/government/Government/tests/Feature/Reporting/Fixtures/daily-generation-worker.php > storage/hybrid/f09-daily-lease-fencing/pint-fix.log 2>&1",
+      "exit": 1,
+      "log": "storage/hybrid/f09-daily-lease-fencing/pint-fix.log"
+    },
+    {
+      "cmd": "EDUFY_TOOLS_UID=$(id -u) EDUFY_TOOLS_GID=$(id -g) docker compose -f docker/compose.tools.yaml -p edufy-f09-style run --rm --no-deps -T --entrypoint tools/vendor/bin/pint tools modules/government/Government/src/Domain/Models/GovProjectionGeneration.php modules/government/Government/src/Domain/Showcase/Jobs/RebuildMinistryStatsDailyJob.php modules/government/Government/src/Domain/Showcase/Jobs/DailyGenerationLeaseLost.php modules/government/Government/database/migrations/2026_10_16_210000_lease_daily_projection_generations.php modules/government/Government/tests/Feature/Reporting/DailyGenerationTest.php modules/government/Government/tests/Feature/Reporting/Fixtures/daily-generation-worker.php > storage/hybrid/f09-daily-lease-fencing/pint-fix-ready.log 2>&1",
+      "exit": 0,
+      "log": "storage/hybrid/f09-daily-lease-fencing/pint-fix-ready.log"
+    }
+  ],
+  "checks": {
+    "daily": {
+      "run_id": "l8815f5138b",
+      "report": "storage/hybrid/local/l8815f5138b/Government.json",
+      "tests": 15,
+      "assertions": 130,
+      "exit": 0
+    },
+    "schema": {
+      "run_id": "ld49d13be64",
+      "report": "storage/hybrid/local/ld49d13be64/Government.json",
+      "tests": 3,
+      "assertions": 32,
+      "exit": 0
+    }
+  },
+  "coordinator_verification": [
+    "All recorded changed-content, relevant-input and required-source hashes matched actual files.",
+    "Reviewed six-path diff and native report. Shared fixtures, external contracts, service grants and unrelated sources unchanged.",
+    "Final six-path Pint --test repeated after subsequent test repairs: exit 0, storage/hybrid/f09-daily-lease-fencing/coordinator-pint-final.log. No source changes."
+  ],
+  "limits": [
+    "Directory and school facts are local test doubles; workers execute actual production rebuild code on PostgreSQL under government_runtime LOGINs. This does not claim live provider acceptance.",
+    "Persisted expiry was explicitly advanced in recovery tests; process death is actual SIGKILL.",
+    "60-second database-clock lease renews before a school/day and at checkpoint; a slower fetch loses its lease and must retry.",
+    "School-list snapshot, HWM/catch-up/reconcile, atomic snapshot pointer, annual durable job and real directory availability remain outside this child. The existing synchronous entry point gains no durable scheduling in this run.",
+    "No group/full gate, commit, plan mutation or external protocol change performed."
+  ],
+  "remaining": "Original F09 remains open: school-list snapshot, HWM/catch-up/reconcile, atomic snapshot pointer, annual durable job and unavailable real directory remain outside this child. No durable scheduling was added.",
+  "group_review": "Pending R01 Sonnet/high; no per-child review, group gate or push."
+}
