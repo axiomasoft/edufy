@@ -168,3 +168,5 @@ supported), restart dockerd, hello-world, rebuild edufy/base + edufy/tools:local
 - C4.2 U7b registry settings: 73db592f, gate g0353271517732 PASS; One policy/registry migration cause covers the old Platform seeder/audit assumptions and the root registry test. Native definition hard floor protects AI behavior when the generic numeric policy carrier cannot compare enum ranks. Probe now records actual datasets.
 
 - C4.2 U7b root parser architecture: 59fc0719, gate g0357321534900 PASS; Root harness removal is handled by runtime placement: pure workspace source audits need no foreign service application; parser contract assertions stay on the AI owner. Original source copies are retained as ledger history.
+
+- C4.2 U7b voice fixture: f15df153, gate g0403131564883 PASS; Shared owner facts move into the AI test package once; both Voice files use that path. The untouched Dictation behavior remains explicitly pending instead of treating a fixture update as a paid or cross-owner behavior pass.

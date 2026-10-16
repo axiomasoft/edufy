@@ -103,6 +103,7 @@ A dependency (composer require, lock change) is added in the same unit as its fi
 - [x] TOOLS probe final section (9d0d8561): Probe final-section rewrite is balanced and semantically checked before writing; real-ledger and escaped-string regression cases pass.
 - [x] U7b registry settings (73db592f): Native registry hard floors restored; registry8, relocated coverage3 and settings2 promoted with actual JUnit counts. Pending52 remain.
 - [x] U7b root parser architecture (59fc0719): Three root files execute in owning AI or workspace static audit; actual parser3, biometric2 and Billing-boundary1. Pending49 remain.
+- [x] U7b voice fixture (f15df153): Voice helper uses native opaque refs and existing owner doubles; disclosure cadence promoted1case. Dictation durable/Journal migration remains separate; pending48.
 - U7b remaining pending-test migration by the Step 0 root-cause batches (ai 37, root 12, commerce 7, school 1 before U7a); do not close or re-point delivered-provider behavior merely to get green.
 - U7c closing only after pending:C4.2 is zero or explicitly justified forward dispositions: results/C4.2.json, status transition, ledger section rename, one detached --full in /workspace/fullgate with a COPY of .private.
 
