@@ -16939,6 +16939,21 @@
             "skipped": 0
           }
         }
+      },
+      {
+        "file": "modules/notifications/Notifications/tests/Unit/CrisisInboxReceiptSchemaTest.php",
+        "kind": "test",
+        "service": "notifications",
+        "status": "moved",
+        "note": "C4.2 owner-approved native crisis receipt schema; pure registry validation only, not delivery acceptance. Canonical unit run8/8.",
+        "result": {
+          "unit": {
+            "passed": 8,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       }
     ]
   }

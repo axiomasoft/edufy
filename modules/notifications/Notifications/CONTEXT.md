@@ -49,3 +49,10 @@ event routing listener and the Contingent transfer adapter.
 
 Run `TEST_RUN_ID=<id> make test-module MODULE=Notifications`. The P4.2 transfer
 consumer contract is also selected once by `MODULE=Contingent INCLUDE_CONSUMERS=1`.
+
+C4.2 owner-approved notifications.crisis.inbox_delivered E1 schema declares
+source event/crisis/student, explicit school scope, bounded confirmed parent IDs
+and inapp-only inbox persistence. Schema validation is implemented; native effect
+and AI receipt consumer are separate pending work. This never means human read
+or push/SMS/email delivery. inbox_recorded_at is recorded inside the atomic
+owner transaction; the receipt becomes publishable only when that transaction commits.

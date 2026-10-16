@@ -28,7 +28,9 @@
       "notifications.intents.status",
       "notifications.intents.submit"
     ],
-    "events": []
+    "events": [
+      "notifications.crisis.inbox_delivered"
+    ]
   },
   "consumes": {
     "http": [

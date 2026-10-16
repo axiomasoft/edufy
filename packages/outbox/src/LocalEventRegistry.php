@@ -103,6 +103,10 @@ final readonly class LocalEventRegistry implements EventRegistry
             $value = $payload[$name];
             $valid = match ($field['type']) {
                 'uuid' => is_string($value) && preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i', $value) === 1,
+                'uuid_list' => is_array($value) && array_is_list($value) && count($value) >= 1 && count($value) <= 100
+                    && count(array_unique($value, SORT_REGULAR)) === count($value)
+                    && array_all($value, static fn (mixed $id): bool => is_string($id)
+                        && preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i', $id) === 1),
                 'enum' => is_string($value) && in_array($value, $field['values'] ?? [], true),
                 'integer' => is_int($value),
                 'number' => is_int($value) || is_float($value),

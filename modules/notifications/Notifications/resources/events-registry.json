@@ -1,6 +1,58 @@
 {
     "phase": "P5",
-    "events": [],
+    "events": [
+        {
+            "name": "notifications.crisis.inbox_delivered",
+            "schema_version": 1,
+            "owner_module": "Notifications",
+            "class": "Notifications\\Domain\\Events\\CrisisInboxDelivered",
+            "payload_fields": [
+                {
+                    "name": "source_event_id",
+                    "type": "uuid",
+                    "required": true
+                },
+                {
+                    "name": "crisis_event_id",
+                    "type": "uuid",
+                    "required": true
+                },
+                {
+                    "name": "student_id",
+                    "type": "uuid",
+                    "required": true
+                },
+                {
+                    "name": "parent_recipient_ids",
+                    "type": "uuid_list",
+                    "required": true
+                },
+                {
+                    "name": "channel",
+                    "type": "enum",
+                    "required": true,
+                    "values": [
+                        "inapp"
+                    ]
+                },
+                {
+                    "name": "inbox_recorded_at",
+                    "type": "datetime",
+                    "required": true
+                }
+            ],
+            "emitters": [
+                "Notifications"
+            ],
+            "subscribers": [
+                "ai.crisis_receipt"
+            ],
+            "cancellable": false,
+            "status": "active",
+            "deprecated_since": null,
+            "replaced_by": null
+        }
+    ],
     "handlers": {
         "notify.route_event": "Notifications\\Infrastructure\\Listeners\\RouteDomainEventListener"
     }

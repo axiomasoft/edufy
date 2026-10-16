@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/notifications/events/notifications.crisis.inbox_delivered/v1.schema.json",
+  "title": "notifications.crisis.inbox_delivered",
+  "$comment": "Owner-confirmed native parent inbox records committed atomically with this E1 receipt. No human-read or external-channel claim.",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/event.schema.json"
+    }
+  ],
+  "properties": {
+    "name": {
+      "const": "notifications.crisis.inbox_delivered"
+    },
+    "version": {
+      "const": 1
+    },
+    "producer": {
+      "const": "notifications"
+    },
+    "payload": {
+      "type": "object",
+      "required": [
+        "source_event_id",
+        "crisis_event_id",
+        "student_id",
+        "parent_recipient_ids",
+        "channel",
+        "inbox_recorded_at"
+      ],
+      "properties": {
+        "source_event_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "crisis_event_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "student_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "parent_recipient_ids": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 100,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "channel": {
+          "const": "inapp"
+        },
+        "inbox_recorded_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "additionalProperties": false
+    },
+    "scope": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "school"
+        },
+        "owner": {
+          "const": "notifications"
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "purpose": {
+          "const": "crisis.inbox_delivered"
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "event_id": "01920000-0000-7000-8000-00000000e002",
+      "name": "notifications.crisis.inbox_delivered",
+      "version": 1,
+      "producer": "notifications",
+      "occurred_at": "2026-10-16T00:00:00Z",
+      "correlation_id": null,
+      "causation_id": null,
+      "scope": {
+        "type": "school",
+        "owner": "notifications",
+        "id": "01920000-0000-7000-8000-000000000001",
+        "purpose": "crisis.inbox_delivered"
+      },
+      "aggregate_id": null,
+      "revision": null,
+      "payload": {
+        "source_event_id": "01920000-0000-7000-8000-00000000e001",
+        "crisis_event_id": "01920000-0000-7000-8000-000000000002",
+        "student_id": "01920000-0000-7000-8000-000000000003",
+        "parent_recipient_ids": [
+          "01920000-0000-7000-8000-000000000004"
+        ],
+        "channel": "inapp",
+        "inbox_recorded_at": "2026-10-16T00:00:00Z"
+      }
+    }
+  ]
+}
