@@ -111,6 +111,31 @@ Gov↔Files authorization/recovery продолжаются; тестовый cl
 `Infrastructure/Scan/PendingByDefaultScanner.php`, `Application/Scans/ScanRecords.php`
 в том же Files package; текущий run `cnd-20261016T212421Z-18c37b`.
 
+## Q06 — F10/C2.2: пустой eligible export basis
+
+**Статус:** вопрос продуктовой политики, не подтверждённый дефект. Sonnet R01
+спрашивает, допустим ли экспорт `[]`/пустого CSV, если eligible snapshots нет либо
+все до rollout. Существующие проверки полноты отдельных строк не определяют
+ожидаемый набор периодов. Отсутствие строк не объявлено доказательством coverage.
+Нужен ли явный отказ либо допустим пустой результат? До решения критерии полной
+истории остаются открыты по Q03/Q04; новый period/coverage protocol не выбран.
+Evidence: R01 round1 review/triage в `orch/results/`.
+
+## Уточнения R01 к уже известным вопросам
+
+- Q01: реальный Files adapter отказывает внутри FSM SQL даже для пустой замены;
+  submit/resubmit/approve сейчас unavailable. Это воспроизведённый существующий
+  blocker, а не выполненный documentary workflow. Защитный запрет HTTP под SQL
+  не снимается; совместимый prepare/staging/exact-set K2 требует принятого входа.
+- Q03/Q04: три последовательных worker вызова на partial fixture повторно берут
+  building generation, увеличивают attempts, освобождают lease; следующий intent
+  остаётся pending. Production polling/annual path этой reproduction не доказаны.
+  Custody сохраняется. Политика discard/failed/abandon не выбрана автоматически;
+  при утреннем разборе источника можно уточнить retry/owner-visible policy.
+- F11: истёкший immutable upload остаётся terminal bytes/rejected, повтор того же
+  content-key не создаёт новый файл; новый явный request key создаёт новый intent.
+  Это принятая recovery semantics, не новый вопрос и не обещание успешного retry.
+
 ## Правила обновления
 
 - Добавлять подтверждённые вопросы с исходным ID, evidence и точным условием

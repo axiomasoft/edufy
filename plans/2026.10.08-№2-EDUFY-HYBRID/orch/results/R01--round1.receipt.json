@@ -1,6 +1,6 @@
 {
   "id": "R01/round1",
-  "status": "independent_review_completed_triage_pending",
+  "status": "completed_independent_review_and_triage",
   "run_id": "cnd-20261016T225728Z-04dd2e",
   "provider": "claude-code",
   "model": "sonnet",
@@ -19,7 +19,7 @@
   "findings": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/R01--round1.review-findings.json",
   "major": 1,
   "minor": 3,
-  "original_acceptance": "OPEN/blocked as explicitly stated in review; not certified",
+  "original_acceptance": "OPEN; native pass does not close original criteria",
   "reviewer_test_limit": "Narrow ClassTest::method run failed in owner fixture setup before assertion; no successful reviewer test claimed. Correct class-aware reproduction/evidence required.",
   "coordinator_checks": [
     {
@@ -28,5 +28,16 @@
     },
     "Execution worktree remains clean; no product edits by reviewer."
   ],
-  "captured_at": "2026-10-16T23:11:20.944192+00:00"
+  "captured_at": "2026-10-16T23:11:20.944192+00:00",
+  "native_status": "done",
+  "native_gate": "pass_after_triage_minor_only",
+  "triage_report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/R01--round1.triage.json",
+  "confirmed_findings": [
+    "F3 Minor: reproduced linear SQL round trips"
+  ],
+  "rejected_findings": [
+    "F1 existing Q01 blocked availability, not delivered",
+    "F2 intentional immutable terminal expiry",
+    "F4 existing Q03/Q04 source blocker and retained custody"
+  ]
 }

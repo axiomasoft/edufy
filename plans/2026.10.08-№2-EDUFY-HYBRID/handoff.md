@@ -1,3 +1,21 @@
+# SwissKnifeMan orch — R01 round1 preserved; bounded Sonnet correction next
+
+Native cnd-20261016T225728Z-04dd2e finished done after independent Sonnet review
+ATTENTION 1 Major/3 Minor and Codex triage. Triage reproduced all four candidate
+behaviors; confirmed only F3 linear query growth (731 SELECTs /365 generations,
+SQLite count only), rejected F1 existing Q01 acceptance blocker, F2 adopted
+terminal expiry semantics and F4 Q03/Q04 source/custody limitation. Exact raw
+verdict/triage and commands preserved under orch/results/R01--round1.*. Reviewer
+wrong-filter setup failure is NOT a product assertion failure; no real owner test
+pass claimed by review/triage. G01 completed reviews1/2, corrections0/1.
+Next one separate Sonnet/high owning correction for F3 only, then affected evidence
+and second independent changed-closure review. Original Q01/Q03/Q04/Q05 remain
+OPEN; Q06 empty export basis policy recorded for morning. No full original closing,
+group gate or push. Product28c67679, real group base eb4bf126. Histories retained.
+Independent groups follow automatically after bounded R01 processing.
+
+---
+
 # SwissKnifeMan orch — Government available scope verified; grouped R01 next
 
 Product `28c676795f1993ed647616d552ed9e85d09dd2a6`; native `cnd-20261016T224129Z-f24250` done.

@@ -310,12 +310,13 @@
       "attempts": [
         {
           "run_id": "cnd-20261016T225728Z-04dd2e",
-          "status": "in_progress",
+          "status": "done",
           "completed_review_round": true,
           "review_round": 1,
           "review_report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/R01--round1.receipt.json"
         }
-      ]
+      ],
+      "phase": "owning_correction_pending"
     },
     "F12-other": {
       "status": "pending",
@@ -794,5 +795,6 @@
     "A01",
     "A02"
   ],
-  "execution_worktree": "/tmp/edufy-orch-execution"
+  "execution_worktree": "/tmp/edufy-orch-execution",
+  "current_run": null
 }
