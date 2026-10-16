@@ -1,3 +1,16 @@
+# SwissKnifeMan orch — daily layer repair verified
+
+Product `65b72841897c2a1e9ac52357a08056f0a55460c9`, run `cnd-20261016T204458Z-f4919d` done.
+Only direct ServiceCatalog capability delegate/import changed; request semantics
+unchanged. Production admission5/170 (l769db6a238), Deptrac0, Pint and
+isolation/CDA passed. All536 input hashes and candidate diff digest matched.
+No fixture/schema/baseline edits, no broad replay. Receipt orch/results/F09--daily-admission-layer.json.
+F09 remains partial; switch to independent F10 producer/provenance truthfulness
+first, then finish F09 source consistency with real inputs. No group checkpoint yet.
+Native histories/logs copied, unrelated dirty paths preserved.
+
+---
+
 # SwissKnifeMan orch — annual durable worker saved; F09 remains partial
 
 Product `3ca592f6ea9146a60e7baa768dd1ca27f00932ed`; native `cnd-20261016T201242Z-ae3a43` done_with_deviations.

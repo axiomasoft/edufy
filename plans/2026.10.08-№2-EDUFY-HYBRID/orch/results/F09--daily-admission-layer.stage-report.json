@@ -1,0 +1,42 @@
+{
+  "changed_paths": [
+    "modules/government/Government/src/Domain/Showcase/Jobs/DispatchDailyStatsRebuild.php"
+  ],
+  "checks_run": [
+    {
+      "cmd": "git diff --check",
+      "exit": 0,
+      "id": "V1"
+    },
+    {
+      "id": "V2",
+      "procedure": "Prove all applicable original-point acceptance criteria with actual commands, exits and evidence; coordinator verifies these before recording done.",
+      "verdict": "pass"
+    }
+  ],
+  "evidence": [
+    "storage/hybrid/f09-daily-admission-layer/verification.json",
+    "storage/hybrid/f09-daily-admission-layer/inputs.json",
+    "storage/hybrid/f09-daily-admission-layer/admission.log",
+    "storage/hybrid/local/l769db6a238/Government.json",
+    "storage/hybrid/f09-daily-admission-layer/deptrac-before.log",
+    "storage/hybrid/f09-daily-admission-layer/deptrac-final.log",
+    "storage/hybrid/f09-daily-admission-layer/pint.log",
+    "storage/hybrid/f09-daily-admission-layer/isolation.log",
+    "storage/hybrid/f09-daily-admission-layer/isolation/government.json",
+    "storage/hybrid/f09-daily-admission-layer/isolation-gate.log",
+    "storage/hybrid/f09-daily-admission-layer/unchanged-closure.log",
+    "storage/hybrid/f09-daily-admission-layer/closure-proof.log",
+    "storage/hybrid/f09-daily-admission-layer/diff-check.log"
+  ],
+  "open_issues": [
+    {
+      "impact": "This child does not close the remaining parent acceptance criteria.",
+      "kind": "note",
+      "next": "Coordinator retains the outstanding parent scope.",
+      "text": "Completion and V2 verdict apply only to F09/daily-admission-layer. Parent F09 remains partial for source HWM/catch-up/reconcile, F10 and full real-source acceptance."
+    }
+  ],
+  "status": "done",
+  "summary": "Daily dispatcher now calls ServiceCatalog::requireCapability directly, matching annual admission and removing the confirmed Domain-to-Infrastructure dependency. Capability, transaction and request semantics are preserved. Ran php tools/bin/test government 'DailyDurableWorkerTest($|::test_dispatch_commits|::test_concurrent_production_dispatchers|::test_nightly_console_admission|::test_admission_rejects)|AnnualDurableWorkerTest($|::test_annual_and_daily_admission)': exit 0, 5 tests, 170 assertions. Final Deptrac, changed-file Pint and Government isolation/CDA passed. Exact commands, exits, logs and candidate/input digests are in verification.json."
+}
