@@ -1,3 +1,20 @@
+# SwissKnifeMan orch — F10 truthfulness verified
+
+Product `381e0704b3d549d6925394828ac1f7d699b4af51`, native `cnd-20261016T204940Z-83e194` done_with_deviations.
+F10 original truthfulness criteria verified: undated staff excluded historically,
+full nullable provenance preserved to projections/readers and JSON/CSV exports,
+individual incomplete source denies statutory export. Conservative real School
+partial/missing policy retained; no complete-history/provider claim.
+School7/50, daily38, provenance5/43, adapter unit12/14; unchanged19 annual/Files
+cases from earlier run reused with explicit closure. Failed attempts retained.
+All candidate/input hashes and binary diff verified. Receipt orch/results/F10.json.
+No fixture grouping/dependency/schema changes, no full owner/group gate replay.
+Next remaining F09 source-consistency child: HWM/catch-up/reconcile and exact
+real-source limits; then F11/F12 and grouped R01. No criteria silently closed.
+Histories/evidence mirrored; unrelated deletion/static review preserved.
+
+---
+
 # SwissKnifeMan orch — daily layer repair verified
 
 Product `65b72841897c2a1e9ac52357a08056f0a55460c9`, run `cnd-20261016T204458Z-f4919d` done.
