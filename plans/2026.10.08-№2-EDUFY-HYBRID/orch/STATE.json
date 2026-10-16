@@ -201,10 +201,12 @@
       "native_status": "done_with_deviations"
     },
     "F11": {
-      "status": "pending",
-      "run_id": null,
+      "status": "in_progress",
+      "run_id": "cnd-20261016T212421Z-18c37b",
       "head_sha": null,
-      "report": null
+      "report": null,
+      "base_sha": "d47f887ec72c40df09e17e83ab8a8d7881d0c6b4",
+      "execution_directory": "/tmp/edufy-orch-execution"
     },
     "F12-government": {
       "status": "pending",
