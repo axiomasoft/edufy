@@ -7,7 +7,7 @@
   "branch": "feat/edufy-hybrid-2026-10-08",
   "baseline_commit": "94bae3c5a1955a993d90527686206cadb0d3e3ac",
   "baseline_push_verified": true,
-  "implementation_checkpoint": "7eebf0b9",
+  "implementation_checkpoint": "59618109",
   "execution_mode": "grok_code_implementation_codex_independent_review",
   "current_instruction": "grok/README.md",
   "slices": {
@@ -310,7 +310,7 @@
       ]
     }
   },
-  "next_work": "C4.2: Dictation worker/owner-only routes migration, Interactive media owner facts, perimeter/entitlement detector, Commerce/report and owner AI HTTP; remaining45 dispositions before closing. Legacy money decision and external workspace/CI inputs pending.",
+  "next_work": "C4.2: Interactive media owner-fact batch, remaining perimeter/entitlement detector and lifecycle/retention/invariant migrations; AI Commerce report and owner HTTP remain. Closing only after remaining44 dispositions and external prerequisites.",
   "ci_mirror": {
     "repo": "edufier/edufy",
     "pr": 1,

@@ -105,6 +105,7 @@ A dependency (composer require, lock change) is added in the same unit as its fi
 - [x] U7b root parser architecture (59fc0719): Three root files execute in owning AI or workspace static audit; actual parser3, biometric2 and Billing-boundary1. Pending49 remain.
 - [x] U7b voice fixture (f15df153): Voice helper uses native opaque refs and existing owner doubles; disclosure cadence promoted1case. Dictation durable/Journal migration remains separate; pending48.
 - [x] U7b durable lifecycle (7eebf0b9): FSM20/outbox3/runner7 promoted with explicit post-commit worker and native carriers; rejection checks initiator before no-op. Pending45 remain.
+- [x] U7b dictation (59618109): Dictation7 native cases promoted: explicit worker, AI-only reports, disabled/cross-student admission closes before provider IO. Pending44 remain.
 - U7b remaining pending-test migration by the Step 0 root-cause batches (ai 37, root 12, commerce 7, school 1 before U7a); do not close or re-point delivered-provider behavior merely to get green.
 - U7c closing only after pending:C4.2 is zero or explicitly justified forward dispositions: results/C4.2.json, status transition, ledger section rename, one detached --full in /workspace/fullgate with a COPY of .private.
 
@@ -232,3 +233,5 @@ Causes: 3 School/User models; 4 cross-service public/community/moderation/platfo
 59. Feature cases using a custom real-commit database trait must explicitly bind ServiceTestCase, so the harness does not also inject transactional RefreshDatabase. Preflight every public facade branch used by the file (confirm/reject/status are separate paths), not only the main runner.
 60. Protected proposal effects authorize the initiator before idempotent terminal returns. Rejection must remain possible for that initiator after consent withdrawal; accepting a proposal still rechecks current consent/capture. Keep negative other-actor/repeat cases before enabling the owning capability.
 61. Owner-local audit/outbox assertions use the service local carriers and normal tenant-scoped models or the owning port. Never relax the raw school-carrier guard or import Platform ORM to inspect lifecycle evidence.
+
+62. Before starting a test command, fail the execution step if any required preflight report has an OFF native owner capability or no indexed use-case method. Printing the OFF list is not a stop. After scoped activation regenerate catalogs and validate fresh reports; explicitly bind the existing owner doubles for adapter facts. Disabled admission and native object/subject mismatch must refuse before provider IO, with behavior-level fault tests on run-owned resources.

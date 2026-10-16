@@ -172,3 +172,5 @@ supported), restart dockerd, hello-world, rebuild edufy/base + edufy/tools:local
 - C4.2 U7b voice fixture: f15df153, gate g0403131564883 PASS; Shared owner facts move into the AI test package once; both Voice files use that path. The untouched Dictation behavior remains explicitly pending instead of treating a fixture update as a paid or cross-owner behavior pass.
 
 - C4.2 U7b durable lifecycle: 7eebf0b9, gate g0426331639172 PASS; Reuse one real-commit database fixture across existing49 intent and migrated lifecycle cases. Keep HTTP admission and worker execution separate statements, and preserve the original free-agent scope instead of fabricating Commerce ledger facts.
+
+- C4.2 U7b dictation: 59618109, gate g0438251679497 PASS; Reuse the existing committed lifecycle fixture/worker and owner facts. No financial ledger double or new product-owner command is invented; free-draft rejection verifies local intent absence and foreign routes stay refused.
