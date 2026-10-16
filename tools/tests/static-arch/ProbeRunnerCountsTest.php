@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use function EdufyTools\Probe\green;
+use function EdufyTools\Probe\ledgerSections;
 use function EdufyTools\Probe\runnerFiles;
 
 require_once dirname(__DIR__, 2).'/bin/lib/probe-results.php';
@@ -59,4 +60,15 @@ it('rejects malformed actual counts rather than coercing them into a pass', func
         }
         expect($refused)->toBe(true);
     });
+});
+
+it('rewrites earlier and final ledger sections without losing a closing bracket or outside bytes', function (): void {
+    $original = "{\n  \"schema_version\": 1,\n  \"earlier\": {\"files\": [{\"status\": \"pending:C4.2\"}]},\n  \"last\": {\"files\": [{\"status\": \"pending:C4.2\", \"note\": \"escaped \\\"quote\\\" and } ] braces\"}]}\n}\n";
+    $changed = json_decode($original, true, flags: JSON_THROW_ON_ERROR);
+    $changed['last']['files'][0]['status'] = 'moved';
+    $last = ledgerSections($changed, ['last'], $original);
+    expect(json_decode($last, true, flags: JSON_THROW_ON_ERROR))->toBe($changed)
+        ->and(str_starts_with($last, substr($original, 0, strpos($original, '"last"'))))->toBe(true);
+    $changed['earlier']['files'][0]['status'] = 'moved';
+    expect(json_decode(ledgerSections($changed, ['earlier', 'last'], $original), true, flags: JSON_THROW_ON_ERROR))->toBe($changed);
 });

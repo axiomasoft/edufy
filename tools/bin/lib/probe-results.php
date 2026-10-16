@@ -46,3 +46,54 @@ function green(array $counts): bool
 {
     return $counts['passed'] > 0 && $counts['failed'] === 0 && $counts['errors'] === 0 && $counts['skipped'] === 0;
 }
+
+/** Replace only requested top-level object sections, including the final section, preserving all outside bytes. */
+function ledgerSections(array $data, array $sections, string $text): string
+{
+    foreach (array_unique($sections) as $key) {
+        $head = "\n  ".json_encode($key).': ';
+        if (substr_count($text, $head) !== 1) {
+            throw new RuntimeException('probe: expected one top-level ledger section '.$key);
+        }
+        $start = strpos($text, $head) + strlen($head);
+        $depth = 0;
+        $quoted = false;
+        $escaped = false;
+        $end = null;
+        for ($position = $start, $length = strlen($text); $position < $length; $position++) {
+            $character = $text[$position];
+            if ($quoted) {
+                if ($escaped) {
+                    $escaped = false;
+                } elseif ($character === '\\') {
+                    $escaped = true;
+                } elseif ($character === '"') {
+                    $quoted = false;
+                }
+
+                continue;
+            }
+            if ($character === '"') {
+                $quoted = true;
+            } elseif ($character === '{' || $character === '[') {
+                $depth++;
+            } elseif ($character === '}' || $character === ']') {
+                if (--$depth === 0) {
+                    $end = $position + 1;
+                    break;
+                }
+            }
+        }
+        if ($end === null) {
+            throw new RuntimeException('probe: unterminated ledger section '.$key);
+        }
+        $body = json_encode($data[$key], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+        $body = preg_replace_callback('/^( +)/m', fn (array $match): string => str_repeat(' ', intdiv(strlen($match[1]), 2)), $body);
+        $text = substr($text, 0, $start).str_replace("\n", "\n  ", $body).substr($text, $end);
+    }
+    if (json_decode($text, true, flags: JSON_THROW_ON_ERROR) !== $data) {
+        throw new RuntimeException('probe: ledger rewrite changed unexpected data');
+    }
+
+    return $text;
+}

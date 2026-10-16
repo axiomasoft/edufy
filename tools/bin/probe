@@ -58,34 +58,7 @@ if ($pending === []) {
     exit(0);
 }
 
-/** Ledger text with only $sections re-serialized (the ledger mixes compact and indented sections). */
-$serialize = function (array $data, array $sections, string $text): string {
-    $keys = array_keys($data);
-    foreach (array_unique($sections) as $k) {
-        $body = json_encode($data[$k], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
-        $body = preg_replace_callback('/^( +)/m', fn (array $m): string => str_repeat(' ', intdiv(strlen($m[1]), 2)), $body);
-        $body = str_replace("\n", "\n  ", (string) $body);
-        $head = "\n  ".json_encode($k).': ';
-        $start = strpos($text, $head);
-        if ($start === false) {
-            throw new RuntimeException("probe: section {$k} not found");
-        }
-        $start++;
-        $i = array_search($k, $keys, true);
-        if ($i + 1 < count($keys)) {
-            $next = strpos($text, "\n  ".json_encode($keys[$i + 1]).': ', $start);
-            $end = strrpos(substr($text, 0, (int) $next), ',');
-        } else {
-            $end = strrpos(rtrim($text), '}');
-            $end = strrpos(rtrim(substr($text, 0, (int) $end)), "\n") ?: $end;
-            $end = strlen(rtrim(substr($text, 0, (int) $end)));
-        }
-        $text = substr($text, 0, $start).'  '.json_encode($k).': '.$body.substr($text, (int) $end);
-    }
-    json_decode($text, flags: JSON_THROW_ON_ERROR);
-
-    return $text;
-};
+$serialize = EdufyTools\Probe\ledgerSections(...);
 
 $log = is_string($opts['keep-log'] ?? null) ? $opts['keep-log'] : sys_get_temp_dir()."/probe-{$id}-{$service}-".getmypid().'.log';
 // C4.2-X1: a file that dies while loading (missing trait/class) aborts the whole Pest run; it is marked red with its

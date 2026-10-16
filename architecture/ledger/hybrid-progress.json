@@ -99642,6 +99642,12 @@
    "path": "tools/bin/lib/probe-results.php",
    "test": "tools/tests/static-arch/ProbeRunnerCountsTest.php",
    "note": "Probe promotes only actual per-file JUnit facts, never source declaration counts or PASS headers. Tool accounting four new rules; native dataset proof8cases from6declarations. Existing schema moved rows11/15 match actual runner; pending55 unchanged."
+  },
+  "tool_probe_serializer": {
+   "disposition": "local",
+   "path": "tools/bin/lib/probe-results.php",
+   "test": "tools/tests/static-arch/ProbeRunnerCountsTest.php",
+   "note": "Balanced JSON section scanning fixes final-section probe rewrite. Entire semantic result validated before any write; outside bytes preserved. Actual registry draft failure saved; no test or ledger write occurred at failure. Native registry/settings work remains isolated in storage draft."
   }
  }
 }
