@@ -1,25 +1,33 @@
-# C4.2 — DEBT-school-commerce producer
+# C4.2 — DEBT-school-commerce
 
-base: 8a54b539d1c230944db65b9892b74b49e737f455; implementation: 9bbf9b1851ad1ed031c240cf632888546a3d1725; status: in_progress (item).
-paths: apps/commerce/service.json, architecture/ledger/hybrid-progress.json, architecture/ledger/test-migration.json, contracts/commerce/http/v1/credit-account-resolver.resolve.request.schema.json, contracts/commerce/http/v1/credit-account-resolver.resolve.response.schema.json, contracts/commerce/http/v1/credit-ledger-query.entries-for.request.schema.json, contracts/commerce/http/v1/credit-ledger-query.entries-for.response.schema.json, contracts/commerce/http/v1/operations.json, modules/commerce/Billing/CONTEXT.md, modules/commerce/Billing/routes.php, modules/commerce/Billing/src/Application/Ledger/ReadSchoolCreditActivity.php, modules/commerce/Billing/src/BillingServiceProvider.php, modules/commerce/Billing/src/Presentation/Internal/SchoolCreditReadHandlers.php, modules/commerce/Billing/tests/Feature/Ledger/SchoolCreditReadWireTest.php
-ledger: Added one owner operation for entriesFor pages, activated the unserved draft school resolver with explicit draft waiver, staged provides/schemas and6actual producer tests. No frozen School debt or pending test promoted yet.
+base: eb57ba50ad8ee35fb9e8d17d75529cc80cea6564; implementation: 6d4efc2870d7cd61c4fc2739891e8fc974971890; status: in_progress (item).
+paths: apps/school/service.json, architecture/ledger/closed-iteration-debt.json, architecture/ledger/hybrid-progress.json, architecture/ledger/test-migration.json, contracts/commerce/http/v1/operations.json, modules/school/Analytics/CONTEXT.md, modules/school/Analytics/src/AnalyticsServiceProvider.php, modules/school/Analytics/src/Application/Ports/Commerce/BalanceCheckpointData.php, modules/school/Analytics/src/Application/Ports/Commerce/CreditAccountResolver.php, modules/school/Analytics/src/Application/Ports/Commerce/CreditEntryData.php, modules/school/Analytics/src/Application/Ports/Commerce/CreditEntryType.php, modules/school/Analytics/src/Application/Ports/Commerce/CreditGateSubject.php, modules/school/Analytics/src/Application/Ports/Commerce/CreditLedgerQuery.php, modules/school/Analytics/src/Infrastructure/Clients/Commerce/HttpSchoolCreditActivity.php, modules/school/Analytics/src/Infrastructure/Unavailable/CommerceCreditAccountResolver.php, modules/school/Analytics/src/Infrastructure/Unavailable/CommerceCreditLedgerQuery.php, modules/school/Analytics/tests/Feature/CommerceActivityClientTest.php
+ledger: Retired9frozen School Commerce entries; by_operation distinguishes actual2API reads and7removed methods. Current13links narrowed by original symbol, app consumes and owner consumer metadata updated; original A1 unchanged. New test row11actual passes; pending:C4.2 still57.
 
-Commerce serves existing school account and immutable ledger facts with bounded frozen-sequence pages; School client/retirement follows.
+Analytics uses two current Commerce reads with local bounded iteration; seven unused methods and all nine frozen debts retired. Native calculation preserved.
 
-local: php tools/bin/test commerce SchoolCreditReadWireTest ->exit0,6passed,36assertions,0skipped; Billing7deferred unchanged. Native use-case and real ledger grant/consume/purchase before HTTP; append between pages, scope/account/caller denial, invalid/bounded windows and all active routes. Read/fixture capability paths showed available owning Commerce guards only; no capability changed.
+local: php tools/bin/test school CommerceActivityClientTest ->exit0,11passed,19assertions,0skipped. Actual BillingSource before broader gate over existing owner HTTP double; multipage, late failure, budget/stagnant cursor, snapshot/account/date/type corruption, missing/no-grant result, scope and configured/fallback bindings. Middleware only scripts the next owner-double plan; no reply bypasses its real schema/auth kernel.
 checks:
-- `tools/vendor/bin/pint modules/commerce/Billing/routes.php modules/commerce/Billing/src/Application/Ledger/ReadSchoolCreditActivity.php modules/commerce/Billing/src/BillingServiceProvider.php modules/commerce/Billing/src/Presentation/Internal/SchoolCreditReadHandlers.php modules/commerce/Billing/tests/Feature/Ledger/SchoolCreditReadWireTest.php`: exit0, 0.29s.
+- `tools/vendor/bin/pint modules/school/Analytics/src/AnalyticsServiceProvider.php modules/school/Analytics/src/Application/Ports/Commerce/CreditAccountResolver.php modules/school/Analytics/src/Application/Ports/Commerce/CreditEntryData.php modules/school/Analytics/src/Application/Ports/Commerce/CreditEntryType.php modules/school/Analytics/src/Application/Ports/Commerce/CreditGateSubject.php modules/school/Analytics/src/Application/Ports/Commerce/CreditLedgerQuery.php modules/school/Analytics/src/Infrastructure/Clients/Commerce/HttpSchoolCreditActivity.php modules/school/Analytics/src/Infrastructure/Unavailable/CommerceCreditAccountResolver.php modules/school/Analytics/src/Infrastructure/Unavailable/CommerceCreditLedgerQuery.php modules/school/Analytics/tests/Feature/CommerceActivityClientTest.php`: exit0, 0.29s.
 - `php tools/bin/contracts check`: exit0, 0.18s.
-- `php tools/bin/contracts compat --base-dir=storage/hybrid/C4.2/school-commerce-producer-base-contracts`: exit0, 0.11s.
 - `php tools/bin/test ledger`: exit0, 0.02s.
 - `../vendor/bin/deptrac analyse --config-file=layers.yaml --no-progress`: exit0, 2.15s.
-- `bash tools/bin/gate --only=commerce --suites`: exit0, 105.43s.
-service-suites commerce: 9 suites, passed 8, no-tests 1, skeleton 0 (neither counted as passed), failed 0
-commerce/Marketplace/unit: tests=2, passed=2, failed=0, errors=0, skipped=0, deferred=0
-commerce/Billing/application: tests=115, passed=115, failed=0, errors=0, skipped=0, deferred=7
-commerce/Marketplace/application: tests=80, passed=80, failed=0, errors=0, skipped=0, deferred=0
-commerce/Billing/integration: tests=115, passed=115, failed=0, errors=0, skipped=0, deferred=7
-commerce/Marketplace/integration: tests=80, passed=80, failed=0, errors=0, skipped=0, deferred=0
-failures: Initial contracts preflight rejected a numeric schema regex containing a backslash under the existing no-PHP/backslash wire guard. Replaced it with equivalent [0-9] and [.] character classes before tests; retained the guard. Six local cases passed on first test run. Rule49 records the supported pattern form.
-not_run: Live transport/provider, OS SIGKILL, whole-item closing/full; absent products remain explicit unavailable per owner scope.
+- `bash tools/bin/gate --only=school --suites`: exit0, 152.99s.
+service-suites school: 18 suites, passed 17, no-tests 1, skeleton 0 (neither counted as passed), failed 0
+school/SchoolOrg/unit: tests=7, passed=7, failed=0, errors=0, skipped=0, deferred=0
+school/Contingent/unit: tests=11, passed=11, failed=0, errors=0, skipped=0, deferred=0
+school/Journal/unit: tests=10, passed=10, failed=0, errors=0, skipped=0, deferred=0
+school/Analytics/unit: tests=6, passed=6, failed=0, errors=0, skipped=0, deferred=0
+school/SchoolOrg/application: tests=31, passed=31, failed=0, errors=0, skipped=0, deferred=0
+school/Contingent/application: tests=141, passed=141, failed=0, errors=0, skipped=0, deferred=0
+school/Timetable/application: tests=15, passed=15, failed=0, errors=0, skipped=0, deferred=0
+school/Journal/application: tests=144, passed=144, failed=0, errors=0, skipped=0, deferred=1
+school/Analytics/application: tests=34, passed=34, failed=0, errors=0, skipped=0, deferred=0
+school/SchoolOrg/integration: tests=31, passed=31, failed=0, errors=0, skipped=0, deferred=0
+school/Contingent/integration: tests=212, passed=212, failed=0, errors=0, skipped=0, deferred=1
+school/Timetable/integration: tests=52, passed=52, failed=0, errors=0, skipped=0, deferred=0
+school/Journal/integration: tests=144, passed=144, failed=0, errors=0, skipped=0, deferred=1
+school/Analytics/integration: tests=34, passed=34, failed=0, errors=0, skipped=0, deferred=0
+failures: none; eleven local cases passed on first run.
+not_run: Actual external Commerce/LLM sandbox (absent), live owner-chain routing/OS SIGKILL, closing/full and mirror ci-gate (billing blocked). No live acceptance is inferred from doubles.
 rollback: revert this unit; keep durable pending work and compatible decoders.

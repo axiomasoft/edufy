@@ -154,3 +154,5 @@ supported), restart dockerd, hello-world, rebuild edufy/base + edufy/tools:local
 - C4.2 DEBT-ai B3: 20364df8, gate g0250491224320 PASS; Use the owner's explicit B3 disposition and keep missing delivery visible. Exact-operation selection avoids changing the implemented local settings snapshot or declaring D work delivered.
 
 - C4.2 DEBT-school-commerce producer: 9bbf9b18, gate g0304421263202 PASS; A sequence frontier gives the existing consumer a complete bounded read while new entries arrive. Keep financial predicates in Commerce and the burn-rate calculation in owning School Analytics.
+
+- C4.2 DEBT-school-commerce: 6d4efc28, gate g0313191299388 PASS; An iterable local consumer port avoids materializing the entire ledger and leaves burn-rate business logic in Analytics. The inherited unused ledger/checkpoint surface is removed instead of building transports without callers.
