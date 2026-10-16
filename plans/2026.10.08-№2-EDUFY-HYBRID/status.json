@@ -7,7 +7,7 @@
   "branch": "feat/edufy-hybrid-2026-10-08",
   "baseline_commit": "94bae3c5a1955a993d90527686206cadb0d3e3ac",
   "baseline_push_verified": true,
-  "implementation_checkpoint": "dbe46a81",
+  "implementation_checkpoint": "d5215331",
   "execution_mode": "grok_code_implementation_codex_independent_review",
   "current_instruction": "grok/README.md",
   "slices": {
@@ -310,7 +310,7 @@
       ]
     }
   },
-  "next_work": "C4.2: unused Commerce port surface retirement, read-only credit report, remaining owner migration/AI HTTP and asynchronous interactive close. Pending38; legacy auto-repair decision and full-gate directory remain pending external inputs.",
+  "next_work": "C4.2: read-only credit report wire; consumed legacy auto-repair remains unavailable pending owner disposition. Remaining38 owner migrations, durable interactive close and AI HTTP before closing.",
   "ci_mirror": {
     "repo": "edufier/edufy",
     "pr": 1,

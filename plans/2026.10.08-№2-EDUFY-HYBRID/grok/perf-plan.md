@@ -190,3 +190,5 @@ supported), restart dockerd, hello-world, rebuild edufy/base + edufy/tools:local
 - C4.2 U7b Socratic invariant: dbe46a81, gate g0511121821034 PASS; Update only the obsolete source-call spelling to current dependency resolution; preserve positive guard behavior and original injected conditional-bypass negative. Existing durable lifecycle and provider coverage are not replaced by this source audit.
 
 - C4.2 U7b Socratic accounting: corrected preflight methods 5 → actual3 from saved JSON; test247/assertions996 and gate g0511121821034 unchanged. Use structured fact extraction (rule66), docs gate only.
+
+- C4.2 DEBT-ai unused Commerce surface: d5215331, gate g0515171838064 PASS; Remove unused copied capability surface instead of implementing unused remote money APIs. Reuse exact AST method spans and narrow current link lists/consumer metadata together; preserve all remaining actual callsites.

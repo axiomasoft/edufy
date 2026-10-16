@@ -113,6 +113,7 @@ A dependency (composer require, lock change) is added in the same unit as its fi
 - [x] U7b provider identification (b150a717): Three unchanged provider refusal cases execute on Content; foreign executable dependency removed from AI. Pending41 remain.
 - [x] U7b interactive invariant contexts (daea125b): Inv69/72 four cases promoted on named native contexts, populated positives and injected violations; empty context discovery refuses. Pending39 remain.
 - [x] U7b Socratic invariant (dbe46a81): Socratic invariant2 promoted: all media modes and deliberate bypass detection retained under current DI call syntax. Pending38 remain.
+- [x] DEBT-ai unused Commerce surface (d5215331): Nine unused Commerce methods retired from two AI ports; actual repair/report calls remain separate. Pending38 unchanged.
 - U7b remaining pending-test migration by the Step 0 root-cause batches (ai 37, root 12, commerce 7, school 1 before U7a); do not close or re-point delivered-provider behavior merely to get green.
 
   U7b media boundary split (2026-10-16, pending43): first verify the existing Content clip-selection query on native owner records; then move the one producer ordering assertion out of AI MediaLadder and keep AI's nine media-control cases on explicit owner-selected facts. Content publication/wire/paid delivery remains C4.3. No selection algorithm is copied into an AI double and no original assertion is dropped before native producer evidence exists.
