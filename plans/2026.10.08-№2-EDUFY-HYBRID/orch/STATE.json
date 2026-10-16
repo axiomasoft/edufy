@@ -219,6 +219,12 @@
           "status": "not_yet_reproduced",
           "evidence": "Inspect final AcceptBytes/scan scheduling: kill after File commit before enqueue, then retry accepted bytes. A pending version must retain/recover a scan intent without replaying another upload. Check actual existing owner recovery before concluding a gap.",
           "policy": "Coordinator probe on unfinished code; scanner fixtures do not certify production provider availability."
+        },
+        {
+          "scope": "upload TTL after persisted export admission",
+          "status": "not_yet_reproduced",
+          "evidence": "Inspect final create/bytes recovery for a Government process killed after upload create and resumed after the 15-minute UploadIntent expiry. Verify it reaches an explicit recoverable/terminal result with the same durable export binding, without blind orphan-producing re-create.",
+          "policy": "Pending protocol/implementation check, not an owner decision or confirmed finding."
         }
       ]
     },
