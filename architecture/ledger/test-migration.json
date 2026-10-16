@@ -16790,6 +16790,21 @@
             "skipped": 0
           }
         }
+      },
+      {
+        "file": "modules/commerce/Billing/tests/Feature/Ledger/SchoolCreditReadWireTest.php",
+        "kind": "test",
+        "service": "commerce",
+        "status": "moved",
+        "note": "C4.2 DEBT-school-commerce producer: native school account/ledger reads, bounded immutable frontier, foreign account/scope/invalid-window denials and active routes",
+        "result": {
+          "integration": {
+            "passed": 6,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       }
     ]
   }

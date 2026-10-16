@@ -19,19 +19,20 @@
           "title": "CreditGateSubject",
           "properties": {
             "school_id": {
-              "type": [
-                "string",
-                "null"
-              ]
+              "type": "string",
+              "format": "uuid"
             },
             "user_id": {
               "type": [
                 "string",
                 "null"
-              ]
+              ],
+              "format": "uuid"
             }
           },
-          "required": [],
+          "required": [
+            "school_id"
+          ],
           "additionalProperties": false
         }
       },

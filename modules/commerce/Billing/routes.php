@@ -14,3 +14,5 @@ foreach (['reserve', 'capture', 'release', 'renew', 'status'] as $op) {
     Route::post('/internal/v1/reservations/'.$op, CommerceWireController::class);
 }
 Route::post('/internal/v1/entitlements/check', CommerceWireController::class);
+Route::post('/internal/v1/credit-account-resolver/resolve', CommerceWireController::class);
+Route::post('/internal/v1/credit-ledger-query/entries-for', CommerceWireController::class);

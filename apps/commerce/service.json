@@ -38,6 +38,7 @@
       "commerce.credit_ledger.refund",
       "commerce.credit_ledger_query.balance_at",
       "commerce.credit_ledger_query.consume_entry_id",
+      "commerce.credit_ledger_query.entries_for",
       "commerce.credit_ledger_query.last_checkpoint",
       "commerce.credit_ledger_query.school_holder_id",
       "commerce.credit_ledger_query.tail_entry_count",

@@ -99648,6 +99648,16 @@
     "K2": 3
    },
    "note": "19 exact frozen entries retired; their 81 current api mappings are blocked with retained contract IDs, not marked as implemented in D. Existing local settings policy snapshot and its mappings preserved. No test-migration row promoted."
+  },
+  "school_commerce_producer": {
+   "disposition": "api",
+   "path": "modules/commerce/Billing/src/Presentation/Internal/SchoolCreditReadHandlers.php",
+   "test": "modules/commerce/Billing/tests/Feature/Ledger/SchoolCreditReadWireTest.php",
+   "contract": [
+    "commerce.credit_account_resolver.resolve",
+    "commerce.credit_ledger_query.entries_for"
+   ],
+   "note": "Existing school account resolver plus immutable ledger facts over bounded sequence pages (max500, frozen through_seq); current School/account binding checked before every page. School Analytics client/unused surface retirement follow separately. Nine frozen School Commerce debts remain until actual consumer work."
   }
  }
 }

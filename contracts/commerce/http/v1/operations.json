@@ -66,8 +66,8 @@
         "error": "../../../_shared/error.schema.json"
       },
       "source": "consumer_port",
-      "status": "draft",
-      "implemented_in": "C4.1",
+      "status": "active",
+      "implemented_in": "C4.2",
       "ports": [
         {
           "consumer_service": "school",
@@ -91,7 +91,9 @@
           },
           "reason": null,
           "payload": {
-            "subject": {}
+            "subject": {
+              "school_id": "01920000-0000-7000-8000-000000000001"
+            }
           }
         },
         "response": {
@@ -99,7 +101,7 @@
           "status": "done",
           "revision": null,
           "data": {
-            "result": "example"
+            "result": "01920000-0000-7000-8000-000000000011"
           }
         }
       }
@@ -780,6 +782,59 @@
           "revision": null,
           "data": {
             "result": "example"
+          }
+        }
+      }
+    },
+    {
+      "id": "commerce.credit_ledger_query.entries_for",
+      "method": "POST",
+      "path": "/internal/v1/credit-ledger-query/entries-for",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "default",
+      "request": "credit-ledger-query.entries-for.request.schema.json",
+      "responses": {
+        "200": "credit-ledger-query.entries-for.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "C4.2",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "commerce",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "credit_ledger_query.entries_for"
+          },
+          "reason": null,
+          "payload": {
+            "account_id": "01920000-0000-7000-8000-000000000011",
+            "from": null,
+            "to": null,
+            "after_seq": 0,
+            "through_seq": null,
+            "limit": 100
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "entries": [],
+              "through_seq": 0,
+              "next_after_seq": null
+            }
           }
         }
       }
@@ -1478,6 +1533,11 @@
       "operation": "commerce.reservations.capture",
       "iteration": "C4.1",
       "reason": "C4.1: commerce reserves credits, not money: amount is {minor_units, unit: XCR} (1 credit = 10000 minor units), owner commerce. Draft op, no bound consumer (ai/content adapters are unavailable)."
+    },
+    {
+      "operation": "commerce.credit_account_resolver.resolve",
+      "iteration": "C4.2",
+      "reason": "First implementation of the unserved draft for the existing School Analytics consumer. Explicit school subject required; UUID references, school envelope match. Other contours remain unavailable rather than granting access through a null school."
     }
   ]
 }

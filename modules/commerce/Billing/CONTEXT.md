@@ -40,3 +40,13 @@ and reconciliation jobs.
 ## Тесты
 
 Run `TEST_RUN_ID=<id> make test-module MODULE=Billing`.
+
+## School credit activity wire reads (C4.2)
+
+`credit_account_resolver.resolve` serves an explicit school subject matching its
+envelope. `credit_ledger_query.entries_for` returns bounded pages (1..500) of
+that school's immutable ledger, with a frozen through_seq frontier and next
+after_seq marker. Financial rows stay in the Commerce store; its current
+logical school/account binding is checked for every page before reading.
+No consumer SQL or collection/callback object crosses the boundary. Other
+contours of this draft resolver are not implemented by this school endpoint.
