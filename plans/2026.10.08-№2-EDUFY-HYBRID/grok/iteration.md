@@ -1,28 +1,22 @@
-# C4.2 — U7b schemas
+# C4.2 — TOOLS probe actual counts
 
-base: 42213a01636c3490fed05cecf680f39b24e3628a; implementation: 5c6a370d46bb52dc3932a4c204a7e8f9626c9b33; status: in_progress (item).
-paths: architecture/ledger/hybrid-progress.json, architecture/ledger/table-ownership-baseline.json, architecture/ledger/test-migration.json, modules/ai/AiCore/src/Application/Maintenance/EnsureTaskPartitions.php, modules/ai/AiCore/tests/Feature/Run/RunIntentTest.php, modules/ai/AiCore/tests/Feature/Schema/AiCoreSchemaTest.php, modules/commerce/Billing/tests/Feature/Schema/BillingSchemaTest.php, tools/tests/static-arch/TenantBypassTest.php
-ledger: probe --apply moved two pending:C4.2 rows with actual11/15 cases. Pending55=ai36/root12/commerce6/school1. Source A1 unchanged. Cross-owner FK assertions replaced by native-schema/opaque-reference assertions under ADR-006; not evidence of Journal commands or live owner reads.
+base: 784e0fe2ee1bb5654f0d25d75c28857ddb8b7ed1; implementation: da5f6570114c8064a8bf172207d3b150f77c49fa; status: in_progress (item).
+paths: architecture/ledger/hybrid-progress.json, tools/bin/lib/probe-results.php, tools/bin/lib/test-local.php, tools/bin/probe, tools/tests/static-arch/ProbeRunnerCountsTest.php
+ledger: No test row promoted; c4_2_units records tooling proof. The two schema promotions retain correct actual counts11/15. Pending:C4.2 remains55.
 
-AI11 and Billing15 native schema cases promoted by probe; external refs stay opaque. Real-commit tests rebuild before the next case.
+Probe migrations use canonical per-file JUnit counts; missing/empty/skipped/error facts cannot move a file. Dataset proof8cases from6declarations.
 
-local: php tools/bin/probe C4.2 ai --only=Schema/AiCoreSchemaTest.php --apply: first6red (166green,678assertions), then1red (171green,690assertions), then green172/172,695assertions; schema11cases. commerce --only=Schema/BillingSchemaTest.php --apply: firstBilling129/130,544assertions, Marketplace80/80,260assertions; repeatBilling130/130,544assertions, Marketplace80/80,260assertions; schema15cases. Both moved rows carry actual counts.
+local: php tools/tests/static-arch/run.php ->exit0,18rules0failed0errors (four new accounting rules). php tools/bin/test ai AgentEntitlementsClientTest ->exit0,8passed,17assertions,0skipped; canonical summary emitted under storage/hybrid/local/lbd6bbe6b0f/AiCore.json. Consumer parser checked actual8 against source6 declarations ->exit0 (probe-counts-actual.json).
 checks:
-- `tools/vendor/bin/pint modules/ai/AiCore/src/Application/Maintenance/EnsureTaskPartitions.php modules/ai/AiCore/tests/Feature/Run/RunIntentTest.php modules/ai/AiCore/tests/Feature/Schema/AiCoreSchemaTest.php modules/commerce/Billing/tests/Feature/Schema/BillingSchemaTest.php tools/tests/static-arch/TenantBypassTest.php`: exit0, 0.19s.
+- `tools/vendor/bin/pint tools/bin/lib/probe-results.php tools/bin/lib/test-local.php tools/tests/static-arch/ProbeRunnerCountsTest.php`: exit0, 0.17s.
 - `php tools/bin/contracts check`: exit0, 0.19s.
 - `php tools/bin/test ledger`: exit0, 0.02s.
-- `../vendor/bin/deptrac analyse --config-file=layers.yaml --no-progress`: exit0, 2.16s.
-- `bash tools/bin/gate --only=ai,commerce --suites`: exit0, 151.75s.
+- `../vendor/bin/deptrac analyse --config-file=layers.yaml --no-progress`: exit0, 2.14s.
+- `bash tools/bin/gate --only=ai --suites`: exit0, 106.38s.
 service-suites ai: 6 suites, passed 6, no-tests 0, skeleton 0 (neither counted as passed), failed 0
 ai/AiCore/unit: tests=12, passed=12, failed=0, errors=0, skipped=0, deferred=0
 ai/AiCore/application: tests=172, passed=172, failed=0, errors=0, skipped=0, deferred=36
 ai/AiCore/integration: tests=172, passed=172, failed=0, errors=0, skipped=0, deferred=36
-service-suites commerce: 9 suites, passed 8, no-tests 1, skeleton 0 (neither counted as passed), failed 0
-commerce/Marketplace/unit: tests=2, passed=2, failed=0, errors=0, skipped=0, deferred=0
-commerce/Billing/application: tests=130, passed=130, failed=0, errors=0, skipped=0, deferred=6
-commerce/Marketplace/application: tests=80, passed=80, failed=0, errors=0, skipped=0, deferred=0
-commerce/Billing/integration: tests=130, passed=130, failed=0, errors=0, skipped=0, deferred=6
-commerce/Marketplace/integration: tests=80, passed=80, failed=0, errors=0, skipped=0, deferred=0
-failures: AI probe exposed real-commit fixture contamination: RefreshDatabase process flag stayed migrated after committed rows. Teardown now invalidates that flag, so next case rebuilds; rollback safe constraints unchanged. Follow-up artifact case lacked current owner erasure/consent facts: reused existing doubles. Commerce FK expectation omitted the legitimate self-reference chain; inspected migration and added sorted explicit native targets. EnsureTaskPartitions whereRaw replaced by equivalent builder predicate without changing current-schema restriction. First gate g0331211395398 failed TableOwnership because two retired foreign-SQL pins remained. Removed exactly BillingSchema ai_tasks/set_definitions pins; removed resolved EnsureTaskPartitions whereRaw pin. php tools/tests/static-arch/run.php ->exit0,14rules0fail0errors. Gate g0332281399224: AI6/6 suites green; Billing application129/130 failed because rollback unconditionally restored Marketplace FK in narrowed Billing closure (mkt_purchases absent). Integration130/130 and Marketplace80/80 green. Conditional native dependency handling uses actual local table presence; Billing rollback/reapply always executes.
-not_run: Real Commerce/LLM sandbox and live Journal owner command unchanged/unverified. Detached closing/full still awaits owner-created writable /workspace; mirror ci-gate billing blocked. No DB schema changed by this unit.
+failures: No test failure in this unit. Inspection proved an accounting defect: six source declarations execute eight native cases, so the old declaration counter would under-report a promotion. Four regression rules cover actual datasets, empty/skipped/errors, missing canonical facts and malformed count types.
+not_run: No new service business behavior, no owner capability enabled, no live sandbox. Closing/full and mirror green CI still await the recorded external inputs.
 rollback: revert this unit; keep durable pending work and compatible decoders.

@@ -7,7 +7,7 @@
   "branch": "feat/edufy-hybrid-2026-10-08",
   "baseline_commit": "94bae3c5a1955a993d90527686206cadb0d3e3ac",
   "baseline_push_verified": true,
-  "implementation_checkpoint": "5c6a370d",
+  "implementation_checkpoint": "da5f6570",
   "execution_mode": "grok_code_implementation_codex_independent_review",
   "current_instruction": "grok/README.md",
   "slices": {
@@ -310,7 +310,7 @@
       ]
     }
   },
-  "next_work": "C4.2: U7b root relocations and remaining owner-fact test batches; AI Commerce report and owner HTTP remain. Legacy money disposition, workspace and CI external inputs pending; no closing yet.",
+  "next_work": "C4.2: U7b root relocation and owner-fact test batches with actual probe counts; AI Commerce report and owner HTTP remain. Legacy money decision and external workspace/CI inputs pending; no closing.",
   "ci_mirror": {
     "repo": "edufier/edufy",
     "pr": 1,
