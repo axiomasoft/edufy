@@ -99669,6 +99669,20 @@
     "school": 1,
     "root": 11
    }
+  },
+  "U7b_root_parser_arch": {
+   "disposition": "local",
+   "paths": [
+    "modules/ai/AiCore/tests/Feature/Crisis/CrisisDetectionParserTest.php",
+    "tools/tests/static-arch/AiCoreBiometricBoundaryTest.php",
+    "tools/tests/static-arch/BillingAiCoreBoundaryTest.php"
+   ],
+   "actual_cases": {
+    "parser": 3,
+    "biometric": 2,
+    "billing_boundary": 1
+   },
+   "note": "Root source copies remain ledger history; native parser and workspace source-audit assertions execute through actual runners. Every declared payload path exists and each scanned directory contains PHP; static tooling loads pure contract metadata only, never another service application. No LLM/provider or runtime-service integration acceptance."
   }
  }
 }

@@ -12127,10 +12127,10 @@
         "note": "C4.2 U7b: source/persistence/capability assertions relocated to owning AI app, with nonempty module source scan and local policy snapshot; target promotion uses actual JUnit facts."
       },
       {
-        "file": "tests/Arch/AiCoreBiometricBoundaryTest.php",
-        "kind": "test",
-        "status": "pending:C4.2",
-        "note": "A4.1: single-owner test (target modules/ai/AiCore/tests); depends on the removed root harness (base_path(Modules), root seeders/fixtures); relocated and rewritten for apps/ai in the owner iteration; assertions kept"
+       "file": "tests/Arch/AiCoreBiometricBoundaryTest.php",
+       "kind": "test",
+       "status": "replaced_by:tools/tests/static-arch/AiCoreBiometricBoundaryTest.php",
+       "note": "C4.2 U7b root relocation: executable owning AI parser or blocking workspace source audit; source assertions retained with nonempty/file-existence controls. Target records require actual runner results."
       },
       {
         "file": "tests/Arch/AiCoreForeignModelsTest.php",
@@ -12169,10 +12169,10 @@
         "note": "A4.1: workspace-level static architecture rule over several services' sources (no runtime); home = a blocking workspace static check in tools/tests (A5.2 CI), not a module suite; assertions kept in tests/ until then"
       },
       {
-        "file": "tests/Arch/BillingAiCoreBoundaryTest.php",
-        "kind": "test",
-        "status": "pending:C4.2",
-        "note": "A4.1: single-owner test (target modules/ai/AiCore/tests); depends on the removed root harness (base_path(Modules), root seeders/fixtures); relocated and rewritten for apps/ai in the owner iteration; assertions kept"
+       "file": "tests/Arch/BillingAiCoreBoundaryTest.php",
+       "kind": "test",
+       "status": "replaced_by:tools/tests/static-arch/BillingAiCoreBoundaryTest.php",
+       "note": "C4.2 U7b root relocation: executable owning AI parser or blocking workspace source audit; source assertions retained with nonempty/file-existence controls. Target records require actual runner results."
       },
       {
         "file": "tests/Arch/BillingPerimeterTest.php",
@@ -12367,10 +12367,10 @@
         "note": "A4.1: single-owner test (target modules/commerce/Marketplace/tests); depends on the removed root harness (base_path(Modules), root seeders/fixtures); relocated and rewritten for apps/commerce in the owner iteration; assertions kept → C4.1: U8c-2 relocated to the owner, module-relative paths; assertions kept"
       },
       {
-        "file": "tests/Feature/Crisis/CrisisDetectionParserTest.php",
-        "kind": "test",
-        "status": "pending:C4.2",
-        "note": "A4.1: single-owner test (target modules/ai/AiCore/tests); depends on the removed root harness (base_path(Modules), root seeders/fixtures); relocated and rewritten for apps/ai in the owner iteration; assertions kept"
+       "file": "tests/Feature/Crisis/CrisisDetectionParserTest.php",
+       "kind": "test",
+       "status": "replaced_by:modules/ai/AiCore/tests/Feature/Crisis/CrisisDetectionParserTest.php",
+       "note": "C4.2 U7b root relocation: executable owning AI parser or blocking workspace source audit; source assertions retained with nonempty/file-existence controls. Target records require actual runner results."
       },
       {
         "file": "tests/Feature/Crisis/CrisisForkTest.php",
@@ -16821,6 +16821,51 @@
         "result": {
           "integration": {
             "passed": 3,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/ai/AiCore/tests/Feature/Crisis/CrisisDetectionParserTest.php",
+        "kind": "test",
+        "service": "ai",
+        "status": "moved",
+        "note": "C4.2 U7b root relocation: public parser contract assertions on AI owner runtime; actual three JUnit cases",
+        "result": {
+          "integration": {
+            "passed": 3,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "tools/tests/static-arch/AiCoreBiometricBoundaryTest.php",
+        "kind": "test",
+        "status": "moved",
+        "note": "C4.2 U7b root relocation: blocking workspace source audit with nonempty/file-existence controls; actual named runner rules",
+        "runner": "php tools/tests/static-arch/run.php",
+        "result": {
+          "static_arch": {
+            "passed": 2,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "tools/tests/static-arch/BillingAiCoreBoundaryTest.php",
+        "kind": "test",
+        "status": "moved",
+        "note": "C4.2 U7b root relocation: blocking workspace source audit with nonempty/file-existence controls; actual named runner rules",
+        "runner": "php tools/tests/static-arch/run.php",
+        "result": {
+          "static_arch": {
+            "passed": 1,
             "failed": 0,
             "errors": 0,
             "skipped": 0
