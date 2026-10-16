@@ -19,14 +19,14 @@ final readonly class RunIntentGate
     ) {}
 
     /** Returns the reserved intent, or null for a free run; throws on refusal or an undecided reservation. */
-    public function admit(string $schoolId, string $agentCode, string $estimate): ?AiRunIntent
+    public function admit(string $schoolId, string $agentCode, string $estimate, ?string $operationId = null, ?string $requestHash = null): ?AiRunIntent
     {
         $amountMinor = (int) bcmul($estimate, self::MINOR_PER_CREDIT, 0);
         if ($amountMinor <= 0) {
             return null;
         }
 
-        $intent = $this->record->execute($schoolId, $agentCode, 'school:'.$schoolId, $amountMinor);
+        $intent = $this->record->execute($schoolId, $agentCode, 'school:'.$schoolId, $amountMinor, dataRef: $requestHash, operationId: $operationId);
         $intent = $this->reserve->execute($schoolId, $intent->id);
 
         return match ($intent->state) {

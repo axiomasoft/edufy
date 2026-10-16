@@ -20,7 +20,9 @@ use AiCore\Infrastructure\Lifecycle\ConsentRevocationHandler;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use LogicException;
 
@@ -49,6 +51,11 @@ final readonly class StartAgentRun implements AgentRunner
     {
         OwnerAdmission::require('ai.application.run.startagentrun.run');
         TenantKey::assertColumn(OwnerAdmission::resolve($this->tenant, TenantContext::class), $request->schoolId);
+        if ($request->operationId !== null) {
+            Str::isUuid($request->operationId) || throw ValidationException::withMessages(['operation_id' => ['Run operation must be a UUID.']]);
+            DB::transactionLevel() === 0 || throw new LogicException('Durable run admission must run outside a local transaction.');
+        }
+        $requestHash = $request->operationId === null ? null : $request->requestHash();
         $definition = OwnerAdmission::resolve($this->registry, AgentRegistry::class)->get(code: $request->agentCode);
 
         if (! OwnerAdmission::resolve($this->entitlements, EntitlementPort::class)->isAgentEnabled(schoolId: $request->schoolId, agentCode: $request->agentCode)) {
@@ -62,8 +69,16 @@ final readonly class StartAgentRun implements AgentRunner
                 studentId: $scope->studentId, schoolId: $scope->schoolId);
         }
 
+        $operationTask = $this->findOperationTask($request, $requestHash);
+        if ($operationTask !== null) {
+            return new AgentRunHandle(taskId: $operationTask->id, status: $operationTask->status->value, reused: true);
+        }
         $existing = $this->findActiveTask(request: $request);
         if ($existing !== null) {
+            if ($request->operationId !== null || $existing->operation_id !== null) {
+                throw ValidationException::withMessages(['operation_id' => ['The active subject belongs to another run operation.']]);
+            }
+
             return new AgentRunHandle(
                 taskId: (string) $existing->id,
                 status: $existing->status->value,
@@ -78,10 +93,11 @@ final readonly class StartAgentRun implements AgentRunner
         }
         $estimate = $rawEstimate;
         $intentGate = OwnerAdmission::resolve($this->intents, RunIntentGate::class);
-        $intent = $intentGate->admit(schoolId: $request->schoolId, agentCode: $definition->code, estimate: $estimate);
+        $intent = $intentGate->admit(schoolId: $request->schoolId, agentCode: $definition->code, estimate: $estimate,
+            operationId: $request->operationId, requestHash: $requestHash);
 
         try {
-            $taskId = DB::transaction(function () use ($request, $definition, $scope, $agent, $estimate, $intent, $intentGate): string {
+            $taskId = DB::transaction(function () use ($request, $definition, $scope, $agent, $estimate, $intent, $intentGate, $requestHash): string {
                 $creditsCost = bccomp($estimate, '0', 4) > 0 ? $estimate : '0';
                 $creditAccountId = null;
 
@@ -103,6 +119,8 @@ final readonly class StartAgentRun implements AgentRunner
                         'contour' => $definition->contour->value,
                         'initiated_by' => $request->initiatedBy,
                         'external_session_id' => $request->externalSessionId,
+                        'operation_id' => $request->operationId,
+                        'request_hash' => $requestHash,
                         'input' => $request->input,
                     ],
                     actorId: $request->initiatedBy,
@@ -118,7 +136,12 @@ final readonly class StartAgentRun implements AgentRunner
 
                 return $taskId;
             });
-        } catch (ValidationException $exception) {
+        } catch (UniqueConstraintViolationException $exception) {
+            // A concurrent same-operation caller may have committed task + execution + intent link first.
+            $winner = $this->findOperationTask($request, $requestHash);
+            if ($winner !== null) {
+                return new AgentRunHandle(taskId: $winner->id, status: $winner->status->value, reused: true);
+            }
             throw $exception;
         }
 
@@ -159,5 +182,18 @@ final readonly class StartAgentRun implements AgentRunner
             ->where('subject_id', $request->subjectId)
             ->whereIn('status', array_map(static fn (AiTaskStatus $status): string => $status->value, self::ACTIVE_STATUSES))
             ->first();
+    }
+
+    private function findOperationTask(AgentRunRequest $request, ?string $requestHash): ?AiTask
+    {
+        if ($request->operationId === null) {
+            return null;
+        }
+        $task = AiTask::query()->where('ai_tasks.school_id', $request->schoolId)->where('operation_id', $request->operationId)->first();
+        if ($task !== null && ! hash_equals((string) $task->request_hash, (string) $requestHash)) {
+            throw ValidationException::withMessages(['operation_id' => ['Run operation was reused with a different request.']]);
+        }
+
+        return $task;
     }
 }

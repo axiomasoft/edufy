@@ -290,3 +290,5 @@ Checkpoint doctor disk24.4GiB; no cleanup/prune during live checks. Skill catalo
 - 2026-10-16 C4.2 native-crisis-contour: Scoped native contour4/4/55assertions in6.4s; first four-owner gate exposed narrowed-provider inheritance missed by integration. Explicit empty environment override fixed it; AI suites99s. Canonical local wrapper now syncs all declared fixture owners. No source edits during gates, no cleanup of live resources.
 
 - 2026-10-16 C4.2 native-session-scope: Six owning scope cases passed first run,14assertions in0.45s. No capability activation or new schema needed; full AI suites validate unchanged live crisis fixtures too. New ledger row inserted byte-preserving with complete semantic equality.
+
+- 2026-10-16 C4.2 native-run-operation: Native admission68/68/484assertions in11.67s; physical migration6/6/20 in0.85s. Final gate AI94s/DB19s. V1 classification caught before push; explicit function ownership repaired without validator changes. No source edits during gates or parallel suites.

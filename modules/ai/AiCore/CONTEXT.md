@@ -225,3 +225,16 @@ model, checks its school/student and optional external-session correlation, and
 infers an omitted student only from that owning record. Run admission refuses a
 mismatch before reservation/task creation. This owning object validation does not
 supply initiating-actor custody or implement durable asynchronous session closure.
+
+
+## Native run operation identity (C4.2)
+
+An optional `AgentRunRequest.operationId` binds the immutable request body to one
+AI task and execution, including after task completion. Paid intents retain that
+same ID and body fingerprint before reserve. A changed body refuses; unknown
+reserve and lost admission commit acknowledgment reuse the same work. Unkeyed
+callers cannot adopt identified active tasks. SQL enforces paired, unique,
+immutable task references and refuses rollback of used custody. Nullable legacy
+callers retain their prior interface. This is orchestration, not actor permission,
+and session close still needs its own durable actor/request/finalization state.
+The schema design is in docs/03_Dev/Database_AI_Run_Custody.md.

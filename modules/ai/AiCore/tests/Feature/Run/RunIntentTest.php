@@ -1085,3 +1085,163 @@ it('does not schedule local retries after losing the acknowledgment of a success
             ->and($commerce->statuses)->toBe([]);
     });
 })->with(['capture', 'release']);
+
+it('reuses one native operation before and after task completion without another reservation', function (): void {
+    $reservation = (string) Str::uuid7();
+    $commerce = runIntentStart(ReservationAnswer::reserved($reservation, now()->addMinutes(15)->toIso8601String()));
+    $commerce->settlementAnswers = [ReservationAnswer::settled('captured', $reservation)];
+    $school = aiLifecycleSchool();
+    $operation = (string) Str::uuid7();
+    $request = new AgentRunRequest(agentCode: 'lesson_summary', schoolId: $school->id, input: ['prompt' => 'durable operation'], operationId: $operation);
+    runIntentIn($school->id, function () use ($school, $request, $operation, $commerce): void {
+        $runner = app(AgentRunner::class);
+        $first = $runner->run($request);
+        expect($runner->run($request)->taskId)->toBe($first->taskId);
+        $execution = AiRunExecution::query()->where('ai_run_executions.school_id', $school->id)->sole();
+        app(ExecuteRunExecution::class)->execute($school->id, $execution->id);
+        $replay = $runner->run($request);
+        $task = AiTask::query()->findOrFail($first->taskId);
+        $intent = AiRunIntent::query()->where('ai_run_intents.school_id', $school->id)->sole();
+        expect($task->status)->toBe(AiTaskStatus::Completed)->and($replay->taskId)->toBe($first->taskId)->and($replay->reused)->toBeTrue()
+            ->and($task->operation_id)->toBe($operation)->and($task->request_hash)->toBe($request->requestHash())
+            ->and($intent->operation_id)->toBe($operation)->and($intent->data_ref)->toBe($request->requestHash())
+            ->and($commerce->calls)->toBe([$operation])->and($commerce->settlements)->toHaveCount(1)
+            ->and(AiTask::query()->count())->toBe(1)->and(AiRunExecution::query()->where('ai_run_executions.school_id', $school->id)->count())->toBe(1);
+    });
+});
+
+it('retains the same operation and intent through an unknown reserve then successful admission retry', function (): void {
+    $reservation = (string) Str::uuid7();
+    $commerce = runIntentStart(ReservationAnswer::unknown('lost_reserve'), ReservationAnswer::reserved($reservation, now()->addMinutes(15)->toIso8601String()));
+    $school = aiLifecycleSchool();
+    $operation = (string) Str::uuid7();
+    $request = new AgentRunRequest(agentCode: 'lesson_summary', schoolId: $school->id, input: ['prompt' => 'same after timeout'], operationId: $operation);
+    runIntentIn($school->id, function () use ($school, $request, $operation, $commerce): void {
+        expect(fn () => app(AgentRunner::class)->run($request))->toThrow(ValidationException::class);
+        expect(AiTask::query()->count())->toBe(0);
+        $first = AiRunIntent::query()->where('ai_run_intents.school_id', $school->id)->sole();
+        $handle = app(AgentRunner::class)->run($request);
+        expect(AiRunIntent::query()->where('ai_run_intents.school_id', $school->id)->sole()->id)->toBe($first->id)
+            ->and($commerce->calls)->toBe([$operation, $operation])
+            ->and(AiTask::query()->findOrFail($handle->taskId)->operation_id)->toBe($operation);
+    });
+});
+
+it('recovers an admission commit acknowledgment loss by finding its already committed task and execution', function (): void {
+    $reservation = (string) Str::uuid7();
+    $commerce = runIntentStart(ReservationAnswer::reserved($reservation, now()->addMinutes(15)->toIso8601String()));
+    $school = aiLifecycleSchool();
+    $operation = (string) Str::uuid7();
+    $request = new AgentRunRequest(agentCode: 'lesson_summary', schoolId: $school->id, input: ['prompt' => 'lost caller acknowledgment'], operationId: $operation);
+    runIntentIn($school->id, function () use ($school, $request, $operation, $commerce): void {
+        expect(fn () => runIntentPersistenceLoss(
+            fn ($query): bool => str_starts_with($query->sql, 'insert into "ai_run_executions"'),
+            fn () => app(AgentRunner::class)->run($request), afterCommit: true,
+        ))->toThrow(RuntimeException::class, 'simulated_persistence_boundary_loss');
+        $task = AiTask::query()->where('operation_id', $operation)->sole();
+        $recovered = app(AgentRunner::class)->run($request);
+        expect($recovered->taskId)->toBe($task->id)->and($recovered->reused)->toBeTrue()->and($commerce->calls)->toBe([$operation])
+            ->and(AiRunExecution::query()->where('ai_run_executions.school_id', $school->id)->count())->toBe(1);
+    });
+});
+
+it('refuses a different immutable native operation body without reserving again', function (string $field): void {
+    $reservation = (string) Str::uuid7();
+    $commerce = runIntentStart(ReservationAnswer::reserved($reservation, now()->addMinutes(15)->toIso8601String()));
+    $school = aiLifecycleSchool();
+    $operation = (string) Str::uuid7();
+    $request = new AgentRunRequest(agentCode: 'lesson_summary', schoolId: $school->id, input: ['prompt' => 'original'], operationId: $operation);
+    runIntentIn($school->id, function () use ($school, $request, $operation, $commerce, $field): void {
+        app(AgentRunner::class)->run($request);
+        $changed = new AgentRunRequest(agentCode: 'lesson_summary', schoolId: $school->id,
+            input: ['prompt' => $field === 'input' ? 'changed' : 'original'],
+            initiatedBy: $field === 'actor' ? (string) Str::uuid7() : null, operationId: $operation);
+        expect(fn () => app(AgentRunner::class)->run($changed))->toThrow(ValidationException::class)
+            ->and($commerce->calls)->toBe([$operation])->and(AiTask::query()->count())->toBe(1);
+    });
+})->with(['input', 'actor']);
+
+it('replays a free terminal operation without creating a second task or a paid intent', function (): void {
+    $commerce = runIntentStart();
+    $school = aiLifecycleSchool();
+    $request = new AgentRunRequest(agentCode: 'lesson_summary', schoolId: $school->id, input: ['prompt' => 'free durable operation'], estimate: '0', operationId: (string) Str::uuid7());
+    runIntentIn($school->id, function () use ($school, $request, $commerce): void {
+        $first = app(AgentRunner::class)->run($request);
+        $execution = AiRunExecution::query()->where('ai_run_executions.school_id', $school->id)->sole();
+        app(ExecuteRunExecution::class)->execute($school->id, $execution->id);
+        expect(app(AgentRunner::class)->run($request)->taskId)->toBe($first->taskId)
+            ->and(AiTask::query()->findOrFail($first->taskId)->status)->toBe(AiTaskStatus::Completed)
+            ->and(AiTask::query()->count())->toBe(1)->and($commerce->calls)->toBe([])
+            ->and(AiRunIntent::query()->where('ai_run_intents.school_id', $school->id)->count())->toBe(0);
+    });
+});
+
+it('refuses malformed operation ids and caller transactions before any owner entitlement IO', function (): void {
+    runIntentStart();
+    $school = aiLifecycleSchool();
+    $entitlements = Mockery::mock(EntitlementPort::class);
+    $entitlements->shouldNotReceive('isAgentEnabled');
+    app()->instance(EntitlementPort::class, $entitlements);
+    runIntentIn($school->id, function () use ($school): void {
+        expect(fn () => app(AgentRunner::class)->run(new AgentRunRequest('lesson_summary', $school->id, [], operationId: 'invalid')))->toThrow(ValidationException::class)
+            ->and(fn () => DB::transaction(fn () => app(AgentRunner::class)->run(new AgentRunRequest('lesson_summary', $school->id, [], operationId: (string) Str::uuid7()))))->toThrow(LogicException::class, 'outside a local transaction');
+    });
+});
+
+it('hashes map order canonically while preserving list order and scalar types in durable requests', function (): void {
+    $school = (string) Str::uuid7();
+    $hash = fn (array $input): string => (new AgentRunRequest('tutor', $school, $input, operationId: (string) Str::uuid7()))->requestHash();
+    expect($hash(['b' => ['z' => 1, 'a' => 2], 'a' => 3]))->toBe($hash(['a' => 3, 'b' => ['a' => 2, 'z' => 1]]))
+        ->and($hash([1, 2]))->not->toBe($hash([2, 1]))->and($hash([1]))->not->toBe($hash([1.0]));
+});
+
+it('converges two interleaved native admissions on one task intent and execution', function (): void {
+    $reservation = (string) Str::uuid7();
+    $answer = ReservationAnswer::reserved($reservation, now()->addMinutes(15)->toIso8601String());
+    $commerce = runIntentStart($answer, $answer);
+    $school = aiLifecycleSchool();
+    $operation = (string) Str::uuid7();
+    $request = new AgentRunRequest('lesson_summary', $school->id, ['prompt' => 'interleaved admission'], operationId: $operation);
+    runIntentIn($school->id, function () use ($school, $commerce, $request, $operation): void {
+        $nested = null;
+        $commerce->onReserve = function () use ($commerce, $request, &$nested): void {
+            expect(DB::transactionLevel())->toBe(0);
+            $commerce->onReserve = null;
+            $nested = app(AgentRunner::class)->run($request);
+        };
+        $outer = app(AgentRunner::class)->run($request);
+        expect($nested)->not->toBeNull()->and($outer->taskId)->toBe($nested->taskId)->and($outer->reused)->toBeTrue()
+            ->and($commerce->calls)->toBe([$operation, $operation])->and(AiTask::query()->count())->toBe(1)
+            ->and(AiRunIntent::query()->where('ai_run_intents.school_id', $school->id)->count())->toBe(1)
+            ->and(AiRunExecution::query()->where('ai_run_executions.school_id', $school->id)->count())->toBe(1);
+    });
+});
+
+it('refuses a changed operation body while the original reserve remains uncertain', function (): void {
+    $commerce = runIntentStart(ReservationAnswer::unknown('lost_reserve'));
+    $school = aiLifecycleSchool();
+    $operation = (string) Str::uuid7();
+    $request = new AgentRunRequest('lesson_summary', $school->id, ['prompt' => 'first body'], operationId: $operation);
+    runIntentIn($school->id, function () use ($school, $request, $commerce, $operation): void {
+        expect(fn () => app(AgentRunner::class)->run($request))->toThrow(ValidationException::class);
+        $changed = new AgentRunRequest('lesson_summary', $school->id, ['prompt' => 'different body'], operationId: $operation);
+        expect(fn () => app(AgentRunner::class)->run($changed))->toThrow(LogicException::class, 'different admission body')
+            ->and($commerce->calls)->toBe([$operation])->and(AiTask::query()->count())->toBe(0)
+            ->and(AiRunIntent::query()->where('ai_run_intents.school_id', $school->id)->sole()->data_ref)->toBe($request->requestHash());
+    });
+});
+
+it('does not let an unkeyed caller adopt an active task with a durable operation identity', function (): void {
+    $reservation = (string) Str::uuid7();
+    $commerce = runIntentStart(ReservationAnswer::reserved($reservation, now()->addMinutes(15)->toIso8601String()));
+    $school = aiLifecycleSchool();
+    $subject = (string) Str::uuid7();
+    $operation = (string) Str::uuid7();
+    runIntentIn($school->id, function () use ($school, $subject, $operation, $commerce): void {
+        app(AgentRunner::class)->run(new AgentRunRequest('lesson_summary', $school->id, ['prompt' => 'identified'],
+            subjectType: 'lsn_lessons', subjectId: $subject, operationId: $operation));
+        expect(fn () => app(AgentRunner::class)->run(new AgentRunRequest('lesson_summary', $school->id, ['prompt' => 'adopted'],
+            subjectType: 'lsn_lessons', subjectId: $subject)))->toThrow(ValidationException::class)
+            ->and($commerce->calls)->toBe([$operation])->and(AiTask::query()->count())->toBe(1);
+    });
+});

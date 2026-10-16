@@ -16327,10 +16327,10 @@
         "kind": "test",
         "service": "ai",
         "status": "moved",
-        "note": "C4.2 U7a: 11 persistence-boundary cases (rollback versus lost commit acknowledgment), stable payment keys, no LLM replay, atomic output/metering and terminal retry-marker recovery; legacy payment boundary: four additional actual cases retain operator work and refuse provider IO without durable reserve; four paid disclosure cases verify current Commerce/consent, retained private output and no owner read under local SQL transaction",
+        "note": "C4.2 U7a: 11 persistence-boundary cases (rollback versus lost commit acknowledgment), stable payment keys, no LLM replay, atomic output/metering and terminal retry-marker recovery; legacy payment boundary: four additional actual cases retain operator work and refuse provider IO without durable reserve; four paid disclosure cases verify current Commerce/consent, retained private output and no owner read under local SQL transaction; C4.2 stable operation request/task/intent binding and post-commit/unknown reserve/interleaved admission recovery: lc49e0bdd9f,68passed/484assertions.",
         "result": {
           "integration": {
-            "passed": 57,
+            "passed": 68,
             "failed": 0,
             "errors": 0,
             "skipped": 0
@@ -17015,6 +17015,21 @@
         "service": "ai",
         "status": "moved",
         "note": "C4.2 native owning session school/student/correlation, actual run admission refuses mismatch before money/work. Canonical laf512a52e7,6passed/14assertions; actor custody and async closure remain separate pending units.",
+        "result": {
+          "integration": {
+            "passed": 6,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/ai/AiCore/tests/Feature/Run/RunOperationBindingMigrationTest.php",
+        "kind": "test",
+        "service": "ai",
+        "status": "moved",
+        "note": "C4.2 exact installed task operation schema: pair/unique/immutable identity, rollback retains used custody, unused round trip. Actual ai_runtime physical uniqueness/rebind refusal. l4ae36be36c,6passed/20assertions.",
         "result": {
           "integration": {
             "passed": 6,

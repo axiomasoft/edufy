@@ -20,6 +20,13 @@
         "school",
         "notifications"
       ]
+    },
+    {
+      "class": "RunOperationBindingMigrationTest",
+      "owners": [
+        "identity",
+        "ai"
+      ]
     }
   ],
   "canonical_accounts": [

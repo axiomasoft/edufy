@@ -2132,6 +2132,36 @@
       "verification": [
         "tools/bin/db verify V1"
       ]
+    },
+    {
+      "id": "function:guard_ai_task_operation_identity",
+      "name": "guard_ai_task_operation_identity",
+      "kind": "function",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "creator": {
+        "path": "modules/ai/AiCore/database/migrations/2026_10_16_150000_bind_native_run_operations.php",
+        "target_role": "ai_migrator"
+      },
+      "ownership_basis": "C4.2 private AI task operation identity immutability guard; no cross-owner SQL capability",
+      "status": "implemented_C4.2"
+    },
+    {
+      "id": "trigger:ai_tasks.ai_task_operation_identity",
+      "name": "ai_tasks.ai_task_operation_identity",
+      "kind": "trigger",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "creator": {
+        "path": "modules/ai/AiCore/database/migrations/2026_10_16_150000_bind_native_run_operations.php",
+        "target_role": "ai_migrator"
+      },
+      "parent_object": "table:ai_tasks",
+      "function_object": "function:guard_ai_task_operation_identity",
+      "ownership_basis": "C4.2 owning task operation/hash never rebound by updates",
+      "status": "implemented_C4.2"
     }
   ],
   "migrations": [

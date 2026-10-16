@@ -9,6 +9,7 @@ use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
+use LogicException;
 
 /**
  * C4.2 U1: step 1 of a paid run — the intent is committed in the ai schema before commerce is asked for anything, so a
@@ -18,13 +19,13 @@ final readonly class RecordRunIntent
 {
     public function __construct(private TenantContext $tenant) {}
 
-    public function execute(string $schoolId, string $agentCode, string $accountRef, int $amountMinor, ?string $consentRef = null, ?string $dataRef = null): AiRunIntent
+    public function execute(string $schoolId, string $agentCode, string $accountRef, int $amountMinor, ?string $consentRef = null, ?string $dataRef = null, ?string $operationId = null): AiRunIntent
     {
         $amountMinor > 0 || throw new InvalidArgumentException('Run intent amount must be positive.');
         TenantKey::assertColumn($this->tenant, $schoolId);
 
-        return AiRunIntent::query()->create([
-            'operation_id' => (string) Str::uuid7(),
+        $operationId === null || Str::isUuid($operationId) || throw new InvalidArgumentException('Run operation must be a UUID.');
+        $attributes = [
             'school_id' => $schoolId,
             'agent_code' => $agentCode,
             'account_ref' => $accountRef,
@@ -32,6 +33,15 @@ final readonly class RecordRunIntent
             'consent_ref' => $consentRef,
             'data_ref' => $dataRef,
             'state' => AiRunIntent::PENDING,
-        ]);
+        ];
+        if ($operationId === null) {
+            return AiRunIntent::query()->create(['operation_id' => (string) Str::uuid7()] + $attributes);
+        }
+        $intent = AiRunIntent::query()->where('ai_run_intents.school_id', $schoolId)->firstOrCreate(['operation_id' => $operationId], $attributes);
+        foreach (['school_id', 'agent_code', 'account_ref', 'amount_minor', 'consent_ref', 'data_ref'] as $field) {
+            $intent->{$field} === $attributes[$field] || throw new LogicException('Run operation was reused with a different admission body.');
+        }
+
+        return $intent;
     }
 }

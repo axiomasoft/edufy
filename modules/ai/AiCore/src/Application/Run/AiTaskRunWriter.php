@@ -49,6 +49,8 @@ final readonly class AiTaskRunWriter
             'estimate' => $payload['estimate'],
             'credits_cost' => $payload['credits_cost'],
             'external_session_id' => $payload['external_session_id'],
+            'operation_id' => $payload['operation_id'] ?? null,
+            'request_hash' => $payload['request_hash'] ?? null,
         ]);
 
         $taskId = $task->getKey();

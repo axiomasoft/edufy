@@ -17,6 +17,8 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * @property string $id
+ * @property string|null $operation_id
+ * @property string|null $request_hash
  * @property string $agent_id
  * @property string $agent_code
  * @property string|null $school_id
