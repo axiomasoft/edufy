@@ -310,7 +310,7 @@
       ]
     }
   },
-  "next_work": "C4.2: native paying-context/aggregate invariants and remaining batches; legacy credit retirement and stale execution quarantine implemented. Notifications receipt mandatory; principal deferred; external CI unverified.",
+  "next_work": "C4.2: native aggregate fixture/owning relocation, then remaining batches and mandatory Notifications receipt. Legacy credit retirement, stale uncertainty and paying-context detector implemented. Principal deferred; external CI unverified.",
   "ci_mirror": {
     "repo": "edufier/edufy",
     "pr": 1,
@@ -436,22 +436,22 @@
   "continuation_2026_10_16": {
     "item": "C4.2",
     "status": "in_progress",
-    "completed_unit": "stale_execution_quarantine",
-    "service_gate": "g0812422517779",
+    "completed_unit": "native_paying_context",
+    "service_gate": "g0819152543511",
     "service_gate_exit": 0,
     "pending": {
-      "total": 30,
-      "ai": 16,
+      "total": 28,
+      "ai": 15,
       "root": 7,
-      "commerce": 6,
+      "commerce": 5,
       "school": 1
     },
     "ai": {
       "unit": 12,
-      "application": 306,
-      "integration": 306,
+      "application": 311,
+      "integration": 311,
       "skipped": 0,
-      "deferred": 16
+      "deferred": 15
     },
     "closing_full_gate": "not_run",
     "implementation": "c6192a1dda50333e02f6ae8963772c16e90efb74"

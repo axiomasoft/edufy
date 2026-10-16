@@ -128,6 +128,14 @@ global enumeration remains the separately unavailable lifecycle boundary.
 Automatic terminal task edges reject running/uncertain provider execution, while
 a later known result can still be settled by the existing durable worker.
 
+`CreditAccountXorViolationDetector` mirrors the native paying-context CHECK:
+positive cost requires either a retained legacy account or an opaque durable
+reservation. A reservation-backed run is not a missing-account violation. Its
+query uses the current tenant; native tests inject an invalid row under reversible
+transactional DDL and also prove valid reservation references. Duplicate checks
+formerly loaded in Commerce now point to the executed AI test. This does not
+certify the owner outcome of a reservation or enable a legacy money API.
+
 ## Provider availability (C4.2)
 
 The real LLM/voice/interactive provider is absent. `FakeProviderGuard` rejects

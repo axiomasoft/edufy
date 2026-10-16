@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace AiCore\Infrastructure\Detectors;
 
+use AiCore\Domain\Models\AiTask;
 use AiCore\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\Support\ModelSnapshot;
-use Illuminate\Support\Facades\DB;
 
 final readonly class CreditAccountXorViolationDetector
 {
@@ -15,9 +15,10 @@ final readonly class CreditAccountXorViolationDetector
     {
         OwnerAdmission::require('ai.infrastructure.detectors.creditaccountxorviolationdetector.taskIds');
 
-        return ModelSnapshot::stringList(DB::table('ai_tasks')
+        return ModelSnapshot::stringList(AiTask::query()
             ->where('credits_cost', '>', 0)
             ->whereNull('credit_account_id')
+            ->whereNull('reservation_id')
             ->orderBy('id')->pluck('id')->all());
     }
 }

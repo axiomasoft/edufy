@@ -99136,6 +99136,11 @@
     "modules/ai/AiCore/tests/Feature/Lifecycle/SweepStaleRunsTest.php"
    ],
    "note": "Stale running execution becomes retained uncertainty, never timer failure or money/slot release. Lock execution -> task -> intent; current timestamps/settlement checked. Legacy missing execution stays operator work. Terminal edges fence running/uncertain provider outcomes. Six actual native sweep cases; old FSM/outbox timer-success assertions corrected."
+  },
+  "native_paying_context": {
+   "disposition": "local",
+   "evidence": "modules/ai/AiCore/tests/Feature/Invariants/Inv46_48_CreditGateContractTest.php",
+   "note": "Paying-context detector matches native CHECK: paid rows require a legacy account or opaque durable reservation; query uses the current tenant. Five actual target cases replace the three duplicate AI-only cases formerly loaded on Commerce. Missing Commerce configuration retains unknown intent without a legacy/unpriced fallback."
   }
  }
 }

@@ -23,9 +23,14 @@ local finalization. Legacy без execution остаётся оператору.
 Gate g0812422517779 PASS:AI6/6,unit12,application/integration306/306,16deferred.
 Probe SweepStaleRuns6/6,1322assertions whole AI. Pending:C4.2=30(ai16/root7/commerce6/school1).
 
-Далее: native paying-context detector/opaque references, оставшиеся native migration batches. Notifications
-owner receipt и owner-deferred principal остаются открыты. Внешние providers,
-SocKit, mirror CI, C6.2 review и волна D не объявлены выполненными.
+Четвёртая единица: paying-context detector принимает opaque reservation, а запрос
+ограничен текущей школой. Нет legacy/unpriced fallback при отсутствующем Commerce.
+AI Inv46/48 probe5/5; duplicate Commerce Inv78 (только AI CHECK/detector) relocated.
+Gate g0819152543511 PASS:AI6/6,unit12,application/integration311/311,15deferred.
+Pending:C4.2=28(ai15/root7/commerce5/school1). No closing/full.
+
+Далее: native aggregate fixture/owning relocation и остальные migration batches.
+Notifications receipt и owner-deferred principal остаются открыты.
 
 # Передача — C4.2 checkpoint, 2026-10-16
 

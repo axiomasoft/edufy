@@ -1,0 +1,28 @@
+{
+  "unit": "C4.2 native_paying_context",
+  "status": "implemented",
+  "gate": {
+    "run": "g0819152543511",
+    "exit": 0,
+    "scope": [
+      "ai"
+    ],
+    "suites": 6
+  },
+  "tests": {
+    "source": "storage/hybrid/local/l8be37facea/AiCore.json",
+    "file": "Inv46_48_CreditGateContractTest.php",
+    "passed": 5,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "whole_assertions": 1332,
+    "application": 311,
+    "integration": 311
+  },
+  "relocated": "Commerce Inv78 three duplicate AI-owned CHECK/detector cases -> actual AI target5/5",
+  "pending_C4_2": 28,
+  "closing_full_gate": "not_run",
+  "failures": [],
+  "external_acceptance": "not_claimed"
+}
