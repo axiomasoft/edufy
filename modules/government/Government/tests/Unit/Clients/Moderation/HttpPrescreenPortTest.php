@@ -10,7 +10,7 @@ use Edufy\Wire\Contracts\ContractCatalog;
 use Edufy\Wire\Testing\DoubleServer;
 use Government\Infrastructure\Clients\Moderation\HttpPrescreenPort;
 
-/** C2.1 consumer adapter against the moderation contract double: only a complete, current, active verdict counts. */
+/** Consumer contract proof: current active holds are recoverable; only complete terminal verdicts count. */
 const GOV_PRESCREEN_ID = '01920000-0000-7000-8000-0000000007a1';
 const GOV_HELD_ID = '01920000-0000-7000-8000-0000000007b1';
 
@@ -46,11 +46,17 @@ afterEach(function (): void {
     $this->double->stop();
 });
 
-it('maps a complete current verdict', function (): void {
-    $this->double->plan(['moderation.prescreen.request' => ['scenario' => 'success', 'data' => govPrescreen(['verdict' => 'held', 'held_id' => GOV_HELD_ID])]]);
+it('retains current human hold identifiers without completing the prescreen', function (bool $complete): void {
+    $this->double->plan(['moderation.prescreen.request' => ['scenario' => 'success', 'data' => govPrescreen(['verdict' => 'held', 'held_id' => GOV_HELD_ID, 'complete' => $complete])]]);
 
     expect($this->port->start($this->subject))->toBe(['verdict' => 'hold', 'request_id' => GOV_PRESCREEN_ID, 'reasons' => [], 'case_id' => GOV_HELD_ID]);
-});
+})->with([false, true]);
+
+it('maps complete current terminal verdicts', function (string $wire, string $local): void {
+    $this->double->plan(['moderation.prescreen.request' => ['scenario' => 'success', 'data' => govPrescreen(['verdict' => $wire])]]);
+
+    expect($this->port->start($this->subject))->toBe(['verdict' => $local, 'request_id' => GOV_PRESCREEN_ID, 'reasons' => []]);
+})->with([['allowed', 'allow'], ['rejected', 'reject']]);
 
 it('fails closed on an incomplete, stale or revoked verdict', function (array $over): void {
     $this->double->plan(['moderation.prescreen.request' => ['scenario' => 'success', 'data' => govPrescreen($over)]]);
@@ -60,6 +66,14 @@ it('fails closed on an incomplete, stale or revoked verdict', function (array $o
     'incomplete' => [['complete' => false]],
     'not current' => [['current' => false]],
     'revoked' => [['status' => 'revoked']],
+    'incomplete reject' => [['verdict' => 'rejected', 'complete' => false]],
+    'stale hold' => [['verdict' => 'held', 'complete' => false, 'held_id' => GOV_HELD_ID, 'current' => false]],
+    'inactive hold' => [['verdict' => 'held', 'complete' => false, 'held_id' => GOV_HELD_ID, 'status' => 'revoked']],
+    'missing held ID' => [['verdict' => 'held', 'complete' => false]],
+    'empty held ID' => [['verdict' => 'held', 'complete' => false, 'held_id' => '']],
+    'malformed held ID' => [['verdict' => 'held', 'complete' => false, 'held_id' => 'case-1']],
+    'complete hold missing ID' => [['verdict' => 'held']],
+    'empty prescreen ID' => [['verdict' => 'held', 'complete' => false, 'held_id' => GOV_HELD_ID, 'prescreen_id' => '']],
 ]);
 
 it('fails closed when moderation does not answer', function (string $scenario, array $extra): void {

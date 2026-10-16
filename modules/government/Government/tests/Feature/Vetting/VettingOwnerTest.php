@@ -5,11 +5,16 @@ declare(strict_types=1);
 namespace Government\Tests\Feature\Vetting;
 
 use Closure;
+use Composer\Autoload\ClassLoader;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Runtime\CapabilityUnavailable;
 use Edufy\Testing\OwnerRuntimeFixture;
 use Edufy\Testing\ServiceTestCase;
+use Edufy\Wire\Client\CallContext;
+use Edufy\Wire\Client\WireClient;
+use Edufy\Wire\Contracts\ContractCatalog;
+use Edufy\Wire\Testing\DoubleServer;
 use Government\Application\Ports\Files\ReplaceAttachments;
 use Government\Application\Ports\Identity\AccountReader;
 use Government\Application\Ports\Identity\PlatformAdministratorDirectory;
@@ -20,6 +25,7 @@ use Government\Contracts\PreparedFileBinding;
 use Government\Domain\Models\Ministry;
 use Government\Domain\Models\MinistryStaff;
 use Government\Domain\Models\MinistryStaffVerification;
+use Government\Infrastructure\Clients\Moderation\HttpPrescreenPort;
 use LogicException;
 use RuntimeException;
 
@@ -81,6 +87,55 @@ final class VettingOwnerTest extends ServiceTestCase
                 payload: ['basis_verified' => true, 'basis_verified_offline' => true], actorId: $reviewer));
             $this->assertSame(1, MinistryStaff::query()->where('user_id', $candidate)->where('is_active', true)->count());
         });
+    }
+
+    public function test_http_human_hold_survives_reload_and_only_matching_resolution_unlocks_review(): void
+    {
+        [$candidate, $reviewer, $basis] = $this->world();
+        $contracts = __DIR__;
+        while (! is_dir($contracts.'/contracts/moderation') && $contracts !== dirname($contracts)) {
+            $contracts = dirname($contracts);
+        }
+        $catalog = new ContractCatalog($contracts.'/contracts');
+        $autoload = dirname((string) (new \ReflectionClass(ClassLoader::class))->getFileName(), 2).'/autoload.php';
+        $double = (new DoubleServer($catalog->contractsDir, 'moderation', 'government',
+            sys_get_temp_dir().'/edufy-wire-'.getenv('TEST_RUN_ID').'/gov-hold-'.bin2hex(random_bytes(4)), $autoload))->start();
+        $requestId = CallContext::uuid();
+        $caseId = CallContext::uuid();
+        try {
+            // Exact Moderation response shape, with other owner facts explicitly doubled by world().
+            $double->plan(['moderation.prescreen.request' => ['scenario' => 'success', 'data' => ['result' => [
+                'prescreen_id' => $requestId, 'verdict' => 'held', 'status' => 'active', 'complete' => false, 'current' => true,
+                'object_revision' => 0, 'policy_version' => 1, 'revision' => 1, 'held_id' => $caseId, 'reasons' => ['Human review required.'],
+            ]]]]);
+            $this->app->instance(PrescreenPort::class, new HttpPrescreenPort(new WireClient($catalog, $double->endpoint()),
+                fn (string $purpose): CallContext => new CallContext(CallContext::uuid(), CallContext::uuid(),
+                    ['type' => 'platform', 'owner' => 'moderation', 'id' => null, 'purpose' => $purpose])));
+            $this->platform(function () use ($candidate, $reviewer, $basis, $requestId, $caseId): void {
+                $id = $this->process()->submit($basis, $candidate);
+                $this->assertSame('prescreen_hold', $this->process()->startPrescreen($id));
+                $stored = MinistryStaffVerification::query()->findOrFail($id);
+                $this->assertSame($requestId, $stored->request_id);
+                $this->assertSame($caseId, $stored->case_id);
+                $this->assertFalse($stored->prescreen_completed);
+                $approval = ['basis_verified' => true, 'basis_verified_offline' => true, 'prescreen_completed' => true];
+                $this->assertDenied(fn () => $this->process()->fire('gov_vetting.approve', $id, $approval, $reviewer));
+                $this->assertSame(0, MinistryStaff::query()->count());
+                $resolution = ['verdict' => 'allow', 'request_id' => $requestId, 'case_id' => $caseId];
+                $this->assertDenied(fn () => $this->process()->applyModerationResolution($id, [...$resolution, 'case_id' => CallContext::uuid()]));
+                $this->assertDenied(fn () => $this->process()->applyModerationResolution($id, [...$resolution, 'request_id' => CallContext::uuid()]));
+                $this->assertSame('prescreen_hold', MinistryStaffVerification::query()->findOrFail($id)->status);
+                // A newly resolved process reads the persisted owner IDs, not the adapter's transient response.
+                $this->app->forgetInstance(MinistryVettingProcess::class);
+                $this->assertSame('in_review', $this->process()->applyModerationResolution($id, $resolution));
+                $this->assertTrue(MinistryStaffVerification::query()->findOrFail($id)->prescreen_completed);
+                $this->assertSame(0, MinistryStaff::query()->count());
+                $this->assertSame('approved', $this->process()->fire('gov_vetting.approve', $id, $approval, $reviewer));
+                $this->assertSame(1, MinistryStaff::query()->where('user_id', $candidate)->where('is_active', true)->count());
+            });
+        } finally {
+            $double->stop();
+        }
     }
 
     public function test_identity_outage_creates_nothing_and_a_non_administrator_cannot_review(): void

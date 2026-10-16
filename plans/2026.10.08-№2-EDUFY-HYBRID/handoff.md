@@ -1,3 +1,34 @@
+# Static review C — F08a Government human hold, 2026-10-16
+
+Gate g191215835862 PASS: all15/isolation15; suites114 total,
+100passed/10no-tests/4skeleton/0failed. Government8/8 suites green.
+DB clean-install skipped by normal gate: no schema changes. Prior DB70 evidence
+is g185647758589, not a new DB70 run. Scoped adapter17/17assertions
+(storage/hybrid/review-c-f08a-unit.json); vetting5/44 (lf4707979b8).
+Workspace/contracts/ledger/Pint and Government isolation/CDA passed before gate.
+Baseline e23acc38 matched mirror before work; branch tracks mirror, not origin.
+
+Government accepts current active held verdicts with complete=false and retains
+valid prescreen/case UUIDs. Existing FSM stores these IDs, blocks approval during
+hold, rejects wrong case/request, and accepts matching resolution after a process
+reload. Resolution unlocks review only; reviewer approval remains separate.
+Incomplete allow/reject, stale/inactive holds and malformed/missing IDs stay closed.
+No contract, dependency, capability, schema or fixture grouping changed.
+
+Evidence is component proof: HTTP Moderation contract double plus explicit
+Identity/Files/settings doubles, Government runtime and canonical Identity fixtures.
+No new distributed human-resolution delivery or full real-owner vetting acceptance.
+F08 is partial: revision/hash on changed documentary basis, real resolution/current
+owner observation, Files actor/object prepare/K2 and F12 IO remain separate.
+Report6verified/6partial/5open/1blocked; C4.2 pending19, C6.2/D unchanged.
+
+Next session ONLY F08b revision/hash on prescreen resubmit, by grok/CONTINUE.md.
+One bounded unit then checks/commit/push/stop. A01/A02 remain deferred. Original
+Chatom deletion and untracked source review preserved. The initial test-catalog
+fixture error (l70f1ec768f) and successful rerun are recorded in result.
+
+---
+
 # Static review C — F05 Notifications/Platform, 2026-10-16
 
 Gate g185647758589 PASS: all15/isolation15/DB70. Suites: {'suites': 114, 'passed': 100, 'no_tests': 10, 'skeleton': 4, 'failed': 0}.

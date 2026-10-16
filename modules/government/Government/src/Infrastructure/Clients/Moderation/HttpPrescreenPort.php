@@ -9,12 +9,13 @@ use Edufy\Runtime\CapabilityUnavailable;
 use Edufy\Wire\Client\CallContext;
 use Edufy\Wire\Client\WireClient;
 use Government\Application\Ports\School\PrescreenPort;
+use Illuminate\Support\Str;
 
 /**
  * C2.1: the ministry-vetting prescreen is requested from the moderation owner (moderation.prescreen.request, served
- * since C5.1) with the verification snapshot and its hash. Only a complete verdict for the current object revision
- * counts; anything else (failed call, malformed, incomplete, stale) fails closed and the vetting machine records an
- * incomplete prescreen, which is never an approval.
+ * since C5.1) with the verification snapshot and its hash. Current active human holds retain their request/case IDs
+ * even while incomplete. Other verdicts must be complete; malformed or stale replies fail closed. A hold never
+ * completes the vetting prescreen or authorizes approval.
  */
 final readonly class HttpPrescreenPort implements PrescreenPort
 {
@@ -49,8 +50,10 @@ final readonly class HttpPrescreenPort implements PrescreenPort
             throw $this->unavailable(($result->error->value ?? 'contract_violation').':'.$result->outcome->value);
         }
         $verdict = self::VERDICTS[$data['verdict'] ?? ''] ?? null;
-        if ($verdict === null || ! is_string($data['prescreen_id'] ?? null) || ($data['complete'] ?? false) !== true
-            || ($data['current'] ?? false) !== true || ($data['status'] ?? null) !== 'active') {
+        if ($verdict === null || ! is_string($data['prescreen_id'] ?? null) || ! Str::isUuid($data['prescreen_id'])
+            || ($verdict !== 'hold' && ($data['complete'] ?? false) !== true)
+            || ($data['current'] ?? false) !== true || ($data['status'] ?? null) !== 'active'
+            || ($verdict === 'hold' && (! is_string($data['held_id'] ?? null) || ! Str::isUuid($data['held_id'])))) {
             throw $this->unavailable('incomplete_or_stale_verdict');
         }
         $out = ['verdict' => $verdict, 'request_id' => $data['prescreen_id'], 'reasons' => array_values(array_filter((array) ($data['reasons'] ?? []), 'is_string'))];

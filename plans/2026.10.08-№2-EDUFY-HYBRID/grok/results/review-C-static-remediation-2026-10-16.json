@@ -33,8 +33,8 @@
       "evidence_or_remaining": "Revision-aware product withdrawal consumers remain to be implemented."
     },
     "F08": {
-      "status": "open",
-      "evidence_or_remaining": "Government prescreen revision/held workflow and documentary Files prepare/K2 boundary still require implementation."
+      "status": "partial",
+      "evidence_or_remaining": "F08a verified: current active held verdicts retain valid prescreen/case UUIDs despite complete=false; persisted hold never grants approval, mismatched case/request resolutions are rejected. Documentary basis revision/hash on resubmit, real resolution delivery/current owner checks, Files prepare/K2 and owner authorization remain separate; full F08 is not closed."
     },
     "F09": {
       "status": "open",
@@ -432,6 +432,11 @@
       "run": "g184545705396",
       "cause": "Same legacy role-password mutation existed in Notifications NotificationPartitionTest; preflight checked the shared cause only in Platform.",
       "repair": "Separated new Notifications durability probes with existing isolated_tests too. Require full suites of every affected owner and scan role mutations across the whole unit before the final gate. Legacy helper refactor deferred as expanded A02."
+    },
+    {
+      "run": "l70f1ec768f",
+      "cause": "New component test tried resolving ContractCatalog from the application container, but contractsDir has no binding.",
+      "repair": "Construct the test catalog from repository contracts as the existing consumer test does; repeat VettingOwnerTest passed5/44 (lf4707979b8). No production binding changed."
     }
   ],
   "additional_followup_outside_review": [
@@ -449,7 +454,7 @@
     }
   ],
   "scope_instruction": "Owner 2026-10-16: stay within the review; record any independent additional findings for a new session.",
-  "next_unit": "New session only: F08a current held verdict acceptance in Government prescreen adapter; one bounded unit, then stop.",
+  "next_unit": "New session only: F08b documentary basis revision/hash for Government prescreen resubmit; bounded unit, then checks, commit/push and stop. Files prepare/K2 and F12 remain separate.",
   "followups": {
     "F04": {
       "base": "141b30c9f05a1a07a7b1e9d3f2215146f1d7eece",
@@ -665,9 +670,69 @@
           "after": 24.1
         }
       }
+    },
+    "F08a_human_hold": {
+      "base": "e23acc38add4a65aee5fe961ff9339eb3fa23a60",
+      "baseline_mirror_sha_verified": true,
+      "implementation": "Government HttpPrescreenPort accepts active/current held verdicts without requiring complete=true; valid prescreen and held UUIDs are required. Incomplete allow/reject, stale/revoked holds and malformed/missing IDs fail closed. Existing FSM and authority guards are unchanged.",
+      "preflight": {
+        "owners": [
+          "government"
+        ],
+        "fixture_companion": "identity canonical accounts under identity_runtime",
+        "dependencies": "Existing laravel/framework and edufy/wire only; no composer/contract/capability/schema change. Government/Identity role/password helpers checked; no new fixture grouping or restore/reconnect cycle. A01/A02 untouched."
+      },
+      "adapter_contract": {
+        "run": "storage/hybrid/review-c-f08a-unit.json",
+        "passed": 17,
+        "assertions": 17,
+        "failed": 0
+      },
+      "vetting_component": {
+        "run": "storage/hybrid/local/lf4707979b8/Government.json",
+        "passed": 5,
+        "assertions": 44,
+        "failed": 0,
+        "new_scenario": "Actual HTTP consumer adapter with Moderation contract double -> existing Government FSM under government_runtime; request/case persistence, denied premature approval, wrong case/request denial, process reload, matching resolution, separate reviewer approval."
+      },
+      "pre_gate_static": {
+        "workspace": "PASS",
+        "contracts": "PASS",
+        "ledger": "PASS",
+        "pint": "PASS",
+        "isolation": "storage/hybrid/review-c-f08a-isolation/government.json",
+        "phpstan_errors": 0,
+        "cda_exit": 0
+      },
+      "gate": {
+        "run": "g191215835862",
+        "exit": 0,
+        "command": "bash tools/bin/gate HEAD --suites",
+        "services": 15,
+        "isolation_passed": 15,
+        "totals": {
+          "suites": 114,
+          "passed": 100,
+          "no_tests": 10,
+          "skeleton": 4,
+          "failed": 0
+        },
+        "government_suites": {
+          "suites": 8,
+          "passed": 8,
+          "failed": 0
+        },
+        "db_clean_install": "skipped: no schema changes; baseline g185647758589 DB70 remains prior evidence, not a new DB70 run"
+      },
+      "limits": [
+        "Moderation response is a contract double; Identity/Files/settings are explicit component doubles. No complete distributed Government+Moderation+Files+Identity acceptance claimed.",
+        "Existing applyModerationResolution FSM entry is exercised; no new delivery transport, actor authority or current Moderation observation is claimed.",
+        "Documentary basis revision/hash and Files prepare/K2 remain F08; owner IO under FSM locks remains F12.",
+        "F08 remains partial, six of eighteen findings fully verified; C4.2 pending19, C6.2/D unchanged."
+      ]
     }
   },
   "first_unit_implementation": "141b30c9f05a1a07a7b1e9d3f2215146f1d7eece",
   "first_unit_mirror_sha_verified": true,
-  "session_stop_instruction": "Owner requested finishing the current part, then stop with a new-session prompt and execution rules. Next session only F08a."
+  "session_stop_instruction": "F08a only completed; commit/push then stop. Continue only in a new session by grok/CONTINUE.md."
 }
