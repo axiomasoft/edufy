@@ -99128,6 +99128,14 @@
    ],
    "note": "C4.2 retires legacy paid task consume/release and unused credit scan; new paid execution uses durable reservations only, legacy rows require operator review.",
    "evidence": "modules/ai/AiCore/tests/Feature/Run/RunIntentTest.php"
+  },
+  "stale_execution_quarantine": {
+   "disposition": "local",
+   "evidence": [
+    "modules/ai/AiCore/src/Application/Jobs/SweepStaleRunsJob.php",
+    "modules/ai/AiCore/tests/Feature/Lifecycle/SweepStaleRunsTest.php"
+   ],
+   "note": "Stale running execution becomes retained uncertainty, never timer failure or money/slot release. Lock execution -> task -> intent; current timestamps/settlement checked. Legacy missing execution stays operator work. Terminal edges fence running/uncertain provider outcomes. Six actual native sweep cases; old FSM/outbox timer-success assertions corrected."
   }
  }
 }

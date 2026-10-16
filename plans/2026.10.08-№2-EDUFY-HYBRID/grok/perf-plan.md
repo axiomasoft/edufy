@@ -218,3 +218,5 @@ supported), restart dockerd, hello-world, rebuild edufy/base + edufy/tools:local
 - Legacy audit records: f7fe4108, gate g0756302439124 PASS. Staging already-indexed deletions a second time caused pathspec128; stage only the unstaged NUL-delimited diff plus explicit new files. Reused unchanged service evidence.
 
 - C4.2 legacy paid task retirement, gate g0803382474728 PASS: reuse RunPaymentGuard and native durable tests; retire unused inverse scan rather than invent a remote join. First scoped regression caught missing enum import before gate; verify names used by added cases and run those cases before suites.
+
+- C4.2 stale execution quarantine, gate g0812422517779 PASS: one owning SQL transition retains unknown outcomes; reuse existing payment recovery. Probe exposed two previously migrated timer-success assumptions plus a test entering before the runner guard; update all owning callers/expectations together and verify the public cancel path. No new provider or duplicated settlement algorithm.

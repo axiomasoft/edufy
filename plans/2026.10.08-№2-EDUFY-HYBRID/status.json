@@ -310,7 +310,7 @@
       ]
     }
   },
-  "next_work": "C4.2: safe stale execution recovery and remaining native migration batches; legacy credit audit and task money branch retirement implemented. Notifications receipt mandatory; principal deferred; external CI unverified.",
+  "next_work": "C4.2: native paying-context/aggregate invariants and remaining batches; legacy credit retirement and stale execution quarantine implemented. Notifications receipt mandatory; principal deferred; external CI unverified.",
   "ci_mirror": {
     "repo": "edufier/edufy",
     "pr": 1,
@@ -436,22 +436,22 @@
   "continuation_2026_10_16": {
     "item": "C4.2",
     "status": "in_progress",
-    "completed_unit": "legacy_paid_task_retirement",
-    "service_gate": "g0803382474728",
+    "completed_unit": "stale_execution_quarantine",
+    "service_gate": "g0812422517779",
     "service_gate_exit": 0,
     "pending": {
-      "total": 31,
-      "ai": 17,
+      "total": 30,
+      "ai": 16,
       "root": 7,
       "commerce": 6,
       "school": 1
     },
     "ai": {
       "unit": 12,
-      "application": 300,
-      "integration": 300,
+      "application": 306,
+      "integration": 306,
       "skipped": 0,
-      "deferred": 17
+      "deferred": 16
     },
     "closing_full_gate": "not_run",
     "implementation": "c5a80341dfe46187e38aa591419443a29cc014ed"

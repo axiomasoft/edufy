@@ -1,0 +1,30 @@
+{
+  "unit": "C4.2 stale_execution_quarantine",
+  "status": "implemented",
+  "gate": {
+    "run": "g0812422517779",
+    "exit": 0,
+    "scope": [
+      "ai"
+    ],
+    "suites": 6
+  },
+  "tests": {
+    "source": "storage/hybrid/local/l5d32c2700b/AiCore.json",
+    "file": "SweepStaleRunsTest.php",
+    "passed": 6,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "whole_assertions": 1322,
+    "application": 306,
+    "integration": 306
+  },
+  "pending_C4_2": 30,
+  "closing_full_gate": "not_run",
+  "disposition": "Retain stale execution as uncertain, never timer task failure, money or active slot release. Lock execution/task/intent; capture decisions and fresh claims preserved. Legacy missing execution retained for operator. Public terminal edges fence provider uncertainty.",
+  "failures": [
+    "First probe303passed/3failed: two existing timer-success assumptions, one direct FSM entry stopped by runner guard. Native expectations corrected; public cancel refusal verifies writer guard."
+  ],
+  "external_acceptance": "not_claimed"
+}

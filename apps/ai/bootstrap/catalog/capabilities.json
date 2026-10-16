@@ -323,9 +323,9 @@
       "reason": "A2 console operation unavailable until owner schema and business protocol integration."
     },
     "ai.console.sweepaitaskscommand": {
-      "available": false,
+      "available": true,
       "owner": "ai",
-      "reason": "A2 console operation unavailable until owner schema and business protocol integration."
+      "reason": "C4.2 native stale execution quarantine; no automatic timeout/money/slot release"
     },
     "ai.infrastructure.billing.eloquentagentdefaultstatereader.find": {
       "available": false,

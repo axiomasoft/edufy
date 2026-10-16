@@ -14,14 +14,13 @@ final class SweepAiTasksCommand extends Command
 {
     protected $signature = 'ai:tasks:sweep {schoolId?}';
 
-    protected $description = 'Переводит зависшие ai_tasks из running в failed(timeout); awaiting_confirmation не трогает.';
+    protected $description = 'Удерживает зависшие AI executions как uncertain; деньги и task/slot не освобождает.';
 
     public function handle(SweepStaleRunsJob|false|null $job = null, TenantContext|false|null $tenant = null, LifecycleSchoolDirectory|false|null $schools = null): int
     {
         OwnerAdmission::require('ai.console.sweepaitaskscommand');
         $job = OwnerAdmission::resolve($job, SweepStaleRunsJob::class);
         $tenant = OwnerAdmission::resolve($tenant, TenantContext::class);
-        $schools = OwnerAdmission::resolve($schools, LifecycleSchoolDirectory::class);
         $schoolId = $this->argument('schoolId');
         $total = 0;
 
@@ -29,6 +28,7 @@ final class SweepAiTasksCommand extends Command
             if (is_string($schoolId)) {
                 $total = $job->sweep(schoolId: $schoolId);
             } else {
+                $schools = OwnerAdmission::resolve($schools, LifecycleSchoolDirectory::class);
                 foreach ($schools->schoolIds() as $id) {
                     $total += $job->sweep(schoolId: $id);
                 }
@@ -37,7 +37,7 @@ final class SweepAiTasksCommand extends Command
             $tenant->clear();
         }
 
-        $this->info("Swept {$total} stale ai task(s).");
+        $this->info("Retained {$total} stale execution(s) as uncertain for operator review.");
 
         return self::SUCCESS;
     }

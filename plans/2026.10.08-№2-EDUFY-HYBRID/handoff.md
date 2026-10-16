@@ -16,7 +16,14 @@ New paid admission/worker требуют durable reserve; legacy task/slot ос�
 Gate g0803382474728 PASS,AI6/6,unit12,application/integration300/300,17deferred.
 RunIntent53/53,398assertions (четыре новых случая).
 
-Далее: SweepStaleRuns safety и оставшиеся native migration batches. Notifications
+Третья единица: stale execution quarantine — unknown provider outcome не
+становится failed, task/active slot сохраняются; захваченная оплата не теряет
+local finalization. Legacy без execution остаётся оператору. Public cancel
+отказывает при неизвестном provider outcome; ложное failure-событие не создаётся.
+Gate g0812422517779 PASS:AI6/6,unit12,application/integration306/306,16deferred.
+Probe SweepStaleRuns6/6,1322assertions whole AI. Pending:C4.2=30(ai16/root7/commerce6/school1).
+
+Далее: native paying-context detector/opaque references, оставшиеся native migration batches. Notifications
 owner receipt и owner-deferred principal остаются открыты. Внешние providers,
 SocKit, mirror CI, C6.2 review и волна D не объявлены выполненными.
 

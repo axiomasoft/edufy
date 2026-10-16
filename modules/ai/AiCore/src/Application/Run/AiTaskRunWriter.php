@@ -9,6 +9,7 @@ use AiCore\Domain\Enums\AiTaskStatus;
 use AiCore\Domain\Events\AiTaskAwaitingConfirmation;
 use AiCore\Domain\Events\AiTaskCompleted;
 use AiCore\Domain\Events\AiTaskFailed;
+use AiCore\Domain\Models\AiRunExecution;
 use AiCore\Domain\Models\AiRunIntent;
 use AiCore\Domain\Models\AiTask;
 use AiCore\Infrastructure\Composition\OwnerAdmission;
@@ -136,6 +137,12 @@ final readonly class AiTaskRunWriter
         if (is_string($snapshot['credit_account_id'] ?? null) && ! is_string($snapshot['reservation_id'] ?? null)
             && in_array($edge, ['task.complete', 'task.fail', 'task.timeout', 'task.cancel', 'task.reject'], true)) {
             throw new LogicException('Legacy credit-account task requires operator review before termination.');
+        }
+        if (in_array($edge, ['task.complete', 'task.fail', 'task.timeout', 'task.cancel', 'task.reject'], true)) {
+            $execution = AiRunExecution::query()->where('ai_run_executions.school_id', $snapshot['school_id'])->where('task_id', $taskId)->first();
+            if (in_array($execution?->state, [AiRunExecution::RUNNING, AiRunExecution::UNCERTAIN], true)) {
+                throw new LogicException('Unknown provider outcome must be reconciled before terminating the task.');
+            }
         }
         if (in_array($edge, ['task.cancel', 'task.fail', 'task.timeout', 'task.reject'], true) && is_string($snapshot['reservation_id'] ?? null)) {
             $payment = AiRunIntent::query()->where('ai_run_intents.school_id', $snapshot['school_id'])->where('task_id', $taskId)->first();

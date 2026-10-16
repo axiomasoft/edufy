@@ -247,7 +247,7 @@ describe('AiTaskLifecycle FSM legal edges', function (): void {
         });
     });
 
-    it('passes task.timeout through the stale-run sweep', function (): void {
+    it('retains stale legacy work rather than manufacturing a timeout transition', function (): void {
         $school = aiLifecycleSchool();
         $task = aiCreateTask(schoolId: $school->id, attributes: [
             'status' => AiTaskStatus::Running->value,
@@ -262,9 +262,9 @@ describe('AiTaskLifecycle FSM legal edges', function (): void {
         );
 
         aiInSchool(schoolId: $school->id, operation: function () use ($swept, $task): void {
-            expect($swept)->toBe(1)
-                ->and($task->fresh()->status)->toBe(AiTaskStatus::Failed)
-                ->and($task->fresh()->error)->toBe('timeout');
+            expect($swept)->toBe(0)
+                ->and($task->fresh()->status)->toBe(AiTaskStatus::Running)
+                ->and($task->fresh()->error)->toBeNull();
         });
     });
 

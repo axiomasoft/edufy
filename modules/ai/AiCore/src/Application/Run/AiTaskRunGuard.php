@@ -20,7 +20,6 @@ final class AiTaskRunGuard
         RejectAgentRun::class,
         CancelAgentRun::class,
         CompleteAgentRun::class,
-        'AiCore\\Application\\Jobs\\SweepStaleRunsJob',
     ];
 
     public function invokedByRunner(): bool

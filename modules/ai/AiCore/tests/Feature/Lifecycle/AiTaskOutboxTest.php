@@ -6,6 +6,7 @@ use AiCore\Application\Jobs\SweepStaleRunsJob;
 use AiCore\Application\Run\ConfirmAgentRun;
 use AiCore\Domain\Enums\AgentCode;
 use AiCore\Domain\Enums\AiTaskStatus;
+use AiCore\Domain\Models\AiRunExecution;
 use AiCore\Domain\Models\AiTask;
 use AiCore\Tests\Support\CommittedRunDatabase;
 use AiCore\Tests\Support\UserRef;
@@ -65,9 +66,9 @@ describe('AiTaskLifecycle outbox', function (): void {
         );
     });
 
-    it('publishes failed events when a stale run times out', function (): void {
+    it('does not publish a failure fact for an unknown stale provider outcome', function (): void {
         $school = aiLifecycleSchool();
-        aiCreateTask(schoolId: $school->id, attributes: [
+        $task = aiCreateTask(schoolId: $school->id, attributes: [
             'status' => AiTaskStatus::Running->value,
             'started_at' => now()->subMinutes(30),
             'subject_type' => 'lsn_lessons',
@@ -76,12 +77,17 @@ describe('AiTaskLifecycle outbox', function (): void {
 
         aiInSchool(
             schoolId: $school->id,
-            operation: fn () => app(SweepStaleRunsJob::class)->sweep(schoolId: $school->id),
+            operation: function () use ($school, $task): void {
+                AiRunExecution::query()->create(['school_id' => $school->id, 'task_id' => $task->id, 'agent_code' => $task->agent_code,
+                    'prompt' => 'retained private prompt', 'state' => AiRunExecution::RUNNING, 'started_at' => now()->subMinutes(30)]);
+                expect(app(SweepStaleRunsJob::class)->sweep(schoolId: $school->id))->toBe(1);
+            },
         );
 
         aiInSchool(
             schoolId: $school->id,
-            operation: fn () => expect(DB::table('carrier_outbox')->where('name', 'aicore.task.failed')->count())->toBe(1),
+            operation: fn () => expect(DB::table('carrier_outbox')->where('name', 'aicore.task.failed')->count())->toBe(0)
+                ->and(AiRunExecution::query()->where('ai_run_executions.school_id', $school->id)->sole()->state)->toBe(AiRunExecution::UNCERTAIN),
         );
     });
 });

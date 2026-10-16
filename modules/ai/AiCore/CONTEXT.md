@@ -117,6 +117,17 @@ Legacy terminal edges require operator review and retain the task/slot. Before
 provider IO, a paid queued execution needs its matching reserved durable intent;
 absent or inconsistent payment proof becomes retained operator-needed uncertainty.
 
+`SweepStaleRunsJob` requires a named school and marks an actually stale running
+execution `uncertain`; it never manufactures a task failure or releases money or
+the active subject slot. It locks execution, task, then intent, rechecking both
+timestamps and any settlement decision. Known results, uncertain/confirmed capture,
+fresh execution claims and awaiting-confirmation tasks remain with durable recovery.
+Legacy work without an execution is retained and reported for operator review.
+The explicit-school `ai:tasks:sweep` branch needs no global school directory;
+global enumeration remains the separately unavailable lifecycle boundary.
+Automatic terminal task edges reject running/uncertain provider execution, while
+a later known result can still be settled by the existing durable worker.
+
 ## Provider availability (C4.2)
 
 The real LLM/voice/interactive provider is absent. `FakeProviderGuard` rejects
