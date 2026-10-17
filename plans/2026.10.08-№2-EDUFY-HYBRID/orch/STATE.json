@@ -878,11 +878,11 @@
       "remaining": "F2 unresolved; Q14 owner exception required for another correction/review. No original acceptance or push."
     },
     "C4.2-remaining": {
-      "status": "pending",
-      "run_id": "cnd-20261017T082305Z-801f53",
+      "status": "in_progress",
+      "run_id": "cnd-20261017T084120Z-f3446d",
       "head_sha": "9f989834a593f2d8db79242f89c2cebe12eb12b5",
       "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/C4.2-remaining--native-personal-data-review-migration.json",
-      "phase": "partial_verified_14_pending_independent_work_ready",
+      "phase": "homework_owner_boundary_assertions",
       "execution_directory": "/tmp/edufy-orch-execution",
       "children": [
         {
@@ -917,6 +917,14 @@
             "Real Platform erasure submission, traversal/scheduling, lawful-hold facts and current moderator authority remain unavailable. Named component facts prove local mechanics only; production review/erasure capabilities remain disabled.",
             "Actual Identity repeated-revoke deduplication, cross-owner revoke/resolution semantics and authorized Identity/School/AI principal propagation remain unproved. Two real ai_runtime processes prove local lock serialization and distinct episode isolation."
           ]
+        },
+        {
+          "id": "C4.2-remaining/homework-owner-boundary-assertions",
+          "status": "in_progress",
+          "run_id": "cnd-20261017T084120Z-f3446d",
+          "base_sha": "f1596ce1d3dbd0b744ff8be5103e8a339a17e66b",
+          "focus": "One C4.2#5 homework-owner boundary batch; four pending files, retained per-original assertions and explicit principal/protocol limits.",
+          "route": "codex/gpt-6.1-sol/xhigh"
         }
       ],
       "remaining_pending_count": 14,
@@ -1359,7 +1367,7 @@
     "A02"
   ],
   "execution_worktree": "/tmp/edufy-orch-execution",
-  "current_run": null,
+  "current_run": "cnd-20261017T084120Z-f3446d",
   "coordinator_role": {
     "owner_instruction_date": "2026-10-17",
     "mode": "observe_control_native_orch_only",
