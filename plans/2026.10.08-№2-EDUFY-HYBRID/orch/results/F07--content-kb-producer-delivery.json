@@ -1,0 +1,114 @@
+{
+  "id": "F07/content-kb-producer-delivery",
+  "status": "done_bounded_fresh_catalog_proof_parent_open",
+  "run_id": "cnd-20261017T050654Z-4e0b37",
+  "native_status": "finished",
+  "model": "codex/gpt-6.1-sol/xhigh",
+  "interval": {
+    "start": "2026-10-17T05:06:54Z",
+    "executor_end": "2026-10-17T05:22:46Z",
+    "run_end": "2026-10-17T05:22:47Z"
+  },
+  "worker_base_sha": "97bc467a53d44e7cd7d92967f796d2f6d3adbae4",
+  "product_sha": "1877b1b112757084a8f4b997d4ef6d7c1d52167c",
+  "candidate_digest": "c9d25c23e1ada2fdee40227114cdbe73d7da15c7782b942815f4c60f72abd691",
+  "stage_report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F07--content-kb-producer-delivery.stage-report.json",
+  "implemented": "Actual Content HTTP prescreen + separate Moderation owner human-completion/revoke/Relay + Content consumer/read under real owner LOGINs. Shared Relay retains unpublishable synthetic audit markers as dead/quarantined without false completion, preserving real revoke progress; SQL42501/grants/wire unchanged.",
+  "checks": {
+    "full-content-final": {
+      "source": "storage/hybrid/local/l3cb5136d95/ContentStudio.json",
+      "copy": "storage/hybrid/f07-content-kb-producer-delivery/full-content-final.ContentStudio.json",
+      "run_id": "l3cb5136d95",
+      "tests": 117,
+      "assertions": 1963,
+      "input_digest": {
+        "sha256": "4016ce70f35b2c3f6de0867297ce085d892e9b3d8dcf4656f3a9f6601cb205ed",
+        "files": 494,
+        "dirs": [
+          "modules/content/ContentStudio",
+          "modules/content/Library",
+          "apps/content",
+          "packages"
+        ]
+      }
+    },
+    "full-moderation": {
+      "source": "storage/hybrid/local/l701834b884/Moderation.json",
+      "copy": "storage/hybrid/f07-content-kb-producer-delivery/full-moderation.Moderation.json",
+      "run_id": "l701834b884",
+      "tests": 95,
+      "assertions": 640,
+      "input_digest": {
+        "sha256": "503f9670bc59fc427721de9acfa1c50a83329d73bc2a2a22d35f44f75537d55e",
+        "files": 361,
+        "dirs": [
+          "modules/moderation/Moderation",
+          "apps/moderation",
+          "packages"
+        ]
+      }
+    }
+  },
+  "scoped_cases": "6 tests /1358 assertions, included in fullContent117/1963; do not add as unique cases.",
+  "verification": {
+    "receipt": "storage/hybrid/f07-producer-coordinator/final-verification.json",
+    "execution_inputs": 5048,
+    "artifacts": 1907,
+    "required_reads": 12,
+    "vendor_pairs": 276,
+    "whole_vendor_package_checks": 13,
+    "canonical_bridge": "storage/hybrid/f07-producer-coordinator/canonical-input-bridge.json",
+    "content_canonical_inputs": 494,
+    "moderation_canonical_inputs": 361,
+    "runners_serial": true
+  },
+  "commands": "storage/hybrid/f07-content-kb-producer-delivery/commands.jsonl",
+  "failed_attempts_preserved": [
+    {
+      "id": "scoped-producer",
+      "exit": 1,
+      "log": "storage/hybrid/f07-content-kb-producer-delivery/scoped-producer.log"
+    },
+    {
+      "id": "scoped-producer-r2",
+      "exit": 1,
+      "log": "storage/hybrid/f07-content-kb-producer-delivery/scoped-producer-r2.log"
+    },
+    {
+      "id": "scoped-producer-r3",
+      "exit": 1,
+      "log": "storage/hybrid/f07-content-kb-producer-delivery/scoped-producer-r3.log"
+    },
+    {
+      "id": "static-arch",
+      "exit": 1,
+      "log": "storage/hybrid/f07-content-kb-producer-delivery/static-arch.log"
+    }
+  ],
+  "schema_evidence": {
+    "verdict": "unchanged_schema_proof_reused_only",
+    "relevant_files": 363,
+    "prior_manifest": "storage/hybrid/f15-module-material-qa-basis/db-clean.inputs.json",
+    "prior_log": "storage/hybrid/f15-module-material-qa-basis/db-clean.log",
+    "prior_log_sha256": "0c1f393c5bcf6651832e76b5c018de89973289d55c48d9bb699287bc205c7625",
+    "prior_run_id": "f15moduleqa",
+    "limits": "No new DB-clean/matrix/rollback run claimed. Relay behavior changed and is freshly tested by actual owner suites; schema, SQL APIs, ownership, catalog and grants remain unchanged."
+  },
+  "fresh_database": "NOT RUN: no SQL/schema/grants/catalog changes; prior unchanged schema proof only, not a new DB44 or certification of changed Relay.",
+  "historical_applicability": "Actual SQL negative proves an existing empty v1 catalog pins even later v1 publications to empty. No external database inventory is available; no retrospective mutation, enrollment/backfill/HWM protocol or historical GREEN is claimed.",
+  "conditional_question": "Q13: target existing-catalog applicability not established; no new backfill/HWM policy adopted.",
+  "authority_limits": "OPEN: platform mandatory held path is real; canonical human attribution fixture does not prove trusted reviewer authority or LLM evaluation.",
+  "runtime_limits": "Only Content and Moderation full owners ran; other owners were not certified. Library companion is no-tests/exit 3, never PASS. Isolation PHPStan reports zero cross-owner-reference files; CDA and static architecture checks ran. Lease loss is a process exit after claim, not SIGKILL or deployed outage. Time fixtures alter due/expiry timestamps only.",
+  "parent_remaining": [
+    "module/clip custody and exposure",
+    "Marketplace",
+    "Community/SocKit/Chatom",
+    "Showcase",
+    "Library missing behavior",
+    "full F07 and original C acceptance"
+  ],
+  "formal_review": "NOT RUN; R03 grouped0/0",
+  "group_gate_requirement": "Shared packages/outbox Relay changed; ALL15 affected coverage required at ordinary G03 group gate before push. Only Content/Moderation full owners currently certified.",
+  "production_admissions": "Unchanged closed catalogs; no deploy, principal/grant or wire fields added.",
+  "history": "Native streams/state/artifacts/reports and evidence including all failures synchronized without deletion."
+}

@@ -240,6 +240,31 @@ CI gate. Billing settings не менялись, повторных запуск
 Evidence: `orch/results/G02-external-CI.json`, [actual run](https://github.com/edufier/edufy/actions/runs/38994290628).
 Независимая готовая разработка продолжается автоматически.
 
+## Q13 — F07: применимость существующего пустого v1-каталога к целевой БД
+
+**Статус:** подтверждённое SQL-условие; применимость к реальному окружению пока
+не установлена. Это не утверждение, что такая production БД существует, и не
+новый безусловный blocker для независимой разработки.
+
+Есть ли у целевого окружения уже сохранённый `integration.catalog` для
+`moderation.verdict.revoked` v1 с пустым recipient set, либо планируется чистая
+установка? Нужны точные environment/inventory facts. Если существующий каталог
+есть, требуется применимый утверждённый cutover/enrollment по E1 с сохранением
+старых pinned publications; его наличие и данные сейчас не доказаны.
+
+Actual negative proof показывает: после первой empty-v1 publication не только
+старое событие, но и новое событие при текущем registry с KB subscriber остаются
+с `{}` и без delivery. Код не меняет старые recipient sets, не объявляет это
+withdrawal completion, не выбирает новый backfill/HWM protocol. Для чистого нового
+каталога owning producer → relay → Content effect/read/recovery подтверждены.
+Production publication/read admissions остаются закрытыми; full F07 OPEN.
+
+Evidence: native `cnd-20261017T050654Z-4e0b37`,
+`orch/results/F07--content-kb-producer-delivery.json`,
+`storage/hybrid/f07-content-kb-producer-delivery/runs/l3cb5136d95/empty-catalog-applicability-negative.json`,
+`tools/bin/db` registration in appendevt и исходный `contracts.md` E1.
+Независимые module/F18 и последующие разрешённые пункты продолжаются автоматически.
+
 ## Правила обновления
 
 - Добавлять подтверждённые вопросы с исходным ID, evidence и точным условием

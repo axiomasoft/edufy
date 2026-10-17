@@ -1,3 +1,36 @@
+# F07: actual KB producer/delivery принят только для fresh catalog
+
+Native `cnd-20261017T050654Z-4e0b37` завершён; product commit
+`1877b1b112757084a8f4b997d4ef6d7c1d52167c`. Actual HTTP prescreen, отдельные
+Moderation/Content apps и runtime LOGINs, настоящий revoke/outbox/Relay/effect/read.
+Six cases1358 assertions входят в Content117/1963; Moderation95/640 отдельно.
+SQL outage→8attempts→exhausted/DLQ→replay, competing process/backend PIDs и lost
+claim доказаны; process exit не выдавать за SIGKILL. Human canonical attribution
+fixture не доказывает reviewer authority/LLM evaluation. Production flags закрыты.
+
+Обнаружен и исправлен owning Relay дефект: synthetic owner.audit.recorded
+остаётся dead/quarantined без publication/completion, не блокируя real revoke.
+Grants/wire/SQL42501 не ослаблены. Shared dependency требует ALL15 coverage в
+обычном G03 group gate перед push; это ещё не выполнено. R03 ещё0/0.
+
+Координатор проверил5048inputs,1907artifacts,12required reads,276vendor pairs и
+13полных package mirrors обоих owners. Canonical494/361 совпали в двух checkout;
+DB runners serial. Schema363hashes unchanged переиспользованы только для schema;
+нового DB44/matrix run не было. Receipt: `orch/results/F07--content-kb-producer-delivery.json`.
+История всех red/retry/final runs сохранена.
+
+Существенный conditional cutover: existing empty v1 catalog оставляет также
+НОВЫЕ v1 publications без recipients. Тест устанавливает это SQL-условие, но не
+существование такого состояния в целевой БД. Q13 записан в QUESTIONS для inventory
+facts; никакой новый backfill/HWM policy не выбран. Fresh-catalog proof не
+закрывает этот случай. ParentF07 и вся C OPEN, D не начинать.
+
+Далее независимый F15/module-prescreen-publication-basis, затем точный module
+withdrawal owner scope и F18 assertion/disposition trace; Q01–Q13 сохранены.
+Продолжать автоматически, без merge main/deploy.
+
+---
+
 # F15: module material/QA prerequisite сохранён; далее F07 actual producer
 
 Native `cnd-20261017T044546Z-8553f7` завершён. Product commit

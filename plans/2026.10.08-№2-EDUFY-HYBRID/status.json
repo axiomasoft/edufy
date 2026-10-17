@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-10-17T05:07:06.918283+00:00",
+  "updated_at": "2026-10-17T05:26:20.885802+00:00",
   "status": "wave_C_authorized",
   "phase": "C",
   "step": "C4.2",
@@ -632,7 +632,7 @@
       "F05",
       "F02"
     ],
-    "last_unit": "F15 module local material/QA prerequisite verified 3ddbc34c, fullContent111/605, freshDB44/matrix868; supported scopes only, parentF15/F07/C4.3OPEN",
+    "last_unit": "F07 actual local KB owner producer/delivery/recovery verified at1877b1b1, Content117/1963+Moderation95/640; empty-v1-catalog conditional Q13 and parent F07 OPEN",
     "additional_followup": "grok/review-C-static-additional-2026-10-16.md",
     "group_review": {
       "R01": "GREEN available implemented scope only",
@@ -665,8 +665,8 @@
     ],
     "execution_started": true,
     "execution_worktree": "/tmp/edufy-orch-execution",
-    "current_run": "cnd-20261017T050654Z-4e0b37",
-    "last_result": "orch/results/F15--module-material-qa-basis.json",
+    "current_run": null,
+    "last_result": "orch/results/F07--content-kb-producer-delivery.json",
     "last_push": {
       "remote": "mirror",
       "sha": "1ebe392ca5acf7499dacf14c6e4913209122954e",
@@ -680,10 +680,5 @@
       "actual_fresh_clone_acceptance": false
     }
   },
-  "current_run": {
-    "item": "F07",
-    "child": "content-kb-producer-delivery",
-    "run_id": "cnd-20261017T050654Z-4e0b37",
-    "execution_directory": "/tmp/edufy-orch-execution"
-  }
+  "current_run": null
 }
