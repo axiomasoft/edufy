@@ -41,5 +41,25 @@ Uses Platform, Identity, Billing, Library and AiCore Contracts; Loqum is accesse
 
 ## Тесты
 
-Run `TEST_RUN_ID=<id> make test-module MODULE=Tutoring`. Current expected result is
-`NO TESTS`; owner `Tutoring`, reason "no attributed registered tests", P5 gap required.
+Canonical host runner: `php tools/bin/test learning [filter]`.
+
+Verified native C3.2 receipts establish the following skeleton scope:
+
+- C3.2#1 (`cnd-20261017T104108Z-4a8cbd`): independent boot (3 tests / 8 assertions),
+  component checks (7 / 44), cold/cached discovery and production testing-credential
+  denial. The component run used `learning_runtime`, with 0 Tutoring domain
+  migrations and 7 chassis migrations.
+- C3.2#2 (`cnd-20261017T105149Z-644b93`):
+  `php tools/bin/test learning ForeignPortsUnavailableTest` passed (4 / 28),
+  checking exact unavailable metadata for all four foreign ports and refusal
+  before SQL or HTTP.
+- C3.2#3 (`cnd-20261017T110012Z-0e4154`):
+  `php tools/bin/test commerce CourseListingGateTest` passed for Marketplace
+  (3 / 7). Missing Learning course capability remains explicitly blocked;
+  positive named CourseReader fixtures do not establish actual course publication.
+
+`TutorSessionEconomyTest` remains deferred (`pending:D2.1`). Filtered Billing
+`no-tests` / exit 3 remains NOT RUN. No tutoring/university product is implemented.
+These receipts support `structure_ready` and `behavior_status=skeleton_not_implemented`
+only; the grouped R04 checkpoint and mandatory original-closing `--full` remain
+required. Original iteration and full C/D acceptance are not claimed here.
