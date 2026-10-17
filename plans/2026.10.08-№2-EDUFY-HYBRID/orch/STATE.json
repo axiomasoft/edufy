@@ -134,14 +134,15 @@
     },
     "G04": {
       "base_sha": "d2e48f5df62cc3e02b6deb9b42fe148c67ef10d5",
-      "head_sha": "a1672e17617f151d1d79fbed41e8e03db6bd366f",
+      "head_sha": "9c8364ad4720695f705235052df6da30728afc0d",
       "gate_run": null,
       "push_sha": null,
       "review_rounds": 0,
       "corrections": 0,
       "original_iteration_acceptance": {
-        "C3.2": "not_granted; queued #4 declaration next, grouped R04 and mandatory closing --full remain required. No per-child proof substitutes for these."
-      }
+        "C3.2": "not_granted; four queued point receipts verified, grouped R04 and mandatory closing --full still required."
+      },
+      "review_status": "blocked_by_original_dependencies"
     },
     "G05": {
       "base_sha": null,
@@ -1062,19 +1063,21 @@
       "phase": "existing_missing_course_capability_denial_verified"
     },
     "C3.2-4": {
-      "status": "in_progress",
+      "status": "done",
       "run_id": "cnd-20261017T110636Z-8cd2e6",
-      "head_sha": null,
-      "report": null,
+      "head_sha": "9c8364ad4720695f705235052df6da30728afc0d",
+      "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/C3.2-4.json",
       "base_sha": "f2c220e9eae9c6cf8ecaf9bf9875c3b176f051b2",
       "route": "codex/gpt-6.1-sol/xhigh",
-      "focus": "Record existing skeleton status and reconcile owning docs; no original iteration acceptance or product expansion."
+      "focus": "Record existing skeleton status and reconcile owning docs; no original iteration acceptance or product expansion.",
+      "phase": "skeleton_status_docs_verified_no_original_iteration_acceptance"
     },
     "R04": {
-      "status": "pending",
+      "status": "blocked",
       "run_id": null,
       "head_sha": null,
-      "report": null
+      "report": null,
+      "reason": "Coordinator dependency gate only; no review run or budget consumed. Original C4.2 remains blocked and seven reconcile items depend on blocked R03 F2/Q14. Per queue dependencies, R04 is not ready; available local receipts do not waive these."
     },
     "C4.3-1": {
       "status": "pending",
@@ -1483,7 +1486,7 @@
     "A02"
   ],
   "execution_worktree": "/tmp/edufy-orch-execution",
-  "current_run": "cnd-20261017T110636Z-8cd2e6",
+  "current_run": null,
   "coordinator_role": {
     "owner_instruction_date": "2026-10-17",
     "mode": "observe_control_native_orch_only",

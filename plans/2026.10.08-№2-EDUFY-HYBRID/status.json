@@ -632,7 +632,7 @@
       "F05",
       "F02"
     ],
-    "last_unit": "C3.2#4 active: skeleton status and owning documentation. Prior three points verified; R04/closing full remain required. C4.2 partial with 11 pending paths; R03 F2/Q14 RED.",
+    "last_unit": "C3.2#1–#4 queued points verified; #4 docs at9c8364ad. No original iteration acceptance: R04 and required closing full remain NOT RUN. R04 blocked by queue dependencies; next ready C4.3#1 bounded local scope.",
     "additional_followup": "grok/review-C-static-additional-2026-10-16.md",
     "group_review": {
       "R01": "GREEN available implemented scope only",
@@ -679,8 +679,8 @@
     ],
     "execution_started": true,
     "execution_worktree": "/tmp/edufy-orch-execution",
-    "current_run": "cnd-20261017T110636Z-8cd2e6",
-    "last_result": "orch/results/C3.2-3.json",
+    "current_run": null,
+    "last_result": "orch/results/C3.2-4.json",
     "last_push": {
       "remote": "mirror",
       "sha": "1ebe392ca5acf7499dacf14c6e4913209122954e",
@@ -694,5 +694,5 @@
       "actual_fresh_clone_acceptance": false
     }
   },
-  "current_run": "cnd-20261017T110636Z-8cd2e6"
+  "current_run": null
 }

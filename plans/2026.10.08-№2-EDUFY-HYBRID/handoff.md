@@ -1,3 +1,28 @@
+# C3.2#4 сохранён; переход к независимой ветке G05
+
+Native cnd-20261017T110636Z-8cd2e6 PASS; owning docs commit 9c8364ad.
+Изменён только раздел тестов Tutoring/CONTEXT.md: canonical runner, фактические
+результаты #1–#3 и явные acceptance limits. Остальной текст exact unchanged.
+Проверены 1283 source inputs с единственным docs delta, 6 receipts, прежние
+artifact manifests и 10377 неизменённых vendor bytes. Новых DB/suites/gates нет.
+Queued C3.2#1–#4 done, но original iteration acceptance не выдана: R04 и обязательный
+closing --full NOT RUN. R04 отмечен blocked только по dependencies, review не
+запускался и budget не потрачен. C4.2 blocked; reconcile items требуют R03 done.
+
+Далее первый ready C4.3-1 (G05): bounded local immutable/QA/legal/age/owner-client
+scope. Исходные C4.2/C5.1 prerequisites и real moderation acceptance OPEN. Нельзя
+исправлять R03 F2 под новым ID: Q14 ждёт явного исключения, budgets 2/1 exhausted.
+Prepared focus orch/runtime/C4.3-1-focus.txt. До claim ff latest metadata в W,
+проверить конкретные G03 receipts и named evidence paths, зафиксировать G05 base
+до первой правки. No per-child review/gate; source freeze и checks cadence прежние.
+
+В ответе владельцу отмечен следующий резерв оптимизации: меньше повторного чтения
+и перекрывающихся evidence snapshots. Применять короткие ссылки и достаточный
+manifest, не снижая критерии/closure proof. Нового optimizer run не запущено.
+Coordinator только native orch; вопросы в файл, independent ready work автоматически.
+
+---
+
 # C3.2#3 проверен; далее #4 skeleton status
 
 Native cnd-20261017T110012Z-0e4154 PASS, продуктовых changes нет. Marketplace

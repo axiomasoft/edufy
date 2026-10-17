@@ -25,7 +25,7 @@ Generated from STATE.json; coordinator records evidence there.
 | G04 | [x] C3.2-1 Проверь independent bootstrap/owning migrations/runner/capability discovery. | done | C3.2#1 |
 | G04 | [x] C3.2-2 Define learning interfaces для Identity/content/commerce/AI по existing | done | C3.2#2 |
 | G04 | [x] C3.2-3 Связь Marketplace с absent `crs_courses` не даёт публикацию course listing; | done | C3.2#3 |
-| G04 | [ ] C3.2-4 Запиши `structure_ready`, `behavior_status=skeleton_not_implemented`; | in_progress | C3.2#4 |
+| G04 | [x] C3.2-4 Запиши `structure_ready`, `behavior_status=skeleton_not_implemented`; | done | C3.2#4 |
 | G04 | [ ] C5.1-reconcile C5.1 — сверка текущих results с исходными критериями | pending | C5.1 original criteria + existing grok/results/C5.1.json |
 | G04 | [ ] C1.1-reconcile C1.1 — сверка текущих results с исходными критериями | pending | C1.1 original criteria + existing grok/results/C1.1.json |
 | G04 | [ ] C1.2-reconcile C1.2 — сверка текущих results с исходными критериями | pending | C1.2 original criteria + existing grok/results/C1.2.json |
@@ -33,7 +33,7 @@ Generated from STATE.json; coordinator records evidence there.
 | G04 | [ ] C2.2-reconcile C2.2 — сверка текущих results с исходными критериями | pending | C2.2 original criteria + existing grok/results/C2.2.json |
 | G04 | [ ] C3.1-reconcile C3.1 — сверка текущих results с исходными критериями | pending | C3.1 original criteria + existing grok/results/C3.1.json |
 | G04 | [ ] C4.1-reconcile C4.1 — сверка текущих results с исходными критериями | pending | C4.1 original criteria + existing grok/results/C4.1.json |
-| G04 | [ ] R04 Групповое review: Current C4.2 remainder / Learning skeleton truth | pending | C4.2-remaining, C3.2-1, C3.2-2, C3.2-3, C3.2-4 |
+| G04 | [ ] R04 Групповое review: Current C4.2 remainder / Learning skeleton truth | blocked | C4.2-remaining, C3.2-1, C3.2-2, C3.2-3, C3.2-4 |
 | G05 | [ ] C4.3-1 Preserve immutable versions, QA/legal/age gates. Files/AI/commerce через | pending | C4.3#1 |
 | G05 | [ ] C4.3-2 Moderation request привязан к hash/revision/policy; changed revision | pending | C4.3#2 |
 | G05 | [ ] C4.3-3 Публикация local transaction + audit/outbox; платная выдача после current | pending | C4.3#3 |
