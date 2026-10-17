@@ -1081,7 +1081,7 @@
       "reason": "Coordinator dependency gate only; no review run or budget consumed. Original C4.2 remains blocked and seven reconcile items depend on blocked R03 F2/Q14. Per queue dependencies, R04 is not ready; available local receipts do not waive these."
     },
     "C4.3-1": {
-      "status": "blocked",
+      "status": "in_progress",
       "run_id": "cnd-20261017T111324Z-8fcdaf",
       "head_sha": "8cb4d8328327e2225926c745690f9374b3813f1c",
       "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/C4.3-1.json",
@@ -1109,6 +1109,14 @@
             "Frozen AI output/provenance representation mismatches and Files artifact-version/target/purpose/opaque actor mapping remain OPEN; Q19.",
             "R03F2/Q14 RED, caps2/1; real credit_grant owner wire handler absent and original settlement/publication acceptance OPEN."
           ]
+        },
+        {
+          "id": "C4.3-1/ai-scalar-owner-client",
+          "status": "in_progress",
+          "run_id": "cnd-20261017T114945Z-c23986",
+          "base_sha": "c0afcfc95507c4bf29858a5bd3da204d3beb8d30",
+          "route": "codex/gpt-6.1-sol/xhigh",
+          "focus": "Existing compatible scalar AI reader consumer transport; incompatible output/provenance remains unavailable, no new producer/authority policy."
         }
       ]
     },
@@ -1519,7 +1527,7 @@
     "A02"
   ],
   "execution_worktree": "/tmp/edufy-orch-execution",
-  "current_run": null,
+  "current_run": "cnd-20261017T114945Z-c23986",
   "coordinator_role": {
     "owner_instruction_date": "2026-10-17",
     "mode": "observe_control_native_orch_only",
