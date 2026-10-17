@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-10-17T18:36:55.627799+00:00",
+  "updated_at": "2026-10-17T19:01:39.161111+00:00",
   "status": "wave_C_authorized",
   "phase": "C",
   "step": "C4.2",
@@ -1137,5 +1137,35 @@
     },
     "next": "Native answer resolves restriction; same run/config resume --retry, HEAD/input/config unchanged",
     "parent_original_acceptance": "OPEN"
+  },
+  "F08c2_admission_prerequisite_paths": {
+    "kind": "coordinator_necessary_registration_dependency_scope_reconciliation",
+    "parent": "F08c2",
+    "child": "F08c2/interactive-admission",
+    "run_id": "cnd-20261017T180804Z-813554",
+    "at": "2026-10-17T19:01:39.161111+00:00",
+    "additional_paths": [
+      "modules/identity/Identity/composer.json",
+      "apps/identity/composer.json",
+      "apps/identity/composer.lock",
+      "architecture/ledger/test-migration.json"
+    ],
+    "authorization": "Routine implementation prerequisites under existing user authorization for dependencies/fixtures/registration/CDA; no new product behavior, public authority contract or review/correction loop. Native executor reported concrete CDA/ledger/workspace necessity. Original narrow input omitted these four paths; deviation explicitly recorded and accepted conditionally on exact necessary delta.",
+    "verified_before_integration": {
+      "lock_added_packages": [],
+      "lock_removed_packages": [],
+      "lock_version_changes": [],
+      "lock_metadata_changes": {
+        "edufy/identity": [
+          "dist",
+          "require"
+        ]
+      },
+      "module_and_app_added_require": {
+        "guzzlehttp/guzzle": "^7.9 || ^8.0"
+      },
+      "existing_require_version_changes": []
+    },
+    "required": "Final exact diff must retain no upgrades/unrelated changes; full affected Identity/Government suites and workspace/manifest/ledger/isolation checks remain required; no criteria waiver or parent acceptance."
   }
 }
