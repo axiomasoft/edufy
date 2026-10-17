@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-10-17T19:34:09.421086+00:00",
+  "updated_at": "2026-10-17T20:23:07.914139+00:00",
   "status": "wave_C_authorized",
   "phase": "C",
   "step": "C4.2",
@@ -695,20 +695,7 @@
     },
     "last_optimization": "orch/results/OPT03.json"
   },
-  "current_run": {
-    "item": "F08c2",
-    "part": "prepare-intent-status",
-    "run_id": "cnd-20261017T193354Z-0fcfc8",
-    "base_sha": "97afaf83d5d00a11a4176b187d330984c50902a8",
-    "input_id": "adhoc@893ffb74df47",
-    "route": "codex/gpt-6.1-sol/xhigh",
-    "execution_directory": "/tmp/edufy-orch-execution",
-    "config": "/tmp/edufy-orch-execution/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F08c2--prepare-intent-status-runtime.toml",
-    "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F08c2-prepare-intent-status-launch.json",
-    "status": "in_progress",
-    "kind": "bounded_approved_implementation",
-    "parent_original_acceptance": "OPEN"
-  },
+  "current_run": null,
   "owner_responses_2026_10_17": {
     "at": "2026-10-17T14:47:23.707297+00:00",
     "source": "Owner reply in current Codex session, 2026-10-17",
@@ -765,7 +752,7 @@
     "review": "GREEN_F2_delta_only",
     "original_acceptance": "OPEN",
     "external_CI": "FAILURE completed38jobs:34success/4failure, exact95e8fa01; native internal precondition fixes ready after Q05",
-    "next_product_work": "F08c2/prepare-intent-status from accepted native design; admission predecessor d593448e and exact evidence preserved; parent OPEN",
+    "next_product_work": "F08c2/locked-documentary-approval from accepted native handoff; predecessors d593448e and9bc4b90f receipts/evidence preserved, original parent OPEN",
     "Q05_child": "done",
     "Q05_parent": "OPEN"
   },
@@ -913,228 +900,115 @@
   },
   "last_completed_native_child": {
     "status": "done",
-    "native_status": "done_with_deviations",
     "kind": "bounded_approved_implementation",
     "parent": "F08c2",
     "parent_acceptance": "OPEN",
-    "run_id": "cnd-20261017T180804Z-813554",
-    "input_id": "adhoc@c64a02903554",
-    "input_digest": "c64a0290355496c7b224b31119a699acf6747a0d3d4b3e9745969fcc26f7e650",
+    "run_id": "cnd-20261017T193354Z-0fcfc8",
+    "input_id": "adhoc@893ffb74df47",
+    "input_digest": "893ffb74df474995d020b99eada51184e4e00979afc7d7e1736118fc8d90a4a7",
     "route": "codex/gpt-6.1-sol/xhigh",
-    "resume_count": 3,
-    "native_base": "539ac1e3a27cdbe5fec47e2d5a5d02d990a676e9",
-    "product_commit": "d593448eda16ecba18db4fb73d88d64e2c6ff462",
-    "metadata_ff_bridge": "1c895947a4b7a02b21857d1fabadfca4328d2218",
-    "source_digest_sha256": "6cf6eba0033dce8bbadad5214e5459b451e3ddc2709e4e3a3211c994f0e918e5",
-    "candidate_manifest": "storage/hybrid/f08c2-interactive-admission/resume-20261017/candidate-final-04.json",
-    "candidate_manifest_sha256": "d96f47dad3dc08c98c77983090e2104533d50c823e35f3a9670ac8559ca9fcdd",
-    "stage_report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F08c2--interactive-admission.stage-report.json",
-    "evidence": "storage/hybrid/f08c2-interactive-admission/resume-20261017/index.json",
-    "integration_receipt": "storage/hybrid/f08c2-interactive-admission/resume-20261017/coordinator-integration.json",
+    "native_base": "97afaf83d5d00a11a4176b187d330984c50902a8",
+    "product_commit": "9bc4b90f57adbfcf70f4160536920bbfb08b73a0",
+    "metadata_ff_bridge": "5cd801c610c4dc908f38f3c67e0298860b74741f",
+    "source_digest_sha256": "c842109732742b83f36bd5586d973c3a51af471eb33e80083f4385e4e826ee50",
+    "evidence": "storage/hybrid/f08c2-prepare-intent-status/index.json",
+    "integration_receipt": "storage/hybrid/f08c2-prepare-intent-status/coordinator-integration.json",
+    "stage_report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F08c2--prepare-intent-status.stage-report.json",
     "verified": {
-      "source_hashes": 637,
-      "candidate_files": 28,
-      "vendor_mappings_and_installed_metadata": 20,
-      "artifacts": 102,
-      "runner_receipts": 24,
-      "command_log_hashes": 60,
-      "canonical_copied_evidence_hashes": 126,
+      "source_hashes": 4657,
+      "fixture_hashes": 98,
+      "dependency_hashes": 6,
+      "vendor_source_mappings": 840,
+      "vendor_metadata_hashes": 12,
+      "artifacts": 2384,
+      "runner_receipts": 21,
+      "commands_logs_indexed_and_hashed": 49,
+      "candidate_paths": 29,
+      "Identity_reuse_hashes": 416,
       "V1": "PASS",
-      "V2": "PASS_child_scope",
-      "local_acceptance_rows": 8,
-      "package_versions_unchanged": 134
+      "V2": "PASS_bounded_child",
+      "local_coverage_rows": 8,
+      "scope_deviations": []
     },
     "checks": {
-      "identity": {
-        "cmd": "php tools/bin/test identity",
-        "exit": 0,
-        "tests": 88,
-        "assertions": 639,
-        "log": "storage/hybrid/f08c2-interactive-admission/resume-20261017/identity-full-03.log",
-        "receipt": "storage/hybrid/local/l8bad0b30cc/Identity.json",
-        "canonical_input_sha256": "6748394ae5dc78b5605db2ed6352070026ac319b280ac7c4a4c2094abdb45e86"
-      },
       "government": {
-        "cmd": "php tools/bin/test government",
-        "exit": 0,
-        "tests": 140,
-        "assertions": 2754,
-        "contours": [
-          {
-            "tests": 137,
-            "assertions": 2721,
-            "receipt": "storage/hybrid/local/l6de93b0a27/Government.json"
-          },
-          {
-            "tests": 3,
-            "assertions": 33,
-            "receipt": "storage/hybrid/local/l6de93b0a27/Government-isolated.json"
-          }
-        ],
-        "deferred_files": {
-          "modules/government/Government/tests/Feature/ContingentSnapshotCountsTest.php": "pending:D2.1",
-          "modules/government/Government/tests/Feature/GovernmentAcceptanceTest.php": "pending:D2.1",
-          "modules/government/Government/tests/Feature/GovernmentSchemaTest.php": "pending:D2.1",
-          "modules/government/Government/tests/Feature/Invariants/Inv80PerimeterTest.php": "pending:D2.1",
-          "modules/government/Government/tests/Feature/Invariants/Inv82NoPiiTest.php": "pending:D2.1",
-          "modules/government/Government/tests/Feature/MinistryAccessTest.php": "pending:D2.1",
-          "modules/government/Government/tests/Feature/MinistryVettingConcurrencyTest.php": "pending:D2.1",
-          "modules/government/Government/tests/Feature/MinistryVettingTest.php": "pending:D2.1",
-          "modules/government/Government/tests/Feature/RegionResolutionLevelTest.php": "pending:D2.1"
-        },
-        "log": "storage/hybrid/f08c2-interactive-admission/resume-20261017/government-full-02.log",
-        "canonical_input_sha256": "1cd94f1891cded883d022ddd7bfdd64c2407a67d2df179eec485d7e8a396ab4c"
+        "tests": 153,
+        "assertions": 3014,
+        "receipts": [
+          "storage/hybrid/local/ld0a6a54702/Government-isolated.json",
+          "storage/hybrid/local/ld0a6a54702/Government.json"
+        ]
       },
-      "identity_admission": {
-        "cmd": "php tools/bin/test identity ReviewerRelayOwnerTest",
-        "exit": 0,
-        "tests": 5,
-        "assertions": 247,
-        "log": "storage/hybrid/f08c2-interactive-admission/resume-20261017/identity-admission-08.log"
+      "files": {
+        "tests": 32,
+        "assertions": 487,
+        "receipts": [
+          "storage/hybrid/local/led6c998618/Files-isolated.json",
+          "storage/hybrid/local/led6c998618/Files.json"
+        ]
       },
-      "government_admission": {
-        "cmd": "php tools/bin/test government ReviewerAdmissionOwnerTest",
-        "exit": 0,
-        "tests": 8,
-        "assertions": 212,
-        "log": "storage/hybrid/f08c2-interactive-admission/resume-20261017/government-admission-07.log"
-      },
-      "regressions": {
-        "vetting": {
-          "cmd": "php tools/bin/test government VettingOwnerTest",
-          "exit": 0,
-          "tests": 20,
-          "assertions": 684,
-          "log": "storage/hybrid/f08c2-interactive-admission/resume-20261017/government-vetting.log"
-        },
-        "reference": {
-          "cmd": "php tools/bin/test government ReferenceWireTest",
-          "exit": 0,
-          "tests": 2,
-          "assertions": 10,
-          "log": "storage/hybrid/f08c2-interactive-admission/resume-20261017/government-reference.log"
-        },
-        "final_full_suites_reexercise_both": true
-      },
-      "workspace": {
-        "exit": 0,
-        "log": "storage/hybrid/f08c2-interactive-admission/resume-20261017/workspace-04.log"
-      },
-      "contracts": {
-        "exit": 0,
-        "findings": 0,
-        "log": "storage/hybrid/f08c2-interactive-admission/resume-20261017/contracts-03.log"
-      },
-      "ledger": {
-        "exit": 0,
-        "violations": 0,
-        "log": "storage/hybrid/f08c2-interactive-admission/resume-20261017/ledger-04.log"
-      },
-      "isolation": [
-        {
-          "service": "identity",
-          "exit": 0,
-          "phpstan_errors": 0,
-          "cda_exit": 0,
-          "log": "storage/hybrid/f08c2-interactive-admission/resume-20261017/isolation-identity-04.log"
-        },
-        {
-          "service": "government",
-          "exit": 0,
-          "phpstan_errors": 0,
-          "cda_exit": 0,
-          "log": "storage/hybrid/f08c2-interactive-admission/resume-20261017/isolation-government-02.log"
-        }
+      "static": [
+        "Pint changed PHP/SQL source",
+        "workspace/manifests",
+        "contracts check",
+        "N-1 compatibility",
+        "ledger",
+        "Government/Files isolation level0 and CDA (zero findings)"
       ],
       "V1": {
         "cmd": "git diff --check",
-        "exit": 0,
-        "log": "storage/hybrid/f08c2-interactive-admission/resume-20261017/v1-final.log"
+        "exit": 0
       }
     },
     "historical_commands": {
-      "total": 60,
-      "zero_exit": 49,
-      "nonzero_exit": 11,
-      "meaning": "Earlier failures retained, final acceptance uses final candidate and final owner suites; zero exits include intermediate historical candidates, not 49 final checks"
+      "total": 49,
+      "zero_exit": 41,
+      "nonzero_exit": 8,
+      "limit": "Historical candidates/reds retained; final Government full-03 and Files full-02 are final candidate proof, no reused old full labelled new"
     },
-    "deferred": "Nine Government files remain pending:D2.1; exact list in runner-receipts.json. Not run and not counted passed.",
-    "remaining_parent_criteria": [
-      {
-        "ids": [
-          "T01"
-        ],
-        "remaining": "Files online authority/callback/prepare, locked approval/K2 and exactly-once membership/receipt/audit/outbox/binding; admission prefix only is covered."
-      },
-      {
-        "ids": [
-          "T06",
-          "T11",
-          "T13",
-          "T14"
-        ],
-        "remaining": "Post-prepare/final refresh, immutable complete snapshot/version/hash/policy binding, intent and FSM locks/deadlines/rechecks; Files/Platform IO ordering and expiry/revocation under final locks. Only current admission observations/ambient transaction subset covered."
-      },
-      {
-        "ids": [
-          "T08",
-          "T09",
-          "T10",
-          "T15"
-        ],
-        "remaining": "Durable S/P intent and exact file set, prepare/status execution fence, crash/lost-ACK/concurrency/recovery/expiry/hold/used custody and atomic effects. Local Identity reference concurrency is not durable Government approval evidence."
-      },
-      {
-        "ids": [
-          "T12"
-        ],
-        "remaining": "Actual distributed Files prepare permission/lifecycle integration; existing F08c1 component regression retained without relabeling its explicit owner doubles."
-      },
-      {
-        "ids": [
-          "T16"
-        ],
-        "remaining": "Durable intent/prepare/receipt/job/effect/recovery custody and production ingress/APM/proxy redaction; only admission surfaces covered."
-      },
-      {
-        "ids": [
-          "F08c2",
-          "F08",
-          "Government F12",
-          "F11",
-          "submit/resubmit staging",
-          "current Moderation resolution"
-        ],
-        "remaining": "Parent obligations remain OPEN; no child completion upgrades them."
-      }
-    ],
-    "deployment_prerequisites": [
-      "Configured HTTPS owner URLs/pair bearer/hash allowlists for approve/status and validate/current fact reads.",
-      "Shared session lock store, secure host-only HttpOnly SameSite cookie settings, certificate/ingress/APM/proxy redaction verification before exposure."
-    ],
-    "deviations": {
-      "outcome": "accepted_necessary_registration_metadata_only",
-      "paths": [
-        "architecture/ledger/test-migration.json",
-        "modules/identity/Identity/composer.json",
-        "apps/identity/composer.json",
-        "apps/identity/composer.lock"
-      ],
-      "proof": "No added/removed/version-changed packages; edufy/identity require/dist metadata and identical module/app Guzzle declaration. Recorded in STATE before integration; no new product/authority scope."
+    "scoped_owning_checks": {
+      "migration_rollback_custody": "2 tests/21 assertions; also re-exercised by final Government full",
+      "live_SQL_generated_catalog": "3 tests/44 assertions"
     },
+    "Identity_reuse": {
+      "tests": 88,
+      "assertions": 639,
+      "historical": true,
+      "new_run": false,
+      "unchanged_closure_files": 416,
+      "receipt": "storage/hybrid/f08c2-prepare-intent-status/identity-reuse.json"
+    },
+    "deferred_NOT_RUN": {
+      "modules/government/Government/tests/Feature/ContingentSnapshotCountsTest.php": "pending:D2.1",
+      "modules/government/Government/tests/Feature/GovernmentAcceptanceTest.php": "pending:D2.1",
+      "modules/government/Government/tests/Feature/GovernmentSchemaTest.php": "pending:D2.1",
+      "modules/government/Government/tests/Feature/Invariants/Inv80PerimeterTest.php": "pending:D2.1",
+      "modules/government/Government/tests/Feature/Invariants/Inv82NoPiiTest.php": "pending:D2.1",
+      "modules/government/Government/tests/Feature/MinistryAccessTest.php": "pending:D2.1",
+      "modules/government/Government/tests/Feature/MinistryVettingConcurrencyTest.php": "pending:D2.1",
+      "modules/government/Government/tests/Feature/MinistryVettingTest.php": "pending:D2.1",
+      "modules/government/Government/tests/Feature/RegionResolutionLevelTest.php": "pending:D2.1"
+    },
+    "remaining_parent": [
+      "Successful locked documentary approval/membership/K2 and final appointment-policy/FSM checks (remaining T01/T06/T11/T13-T16 effect predicates).",
+      "Full approved-result replay and crash/custody recovery, consumed/used/unknown reconciliation after approval (remaining T09/T10/T15).",
+      "Submit/resubmit applicant attachment staging; the T11 fixture names a legacy replacement no-op and stored-prescreen FSM completion.",
+      "Actual current Moderation observation/resolution and remaining parent T01-T16/F08/F11/F12 acceptance; no scanner APIs restored."
+    ],
     "limits": [
-      "Valid approve/status currently fail closed 501 without Files IO, registry replay or approval effects",
-      "Only admission subsets of T01-T16 proved; Files prepare/status, durable S/P, final FSM/K2, recovery/staging/Moderation remain OPEN",
-      "No atomic remote revocation after final owner observation",
-      "Nine existing Government deferred files NOT RUN",
-      "No group Rxx verdict or budget changes, group gate, closing --full, new candidate CI or push"
+      "Guarded local real owner HTTP/SQL LOGIN evidence; no production deployment claim.",
+      "Documentary bytes enter through the owning Files accepted-byte fixture, not a delivered applicant staging protocol.",
+      "Online facts cannot observe revocation committed after the final owner response inside Government SQL locks; next admission/status revalidates online.",
+      "Government legacy D2.1 deferred files remain NOT RUN; no unrelated ALL15/group/closing full/build/load check was requested or run.",
+      "Identity 88/639 is historical unchanged evidence (416 exact source hashes), not a new run."
     ],
-    "verification_notes": [
-      "Typed manifests verified including separate vendor mapping and plain metadata entries",
-      "Scope compared with Git --untracked-files=all -z; collapsed untracked-directory output was rejected before integration",
-      "Final full suites repeated after actual eager-transport fix; earlier full suites not reused as final evidence",
-      "Workspace W8 covers generated manifest consistency; no generated catalog changes required by final delta"
-    ]
+    "not_run": [
+      "Successful locked approval/FSM/K2 effects",
+      "Parent crash/custody recovery, production staging/current Moderation",
+      "Rxx grouped review/new review budget",
+      "Group ALL15 gate/closing --full/build/load/new candidate CI/push"
+    ],
+    "native_executor_elapsed_seconds": 2601
   },
   "Q01_concrete_contract_design": {
     "status": "done",
@@ -1573,5 +1447,117 @@
       "Final full suites repeated after actual eager-transport fix; earlier full suites not reused as final evidence",
       "Workspace W8 covers generated manifest consistency; no generated catalog changes required by final delta"
     ]
+  },
+  "F08c2_prepare_intent_status": {
+    "status": "done",
+    "kind": "bounded_approved_implementation",
+    "parent": "F08c2",
+    "parent_acceptance": "OPEN",
+    "run_id": "cnd-20261017T193354Z-0fcfc8",
+    "input_id": "adhoc@893ffb74df47",
+    "input_digest": "893ffb74df474995d020b99eada51184e4e00979afc7d7e1736118fc8d90a4a7",
+    "route": "codex/gpt-6.1-sol/xhigh",
+    "native_base": "97afaf83d5d00a11a4176b187d330984c50902a8",
+    "product_commit": "9bc4b90f57adbfcf70f4160536920bbfb08b73a0",
+    "metadata_ff_bridge": "5cd801c610c4dc908f38f3c67e0298860b74741f",
+    "source_digest_sha256": "c842109732742b83f36bd5586d973c3a51af471eb33e80083f4385e4e826ee50",
+    "evidence": "storage/hybrid/f08c2-prepare-intent-status/index.json",
+    "integration_receipt": "storage/hybrid/f08c2-prepare-intent-status/coordinator-integration.json",
+    "stage_report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F08c2--prepare-intent-status.stage-report.json",
+    "verified": {
+      "source_hashes": 4657,
+      "fixture_hashes": 98,
+      "dependency_hashes": 6,
+      "vendor_source_mappings": 840,
+      "vendor_metadata_hashes": 12,
+      "artifacts": 2384,
+      "runner_receipts": 21,
+      "commands_logs_indexed_and_hashed": 49,
+      "candidate_paths": 29,
+      "Identity_reuse_hashes": 416,
+      "V1": "PASS",
+      "V2": "PASS_bounded_child",
+      "local_coverage_rows": 8,
+      "scope_deviations": []
+    },
+    "checks": {
+      "government": {
+        "tests": 153,
+        "assertions": 3014,
+        "receipts": [
+          "storage/hybrid/local/ld0a6a54702/Government-isolated.json",
+          "storage/hybrid/local/ld0a6a54702/Government.json"
+        ]
+      },
+      "files": {
+        "tests": 32,
+        "assertions": 487,
+        "receipts": [
+          "storage/hybrid/local/led6c998618/Files-isolated.json",
+          "storage/hybrid/local/led6c998618/Files.json"
+        ]
+      },
+      "static": [
+        "Pint changed PHP/SQL source",
+        "workspace/manifests",
+        "contracts check",
+        "N-1 compatibility",
+        "ledger",
+        "Government/Files isolation level0 and CDA (zero findings)"
+      ],
+      "V1": {
+        "cmd": "git diff --check",
+        "exit": 0
+      }
+    },
+    "historical_commands": {
+      "total": 49,
+      "zero_exit": 41,
+      "nonzero_exit": 8,
+      "limit": "Historical candidates/reds retained; final Government full-03 and Files full-02 are final candidate proof, no reused old full labelled new"
+    },
+    "scoped_owning_checks": {
+      "migration_rollback_custody": "2 tests/21 assertions; also re-exercised by final Government full",
+      "live_SQL_generated_catalog": "3 tests/44 assertions"
+    },
+    "Identity_reuse": {
+      "tests": 88,
+      "assertions": 639,
+      "historical": true,
+      "new_run": false,
+      "unchanged_closure_files": 416,
+      "receipt": "storage/hybrid/f08c2-prepare-intent-status/identity-reuse.json"
+    },
+    "deferred_NOT_RUN": {
+      "modules/government/Government/tests/Feature/ContingentSnapshotCountsTest.php": "pending:D2.1",
+      "modules/government/Government/tests/Feature/GovernmentAcceptanceTest.php": "pending:D2.1",
+      "modules/government/Government/tests/Feature/GovernmentSchemaTest.php": "pending:D2.1",
+      "modules/government/Government/tests/Feature/Invariants/Inv80PerimeterTest.php": "pending:D2.1",
+      "modules/government/Government/tests/Feature/Invariants/Inv82NoPiiTest.php": "pending:D2.1",
+      "modules/government/Government/tests/Feature/MinistryAccessTest.php": "pending:D2.1",
+      "modules/government/Government/tests/Feature/MinistryVettingConcurrencyTest.php": "pending:D2.1",
+      "modules/government/Government/tests/Feature/MinistryVettingTest.php": "pending:D2.1",
+      "modules/government/Government/tests/Feature/RegionResolutionLevelTest.php": "pending:D2.1"
+    },
+    "remaining_parent": [
+      "Successful locked documentary approval/membership/K2 and final appointment-policy/FSM checks (remaining T01/T06/T11/T13-T16 effect predicates).",
+      "Full approved-result replay and crash/custody recovery, consumed/used/unknown reconciliation after approval (remaining T09/T10/T15).",
+      "Submit/resubmit applicant attachment staging; the T11 fixture names a legacy replacement no-op and stored-prescreen FSM completion.",
+      "Actual current Moderation observation/resolution and remaining parent T01-T16/F08/F11/F12 acceptance; no scanner APIs restored."
+    ],
+    "limits": [
+      "Guarded local real owner HTTP/SQL LOGIN evidence; no production deployment claim.",
+      "Documentary bytes enter through the owning Files accepted-byte fixture, not a delivered applicant staging protocol.",
+      "Online facts cannot observe revocation committed after the final owner response inside Government SQL locks; next admission/status revalidates online.",
+      "Government legacy D2.1 deferred files remain NOT RUN; no unrelated ALL15/group/closing full/build/load check was requested or run.",
+      "Identity 88/639 is historical unchanged evidence (416 exact source hashes), not a new run."
+    ],
+    "not_run": [
+      "Successful locked approval/FSM/K2 effects",
+      "Parent crash/custody recovery, production staging/current Moderation",
+      "Rxx grouped review/new review budget",
+      "Group ALL15 gate/closing --full/build/load/new candidate CI/push"
+    ],
+    "native_executor_elapsed_seconds": 2601
   }
 }

@@ -1,0 +1,112 @@
+{
+  "status": "done",
+  "kind": "bounded_approved_implementation",
+  "parent": "F08c2",
+  "parent_acceptance": "OPEN",
+  "run_id": "cnd-20261017T193354Z-0fcfc8",
+  "input_id": "adhoc@893ffb74df47",
+  "input_digest": "893ffb74df474995d020b99eada51184e4e00979afc7d7e1736118fc8d90a4a7",
+  "route": "codex/gpt-6.1-sol/xhigh",
+  "native_base": "97afaf83d5d00a11a4176b187d330984c50902a8",
+  "product_commit": "9bc4b90f57adbfcf70f4160536920bbfb08b73a0",
+  "metadata_ff_bridge": "5cd801c610c4dc908f38f3c67e0298860b74741f",
+  "source_digest_sha256": "c842109732742b83f36bd5586d973c3a51af471eb33e80083f4385e4e826ee50",
+  "evidence": "storage/hybrid/f08c2-prepare-intent-status/index.json",
+  "integration_receipt": "storage/hybrid/f08c2-prepare-intent-status/coordinator-integration.json",
+  "stage_report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F08c2--prepare-intent-status.stage-report.json",
+  "verified": {
+    "source_hashes": 4657,
+    "fixture_hashes": 98,
+    "dependency_hashes": 6,
+    "vendor_source_mappings": 840,
+    "vendor_metadata_hashes": 12,
+    "artifacts": 2384,
+    "runner_receipts": 21,
+    "commands_logs_indexed_and_hashed": 49,
+    "candidate_paths": 29,
+    "Identity_reuse_hashes": 416,
+    "V1": "PASS",
+    "V2": "PASS_bounded_child",
+    "local_coverage_rows": 8,
+    "scope_deviations": []
+  },
+  "checks": {
+    "government": {
+      "tests": 153,
+      "assertions": 3014,
+      "receipts": [
+        "storage/hybrid/local/ld0a6a54702/Government-isolated.json",
+        "storage/hybrid/local/ld0a6a54702/Government.json"
+      ]
+    },
+    "files": {
+      "tests": 32,
+      "assertions": 487,
+      "receipts": [
+        "storage/hybrid/local/led6c998618/Files-isolated.json",
+        "storage/hybrid/local/led6c998618/Files.json"
+      ]
+    },
+    "static": [
+      "Pint changed PHP/SQL source",
+      "workspace/manifests",
+      "contracts check",
+      "N-1 compatibility",
+      "ledger",
+      "Government/Files isolation level0 and CDA (zero findings)"
+    ],
+    "V1": {
+      "cmd": "git diff --check",
+      "exit": 0
+    }
+  },
+  "historical_commands": {
+    "total": 49,
+    "zero_exit": 41,
+    "nonzero_exit": 8,
+    "limit": "Historical candidates/reds retained; final Government full-03 and Files full-02 are final candidate proof, no reused old full labelled new"
+  },
+  "scoped_owning_checks": {
+    "migration_rollback_custody": "2 tests/21 assertions; also re-exercised by final Government full",
+    "live_SQL_generated_catalog": "3 tests/44 assertions"
+  },
+  "Identity_reuse": {
+    "tests": 88,
+    "assertions": 639,
+    "historical": true,
+    "new_run": false,
+    "unchanged_closure_files": 416,
+    "receipt": "storage/hybrid/f08c2-prepare-intent-status/identity-reuse.json"
+  },
+  "deferred_NOT_RUN": {
+    "modules/government/Government/tests/Feature/ContingentSnapshotCountsTest.php": "pending:D2.1",
+    "modules/government/Government/tests/Feature/GovernmentAcceptanceTest.php": "pending:D2.1",
+    "modules/government/Government/tests/Feature/GovernmentSchemaTest.php": "pending:D2.1",
+    "modules/government/Government/tests/Feature/Invariants/Inv80PerimeterTest.php": "pending:D2.1",
+    "modules/government/Government/tests/Feature/Invariants/Inv82NoPiiTest.php": "pending:D2.1",
+    "modules/government/Government/tests/Feature/MinistryAccessTest.php": "pending:D2.1",
+    "modules/government/Government/tests/Feature/MinistryVettingConcurrencyTest.php": "pending:D2.1",
+    "modules/government/Government/tests/Feature/MinistryVettingTest.php": "pending:D2.1",
+    "modules/government/Government/tests/Feature/RegionResolutionLevelTest.php": "pending:D2.1"
+  },
+  "remaining_parent": [
+    "Successful locked documentary approval/membership/K2 and final appointment-policy/FSM checks (remaining T01/T06/T11/T13-T16 effect predicates).",
+    "Full approved-result replay and crash/custody recovery, consumed/used/unknown reconciliation after approval (remaining T09/T10/T15).",
+    "Submit/resubmit applicant attachment staging; the T11 fixture names a legacy replacement no-op and stored-prescreen FSM completion.",
+    "Actual current Moderation observation/resolution and remaining parent T01-T16/F08/F11/F12 acceptance; no scanner APIs restored."
+  ],
+  "limits": [
+    "Guarded local real owner HTTP/SQL LOGIN evidence; no production deployment claim.",
+    "Documentary bytes enter through the owning Files accepted-byte fixture, not a delivered applicant staging protocol.",
+    "Online facts cannot observe revocation committed after the final owner response inside Government SQL locks; next admission/status revalidates online.",
+    "Government legacy D2.1 deferred files remain NOT RUN; no unrelated ALL15/group/closing full/build/load check was requested or run.",
+    "Identity 88/639 is historical unchanged evidence (416 exact source hashes), not a new run."
+  ],
+  "not_run": [
+    "Successful locked approval/FSM/K2 effects",
+    "Parent crash/custody recovery, production staging/current Moderation",
+    "Rxx grouped review/new review budget",
+    "Group ALL15 gate/closing --full/build/load/new candidate CI/push"
+  ],
+  "native_executor_elapsed_seconds": 2601
+}
