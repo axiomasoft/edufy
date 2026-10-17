@@ -1,0 +1,75 @@
+{
+  "id": "C4.2-remaining/native-interactive-acceptance-predicates",
+  "status": "done_original_fake_driver_consumer_migration",
+  "native_status": "finished",
+  "run_id": "cnd-20261017T093213Z-d25851",
+  "route": "codex/gpt-6.1-sol/xhigh",
+  "head_sha": "e7ade284cdbd9b832b741d492adff130cfa1b229",
+  "base_sha": "fdbadd6ac1f202610ee93abc38c27d7322425d37",
+  "changed_paths": [
+    "modules/ai/AiCore/tests/Feature/Acceptance/InteractiveEndToEndTest.php",
+    "modules/ai/AiCore/tests/owner-boundaries.json",
+    "architecture/ledger/test-migration.json",
+    "docs/05_AI/c42-native-interactive-acceptance-predicates.md"
+  ],
+  "proof": {
+    "AI_full": "l7dc3727fed:472/3663",
+    "AI_scope": "l641279ce06:8/276 included in472;1originalcase+7negativecontrols",
+    "predicate_chain": "All13 preserved; quotedliterals exact, whitespace-only formatting and documented $spy->calls -> $this->reserveCalls replacement",
+    "runtime": "Default and independent observer assert ai_runtime; committedclose visiblebeforereserve; zeroSQLdepth owner/provider calls. Full472 notallthatLOGIN.",
+    "statics": "Pint/isolation0/CDA/workspace/manifest/contracts/static33/Deptrac/ledger/diff GREEN",
+    "freshDB_group_gate": "NOT RUN; no schema or original parent/group closure"
+  },
+  "verification": {
+    "verified": true,
+    "sources": 3142,
+    "ai_vendor_pairs": 468,
+    "autoload_files": 18,
+    "whole_vendor_packages": 41,
+    "command_logs": 24,
+    "artifacts": 1243,
+    "original_predicates": 13,
+    "chain_proof": "Both original chains preserve quoted literals and whitespace-normalized expressions; only documented reserve-spy replacement. Original bytes match frozen Git base.",
+    "post_full_delta": [
+      "architecture/ledger/test-migration.json"
+    ],
+    "canonical_runs": [
+      {
+        "run": "l641279ce06",
+        "files": 656,
+        "sha256": "4d3e4a736e8e8776128713d920290f00de86dbc3a82ad48a0ae05188fac451d6"
+      },
+      {
+        "run": "l7dc3727fed",
+        "files": 656,
+        "sha256": "4d3e4a736e8e8776128713d920290f00de86dbc3a82ad48a0ae05188fac451d6"
+      }
+    ],
+    "all_native_local_runs": [
+      "l2ee928d4a8",
+      "l31a6177dc1",
+      "l35368e6ee7",
+      "l641279ce06",
+      "l87e2381dcf",
+      "lb1bd53d302",
+      "lf55a4c00fc"
+    ],
+    "counts": "FullAI472/3663 includes scoped8/276; oneoldcase+7newcontrols, onefilepromoted; pending12->11",
+    "acceptance": "Original fake-driver consumer test migration only; actualowner/provider/principal/fullparentOPEN"
+  },
+  "pending_C4_2": {
+    "before": 12,
+    "after": 11,
+    "original_files_promoted": 1,
+    "target": "modules/ai/AiCore/tests/Feature/Acceptance/InteractiveEndToEndTest.php"
+  },
+  "native_manual_V2": "PASS original explicit fake-driver consumer testcase migration only; parent business/provider/principal criteria unchanged",
+  "evidence": "storage/hybrid/c42-native-interactive-acceptance-predicates",
+  "coordinator_evidence": "storage/hybrid/c42-interactive-coordinator",
+  "assertion_map": "docs/05_AI/c42-native-interactive-acceptance-predicates.md and predicate-proof.json in ignored evidence",
+  "remaining": [
+    "This child proves consumer behavior using explicit owner facts and the adopted fake provider. Parent Content/Commerce/Identity integration, real-provider and principal criteria remain open; R03F2/Q14 remains RED with exhausted review/correction budgets."
+  ],
+  "next": "Separate HomeworkCheckE2eTest native consumer migration within existing owner-command/principal limits.",
+  "R03": "F2/Q14 RED;2reviews/1correction exhausted, no extra cycle/push/acceptance"
+}

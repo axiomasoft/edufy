@@ -134,7 +134,7 @@
     },
     "G04": {
       "base_sha": "d2e48f5df62cc3e02b6deb9b42fe148c67ef10d5",
-      "head_sha": "1bb0501343eca8ee51e083b23bf40e1ea8c6c70e",
+      "head_sha": "e7ade284cdbd9b832b741d492adff130cfa1b229",
       "gate_run": null,
       "push_sha": null,
       "review_rounds": 0,
@@ -878,11 +878,11 @@
       "remaining": "F2 unresolved; Q14 owner exception required for another correction/review. No original acceptance or push."
     },
     "C4.2-remaining": {
-      "status": "in_progress",
+      "status": "pending",
       "run_id": "cnd-20261017T093213Z-d25851",
-      "head_sha": "1bb0501343eca8ee51e083b23bf40e1ea8c6c70e",
-      "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/C4.2-remaining--native-knowledge-map-material-binding.json",
-      "phase": "native_interactive_acceptance_predicates",
+      "head_sha": "e7ade284cdbd9b832b741d492adff130cfa1b229",
+      "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/C4.2-remaining--native-interactive-acceptance-predicates.json",
+      "phase": "partial_verified_11_pending_independent_work_ready",
       "execution_directory": "/tmp/edufy-orch-execution",
       "children": [
         {
@@ -965,16 +965,22 @@
         },
         {
           "id": "C4.2-remaining/native-interactive-acceptance-predicates",
-          "status": "in_progress",
+          "status": "done",
           "run_id": "cnd-20261017T093213Z-d25851",
           "base_sha": "fdbadd6ac1f202610ee93abc38c27d7322425d37",
           "focus": "One original fake-driver interactive acceptance chain, native AI session/context/media/Socratic/crisis/closure semantics; production owner/provider acceptance separate.",
           "route": "codex/gpt-6.1-sol/xhigh",
-          "preflight": "Actual frozen base and predecessor receipt presence/hash verified before registration."
+          "preflight": "Actual frozen base and predecessor receipt presence/hash verified before registration.",
+          "phase": "original_fake_driver_consumer_case_migrated_13predicates_preserved",
+          "head_sha": "e7ade284cdbd9b832b741d492adff130cfa1b229",
+          "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/C4.2-remaining--native-interactive-acceptance-predicates.json",
+          "remaining": [
+            "This child proves consumer behavior using explicit owner facts and the adopted fake provider. Parent Content/Commerce/Identity integration, real-provider and principal criteria remain open; R03F2/Q14 remains RED with exhausted review/correction budgets."
+          ]
         }
       ],
-      "remaining_pending_count": 12,
-      "remaining": "11tests+1support; retained provider/principal/ownercommand/lifecycle/paidpolicy criteriaOPEN."
+      "remaining_pending_count": 11,
+      "remaining": "6AI+1Commerce+1School+3root entries; original provider/principal/ownerlifecycle criteriaOPEN."
     },
     "C3.2-1": {
       "status": "pending",
@@ -1413,7 +1419,7 @@
     "A02"
   ],
   "execution_worktree": "/tmp/edufy-orch-execution",
-  "current_run": "cnd-20261017T093213Z-d25851",
+  "current_run": null,
   "coordinator_role": {
     "owner_instruction_date": "2026-10-17",
     "mode": "observe_control_native_orch_only",
