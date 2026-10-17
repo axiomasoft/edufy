@@ -145,7 +145,7 @@
       "review_status": "blocked_by_original_dependencies"
     },
     "G05": {
-      "base_sha": null,
+      "base_sha": "660ad8a1a427828a60bf4894fcbc3f19077544df",
       "head_sha": null,
       "gate_run": null,
       "push_sha": null,
@@ -1080,10 +1080,13 @@
       "reason": "Coordinator dependency gate only; no review run or budget consumed. Original C4.2 remains blocked and seven reconcile items depend on blocked R03 F2/Q14. Per queue dependencies, R04 is not ready; available local receipts do not waive these."
     },
     "C4.3-1": {
-      "status": "pending",
-      "run_id": null,
+      "status": "in_progress",
+      "run_id": "cnd-20261017T111324Z-8fcdaf",
       "head_sha": null,
-      "report": null
+      "report": null,
+      "base_sha": "660ad8a1a427828a60bf4894fcbc3f19077544df",
+      "route": "codex/gpt-6.1-sol/xhigh",
+      "focus": "Independent local immutable revision/QA/legal/age/owner-client preservation; source prerequisite and R03F2 acceptance limits retained."
     },
     "C4.3-2": {
       "status": "pending",
@@ -1486,7 +1489,7 @@
     "A02"
   ],
   "execution_worktree": "/tmp/edufy-orch-execution",
-  "current_run": null,
+  "current_run": "cnd-20261017T111324Z-8fcdaf",
   "coordinator_role": {
     "owner_instruction_date": "2026-10-17",
     "mode": "observe_control_native_orch_only",
