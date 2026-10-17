@@ -854,8 +854,11 @@ BEGIN
     PERFORM identity.assert_canonical_reference_v1(v_actor::uuid);
     SELECT id, operation_id, caller_service, object_type, object_id, actor_account_id, purpose,
         expected_object_revision, scope_type, scope_id, expires_at, consumed_at, consumed_request_hash
-        INTO rec FROM files.att_prepared_attachments WHERE operation_id = prepared_operation_id;
+        INTO rec FROM files.att_prepared_attachments WHERE operation_id = prepared_operation_id AND caller_service = v_caller;
     IF NOT FOUND THEN
+        IF EXISTS (SELECT 1 FROM files.att_prepared_attachments WHERE operation_id = prepared_operation_id) THEN
+            RAISE EXCEPTION 'binding denied' USING ERRCODE = '42501';
+        END IF;
         RAISE EXCEPTION 'prepared operation absent' USING ERRCODE = '23503';
     END IF;
     SELECT coalesce(pg_catalog.array_agg(f.file_version_id ORDER BY f.file_version_id), ARRAY[]::uuid[])

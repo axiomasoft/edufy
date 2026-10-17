@@ -195,6 +195,17 @@ $reuse = $call($school, fn () => $bind($school, $operationId, 3, $actor, 'staff_
 $check($again[0] === '' && $reuse[0] === '22023' && str_contains($reuse[1], 'reused operation')
     && $countOf($admin, 'SELECT count(*) FROM files.att_bindings WHERE file_version_id = ?::uuid', [$fileId]) === 1, 'the same request hash does not bind again and another command is refused');
 
+// The wire registry namespaces operation IDs by caller; K2 resolves that namespace from session_user.
+$namespacedFile = $uuid('000000000701');
+$namespacedPrepared = $uuid('000000000702');
+$namespacedObject = $uuid('000000000703');
+$seed($admin, $namespacedFile, $namespacedPrepared, $operationId, $namespacedObject, 'academy', $actor, 'school', $uuid('000000000106'), 3, '+15 minutes');
+$namespaced = $call($academy, fn () => $bind($academy, $operationId, 3, $actor, 'staff_verification', $namespacedObject, 'school', '00000000-0000-4000-8000-000000000106', $hash('academy-same-operation')));
+$check($namespaced[0] === ''
+    && $countOf($admin, 'SELECT count(*) FROM files.att_bindings WHERE prepared_id = ?::uuid AND caller_service = ?', [$namespacedPrepared, 'academy']) === 1
+    && $countOf($admin, 'SELECT count(*) FROM files.att_bindings WHERE prepared_id = ?::uuid AND caller_service = ?', [$preparedId, 'school']) === 1,
+    'equal operation UUIDs bind only the prepared receipt of the actual SQL caller');
+
 $rollbackOp = $uuid('000000000111');
 $rollbackFile = $uuid('000000000112');
 $rollbackPrepared = $uuid('000000000113');

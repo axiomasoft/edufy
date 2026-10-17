@@ -20,6 +20,13 @@ final readonly class CreateUpload
         if (DB::transactionLevel() !== 0) {
             throw new LogicException('Upload admission requires an independent local commit.');
         }
+
+        return $this->reserve($callerService, $purpose, $contentType, $sizeBytes, $sha256, $scopeType, $scopeId, $operationId);
+    }
+
+    /** Local SQL phase; the wire registry commits this reservation and its outcome together. No bytes or queue IO. */
+    public function reserve(string $callerService, string $purpose, string $contentType, int $sizeBytes, string $sha256, string $scopeType, ?string $scopeId, ?string $operationId): UploadIntent
+    {
         if ($sizeBytes < 0 || $sizeBytes > self::MAX_BYTES || strlen($contentType) > 100 || $purpose === '') {
             throw new UploadRejected('invalid');
         }

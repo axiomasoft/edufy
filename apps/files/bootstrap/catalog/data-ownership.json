@@ -444,6 +444,113 @@
       },
       "constraint_kind": "unique",
       "parent_object": "table:att_uploads"
+    },
+    {
+      "id": "table:att_wire_commands",
+      "name": "att_wire_commands",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_10_17_003000_create_att_wire_commands.php",
+        "target_role": "files_migrator"
+      },
+      "ownership_basis": "F05 Files: atomic owner-local command outcomes, minimum 30-day retention and immutable unresolved custody; current authority prepared before locks",
+      "status": "installed_B3.1",
+      "owning_slice": "B3",
+      "verification": [
+        "FilesCommandRuntimeTest",
+        "FilesCommandMigrationTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "function:att_wire_command_custody",
+      "name": "att_wire_command_custody",
+      "kind": "function",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_10_17_003000_create_att_wire_commands.php",
+        "target_role": "files_migrator"
+      },
+      "ownership_basis": "F05 Files: atomic owner-local command outcomes, minimum 30-day retention and immutable unresolved custody; current authority prepared before locks",
+      "status": "installed_B3.1",
+      "owning_slice": "B3",
+      "verification": [
+        "FilesCommandRuntimeTest",
+        "FilesCommandMigrationTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "trigger:att_wire_commands.att_wire_command_custody",
+      "name": "att_wire_commands.att_wire_command_custody",
+      "kind": "trigger",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_10_17_003000_create_att_wire_commands.php",
+        "target_role": "files_migrator"
+      },
+      "ownership_basis": "F05 Files: atomic owner-local command outcomes, minimum 30-day retention and immutable unresolved custody; current authority prepared before locks",
+      "status": "installed_B3.1",
+      "owning_slice": "B3",
+      "verification": [
+        "FilesCommandRuntimeTest",
+        "FilesCommandMigrationTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "constraint:att_wire_commands_terminal",
+      "name": "att_wire_commands_terminal",
+      "kind": "constraint",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_10_17_003000_create_att_wire_commands.php",
+        "target_role": "files_migrator"
+      },
+      "ownership_basis": "F05 Files: atomic owner-local command outcomes, minimum 30-day retention and immutable unresolved custody; current authority prepared before locks",
+      "status": "installed_B3.1",
+      "owning_slice": "B3",
+      "verification": [
+        "FilesCommandRuntimeTest",
+        "FilesCommandMigrationTest",
+        "tools/bin/db verify V1"
+      ],
+      "parent_object": "table:att_wire_commands"
+    },
+    {
+      "id": "constraint:att_prepared_caller_operation",
+      "name": "att_prepared_caller_operation",
+      "kind": "constraint",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_10_17_003000_create_att_wire_commands.php",
+        "target_role": "files_migrator"
+      },
+      "ownership_basis": "F05 Files: atomic owner-local command outcomes, minimum 30-day retention and immutable unresolved custody; current authority prepared before locks",
+      "status": "installed_B3.1",
+      "owning_slice": "B3",
+      "verification": [
+        "FilesCommandRuntimeTest",
+        "FilesCommandMigrationTest",
+        "tools/bin/db verify V1"
+      ],
+      "parent_object": "table:att_prepared_attachments"
     }
   ],
   "migrations": [
@@ -533,6 +640,33 @@
       ],
       "references": [
         "table:att_uploads"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "modules/files/Files/database/migrations/2026_10_17_003000_create_att_wire_commands.php",
+      "sha256": "ec312bdd598bf57995949dec5b43cff5dd8029b25cb34396ceaacd1000ddf59f",
+      "module": "Files",
+      "service": "files",
+      "origin": "module",
+      "load_state": "module_discovery",
+      "creates": [
+        "table:att_wire_commands",
+        "function:att_wire_command_custody",
+        "trigger:att_wire_commands.att_wire_command_custody",
+        "constraint:att_wire_commands_terminal",
+        "constraint:att_prepared_caller_operation"
+      ],
+      "alters": [
+        "table:att_prepared_attachments"
+      ],
+      "references": [
+        "table:att_wire_commands",
+        "table:att_prepared_attachments"
       ],
       "candidates": [],
       "up_reachable_methods": [

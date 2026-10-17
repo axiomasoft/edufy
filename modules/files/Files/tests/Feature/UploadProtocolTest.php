@@ -11,6 +11,7 @@ use Edufy\Wire\Server\WireKernel;
 use Files\Application\Downloads\RevokeReceipt;
 use Files\Application\Permissions\CanonicalActor;
 use Files\Application\Permissions\ObjectPermission;
+use Files\Application\Prepare\PrepareAttachments;
 use Files\Application\Scans\ScanRecords;
 use Files\Application\Uploads\AcceptBytes;
 use Files\Application\Uploads\CreateUpload;
@@ -79,6 +80,16 @@ function filesEnvelope(string $purpose, array $payload, ?int $expected = null): 
         'payload' => $payload,
         'expected_revision' => $expected,
     ];
+}
+
+/** PostgreSQL jsonb reorders object members. Preserve strict value types and list order when comparing wire JSON. */
+function filesCanonicalResponse(array $value): array
+{
+    if (! array_is_list($value)) {
+        ksort($value);
+    }
+
+    return array_map(fn (mixed $item): mixed => is_array($item) ? filesCanonicalResponse($item) : $item, $value);
 }
 
 beforeEach(function (): void {
@@ -384,7 +395,7 @@ it('reauthorizes a prepared response for its current actor without repeating the
     $envelope['actor_credential'] = 'refreshed-credential';
     $replay = $this->withToken(FILES_BEARER)->postJson('/internal/v1/attachments/prepare', $envelope);
     $replay->assertOk()->assertHeader('Edufy-Idempotent-Replay', 'true');
-    expect($replay->json())->toBe($first->json());
+    expect(filesCanonicalResponse($replay->json()))->toBe(filesCanonicalResponse($first->json()));
 
     $actors->account = '01920000-0000-7000-8000-00000000aa02';
     $post()->assertForbidden()->assertJsonMissingPath('data');
@@ -400,8 +411,8 @@ it('reauthorizes a prepared response for its current actor without repeating the
     $actors->available = true;
     $recovered = $post();
     $recovered->assertOk()->assertHeader('Edufy-Idempotent-Replay', 'true');
-    expect($recovered->json())->toBe($first->json());
-    // A fresh process with an empty wire registry still cannot adopt another actor's owning prepare row.
+    expect(filesCanonicalResponse($recovered->json()))->toBe(filesCanonicalResponse($first->json()));
+    // A fresh kernel still cannot adopt another actor's durable command outcome or owning prepare row.
     app()->forgetInstance(WireKernel::class);
     foreach (app('router')->getRoutes() as $route) {
         $route->flushController();
@@ -443,6 +454,26 @@ it('prepares an exact set without binding it and denies an owner with no visibil
 
     $permission = app(HttpObjectPermission::class);
     expect($permission->allows('government', 'note', $object, FixedActor::ACCOUNT, null, 'downloads.authorize', 1))->toBeFalse();
+});
+
+it('does not let a conflicting first wire retry poison pre-registry upload or prepare custody', function (): void {
+    $upload = filesEnvelope('uploads.create', ['purpose' => 'document', 'content_type' => 'text/plain', 'size_bytes' => 4, 'sha256' => hash('sha256', 'abcd')]);
+    $legacy = app(CreateUpload::class)->execute('school', 'document', 'text/plain', 4, hash('sha256', 'abcd'), 'school', FILES_SCHOOL, $upload['operation_id']);
+    $changed = $upload;
+    $changed['payload']['sha256'] = hash('sha256', 'changed');
+    $this->withToken(FILES_BEARER)->postJson('/internal/v1/uploads/create', $changed)->assertStatus(409);
+    expect(DB::table('att_wire_commands')->where('operation_id', $upload['operation_id'])->count())->toBe(0);
+    $this->withToken(FILES_BEARER)->postJson('/internal/v1/uploads/create', $upload)->assertOk()->assertJsonPath('data.result.upload_id', $legacy->id);
+
+    $file = uploadBytes($this, 'legacy-prepare');
+    $prepare = filesEnvelope('attachments.prepare', ['target_type' => 'note', 'target_id' => (string) Str::uuid7(), 'file_version_ids' => [$file]]);
+    app(PrepareAttachments::class)->execute($prepare['operation_id'], 'school', 'note', $prepare['payload']['target_id'], FixedActor::ACCOUNT,
+        [$file], null, 'attachments.prepare', FixedActor::SECRET, 'school', FILES_SCHOOL);
+    $changed = $prepare;
+    $changed['payload']['file_version_ids'] = [];
+    $this->withToken(FILES_BEARER)->postJson('/internal/v1/attachments/prepare', $changed)->assertStatus(409);
+    expect(DB::table('att_wire_commands')->where('operation_id', $prepare['operation_id'])->count())->toBe(0);
+    $this->withToken(FILES_BEARER)->postJson('/internal/v1/attachments/prepare', $prepare)->assertOk()->assertJsonPath('data.result.prepared_operation_id', $prepare['operation_id']);
 });
 
 function uploadBytes(object $test, string $bytes): string

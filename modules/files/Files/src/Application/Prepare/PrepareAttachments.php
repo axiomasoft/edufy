@@ -38,12 +38,6 @@ final readonly class PrepareAttachments
         string $scopeType,
         ?string $scopeId,
     ): PreparedAttachment {
-        if (count($fileVersionIds) > 100) {
-            throw new PrepareRejected('bounded');
-        }
-        if (count($fileVersionIds) !== count(array_unique($fileVersionIds))) {
-            throw new PrepareRejected('duplicate');
-        }
         if (! $this->permission->allows(
             ownerService: $callerService,
             objectType: $objectType,
@@ -56,14 +50,37 @@ final readonly class PrepareAttachments
             throw new PrepareRejected('denied');
         }
 
+        return $this->store($operationId, $callerService, $objectType, $objectId, $actorAccountId, $fileVersionIds, $expectedObjectRevision, $purpose, $scopeType, $scopeId);
+    }
+
+    /**
+     * Local SQL phase after the exact wire request has current actor/object authority. No remote reads here.
+     *
+     * @param  list<string>  $fileVersionIds
+     */
+    public function store(string $operationId, string $callerService, string $objectType, string $objectId, string $actorAccountId, array $fileVersionIds, ?int $expectedObjectRevision, string $purpose, string $scopeType, ?string $scopeId): PreparedAttachment
+    {
+        if (count($fileVersionIds) > 100) {
+            throw new PrepareRejected('bounded');
+        }
+        if (count($fileVersionIds) !== count(array_unique($fileVersionIds))) {
+            throw new PrepareRejected('duplicate');
+        }
+
         return $this->scopes->run($scopeType, $scopeId, function () use ($operationId, $callerService, $objectType, $objectId, $actorAccountId, $fileVersionIds, $expectedObjectRevision, $purpose, $scopeType, $scopeId): PreparedAttachment {
             return DB::transaction(function () use ($operationId, $callerService, $objectType, $objectId, $actorAccountId, $fileVersionIds, $expectedObjectRevision, $purpose, $scopeType, $scopeId): PreparedAttachment {
-                $existing = PreparedAttachment::query()->where('operation_id', $operationId)->first();
+                $existing = PreparedAttachment::query()->where('caller_service', $callerService)->where('operation_id', $operationId)->first();
                 if ($existing instanceof PreparedAttachment) {
                     if ($existing->caller_service !== $callerService || $existing->actor_account_id !== $actorAccountId
                         || $existing->object_type !== $objectType || $existing->object_id !== $objectId
                         || $existing->purpose !== $purpose || $existing->scope_type !== $scopeType || $existing->scope_id !== $scopeId) {
                         throw new PrepareRejected('denied');
+                    }
+                    // Pre-registry prepares also retain their exact input. They must not seed a new command outcome
+                    // for a changed set or revision after an upgrade or a lost historical response.
+                    if ($existing->expected_object_revision !== $expectedObjectRevision
+                        || $existing->files()->orderBy('position')->pluck('file_version_id')->all() !== array_values($fileVersionIds)) {
+                        throw new PrepareRejected('idempotency_conflict');
                     }
 
                     return $existing;

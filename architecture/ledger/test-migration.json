@@ -17786,5 +17786,57 @@
         }
       }
     ]
+  },
+  "f05_files_command_durability": {
+    "new_or_changed": [
+      {
+        "file": "modules/files/Files/tests/Feature/FilesCommandMigrationTest.php",
+        "kind": "test",
+        "module": "Files",
+        "service": "files",
+        "status": "moved",
+        "note": "F05 Files DDL-only round-trip and pending/consumed/terminal custody; canonical l549fe740f4. Runtime business proof is a separate class.",
+        "result": {
+          "integration": {
+            "passed": 2,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/files/Files/tests/Feature/FilesCommandRuntimeTest.php",
+        "kind": "test",
+        "module": "Files",
+        "service": "files",
+        "status": "moved",
+        "note": "F05 Files actual files_runtime, real Identity HTTP and K1; all seven commands, two processes, SIGKILL after commit, replay, body/caller/actor/tenant binding, current Identity revoke and rollback. Named object-authority/local archive-fact and fault fixtures only. Canonical ldcca9a5c1c.",
+        "result": {
+          "integration": {
+            "passed": 5,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/files/Files/tests/Feature/UploadProtocolTest.php",
+        "kind": "test",
+        "module": "Files",
+        "service": "files",
+        "status": "moved",
+        "note": "F04/F11 semantics retained with Postgres command outcomes; strict JSON values and list order after object-member sorting, pre-registry conflict cannot poison a valid retry. Canonical l3e5b69d7c9.",
+        "result": {
+          "integration": {
+            "passed": 10,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      }
+    ]
   }
 }
