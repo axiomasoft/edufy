@@ -878,11 +878,11 @@
       "remaining": "F2 unresolved; Q14 owner exception required for another correction/review. No original acceptance or push."
     },
     "C4.2-remaining": {
-      "status": "pending",
-      "run_id": "cnd-20261017T090001Z-74d2d2",
+      "status": "in_progress",
+      "run_id": "cnd-20261017T091749Z-e4960c",
       "head_sha": "41ff78e575ae065277f86262d4c1878bc0c2c69c",
       "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/C4.2-remaining--native-interactive-retention-assertions.json",
-      "phase": "partial_verified_12_pending_independent_work_ready",
+      "phase": "native_knowledge_map_material_binding",
       "execution_directory": "/tmp/edufy-orch-execution",
       "children": [
         {
@@ -945,6 +945,16 @@
           "remaining": [
             "P1–P4 remain OPEN: actual Platform registry lookup/traversal, RunRetentionPurge integration and production erasure authority are unavailable at the existing consumer boundary. Native settings snapshot/override APIs are implemented and exercised."
           ]
+        },
+        {
+          "id": "C4.2-remaining/native-knowledge-map-material-binding",
+          "status": "in_progress",
+          "run_id": "cnd-20261017T091749Z-e4960c",
+          "base_sha": "e628a74c59d37133e9efe90ab270d54bd46b6cfe",
+          "coordinator_head": "e628a74c59d37133e9efe90ab270d54bd46b6cfe",
+          "focus": "Four original knowledge-map material-binding methods; preserve foreign-deletion cascade criterion OPEN if unsupported.",
+          "route": "codex/gpt-6.1-sol/xhigh",
+          "preflight_note": "Execution HEAD has latest retention product/docs/native history, but coordinator metadata e628a74c was not forwarded before claim. Optional predecessor coordinator receipt absent there; raw native previous report and product assertion docs remain accessible. Required four reads present. Do not mutate active input/source or replay work solely for this metadata omission; sync after native completion and verify actual predecessors used."
         }
       ],
       "remaining_pending_count": 12,
@@ -1387,7 +1397,7 @@
     "A02"
   ],
   "execution_worktree": "/tmp/edufy-orch-execution",
-  "current_run": null,
+  "current_run": "cnd-20261017T091749Z-e4960c",
   "coordinator_role": {
     "owner_instruction_date": "2026-10-17",
     "mode": "observe_control_native_orch_only",
