@@ -243,7 +243,7 @@
   },
   "items": {
     "F08c2": {
-      "status": "in_progress",
+      "status": "pending",
       "run_id": "cnd-20261016T185025Z-e00816",
       "head_sha": "692787859bfbcb83cd374101b0f3bed9eb41fae2",
       "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F08c2.json",
@@ -258,7 +258,7 @@
       ],
       "execution_directory": "/tmp/edufy-orch-execution",
       "resume_count": 2,
-      "reason": "Owner accepted concrete native design and requests native comparison/assurance before implementation",
+      "reason": "Owner accepted concrete contract; requested native suitability assurance done, approved bounded implementation ready",
       "resumption_condition": "Native suitability check, then bounded approved implementation",
       "owner_disposition": {
         "quote": "выбери самый правильныый вариант",
@@ -289,7 +289,7 @@
         {
           "id": "F08c2/admission-suitability-check",
           "parent": "F08c2",
-          "status": "in_progress",
+          "status": "done",
           "kind": "owner_requested_bounded_read_only_decision_assurance",
           "scope": "Compare accepted Identity relay with feasible alternatives, verify original acceptance/authority and observation boundary; produce evidence and actionable bounded implementation handoff; no code, tests, helpers, new authority or formal Rxx review",
           "parent_original_acceptance": "OPEN",
@@ -301,10 +301,240 @@
           "route": "codex/gpt-6.1-sol/xhigh",
           "execution_directory": "/tmp/edufy-orch-optimization",
           "config": "/tmp/edufy-orch-optimization/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F08c2--admission-suitability-check-runtime.toml",
-          "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F08c2-admission-suitability-launch.json"
+          "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F08c2-admission-suitability-launch.json",
+          "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F08c2--admission-suitability-check.json",
+          "verified": {
+            "sources": 64,
+            "artifacts": 32,
+            "V1": "PASS",
+            "V2": "PASS_read_only_scope",
+            "coverage_assertions": 34,
+            "references": 96,
+            "tracked_diff": "empty"
+          }
+        },
+        {
+          "id": "F08c2/interactive-admission",
+          "parent": "F08c2",
+          "status": "pending",
+          "kind": "bounded_approved_implementation",
+          "proposal_source": "storage/hybrid/f08c2-admission-suitability/first-implementation-handoff.json",
+          "native_handoff": {
+            "proposed_id": "F08c2/interactive-admission",
+            "assignment_status": "handoff only; coordinator chooses/records execution",
+            "parent": "F08c2",
+            "goal": "Implement the accepted Identity session relay and Government dual-credential/current-reviewer admission as one bounded non-effect slice. No successful approval, Files prepare, status absence claim or membership is exposed until the subsequent owning implementation is ready.",
+            "accepted_spec": "docs/03_Dev/Government_Reviewer_Admission_Design.md §§3–4,8–10, sha256 a112ee311e1ae6273579ef99ad6ce4224d7f6db19d0140ed90b54f4ea3cbfd57",
+            "scope_include": [
+              "Identity POST /identity/government/vetting/approve and /identity/government/vetting/approval-status in existing web+IdentityLoginCsrf group; exact allowlisted JSON and existing current-session/local G/F issuance.",
+              "Bounded nonsecret S/session reference before outbound IO, no raw body/notes/credentials; same-S changed-input conflict, explicit retry/re-auth, no-store and fixed destination/audiences.",
+              "Identity-local fixed sensitive-header transport adapter, catalog validation, existing HTTPS/no-redirect/time budgets/outcome semantics; no shared WireClient extension.",
+              "Accepted Government approve/status operation catalogs/schemas/routes and invocation-scoped nonserializable ReviewerActorContext; single-header validation before generic header flattening, cleanup on every exit.",
+              "Government caller=identity, G/F online validation through existing Identity validate, equal canonical account/principal revision, current platform/non-candidate/object/ministry/revision policy before any replay/result disclosure and before SQL locks.",
+              "Owner registrations and real Identity/Government runtime fixtures/tests for admission. Until prepare/status/FSM integration exists, authenticated valid requests fail closed with existing not_implemented/unavailable semantics. Do not manufacture HTTP200 approved, status=absent, prepare or actorId-only legacy fallback."
+            ],
+            "scope_exclude": [
+              "Files status/prepare implementation",
+              "Government durable approval-intent table/migration and final command registry",
+              "FSM approval effect/legacy replace removal/K2",
+              "submit/resubmit staging",
+              "current Moderation resolution",
+              "backend delegation/strict authority fence",
+              "shared packages/wire changes",
+              "antivirus",
+              "A01/A02",
+              "plan/counters/commit/successor execution"
+            ],
+            "write_set": [
+              "modules/identity/Identity/routes.php",
+              "modules/identity/Identity/src/IdentityServiceProvider.php",
+              "modules/identity/Identity/src/Presentation/Http/ReviewerRelayController.php",
+              "modules/identity/Identity/src/Application/ReviewerRelay/RelayReviewerApproval.php",
+              "modules/identity/Identity/src/Infrastructure/Clients/Government/ReviewerAdmissionClient.php",
+              "modules/identity/Identity/tests/Feature/ReviewerRelayOwnerTest.php",
+              "modules/identity/Identity/tests/Fixtures/government-reviewer-admission.php",
+              "modules/identity/Identity/tests/owner-boundaries.json",
+              "modules/government/Government/routes.php",
+              "modules/government/Government/src/GovernmentServiceProvider.php",
+              "modules/government/Government/src/Presentation/Internal/ReviewerAdmissionController.php",
+              "modules/government/Government/src/Presentation/Internal/ReviewerAdmissionHandlers.php",
+              "modules/government/Government/src/Application/Vetting/ReviewerActorContext.php",
+              "modules/government/Government/src/Application/Vetting/ReviewerAdmission.php",
+              "modules/government/Government/src/Infrastructure/Clients/Identity/ReviewerPrincipalValidator.php",
+              "modules/government/Government/tests/Feature/Vetting/ReviewerAdmissionOwnerTest.php",
+              "modules/government/Government/tests/owner-boundaries.json",
+              "apps/identity/service.json",
+              "apps/government/service.json",
+              "contracts/government/http/v1/operations.json",
+              "contracts/government/http/v1/vetting.approve.request.schema.json",
+              "contracts/government/http/v1/vetting.approve.response.schema.json",
+              "contracts/government/http/v1/vetting.approval_status.request.schema.json",
+              "contracts/government/http/v1/vetting.approval_status.response.schema.json"
+            ],
+            "write_scope_note": "Concrete proposed file destinations, not created files or delivered tests. Keep implementation in these owning boundaries. No dependency upgrade or new package is needed based on current composer.json; generated manifest/catalog changes, if actually triggered by these inputs, must be enumerated by the coordinator before assignment rather than edited in this assurance run.",
+            "prerequisites": [
+              {
+                "id": "P1",
+                "state": "satisfied_by_owner_adoption",
+                "detail": "Concrete delta and observation boundary accepted, not another A/B/approval question.",
+                "evidence": [
+                  "owner-adoption.json",
+                  "plans/2026.10.08-№2-EDUFY-HYBRID/orch/QUESTIONS.md:7"
+                ]
+              },
+              {
+                "id": "P2",
+                "state": "source_verified_runtime_unchecked",
+                "detail": "Identity/Government already require edufy/wire/runtime and Laravel; existing session/CSRF/issuance/validate and Government policy are reusable. Inspect candidate source freeze before starting; no current vendor/mount/runtime readiness claim.",
+                "evidence": [
+                  "modules/identity/Identity/composer.json:1",
+                  "modules/government/Government/composer.json:1",
+                  "modules/identity/Identity/routes.php:10"
+                ]
+              },
+              {
+                "id": "P3",
+                "state": "implementation_work",
+                "detail": "Identity consumes approve/status; Government provides both and consumes identity.principals.validate. Catalog/schema additions must match manifests. Keep existing account-reader/admin grants; Government gets no exchange permission.",
+                "evidence": [
+                  "apps/identity/service.json:1",
+                  "apps/government/service.json:1",
+                  "contracts/government/http/v1/operations.json:1"
+                ]
+              },
+              {
+                "id": "P4",
+                "state": "runtime_test_setup_required",
+                "detail": "Use committed fixtures in their owner apps and runner-selected guarded test database/runtime LOGINs. Future worker verifies existing edufy-pint_tools mount, PHP/DB availability and test-only isolation before any serial suite; both EDUFY_TOOLS_UID and EDUFY_TOOLS_GID for container commands. No new Compose project/build/cleanup.",
+                "evidence": [
+                  "tools/testing/OwnerApplications.php:17",
+                  "tools/bin/test:743"
+                ]
+              },
+              {
+                "id": "P5",
+                "state": "deployment_prerequisite_not_inspected",
+                "detail": "Provision configured Identity→Government URL/pair bearer and receiver hash allowlist limited to approve/status; Government→Identity validate plus existing current fact reads. Production HTTPS, cookie security, fixed URL and ingress/APM/proxy redaction must be verified before exposure. Test-only credentials are generated in memory and never printed; no .private reads/copies or production availability assertion in this child.",
+                "evidence": [
+                  "docs/03_Dev/Government_Reviewer_Admission_Design.md:431",
+                  "packages/wire/src/Server/CredentialStore.php:20"
+                ]
+              }
+            ],
+            "actual_owner_fixtures": {
+              "government_test_registration": {
+                "class": "ReviewerAdmissionOwnerTest",
+                "owners": [
+                  "identity",
+                  "government"
+                ],
+                "runtime_apps": [
+                  "identity"
+                ],
+                "note": "Reuse existing ContingentExportRuntimeTest setup at lines83–95 to serve this process's Government runtime as a separate HTTP app without new grants/harness edits."
+              },
+              "identity_test_registration": {
+                "class": "ReviewerRelayOwnerTest",
+                "owners": [
+                  "identity"
+                ],
+                "runtime_apps": [],
+                "note": "Create Identity tests/owner-boundaries.json; use ServiceTestCase/runtime fixture instead of the old PrincipalProtocolTest root Tests\\TestCase harness."
+              },
+              "identity_owned_setup": "New Identity-owned fixture updates canonical reviewer User.is_platform_admin=true (AccountEloquentReader:33–35) and sets an in-memory generated password hash for the actual LoginWithPassword Hash::check path; candidate remains a different canonical account. Commit before HTTP. Role-loss test sets is_platform_admin=false in another Identity connection. Interactive positive MUST use real HTTP csrf→password login→relay, not directly opening a session. Negative pair/swap/session-revoke/principal-revision cases may use clearly labeled owning fixture issuance/mutation; no permissive principal double. Never print fixture password/credentials. Existing canonical accounts are created by canonical-accounts.php, which does not itself assign admin or perform login.",
+              "government_owned_setup": "Commit ministry/candidate/verification documentary in_review row and revision before relay/callback connections read it. Retain prescreen fixture as explicit already-completed Government state, not proof of current Moderation delivery. No Government inserts into Identity/Files schema. First slice performs no Files IO and proves no membership/audit/outbox/receipt mutation.",
+              "existing_examples_and_limits": [
+                "modules/identity/Identity/tests/Fixtures/canonical-accounts.php only creates accounts, no interactive login",
+                "modules/identity/Identity/tests/Fixtures/government-export-actor.php opens session/issues F directly, not interactive admission evidence",
+                "modules/government/Government/tests/Feature/Reporting/ContingentExportRuntimeTest.php shows real separated owner processes",
+                "modules/government/Government/tests/Feature/Vetting/VettingOwnerTest.php uses explicit Identity/Files doubles; retain component evidence but do not relabel it as distributed admission"
+              ],
+              "subsequent_files_setup": "The prepare/status child adds files to migrated owners/runtime_apps, uses committed Files-owned immutable accepted version/hash fixtures and actual Files→Identity/Files→Government allowlists. No Files fixture or bytes acceptance is claimed by first admission-only slice."
+            },
+            "meaningful_acceptance": [
+              "Positive actual HTTP CSRF/login→Identity relay→Government→Identity online validation resolves one canonical non-candidate current admin with fixed G/F audiences, then returns fail-closed not_implemented/unavailable while effect integration is absent. No Files request or approval effect. This covers only T01 admission prefix, never complete T01.",
+              "T02/T03/T04/T05/T07 admission negatives: bad CSRF/session/blocked/merged/deleted account, caller spoof, actorId/body/URL/audience/header injection, G/F audience swap or different accounts/principal revisions, candidate/former/non-admin/foreign ministry, missing/duplicate/oversized F header, second request on same process missing context. Deny before result access/effects.",
+              "T06/T14 admission subset: revoke session/admin or advance principal revision before online observation denies; do not assert post-final-response atomic revocation. T13 admission subset: paused actual owner read with Government transactionLevel=0 and independent row lock probe; ambient transaction rejects before network.",
+              "T16 admission subset: in-memory sentinel G/F/service bearer/cookie/password/CSRF absent from session reference, DB, logs, transport errors/traces and evidence; no secrets or secret hashes in command hash. Assert booleans only.",
+              "Stable S/nonsecret reference and bounded session capacity; same S changed actor/body conflicts, status route cannot approve or claim unknown outcome absent. Existing F08c1 and reference/export routes keep their authorization."
+            ],
+            "checks_not_run_here": [
+              {
+                "cmd": "php tools/bin/test government ReviewerAdmissionOwnerTest",
+                "purpose": "new actual-owner admission scenarios; class is a destination to implement, not currently discovered"
+              },
+              {
+                "cmd": "php tools/bin/test identity ReviewerRelayOwnerTest",
+                "purpose": "new actual Identity login/session/relay/redaction cases; class is a destination to implement"
+              },
+              {
+                "cmd": "php tools/bin/test government VettingOwnerTest",
+                "purpose": "affected Government policy/F08c1 regression, component limits retained"
+              },
+              {
+                "cmd": "php tools/bin/test government ReferenceWireTest",
+                "purpose": "existing Government wire registration regression if provider/controller registration changes"
+              },
+              {
+                "cmd": "php tools/bin/workspace check --json",
+                "purpose": "changed manifests/dependency boundaries; run in existing tools environment if host PHP lacks requirements"
+              },
+              {
+                "cmd": "php tools/bin/contracts check --out=storage/hybrid/f08c2-interactive-admission/contracts.json",
+                "purpose": "catalog/examples/schema/producer-consumer consistency, existing tools container"
+              },
+              {
+                "cmd": "php tools/bin/test ledger --out=storage/hybrid/f08c2-interactive-admission/ledger.json",
+                "purpose": "new test discovery/ledger consistency, existing tools environment"
+              },
+              {
+                "cmd": "docker exec --user \"$EDUFY_TOOLS_UID:$EDUFY_TOOLS_GID\" -w /app edufy-pint_tools php tools/bin/isolation government --level=0 --out=storage/hybrid/f08c2-interactive-admission/isolation",
+                "purpose": "changed Government boundary plus CDA; inspect findings, not just process exit"
+              },
+              {
+                "cmd": "docker exec --user \"$EDUFY_TOOLS_UID:$EDUFY_TOOLS_GID\" -w /app edufy-pint_tools php tools/bin/isolation identity --level=0 --out=storage/hybrid/f08c2-interactive-admission/isolation",
+                "purpose": "changed Identity boundary plus CDA; inspect findings, not just process exit"
+              },
+              {
+                "cmd": "git diff --check",
+                "purpose": "technical minimum after implementation"
+              }
+            ],
+            "check_cadence": "Serial DB/suites/gates. Run narrow tests after implementation; Pint only exact changed PHP paths after paths are known, affected manifest/catalog checks if generated inputs change. Full Identity/Government suites are required before group checkpoint because the new owner-boundaries fixtures change grouping. Do not repeat broad GREEN in this child; ordinary group gate/full closure belongs to coordinator. Record each real command/exit/log/source freeze; no no-tests/exit3 PASS.",
+            "dependency_on_subsequent_children": [
+              {
+                "id": "F08c2/prepare-intent-status",
+                "requires_first_slice": true,
+                "work": "Government immutable durable S/P/snapshot intent and atomic registry, Files prepare adapter, accepted Files/Government fenced status. Add Government prepare/status consumes and Files status provides/allowlists. New SQL object requires ownership registry/generated app catalog/migration/rollback checks. Actual T08–T14; no K2 success yet."
+              },
+              {
+                "id": "F08c2/locked-documentary-approval",
+                "requires_first_slice": true,
+                "work": "After prepare/status, final online refresh/deadlines then current local FSM/reviewer/basis/exact-binding checks, approval-only legacy replace removal, atomic K2/membership/receipt/audit/outbox/intent. Full T01 plus T06/T11/T13–T16; successful admission cannot bypass these."
+              },
+              {
+                "id": "F08/documentary-k2-recovery",
+                "requires_first_slice": true,
+                "work": "Actual crash/lost ACK/concurrency/pending/used/expiry/hold custody and recovery T09/T10/T15. No saved credentials or unattended delegated approval."
+              },
+              {
+                "id": "remaining_original_F08_and_F11",
+                "requires_first_slice": "only dependent documentary flows",
+                "work": "Submit/resubmit committed staging and current Moderation observation/resolution remain separate original work. Parent F08/F11/Government F12 are not closed by admission. No queue successor is launched here."
+              }
+            ],
+            "stop_conditions": [
+              "Accepted source/document hash or owner adoption no longer matches",
+              "An original in-scope criterion demonstrably requires stronger remote authority ordering than the accepted boundary",
+              "Needed implementation path/protocol crosses the assigned future write set",
+              "Missing actual runtime fixture/registration/resource prevents an applicable runtime check: report exact partial coverage and resumption condition; no accepting double"
+            ],
+            "remaining_parent_acceptance": "All original runtime F08c2 criteria and accepted T01–T16 remain OPEN/NOT RUN now. First slice can prove only admission subsets. Parent completion requires all original runtime behavior, custody/concurrency and actual owner acceptance; no design or admission-only PASS closes it."
+          },
+          "parent_original_acceptance": "OPEN"
         }
       ],
-      "next_part": "admission-suitability-check",
+      "next_part": "interactive-admission",
       "concrete_contract_proposal": {
         "status": "done",
         "kind": "bounded_design_only",
@@ -346,6 +576,45 @@
         "document_sha256": "a112ee311e1ae6273579ef99ad6ce4224d7f6db19d0140ed90b54f4ea3cbfd57",
         "scope": "Concrete relay/carrier/approve/status/registration delta and documented observation boundary accepted; native worker must verify suitability against feasible alternatives before bounded implementation. No claim of universal optimum or atomic remote revocation.",
         "acceptance": "Original F08c2/F08/F11 runtime criteria OPEN; no group review consumed by requested decision assurance"
+      },
+      "suitability_assurance": {
+        "status": "done",
+        "kind": "owner_requested_bounded_read_only_decision_assurance",
+        "parent": "F08c2",
+        "parent_acceptance": "OPEN",
+        "run_id": "cnd-20261017T175420Z-6e575d",
+        "input_id": "adhoc@4fb87fd4c4dc",
+        "route": "codex/gpt-6.1-sol/xhigh",
+        "frozen_base": "a8209aacf46ae0abb4acb019f57f2b36d7f5b84c",
+        "decision": "retain accepted Identity-owned interactive session relay",
+        "verdict": "best-supported for current authorized requirements; ready for bounded implementation assignment",
+        "assessment": "storage/hybrid/f08c2-admission-suitability/assessment.json",
+        "handoff": "storage/hybrid/f08c2-admission-suitability/first-implementation-handoff.json",
+        "evidence": "storage/hybrid/f08c2-admission-suitability/index.json",
+        "stage_report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F08c2--admission-suitability-check.stage-report.json",
+        "verified": {
+          "sources": 64,
+          "artifacts": 32,
+          "V1": "PASS",
+          "V2": "PASS_read_only_scope",
+          "coverage_assertions": 34,
+          "references": 96,
+          "tracked_diff": "empty"
+        },
+        "not_run": [
+          "T01-T16 actual runtime",
+          "owner tests/suites/DB",
+          "isolation/CDA",
+          "group gate",
+          "closing --full",
+          "new candidate CI"
+        ],
+        "limits": [
+          "Accepted non-atomic remote-revocation observation boundary",
+          "Relay latency/availability and freshness budget require actual runtime proof",
+          "No formal Rxx verdict/counter changes"
+        ],
+        "coordinator_verification_note": "sources.json is a list; initial dictionary parsing assumption rejected before checks, corrected type-aware verification passed; no worker source/evidence mutation."
       }
     },
     "F08-rest": {
@@ -3304,20 +3573,7 @@
     "A02"
   ],
   "execution_worktree": "/tmp/edufy-orch-execution",
-  "current_run": {
-    "item": "F08c2",
-    "part": "admission-suitability-check",
-    "run_id": "cnd-20261017T175420Z-6e575d",
-    "base_sha": "a8209aacf46ae0abb4acb019f57f2b36d7f5b84c",
-    "input_id": "adhoc@4fb87fd4c4dc",
-    "route": "codex/gpt-6.1-sol/xhigh",
-    "execution_directory": "/tmp/edufy-orch-optimization",
-    "config": "/tmp/edufy-orch-optimization/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F08c2--admission-suitability-check-runtime.toml",
-    "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F08c2-admission-suitability-launch.json",
-    "status": "in_progress",
-    "kind": "owner_requested_bounded_read_only_decision_assurance",
-    "parent_original_acceptance": "OPEN"
-  },
+  "current_run": null,
   "coordinator_role": {
     "owner_instruction_date": "2026-10-17",
     "mode": "observe_control_native_orch_only",

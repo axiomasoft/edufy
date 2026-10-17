@@ -8,8 +8,9 @@
 
 Владелец: «Принимаю, но убедись, что это лучшее решение». Принят документ
 `docs/03_Dev/Government_Reviewer_Admission_Design.md`, SHA256 a112ee31…cbfd57,
-включая явно описанную pre-lock observation boundary. Перед реализацией native
-worker сравнит допустимые альтернативы и проверит применимость решения. Это
+включая явно описанную pre-lock observation boundary. Native сравнение завершено: cnd-20261017T175420Z-6e575d,
+results/F08c2--admission-suitability-check.json. Принятый relay признан наиболее
+обоснованным в текущих границах, существенных противоречий не найдено. Это
 узкая проверка решения по запросу владельца, без расходования Rxx review budget.
 Новая authority/fence семантика не подменяется молча. Original runtime acceptance OPEN.
 
