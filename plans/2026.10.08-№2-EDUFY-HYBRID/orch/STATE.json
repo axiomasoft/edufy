@@ -377,10 +377,20 @@
       "phase": "both_non_government_IO_children_verified"
     },
     "F05": {
-      "status": "pending",
-      "run_id": null,
+      "status": "in_progress",
+      "run_id": "cnd-20261017T002044Z-ea2f0c",
       "head_sha": null,
-      "report": null
+      "report": null,
+      "execution_directory": "/tmp/edufy-orch-execution",
+      "phase": "files_command_durability",
+      "children": [
+        {
+          "id": "F05/files-command-durability",
+          "status": "in_progress",
+          "run_id": "cnd-20261017T002044Z-ea2f0c",
+          "focus": "Reuse durable PostgreSQL registry for actual existing Files commands, atomic local effects/outcome, current authorization before replay and IO before registry SQL; inventory remaining owners and preserve F11 receipt/bytes protocol."
+        }
+      ]
     },
     "F02": {
       "status": "pending",
@@ -859,5 +869,10 @@
     "A02"
   ],
   "execution_worktree": "/tmp/edufy-orch-execution",
-  "current_run": null
+  "current_run": {
+    "item": "F05",
+    "child": "files-command-durability",
+    "run_id": "cnd-20261017T002044Z-ea2f0c",
+    "execution_directory": "/tmp/edufy-orch-execution"
+  }
 }
