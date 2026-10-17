@@ -9,7 +9,13 @@ criteria/authority/review budgets не меняются.
 останавливает независимые готовые пункты. Невыполненные критерии остаются
 открытыми; отсутствие ответа не разрешает менять frozen contracts или scope.
 
-## Q01 — конкретный контракт принят, запрошена native проверка выбора
+## Q01 — контракт принят, выбор подтверждён, admission child реализован
+
+Native product `d593448e`, receipt `results/F08c2--interactive-admission.json`: V1/scoped V2 PASS,
+Identity88/639, Government140/2754; parent runtime OPEN. Следующий prepare-intent-status
+разрешён принятым контрактом. Новый ответ владельца для этой работы не требуется.
+
+### История принятия и native сравнения
 
 Владелец: «Принимаю, но убедись, что это лучшее решение». Принят документ
 `docs/03_Dev/Government_Reviewer_Admission_Design.md`, SHA256 a112ee31…cbfd57,

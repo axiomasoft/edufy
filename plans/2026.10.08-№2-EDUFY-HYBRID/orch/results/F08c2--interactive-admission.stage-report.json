@@ -1,0 +1,97 @@
+{
+  "changed_paths": [
+    "apps/government/service.json",
+    "apps/identity/composer.json",
+    "apps/identity/composer.lock",
+    "apps/identity/service.json",
+    "architecture/ledger/test-migration.json",
+    "contracts/government/http/v1/operations.json",
+    "contracts/government/http/v1/vetting.approval_status.request.schema.json",
+    "contracts/government/http/v1/vetting.approval_status.response.schema.json",
+    "contracts/government/http/v1/vetting.approve.request.schema.json",
+    "contracts/government/http/v1/vetting.approve.response.schema.json",
+    "modules/government/Government/routes.php",
+    "modules/government/Government/src/Application/Vetting/ReviewerActorContext.php",
+    "modules/government/Government/src/Application/Vetting/ReviewerAdmission.php",
+    "modules/government/Government/src/GovernmentServiceProvider.php",
+    "modules/government/Government/src/Infrastructure/Clients/Identity/ReviewerPrincipalValidator.php",
+    "modules/government/Government/src/Presentation/Internal/ReviewerAdmissionController.php",
+    "modules/government/Government/src/Presentation/Internal/ReviewerAdmissionHandlers.php",
+    "modules/government/Government/tests/Feature/Vetting/ReviewerAdmissionOwnerTest.php",
+    "modules/government/Government/tests/owner-boundaries.json",
+    "modules/identity/Identity/composer.json",
+    "modules/identity/Identity/routes.php",
+    "modules/identity/Identity/src/Application/ReviewerRelay/RelayReviewerApproval.php",
+    "modules/identity/Identity/src/IdentityServiceProvider.php",
+    "modules/identity/Identity/src/Infrastructure/Clients/Government/ReviewerAdmissionClient.php",
+    "modules/identity/Identity/src/Presentation/Http/ReviewerRelayController.php",
+    "modules/identity/Identity/tests/Feature/ReviewerRelayOwnerTest.php",
+    "modules/identity/Identity/tests/Fixtures/government-reviewer-admission.php",
+    "modules/identity/Identity/tests/owner-boundaries.json"
+  ],
+  "checks_run": [
+    {
+      "cmd": "git diff --check",
+      "exit": 0,
+      "id": "V1"
+    },
+    {
+      "id": "V2",
+      "procedure": "Prove all applicable original-point acceptance criteria with actual commands, exits and evidence; coordinator verifies these before recording done.",
+      "verdict": "pass"
+    }
+  ],
+  "evidence": [
+    "storage/hybrid/f08c2-interactive-admission/resume-20261017/index.json",
+    "storage/hybrid/f08c2-interactive-admission/resume-20261017/commands.json",
+    "storage/hybrid/f08c2-interactive-admission/resume-20261017/coverage.json",
+    "storage/hybrid/f08c2-interactive-admission/resume-20261017/runner-receipts.json",
+    "storage/hybrid/f08c2-interactive-admission/resume-20261017/source-freeze-final-02.json",
+    "storage/hybrid/f08c2-interactive-admission/resume-20261017/vendor-freeze-final.json",
+    "storage/hybrid/f08c2-interactive-admission/resume-20261017/artifacts.json",
+    "storage/hybrid/f08c2-interactive-admission/resume-20261017/v1-final.log",
+    "storage/hybrid/f08c2-interactive-admission/resume-20261017/v2.log"
+  ],
+  "open_issues": [
+    {
+      "class": "write_set",
+      "evidence": [
+        "architecture/ledger/test-migration.json:18651",
+        "modules/identity/Identity/composer.json:15",
+        "apps/identity/composer.json:17",
+        "apps/identity/composer.lock:516"
+      ],
+      "impact": "The scoped commit includes these additional registry/dependency files.",
+      "kind": "deviation",
+      "next": "Coordinator includes these paths in the scoped commit.",
+      "outcome": "accepted",
+      "text": "Four necessary metadata paths outside the proposed write_set changed under the supplied write-fence allowance: test registration and direct declaration/generated app/lock metadata for already-installed Guzzle. No package versions, SQL objects or unrelated owner catalogs changed."
+    },
+    {
+      "impact": "Explains repeated checks after source changes; earlier reds are not final acceptance evidence.",
+      "kind": "difficulty",
+      "next": "Use candidate-final-04.json and the final receipts in commands.json.",
+      "text": "Initial red runs exposed CSRF/cookie test handling, fixture tenant/carrier/FSM rules, exception rendering, missing ledger/CDA declarations and eager transport construction. All were repaired; historical red logs are retained."
+    },
+    {
+      "impact": "The passed owner suites do not close existing pending acceptance.",
+      "kind": "note",
+      "next": "Coordinator retains that pending ledger work.",
+      "text": "Nine existing Government files remain pending:D2.1 and NOT RUN; exact paths are in runner-receipts.json. No skipped/no-tests result is counted passed."
+    },
+    {
+      "impact": "Child completion does not close F08c2, F08, Government F12 or F11.",
+      "kind": "note",
+      "next": "Coordinator records parent OPEN and chooses subsequent work; none was launched.",
+      "text": "V2 covers only this child’s admission scope. Files prepare/status/absence, durable S/P intent, final refresh/FSM/K2 approval, custody/recovery, staging/current Moderation and remaining parent T01–T16 remain OPEN. Atomic revocation after the relevant owner observation is not provided."
+    },
+    {
+      "impact": "Deployment prerequisites still require verification before exposure.",
+      "kind": "note",
+      "next": "Deployment owner verifies prerequisites. No ALL15/closing gate, review, plan mutation, commit or push was performed.",
+      "text": "Production URLs/pair credentials/allowlists, shared session lock store, cookie security and ingress/APM/proxy redaction remain exposure prerequisites per P5. Tests use guarded actual owner apps; production availability is not claimed."
+    }
+  ],
+  "summary": "Implemented only F08c2/interactive-admission: Identity session/CSRF relay, bounded nonsecret S references, fixed G/F transport and Government current-reviewer admission. Valid requests/status return 501 not_implemented without Files IO or approval effects. Passed: php tools/bin/test identity ReviewerRelayOwnerTest (5 tests/247 assertions), php tools/bin/test government ReviewerAdmissionOwnerTest (8/212), php tools/bin/test government VettingOwnerTest (20/684), php tools/bin/test government ReferenceWireTest (2/10), php tools/bin/test identity (88/639), and php tools/bin/test government (140/2754 including isolated contour). Pint, workspace/contracts/ledger and both level0+CDA probes passed.",
+  "status": "done_with_deviations"
+}
