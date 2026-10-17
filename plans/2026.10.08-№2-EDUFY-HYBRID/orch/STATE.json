@@ -157,7 +157,17 @@
       "gate_native_run": "cnd-20261017T153234Z-b3a28f",
       "gate_candidate_sha": "95e8fa01dd48cb03777164f71a592e59e709588f",
       "gate_report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/G03-all15-after-b6.json",
-      "gate_exit": 0
+      "gate_exit": 0,
+      "ci_mirror_push": {
+        "remote": "codle/edufy",
+        "branch": "edufy-hybrid-ci-95e8fa01.x",
+        "candidate_sha": "95e8fa01dd48cb03777164f71a592e59e709588f",
+        "push_exit": 0,
+        "remote_sha_verified": true,
+        "CI": "NOT_RUN; no workflow/run returned yet",
+        "first_attempt_exit": 143,
+        "retry_session": 57526
+      }
     },
     "G04": {
       "base_sha": "d2e48f5df62cc3e02b6deb9b42fe148c67ef10d5",
@@ -330,7 +340,7 @@
           "id": "F09/approved-source-implementation-preparation",
           "parent": "F09",
           "kind": "read_only_implementation_preparation",
-          "status": "in_progress",
+          "status": "done",
           "run_id": "cnd-20261017T161625Z-e423cb",
           "base_sha": "0e33db41",
           "route": "codex/gpt-6.1-sol/xhigh",
@@ -338,7 +348,757 @@
           "execution_directory": "/tmp/edufy-orch-optimization",
           "config": "/tmp/edufy-orch-optimization/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F09--approved-source-implementation-preparation-runtime.toml",
           "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F09-approved-preparation-launch.json",
-          "focus": "Approved D1-D6/A01-A12 original criterion mapping and bounded implementation children only; no product/DB modifications; original F09/C2.2 OPEN"
+          "focus": "Approved D1-D6/A01-A12 original criterion mapping and bounded implementation children only; no product/DB modifications; original F09/C2.2 OPEN",
+          "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F09--approved-source-implementation-preparation.json",
+          "head_sha": "0e33db4193e79f26e2a8b751157ea78ebcb33663",
+          "original_acceptance": "OPEN; preparation-only V2 PASS"
+        },
+        {
+          "parent": "F09",
+          "id": "F09/source-v2-contract-validation",
+          "focus": "Teach existing contract check/compat to validate additive v2 catalogs, paths, examples, N/N+1 and union service declarations; add isolated v2 positive/negative fixtures. Keep existing v1 behavior/default catalog and frozen envelopes unchanged. No source schemas, runtime handlers, DB or capture activation in this first child.",
+          "depends_on": [],
+          "owners": [
+            "technical contract tooling"
+          ],
+          "write_scope_for_future_input": [
+            "tools/bin/contracts",
+            "tools/tests/contracts-negatives.sh"
+          ],
+          "original_criteria": [
+            "C2.2#1",
+            "C2.2#2"
+          ],
+          "approved_decisions": [
+            "D2"
+          ],
+          "approved_scenarios": [
+            "A08",
+            "A11"
+          ],
+          "fixtures_and_registration": "Use disposable copies in existing contracts-negatives.sh: valid v1+v2, invalid v2 schema/example/path, duplicate ID/path, consumes/provides drift, removed/changed frozen v1, unknown version. No real owner/SQL fixtures required. Existing ContractCatalog already accepts explicit version=v2; current check/compat hardcode v1 and must not ignore new schemas. No consumer registration or availability claim yet.",
+          "required_commands": [
+            "php -l tools/bin/contracts",
+            "bash -n tools/tests/contracts-negatives.sh",
+            "php tools/bin/contracts check",
+            "bash tools/tests/contracts-negatives.sh",
+            "php tools/bin/workspace check",
+            "php tools/bin/workspace manifest --check",
+            "git diff --check"
+          ],
+          "status": "pending",
+          "proposal_source": "storage/hybrid/f09-approved-implementation-preparation/assessment.json"
+        },
+        {
+          "parent": "F09",
+          "id": "F09/source-wire-contracts",
+          "focus": "Add exactly six producer-owned v2 operation schemas/catalog plus source event v1, canonical cursor/digest/cut/receipt/coverage/tombstone shapes, page limits and examples from approved §5. Preserve old v1 bytes and semantics. Declarations are not runtime delivery.",
+          "depends_on": [
+            "F09/source-v2-contract-validation"
+          ],
+          "owners": [
+            "School producer contract; Government consumer metadata"
+          ],
+          "write_scope_for_future_input": [
+            "contracts/school/http/v2/",
+            "contracts/school/events/analytics.government_source.advanced/v1.schema.json",
+            "apps/school/service.json",
+            "apps/government/service.json",
+            "architecture/manifests/",
+            "architecture/ledger/",
+            "apps/school/bootstrap/catalog/",
+            "apps/government/bootstrap/catalog/"
+          ],
+          "original_criteria": [
+            "C2.2#1",
+            "C2.2#2",
+            "C2.2#3",
+            "C2.2#4"
+          ],
+          "approved_decisions": [
+            "D2",
+            "D3"
+          ],
+          "approved_scenarios": [
+            "A07",
+            "A08",
+            "A11"
+          ],
+          "fixtures_and_registration": "School provides new operation/event IDs; Government consumes six HTTP IDs. Keep source capability unavailable until implementation. Do not turn on Government event subscription or publisher recipients before durable handler/transport compatibility. Source-version government_reporting_source/1 and HTTP catalog v2 are distinct. New tests/examples must cover nullable fields and forbidden cursor/session/school; no PHP DTO shared across services.",
+          "required_commands": [
+            "php tools/bin/contracts check",
+            "bash tools/tests/contracts-negatives.sh",
+            "php tools/bin/workspace check",
+            "php tools/bin/workspace manifest --check",
+            "php tools/bin/test ledger",
+            "git diff --check"
+          ],
+          "status": "pending",
+          "proposal_source": "storage/hybrid/f09-approved-implementation-preparation/assessment.json"
+        },
+        {
+          "parent": "F09",
+          "id": "F09/school-capture-core",
+          "focus": "SchoolOrg owns reporting capture epoch/counter/local port, registry versions/tombstones and academic structure capture registrations. Transactional cursor acquired before owning rows; same transaction cursor+ordinal, rollback atomic. Epoch activation gated on ALL required registrations; nonempty imported state starts unknown_before, never fabricated empty witness.",
+          "depends_on": [
+            "F09/source-wire-contracts"
+          ],
+          "owners": [
+            "SchoolOrg"
+          ],
+          "write_scope_for_future_input": [
+            "modules/school/SchoolOrg/",
+            "architecture/manifests/data-ownership.json",
+            "architecture/manifests/modules.json",
+            "apps/school/bootstrap/catalog/",
+            "architecture/ledger/test-migration.json"
+          ],
+          "original_criteria": [
+            "C2.2#1",
+            "C2.2#2",
+            "C2.2#3"
+          ],
+          "approved_decisions": [
+            "D1",
+            "D3"
+          ],
+          "approved_scenarios": [
+            "A01",
+            "A02",
+            "A03",
+            "A04",
+            "A05"
+          ],
+          "fixtures_and_registration": "New proposed SchoolReportingCaptureCoreTest under SchoolOrg/tests/Feature/Reporting; fresh disposable owner database, actual school_runtime connections, empty/nonempty activation, before-statement lock ordering, School/AcademicYear/SchoolClass INSERT/UPDATE/DELETE/bulk/cascade, runtime capture-disable/TRUNCATE denial, unused rollback and used custody. Counter/history are School-local, no foreign SQL. Full source still unavailable until remaining registrations/closure exist.",
+          "required_commands": [
+            "php tools/bin/test school SchoolReportingCaptureCoreTest",
+            "php tools/bin/workspace check",
+            "php tools/bin/workspace manifest --check",
+            "php tools/bin/test ledger",
+            "git diff --check"
+          ],
+          "status": "pending",
+          "proposal_source": "storage/hybrid/f09-approved-implementation-preparation/assessment.json"
+        },
+        {
+          "parent": "F09",
+          "id": "F09/contingent-capture",
+          "focus": "Capture SchoolEnrollment, StudentEnrollment, SchoolStaff, EducationDocument minimal versions, effective intervals and tombstones on every SQL path; register required datasets through SchoolOrg port; corrections revoke owning witness atomically. No raw person IDs outside School.",
+          "depends_on": [
+            "F09/school-capture-core"
+          ],
+          "owners": [
+            "Contingent"
+          ],
+          "write_scope_for_future_input": [
+            "modules/school/Contingent/",
+            "architecture/manifests/data-ownership.json",
+            "architecture/manifests/modules.json",
+            "apps/school/bootstrap/catalog/",
+            "architecture/ledger/test-migration.json"
+          ],
+          "original_criteria": [
+            "C2.2#1",
+            "C2.2#2",
+            "C2.2#3"
+          ],
+          "approved_decisions": [
+            "D1",
+            "D3"
+          ],
+          "approved_scenarios": [
+            "A01",
+            "A02",
+            "A05",
+            "A11"
+          ],
+          "fixtures_and_registration": "New proposed ContingentReportingCaptureTest: two independent real school_runtime connections and actual SchoolOrg cursor. T1 enrollment lock/rollback vs T2 staff; source versions/outbox/marker rollback together. Enrollment date/base/class, undated employment, category correction, document honors, bulk and cascade. Use existing same-service Contracts rather than cross-module ORM capture ownership.",
+          "required_commands": [
+            "php tools/bin/test school ContingentReportingCaptureTest",
+            "php tools/bin/test school GovernmentHistoricalFactsTest",
+            "git diff --check"
+          ],
+          "status": "pending",
+          "proposal_source": "storage/hybrid/f09-approved-implementation-preparation/assessment.json"
+        },
+        {
+          "parent": "F09",
+          "id": "F09/journal-capture",
+          "focus": "Capture attendance, marks, GiaAdmission/GiaResult edits/deletes and closure invalidation; register journal_daily/attestation datasets. Keep existing attendance date/mark created_at/GIA formulas and null semantics.",
+          "depends_on": [
+            "F09/school-capture-core"
+          ],
+          "owners": [
+            "Journal"
+          ],
+          "write_scope_for_future_input": [
+            "modules/school/Journal/",
+            "architecture/manifests/data-ownership.json",
+            "architecture/manifests/modules.json",
+            "apps/school/bootstrap/catalog/",
+            "architecture/ledger/test-migration.json"
+          ],
+          "original_criteria": [
+            "C2.2#1",
+            "C2.2#2",
+            "C2.2#3"
+          ],
+          "approved_decisions": [
+            "D1",
+            "D3"
+          ],
+          "approved_scenarios": [
+            "A01",
+            "A02",
+            "A05",
+            "A11"
+          ],
+          "fixtures_and_registration": "New proposed JournalReportingCaptureTest with actual SchoolOrg counter and runtime role, two connections, mark correction/deletion, GIA changes/cascade/bulk/rollback. No capture based solely on Analytics projection updated_at.",
+          "required_commands": [
+            "php tools/bin/test school JournalReportingCaptureTest",
+            "php tools/bin/test school AttestationCountsWireTest",
+            "git diff --check"
+          ],
+          "status": "pending",
+          "proposal_source": "storage/hybrid/f09-approved-implementation-preparation/assessment.json"
+        },
+        {
+          "parent": "F09",
+          "id": "F09/school-coverage-witnesses",
+          "focus": "Implement approved closeReportingPeriod port in each data owner, scoped authorization/audit, baseline/registration/known interval/closure checks, immutable witnesses and correction revoke. Complete is intersection of all form datasets; missing closure stays partial. Activate empty-registry epoch only when ALL required capture registrations installed before business writes.",
+          "depends_on": [
+            "F09/contingent-capture",
+            "F09/journal-capture",
+            "F09/source-wakeup-transport"
+          ],
+          "owners": [
+            "SchoolOrg",
+            "Contingent",
+            "Journal",
+            "Analytics coverage composition"
+          ],
+          "write_scope_for_future_input": [
+            "modules/school/SchoolOrg/",
+            "modules/school/Contingent/",
+            "modules/school/Journal/",
+            "modules/school/Analytics/",
+            "architecture/manifests/",
+            "apps/school/bootstrap/catalog/",
+            "architecture/ledger/test-migration.json"
+          ],
+          "original_criteria": [
+            "C2.2#1",
+            "C2.2#3"
+          ],
+          "approved_decisions": [
+            "D1",
+            "D3"
+          ],
+          "approved_scenarios": [
+            "A01",
+            "A02",
+            "A03",
+            "A05",
+            "A11"
+          ],
+          "fixtures_and_registration": "New proposed ReportingCoverageWitnessTest. Authenticated current school staff using existing authority/permissions; Journal responsible-person day confirmation (scheduler cannot assert closure), registry full scan, annual entire year including GIA/staff/documents/calendar, wrong expected_cursor, revoked witness and unknown bounds. Fresh-install capture-first and crash-before-activation refusal; imported historical rows remain unknown. No Q01/Q10/Q16 policy/grant implementation.",
+          "required_commands": [
+            "php tools/bin/test school ReportingCoverageWitnessTest",
+            "php tools/bin/test school GovernmentHistoricalFactsTest",
+            "git diff --check"
+          ],
+          "status": "pending",
+          "proposal_source": "storage/hybrid/f09-approved-implementation-preparation/assessment.json"
+        },
+        {
+          "parent": "F09",
+          "id": "F09/source-initial-cut-worker",
+          "focus": "Analytics persists idempotent source session/H0/history pin, bounded roster/coverage/aggregate pages/work checkpoints, counts and canonical roots. Separate source materializer process with lease/fence on output/error/checkpoint/finalize. Aggregates read pinned owner versions via local Contracts, never live rows; annual bundle includes GIA.",
+          "depends_on": [
+            "F09/school-coverage-witnesses"
+          ],
+          "owners": [
+            "Analytics; SchoolOrg/Contingent/Journal local read ports"
+          ],
+          "write_scope_for_future_input": [
+            "modules/school/Analytics/",
+            "modules/school/SchoolOrg/src/Contracts/",
+            "modules/school/Contingent/src/Contracts/",
+            "modules/school/Journal/src/Contracts/",
+            "apps/school/service.json",
+            "compose.yaml",
+            "architecture/manifests/",
+            "apps/school/bootstrap/catalog/",
+            "architecture/ledger/test-migration.json",
+            "modules/school/SchoolOrg/src/Infrastructure/Reporting/",
+            "modules/school/Contingent/src/Infrastructure/Reporting/",
+            "modules/school/Journal/src/Infrastructure/Reporting/"
+          ],
+          "original_criteria": [
+            "C2.2#1",
+            "C2.2#2",
+            "C2.2#3",
+            "C2.2#4"
+          ],
+          "approved_decisions": [
+            "D1",
+            "D3",
+            "D4"
+          ],
+          "approved_scenarios": [
+            "A01",
+            "A03",
+            "A06",
+            "A07",
+            "A11"
+          ],
+          "fixtures_and_registration": "New proposed ReportingSourceInitialCutTest and ReportingSourceWorkerProcessTest. Real source data/counter/witnesses, explicit known-empty proof and terminal page, archived A/in-window B/future C, unknown Government D handled downstream. Same key/different payload conflict; page byte/hash invariance, one school/day or bounded page step, page <=128 rows/512KiB, oversized explicit unavailable. Actual SIGKILL before/after committed page and last checkpoint; natural lease expiry, pin survives. Implement ports with their owning data modules if code is needed, never move business rules into Contracts/shared packages. Keep source event publication disabled until real consumer registration/transport is complete; capture versions/markers/outbox are still atomic, no false availability.",
+          "required_commands": [
+            "php tools/bin/test school ReportingSourceInitialCutTest",
+            "php tools/bin/test school ReportingSourceWorkerProcessTest",
+            "php tools/bin/test school GovernmentHistoricalFactsTest",
+            "git diff --check"
+          ],
+          "status": "pending",
+          "proposal_source": "storage/hybrid/f09-approved-implementation-preparation/assessment.json"
+        },
+        {
+          "parent": "F09",
+          "id": "F09/source-seal-reconcile",
+          "focus": "Persist exactly one H1/final cut; bounded complete capture-marker scan (H0,H1], final roster/replacements/tombstones, scan_through=H1; canonical final roots and immutable reconcile receipt/current revocation lookup. Idempotent release preserves pins until confirmed; never prune pinned proof automatically.",
+          "depends_on": [
+            "F09/source-initial-cut-worker"
+          ],
+          "owners": [
+            "Analytics; source dataset owners"
+          ],
+          "write_scope_for_future_input": [
+            "modules/school/Analytics/",
+            "modules/school/SchoolOrg/",
+            "modules/school/Contingent/",
+            "modules/school/Journal/",
+            "architecture/manifests/",
+            "apps/school/bootstrap/catalog/",
+            "architecture/ledger/test-migration.json"
+          ],
+          "original_criteria": [
+            "C2.2#1",
+            "C2.2#2",
+            "C2.2#3",
+            "C2.2#4"
+          ],
+          "approved_decisions": [
+            "D1",
+            "D3",
+            "D4",
+            "D6"
+          ],
+          "approved_scenarios": [
+            "A03",
+            "A04",
+            "A05",
+            "A07",
+            "A08",
+            "A12"
+          ],
+          "fixtures_and_registration": "New proposed ReportingSourceSealReconcileTest. B smaller ID after base checkpoint before H1 included; C after H1 excluded/next work. Late effective-date facts, unrelated markers, gaps, coverage revoke, lost pin, H0=H1 attested empty scan, different page-size same root, incorrect counts/digest denied. Timeout/retry/status same H1, kill final materialization, release lost retains pin. Current status retained after release; no new retention SLA or pre-go-live claims.",
+          "required_commands": [
+            "php tools/bin/test school ReportingSourceSealReconcileTest",
+            "php tools/bin/test school ReportingSourceWorkerProcessTest",
+            "git diff --check"
+          ],
+          "status": "pending",
+          "proposal_source": "storage/hybrid/f09-approved-implementation-preparation/assessment.json"
+        },
+        {
+          "parent": "F09",
+          "id": "F09/source-wire-runtime",
+          "focus": "Serve six approved v2 operations with authenticated Government reporting purpose/session ownership, separate global metadata control scope and school-scoped aggregate pages; wire own Government adapter/DTO with explicit v2 catalog; poll pending/status. No change to SchoolWireScope.assertSchool or v1 operations.",
+          "depends_on": [
+            "F09/source-seal-reconcile"
+          ],
+          "owners": [
+            "Analytics handlers; SchoolOrg routing composition; Government consumer"
+          ],
+          "write_scope_for_future_input": [
+            "modules/school/Analytics/",
+            "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
+            "modules/school/SchoolOrg/routes.php",
+            "modules/school/SchoolOrg/config/wire.php",
+            "modules/government/Government/src/Application/Ports/School/",
+            "modules/government/Government/src/Infrastructure/Clients/School/",
+            "modules/government/Government/src/GovernmentServiceProvider.php",
+            "modules/government/Government/tests/Feature/Boundary/",
+            "modules/government/Government/tests/owner-boundaries.json",
+            "modules/school/Analytics/tests/",
+            "apps/school/",
+            "apps/government/",
+            "architecture/manifests/",
+            "architecture/ledger/test-migration.json"
+          ],
+          "original_criteria": [
+            "C2.2#1",
+            "C2.2#2",
+            "C2.2#3",
+            "C2.2#4"
+          ],
+          "approved_decisions": [
+            "D2",
+            "D3",
+            "D4"
+          ],
+          "approved_scenarios": [
+            "A07",
+            "A08",
+            "A11",
+            "A12"
+          ],
+          "fixtures_and_registration": "New proposed ReportingSourceWireTest and GovernmentReportingSourceOwnerTest. Register owners identity/school/government and runtime_apps school for real HTTP; seed/commit each owner through its own connection/process. Transport caller != JSON caller; forged platform service, wrong purpose/session/school/cut/cursor, version/hash/timeout negatives and reused connection tenant cleanup. Enable source capability only after actual handlers/producer process available. Preserve Q05 report request/admission paths frozen in separate execution tree; no unapproved user grant.",
+          "required_commands": [
+            "php tools/bin/test school ReportingSourceWireTest",
+            "php tools/bin/test school 'GovernmentSchoolFactsWireTest|GovernmentHistoricalFactsTest|AttestationCountsWireTest'",
+            "php tools/bin/test government GovernmentReportingSourceOwnerTest",
+            "php tools/bin/contracts check",
+            "git diff --check"
+          ],
+          "status": "pending",
+          "proposal_source": "storage/hybrid/f09-approved-implementation-preparation/assessment.json"
+        },
+        {
+          "parent": "F09",
+          "id": "F09/source-wakeup-transport",
+          "focus": "Make the NEW approved source wake-up stream faithfully transport uint64 commit cursors and sparse per-school cursor revisions through existing fenced transport. Preserve strict adjacent revision semantics and envelopes for existing streams; do not map missing delivery to a complete capture scan. This is a prerequisite before source event activation.",
+          "depends_on": [
+            "F09/source-wire-contracts"
+          ],
+          "owners": [
+            "technical outbox/integration chassis; School producer/Government boundary tests"
+          ],
+          "write_scope_for_future_input": [
+            "packages/outbox/",
+            "tools/bin/db",
+            "tools/tests/",
+            "modules/school/Analytics/tests/",
+            "modules/government/Government/tests/Feature/Boundary/",
+            "modules/government/Government/tests/owner-boundaries.json",
+            "architecture/manifests/",
+            "architecture/ledger/test-migration.json"
+          ],
+          "original_criteria": [
+            "C2.2#2",
+            "C2.2#4"
+          ],
+          "approved_decisions": [
+            "D2",
+            "D4"
+          ],
+          "approved_scenarios": [
+            "A02",
+            "A08",
+            "A11"
+          ],
+          "fixtures_and_registration": "New proposed GovernmentSourceWakeupTransportTest with actual school_runtime/government_runtime and integration SQL. Observe existing FencedConsumer int casts/+1 and integration bigint/ackdelivery adjacency; new source path must round-trip 0, 2^63 and 2^64-1 exactly, duplicate/reorder/sparse-school markers, quarantine/replay unknown version, stale delivery fence and unauthorized consumer/publisher negatives. Do not silently change accepted event revision=commit_cursor to null, truncate uint64 or relax other consumers. If faithful additive adaptation cannot preserve frozen interfaces, stop with exact conflict for coordinator; not a fake GREEN.",
+          "required_commands": [
+            "php tools/bin/test government GovernmentSourceWakeupTransportTest",
+            "php tools/bin/contracts check",
+            "git diff --check"
+          ],
+          "status": "pending",
+          "proposal_source": "storage/hybrid/f09-approved-implementation-preparation/assessment.json"
+        },
+        {
+          "parent": "F09",
+          "id": "F09/government-authority-cursor",
+          "focus": "Government-owned authority epoch/counter/history snapshots J0/J1, all jurisdiction transfer/correction/tombstone/audit/outbox in one LOCAL transaction; bounded complete membership/exclusions and change scan. No shared transaction or clock snapshot with School.",
+          "depends_on": [
+            "F09/source-wire-contracts"
+          ],
+          "owners": [
+            "Government Ministry authority"
+          ],
+          "write_scope_for_future_input": [
+            "modules/government/Government/src/Domain/Ministry/",
+            "modules/government/Government/src/Domain/Models/",
+            "modules/government/Government/database/",
+            "modules/government/Government/tests/Feature/",
+            "architecture/manifests/",
+            "apps/government/bootstrap/catalog/",
+            "architecture/ledger/test-migration.json"
+          ],
+          "original_criteria": [
+            "C2.2#1",
+            "C2.2#2",
+            "C2.2#4"
+          ],
+          "approved_decisions": [
+            "D4"
+          ],
+          "approved_scenarios": [
+            "A03",
+            "A04",
+            "A11"
+          ],
+          "fixtures_and_registration": "New proposed ReportingAuthorityCursorTest: actual government_runtime connections, rollback, concurrent transfer/correction, dated multi-ministry window, unknown School ID roster_mismatch, local current authority changes after J1 forbid finalize. Existing ChangeSchoolJurisdiction local atomic event remains; School ministry copy/Platform directory never authority. Preserve existing user authorization/grants.",
+          "required_commands": [
+            "php tools/bin/test government ReportingAuthorityCursorTest",
+            "php tools/bin/test government Inv83JurisdictionHistoryTest",
+            "git diff --check"
+          ],
+          "status": "pending",
+          "proposal_source": "storage/hybrid/f09-approved-implementation-preparation/assessment.json"
+        },
+        {
+          "parent": "F09",
+          "id": "F09/government-daily-source-generation",
+          "focus": "Extend accepted daily generation with persisted source session/phases, bounded membership/work items and H0/J0 base, H1/J1 catch-up/reconcile receipts/output digests. Under live fence verify complete work/coverage and current J1 plus base-head CAS; reuse existing daily pointer/replace lineage. Disappeared rows inside replaced scope cannot inherit; published metadata/rows immutable.",
+          "depends_on": [
+            "F09/source-wire-runtime",
+            "F09/government-authority-cursor"
+          ],
+          "owners": [
+            "Government Showcase/Reporting"
+          ],
+          "write_scope_for_future_input": [
+            "modules/government/Government/src/Domain/Showcase/",
+            "modules/government/Government/src/Domain/Reporting/",
+            "modules/government/Government/src/Domain/Models/",
+            "modules/government/Government/database/",
+            "modules/government/Government/tests/Feature/Reporting/",
+            "modules/government/Government/tests/owner-boundaries.json",
+            "architecture/manifests/",
+            "apps/government/bootstrap/catalog/",
+            "architecture/ledger/test-migration.json"
+          ],
+          "original_criteria": [
+            "C2.2#1",
+            "C2.2#2",
+            "C2.2#3",
+            "C2.2#4"
+          ],
+          "approved_decisions": [
+            "D3",
+            "D4"
+          ],
+          "approved_scenarios": [
+            "A03",
+            "A04",
+            "A05",
+            "A06",
+            "A08",
+            "A09",
+            "A11"
+          ],
+          "fixtures_and_registration": "New proposed DailySourceGenerationOwnerTest with real source sessions/counter/closure and independently committed Government authority. Two actual government:daily-stats:work --once processes, SIGKILL pre/post chunk and last checkpoint, natural expiry, stale rows/error/receipt/finalize. H1 roster adds smaller ID; late correction/tombstones/revoke. Competing finalize same base, parallel pinned readers old/new whole results, school-window replacement across ministries/outside lineage. Keep legacy incomplete custody explicit. Aggregate same cursor/hash duplicate is no-op; lower cursor ignored; same cursor/different hash quarantined; epochs never compared as one numeric sequence.",
+          "required_commands": [
+            "php tools/bin/test government DailySourceGenerationOwnerTest",
+            "php tools/bin/test government 'DailyGenerationTest|DailyDurableWorkerTest|DirectorySnapshotOwnerTest'",
+            "git diff --check"
+          ],
+          "status": "pending",
+          "proposal_source": "storage/hybrid/f09-approved-implementation-preparation/assessment.json"
+        },
+        {
+          "parent": "F09",
+          "id": "F09/government-source-invalidation",
+          "focus": "Wire new School advanced event to Government fenced inbox+durable dirty-school intent only, bounded saved list of ALL published school windows plus current closed window; separately persist periodic source scan cursor atomically with dirty intents. Polling recovers lost wake-ups. Annual correction invalidates basis/exports and reports official_basis_conflict, no automatic amendment.",
+          "depends_on": [
+            "F09/source-wakeup-transport",
+            "F09/government-daily-source-generation"
+          ],
+          "owners": [
+            "Analytics producer registration; Government consumer/dispatcher"
+          ],
+          "write_scope_for_future_input": [
+            "modules/school/Analytics/resources/events-registry.json",
+            "modules/school/Analytics/src/",
+            "modules/government/Government/resources/events-registry.json",
+            "modules/government/Government/src/",
+            "modules/government/Government/database/",
+            "modules/government/Government/tests/",
+            "apps/school/service.json",
+            "apps/government/service.json",
+            "architecture/manifests/",
+            "architecture/ledger/",
+            "apps/school/bootstrap/catalog/",
+            "apps/government/bootstrap/catalog/"
+          ],
+          "original_criteria": [
+            "C2.2#2",
+            "C2.2#3",
+            "C2.2#4"
+          ],
+          "approved_decisions": [
+            "D2",
+            "D4",
+            "D6"
+          ],
+          "approved_scenarios": [
+            "A04",
+            "A05",
+            "A08",
+            "A12"
+          ],
+          "fixtures_and_registration": "New proposed GovernmentSourceInvalidationTest. Register producer event class+payload and gov source consumer key/handler in authoritative resources/events-registry.json, producer recipient before FIRST appendevt pins it, School provides/Government consumes.events, Government runtime regconsumer with gov prefix alias. No module imports foreign class. Duplicate/reorder/missing event, source polling beyond delivered max, backdated old published window, source changes >H1 new intent; no HTTP/report under delivery lock. Unknown version quarantines retained payload; replay real. Existing pinned recipient sets cannot silently gain a subscriber.",
+          "required_commands": [
+            "php tools/bin/test government GovernmentSourceInvalidationTest",
+            "php tools/bin/contracts check",
+            "php tools/bin/test ledger",
+            "git diff --check"
+          ],
+          "status": "pending",
+          "proposal_source": "storage/hybrid/f09-approved-implementation-preparation/assessment.json"
+        },
+        {
+          "parent": "F09",
+          "id": "F09/government-annual-source-publication",
+          "focus": "Integrate annual source H/J phases and complete staged bundle incl GIA; reconcile BEFORE official inserts, bounded fenced idempotent official members, additive annual manifest/head CAS after all schools. Existing first school/date values/submission time stay immutable; identical fully proved row may reuse, conflicting/incomplete row blocks with custody. Daily namespace independent.",
+          "depends_on": [
+            "F09/government-daily-source-generation",
+            "F09/government-source-invalidation"
+          ],
+          "owners": [
+            "Government Reporting"
+          ],
+          "write_scope_for_future_input": [
+            "modules/government/Government/src/Domain/Reporting/",
+            "modules/government/Government/src/Domain/Models/",
+            "modules/government/Government/database/",
+            "modules/government/Government/tests/Feature/Reporting/",
+            "modules/government/Government/tests/owner-boundaries.json",
+            "architecture/manifests/",
+            "apps/government/bootstrap/catalog/",
+            "architecture/ledger/test-migration.json"
+          ],
+          "original_criteria": [
+            "C2.2#1",
+            "C2.2#2",
+            "C2.2#3",
+            "C2.2#4"
+          ],
+          "approved_decisions": [
+            "D3",
+            "D4",
+            "D5"
+          ],
+          "approved_scenarios": [
+            "A01",
+            "A04",
+            "A05",
+            "A06",
+            "A09",
+            "A10",
+            "A11"
+          ],
+          "fixtures_and_registration": "New proposed AnnualSourcePublicationOwnerTest. Actual source annual entire year+GIA witnesses, independent Government authority; actual annual worker process kills pre/post school and after first official insert/last checkpoint, natural expiry and stale fence. Identical concurrent official row vs conflicting/partial row; J changes after some inserts preserve custody/head. Annual reader pins ONE manifest, never partial set of individual official rows. No new annual filing calendar, public admission API or amendment semantics/Q05 edits.",
+          "required_commands": [
+            "php tools/bin/test government AnnualSourcePublicationOwnerTest",
+            "php tools/bin/test government 'AnnualDurableWorkerTest|ContingentProvenanceTest'",
+            "git diff --check"
+          ],
+          "status": "pending",
+          "proposal_source": "storage/hybrid/f09-approved-implementation-preparation/assessment.json"
+        },
+        {
+          "parent": "F09",
+          "id": "F09/export-receipt-preflight",
+          "focus": "Add bounded current source receipt status preflight at export creation/issuance and stricter current suppression check; revoked/unknown/unavailable denies without promoting partial history. Keep Files byte delivery and CURRENT Government authority at download; local projection boot/read requires no School HTTP and displays pinned as-of/known invalidation.",
+          "depends_on": [
+            "F09/government-annual-source-publication"
+          ],
+          "owners": [
+            "Government export boundary; School source status; existing Files integration"
+          ],
+          "write_scope_for_future_input": [
+            "modules/government/Government/src/Domain/Reporting/",
+            "modules/government/Government/src/Infrastructure/Files/",
+            "modules/government/Government/src/Presentation/Internal/VisibilityWireHandlers.php",
+            "modules/government/Government/tests/Feature/Reporting/",
+            "modules/government/Government/tests/Feature/Ministry/",
+            "modules/government/Government/tests/owner-boundaries.json",
+            "architecture/ledger/test-migration.json"
+          ],
+          "original_criteria": [
+            "C2.2#1",
+            "C2.2#3",
+            "C2.2#5"
+          ],
+          "approved_decisions": [
+            "D3",
+            "D6"
+          ],
+          "approved_scenarios": [
+            "A01",
+            "A05",
+            "A11",
+            "A12"
+          ],
+          "fixtures_and_registration": "New proposed GovernmentReceiptExportPreflightTest with real source receipt and Files/Identity owner runtime fixtures (Government owns auth, Files bytes). Transfer/withdraw grant between build/download, source revoke before status check, unreachable School, stricter suppression and missing proof. No distributed atomic byte release claim; revoke after check cannot retract transferred bytes. Frozen Q05 request/polling/principal implementation excluded; coordinator must reconcile exact overlapping paths at that implementation boundary.",
+          "required_commands": [
+            "php tools/bin/test government GovernmentReceiptExportPreflightTest",
+            "php tools/bin/test government 'ContingentExportFilesTest|ContingentExportRuntimeTest|GovernmentRunsAloneTest'",
+            "git diff --check"
+          ],
+          "status": "pending",
+          "proposal_source": "storage/hybrid/f09-approved-implementation-preparation/assessment.json"
+        },
+        {
+          "parent": "F09",
+          "id": "F09/real-owner-acceptance-recovery",
+          "focus": "Execute approved A01-A12 against implemented real owners/connections/processes, complete pipeline/local boot, additive migration/rollback/backup restore checks; retain all commands/exits/content hashes and partial/NOT RUN statuses. This closes no criterion on fixtures or unavailable products. Parent closure remains coordinator responsibility.",
+          "depends_on": [
+            "F09/export-receipt-preflight"
+          ],
+          "owners": [
+            "School source owners; Government; existing Identity/Files authority fixtures"
+          ],
+          "write_scope_for_future_input": [
+            "modules/school/Analytics/tests/",
+            "modules/school/SchoolOrg/tests/",
+            "modules/school/Contingent/tests/",
+            "modules/school/Journal/tests/",
+            "modules/government/Government/tests/",
+            "tools/tests/",
+            "architecture/ledger/test-migration.json"
+          ],
+          "original_criteria": [
+            "C2.2#1",
+            "C2.2#2",
+            "C2.2#3",
+            "C2.2#4",
+            "C2.2#5"
+          ],
+          "approved_decisions": [
+            "D1",
+            "D2",
+            "D3",
+            "D4",
+            "D5",
+            "D6"
+          ],
+          "approved_scenarios": [
+            "A01",
+            "A02",
+            "A03",
+            "A04",
+            "A05",
+            "A06",
+            "A07",
+            "A08",
+            "A09",
+            "A10",
+            "A11",
+            "A12"
+          ],
+          "fixtures_and_registration": "New proposed ReportingSourceRecoveryOwnerTest and GovernmentSourceRecoveryOwnerTest plus prior named owner classes. Consistent restore validates BOTH independent epochs/cursors/outbox/inbox/pins/heads before resume; lost proof blocks and previous custody remains. Roll back only unused additive schema; retain used pending jobs/keys/authority/official rows/pins/decoder/old complete head. No invented load SLA, retention/erasure deadline or annual filing calendar. No new external Billium/SocKit products, no original plan A01/A02 harness cleanup.",
+          "required_commands": [
+            "php tools/bin/test school ReportingSourceRecoveryOwnerTest",
+            "php tools/bin/test government GovernmentSourceRecoveryOwnerTest",
+            "php tools/bin/test school",
+            "php tools/bin/test government",
+            "git diff --check"
+          ],
+          "status": "pending",
+          "proposal_source": "storage/hybrid/f09-approved-implementation-preparation/assessment.json"
         }
       ],
       "execution_directory": "/tmp/edufy-orch-execution",
@@ -378,7 +1138,9 @@
           "D6"
         ],
         "acceptance": "A01-A12 remain to implement and prove; no invented pre-go-live history"
-      }
+      },
+      "next_part": "source-v2-contract-validation",
+      "implementation_preparation": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F09--approved-source-implementation-preparation.json"
     },
     "F10": {
       "status": "done",
@@ -2355,7 +3117,7 @@
       "id": "F09/approved-source-implementation-preparation",
       "parent": "F09",
       "kind": "read_only_implementation_preparation",
-      "status": "in_progress",
+      "status": "done",
       "run_id": "cnd-20261017T161625Z-e423cb",
       "base_sha": "0e33db41",
       "route": "codex/gpt-6.1-sol/xhigh",
@@ -2363,7 +3125,8 @@
       "execution_directory": "/tmp/edufy-orch-optimization",
       "config": "/tmp/edufy-orch-optimization/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F09--approved-source-implementation-preparation-runtime.toml",
       "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F09-approved-preparation-launch.json",
-      "focus": "Approved D1-D6/A01-A12 original criterion mapping and bounded implementation children only; no product/DB modifications; original F09/C2.2 OPEN"
+      "focus": "Approved D1-D6/A01-A12 original criterion mapping and bounded implementation children only; no product/DB modifications; original F09/C2.2 OPEN",
+      "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F09--approved-source-implementation-preparation.json"
     }
   ],
   "owner_decisions": [

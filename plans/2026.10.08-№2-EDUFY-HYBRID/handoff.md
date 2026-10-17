@@ -1,3 +1,20 @@
+# F09 preparation done; exact-tested mirror SHA verified
+
+Native cnd-20261017T161625Z-e423cb done/V1/V2PASS preparation-only.91sourcehashes
+и2artifacthashes verified, tracked treeclean.16 bounded implementationchildren
+скопированы в STATE без переформулировки критериев; первый source-v2-contract-validation.
+Original F09/C2.2/A01–A12 runtime OPEN. Предложенный Compose project edufy-f09-source-v2
+не принят: следующему worker использовать edufy-pint/edufy-pint_tools и UID/GID.
+CI push retry57526 exit0; remote SHA95e8fa01dd48cb03777164f71a592e59e709588f
+подтверждён в codle/edufy branch edufy-hybrid-ci-95e8fa01.x. Workflow/run list пока
+пуст, CI NOTRUN, не GREEN. Исторический53.94MB artifact вызвал только serverwarning,
+push принят; историю не переписывать. Q05 native cnd-20261017T161419Z-8c5013
+продолжается на frozen ddc03c44. Следующий independent preparation — scope Q10
+usage/metering по новому owner override, без выдуманного школьного wallet/тарифа.
+Q01 nativeA selected, Q16D4–D6 approved; внедрение всех решений только native.
+
+---
+
 # Owner authority decisions reconciled; native Q05 and F09 preparation running
 
 Q01: владелец делегировал выбор, принята уже готовая native рекомендация D1/A:
