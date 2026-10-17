@@ -1,3 +1,15 @@
+# Approved F08c2 interactive admission native implementation running
+
+cnd-20261017T180804Z-813554 / adhoc@c64a02903554 / 539ac1e3a27cdbe5fec47e2d5a5d02d990a676e9, Sol/xhigh, W.
+Exact native first handoff plus enumerated optional generated outputs in factory input.
+Q01 accepted and native suitability passed. Non-effect admission child only;
+prepare/status/FSM/K2 and original parent OPEN. Canonical run/config/argv in STATE.
+No source/config/HEAD changes in W while live. Reuse edufy-pint_tools with UID/GID,
+serial DB/suites, affected fixture grouping requires full owners, no extra Rxx
+review/ALL15 per child. No new push; CI95e8 remains RED, foreign root changes intact.
+
+---
+
 # Q01 native assurance PASS; approved interactive admission next
 
 Native cnd-20261017T175420Z-6e575d done: accepted relay best-supported in authorized
