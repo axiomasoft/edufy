@@ -657,7 +657,7 @@
     ],
     "execution_started": true,
     "execution_worktree": "/tmp/edufy-orch-execution",
-    "current_run": null,
+    "current_run": "cnd-20261017T031806Z-9a23ff",
     "last_result": "orch/results/G02-gate.json",
     "last_push": {
       "remote": "mirror",
@@ -667,5 +667,10 @@
       "external_ci": "not_verified"
     }
   },
-  "current_run": null
+  "current_run": {
+    "item": "F07",
+    "child": "exposure-owner-prerequisites",
+    "run_id": "cnd-20261017T031806Z-9a23ff",
+    "execution_directory": "/tmp/edufy-orch-execution"
+  }
 }

@@ -513,17 +513,20 @@
       "phase": "available_code_review_complete_original_acceptance_open"
     },
     "F07": {
-      "status": "pending",
-      "run_id": null,
+      "status": "in_progress",
+      "run_id": "cnd-20261017T031806Z-9a23ff",
       "head_sha": null,
       "report": null,
       "children": [
         {
           "id": "F07/exposure-owner-prerequisites",
-          "status": "pending",
-          "focus": "Read-only actualexposure/publisher/verdict-revision bindings inventory; identify ready code scopes and internal F15 prereqs; original withdrawal criteria remain OPEN."
+          "status": "in_progress",
+          "focus": "Read-only actualexposure/publisher/verdict-revision bindings inventory; identify ready code scopes and internal F15 prereqs; original withdrawal criteria remain OPEN.",
+          "run_id": "cnd-20261017T031806Z-9a23ff"
         }
-      ]
+      ],
+      "phase": "exposure_owner_prerequisites",
+      "execution_directory": "/tmp/edufy-orch-execution"
     },
     "F15": {
       "status": "pending",
@@ -986,5 +989,10 @@
     "A02"
   ],
   "execution_worktree": "/tmp/edufy-orch-execution",
-  "current_run": null
+  "current_run": {
+    "item": "F07",
+    "child": "exposure-owner-prerequisites",
+    "run_id": "cnd-20261017T031806Z-9a23ff",
+    "execution_directory": "/tmp/edufy-orch-execution"
+  }
 }
