@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-10-17T03:32:58.116165+00:00",
+  "updated_at": "2026-10-17T04:08:12.202904+00:00",
   "status": "wave_C_authorized",
   "phase": "C",
   "step": "C4.2",
@@ -328,7 +328,7 @@
       "remaining": "F12: current parent/minor owner reads under membership/FSM locks; historical result remains execution evidence."
     }
   },
-  "next_work": "F15/kb-immutable-prescreen-binding (ready internal F07 prerequisite), then F07 actual withdrawal; module basis and F18 follow automatically.",
+  "next_work": "F15/kb-production-exposure-closure on native Codex; restore production closure using explicit owner test configuration, prove default denial, rerun affected/fullContent per fixture trigger. Then available F07/F15/F18 automatically.",
   "ci_mirror": {
     "repo": "edufier/edufy",
     "pr": 1,
@@ -632,7 +632,7 @@
       "F05",
       "F02"
     ],
-    "last_unit": "F07 exposure inventory done; parent OPEN, internal F15 work ready",
+    "last_unit": "F15 KB implementation WIP; production exposure closure repair required, not accepted",
     "additional_followup": "grok/review-C-static-additional-2026-10-16.md",
     "group_review": {
       "R01": "GREEN available implemented scope only",
@@ -665,8 +665,8 @@
     ],
     "execution_started": true,
     "execution_worktree": "/tmp/edufy-orch-execution",
-    "current_run": "cnd-20261017T033008Z-3450c0",
-    "last_result": "orch/results/F07--exposure-owner-prerequisites.json",
+    "current_run": null,
+    "last_result": "orch/results/F15--kb-immutable-prescreen-binding.json",
     "last_push": {
       "remote": "mirror",
       "sha": "1ebe392ca5acf7499dacf14c6e4913209122954e",
@@ -675,10 +675,5 @@
       "external_ci": "failure_external_account_billing"
     }
   },
-  "current_run": {
-    "item": "F15",
-    "child": "kb-immutable-prescreen-binding",
-    "run_id": "cnd-20261017T033008Z-3450c0",
-    "execution_directory": "/tmp/edufy-orch-execution"
-  }
+  "current_run": null
 }

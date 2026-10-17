@@ -1,3 +1,11 @@
+# F15 KB WIP сохранён; production closure исправить перед приёмкой
+
+Native `cnd-20261017T033008Z-3450c0` завершён done после Q1 clarification/resume; история первой остановки архивирована. Код WIP `16d12b2882320ac35dd4dd2969ce963af9f2d3ee`: 29 paths, актуальный Content54/206, cleanDB44, matrix868/868, static/isolation/contracts GREEN. Hashes29product+16inputs+2105artifacts совпали; canonical478inputs одинаковы в двух checkout. Root receipt `orch/results/F15--kb-immutable-prescreen-binding.json`.
+
+Координатор НЕ принял child: включены12capabilities, включая publish/read, до отсутствующего F07 withdrawal — запрещено исходным F07. Следующий native child F15/kb-production-exposure-closure: вернуть production closure, explicit owning fixture enablement и default-denial proof, affected/fullContent checks. Это pre-review acceptance repair, R03 ещё0reviews/0corrections. ParentF15/F07/C4.3 остаютсяOPEN. Q1 не является owner waiver/новым решением об отсрочке; Q01–Q12 сохраняются. Продолжать очередь автоматически.
+
+---
+
 # G02 exact-head CI проверен: внешний account blocker; F15 продолжается
 
 GitHub run `38994290628` для published `1ebe392ca5acf7499dacf14c6e4913209122954e` — failure до запуска jobs: payments/spending limit по шести annotations; четыре зависимых jobs skipped. Это не product test failure и не GREEN. Q12 и `orch/results/G02-external-CI.json` сохраняют evidence/условие продолжения. Локальный gate GREEN остаётся отдельно. Не менять billing/не перезапускать вслепую; продолжать независимую очередь. F15 active native run указан в STATE.

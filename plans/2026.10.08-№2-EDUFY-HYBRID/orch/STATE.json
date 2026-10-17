@@ -535,16 +535,18 @@
     "F15": {
       "status": "in_progress",
       "run_id": "cnd-20261017T033008Z-3450c0",
-      "head_sha": null,
-      "report": null,
-      "phase": "kb_immutable_prescreen_binding",
+      "head_sha": "16d12b2882320ac35dd4dd2969ce963af9f2d3ee",
+      "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F15--kb-immutable-prescreen-binding.json",
+      "phase": "kb_production_exposure_closure_required",
       "execution_directory": "/tmp/edufy-orch-execution",
       "children": [
         {
           "id": "F15/kb-immutable-prescreen-binding",
-          "status": "in_progress",
+          "status": "implemented_not_accepted",
           "run_id": "cnd-20261017T033008Z-3450c0",
-          "focus": "Existing KB publisher immutable material/verdict/revision/hash/policy binding with affected Content owner fixtures. Remaining module QA/entitlement/withdrawal parent criteria OPEN."
+          "focus": "Existing KB publisher immutable material/verdict/revision/hash/policy binding with affected Content owner fixtures. Remaining module QA/entitlement/withdrawal parent criteria OPEN.",
+          "head_sha": "16d12b2882320ac35dd4dd2969ce963af9f2d3ee",
+          "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F15--kb-immutable-prescreen-binding.json"
         }
       ],
       "attempts": [
@@ -575,7 +577,7 @@
       "coordinator_pending_checks": [
         {
           "id": "F15-production-exposure-closure",
-          "status": "must_check_final_candidate",
+          "status": "confirmed_final_candidate_requires_repair",
           "observation": "Intermediate diff enables 12 capabilities, including publish/read, before F07 withdrawal exists. Original F07 prohibits opening publication before that path.",
           "evidence": "storage/hybrid/f15-kb-coordinator/capability-closure.json",
           "required": "Final candidate retains production publication/exposure closure until actual F07; use explicit owner test configuration for local binding proofs. If still enabled, delegate a bounded same-model repair before accepting/publishing this child.",
@@ -1038,10 +1040,5 @@
     "A02"
   ],
   "execution_worktree": "/tmp/edufy-orch-execution",
-  "current_run": {
-    "item": "F15",
-    "child": "kb-immutable-prescreen-binding",
-    "run_id": "cnd-20261017T033008Z-3450c0",
-    "execution_directory": "/tmp/edufy-orch-execution"
-  }
+  "current_run": null
 }
