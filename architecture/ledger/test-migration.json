@@ -18299,5 +18299,16 @@
         }
       }
     ]
+  },
+  "f18_assertion_disposition_trace": {
+    "date": "2026-10-17",
+    "scope": "F18/assertion-disposition-trace; assertion preservation only, original C and F18 remain OPEN",
+    "new_or_changed": [
+      {
+        "file": "tests/Arch/ClubJournalContractsTest.php",
+        "status": "replaced_by:tools/tests/static-arch/ClubJournalContractsTest.php + modules/school/Journal/tests/Feature/Read/StudentLessonReaderTest.php + modules/academy/Clubs/tests/Unit/Clients/School/HttpStudentLessonReaderTest.php + modules/academy/Clubs/tests/Unit/Clients/School/HttpSchoolIntervalsParticipantsTest.php",
+        "note": "Map/deptrac and all original Journal-model/Timetable/foreign-SQL negatives live in static-arch; the actual scoped StudentLessonReader implementation is asserted at its School owner. ADR-006 moves Clubs reads to local School ports over wire, not executable Journal imports. Adapter doubles establish component mapping/outage only; this disposition does not establish actual cross-owner acceptance or close C1.2/C3.1."
+      }
+    ]
   }
 }

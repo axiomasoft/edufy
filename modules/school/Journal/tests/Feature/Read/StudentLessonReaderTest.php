@@ -37,6 +37,10 @@ afterEach(function (): void {
     Mockery::close();
 });
 
+it('binds the scoped student lesson reader to the Journal owner implementation', function (): void {
+    expect($this->app->make(Journal\Contracts\StudentLessonReader::class))->toBeInstanceOf(StudentLessonReader::class);
+});
+
 it('returns an explicit complete empty result only after school, enrollment and timetable reads succeed', function (): void {
     $schoolId = '00000000-0000-4000-8000-000000000001';
     $studentId = '00000000-0000-4000-8000-000000000002';
