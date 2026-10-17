@@ -673,6 +673,11 @@
       "verified": true,
       "report": "orch/results/G02-push.json",
       "external_ci": "failure_external_account_billing"
+    },
+    "durable_source_preparation": {
+      "report": "orch/results/F18--durable-source-preparation.json",
+      "sha256": "f298b73c3e2473683aa1cccf42495763ffce224d3d3469f16f5224fcb6c21d1f",
+      "actual_fresh_clone_acceptance": false
     }
   },
   "current_run": {

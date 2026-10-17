@@ -17,6 +17,13 @@ Parent F15 (включая module QA), F07 и whole C4.3 остаются OPEN. 
 и reader/cache, с закрытыми production publication/read admissions. Продолжать
 автоматически; Q01–Q12 и остальные исходные критерии сохраняются.
 
+
+Координатор подготовил F18 durable source package: точный архив static review,
+strict hash fallback только при отсутствии оригинала, 13 изолированных проверок
+и native dry-run без model call. `orch/results/F18--durable-source-preparation.json`.
+Исходный untracked review сохранён. Assertion mapping и весь F18 остаются OPEN;
+это не actual Git fresh clone или C6.2 acceptance. Текущий F07 run не затронут.
+
 ---
 
 # F15 KB WIP сохранён; production closure исправить перед приёмкой

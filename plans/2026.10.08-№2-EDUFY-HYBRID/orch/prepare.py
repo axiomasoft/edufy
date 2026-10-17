@@ -18,8 +18,30 @@ def read_json(path):
     return json.loads(path.read_text())
 
 
+def source_bytes(path):
+    """Prefer the unchanged original; use its exact archive only when the original is absent."""
+    data = queue()
+    expected = data['source_digests'].get(path)
+    candidate = ROOT / path
+    if candidate.exists() or candidate.is_symlink():
+        if not candidate.is_file():
+            raise ValueError('frozen source is not a file: ' + path)
+    else:
+        archive = data.get('source_archives', {}).get(path)
+        if archive is not None:
+            if expected is None:
+                raise ValueError('source archive requires a frozen digest: ' + path)
+            candidate = (ROOT / archive).resolve()
+            if not candidate.is_relative_to(ROOT.resolve()):
+                raise ValueError('source archive is outside the repository: ' + path)
+    content = candidate.read_bytes()
+    if expected is not None and hashlib.sha256(content).hexdigest() != expected:
+        raise ValueError('frozen source changed: ' + path)
+    return content
+
+
 def source_text(source):
-    text = (ROOT / source['path']).read_text()
+    text = source_bytes(source['path']).decode('utf-8')
     selector = source.get('selector')
     if not selector:
         return text
@@ -73,7 +95,7 @@ def validate():
     sonnet = [group['id'] for group in data['groups'] if group['reviewer']['provider'] == 'claude-code']
     assert len(sonnet) == 3, 'expected exactly three planned Sonnet review checkpoints'
     for path, expected in data['source_digests'].items():
-        assert hashlib.sha256((ROOT / path).read_bytes()).hexdigest() == expected, 'source changed: ' + path
+        assert hashlib.sha256(source_bytes(path)).hexdigest() == expected, 'source changed: ' + path
     expected = set()
     for name in ['03-C.md', '04-D.md']:
         section = None

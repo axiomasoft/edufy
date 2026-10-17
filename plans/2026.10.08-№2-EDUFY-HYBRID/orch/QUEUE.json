@@ -2318,5 +2318,8 @@
     "D4.1#6": [
       "D4.1-6"
     ]
+  },
+  "source_archives": {
+    "plans/2026.10.08-№2-EDUFY-HYBRID/grok/review-C-static-2026-10-16.md": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/sources/review-C-static-2026-10-16.original.md"
   }
 }

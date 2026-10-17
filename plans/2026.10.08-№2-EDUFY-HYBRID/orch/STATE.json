@@ -609,7 +609,13 @@
       "status": "pending",
       "run_id": null,
       "head_sha": null,
-      "report": null
+      "report": null,
+      "coordinator_preparation": {
+        "status": "prepared_verified_only",
+        "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F18--durable-source-preparation.json",
+        "model_calls": 0,
+        "original_acceptance": "OPEN; assertion/disposition and fullwave evidence still required"
+      }
     },
     "R03": {
       "status": "pending",

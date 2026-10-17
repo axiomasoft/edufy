@@ -152,6 +152,13 @@ V2 по-прежнему требует всех применимых исход
 
 ## Среда и переносимость
 
+Исходный untracked static review остаётся неизменным в основном checkout.
+Его точная копия хранится в `sources/review-C-static-2026-10-16.original.md`;
+`QUEUE.source_archives` связывает её с прежним source path. `prepare.py` использует
+копию только при отсутствии оригинала и проверяет прежний SHA-256 при каждом
+чтении. Изменённый оригинал не маскируется fallback. Это подготовка durable source
+package, а не fresh-clone или C6.2 acceptance; остальная трассировка F18 остаётся OPEN.
+
 Используется существующий marketplace channel, новый набор skills не подключается.
 `orch` — установленный CLI unit того же SwissKnifeMan hub, не отсутствующий
 marketplace plugin `orch@…`. `prepare.py` вызывает только project launcher и

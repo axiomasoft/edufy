@@ -138,7 +138,8 @@
     },
     "F18": {
       "status": "partial",
-      "evidence_or_remaining": "Active pending C4.2 summary corrected to19; affected iterations reopened, seven new tests mapped with actual evidence, local runner preserves owner-only isolation. Full historical assertion/disposition mapping and C6.2 evidence remain open."
+      "evidence_or_remaining": "Active pending C4.2 summary corrected to19; affected iterations reopened, seven new tests mapped with actual evidence, local runner preserves owner-only isolation. Full historical assertion/disposition mapping and C6.2 evidence remain open.",
+      "durable_source_preparation": "orch/results/F18--durable-source-preparation.json"
     }
   },
   "validated_runs": {
