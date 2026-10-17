@@ -56,3 +56,16 @@ The existing MembershipPermissionReader also serves
 queries return current granting role or staff IDs using the existing semantic
 permissions. They do not authenticate the caller's end user or authorize a new
 protected effect by themselves. The acting owner must validate its principal.
+
+## F05 local command outcomes
+
+The shared School wire kernel uses the accepted PostgreSQL registry over
+`org_wire_commands`. Only the four existing Contingent membership commands
+are bound mutations. The namespace is authenticated caller + operation UUID;
+the canonical input hash and service authority binding protect replay. Outcomes
+and local membership SQL commit together. Terminal outcomes are immutable,
+retained for at least seven days, and never automatically deleted; downgrade
+refuses any retained row, including pending custody. The four endpoints do not
+introduce a pending protocol. Queries and unbound catalog commands gain no
+implementation from the registry. DDL proof uses a separate application class:
+`php tools/bin/test school SchoolCommandMigrationTest`.

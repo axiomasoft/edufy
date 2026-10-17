@@ -15,8 +15,9 @@ use Edufy\Wire\Contracts\ContractCatalog;
 use Edufy\Wire\Server\CredentialStore;
 use Edufy\Wire\Server\HandlerRegistry;
 use Edufy\Wire\Server\HandlerResult;
-use Edufy\Wire\Server\InMemoryIdempotencyRegistry;
+use Edufy\Wire\Server\IdempotencyRegistry;
 use Edufy\Wire\Server\OperationRequest;
+use Edufy\Wire\Server\PostgresIdempotencyRegistry;
 use Edufy\Wire\Server\WireKernel;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Carbon;
@@ -190,6 +191,12 @@ final class SchoolOrgServiceProvider extends ServiceProvider
 
             return $handlers;
         });
+        $this->app->singleton(IdempotencyRegistry::class, fn () => new PostgresIdempotencyRegistry(
+            query: static fn (string $sql, array $bindings): array => DB::select($sql, $bindings),
+            inTransaction: static fn (): bool => DB::transactionLevel() > 0,
+            transaction: static fn (callable $operation) => DB::transaction($operation),
+            table: (new Domain\Models\WireCommand)->getTable(), owner: 'school',
+        ));
         $this->app->singleton(WireKernel::class, function (): WireKernel {
             $entries = config('school.wire.credentials');
 
@@ -198,7 +205,7 @@ final class SchoolOrgServiceProvider extends ServiceProvider
                 owner: 'school',
                 credentials: new CredentialStore('school', is_array($entries) ? $entries : [], $this->app->environment('production')),
                 handlers: $this->app->make(self::WIRE_HANDLERS),
-                registry: new InMemoryIdempotencyRegistry,
+                registry: $this->app->make(IdempotencyRegistry::class),
             );
         });
     }

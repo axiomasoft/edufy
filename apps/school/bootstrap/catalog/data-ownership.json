@@ -8275,6 +8275,90 @@
       "function_owner": "Identity",
       "function_object": "function:idt_guard_canonical_reference",
       "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:org_wire_commands",
+      "name": "org_wire_commands",
+      "kind": "table",
+      "owner_module": "SchoolOrg",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "SchoolOrg",
+        "path": "modules/school/SchoolOrg/database/migrations/2026_10_17_020000_create_org_wire_commands.php",
+        "target_role": "school_migrator"
+      },
+      "ownership_basis": "F05 School: four existing local membership commands, atomic outcomes, immutable minimum seven-day retention and pending/used rollback custody",
+      "status": "installed_C5.1",
+      "owning_slice": "C5",
+      "verification": [
+        "SchoolCommandRuntimeTest",
+        "SchoolCommandMigrationTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "function:org_wire_command_custody",
+      "name": "org_wire_command_custody",
+      "kind": "function",
+      "owner_module": "SchoolOrg",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "SchoolOrg",
+        "path": "modules/school/SchoolOrg/database/migrations/2026_10_17_020000_create_org_wire_commands.php",
+        "target_role": "school_migrator"
+      },
+      "ownership_basis": "F05 School: four existing local membership commands, atomic outcomes, immutable minimum seven-day retention and pending/used rollback custody",
+      "status": "installed_C5.1",
+      "owning_slice": "C5",
+      "verification": [
+        "SchoolCommandRuntimeTest",
+        "SchoolCommandMigrationTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "trigger:org_wire_commands.org_wire_command_custody",
+      "name": "org_wire_commands.org_wire_command_custody",
+      "kind": "trigger",
+      "owner_module": "SchoolOrg",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "SchoolOrg",
+        "path": "modules/school/SchoolOrg/database/migrations/2026_10_17_020000_create_org_wire_commands.php",
+        "target_role": "school_migrator"
+      },
+      "ownership_basis": "F05 School: four existing local membership commands, atomic outcomes, immutable minimum seven-day retention and pending/used rollback custody",
+      "status": "installed_C5.1",
+      "owning_slice": "C5",
+      "verification": [
+        "SchoolCommandRuntimeTest",
+        "SchoolCommandMigrationTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "constraint:org_wire_commands_terminal",
+      "name": "org_wire_commands_terminal",
+      "kind": "constraint",
+      "owner_module": "SchoolOrg",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "SchoolOrg",
+        "path": "modules/school/SchoolOrg/database/migrations/2026_10_17_020000_create_org_wire_commands.php",
+        "target_role": "school_migrator"
+      },
+      "ownership_basis": "F05 School: four existing local membership commands, atomic outcomes, immutable minimum seven-day retention and pending/used rollback custody",
+      "status": "installed_C5.1",
+      "owning_slice": "C5",
+      "verification": [
+        "SchoolCommandRuntimeTest",
+        "SchoolCommandMigrationTest",
+        "tools/bin/db verify V1"
+      ]
     }
   ],
   "migrations": [
@@ -10008,6 +10092,27 @@
       "candidates": [],
       "up_reachable_methods": [
         "table",
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "modules/school/SchoolOrg/database/migrations/2026_10_17_020000_create_org_wire_commands.php",
+      "sha256": "9f7378e5f812b0028b97a44935973430204039f4e743c0e0dca035112d99894b",
+      "module": "SchoolOrg",
+      "service": "school",
+      "origin": "module",
+      "load_state": "module_discovery",
+      "creates": [
+        "table:org_wire_commands",
+        "function:org_wire_command_custody",
+        "trigger:org_wire_commands.org_wire_command_custody",
+        "constraint:org_wire_commands_terminal"
+      ],
+      "alters": [],
+      "references": [],
+      "candidates": [],
+      "up_reachable_methods": [
         "up"
       ],
       "effect": "schema"

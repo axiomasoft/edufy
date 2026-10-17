@@ -17860,5 +17860,41 @@
         }
       }
     ]
+  },
+  "f05_school_command_durability": {
+    "new_or_changed": [
+      {
+        "file": "modules/school/Contingent/tests/Feature/Boundary/SchoolCommandRuntimeTest.php",
+        "kind": "test",
+        "module": "Contingent",
+        "service": "school",
+        "status": "moved",
+        "note": "F05 School four actual commands; real school_runtime/HTTP app, concurrent processes, SIGKILL/replay, current autonomous Moderation authority, terminal/transient rollback. Identity read is a separate real account contour; no principal fixture authorizes commands. Full School canonical lb7066a21e5; see owning runner per-file result.",
+        "result": {
+          "integration": {
+            "passed": 6,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/school/SchoolOrg/tests/Feature/Boundary/SchoolCommandMigrationTest.php",
+        "kind": "test",
+        "module": "SchoolOrg",
+        "service": "school",
+        "status": "moved",
+        "note": "F05 School independent DDL class/process: empty rollback/reinstall, >=7-day immutable outcomes and pending/used migration custody. No runtime-to-admin reconnect. Full School canonical lb7066a21e5; see owning runner per-file result.",
+        "result": {
+          "integration": {
+            "passed": 4,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      }
+    ]
   }
 }
