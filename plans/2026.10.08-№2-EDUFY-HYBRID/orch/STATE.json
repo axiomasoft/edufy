@@ -665,8 +665,8 @@
       "module_withdrawal_report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F07--content-module-revision-withdrawal.json"
     },
     "F18": {
-      "status": "pending",
-      "run_id": null,
+      "status": "in_progress",
+      "run_id": "cnd-20261017T062927Z-8d15d3",
       "head_sha": null,
       "report": null,
       "coordinator_preparation": {
@@ -674,7 +674,18 @@
         "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F18--durable-source-preparation.json",
         "model_calls": 0,
         "original_acceptance": "OPEN; assertion/disposition and fullwave evidence still required"
-      }
+      },
+      "phase": "assertion_disposition_trace",
+      "execution_directory": "/tmp/edufy-orch-execution",
+      "children": [
+        {
+          "id": "F18/assertion-disposition-trace",
+          "status": "in_progress",
+          "run_id": "cnd-20261017T062927Z-8d15d3",
+          "focus": "Original assertion/disposition trace and named legacy assertion preservation; separate G04/G05 products and all unproved original criteria OPEN.",
+          "handoff_optimization": "OPT01 on-demand references and incremental evidence; no broad per-child gate or formal review."
+        }
+      ]
     },
     "R03": {
       "status": "pending",
@@ -1125,7 +1136,7 @@
     "A02"
   ],
   "execution_worktree": "/tmp/edufy-orch-execution",
-  "current_run": null,
+  "current_run": "cnd-20261017T062927Z-8d15d3",
   "coordinator_role": {
     "owner_instruction_date": "2026-10-17",
     "mode": "observe_control_native_orch_only",
