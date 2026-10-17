@@ -191,10 +191,18 @@ def prepare(args):
             'Report an actual blocker with evidence and its resumption condition; a missing external product never becomes fake GREEN.')
     if args.part:
         goal += (f' Bounded child {args.item}/{args.part}: {args.focus}. '
+                 'For V2, prove every original criterion applicable to this explicit child sub-scope with exact coverage and evidence. '
+                 'List only criteria outside this sub-scope separately as parent OPEN, not as child V2 failures; '
+                 'never reclassify a genuine in-scope blocker. '
                  'Completing this child never closes the remaining parent acceptance criteria.')
     elif args.focus:
         goal += (f' Execution/review focus: {args.focus}. '
                  'This focus does not replace or reduce the original acceptance criteria.')
+    if not review:
+        goal += (' Before final reporting, fix authorized internal code/test/setup failures and run affected checks. '
+                 'Final status must agree with required check verdicts: if an applicable required V2 still fails, '
+                 'return blocked with exact partial coverage, failed criteria and remediation/resumption condition, '
+                 'never done or done_with_deviations with V2 fail. Do not mark unproved criteria PASS.')
     verification = ('Preparation readiness only: confirm nonempty immutable range, required sources, evidence locations '
                     'and explicit OPEN blockers for the separate independent reviewer. This does not certify the reviewer '
                     'verdict or original implementation acceptance.' if review else
