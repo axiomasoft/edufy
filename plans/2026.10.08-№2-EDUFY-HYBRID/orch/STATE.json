@@ -1081,7 +1081,7 @@
       "reason": "Coordinator dependency gate only; no review run or budget consumed. Original C4.2 remains blocked and seven reconcile items depend on blocked R03 F2/Q14. Per queue dependencies, R04 is not ready; available local receipts do not waive these."
     },
     "C4.3-1": {
-      "status": "blocked",
+      "status": "in_progress",
       "run_id": "cnd-20261017T111324Z-8fcdaf",
       "head_sha": "3d54b6165e9b56ae6e2e1ecd830040a9096ec32c",
       "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/C4.3-1.json",
@@ -1093,6 +1093,16 @@
         "R03 confirmed Major F2/Q14 and exhausted review/correction budget unchanged; no relabelled fix or acceptance.",
         "Original C4.2/C5.1 and actual owner/real moderation authority acceptance remain OPEN. AI/Commerce unavailable adapters retained.",
         "Missing Files consumer is an unfinished implementation obligation, not automatically an external blocker. After independent ready work, verify any adopted existing contract/authority seam before deciding whether bounded implementation is possible; no new protocol or deferred-principal workaround."
+      ],
+      "children": [
+        {
+          "id": "C4.3-1/owner-client-contract-readiness",
+          "status": "in_progress",
+          "run_id": "cnd-20261017T113450Z-c6de08",
+          "base_sha": "1e6f73306df16bfbe5a20a3d9e09052e42bcbe92",
+          "route": "codex/gpt-6.1-sol/xhigh",
+          "focus": "Concrete missing Content owner clients: implement only already adopted contracts/authority; preserve R03F2 and original acceptance gaps."
+        }
       ]
     },
     "C4.3-2": {
@@ -1502,7 +1512,7 @@
     "A02"
   ],
   "execution_worktree": "/tmp/edufy-orch-execution",
-  "current_run": null,
+  "current_run": "cnd-20261017T113450Z-c6de08",
   "coordinator_role": {
     "owner_instruction_date": "2026-10-17",
     "mode": "observe_control_native_orch_only",
