@@ -632,7 +632,7 @@
       "F05",
       "F02"
     ],
-    "last_unit": "F1 correction verified at7465ee3b Content196/7758; earlierG03Deptrac10+obsoleteentry stillRED; finish originalF15 layer contract then finalR03.",
+    "last_unit": "F15 original layer contract completion active cnd-20261017T073132Z-669557; F1 verified, R03counters1review/1correction, finalreview aftermandatorycheapcheckGREEN.",
     "additional_followup": "grok/review-C-static-additional-2026-10-16.md",
     "group_review": {
       "R01": "GREEN available implemented scope only",
@@ -676,7 +676,7 @@
     ],
     "execution_started": true,
     "execution_worktree": "/tmp/edufy-orch-execution",
-    "current_run": null,
+    "current_run": "cnd-20261017T073132Z-669557",
     "last_result": "orch/results/R03--correction.json",
     "last_push": {
       "remote": "mirror",
@@ -691,5 +691,5 @@
       "actual_fresh_clone_acceptance": false
     }
   },
-  "current_run": null
+  "current_run": "cnd-20261017T073132Z-669557"
 }

@@ -110,7 +110,8 @@
       "last_review_report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/R03--round1.json",
       "correction_status": "completed_F1_verified",
       "current_correction_run": "cnd-20261017T071435Z-db040a",
-      "correction_sha": "7465ee3b8b077fb8ddbefe7e79e94ca3b7c604fd"
+      "correction_sha": "7465ee3b8b077fb8ddbefe7e79e94ca3b7c604fd",
+      "current_implementation_completion_run": "cnd-20261017T073132Z-669557"
     },
     "G04": {
       "base_sha": null,
@@ -587,11 +588,11 @@
       "module_sequence_remaining": "r1 accepted prescreen custody -> actual r2 publication is not publish r1 -> replace published r1 by r2. No new edit-after-publication lifecycle added; original criterion remains OPEN."
     },
     "F15": {
-      "status": "pending",
-      "run_id": "cnd-20261017T052746Z-3ec5a6",
+      "status": "in_progress",
+      "run_id": "cnd-20261017T073132Z-669557",
       "head_sha": "c271d973",
       "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F15--module-prescreen-publication-basis.json",
-      "phase": "partial_implemented_verified",
+      "phase": "original_content_layer_contract_completion",
       "execution_directory": "/tmp/edufy-orch-execution",
       "children": [
         {
@@ -631,6 +632,13 @@
           "limits": "Bounded module protocol with named foreign fixtures; paid expiry/capture and actual principal/provider original acceptance OPEN.",
           "phase": "R03_F1_owning_correction_required",
           "prior_verified_report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F15--module-prescreen-publication-basis.json"
+        },
+        {
+          "id": "F15/content-layer-contract-completion",
+          "status": "in_progress",
+          "run_id": "cnd-20261017T073132Z-669557",
+          "focus": "Remaining original owning-module layer contract from earlier G03 publication/withdrawal code; canonical Deptrac10+obsoleteentry RED; preserve business behavior/default closure/F1.",
+          "review_budget": "Not another review-finding correction or review cycle; R03 remains1completedreview/1owningcorrection, finalreview still pending."
         }
       ],
       "attempts": [
@@ -1230,7 +1238,7 @@
     "A02"
   ],
   "execution_worktree": "/tmp/edufy-orch-execution",
-  "current_run": null,
+  "current_run": "cnd-20261017T073132Z-669557",
   "coordinator_role": {
     "owner_instruction_date": "2026-10-17",
     "mode": "observe_control_native_orch_only",
