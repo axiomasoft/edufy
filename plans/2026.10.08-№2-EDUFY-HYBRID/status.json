@@ -763,7 +763,7 @@
     "candidate_sha": "95e8fa01dd48cb03777164f71a592e59e709588f",
     "review": "GREEN_F2_delta_only",
     "original_acceptance": "OPEN",
-    "external_CI": "Exact SHA pushed and remote verified in codle/edufy; no workflow/run returned yet",
+    "external_CI": "queued: https://github.com/codle/edufy/actions/runs/39045614735, exact tested95e8fa01",
     "next_product_work": "Q05 native removal running; then approved Q03/Q04 and Q18 bounded implementation"
   },
   "owner_design_approvals_2026_10_17": {
@@ -848,8 +848,24 @@
     "candidate_sha": "95e8fa01dd48cb03777164f71a592e59e709588f",
     "push_exit": 0,
     "remote_sha_verified": true,
-    "CI": "NOT_RUN; no workflow/run returned yet",
+    "CI": "queued",
     "first_attempt_exit": 143,
-    "retry_session": 57526
+    "retry_session": 57526,
+    "ci_run_id": 39045614735,
+    "ci_url": "https://github.com/codle/edufy/actions/runs/39045614735"
+  },
+  "Q10_scope_preparation_run": {
+    "id": "F03/school-ai-metering-preparation",
+    "parent": "F03",
+    "kind": "read_only_scope_reconciliation",
+    "status": "in_progress",
+    "run_id": "cnd-20261017T163445Z-4b85a8",
+    "base_sha": "d23102a7",
+    "route": "codex/gpt-6.1-sol/xhigh",
+    "input_id": "adhoc@1deca842bb9b",
+    "execution_directory": "/tmp/edufy-orch-optimization",
+    "config": "/tmp/edufy-orch-optimization/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F03--school-ai-metering-preparation-runtime.toml",
+    "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F03-metering-preparation-launch.json",
+    "focus": "Owner Q10 school-AI usage/cost accounting scope override; exact current contract/criterion mapping and bounded implementation children; no monetary scope weakening; no product/DB mutations"
   }
 }

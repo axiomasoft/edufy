@@ -1,3 +1,18 @@
+# Exact-head CI queued; Q10 native scope preparation registered
+
+Owner CI mirror codle/edufy Tests run39045614735 queued:
+https://github.com/codle/edufy/actions/runs/39045614735
+Remote tested SHA95e8fa01dd48cb03777164f71a592e59e709588f verified,
+branch edufy-hybrid-ci-95e8fa01.x; CI result not yet available.
+Q10/F03 read-only preparation cnd-20261017T163445Z-4b85a8 running at frozen d23102a7 in
+optimization worktree. Exact config/argv registered; no product/DB changes.
+Q05 primary cnd-20261017T161419Z-8c5013 still running at ddc03c44.
+F09 preparation done; first tooling child ready after primary boundary,
+16 proposed children copied verbatim. Q01A/Q16D4–D6/Q03/Q04/Q18 approved,
+Q10 metering override recorded; original acceptance and review caps preserved.
+
+---
+
 # F09 preparation done; exact-tested mirror SHA verified
 
 Native cnd-20261017T161625Z-e423cb done/V1/V2PASS preparation-only.91sourcehashes
