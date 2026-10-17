@@ -1,3 +1,14 @@
+# Same native admission run resumed after bounded runtime recovery
+
+cnd-20261017T180804Z-813554 resume1 active, adhoc@c64a02903554, same539ac1e3/base
+input/config Sol/xhigh, UID/GID1000 supplied. Native --retry restarts blocked executor
+round; prior preflightblocked evidence and histories preserved, no new implementation
+run, Rxx review/correction counters unchanged. Tools runtime4e98d92f… /app W ready;
+DBruntime readiness and all admission tests still pending this owning executor.
+Do not change W HEAD/source/input/config while active. Root metadataahead safe.
+
+---
+
 # Tools runtime restored; resume same native implementation now
 
 Recovery cnd-20261017T181440Z-772e09 done/V1/V2PASS runtimeonly.35sourcehashes,4explicit
