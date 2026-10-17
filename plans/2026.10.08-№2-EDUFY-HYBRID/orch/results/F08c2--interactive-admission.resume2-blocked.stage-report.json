@@ -1,0 +1,77 @@
+{
+  "changed_paths": [],
+  "checks_run": [
+    {
+      "cmd": "git diff --check",
+      "exit": 0,
+      "id": "V1"
+    },
+    {
+      "id": "V2",
+      "procedure": "Prove all applicable original-point acceptance criteria with actual commands, exits and evidence; coordinator verifies these before recording done.",
+      "verdict": "fail"
+    }
+  ],
+  "evidence": [
+    "storage/hybrid/f08c2-interactive-admission/index.json",
+    "storage/hybrid/f08c2-interactive-admission/commands.json",
+    "storage/hybrid/f08c2-interactive-admission/source-freeze.json",
+    "storage/hybrid/f08c2-interactive-admission/coverage.json",
+    "storage/hybrid/f08c2-interactive-admission/instruction-conflict.json",
+    "storage/hybrid/f08c2-interactive-admission/v2.log",
+    "storage/hybrid/f08c2-interactive-admission/stage-report.json"
+  ],
+  "open_issues": [
+    {
+      "evidence": [
+        "tools/bin/lib/test-local.php:43",
+        "tools/bin/lib/test-local.php:81",
+        "storage/hybrid/f08c2-interactive-admission/coordinator-runtime-recovery.json",
+        "storage/hybrid/f08c2-interactive-admission/instruction-conflict.json"
+      ],
+      "impact": "Required actual-owner checks cannot run while honoring both instructions. No unauthorized Docker lifecycle action or runner modification was attempted.",
+      "kind": "escalation",
+      "next": "Explicitly reconcile the input with the coordinator clarification, or supply a compatible canonical runner/runtime under the existing-project restriction. No design reapproval or production credentials are needed.",
+      "severity": "high",
+      "text": "The current input forbids new Compose projects. The canonical host runner unconditionally creates edufy-local-* projects and conditionally uses edufy-sync-*. The retained coordinator-runtime-recovery.json explicitly permits that workflow, conflicting with the current input."
+    },
+    {
+      "evidence": [
+        "storage/hybrid/f08c2-interactive-admission/coverage.json",
+        "V2"
+      ],
+      "impact": "This child and F08c2/F08/F11 remain incomplete; V1 supplies no behavioral acceptance.",
+      "kind": "pending",
+      "next": "Resume this same bounded child after resolving the runtime-instruction conflict; implement and prove the accepted admission scope.",
+      "text": "Implementation and all applicable admission runtime subsets remain NOT RUN. Subsequent prepare/status/FSM/K2/custody criteria remain separately parent OPEN."
+    },
+    {
+      "kind": "escalation",
+      "next": "the owner decides how to go on",
+      "text": "QUESTION: Q1-runtime-runner Does the no-new-Compose-project restriction permit the unchanged canonical runner's guarded disposable projects and cleanup, as the coordinator recovery receipt states?"
+    }
+  ],
+  "questions": [
+    {
+      "blocking": true,
+      "default": "a",
+      "id": "Q1-runtime-runner",
+      "kind": "clarification",
+      "options": [
+        {
+          "id": "a",
+          "label": "Permit canonical runner-managed test resources; keep tools pinned to edufy-pint."
+        },
+        {
+          "id": "b",
+          "label": "Keep the literal restriction and supply a compatible canonical runner/runtime."
+        }
+      ],
+      "revision": 1,
+      "risk": "low",
+      "text": "Does the no-new-Compose-project restriction permit the unchanged canonical runner's guarded disposable projects and cleanup, as the coordinator recovery receipt states?"
+    }
+  ],
+  "status": "blocked",
+  "summary": "Stopped before product changes because the mandatory canonical runner conflicts with the current runtime restriction. Accepted design SHA and tools mount match. V1 passed; V2 failed because admission runtime coverage remains unproved. No owner tests, broad gates, commits or plan writes occurred."
+}

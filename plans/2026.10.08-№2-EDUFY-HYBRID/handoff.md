@@ -1,3 +1,18 @@
+# Native runner question answered; same run resume with unchanged HEAD/input/config
+
+Native Q1-runtime-runner queued by resume2 and answered through conduct answer
+2026-10-17T18:35:39Z bycoordinator basedon user/CHECKS explicit runner mandate.
+Tools pin ONLY: canonical edufy-local/edufy-sync disposable runner projects and
+self-owned cleanup authorized. No newpermission/productauthority/check waiver.
+No metadataFF needed: native answer enters resumed executor prompt. WHEAD539ac1e3
+unchanged, priorblocked artifacts archivedattempt0/resume1/resume2; stage reports
+tracked, no productedits/testsPASS. Resume same813554/config --retry c64a02903554,
+UID/GID1000; mandatory canonicalrunner with guardedrunownedDB and serialsuites.
+Verification used new report hash schema after rejected old-schema lookup; all35/16
+hashes passed. Mutating followups now sequenced with checked subprocess results.
+
+---
+
 # Same admission run resume2 active; actual source HEAD unchanged
 
 cnd-20261017T180804Z-813554 resume2, same539ac1e3 base/input/config, Sol/xhigh.
