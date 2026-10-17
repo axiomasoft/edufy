@@ -1,3 +1,28 @@
+# Content layer-контракт завершён; далее последний R03
+
+Native cnd-20261017T073132Z-669557, product c423ec9131427ebdee0d53494c10ab8b08a6d11c.
+Deptrac 10/1 → 0/0; baseline: удалена ровно одна obsolete entry, без добавлений.
+Runtime Capabilities заменил App→Infra admission imports; cache port с provider
+wiring; withdrawal guard с идентичным телом в Domain FSM. F1 сохранён.
+Проверки: QA29/119, publisher+withdrawal99/3493, fullContent196/7783;
+scope входит в full. Library no-tests/3. SQL/schema/grants/catalog не менялись,
+fresh DB NOT RUN. Statics/Pint/isolation/CDA/contracts/compat/workspace/ledger GREEN.
+4728 sources,1581 artifacts,4reads,canonical511 и20package mirrors verified.
+Receipt: orch/results/F15--content-layer-contract-completion.json.
+
+R03 counters неизменны: 1 completed review / max2, 1 formal owning correction / max1.
+Теперь только один final independent delta review: compare a329ae17 с новым head,
+под тем же full group-base176c29e6adaf8e4f4718ae2d0dcbf1dbd4d6e546.
+Проверить F1 retry/output selection и layer completion; старую группу заново
+не аудировать. F18 literal questions уже закрыты independent round1.
+Перед claim перенести только новые supplementary refs, не весь storage/hybrid.
+После GREEN — ordinary ALL15 groupgate полного diff до push, затем independent
+готовые пункты G04. Не выдавать grouped available-code verdict за fullC acceptance.
+F07/F15/F18 и внешние/original criteria OPEN; D строго после actualC6.2.
+Координатор не кодит; native routes/budgets/cadence и история сохранены.
+
+---
+
 # R03 F1 исправлен; перед последним review завершить layer-контракт
 
 Native cnd-20261017T071435Z-db040a, product 7465ee3b8b077fb8ddbefe7e79e94ca3b7c604fd.

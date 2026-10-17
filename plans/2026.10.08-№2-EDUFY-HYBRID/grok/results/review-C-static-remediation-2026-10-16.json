@@ -135,7 +135,8 @@
       "module_withdrawal_report": "orch/results/F07--content-module-revision-withdrawal.json",
       "R03_Major_F1": "Current historical generation-job rejection reproduced; owning correction pending.",
       "R03_F1_correction": "orch/results/R03--correction.json",
-      "layer_contract": "EarlierG03 implementation has10disallowedlayerdependencies and1obsoletebaselinepair; exact baseline comparison retained; not caused by F1."
+      "layer_contract": "EarlierG03 implementation has10disallowedlayerdependencies and1obsoletebaselinepair; exact baseline comparison retained; not caused by F1.",
+      "layer_contract_report": "orch/results/F15--content-layer-contract-completion.json"
     },
     "F16": {
       "status": "blocked_missing_protocol",
@@ -544,7 +545,7 @@
     }
   ],
   "scope_instruction": "Owner 2026-10-16: stay within the review; record any independent additional findings for a new session.",
-  "next_unit": "F15/content-layer-contract-completion before final R03",
+  "next_unit": "R03 final independent delta review",
   "followups": {
     "F04": {
       "base": "141b30c9f05a1a07a7b1e9d3f2215146f1d7eece",
