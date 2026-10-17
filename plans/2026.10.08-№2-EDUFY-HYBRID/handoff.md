@@ -1,3 +1,19 @@
+# B6 fixture сохранён; повтор обычного ALL15 на новомcandidate далее
+
+Native cnd-20261017T152333Z-6df2bd done/V1/V2PASS childonly; producte15f95e2:
+одна copyline в tools/tests/ci-negatives.sh, module-map/deptrac unchanged. RED44/3
+exit1 → GREEN47/0 exit0, B6controls0/1/1/2/2; assertions/expectedexits/rules unchanged.
+5103 nativefrozeninputs,22typedartifacthashes verified. Coordinator initial hash
+comparison type assumption corrected; actual native/sourceproof unchanged.
+Receipt F18--ci-negatives-b6-fixture.json. R03 review3/correction2 не менялись,
+formalF2deltaGREEN remains; originalparents OPEN. Следом fresh native ALL15 groupgate
+наnewcandidate, прежнийfailed g1813531666746 immutablehistory retained.
+C5.1 assessment cnd-20261017T152817Z-e30e7b running read-only inoptimizationtree,
+егоHEAD/source не менять. Q05 removal next user-priority productwork aftergate;
+otherreadyreconciles retained. No push/CI yet, Government/Showcase proposals awaitowner.
+
+---
+
 # Подробное объяснение Q01/Q10/Q16 сохранено; F18 B6 repair running
 
 AUTH-EXPLANATION cnd-20261017T151549Z-09809b done/docV1/V2PASS, docdd555bcd,
