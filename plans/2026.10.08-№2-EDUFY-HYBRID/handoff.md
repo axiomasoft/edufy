@@ -1,3 +1,26 @@
+# SwissKnifeMan orch — Moderation prescreen child active
+
+Current native cnd-20261016T235953Z-aacde4, adhoc242aa828b376, GPT6.1Sol/xhigh.
+Started actual23:59:53UTC; execution worktree HEAD311aac8f frozen while active.
+Canonical STATE/current_run and mainstatus record the same run; use native status
+and resume this run if interrupted, do not relaunch completed Academy. Parent
+F12-other in_progress, Academy child d2b08571 verified with fullbaselineRED as below.
+Moderation input preserves original bounded IO/durable request scope, Q01 Government
+remains separate, no AI/SocKit provider invented. AgentRunner lacks retry identity;
+worker examines durable bound intent, prepared-result recovery and ambiguous attempt
+custody without blind re-dispatch or frozen protocol changes. Native tools now
+include node_repl/js; inspect mcp_tool_call titles as well as command_execution and
+agent_message in streams. Prose timestamps are not reliable; conductor owns times.
+After actual report/evidence verification, scoped product commit and metadata,
+then remaining F05 Files command durability and F02 lease integration prepared
+inputs (not run yet), F03, grouped R02. No per-child review, serial DB/freeze and
+unchanged evidence reuse. G01 available-scopeR01 GREEN with2reviews/1correction,
+but ordinarygate g0232202427057 RED unchangedAcademydatebaseline/no push.
+No original acceptance/fullclosing claimed. All ownerquestions in QUESTIONS.md;
+continue all ready independent work automatically, no routine questions overnight.
+
+---
+
 # SwissKnifeMan orch — Academy IO child saved; Moderation next
 
 Native cnd-20261016T233855Z-78fcad done_with_deviations, productd2b08571ee5eee50d04b03311039ca381f86cd73. Receipt and exactstage
