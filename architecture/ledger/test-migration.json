@@ -7130,21 +7130,15 @@
         "file": "modules/ai/AiCore/tests/Feature/Acceptance/InteractiveEndToEndTest.php",
         "kind": "test",
         "result": {
-          "application": {
-            "passed": 0,
-            "failed": 0,
-            "errors": 1,
-            "skipped": 0
-          },
           "integration": {
-            "passed": 0,
+            "passed": 8,
             "failed": 0,
-            "errors": 1,
+            "errors": 0,
             "skipped": 0
           }
         },
-        "status": "pending:C4.2",
-        "note": "A4.1: red in apps/ai (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.2; assertions kept"
+        "status": "moved",
+        "note": "A4.1: red in apps/ai (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.2; assertions kept → C4.2: C4.2 U7b native interactive acceptance: original 13 predicates preserved; one fake-driver original plus seven negative controls, native committed closure/intent/worker and once-only reserve; scoped l641279ce06 8/8. Mapping docs/05_AI/c42-native-interactive-acceptance-predicates.md; named owner facts are consumer proof only, production Content/Commerce/Identity/provider/principal and parent closure stay unchanged."
       },
       {
         "file": "modules/ai/AiCore/tests/Feature/Compliance/CrossBorderGateTest.php",
