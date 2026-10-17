@@ -1,3 +1,32 @@
+# R03 F1 исправлен; перед последним review завершить layer-контракт
+
+Native cnd-20261017T071435Z-db040a, product 7465ee3b8b077fb8ddbefe7e79e94ca3b7c604fd.
+Publisher 65/543, полный Content 196/7758; scope входит в full. Actual retry
+проходит при сохранённой history; текущие incomplete/uncertain/unattested и stale
+outputs по-прежнему запрещены. 325 input hashes, 6 reads, canonical510, 7 vendor
+packages и сохранность прежних строк теста проверены. SQL/grants/wires неизменны.
+Receipt: orch/results/R03--correction.json; raw stage report сохранён.
+
+Канонический Deptrac всё ещё RED: 10 App→Infra / Domain→App нарушений и одна
+устаревшая baseline entry. На correction base31bc и послеF1 пары/counts одинаковы.
+Это незавершённый layer-контракт предыдущих F07/F15 частей G03, не новый F1 regression.
+Нужно завершить исходный F15 owner-layer contract (с затронутым F07 effect path)
+через ordinary native implementation worker. Исключения/baseline не расширять;
+удалить лишь obsolete entry, сохранить поведение, default denial и source proofs.
+
+R03 бюджет сохраняется: review1/2, formal owning correction1/1 использована наF1.
+После завершения исходного технического контракта остаётся только один независимый
+R03 delta review, который покрывает F1 и layer completion. Новых review циклов
+или второй correction review findings не создавать. Ordinary ALL15 gate доpush.
+F07/F15/F18, originalC/D и реальные внешние критерии OPEN. Runtime/scanner/provider
+waivers не предполагаются. Не маркировать Deptrac GREEN по одному baseline comparison.
+
+Для новых groups проверять дешёвый mandatory layer ratchet до первого formalreview,
+чтобы незавершённые исходные контракты не обнаруживались после correction slot.
+Это существующий check, не новый review gate. Координатор код не исправляет.
+
+---
+
 # R03 round1: один подтверждённый Major; далее owning correction
 
 Native `cnd-20261017T065853Z-3c9b91`: preparation readiness GREEN,

@@ -1,0 +1,80 @@
+{
+  "changed_paths": [
+    "modules/content/ContentStudio/src/Application/Content/Publication/ModulePublicationBinding.php",
+    "modules/content/ContentStudio/tests/Feature/ModulePrescreenPublicationTest.php",
+    "modules/content/ContentStudio/tests/Support/ModulePublicationOwnerFixture.php"
+  ],
+  "checks_run": [
+    {
+      "cmd": "git diff --check",
+      "exit": 0,
+      "id": "V1"
+    },
+    {
+      "id": "V2",
+      "procedure": "Prove all applicable original-point acceptance criteria with actual commands, exits and evidence; coordinator verifies these before recording done.",
+      "verdict": "pass"
+    }
+  ],
+  "evidence": [
+    "storage/hybrid/r03-owning-correction/receipt.json",
+    "storage/hybrid/r03-owning-correction/publisher-red-clean.log",
+    "storage/hybrid/r03-owning-correction/publisher-green.log",
+    "storage/hybrid/r03-owning-correction/content-full.log",
+    "storage/hybrid/r03-owning-correction/isolation-gate.log",
+    "storage/hybrid/r03-owning-correction/deptrac-comparison.json",
+    "storage/hybrid/r03-owning-correction/vendor-source-proof.json",
+    "storage/hybrid/r03-owning-correction/context-hashes.json"
+  ],
+  "open_issues": [
+    {
+      "impact": "Correction не закрывает исходную программу и не заменяет независимый verdict.",
+      "kind": "pending",
+      "next": "Координатор выполняет финальный независимый R03 review и обычный ALL15 group gate; внешняя приёмка требует утверждённых реальных входов.",
+      "text": "V2 подтверждает только применимую F1 correction. F07/F15/F18, полные C/D и external/provider/principal/financial/cutover criteria остаются OPEN. Journal evidence остаётся baseline/component."
+    },
+    {
+      "impact": "Сохраняется исходный блокер общего gate; correction новых layer dependencies не добавляет.",
+      "kind": "difficulty",
+      "next": "Отдельное owning-исправление координатора вне F1 scope, затем повтор Deptrac перед зелёным group checkpoint.",
+      "text": "Дополнительный Deptrac завершился exit 1: 10 нарушений и одна unmatched baseline entry. На исходном HEAD воспроизведены идентичные нарушения, ошибка и counts."
+    },
+    {
+      "impact": "Эти обязательства не считаются выполненными тестами.",
+      "kind": "note",
+      "next": "Сохранить dispositions и открытые критерии при регистрации результата.",
+      "text": "Library module вернул no-tests/exit 3; ContentStudio сохраняет 19 deferred файлов."
+    },
+    {
+      "impact": "Проверки завершены; чужие ресурсы не затронуты.",
+      "kind": "difficulty",
+      "next": "См. первоначальные и повторные commands/exits в receipt.",
+      "text": "Две статические команды первоначально отказали из-за Docker address-pool exhaustion; повтор через существующую correction-сеть прошёл. Сеть затем удалена."
+    },
+    {
+      "impact": "Чистый RED и финальный GREEN свободны от этой ошибки; прежние строки теста сохранены.",
+      "kind": "difficulty",
+      "next": "Использовать publisher-red-clean как основное RED evidence.",
+      "text": "Первый RED содержал ошибку новых test data: дублированный sequence второй сцены. Исправлено до чистого RED и product repair."
+    },
+    {
+      "impact": "Plan/state не изменены; коммит, push, deployment и successors не выполнялись.",
+      "kind": "note",
+      "next": "Регистрация и commit принадлежат координатору.",
+      "text": "Локальные Read/Grep/Glob недоступны; использованы Python/rg, apply_patch и Pint."
+    }
+  ],
+  "review_recommendation": {
+    "focus": [
+      "ModulePublicationBinding.php: выбор текущих попыток и exact output custody",
+      "ModulePrescreenPublicationTest.php: реальные retry, retained history и negative controls"
+    ],
+    "reason_codes": [
+      "security_touched"
+    ],
+    "recommended": true,
+    "suggested_model_class": "implementation"
+  },
+  "status": "done",
+  "summary": "Исправлен подтверждённый Major F1: publisher выбирает текущие попытки по created_at/id отдельно для типа и сцены, проверяет status/attestation и точную output custody, сохраняя историю. Реальный RetryGenerationJob воспроизведён через publisher: чистый RED — exit 1; после исправления php tools/bin/test content ModulePrescreenPublicationTest — exit 0, 65 tests/543 assertions; php tools/bin/test content — exit 0, 196 tests/7758 assertions. Production admissions, SQL, grants, wire и F18 literals не изменены. Все команды, exits, runIDs и hashes записаны в receipt."
+}

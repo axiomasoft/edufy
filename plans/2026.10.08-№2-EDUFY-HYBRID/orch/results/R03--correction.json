@@ -1,0 +1,78 @@
+{
+  "id": "R03/owning-correction",
+  "status": "F1_verified_layer_contract_still_OPEN",
+  "run_id": "cnd-20261017T071435Z-db040a",
+  "model": "codex/gpt-6.1-sol/xhigh",
+  "interval": {
+    "start": "2026-10-17T07:14:35Z",
+    "end": "2026-10-17T07:23:54Z"
+  },
+  "base_sha": "31bc5834774b68c09fe1ebf049809ab276b7c1e6",
+  "product_sha": "7465ee3b8b077fb8ddbefe7e79e94ca3b7c604fd",
+  "source_hashes": {
+    "modules/content/ContentStudio/src/Application/Content/Publication/ModulePublicationBinding.php": "6ae155bd2c891cd9df28d14a77204aaa17156fc7ee88fc269c8c04cd89b9eae2",
+    "modules/content/ContentStudio/tests/Feature/ModulePrescreenPublicationTest.php": "1ab34d0da7bcdbbaf3dbb1b838310b9f90a76c8b41d4ba381b5f53fd7d602a93",
+    "modules/content/ContentStudio/tests/Support/ModulePublicationOwnerFixture.php": "ef0d6bd3c85bfc2948a60f379da407ef9f1333f1e3d6e1ed214d4e749ccea16f"
+  },
+  "actual_retry_and_controls": {
+    "publisher": {
+      "run_id": "l9a5c172738",
+      "tests": 65,
+      "passed": 65,
+      "assertions": 543,
+      "runner_exit": 0
+    },
+    "full_content": {
+      "run_id": "l558a9d4c75",
+      "tests": 196,
+      "passed": 196,
+      "assertions": 7758,
+      "runner_exit": 0
+    },
+    "actual_retry": "Failed attempt -> real RetryGenerationJob/AgentRunnerGateway/local dispatch -> predecessor retrying + new task/attempt -> successful replacement -> production QA -> manifest -> denial before new final QA -> explicit final-material QA -> actual PublishModule/FSM/audit/outbox success under content_runtime. Both assembly and consistency_check; immutable old failed basis, retrying row and manifest refs retained.",
+    "selection": "created_at before UUID; id tie-break; insertion/snapshot order independent; attempt counter not authority; per-scene and per-type current work checked. Retained failed/retrying predecessors may have uncertain/unattested historical tasks without hiding current checks.",
+    "negatives": "Queued/running/failed/retrying local current work; uncertain/unattested remote current work across assembly/consistency/video/tts; newer other scene/type cannot hide denial; superseded or mismatched material output denied. Existing material/revision/hash/QA/policy/manifest/scope/entitlement/revoke/withdrawal/read-fence/concurrency assertions retained.",
+    "original_test_lines_preserved_as_ordered_subsequence": true,
+    "current_source_matches_all_green_check_inputs": true,
+    "production_php_mirrors_checked": 213
+  },
+  "verification": {
+    "green_source_inputs": 325,
+    "context_reads": 6,
+    "canonical_files": 510,
+    "canonical_digest": "abdeb7e9982b84337070a1b96c751598963697047a391e5f5cc3bbb13bc83e8e",
+    "whole_vendor_packages": 7,
+    "original_test_lines_preserved": true,
+    "mismatches": [],
+    "artifact_hash_manifest": "storage/hybrid/r03-coordinator/correction-artifact-hashes.json"
+  },
+  "checks": {
+    "publisher": {
+      "run_id": "l9a5c172738",
+      "tests": 65,
+      "passed": 65,
+      "assertions": 543,
+      "runner_exit": 0
+    },
+    "full_content": {
+      "run_id": "l558a9d4c75",
+      "tests": 196,
+      "passed": 196,
+      "assertions": 7758,
+      "runner_exit": 0
+    },
+    "Pint_static_contracts_workspace_isolation": "finalexit0",
+    "Deptrac": "exit1:10pre-existingG03violations+1obsoletebaselineentry; identical before and afterF1, still blocks group checkpoint",
+    "DB_clean": "NOT RUN; no SQL/schema/grants change"
+  },
+  "worker_receipt": "storage/hybrid/r03-owning-correction/receipt.json",
+  "baseline_comparison": "storage/hybrid/r03-owning-correction/deptrac-comparison.json",
+  "group_budget": {
+    "completed_reviews": 1,
+    "owning_corrections": 1,
+    "max_reviews": 2,
+    "max_corrections": 1
+  },
+  "next": "Finish pre-existing original F07/F15 layer contract under its implementation item, then the sole remaining independent R03 review covers both changed closures. No new review cycle or second correction of a review finding.",
+  "original_acceptance": "F07/F15/F18/fullC/D/external criteria remainOPEN"
+}
