@@ -133,8 +133,8 @@
       }
     },
     "G04": {
-      "base_sha": null,
-      "head_sha": null,
+      "base_sha": "d2e48f5df62cc3e02b6deb9b42fe148c67ef10d5",
+      "head_sha": "d2e48f5df62cc3e02b6deb9b42fe148c67ef10d5",
       "gate_run": null,
       "push_sha": null,
       "review_rounds": 0,
@@ -878,10 +878,23 @@
       "remaining": "F2 unresolved; Q14 owner exception required for another correction/review. No original acceptance or push."
     },
     "C4.2-remaining": {
-      "status": "pending",
-      "run_id": null,
+      "status": "in_progress",
+      "run_id": "cnd-20261017T080033Z-a2187a",
       "head_sha": null,
-      "report": null
+      "report": null,
+      "phase": "paid_settlement_invariant_migration",
+      "execution_directory": "/tmp/edufy-orch-execution",
+      "children": [
+        {
+          "id": "C4.2-remaining/paid-settlement-invariant-migration",
+          "status": "in_progress",
+          "run_id": "cnd-20261017T080033Z-a2187a",
+          "base_sha": "d2e48f5df62cc3e02b6deb9b42fe148c67ef10d5",
+          "focus": "Migrate six legacy paid accounting/completion test files to current native owner protocols with per-assertion trace; provider/principal/fullparent remain OPEN.",
+          "launch": "orch/runtime/C4.2-paid-settlement-launch.json",
+          "route": "codex/gpt-6.1-sol/xhigh"
+        }
+      ]
     },
     "C3.2-1": {
       "status": "pending",
@@ -1320,7 +1333,7 @@
     "A02"
   ],
   "execution_worktree": "/tmp/edufy-orch-execution",
-  "current_run": null,
+  "current_run": "cnd-20261017T080033Z-a2187a",
   "coordinator_role": {
     "owner_instruction_date": "2026-10-17",
     "mode": "observe_control_native_orch_only",
