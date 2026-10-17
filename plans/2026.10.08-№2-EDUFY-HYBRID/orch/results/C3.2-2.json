@@ -1,0 +1,44 @@
+{
+  "id": "C3.2-2",
+  "status": "done",
+  "run_id": "cnd-20261017T105149Z-644b93",
+  "route": "codex/gpt-6.1-sol/xhigh",
+  "base_sha": "5744d4fa99c442c713586331c5d60b533dc19881",
+  "head_sha": "a1672e17617f151d1d79fbed41e8e03db6bd366f",
+  "changed_paths": [
+    "modules/learning/Tutoring/tests/Feature/ForeignPortsUnavailableTest.php"
+  ],
+  "summary": "Existing four foreign interfaces and unavailable bindings retained. Test now verifies exact owner/operation/reason and refuses before SQL/HTTP.",
+  "verification": {
+    "verified": true,
+    "manifests": {
+      "source-final.json": 840,
+      "source-frozen.json": 840,
+      "learning-inputs-final.json": 209,
+      "commerce-reuse-inputs.json": 443,
+      "commerce-runner-reuse-inputs.json": 618,
+      "vendor-before-final.json": 10377,
+      "reused-evidence-hashes.json": 30,
+      "evidence-manifest.json": 50
+    },
+    "changed_paths": [
+      "modules/learning/Tutoring/tests/Feature/ForeignPortsUnavailableTest.php"
+    ],
+    "commands_and_log_hashes": 12,
+    "fresh": {
+      "run": "lfe8b387c72",
+      "tests": 4,
+      "assertions": 28,
+      "input_files": 209,
+      "sha256": "15d4c57d5884cedd7b46537a4b68d3b544c0241586ddb16b575a8e4fefb2aa14"
+    },
+    "whole_vendor_packages": 6,
+    "reuse": "840 predecessor product inputs differ only in the fresh-tested foreign-port test; existing production/bootstrap/Marketplace/isolation/config dependencies unchanged; metadata broad844 not asserted unchanged.",
+    "acceptance": "C3.2#2 only, no original iteration or fullC closure."
+  },
+  "evidence": "storage/hybrid/c32-learning-foreign-interfaces/20261017T105346Z-adhocb3323c8fe912",
+  "coordinator_evidence": "storage/hybrid/c32-coordinator/C3.2-2-verification.json",
+  "checks": "Fresh4/28; Pint and whole vendor equality; prior bootstrap/Marketplace/isolation/registry proof reused on explicit unchanged closure. No full owner/group/full gate or DB44/70.",
+  "remaining": "Adapters intentionally unavailable until adopted use case. C3.2#3/#4 and original/full C acceptance not closed.",
+  "native_manual_V2": "pass"
+}

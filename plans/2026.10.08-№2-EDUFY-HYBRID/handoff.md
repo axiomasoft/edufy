@@ -1,3 +1,25 @@
+# C3.2#2 сохранён; далее C3.2#3
+
+Native cnd-20261017T105149Z-644b93 PASS; commit a1672e17. Четыре существующих
+интерфейса и адаптера не менялись. Усилен один ForeignPortsUnavailableTest:
+точные adapter/operation/owner/reason и отсутствие SQL/HTTP, fresh 4/28.
+840 product inputs отличаются от predecessor только этим тестом; свежий canonical
+209-file digest проверен. Сверены 10377 vendor files, 6 целых path packages,
+50 artifacts, 30 reused artifact hashes и 12 command logs. Pint GREEN.
+Неизменённые bootstrap/Marketplace/isolation/registry checks переиспользованы;
+старый изменённый тест и broad844 metadata digest не объявлены прежним GREEN.
+Нет shared fixture/grouping/schema изменений, full owner/group/full gate не нужен
+на этом child. C3.2#3/#4 и original/full C acceptance не закрыты.
+
+Receipt orch/results/C3.2-2.json. Далее C3.2#3: existing Marketplace course guard,
+focus orch/runtime/C3.2-3-focus.txt. Свежий course denial l94c9ff4857 3/7 уже есть;
+reuse только после проверки точной closure. До claim ff последней metadata в W.
+Coordinator только native orch, никакого собственного product/helper кода.
+R03 F2/Q14 RED с budgets 2/1; C4.2 partial, 11 original paths OPEN. Ready work
+продолжать автоматически; вопросы только в QUESTIONS.md.
+
+---
+
 # C3.2#1 проверен; далее C3.2#2
 
 Native cnd-20261017T104108Z-4a8cbd завершён с PASS. Продуктовый код не менялся.
