@@ -1,3 +1,34 @@
+# F18: сохранён bounded trace; далее R03
+
+Native `cnd-20261017T062927Z-8d15d3`, product `b7867da5`.
+Изменены три файла: static ClubJournalContracts, binding-тест Journal и новая
+секция ledger. Journal: 9/37 под edufy_baseline — component proof, не доказательство
+изоляции под school_runtime. Static: 33/0; ledger: 597 discovered files, 0 violations.
+Координатор проверил 280 Git sources / 275 blobs, 2863 assertion hashes,
+42 artifacts, 5 external receipts, 6 reads, 14 commands, 1066 canonical inputs
+и 11 vendor packages. Прежние секции ledger сохранены.
+
+В orch/results/F18--assertion-disposition-trace.* сохранены readable focused map
+и архив из 48 файлов (~1 MiB compressed); полная native history скопирована.
+Все 19 Club mappings предоставлены; два вопроса эквивалентности escaping в
+negative literals остаются OPEN для R03. Leads:
+storage/hybrid/f18-coordinator/R03-review-leads.json.
+Coordinator receipt уточняет native wording: School proof здесь baseline/component.
+
+61 исходный C-критерий и 36 D2.1 dispositions остаются OPEN. Старые snapshots
+с 24 pending сохранены; активное значение — 19. Executor proposal не считается
+owner waiver для переноса C в D. Более широкая Platform attribution не принимается
+без primary source. F09/F11 proofs сохраняют historical closure limits;
+неприменимый F09 prototype не считается дефектом текущего candidate.
+
+Следующий R03: base 176c29e6adaf8e4f4718ae2d0dcbf1dbd4d6e546, Sol/xhigh.
+Review rounds 0 / corrections 0, максимум 2/1. Проверяется доступная реализованная
+часть; parents F07/F15/F18 и original C/D acceptance остаются OPEN.
+Перед push обязателен ordinary ALL15 G03 gate после shared Relay change.
+Supplementary evidence перенести в execution tree до claim.
+
+---
+
 # F07: bounded module withdrawal сохранён
 
 Native `cnd-20261017T055711Z-4c99b5`, product `a605371768f43fa1ab899f9cef8db2f8af0f05b5`.

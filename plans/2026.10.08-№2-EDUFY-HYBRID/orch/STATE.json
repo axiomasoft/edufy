@@ -95,7 +95,8 @@
           "scope": "Ordinary full group diff, all15 affected owner suites; not per-child gate.",
           "current_coverage": "Content117/1963, Moderation95/640 only; no other owner/current group certification"
         }
-      ]
+      ],
+      "review_scope": "Available implemented G03 code only; F07/F15/F18 original parents and fullC acceptance remainOPEN. See actual bounded receipts and F18/R03 leads."
     },
     "G04": {
       "base_sha": null,
@@ -665,27 +666,43 @@
       "module_withdrawal_report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F07--content-module-revision-withdrawal.json"
     },
     "F18": {
-      "status": "in_progress",
+      "status": "pending",
       "run_id": "cnd-20261017T062927Z-8d15d3",
-      "head_sha": null,
-      "report": null,
+      "head_sha": "b7867da5df1a3e5f37e712c48981cd6588955f95",
+      "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F18--assertion-disposition-trace.json",
       "coordinator_preparation": {
         "status": "prepared_verified_only",
         "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F18--durable-source-preparation.json",
         "model_calls": 0,
         "original_acceptance": "OPEN; assertion/disposition and fullwave evidence still required"
       },
-      "phase": "assertion_disposition_trace",
+      "phase": "partial_verified_pending_R03_and_original_criteria",
       "execution_directory": "/tmp/edufy-orch-execution",
       "children": [
         {
           "id": "F18/assertion-disposition-trace",
-          "status": "in_progress",
+          "status": "done",
           "run_id": "cnd-20261017T062927Z-8d15d3",
           "focus": "Original assertion/disposition trace and named legacy assertion preservation; separate G04/G05 products and all unproved original criteria OPEN.",
-          "handoff_optimization": "OPT01 on-demand references and incremental evidence; no broad per-child gate or formal review."
+          "handoff_optimization": "OPT01 on-demand references and incremental evidence; no broad per-child gate or formal review.",
+          "head_sha": "b7867da5df1a3e5f37e712c48981cd6588955f95",
+          "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F18--assertion-disposition-trace.json",
+          "limits": "Bounded trace inventory/component/static only; parent OPEN, two literal negative equivalence questions remain for R03."
         }
-      ]
+      ],
+      "remaining": [
+        "All19mapping references provided; two literal negative predicates require R03 equivalence verification, so their preservation acceptance remains OPEN.",
+        "F09/F11 proofs historical when closure drift; unrelated source-consistency prototype never transferred to current candidate.",
+        "Owner waivers require primary evidence; executor proposals do not move originalC obligations toD.",
+        "No fullC acceptance, freshclone, externalCI, realprovider/principal/scanner/HWM/roster or fullparentF18 certified."
+      ],
+      "durable_bundle": {
+        "path": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F18--assertion-disposition-trace.evidence.tar.gz",
+        "sha256": "e9a02bd2eb0d1bdb344f680431771c73dc036b7c8b420349e4baab4846fdc64a",
+        "bytes": 1058513,
+        "members": 48,
+        "restore": "tar -xzf <bundle> from repository root restores ignored evidence paths; all48 member hashes independently verified."
+      }
     },
     "R03": {
       "status": "pending",
@@ -1136,7 +1153,7 @@
     "A02"
   ],
   "execution_worktree": "/tmp/edufy-orch-execution",
-  "current_run": "cnd-20261017T062927Z-8d15d3",
+  "current_run": null,
   "coordinator_role": {
     "owner_instruction_date": "2026-10-17",
     "mode": "observe_control_native_orch_only",

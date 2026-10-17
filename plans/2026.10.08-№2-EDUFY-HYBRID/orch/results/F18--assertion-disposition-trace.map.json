@@ -1,0 +1,1018 @@
+{
+  "head": "2085514f36002ab2785c2b45c62f9b977c438835",
+  "club_assertions": [
+    {
+      "id": "legacy-6d7d0b1c9885bbad",
+      "ledger_path": "tests/Arch/ClubJournalContractsTest.php",
+      "original_source": {
+        "sha": "61f046ae097191084e462f46628a27eb0b7ece89",
+        "path": "tests/Arch/ClubJournalContractsTest.php",
+        "sha256": "2827c6621f2367692f82aae92d9692ffb3edb9784b6d2c9be5b620b41f5974bc",
+        "blob": "0c63dd358302a06657b10b9ed862314f0c23a451",
+        "role": "pre_C_legacy"
+      },
+      "original_symbol": "test_clubs_depends_on_journal_only_through_contracts_in_map_and_deptrac",
+      "original_line": 20,
+      "original_end_line": 20,
+      "original_assertion": "self::assertContains('Journal', $modules['Clubs']['depends_on']);",
+      "original_assertion_sha256": "109be5e417d89fdf7f7d565311d5287c68038b7c4a0064f34fd4e3fa3817c72c",
+      "disposition": {
+        "status": "replaced_by:tools/tests/static-arch/ClubJournalContractsTest.php + modules/school/Journal/tests/Feature/Read/StudentLessonReaderTest.php + modules/academy/Clubs/tests/Unit/Clients/School/HttpStudentLessonReaderTest.php + modules/academy/Clubs/tests/Unit/Clients/School/HttpSchoolIntervalsParticipantsTest.php",
+        "section": "f18_assertion_disposition_trace",
+        "note": "Map/deptrac and all original Journal-model/Timetable/foreign-SQL negatives live in static-arch; the actual scoped StudentLessonReader implementation is asserted at its School owner. ADR-006 moves Clubs reads to local School ports over wire, not executable Journal imports. Adapter doubles establish component mapping/outage only; this disposition does not establish actual cross-owner acceptance or close C1.2/C3.1."
+      },
+      "current_checks": [
+        {
+          "path": "tools/tests/static-arch/ClubJournalContractsTest.php",
+          "line": 29,
+          "symbol": "retains the Clubs Journal dependency and Timetable exclusions in the module map and deptrac",
+          "sha256": "0949f49e7b5ea753755bb8b0fb1df61946fc3fd90ba12da4d985e1d11a78e13e",
+          "excerpt": "expect(in_array('Journal', $dependencies, true))->toBe(true);"
+        }
+      ],
+      "evidence": [
+        "static"
+      ],
+      "evidence_level": "static_executed",
+      "status": "PROVED_WITHIN_ASSERTION_SCOPE",
+      "exact_missing_check": null,
+      "reason": "Read and compared original assertion arguments/predicates. Same map/deptrac membership predicates and three source-denial regexes; every original forbidden sample is exercised through the guard used by the production-source scan.",
+      "requirements": [
+        "C1.2.2",
+        "C1.2.5",
+        "C3.1.1",
+        "C3.1.3"
+      ]
+    },
+    {
+      "id": "legacy-50304a999c321cb3",
+      "ledger_path": "tests/Arch/ClubJournalContractsTest.php",
+      "original_source": {
+        "sha": "61f046ae097191084e462f46628a27eb0b7ece89",
+        "path": "tests/Arch/ClubJournalContractsTest.php",
+        "sha256": "2827c6621f2367692f82aae92d9692ffb3edb9784b6d2c9be5b620b41f5974bc",
+        "blob": "0c63dd358302a06657b10b9ed862314f0c23a451",
+        "role": "pre_C_legacy"
+      },
+      "original_symbol": "test_clubs_depends_on_journal_only_through_contracts_in_map_and_deptrac",
+      "original_line": 21,
+      "original_end_line": 21,
+      "original_assertion": "self::assertNotContains('Timetable', $modules['Clubs']['depends_on']);",
+      "original_assertion_sha256": "beabd33345c7a23b06ef130aef51409dbdffdc2a2b05dae23f02d35844de351c",
+      "disposition": {
+        "status": "replaced_by:tools/tests/static-arch/ClubJournalContractsTest.php + modules/school/Journal/tests/Feature/Read/StudentLessonReaderTest.php + modules/academy/Clubs/tests/Unit/Clients/School/HttpStudentLessonReaderTest.php + modules/academy/Clubs/tests/Unit/Clients/School/HttpSchoolIntervalsParticipantsTest.php",
+        "section": "f18_assertion_disposition_trace",
+        "note": "Map/deptrac and all original Journal-model/Timetable/foreign-SQL negatives live in static-arch; the actual scoped StudentLessonReader implementation is asserted at its School owner. ADR-006 moves Clubs reads to local School ports over wire, not executable Journal imports. Adapter doubles establish component mapping/outage only; this disposition does not establish actual cross-owner acceptance or close C1.2/C3.1."
+      },
+      "current_checks": [
+        {
+          "path": "tools/tests/static-arch/ClubJournalContractsTest.php",
+          "line": 30,
+          "symbol": "retains the Clubs Journal dependency and Timetable exclusions in the module map and deptrac",
+          "sha256": "0949f49e7b5ea753755bb8b0fb1df61946fc3fd90ba12da4d985e1d11a78e13e",
+          "excerpt": "expect(in_array('Timetable', $dependencies, true))->toBe(false);"
+        }
+      ],
+      "evidence": [
+        "static"
+      ],
+      "evidence_level": "static_executed",
+      "status": "PROVED_WITHIN_ASSERTION_SCOPE",
+      "exact_missing_check": null,
+      "reason": "Read and compared original assertion arguments/predicates. Same map/deptrac membership predicates and three source-denial regexes; every original forbidden sample is exercised through the guard used by the production-source scan.",
+      "requirements": [
+        "C1.2.2",
+        "C1.2.5",
+        "C3.1.1",
+        "C3.1.3"
+      ]
+    },
+    {
+      "id": "legacy-777a0ac8aee70cba",
+      "ledger_path": "tests/Arch/ClubJournalContractsTest.php",
+      "original_source": {
+        "sha": "61f046ae097191084e462f46628a27eb0b7ece89",
+        "path": "tests/Arch/ClubJournalContractsTest.php",
+        "sha256": "2827c6621f2367692f82aae92d9692ffb3edb9784b6d2c9be5b620b41f5974bc",
+        "blob": "0c63dd358302a06657b10b9ed862314f0c23a451",
+        "role": "pre_C_legacy"
+      },
+      "original_symbol": "test_clubs_depends_on_journal_only_through_contracts_in_map_and_deptrac",
+      "original_line": 24,
+      "original_end_line": 24,
+      "original_assertion": "self::assertSame(1, preg_match('/^    Clubs: \\[([^\\]]+)\\]$/m', $deptrac, $clubs));",
+      "original_assertion_sha256": "2d0062db030617824506480719ea88767658eb9722796e75665dc793b1a71c47",
+      "disposition": {
+        "status": "replaced_by:tools/tests/static-arch/ClubJournalContractsTest.php + modules/school/Journal/tests/Feature/Read/StudentLessonReaderTest.php + modules/academy/Clubs/tests/Unit/Clients/School/HttpStudentLessonReaderTest.php + modules/academy/Clubs/tests/Unit/Clients/School/HttpSchoolIntervalsParticipantsTest.php",
+        "section": "f18_assertion_disposition_trace",
+        "note": "Map/deptrac and all original Journal-model/Timetable/foreign-SQL negatives live in static-arch; the actual scoped StudentLessonReader implementation is asserted at its School owner. ADR-006 moves Clubs reads to local School ports over wire, not executable Journal imports. Adapter doubles establish component mapping/outage only; this disposition does not establish actual cross-owner acceptance or close C1.2/C3.1."
+      },
+      "current_checks": [
+        {
+          "path": "tools/tests/static-arch/ClubJournalContractsTest.php",
+          "line": 33,
+          "symbol": "retains the Clubs Journal dependency and Timetable exclusions in the module map and deptrac",
+          "sha256": "0949f49e7b5ea753755bb8b0fb1df61946fc3fd90ba12da4d985e1d11a78e13e",
+          "excerpt": "expect(preg_match('/^    Clubs: \\[([^\\]]+)\\]$/m', $deptrac, $clubs))->toBe(1);"
+        }
+      ],
+      "evidence": [
+        "static"
+      ],
+      "evidence_level": "static_executed",
+      "status": "PROVED_WITHIN_ASSERTION_SCOPE",
+      "exact_missing_check": null,
+      "reason": "Read and compared original assertion arguments/predicates. Same map/deptrac membership predicates and three source-denial regexes; every original forbidden sample is exercised through the guard used by the production-source scan.",
+      "requirements": [
+        "C1.2.2",
+        "C1.2.5",
+        "C3.1.1",
+        "C3.1.3"
+      ]
+    },
+    {
+      "id": "legacy-3c0693584f518479",
+      "ledger_path": "tests/Arch/ClubJournalContractsTest.php",
+      "original_source": {
+        "sha": "61f046ae097191084e462f46628a27eb0b7ece89",
+        "path": "tests/Arch/ClubJournalContractsTest.php",
+        "sha256": "2827c6621f2367692f82aae92d9692ffb3edb9784b6d2c9be5b620b41f5974bc",
+        "blob": "0c63dd358302a06657b10b9ed862314f0c23a451",
+        "role": "pre_C_legacy"
+      },
+      "original_symbol": "test_clubs_depends_on_journal_only_through_contracts_in_map_and_deptrac",
+      "original_line": 26,
+      "original_end_line": 26,
+      "original_assertion": "self::assertContains('JournalContracts', $clubDependencies);",
+      "original_assertion_sha256": "c6255edc347403b0646656e70c438b2bdfbb0965e196479a9ed6752eb704c9e1",
+      "disposition": {
+        "status": "replaced_by:tools/tests/static-arch/ClubJournalContractsTest.php + modules/school/Journal/tests/Feature/Read/StudentLessonReaderTest.php + modules/academy/Clubs/tests/Unit/Clients/School/HttpStudentLessonReaderTest.php + modules/academy/Clubs/tests/Unit/Clients/School/HttpSchoolIntervalsParticipantsTest.php",
+        "section": "f18_assertion_disposition_trace",
+        "note": "Map/deptrac and all original Journal-model/Timetable/foreign-SQL negatives live in static-arch; the actual scoped StudentLessonReader implementation is asserted at its School owner. ADR-006 moves Clubs reads to local School ports over wire, not executable Journal imports. Adapter doubles establish component mapping/outage only; this disposition does not establish actual cross-owner acceptance or close C1.2/C3.1."
+      },
+      "current_checks": [
+        {
+          "path": "tools/tests/static-arch/ClubJournalContractsTest.php",
+          "line": 35,
+          "symbol": "retains the Clubs Journal dependency and Timetable exclusions in the module map and deptrac",
+          "sha256": "0949f49e7b5ea753755bb8b0fb1df61946fc3fd90ba12da4d985e1d11a78e13e",
+          "excerpt": "expect(in_array('JournalContracts', $layers, true))->toBe(true);"
+        }
+      ],
+      "evidence": [
+        "static"
+      ],
+      "evidence_level": "static_executed",
+      "status": "PROVED_WITHIN_ASSERTION_SCOPE",
+      "exact_missing_check": null,
+      "reason": "Read and compared original assertion arguments/predicates. Same map/deptrac membership predicates and three source-denial regexes; every original forbidden sample is exercised through the guard used by the production-source scan.",
+      "requirements": [
+        "C1.2.2",
+        "C1.2.5",
+        "C3.1.1",
+        "C3.1.3"
+      ]
+    },
+    {
+      "id": "legacy-ab5d675a3ef5e6f6",
+      "ledger_path": "tests/Arch/ClubJournalContractsTest.php",
+      "original_source": {
+        "sha": "61f046ae097191084e462f46628a27eb0b7ece89",
+        "path": "tests/Arch/ClubJournalContractsTest.php",
+        "sha256": "2827c6621f2367692f82aae92d9692ffb3edb9784b6d2c9be5b620b41f5974bc",
+        "blob": "0c63dd358302a06657b10b9ed862314f0c23a451",
+        "role": "pre_C_legacy"
+      },
+      "original_symbol": "test_clubs_depends_on_journal_only_through_contracts_in_map_and_deptrac",
+      "original_line": 27,
+      "original_end_line": 27,
+      "original_assertion": "self::assertNotContains('Timetable', $clubDependencies);",
+      "original_assertion_sha256": "12fb3431a84a747d30cf8eebc8472eea7a9cf1c60140b34d745b226fa6098251",
+      "disposition": {
+        "status": "replaced_by:tools/tests/static-arch/ClubJournalContractsTest.php + modules/school/Journal/tests/Feature/Read/StudentLessonReaderTest.php + modules/academy/Clubs/tests/Unit/Clients/School/HttpStudentLessonReaderTest.php + modules/academy/Clubs/tests/Unit/Clients/School/HttpSchoolIntervalsParticipantsTest.php",
+        "section": "f18_assertion_disposition_trace",
+        "note": "Map/deptrac and all original Journal-model/Timetable/foreign-SQL negatives live in static-arch; the actual scoped StudentLessonReader implementation is asserted at its School owner. ADR-006 moves Clubs reads to local School ports over wire, not executable Journal imports. Adapter doubles establish component mapping/outage only; this disposition does not establish actual cross-owner acceptance or close C1.2/C3.1."
+      },
+      "current_checks": [
+        {
+          "path": "tools/tests/static-arch/ClubJournalContractsTest.php",
+          "line": 37,
+          "symbol": "retains the Clubs Journal dependency and Timetable exclusions in the module map and deptrac",
+          "sha256": "0949f49e7b5ea753755bb8b0fb1df61946fc3fd90ba12da4d985e1d11a78e13e",
+          "excerpt": "expect(in_array($forbidden, $layers, true))->toBe(false);",
+          "parameter_binding": {
+            "forbidden": "Timetable"
+          }
+        }
+      ],
+      "evidence": [
+        "static"
+      ],
+      "evidence_level": "static_executed",
+      "status": "PROVED_WITHIN_ASSERTION_SCOPE",
+      "exact_missing_check": null,
+      "reason": "Read and compared original assertion arguments/predicates. Same map/deptrac membership predicates and three source-denial regexes; every original forbidden sample is exercised through the guard used by the production-source scan.",
+      "requirements": [
+        "C1.2.2",
+        "C1.2.5",
+        "C3.1.1",
+        "C3.1.3"
+      ]
+    },
+    {
+      "id": "legacy-dc12e8b0d3e84c83",
+      "ledger_path": "tests/Arch/ClubJournalContractsTest.php",
+      "original_source": {
+        "sha": "61f046ae097191084e462f46628a27eb0b7ece89",
+        "path": "tests/Arch/ClubJournalContractsTest.php",
+        "sha256": "2827c6621f2367692f82aae92d9692ffb3edb9784b6d2c9be5b620b41f5974bc",
+        "blob": "0c63dd358302a06657b10b9ed862314f0c23a451",
+        "role": "pre_C_legacy"
+      },
+      "original_symbol": "test_clubs_depends_on_journal_only_through_contracts_in_map_and_deptrac",
+      "original_line": 28,
+      "original_end_line": 28,
+      "original_assertion": "self::assertNotContains('TimetableContracts', $clubDependencies);",
+      "original_assertion_sha256": "0a834e2df658a2eb4fce7e2c2e139aecfbe52b91129b7dcb34f1a9a4e5144cfb",
+      "disposition": {
+        "status": "replaced_by:tools/tests/static-arch/ClubJournalContractsTest.php + modules/school/Journal/tests/Feature/Read/StudentLessonReaderTest.php + modules/academy/Clubs/tests/Unit/Clients/School/HttpStudentLessonReaderTest.php + modules/academy/Clubs/tests/Unit/Clients/School/HttpSchoolIntervalsParticipantsTest.php",
+        "section": "f18_assertion_disposition_trace",
+        "note": "Map/deptrac and all original Journal-model/Timetable/foreign-SQL negatives live in static-arch; the actual scoped StudentLessonReader implementation is asserted at its School owner. ADR-006 moves Clubs reads to local School ports over wire, not executable Journal imports. Adapter doubles establish component mapping/outage only; this disposition does not establish actual cross-owner acceptance or close C1.2/C3.1."
+      },
+      "current_checks": [
+        {
+          "path": "tools/tests/static-arch/ClubJournalContractsTest.php",
+          "line": 37,
+          "symbol": "retains the Clubs Journal dependency and Timetable exclusions in the module map and deptrac",
+          "sha256": "0949f49e7b5ea753755bb8b0fb1df61946fc3fd90ba12da4d985e1d11a78e13e",
+          "excerpt": "expect(in_array($forbidden, $layers, true))->toBe(false);",
+          "parameter_binding": {
+            "forbidden": "TimetableContracts"
+          }
+        }
+      ],
+      "evidence": [
+        "static"
+      ],
+      "evidence_level": "static_executed",
+      "status": "PROVED_WITHIN_ASSERTION_SCOPE",
+      "exact_missing_check": null,
+      "reason": "Read and compared original assertion arguments/predicates. Same map/deptrac membership predicates and three source-denial regexes; every original forbidden sample is exercised through the guard used by the production-source scan.",
+      "requirements": [
+        "C1.2.2",
+        "C1.2.5",
+        "C3.1.1",
+        "C3.1.3"
+      ]
+    },
+    {
+      "id": "legacy-8aeff09f186c0ad5",
+      "ledger_path": "tests/Arch/ClubJournalContractsTest.php",
+      "original_source": {
+        "sha": "61f046ae097191084e462f46628a27eb0b7ece89",
+        "path": "tests/Arch/ClubJournalContractsTest.php",
+        "sha256": "2827c6621f2367692f82aae92d9692ffb3edb9784b6d2c9be5b620b41f5974bc",
+        "blob": "0c63dd358302a06657b10b9ed862314f0c23a451",
+        "role": "pre_C_legacy"
+      },
+      "original_symbol": "test_clubs_depends_on_journal_only_through_contracts_in_map_and_deptrac",
+      "original_line": 29,
+      "original_end_line": 29,
+      "original_assertion": "self::assertNotContains('Journal', $clubDependencies);",
+      "original_assertion_sha256": "6381daa302010b8f1d4054a33bb0e43994f7d8b2fdc7d6d266142b5574c10ef1",
+      "disposition": {
+        "status": "replaced_by:tools/tests/static-arch/ClubJournalContractsTest.php + modules/school/Journal/tests/Feature/Read/StudentLessonReaderTest.php + modules/academy/Clubs/tests/Unit/Clients/School/HttpStudentLessonReaderTest.php + modules/academy/Clubs/tests/Unit/Clients/School/HttpSchoolIntervalsParticipantsTest.php",
+        "section": "f18_assertion_disposition_trace",
+        "note": "Map/deptrac and all original Journal-model/Timetable/foreign-SQL negatives live in static-arch; the actual scoped StudentLessonReader implementation is asserted at its School owner. ADR-006 moves Clubs reads to local School ports over wire, not executable Journal imports. Adapter doubles establish component mapping/outage only; this disposition does not establish actual cross-owner acceptance or close C1.2/C3.1."
+      },
+      "current_checks": [
+        {
+          "path": "tools/tests/static-arch/ClubJournalContractsTest.php",
+          "line": 37,
+          "symbol": "retains the Clubs Journal dependency and Timetable exclusions in the module map and deptrac",
+          "sha256": "0949f49e7b5ea753755bb8b0fb1df61946fc3fd90ba12da4d985e1d11a78e13e",
+          "excerpt": "expect(in_array($forbidden, $layers, true))->toBe(false);",
+          "parameter_binding": {
+            "forbidden": "Journal"
+          }
+        }
+      ],
+      "evidence": [
+        "static"
+      ],
+      "evidence_level": "static_executed",
+      "status": "PROVED_WITHIN_ASSERTION_SCOPE",
+      "exact_missing_check": null,
+      "reason": "Read and compared original assertion arguments/predicates. Same map/deptrac membership predicates and three source-denial regexes; every original forbidden sample is exercised through the guard used by the production-source scan.",
+      "requirements": [
+        "C1.2.2",
+        "C1.2.5",
+        "C3.1.1",
+        "C3.1.3"
+      ]
+    },
+    {
+      "id": "legacy-b1ecaba3f674b5f7",
+      "ledger_path": "tests/Arch/ClubJournalContractsTest.php",
+      "original_source": {
+        "sha": "61f046ae097191084e462f46628a27eb0b7ece89",
+        "path": "tests/Arch/ClubJournalContractsTest.php",
+        "sha256": "2827c6621f2367692f82aae92d9692ffb3edb9784b6d2c9be5b620b41f5974bc",
+        "blob": "0c63dd358302a06657b10b9ed862314f0c23a451",
+        "role": "pre_C_legacy"
+      },
+      "original_symbol": "test_clubs_source_never_reaches_journal_domain_timetable_or_foreign_sql",
+      "original_line": 39,
+      "original_end_line": 39,
+      "original_assertion": "self::assertDoesNotMatchRegularExpression('/\\bJournal\\\\\\\\Domain\\\\\\\\Models\\\\\\\\/', $source, $file->getPathname());",
+      "original_assertion_sha256": "2d4aa979439b1e274c38fc72e8f465038c42fd9e55666feb8bd56d4b962e2b69",
+      "disposition": {
+        "status": "replaced_by:tools/tests/static-arch/ClubJournalContractsTest.php + modules/school/Journal/tests/Feature/Read/StudentLessonReaderTest.php + modules/academy/Clubs/tests/Unit/Clients/School/HttpStudentLessonReaderTest.php + modules/academy/Clubs/tests/Unit/Clients/School/HttpSchoolIntervalsParticipantsTest.php",
+        "section": "f18_assertion_disposition_trace",
+        "note": "Map/deptrac and all original Journal-model/Timetable/foreign-SQL negatives live in static-arch; the actual scoped StudentLessonReader implementation is asserted at its School owner. ADR-006 moves Clubs reads to local School ports over wire, not executable Journal imports. Adapter doubles establish component mapping/outage only; this disposition does not establish actual cross-owner acceptance or close C1.2/C3.1."
+      },
+      "current_checks": [
+        {
+          "path": "tools/tests/static-arch/ClubJournalContractsTest.php",
+          "line": 12,
+          "symbol": "keeps every Clubs source free of Journal models Timetable namespaces and foreign school SQL",
+          "sha256": "0949f49e7b5ea753755bb8b0fb1df61946fc3fd90ba12da4d985e1d11a78e13e",
+          "excerpt": "'journal_domain' =>"
+        },
+        {
+          "path": "tools/tests/static-arch/ClubJournalContractsTest.php",
+          "line": 59,
+          "symbol": "keeps every Clubs source free of Journal models Timetable namespaces and foreign school SQL",
+          "sha256": "0949f49e7b5ea753755bb8b0fb1df61946fc3fd90ba12da4d985e1d11a78e13e",
+          "excerpt": "expect($scanned > 0)->toBe(true)->and($violations)->toBe([]);"
+        }
+      ],
+      "evidence": [
+        "static"
+      ],
+      "evidence_level": "static_executed",
+      "status": "PROVED_WITHIN_ASSERTION_SCOPE",
+      "exact_missing_check": null,
+      "reason": "Read and compared original assertion arguments/predicates. Same map/deptrac membership predicates and three source-denial regexes; every original forbidden sample is exercised through the guard used by the production-source scan.",
+      "requirements": [
+        "C1.2.2",
+        "C1.2.5",
+        "C3.1.1",
+        "C3.1.3"
+      ]
+    },
+    {
+      "id": "legacy-1e022a35a748c691",
+      "ledger_path": "tests/Arch/ClubJournalContractsTest.php",
+      "original_source": {
+        "sha": "61f046ae097191084e462f46628a27eb0b7ece89",
+        "path": "tests/Arch/ClubJournalContractsTest.php",
+        "sha256": "2827c6621f2367692f82aae92d9692ffb3edb9784b6d2c9be5b620b41f5974bc",
+        "blob": "0c63dd358302a06657b10b9ed862314f0c23a451",
+        "role": "pre_C_legacy"
+      },
+      "original_symbol": "test_clubs_source_never_reaches_journal_domain_timetable_or_foreign_sql",
+      "original_line": 40,
+      "original_end_line": 40,
+      "original_assertion": "self::assertDoesNotMatchRegularExpression('/\\bTimetable\\\\\\\\/', $source, $file->getPathname());",
+      "original_assertion_sha256": "9368d6ff9aa99f1031f042bce72ea7c2a9d1f66e6c1e9a86c925a1fb63ed2451",
+      "disposition": {
+        "status": "replaced_by:tools/tests/static-arch/ClubJournalContractsTest.php + modules/school/Journal/tests/Feature/Read/StudentLessonReaderTest.php + modules/academy/Clubs/tests/Unit/Clients/School/HttpStudentLessonReaderTest.php + modules/academy/Clubs/tests/Unit/Clients/School/HttpSchoolIntervalsParticipantsTest.php",
+        "section": "f18_assertion_disposition_trace",
+        "note": "Map/deptrac and all original Journal-model/Timetable/foreign-SQL negatives live in static-arch; the actual scoped StudentLessonReader implementation is asserted at its School owner. ADR-006 moves Clubs reads to local School ports over wire, not executable Journal imports. Adapter doubles establish component mapping/outage only; this disposition does not establish actual cross-owner acceptance or close C1.2/C3.1."
+      },
+      "current_checks": [
+        {
+          "path": "tools/tests/static-arch/ClubJournalContractsTest.php",
+          "line": 13,
+          "symbol": "keeps every Clubs source free of Journal models Timetable namespaces and foreign school SQL",
+          "sha256": "0949f49e7b5ea753755bb8b0fb1df61946fc3fd90ba12da4d985e1d11a78e13e",
+          "excerpt": "'timetable' =>"
+        },
+        {
+          "path": "tools/tests/static-arch/ClubJournalContractsTest.php",
+          "line": 59,
+          "symbol": "keeps every Clubs source free of Journal models Timetable namespaces and foreign school SQL",
+          "sha256": "0949f49e7b5ea753755bb8b0fb1df61946fc3fd90ba12da4d985e1d11a78e13e",
+          "excerpt": "expect($scanned > 0)->toBe(true)->and($violations)->toBe([]);"
+        }
+      ],
+      "evidence": [
+        "static"
+      ],
+      "evidence_level": "static_executed",
+      "status": "PROVED_WITHIN_ASSERTION_SCOPE",
+      "exact_missing_check": null,
+      "reason": "Read and compared original assertion arguments/predicates. Same map/deptrac membership predicates and three source-denial regexes; every original forbidden sample is exercised through the guard used by the production-source scan.",
+      "requirements": [
+        "C1.2.2",
+        "C1.2.5",
+        "C3.1.1",
+        "C3.1.3"
+      ]
+    },
+    {
+      "id": "legacy-6e8921d93e263996",
+      "ledger_path": "tests/Arch/ClubJournalContractsTest.php",
+      "original_source": {
+        "sha": "61f046ae097191084e462f46628a27eb0b7ece89",
+        "path": "tests/Arch/ClubJournalContractsTest.php",
+        "sha256": "2827c6621f2367692f82aae92d9692ffb3edb9784b6d2c9be5b620b41f5974bc",
+        "blob": "0c63dd358302a06657b10b9ed862314f0c23a451",
+        "role": "pre_C_legacy"
+      },
+      "original_symbol": "test_clubs_source_never_reaches_journal_domain_timetable_or_foreign_sql",
+      "original_line": 41,
+      "original_end_line": 41,
+      "original_assertion": "self::assertDoesNotMatchRegularExpression('/\\b(?:jrn|sch)_/', $source, $file->getPathname());",
+      "original_assertion_sha256": "bccb802a37a3c09def383870f360ee50cd07a0ab836ed63bda360c0168b4875a",
+      "disposition": {
+        "status": "replaced_by:tools/tests/static-arch/ClubJournalContractsTest.php + modules/school/Journal/tests/Feature/Read/StudentLessonReaderTest.php + modules/academy/Clubs/tests/Unit/Clients/School/HttpStudentLessonReaderTest.php + modules/academy/Clubs/tests/Unit/Clients/School/HttpSchoolIntervalsParticipantsTest.php",
+        "section": "f18_assertion_disposition_trace",
+        "note": "Map/deptrac and all original Journal-model/Timetable/foreign-SQL negatives live in static-arch; the actual scoped StudentLessonReader implementation is asserted at its School owner. ADR-006 moves Clubs reads to local School ports over wire, not executable Journal imports. Adapter doubles establish component mapping/outage only; this disposition does not establish actual cross-owner acceptance or close C1.2/C3.1."
+      },
+      "current_checks": [
+        {
+          "path": "tools/tests/static-arch/ClubJournalContractsTest.php",
+          "line": 14,
+          "symbol": "keeps every Clubs source free of Journal models Timetable namespaces and foreign school SQL",
+          "sha256": "0949f49e7b5ea753755bb8b0fb1df61946fc3fd90ba12da4d985e1d11a78e13e",
+          "excerpt": "'foreign_sql' =>"
+        },
+        {
+          "path": "tools/tests/static-arch/ClubJournalContractsTest.php",
+          "line": 59,
+          "symbol": "keeps every Clubs source free of Journal models Timetable namespaces and foreign school SQL",
+          "sha256": "0949f49e7b5ea753755bb8b0fb1df61946fc3fd90ba12da4d985e1d11a78e13e",
+          "excerpt": "expect($scanned > 0)->toBe(true)->and($violations)->toBe([]);"
+        }
+      ],
+      "evidence": [
+        "static"
+      ],
+      "evidence_level": "static_executed",
+      "status": "PROVED_WITHIN_ASSERTION_SCOPE",
+      "exact_missing_check": null,
+      "reason": "Read and compared original assertion arguments/predicates. Same map/deptrac membership predicates and three source-denial regexes; every original forbidden sample is exercised through the guard used by the production-source scan.",
+      "requirements": [
+        "C1.2.2",
+        "C1.2.5",
+        "C3.1.1",
+        "C3.1.3"
+      ]
+    },
+    {
+      "id": "legacy-3b64c7db1caa4b38",
+      "ledger_path": "tests/Arch/ClubJournalContractsTest.php",
+      "original_source": {
+        "sha": "61f046ae097191084e462f46628a27eb0b7ece89",
+        "path": "tests/Arch/ClubJournalContractsTest.php",
+        "sha256": "2827c6621f2367692f82aae92d9692ffb3edb9784b6d2c9be5b620b41f5974bc",
+        "blob": "0c63dd358302a06657b10b9ed862314f0c23a451",
+        "role": "pre_C_legacy"
+      },
+      "original_symbol": "test_overlap_and_materialization_consume_journal_contracts_indirectly",
+      "original_line": 50,
+      "original_end_line": 50,
+      "original_assertion": "self::assertStringContainsString('Journal\\\\Contracts\\\\StudentLessonReader', $overlap);",
+      "original_assertion_sha256": "b1334ca6b81e1092821e72d18e1d3936302c257ba765cb7bf8de47b67069bcce",
+      "disposition": {
+        "status": "replaced_by:tools/tests/static-arch/ClubJournalContractsTest.php + modules/school/Journal/tests/Feature/Read/StudentLessonReaderTest.php + modules/academy/Clubs/tests/Unit/Clients/School/HttpStudentLessonReaderTest.php + modules/academy/Clubs/tests/Unit/Clients/School/HttpSchoolIntervalsParticipantsTest.php",
+        "section": "f18_assertion_disposition_trace",
+        "note": "Map/deptrac and all original Journal-model/Timetable/foreign-SQL negatives live in static-arch; the actual scoped StudentLessonReader implementation is asserted at its School owner. ADR-006 moves Clubs reads to local School ports over wire, not executable Journal imports. Adapter doubles establish component mapping/outage only; this disposition does not establish actual cross-owner acceptance or close C1.2/C3.1."
+      },
+      "current_checks": [
+        {
+          "path": "tools/tests/static-arch/ClubJournalContractsTest.php",
+          "line": 65,
+          "symbol": "routes overlap and materialization through the local school ports and overlap policy",
+          "sha256": "0949f49e7b5ea753755bb8b0fb1df61946fc3fd90ba12da4d985e1d11a78e13e",
+          "excerpt": "->toContain('Clubs\\Application\\Ports\\School\\StudentLessonReader')"
+        }
+      ],
+      "evidence": [
+        "static"
+      ],
+      "evidence_level": "static_executed",
+      "status": "PROVED_WITHIN_ASSERTION_SCOPE",
+      "exact_missing_check": null,
+      "reason": "ADR-006 relocates the executable read to Clubs local School ports; materialization still consumes LessonOverlapCheck. Literal Journal import is intentionally replaced by the local StudentLessonReader port; all original Journal-model and Timetable negatives are retained.",
+      "requirements": [
+        "C1.2.2",
+        "C1.2.5",
+        "C3.1.1",
+        "C3.1.3"
+      ]
+    },
+    {
+      "id": "legacy-0ffaf3d124ae9bcd",
+      "ledger_path": "tests/Arch/ClubJournalContractsTest.php",
+      "original_source": {
+        "sha": "61f046ae097191084e462f46628a27eb0b7ece89",
+        "path": "tests/Arch/ClubJournalContractsTest.php",
+        "sha256": "2827c6621f2367692f82aae92d9692ffb3edb9784b6d2c9be5b620b41f5974bc",
+        "blob": "0c63dd358302a06657b10b9ed862314f0c23a451",
+        "role": "pre_C_legacy"
+      },
+      "original_symbol": "test_overlap_and_materialization_consume_journal_contracts_indirectly",
+      "original_line": 51,
+      "original_end_line": 51,
+      "original_assertion": "self::assertStringContainsString('LessonOverlapCheck', $materializer);",
+      "original_assertion_sha256": "d1d4254d6f4bff0953b27f3e1e4c8a8d33769083125237db2b7682ac3cdcea1e",
+      "disposition": {
+        "status": "replaced_by:tools/tests/static-arch/ClubJournalContractsTest.php + modules/school/Journal/tests/Feature/Read/StudentLessonReaderTest.php + modules/academy/Clubs/tests/Unit/Clients/School/HttpStudentLessonReaderTest.php + modules/academy/Clubs/tests/Unit/Clients/School/HttpSchoolIntervalsParticipantsTest.php",
+        "section": "f18_assertion_disposition_trace",
+        "note": "Map/deptrac and all original Journal-model/Timetable/foreign-SQL negatives live in static-arch; the actual scoped StudentLessonReader implementation is asserted at its School owner. ADR-006 moves Clubs reads to local School ports over wire, not executable Journal imports. Adapter doubles establish component mapping/outage only; this disposition does not establish actual cross-owner acceptance or close C1.2/C3.1."
+      },
+      "current_checks": [
+        {
+          "path": "tools/tests/static-arch/ClubJournalContractsTest.php",
+          "line": 67,
+          "symbol": "routes overlap and materialization through the local school ports and overlap policy",
+          "sha256": "0949f49e7b5ea753755bb8b0fb1df61946fc3fd90ba12da4d985e1d11a78e13e",
+          "excerpt": "expect($materializer)->toContain('Clubs\\Application\\Overlap\\LessonOverlapCheck');"
+        }
+      ],
+      "evidence": [
+        "static"
+      ],
+      "evidence_level": "static_executed",
+      "status": "PROVED_WITHIN_ASSERTION_SCOPE",
+      "exact_missing_check": null,
+      "reason": "ADR-006 relocates the executable read to Clubs local School ports; materialization still consumes LessonOverlapCheck. Literal Journal import is intentionally replaced by the local StudentLessonReader port; all original Journal-model and Timetable negatives are retained.",
+      "requirements": [
+        "C1.2.2",
+        "C1.2.5",
+        "C3.1.1",
+        "C3.1.3"
+      ]
+    },
+    {
+      "id": "legacy-f61711a2ae026e1f",
+      "ledger_path": "tests/Arch/ClubJournalContractsTest.php",
+      "original_source": {
+        "sha": "61f046ae097191084e462f46628a27eb0b7ece89",
+        "path": "tests/Arch/ClubJournalContractsTest.php",
+        "sha256": "2827c6621f2367692f82aae92d9692ffb3edb9784b6d2c9be5b620b41f5974bc",
+        "blob": "0c63dd358302a06657b10b9ed862314f0c23a451",
+        "role": "pre_C_legacy"
+      },
+      "original_symbol": "test_overlap_and_materialization_consume_journal_contracts_indirectly",
+      "original_line": 52,
+      "original_end_line": 52,
+      "original_assertion": "self::assertStringNotContainsString('Journal\\\\Domain\\\\Models', $overlap);",
+      "original_assertion_sha256": "0234932b9e5b0d6c11b546708c7f42f49733d0b8fc1b7f951af5e468e63df056",
+      "disposition": {
+        "status": "replaced_by:tools/tests/static-arch/ClubJournalContractsTest.php + modules/school/Journal/tests/Feature/Read/StudentLessonReaderTest.php + modules/academy/Clubs/tests/Unit/Clients/School/HttpStudentLessonReaderTest.php + modules/academy/Clubs/tests/Unit/Clients/School/HttpSchoolIntervalsParticipantsTest.php",
+        "section": "f18_assertion_disposition_trace",
+        "note": "Map/deptrac and all original Journal-model/Timetable/foreign-SQL negatives live in static-arch; the actual scoped StudentLessonReader implementation is asserted at its School owner. ADR-006 moves Clubs reads to local School ports over wire, not executable Journal imports. Adapter doubles establish component mapping/outage only; this disposition does not establish actual cross-owner acceptance or close C1.2/C3.1."
+      },
+      "current_checks": [
+        {
+          "path": "tools/tests/static-arch/ClubJournalContractsTest.php",
+          "line": 68,
+          "symbol": "routes overlap and materialization through the local school ports and overlap policy",
+          "sha256": "0949f49e7b5ea753755bb8b0fb1df61946fc3fd90ba12da4d985e1d11a78e13e",
+          "excerpt": "expect($overlap)->not->toContain('Journal\\Domain\\Models');"
+        }
+      ],
+      "evidence": [
+        "static"
+      ],
+      "evidence_level": "static_executed",
+      "status": "PROVED_WITHIN_ASSERTION_SCOPE",
+      "exact_missing_check": null,
+      "reason": "ADR-006 relocates the executable read to Clubs local School ports; materialization still consumes LessonOverlapCheck. Literal Journal import is intentionally replaced by the local StudentLessonReader port; all original Journal-model and Timetable negatives are retained.",
+      "requirements": [
+        "C1.2.2",
+        "C1.2.5",
+        "C3.1.1",
+        "C3.1.3"
+      ]
+    },
+    {
+      "id": "legacy-3317e4ad5ba1abbf",
+      "ledger_path": "tests/Arch/ClubJournalContractsTest.php",
+      "original_source": {
+        "sha": "61f046ae097191084e462f46628a27eb0b7ece89",
+        "path": "tests/Arch/ClubJournalContractsTest.php",
+        "sha256": "2827c6621f2367692f82aae92d9692ffb3edb9784b6d2c9be5b620b41f5974bc",
+        "blob": "0c63dd358302a06657b10b9ed862314f0c23a451",
+        "role": "pre_C_legacy"
+      },
+      "original_symbol": "test_overlap_and_materialization_consume_journal_contracts_indirectly",
+      "original_line": 53,
+      "original_end_line": 53,
+      "original_assertion": "self::assertStringNotContainsString('Timetable\\\\', $overlap);",
+      "original_assertion_sha256": "e2ffc32ff682727527dd4a8eede2c22ffe7adffb13f00be917a7cbe5794029c2",
+      "disposition": {
+        "status": "replaced_by:tools/tests/static-arch/ClubJournalContractsTest.php + modules/school/Journal/tests/Feature/Read/StudentLessonReaderTest.php + modules/academy/Clubs/tests/Unit/Clients/School/HttpStudentLessonReaderTest.php + modules/academy/Clubs/tests/Unit/Clients/School/HttpSchoolIntervalsParticipantsTest.php",
+        "section": "f18_assertion_disposition_trace",
+        "note": "Map/deptrac and all original Journal-model/Timetable/foreign-SQL negatives live in static-arch; the actual scoped StudentLessonReader implementation is asserted at its School owner. ADR-006 moves Clubs reads to local School ports over wire, not executable Journal imports. Adapter doubles establish component mapping/outage only; this disposition does not establish actual cross-owner acceptance or close C1.2/C3.1."
+      },
+      "current_checks": [
+        {
+          "path": "tools/tests/static-arch/ClubJournalContractsTest.php",
+          "line": 69,
+          "symbol": "routes overlap and materialization through the local school ports and overlap policy",
+          "sha256": "0949f49e7b5ea753755bb8b0fb1df61946fc3fd90ba12da4d985e1d11a78e13e",
+          "excerpt": "expect($overlap)->not->toContain('Timetable\\\\');"
+        }
+      ],
+      "evidence": [
+        "static"
+      ],
+      "evidence_level": "static_executed",
+      "status": "PROVED_WITHIN_ASSERTION_SCOPE",
+      "exact_missing_check": null,
+      "reason": "ADR-006 relocates the executable read to Clubs local School ports; materialization still consumes LessonOverlapCheck. Literal Journal import is intentionally replaced by the local StudentLessonReader port; all original Journal-model and Timetable negatives are retained.",
+      "requirements": [
+        "C1.2.2",
+        "C1.2.5",
+        "C3.1.1",
+        "C3.1.3"
+      ]
+    },
+    {
+      "id": "legacy-0dba4c921c37d436",
+      "ledger_path": "tests/Arch/ClubJournalContractsTest.php",
+      "original_source": {
+        "sha": "61f046ae097191084e462f46628a27eb0b7ece89",
+        "path": "tests/Arch/ClubJournalContractsTest.php",
+        "sha256": "2827c6621f2367692f82aae92d9692ffb3edb9784b6d2c9be5b620b41f5974bc",
+        "blob": "0c63dd358302a06657b10b9ed862314f0c23a451",
+        "role": "pre_C_legacy"
+      },
+      "original_symbol": "test_overlap_and_materialization_consume_journal_contracts_indirectly",
+      "original_line": 54,
+      "original_end_line": 54,
+      "original_assertion": "self::assertStringNotContainsString('Timetable\\\\', $materializer);",
+      "original_assertion_sha256": "14bfca462ccf08e6a83f9b81e87bf88b3d8964c83b2c3bd753431dc404cd5d51",
+      "disposition": {
+        "status": "replaced_by:tools/tests/static-arch/ClubJournalContractsTest.php + modules/school/Journal/tests/Feature/Read/StudentLessonReaderTest.php + modules/academy/Clubs/tests/Unit/Clients/School/HttpStudentLessonReaderTest.php + modules/academy/Clubs/tests/Unit/Clients/School/HttpSchoolIntervalsParticipantsTest.php",
+        "section": "f18_assertion_disposition_trace",
+        "note": "Map/deptrac and all original Journal-model/Timetable/foreign-SQL negatives live in static-arch; the actual scoped StudentLessonReader implementation is asserted at its School owner. ADR-006 moves Clubs reads to local School ports over wire, not executable Journal imports. Adapter doubles establish component mapping/outage only; this disposition does not establish actual cross-owner acceptance or close C1.2/C3.1."
+      },
+      "current_checks": [
+        {
+          "path": "tools/tests/static-arch/ClubJournalContractsTest.php",
+          "line": 70,
+          "symbol": "routes overlap and materialization through the local school ports and overlap policy",
+          "sha256": "0949f49e7b5ea753755bb8b0fb1df61946fc3fd90ba12da4d985e1d11a78e13e",
+          "excerpt": "expect($materializer)->not->toContain('Timetable\\\\');"
+        }
+      ],
+      "evidence": [
+        "static"
+      ],
+      "evidence_level": "static_executed",
+      "status": "PROVED_WITHIN_ASSERTION_SCOPE",
+      "exact_missing_check": null,
+      "reason": "ADR-006 relocates the executable read to Clubs local School ports; materialization still consumes LessonOverlapCheck. Literal Journal import is intentionally replaced by the local StudentLessonReader port; all original Journal-model and Timetable negatives are retained.",
+      "requirements": [
+        "C1.2.2",
+        "C1.2.5",
+        "C3.1.1",
+        "C3.1.3"
+      ]
+    },
+    {
+      "id": "legacy-ea22ea1d7d8bc854",
+      "ledger_path": "tests/Arch/ClubJournalContractsTest.php",
+      "original_source": {
+        "sha": "61f046ae097191084e462f46628a27eb0b7ece89",
+        "path": "tests/Arch/ClubJournalContractsTest.php",
+        "sha256": "2827c6621f2367692f82aae92d9692ffb3edb9784b6d2c9be5b620b41f5974bc",
+        "blob": "0c63dd358302a06657b10b9ed862314f0c23a451",
+        "role": "pre_C_legacy"
+      },
+      "original_symbol": "test_journal_binds_scoped_student_lesson_reader_to_owner_implementation",
+      "original_line": 61,
+      "original_end_line": 61,
+      "original_assertion": "self::assertInstanceOf(StudentLessonReaderImpl::class, $resolved);",
+      "original_assertion_sha256": "671bffe4b34ec8f486ae04777f60272168a376c5c45234a95939a422a1952ec7",
+      "disposition": {
+        "status": "replaced_by:tools/tests/static-arch/ClubJournalContractsTest.php + modules/school/Journal/tests/Feature/Read/StudentLessonReaderTest.php + modules/academy/Clubs/tests/Unit/Clients/School/HttpStudentLessonReaderTest.php + modules/academy/Clubs/tests/Unit/Clients/School/HttpSchoolIntervalsParticipantsTest.php",
+        "section": "f18_assertion_disposition_trace",
+        "note": "Map/deptrac and all original Journal-model/Timetable/foreign-SQL negatives live in static-arch; the actual scoped StudentLessonReader implementation is asserted at its School owner. ADR-006 moves Clubs reads to local School ports over wire, not executable Journal imports. Adapter doubles establish component mapping/outage only; this disposition does not establish actual cross-owner acceptance or close C1.2/C3.1."
+      },
+      "current_checks": [
+        {
+          "path": "modules/school/Journal/tests/Feature/Read/StudentLessonReaderTest.php",
+          "line": 41,
+          "symbol": "binds the scoped student lesson reader to the Journal owner implementation",
+          "sha256": "c98ece1585d5b2e58e50190d88fa0537b52726091ac07b5db6c3cae71b1340b1",
+          "excerpt": "expect($this->app->make(Journal\\Contracts\\StudentLessonReader::class))->toBeInstanceOf(StudentLessonReader::class);"
+        }
+      ],
+      "evidence": [
+        "binding"
+      ],
+      "evidence_level": "owner_component_executed",
+      "status": "PROVED_WITHIN_ASSERTION_SCOPE",
+      "exact_missing_check": null,
+      "reason": "The original contract-to-owner implementation instance assertion is executed in School without loading Academy.",
+      "requirements": [
+        "C1.2.2",
+        "C1.2.5",
+        "C3.1.1",
+        "C3.1.3"
+      ]
+    },
+    {
+      "id": "legacy-88862a7aac3e44e1",
+      "ledger_path": "tests/Arch/ClubJournalContractsTest.php",
+      "original_source": {
+        "sha": "61f046ae097191084e462f46628a27eb0b7ece89",
+        "path": "tests/Arch/ClubJournalContractsTest.php",
+        "sha256": "2827c6621f2367692f82aae92d9692ffb3edb9784b6d2c9be5b620b41f5974bc",
+        "blob": "0c63dd358302a06657b10b9ed862314f0c23a451",
+        "role": "pre_C_legacy"
+      },
+      "original_symbol": "test_forbidden_dependency_patterns_would_fail_the_arch_gate",
+      "original_line": 74,
+      "original_end_line": 74,
+      "original_assertion": "self::assertMatchesRegularExpression('/\\bJournal\\\\\\\\Domain\\\\\\\\Models\\\\\\\\/', $sample);",
+      "original_assertion_sha256": "300c2f439cf5d6db2fea009b96d919f99d166d9a9d040f9a6080e53e14d6d7a9",
+      "disposition": {
+        "status": "replaced_by:tools/tests/static-arch/ClubJournalContractsTest.php + modules/school/Journal/tests/Feature/Read/StudentLessonReaderTest.php + modules/academy/Clubs/tests/Unit/Clients/School/HttpStudentLessonReaderTest.php + modules/academy/Clubs/tests/Unit/Clients/School/HttpSchoolIntervalsParticipantsTest.php",
+        "section": "f18_assertion_disposition_trace",
+        "note": "Map/deptrac and all original Journal-model/Timetable/foreign-SQL negatives live in static-arch; the actual scoped StudentLessonReader implementation is asserted at its School owner. ADR-006 moves Clubs reads to local School ports over wire, not executable Journal imports. Adapter doubles establish component mapping/outage only; this disposition does not establish actual cross-owner acceptance or close C1.2/C3.1."
+      },
+      "current_checks": [
+        {
+          "path": "tools/tests/static-arch/ClubJournalContractsTest.php",
+          "line": 77,
+          "symbol": "detects each original forbidden Journal Timetable and SQL dependency sample",
+          "sha256": "0949f49e7b5ea753755bb8b0fb1df61946fc3fd90ba12da4d985e1d11a78e13e",
+          "excerpt": "['use Journal\\Domain\\Models\\ClassSession;', 'journal_domain']"
+        },
+        {
+          "path": "tools/tests/static-arch/ClubJournalContractsTest.php",
+          "line": 82,
+          "symbol": "detects each original forbidden Journal Timetable and SQL dependency sample",
+          "sha256": "0949f49e7b5ea753755bb8b0fb1df61946fc3fd90ba12da4d985e1d11a78e13e",
+          "excerpt": "expect(clubJournalForbiddenPatterns($source))->toBe([$rule]);"
+        }
+      ],
+      "evidence": [
+        "static"
+      ],
+      "evidence_level": "static_executed",
+      "status": "PROVED_WITHIN_ASSERTION_SCOPE",
+      "exact_missing_check": null,
+      "reason": "Read and compared original assertion arguments/predicates. Same map/deptrac membership predicates and three source-denial regexes; every original forbidden sample is exercised through the guard used by the production-source scan.",
+      "requirements": [
+        "C1.2.2",
+        "C1.2.5",
+        "C3.1.1",
+        "C3.1.3"
+      ]
+    },
+    {
+      "id": "legacy-b7f15ef58ebe1236",
+      "ledger_path": "tests/Arch/ClubJournalContractsTest.php",
+      "original_source": {
+        "sha": "61f046ae097191084e462f46628a27eb0b7ece89",
+        "path": "tests/Arch/ClubJournalContractsTest.php",
+        "sha256": "2827c6621f2367692f82aae92d9692ffb3edb9784b6d2c9be5b620b41f5974bc",
+        "blob": "0c63dd358302a06657b10b9ed862314f0c23a451",
+        "role": "pre_C_legacy"
+      },
+      "original_symbol": "test_forbidden_dependency_patterns_would_fail_the_arch_gate",
+      "original_line": 75,
+      "original_end_line": 75,
+      "original_assertion": "self::assertMatchesRegularExpression('/\\bTimetable\\\\\\\\/', $sample);",
+      "original_assertion_sha256": "c64f42d33041d01a52d6b966dad4c38a927a91563b99f0bd61689a876fbf8c09",
+      "disposition": {
+        "status": "replaced_by:tools/tests/static-arch/ClubJournalContractsTest.php + modules/school/Journal/tests/Feature/Read/StudentLessonReaderTest.php + modules/academy/Clubs/tests/Unit/Clients/School/HttpStudentLessonReaderTest.php + modules/academy/Clubs/tests/Unit/Clients/School/HttpSchoolIntervalsParticipantsTest.php",
+        "section": "f18_assertion_disposition_trace",
+        "note": "Map/deptrac and all original Journal-model/Timetable/foreign-SQL negatives live in static-arch; the actual scoped StudentLessonReader implementation is asserted at its School owner. ADR-006 moves Clubs reads to local School ports over wire, not executable Journal imports. Adapter doubles establish component mapping/outage only; this disposition does not establish actual cross-owner acceptance or close C1.2/C3.1."
+      },
+      "current_checks": [
+        {
+          "path": "tools/tests/static-arch/ClubJournalContractsTest.php",
+          "line": 78,
+          "symbol": "detects each original forbidden Journal Timetable and SQL dependency sample",
+          "sha256": "0949f49e7b5ea753755bb8b0fb1df61946fc3fd90ba12da4d985e1d11a78e13e",
+          "excerpt": "['use Timetable\\Contracts\\LessonWindowReader;', 'timetable']"
+        },
+        {
+          "path": "tools/tests/static-arch/ClubJournalContractsTest.php",
+          "line": 82,
+          "symbol": "detects each original forbidden Journal Timetable and SQL dependency sample",
+          "sha256": "0949f49e7b5ea753755bb8b0fb1df61946fc3fd90ba12da4d985e1d11a78e13e",
+          "excerpt": "expect(clubJournalForbiddenPatterns($source))->toBe([$rule]);"
+        }
+      ],
+      "evidence": [
+        "static"
+      ],
+      "evidence_level": "static_executed",
+      "status": "PROVED_WITHIN_ASSERTION_SCOPE",
+      "exact_missing_check": null,
+      "reason": "Read and compared original assertion arguments/predicates. Same map/deptrac membership predicates and three source-denial regexes; every original forbidden sample is exercised through the guard used by the production-source scan.",
+      "requirements": [
+        "C1.2.2",
+        "C1.2.5",
+        "C3.1.1",
+        "C3.1.3"
+      ]
+    },
+    {
+      "id": "legacy-7d723ef96022e230",
+      "ledger_path": "tests/Arch/ClubJournalContractsTest.php",
+      "original_source": {
+        "sha": "61f046ae097191084e462f46628a27eb0b7ece89",
+        "path": "tests/Arch/ClubJournalContractsTest.php",
+        "sha256": "2827c6621f2367692f82aae92d9692ffb3edb9784b6d2c9be5b620b41f5974bc",
+        "blob": "0c63dd358302a06657b10b9ed862314f0c23a451",
+        "role": "pre_C_legacy"
+      },
+      "original_symbol": "test_forbidden_dependency_patterns_would_fail_the_arch_gate",
+      "original_line": 76,
+      "original_end_line": 76,
+      "original_assertion": "self::assertMatchesRegularExpression('/\\b(?:jrn|sch)_/', $sample);",
+      "original_assertion_sha256": "af78677917f940eb3565ae644e71edb89a441dbb0d0ee430d78d531fbab349ae",
+      "disposition": {
+        "status": "replaced_by:tools/tests/static-arch/ClubJournalContractsTest.php + modules/school/Journal/tests/Feature/Read/StudentLessonReaderTest.php + modules/academy/Clubs/tests/Unit/Clients/School/HttpStudentLessonReaderTest.php + modules/academy/Clubs/tests/Unit/Clients/School/HttpSchoolIntervalsParticipantsTest.php",
+        "section": "f18_assertion_disposition_trace",
+        "note": "Map/deptrac and all original Journal-model/Timetable/foreign-SQL negatives live in static-arch; the actual scoped StudentLessonReader implementation is asserted at its School owner. ADR-006 moves Clubs reads to local School ports over wire, not executable Journal imports. Adapter doubles establish component mapping/outage only; this disposition does not establish actual cross-owner acceptance or close C1.2/C3.1."
+      },
+      "current_checks": [
+        {
+          "path": "tools/tests/static-arch/ClubJournalContractsTest.php",
+          "line": 79,
+          "symbol": "detects each original forbidden Journal Timetable and SQL dependency sample",
+          "sha256": "0949f49e7b5ea753755bb8b0fb1df61946fc3fd90ba12da4d985e1d11a78e13e",
+          "excerpt": "[\"DB::table('jrn_attendance')\", 'foreign_sql']"
+        },
+        {
+          "path": "tools/tests/static-arch/ClubJournalContractsTest.php",
+          "line": 82,
+          "symbol": "detects each original forbidden Journal Timetable and SQL dependency sample",
+          "sha256": "0949f49e7b5ea753755bb8b0fb1df61946fc3fd90ba12da4d985e1d11a78e13e",
+          "excerpt": "expect(clubJournalForbiddenPatterns($source))->toBe([$rule]);"
+        },
+        {
+          "path": "tools/tests/static-arch/ClubJournalContractsTest.php",
+          "line": 80,
+          "symbol": "detects each original forbidden Journal Timetable and SQL dependency sample",
+          "sha256": "0949f49e7b5ea753755bb8b0fb1df61946fc3fd90ba12da4d985e1d11a78e13e",
+          "excerpt": "[\"DB::table('sch_timetable_entries')\", 'foreign_sql']"
+        }
+      ],
+      "evidence": [
+        "static"
+      ],
+      "evidence_level": "static_executed",
+      "status": "PROVED_WITHIN_ASSERTION_SCOPE",
+      "exact_missing_check": null,
+      "reason": "Read and compared original assertion arguments/predicates. Same map/deptrac membership predicates and three source-denial regexes; every original forbidden sample is exercised through the guard used by the production-source scan.",
+      "requirements": [
+        "C1.2.2",
+        "C1.2.5",
+        "C3.1.1",
+        "C3.1.3"
+      ]
+    }
+  ],
+  "focused": [
+    {
+      "id": "F18-generation-real-kill",
+      "requirements": [
+        "C2.2.2",
+        "C2.2.4"
+      ],
+      "old": {
+        "sha": "5c75842ef6509589deafcacdeb619d9aa4fa9e9d",
+        "path": "modules/government/Government/tests/Feature/Reporting/DailyGenerationTest.php",
+        "line": 50,
+        "assertion": "test_killed_run... injects CapabilityUnavailable and invokes run again; checkpoint, attempts, invisibility, no refetch and completed visibility assertions."
+      },
+      "current_checks": [
+        {
+          "path": "modules/government/Government/tests/Feature/Reporting/DailyGenerationTest.php",
+          "line": 79,
+          "symbol": "test_killed_run_resumes_from_checkpoint_and_switches_only_when_complete",
+          "sha256": "4829bc6cdf92fca2152424594077d5da903316dcadfaf40e917022be6143a976",
+          "excerpt": "public function test_killed_run_resumes_from_checkpoint_and_switches_only_when_complete"
+        },
+        {
+          "path": "modules/government/Government/tests/Feature/Reporting/DailyDurableWorkerTest.php",
+          "line": 141,
+          "symbol": "test_production_sigkill_after_checkpoint_and_restart_reuse_the_committed_snapshot",
+          "sha256": "bbd3ffc15668a1f8c5f7bdb0424f88ce77fe27407672b9f9c672f1fb57eab279",
+          "excerpt": "public function test_production_sigkill_after_checkpoint_and_restart_reuse_the_committed_snapshot"
+        },
+        {
+          "path": "modules/government/Government/tests/Feature/Reporting/DailyGenerationTest.php",
+          "line": 632,
+          "symbol": "test_sigkill_before_publication_rolls_back_completion_and_keeps_the_old_head",
+          "sha256": "4829bc6cdf92fca2152424594077d5da903316dcadfaf40e917022be6143a976",
+          "excerpt": "public function test_sigkill_before_publication_rolls_back_completion_and_keeps_the_old_head"
+        },
+        {
+          "path": "modules/government/Government/tests/Feature/Reporting/DailyGenerationTest.php",
+          "line": 651,
+          "symbol": "test_sigkill_after_publication_keeps_new_head_and_replay_cannot_mutate_it",
+          "sha256": "4829bc6cdf92fca2152424594077d5da903316dcadfaf40e917022be6143a976",
+          "excerpt": "public function test_sigkill_after_publication_keeps_new_head_and_replay_cannot_mutate_it"
+        }
+      ],
+      "assertions": [
+        "signal 9 observed",
+        "committed checkpoint/school snapshot retained",
+        "busy worker idle before natural 60s lease expiry",
+        "restart reuses snapshot, rotates token and does not reread completed facts",
+        "publication rollback or atomic committed pointer; replay cannot mutate completed generation"
+      ],
+      "evidence": [
+        "F09-physical-kill",
+        "F09-publication"
+      ],
+      "status": "HISTORICAL_MECHANISM_PROVED_PARENT_OPEN",
+      "remaining": [
+        "Trustworthy historical source cutoff/HWM",
+        "complete historical school roster",
+        "catch-up/reconcile against actual sources",
+        "current changed closure is not certified by old green receipts"
+      ]
+    },
+    {
+      "id": "F18-files-real-callback",
+      "requirements": [
+        "C2.2.5"
+      ],
+      "old": {
+        "sha": "5c75842ef6509589deafcacdeb619d9aa4fa9e9d",
+        "path": "modules/government/Government/tests/Feature/Reporting/ContingentExportFilesTest.php",
+        "line": 51,
+        "assertion": "Export metadata and returned file UUID persisted; current permission, wrong type/school/scope, revoke and changed ministry deny. StoreGeneratedFile was a returning-UUID double."
+      },
+      "current_checks": [
+        {
+          "path": "modules/government/Government/tests/Feature/Reporting/ContingentExportRuntimeTest.php",
+          "line": 118,
+          "symbol": "test_real_pending_clean_callback_exact_binding_and_current_revocation",
+          "sha256": "af250bc119ff0290fdb827b0a79f2eb90fc3d89abb208995ec69f50e55c7e8ff",
+          "excerpt": "public function test_real_pending_clean_callback_exact_binding_and_current_revocation"
+        },
+        {
+          "path": "modules/government/Government/tests/Feature/Reporting/ContingentExportRuntimeTest.php",
+          "line": 162,
+          "symbol": "test_jurisdiction_revoke_denies_existing_receipt_and_new_download",
+          "sha256": "af250bc119ff0290fdb827b0a79f2eb90fc3d89abb208995ec69f50e55c7e8ff",
+          "excerpt": "public function test_jurisdiction_revoke_denies_existing_receipt_and_new_download"
+        },
+        {
+          "path": "modules/government/Government/tests/Feature/Reporting/ContingentExportRuntimeTest.php",
+          "line": 175,
+          "symbol": "test_kill_after_each_external_stage_resumes_the_same_intent_and_operation_ids",
+          "sha256": "af250bc119ff0290fdb827b0a79f2eb90fc3d89abb208995ec69f50e55c7e8ff",
+          "excerpt": "public function test_kill_after_each_external_stage_resumes_the_same_intent_and_operation_ids"
+        },
+        {
+          "path": "modules/government/Government/tests/Feature/Reporting/ContingentExportRuntimeTest.php",
+          "line": 450,
+          "symbol": "test_lost_response_after_each_real_external_stage_reuses_ids_without_another_upload",
+          "sha256": "af250bc119ff0290fdb827b0a79f2eb90fc3d89abb208995ec69f50e55c7e8ff",
+          "excerpt": "public function test_lost_response_after_each_real_external_stage_reuses_ids_without_another_upload"
+        },
+        {
+          "path": "modules/government/Government/tests/Feature/Reporting/ContingentExportRuntimeTest.php",
+          "line": 264,
+          "symbol": "test_killed_create_resumes_after_upload_expiry_as_durable_non_success_without_replacement",
+          "sha256": "af250bc119ff0290fdb827b0a79f2eb90fc3d89abb208995ec69f50e55c7e8ff",
+          "excerpt": "public function test_killed_create_resumes_after_upload_expiry_as_durable_non_success_without_replacement"
+        },
+        {
+          "path": "modules/government/Government/tests/Feature/Reporting/ContingentExportRuntimeTest.php",
+          "line": 315,
+          "symbol": "test_pending_byte_retry_recovers_commit_before_enqueue_with_the_actual_files_queue",
+          "sha256": "af250bc119ff0290fdb827b0a79f2eb90fc3d89abb208995ec69f50e55c7e8ff",
+          "excerpt": "public function test_pending_byte_retry_recovers_commit_before_enqueue_with_the_actual_files_queue"
+        }
+      ],
+      "assertions": [
+        "pending scan cannot attach or download",
+        "returned UUID differs from operation ID; exact bytes/hash/object/owner binding",
+        "wrong account/forged credential/another clean file deny",
+        "current membership/jurisdiction revoke denies old receipt and new download",
+        "actual kill/lost ACK retains intent and operation IDs without duplicate upload",
+        "expired upload is terminal non-success; no fabricated renewal",
+        "commit-before-enqueue recovery inserts one real Files job; default scanner stays pending"
+      ],
+      "evidence": [
+        "F11-local-and-runtime",
+        "F11-callback-recovery"
+      ],
+      "status": "HISTORICAL_LOCAL_OWNER_PROTOCOL_PROVED_PARENT_OPEN",
+      "remaining": [
+        "Approved real AntivirusScanner and actual clean/current immutable-byte proof without the named clean fixture (Q05)",
+        "current changed Wire/Files closure is not certified by old green receipts"
+      ]
+    }
+  ],
+  "evidence_refs": "historical-evidence-bridges.json"
+}

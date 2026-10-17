@@ -1,0 +1,95 @@
+{
+  "id": "F18/assertion-disposition-trace",
+  "status": "done_bounded_trace_inventory_and_checks_parent_open",
+  "run_id": "cnd-20261017T062927Z-8d15d3",
+  "native_status": "finished",
+  "model": "codex/gpt-6.1-sol/xhigh",
+  "interval": {
+    "start": "2026-10-17T06:29:27Z",
+    "end": "2026-10-17T06:47:26Z"
+  },
+  "worker_base_sha": "2085514f36002ab2785c2b45c62f9b977c438835",
+  "product_sha": "b7867da5df1a3e5f37e712c48981cd6588955f95",
+  "stage_report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F18--assertion-disposition-trace.stage-report.json",
+  "candidate": {
+    "head": "2085514f36002ab2785c2b45c62f9b977c438835",
+    "paths": [
+      {
+        "path": "tools/tests/static-arch/ClubJournalContractsTest.php",
+        "sha256": "0949f49e7b5ea753755bb8b0fb1df61946fc3fd90ba12da4d985e1d11a78e13e"
+      },
+      {
+        "path": "modules/school/Journal/tests/Feature/Read/StudentLessonReaderTest.php",
+        "sha256": "c98ece1585d5b2e58e50190d88fa0537b52726091ac07b5db6c3cae71b1340b1"
+      },
+      {
+        "path": "architecture/ledger/test-migration.json",
+        "sha256": "8bff23d518ae185e47fd95a369611f99da57903e0cd5b08fb3d1164d821ef46f"
+      }
+    ],
+    "sha256": "6086fa0a1bf65bc3d27e701c7c9916a6a1945a34c7e606cec5ca4b282a5cd6b1"
+  },
+  "checks": {
+    "school": {
+      "passed": 9,
+      "assertions": 37,
+      "role": {
+        "host": "pgsql",
+        "port": "5432",
+        "database": "edufy_la0b884380e_test",
+        "username": "edufy_baseline",
+        "search_path": "school"
+      }
+    },
+    "static": {
+      "rules": 33,
+      "failed": 0,
+      "errors": 0
+    },
+    "ledger": {
+      "discovered": 597,
+      "violations": 0
+    }
+  },
+  "proof_level": "Static and School-app component under edufy_baseline; not runtime-role or real cross-owner acceptance.",
+  "verification": {
+    "artifact_hashes": 42,
+    "external_receipts": 5,
+    "required_reads": 6,
+    "commands": 14,
+    "immutable_Git_sources": 280,
+    "unique_Git_blobs": 275,
+    "assertion_hashes": 2863,
+    "club_mappings": 19,
+    "canonical_files": 1066,
+    "canonical_digest": "abfa9443904b44d9fa54ad02c90376ede6d3acfb5f4e010a2ddea44b0231d229",
+    "whole_vendor_packages": 11,
+    "mismatches": [],
+    "old_ledger_sections": "unchanged; only f18_assertion_disposition_trace appended",
+    "baseline_login": "edufy_baseline; component binding proof, not school_runtime permissions",
+    "durable_archive_members": 48,
+    "semantic_questions": "Two literal negatives delegated as R03 review leads; no preservation acceptance claimed for those pending verification."
+  },
+  "durable_bundle": {
+    "path": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F18--assertion-disposition-trace.evidence.tar.gz",
+    "sha256": "e9a02bd2eb0d1bdb344f680431771c73dc036b7c8b420349e4baab4846fdc64a",
+    "bytes": 1058513,
+    "members": 48,
+    "restore": "tar -xzf <bundle> from repository root restores ignored evidence paths; all48 member hashes independently verified."
+  },
+  "focused_map": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F18--assertion-disposition-trace.map.json",
+  "full_matrix": "storage/hybrid/f18-assertion-disposition-trace/assertion-matrix.json",
+  "original_C_requirements": "storage/hybrid/f18-assertion-disposition-trace/original-c-requirements.json",
+  "cross_owner_deferrals": "storage/hybrid/f18-assertion-disposition-trace/cross-owner-deferrals.json",
+  "original_criteria": "61 C criteria and36D2.1dispositions stayOPEN;688metadata paths,597discoveredlegacyfiles are inventories, not executed counts.",
+  "current_pending_C4_2": 19,
+  "R03_review_leads": "storage/hybrid/f18-coordinator/R03-review-leads.json",
+  "coordinator_acceptance_limits": [
+    "All19mapping references provided; two literal negative predicates require R03 equivalence verification, so their preservation acceptance remains OPEN.",
+    "F09/F11 proofs historical when closure drift; unrelated source-consistency prototype never transferred to current candidate.",
+    "Owner waivers require primary evidence; executor proposals do not move originalC obligations toD.",
+    "No fullC acceptance, freshclone, externalCI, realprovider/principal/scanner/HWM/roster or fullparentF18 certified."
+  ],
+  "formal_review": "NOT RUN; nextR03grouped",
+  "group_gate": "NOT RUN; ordinaryALL15G03pending"
+}

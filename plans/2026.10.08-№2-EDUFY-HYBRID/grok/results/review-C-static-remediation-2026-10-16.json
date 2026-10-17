@@ -143,9 +143,10 @@
       "evidence_or_remaining": "Social/Messenger managers and concrete fake methods refuse production before state/ref mutation; explicit testing fake remains usable."
     },
     "F18": {
-      "status": "partial",
-      "evidence_or_remaining": "Active pending C4.2 summary corrected to19; affected iterations reopened, seven new tests mapped with actual evidence, local runner preserves owner-only isolation. Full historical assertion/disposition mapping and C6.2 evidence remain open.",
-      "durable_source_preparation": "orch/results/F18--durable-source-preparation.json"
+      "status": "implemented_partial_verified",
+      "evidence_or_remaining": "Immutable assertion/source matrix and19Club mapping refs, newstatic33 andJournal9/37component underbaseline. Two literal equivalence leads pendingR03. Original61Crequirements/36Ddeferrals, runtimefreshness and parentF18/C OPEN.",
+      "durable_source_preparation": "orch/results/F18--durable-source-preparation.json",
+      "trace_report": "orch/results/F18--assertion-disposition-trace.json"
     }
   },
   "validated_runs": {
@@ -540,7 +541,7 @@
     }
   ],
   "scope_instruction": "Owner 2026-10-16: stay within the review; record any independent additional findings for a new session.",
-  "next_unit": "F18/assertion-disposition-trace",
+  "next_unit": "R03 grouped available-code review",
   "followups": {
     "F04": {
       "base": "141b30c9f05a1a07a7b1e9d3f2215146f1d7eece",
