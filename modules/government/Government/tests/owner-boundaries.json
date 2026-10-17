@@ -98,6 +98,18 @@
       "runtime_apps": [
         "identity"
       ]
+    },
+    {
+      "class": "ReviewerPreparationOwnerTest",
+      "owners": [
+        "identity",
+        "government",
+        "files"
+      ],
+      "runtime_apps": [
+        "identity",
+        "files"
+      ]
     }
   ],
   "canonical_accounts": [

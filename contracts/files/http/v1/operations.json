@@ -300,6 +300,58 @@
       }
     },
     {
+      "id": "files.attachments.status",
+      "method": "POST",
+      "path": "/internal/v1/attachments/status",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "sensitive",
+      "request": "attachments.status.request.schema.json",
+      "responses": {
+        "200": "attachments.status.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "catalog",
+      "status": "draft",
+      "implemented_in": "B3.1",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": "opaque-ephemeral-example",
+          "scope": {
+            "type": "ministry",
+            "owner": "files",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "attachments.prepare"
+          },
+          "reason": null,
+          "payload": {
+            "prepared_operation_id": "01920000-0000-7000-8000-000000000002",
+            "target_type": "ministry_staff_verification",
+            "target_id": "01920000-0000-7000-8000-000000000003"
+          },
+          "expected_revision": null
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "prepared_operation_id": "01920000-0000-7000-8000-000000000002",
+              "state": "absent",
+              "prepare_input_hash": null,
+              "expires_at": null
+            }
+          }
+        }
+      }
+    },
+    {
       "id": "files.downloads.authorize",
       "method": "POST",
       "path": "/internal/v1/downloads/authorize",

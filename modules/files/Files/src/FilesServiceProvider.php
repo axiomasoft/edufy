@@ -73,6 +73,7 @@ final class FilesServiceProvider extends ServiceProvider
             // savepoint: a terminal rejection rolls back its partial effects before WireKernel remembers that outcome.
             $handlers->bind('files.uploads.create', fn ($request) => DB::transaction(fn () => $handler->createUpload($request)), fn ($request): string => $handler->authorizeCommand($request));
             $handlers->bind('files.attachments.prepare', fn ($request) => DB::transaction(fn () => $handler->prepare($request)), fn ($request): string => $handler->authorizeCommand($request));
+            $handlers->bind('files.attachments.status', fn ($request) => $this->app->make(Application\Prepare\PreparedStatus::class)->query($request));
             $handlers->bind('files.downloads.authorize', fn ($request) => $handler->authorizeDownload($request));
             $handlers->bind('files.attach_file.attach', fn ($request) => DB::transaction(fn () => $handler->attach($request)), fn ($request): string => $handler->authorizeCommand($request));
             $handlers->bind('files.replace_attachments.replace', fn ($request) => DB::transaction(fn () => $handler->replace($request)), fn ($request): string => $handler->authorizeCommand($request));

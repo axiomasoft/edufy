@@ -26,6 +26,9 @@ final readonly class ReviewerPrincipalValidator
             throw new WireException(ErrorCode::Forbidden);
         }
 
+        // Both independent expiries constrain the invocation, including a shorter-lived F.
+        $g['expires_at'] = min($g['expires_at'], $f['expires_at']);
+
         return $g;
     }
 

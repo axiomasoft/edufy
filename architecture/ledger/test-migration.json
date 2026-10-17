@@ -18685,5 +18685,43 @@
         }
       }
     ]
+  },
+  "f08c2_prepare_intent_status": {
+    "date": "2026-10-17",
+    "scope": "F08c2 prepare-intent-status only: no approval/membership/K2 success; actual owners for prepare/status/fencing",
+    "new_or_changed": [
+      {
+        "file": "modules/government/Government/tests/Feature/Vetting/ReviewerPreparationOwnerTest.php",
+        "kind": "test",
+        "module": "Government",
+        "service": "government",
+        "status": "moved",
+        "note": "Owning preparation/status or schema/custody checks. Runtime evidence under storage/hybrid/f08c2-prepare-intent-status; parent approval/recovery/staging/Moderation remain OPEN. Scoped actual result: storage/hybrid/f08c2-prepare-intent-status/runtime-04.log (10 passed, 206 assertions).",
+        "result": {
+          "integration": {
+            "passed": 10,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/government/Government/tests/Feature/Vetting/ReviewerPreparationMigrationTest.php",
+        "kind": "test",
+        "module": "Government",
+        "service": "government",
+        "status": "moved",
+        "note": "Owning preparation/status or schema/custody checks. Runtime evidence under storage/hybrid/f08c2-prepare-intent-status; parent approval/recovery/staging/Moderation remain OPEN. Scoped actual result: storage/hybrid/f08c2-prepare-intent-status/migration-final-01.log (3 passed, 44 assertions).",
+        "result": {
+          "integration": {
+            "passed": 3,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      }
+    ]
   }
 }

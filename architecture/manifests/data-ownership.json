@@ -28049,6 +28049,176 @@
         "ModuleRevisionWithdrawalTest",
         "tools/bin/db verify V1"
       ]
+    },
+    {
+      "id": "table:gov_vetting_approval_intents",
+      "name": "gov_vetting_approval_intents",
+      "kind": "table",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "creator": {
+        "migration_owner": "Government",
+        "path": "modules/government/Government/database/migrations/2026_10_17_020000_create_vetting_approval_intents.php",
+        "target_role": "government_migrator"
+      },
+      "ownership_basis": "F08c2 prepare-intent-status: immutable S/P/exact snapshot and atomic owner-local result custody; no credentials or automatic pruning",
+      "status": "installed_C2.1",
+      "owning_slice": "C2",
+      "verification": [
+        "ReviewerPreparationMigrationTest",
+        "ReviewerPreparationOwnerTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "table:gov_vetting_commands",
+      "name": "gov_vetting_commands",
+      "kind": "table",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "creator": {
+        "migration_owner": "Government",
+        "path": "modules/government/Government/database/migrations/2026_10_17_020000_create_vetting_approval_intents.php",
+        "target_role": "government_migrator"
+      },
+      "ownership_basis": "F08c2 prepare-intent-status: immutable S/P/exact snapshot and atomic owner-local result custody; no credentials or automatic pruning",
+      "status": "installed_C2.1",
+      "owning_slice": "C2",
+      "verification": [
+        "ReviewerPreparationMigrationTest",
+        "ReviewerPreparationOwnerTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "function:gov_vetting_intent_custody",
+      "name": "gov_vetting_intent_custody",
+      "kind": "function",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "creator": {
+        "migration_owner": "Government",
+        "path": "modules/government/Government/database/migrations/2026_10_17_020000_create_vetting_approval_intents.php",
+        "target_role": "government_migrator"
+      },
+      "ownership_basis": "F08c2 prepare-intent-status: immutable S/P/exact snapshot and atomic owner-local result custody; no credentials or automatic pruning",
+      "status": "installed_C2.1",
+      "owning_slice": "C2",
+      "verification": [
+        "ReviewerPreparationMigrationTest",
+        "ReviewerPreparationOwnerTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "trigger:gov_vetting_approval_intents.gov_vetting_intent_custody",
+      "name": "gov_vetting_approval_intents.gov_vetting_intent_custody",
+      "kind": "trigger",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "creator": {
+        "migration_owner": "Government",
+        "path": "modules/government/Government/database/migrations/2026_10_17_020000_create_vetting_approval_intents.php",
+        "target_role": "government_migrator"
+      },
+      "ownership_basis": "F08c2 prepare-intent-status: immutable S/P/exact snapshot and atomic owner-local result custody; no credentials or automatic pruning",
+      "status": "installed_C2.1",
+      "owning_slice": "C2",
+      "verification": [
+        "ReviewerPreparationMigrationTest",
+        "ReviewerPreparationOwnerTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "trigger:gov_vetting_commands.gov_vetting_command_custody",
+      "name": "gov_vetting_commands.gov_vetting_command_custody",
+      "kind": "trigger",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "creator": {
+        "migration_owner": "Government",
+        "path": "modules/government/Government/database/migrations/2026_10_17_020000_create_vetting_approval_intents.php",
+        "target_role": "government_migrator"
+      },
+      "ownership_basis": "F08c2 prepare-intent-status: immutable S/P/exact snapshot and atomic owner-local result custody; no credentials or automatic pruning",
+      "status": "installed_C2.1",
+      "owning_slice": "C2",
+      "verification": [
+        "ReviewerPreparationMigrationTest",
+        "ReviewerPreparationOwnerTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "trigger:gov_vetting_approval_intents.k1_canonical_reference_vetting_intent",
+      "name": "gov_vetting_approval_intents.k1_canonical_reference_vetting_intent",
+      "kind": "trigger",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "creator": {
+        "migration_owner": "Government",
+        "path": "modules/government/Government/database/migrations/2026_10_17_020000_create_vetting_approval_intents.php",
+        "target_role": "government_migrator"
+      },
+      "ownership_basis": "F08c2 prepare-intent-status: immutable S/P/exact snapshot and atomic owner-local result custody; no credentials or automatic pruning",
+      "status": "installed_C2.1",
+      "owning_slice": "C2",
+      "verification": [
+        "ReviewerPreparationMigrationTest",
+        "ReviewerPreparationOwnerTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "constraint:gov_vetting_intent_shape",
+      "name": "gov_vetting_intent_shape",
+      "kind": "constraint",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "creator": {
+        "migration_owner": "Government",
+        "path": "modules/government/Government/database/migrations/2026_10_17_020000_create_vetting_approval_intents.php",
+        "target_role": "government_migrator"
+      },
+      "ownership_basis": "F08c2 prepare-intent-status: immutable S/P/exact snapshot and atomic owner-local result custody; no credentials or automatic pruning",
+      "status": "installed_C2.1",
+      "owning_slice": "C2",
+      "verification": [
+        "ReviewerPreparationMigrationTest",
+        "ReviewerPreparationOwnerTest",
+        "tools/bin/db verify V1"
+      ],
+      "parent_object": "table:gov_vetting_approval_intents"
+    },
+    {
+      "id": "constraint:gov_vetting_command_terminal",
+      "name": "gov_vetting_command_terminal",
+      "kind": "constraint",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "creator": {
+        "migration_owner": "Government",
+        "path": "modules/government/Government/database/migrations/2026_10_17_020000_create_vetting_approval_intents.php",
+        "target_role": "government_migrator"
+      },
+      "ownership_basis": "F08c2 prepare-intent-status: immutable S/P/exact snapshot and atomic owner-local result custody; no credentials or automatic pruning",
+      "status": "installed_C2.1",
+      "owning_slice": "C2",
+      "verification": [
+        "ReviewerPreparationMigrationTest",
+        "ReviewerPreparationOwnerTest",
+        "tools/bin/db verify V1"
+      ],
+      "parent_object": "table:gov_vetting_commands"
     }
   ],
   "migrations": [
@@ -34328,6 +34498,33 @@
       "up_reachable_methods": [
         "up",
         "basisGuard"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "modules/government/Government/database/migrations/2026_10_17_020000_create_vetting_approval_intents.php",
+      "sha256": "cc468c7c60791d9ba23ed8f2ae38b2fae5b63eeae13c1cf63198a5e7138c74ba",
+      "module": "Government",
+      "service": "government",
+      "origin": "module",
+      "load_state": "module_discovery",
+      "creates": [
+        "table:gov_vetting_approval_intents",
+        "table:gov_vetting_commands",
+        "function:gov_vetting_intent_custody",
+        "trigger:gov_vetting_approval_intents.gov_vetting_intent_custody",
+        "trigger:gov_vetting_commands.gov_vetting_command_custody",
+        "trigger:gov_vetting_approval_intents.k1_canonical_reference_vetting_intent",
+        "constraint:gov_vetting_intent_shape",
+        "constraint:gov_vetting_command_terminal"
+      ],
+      "alters": [],
+      "references": [
+        "function:k1_guard_canonical_reference"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
       ],
       "effect": "schema"
     }

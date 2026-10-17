@@ -41,6 +41,8 @@
   "consumes": {
     "http": [
       "files.attach_file.attach",
+      "files.attachments.prepare",
+      "files.attachments.status",
       "files.downloads.authorize",
       "files.replace_attachments.replace",
       "files.uploads.create",

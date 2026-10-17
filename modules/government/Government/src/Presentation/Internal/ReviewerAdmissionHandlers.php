@@ -8,30 +8,37 @@ use Edufy\Wire\Contracts\ContractCatalog;
 use Edufy\Wire\ErrorCode;
 use Edufy\Wire\Server\CredentialStore;
 use Edufy\Wire\Server\HandlerRegistry;
-use Edufy\Wire\Server\InMemoryIdempotencyRegistry;
 use Edufy\Wire\Server\OperationRequest;
 use Edufy\Wire\Server\WireKernel;
 use Edufy\Wire\WireException;
 use Government\Application\Vetting\ReviewerActorContext;
 use Government\Application\Vetting\ReviewerAdmission;
+use Government\Application\Vetting\ReviewerCommandRegistry;
+use Government\Application\Vetting\ReviewerPreparation;
 use SensitiveParameter;
 
 final readonly class ReviewerAdmissionHandlers
 {
-    public function __construct(private ContractCatalog $catalog, private CredentialStore $credentials, private ReviewerAdmission $admission) {}
+    public function __construct(private ContractCatalog $catalog, private CredentialStore $credentials, private ReviewerAdmission $admission, private ReviewerPreparation $preparation) {}
 
     public function kernel(#[SensitiveParameter] ?ReviewerActorContext $context): WireKernel
     {
         $handlers = new HandlerRegistry($this->catalog, 'government');
         $unavailable = static fn () => throw new WireException(ErrorCode::NotImplemented);
-        $authorize = function (OperationRequest $request) use ($context): never {
-            $this->admission->authorize($request, $context);
-            // No registry/result read, Files IO or effect entry until the owning integration exists.
-            throw new WireException(ErrorCode::NotImplemented);
-        };
-        $handlers->bind('government.vetting.approve', $unavailable, $authorize);
-        $handlers->bind('government.vetting.approval_status', $authorize);
+        $initial = $final = null;
+        $authorize = function (OperationRequest $request) use ($context, &$initial): string {
+            $initial = $this->admission->observe($request, $context);
 
-        return new WireKernel($this->catalog, 'government', $this->credentials, $handlers, new InMemoryIdempotencyRegistry);
+            return 'actor:'.$initial['actor']['account_id'];
+        };
+        $handlers->bind('government.vetting.approve', $unavailable, $authorize,
+            function (OperationRequest $request, string $hash) use ($context, &$initial, &$final): void {
+                $final = $this->preparation->prepare($request, $context, $initial, $hash);
+            }, function (OperationRequest $request) use (&$final): string {
+                return $this->preparation->revalidate($request, $final);
+            });
+        $handlers->bind('government.vetting.approval_status', fn (OperationRequest $request) => $this->preparation->status($request, $context));
+
+        return new WireKernel($this->catalog, 'government', $this->credentials, $handlers, new ReviewerCommandRegistry);
     }
 }

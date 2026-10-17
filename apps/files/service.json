@@ -31,6 +31,7 @@
       "files.archive_attachments.release_expired",
       "files.attach_file.attach",
       "files.attachments.prepare",
+      "files.attachments.status",
       "files.downloads.authorize",
       "files.has_attachment.has_attachment",
       "files.replace_attachments.replace",

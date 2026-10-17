@@ -75,7 +75,10 @@ basis with stored completed prescreen is allowed; the response carries
 `basis_revision`. This grants no download, replace, approval or membership.
 Actor-bound input/prepare before locks and complete K2 integration remain F08 work.
 
-## Documentary approval: reviewer admission prerequisite (F08c2)
+## Historical reviewer admission audit (F08c2)
+
+The audit below records the pre-admission baseline. The implemented bounded preparation
+and status boundary is described at the end of this passport; final approval remains open.
 
 Source audit on 2026-10-16 at `eb4bf1261c996d86df484d61674655fdbb26ec5a`:
 there is no existing Government vetting command/user admission that supplies an
@@ -251,3 +254,49 @@ fixture checks an actual owner LOGIN and rejects a surrounding transaction
 (`packages/testing/src/OwnerRuntimeFixture.php:16`). These tests do not supply
 the missing admission. F08c1's visibility callback remains implemented, but its
 prior green evidence does not establish F08c2 or distributed prepare/K2.
+
+## Documentary prepare intent and status (F08c2 bounded child)
+
+The adopted interactive Identity relay supplies distinct ephemeral Government and Files
+credentials for the same canonical reviewer. `ReviewerAdmission` validates both online,
+current administrator/candidate facts and the committed in-review documentary snapshot.
+No actor-ID-only fallback or saved credential is admitted.
+
+`gov_vetting_approval_intents` retains immutable caller/S/reviewer/input, subject/basis/
+request/case/prescreen snapshot, the singleton immutable version UUID and one random P.
+Admission commits before Files IO. Compatible retries reuse P; changed actor is forbidden,
+changed input conflicts, and changed current snapshot cannot overwrite the intent.
+`ReviewerPrepareClient` uses the adopted ministry/M, attachments.prepare, expected basis
+revision and target ministry_staff_verification/V; its nonsecret input hash matches the
+existing Files command hash. Correlation IDs and refreshed credentials do not change it.
+
+Approval preparation runs before the wire registry transaction. After Files IO it refreshes
+both principals, administrator/candidate and the full owner snapshot. Local registry,
+intent and verification locks use a 200ms wait bound and a monotonic two-second observation
+budget, constrained by both credential expiries and UTC date/clock consistency. No HTTP
+runs under these locks. The owning atomic registry rejects durable 5xx outcomes; the
+approval handler still returns 501 with rollback, without entering FSM/K2, granting
+membership or writing an approval result. Appointment policy/effect integration belongs
+to locked-documentary-approval.
+
+The accepted government.vetting.approval_status now performs current same-account and
+reviewer authorization, then observes Files through files.attachments.status before the
+local S execution/intent fence. Authorized V with no intent can return absent. A retained
+intent with remote absent or in_progress remains prepare_unknown; it never authorizes
+fresh IDs, cancellation, an unattended retry or approval. Exact prepare hash/expiry and
+current snapshot are required for prepared; expired/conflicting custody is preserved.
+Status performs no prepare or domain transition. Unknown/pending intent/result custody
+is never automatically pruned; thirty days is a minimum. Immutable SQL guards and
+rollback checks retain pending and used custody, with owning registry/generated catalog.
+
+ReviewerPreparationOwnerTest uses actual HTTP/login and Identity/Government/Files runtime
+LOGINs, accepted bytes/version/hash, actual callback/prepare/status, concurrent S/P, a
+Files execution fence, lost reply, SIGKILL before Government checkpoint, expiry/hash
+conflicts, resubmission and late-response/lock delays. The resubmission scenario names its
+legacy replacement no-op and stored-prescreen FSM fixture; neither delivers applicant
+staging or current Moderation. The adopted observation cannot see revocation committed
+after the final owner response; the next admission/status rechecks it online.
+
+Parent OPEN: locked documentary approval and final policy/FSM/K2 effects, crash/custody
+recovery after approval, submit/resubmit staging and current Moderation. This bounded
+child creates no successful approval/membership/K2 result and restores no scanner API.

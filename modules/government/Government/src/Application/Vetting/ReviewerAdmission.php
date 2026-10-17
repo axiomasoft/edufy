@@ -24,9 +24,17 @@ final readonly class ReviewerAdmission
     /** Current authorization runs even for retained results, outside any command registry or FSM transaction. */
     public function authorize(OperationRequest $request, #[SensitiveParameter] ?ReviewerActorContext $context): string
     {
+        return $this->observe($request, $context)['actor']['account_id'];
+    }
+
+    public function observe(OperationRequest $request, #[SensitiveParameter] ?ReviewerActorContext $context): array
+    {
         if (DB::transactionLevel() !== 0) {
             throw new WireException(ErrorCode::Unavailable);
         }
+        $started = hrtime(true);
+        $wall = microtime(true);
+        $date = gmdate('Y-m-d');
         $scope = $request->scope;
         $purpose = $request->operation->id === 'government.vetting.approve' ? 'vetting.approve' : 'vetting.approval_status';
         if ($request->caller->service !== 'identity' || ! $this->tenant->isPlatform() || $context === null
@@ -47,6 +55,26 @@ final readonly class ReviewerAdmission
             throw new WireException(ErrorCode::StaleRevision);
         }
 
-        return $actor['account_id'];
+        return ['actor' => $actor, 'snapshot' => self::snapshot($verification),
+            'started' => $started, 'wall' => $wall, 'date' => $date];
+    }
+
+    /** Only owner-owned fields participate; no client snapshot or latest-version resolution. */
+    public static function snapshot(MinistryStaffVerification $verification): array
+    {
+        return array_intersect_key($verification->attributesToArray(), array_flip([
+            'id', 'user_id', 'ministry_id', 'submitted_by', 'status', 'basis_kind', 'basis_reference',
+            'basis_file_id', 'basis_revision', 'requested_until', 'position', 'request_id', 'case_id',
+            'prescreen_completed', 'prescreen_started_at', 'submitted_at', 'basis_verified_offline',
+        ]));
+    }
+
+    public static function fresh(array $observation): void
+    {
+        $elapsed = (hrtime(true) - $observation['started']) / 1e9;
+        if ($elapsed < 0 || $elapsed > 2 || abs((microtime(true) - $observation['wall']) - $elapsed) > 0.5
+            || gmdate('Y-m-d') !== $observation['date'] || time() >= strtotime($observation['actor']['expires_at'])) {
+            throw new WireException(ErrorCode::Unavailable);
+        }
     }
 }

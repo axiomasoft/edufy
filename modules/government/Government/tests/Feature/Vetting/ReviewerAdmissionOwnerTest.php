@@ -117,7 +117,7 @@ final class ReviewerAdmissionOwnerTest extends ServiceTestCase
         parent::tearDown();
     }
 
-    public function test_actual_http_csrf_password_login_relay_admission_is_non_effect_and_status_is_never_absent(): void
+    public function test_actual_http_csrf_password_login_relay_keeps_unknown_custody_when_files_is_unavailable(): void
     {
         $client = new Client(['http_errors' => false, 'cookies' => new CookieJar]);
         $csrf = json_decode((string) $client->get($this->identityUrl.'/identity/csrf')->getBody(), true)['csrf_token'];
@@ -138,9 +138,9 @@ final class ReviewerAdmissionOwnerTest extends ServiceTestCase
         foreach (['approve', 'approve', 'approval-status'] as $action) {
             $input = $action === 'approve' ? $body : array_intersect_key($body, array_flip(['operation_id', 'verification_id', 'ministry_id']));
             $response = $client->post($this->identityUrl.'/identity/government/vetting/'.$action, ['headers' => ['X-CSRF-TOKEN' => $csrf], 'json' => $input]);
-            $this->assertSame(501, $response->getStatusCode());
+            $this->assertSame(503, $response->getStatusCode());
             $reply = (string) $response->getBody();
-            $this->assertSame('not_implemented', json_decode($reply, true)['code']);
+            $this->assertSame('unavailable', json_decode($reply, true)['code']);
             $this->assertSame($body['operation_id'], json_decode($reply, true)['operation_id']);
             $this->assertStringContainsString('no-store', $response->getHeaderLine('Cache-Control'));
             $this->assertTrue($this->secretsAbsent($reply));
@@ -163,7 +163,7 @@ final class ReviewerAdmissionOwnerTest extends ServiceTestCase
     public function test_real_pair_audience_account_revision_and_caller_negatives(): void
     {
         $pair = $this->pair();
-        $this->assertSame(501, $this->send($pair));
+        $this->assertSame(503, $this->send($pair));
         $other = $this->fixture('issue', ['account' => $this->candidate]);
         foreach ([['g' => $pair['f'], 'f' => $pair['g']], ['g' => $pair['g'], 'f' => $other['f']],
             ['g' => 'forged', 'f' => $pair['f']], ['g' => $pair['g'], 'f' => 'forged']] as $invalid) {
@@ -174,7 +174,7 @@ final class ReviewerAdmissionOwnerTest extends ServiceTestCase
         $this->fixture('revision');
         $new = $this->pair();
         $this->assertSame(403, $this->send(['g' => $pair['g'], 'f' => $new['f']]));
-        $this->assertSame(501, $this->send($new));
+        $this->assertSame(503, $this->send($new));
         $this->fixture('revoke');
         $this->assertSame(403, $this->send($new));
         $this->assertNoEffects();
@@ -195,14 +195,14 @@ final class ReviewerAdmissionOwnerTest extends ServiceTestCase
             $client->postAsync($url, ['headers' => ['X-CSRF-TOKEN' => $csrf], 'json' => $b]),
         ]);
         foreach ($responses as $response) {
-            $this->assertSame(501, $response->getStatusCode());
+            $this->assertSame(503, $response->getStatusCode());
         }
         $references = $this->fixture('inspect', ['operation_id' => $a['operation_id']])['references'];
         $this->assertCount(2, $references);
         $this->assertSame([$a['operation_id'], $b['operation_id']], array_values(array_intersect([$a['operation_id'], $b['operation_id']], array_keys($references))));
         $this->assertSame(409, $client->post($url, ['headers' => ['X-CSRF-TOKEN' => $csrf], 'json' => array_replace($a, ['review_notes' => 'changed'])])->getStatusCode());
         for ($i = 0; $i < 2; $i++) {
-            $this->assertSame(501, $client->post($url, ['headers' => ['X-CSRF-TOKEN' => $csrf], 'json' => $this->browserBody()])->getStatusCode());
+            $this->assertSame(503, $client->post($url, ['headers' => ['X-CSRF-TOKEN' => $csrf], 'json' => $this->browserBody()])->getStatusCode());
         }
         $this->assertSame(409, $client->post($url, ['headers' => ['X-CSRF-TOKEN' => $csrf], 'json' => $this->browserBody()])->getStatusCode());
         $this->assertCount(4, $this->fixture('inspect', ['operation_id' => $a['operation_id']])['references']);
@@ -212,7 +212,7 @@ final class ReviewerAdmissionOwnerTest extends ServiceTestCase
     public function test_current_reviewer_candidate_foreign_object_ministry_state_and_revision_policy(): void
     {
         $pair = $this->pair();
-        $this->assertSame(501, $this->send($pair));
+        $this->assertSame(503, $this->send($pair));
         $this->fixture('setup', ['account' => $this->candidate]);
         $this->assertSame(403, $this->send($this->fixture('issue', ['account' => $this->candidate])));
         $this->assertSame(403, $this->send($pair, ['scope' => ['id' => CallContext::uuid()]]));
@@ -240,9 +240,9 @@ final class ReviewerAdmissionOwnerTest extends ServiceTestCase
         foreach ([[], ['', ''], [$pair['f'], $pair['f']], [str_repeat('x', 4097)], [$pair['f'].','.$pair['f']], ["abc\r\ndef"], [' ']] as $headers) {
             $this->assertSame(403, $this->local($body, $headers));
         }
-        $this->assertSame(501, $this->local($body, [$pair['f']]));
+        $this->assertSame(503, $this->local($body, [$pair['f']]));
         $this->assertSame(403, $this->local($body, []));
-        foreach (['actor_id', 'actor_credential', 'url', 'audience', 'headers', 'file_version_ids'] as $field) {
+        foreach (['actor_id', 'actor_credential', 'url', 'audience', 'headers', 'file_version_ids', 'request_hash'] as $field) {
             $bad = $body;
             $bad['payload'][$field] = 'injected';
             $this->assertSame(422, $this->local($bad, [$pair['f']]));
@@ -289,7 +289,7 @@ final class ReviewerAdmissionOwnerTest extends ServiceTestCase
         $this->app->instance(ReviewerPrincipalValidator::class, new ReviewerPrincipalValidator($wire));
         $this->app->instance(AccountReader::class, new HttpIdentityAccountReader($wire, fn ($purpose) => new CallContext(CallContext::uuid(), CallContext::uuid(),
             ['type' => 'platform', 'owner' => 'identity', 'id' => null, 'purpose' => $purpose])));
-        $this->assertSame(501, $this->local($this->envelope($pair), [$pair['f']]));
+        $this->assertSame(503, $this->local($this->envelope($pair), [$pair['f']]));
         $this->assertSame(4, $reads, 'G, F, current admin and candidate existence each used actual HTTP.');
         DB::transaction(function () use ($pair): void {
             $this->assertSame(503, $this->local($this->envelope($pair), [$pair['f']]));
@@ -309,7 +309,7 @@ final class ReviewerAdmissionOwnerTest extends ServiceTestCase
             $pair = $this->fixture('issue', ['account' => $account]);
             $this->sentinels[] = $pair['g'];
             $this->sentinels[] = $pair['f'];
-            $this->assertSame(501, $this->send($pair));
+            $this->assertSame(503, $this->send($pair));
             $this->fixture($action, ['account' => $account, 'target' => $this->candidate]);
             $this->assertSame(403, $this->send($pair));
         }

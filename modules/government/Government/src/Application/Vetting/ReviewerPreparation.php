@@ -1,0 +1,240 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Government\Application\Vetting;
+
+use Edufy\Wire\Client\CallContext;
+use Edufy\Wire\ErrorCode;
+use Edufy\Wire\Server\HandlerResult;
+use Edufy\Wire\Server\OperationRequest;
+use Edufy\Wire\WireException;
+use Government\Domain\Models\MinistryStaffVerification;
+use Government\Domain\Models\VettingApprovalIntent;
+use Government\Infrastructure\Clients\Files\ReviewerPrepareClient;
+use Illuminate\Support\Facades\DB;
+use SensitiveParameter;
+
+/** Preparation and custody only. This child never enters the approval FSM or K2. */
+final readonly class ReviewerPreparation
+{
+    public function __construct(private ReviewerAdmission $admission, private ReviewerPrepareClient $files) {}
+
+    public static function fence(string $operation, bool $try = false): bool
+    {
+        $key = hash('sha256', "government\0identity\0".strtolower($operation));
+        if ($try) {
+            return DB::selectOne('SELECT pg_try_advisory_xact_lock(hashtextextended(?, 6051)) AS locked', [$key])->locked;
+        }
+        DB::select('SELECT pg_advisory_xact_lock(hashtextextended(?, 6051))', [$key]);
+
+        return true;
+    }
+
+    public static function bounded(callable $operation): mixed
+    {
+        return DB::transaction(function () use ($operation): mixed {
+            DB::statement("SET LOCAL lock_timeout = '200ms'");
+
+            return $operation();
+        });
+    }
+
+    public function prepare(OperationRequest $request, #[SensitiveParameter] ReviewerActorContext $context, array $initial, string $hash): array
+    {
+        VettingOwnerReads::outsideTransaction();
+        [$intent, $created] = self::bounded(function () use ($request, $initial, $hash): array {
+            self::fence($request->operationId);
+            ReviewerAdmission::fresh($initial);
+            $existing = $this->find($request->operationId);
+            if ($existing !== null) {
+                $this->binding($existing, $request, $initial);
+                if (! hash_equals($existing->input_hash, $this->actorHash($initial, $hash))) {
+                    throw new WireException(ErrorCode::IdempotencyConflict);
+                }
+                if (! $this->same($existing->snapshot, $initial['snapshot'])) {
+                    throw new WireException(ErrorCode::StaleRevision);
+                }
+
+                return [$existing, false];
+            }
+            $v = MinistryStaffVerification::query()->lockForUpdate()->find($initial['snapshot']['id']);
+            ReviewerAdmission::fresh($initial);
+            if ($v === null || ! $this->same($initial['snapshot'], ReviewerAdmission::snapshot($v))) {
+                throw new WireException(ErrorCode::StaleRevision);
+            }
+            $snapshot = $initial['snapshot'];
+            $versions = [$snapshot['basis_file_id']];
+            $intent = VettingApprovalIntent::query()->create([
+                'caller_service' => 'identity', 'operation_id' => $request->operationId,
+                'actor_account_id' => $initial['actor']['account_id'], 'verification_id' => $v->id, 'ministry_id' => $v->ministry_id,
+                'basis_revision' => $v->basis_revision, 'snapshot' => $snapshot, 'approval' => $request->payload,
+                'file_version_ids' => $versions, 'input_hash' => $this->actorHash($initial, $hash),
+                'prepared_operation_id' => CallContext::uuid(),
+                'prepare_input_hash' => ReviewerPrepareClient::inputHash($versions, $v->id, $v->ministry_id, $v->basis_revision),
+                'state' => 'prepare_unknown', 'retain_until' => now()->addDays(30),
+            ]);
+
+            return [$intent, true];
+        });
+        // A crash/lost reply has precisely the same persisted P. Reconcile before another prepare attempt.
+        if (! $created) {
+            $state = $this->remoteState($intent, $this->files->status($intent, $context, $request->correlationId));
+            if ($state === 'prepare_unknown') {
+                throw new WireException(ErrorCode::Unavailable);
+            }
+            if (in_array($state, ['conflict', 'expired'], true)) {
+                throw new WireException(ErrorCode::Conflict);
+            }
+        } else {
+            $state = 'absent';
+        }
+        if ($state === 'absent') {
+            $reply = $this->files->prepare($intent, $context, $request->correlationId);
+            if ($reply['prepared_operation_id'] !== $intent->prepared_operation_id) {
+                throw new WireException(ErrorCode::Conflict);
+            }
+            $expiry = $reply['expires_at'];
+            $state = strtotime($expiry) > time() ? 'prepared' : 'expired';
+        } else {
+            $expiry = $intent->expires_at?->format('Y-m-d\TH:i:s\Z');
+        }
+        // Local checkpoint commits independently of the deliberately unavailable approval effect.
+        self::bounded(function () use ($intent, $state, $expiry): void {
+            self::fence($intent->operation_id);
+            $locked = $this->find($intent->operation_id, true);
+            if ($locked->expires_at !== null && $locked->expires_at->format('Y-m-d\TH:i:s\Z') !== $expiry) {
+                throw new WireException(ErrorCode::Conflict);
+            }
+            if (in_array($locked->state, ['conflict', 'expired', 'approved'], true)) {
+                throw new WireException(ErrorCode::Conflict);
+            }
+            $locked->forceFill(['state' => $state, 'expires_at' => $expiry])->save();
+        });
+        if ($state !== 'prepared') {
+            throw new WireException(ErrorCode::Conflict);
+        }
+
+        return $this->refresh($request, $context, $initial, $intent);
+    }
+
+    public function revalidate(OperationRequest $request, array $final): string
+    {
+        ReviewerAdmission::fresh($final);
+        $intent = $this->find($request->operationId, true);
+        ReviewerAdmission::fresh($final);
+        $v = MinistryStaffVerification::query()->lockForUpdate()->find($request->payload['verification_id']);
+        ReviewerAdmission::fresh($final);
+        if ($intent === null || $v === null || ! $this->same($intent->snapshot, ReviewerAdmission::snapshot($v))
+            || $intent->state !== 'prepared' || $intent->expires_at === null || $intent->expires_at->getTimestamp() <= time()) {
+            throw new WireException(ErrorCode::StaleRevision);
+        }
+        $this->binding($intent, $request, $final);
+
+        return 'actor:'.$final['actor']['account_id'];
+    }
+
+    public function status(OperationRequest $request, #[SensitiveParameter] ReviewerActorContext $context): HandlerResult
+    {
+        $initial = $this->admission->observe($request, $context);
+        $s = strtolower($request->payload['approval_operation_id']);
+        $intent = $this->find($s);
+        $state = 'absent';
+        if ($intent !== null) {
+            $this->binding($intent, $request, $initial);
+            $state = ! $this->same($intent->snapshot, $initial['snapshot']) ? 'conflict'
+                : $this->remoteState($intent, $this->files->status($intent, $context, $request->correlationId));
+        }
+        $final = $this->refresh($request, $context, $initial);
+
+        return self::bounded(function () use ($request, $s, $intent, $state, $final): HandlerResult {
+            if (! self::fence($s, true)) {
+                $state = 'prepare_unknown';
+            } else {
+                ReviewerAdmission::fresh($final);
+                $current = $this->find($s, true);
+                ReviewerAdmission::fresh($final);
+                $v = MinistryStaffVerification::query()->lockForUpdate()->find($request->payload['verification_id']);
+                ReviewerAdmission::fresh($final);
+                if ($v === null || ! $this->same($final['snapshot'], ReviewerAdmission::snapshot($v))) {
+                    throw new WireException(ErrorCode::StaleRevision);
+                }
+                // Another invocation may have admitted/advanced its checkpoint during the remote observation.
+                if (($current === null) !== ($intent === null)) {
+                    $state = 'prepare_unknown';
+                } elseif ($current !== null) {
+                    $this->binding($current, $request, $final);
+                    if (! $this->same($current->snapshot, $final['snapshot'])) {
+                        $state = 'conflict';
+                    } elseif ($state === 'absent') {
+                        // Local durable admission survives an authoritative remote absence.
+                        $state = 'prepare_unknown';
+                    }
+                }
+            }
+            ReviewerAdmission::fresh($final);
+
+            return new HandlerResult(['result' => ['approval_operation_id' => $s, 'state' => $state]], revision: $final['snapshot']['basis_revision']);
+        });
+    }
+
+    private function remoteState(VettingApprovalIntent $intent, array $reply): string
+    {
+        if ($reply['prepared_operation_id'] !== $intent->prepared_operation_id) {
+            throw new WireException(ErrorCode::Conflict);
+        }
+        if (in_array($reply['state'], ['absent', 'in_progress'], true)) {
+            return $reply['state'] === 'in_progress' ? 'prepare_unknown' : 'absent';
+        }
+        if ($reply['prepare_input_hash'] !== $intent->prepare_input_hash || $reply['expires_at'] === null
+            || ($intent->expires_at !== null && $intent->expires_at->format('Y-m-d\TH:i:s\Z') !== $reply['expires_at'])) {
+            return 'conflict';
+        }
+        $intent->expires_at = $reply['expires_at'];
+
+        return $reply['state'] === 'consumed' ? 'conflict' : ($reply['state'] === 'expired' || strtotime($reply['expires_at']) <= time() ? 'expired' : 'prepared');
+    }
+
+    private function refresh(OperationRequest $request, #[SensitiveParameter] ReviewerActorContext $context, array $initial, ?VettingApprovalIntent $intent = null): array
+    {
+        $final = $this->admission->observe($request, $context);
+        if ($initial['actor']['account_id'] !== $final['actor']['account_id']
+            || $initial['actor']['principal_revision'] !== $final['actor']['principal_revision']) {
+            throw new WireException(ErrorCode::Forbidden);
+        }
+        if (! $this->same($initial['snapshot'], $final['snapshot']) || ($intent !== null && ! $this->same($intent->snapshot, $final['snapshot']))) {
+            throw new WireException(ErrorCode::StaleRevision);
+        }
+        ReviewerAdmission::fresh($final);
+
+        return $final;
+    }
+
+    private function binding(VettingApprovalIntent $intent, OperationRequest $request, array $observation): void
+    {
+        if ($intent->actor_account_id !== $observation['actor']['account_id'] || $intent->verification_id !== $request->payload['verification_id']
+            || $intent->ministry_id !== $request->scope['id']) {
+            throw new WireException(ErrorCode::Forbidden);
+        }
+    }
+
+    private function find(string $s, bool $lock = false): ?VettingApprovalIntent
+    {
+        $query = VettingApprovalIntent::query()->where('caller_service', 'identity')->where('operation_id', $s);
+
+        return ($lock ? $query->lockForUpdate() : $query)->first();
+    }
+
+    private function same(array $a, array $b): bool
+    {
+        ksort($a);
+        ksort($b);
+
+        return $a === $b;
+    }
+
+    private function actorHash(array $observation, string $wireHash): string
+    {
+        return hash('sha256', $observation['actor']['account_id']."\0".$wireHash);
+    }
+}
