@@ -134,7 +134,7 @@
     },
     "G04": {
       "base_sha": "d2e48f5df62cc3e02b6deb9b42fe148c67ef10d5",
-      "head_sha": "9f989834a593f2d8db79242f89c2cebe12eb12b5",
+      "head_sha": "7c86f76c6f0d52a390f805b1fae5478160efdaa8",
       "gate_run": null,
       "push_sha": null,
       "review_rounds": 0,
@@ -878,11 +878,11 @@
       "remaining": "F2 unresolved; Q14 owner exception required for another correction/review. No original acceptance or push."
     },
     "C4.2-remaining": {
-      "status": "in_progress",
+      "status": "pending",
       "run_id": "cnd-20261017T084120Z-f3446d",
-      "head_sha": "9f989834a593f2d8db79242f89c2cebe12eb12b5",
-      "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/C4.2-remaining--native-personal-data-review-migration.json",
-      "phase": "homework_owner_boundary_assertions",
+      "head_sha": "7c86f76c6f0d52a390f805b1fae5478160efdaa8",
+      "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/C4.2-remaining--homework-owner-boundary-assertions.json",
+      "phase": "partial_verified_12_pending_independent_work_ready",
       "execution_directory": "/tmp/edufy-orch-execution",
       "children": [
         {
@@ -920,15 +920,21 @@
         },
         {
           "id": "C4.2-remaining/homework-owner-boundary-assertions",
-          "status": "in_progress",
+          "status": "blocked",
           "run_id": "cnd-20261017T084120Z-f3446d",
           "base_sha": "f1596ce1d3dbd0b744ff8be5103e8a339a17e66b",
           "focus": "One C4.2#5 homework-owner boundary batch; four pending files, retained per-original assertions and explicit principal/protocol limits.",
-          "route": "codex/gpt-6.1-sol/xhigh"
+          "route": "codex/gpt-6.1-sol/xhigh",
+          "phase": "two_integrity_files_replaced_withdrawal_and_crossowner_race_OPEN",
+          "head_sha": "7c86f76c6f0d52a390f805b1fae5478160efdaa8",
+          "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/C4.2-remaining--homework-owner-boundary-assertions.json",
+          "remaining": [
+            "Inv44 O6/O7 and cross-owner portions of O8/O9 remain open. No adopted withdrawal read, authorized principal propagation or durable AI command/recovery delivery contract is available."
+          ]
         }
       ],
-      "remaining_pending_count": 14,
-      "remaining": "CreditGate3missingbehaviors plus13otherpendingfiles; original provider/principal/fullparentOPEN."
+      "remaining_pending_count": 12,
+      "remaining": "11tests+1support; retained provider/principal/ownercommand/lifecycle/paidpolicy criteriaOPEN."
     },
     "C3.2-1": {
       "status": "pending",
@@ -1367,7 +1373,7 @@
     "A02"
   ],
   "execution_worktree": "/tmp/edufy-orch-execution",
-  "current_run": "cnd-20261017T084120Z-f3446d",
+  "current_run": null,
   "coordinator_role": {
     "owner_instruction_date": "2026-10-17",
     "mode": "observe_control_native_orch_only",

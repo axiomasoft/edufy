@@ -1073,6 +1073,15 @@
       "pending_before": 14,
       "pending_after": 14,
       "originals_closed": 0
+    },
+    "C4.2_homework_owner_boundary": {
+      "native_run": "cnd-20261017T084120Z-f3446d",
+      "product_sha": "7c86f76c6f0d52a390f805b1fae5478160efdaa8",
+      "report": "orch/results/C4.2-remaining--homework-owner-boundary-assertions.json",
+      "status": "partial",
+      "pending_before": 14,
+      "pending_after": 12,
+      "negative_limit": "Coordinator initial closed-capability lead was false. Actual catalog enables legacy withdrawal detector; SQL42P01 absentforeignrelation and unboundHomeworkIntegrityScan are negative unavailable-boundary evidence only, not successful withdrawal or currentauthorization proof. User-facing correction made; catalogs/grants unchanged."
     }
   },
   "first_unit_implementation": "141b30c9f05a1a07a7b1e9d3f2215146f1d7eece",

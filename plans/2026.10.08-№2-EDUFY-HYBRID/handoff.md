@@ -1,3 +1,31 @@
+# C4.2 homework: pending14→12; далее InteractiveRetention local audit
+
+Native cnd-20261017T084120Z-f3446d blocked/V2fail; product7c86f76c.
+Два supported integrity originals заменены, все4historicals сохранены. Inv44 и
+crossownerHomeworkAiCheckConcurrency pending. 9blocks/21expressions/15successors
+verified. Schoolfull497/2969 (isolated4 included); AIscope109/735:606/3704,
+9newincluded. NewSchooltwo-process proof asserts school_runtime/realLockwait;
+не выдаватьall497 за этотLOGIN. Fullrequired поfixture/groupingtrigger; первый
+strict-schema collision устранён existingisolated_tests grouping безassertiondiff.
+1618sourcehashes/99artifacts/4reads/22wholepackages и7canonicaldigests verified.
+Sourceafterfinal толькоledgerresultrefs, statuses/behavior unchanged.
+Receipt/rawstage:orch/results/C4.2-remaining--homework-owner-boundary-assertions*.
+
+Исправление coordinator lead: withdrawalcapability ENABLED, неclosed.
+Actual legacyjoin42P01 absent jrn_submissions + unboundHomeworkIntegrityScan —
+negative unavailable evidence, не успешныйwithdrawal/authority proof. Catalogs,
+guards/grants unchanged. O6/O7OPEN,O8/O9partial: нетadopted withdrawalread,
+authorizedprincipal, durableAIcommand/recovery. ПолныйC4.2OPEN.
+Defaultisolation0/CDA/Deptrac/staticsGREEN; noSQL/schema/freshDB/groupgate/review.
+Nextindependent:InteractiveRetentionTest originalscope audit/localmigration.
+Не повторятьpaid5/homework2replacements/privacyproof; R03F2/Q14RED,budgets2/1.
+Runtimeoptimization: повторяетсяDockeraddresspool; reuse existingedufy-pint network
+дляstatictools приподходящемконтексте вместоновыхformatnetworks. Толькоown unused
+resources; no broadprune. Предыдущие3exitedcoordinatortools+ownnetwork сохранены.
+Координатор не кодит; сохраняетnativehistory/evidence ипродолжаетreadyбезвопросовUI.
+
+---
+
 # C4.2: native privacy predicates сохранены, originals OPEN; далее Inv44
 
 Native cnd-20261017T082305Z-801f53 blocked/V2fail; product9f989834.

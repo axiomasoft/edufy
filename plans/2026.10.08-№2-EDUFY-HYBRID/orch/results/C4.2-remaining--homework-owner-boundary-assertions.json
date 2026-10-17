@@ -1,0 +1,188 @@
+{
+  "id": "C4.2-remaining/homework-owner-boundary-assertions",
+  "status": "partial_verified_original_acceptance_OPEN",
+  "native_status": "blocked",
+  "run_id": "cnd-20261017T084120Z-f3446d",
+  "route": "codex/gpt-6.1-sol/xhigh",
+  "head_sha": "7c86f76c6f0d52a390f805b1fae5478160efdaa8",
+  "base_sha": "f1596ce1d3dbd0b744ff8be5103e8a339a17e66b",
+  "changed_paths": [
+    "architecture/ledger/test-migration.json",
+    "docs/05_AI/c42-homework-owner-boundary-assertions.json",
+    "docs/05_AI/c42-homework-owner-boundary-migration.md",
+    "modules/ai/AiCore/tests/Feature/Invariants/HomeworkOwnerBoundaryTest.php",
+    "modules/school/Journal/tests/Feature/Homework/NativeHomeworkOwnerBoundaryTest.php",
+    "modules/school/Journal/tests/Support/HomeworkOwnerFacts.php",
+    "modules/school/Journal/tests/owner-boundaries.json"
+  ],
+  "proof": {
+    "School_full": "l872385cd6d:497/2969,includingisolated4. Eightnewlocaltests include tworeal school_runtime LOGIN processes; full497 notallunderthatLOGIN.",
+    "AI_scope": "l4c0f1bcab6:109/735",
+    "unique": "606/3704;9newincluded,scope/failed/isolatedsubsets notaddedagain",
+    "statics": "canonicalisolation0/CDA/Deptrac/Pint/static33/contractscompat/workspace/manifest/ledger GREEN",
+    "schema_freshDB": "NOT RUN; no schema/SQL/grants changes",
+    "group_gate": "NOT RUN, checkpoint not reached"
+  },
+  "verification": {
+    "verified": true,
+    "source_hashes": 1618,
+    "artifact_hashes": 99,
+    "required_reads": 4,
+    "original_files": 4,
+    "blocks": 9,
+    "expressions": 21,
+    "successors": 15,
+    "whole_vendor_packages": 22,
+    "canonical_reports": [
+      {
+        "report": "storage/hybrid/local/l872385cd6d/Analytics.json",
+        "inputs": {
+          "sha256": "84de171a116fff6a76f177b2ce98db2ba277ba91b120b70a174b89d6268b2167",
+          "files": 1070,
+          "dirs": [
+            "modules/school/Analytics",
+            "modules/school/Contingent",
+            "modules/school/Journal",
+            "modules/school/SchoolOrg",
+            "modules/school/Timetable",
+            "apps/school",
+            "packages"
+          ]
+        }
+      },
+      {
+        "report": "storage/hybrid/local/l872385cd6d/Contingent.json",
+        "inputs": {
+          "sha256": "84de171a116fff6a76f177b2ce98db2ba277ba91b120b70a174b89d6268b2167",
+          "files": 1070,
+          "dirs": [
+            "modules/school/Analytics",
+            "modules/school/Contingent",
+            "modules/school/Journal",
+            "modules/school/SchoolOrg",
+            "modules/school/Timetable",
+            "apps/school",
+            "packages"
+          ]
+        }
+      },
+      {
+        "report": "storage/hybrid/local/l872385cd6d/Journal-isolated.json",
+        "inputs": {
+          "sha256": "84de171a116fff6a76f177b2ce98db2ba277ba91b120b70a174b89d6268b2167",
+          "files": 1070,
+          "dirs": [
+            "modules/school/Analytics",
+            "modules/school/Contingent",
+            "modules/school/Journal",
+            "modules/school/SchoolOrg",
+            "modules/school/Timetable",
+            "apps/school",
+            "packages"
+          ]
+        }
+      },
+      {
+        "report": "storage/hybrid/local/l872385cd6d/Journal.json",
+        "inputs": {
+          "sha256": "84de171a116fff6a76f177b2ce98db2ba277ba91b120b70a174b89d6268b2167",
+          "files": 1070,
+          "dirs": [
+            "modules/school/Analytics",
+            "modules/school/Contingent",
+            "modules/school/Journal",
+            "modules/school/SchoolOrg",
+            "modules/school/Timetable",
+            "apps/school",
+            "packages"
+          ]
+        }
+      },
+      {
+        "report": "storage/hybrid/local/l872385cd6d/SchoolOrg.json",
+        "inputs": {
+          "sha256": "84de171a116fff6a76f177b2ce98db2ba277ba91b120b70a174b89d6268b2167",
+          "files": 1070,
+          "dirs": [
+            "modules/school/Analytics",
+            "modules/school/Contingent",
+            "modules/school/Journal",
+            "modules/school/SchoolOrg",
+            "modules/school/Timetable",
+            "apps/school",
+            "packages"
+          ]
+        }
+      },
+      {
+        "report": "storage/hybrid/local/l872385cd6d/Timetable.json",
+        "inputs": {
+          "sha256": "84de171a116fff6a76f177b2ce98db2ba277ba91b120b70a174b89d6268b2167",
+          "files": 1070,
+          "dirs": [
+            "modules/school/Analytics",
+            "modules/school/Contingent",
+            "modules/school/Journal",
+            "modules/school/SchoolOrg",
+            "modules/school/Timetable",
+            "apps/school",
+            "packages"
+          ]
+        }
+      },
+      {
+        "report": "storage/hybrid/local/l4c0f1bcab6/AiCore.json",
+        "inputs": {
+          "sha256": "9235f5b00215c29d85ddae415f2295ad1e319b0edf19b6cbceeac0dca2c84304",
+          "files": 654,
+          "dirs": [
+            "modules/ai/AiCore",
+            "apps/ai",
+            "packages"
+          ]
+        }
+      }
+    ],
+    "command_logs": 31,
+    "all_native_local_runs": [
+      "l4631ef9f20",
+      "l4c0f1bcab6",
+      "l872385cd6d",
+      "la062377d5f",
+      "lac08e31080",
+      "lb29d48656c",
+      "lba848c07b8",
+      "lcf97bd2b5d",
+      "lddd800e6a8",
+      "lef3781fa84"
+    ],
+    "verification_note": "All source/artifact/read/original/expression/successor hashes, seven reconstructed canonical digests and whole-package rsync dry-run checks completed before final log collection. The initial bookkeeping collector assumed every command had a log; V2 is manual, so final collection skips absent log fields. No product/input changes between verification and collection.",
+    "pending_before": 14,
+    "pending_after": 12,
+    "nativeV2": "fail retained; crossowner blocksOPEN/partial",
+    "negative_limits": "Capability enabled; actual42P01 missingtable/unboundHomeworkIntegrityScan are negative evidence only.",
+    "resource_observation": "Repeated Docker address-pool exhaustion; current worker removed own unused formatting network. Three exited coordinator tools containers and own edufy-c42-paid-static_tools network retained. Reuse existing edufy-pint network for subsequent static checks when suitable; no broad prune."
+  },
+  "pending_C4_2": {
+    "before": 14,
+    "after": 12,
+    "replaced_files": [
+      "Inv01_05_AiCannotWriteMarksTest.php",
+      "Inv20_AtomicHomeworkMarkTest.php"
+    ],
+    "retained_pending": [
+      "Inv44_SubjectWithdrawalTest.php",
+      "HomeworkAiCheckConcurrencyTest.php"
+    ]
+  },
+  "remaining": [
+    "Inv44 O6/O7 and cross-owner portions of O8/O9 remain open. No adopted withdrawal read, authorized principal propagation or durable AI command/recovery delivery contract is available."
+  ],
+  "lead_correction": "Coordinator initial closed-capability lead was false. Actual catalog enables legacy withdrawal detector; SQL42P01 absentforeignrelation and unboundHomeworkIntegrityScan are negative unavailable-boundary evidence only, not successful withdrawal or currentauthorization proof. User-facing correction made; catalogs/grants unchanged.",
+  "assertion_map": "docs/05_AI/c42-homework-owner-boundary-assertions.json",
+  "native_manual_V2": "fail retained",
+  "evidence": "storage/hybrid/c42-homework-owner-boundary-assertions",
+  "coordinator_evidence": "storage/hybrid/c42-homework-coordinator",
+  "next": "Independent InteractiveRetentionTest source/owner audit and native localpredicate migration; no repeat of verifiedcurrentbatch.",
+  "R03": "F2/Q14 untouched;2reviews/1correction exhausted, no extra cycle/push/acceptance"
+}

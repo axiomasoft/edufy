@@ -1,0 +1,85 @@
+{
+  "changed_paths": [
+    "architecture/ledger/test-migration.json",
+    "docs/05_AI/c42-homework-owner-boundary-assertions.json",
+    "docs/05_AI/c42-homework-owner-boundary-migration.md",
+    "modules/ai/AiCore/tests/Feature/Invariants/HomeworkOwnerBoundaryTest.php",
+    "modules/school/Journal/tests/Feature/Homework/NativeHomeworkOwnerBoundaryTest.php",
+    "modules/school/Journal/tests/Support/HomeworkOwnerFacts.php",
+    "modules/school/Journal/tests/owner-boundaries.json"
+  ],
+  "checks_run": [
+    {
+      "cmd": "git diff --check",
+      "exit": 0,
+      "id": "V1"
+    },
+    {
+      "id": "V2",
+      "procedure": "Prove all applicable original-point acceptance criteria with actual commands, exits and evidence; coordinator verifies these before recording done.",
+      "verdict": "fail"
+    }
+  ],
+  "evidence": [
+    "docs/05_AI/c42-homework-owner-boundary-migration.md",
+    "docs/05_AI/c42-homework-owner-boundary-assertions.json",
+    "storage/hybrid/c42-homework-owner-boundary-assertions/commands.json",
+    "storage/hybrid/c42-homework-owner-boundary-assertions/acceptance.json",
+    "storage/hybrid/c42-homework-owner-boundary-assertions/artifact-index.json",
+    "storage/hybrid/c42-homework-owner-boundary-assertions/final-correspondence.json",
+    "storage/hybrid/c42-homework-owner-boundary-assertions/source-vendor-correspondence.json",
+    "storage/hybrid/c42-homework-owner-boundary-assertions/pending-final.json",
+    "storage/hybrid/local/l872385cd6d/Journal.json",
+    "storage/hybrid/local/l4c0f1bcab6/AiCore.json"
+  ],
+  "open_issues": [
+    {
+      "evidence": [
+        "V2"
+      ],
+      "impact": "Inv44 and the original HomeworkAiCheckConcurrencyTest remain pending; component proof cannot close their cross-owner criteria.",
+      "kind": "escalation",
+      "next": "Resume when the adopted owner contracts and current authorized user/deferred principal are available.",
+      "severity": "high",
+      "text": "Inv44 O6/O7 and cross-owner portions of O8/O9 remain open. No adopted withdrawal read, authorized principal propagation or durable AI command/recovery delivery contract is available."
+    },
+    {
+      "evidence": [
+        "storage/hybrid/c42-homework-owner-boundary-assertions/acceptance.json:1"
+      ],
+      "impact": "Negative evidence only; catalogs, guards and grants remain unchanged.",
+      "kind": "difficulty",
+      "next": "Retain these missing-contract failures until the owner boundary is adopted.",
+      "text": "Actual source contradicted the closed-capability lead: the withdrawal capability is enabled, its legacy foreign join fails with SQLSTATE 42P01, and HomeworkIntegrityScan is unbound. Initial negative assertions were corrected to these observed failures."
+    },
+    {
+      "evidence": [
+        "storage/hybrid/c42-homework-owner-boundary-assertions/03-network-diagnostic.log:1"
+      ],
+      "impact": "The failed startup is retained and credited with no tests.",
+      "kind": "difficulty",
+      "next": "No remaining environment blocker.",
+      "text": "Docker address-pool exhaustion initially prevented PostgreSQL startup. Removing only this run's unused formatting network resolved it."
+    },
+    {
+      "evidence": [
+        "storage/hybrid/c42-homework-owner-boundary-assertions/commands.json:1"
+      ],
+      "impact": "Final School and AI checks pass; all failed attempts remain recorded.",
+      "kind": "difficulty",
+      "next": "Preserve the separate JournalRunsAloneTest grouping.",
+      "text": "A persisted-JSON comparison and Pint import ordering required correction. The first full School run also exposed a strict-schema fixture collision; existing isolated_tests grouping resolved it without changing assertions."
+    },
+    {
+      "evidence": [
+        "storage/hybrid/c42-homework-owner-boundary-assertions/pending-final.json:1"
+      ],
+      "impact": "This child does not satisfy remaining parent acceptance.",
+      "kind": "pending",
+      "next": "Closest independent candidate: InteractiveRetentionTest.php, subject to its own source/owner audit. No successor was started; coordinator selects next work and commits.",
+      "text": "Five original blocks have native proof, two remain open and two are partial. Pending inventory decreased 14→12 (11 tests plus one support file). Earlier parent gaps and R03F2/Q14 remain unchanged."
+    }
+  ],
+  "status": "blocked",
+  "summary": "Implemented native homework owner assertions, preserving all four historical sources and mapping 9 blocks/21 exact expressions. Replaced two supported files; pending inventory is 12 paths. Final tests passed: `php tools/bin/test school` (497 cases/2969 assertions) and `php tools/bin/test ai 'HomeworkOwnerBoundaryTest|AiTaskFsmTest|AgentRunnerLifecycleTest|RunIntentTest|ProposalBoundaryTest'` (109/735). Nonoverlapping total: 606/3704. Required static checks passed. Unsupported cross-owner criteria remain open; C4.2 is not closed."
+}
