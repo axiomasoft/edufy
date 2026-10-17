@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-10-17T14:59:27.580479+00:00",
+  "updated_at": "2026-10-17T16:09:09.254149+00:00",
   "status": "wave_C_authorized",
   "phase": "C",
   "step": "C4.2",
@@ -745,11 +745,13 @@
     }
   },
   "orch_latest_checkpoint": {
-    "item": "R03",
-    "status": "available_scope_GREEN_original_acceptance_OPEN",
-    "run_id": "cnd-20261017T145950Z-222cf8",
-    "reviewed_sha": "d417c827cbdc0a39f77803432816d59764064554",
-    "group_gate": "NOT_RUN",
-    "CI": "NOT_RUN"
+    "item": "G03",
+    "ordinary_gate": "GREEN",
+    "gate_run": "g1834311726899",
+    "candidate_sha": "95e8fa01dd48cb03777164f71a592e59e709588f",
+    "review": "GREEN_F2_delta_only",
+    "original_acceptance": "OPEN",
+    "external_CI": "NOT_RUN; next push to codle/edufy of tested SHA only",
+    "next_product_work": "Owner requested Q05 antivirus feature removal; then available original internal children"
   }
 }

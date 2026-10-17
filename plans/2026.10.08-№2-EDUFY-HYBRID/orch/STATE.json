@@ -81,8 +81,8 @@
     },
     "G03": {
       "base_sha": "176c29e6adaf8e4f4718ae2d0dcbf1dbd4d6e546",
-      "head_sha": "175d7f0398af425258ed201de4d85b64977aba47",
-      "gate_run": "g1813531666746",
+      "head_sha": "95e8fa01dd48cb03777164f71a592e59e709588f",
+      "gate_run": "g1834311726899",
       "push_sha": null,
       "review_rounds": 3,
       "corrections": 2,
@@ -118,8 +118,8 @@
       "current_implementation_completion_run": "cnd-20261017T073132Z-669557",
       "available_scope_review": "GREEN_owner_exception_F2_delta_only",
       "review_status": "completed_owner_exception_Q14",
-      "gate_status": "RUNNING_after_B6_repair",
-      "push_status": "blocked_by_ordinary_group_gate",
+      "gate_status": "GREEN",
+      "push_status": "ready_tested_candidate_to_owner_CI_mirror",
       "review_round_reports": [
         "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/R03--round1.json",
         "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/R03--round2.json"
@@ -156,8 +156,8 @@
       ],
       "gate_native_run": "cnd-20261017T153234Z-b3a28f",
       "gate_candidate_sha": "95e8fa01dd48cb03777164f71a592e59e709588f",
-      "gate_report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/G03-all15.json",
-      "gate_exit": 1
+      "gate_report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/G03-all15-after-b6.json",
+      "gate_exit": 0
     },
     "G04": {
       "base_sha": "d2e48f5df62cc3e02b6deb9b42fe148c67ef10d5",
@@ -1780,13 +1780,292 @@
       "status": "pending",
       "run_id": null,
       "head_sha": null,
-      "report": null,
+      "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/C1.1-reconcile--assessment.json",
       "related_followups": [
         {
           "source": "F05/school-command-durability",
           "issue": "Existing PlatformBanStaffMembershipWriter.restoreAllForUser platform tenant predicate selects no school memberships; unchanged no-op explicitly tested for F05 durability, restoration policy not accepted by that result. Reconcile against original C1.1 and adopted authority, no invented principal/tenant escalation.",
           "evidence": "storage/hybrid/f05-school-command-durability/inventory-validation.json",
           "stage_report": "orch/results/F05--school-command-durability.stage-report.json"
+        }
+      ],
+      "phase": "internal_followups_and_evidence_still_OPEN",
+      "execution_directory": "/tmp/edufy-orch-optimization",
+      "children": [
+        {
+          "id": "C1.1-reconcile/original-acceptance-assessment",
+          "status": "done",
+          "run_id": "cnd-20261017T154526Z-bc9221",
+          "route": "codex/gpt-6.1-sol/xhigh",
+          "base_sha": "2a05a58c",
+          "execution_directory": "/tmp/edufy-orch-optimization",
+          "config": "/tmp/edufy-orch-optimization/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/C1.1-reconcile--original-acceptance-assessment-runtime.toml",
+          "input_id": "adhoc@1a6f7ebc5eef",
+          "original_acceptance": "OPEN; read-only evidence/source assessment, no DB/runtime overlap",
+          "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/C1.1-reconcile--assessment.json"
+        }
+      ],
+      "ready_internal_order": [
+        "G01 actual parent visibility evidence",
+        "G02 existing restore-all contract trace",
+        "G03 internal Identity readiness inventory",
+        "G04 Files archive/IO reproduction",
+        "G05 scalar AI readiness/wiring scope",
+        "G06 minimal existing provenance gap tracing"
+      ],
+      "planned_followups": [
+        {
+          "id": "G01",
+          "child": "C1.1-reconcile/current-parent-visibility-contour",
+          "criteria": [
+            "C1.1#1",
+            "C1.1#2",
+            "C1.1#3",
+            "C1.1#5",
+            "C1.1/check/parent",
+            "C1.1/check/enrol-transfer",
+            "C1.1/check/tenant"
+          ],
+          "classification": "internal acceptance/evidence gap; not absent external Identity",
+          "scope": [
+            "modules/school/Journal/tests/Feature/Marks/JournalWorkflowTest.php",
+            "modules/school/Journal/tests/Feature/Boundary/ParentVisibilityWireTest.php",
+            "modules/school/Contingent/tests/Feature/Transfer/TransferProcessTest.php",
+            "modules/school/Journal/tests/owner-boundaries.json",
+            "modules/school/Contingent/tests/owner-boundaries.json"
+          ],
+          "work": "Prove current existing parent relationship HTTP -> actual Journal policy/explicit School scope with genuine positive, foreign parent/school, removed link, delay/dispute and unavailable-owner negatives. Preserve adopted consent and FSM behavior; use current canonical accounts/committed rows. First locate/reuse an exact accepted real-contour receipt if one exists; do not rerun unchanged component assertions. Test additions/grouping changes require owning suites by CHECKS.",
+          "dependencies": [
+            "Primary releases DB/runtime resources; canonical Identity parent handlers already exist.",
+            "Reuse current runner/owning registries; no Q01 Government reviewer protocol or new general principal required for existing trusted service query.",
+            "Any newly proposed consent/actor rule needs adopted policy; do not derive one from this assessment."
+          ],
+          "resumption": "Coordinator supplies bounded execution scope after source freeze; actual owner apps/credentials/committed fixtures available. Complete only this real relationship/visibility contour.",
+          "suggested_order": 1,
+          "readiness": "ready internal evidence work once primary resources are free"
+        },
+        {
+          "id": "G02",
+          "child": "C1.1-reconcile/restore-all-local-semantics",
+          "criteria": [
+            "C1.1#1",
+            "C1.1#3",
+            "C1.1#5"
+          ],
+          "classification": "concrete internal behavior gap/candidate defect; adoption must be checked before correction",
+          "scope": [
+            "modules/school/Contingent/src/Infrastructure/Moderation/PlatformBanStaffMembershipWriter.php",
+            "modules/school/Contingent/tests/Feature/Boundary/SchoolCommandRuntimeTest.php",
+            "modules/school/Contingent/CONTEXT.md"
+          ],
+          "work": "Trace accepted original platform-ban/restore semantics and reproduce existing restoreAllForUser platform-tenant no-op on current School rows. F05 already tests the no-op; do not repeat its durability suite or count it as restoration acceptance. If adopted contract unequivocally requires restore, fix only owning local selection/effect with negative tenant/prior-inactive guards; otherwise return exact restoration-policy question before changing behavior.",
+          "dependencies": [
+            "Existing authenticated autonomous Moderation command and F05 registry retained.",
+            "Owner clarification only if restored population/reason/previously fired policy is not established; do not invent a platform bypass or end-user principal."
+          ],
+          "resumption": "Coordinator authorizes the bounded reproduction/contract trace; correction only after established restoration semantics. DB use waits for primary resources.",
+          "suggested_order": 2,
+          "readiness": "ready internal trace; correction conditional on adopted semantics"
+        },
+        {
+          "id": "G03",
+          "child": "C1.1-reconcile/identity-canonical-grants-consumer",
+          "criteria": [
+            "C1.1#1",
+            "C1.1#2",
+            "C1.1#3",
+            "C1.1/check/failure",
+            "C1.1/check/tenant"
+          ],
+          "classification": "internal missing implementation/API and disabled owning capability, not missing external vendor",
+          "scope": [
+            "modules/school/Contingent/src/Infrastructure/Unavailable/IdentityCanonicalAccountResolver.php",
+            "modules/school/Journal/src/Infrastructure/Unavailable/IdentityCanonicalAccountResolver.php",
+            "modules/school/SchoolOrg/src/Infrastructure/Unavailable/IdentityAccountGrants.php",
+            "modules/school/SchoolOrg/src/Infrastructure/Unavailable/IdentitySchoolCreationAuthorizer.php",
+            "modules/school/SchoolOrg/src/Infrastructure/Authorization/MembershipRoleSource.php",
+            "modules/school/Journal/tests/Feature/Identity/AccountHistoryOwnerGapTest.php"
+          ],
+          "work": "Inventory adopted Identity B2 canonical/history/grant/school-creation APIs against actual handler registration, not service.json alone. Existing School effectiveId/historyIds/grants/creation stubs remain unavailable; K1 assertWritable stays local guarded reference validation. Wire only adopted existing reads and prove merge/revocation/unknown handling without broadening local authorization. Separate Identity producer repairs into its owning B2 prerequisite, never implement foreign owner code inside School.",
+          "dependencies": [
+            "B2 accepted owner API/capability and actual handler receipts (principal validate/parent reads alone do not provide canonical/grants).",
+            "Q01/Q10/Q16 explanation adopts no new authority. New authority semantics require owner decision."
+          ],
+          "resumption": "Accepted Identity producer methods/authorization and bounded School consumer execution-input; no speculative protocol selection.",
+          "suggested_order": 3,
+          "readiness": "ready bounded inventory; code depends on actual owning B2 API readiness"
+        },
+        {
+          "id": "G04",
+          "child": "C1.1-reconcile/files-archive-and-k2-contour",
+          "criteria": [
+            "C1.1#1",
+            "C1.1#2",
+            "C1.1#5",
+            "C1.1/check/archive",
+            "C1.1/check/failure"
+          ],
+          "classification": "internal School integration/evidence gap with existing Files API; recovery policy only where actually absent",
+          "scope": [
+            "modules/school/Journal/src/Application/Finalization/StatementArchive.php",
+            "modules/school/Journal/src/Infrastructure/Clients/Files/HttpFilesAttachFile.php",
+            "modules/school/Journal/src/Infrastructure/Clients/Files/HttpFilesArchiveAttachments.php",
+            "modules/school/Journal/tests/Feature/FinalizedStatementTest.php",
+            "modules/school/Contingent/tests/Integration/Documents/StudentDocumentsTest.php"
+          ],
+          "work": "Reproduce actual Files-backed finalization and K2/doc attachment contour using existing prepared/version/hash/hold rights. StatementArchive calls attach/archive while in its local transaction; current local tests use owner fixtures and do not prove cross-owner rollback/replay/custody. Resolve only concrete current failures with existing adopted IO/preparation boundaries; if no remote recovery protocol exists, report the exact missing contract rather than inventing atomicity. Preserve signer/composition/retention and current authorization.",
+          "dependencies": [
+            "Files B3/K2 owning APIs already registered; Q01 is Government reviewer-specific, not a universal Files absence.",
+            "Owner Q05 active antivirus removal must finish in its own Files scope before updated success assertions/fixtures are accepted; no fake clean status.",
+            "Keep other Files rights/version/hash/hold/exact-set/custody requirements unchanged."
+          ],
+          "resumption": "Primary resources free, actual Files owner/School fixture contour, adopted authority/prepare/recovery for the exact operation. Scope remains Journal/Contingent; owning Files changes require its own child.",
+          "suggested_order": 4,
+          "readiness": "ready bounded reproduction/IO trace; protocol-dependent correction must stop at an actual gap"
+        },
+        {
+          "id": "G05",
+          "child": "C1.1-reconcile/school-ai-existing-ports",
+          "criteria": [
+            "C1.1#2",
+            "C1.1#3",
+            "C1.1#5",
+            "C1.1/check/archive",
+            "C1.1/check/failure"
+          ],
+          "classification": "internal School adapters missing; separate missing authority/recovery and real provider availability",
+          "scope": [
+            "modules/school/Journal/src/Infrastructure/Unavailable/AiAgentTaskReader.php",
+            "modules/school/Journal/src/Infrastructure/Unavailable/AiAgentRunner.php",
+            "modules/school/Journal/src/Infrastructure/Unavailable/AiTaskConfirmation.php",
+            "modules/school/Journal/src/Infrastructure/Unavailable/AiAgentRunCancellation.php",
+            "modules/school/Analytics/src/Infrastructure/Unavailable/AiAtRiskStudentsReader.php",
+            "modules/school/Analytics/src/Infrastructure/Unavailable/AiParentDigestArtifactReader.php",
+            "modules/school/Journal/src/JournalServiceProvider.php",
+            "modules/school/Analytics/src/AnalyticsServiceProvider.php"
+          ],
+          "work": "Check actual accepted AI producer registration/capability first (advertised schema alone is insufficient), then replace only compatible adopted scalar/task reads with bounded consumer clients. Keep no-answer denial. Separate task output/provenance mismatches, student-initiation/teacher-confirm authority and independent commit/recovery into owning C4.2/C4.3 dependency; do not rerun or rewrite verified local O2/O9/O13 predicates. Prove actual attestation/owner-command mark admission only when those dependencies exist.",
+          "dependencies": [
+            "Actual AI owner handler/API readiness and scalar contract compatibility; missing consumer code is internal.",
+            "Q16/authority D4-D6 and adopted recovery before confirmation/cancellation/end-to-end homework closure.",
+            "Q10 paid holder authority where payment applies. Real LLM/provider availability is a separate delivery check, not an excuse for missing internal adapters."
+          ],
+          "resumption": "Accepted producer/consumer contract for the selected method; scalar work can proceed without choosing a new authority protocol, dependent mutations wait for owner adoption.",
+          "suggested_order": 5,
+          "readiness": "ready bounded scalar readiness work; mutations/real scenario remain dependency-bound"
+        },
+        {
+          "id": "G06",
+          "child": "C1.1-reconcile/external-fact-projection-provenance",
+          "criteria": [
+            "C1.1#4"
+          ],
+          "classification": "internal projection/provenance gap; existing outward F10 metadata retained",
+          "scope": [
+            "modules/school/Analytics/src/Application/Daily/SchoolAnalyticsJob.php",
+            "modules/school/Analytics/src/Application/Sources/",
+            "modules/school/Analytics/src/Infrastructure/Clients/",
+            "modules/school/Analytics/src/Domain/Models/SchoolAnalyticsDaily.php",
+            "modules/school/Analytics/tests/Feature/SourceContractsTest.php",
+            "modules/school/Analytics/tests/Feature/SchoolAnalyticsIncrementalTest.php"
+          ],
+          "work": "Bound the missing per-source version/freshness/incomplete ingestion in daily projection separately from already verified conservative Government outward metadata. Reuse fields/contracts already adopted; do not silently treat updated_at or scalar counts as external source coverage. Missing new schema/protocol decisions must be surfaced before implementation. Preserve local formulas/SQL and never synthesize complete or zero on failure.",
+          "dependencies": [
+            "Actual existing AI/Commerce/Moderation/Public source API evidence for each affected metric; no invented community/learning dependency.",
+            "Any additional source format/schema must be adopted before code. This assessment selects none.",
+            "Q03/Q04 is required for true historical completeness/HWM/roster, not for all independent internal assertion mapping."
+          ],
+          "resumption": "Coordinator authorizes one minimal source/projection slice with agreed existing fields and exact partial/failure expectations; history-complete work waits for G08.",
+          "suggested_order": 6,
+          "readiness": "ready internal gap/contract tracing; any new format requires adoption"
+        },
+        {
+          "id": "G07",
+          "child": "C1.1-reconcile/approved-owner-authority-real-scenarios",
+          "criteria": [
+            "C1.1#2",
+            "C1.1#3",
+            "C1.1#4",
+            "C1.1/done"
+          ],
+          "classification": "missing approved authority/recovery, internal owning implementation and external availability separated",
+          "scope": [
+            "modules/school/Journal/",
+            "modules/school/Analytics/",
+            "apps/school/"
+          ],
+          "work": "After explicit Q10 School ledger-read/financial holder and Q16 homework owner-command/recovery adoption, integrate only existing School use cases with actual owner services. Use positive legitimate actor and foreign/revoked/missing actor negatives; preserve service-only autonomous Moderation scope. C5.1 real prescreen/recovery remains an actual predecessor, not granted by manual inbox delivery. Provider-specific AI success still requires a real available provider; do not add a product.",
+          "dependencies": [
+            "Q10/financial and Q16/teacher delegation/recovery decisions; auth doc is explanation only.",
+            "Owning C4.2/Commerce/AI/C5.1 implementations and accepted relevant proof. Q01 only if the selected use case truly needs Government reviewer delegation.",
+            "External provider access/availability where that unchanged scenario actually requires it."
+          ],
+          "resumption": "Approved bounded authority/recovery contracts + owning implementation/credentials + named actual collaborator. Absence remains parent OPEN, never fake GREEN.",
+          "suggested_order": 7,
+          "readiness": "blocked parent work; does not block assessment V2"
+        },
+        {
+          "id": "G08",
+          "child": "C1.1-reconcile/approved-history-and-public-source",
+          "criteria": [
+            "C1.1#4",
+            "C1.1/done"
+          ],
+          "classification": "unadopted source/product protocols plus internal missing producer; not just external availability",
+          "scope": [
+            "modules/school/Analytics/",
+            "modules/school/SchoolOrg/"
+          ],
+          "work": "Use coordinator-owned decisions for Q03/Q04 historical source/coverage and Q18 public facts only for existing required facts/use cases. No history from current rows/calendar, no synthetic HWM/roster, no public disclosure inferred from private School rows. Proposed School public producer remains unimplemented, but does not depend on SocKit. Public funnel consumer has no success proof merely from its catalog declaration.",
+          "dependencies": [
+            "Q03/Q04 source design approved before producer/history changes; current design is proposal only.",
+            "Q18 O1-O4 adopted before public producer/publish/withdraw; design receipt is not runtime acceptance.",
+            "Q13 fresh install means no production cutover requirement; it does not attest pre-capture history."
+          ],
+          "resumption": "Owner adopts source/disclosure scope; owning implementations and real projection evidence then become separate bounded children. Preserve current conservative F10 flags until actual proof.",
+          "suggested_order": 8,
+          "readiness": "blocked parent work; history/public independent branches should not block ready local role/IO work"
+        },
+        {
+          "id": "G09",
+          "child": "C1.1-reconcile/original-acceptance-closure",
+          "criteria": [
+            "C1.1#1",
+            "C1.1#2",
+            "C1.1#3",
+            "C1.1#4",
+            "C1.1#5",
+            "C1.1/check/enrol-transfer",
+            "C1.1/check/parent",
+            "C1.1/check/timetable",
+            "C1.1/check/archive",
+            "C1.1/check/tenant",
+            "C1.1/check/failure",
+            "C1.1/check/isolation",
+            "C1.1/done",
+            "C1.1/closing-full"
+          ],
+          "classification": "missing final candidate proof; coordinator-controlled mandatory parent checks",
+          "scope": [
+            "modules/school/",
+            "apps/school/",
+            "contracts/school/",
+            "tools/bin/gate"
+          ],
+          "work": "After actual missing behavior is resolved, use current accepted source/fixtures/config/vendor/credentials/target closures. Reuse unchanged verified pieces only with complete closure; run changed behavior checks, owning suites on fixture/helper/grouping changes, ordinary group gate on full group-base candidate diff, and required closing --full once in detached worktree with .private copy. Verify selected real School scenarios, not doubles/catalog flags. Preserve A01/A02/unrelated dirty paths; coordinator alone records statuses and commits.",
+          "dependencies": [
+            "Actual resolution of applicable G01-G08 plus original B/C5.1 prerequisites; no Rxx GREEN substitution.",
+            "Primary releases serial suite/DB/gate resources.",
+            "Frozen candidate and real group/iteration base covering whole scope, not HEAD after commit."
+          ],
+          "planned_commands_not_executed": [
+            "php tools/bin/test school <affected-class-aware-filter>",
+            "bash tools/bin/gate <group-base-full-SHA> --suites",
+            "bash tools/bin/gate <iteration-base-full-SHA> --full"
+          ],
+          "resumption": "All selected scenario dependencies are delivered and proved; coordinator freezes final candidate and supplies exact base. Until then suites/gates/DB/--full in this child are NOTRUN; old DB70/36/44 never promoted to current.",
+          "suggested_order": 9,
+          "readiness": "parent closure last; assessment completion never closes it"
         }
       ]
     },
@@ -1853,16 +2132,7 @@
     "A02"
   ],
   "execution_worktree": "/tmp/edufy-orch-execution",
-  "current_run": {
-    "item": "G03-ALL15-after-B6",
-    "role": "ordinary_group_gate",
-    "run_id": "cnd-20261017T153234Z-b3a28f",
-    "execution_directory": "/tmp/edufy-orch-execution",
-    "config": "/tmp/edufy-orch-execution/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/G03-all15-after-b6-runtime.toml",
-    "route": "codex/gpt-6.1-sol/xhigh",
-    "candidate_sha": "95e8fa01dd48cb03777164f71a592e59e709588f",
-    "input_id": "adhoc@3dad0231ba35"
-  },
+  "current_run": null,
   "coordinator_role": {
     "owner_instruction_date": "2026-10-17",
     "mode": "observe_control_native_orch_only",
@@ -1964,13 +2234,14 @@
     },
     {
       "id": "G03-ALL15-after-B6",
-      "status": "in_progress",
+      "status": "done",
       "run_id": "cnd-20261017T153234Z-b3a28f",
       "route": "codex/gpt-6.1-sol/xhigh",
       "execution_directory": "/tmp/edufy-orch-execution",
       "candidate_sha": "95e8fa01dd48cb03777164f71a592e59e709588f",
       "formal_review": false,
-      "purpose": "Required ordinary G03 gate after same failed check proven47/0 by F18 fixture repair."
+      "purpose": "Required ordinary G03 gate after same failed check proven47/0 by F18 fixture repair.",
+      "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/G03-all15-after-b6.json"
     }
   ],
   "owner_decisions": [

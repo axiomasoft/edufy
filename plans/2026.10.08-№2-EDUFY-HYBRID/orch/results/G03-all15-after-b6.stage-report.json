@@ -1,0 +1,78 @@
+{
+  "changed_paths": [
+    "storage/hybrid/g03-all15-after-b6-fixture/",
+    "storage/hybrid/gate/g1834311726899/",
+    "apps/academy/vendor/edufy/outbox/README.md",
+    "apps/academy/vendor/edufy/outbox/src/Relay.php",
+    "apps/community/vendor/edufy/outbox/README.md",
+    "apps/community/vendor/edufy/outbox/src/Relay.php",
+    "apps/files/vendor/edufy/outbox/README.md",
+    "apps/files/vendor/edufy/outbox/src/Relay.php",
+    "apps/government/vendor/edufy/outbox/README.md",
+    "apps/government/vendor/edufy/outbox/src/Relay.php",
+    "apps/learning/vendor/edufy/tutoring/CONTEXT.md",
+    "tools/vendor/orchestra/testbench-core/laravel/vendor"
+  ],
+  "checks_run": [
+    {
+      "cmd": "git diff --check",
+      "exit": 0,
+      "id": "V1"
+    },
+    {
+      "id": "V2",
+      "procedure": "Required ordinary full-group ALL15 gate exits0 on immutable candidate and complete groupbase diff; exact logs/hash/source/vendor/owner coverage and explicit NOTRUN limits. Nonzero=>blocked, never PASS. No original iteration/full acceptance.",
+      "verdict": "pass"
+    }
+  ],
+  "evidence": [
+    "storage/hybrid/g03-all15-after-b6-fixture/receipt.json",
+    "storage/hybrid/g03-all15-after-b6-fixture/commands.json",
+    "storage/hybrid/g03-all15-after-b6-fixture/gate.log",
+    "storage/hybrid/g03-all15-after-b6-fixture/coverage.json",
+    "storage/hybrid/g03-all15-after-b6-fixture/V2-verification.json",
+    "storage/hybrid/g03-all15-after-b6-fixture/input-freeze-verification.json",
+    "storage/hybrid/g03-all15-after-b6-fixture/vendor-manifest-delta.json",
+    "storage/hybrid/g03-all15-after-b6-fixture/runtime-closure.json",
+    "storage/hybrid/g03-all15-after-b6-fixture/native-artifact-hashes.json",
+    "storage/hybrid/g03-all15-after-b6-fixture/artifact-hashes.json",
+    "storage/hybrid/g03-all15-after-b6-fixture/changed-paths.json",
+    "storage/hybrid/g03-all15-after-b6-fixture/diagnostics.json"
+  ],
+  "open_issues": [
+    {
+      "impact": "Empty, skeleton and deferred coverage is not counted as passed tests.",
+      "kind": "note",
+      "next": "Preserve these limits when recording ordinary gate acceptance.",
+      "text": "Coverage retains 10 no-tests/exit-3 contours, four skeleton/exit-0 contours and 72 deferred files. Library's three contours were native skeleton results, with zero tests. No owners were NOT RUN; DB was executed rather than skipped."
+    },
+    {
+      "impact": "This result proves only the ordinary G03 checkpoint; full iteration, external protocol, fresh-clone and mirror-CI acceptance were not run.",
+      "kind": "pending",
+      "next": "Coordinator records this attempt separately and preserves the remaining acceptance work.",
+      "text": "Original F07/F15/F18/C/D acceptance remains OPEN. Prior gate g1813531666746 remains exit 1/NOTGREEN. R03 GREEN remains limited to its accepted F2 scope; review3/correction2 caps remain exhausted. Q05 removal is separately pending; Q13 no-production constraints remain intact."
+    },
+    {
+      "impact": "Generated vendor changes are fully recorded; no manual vendor or source edits occurred.",
+      "kind": "note",
+      "next": "Use the vendor delta and complete path/hash inventories when retaining evidence.",
+      "text": "Canonical gate synchronization updated nine ignored vendor mirror files and removed the generated Testbench vendor symlink. All changed mirror files match their sources; all 6332 checked production PHP files across 97 installed path packages match after synchronization."
+    },
+    {
+      "impact": "No gate result was affected; the initial empty diagnostic JSON is not treated as valid evidence.",
+      "kind": "difficulty",
+      "next": "No gate rerun is needed; diagnostic details are recorded.",
+      "severity": "low",
+      "text": "A supplementary Compose ps observation failed interpolation because that diagnostic shell omitted UID/GID. The native gate used the correct 1000/1000 throughout; named-project Docker observation and explicit-UID/GID pg_isready succeeded."
+    },
+    {
+      "impact": "The credential appears in the tool transcript; source, configuration and gate results were unaffected.",
+      "kind": "pending",
+      "next": "Owner should revoke or rotate that credential. No account action was performed.",
+      "severity": "high",
+      "text": "An initial broad process listing exposed an unrelated Figma API credential in tool output. The listing and credential were not copied into stored evidence."
+    }
+  ],
+  "status": "done",
+  "summary": "Executed exactly once: bash tools/bin/gate 176c29e6adaf8e4f4718ae2d0dcbf1dbd4d6e546 --suites. Native gate g1834311726899 exited 0: all 15 owners completed, all 41 steps passed, 4349 test executions passed with 45931 assertions, and DB checks passed 70/70. Source, configuration and HEAD remained unchanged; worktree is clean. No product edits, commits or new reviews."
+}

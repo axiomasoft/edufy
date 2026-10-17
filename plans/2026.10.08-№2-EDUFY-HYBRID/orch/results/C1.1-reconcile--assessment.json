@@ -1,0 +1,13 @@
+{
+  "id": "C1.1-reconcile/original-acceptance-assessment",
+  "status": "done_assessment_only",
+  "run_id": "cnd-20261017T154526Z-bc9221",
+  "route": "codex/gpt-6.1-sol/xhigh",
+  "candidate_sha": "2a05a58c7a5bb637e037509b45c6137a5fdde778",
+  "evidence": "storage/hybrid/c11-original-acceptance-assessment/evidence-index.json",
+  "assessment": "storage/hybrid/c11-original-acceptance-assessment/assessment.json",
+  "verified_source_hashes": 100,
+  "verified_artifacts": 12,
+  "coverage": "5 original criteria,7 check obligations,101 source refs,9 exact followups;19 assessment observations; no tracked changes/DB/suites/gates/full",
+  "original_acceptance": "OPEN; existing component proofs/old DB70 not promoted; missing historic artifacts retained as missing; current-ready internal followups copied verbatim to STATE."
+}

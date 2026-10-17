@@ -1,0 +1,64 @@
+{
+  "changed_paths": [
+    "storage/hybrid/c11-original-acceptance-assessment/assessment.json",
+    "storage/hybrid/c11-original-acceptance-assessment/prior-proofs.json",
+    "storage/hybrid/c11-original-acceptance-assessment/source-hashes.json",
+    "storage/hybrid/c11-original-acceptance-assessment/assertion-index.json",
+    "storage/hybrid/c11-original-acceptance-assessment/commands.json",
+    "storage/hybrid/c11-original-acceptance-assessment/evidence-index.json",
+    "storage/hybrid/c11-original-acceptance-assessment/V1.log",
+    "storage/hybrid/c11-original-acceptance-assessment/V2.json",
+    "storage/hybrid/c11-original-acceptance-assessment/original-closure.log",
+    "storage/hybrid/c11-original-acceptance-assessment/f05-closure.log",
+    "storage/hybrid/c11-original-acceptance-assessment/ignore.log",
+    "storage/hybrid/c11-original-acceptance-assessment/candidate-final.log",
+    "storage/hybrid/c11-original-acceptance-assessment/worktree-final.log"
+  ],
+  "checks_run": [
+    {
+      "cmd": "git diff --check",
+      "exit": 0,
+      "id": "V1"
+    },
+    {
+      "id": "V2",
+      "procedure": "Prove all applicable original-point acceptance criteria with actual commands, exits and evidence; coordinator verifies these before recording done.",
+      "verdict": "pass"
+    }
+  ],
+  "evidence": [
+    "storage/hybrid/c11-original-acceptance-assessment/assessment.json",
+    "storage/hybrid/c11-original-acceptance-assessment/prior-proofs.json",
+    "storage/hybrid/c11-original-acceptance-assessment/source-hashes.json",
+    "storage/hybrid/c11-original-acceptance-assessment/V2.json",
+    "storage/hybrid/c11-original-acceptance-assessment/evidence-index.json"
+  ],
+  "open_issues": [
+    {
+      "impact": "Assessment completion does not grant original C1.1 acceptance.",
+      "kind": "pending",
+      "next": "Coordinator schedules bounded G01–G06 scopes from assessment.json after primary resources are released.",
+      "text": "Parent internal gaps remain: actual parent-visibility contour, restore-all semantics, Identity/AI consumer readiness, Files archive integration and external-fact projection provenance."
+    },
+    {
+      "impact": "Applicable authority, recovery, source and real-owner scenarios remain parent OPEN.",
+      "kind": "pending",
+      "next": "Use G07/G08 dependency and resumption conditions; do not invent protocols or provider success.",
+      "text": "Q01/Q10/Q16 explanations and Q03/Q04/Q18 designs remain unadopted. Q13 specifies fresh install without production. Q05 removed antivirus scope; active removal remains pending while other Files safeguards remain mandatory."
+    },
+    {
+      "impact": "Historical verified scopes are preserved without granting current whole-School regression or closure acceptance.",
+      "kind": "pending",
+      "next": "Use the documented proof limitations; obtain missing artifacts only if historical reuse is needed.",
+      "text": "Canonical F05 logs were recovered and matched their hashes, but its current closure differs. Original g2206423792966 raw artifacts and some early exact host command provenance remain unavailable."
+    },
+    {
+      "impact": "Parent C1.1 stays OPEN despite this child V2 passing.",
+      "kind": "pending",
+      "next": "Execute G09 on the final frozen candidate after applicable gaps are resolved; coordinator records status and commits.",
+      "text": "DB/runtime suites, builds, gates and mandatory original-closing --full were NOTRUN in this read-only child. No old DB70 or component/double result was promoted."
+    }
+  ],
+  "status": "done",
+  "summary": "Completed the read-only C1.1 assessment: mapped all five original requirements, seven check obligations, prerequisites and closing checks, with 101 source references and nine bounded followup scopes. V1 passed; assessment-only V2 passed 19 observations. Product and plan files remain unchanged. Parent C1.1 remains OPEN."
+}
