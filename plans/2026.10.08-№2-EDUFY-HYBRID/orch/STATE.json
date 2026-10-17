@@ -33,16 +33,11 @@
       "original_acceptance": "not_granted",
       "review_candidate_sha": "5938a5cfa3e54a5e71579f443b6bbc04b9c8e5d9",
       "active_review": {
-        "round": 1,
-        "run_id": "cnd-20261017T021330Z-ec7bba",
-        "status": "completed_triaged",
-        "candidate_sha": "5938a5cfa3e54a5e71579f443b6bbc04b9c8e5d9",
-        "completed_reviewers": 1,
-        "prior_preparation_run": "cnd-20261017T020346Z-cce03e",
-        "reviewer_started_at": "2026-10-17T02:16:59Z",
-        "preparation_checks": "GREEN readiness only;254implementation locations/144hashes verified; auxiliary preparation archive directories copied MAIN->W after prep before review continuation",
-        "reviewer_completed_at": "2026-10-17T02:23:08Z",
-        "raw_verdict": "GREEN with2findings; awaiting Codex triage"
+        "round": 2,
+        "run_id": "cnd-20261017T024506Z-8dde12",
+        "status": "running_preparation",
+        "candidate_sha": "2be90044a34f16a18e052250cb311607ebd8b822",
+        "completed_reviewers": 1
       },
       "preparation_runs": [
         {
@@ -497,12 +492,12 @@
     },
     "R02": {
       "status": "in_progress",
-      "run_id": "cnd-20261017T023050Z-461114",
-      "head_sha": "1f67f748e9bc77e29a570e3871b2b7b6ba4df3fe",
+      "run_id": "cnd-20261017T024506Z-8dde12",
+      "head_sha": "2be90044a34f16a18e052250cb311607ebd8b822",
       "report": null,
       "base_sha": "c345fe8ccc5d1838a9df802d71b5271b99be480e",
       "execution_directory": "/tmp/edufy-orch-execution",
-      "phase": "final_review_preparation"
+      "phase": "final_review_round2"
     },
     "F07": {
       "status": "pending",
@@ -964,5 +959,10 @@
     "A02"
   ],
   "execution_worktree": "/tmp/edufy-orch-execution",
-  "current_run": null
+  "current_run": {
+    "item": "R02",
+    "round": 2,
+    "run_id": "cnd-20261017T024506Z-8dde12",
+    "execution_directory": "/tmp/edufy-orch-execution"
+  }
 }
