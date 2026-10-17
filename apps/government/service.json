@@ -29,6 +29,8 @@
       "government.reports.request",
       "government.reports.status",
       "government.territories.read",
+      "government.vetting.approval_status",
+      "government.vetting.approve",
       "government.visibility.check"
     ],
     "events": [
@@ -48,6 +50,7 @@
       "identity.ministry_authorization.grants",
       "identity.ministry_authorization.is_platform_admin",
       "identity.platform_administrator_directory.administrator_ids",
+      "identity.principals.validate",
       "moderation.prescreen.request",
       "notifications.category_registry.assert_emitter",
       "notifications.category_registry.definition",

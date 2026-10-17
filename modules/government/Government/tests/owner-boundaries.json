@@ -88,6 +88,16 @@
         "identity",
         "files"
       ]
+    },
+    {
+      "class": "ReviewerAdmissionOwnerTest",
+      "owners": [
+        "identity",
+        "government"
+      ],
+      "runtime_apps": [
+        "identity"
+      ]
     }
   ],
   "canonical_accounts": [

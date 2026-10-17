@@ -12,6 +12,7 @@
         "ext-filter": "*",
         "ext-mbstring": "*",
         "ext-posix": "*",
+        "guzzlehttp/guzzle": "^7.9 || ^8.0",
         "laravel/framework": "^13.8",
         "nesbot/carbon": "^3.13",
         "php": "^8.4",

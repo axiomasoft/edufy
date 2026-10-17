@@ -301,6 +301,106 @@
           }
         }
       }
+    },
+    {
+      "id": "government.vetting.approve",
+      "method": "POST",
+      "path": "/internal/v1/vetting/approve",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "sensitive",
+      "request": "vetting.approve.request.schema.json",
+      "responses": {
+        "200": "vetting.approve.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "accepted_reviewer_admission_design",
+      "status": "draft",
+      "implemented_in": "C2.1",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": "opaque-example-not-a-live-credential",
+          "scope": {
+            "type": "government",
+            "owner": "government",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "vetting.approve"
+          },
+          "reason": null,
+          "expected_revision": 4,
+          "payload": {
+            "verification_id": "01920000-0000-7000-8000-000000000001",
+            "basis_verified": true,
+            "review_notes": null
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": 4,
+          "data": {
+            "result": {
+              "verification_id": "01920000-0000-7000-8000-000000000001",
+              "status": "approved"
+            }
+          }
+        }
+      },
+      "$comment": "Accepted F08c2 admission only: authenticated requests remain not_implemented until durable prepare/status/effect integration."
+    },
+    {
+      "id": "government.vetting.approval_status",
+      "method": "POST",
+      "path": "/internal/v1/vetting/approval-status",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "sensitive",
+      "request": "vetting.approval_status.request.schema.json",
+      "responses": {
+        "200": "vetting.approval_status.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "accepted_reviewer_admission_design",
+      "status": "draft",
+      "implemented_in": "C2.1",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": "opaque-example-not-a-live-credential",
+          "scope": {
+            "type": "government",
+            "owner": "government",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "vetting.approval_status"
+          },
+          "reason": null,
+          "payload": {
+            "verification_id": "01920000-0000-7000-8000-000000000001",
+            "approval_operation_id": "01920000-0000-7000-8000-00000000a001"
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": 4,
+          "data": {
+            "result": {
+              "approval_operation_id": "01920000-0000-7000-8000-00000000a001",
+              "state": "prepare_unknown"
+            }
+          }
+        }
+      },
+      "$comment": "Accepted F08c2 admission only: authenticated requests remain not_implemented until durable prepare/status/effect integration."
     }
   ]
 }

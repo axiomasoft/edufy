@@ -18647,5 +18647,43 @@
         }
       }
     ]
+  },
+  "f08c2_interactive_admission": {
+    "date": "2026-10-17",
+    "scope": "Admission prefix only; no Files prepare/status/K2, approval or parent closure.",
+    "new_or_changed": [
+      {
+        "file": "modules/government/Government/tests/Feature/Vetting/ReviewerAdmissionOwnerTest.php",
+        "kind": "test",
+        "module": "Government",
+        "service": "government",
+        "status": "moved",
+        "note": "Actual Identity/Government HTTP/runtime admission. php tools/bin/test government ReviewerAdmissionOwnerTest: storage/hybrid/local/lce9cb507b0/Government.json (8 passed, 212 assertions). Positive password login and fixed G/F validation terminate not_implemented without effect; current authorization, header/context/session/reference negatives and independent row-lock probe. Only admission subsets of T01-T07/T13-T14/T16; all remaining parent runtime acceptance OPEN.",
+        "result": {
+          "integration": {
+            "passed": 8,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/identity/Identity/tests/Feature/ReviewerRelayOwnerTest.php",
+        "kind": "test",
+        "module": "Identity",
+        "service": "identity",
+        "status": "moved",
+        "note": "Actual Identity login/session/issuance with explicit local transport probe. php tools/bin/test identity ReviewerRelayOwnerTest: storage/hybrid/local/l74087f5fbc/Identity.json (5 passed, 247 assertions). Includes explicit missing-configuration admission ordering; this component probe is separate from the Government actual-owner HTTP evidence; no parent/effect closure.",
+        "result": {
+          "integration": {
+            "passed": 5,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      }
+    ]
   }
 }

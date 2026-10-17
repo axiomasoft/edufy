@@ -4,14 +4,19 @@ declare(strict_types=1);
 
 use Identity\Presentation\Http\IdentityLoginController;
 use Identity\Presentation\Http\IdentityLoginCsrf;
+use Identity\Presentation\Http\ReviewerRelayController;
 use Identity\Presentation\Internal\IdentityWireController;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware(['web', IdentityLoginCsrf::class])->group(function (): void {
+Route::middleware([ReviewerRelayController::class, 'web', IdentityLoginCsrf::class])->group(function (): void {
     Route::get('/identity/csrf', [IdentityLoginController::class, 'csrf']);
     Route::post('/identity/login', [IdentityLoginController::class, 'login']);
     Route::post('/identity/logout', [IdentityLoginController::class, 'logout']);
     Route::get('/identity/session', [IdentityLoginController::class, 'session']);
+    // The existing session cache lease also fences Laravel's final session save after outbound IO.
+    // It holds no SQL transaction/row lock during the network call.
+    Route::post('/identity/government/vetting/approve', [ReviewerRelayController::class, 'approve'])->block(30, 1);
+    Route::post('/identity/government/vetting/approval-status', [ReviewerRelayController::class, 'status'])->block(30, 1);
 });
 
 Route::middleware(['web', IdentityLoginCsrf::class])->post('/internal/v1/principals/exchange', IdentityWireController::class);

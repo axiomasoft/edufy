@@ -269,6 +269,15 @@ final class GovernmentServiceProvider extends ServiceProvider
     private function registerWire(): void
     {
         $this->mergeConfigFrom(dirname(__DIR__).'/config/wire.php', 'government.wire');
+        $this->app->bind(Infrastructure\Clients\Identity\ReviewerPrincipalValidator::class,
+            fn () => new Infrastructure\Clients\Identity\ReviewerPrincipalValidator($this->ownerClient('identity')));
+        $this->app->bind(Presentation\Internal\ReviewerAdmissionHandlers::class, function () {
+            $entries = config('government.wire.credentials');
+
+            return new Presentation\Internal\ReviewerAdmissionHandlers(new ContractCatalog($this->contractsDir()),
+                new CredentialStore('government', is_array($entries) ? $entries : [], $this->app->environment('production')),
+                $this->app->make(Application\Vetting\ReviewerAdmission::class));
+        });
         $this->app->singleton(WireKernel::class, function (): WireKernel {
             $catalog = new ContractCatalog($this->contractsDir());
             $handlers = new HandlerRegistry($catalog, 'government');

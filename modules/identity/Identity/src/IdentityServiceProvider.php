@@ -12,10 +12,12 @@ use Edufy\Runtime\ServiceCatalog;
 use Edufy\Wire\Client\OwnerEndpoint;
 use Edufy\Wire\Client\WireClient;
 use Edufy\Wire\Contracts\ContractCatalog;
+use Edufy\Wire\ErrorCode;
 use Edufy\Wire\Server\CredentialStore;
 use Edufy\Wire\Server\HandlerRegistry;
 use Edufy\Wire\Server\InMemoryIdempotencyRegistry;
 use Edufy\Wire\Server\WireKernel;
+use Edufy\Wire\WireException;
 use Identity\Application\Authorization\ExplicitSchoolContextResolver;
 use Identity\Application\Bootstrap\AuthorizeSchoolCreation;
 use Identity\Application\Bootstrap\EnsureBootstrapAdmin;
@@ -75,6 +77,21 @@ final class IdentityServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->app->bind(Application\ReviewerRelay\RelayReviewerApproval::class, fn () => new Application\ReviewerRelay\RelayReviewerApproval(
+            $this->app->make(Application\Sessions\IdentitySessionGate::class),
+            $this->app->make(Application\Principals\ExchangeActorCredential::class),
+            fn () => $this->app->make(Infrastructure\Clients\Government\ReviewerAdmissionClient::class),
+        ));
+        $this->app->bind(Infrastructure\Clients\Government\ReviewerAdmissionClient::class, function () {
+            $url = getenv('IDENTITY_GOVERNMENT_URL');
+            $secret = getenv('IDENTITY_GOVERNMENT_CREDENTIAL');
+            if (! is_string($url) || $url === '' || ! is_string($secret) || strlen($secret) < 32) {
+                throw new WireException(ErrorCode::Unavailable);
+            }
+
+            return new Infrastructure\Clients\Government\ReviewerAdmissionClient(new ContractCatalog($this->contractsDir()),
+                new OwnerEndpoint('identity', 'government', $url, $secret, $this->app->environment('testing')));
+        });
         $this->registerUnavailableAdapters();
         $this->mergeConfigFrom(dirname(__DIR__).'/config/auth.php', 'auth');
         $this->app->register(IdentityAdminPanelProvider::class);

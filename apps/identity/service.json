@@ -75,6 +75,8 @@
   },
   "consumes": {
     "http": [
+      "government.vetting.approval_status",
+      "government.vetting.approve",
       "platform.settings_port.explain",
       "platform.settings_port.forget",
       "platform.settings_port.put",

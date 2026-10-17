@@ -1,0 +1,11 @@
+{
+  "tests": [
+    {
+      "class": "ReviewerRelayOwnerTest",
+      "owners": [
+        "identity"
+      ],
+      "runtime_apps": []
+    }
+  ]
+}

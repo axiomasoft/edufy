@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "1511be88cacf0b9581eb11b1d9a7b1ed",
+    "content-hash": "7fde5b5f9e8b480d8d73da9095883382",
     "packages": [
         {
             "name": "axiomasoft/azguard",
@@ -518,7 +518,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../modules/identity/Identity",
-                "reference": "8ba6912db0ad8d8341d71aef0210a3759fd56003"
+                "reference": "75113f315cf3d9db758161576eb65273d01d14b3"
             },
             "require": {
                 "axiomasoft/azguard": "dev-main",
@@ -529,6 +529,7 @@
                 "ext-filter": "*",
                 "ext-mbstring": "*",
                 "ext-posix": "*",
+                "guzzlehttp/guzzle": "^7.9 || ^8.0",
                 "laravel/framework": "^13.8",
                 "nesbot/carbon": "^3.13",
                 "php": "^8.4",
