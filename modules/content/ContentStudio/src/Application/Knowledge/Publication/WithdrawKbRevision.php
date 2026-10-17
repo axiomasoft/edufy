@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace ContentStudio\Application\Knowledge\Publication;
 
+use ContentStudio\Application\Content\Publication\WithdrawModuleRevision;
 use ContentStudio\Application\Knowledge\KbReadAuthority;
+use ContentStudio\Domain\Content\Models\CntModulePrescreenRequest;
 use ContentStudio\Domain\Knowledge\Enums\KbEntryStatus;
 use ContentStudio\Domain\Knowledge\Models\KbEntry;
 use ContentStudio\Domain\Knowledge\Models\KbPublicationBasis;
@@ -46,6 +48,18 @@ final readonly class WithdrawKbRevision
             return;
         }
         $basis = $this->binding->accepted('content', $payload['verdict_id'], $payload['object_revision'], $event->schoolId);
+        $modules = app(WithdrawModuleRevision::class)->accepted($event);
+        // Response replays and a new QA of identical bytes retain one exact object/material binding.
+        $identities = CntModulePrescreenRequest::query()->whereIn('id', $modules->pluck('request_id'))
+            ->get()->map(static fn ($request) => [$request->module_id, $request->material_basis_id, $request->school_id, $request->request['content_hash']])->unique();
+        if ($identities->count() > 1 || ($basis !== null && $modules->isNotEmpty())) {
+            throw new LogicException('Ambiguous Content withdrawal custody.');
+        }
+        if ($modules->isNotEmpty()) {
+            app(WithdrawModuleRevision::class)->handle($event, $modules->last());
+
+            return;
+        }
         if ($basis === null || ! KbReadAuthority::validBasis($basis)) {
             // No object ID on the frozen wire. Unknown/unaccepted/module/legacy custody needs recovery, never a false ACK.
             throw new LogicException('KB withdrawal has no exact accepted owner-local custody.');

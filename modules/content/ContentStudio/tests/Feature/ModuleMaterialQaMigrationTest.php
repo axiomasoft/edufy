@@ -34,12 +34,15 @@ final class ModuleMaterialQaMigrationTest extends ServiceTestCase
             $legacy = CntQaReview::factory()->create(['module_id' => $module->id, 'reviewed_by' => self::ACTOR]);
             $this->restoreModuleQa();
             $publication = require dirname(__DIR__, 2).'/database/migrations/2026_10_17_070000_create_module_publication_custody.php';
+            $withdrawal = require dirname(__DIR__, 2).'/database/migrations/2026_10_17_080000_create_module_revision_withdrawals.php';
+            $withdrawal->down();
             $publication->down();
             $this->migration()->down();
             self::assertFalse(Schema::hasTable('cnt_module_material_bases'));
             self::assertFalse(Schema::hasColumn('cnt_modules', 'material_revision'));
             $this->migration()->up();
             $publication->up();
+            $withdrawal->up();
             self::assertTrue(Schema::hasTable('cnt_module_material_bases'));
             self::assertNull($legacy->fresh()->material_basis_id);
             self::assertSame(0, CntModuleMaterialBasis::query()->count());

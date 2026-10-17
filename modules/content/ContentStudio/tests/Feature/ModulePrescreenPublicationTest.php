@@ -487,9 +487,12 @@ final class ModulePrescreenPublicationTest extends ServiceTestCase
     {
         $this->scope(function (): void {
             $this->restoreModuleQa();
+            $withdrawal = require dirname(__DIR__, 2).'/database/migrations/2026_10_17_080000_create_module_revision_withdrawals.php';
+            $withdrawal->down();
             $this->migration()->down();
             self::assertFalse(Schema::hasTable('cnt_module_prescreen_requests'));
             $this->migration()->up();
+            $withdrawal->up();
             self::assertTrue(Schema::hasTable('cnt_module_prescreen_requests'));
             self::assertSame(0, CntModulePrescreenObservation::query()->count());
             self::assertSame(0, CntQaReview::query()->count());

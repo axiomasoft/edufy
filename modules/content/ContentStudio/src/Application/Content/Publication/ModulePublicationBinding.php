@@ -10,9 +10,11 @@ use ContentStudio\Application\Ports\Moderation\PublicationPrescreen;
 use ContentStudio\Domain\Content\Enums\ContentModuleStatus;
 use ContentStudio\Domain\Content\Models\CntModule;
 use ContentStudio\Domain\Content\Models\CntModuleMaterialBasis;
+use ContentStudio\Domain\Content\Models\CntModulePrescreenBinding;
 use ContentStudio\Domain\Content\Models\CntModulePrescreenObservation;
 use ContentStudio\Domain\Content\Models\CntModulePrescreenRequest;
 use ContentStudio\Domain\Content\Models\CntModulePublicationPreparation;
+use ContentStudio\Domain\Content\Models\CntModuleRevisionWithdrawal;
 use ContentStudio\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
@@ -115,6 +117,18 @@ final readonly class ModulePublicationBinding
             || (array_key_exists('content_out', $result) && $result['content_out'] !== $request->request['snapshot']['body'])) {
             throw $this->unavailable();
         }
+        // This accepts only the exact allowed prescreen response, never a publication or human grant.
+        // Persist before the final remote read so an arriving revoke can fence its late positive reply.
+        DB::transaction(function () use ($request, $response, $review, $scope, $moduleId): void {
+            CntModule::query()->lockForUpdate()->findOrFail($moduleId);
+            $this->scopes->assertCurrent($moduleId, $scope);
+            if ($this->qa->currentApproved($moduleId, $scope)?->id !== $review->id) {
+                throw $this->unavailable('changed_qa_before_prescreen_binding');
+            }
+            $this->assertNoObservedRevoke($request);
+            CntModulePrescreenBinding::query()->firstOrCreate(['response_id' => $response->id],
+                ['request_id' => $request->id, 'school_id' => $request->school_id]);
+        });
         // Resolve class scope again before the final metadata read; never call foreign owners inside the FSM.
         if ($tenant != $this->tenant->key() || $this->scopes->prepare($moduleId) !== $scope) {
             throw $this->unavailable('scope_changed');
@@ -174,6 +188,9 @@ final readonly class ModulePublicationBinding
     /** A late old allow cannot erase an already observed revoke, including after a new QA of identical bytes. */
     private function assertNoObservedRevoke(CntModulePrescreenRequest $request): void
     {
+        if (CntModuleRevisionWithdrawal::query()->where('material_basis_id', $request->material_basis_id)->exists()) {
+            throw $this->unavailable('authoritative_withdrawal');
+        }
         $ids = CntModulePrescreenRequest::query()->where('material_basis_id', $request->material_basis_id)->pluck('id');
         if (CntModulePrescreenObservation::query()->whereIn('request_id', $ids)->get()
             ->contains(fn ($row) => in_array($row->kind, ['response', 'status'], true) && ($row->result['status'] ?? null) === 'revoked')) {

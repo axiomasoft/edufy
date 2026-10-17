@@ -6,6 +6,8 @@ namespace ContentStudio\Application\Content\Publication;
 
 use ContentStudio\Application\Content\Pipeline\ContentModulePipelineActions;
 use ContentStudio\Domain\Content\Enums\ContentModuleStatus;
+use ContentStudio\Domain\Content\Models\CntModulePrescreenObservation;
+use ContentStudio\Domain\Content\Models\CntModulePublication;
 use ContentStudio\Infrastructure\Composition\OwnerAdmission;
 use DateTimeImmutable;
 use Edufy\Kernel\Audit\AuditPort;
@@ -32,6 +34,8 @@ final readonly class ModulePublicationActions
         $prepared = $context->prepared ?? throw new \LogicException('Module publication requires prepared prescreen custody.');
         $request = app(ModulePublicationBinding::class)->accept($moduleId, $prepared);
         $basis = $request->materialBasis;
+        $accepted = CntModulePrescreenObservation::query()->where('request_id', $request->id)->where('kind', 'accepted')->orderByDesc('sequence')->firstOrFail();
+        CntModulePublication::query()->updateOrCreate(['module_id' => $moduleId], ['accepted_id' => $accepted->id, 'school_id' => $request->school_id]);
         $context->manifestPayload = $basis->material['module']['production_manifest'];
         $context->report->manifestCapturedAt = new DateTimeImmutable($context->manifestPayload['built_at']);
         app(AuditPort::class)->write(new AuditRecord(

@@ -16382,7 +16382,14 @@
         "service": "government",
         "status": "moved",
         "note": "F09 annual-durable-worker: current owner-runtime production process tests with explicit School/Platform IO fixtures; no parent F09 or real-source closure. Full owner runner lae2fc7dffb; final annual runner l01e5970dad: 18 passed after scoped fixture corrections and annual/daily key isolation.",
-        "result": {"integration": {"passed": 18, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "integration": {
+            "passed": 18,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/government/Government/tests/Feature/Reporting/DailyDurableWorkerTest.php",
@@ -17725,8 +17732,7 @@
         }
       }
     ]
-  }
-,
+  },
   "f12_academy_membership_io": {
     "new_or_changed": [
       {
@@ -17749,8 +17755,7 @@
         "note": "New owner-isolated membership IO coverage; CommittedDatabase/k1-real, actual academy_runtime LOGIN, real Identity parent/age HTTP plus explicitly named foreign-fact doubles. Existing deferred cross-owner suites remain deferred."
       }
     ]
-  }
-,
+  },
   "f12_moderation_prescreen_io": {
     "new_or_changed": [
       {
@@ -17796,7 +17801,14 @@
         "service": "moderation",
         "status": "moved",
         "note": "F05 Moderation DDL-only migration round-trip, seven-day terminal retention and immutable terminal/admitted/optional-handoff custody; canonical l0d96995118. No runtime-to-admin reconnect.",
-        "result": {"integration": {"passed": 5, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "integration": {
+            "passed": 5,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/moderation/Moderation/tests/Feature/Boundary/ModerationCommandRuntimeTest.php",
@@ -17805,7 +17817,14 @@
         "service": "moderation",
         "status": "moved",
         "note": "F05 Moderation actual runtime/app, real Identity HTTP; six commands, post-commit SIGKILL, process contention, exact body/caller/actor/tenant admission, current revoke, atomic rejection/unknown rollback, retained external ambiguity and prepared local retry. Moderator/Commerce/AI are explicit fixtures. Canonical l0d96995118.",
-        "result": {"integration": {"passed": 9, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "integration": {
+            "passed": 9,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       }
     ]
   },
@@ -18166,7 +18185,14 @@
         "service": "content",
         "status": "moved",
         "note": "Bounded F07 producer/delivery proof: actual Moderation app/runtime request via HTTP, named canonical human attribution into existing completion/revoke actions, durable outbox and SQL Relay to Content runtime. Local new catalog only; empty v1 catalog negative preserves historical uncertainty. Actual SQL outage/retry/DLQ/replay and physical competing consumers. Canonical command: php tools/bin/test content KbProducerDeliveryTest; run lbccc225e8a: 6 passed, 1358 assertions; evidence storage/hybrid/f07-content-kb-producer-delivery. Provider/human authority, historical cutover and parent acceptance remain OPEN.",
-        "result": {"integration": {"passed": 6, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "integration": {
+            "passed": 6,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       }
     ]
   },
@@ -18195,6 +18221,74 @@
         "service": "content",
         "status": "moved",
         "note": "Preserves all four material/QA migration scenarios and historical-custody assertions. Empty roundtrip now removes/reinstalls the dependent publication migration in dependency order. Final php tools/bin/test content; storage/hybrid/local/l00dff9164c/ContentStudio.json.",
+        "result": {
+          "integration": {
+            "passed": 4,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      }
+    ]
+  },
+  "f07_content_module_revision_withdrawal": {
+    "new_or_changed": [
+      {
+        "file": "modules/content/ContentStudio/tests/Feature/ModuleRevisionWithdrawalTest.php",
+        "kind": "test",
+        "module": "ContentStudio",
+        "service": "content",
+        "status": "moved",
+        "note": "Bounded F07 existing module effect/read scope; production admissions remain closed. Actual canonical php tools/bin/test content: storage/hybrid/local/l2492f24000/ContentStudio.json, full owner 164 passed / 7456 assertions. Real Moderation HTTP/outbox and SQL transport/owner LOGINs; exact accepted response before final metadata read, publication pointer, tombstone, stale-reader/late-allow, same-catalog KB+module, duplicate/reorder/outage/replay/rebuild/concurrency and unknown/ambiguous negatives. Named AI/provenance and canonical human attribution only.",
+        "result": {
+          "integration": {
+            "passed": 14,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/content/ContentStudio/tests/Feature/Library/LibrarySegmentSelectionTest.php",
+        "kind": "test",
+        "module": "ContentStudio",
+        "service": "content",
+        "status": "moved",
+        "note": "Bounded F07 existing module effect/read scope; production admissions remain closed. Actual canonical php tools/bin/test content: storage/hybrid/local/l2492f24000/ContentStudio.json, full owner 164 passed / 7456 assertions. Replaces historical positive status facts with actual named publisher and explicit QA/prescreen component. Preserves deterministic clip selection; covers age max, draft and unbound quarantine negatives.",
+        "result": {
+          "integration": {
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/content/ContentStudio/tests/Feature/ModulePrescreenPublicationTest.php",
+        "kind": "test",
+        "module": "ContentStudio",
+        "service": "content",
+        "status": "moved",
+        "note": "Bounded F07 existing module effect/read scope; production admissions remain closed. Actual canonical php tools/bin/test content: storage/hybrid/local/l2492f24000/ContentStudio.json, full owner 164 passed / 7456 assertions. Preserves every prior scenario/assertion; only empty rollback/reinstall dependency order includes the new withdrawal migration.",
+        "result": {
+          "integration": {
+            "passed": 33,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/content/ContentStudio/tests/Feature/ModuleMaterialQaMigrationTest.php",
+        "kind": "test",
+        "module": "ContentStudio",
+        "service": "content",
+        "status": "moved",
+        "note": "Bounded F07 existing module effect/read scope; production admissions remain closed. Actual canonical php tools/bin/test content: storage/hybrid/local/l2492f24000/ContentStudio.json, full owner 164 passed / 7456 assertions. Preserves every prior scenario/assertion; only empty rollback/reinstall dependency order includes the new withdrawal migration.",
         "result": {
           "integration": {
             "passed": 4,

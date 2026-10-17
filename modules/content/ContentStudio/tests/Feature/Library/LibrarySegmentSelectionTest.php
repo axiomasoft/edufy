@@ -2,49 +2,101 @@
 
 declare(strict_types=1);
 
+namespace ContentStudio\Tests\Feature;
+
+use ContentStudio\Application\Content\Classification\CourseAgeRating;
 use ContentStudio\Application\Content\Library\ResolveLibrarySegment;
+use ContentStudio\Application\Content\Publication\ArchiveModule;
+use ContentStudio\Application\Content\Publication\ModuleMaterialQa;
+use ContentStudio\Application\Content\Publication\PrepareModulePublication;
+use ContentStudio\Application\Content\Publication\PublishModule;
+use ContentStudio\Application\Ports\Ai\AgentTaskReader;
+use ContentStudio\Application\Ports\Ai\ProductionProvenance;
+use ContentStudio\Application\Ports\Commerce\EntitlementPort;
+use ContentStudio\Application\Ports\Moderation\PublicationPrescreen;
 use ContentStudio\Domain\Content\Enums\AgeRating;
-use ContentStudio\Domain\Content\Enums\ContentModuleStatus;
-use ContentStudio\Domain\Content\Enums\VidAssetType;
-use ContentStudio\Domain\Content\Models\CntCourse;
+use ContentStudio\Domain\Content\Enums\QaReviewVerdict;
 use ContentStudio\Domain\Content\Models\CntModule;
 use ContentStudio\Domain\Content\Models\VidAsset;
-use ContentStudio\Domain\Content\Models\VidGenerationJob;
-use ContentStudio\Domain\Knowledge\Models\KbEntry;
+use ContentStudio\Infrastructure\Content\PublishedModuleEloquentReader;
+use ContentStudio\Tests\Support\KbPrescreenFixture;
+use ContentStudio\Tests\Support\ModulePublicationForeignFixture;
+use ContentStudio\Tests\Support\ModulePublicationOwnerFixture;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Runtime\ServiceCatalog;
+use Edufy\Testing\ServiceTestCase;
 use Illuminate\Support\Facades\DB;
+use PHPUnit\Framework\Attributes\Group;
 
-// C4.2 U7b prerequisite: migrate the former AI test's producer selection assertion to its actual owning service.
-// Published rows are input facts for this read-only case; publication/entitlement/provider acceptance stays C4.3.
-it('selects the published clip deterministically by module sequence on the Content owner', function (): void {
-    app(TenantContext::class)->runFor(TenantKey::platform(), function (): void {
-        $entry = KbEntry::factory()->create();
-        $course = CntCourse::factory()->create(['kb_entry_id' => $entry->id]);
-        $assets = [];
-        foreach ([2, 1] as $sequence) {
-            $module = CntModule::factory()->create([
-                'course_id' => $course->id,
-                'sequence' => $sequence,
-                'status' => ContentModuleStatus::Decomposed->value,
-                'age_rating' => AgeRating::cases()[0]->value,
-                'age_rating_basis' => 'native selection input fact',
-                'production_manifest' => ['schema_version' => 1],
-            ]);
-            $job = VidGenerationJob::factory()->create(['module_id' => $module->id]);
-            $assets[$sequence] = VidAsset::factory()->create([
-                'module_id' => $module->id,
-                'generation_job_id' => $job->id,
-                'asset_type' => VidAssetType::VideoClip->value,
-            ]);
-            // Historical read fixture: finish its material before freezing it, with no fabricated QA approval.
-            DB::getPdo()->prepare('UPDATE cnt_modules SET status = ? WHERE id = ?')->execute([ContentModuleStatus::Published->value, $module->id]);
+require_once dirname(__DIR__, 2).'/Support/ModulePublicationOwnerFixture.php';
+
+/** Actual owner publisher/LOGIN; named prescreen and AI components, no live provider or user authority. */
+#[Group('k1-real')]
+final class LibrarySegmentSelectionTest extends ServiceTestCase
+{
+    use ModulePublicationOwnerFixture;
+
+    private const ACTOR = '01920000-0000-7000-8000-0000000000b1';
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->connectModuleQa();
+        $this->enableModulePublicationComponent();
+        $this->app->instance(PublicationPrescreen::class, new KbPrescreenFixture);
+        $foreign = new ModulePublicationForeignFixture;
+        foreach ([AgentTaskReader::class, ProductionProvenance::class, EntitlementPort::class] as $port) {
+            $this->app->instance($port, $foreign);
         }
-        $segment = app(ResolveLibrarySegment::class)->resolveForTopic($entry->topic_id);
-        expect($segment?->assetId)->toBe($assets[1]->id)
-            ->and($segment?->assetId)->not->toBe($assets[2]->id)
-            ->and($segment?->moduleId)->toBe($assets[1]->module_id)
-            ->and($segment?->topicId)->toBe($entry->topic_id)
-            ->and($segment?->storageRef)->toBe($assets[1]->storage_ref);
-    });
-});
+        $catalog = ServiceCatalog::read('capabilities.json');
+        foreach (['content.application.content.library.resolvelibrarysegment.resolveForTopic',
+            'content.application.content.classification.courseagerating.of',
+            'content.infrastructure.content.publishedmoduleeloquentreader.isPublished'] as $id) {
+            $catalog['capabilities'][$id]['available'] = true;
+        }
+        file_put_contents(ServiceCatalog::path('capabilities.json'), json_encode($catalog, JSON_THROW_ON_ERROR));
+    }
+
+    protected function tearDown(): void
+    {
+        $this->restoreModulePublicationComponent();
+        $this->restoreModuleQa();
+        parent::tearDown();
+    }
+
+    public function test_selects_accepted_published_clip_by_sequence_and_retains_age_draft_and_legacy_denials(): void
+    {
+        app(TenantContext::class)->runFor(TenantKey::platform(), function (): void {
+            $first = $this->moduleQaMaterial(self::ACTOR);
+            $second = $this->moduleQaMaterial(self::ACTOR);
+            $draft = $this->moduleQaMaterial(self::ACTOR);
+            $first->update(['sequence' => 2]);
+            $second->update(['course_id' => $first->course_id, 'sequence' => 1, 'age_rating' => '16+']);
+            $draft->update(['course_id' => $first->course_id, 'sequence' => 0, 'age_rating' => '18+']);
+            $clips = [];
+            foreach ([2 => $first, 1 => $second] as $sequence => $module) {
+                app(ModuleMaterialQa::class)->record($module->id, self::ACTOR, QaReviewVerdict::Approved, true);
+                app(PrepareModulePublication::class)->execute($module->id);
+                app(ModuleMaterialQa::class)->record($module->id, self::ACTOR, QaReviewVerdict::Approved, true);
+                app(PublishModule::class)->execute($module->id, self::ACTOR);
+                $clips[$sequence] = VidAsset::query()->where('module_id', $module->id)->sole();
+            }
+            $legacy = CntModule::factory()->create(['course_id' => $first->course_id, 'sequence' => -1,
+                'age_rating' => '18+', 'age_rating_basis' => 'Unbound historical quarantine', 'production_manifest' => ['schema_version' => 1]]);
+            DB::getPdo()->prepare("UPDATE cnt_modules SET status = 'published' WHERE id = ?")->execute([$legacy->id]);
+            $topic = $first->course->kbEntry->topic_id;
+            $segment = app(ResolveLibrarySegment::class)->resolveForTopic($topic);
+            self::assertSame($clips[1]->id, $segment?->assetId);
+            self::assertNotSame($clips[2]->id, $segment?->assetId);
+            self::assertSame($second->id, $segment?->moduleId);
+            self::assertSame($topic, $segment?->topicId);
+            self::assertSame($clips[1]->storage_ref, $segment?->storageRef);
+            self::assertSame(AgeRating::SixteenPlus, app(CourseAgeRating::class)->of($first->course_id));
+            self::assertFalse(app(PublishedModuleEloquentReader::class)->isPublished($legacy->id));
+            app(ArchiveModule::class)->execute($second->id, self::ACTOR);
+            self::assertSame($clips[2]->id, app(ResolveLibrarySegment::class)->resolveForTopic($topic)?->assetId);
+            self::assertSame(AgeRating::SixPlus, app(CourseAgeRating::class)->of($first->course_id));
+        });
+    }
+}

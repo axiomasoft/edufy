@@ -25693,11 +25693,17 @@
       "owner_module": "Government",
       "owner_service": "government",
       "schema": "government",
-      "creator": {"migration_owner": "Government", "path": "modules/government/Government/database/migrations/2026_10_14_231000_create_gov_projection_generations.php", "target_role": "government_migrator"},
+      "creator": {
+        "migration_owner": "Government",
+        "path": "modules/government/Government/database/migrations/2026_10_14_231000_create_gov_projection_generations.php",
+        "target_role": "government_migrator"
+      },
       "ownership_basis": "C2.2: government owns the durable rebuild intent (generation, checkpoint, switch) of its own projections",
       "status": "installed_C2.2",
       "owning_slice": "C2",
-      "verification": ["tools/bin/db verify V1"]
+      "verification": [
+        "tools/bin/db verify V1"
+      ]
     },
     {
       "id": "table:gov_contingent_exports",
@@ -25706,11 +25712,17 @@
       "owner_module": "Government",
       "owner_service": "government",
       "schema": "government",
-      "creator": {"migration_owner": "Government", "path": "modules/government/Government/database/migrations/2026_10_14_232000_create_gov_contingent_exports.php", "target_role": "government_migrator"},
+      "creator": {
+        "migration_owner": "Government",
+        "path": "modules/government/Government/database/migrations/2026_10_14_232000_create_gov_contingent_exports.php",
+        "target_role": "government_migrator"
+      },
       "ownership_basis": "C2.2: government owns the released-export object that Files asks about on download; the bytes live in files",
       "status": "installed_C2.2",
       "owning_slice": "C2",
-      "verification": ["tools/bin/db verify V1"]
+      "verification": [
+        "tools/bin/db verify V1"
+      ]
     },
     {
       "id": "table:ai_run_executions",
@@ -25738,11 +25750,17 @@
       "owner_module": "AiCore",
       "owner_service": "ai",
       "schema": "ai",
-      "creator": {"migration_owner": "AiCore", "path": "modules/ai/AiCore/database/migrations/2026_10_15_120000_create_ai_run_intents_table.php", "target_role": "ai_migrator"},
+      "creator": {
+        "migration_owner": "AiCore",
+        "path": "modules/ai/AiCore/database/migrations/2026_10_15_120000_create_ai_run_intents_table.php",
+        "target_role": "ai_migrator"
+      },
       "ownership_basis": "C4.2 U1: ai owns the durable intent of a paid run (operation_id = commerce reserve idempotency key, consent/data refs, explicit state); commerce keeps the reservation",
       "status": "installed_C4.2",
       "owning_slice": "C4",
-      "verification": ["tools/bin/db verify V1"]
+      "verification": [
+        "tools/bin/db verify V1"
+      ]
     },
     {
       "id": "table:ntf_wire_commands",
@@ -25789,11 +25807,17 @@
       "owner_module": "Billing",
       "owner_service": "commerce",
       "schema": "commerce",
-      "creator": {"migration_owner": "Billing", "path": "modules/commerce/Billing/database/migrations/2026_10_16_190000_create_bil_wire_commands.php", "target_role": "commerce_migrator"},
+      "creator": {
+        "migration_owner": "Billing",
+        "path": "modules/commerce/Billing/database/migrations/2026_10_16_190000_create_bil_wire_commands.php",
+        "target_role": "commerce_migrator"
+      },
       "ownership_basis": "Review F05: owner-local command outcome and financial mutation commit atomically; canonical binding and minimum retention remain with Commerce",
       "status": "installed_C4.1",
       "owning_slice": "C4",
-      "verification": ["tools/bin/db verify V1"]
+      "verification": [
+        "tools/bin/db verify V1"
+      ]
     },
     {
       "id": "table:bil_reservations",
@@ -25802,11 +25826,17 @@
       "owner_module": "Billing",
       "owner_service": "commerce",
       "schema": "commerce",
-      "creator": {"migration_owner": "Billing", "path": "modules/commerce/Billing/database/migrations/2026_10_15_040000_create_bil_reservations_table.php", "target_role": "commerce_migrator"},
+      "creator": {
+        "migration_owner": "Billing",
+        "path": "modules/commerce/Billing/database/migrations/2026_10_15_040000_create_bil_reservations_table.php",
+        "target_role": "commerce_migrator"
+      },
       "ownership_basis": "C4.1: commerce owns credit reservations of caller operations (UNIQUE caller+operation_id, request_hash, explicit state); callers keep only the reservation id",
       "status": "installed_C4.1",
       "owning_slice": "C4",
-      "verification": ["tools/bin/db verify V1"]
+      "verification": [
+        "tools/bin/db verify V1"
+      ]
     },
     {
       "id": "table:mod_manual_crisis_signals",
@@ -25834,11 +25864,17 @@
       "owner_module": "Moderation",
       "owner_service": "moderation",
       "schema": "moderation",
-      "creator": {"migration_owner": "Moderation", "path": "modules/moderation/Moderation/database/migrations/2026_10_11_130000_create_mod_prescreen_verdicts_table.php", "target_role": "moderation_migrator"},
+      "creator": {
+        "migration_owner": "Moderation",
+        "path": "modules/moderation/Moderation/database/migrations/2026_10_11_130000_create_mod_prescreen_verdicts_table.php",
+        "target_role": "moderation_migrator"
+      },
       "ownership_basis": "C5.1: moderation owns the verdict of one product object revision (owner/object/revision/hash/policy); the product owner keeps exposure",
       "status": "installed_C5.1",
       "owning_slice": "C5",
-      "verification": ["tools/bin/db verify V1"]
+      "verification": [
+        "tools/bin/db verify V1"
+      ]
     },
     {
       "id": "table:lifecycle_directory_entries",
@@ -26799,7 +26835,12 @@
       "id": "table:kb_publication_bases",
       "name": "kb_publication_bases",
       "kind": "table",
-      "models": [{"class": "ContentStudio\\Domain\\Knowledge\\Models\\KbPublicationBasis", "path": "modules/content/ContentStudio/src/Domain/Knowledge/Models/KbPublicationBasis.php"}],
+      "models": [
+        {
+          "class": "ContentStudio\\Domain\\Knowledge\\Models\\KbPublicationBasis",
+          "path": "modules/content/ContentStudio/src/Domain/Knowledge/Models/KbPublicationBasis.php"
+        }
+      ],
       "owner_module": "ContentStudio",
       "owner_service": "content",
       "schema": "content",
@@ -27675,6 +27716,384 @@
       "owning_slice": "C4",
       "verification": [
         "ModulePrescreenPublicationTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "table:cnt_module_publications",
+      "name": "cnt_module_publications",
+      "kind": "table",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_080000_create_module_revision_withdrawals.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "F07 exact accepted module withdrawal and current publication custody; production admissions closed",
+      "status": "installed_C4.3",
+      "owning_slice": "C4",
+      "verification": [
+        "ModuleRevisionWithdrawalTest",
+        "tools/bin/db verify V1"
+      ],
+      "models": [
+        {
+          "class": "ContentStudio\\Domain\\Content\\Models\\CntModulePublication",
+          "path": "modules/content/ContentStudio/src/Domain/Content/Models/CntModulePublication.php"
+        }
+      ]
+    },
+    {
+      "id": "table:cnt_module_revision_withdrawals",
+      "name": "cnt_module_revision_withdrawals",
+      "kind": "table",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_080000_create_module_revision_withdrawals.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "F07 exact accepted module withdrawal and current publication custody; production admissions closed",
+      "status": "installed_C4.3",
+      "owning_slice": "C4",
+      "verification": [
+        "ModuleRevisionWithdrawalTest",
+        "tools/bin/db verify V1"
+      ],
+      "models": [
+        {
+          "class": "ContentStudio\\Domain\\Content\\Models\\CntModuleRevisionWithdrawal",
+          "path": "modules/content/ContentStudio/src/Domain/Content/Models/CntModuleRevisionWithdrawal.php"
+        }
+      ]
+    },
+    {
+      "id": "function:cnt_module_accepted",
+      "name": "cnt_module_accepted",
+      "kind": "function",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_080000_create_module_revision_withdrawals.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "F07 exact accepted module withdrawal and current publication custody; production admissions closed",
+      "status": "installed_C4.3",
+      "owning_slice": "C4",
+      "verification": [
+        "ModuleRevisionWithdrawalTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "function:cnt_module_publication_current",
+      "name": "cnt_module_publication_current",
+      "kind": "function",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_080000_create_module_revision_withdrawals.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "F07 exact accepted module withdrawal and current publication custody; production admissions closed",
+      "status": "installed_C4.3",
+      "owning_slice": "C4",
+      "verification": [
+        "ModuleRevisionWithdrawalTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "function:cnt_module_withdrawal_custody",
+      "name": "cnt_module_withdrawal_custody",
+      "kind": "function",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_080000_create_module_revision_withdrawals.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "F07 exact accepted module withdrawal and current publication custody; production admissions closed",
+      "status": "installed_C4.3",
+      "owning_slice": "C4",
+      "verification": [
+        "ModuleRevisionWithdrawalTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "function:cnt_module_pointer_custody",
+      "name": "cnt_module_pointer_custody",
+      "kind": "function",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_080000_create_module_revision_withdrawals.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "F07 exact accepted module withdrawal and current publication custody; production admissions closed",
+      "status": "installed_C4.3",
+      "owning_slice": "C4",
+      "verification": [
+        "ModuleRevisionWithdrawalTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "function:cnt_module_late_allow_guard",
+      "name": "cnt_module_late_allow_guard",
+      "kind": "function",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_080000_create_module_revision_withdrawals.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "F07 exact accepted module withdrawal and current publication custody; production admissions closed",
+      "status": "installed_C4.3",
+      "owning_slice": "C4",
+      "verification": [
+        "ModuleRevisionWithdrawalTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "function:cnt_module_withdrawn_publication_guard",
+      "name": "cnt_module_withdrawn_publication_guard",
+      "kind": "function",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_080000_create_module_revision_withdrawals.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "F07 exact accepted module withdrawal and current publication custody; production admissions closed",
+      "status": "installed_C4.3",
+      "owning_slice": "C4",
+      "verification": [
+        "ModuleRevisionWithdrawalTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "trigger:cnt_module_revision_withdrawals.cnt_module_withdrawal_custody",
+      "name": "cnt_module_revision_withdrawals.cnt_module_withdrawal_custody",
+      "kind": "trigger",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_080000_create_module_revision_withdrawals.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "F07 exact accepted module withdrawal and current publication custody; production admissions closed",
+      "status": "installed_C4.3",
+      "owning_slice": "C4",
+      "verification": [
+        "ModuleRevisionWithdrawalTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "trigger:cnt_module_publications.cnt_module_pointer_custody",
+      "name": "cnt_module_publications.cnt_module_pointer_custody",
+      "kind": "trigger",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_080000_create_module_revision_withdrawals.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "F07 exact accepted module withdrawal and current publication custody; production admissions closed",
+      "status": "installed_C4.3",
+      "owning_slice": "C4",
+      "verification": [
+        "ModuleRevisionWithdrawalTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "trigger:cnt_module_prescreen_observations.cnt_module_late_allow_guard",
+      "name": "cnt_module_prescreen_observations.cnt_module_late_allow_guard",
+      "kind": "trigger",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_080000_create_module_revision_withdrawals.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "F07 exact accepted module withdrawal and current publication custody; production admissions closed",
+      "status": "installed_C4.3",
+      "owning_slice": "C4",
+      "verification": [
+        "ModuleRevisionWithdrawalTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "trigger:cnt_modules.cnt_module_withdrawn_publication_guard",
+      "name": "cnt_modules.cnt_module_withdrawn_publication_guard",
+      "kind": "trigger",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_080000_create_module_revision_withdrawals.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "F07 exact accepted module withdrawal and current publication custody; production admissions closed",
+      "status": "installed_C4.3",
+      "owning_slice": "C4",
+      "verification": [
+        "ModuleRevisionWithdrawalTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "table:cnt_module_prescreen_bindings",
+      "name": "cnt_module_prescreen_bindings",
+      "kind": "table",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_080000_create_module_revision_withdrawals.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "F07 exact accepted module withdrawal and current publication custody; production admissions closed",
+      "status": "installed_C4.3",
+      "owning_slice": "C4",
+      "verification": [
+        "ModuleRevisionWithdrawalTest",
+        "tools/bin/db verify V1"
+      ],
+      "models": [
+        {
+          "class": "ContentStudio\\Domain\\Content\\Models\\CntModulePrescreenBinding",
+          "path": "modules/content/ContentStudio/src/Domain/Content/Models/CntModulePrescreenBinding.php"
+        }
+      ]
+    },
+    {
+      "id": "function:cnt_module_response_bound",
+      "name": "cnt_module_response_bound",
+      "kind": "function",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_080000_create_module_revision_withdrawals.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "F07 exact accepted module withdrawal and current publication custody; production admissions closed",
+      "status": "installed_C4.3",
+      "owning_slice": "C4",
+      "verification": [
+        "ModuleRevisionWithdrawalTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "function:cnt_module_response_custody",
+      "name": "cnt_module_response_custody",
+      "kind": "function",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_080000_create_module_revision_withdrawals.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "F07 exact accepted module withdrawal and current publication custody; production admissions closed",
+      "status": "installed_C4.3",
+      "owning_slice": "C4",
+      "verification": [
+        "ModuleRevisionWithdrawalTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "function:cnt_module_response_binding_guard",
+      "name": "cnt_module_response_binding_guard",
+      "kind": "function",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_080000_create_module_revision_withdrawals.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "F07 exact accepted module withdrawal and current publication custody; production admissions closed",
+      "status": "installed_C4.3",
+      "owning_slice": "C4",
+      "verification": [
+        "ModuleRevisionWithdrawalTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "trigger:cnt_module_prescreen_bindings.cnt_module_response_custody",
+      "name": "cnt_module_prescreen_bindings.cnt_module_response_custody",
+      "kind": "trigger",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_080000_create_module_revision_withdrawals.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "F07 exact accepted module withdrawal and current publication custody; production admissions closed",
+      "status": "installed_C4.3",
+      "owning_slice": "C4",
+      "verification": [
+        "ModuleRevisionWithdrawalTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "trigger:cnt_module_prescreen_bindings.cnt_module_response_binding_guard",
+      "name": "cnt_module_prescreen_bindings.cnt_module_response_binding_guard",
+      "kind": "trigger",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_080000_create_module_revision_withdrawals.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "F07 exact accepted module withdrawal and current publication custody; production admissions closed",
+      "status": "installed_C4.3",
+      "owning_slice": "C4",
+      "verification": [
+        "ModuleRevisionWithdrawalTest",
         "tools/bin/db verify V1"
       ]
     }

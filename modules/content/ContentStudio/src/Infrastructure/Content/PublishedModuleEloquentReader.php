@@ -4,9 +4,8 @@ declare(strict_types=1);
 
 namespace ContentStudio\Infrastructure\Content;
 
+use ContentStudio\Application\Content\Publication\ModuleReadAuthority;
 use ContentStudio\Application\Ports\Ai\PublishedModuleReader;
-use ContentStudio\Domain\Content\Enums\ContentModuleStatus;
-use ContentStudio\Domain\Content\Models\CntModule;
 use ContentStudio\Infrastructure\Composition\OwnerAdmission;
 
 final readonly class PublishedModuleEloquentReader implements PublishedModuleReader
@@ -15,9 +14,6 @@ final readonly class PublishedModuleEloquentReader implements PublishedModuleRea
     {
         OwnerAdmission::require('content.infrastructure.content.publishedmoduleeloquentreader.isPublished');
 
-        return CntModule::query()
-            ->whereKey($moduleId)
-            ->where('status', ContentModuleStatus::Published->value)
-            ->exists();
+        return app(ModuleReadAuthority::class)->allows($moduleId);
     }
 }

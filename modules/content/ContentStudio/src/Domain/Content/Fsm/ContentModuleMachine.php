@@ -8,6 +8,7 @@ use Closure;
 use ContentStudio\Application\Content\Pipeline\ContentModuleGuards;
 use ContentStudio\Application\Content\Pipeline\ContentModulePipelineActions;
 use ContentStudio\Application\Content\Publication\ModulePublicationActions;
+use ContentStudio\Application\Content\Publication\WithdrawModuleRevision;
 use ContentStudio\Domain\Content\Enums\ContentModuleStatus;
 use Edufy\Kernel\StateMachine\NamedTransition;
 use Edufy\Kernel\Support\ModelSnapshot;
@@ -40,6 +41,14 @@ final readonly class ContentModuleMachine
         };
 
         return [
+            new NamedTransition(
+                name: 'module.withdraw',
+                from: [ContentModuleStatus::Published->value],
+                to: ContentModuleStatus::Archived->value,
+                guard: static fn (array $snapshot, array $payload): bool => WithdrawModuleRevision::allowsEdge($snapshot, $payload),
+                policy: static fn (?string $actorId): bool => $actorId === null,
+                action: static fn (): null => null,
+            ),
             new NamedTransition(
                 name: 'module.script',
                 from: [ContentModuleStatus::Decomposed->value],

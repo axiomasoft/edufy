@@ -78,8 +78,10 @@ use ContentStudio\Application\Ports\School\PrescreenPort;
 use ContentStudio\Contracts\KbResolverPort;
 use ContentStudio\Contracts\LegalPublicationGate;
 use ContentStudio\Contracts\PretrainingGate;
+use ContentStudio\Domain\Content\Enums\ContentModuleStatus;
 use ContentStudio\Domain\Content\Fsm\ContentModuleMachine;
 use ContentStudio\Domain\Content\Models\CntModule;
+use ContentStudio\Domain\Content\Models\CntModuleRevisionWithdrawal;
 use ContentStudio\Domain\Knowledge\Enums\KbEntryStatus;
 use ContentStudio\Domain\Knowledge\Models\KbEntry;
 use ContentStudio\Domain\Knowledge\Models\KbSource;
@@ -270,6 +272,11 @@ final class ContentStudioServiceProvider extends ServiceProvider
                 fields: ['status', 'production_manifest'],
                 read: static fn (array $snapshot): string => self::stateString($snapshot['status'] ?? null),
                 changes: static function (string $target, array $payload): array {
+                    if ($target === ContentModuleStatus::Archived->value && is_string($payload['withdrawal_id'] ?? null)
+                        && CntModuleRevisionWithdrawal::query()->whereKey($payload['withdrawal_id'])
+                            ->where('event_id', $payload['event_id'] ?? null)->where('effect', 'withdrawn')->exists()) {
+                        return ['status' => $target];
+                    }
                     OwnerAdmission::require('content.publication.state_changes');
 
                     return app(ContentModuleStateChanges::class)->apply(target: $target, payload: $payload);

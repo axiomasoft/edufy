@@ -2,8 +2,14 @@
   "tests": [
     {
       "class": "KbProducerDeliveryTest",
-      "owners": ["identity", "content", "moderation"],
-      "runtime_apps": ["moderation"]
+      "owners": [
+        "identity",
+        "content",
+        "moderation"
+      ],
+      "runtime_apps": [
+        "moderation"
+      ]
     },
     {
       "class": "KbProductionClosureTest",
@@ -70,6 +76,24 @@
     },
     {
       "class": "ModulePrescreenPublicationTest",
+      "owners": [
+        "identity",
+        "content"
+      ]
+    },
+    {
+      "class": "ModuleRevisionWithdrawalTest",
+      "owners": [
+        "identity",
+        "content",
+        "moderation"
+      ],
+      "runtime_apps": [
+        "moderation"
+      ]
+    },
+    {
+      "class": "LibrarySegmentSelectionTest",
       "owners": [
         "identity",
         "content"
