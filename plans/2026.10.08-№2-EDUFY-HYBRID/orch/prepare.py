@@ -154,6 +154,8 @@ def prepare(args):
                        'Return evidence and exact missing criteria; coordinator records plan status.')
     if review:
         instruction = ('Executor is read-only preparation: confirm Git range and evidence locations, do not perform the audit. '
+                       'Report V2 for preparation readiness only; the independent reviewer verdict and every original '
+                       'acceptance criterion remain separate and OPEN until proved. '
                        'The separately launched reviewer audits the covered group and integration boundaries, reproduces findings, '
                        'and returns its verdict without product edits. Coordinator preserves review history and caps.')
     elif args.fix:
@@ -171,13 +173,18 @@ def prepare(args):
     elif args.focus:
         goal += (f' Execution/review focus: {args.focus}. '
                  'This focus does not replace or reduce the original acceptance criteria.')
+    verification = ('Preparation readiness only: confirm nonempty immutable range, required sources, evidence locations '
+                    'and explicit OPEN blockers for the separate independent reviewer. This does not certify the reviewer '
+                    'verdict or original implementation acceptance.' if review else
+                    'Prove all applicable original-point acceptance criteria with actual commands, exits and evidence; '
+                    'coordinator verifies these before recording done.')
     command = launcher + ['orch', 'input', 'adhoc', '--goal', goal, '--include',
                          'modules/', 'apps/', 'packages/', 'contracts/', 'tools/', 'architecture/', 'docs/',
                          'scripts/', '.ai/', '.github/', 'compose.yaml', 'Makefile',
                          '--exclude', str(PLAN.relative_to(ROOT)), '.composer-opt/', '.private/',
                          '--class', route['model_class'], '--effort', route['effort'],
                          '--check', 'V1=git diff --check',
-                         '--procedure', 'V2=Prove all applicable original-point acceptance criteria with actual commands, exits and evidence; coordinator verifies these before recording done.',
+                         '--procedure', 'V2=' + verification,
                          '--read', 'AGENTS.md', str((HERE / 'README.md').relative_to(ROOT)),
                          str((HERE / 'CHECKS.md').relative_to(ROOT)), str(excerpt.relative_to(execution_root))]
     if args.findings:

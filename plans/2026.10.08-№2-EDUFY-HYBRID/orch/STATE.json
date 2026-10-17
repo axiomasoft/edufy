@@ -36,7 +36,9 @@
         "round": 1,
         "run_id": "cnd-20261017T020346Z-cce03e",
         "status": "running",
-        "candidate_sha": "7a1cc8309a615b5f49e44e490ba841748bb09e26"
+        "candidate_sha": "7a1cc8309a615b5f49e44e490ba841748bb09e26",
+        "preparation_recovery": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/R02--preparation-recovery.receipt.json",
+        "completed_reviewers": 0
       }
     },
     "G03": {

@@ -83,6 +83,10 @@ Commerce/durability и faults/concurrency. В остальных случаях 
    через project launcher; resume — `orch conduct resume --run <run_id>`,
    а не новый запуск той же работы. Не повторяй завершённые calls. Отмена или
    ошибка транспорта — не результат и не завершённый review-раунд.
+   Сохраняй invocation prefix исходного argv: для resume требуется тот же
+   `orch --config <runtime.toml> conduct resume ...`, иначе локальный policy pack
+   `controlled-audit` не находится. Перед review скопируй в execution worktree
+   также supplementary coordinator evidence, созданную в основном checkout.
 6. Прочитай настоящий stage-report и check evidence из native run. Убедись,
    что обязательные проверки исходного пункта действительно выполнены; одного
    `git diff --check` недостаточно. Короткий report/receipt/check refs сохраняй
@@ -138,6 +142,13 @@ blocked; такой verdict не означает полного закрыти�
 Если ready работ больше нет — остановись с перечнем реальных входов, которые
 нужны от владельца. Полное завершение допустимо только при исходных критериях,
 а не при исчерпании доступных providers.
+
+В review input V2 executor относится только к read-only подготовке: диапазон,
+required sources, доступность evidence и явно открытые blockers. Его PASS не
+является reviewer verdict или приёмкой original implementation. Отдельный
+reviewer проверяет исходные критерии и доступный code scope; координатор сохраняет
+оба результата и не закрывает заблокированные требования. Implementation/fixer
+V2 по-прежнему требует всех применимых исходных критериев.
 
 ## Среда и переносимость
 
