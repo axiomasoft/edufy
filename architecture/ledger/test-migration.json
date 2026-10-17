@@ -17530,6 +17530,108 @@
             "skipped": 0
           }
         }
+      },
+      {
+        "file": "modules/ai/AiCore/tests/Feature/Invariants/Inv41_42_ConsumeAndAtomicityTest.php",
+        "kind": "test",
+        "service": "ai",
+        "status": "replaced_by:modules/ai/AiCore/tests/Feature/Run/RunIntentTest.php + modules/school/Journal/tests/Feature/Invariants/AiAttestationInvariantTest.php",
+        "note": "C4.2 paid settlement invariant migration: original SHA256 3c7102943c00b30a8c0ab5865c4bb4980847e66af14899e72b516857d8e63fe6 retained unchanged; per-original assertion mapping docs/05_AI/c42-paid-settlement-invariant-migration.md; native runs l9c9a8f8c35/l4405388f56 AI, le55e9d5af6 Commerce, l1e801a1853 Journal. Semantic owner-native replacement; no cross-owner shared transaction, financial principal or real provider acceptance."
+      },
+      {
+        "file": "modules/commerce/Billing/tests/Feature/Gate/CreditGateTest.php",
+        "kind": "test",
+        "service": "commerce",
+        "status": "pending:C4.2",
+        "note": "C4.2 paid settlement invariant migration: original SHA256 1df9a3f43ee05ae51b816cd9e0e81431421992d5890cd1de117b97eb962e832c retained unchanged; per-original assertion mapping docs/05_AI/c42-paid-settlement-invariant-migration.md; native runs l9c9a8f8c35/l4405388f56 AI, le55e9d5af6 Commerce, l1e801a1853 Journal. Partial native proof only: old denial metric, expiry notification delivery and block_new_ai overdue admission remain OPEN; no parent closure."
+      },
+      {
+        "file": "modules/commerce/Billing/tests/Feature/Invariants/Inv06_46_SingleConsumePerRunTest.php",
+        "kind": "test",
+        "service": "commerce",
+        "status": "replaced_by:modules/commerce/Billing/tests/Feature/Reservations/PaidSettlementInvariantTest.php + modules/ai/AiCore/tests/Feature/Run/RunIntentTest.php",
+        "note": "C4.2 paid settlement invariant migration: original SHA256 6cc5816f41b69819ad3145a11c20be8c0f357598745e76d4289b32d79f98b3d2 retained unchanged; per-original assertion mapping docs/05_AI/c42-paid-settlement-invariant-migration.md; native runs l9c9a8f8c35/l4405388f56 AI, le55e9d5af6 Commerce, l1e801a1853 Journal. Semantic owner-native replacement; no cross-owner shared transaction, financial principal or real provider acceptance."
+      },
+      {
+        "file": "modules/commerce/Billing/tests/Feature/Invariants/Inv41_ConsumeInCompletionTransactionTest.php",
+        "kind": "test",
+        "service": "commerce",
+        "status": "replaced_by:modules/commerce/Billing/tests/Feature/Reservations/PaidSettlementInvariantTest.php + modules/ai/AiCore/tests/Feature/Run/RunIntentTest.php",
+        "note": "C4.2 paid settlement invariant migration: original SHA256 2f268891966952366dc9e7b88ce249dd9885430345f9969ae709f467e5a76887 retained unchanged; per-original assertion mapping docs/05_AI/c42-paid-settlement-invariant-migration.md; native runs l9c9a8f8c35/l4405388f56 AI, le55e9d5af6 Commerce, l1e801a1853 Journal. Semantic owner-native replacement; no cross-owner shared transaction, financial principal or real provider acceptance."
+      },
+      {
+        "file": "modules/commerce/Billing/tests/Feature/Invariants/Inv48_BalanceGateTest.php",
+        "kind": "test",
+        "service": "commerce",
+        "status": "replaced_by:modules/commerce/Billing/tests/Feature/Reservations/PaidSettlementInvariantTest.php + modules/commerce/Billing/tests/Feature/Reservations/ReserveConcurrencyTest.php",
+        "note": "C4.2 paid settlement invariant migration: original SHA256 946e59b6741de1e2eb84b48c896bd2942be0e779477764bfa3bef67410faf37c retained unchanged; per-original assertion mapping docs/05_AI/c42-paid-settlement-invariant-migration.md; native runs l9c9a8f8c35/l4405388f56 AI, le55e9d5af6 Commerce, l1e801a1853 Journal. Semantic owner-native replacement; no cross-owner shared transaction, financial principal or real provider acceptance."
+      },
+      {
+        "file": "modules/commerce/Billing/tests/Feature/Ledger/LedgerConsumeAtomicityTest.php",
+        "kind": "test",
+        "service": "commerce",
+        "status": "replaced_by:modules/commerce/Billing/tests/Feature/Reservations/PaidSettlementInvariantTest.php + modules/ai/AiCore/tests/Feature/Run/RunIntentTest.php",
+        "note": "C4.2 paid settlement invariant migration: original SHA256 86193908ead57c98de9c1eae2537cafbedd4bcd3304aba34a33d2b988854a327 retained unchanged; per-original assertion mapping docs/05_AI/c42-paid-settlement-invariant-migration.md; native runs l9c9a8f8c35/l4405388f56 AI, le55e9d5af6 Commerce, l1e801a1853 Journal. Semantic owner-native replacement; no cross-owner shared transaction, financial principal or real provider acceptance."
+      },
+      {
+        "file": "modules/commerce/Billing/tests/Feature/Reservations/PaidSettlementInvariantTest.php",
+        "kind": "test",
+        "service": "commerce",
+        "status": "moved",
+        "note": "C4.2 paid settlement assertion batch: le55e9d5af6: native reservation capacity, explicit expiry custody, canonical consume/reference uniqueness, replay, release and atomic rollback; 103 assertions included in Commerce23/193. Mapping docs/05_AI/c42-paid-settlement-invariant-migration.md.",
+        "result": {
+          "integration": {
+            "passed": 11,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/commerce/Billing/tests/Feature/Reservations/ReserveConcurrencyTest.php",
+        "kind": "test",
+        "service": "commerce",
+        "status": "moved",
+        "note": "C4.2 paid settlement assertion batch: le55e9d5af6: includes new original balance10/estimate8 five-process runtime race; 5 actual cases, no new helper or grouping. Mapping docs/05_AI/c42-paid-settlement-invariant-migration.md.",
+        "result": {
+          "integration": {
+            "passed": 5,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/school/Journal/tests/Feature/Invariants/AiAttestationInvariantTest.php",
+        "kind": "test",
+        "service": "school",
+        "status": "moved",
+        "note": "C4.2 paid settlement assertion batch: l1e801a1853: native populated attestation and injected unconfirmed mark/submission pair scans; local owner models and explicit AI facts, not production principal acceptance. Mapping docs/05_AI/c42-paid-settlement-invariant-migration.md.",
+        "result": {
+          "integration": {
+            "passed": 2,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/ai/AiCore/tests/Feature/Run/RunIntentTest.php",
+        "kind": "test",
+        "service": "ai",
+        "status": "moved",
+        "note": "C4.2 paid settlement assertion batch: l9c9a8f8c35: includes paid captured homework requiring initiator confirmation before attestation, once-only capture; current consent and durable recovery cases retained. Mapping docs/05_AI/c42-paid-settlement-invariant-migration.md.",
+        "result": {
+          "integration": {
+            "passed": 76,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       }
     ]
   },

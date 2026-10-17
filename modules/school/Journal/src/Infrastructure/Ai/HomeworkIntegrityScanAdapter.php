@@ -6,9 +6,11 @@ namespace Journal\Infrastructure\Ai;
 
 use Edufy\Kernel\Support\ModelSnapshot;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Query\Builder as QueryBuilder;
-use Illuminate\Support\Facades\DB;
 use Journal\Application\Ports\Ai\HomeworkIntegrityScan;
+use Journal\Domain\Models\Mark;
+use Journal\Domain\Models\Submission;
 
 final readonly class HomeworkIntegrityScanAdapter implements HomeworkIntegrityScan
 {
@@ -81,17 +83,23 @@ final readonly class HomeworkIntegrityScanAdapter implements HomeworkIntegritySc
             ->get(['id', 'ai_task_id']));
     }
 
-    private function marks(): QueryBuilder
+    /** @return Builder<Mark> */
+    private function marks(): Builder
     {
-        return $this->constrainSchool(query: DB::table('jrn_marks'), table: 'jrn_marks');
+        return $this->constrainSchool(query: Mark::query(), table: 'jrn_marks');
     }
 
-    private function submissions(): QueryBuilder
+    /** @return Builder<Submission> */
+    private function submissions(): Builder
     {
-        return $this->constrainSchool(query: DB::table('jrn_submissions'), table: 'jrn_submissions');
+        return $this->constrainSchool(query: Submission::query(), table: 'jrn_submissions');
     }
 
-    private function constrainSchool(QueryBuilder $query, string $table): QueryBuilder
+    /** @template T of \Illuminate\Database\Eloquent\Model
+     * @param  Builder<T>  $query
+     * @return Builder<T>
+     */
+    private function constrainSchool(Builder $query, string $table): Builder
     {
         if ($this->tenant->isPlatform()) {
             return $query;

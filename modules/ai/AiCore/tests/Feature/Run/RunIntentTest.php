@@ -11,6 +11,7 @@ use AiCore\Application\Ports\Identity\ConsentService;
 use AiCore\Application\Ports\Platform\ErasureReviewSource;
 use AiCore\Application\Run\AiTaskRunWriter;
 use AiCore\Application\Run\CancelAgentRun;
+use AiCore\Application\Run\ConfirmAgentRun;
 use AiCore\Application\Run\ExecuteRunExecution;
 use AiCore\Application\Run\MaintainRunLeases;
 use AiCore\Application\Run\ReconcileRunIntents;
@@ -552,6 +553,32 @@ it('keeps a lost capture reply durable and blocks exposure, cancellation and opp
         expect(fn () => app(SettleRunExecution::class)->execute($school->id, $execution->id, 'release'))->toThrow(LogicException::class);
         expect(fn () => app(CancelAgentRun::class)->execute($handle->taskId))->toThrow(LogicException::class);
         expect(fn () => app(AiTaskRunWriter::class)->writeOutput($handle->taskId, ['preview' => 'unpaid']))->toThrow(LogicException::class);
+    });
+});
+
+it('keeps a captured paid homework proposal unattested until its initiator confirms without another capture', function (): void {
+    $reservation = (string) Str::uuid7();
+    $commerce = runIntentStart(ReservationAnswer::reserved($reservation, now()->addMinutes(15)->toIso8601String()));
+    AiAgent::query()->where('code', AgentCode::HomeworkCheck->value)->update(['credit_price' => '1.5000']);
+    $commerce->settlementAnswers = [ReservationAnswer::settled('captured', $reservation)];
+    $school = aiLifecycleSchool();
+    $actor = UserRef::create()->id;
+    $handle = aiRunAgent(aiRunRequest($school->id, AgentCode::HomeworkCheck->value, 'jrn_submissions', initiatedBy: $actor));
+    runIntentIn($school->id, function () use ($school, $handle, $actor, $commerce): void {
+        $reader = app(AgentTaskReader::class);
+        expect($reader->isAttested($handle->taskId))->toBeFalse();
+        $execution = AiRunExecution::query()->where('ai_run_executions.school_id', $school->id)->sole();
+        app(ExecuteRunExecution::class)->execute($school->id, $execution->id);
+        expect(AiRunIntent::query()->where('ai_run_intents.school_id', $school->id)->sole()->state)->toBe('captured')
+            ->and(AiTask::query()->whereKey($handle->taskId)->sole()->status)->toBe(AiTaskStatus::AwaitingConfirmation)
+            ->and($reader->isAttested($handle->taskId))->toBeFalse();
+        expect(fn () => app(ConfirmAgentRun::class)->confirm($handle->taskId, UserRef::create()->id))->toThrow(ValidationException::class);
+        expect($reader->isAttested($handle->taskId))->toBeFalse();
+        app(ConfirmAgentRun::class)->confirm($handle->taskId, $actor);
+        expect($reader->isAttested($handle->taskId))->toBeTrue()
+            ->and(AiTask::query()->whereKey($handle->taskId)->sole()->status)->toBe(AiTaskStatus::Completed)
+            ->and($commerce->settlements)->toHaveCount(1)
+            ->and($commerce->settlements[0][4])->toBe(0);
     });
 });
 

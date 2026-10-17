@@ -86,6 +86,17 @@ it('never over-reserves a credit account under parallel reserves', function (): 
         ->and((int) Reservation::query()->where('account_ref', $account->id)->sum('amount_minor'))->toBe(90000);
 });
 
+it('preserves the original balance ten estimate eight single winner under five real reserves', function (): void {
+    $account = app(TenantContext::class)->runFor(TenantKey::platform(), fn (): CreditAccount => CreditAccount::factory()->create(['balance' => '10.0000']));
+    OwnerRuntimeFixture::connect();
+    expect(DB::selectOne('SELECT session_user AS login')->login)->toBe('commerce_runtime');
+    $outcomes = forkReserves(array_map(fn (): callable => reserveJob($account->id, (string) Str::uuid7(), 80000), range(1, 5)));
+    expect(count(array_filter($outcomes, fn (string $outcome): bool => Str::isUuid($outcome))))->toBe(1)
+        ->and(count(array_filter($outcomes, fn (string $outcome): bool => $outcome === 'rejected:commerce.insufficient_credits')))->toBe(4)
+        ->and(Reservation::query()->where('account_ref', $account->id)->count())->toBe(1)
+        ->and((int) Reservation::query()->where('account_ref', $account->id)->sum('amount_minor'))->toBe(80000);
+});
+
 it('creates one reservation for parallel retries of one caller operation', function (): void {
     $account = app(TenantContext::class)->runFor(TenantKey::platform(), fn (): CreditAccount => CreditAccount::factory()->create(['balance' => '10.0000']));
     OwnerRuntimeFixture::connect();
