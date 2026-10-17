@@ -1,3 +1,20 @@
+# Locked approval native scope question answered; resume same dirty run
+
+cnd-20261017T202512Z-0841fd stopped/V2FAIL after11m41s.7Gov sourcefiles dirty,
+4657source/38artifacthashes verified; no productcommit/rootintegration. Full raw
+blockedreport tracked, nativehistories copied, bytes+patch archived at
+storage/hybrid/f08c2-locked-documentary-approval-history/initial-scope/.
+NativeQ1-identity-success-consumer-scope answered through conductanswer bycoordinator:
+existingadoptedQ01/fullinteractiveF08c2 authorizes Identityclient/controller/tests
+andnecessary owningmetadata. Govactualapproval committed butIdentityreturned503;
+no newprotocol/authority/ownerquestion or formalreview/correctionbudget.
+Resume SAME0841fd/config --retry adhoc@a976c9485fb2 withUID/GID; preserve/continue
+existingdirtycandidate, no restore/reimplementation/newrun. Identity88/639 historical
+no longer reusable afterconsumerchanges: finalIdentity+affectedownersuites required.
+No WHEAD/input/configchanges, parentOPEN, previousreds retained, no newpush/CI/fullgate.
+
+---
+
 # Native locked documentary approval implementation running
 
 cnd-20261017T202512Z-0841fd adhoc@a976c9485fb2, base35e7b9eab34cc60e7cf60cd0678a5392c96831fd, Sol/xhigh W.

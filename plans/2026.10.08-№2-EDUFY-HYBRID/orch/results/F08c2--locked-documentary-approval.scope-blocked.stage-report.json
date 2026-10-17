@@ -1,0 +1,66 @@
+{
+  "changed_paths": [
+    "modules/government/Government/src/Application/Vetting/MinistryVettingProcessHandler.php",
+    "modules/government/Government/src/Application/Vetting/ReviewerAdmission.php",
+    "modules/government/Government/src/Application/Vetting/ReviewerCommandRegistry.php",
+    "modules/government/Government/src/Application/Vetting/ReviewerPreparation.php",
+    "modules/government/Government/src/Application/Vetting/VettingOwnerReads.php",
+    "modules/government/Government/src/Presentation/Internal/ReviewerAdmissionHandlers.php",
+    "modules/government/Government/tests/Feature/Vetting/ReviewerPreparationOwnerTest.php"
+  ],
+  "checks_run": [
+    {
+      "cmd": "git diff --check",
+      "exit": 0,
+      "id": "V1"
+    },
+    {
+      "id": "V2",
+      "procedure": "Prove all applicable original-point acceptance criteria with actual commands, exits and evidence; coordinator verifies these before recording done.",
+      "verdict": "fail"
+    }
+  ],
+  "evidence": [
+    "storage/hybrid/f08c2-locked-documentary-approval/index.json",
+    "storage/hybrid/f08c2-locked-documentary-approval/stage-report.json",
+    "storage/hybrid/f08c2-locked-documentary-approval/questions.json",
+    "storage/hybrid/f08c2-locked-documentary-approval/coverage.json",
+    "storage/hybrid/f08c2-locked-documentary-approval/commands.json",
+    "storage/hybrid/f08c2-locked-documentary-approval/source-freeze.json",
+    "storage/hybrid/f08c2-locked-documentary-approval/source-freeze-after-checks.json",
+    "storage/hybrid/f08c2-locked-documentary-approval/positive-05.log"
+  ],
+  "open_issues": [
+    {
+      "evidence": [
+        "modules/identity/Identity/src/Infrastructure/Clients/Government/ReviewerAdmissionClient.php:69",
+        "modules/identity/Identity/src/Presentation/Http/ReviewerRelayController.php:74",
+        "modules/identity/Identity/tests/Feature/ReviewerRelayOwnerTest.php:97",
+        "storage/hybrid/f08c2-locked-documentary-approval/positive-05.log"
+      ],
+      "impact": "Interactive approval returns 503 after Government commits. This partial candidate must not be accepted or deployed.",
+      "kind": "escalation",
+      "next": "Coordinator reconciles the bounded Identity consumer/controller/test scope or supplies an owning correction, then resumes this same run.",
+      "text": "Required T01 is blocked by Identity code explicitly excluded by the Goal. ReviewerAdmissionClient converts schema-valid Government success to 503/unknown; ReviewerRelayController discards successful status/revision/result. No Identity files were edited."
+    },
+    {
+      "impact": "The seven-file implementation remains unvalidated; unproved in-scope criteria remain child blockers.",
+      "kind": "pending",
+      "next": "After scope reconciliation, complete tests, fix owning failures, format final paths and run affected checks on a frozen candidate.",
+      "text": "Stopped on the explicit owner boundary. Remaining predecessor 501 expectations and effect-specific T06/T11/T13–T16 checks are unfinished. Final static/catalog/contracts/compat/ledger/isolation+CDA and full affected owner suites are NOT RUN. All historical reds are retained."
+    },
+    {
+      "impact": "No parent acceptance, deployment readiness or linearizable remote revocation is claimed.",
+      "kind": "note",
+      "next": "Preserve existing parent obligations and deployment prerequisites.",
+      "text": "Parent F08c2/F08/F11/Government F12 remain OPEN. Accepted bytes and stored prescreen remain fixtures. Staging, current Moderation and broader recovery remain separate work. The adopted post-final-owner-response revocation race remains explicit."
+    },
+    {
+      "kind": "escalation",
+      "next": "the owner decides how to go on",
+      "text": "QUESTION: Q1-identity-success-consumer-scope Reconcile this already adopted child's scope to include Identity ReviewerAdmissionClient.php, ReviewerRelayController.php and ReviewerRelayOwnerTest.php, plus necessary owning metadata, so the same run can finish successful approval/status delivery. The Goal explicitly excludes Identity product edits; actual T01 proves these paths are required. No new protocol or authority decision is requested."
+    }
+  ],
+  "summary": "Partially implemented Government locked approval, final local checks, FSM/K2 integration and atomic intent/result handling; removed approval's legacy replacement. Ran php tools/bin/test government 'ReviewerPreparationOwnerTest($|::test_actual_login_relay_exact_durable_snapshot_and_atomic_documentary_approval)' five times; all exited 1. Final run observes an approved Government intent and consumed Files receipt/binding, but Identity deliberately returns 503 for valid success. V1 passes; V2 fails.",
+  "status": "blocked"
+}

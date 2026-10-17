@@ -1,0 +1,36 @@
+{
+  "status": "blocked",
+  "part": "locked-documentary-approval",
+  "parent": "F08c2",
+  "parent_acceptance": "OPEN",
+  "run_id": "cnd-20261017T202512Z-0841fd",
+  "input_id": "adhoc@a976c9485fb2",
+  "route": "codex/gpt-6.1-sol/xhigh",
+  "V1": "PASS",
+  "V2": "FAIL",
+  "source_hashes_verified": 4657,
+  "artifacts_verified": 38,
+  "uncommitted_candidate_paths": [
+    "modules/government/Government/src/Application/Vetting/MinistryVettingProcessHandler.php",
+    "modules/government/Government/src/Application/Vetting/ReviewerAdmission.php",
+    "modules/government/Government/src/Application/Vetting/ReviewerCommandRegistry.php",
+    "modules/government/Government/src/Application/Vetting/ReviewerPreparation.php",
+    "modules/government/Government/src/Application/Vetting/VettingOwnerReads.php",
+    "modules/government/Government/src/Presentation/Internal/ReviewerAdmissionHandlers.php",
+    "modules/government/Government/tests/Feature/Vetting/ReviewerPreparationOwnerTest.php"
+  ],
+  "product_commit": null,
+  "history": "storage/hybrid/f08c2-locked-documentary-approval-history/initial-scope",
+  "source_snapshot": "storage/hybrid/f08c2-locked-documentary-approval-history/initial-scope/source-snapshot",
+  "native_question": "Q1-identity-success-consumer-scope",
+  "resolution_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F08c2-identity-success-scope-answer.json",
+  "resolution": "Coordinator authorized necessary Identity success consumer and owning tests/metadata using existing adopted contract; same run/input/config resume. No new protocol/authority/review exception.",
+  "identity_additional_paths": [
+    "modules/identity/Identity/src/Infrastructure/Clients/Government/ReviewerAdmissionClient.php",
+    "modules/identity/Identity/src/Presentation/Http/ReviewerRelayController.php",
+    "modules/identity/Identity/tests/Feature/ReviewerRelayOwnerTest.php"
+  ],
+  "required": "Final real interactive success plus status/replay and current full Identity/affected owner suites; priorIdentity88/639 now cannot be reused after code change",
+  "reason": "Government approval committed in actual scenario; Identity success consumer deliberately returned503 and lacked success branch, outside initial narrow write scope",
+  "not_run": "Remaining effect/atomicity/current-policy tests and final required checks/suites remain NOTRUN; five historical red scenarios retained"
+}
