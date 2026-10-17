@@ -878,11 +878,11 @@
       "remaining": "F2 unresolved; Q14 owner exception required for another correction/review. No original acceptance or push."
     },
     "C4.2-remaining": {
-      "status": "pending",
-      "run_id": "cnd-20261017T094803Z-33c846",
+      "status": "in_progress",
+      "run_id": "cnd-20261017T100702Z-b99ada",
       "head_sha": "9c63f5e31f3cfe91e6bc6b02d0ed0737171c957c",
       "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/C4.2-remaining--native-homework-acceptance-predicates.json",
-      "phase": "partial_verified_11_pending_independent_work_ready",
+      "phase": "native_root_crisis_predicates",
       "execution_directory": "/tmp/edufy-orch-execution",
       "children": [
         {
@@ -992,6 +992,14 @@
             "Exact remote rollback predicates remain OPEN: O2 after Journal mark INSERT failure, all three O9 rejection fault datasets, and O13 after term mismatch. Journal rollback cannot undo an answered AI commit.",
             "Production School-to-AI principal and command delivery remain unavailable. Automatic submission uses the student as initiator, Journal confirmation uses the teacher, and native AI permits only the initiator."
           ]
+        },
+        {
+          "id": "C4.2-remaining/native-root-crisis-predicates",
+          "status": "in_progress",
+          "run_id": "cnd-20261017T100702Z-b99ada",
+          "base_sha": "78aa2538369d52a3c977595f337a83ca276207e2",
+          "focus": "RootCrisisFork/Independence/support original inventory and owner-native proof; preserveQ08/approvedparentreceipt/currentauthority limits.",
+          "route": "codex/gpt-6.1-sol/xhigh"
         }
       ],
       "remaining_pending_count": 11,
@@ -1434,7 +1442,7 @@
     "A02"
   ],
   "execution_worktree": "/tmp/edufy-orch-execution",
-  "current_run": null,
+  "current_run": "cnd-20261017T100702Z-b99ada",
   "coordinator_role": {
     "owner_instruction_date": "2026-10-17",
     "mode": "observe_control_native_orch_only",
