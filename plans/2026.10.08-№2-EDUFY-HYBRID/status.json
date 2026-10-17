@@ -657,7 +657,7 @@
     ],
     "execution_started": true,
     "execution_worktree": "/tmp/edufy-orch-execution",
-    "current_run": null,
+    "current_run": "cnd-20261017T033008Z-3450c0",
     "last_result": "orch/results/F07--exposure-owner-prerequisites.json",
     "last_push": {
       "remote": "mirror",
@@ -667,5 +667,10 @@
       "external_ci": "not_verified"
     }
   },
-  "current_run": null
+  "current_run": {
+    "item": "F15",
+    "child": "kb-immutable-prescreen-binding",
+    "run_id": "cnd-20261017T033008Z-3450c0",
+    "execution_directory": "/tmp/edufy-orch-execution"
+  }
 }

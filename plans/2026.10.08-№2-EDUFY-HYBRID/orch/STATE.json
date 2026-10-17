@@ -533,10 +533,20 @@
       "reason": "Actual Content publishers have no accepted immutable verdict/revision/hash/policy binding. Execute ready F15 KB/module slices, then resume F07 owner withdrawal. No external blocker inferred."
     },
     "F15": {
-      "status": "pending",
-      "run_id": null,
+      "status": "in_progress",
+      "run_id": "cnd-20261017T033008Z-3450c0",
       "head_sha": null,
-      "report": null
+      "report": null,
+      "phase": "kb_immutable_prescreen_binding",
+      "execution_directory": "/tmp/edufy-orch-execution",
+      "children": [
+        {
+          "id": "F15/kb-immutable-prescreen-binding",
+          "status": "in_progress",
+          "run_id": "cnd-20261017T033008Z-3450c0",
+          "focus": "Existing KB publisher immutable material/verdict/revision/hash/policy binding with affected Content owner fixtures. Remaining module QA/entitlement/withdrawal parent criteria OPEN."
+        }
+      ]
     },
     "F18": {
       "status": "pending",
@@ -993,5 +1003,10 @@
     "A02"
   ],
   "execution_worktree": "/tmp/edufy-orch-execution",
-  "current_run": null
+  "current_run": {
+    "item": "F15",
+    "child": "kb-immutable-prescreen-binding",
+    "run_id": "cnd-20261017T033008Z-3450c0",
+    "execution_directory": "/tmp/edufy-orch-execution"
+  }
 }
