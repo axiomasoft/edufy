@@ -1120,6 +1120,15 @@
       "pending_after": 11,
       "original_files_promoted": 0,
       "question": "Q16"
+    },
+    "C4.2_native_root_crisis": {
+      "native_run": "cnd-20261017T100702Z-b99ada",
+      "product_sha": "eb19bfec8dfd9ad3e6d38ac376b404bc8518ae1e",
+      "report": "orch/results/C4.2-remaining--native-root-crisis-predicates.json",
+      "status": "partial",
+      "pending_before": 11,
+      "pending_after": 11,
+      "original_files_promoted": 0
     }
   },
   "first_unit_implementation": "141b30c9f05a1a07a7b1e9d3f2215146f1d7eece",
