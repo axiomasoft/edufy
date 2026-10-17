@@ -797,5 +797,19 @@
       ],
       "acceptance": "Runtime publish/withdraw and recipient acceptance OPEN"
     }
+  },
+  "approved_government_preparation_run": {
+    "id": "F09/approved-source-implementation-preparation",
+    "parent": "F09",
+    "kind": "read_only_implementation_preparation",
+    "status": "in_progress",
+    "run_id": "cnd-20261017T161625Z-e423cb",
+    "base_sha": "0e33db41",
+    "route": "codex/gpt-6.1-sol/xhigh",
+    "input_id": "adhoc@456560a7b957",
+    "execution_directory": "/tmp/edufy-orch-optimization",
+    "config": "/tmp/edufy-orch-optimization/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F09--approved-source-implementation-preparation-runtime.toml",
+    "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F09-approved-preparation-launch.json",
+    "focus": "Approved D1-D6/A01-A12 original criterion mapping and bounded implementation children only; no product/DB modifications; original F09/C2.2 OPEN"
   }
 }
