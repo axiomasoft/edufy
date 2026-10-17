@@ -17,7 +17,7 @@ Generated from STATE.json; coordinator records evidence there.
 | G02 | [ ] F03 P1. Денежный admission принимает service caller за достаточное основание доступа к счёту | blocked | F03 remaining |
 | G02 | [ ] F16 P2. C4.1 payout external intent не реализован | blocked | F16 remaining |
 | G02 | [x] R02 Групповое review: Commerce / durable commands / IO preparation | done | F12-other, F05, F02, F03, F16 |
-| G03 | [ ] F07 P1. Moderation revoke заканчивается событием без product consumer | pending | F07 |
+| G03 | [ ] F07 P1. Moderation revoke заканчивается событием без product consumer | blocked | F07 |
 | G03 | [ ] F15 P2. Content publication gates пока не привязаны к текущей revision/hash/policy | pending | F15 |
 | G03 | [ ] F18 P2. Evidence и dispositions не дают замкнутой трассировки всей волны | pending | F18 |
 | G03 | [ ] R03 Групповое review: Revoke / publication / assertion evidence | pending | F07, F15, F18 |

@@ -1,0 +1,55 @@
+{
+  "id": "F07/exposure-owner-prerequisites",
+  "status": "done_inventory_only",
+  "run_id": "cnd-20261017T031806Z-9a23ff",
+  "native_status": "finished",
+  "model": "codex/gpt-6.1-sol/xhigh",
+  "candidate_sha": "b9c6bdbc466ef6b10de0f5e5f1e27cfeb952bcc1",
+  "changed_product_paths": [],
+  "interval": {
+    "start": "2026-10-17T03:18:07Z",
+    "end": "2026-10-17T03:28:29Z"
+  },
+  "stage_report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F07--exposure-owner-prerequisites.stage-report.json",
+  "source_audit": "storage/hybrid/f07-exposure-owner-prerequisites-adhoc-6a2aebd386ed/source-audit.json",
+  "source_audit_sha256": "72694cbe65201085529f02b8d334b2f73cc4515c1bc2a75618228264faf72df0",
+  "verified_execution_inputs": 4400,
+  "main_before_sync_differences": [
+    "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F07--exposure-owner-prerequisites-source.md",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F15-prerequisite-source.md",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/orch/STATE.json"
+  ],
+  "main_difference_explanation": "Two ignored excerpt files copied exactly; frozen pre-registration STATE archived separately. Product inputs all identical.",
+  "manual_inventory_observations": 14,
+  "runtime_tests": "NOT RUN: read-only inventory, no product changes",
+  "parent_acceptance": "OPEN: all seven actual owner withdrawal/delivery/recovery criteria",
+  "next_action": "Coordinator can immediately run the bounded F15 KB immutable-prescreen binding with only its affected owning fixtures, then F07 KB withdrawal. Module basis can proceed independently. Missing local binding is a concrete internal dependency; do not block all F07 on providers or ask the owner to approve routine local choices. This inventory child implements none of those next scopes.",
+  "route_evidence": {
+    "actual_executor": {
+      "argv": [
+        "codex",
+        "-a",
+        "never",
+        "exec",
+        "--json",
+        "--sandbox",
+        "danger-full-access",
+        "--model",
+        "gpt-6.1-sol",
+        "-c",
+        "model_reasoning_effort=\"xhigh\"",
+        "-"
+      ],
+      "effort": "xhigh",
+      "idle_timeout_s": 900,
+      "model": "gpt-6.1-sol",
+      "model_class": "frontier",
+      "provider": "codex",
+      "role": "executor",
+      "timeout_s": 5400,
+      "transport": "jsonl"
+    },
+    "prepare_advertised": "gpt-6-astra class resolution; actual routes/request/progress explicitly use gpt-6.1-sol"
+  },
+  "history": "native state, streams, artifacts and reports mirrored without deletion"
+}

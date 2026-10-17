@@ -1,3 +1,9 @@
+# G03: F07 inventory сохранён; далее готовая F15 binding
+
+Native `cnd-20261017T031806Z-9a23ff` завершил read-only inventory, product diff пуст. Проверены hashes 4400 execution inputs; это fingerprint universe, не полный semantic review. Product inputs совпали с основным checkout; два ignored excerpts скопированы, прежний STATE сохранён отдельно. Отчёт `orch/results/F07--exposure-owner-prerequisites.json`. Все семь parent withdrawal criteria OPEN. Внутренний prerequisite: accepted immutable Content KB/module verdict/revision/hash/policy binding и owning fixtures. Сначала F15 KB slice, затем F07 actual owner withdrawal; продолжать автоматически. Внешние Q01–Q11 сохранены.
+
+---
+
 # SwissKnifeMan orch — G02 опубликован; начинается G03
 
 Fast-forward push в mirror выполнен и отдельно проверен через ls-remote:

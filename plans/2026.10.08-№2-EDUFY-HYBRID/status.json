@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-10-17T02:03:17.667997+00:00",
+  "updated_at": "2026-10-17T03:29:39.763621+00:00",
   "status": "wave_C_authorized",
   "phase": "C",
   "step": "C4.2",
@@ -328,7 +328,7 @@
       "remaining": "F12: current parent/minor owner reads under membership/FSM locks; historical result remains execution evidence."
     }
   },
-  "next_work": "G03 F07/exposure-owner-prerequisites source inventory, then bounded ready F07/F15/F18 implementation; grouped R03 Codex. Continue automatically, original C acceptance OPEN.",
+  "next_work": "F15/kb-immutable-prescreen-binding (ready internal F07 prerequisite), then F07 actual withdrawal; module basis and F18 follow automatically.",
   "ci_mirror": {
     "repo": "edufier/edufy",
     "pr": 1,
@@ -624,7 +624,7 @@
       "F05",
       "F02"
     ],
-    "last_unit": "R02availablecodeGREEN",
+    "last_unit": "F07 exposure inventory done; parent OPEN, internal F15 work ready",
     "additional_followup": "grok/review-C-static-additional-2026-10-16.md",
     "group_review": {
       "R01": "GREEN available implemented scope only",
@@ -657,8 +657,8 @@
     ],
     "execution_started": true,
     "execution_worktree": "/tmp/edufy-orch-execution",
-    "current_run": "cnd-20261017T031806Z-9a23ff",
-    "last_result": "orch/results/G02-gate.json",
+    "current_run": null,
+    "last_result": "orch/results/F07--exposure-owner-prerequisites.json",
     "last_push": {
       "remote": "mirror",
       "sha": "1ebe392ca5acf7499dacf14c6e4913209122954e",
@@ -667,10 +667,5 @@
       "external_ci": "not_verified"
     }
   },
-  "current_run": {
-    "item": "F07",
-    "child": "exposure-owner-prerequisites",
-    "run_id": "cnd-20261017T031806Z-9a23ff",
-    "execution_directory": "/tmp/edufy-orch-execution"
-  }
+  "current_run": null
 }

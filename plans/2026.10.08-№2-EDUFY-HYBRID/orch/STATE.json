@@ -513,20 +513,24 @@
       "phase": "available_code_review_complete_original_acceptance_open"
     },
     "F07": {
-      "status": "in_progress",
+      "status": "blocked",
       "run_id": "cnd-20261017T031806Z-9a23ff",
-      "head_sha": null,
-      "report": null,
+      "head_sha": "b9c6bdbc466ef6b10de0f5e5f1e27cfeb952bcc1",
+      "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F07--exposure-owner-prerequisites.json",
       "children": [
         {
           "id": "F07/exposure-owner-prerequisites",
-          "status": "in_progress",
+          "status": "done",
           "focus": "Read-only actualexposure/publisher/verdict-revision bindings inventory; identify ready code scopes and internal F15 prereqs; original withdrawal criteria remain OPEN.",
-          "run_id": "cnd-20261017T031806Z-9a23ff"
+          "run_id": "cnd-20261017T031806Z-9a23ff",
+          "head_sha": "b9c6bdbc466ef6b10de0f5e5f1e27cfeb952bcc1",
+          "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F07--exposure-owner-prerequisites.json"
         }
       ],
-      "phase": "exposure_owner_prerequisites",
-      "execution_directory": "/tmp/edufy-orch-execution"
+      "phase": "awaiting_internal_F15_binding",
+      "execution_directory": "/tmp/edufy-orch-execution",
+      "blocker_kind": "internal_ready_prerequisite",
+      "reason": "Actual Content publishers have no accepted immutable verdict/revision/hash/policy binding. Execute ready F15 KB/module slices, then resume F07 owner withdrawal. No external blocker inferred."
     },
     "F15": {
       "status": "pending",
@@ -989,10 +993,5 @@
     "A02"
   ],
   "execution_worktree": "/tmp/edufy-orch-execution",
-  "current_run": {
-    "item": "F07",
-    "child": "exposure-owner-prerequisites",
-    "run_id": "cnd-20261017T031806Z-9a23ff",
-    "execution_directory": "/tmp/edufy-orch-execution"
-  }
+  "current_run": null
 }
