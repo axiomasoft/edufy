@@ -1,3 +1,14 @@
+# Q01 concrete contract accepted; native suitability check before implementation
+
+Owner: «Принимаю, но убедись, что это лучшее решение». Exact document SHA a112ee31…cbfd57.
+Native bounded read-only comparison requested before product implementation; no Rxx
+review budget consumed, no runtime/parent acceptance promoted. F08c2 pending first-ready;
+prepare admission-suitability-check using accepted document and exact original source.
+Then approved bounded children; F09 independent tooling child remains available.
+No active run, no new push/CI, all unrelated root changes preserved.
+
+---
+
 # Q01 concrete native contract saved; next ready branch F09
 
 Native cnd-20261017T173054Z-86b3c4 done/V1/V2PASS design-only. Document5010520a:

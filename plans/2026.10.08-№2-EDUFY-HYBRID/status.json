@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-10-17T17:27:08.346912+00:00",
+  "updated_at": "2026-10-17T17:53:54.552038+00:00",
   "status": "wave_C_authorized",
   "phase": "C",
   "step": "C4.2",
@@ -752,7 +752,7 @@
     "review": "GREEN_F2_delta_only",
     "original_acceptance": "OPEN",
     "external_CI": "FAILURE completed38jobs:34success/4failure, exact95e8fa01; native internal precondition fixes ready after Q05",
-    "next_product_work": "Continue next ready queue item F09 while Q01 concrete protocol adoption pending; prepared F18 CI fix retained",
+    "next_product_work": "F08c2 owner-requested native suitability check, then approved bounded implementation; independent F09 available",
     "Q05_child": "done",
     "Q05_parent": "OPEN"
   },
@@ -935,7 +935,15 @@
       "closing --full",
       "new candidate CI"
     ],
-    "contract_disposition": "Proposed concrete relay/carrier/approve/status/registrations pending adoption; selected A/B choice remains resolved",
+    "contract_disposition": "Accepted; native suitability assurance pending before implementation",
     "limit": "Pre-lock online observation does not guarantee atomic revocation after final Identity reply; stronger semantics require separate adopted authority protocol"
+  },
+  "owner_Q01_concrete_contract_adoption": {
+    "decision": "concrete_contract_accepted_with_native_suitability_check",
+    "quote": "Принимаю, но убедись, что это лучшее решение",
+    "document": "docs/03_Dev/Government_Reviewer_Admission_Design.md",
+    "document_sha256": "a112ee311e1ae6273579ef99ad6ce4224d7f6db19d0140ed90b54f4ea3cbfd57",
+    "scope": "Concrete relay/carrier/approve/status/registration delta and documented observation boundary accepted; native worker must verify suitability against feasible alternatives before bounded implementation. No claim of universal optimum or atomic remote revocation.",
+    "acceptance": "Original F08c2/F08/F11 runtime criteria OPEN; no group review consumed by requested decision assurance"
   }
 }

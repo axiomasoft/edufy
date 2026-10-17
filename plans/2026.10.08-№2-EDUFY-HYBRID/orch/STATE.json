@@ -243,7 +243,7 @@
   },
   "items": {
     "F08c2": {
-      "status": "blocked",
+      "status": "pending",
       "run_id": "cnd-20261016T185025Z-e00816",
       "head_sha": "692787859bfbcb83cd374101b0f3bed9eb41fae2",
       "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F08c2.json",
@@ -258,8 +258,8 @@
       ],
       "execution_directory": "/tmp/edufy-orch-execution",
       "resume_count": 2,
-      "reason": "Native concrete D1/A admission specification ready; newly proposed executable relay/status contract and observation boundary pending owner adoption; A/B choice resolved",
-      "resumption_condition": "Owner accepts concrete documented contract/observation boundary or steers strict revocation design; do not repeat A/B",
+      "reason": "Owner accepted concrete native design and requests native comparison/assurance before implementation",
+      "resumption_condition": "Native suitability check, then bounded approved implementation",
       "owner_disposition": {
         "quote": "выбери самый правильныый вариант",
         "decision": "Owner delegated selection; adopt existing native recommendation D1 option A",
@@ -285,9 +285,17 @@
           "parent_original_acceptance": "OPEN",
           "head_sha": "5010520ad64d7d009952f503265c5474b11afdc2",
           "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F08c2--approved-identity-entry-design.json"
+        },
+        {
+          "id": "F08c2/admission-suitability-check",
+          "parent": "F08c2",
+          "status": "pending",
+          "kind": "owner_requested_bounded_read_only_decision_assurance",
+          "scope": "Compare accepted Identity relay with feasible alternatives, verify original acceptance/authority and observation boundary; produce evidence and actionable bounded implementation handoff; no code, tests, helpers, new authority or formal Rxx review",
+          "parent_original_acceptance": "OPEN"
         }
       ],
-      "next_part": "interactive-admission",
+      "next_part": "admission-suitability-check",
       "concrete_contract_proposal": {
         "status": "done",
         "kind": "bounded_design_only",
@@ -319,8 +327,16 @@
           "closing --full",
           "new candidate CI"
         ],
-        "contract_disposition": "Proposed concrete relay/carrier/approve/status/registrations pending adoption; selected A/B choice remains resolved",
+        "contract_disposition": "Accepted by explicit owner reply; requested native suitability check before implementation",
         "limit": "Pre-lock online observation does not guarantee atomic revocation after final Identity reply; stronger semantics require separate adopted authority protocol"
+      },
+      "owner_concrete_contract_adoption": {
+        "decision": "concrete_contract_accepted_with_native_suitability_check",
+        "quote": "Принимаю, но убедись, что это лучшее решение",
+        "document": "docs/03_Dev/Government_Reviewer_Admission_Design.md",
+        "document_sha256": "a112ee311e1ae6273579ef99ad6ce4224d7f6db19d0140ed90b54f4ea3cbfd57",
+        "scope": "Concrete relay/carrier/approve/status/registration delta and documented observation boundary accepted; native worker must verify suitability against feasible alternatives before bounded implementation. No claim of universal optimum or atomic remote revocation.",
+        "acceptance": "Original F08c2/F08/F11 runtime criteria OPEN; no group review consumed by requested decision assurance"
       }
     },
     "F08-rest": {
@@ -3546,12 +3562,24 @@
         "scope": "Linked responsible teacher/admin homework decision with real student initiator and teacher actor; explicit pending/conflict Journal recovery; stop new domain effects after authority/consent revocation; preserve only existing known financial obligations within prior limits",
         "acceptance": "OPEN until original checks, with owner accepted recovery semantics"
       }
+    },
+    {
+      "at": "2026-10-17T17:53:54.552038+00:00",
+      "source": "Explicit owner reply in current session",
+      "Q01": {
+        "decision": "concrete_contract_accepted_with_native_suitability_check",
+        "quote": "Принимаю, но убедись, что это лучшее решение",
+        "document": "docs/03_Dev/Government_Reviewer_Admission_Design.md",
+        "document_sha256": "a112ee311e1ae6273579ef99ad6ce4224d7f6db19d0140ed90b54f4ea3cbfd57",
+        "scope": "Concrete relay/carrier/approve/status/registration delta and documented observation boundary accepted; native worker must verify suitability against feasible alternatives before bounded implementation. No claim of universal optimum or atomic remote revocation.",
+        "acceptance": "Original F08c2/F08/F11 runtime criteria OPEN; no group review consumed by requested decision assurance"
+      }
     }
   ],
   "owner_authority_questions_pending": {
     "asked_at": "2026-10-17T16:24:07.226993+00:00",
     "source": "docs/03_Dev/Owner_Actor_Authority_Questions.md",
-    "Q01": "D1/A selected; new concrete Government_Reviewer_Admission_Design relay/status/observation boundary adoption pending",
+    "Q01": "RESOLVED concrete design accepted; requested native suitability comparison before implementation",
     "Q10": "RESOLVED by owner scope override: usage/cost accounting now, centralized Edufy billing; school wallet/budget questions superseded",
     "Q16": "RESOLVED: native D4-D6 explicitly accepted",
     "approval": "Q01 selected under owner delegation, Q10 scope overridden, Q16 approved; implementation OPEN"
