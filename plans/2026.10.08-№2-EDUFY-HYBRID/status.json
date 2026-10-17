@@ -822,5 +822,23 @@
       "scope": "Interactive trusted Identity entry with same-account separate audience credentials, no durable credential storage; no new backend delegation",
       "implementation": "Authorized native implementation remains to execute and prove; original F08c2/F12 acceptance OPEN"
     }
+  },
+  "owner_Q10_Q16_responses": {
+    "at": "2026-10-17T16:28:12.951088+00:00",
+    "source": "Explicit owner replies to Q10 and Q16 in current session",
+    "Q10": {
+      "quote": "Нет, смотри, это об этом вообще не надо задумываться. То есть задача просто учитывать, кто сколько потратил. А уже с каждой школой это отдельные договоренности по поводу обучения, оплаты. То есть это будут либо фиксированные тарифы, либо по квотам. Но школа однозначно не пополняет напрямую ничего. Даже вот пока об этом не заморачивайся. То есть просто школа функционал учитывает потраченные, но весь биллинг будет проходить через сам сервис Edufi. То есть будет решаться это пока в автоматизированном режиме.",
+      "decision": "School AI current scope is usage/cost accounting; centralized Edufy billing; school direct top-up excluded; contract-specific fixed tariffs/quotas deferred",
+      "supersedes": "Prior Q10 request for school wallet, spending authority roles, monetary limits and expiry is not a prerequisite for current metering scope",
+      "next": "Native scope/contract reconciliation required before implementation; do not invent tariffs, quotas, debit authority or modify unrelated Commerce financial flows",
+      "acceptance": "OPEN until native implementation and evidence; historical criteria preserved with explicit owner scope override"
+    },
+    "Q16": {
+      "quote": "Принимаю предложенные D4–D6",
+      "decision": "Native authority document D4-D6 accepted; implementation authorized",
+      "document": "docs/03_Dev/Owner_Actor_Authority_Questions.md",
+      "scope": "Linked responsible teacher/admin homework decision with real student initiator and teacher actor; explicit pending/conflict Journal recovery; stop new domain effects after authority/consent revocation; preserve only existing known financial obligations within prior limits",
+      "acceptance": "OPEN until original checks, with owner accepted recovery semantics"
+    }
   }
 }

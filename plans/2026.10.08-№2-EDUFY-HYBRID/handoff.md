@@ -1,3 +1,23 @@
+# Owner authority decisions reconciled; native Q05 and F09 preparation running
+
+Q01: владелец делегировал выбор, принята уже готовая native рекомендация D1/A:
+trusted interactive Identity entry, separate same-account audience credentials,
+без durable credentials и нового backend delegation.
+Q10: scope override — сейчас только usage/cost accounting по школам, centralized
+Edufy billing; direct school top-up отсутствует. Тарифы/квоты/школьные кошельки
+сейчас не проектировать; native contract/scope reconciliation перед реализацией.
+Q16: владелец явно принял native D4–D6, реализация разрешена. Все original
+implementation/acceptance остаются OPEN; это не новое разрешение review cycles.
+Q03/Q04 и Q18 также утверждены отдельно, сохранены документные SHA/decisions.
+Q05 cnd-20261017T161419Z-8c5013 на frozen ddc03c44 — inventory76files/21deps,
+начинает removal. F09 preparation cnd-20261017T161625Z-e423cb на0e33db41 read-only,
+никаких DB/код-изменений; основные проверки только execution worker.
+CI exact-tested95e8fa01 push retry session57526 передаёт193MiB пакет, сеть медленная;
+remote ref/Actions ещё не подтверждены. Предыдущая попытка66807 остановлена
+SIGTERM exit143 после проверки пустого mirror; force/source change отсутствуют.
+
+---
+
 # Q03/Q04 и Q18 утверждены; Q05 native implementation running
 
 Владелец отдельно принял Government D1–D6/A01–A12 и Showcase O1–O4,

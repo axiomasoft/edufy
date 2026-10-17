@@ -497,7 +497,14 @@
       ],
       "reason": "Q01 trusted Files reviewer admission absent; compatible fact/layer/HTTP guard work and full Government checkpoint verified.",
       "resumption_condition": "Existing accepted current reviewer + same-account opaque audience=files admission, then prepare/staging/intents/exact-set K2 real-owner proof.",
-      "original_native_status": "blocked"
+      "original_native_status": "blocked",
+      "owner_authority_update": {
+        "at": "2026-10-17T16:28:12.951088+00:00",
+        "Q01": "native D1 option A selected under owner delegation",
+        "Q10": "School AI current scope is usage/cost accounting; centralized Edufy billing; school direct top-up excluded; contract-specific fixed tariffs/quotas deferred",
+        "Q16": "Native authority document D4-D6 accepted; implementation authorized",
+        "status": "Policies adopted; native implementation/prerequisite reconciliation still needed; no automatic parent acceptance"
+      }
     },
     "R01": {
       "status": "done",
@@ -638,7 +645,14 @@
       "head_sha": "c6a8b48a3c4336bd1fbae9ee2a8b950b3b3676a5",
       "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F03.json",
       "execution_directory": "/tmp/edufy-orch-execution",
-      "blocker": "Q10: approved holder/account authority producer/policy and actual caller input absent; original denial/revocation/positive criteria OPEN"
+      "blocker": "Q10: approved holder/account authority producer/policy and actual caller input absent; original denial/revocation/positive criteria OPEN",
+      "owner_authority_update": {
+        "at": "2026-10-17T16:28:12.951088+00:00",
+        "Q01": "native D1 option A selected under owner delegation",
+        "Q10": "School AI current scope is usage/cost accounting; centralized Edufy billing; school direct top-up excluded; contract-specific fixed tariffs/quotas deferred",
+        "Q16": "Native authority document D4-D6 accepted; implementation authorized",
+        "status": "Policies adopted; native implementation/prerequisite reconciliation still needed; no automatic parent acceptance"
+      }
     },
     "F16": {
       "status": "blocked",
@@ -1160,7 +1174,14 @@
       ],
       "remaining_pending_count": 11,
       "remaining": "6AI+1Commerce+1School+3root remainpending; see children for exact original gaps. Continue independent C3.2-1.",
-      "reason": "All available local predicate batches executed. Original11 require adopted crossowner principal/recovery/lifecycle/deletion/expiry bindings and real provider/facts; concrete Q08/Q10/Q15/Q16/Q17. No repeat without changed inputs."
+      "reason": "All available local predicate batches executed. Original11 require adopted crossowner principal/recovery/lifecycle/deletion/expiry bindings and real provider/facts; concrete Q08/Q10/Q15/Q16/Q17. No repeat without changed inputs.",
+      "owner_authority_update": {
+        "at": "2026-10-17T16:28:12.951088+00:00",
+        "Q01": "native D1 option A selected under owner delegation",
+        "Q10": "School AI current scope is usage/cost accounting; centralized Edufy billing; school direct top-up excluded; contract-specific fixed tariffs/quotas deferred",
+        "Q16": "Native authority document D4-D6 accepted; implementation authorized",
+        "status": "Policies adopted; native implementation/prerequisite reconciliation still needed; no automatic parent acceptance"
+      }
     },
     "C3.2-1": {
       "status": "done",
@@ -1255,7 +1276,14 @@
             "R03F2/Q14 RED, original parentC4.3/C4.2/C5.1/C/D acceptance OPEN."
           ]
         }
-      ]
+      ],
+      "owner_authority_update": {
+        "at": "2026-10-17T16:28:12.951088+00:00",
+        "Q01": "native D1 option A selected under owner delegation",
+        "Q10": "School AI current scope is usage/cost accounting; centralized Edufy billing; school direct top-up excluded; contract-specific fixed tariffs/quotas deferred",
+        "Q16": "Native authority document D4-D6 accepted; implementation authorized",
+        "status": "Policies adopted; native implementation/prerequisite reconciliation still needed; no automatic parent acceptance"
+      }
     },
     "C4.3-2": {
       "status": "pending",
@@ -2429,14 +2457,32 @@
         "scope": "Interactive trusted Identity entry with same-account separate audience credentials, no durable credential storage; no new backend delegation",
         "implementation": "Authorized native implementation remains to execute and prove; original F08c2/F12 acceptance OPEN"
       }
+    },
+    {
+      "at": "2026-10-17T16:28:12.951088+00:00",
+      "source": "Explicit owner replies to Q10 and Q16 in current session",
+      "Q10": {
+        "quote": "Нет, смотри, это об этом вообще не надо задумываться. То есть задача просто учитывать, кто сколько потратил. А уже с каждой школой это отдельные договоренности по поводу обучения, оплаты. То есть это будут либо фиксированные тарифы, либо по квотам. Но школа однозначно не пополняет напрямую ничего. Даже вот пока об этом не заморачивайся. То есть просто школа функционал учитывает потраченные, но весь биллинг будет проходить через сам сервис Edufi. То есть будет решаться это пока в автоматизированном режиме.",
+        "decision": "School AI current scope is usage/cost accounting; centralized Edufy billing; school direct top-up excluded; contract-specific fixed tariffs/quotas deferred",
+        "supersedes": "Prior Q10 request for school wallet, spending authority roles, monetary limits and expiry is not a prerequisite for current metering scope",
+        "next": "Native scope/contract reconciliation required before implementation; do not invent tariffs, quotas, debit authority or modify unrelated Commerce financial flows",
+        "acceptance": "OPEN until native implementation and evidence; historical criteria preserved with explicit owner scope override"
+      },
+      "Q16": {
+        "quote": "Принимаю предложенные D4–D6",
+        "decision": "Native authority document D4-D6 accepted; implementation authorized",
+        "document": "docs/03_Dev/Owner_Actor_Authority_Questions.md",
+        "scope": "Linked responsible teacher/admin homework decision with real student initiator and teacher actor; explicit pending/conflict Journal recovery; stop new domain effects after authority/consent revocation; preserve only existing known financial obligations within prior limits",
+        "acceptance": "OPEN until original checks, with owner accepted recovery semantics"
+      }
     }
   ],
   "owner_authority_questions_pending": {
     "asked_at": "2026-10-17T16:24:07.226993+00:00",
     "source": "docs/03_Dev/Owner_Actor_Authority_Questions.md",
     "Q01": "RESOLVED: owner delegated selection, native recommended D1 option A adopted; implementation pending",
-    "Q10": "D2-D3 payer, budget authority role, per-check currency/cap, period cap, expiry, ledger readers",
-    "Q16": "D4-D6 teacher/admin homework decision, pending/conflict recovery and revocation effect versus literal rollback or initiator-only",
-    "approval": false
+    "Q10": "RESOLVED by owner scope override: usage/cost accounting now, centralized Edufy billing; school wallet/budget questions superseded",
+    "Q16": "RESOLVED: native D4-D6 explicitly accepted",
+    "approval": "Q01 selected under owner delegation, Q10 scope overridden, Q16 approved; implementation OPEN"
   }
 }
