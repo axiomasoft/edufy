@@ -1,0 +1,62 @@
+{
+  "changed_paths": [],
+  "checks_run": [
+    {
+      "cmd": "git diff --check",
+      "exit": 0,
+      "id": "V1"
+    },
+    {
+      "id": "V2",
+      "procedure": "Prove all applicable original-point acceptance criteria with actual commands, exits and evidence; coordinator verifies these before recording done.",
+      "verdict": "fail"
+    }
+  ],
+  "evidence": [],
+  "open_issues": [
+    {
+      "evidence": [
+        "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/R02-input.json:1",
+        "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F12-other--academy-membership-io.json:1",
+        "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F12-other--moderation-prescreen-io.json:1",
+        "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F05.json:1",
+        "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F05--files-command-durability.json:1",
+        "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F05--moderation-command-durability.json:1",
+        "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F05--school-command-durability.json:1",
+        "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F02.json:1",
+        "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F02--lease-execution-reconciliation.json:1",
+        "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F03.json:1"
+      ],
+      "impact": "R02 group acceptance remains pending; known original blockers do not prevent the explicitly permitted available-code review.",
+      "kind": "pending",
+      "next": "Separately launched Claude Code Sonnet/high reviewer audits the whole frozen range and integration closure, reproduces concrete risks read-only, and preserves the two-review/one-owning-correction cap.",
+      "text": "Independent available-code audit remains pending. Preparation supplies no correctness verdict and consumes no completed review round. Existing receipts and logs were inspected, not rerun."
+    },
+    {
+      "evidence": [
+        "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F03.json:1",
+        "plans/2026.10.08-№2-EDUFY-HYBRID/orch/QUESTIONS.md:197",
+        "plans/2026.10.08-№2-EDUFY-HYBRID/orch/QUESTIONS.md:29"
+      ],
+      "impact": "Original financial-authority and external-payout acceptance cannot be granted; V2 remains fail despite completed preparation.",
+      "kind": "pending",
+      "next": "Resume F03 after approved producer/policy supplies Commerce audience, holder/account/school binding, caller limits, revocation and a legitimate positive path. Resume F16 after the owner supplies the agreed execution/status protocol and accessible provider.",
+      "text": "Original F03 remains BLOCKED/V2 fail with zero product changes. Its Billing/Identity baseline uses edufy_baseline and an in-process kernel; it does not prove commerce_runtime-to-Identity financial admission. Original F16 remains OPEN for the absent approved payout execution/status protocol and provider."
+    },
+    {
+      "evidence": [
+        "plans/2026.10.08-№2-EDUFY-HYBRID/orch/QUESTIONS.md:92",
+        "plans/2026.10.08-№2-EDUFY-HYBRID/orch/QUESTIONS.md:149",
+        "plans/2026.10.08-№2-EDUFY-HYBRID/orch/QUESTIONS.md:159",
+        "plans/2026.10.08-№2-EDUFY-HYBRID/orch/QUESTIONS.md:171",
+        "plans/2026.10.08-№2-EDUFY-HYBRID/orch/QUESTIONS.md:185"
+      ],
+      "impact": "Available evidence has bounded coverage and cannot close original workflow or release requirements.",
+      "kind": "note",
+      "next": "Reviewer records these inherited limitations separately from any newly confirmed regression; coordinator retains C3.1-reconcile ownership and subsequent gate obligations.",
+      "text": "Retain Q05 scanner, Q07 unknown AgentRunner outcome, Q08 missing frozen student binding and Q09 operational scheduling/custody limitations. Current Platform acknowledgement is not historical coverage; obligations outside its list require explicit-school scheduling. Named provider/grant fixtures and deferred/no-tests results do not certify missing production workflows. G01 ordinary gate remains RED on the unchanged Academy calendar scenarios; G02 ordinary gate, closing/full, fresh-clone and external CI acceptance are not claimed."
+    }
+  ],
+  "status": "done",
+  "summary": "Read-only R02 preparation complete. Confirmed immutable range c345fe8ccc5d1838a9df802d71b5271b99be480e..7a1cc8309a615b5f49e44e490ba841748bb09e26, valid ancestry, clean checkout at candidate and unchanged execution input. Range contains 95 product files. Read required instructions, exact source excerpt, all nine named receipts and QUESTIONS.md. All 267 explicit evidence locations exist; all 111 checked stored log/summary hash pairs match. Additional full-range git diff --check exited 0. No files written, audit performed, agents launched or suites run. Done applies only to preparation; original acceptance is not certified."
+}
