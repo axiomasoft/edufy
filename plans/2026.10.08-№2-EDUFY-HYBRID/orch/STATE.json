@@ -84,7 +84,7 @@
       "head_sha": "175d7f0398af425258ed201de4d85b64977aba47",
       "gate_run": null,
       "push_sha": null,
-      "review_rounds": 2,
+      "review_rounds": 3,
       "corrections": 2,
       "pending_group_checks": [
         {
@@ -110,14 +110,14 @@
       ],
       "review_scope": "Available implemented G03 code only; F07/F15/F18 original parents and fullC acceptance remainOPEN. See actual bounded receipts and F18/R03 leads.",
       "current_review_run": "cnd-20261017T145950Z-222cf8",
-      "last_review_verdict": "ATTENTION",
-      "last_review_report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/R03--round2.json",
+      "last_review_verdict": "GREEN",
+      "last_review_report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/R03--owner-exception-delta.json",
       "correction_status": "owner_exception_F2_completed_verified",
       "current_correction_run": "cnd-20261017T144757Z-b550dc",
       "correction_sha": "175d7f0398af425258ed201de4d85b64977aba47",
       "current_implementation_completion_run": "cnd-20261017T073132Z-669557",
-      "available_scope_review": "RED_confirmed_F2",
-      "review_status": "owner_exception_delta_running",
+      "available_scope_review": "GREEN_owner_exception_F2_delta_only",
+      "review_status": "completed_owner_exception_Q14",
       "gate_status": "NOT_RUN",
       "push_status": "blocked_by_R03",
       "review_round_reports": [
@@ -141,14 +141,17 @@
           "additional_independent_delta_reviews": 1,
           "route": "codex/gpt-6.1-sol/xhigh",
           "used_owning_corrections": 1,
-          "used_delta_reviews": 0,
+          "used_delta_reviews": 1,
           "prior_completed_reviews": 2,
           "prior_corrections": 1,
           "source_quote": "Q14 - разрешаю",
           "correction_run_id": "cnd-20261017T144757Z-b550dc",
           "correction_status": "done",
           "delta_review_run_id": "cnd-20261017T145950Z-222cf8",
-          "delta_review_status": "running_preparation"
+          "delta_review_status": "done_GREEN",
+          "reviewer_started_at": "2026-10-17T15:04:31Z",
+          "completed_reviews_total": 3,
+          "owning_corrections_total": 2
         }
       ]
     },
@@ -796,11 +799,11 @@
       "blocker_kind": "original_acceptance_prerequisites_and_G03_internal_review"
     },
     "R03": {
-      "status": "in_progress",
+      "status": "done",
       "run_id": "cnd-20261017T145950Z-222cf8",
       "head_sha": "175d7f0398af425258ed201de4d85b64977aba47",
-      "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/R03--round2.json",
-      "phase": "owner_exception_independent_delta_review",
+      "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/R03--owner-exception-delta.json",
+      "phase": "available_scope_review_green_original_parents_OPEN",
       "execution_directory": "/tmp/edufy-orch-execution",
       "candidate_sha": "31acf72fad996870c7d7e63d793695f0ddc02fee",
       "review_history": [
@@ -894,6 +897,16 @@
             ".swissknifeman/state/orch/conductor/cnd-20261017T074501Z-25bab0/adhoc-097ae2edda92/streams/triage.1.jsonl": "81495a71e893d3f438b378c351b7263b95c0bd3421a0ac0f054a167ad673d51f"
           },
           "independent_work": "Continue queue-ready items with satisfied actual prerequisites; do not mark R03 done to unblock reconciliations or C6.2."
+        },
+        {
+          "id": "R03/owner-exception-delta",
+          "run_id": "cnd-20261017T145950Z-222cf8",
+          "status": "GREEN",
+          "review_route": "codex/gpt-6.1-sol/xhigh",
+          "reviewed_head_sha": "d417c827cbdc0a39f77803432816d59764064554",
+          "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/R03--owner-exception-delta.json",
+          "owner_exception": "Q14",
+          "original_acceptance": "OPEN; delta closure only"
         }
       ],
       "correction_base_sha": "31bc5834774b68c09fe1ebf049809ab276b7c1e6",
@@ -1238,7 +1251,21 @@
       "base_sha": "938ef2fcd9b13df40ce2a73c7430b57a7b8159d6",
       "route": "codex/gpt-6.1-sol/xhigh",
       "focus": "Explicit permitted public publish facts/minimum fields and revision/tombstone withdrawal protection; independent adopted producer cases only.",
-      "reason": "An adopted explicit producer public publish/withdraw contract and authority/minimumfields/revision custody plus real emission/delivery/recipient path. Internal published status or generic draft query not sufficient."
+      "reason": "An adopted explicit producer public publish/withdraw contract and authority/minimumfields/revision custody plus real emission/delivery/recipient path. Internal published status or generic draft query not sufficient.",
+      "children": [
+        {
+          "id": "C6.1-1/public-contract-design",
+          "status": "in_progress",
+          "kind": "design_only_owner_requested_Q18",
+          "run_id": "cnd-20261017T150346Z-5a6fdc",
+          "route": "codex/gpt-6.1-sol/xhigh",
+          "execution_directory": "/tmp/edufy-orch-optimization",
+          "base_sha": "2e8d172c",
+          "input_id": "adhoc@ca119e360a30",
+          "config": "/tmp/edufy-orch-optimization/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/C6.1-1--public-contract-design-runtime.toml",
+          "original_acceptance": "OPEN; proposed contract/design only"
+        }
+      ]
     },
     "C6.1-2": {
       "status": "pending",
@@ -1582,16 +1609,7 @@
     "A02"
   ],
   "execution_worktree": "/tmp/edufy-orch-execution",
-  "current_run": {
-    "item": "R03",
-    "role": "independent_delta_review",
-    "run_id": "cnd-20261017T145950Z-222cf8",
-    "execution_directory": "/tmp/edufy-orch-execution",
-    "config": "/tmp/edufy-orch-execution/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/R03-runtime.toml",
-    "route": "codex/gpt-6.1-sol/xhigh",
-    "base_sha": "d417c827",
-    "input_id": "adhoc@2298935df300"
-  },
+  "current_run": null,
   "coordinator_role": {
     "owner_instruction_date": "2026-10-17",
     "mode": "observe_control_native_orch_only",

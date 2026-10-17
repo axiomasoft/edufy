@@ -1,0 +1,62 @@
+{
+  "id": "R03/owner-exception-delta",
+  "status": "GREEN_F2_delta_only",
+  "run_id": "cnd-20261017T145950Z-222cf8",
+  "route": "codex/gpt-6.1-sol/xhigh",
+  "native_status": "finished",
+  "base_sha": "176c29e6adaf8e4f4718ae2d0dcbf1dbd4d6e546",
+  "reviewed_head_sha": "d417c827cbdc0a39f77803432816d59764064554",
+  "previous_review_head": "31acf72fad996870c7d7e63d793695f0ddc02fee",
+  "review": {
+    "duration_s": 250.1,
+    "ended": "2026-10-17T15:08:42Z",
+    "result": {
+      "agent": "agent-20261017T145950Z-222cf8-2",
+      "attempts": 1,
+      "exit": 0,
+      "findings": {
+        "findings": [],
+        "questions": [],
+        "residual_risk": "GREEN ограничен разрешённым Q14/F2 delta review. Диапазон: 31acf72fad996870c7d7e63d793695f0ddc02fee → d417c827cbdc0a39f77803432816d59764064554; group-base сохранён: 176c29e6adaf8e4f4718ae2d0dcbf1dbd4d6e546. Рабочее дерево чистое. NULL-first выбор исправлен; custody/status/attestation, RetryGenerationJob и отрицательные контроли сохранены. Проверены raw receipts: publisher 85/811, withdrawal/custody 18/2823; совпали 1431 вход, 1047 artifacts, 14 логов и 216 vendor-копий. Команды/exits/хеши сохранены в storage/hybrid/r03-owner-exception-f2/commands.json и receipt.json. Независимо выполнен php8.5 storage/hybrid/r03-owner-exception-f2/triage-reproduction.php: exit 0, 14/14 ожиданий, SHA-256 вывода 72db6fedf86610afb08a36e3715979af18d129a834a85f61d1ef171f4c36bbc1. git diff --check: exit 0, SHA-256 вывода e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855. V2 подтверждает только readiness. Library exit 3 и 19 deferred ContentStudio файлов не считаются PASS. Исходные F07/F15/F18, full C/D и внешние acceptance остаются OPEN; для их закрытия нужны соответствующие реальные протоколы и доказательства. Обычный ALL15 G03 gate обязателен отдельно после verdict до push; здесь он не запускался. Прежние reviews/corrections сохранены; дополнительных циклов и изменений файлов нет.",
+        "verdict": "GREEN"
+      },
+      "model": null,
+      "session": "01a14a64-a4aa-75c0-836e-325438e5e0a7",
+      "stream": ".swissknifeman/state/orch/conductor/cnd-20261017T145950Z-222cf8/adhoc-2298935df300/streams/review.1.jsonl",
+      "usage": {
+        "cached": 1054080,
+        "input": 1179309,
+        "output": 10234
+      }
+    },
+    "role": "reviewer",
+    "route": "codex/gpt-6.1-sol/xhigh",
+    "status": "done",
+    "tokens": {
+      "cached": 1054080,
+      "input": 1179309,
+      "output": 10234
+    },
+    "verdict": "GREEN 0 finding(s)"
+  },
+  "preparation_status": "done",
+  "preparation_is_acceptance": false,
+  "history_hashes": {
+    ".swissknifeman/state/orch/conductor/cnd-20261017T145950Z-222cf8/state.json": "345f2ee290cc562d523b293d650258747027eb2731b6e181c27b4af01826b12e",
+    ".swissknifeman/state/orch/conductor/cnd-20261017T145950Z-222cf8/adhoc-2298935df300/streams/review.1.jsonl": "387d620ae10d871f4e4aaf703aa27044393102dfd44d4b758c4ae5b66b7ba862"
+  },
+  "budgets": {
+    "completed_reviews": 3,
+    "owning_corrections": 2,
+    "baseline_caps": [
+      2,
+      1
+    ],
+    "owner_exception": [
+      1,
+      1
+    ],
+    "further_cycles_authorized": false
+  },
+  "next": "Native ordinary ALL15 G03 gate on final group-base..candidate before mirror push. Original F07/F15/F18/C/D acceptance OPEN."
+}
