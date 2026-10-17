@@ -1,0 +1,79 @@
+{
+  "changed_paths": [
+    "architecture/ledger/test-migration.json",
+    "docs/05_AI/c42-native-paid-admission-policy-metrics.md",
+    "modules/commerce/Billing/src/Application/Gate/CheckOverdueInvoices.php",
+    "modules/commerce/Billing/src/Application/Ports/AdmissionMetrics.php",
+    "modules/commerce/Billing/src/Application/Reservations/ReserveCredits.php",
+    "modules/commerce/Billing/src/BillingServiceProvider.php",
+    "modules/commerce/Billing/src/Infrastructure/Gate/GateMetrics.php",
+    "modules/commerce/Billing/src/Infrastructure/Gate/OverdueInvoiceChecker.php",
+    "modules/commerce/Billing/tests/Feature/Reservations/PaidSettlementInvariantTest.php",
+    "modules/commerce/Billing/tests/Feature/Reservations/ReservationRollbackTest.php",
+    "modules/commerce/Billing/tests/Feature/Reservations/ReserveConcurrencyTest.php",
+    "modules/commerce/Billing/tests/Feature/Reservations/WireDurabilityTest.php"
+  ],
+  "checks_run": [
+    {
+      "cmd": "git diff --check",
+      "exit": 0,
+      "id": "V1"
+    },
+    {
+      "id": "V2",
+      "procedure": "Prove all applicable original-point acceptance criteria with actual commands, exits and evidence; coordinator verifies these before recording done.",
+      "verdict": "fail"
+    }
+  ],
+  "evidence": [
+    "storage/hybrid/c42-native-paid-admission-policy-metrics/commands.jsonl",
+    "storage/hybrid/c42-native-paid-admission-policy-metrics/inputs.json",
+    "storage/hybrid/c42-native-paid-admission-policy-metrics/inspection.json",
+    "storage/hybrid/c42-native-paid-admission-policy-metrics/verification.json",
+    "storage/hybrid/c42-native-paid-admission-policy-metrics/V1-final2.log",
+    "storage/hybrid/c42-native-paid-admission-policy-metrics/V2-final.log",
+    "storage/hybrid/local/l6742c410f1/Billing.json",
+    "storage/hybrid/local/l1942bb2386/Billing.json",
+    "storage/hybrid/local/lae7ff4cee1/Billing.json",
+    "docs/05_AI/c42-native-paid-admission-policy-metrics.md"
+  ],
+  "open_issues": [
+    {
+      "evidence": [
+        "contracts/commerce/events/billing.reservation.expired/v1.schema.json:23",
+        "modules/notifications/Notifications/src/Application/Routing/ResolveRecipients.php:62",
+        "storage/hybrid/c42-native-paid-admission-policy-metrics/inspection.json"
+      ],
+      "impact": "V2 cannot pass completely; CreditGateTest remains pending:C4.2. No delivery, fabricated identifier or expiry release was introduced.",
+      "kind": "escalation",
+      "next": "Resume when adopted native facts and an available actual delivery/receipt path can prove the original once-only predicate.",
+      "text": "O8 once-only expiry notification delivery remains blocked. The frozen event exists and requires task_id and agent_code; native pre-task reservations lack authoritative task, recipient and event-scope facts. The adopted general Notifications event route is unavailable."
+    },
+    {
+      "impact": "Metric evidence does not imply durable exactly-once counting.",
+      "kind": "note",
+      "next": "Preserve this bound when recording O5 acceptance.",
+      "text": "The metric retains existing cache observation semantics. Tests use isolated array cache and do not prove distributed or crash-durable telemetry."
+    },
+    {
+      "impact": "No shared fixture, grouping or schema change was required.",
+      "kind": "note",
+      "next": "Retain the local policy setup.",
+      "text": "ReservationRollbackTest needed its local BillingPolicy snapshot after native admission began reading policy. Its four existing custody assertions passed after adding that fixture."
+    },
+    {
+      "impact": "These are not passed suites; proof is limited to the scoped cases and recorded static checks.",
+      "kind": "note",
+      "next": "Coordinator retains the established grouped-check cadence.",
+      "text": "Marketplace companion runs reported no-tests, exit 3; the historical CreditGateTest remained deferred. No broader owner or full gate ran."
+    },
+    {
+      "impact": "This child proves two remaining predicates without closing parent acceptance or granting financial authority through service credentials.",
+      "kind": "pending",
+      "next": "Coordinator records the bounded result and selects any next independent ready work.",
+      "text": "Pending C4.2 inventory remains 11 paths. Parent C4.2/C/D and financial-holder authority F03/Q10 remain OPEN; R03F2/Q14 remains unchanged and RED."
+    }
+  ],
+  "summary": "Implemented native overdue-policy refusal and the existing daily denial metric through Billing owning layers, preserving request hashes, replay, concurrent capacity and expired custody. O5 and O13 are proved; O8 delivery remains OPEN. Scoped commands passed: php tools/bin/test commerce 'PaidSettlementInvariantTest|ReserveConcurrencyTest|WireDurabilityTest|ReserveWireTest' (37 cases); php tools/bin/test commerce WireDurabilityTest (final 12 cases); php tools/bin/test commerce ReservationRollbackTest (4 cases). Nonoverlapping coverage: 41 cases, including five added runtime cases. Pint, Deptrac, static architecture, isolation0/CDA, contracts/compatibility, workspace/manifest and ledger checks passed. Exact commands, exits, run IDs and hashes are retained in commands.jsonl. No plan edits or commits.",
+  "status": "blocked"
+}

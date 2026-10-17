@@ -1,3 +1,25 @@
+# C4.2 paid admission saved; independent C3.2 next
+
+Native cnd-20261017T102423Z-c12fd1 blocked/V2FAIL retained; product213c3ca6.
+O5 exact45denialmetric and O13 adoptedblock_new_ai now native Billing ownerbehavior.
+41distinctcases incl5new; 3canonical618-input digests reconstructed/exactbridged,
+25logs/9requiredreads/6originals/10vendorpairs/7wholepackages/513contracts verified.
+No source/schema/dependency/sharedfixture/grouping drift beyond recorded12paths.
+Pint/Deptrac/staticarch/isolation0/CDA/workspace/contracts/ledger GREEN. No newDB,
+fullowner/groupgate/review. Metriccache observational, notdurable exactlyonce.
+O8 nativeexpiry facts/delivery OPEN, Q17written; no frozencontract/principal changes.
+
+Allavailablelocal C4.2batches executed; originalpending19→11, current11 unchanged.
+Parentblocked with exactchildrefs and Q08/Q10/Q15/Q16/Q17; no repeatedprivacy/
+retention/homework/root batch withoutnewinput. C/DacceptanceOPEN. Continue C3.2-1
+independentbootstrap/runner/discovery; focus runtime/C3.2-1-focus.txt prepared.
+Beforeclaim fflatestMAINmetadata intoW andverify refs. Coordinatoronlynativeorch.
+R03F2/Q14RED caps2/1, noextra correction/review, no downstreamreconcileacceptance.
+G03sharedRelay ALL15ordinarygateNOTRUN beforepush afteractualreviewresolution.
+Questionsfileonly; independentreadywork continuesautomatically.
+
+---
+
 # C4.2 rootcrisis: complete trace/localproof сохранены, prescreenorigin OPEN
 
 Native cnd-20261017T100702Z-b99ada blocked/V2FAIL; producteb19bfec.

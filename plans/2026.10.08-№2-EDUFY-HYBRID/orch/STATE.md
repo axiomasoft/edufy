@@ -21,7 +21,7 @@ Generated from STATE.json; coordinator records evidence there.
 | G03 | [ ] F15 P2. Content publication gates пока не привязаны к текущей revision/hash/policy | blocked | F15 |
 | G03 | [ ] F18 P2. Evidence и dispositions не дают замкнутой трассировки всей волны | blocked | F18 |
 | G03 | [ ] R03 Групповое review: Revoke / publication / assertion evidence | blocked | F07, F15, F18 |
-| G04 | [ ] C4.2-remaining C4.2 — AiCore durable paid execution: remaining units | in_progress | C4.2 / units.md remaining19 (recount at execution) |
+| G04 | [ ] C4.2-remaining C4.2 — AiCore durable paid execution: remaining units | blocked | C4.2 / units.md remaining19 (recount at execution) |
 | G04 | [ ] C3.2-1 Проверь independent bootstrap/owning migrations/runner/capability discovery. | pending | C3.2#1 |
 | G04 | [ ] C3.2-2 Define learning interfaces для Identity/content/commerce/AI по existing | pending | C3.2#2 |
 | G04 | [ ] C3.2-3 Связь Marketplace с absent `crs_courses` не даёт публикацию course listing; | pending | C3.2#3 |

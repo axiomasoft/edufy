@@ -545,7 +545,7 @@
     }
   ],
   "scope_instruction": "Owner 2026-10-16: stay within the review; record any independent additional findings for a new session.",
-  "next_unit": "R03 final independent delta review",
+  "next_unit": "C3.2-1; C4.2 originalremaining11 blocked by exact recorded prerequisite/policy facts, no repeat unchanged local batches.",
   "followups": {
     "F04": {
       "base": "141b30c9f05a1a07a7b1e9d3f2215146f1d7eece",
@@ -1129,6 +1129,15 @@
       "pending_before": 11,
       "pending_after": 11,
       "original_files_promoted": 0
+    },
+    "C4.2_native_paid_admission": {
+      "native_run": "cnd-20261017T102423Z-c12fd1",
+      "product_sha": "213c3ca6f25ea21c25c11f6af403af7d74a3bd84",
+      "report": "orch/results/C4.2-remaining--native-paid-admission-policy-metrics.json",
+      "status": "partial",
+      "pending_before": 11,
+      "pending_after": 11,
+      "question": "Q17"
     }
   },
   "first_unit_implementation": "141b30c9f05a1a07a7b1e9d3f2215146f1d7eece",

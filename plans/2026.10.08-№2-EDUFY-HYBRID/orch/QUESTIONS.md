@@ -338,6 +338,25 @@ Submit.php:46 → AiCheckPortAdapter.php:43 → ConfirmAgentRun.php:86,
 ConfirmAiCheck.php:48 и RejectAiCheck.php:43. School510/3134, freshAI103/698;
 исходный13declarations/17cases файл unchanged/pending. Без UI-вопроса, для утра.
 
+## Q17 — C4.2: native reservation expiry facts и once-only notification
+
+**Статус:** O8 CreditGateTest OPEN после реализации O5 denial metric и O13 overdue policy.
+Frozen billing.reservation.expired v1 существует, требует task_id/agent_code;
+actual legacy producer знает task/account/school/initiator. Native reserve выполняется
+до AI task и хранит caller/operation/account/purpose/lease, но не эти authoritative
+bindings. ResolveRecipients требует initiated_by, general notifications.events.route
+сейчас unavailable. Operation UUID/purpose не заменяют task/recipient/scope.
+
+Какой уже принятый native owner-механизм даёт эти обязательные bindings и actual
+notification delivery/receipt для исходного once-only assertion? При отсутствии
+решения нужен explicit owner contract/authority choice. Новый event version,
+principal/recipient policy, synthetic task, release expired busy custody не добавлены.
+Это конкретный original integration gap, не внешний сбой и не waiver. Другие ready
+пункты продолжаются. Evidence: cnd-20261017T102423Z-c12fd1,
+orch/results/C4.2-remaining--native-paid-admission-policy-metrics.json,
+docs/05_AI/c42-native-paid-admission-policy-metrics.md. Локальный41-case proof не
+является delivery acceptance; CreditGateTest и всего11paths pending сохранены.
+
 ## Правила обновления
 
 - Добавлять подтверждённые вопросы с исходным ID, evidence и точным условием
