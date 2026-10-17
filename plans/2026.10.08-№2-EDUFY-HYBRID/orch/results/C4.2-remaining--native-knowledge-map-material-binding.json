@@ -1,0 +1,74 @@
+{
+  "id": "C4.2-remaining/native-knowledge-map-material-binding",
+  "status": "done_bounded_AI_consumer_predicates_only",
+  "native_status": "finished",
+  "run_id": "cnd-20261017T091749Z-e4960c",
+  "route": "codex/gpt-6.1-sol/xhigh",
+  "head_sha": "1bb0501343eca8ee51e083b23bf40e1ea8c6c70e",
+  "base_sha": "e628a74c59d37133e9efe90ab270d54bd46b6cfe",
+  "changed_paths": [
+    "modules/ai/AiCore/tests/Feature/NativeKnowledgeMapMaterialBindingTest.php",
+    "modules/ai/AiCore/tests/owner-boundaries.json",
+    "architecture/ledger/test-migration.json",
+    "docs/05_AI/c42-native-knowledge-map-material-binding-assertions.json",
+    "docs/05_AI/c42-native-knowledge-map-material-binding-migration.md",
+    "docs/05_AI/c42-native-interactive-retention-migration.md"
+  ],
+  "proof": {
+    "AI_full": "l3669d4276a:464/3387;7deferred",
+    "AI_scope": "l7baec6ece6:9/164 included in464, notadditive",
+    "runtime": "Eachnewcase asserts ai_runtime; full464notallthatLOGIN.",
+    "statics": "Pint/workspace/manifest/contractscompat/ledger/Deptrac/static33/defaultisolation0/CDA GREEN",
+    "production": "No implementation/schema/grants/admission changes; tests/grouping/ledger/docs only",
+    "freshDB_group_gate": "NOT RUN; no schema or parent/group closure"
+  },
+  "verification": {
+    "verified": true,
+    "source_hashes": 1445,
+    "changed_paths": 6,
+    "original_methods": 4,
+    "original_predicates": 6,
+    "native_successors": 9,
+    "command_log_hashes": 15,
+    "artifacts": 1757,
+    "source_vendor_pairs": 3274,
+    "whole_vendor_packages": 41,
+    "canonical_runs": [
+      {
+        "run": "l7baec6ece6",
+        "files": 656,
+        "sha256": "0efb8dd7ed303e715575188ba8c5b3837a2ff1a90cd4a9e508fc6222a4998ac5"
+      },
+      {
+        "run": "l3669d4276a",
+        "files": 656,
+        "sha256": "0efb8dd7ed303e715575188ba8c5b3837a2ff1a90cd4a9e508fc6222a4998ac5"
+      }
+    ],
+    "all_native_local_runs": [
+      "l3669d4276a",
+      "l7baec6ece6"
+    ],
+    "native_V2": "PASS bounded AI-local consumer migration only; original P1/P2/parentacceptanceOPEN",
+    "pending_before": 12,
+    "pending_after": 12,
+    "full_AI": "464/3387 includes scoped9/164, notadditive",
+    "production_diff": "None; tests/grouping/ledger/docs only. No schema/grants/admission change."
+  },
+  "pending_C4_2": {
+    "before": 12,
+    "after": 12,
+    "originals_closed": 0
+  },
+  "remaining": [
+    "Actual Content-owned known/unknown topic resolution and delivery to AI remain OPEN. Five original consumer predicates have executed counterparts; named facts establish consumer behavior only.",
+    "O4's exact post-Content-delete NULL predicate remains OPEN. The adopted boundary has no deletion/authority protocol implementing it."
+  ],
+  "assertion_map": "docs/05_AI/c42-native-knowledge-map-material-binding-assertions.json",
+  "native_manual_V2": "PASS explicitly limited to bounded AI-local consumer migration; not original owner predicates or C4.2/C/D acceptance",
+  "evidence": "storage/hybrid/c42-native-knowledge-map-material-binding",
+  "coordinator_evidence": "storage/hybrid/c42-knowledge-coordinator",
+  "question": "Q15 post-delete nulling owner mechanism",
+  "next": "Independent InteractiveEndToEndTest AI-local session/context/media/Socratic predicates; preserve actualContent/provider/paid/principal limits.",
+  "R03": "F2/Q14 unchanged;2reviews/1correction exhausted, no extra cycle/push/acceptance"
+}

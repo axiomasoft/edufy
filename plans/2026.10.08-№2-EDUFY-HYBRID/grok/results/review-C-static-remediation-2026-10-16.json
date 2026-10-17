@@ -1091,6 +1091,16 @@
       "pending_before": 12,
       "pending_after": 12,
       "originals_closed": 0
+    },
+    "C4.2_native_knowledge_map_binding": {
+      "native_run": "cnd-20261017T091749Z-e4960c",
+      "product_sha": "1bb0501343eca8ee51e083b23bf40e1ea8c6c70e",
+      "report": "orch/results/C4.2-remaining--native-knowledge-map-material-binding.json",
+      "status": "bounded_consumer_done_only",
+      "pending_before": 12,
+      "pending_after": 12,
+      "originals_closed": 0,
+      "question": "Q15"
     }
   },
   "first_unit_implementation": "141b30c9f05a1a07a7b1e9d3f2215146f1d7eece",

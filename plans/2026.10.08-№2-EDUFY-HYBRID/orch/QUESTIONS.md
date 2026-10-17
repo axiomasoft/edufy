@@ -291,6 +291,25 @@ Triage уже подготовил owning fix/regression scope; его нали�
 Ordinary ALL15 G03 gate NOT RUN и остаётся обязательным после разрешения finding
 до push. Независимые ready пункты с выполненными prerequisites продолжаются.
 
+## Q15 — C4.2: owner-механизм обнуления ссылки после удаления Content topic
+
+**Статус:** точный исходный criterion OPEN; новая схема или протокол не выбраны.
+Четвёртый `KnowledgeMapMaterialBindingTest` ожидает `kb_topic_id=NULL` в AI после
+удаления Topic у Content. Foreign FK удалён принятой миграцией; actual AI port
+сейчас named unavailable. Content реализует собственный локальный порт, который
+не обеспечивает этот consumer boundary. Действующий deletion/authority protocol
+в проверенных owner paths не найден.
+
+Какой уже принятый owner-механизм должен обеспечить исходный post-delete эффект?
+Если такого решения нет, требуется явное архитектурное решение для этого
+критерия; coordinator не выбирает новый event/cascade и не отменяет assertion.
+Named TopicRef/null факты доказывают только AI consumer handling; оригинальный
+файл остаётся pending. Независимая миграция продолжается, это не общий STOP.
+Evidence: native `cnd-20261017T091749Z-e4960c`,
+`orch/results/C4.2-remaining--native-knowledge-map-material-binding.json`,
+`docs/05_AI/c42-native-knowledge-map-material-binding-assertions.json` P2/O4,
+original test L106, migration `2026_09_19_100080_add_kb_topic_id_to_idt_knowledge_map.php` L20.
+
 ## Правила обновления
 
 - Добавлять подтверждённые вопросы с исходным ID, evidence и точным условием
