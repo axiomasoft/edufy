@@ -624,7 +624,7 @@
       "F06",
       "F10"
     ],
-    "last_unit": "F12-other",
+    "last_unit": "F05/files-command-durability",
     "additional_followup": "grok/review-C-static-additional-2026-10-16.md",
     "group_review": {
       "R01": "GREEN available implemented scope only",
@@ -650,13 +650,8 @@
     ],
     "execution_started": true,
     "execution_worktree": "/tmp/edufy-orch-execution",
-    "current_run": "cnd-20261017T002044Z-ea2f0c",
-    "last_result": "orch/results/F12-other.json"
+    "current_run": null,
+    "last_result": "orch/results/F05--files-command-durability.json"
   },
-  "current_run": {
-    "item": "F05",
-    "child": "files-command-durability",
-    "run_id": "cnd-20261017T002044Z-ea2f0c",
-    "execution_directory": "/tmp/edufy-orch-execution"
-  }
+  "current_run": null
 }

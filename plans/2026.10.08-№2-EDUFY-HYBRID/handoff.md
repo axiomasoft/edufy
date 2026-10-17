@@ -1,3 +1,29 @@
+# SwissKnifeMan orch — Files F05 child verified; 10 commands remain
+
+Native cnd-20261017T002044Z-ea2f0c done; product0c44b472bb190aed1225841c084445583141545f. Exactstage/receipt
+orch/results/F05--files-command-durability*.json, aggregateF05 in_progress. Seven
+actualFilescommands Postgres outcomes atomic with local effects/savepoints;
+WeakMap exactrequest currentauth beforeSQL/replay, no credentials persisted. Upload
+reserve no diskunderSQL; prepared/K2 caller-session namespace preservesABI. Migration
+immutable>=30dayresults +pending/usedcustody. Legacywrong-firstbody no-poison repair;
+JSON objectkeyorder normalized only, no scalar/list weakening. RuntimeactualFiles
+and IdentityHTTP; named object/archive/scanner fixtures are explicit limitations.
+FullFiles23/200+5/273(lb4f7417a90), Gov12/282(le3fc847aa0),9deferredNOTpasses.
+K220/0, cleaninstall/reset44/0, CI47/0 workspace18/0 contracts22/0negatives; all
+static/catalog/isolation/CDA/contractscompat pass. Verified19candidate/4mandatory/
+13provider source hashes and194source+mirror pairs beforemetadataff. Freeze/runtime
+receipts exact. All failedattempts and cleanup logs preserved, histories mirrored.
+Inventory finds remaining sixModeration commands and fourSchool platform-ban-staff
+commands (Contingent provider shares SchoolOrg kernel). Do BOTH before F05done/R02;
+query-only providers/unboundcatalog not syntheticnewendpoints. Next Moderation F05
+must reuse F12 prepare/shortcommit phases (whole commandSQLwrap forbidden), then
+School, F02 preparedleaseintegration, F03. R02Sonnet only grouped, counts0/0.
+G02basec345fe8c unchanged. G01gateREDcalendar followupC3.1-reconcile/no push.
+Original Q01–Q08/production limits retained; no fulloriginalclosing. Continue
+all readywork automatically. Foreign mainchanges intact, F09WIPexcluded.
+
+---
+
 # SwissKnifeMan orch — both F12-other IO children verified; F05 next
 
 Moderation native cnd-20261016T235953Z-aacde4 done, product776b8e93fe97b2d48734d17a3eb532d05c902183. Exactstage/receipt

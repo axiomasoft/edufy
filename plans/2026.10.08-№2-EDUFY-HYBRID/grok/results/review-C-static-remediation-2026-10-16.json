@@ -22,7 +22,15 @@
     },
     "F05": {
       "status": "partial",
-      "evidence_or_remaining": "Commerce, Notifications and Platform now bind owner-local PostgreSQL command outcomes to local SQL effects in one guarded transaction, after current authorization. Commerce includes actual SIGKILL and physical concurrency proof. New Notifications3/39 and Platform3/30 prove restart/body conflict, receipt failure rollback and lost commit ACK; legacy lifecycle5/25 retained. Files/Moderation/School mutable handlers still require IO preparation. Seven providers remain in-memory, including read-only surfaces; no unimplemented command is certified. F11 separately proves Files upload intent receipts by caller+operation and byte enqueue recovery; generic Files wire registry/remaining handlers are still F05 scope, not certified by that bounded repair."
+      "evidence_or_remaining": "Commerce, Notifications and Platform now bind owner-local PostgreSQL command outcomes to local SQL effects in one guarded transaction, after current authorization. Commerce includes actual SIGKILL and physical concurrency proof. New Notifications3/39 and Platform3/30 prove restart/body conflict, receipt failure rollback and lost commit ACK; legacy lifecycle5/25 retained. Files/Moderation/School mutable handlers still require IO preparation. Seven providers remain in-memory, including read-only surfaces; no unimplemented command is certified. F11 separately proves Files upload intent receipts by caller+operation and byte enqueue recovery; generic Files wire registry/remaining handlers are still F05 scope, not certified by that bounded repair.",
+      "files": {
+        "status": "implemented_verified",
+        "commit": "0c44b472bb190aed1225841c084445583141545f",
+        "run_id": "cnd-20261017T002044Z-ea2f0c",
+        "report": "orch/results/F05--files-command-durability.json",
+        "checks": "FullFiles23/200+5/273; Gov12/282; K220/0; clean44/0; negatives47+18+22/0",
+        "remaining": "six Moderation + four School actualcommands; query-only/unbound not new scope"
+      }
     },
     "F06": {
       "status": "implemented_verified",

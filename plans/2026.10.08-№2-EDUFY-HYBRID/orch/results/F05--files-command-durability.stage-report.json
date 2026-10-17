@@ -1,0 +1,91 @@
+{
+  "changed_paths": [
+    "apps/files/bootstrap/catalog/data-ownership.json",
+    "architecture/ledger/test-migration.json",
+    "architecture/manifests/data-ownership.json",
+    "modules/files/Files/CONTEXT.md",
+    "modules/files/Files/database/migrations/2026_10_17_003000_create_att_wire_commands.php",
+    "modules/files/Files/src/Application/Prepare/PrepareAttachments.php",
+    "modules/files/Files/src/Application/Uploads/CreateUpload.php",
+    "modules/files/Files/src/Domain/Models/WireCommand.php",
+    "modules/files/Files/src/FilesServiceProvider.php",
+    "modules/files/Files/src/Presentation/Internal/FilesHandlers.php",
+    "modules/files/Files/tests/Feature/FilesCommandMigrationTest.php",
+    "modules/files/Files/tests/Feature/FilesCommandRuntimeTest.php",
+    "modules/files/Files/tests/Feature/UploadProtocolTest.php",
+    "modules/files/Files/tests/Fixtures/command-durability.php",
+    "modules/files/Files/tests/Support/CommandArchivePolicy.php",
+    "modules/files/Files/tests/Support/CommandPermission.php",
+    "modules/files/Files/tests/owner-boundaries.json",
+    "tools/bin/db",
+    "tools/tests/k2-binding.php"
+  ],
+  "checks_run": [
+    {
+      "cmd": "git diff --check",
+      "exit": 0,
+      "id": "V1"
+    },
+    {
+      "id": "V2",
+      "procedure": "Prove all applicable original-point acceptance criteria with actual commands, exits and evidence; coordinator verifies these before recording done.",
+      "verdict": "pass"
+    }
+  ],
+  "evidence": [
+    "storage/hybrid/f05-files-command-durability/verification.json",
+    "storage/hybrid/f05-files-command-durability/acceptance-v2.json",
+    "storage/hybrid/f05-files-command-durability/source-and-mirror-hashes.json",
+    "storage/hybrid/f05-files-command-durability/provider-inventory-before.json",
+    "storage/hybrid/f05-files-command-durability/provider-inventory-after.json",
+    "storage/hybrid/f05-files-command-durability/full-files.log",
+    "storage/hybrid/f05-files-command-durability/runtime-lb4f7417a90.jsonl",
+    "storage/hybrid/f05-files-command-durability/scoped-migration-fixed.log",
+    "storage/hybrid/f05-files-command-durability/scoped-upload-final.log",
+    "storage/hybrid/f05-files-command-durability/government-export-regression.log",
+    "storage/hybrid/f05-files-command-durability/k2-binding.log",
+    "storage/hybrid/f05-files-command-durability/catalog-narrow-verdict.json",
+    "storage/hybrid/f05-files-command-durability/db-clean-install.log",
+    "storage/hybrid/f05-files-command-durability/db-clean-install/verify.json"
+  ],
+  "open_issues": [
+    {
+      "impact": "This child closes only Files command durability. Query-only providers and unbound catalog entries were inventoried without implementing synthetic commands.",
+      "kind": "pending",
+      "next": "Coordinator retains the remaining owners under parent F05.",
+      "text": "Parent F05 remains OPEN. Remaining bound in-memory commands: moderation.held_message_reports.open, moderation.held_prescreen_queue.enqueue, moderation.prescreen.request, moderation.reports.submit, moderation.school_moderation_analytics_reader.open_report_count, moderation.verdicts.revoke; school.platform_ban_staff_membership.deactivate_all_for_user, deactivate_for_school, restore_all_for_user and restore_for_school."
+    },
+    {
+      "impact": "No full production object/archive/scanner acceptance is claimed. Q01/Q05 delegation and scanner blockers remain unchanged.",
+      "kind": "note",
+      "next": "Preserve these limits when recording bounded acceptance.",
+      "text": "Generic runtime proofs use named CommandPermission and Files-local CommandArchivePolicy fixtures. Identity HTTP/K1 and files_runtime are real. Government separately exercises real Files storage, HTTP and current object authorization with its existing explicit scanner fixture."
+    },
+    {
+      "impact": "No remaining failing affected check. Existing strict replay value/type and list-order assertions remain enforced.",
+      "kind": "difficulty",
+      "next": "Retain verification.json and its referenced failure logs.",
+      "text": "Initial checks exposed Docker address-pool exhaustion, repeated migration function creation, unsupported raw carrier reads in a new test helper, and JSON object-member ordering. These were resolved within scope; failed attempts and successful reruns are retained."
+    },
+    {
+      "impact": "Candidate provenance is explicit without changing the harness.",
+      "kind": "note",
+      "next": "Use source-and-mirror-hashes.json with the canonical run receipts.",
+      "text": "The linked-worktree canonical trace reports revision:null. Host HEAD e36334b56c420d8ff9e7594d5bbbc91c0e26a390, complete dirty-content digest, matching suite input hashes and runtime mirror hashes are recorded separately."
+    },
+    {
+      "impact": "Evidence covers the affected real HTTP/runtime contour; no full Government suite claim is made.",
+      "kind": "note",
+      "next": "Keep the scoped coverage and deferred count explicit.",
+      "text": "The Government integration run passed 12 tests and retained nine historical deferred files. Its Unit HttpFilesClientTest was not selected by the integration runner and is not counted as passed."
+    },
+    {
+      "impact": "This report does not close parent F05 or authorize a group checkpoint.",
+      "kind": "pending",
+      "next": "Coordinator records this child and handles applicable grouped gates and review.",
+      "text": "G01 remains RED for unchanged Academy calendar. No per-child review, group gate, original-closing --full, commit or push was performed."
+    }
+  ],
+  "status": "done",
+  "summary": "Implemented F05/files-command-durability for all seven existing Files commands using the accepted owner-local Postgres registry. Outcomes and local effects commit atomically; authorization remains current and outside locks. Added immutable retention/custody guards and caller-scoped prepare/K2 lookup. Scoped FilesCommandRuntimeTest, FilesCommandMigrationTest and UploadProtocolTest passed. `php tools/bin/test files` passed 28 tests; `php tools/bin/test government '(ContingentExportRuntimeTest|ContingentExportFilesTest|HttpFilesClientTest)'` passed 12 integration tests. K2 passed 20 checks, clean install/reset passed 44, and affected static/compatibility checks passed. Exact commands, exits, logs and hashes are retained in verification.json. No plan edits or commits."
+}
