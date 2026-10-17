@@ -70,10 +70,11 @@
     },
     "F07": {
       "status": "implemented_partial_verified",
-      "evidence_or_remaining": "KB immutable withdrawal/read and actual local owner HTTP/producer/relay/consumer/recovery verified. Fresh catalog only: existing empty v1 catalog pins later v1 publications empty. Target applicability unknown/Q13. Human authority/providers, module/other owners and original acceptance OPEN.",
+      "evidence_or_remaining": "Actual KB and bounded module consumer/effect/read verified with pinned Content key, actual owner HTTP/SQL and immutable custody. Parent other owners, Q13 target/cutover and full publish-r1->replace-published-r2 lifecycle OPEN.",
       "inventory_report": "orch/results/F07--exposure-owner-prerequisites.json",
       "kb_withdrawal_report": "orch/results/F07--content-kb-revision-withdrawal.json",
-      "kb_producer_report": "orch/results/F07--content-kb-producer-delivery.json"
+      "kb_producer_report": "orch/results/F07--content-kb-producer-delivery.json",
+      "module_withdrawal_report": "orch/results/F07--content-module-revision-withdrawal.json"
     },
     "F08": {
       "status": "partial",
@@ -130,7 +131,8 @@
       "kb_binding_report": "orch/results/F15--kb-immutable-prescreen-binding.json",
       "kb_closure_report": "orch/results/F15--kb-production-exposure-closure.json",
       "module_qa_report": "orch/results/F15--module-material-qa-basis.json",
-      "module_publication_report": "orch/results/F15--module-prescreen-publication-basis.json"
+      "module_publication_report": "orch/results/F15--module-prescreen-publication-basis.json",
+      "module_withdrawal_report": "orch/results/F07--content-module-revision-withdrawal.json"
     },
     "F16": {
       "status": "blocked_missing_protocol",
@@ -538,7 +540,7 @@
     }
   ],
   "scope_instruction": "Owner 2026-10-16: stay within the review; record any independent additional findings for a new session.",
-  "next_unit": "F07/content-module-revision-withdrawal",
+  "next_unit": "F18/assertion-disposition-trace",
   "followups": {
     "F04": {
       "base": "141b30c9f05a1a07a7b1e9d3f2215146f1d7eece",

@@ -523,10 +523,10 @@
       "phase": "available_code_review_complete_original_acceptance_open"
     },
     "F07": {
-      "status": "in_progress",
+      "status": "pending",
       "run_id": "cnd-20261017T055711Z-4c99b5",
-      "head_sha": "1877b1b112757084a8f4b997d4ef6d7c1d52167c",
-      "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F07--content-kb-producer-delivery.json",
+      "head_sha": "a605371768f43fa1ab899f9cef8db2f8af0f05b5",
+      "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F07--content-module-revision-withdrawal.json",
       "children": [
         {
           "id": "F07/exposure-owner-prerequisites",
@@ -555,29 +555,21 @@
         },
         {
           "id": "F07/content-module-revision-withdrawal",
-          "status": "in_progress",
+          "status": "done",
           "run_id": "cnd-20261017T055711Z-4c99b5",
           "focus": "Existing module revision withdrawal/effect/read using accepted F15 custody and stable Content consumer. Original other owners, providers and Q13 target applicability OPEN.",
-          "execution_optimization": "Existing fixture/runner handoff and compact incremental evidence per orch/OPTIMIZATION.md"
+          "execution_optimization": "Existing fixture/runner handoff and compact incremental evidence per orch/OPTIMIZATION.md",
+          "head_sha": "a605371768f43fa1ab899f9cef8db2f8af0f05b5",
+          "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F07--content-module-revision-withdrawal.json",
+          "limits": "r1 accepted prescreen custody -> actual r2 publication is not publish r1 -> replace published r1 by r2. No new edit-after-publication lifecycle added; original criterion remains OPEN."
         }
       ],
-      "phase": "content_module_revision_withdrawal",
+      "phase": "partial_implemented_verified",
       "execution_directory": "/tmp/edufy-orch-execution",
       "blocker_kind": "resolved_for_KB_only",
       "reason": "KB owner mechanism/recovery verified on fresh catalog. Existing empty v1 catalog also leaves later v1 publications empty; target applicability unknown/Q13. Other owners and full original criteria OPEN.",
-      "remaining": {
-        "status": "OPEN",
-        "criteria": [
-          "module/clip custody and exposure",
-          "Marketplace",
-          "Community/SocKit/Chatom",
-          "Showcase",
-          "Library missing behavior",
-          "full F07 and original C acceptance"
-        ],
-        "catalog_condition": "Actual SQL negative proves an existing empty v1 catalog pins even later v1 publications to empty. No external database inventory is available; no retrospective mutation, enrollment/backfill/HWM protocol or historical GREEN is claimed.",
-        "question": "Q13 conditional environment fact, not assumed production-state blocker"
-      }
+      "remaining": "fixture-limits.json other_open; whole original F07/C4.3 remains OPEN",
+      "module_sequence_remaining": "r1 accepted prescreen custody -> actual r2 publication is not publish r1 -> replace published r1 by r2. No new edit-after-publication lifecycle added; original criterion remains OPEN."
     },
     "F15": {
       "status": "pending",
@@ -663,13 +655,14 @@
         }
       ],
       "remaining": [
-        "Actual module withdrawal, reader/Library/cache enforcement, late/reordered publish-withdraw facts and recovery",
         "Live financial current entitlement/expiry and capture authority",
         "Actual LLM/provider, Files owner bytes/binding and trusted interactive publisher/reviewer principal",
         "Versioned Showcase publication/withdrawal and actual N/N+1 original acceptance",
-        "Library missing catalog/embedding product, other F07 owners and full parent F15/C4.3 acceptance"
+        "Library missing catalog/embedding product, other F07 owners and full parent F15/C4.3 acceptance",
+        "Bounded module effect/read now verified under F07; full published-r1->new-r2 lifecycle, external cutover/read/provider/authority and original C4.3 acceptance OPEN."
       ],
-      "class_scope_remaining": "Existing named ClassDirectory preparation outside SQL supported; live School adapter/current external authority remains unavailable and original acceptance OPEN."
+      "class_scope_remaining": "Existing named ClassDirectory preparation outside SQL supported; live School adapter/current external authority remains unavailable and original acceptance OPEN.",
+      "module_withdrawal_report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F07--content-module-revision-withdrawal.json"
     },
     "F18": {
       "status": "pending",
@@ -1132,7 +1125,7 @@
     "A02"
   ],
   "execution_worktree": "/tmp/edufy-orch-execution",
-  "current_run": "cnd-20261017T055711Z-4c99b5",
+  "current_run": null,
   "coordinator_role": {
     "owner_instruction_date": "2026-10-17",
     "mode": "observe_control_native_orch_only",
@@ -1145,7 +1138,8 @@
       "save scoped commits, receipts, statuses and run history",
       "record owner questions and continue independent ready work"
     ],
-    "resource_policy": "No parallel coordinator implementation or speculative detailed design; prepare only the next concrete worker scope."
+    "resource_policy": "No parallel coordinator implementation or speculative detailed design; prepare only the next concrete worker scope.",
+    "scope_control": "Each implementation must cite an original criterion. No separate queued G04/G05 product work inside F18 trace. Service boundaries may be regrouped later on evidence; current15-service plan unchanged. One shared PostgreSQL with owner schemas/LOGIN roles, not15databases. Earlier2–4day estimate was uncalculated and withdrawn."
   },
   "supplementary_runs": [
     {

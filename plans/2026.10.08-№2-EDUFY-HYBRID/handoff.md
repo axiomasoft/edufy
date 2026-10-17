@@ -1,3 +1,28 @@
+# F07: bounded module withdrawal сохранён
+
+Native `cnd-20261017T055711Z-4c99b5`, product `a605371768f43fa1ab899f9cef8db2f8af0f05b5`.
+Content164/7456,Moderation95/640,freshDB44/0+matrix868/868.13full package mirrors,
+5065inputs,3292artifacts,12reads,55command logs verified. CanonicalContent510/Mod361
+совпали; after-full только новый ledger result, прежние dispositions сохранены.
+Custody/tombstone/current pointer/read fence, actual producers и общий pinned
+Content consumer дляKB/module. Late-allow race воспроизведена и исправлена.
+Production admissions effectively closed; прежний U7b catalog flag дополнительно
+требует closed module-read admission доSQL; positive fixtures временные.
+
+Важные пределы: r1 accepted prescreen -> actualr2publication не заменяет
+publishr1->replacepublishedr2 lifecycle. Retention replay — local transactional
+handler, не новый completed-external-delivery replay. Lost claim — clean process
+exit, неSIGKILL. Librarycatalog/embedding,Filesblob,otherowners,authority/provider,
+Q13target/cutover и parentF07/F15/C4.3 OPEN. R03 ещё0/0; ordinaryALL15G03gate pending.
+Receipt: `orch/results/F07--content-module-revision-withdrawal.json`. ДалееF18 trace сOPT01handoff.
+
+Уточнение владельца: границы сервисов можно пересматривать/группировать позже
+по фактам; сейчас состав15не менять. База однаPostgreSQL,owner schemas/LOGINs.
+Ранее озвученные2–4дня не были расчётом critical path; оценка отозвана.
+Каждая правка ссылается на исходный criterion; F18 не исполняет отдельноqueuedG04/G05.
+
+---
+
 # OPT01: оптимизации исполнения сохранены
 
 По поручению владельца отдельный native orch worker

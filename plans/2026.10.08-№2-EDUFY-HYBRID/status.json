@@ -632,7 +632,7 @@
       "F05",
       "F02"
     ],
-    "last_unit": "F07 existing module revision withdrawal active cnd-20261017T055711Z-4c99b5; F15 bounded publication result retained, original acceptance OPEN.",
+    "last_unit": "F07 bounded module withdrawal verified a6053717: Content164/7456,Moderation95/640,freshDB44/868. ParentF07/F15,C and D acceptance OPEN; nextF18 trace.",
     "additional_followup": "grok/review-C-static-additional-2026-10-16.md",
     "group_review": {
       "R01": "GREEN available implemented scope only",
@@ -665,8 +665,8 @@
     ],
     "execution_started": true,
     "execution_worktree": "/tmp/edufy-orch-execution",
-    "current_run": "cnd-20261017T055711Z-4c99b5",
-    "last_result": "orch/results/F15--module-prescreen-publication-basis.json",
+    "current_run": null,
+    "last_result": "orch/results/F07--content-module-revision-withdrawal.json",
     "last_push": {
       "remote": "mirror",
       "sha": "1ebe392ca5acf7499dacf14c6e4913209122954e",
@@ -680,5 +680,5 @@
       "actual_fresh_clone_acceptance": false
     }
   },
-  "current_run": "cnd-20261017T055711Z-4c99b5"
+  "current_run": null
 }

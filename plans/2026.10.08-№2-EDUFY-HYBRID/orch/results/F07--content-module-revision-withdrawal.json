@@ -1,0 +1,320 @@
+{
+  "id": "F07/content-module-revision-withdrawal",
+  "status": "done_bounded_existing_scope_parent_open",
+  "run_id": "cnd-20261017T055711Z-4c99b5",
+  "native_status": "finished",
+  "model": "codex/gpt-6.1-sol/xhigh",
+  "interval": {
+    "start": "2026-10-17T05:57:12Z",
+    "end": "2026-10-17T06:26:49Z"
+  },
+  "worker_base_sha": "f65277659b054b98523626bc99464eba9eafad07",
+  "product_sha": "a605371768f43fa1ab899f9cef8db2f8af0f05b5",
+  "candidate_source_digest": "63c294b92e70ffe174b601ea6edee3004e40b2ae72c568028a30bc37faedabee",
+  "stage_report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F07--content-module-revision-withdrawal.stage-report.json",
+  "implemented": "Implemented bounded module withdrawal, immutable custody/tombstones, publication locking, late-allow fencing and module/clip/Library reader enforcement through the existing Content consumer key. php tools/bin/test content: 164 passed, 7456 assertions; php tools/bin/test moderation: 95 passed, 640 assertions. Fresh DB: 44 checks and 868 privilege assertions passed. No plan, commit, push or deployment mutations.",
+  "checks": {
+    "content": {
+      "run_id": "l2492f24000",
+      "status": "passed",
+      "exit": 0,
+      "tests": 164,
+      "assertions": 7456,
+      "per_file": {
+        "modules/content/ContentStudio/tests/Feature/KbProducerDeliveryTest.php": {
+          "passed": 6,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "modules/content/ContentStudio/tests/Feature/KbRevisionWithdrawalTest.php": {
+          "passed": 20,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "modules/content/ContentStudio/tests/Feature/Library/LibrarySegmentSelectionTest.php": {
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "modules/content/ContentStudio/tests/Feature/ModuleMaterialQaMigrationTest.php": {
+          "passed": 4,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "modules/content/ContentStudio/tests/Feature/ModulePrescreenPublicationTest.php": {
+          "passed": 33,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "modules/content/ContentStudio/tests/Feature/ModuleRevisionWithdrawalTest.php": {
+          "passed": 14,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      }
+    },
+    "moderation": {
+      "run_id": "laaa7b038d5",
+      "status": "passed",
+      "exit": 0,
+      "tests": 95,
+      "assertions": 640
+    },
+    "Library": {
+      "run_id": "l2492f24000",
+      "status": "no-tests",
+      "exit": 3,
+      "tests": 0
+    }
+  },
+  "fresh_database": {
+    "run_id": "f07modulewithdrawal_test",
+    "checks": 44,
+    "privilege_checks": 868,
+    "log": "storage/hybrid/f07-content-module-revision-withdrawal/db-clean-r2.log",
+    "reuse_after_final_guard": "Schema unchanged; only Content read admission/test/docs/result records changed after fresh DB."
+  },
+  "verification": {
+    "native_run": "cnd-20261017T055711Z-4c99b5",
+    "source_inputs": 5065,
+    "artifact_hashes": 3292,
+    "required_inputs": 12,
+    "command_log_hashes": 55,
+    "changed_paths": 23,
+    "whole_vendor_packages": 13,
+    "canonical": {
+      "content": {
+        "run": "l2492f24000",
+        "files": 510,
+        "digest": "dfdd10b02694cca4a94ad6c01139b504d8d1e8e9e37ff89c226b9df9c97b90b5"
+      },
+      "moderation": {
+        "run": "laaa7b038d5",
+        "files": 361,
+        "digest": "503f9670bc59fc427721de9acfa1c50a83329d73bc2a2a22d35f44f75537d55e"
+      }
+    },
+    "mismatches": [],
+    "after_final_full": "Only new ledger result section; removing it restores exact prior JSON, all old dispositions unchanged.",
+    "schema_reuse": "Fresh44/868 before subsequent read-admission/test/doc/result edits; no migration/catalog/SQL/grant changes.",
+    "moderation_reuse": "Only Content admission/test, docs and result records changed afterwards; owning Moderation inputs and actual vendor closure unchanged.",
+    "required_source_archive": [
+      {
+        "path": "AGENTS.md",
+        "sha256": "41161869fc8224c1dc2482130083f1a54526fcb3bc83b90d18d1ff6b0383e8d7",
+        "archive": "storage/hybrid/f07-module-coordinator/source-freeze/AGENTS.md"
+      },
+      {
+        "path": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/README.md",
+        "sha256": "589745e4f36590a382763a13d4d4ada6be1701a132bc2d80af49c580d04dc718",
+        "archive": "storage/hybrid/f07-module-coordinator/source-freeze/plans/2026.10.08-№2-EDUFY-HYBRID/orch/README.md"
+      },
+      {
+        "path": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/CHECKS.md",
+        "sha256": "9a51e6a2e8b1b31bca295164db278d13ba30d0a76d2d757e4852c55415167afd",
+        "archive": "storage/hybrid/f07-module-coordinator/source-freeze/plans/2026.10.08-№2-EDUFY-HYBRID/orch/CHECKS.md"
+      },
+      {
+        "path": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F07--content-module-revision-withdrawal-source.md",
+        "sha256": "849baa8ce1d92218b2ff00171e77b43efa60a76ca159204bc5f09f49c529c0db",
+        "archive": "storage/hybrid/f07-module-coordinator/source-freeze/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F07--content-module-revision-withdrawal-source.md"
+      },
+      {
+        "path": "storage/hybrid/f15-module-prescreen-publication-basis/V2.json",
+        "sha256": "08ed509bd6c1ea9ff5e755c80575ecfc9db585812e7d75811fd1d63f61fa3745",
+        "archive": "storage/hybrid/f07-module-coordinator/source-freeze/storage/hybrid/f15-module-prescreen-publication-basis/V2.json"
+      },
+      {
+        "path": "storage/hybrid/f15-module-prescreen-publication-basis/fixture-limits.json",
+        "sha256": "c1dffa95d4077d2977275e446823e38193adff68afb66b778c4bd27071ceb567",
+        "archive": "storage/hybrid/f07-module-coordinator/source-freeze/storage/hybrid/f15-module-prescreen-publication-basis/fixture-limits.json"
+      },
+      {
+        "path": "storage/hybrid/f15-module-prescreen-publication-basis/next-F07-owner-scope.json",
+        "sha256": "e2076a6c0fe1bebb245c53db5ff07211b56897701274e3292007e746975d6299",
+        "archive": "storage/hybrid/f07-module-coordinator/source-freeze/storage/hybrid/f15-module-prescreen-publication-basis/next-F07-owner-scope.json"
+      },
+      {
+        "path": "storage/hybrid/f07-content-kb-producer-delivery/V2-bounded-acceptance.json",
+        "sha256": "b230968adeded7007c397487dcb4920ddc5ecbb114ac0179d4e2d42cca8c3ea0",
+        "archive": "storage/hybrid/f07-module-coordinator/source-freeze/storage/hybrid/f07-content-kb-producer-delivery/V2-bounded-acceptance.json"
+      },
+      {
+        "path": "storage/hybrid/f07-content-kb-producer-delivery/fixture-limits.json",
+        "sha256": "5ec4563b4972c06886fc6066a5ff2f0e1f86d6f9f5567ba6f4ad4a602c3a861b",
+        "archive": "storage/hybrid/f07-module-coordinator/source-freeze/storage/hybrid/f07-content-kb-producer-delivery/fixture-limits.json"
+      },
+      {
+        "path": "storage/hybrid/f07-content-kb-producer-delivery/E1-excerpt.txt",
+        "sha256": "e78b74540f987b322577fc3552b8958ec413759c5e95c7be4010b9d5b97f4a43",
+        "archive": "storage/hybrid/f07-module-coordinator/source-freeze/storage/hybrid/f07-content-kb-producer-delivery/E1-excerpt.txt"
+      },
+      {
+        "path": "storage/hybrid/f07-content-kb-revision-withdrawal/V2-bounded-acceptance.json",
+        "sha256": "372314a33d96ab180d84db4c039b38ff24177b4870b8a9ba568862294f0718fb",
+        "archive": "storage/hybrid/f07-module-coordinator/source-freeze/storage/hybrid/f07-content-kb-revision-withdrawal/V2-bounded-acceptance.json"
+      },
+      {
+        "path": "storage/hybrid/f07-content-kb-revision-withdrawal/fixture-limits.json",
+        "sha256": "1d562f3098fbbf52e9dab2702d23948990e1f8027e69cbd36bda4032d9c59fcf",
+        "archive": "storage/hybrid/f07-module-coordinator/source-freeze/storage/hybrid/f07-content-kb-revision-withdrawal/fixture-limits.json"
+      }
+    ],
+    "limits": "Bounded existing module effect/read only. r1 custody->r2 actual publication is not publish-r1->replace-published-r2 lifecycle. Lost claim is process exit, not SIGKILL. Handler replay after elapsed inbox retention is local transactional handler replay, not completed external-delivery replay. All original parent/provider/cutover criteria remain OPEN."
+  },
+  "evidence_index": "storage/hybrid/f07-content-module-revision-withdrawal/index.json",
+  "commands": "storage/hybrid/f07-content-module-revision-withdrawal/commands.jsonl",
+  "failed_attempts": [
+    {
+      "id": "minimal-positive",
+      "cmd": "php tools/bin/test content 'ModuleRevisionWithdrawalTest($|::test_actual_module_publish_revoke_enforces_module_clip_library_and_age_readers)'",
+      "exit": 1,
+      "log": "storage/hybrid/f07-content-module-revision-withdrawal/minimal-positive.log",
+      "log_sha256": "a38f0ef63e959f49ee06af136ab22b49ce16aebb9885d5f8741c0c638d586a77"
+    },
+    {
+      "id": "minimal-positive-r2",
+      "cmd": "php tools/bin/test content 'ModuleRevisionWithdrawalTest($|::test_actual_module_publish_revoke_enforces_module_clip_library_and_age_readers)'",
+      "exit": 1,
+      "log": "storage/hybrid/f07-content-module-revision-withdrawal/minimal-positive-r2.log",
+      "log_sha256": "f2ae70dfa312746e9bb4d9f20e607849f5a4cca81f6459f61a1a614835f7da4a"
+    },
+    {
+      "id": "minimal-positive-r3",
+      "cmd": "php tools/bin/test content 'ModuleRevisionWithdrawalTest($|::test_actual_module_publish_revoke_enforces_module_clip_library_and_age_readers)'",
+      "exit": 1,
+      "log": "storage/hybrid/f07-content-module-revision-withdrawal/minimal-positive-r3.log",
+      "log_sha256": "0176cf4e7edf2c091a519c1bc402ad233023d32b4107adffd82d7873d77ef85f"
+    },
+    {
+      "id": "minimal-positive-r4",
+      "cmd": "php tools/bin/test content 'ModuleRevisionWithdrawalTest($|::test_actual_module_publish_revoke_enforces_module_clip_library_and_age_readers)'",
+      "exit": 1,
+      "log": "storage/hybrid/f07-content-module-revision-withdrawal/minimal-positive-r4.log",
+      "log_sha256": "d19ff385174b3ef6753f20490eb9f8e5e986610c666853f7c8f6fd2077daebb4"
+    },
+    {
+      "id": "minimal-positive-r5",
+      "cmd": "php tools/bin/test content 'ModuleRevisionWithdrawalTest($|::test_actual_module_publish_revoke_enforces_module_clip_library_and_age_readers)'",
+      "exit": 1,
+      "log": "storage/hybrid/f07-content-module-revision-withdrawal/minimal-positive-r5.log",
+      "log_sha256": "9876a22db46dc7ae3f61f2581dbf4d79c1460d3bcd5472141f3eaba357f36f7b"
+    },
+    {
+      "id": "minimal-diagnosis",
+      "cmd": "php tools/bin/test content 'ModuleRevisionWithdrawalTest($|::test_actual_module_publish_revoke_enforces_module_clip_library_and_age_readers)'",
+      "exit": 1,
+      "log": "storage/hybrid/f07-content-module-revision-withdrawal/minimal-diagnosis.log",
+      "log_sha256": "8dfeb1a9bb4f3636eccd27b434a2431bde9e0b5d23ff1294e56a14ad286ee18e"
+    },
+    {
+      "id": "minimal-diagnosis-r2",
+      "cmd": "php tools/bin/test content 'ModuleRevisionWithdrawalTest($|::test_actual_module_publish_revoke_enforces_module_clip_library_and_age_readers)'",
+      "exit": 1,
+      "log": "storage/hybrid/f07-content-module-revision-withdrawal/minimal-diagnosis-r2.log",
+      "log_sha256": "34324903feff562034033fec130f20c5c1b02a2d8b3ca591a2175f4b2737e492"
+    },
+    {
+      "id": "minimal-positive-r6",
+      "cmd": "php tools/bin/test content 'ModuleRevisionWithdrawalTest($|::test_actual_module_publish_revoke_enforces_module_clip_library_and_age_readers)'",
+      "exit": 1,
+      "log": "storage/hybrid/f07-content-module-revision-withdrawal/minimal-positive-r6.log",
+      "log_sha256": "27dcda85ffce1a22c0d32202d6471777611b218199ac6aa653ef3fef50d257ab"
+    },
+    {
+      "id": "late-allow-prerequisite",
+      "cmd": "php tools/bin/test content 'ModuleRevisionWithdrawalTest($|::test_revoke_during_final_status_reply_must_fence_first_publication)'",
+      "exit": 1,
+      "log": "storage/hybrid/f07-content-module-revision-withdrawal/late-allow-prerequisite.log",
+      "log_sha256": "773c7a7480199cc770dff4e4e808ad6a62e188f929ddf530f41184c008ddfc3b"
+    },
+    {
+      "id": "pint-seal",
+      "cmd": "EDUFY_TOOLS_UID=$(id -u) EDUFY_TOOLS_GID=$(id -g) docker compose -f docker/compose.tools.yaml run --rm --no-deps -T --entrypoint tools/vendor/bin/pint tools modules/content/ContentStudio/src/Application/Content/Publication/ModulePublicationBinding.php modules/content/ContentStudio/src/Application/Content/Publication/WithdrawModuleRevision.php modules/content/ContentStudio/src/Application/Knowledge/Publication/WithdrawKbRevision.php modules/content/ContentStudio/src/Domain/Content/Models/CntModulePrescreenBinding.php modules/content/ContentStudio/database/migrations/2026_10_17_080000_create_module_revision_withdrawals.php modules/content/ContentStudio/tests/Feature/ModuleRevisionWithdrawalTest.php",
+      "exit": 1,
+      "log": "storage/hybrid/f07-content-module-revision-withdrawal/pint-seal.log",
+      "log_sha256": "e69bbdce32734e0de1cb550fb0aaf4b7f99eaf2642f61efff4313c347e311ca1"
+    },
+    {
+      "id": "scoped-module",
+      "cmd": "php tools/bin/test content 'ModuleRevisionWithdrawalTest'",
+      "exit": 1,
+      "log": "storage/hybrid/f07-content-module-revision-withdrawal/scoped-module.log",
+      "log_sha256": "621c7afb1bb4e6e9d419c2a607dd808f2bbffe81e78dd28407172f6211e58905"
+    },
+    {
+      "id": "scoped-scenarios",
+      "cmd": "php tools/bin/test content 'ModuleRevisionWithdrawalTest|ModulePrescreenPublicationTest|ModuleMaterialQaMigrationTest'",
+      "exit": 1,
+      "log": "storage/hybrid/f07-content-module-revision-withdrawal/scoped-scenarios.log",
+      "log_sha256": "4a0299c6e58ba10c605a22f6d193ab44ac78be3578bc8a11fca08039f6ceb084"
+    },
+    {
+      "id": "scoped-scenarios-r2",
+      "cmd": "php tools/bin/test content 'ModuleRevisionWithdrawalTest'",
+      "exit": 1,
+      "log": "storage/hybrid/f07-content-module-revision-withdrawal/scoped-scenarios-r2.log",
+      "log_sha256": "2447b97c991cf19919ab9639a7c658c045b817a5aabbb20763867a47b3b1016e"
+    },
+    {
+      "id": "static-arch",
+      "cmd": "EDUFY_TOOLS_UID=$(id -u) EDUFY_TOOLS_GID=$(id -g) docker compose -f docker/compose.tools.yaml run --rm --no-deps -T --entrypoint php tools tools/tests/static-arch/run.php",
+      "exit": 1,
+      "log": "storage/hybrid/f07-content-module-revision-withdrawal/static-arch.log",
+      "log_sha256": "981f84bd645bd25df166d6051cec482db07cec6de7f5207a4e7851b227fff882"
+    },
+    {
+      "id": "db-clean",
+      "cmd": "EDUFY_TOOLS_UID=$(id -u) EDUFY_TOOLS_GID=$(id -g) docker compose -f docker/compose.tools.yaml -p edufy-f07-module-withdrawal-db --profile db run --rm --no-deps -T -e TEST_RUN_ID=f07modulewithdrawal_test -e EDUFY_DB_HOST=pgsql -e EDUFY_DB_PORT=5432 -e EDUFY_DB_ADMIN_USER=edufy_baseline -e EDUFY_DB_ADMIN_PASSWORD=disposable-baseline-only -e DB_TEST_OUT=storage/hybrid/f07-content-module-revision-withdrawal/db-clean -e DB_ROLLBACK_SERVICES=content -e APP_ENV=testing -e CACHE_STORE=array -e SESSION_DRIVER=array -e QUEUE_CONNECTION=sync -e LOG_CHANNEL=stderr --entrypoint bash test tools/tests/db-clean-install.sh",
+      "exit": 1,
+      "log": "storage/hybrid/f07-content-module-revision-withdrawal/db-clean.log",
+      "log_sha256": "449d3024302321530725f37b7cfa734abba774232b3e89d93d82ffe39d999ae7"
+    },
+    {
+      "id": "final-production-admission",
+      "cmd": "php tools/bin/test content 'ModuleRevisionWithdrawalTest($|::test_default_production_module_readers_and_authority_helper_deny_before_sql)'",
+      "exit": 1,
+      "log": "storage/hybrid/f07-content-module-revision-withdrawal/final-production-admission.log",
+      "log_sha256": "aad8a7ddeb5ed3d15fcb68fd64e92475b6b165873f5853a367591aa0a497e911"
+    }
+  ],
+  "fixture_limits": {
+    "scope": "F07/content-module-revision-withdrawal existing Content module effect/read scope only. Parent F07/F15/C4.3 remains OPEN.",
+    "authority": "Actual Content and Moderation LOGINs, owner HTTP/SQL transport and explicit temporary component catalogs. Canonical human attribution does not establish trusted interactive reviewer/publisher authority.",
+    "foreign": "ModulePublicationForeignFixture supplies AI/provenance/financial facts; no live provider, Files owner bytes, entitlement expiry/capture or distributed scope/policy atomicity is certified.",
+    "custody": "New immutable local binding accepts only an exact complete current allowed response under material/final-QA lock before final metadata IO; it grants no publication. Existing final accepted observation/publication/audit/outbox transaction and all original F15 cases remain intact.",
+    "catalog": "Same previously enrolled v1 content.kb_revision_withdrawal key handles both KB and module events in one local SQL catalog. Original empty-v1 negative preserved. No new subscriber enrollment, version, historical mutation/backfill or cutover protocol is selected.",
+    "r2": "Same object accepted r1 prescreen custody, material changed and explicitly re-QA/prepared, actual r2 publication survives late r1 and reversed revokes. Separately, an actually published revision is withdrawn. No edit-after-publication lifecycle is added; published material remains immutable.",
+    "replay": "Actual producer duplicate/retry append and real delivery leases/replaydelivery recover SQL failures. After elapsed-inbox-retention fixture, the exact actual-producer payload is replayed directly through the local transactional handler; no new external publication or completed-delivery replay protocol is claimed.",
+    "concurrency": "Independent Content SQL connection proves module lock and delivery reclaim conflict. Two OS processes/backend PIDs compete. Lost claim is a clean process exit, not SIGKILL or deployed crash acceptance.",
+    "negatives": "Unknown cnt_module revoke uses real producer and remains pending with no inbox/tombstone/ACK. Ambiguity injects deliberately contradictory local response custody solely as a negative fixture; it never certifies a provider approval for the second object.",
+    "readers": "Existing Content PublishedModuleEloquentReader, Library clip selection and CourseAgeRating plus stale-candidate recheck. These are metadata/storage-ref readers; separate Library catalog/embedding and Files blob exposure products are not certified.",
+    "admissions": "Module publication/read/helper paths remain effectively closed in production. Prior U7b Library entry capability remains true; the existing closed module-reader admission is now required before SQL. Only temporary named catalogs enable positive components.",
+    "other_open": [
+      "Historical target catalog inventory/approved applicability and cutover if needed",
+      "Marketplace",
+      "Community/SocKit/Chatom",
+      "Showcase/versioned projections",
+      "Separate Library catalog/embedding product",
+      "Live provider/principal/financial/Files authority and full original F07/C4.3",
+      "Existing shared-Relay all15 G03 group coverage"
+    ],
+    "not_run": [
+      "broad group gate",
+      "formal per-child review",
+      "commit/push/merge/deploy"
+    ],
+    "timestamp_limit": "Early commentary progress timestamps were estimates and must not be used as timing evidence. Exact started/finished UTC values are captured by the command runner."
+  },
+  "parent_remaining": "fixture-limits.json other_open; whole original F07/C4.3 remains OPEN",
+  "original_sequence_limit": "r1 accepted prescreen custody -> actual r2 publication is not publish r1 -> replace published r1 by r2. No new edit-after-publication lifecycle added; original criterion remains OPEN.",
+  "formal_review": "NOT RUN; R03 grouped",
+  "group_gate": "NOT RUN; G03 ordinary ALL15 remains required",
+  "original_acceptance": "OPEN"
+}
