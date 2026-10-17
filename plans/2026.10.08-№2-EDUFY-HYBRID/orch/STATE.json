@@ -550,11 +550,11 @@
       }
     },
     "F15": {
-      "status": "pending",
-      "run_id": "cnd-20261017T040843Z-764763",
+      "status": "in_progress",
+      "run_id": "cnd-20261017T044546Z-8553f7",
       "head_sha": "6c7cb2fa9a08a6347106097bc390d833aaa130da",
       "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F15--kb-production-exposure-closure.json",
-      "phase": "remaining_module_basis_QA_and_parent_criteria",
+      "phase": "module_material_qa_basis",
       "execution_directory": "/tmp/edufy-orch-execution",
       "children": [
         {
@@ -574,6 +574,12 @@
           "focus": "Restore12introduced production admissions toclosed; named test-only positive owner configuration +defaultdenial proof; priorbinding/schema preserved; no originalacceptance waiver.",
           "head_sha": "6c7cb2fa9a08a6347106097bc390d833aaa130da",
           "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F15--kb-production-exposure-closure.json"
+        },
+        {
+          "id": "F15/module-material-qa-basis",
+          "status": "in_progress",
+          "run_id": "cnd-20261017T044546Z-8553f7",
+          "focus": "Owner-local immutable module material and exact-current QA prerequisite; module prescreen/publication/withdrawal and original criteria OPEN."
         }
       ],
       "attempts": [

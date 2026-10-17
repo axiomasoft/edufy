@@ -665,7 +665,7 @@
     ],
     "execution_started": true,
     "execution_worktree": "/tmp/edufy-orch-execution",
-    "current_run": null,
+    "current_run": "cnd-20261017T044546Z-8553f7",
     "last_result": "orch/results/F07--content-kb-revision-withdrawal.json",
     "last_push": {
       "remote": "mirror",
@@ -680,5 +680,10 @@
       "actual_fresh_clone_acceptance": false
     }
   },
-  "current_run": null
+  "current_run": {
+    "item": "F15",
+    "child": "module-material-qa-basis",
+    "run_id": "cnd-20261017T044546Z-8553f7",
+    "execution_directory": "/tmp/edufy-orch-execution"
+  }
 }
