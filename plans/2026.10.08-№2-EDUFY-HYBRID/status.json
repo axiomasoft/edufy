@@ -657,8 +657,14 @@
     ],
     "execution_started": true,
     "execution_worktree": "/tmp/edufy-orch-execution",
-    "current_run": null,
+    "current_run": "g0550403180609",
     "last_result": "orch/results/R02.json"
   },
-  "current_run": null
+  "current_run": {
+    "group": "G02",
+    "phase": "ordinary_gate",
+    "run_id": "g0550403180609",
+    "candidate_sha": "432acd66ac4500c40244a87d11f739bce2b983ad",
+    "execution_directory": "/tmp/edufy-orch-execution"
+  }
 }

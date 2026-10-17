@@ -25,7 +25,7 @@
     "G02": {
       "base_sha": "c345fe8ccc5d1838a9df802d71b5271b99be480e",
       "head_sha": "1f67f748e9bc77e29a570e3871b2b7b6ba4df3fe",
-      "gate_run": null,
+      "gate_run": "g0550403180609",
       "push_sha": null,
       "review_rounds": 2,
       "corrections": 1,
@@ -67,7 +67,11 @@
         "scope": "non-content status metadata + fair lease-batch rotation; Q11 retention policy not selected",
         "head_sha": "1f67f748e9bc77e29a570e3871b2b7b6ba4df3fe",
         "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/R02--owning-correction.receipt.json"
-      }
+      },
+      "gate_status": "running",
+      "gate_candidate_sha": "432acd66ac4500c40244a87d11f739bce2b983ad",
+      "gate_command": "bash tools/bin/gate c345fe8ccc5d1838a9df802d71b5271b99be480e --suites",
+      "gate_log": "storage/hybrid/g02-gate-coordinator/console.log"
     },
     "G03": {
       "base_sha": null,
@@ -969,5 +973,11 @@
     "A02"
   ],
   "execution_worktree": "/tmp/edufy-orch-execution",
-  "current_run": null
+  "current_run": {
+    "group": "G02",
+    "phase": "ordinary_gate",
+    "run_id": "g0550403180609",
+    "candidate_sha": "432acd66ac4500c40244a87d11f739bce2b983ad",
+    "execution_directory": "/tmp/edufy-orch-execution"
+  }
 }
