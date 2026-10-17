@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-10-17T04:45:08.943830+00:00",
+  "updated_at": "2026-10-17T05:06:15.307654+00:00",
   "status": "wave_C_authorized",
   "phase": "C",
   "step": "C4.2",
@@ -632,7 +632,7 @@
       "F05",
       "F02"
     ],
-    "last_unit": "F07 bounded KB withdrawal/read verified at e31da9c9, full Content78/442, cleanDB44; parentF07/F15/C4.3OPEN",
+    "last_unit": "F15 module local material/QA prerequisite verified 3ddbc34c, fullContent111/605, freshDB44/matrix868; supported scopes only, parentF15/F07/C4.3OPEN",
     "additional_followup": "grok/review-C-static-additional-2026-10-16.md",
     "group_review": {
       "R01": "GREEN available implemented scope only",
@@ -665,8 +665,8 @@
     ],
     "execution_started": true,
     "execution_worktree": "/tmp/edufy-orch-execution",
-    "current_run": "cnd-20261017T044546Z-8553f7",
-    "last_result": "orch/results/F07--content-kb-revision-withdrawal.json",
+    "current_run": null,
+    "last_result": "orch/results/F15--module-material-qa-basis.json",
     "last_push": {
       "remote": "mirror",
       "sha": "1ebe392ca5acf7499dacf14c6e4913209122954e",
@@ -680,10 +680,5 @@
       "actual_fresh_clone_acceptance": false
     }
   },
-  "current_run": {
-    "item": "F15",
-    "child": "module-material-qa-basis",
-    "run_id": "cnd-20261017T044546Z-8553f7",
-    "execution_directory": "/tmp/edufy-orch-execution"
-  }
+  "current_run": null
 }

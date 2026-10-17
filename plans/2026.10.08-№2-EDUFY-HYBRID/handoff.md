@@ -1,3 +1,35 @@
+# F15: module material/QA prerequisite сохранён; далее F07 actual producer
+
+Native `cnd-20261017T044546Z-8553f7` завершён. Product commit
+`3ddbc34c985148e9dd159ba2f40da90d3f744e61`: DB-derived immutable material/policy,
+monotonic revisions, append-only exact-current QA и существующий publication QA
+guard. Только поддержанные platform/school scopes; class scope fail-closed.
+Полный Content111 tests /605 assertions; material QA29 +migration4 входят в эти
+111, не суммировать. Fresh DB44/0, privileges868/868; static29/isolation/CDA,
+contracts/workspace/catalog/ledger GREEN. 19 deferred и Library no-tests OPEN.
+
+Координатор проверил 5030 inputs,2089 artifacts,9 required sources,7 vendor
+packages. Canonical492 inputs совпали в обоих checkout. После full менялись
+только formatting registry и ledger с реальными результатами уже запущенных
+тестов: JSON/dispositions/selection сохранены, byte bridge проверен независимо.
+Receipt: `orch/results/F15--module-material-qa-basis.json`. История сохранена.
+
+F15/C4.3 OPEN: module prescreen, final manifest/selected QA binding, publication
+без foreign IO под SQL locks, current entitlement/uncertain capture, module
+withdrawal/readers и deferred reviewer/publisher principal. Lifecycle/redaction,
+class-to-school binding и реальные provider facts не приняты этим prerequisite.
+Production admissions не менялись. R03 ещё0reviews/0corrections.
+
+Следующий готовый child — F07/content-kb-producer-delivery: actual Moderation
+owner action/outbox → SQL publication/relay → Content owner effect/reader;
+named transport publication fixture не заменяет producer. Исторический
+cutover сначала проверяется на применимость по F07/E1; предложение прежнего
+worker не вводит нового HWM/backfill критерия или owner decision. Canonical
+F07 receipt ссылается на coordinator clarification. Q01–Q12 сохранены.
+Продолжать автоматически, D до настоящей C acceptance не начинать.
+
+---
+
 # F07: KB withdrawal/read завершён; родитель остаётся OPEN
 
 Bounded native `cnd-20261017T042014Z-bd30b2` завершён; product commit

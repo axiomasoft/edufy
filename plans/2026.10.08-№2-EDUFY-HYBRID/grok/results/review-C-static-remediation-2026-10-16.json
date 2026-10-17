@@ -125,9 +125,10 @@
     },
     "F15": {
       "status": "implemented_partial_verified",
-      "evidence_or_remaining": "Bounded KB binding and productionclosure verified; exact12admissionsfalse, default/component2/70, fullContent56/276. ModuleQA/currententitlement/uncertaincapture/actualproviders/withdrawal and wholeC4.3OPEN. Prior WIP rejection preserved, resolved by6c7cb2fa.",
+      "evidence_or_remaining": "KB binding/productionclosure and supported module material/exact-current QA verified. FullContent111/605, freshDB44/matrix868; unchanged closed catalogs. Class scope, module prescreen/publication/withdrawal/currententitlement/uncertaincapture and original acceptance OPEN.",
       "kb_binding_report": "orch/results/F15--kb-immutable-prescreen-binding.json",
-      "kb_closure_report": "orch/results/F15--kb-production-exposure-closure.json"
+      "kb_closure_report": "orch/results/F15--kb-production-exposure-closure.json",
+      "module_qa_report": "orch/results/F15--module-material-qa-basis.json"
     },
     "F16": {
       "status": "blocked_missing_protocol",
@@ -535,7 +536,7 @@
     }
   ],
   "scope_instruction": "Owner 2026-10-16: stay within the review; record any independent additional findings for a new session.",
-  "next_unit": "Continue independent F07/F15/F18 scopes; grouped R03 then remaining queue. Original acceptance and Q01–Q12 remain OPEN.",
+  "next_unit": "F07 real existing KB producer/outbox/relay/consumer delivery/recovery; then remaining independent module/F18 scopes and grouped R03.",
   "followups": {
     "F04": {
       "base": "141b30c9f05a1a07a7b1e9d3f2215146f1d7eece",

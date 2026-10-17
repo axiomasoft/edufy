@@ -535,7 +535,7 @@
           "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F07--content-kb-revision-withdrawal.json"
         }
       ],
-      "phase": "remaining_kb_delivery_cutover_and_module_owner_prerequisites",
+      "phase": "kb_actual_producer_delivery_ready",
       "execution_directory": "/tmp/edufy-orch-execution",
       "blocker_kind": "resolved_for_KB_only",
       "reason": "Bounded KB effect/read complete. Real producer delivery/cutover and other owner/module bindings remain OPEN; continue independently ready scoped work.",
@@ -546,15 +546,16 @@
           "Define and execute an authorized historical recipient cutover/backfill with exact generation/high-water/catch-up facts; registration alone must not alter historical empty-recipient publications.",
           "Prove consumer outage, exhausted/DLQ recovery, duplicate/reorder and receipt completion against that exact fixed recipient set, without treating unresolved legacy/module custody as KB withdrawal."
         ],
-        "status": "OPEN"
+        "status": "OPEN",
+        "source": "Native proposed followup; original F07/E1 determine historical applicability; no new HWM/backfill requirement adopted."
       }
     },
     "F15": {
-      "status": "in_progress",
+      "status": "pending",
       "run_id": "cnd-20261017T044546Z-8553f7",
-      "head_sha": "6c7cb2fa9a08a6347106097bc390d833aaa130da",
-      "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F15--kb-production-exposure-closure.json",
-      "phase": "module_material_qa_basis",
+      "head_sha": "3ddbc34c985148e9dd159ba2f40da90d3f744e61",
+      "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F15--module-material-qa-basis.json",
+      "phase": "remaining_module_prescreen_publication_withdrawal",
       "execution_directory": "/tmp/edufy-orch-execution",
       "children": [
         {
@@ -577,9 +578,12 @@
         },
         {
           "id": "F15/module-material-qa-basis",
-          "status": "in_progress",
+          "status": "done",
           "run_id": "cnd-20261017T044546Z-8553f7",
-          "focus": "Owner-local immutable module material and exact-current QA prerequisite; module prescreen/publication/withdrawal and original criteria OPEN."
+          "focus": "Owner-local immutable module material and exact-current QA prerequisite; module prescreen/publication/withdrawal and original criteria OPEN.",
+          "head_sha": "3ddbc34c985148e9dd159ba2f40da90d3f744e61",
+          "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F15--module-material-qa-basis.json",
+          "limits": "Supported platform/school QA prerequisite only; class scope, actual publication and parent acceptance OPEN."
         }
       ],
       "attempts": [
@@ -620,7 +624,15 @@
           "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F15--kb-production-exposure-closure.json"
         }
       ],
-      "remaining": "Module basis/QA and remaining original acceptance are OPEN; ready internal module slice follows current ready KB withdrawal."
+      "remaining": [
+        "Next module prescreen scope: durable exact module revision/hash/school snapshot, existing request/current external policy/verdict custody, timeout/incomplete/reject/stale/revoke denial and late-response fencing; no fabricated protocol or authority.",
+        "Next module publication scope: prepare final manifest/provenance outside SQL/FSM locks, carry the selected exact-current QA and immutable material basis into final publication (the existing collector still selects an arbitrary QA row), revalidate after preparation, atomic publication/audit/outbox and rollback/retry. Filling the final manifest changes material and must not silently reuse this prepublication basis.",
+        "Next module withdrawal scope: matched accepted revision/policy custody, tombstone and actual publication/read/Library/cache enforcement, late/reordered/duplicate publish-withdraw facts, durable replay/rebuild and authorized recipient cutover/recovery.",
+        "Deferred interactive publisher and reviewer principal/object permissions remain OPEN; canonical attribution or service authentication is not user authorization.",
+        "Original C4.3.1-5/F15 remain OPEN: real moderation and AI/provider/Files/Commerce owner-client integration, current paid entitlement and expiry, uncertain capture denial, versioned Showcase publish/withdraw facts and N/N+1 contracts.",
+        "Library catalog/embedding product remains missing/skeleton; no-tests is not PASS. F07 KB actual producer/delivery cutover/recovery and parent scope remain OPEN."
+      ],
+      "class_scope_remaining": "Fail-closed; existing class-to-school preparation/current binding remains an internal module followup, no new delegation protocol chosen."
     },
     "F18": {
       "status": "pending",

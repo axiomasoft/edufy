@@ -197,10 +197,12 @@
       "Define and execute an authorized historical recipient cutover/backfill with exact generation/high-water/catch-up facts; registration alone must not alter historical empty-recipient publications.",
       "Prove consumer outage, exhausted/DLQ recovery, duplicate/reorder and receipt completion against that exact fixed recipient set, without treating unresolved legacy/module custody as KB withdrawal."
     ],
-    "status": "OPEN"
+    "status": "OPEN",
+    "source": "Native proposed followup; original F07/E1 determine historical applicability; no new HWM/backfill requirement adopted."
   },
   "other_parent_criteria": "Module/clip reader, Marketplace, Community/SocKit/Chatom, Showcase, actual provider/authority and original C acceptance OPEN.",
   "formal_review": "NOT RUN; R03 grouped0/0",
   "group_gate": "NOT RUN; not a group checkpoint",
-  "history": "Native state/streams/artifacts/reports and ignored evidence synchronized to primary checkout without deletion."
+  "history": "Native state/streams/artifacts/reports and ignored evidence synchronized to primary checkout without deletion.",
+  "coordinator_followup_clarification": "storage/hybrid/f07-kb-coordinator/followup-scope-clarification.json"
 }
