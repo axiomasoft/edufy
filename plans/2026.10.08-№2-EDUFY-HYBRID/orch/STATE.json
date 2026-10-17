@@ -513,8 +513,8 @@
       "phase": "available_code_review_complete_original_acceptance_open"
     },
     "F07": {
-      "status": "pending",
-      "run_id": "cnd-20261017T042014Z-bd30b2",
+      "status": "in_progress",
+      "run_id": "cnd-20261017T050654Z-4e0b37",
       "head_sha": "e31da9c99c0d2ef984e909f715fab9e0afff24bc",
       "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F07--content-kb-revision-withdrawal.json",
       "children": [
@@ -533,9 +533,15 @@
           "focus": "Known immutable KB basis revision withdrawal +actual reader/cache/tombstone authority; preserve productionclosure; actual delivery/cutover evidence distinct, remaining owners/full parent OPEN.",
           "head_sha": "e31da9c99c0d2ef984e909f715fab9e0afff24bc",
           "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F07--content-kb-revision-withdrawal.json"
+        },
+        {
+          "id": "F07/content-kb-producer-delivery",
+          "status": "in_progress",
+          "run_id": "cnd-20261017T050654Z-4e0b37",
+          "focus": "Actual existing Moderation owner/outbox/SQL relay→Content effect/reader and recovery; historical scope applicability explicit, other owners/full parent OPEN."
         }
       ],
-      "phase": "kb_actual_producer_delivery_ready",
+      "phase": "kb_actual_producer_delivery",
       "execution_directory": "/tmp/edufy-orch-execution",
       "blocker_kind": "resolved_for_KB_only",
       "reason": "Bounded KB effect/read complete. Real producer delivery/cutover and other owner/module bindings remain OPEN; continue independently ready scoped work.",

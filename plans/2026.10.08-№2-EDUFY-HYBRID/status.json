@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-10-17T05:06:15.307654+00:00",
+  "updated_at": "2026-10-17T05:07:06.918283+00:00",
   "status": "wave_C_authorized",
   "phase": "C",
   "step": "C4.2",
@@ -665,7 +665,7 @@
     ],
     "execution_started": true,
     "execution_worktree": "/tmp/edufy-orch-execution",
-    "current_run": null,
+    "current_run": "cnd-20261017T050654Z-4e0b37",
     "last_result": "orch/results/F15--module-material-qa-basis.json",
     "last_push": {
       "remote": "mirror",
@@ -680,5 +680,10 @@
       "actual_fresh_clone_acceptance": false
     }
   },
-  "current_run": null
+  "current_run": {
+    "item": "F07",
+    "child": "content-kb-producer-delivery",
+    "run_id": "cnd-20261017T050654Z-4e0b37",
+    "execution_directory": "/tmp/edufy-orch-execution"
+  }
 }
