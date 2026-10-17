@@ -243,7 +243,7 @@
   },
   "items": {
     "F08c2": {
-      "status": "pending",
+      "status": "in_progress",
       "run_id": "cnd-20261017T180804Z-813554",
       "head_sha": "692787859bfbcb83cd374101b0f3bed9eb41fae2",
       "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F08c2.json",
@@ -258,7 +258,7 @@
       ],
       "execution_directory": "/tmp/edufy-orch-execution",
       "resume_count": 2,
-      "reason": "Native question answered authoritatively; resume same implementation, no metadataFF necessary",
+      "reason": "Native conductor injected authoritative canonical runner clarification; implementation resume3 active",
       "resumption_condition": "Native suitability check, then bounded approved implementation",
       "owner_disposition": {
         "quote": "выбери самый правильныый вариант",
@@ -316,7 +316,7 @@
         {
           "id": "F08c2/interactive-admission",
           "parent": "F08c2",
-          "status": "blocked",
+          "status": "in_progress",
           "kind": "bounded_approved_implementation",
           "proposal_source": "storage/hybrid/f08c2-admission-suitability/first-implementation-handoff.json",
           "native_handoff": {
@@ -544,8 +544,8 @@
           "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F08c2--interactive-admission.resume1-blocked.json",
           "V2": "FAIL",
           "reason": "Required edufy-pint_tools absent; UID/GID unset, actual runtime preflight cannot pass. No implementation started.",
-          "resume_count": 2,
-          "resume_launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F08c2-interactive-admission-resume2-launch.json",
+          "resume_count": 3,
+          "resume_launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F08c2-interactive-admission-resume3-launch.json",
           "runtime_recovery_report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F08c2--tools-runtime-recovery.json",
           "attempt_history": [
             {
@@ -570,7 +570,10 @@
             }
           ],
           "runner_clarification": "storage/hybrid/f08c2-interactive-admission/coordinator-runtime-recovery.json",
-          "preparation_note": "Plan-only bridge assertion rejected quoted Unicode path output before any source/HEAD change; shell continued into same-run resume. Clarification supplied through coordinator-owned ignored runtime receipt. No input/config mutation."
+          "preparation_note": "Plan-only bridge assertion rejected quoted Unicode path output before any source/HEAD change; shell continued into same-run resume. Clarification supplied through coordinator-owned ignored runtime receipt. No input/config mutation.",
+          "native_answer_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F08c2-runtime-runner-answer.json",
+          "native_question": "Q1-runtime-runner",
+          "native_question_state": "answered_and_injected_by_conductor"
         },
         {
           "id": "F08c2/tools-runtime-recovery",
@@ -3688,7 +3691,25 @@
     "A02"
   ],
   "execution_worktree": "/tmp/edufy-orch-execution",
-  "current_run": null,
+  "current_run": {
+    "item": "F08c2",
+    "part": "interactive-admission",
+    "run_id": "cnd-20261017T180804Z-813554",
+    "base_sha": "539ac1e3a27cdbe5fec47e2d5a5d02d990a676e9",
+    "input_id": "adhoc@c64a02903554",
+    "route": "codex/gpt-6.1-sol/xhigh",
+    "execution_directory": "/tmp/edufy-orch-execution",
+    "config": "/tmp/edufy-orch-execution/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F08c2--interactive-admission-runtime.toml",
+    "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F08c2-interactive-admission-launch.json",
+    "kind": "bounded_approved_implementation",
+    "parent_original_acceptance": "OPEN",
+    "status": "in_progress",
+    "resume_count": 3,
+    "resume_launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F08c2-interactive-admission-resume3-launch.json",
+    "native_answer_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F08c2-runtime-runner-answer.json",
+    "native_question": "Q1-runtime-runner",
+    "native_question_state": "answered_and_injected_by_conductor"
+  },
   "coordinator_role": {
     "owner_instruction_date": "2026-10-17",
     "mode": "observe_control_native_orch_only",
