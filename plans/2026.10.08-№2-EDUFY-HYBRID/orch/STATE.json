@@ -81,7 +81,7 @@
     },
     "G03": {
       "base_sha": "176c29e6adaf8e4f4718ae2d0dcbf1dbd4d6e546",
-      "head_sha": null,
+      "head_sha": "a329ae17d57424849d577c205874f13435095150",
       "gate_run": null,
       "push_sha": null,
       "review_rounds": 0,
@@ -93,10 +93,11 @@
           "trigger": "Shared packages/outbox/src/Relay.php changed by cnd-20261017T050654Z-4e0b37",
           "command": "bash tools/bin/gate 176c29e6adaf8e4f4718ae2d0dcbf1dbd4d6e546 --suites",
           "scope": "Ordinary full group diff, all15 affected owner suites; not per-child gate.",
-          "current_coverage": "Content117/1963, Moderation95/640 only; no other owner/current group certification"
+          "current_coverage": "Full Content164/7456 and Moderation95/640; Journal9/37 baseline component; other required ALL15 checkpoint coverage still pending."
         }
       ],
-      "review_scope": "Available implemented G03 code only; F07/F15/F18 original parents and fullC acceptance remainOPEN. See actual bounded receipts and F18/R03 leads."
+      "review_scope": "Available implemented G03 code only; F07/F15/F18 original parents and fullC acceptance remainOPEN. See actual bounded receipts and F18/R03 leads.",
+      "current_review_run": "cnd-20261017T065853Z-3c9b91"
     },
     "G04": {
       "base_sha": null,
@@ -705,10 +706,13 @@
       }
     },
     "R03": {
-      "status": "pending",
-      "run_id": null,
+      "status": "in_progress",
+      "run_id": "cnd-20261017T065853Z-3c9b91",
       "head_sha": null,
-      "report": null
+      "report": null,
+      "phase": "read_only_preparation_then_independent_review",
+      "execution_directory": "/tmp/edufy-orch-execution",
+      "candidate_sha": "a329ae17d57424849d577c205874f13435095150"
     },
     "C4.2-remaining": {
       "status": "pending",
@@ -1153,7 +1157,7 @@
     "A02"
   ],
   "execution_worktree": "/tmp/edufy-orch-execution",
-  "current_run": null,
+  "current_run": "cnd-20261017T065853Z-3c9b91",
   "coordinator_role": {
     "owner_instruction_date": "2026-10-17",
     "mode": "observe_control_native_orch_only",
@@ -1166,7 +1170,7 @@
       "save scoped commits, receipts, statuses and run history",
       "record owner questions and continue independent ready work"
     ],
-    "resource_policy": "No parallel coordinator implementation or speculative detailed design; prepare only the next concrete worker scope.",
+    "resource_policy": "No parallel coordinator implementation or speculative detailed design; prepare only the next concrete worker scope. Transfer only manifest-required supplementary receipts; do not bulk-copy all storage/hybrid history. Identical immutable completed gate files may be hard-linked after content verification, preserving both paths/history.",
     "scope_control": "Each implementation must cite an original criterion. No separate queued G04/G05 product work inside F18 trace. Service boundaries may be regrouped later on evidence; current15-service plan unchanged. One shared PostgreSQL with owner schemas/LOGIN roles, not15databases. Earlier2–4day estimate was uncalculated and withdrawn."
   },
   "supplementary_runs": [

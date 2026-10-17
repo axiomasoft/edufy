@@ -632,7 +632,7 @@
       "F05",
       "F02"
     ],
-    "last_unit": "F18 bounded assertion trace b7867da5:Journal9/37baseline,static33/0; durablebundle48members. ParentF18/C OPEN; nextR03 availablecode.",
+    "last_unit": "R03 available-code grouped review active cnd-20261017T065853Z-3c9b91 on a329ae17; preparation is not independent verdict; original acceptance OPEN.",
     "additional_followup": "grok/review-C-static-additional-2026-10-16.md",
     "group_review": {
       "R01": "GREEN available implemented scope only",
@@ -665,7 +665,7 @@
     ],
     "execution_started": true,
     "execution_worktree": "/tmp/edufy-orch-execution",
-    "current_run": null,
+    "current_run": "cnd-20261017T065853Z-3c9b91",
     "last_result": "orch/results/F18--assertion-disposition-trace.json",
     "last_push": {
       "remote": "mirror",
@@ -680,5 +680,5 @@
       "actual_fresh_clone_acceptance": false
     }
   },
-  "current_run": null
+  "current_run": "cnd-20261017T065853Z-3c9b91"
 }
