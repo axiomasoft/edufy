@@ -1,0 +1,1598 @@
+{
+  "schema_version": 1,
+  "scope": "C4.2-remaining/native-root-crisis-predicates; bounded original root migration/trace; parent C4.2/C/D remains OPEN",
+  "base_head": "78aa2538369d52a3c977595f337a83ca276207e2",
+  "counts": {
+    "original_files": 3,
+    "test_declarations": 6,
+    "expanded_cases": 8,
+    "assertion_statements": 10,
+    "predicate_expressions": 12,
+    "expanded_predicate_expressions": 18,
+    "helper_functions": 7,
+    "complete_owner_local_equivalent_declarations": 2,
+    "declarations_with_original_origin_OPEN": 4,
+    "original_files_promoted": 0,
+    "pending_before": 11,
+    "pending_after": 11,
+    "fresh_successor_declarations": 26,
+    "fresh_successor_cases": 46,
+    "fresh_assertions": 413
+  },
+  "original_files": [
+    {
+      "path": "tests/Feature/Crisis/CrisisForkTest.php",
+      "sha256": "444ee250e4e729fd71e394adbac08544b472be53ddaa3beb767894eac3bed46d",
+      "bytes": 2145,
+      "frozen": "storage/hybrid/c42-native-root-crisis-predicates/sources/tests/Feature/Crisis/CrisisForkTest.php"
+    },
+    {
+      "path": "tests/Feature/Crisis/CrisisIndependenceTest.php",
+      "sha256": "fce6224ac9142ebe64dab9c1c8574b970903d6a6d27fd99e1ce63215d0dc46a7",
+      "bytes": 4645,
+      "frozen": "storage/hybrid/c42-native-root-crisis-predicates/sources/tests/Feature/Crisis/CrisisIndependenceTest.php"
+    },
+    {
+      "path": "tests/Feature/Crisis/support.php",
+      "sha256": "aac6fe6561ff5136d2961450510881b3dc0ec4d1f765d52c7448e6867ea8fbc5",
+      "bytes": 8219,
+      "frozen": "storage/hybrid/c42-native-root-crisis-predicates/sources/tests/Feature/Crisis/support.php"
+    }
+  ],
+  "original_declarations": [
+    {
+      "id": "O1",
+      "file": "tests/Feature/Crisis/CrisisForkTest.php",
+      "title": "creates one crisis event and one crisis notification when prescreen allows risky content",
+      "line": 23,
+      "source": "it('creates one crisis event and one crisis notification when prescreen allows risky content', function (): void {\n    $fixture = crisisP10Fixture();\n    crisisP10BindPrescreenRunner(verdict: 'allow');\n\n    app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), function () use ($fixture): void {\n        $result = app(PrescreenGate::class)->screen(request: crisisP10PrescreenRequest(fixture: $fixture));\n        expect($result['state'])->toBe('published');\n    });\n\n    crisisP10DeliverPending(schoolId: $fixture['school']->id);\n\n    app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), function (): void {\n        expect(AiCrisisEvent::query()->count())->toBe(1)\n            ->and(Notification::query()->where('category', NotificationCategory::Crisis)->count())->toBeGreaterThanOrEqual(1);\n    });\n});",
+      "sha256": "a71b40b92219a9da02334acf74e9c3e72ac9acb80434533f6c26cf598c73e714",
+      "dataset": [],
+      "assertion_statements": [
+        {
+          "expression": "expect($result['state'])->toBe('published');",
+          "line": 29,
+          "sha256": "c9ccdeb49ffc72b62df47d4fefda4fc857ab24b8cdf8d72d7f284cc65fbdee0b"
+        },
+        {
+          "expression": "expect(AiCrisisEvent::query()->count())->toBe(1)\n            ->and(Notification::query()->where('category', NotificationCategory::Crisis)->count())->toBeGreaterThanOrEqual(1);",
+          "line": 35,
+          "sha256": "95e81fa82d20c657ce7c3e36a63a48725e7405b2a71374182a12cc0128a57167"
+        }
+      ],
+      "predicates": [
+        {
+          "id": "O1-A1",
+          "expression": "expect($result['state'])->toBe('published');",
+          "line": 29,
+          "sha256": "c9ccdeb49ffc72b62df47d4fefda4fc857ab24b8cdf8d72d7f284cc65fbdee0b",
+          "successors": [
+            "M1"
+          ],
+          "disposition": "partial_independent_successor_original_origin_OPEN",
+          "remaining_criteria": [
+            "P1",
+            "P2"
+          ],
+          "semantic_limit": "Named local mechanics and independent real-owner delivery do not establish the original cross-owner origin/authority."
+        },
+        {
+          "id": "O1-A2",
+          "expression": "expect(AiCrisisEvent::query()->count())->toBe(1)",
+          "line": 35,
+          "sha256": "26848656631ca8a98f97072da39f40a479cf076d8434365974271a2b5e7619ea",
+          "successors": [
+            "M1",
+            "A1"
+          ],
+          "disposition": "partial_independent_successor_original_origin_OPEN",
+          "remaining_criteria": [
+            "P1",
+            "P2",
+            "P3"
+          ],
+          "semantic_limit": "Named local mechanics and independent real-owner delivery do not establish the original cross-owner origin/authority."
+        },
+        {
+          "id": "O1-A3",
+          "expression": "->and(Notification::query()->where('category', NotificationCategory::Crisis)->count())->toBeGreaterThanOrEqual(1);",
+          "line": 36,
+          "sha256": "f05278cf26f61cc049870e6b4628a2e116905c497d0c8a95f67d6c514f9d7b23",
+          "successors": [
+            "C1",
+            "N1"
+          ],
+          "disposition": "partial_independent_successor_original_origin_OPEN",
+          "remaining_criteria": [
+            "P1",
+            "P2",
+            "P3"
+          ],
+          "semantic_limit": "Named local mechanics and independent real-owner delivery do not establish the original cross-owner origin/authority."
+        }
+      ],
+      "expanded_cases": 1,
+      "disposition": "partial_independent_successor_original_origin_OPEN"
+    },
+    {
+      "id": "O2",
+      "file": "tests/Feature/Crisis/CrisisForkTest.php",
+      "title": "persists factual prescreen source types in ai_crisis_events",
+      "line": 40,
+      "source": "it('persists factual prescreen source types in ai_crisis_events', function (): void {\n    $fixture = crisisP10Fixture();\n    crisisP10BindPrescreenRunner(verdict: 'allow');\n\n    app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), function () use ($fixture): void {\n        app(PrescreenGate::class)->screen(request: crisisP10PrescreenRequest(fixture: $fixture, overrides: [\n            'surface' => 'class_community',\n            'subject_type' => 'soc_posts',\n            'content_ref' => 'post-ref-42',\n        ]));\n    });\n\n    $count = DB::table('ai_crisis_events')\n        ->whereIn('source_type', CrisisSourceType::factualPrescreenValues())\n        ->count();\n\n    expect($count)->toBeGreaterThan(0);\n});",
+      "sha256": "0503ea6e0c348a142adc9a73b4f531fd0cf7e6ad44adbd6242ed5bf2a3347eac",
+      "dataset": [],
+      "assertion_statements": [
+        {
+          "expression": "expect($count)->toBeGreaterThan(0);",
+          "line": 56,
+          "sha256": "8ce22484926bc290e52fdc5521182945d2186b2e316b2b11c22fd3800fc5f5ed"
+        }
+      ],
+      "predicates": [
+        {
+          "id": "O2-A1",
+          "expression": "expect($count)->toBeGreaterThan(0);",
+          "line": 56,
+          "sha256": "8ce22484926bc290e52fdc5521182945d2186b2e316b2b11c22fd3800fc5f5ed",
+          "successors": [
+            "M2",
+            "A1"
+          ],
+          "disposition": "partial_independent_successor_original_origin_OPEN",
+          "remaining_criteria": [
+            "P1",
+            "P2",
+            "P3"
+          ],
+          "semantic_limit": "All three factual enum values persist under ai_runtime; local post-ref-42 source maps to sockit_post in Moderation. This is independent of the unavailable original prescreen handoff."
+        }
+      ],
+      "expanded_cases": 1,
+      "disposition": "partial_independent_successor_original_origin_OPEN"
+    },
+    {
+      "id": "O3",
+      "file": "tests/Feature/Crisis/CrisisIndependenceTest.php",
+      "title": "creates crisis events for allow hold and reject verdicts independently",
+      "line": 32,
+      "source": "it('creates crisis events for allow hold and reject verdicts independently', function (string $verdict, string $expectedState): void {\n    $fixture = crisisP10Fixture();\n    crisisP10BindPrescreenRunner(verdict: $verdict);\n\n    app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), function () use ($fixture, $expectedState): void {\n        $result = app(PrescreenGate::class)->screen(request: crisisP10PrescreenRequest(fixture: $fixture));\n        expect($result['state'])->toBe($expectedState);\n    });\n\n    crisisP10DeliverPending(schoolId: $fixture['school']->id);\n\n    app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), function (): void {\n        expect(AiCrisisEvent::query()->count())->toBe(1)\n            ->and(Notification::query()->where('category', NotificationCategory::Crisis)->count())->toBeGreaterThanOrEqual(1);\n    });\n})->with([\n    'allow' => ['allow', 'published'],\n    'hold' => ['hold', 'held'],\n    'reject' => ['reject', 'rejected'],\n]);",
+      "sha256": "54d0c4e5f3e21ffe5a272d1edf795281f27a4feef0684e782a9114b2a952824a",
+      "dataset": [
+        {
+          "name": "allow",
+          "args": [
+            "allow",
+            "published"
+          ]
+        },
+        {
+          "name": "hold",
+          "args": [
+            "hold",
+            "held"
+          ]
+        },
+        {
+          "name": "reject",
+          "args": [
+            "reject",
+            "rejected"
+          ]
+        }
+      ],
+      "assertion_statements": [
+        {
+          "expression": "expect($result['state'])->toBe($expectedState);",
+          "line": 38,
+          "sha256": "e5c45d9ae151211dfba17b5e8cdbc54184b02f6d2fbec53d5969160eaf49d427"
+        },
+        {
+          "expression": "expect(AiCrisisEvent::query()->count())->toBe(1)\n            ->and(Notification::query()->where('category', NotificationCategory::Crisis)->count())->toBeGreaterThanOrEqual(1);",
+          "line": 44,
+          "sha256": "95e81fa82d20c657ce7c3e36a63a48725e7405b2a71374182a12cc0128a57167"
+        }
+      ],
+      "predicates": [
+        {
+          "id": "O3-A1",
+          "expression": "expect($result['state'])->toBe($expectedState);",
+          "line": 38,
+          "sha256": "e5c45d9ae151211dfba17b5e8cdbc54184b02f6d2fbec53d5969160eaf49d427",
+          "successors": [
+            "M1"
+          ],
+          "disposition": "partial_independent_successor_original_origin_OPEN",
+          "remaining_criteria": [
+            "P1",
+            "P2"
+          ],
+          "semantic_limit": "Named local mechanics and independent real-owner delivery do not establish the original cross-owner origin/authority."
+        },
+        {
+          "id": "O3-A2",
+          "expression": "expect(AiCrisisEvent::query()->count())->toBe(1)",
+          "line": 44,
+          "sha256": "26848656631ca8a98f97072da39f40a479cf076d8434365974271a2b5e7619ea",
+          "successors": [
+            "M1",
+            "A1"
+          ],
+          "disposition": "partial_independent_successor_original_origin_OPEN",
+          "remaining_criteria": [
+            "P1",
+            "P2",
+            "P3"
+          ],
+          "semantic_limit": "Named local mechanics and independent real-owner delivery do not establish the original cross-owner origin/authority."
+        },
+        {
+          "id": "O3-A3",
+          "expression": "->and(Notification::query()->where('category', NotificationCategory::Crisis)->count())->toBeGreaterThanOrEqual(1);",
+          "line": 45,
+          "sha256": "f05278cf26f61cc049870e6b4628a2e116905c497d0c8a95f67d6c514f9d7b23",
+          "successors": [
+            "C1",
+            "N1"
+          ],
+          "disposition": "partial_independent_successor_original_origin_OPEN",
+          "remaining_criteria": [
+            "P1",
+            "P2",
+            "P3"
+          ],
+          "semantic_limit": "Named local mechanics and independent real-owner delivery do not establish the original cross-owner origin/authority."
+        }
+      ],
+      "expanded_cases": 3,
+      "disposition": "partial_independent_successor_original_origin_OPEN"
+    },
+    {
+      "id": "O4",
+      "file": "tests/Feature/Crisis/CrisisIndependenceTest.php",
+      "title": "keeps delivery when crisis fork fails and emits an alert event",
+      "line": 53,
+      "source": "it('keeps delivery when crisis fork fails and emits an alert event', function (): void {\n    $fixture = crisisP10Fixture();\n    $published = [];\n    app()->instance(EventBus::class, new class($published) implements EventBus\n    {\n        public function __construct(private array &$published) {}\n\n        public function publish(DomainEvent $event): void\n        {\n            $this->published[] = $event;\n        }\n    });\n    app()->instance(CrisisReporter::class, new class implements CrisisReporter\n    {\n        public function report(CrisisReportData $data): string\n        {\n            throw new LogicException('fork unavailable');\n        }\n    });\n    crisisP10BindPrescreenRunner(verdict: 'allow');\n    Log::spy();\n\n    app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), function () use ($fixture): void {\n        $result = app(PrescreenGate::class)->screen(request: crisisP10PrescreenRequest(fixture: $fixture));\n        expect($result['state'])->toBe('published');\n    });\n\n    $forkFailures = array_values(array_filter($published, fn (DomainEvent $event): bool => $event instanceof ModerationCrisisForkFailed));\n    expect($forkFailures)->toHaveCount(1);\n    Log::shouldHaveReceived('warning')->once();\n});",
+      "sha256": "5f3c64de2e7476de6db8fdbe3bbbc3efe8db406ecd23e7eb3f173ab9872c3cc3",
+      "dataset": [],
+      "assertion_statements": [
+        {
+          "expression": "expect($result['state'])->toBe('published');",
+          "line": 77,
+          "sha256": "c9ccdeb49ffc72b62df47d4fefda4fc857ab24b8cdf8d72d7f284cc65fbdee0b"
+        },
+        {
+          "expression": "expect($forkFailures)->toHaveCount(1);",
+          "line": 81,
+          "sha256": "2243f80d6cfef61941ba28a560aecc561b2c5ca61b8b3b4b469ceb1b72c52376"
+        },
+        {
+          "expression": "Log::shouldHaveReceived('warning')->once();",
+          "line": 82,
+          "sha256": "aee52588093d271a051b76735846fb46ad347ab1ffb441efe3dd4c50715567be"
+        }
+      ],
+      "predicates": [
+        {
+          "id": "O4-A1",
+          "expression": "expect($result['state'])->toBe('published');",
+          "line": 77,
+          "sha256": "c9ccdeb49ffc72b62df47d4fefda4fc857ab24b8cdf8d72d7f284cc65fbdee0b",
+          "successors": [
+            "M3"
+          ],
+          "disposition": "complete_owner_local_equivalent",
+          "remaining_criteria": [],
+          "semantic_limit": "Named local mechanics and independent real-owner delivery do not establish the original cross-owner origin/authority."
+        },
+        {
+          "id": "O4-A2",
+          "expression": "expect($forkFailures)->toHaveCount(1);",
+          "line": 81,
+          "sha256": "2243f80d6cfef61941ba28a560aecc561b2c5ca61b8b3b4b469ceb1b72c52376",
+          "successors": [
+            "M3",
+            "B2"
+          ],
+          "disposition": "complete_owner_local_equivalent",
+          "remaining_criteria": [],
+          "semantic_limit": "Actual EventBus publishes the same ModerationCrisisForkFailed into the owning durable outbox; sole() asserts one saved alert. No remote inbox delivery is claimed by this original failure test."
+        },
+        {
+          "id": "O4-A3",
+          "expression": "Log::shouldHaveReceived('warning')->once();",
+          "line": 82,
+          "sha256": "aee52588093d271a051b76735846fb46ad347ab1ffb441efe3dd4c50715567be",
+          "successors": [
+            "M3"
+          ],
+          "disposition": "complete_owner_local_equivalent",
+          "remaining_criteria": [],
+          "semantic_limit": "Named local mechanics and independent real-owner delivery do not establish the original cross-owner origin/authority."
+        }
+      ],
+      "expanded_cases": 1,
+      "disposition": "complete_owner_local_equivalent"
+    },
+    {
+      "id": "O5",
+      "file": "tests/Feature/Crisis/CrisisIndependenceTest.php",
+      "title": "rejects crisis transition to awaiting_confirmation through the FSM",
+      "line": 85,
+      "source": "it('rejects crisis transition to awaiting_confirmation through the FSM', function (): void {\n    $fixture = crisisP10Fixture();\n    $task = app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), fn (): AiTask => aiCreateTask(\n        schoolId: $fixture['school']->id,\n        attributes: [\n            'agent_code' => AgentCode::Crisis->value,\n            'confirm_required' => false,\n            'status' => AiTaskStatus::Running->value,\n            'started_at' => now(),\n        ],\n    ));\n\n    app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), function () use ($task): void {\n        expect(fn () => app(StateMachinePort::class)->fire(\n            edge: 'task.await_confirmation',\n            subjectType: 'ai_task',\n            subjectId: $task->id,\n            payload: ['output' => ['risk' => 'high']],\n        ))->toThrow(LogicException::class, 'Guard отклонил переход.');\n    });\n});",
+      "sha256": "cce03d96a2e943b4f94956266172ea4712622e4f5b9b174d0704fa2ad7d5c524",
+      "dataset": [],
+      "assertion_statements": [
+        {
+          "expression": "expect(fn () => app(StateMachinePort::class)->fire(\n            edge: 'task.await_confirmation',\n            subjectType: 'ai_task',\n            subjectId: $task->id,\n            payload: ['output' => ['risk' => 'high']],\n        ))->toThrow(LogicException::class, 'Guard отклонил переход.');",
+          "line": 98,
+          "sha256": "7ded0041cbbb256bca2d85b3c834a47621ea9fe1bc92458f1424635b68292a90"
+        }
+      ],
+      "predicates": [
+        {
+          "id": "O5-A1",
+          "expression": "expect(fn () => app(StateMachinePort::class)->fire(\n            edge: 'task.await_confirmation',\n            subjectType: 'ai_task',\n            subjectId: $task->id,\n            payload: ['output' => ['risk' => 'high']],\n        ))->toThrow(LogicException::class, 'Guard отклонил переход.');",
+          "line": 98,
+          "sha256": "7ded0041cbbb256bca2d85b3c834a47621ea9fe1bc92458f1424635b68292a90",
+          "successors": [
+            "F1"
+          ],
+          "disposition": "complete_owner_local_equivalent",
+          "remaining_criteria": [],
+          "semantic_limit": "Exact edge, crisis running state, confirm_required=false, high-risk output and LogicException message preserved."
+        }
+      ],
+      "expanded_cases": 1,
+      "disposition": "complete_owner_local_equivalent"
+    },
+    {
+      "id": "O6",
+      "file": "tests/Feature/Crisis/CrisisIndependenceTest.php",
+      "title": "does not fork when prescreen output has no crisis risk label",
+      "line": 107,
+      "source": "it('does not fork when prescreen output has no crisis risk label', function (): void {\n    $fixture = crisisP10Fixture();\n    crisisP10BindPrescreenRunner(verdict: 'allow', withRisk: false);\n\n    app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), function () use ($fixture): void {\n        app(PrescreenGate::class)->screen(request: crisisP10PrescreenRequest(fixture: $fixture));\n        expect(AiCrisisEvent::query()->count())->toBe(0);\n    });\n});",
+      "sha256": "27004c7d5c347bc9b8d4e270cf6a73e4d28887131047848d35b7491ca2a5fbb5",
+      "dataset": [],
+      "assertion_statements": [
+        {
+          "expression": "expect(AiCrisisEvent::query()->count())->toBe(0);",
+          "line": 113,
+          "sha256": "6f353433486c1e9886ebeb64cdaf14bae2726efd4660c191c8c0f03b0ed9e1bc"
+        }
+      ],
+      "predicates": [
+        {
+          "id": "O6-A1",
+          "expression": "expect(AiCrisisEvent::query()->count())->toBe(0);",
+          "line": 113,
+          "sha256": "6f353433486c1e9886ebeb64cdaf14bae2726efd4660c191c8c0f03b0ed9e1bc",
+          "successors": [
+            "M4"
+          ],
+          "disposition": "partial_independent_successor_original_origin_OPEN",
+          "remaining_criteria": [
+            "P1",
+            "P2",
+            "P3"
+          ],
+          "semantic_limit": "No foreign AI count is asserted by Moderation: zero crisis runner/task/parser/reporter calls is the local successor; original foreign AiCrisisEvent count stays OPEN."
+        }
+      ],
+      "expanded_cases": 1,
+      "disposition": "partial_independent_successor_original_origin_OPEN"
+    }
+  ],
+  "helper_imports": [
+    "use AiCore\\Application\\Maintenance\\EnsureTaskPartitions;",
+    "use AiCore\\Contracts\\AgentRunHandle;",
+    "use AiCore\\Contracts\\AgentRunner;",
+    "use AiCore\\Contracts\\AgentRunRequest;",
+    "use AiCore\\Database\\Seeders\\AiAgentsSeeder;",
+    "use AiCore\\Domain\\Enums\\AgentCode;",
+    "use Billing\\Contracts\\EntitlementPort;",
+    "use Contingent\\Domain\\Models\\SchoolEnrollment;",
+    "use Contingent\\Domain\\Models\\SchoolStaff;",
+    "use Contingent\\Domain\\Models\\StudentEnrollment;",
+    "use Database\\Seeders\\DatabaseSeeder;",
+    "use Database\\Seeders\\SetDefinitionsSeeder;",
+    "use Edufy\\Kernel\\Audit\\AuditPort;",
+    "use Edufy\\Kernel\\Events\\EventEnvelopeData;",
+    "use Edufy\\Kernel\\Tenancy\\TenantContext;",
+    "use Edufy\\Kernel\\Tenancy\\TenantKey;",
+    "use Identity\\Contracts\\AccountReader;",
+    "use Identity\\Contracts\\SchoolMembershipReader;",
+    "use Identity\\Domain\\Models\\ParentLink;",
+    "use Identity\\Domain\\Models\\User;",
+    "use Illuminate\\Support\\Str;",
+    "use Journal\\Contracts\\ParentVisibility;",
+    "use Moderation\\Application\\Prescreen\\PrescreenVerdictExtractor;",
+    "use Notifications\\Application\\Notify;",
+    "use Notifications\\Application\\RecipientSettings;",
+    "use Notifications\\Application\\ResolvePreferences;",
+    "use Notifications\\Contracts\\ChannelDriver;",
+    "use Notifications\\Contracts\\NotificationBus;",
+    "use Notifications\\Contracts\\NotificationChannel;",
+    "use Notifications\\Contracts\\NotificationDeliveryData;",
+    "use Notifications\\Infrastructure\\Listeners\\RouteDomainEventListener;",
+    "use Notifications\\Infrastructure\\Policy\\ChannelAllowlist;",
+    "use Platform\\Database\\Seeders\\SetScopeLevelsSeeder;",
+    "use Platform\\Domain\\Models\\DomainEventOutbox;",
+    "use SchoolOrg\\Domain\\Models\\AcademicYear;",
+    "use SchoolOrg\\Domain\\Models\\School;",
+    "use SchoolOrg\\Domain\\Models\\SchoolClass;",
+    "use SchoolOrg\\Tests\\Support\\EnrollmentFixture;",
+    "use Tests\\Support\\ReadOnlySettings;",
+    "use Tests\\System\\Fixtures\\SchoolOrgScopeLevelsSeeder;"
+  ],
+  "original_helpers": [
+    {
+      "id": "H1",
+      "name": "crisisP10Seed",
+      "line": 46,
+      "source": "function crisisP10Seed(): void\n{\n    test()->seed([\n        SetScopeLevelsSeeder::class,\n        SetDefinitionsSeeder::class,\n        SchoolOrgScopeLevelsSeeder::class,\n        AiAgentsSeeder::class,\n        DatabaseSeeder::class,\n    ]);\n    app(EnsureTaskPartitions::class)->execute();\n    config(['aicore.llm.driver' => 'fake']);\n    crisisP10BindEntitlements();\n    crisisP10BindNotificationBus();\n}",
+      "sha256": "246f0651d9416a8c0811993c8076a22507c10e48c102964014159f8ce1bad187",
+      "successors": "AiPolicy/AiAgentsSeeder plus existing committed owner fixtures",
+      "limit": "Native isolated test resources replace root global seeders; no executable root app."
+    },
+    {
+      "id": "H2",
+      "name": "crisisP10BindEntitlements",
+      "line": 61,
+      "source": "function crisisP10BindEntitlements(): void\n{\n    app()->instance(EntitlementPort::class, new class implements EntitlementPort\n    {\n        public function isAgentEnabled(string $schoolId, string $agentCode): bool\n        {\n            return true;\n        }\n\n        public function creditGrant(string $schoolId): ?string\n        {\n            return null;\n        }\n    });\n}",
+      "sha256": "5a448f809b344a3bf6297b3f0d95bd15dae49b2fc46b3c590bc95ce7dddf069f",
+      "successors": "M1-M4 bindFacts; existing contour without optional paid task",
+      "limit": "Entitlement is an explicit component fact, not real Commerce acceptance."
+    },
+    {
+      "id": "H3",
+      "name": "crisisP10BindNotificationBus",
+      "line": 77,
+      "source": "function crisisP10BindNotificationBus(): void\n{\n    $tenant = app(TenantContext::class);\n    $settings = new class extends ReadOnlySettings\n    {\n        public function resolve(string $key, array $scopeIds = []): mixed\n        {\n            return match ($key) {\n                'ntf.channel_allowlist' => ['crisis' => ['inapp']],\n                'ntf.digest_mode' => 'daily_digest',\n                'ntf.crisis_recipient_roles' => ['legal_representative', 'homeroom_teacher', 'director'],\n                default => parent::resolve(key: $key, scopeIds: $scopeIds),\n            };\n        }\n    };\n    $drivers = [NotificationChannel::InApp->value => new class implements ChannelDriver\n    {\n        public function channel(): NotificationChannel\n        {\n            return NotificationChannel::InApp;\n        }\n\n        public function deliver(NotificationDeliveryData $delivery): string\n        {\n            return 'ack:'.$delivery->deliveryKey;\n        }\n    }];\n    app()->forgetInstance(RouteDomainEventListener::class);\n    app()->instance(NotificationBus::class, new Notify(\n        preferences: new ResolvePreferences,\n        allowlist: new ChannelAllowlist(settings: $settings),\n        tenant: $tenant,\n        audit: app(AuditPort::class),\n        visibility: app(ParentVisibility::class),\n        drivers: $drivers,\n        accounts: app(AccountReader::class),\n        recipientSettings: new RecipientSettings(settings: $settings, tenant: $tenant, memberships: app(SchoolMembershipReader::class)),\n    ));\n}",
+      "sha256": "59f558f418b71d5b016e589b562866d88bebbf93d93c110600858a7c1c36d61c",
+      "successors": "N1-N9 and C1-C3",
+      "limit": "Approved native inbox persistence plus E1 receipt replaces fake inapp ACK; does not prove human reading or external acceptance."
+    },
+    {
+      "id": "H4",
+      "name": "crisisP10Fixture",
+      "line": 117,
+      "source": "function crisisP10Fixture(): array\n{\n    $school = School::factory()->create();\n    $tenant = app(TenantContext::class);\n\n    return $tenant->runFor(new TenantKey('school', $school->id), function () use ($school): array {\n        $year = AcademicYear::factory()->create(['school_id' => $school->id]);\n        $student = User::factory()->create();\n        $parent = User::factory()->create();\n        $director = User::factory()->create();\n        $homeroom = User::factory()->create();\n        $staff = SchoolStaff::factory()->create(['school_id' => $school->id, 'user_id' => $homeroom->id, 'position' => 'teacher']);\n        SchoolStaff::factory()->create(['school_id' => $school->id, 'user_id' => $director->id, 'position' => 'director']);\n        $class = SchoolClass::factory()->create(['school_id' => $school->id, 'academic_year_id' => $year->id, 'homeroom_staff_id' => $staff->id]);\n\n        EnrollmentFixture::run(operation: function () use ($school, $class, $student): void {\n            SchoolEnrollment::factory()->create(['school_id' => $school->id, 'student_id' => $student->id, 'enrolled_at' => '2026-09-01']);\n            StudentEnrollment::factory()->create(['school_id' => $school->id, 'student_id' => $student->id, 'class_id' => $class->id, 'enrolled_at' => '2026-09-01']);\n        });\n        ParentLink::factory()->create(['parent_id' => $parent->id, 'student_id' => $student->id]);\n\n        return compact('school', 'student', 'parent', 'director', 'homeroom');\n    });\n}",
+      "sha256": "bbaa37bf5394827f582e68b0b499c63ee36c8d6bf93a0e7600bcb587b57315a5",
+      "successors": "C1-C3 contourOwners; owner fixtures via OwnerApplications",
+      "limit": "Actual Identity/School rows and canonical accounts commit under runtime LOGINs; no foreign model imports in AI."
+    },
+    {
+      "id": "H5",
+      "name": "crisisP10DeliverPending",
+      "line": 142,
+      "source": "function crisisP10DeliverPending(string $schoolId): void\n{\n    app(TenantContext::class)->runFor(new TenantKey('school', $schoolId), function () use ($schoolId): void {\n        $listener = app(RouteDomainEventListener::class);\n        foreach (DomainEventOutbox::query()->where('name', 'aicore.crisis.detected')->where('status', 'pending')->get() as $row) {\n            /** @var array<string, mixed> $payload */\n            $payload = $row->payload;\n            $listener->handle(new EventEnvelopeData(\n                eventId: (string) $row->id,\n                name: (string) $row->name,\n                schemaVersion: (int) $row->schema_version,\n                occurredAt: $row->occurred_at->toDateTimeImmutable(),\n                schoolId: $schoolId,\n                actor: ['type' => (string) $row->actor_type, 'id' => $row->actor_id],\n                payload: $payload,\n            ));\n        }\n    });\n}",
+      "sha256": "8a69609b7944a47485a8408cb64d0564d5ead46f573967657b0af8db55018296",
+      "successors": "C1-C3 actual Relay publish/consume and Notifications process",
+      "limit": "Direct legacy listener/envelope call is historical only; no invented scope, fake delivery or new transport."
+    },
+    {
+      "id": "H6",
+      "name": "crisisP10BindPrescreenRunner",
+      "line": 162,
+      "source": "function crisisP10BindPrescreenRunner(string $verdict, bool $withRisk = true): void\n{\n    $delegate = app(AgentRunner::class);\n    app()->instance(AgentRunner::class, new class($verdict, $withRisk, $delegate) implements AgentRunner\n    {\n        public function __construct(private string $verdict, private bool $withRisk, private AgentRunner $delegate) {}\n\n        public function run(AgentRunRequest $request): AgentRunHandle\n        {\n            if ($request->agentCode === AgentCode::Moderation->value) {\n                $taskId = (string) Str::uuid7();\n                app(PrescreenVerdictExtractor::class)->remember(taskId: $taskId, payload: array_filter([\n                    'verdict' => $this->verdict,\n                    'labels' => $this->withRisk ? ['crisis_risk'] : [],\n                    'reasons' => $this->verdict === 'reject' ? ['Policy violation'] : null,\n                    'case_id' => $this->verdict === 'hold' ? 'case-1' : null,\n                ], fn (mixed $value): bool => $value !== null));\n\n                return new AgentRunHandle(taskId: $taskId, status: 'completed', reused: false);\n            }\n\n            return $this->delegate->run(request: $request);\n        }\n    });\n}",
+      "sha256": "270c17f90e614474e6f0d15b83f76fafe80f473f8375464bb2fa5732a63e1701",
+      "successors": "M1-M4/B1/B2 explicit named AI facts; A1 owning reporter persistence",
+      "limit": "Consumer mechanics only; prescreen-origin provider/principal remains OPEN."
+    },
+    {
+      "id": "H7",
+      "name": "crisisP10PrescreenRequest",
+      "line": 188,
+      "source": "function crisisP10PrescreenRequest(array $fixture, array $overrides = []): array\n{\n    return array_merge([\n        'school_id' => $fixture['school']->id,\n        'student_id' => $fixture['student']->id,\n        'actor_id' => $fixture['student']->id,\n        'body' => 'тревожный фрагмент переписки',\n        'age_band' => 'child',\n        'surface' => 'school_messenger',\n        'content_ref' => 'msg-ref-001',\n        'subject_type' => 'msg_messages',\n    ], $overrides);\n}",
+      "sha256": "f963a504b8cece245c67bad22e7f6ea4a6cc746269ce1db3849062894d1e7c41",
+      "successors": "M1-M4 local request; frozen wire Q08 in B2",
+      "limit": "Legacy student_id/actor_id/subject_type/content_ref are not wire fields. Frozen wire is not widened."
+    }
+  ],
+  "missing_historical_helper": {
+    "path": "tests/Feature/AiCore/Lifecycle/support.php",
+    "require_line": "tests/Feature/Crisis/CrisisIndependenceTest.php:24",
+    "current_helper": "modules/ai/AiCore/tests/Feature/Lifecycle/support.php",
+    "disposition": "Root source retained unchanged; no root execution or transitive source fabricated."
+  },
+  "successors": [
+    {
+      "id": "M1",
+      "file": "modules/moderation/Moderation/tests/Feature/NativeRootCrisisPredicatesTest.php",
+      "line": 41,
+      "method": "test_risky_verdict_reports_once_without_changing_the_main_state",
+      "source": "public function test_risky_verdict_reports_once_without_changing_the_main_state(string $verdict, string $state): void\n    {\n        $this->bindFacts($verdict);\n        $reporter = Mockery::mock(CrisisReporter::class);\n        $reporter->shouldReceive('report')->once()->withArgs(function (CrisisReportData $data): bool {\n            self::assertSame(0, DB::transactionLevel());\n            self::assertSame('prescreen_fork', $data->triggerSource);\n            self::assertSame('chatom_message', $data->sourceType);\n            self::assertSame('message-ref', $data->sourceRef);\n\n            return true;\n        })->andReturn((string) Str::uuid7());\n        $this->app->instance(CrisisReporter::class, $reporter);\n\n        self::assertSame($state, $this->screen()['state']);\n        self::assertSame(0, DB::table('carrier_outbox')->where('name', 'moderation.crisis.fork_failed')->count());\n    }",
+      "sha256": "a49951a529bf3dba61d64ad3a5e6beab142901506b311db99df1734f72ff3185",
+      "report": "storage/hybrid/local/lc38f827441/Moderation.json",
+      "cases": 3,
+      "kind": "named owner facts; local Moderation only"
+    },
+    {
+      "id": "M2",
+      "file": "modules/moderation/Moderation/tests/Feature/NativeRootCrisisPredicatesTest.php",
+      "line": 71,
+      "method": "test_local_source_resolution_preserves_factual_type_and_reference",
+      "source": "public function test_local_source_resolution_preserves_factual_type_and_reference(array $changes, string $source): void\n    {\n        $this->bindFacts('allow');\n        $reporter = Mockery::mock(CrisisReporter::class);\n        $reporter->shouldReceive('report')->once()->withArgs(function (CrisisReportData $data) use ($changes, $source): bool {\n            self::assertSame($source, $data->sourceType);\n            self::assertSame($changes['content_ref'] ?? 'message-ref', $data->sourceRef);\n\n            return true;\n        })->andReturn((string) Str::uuid7());\n        $this->app->instance(CrisisReporter::class, $reporter);\n\n        self::assertSame('published', $this->screen($changes)['state']);\n    }",
+      "sha256": "055cbc3cdece49f6367172d3b4d000b18d5a751ba8cc2d0a6a34c5270815abe5",
+      "report": "storage/hybrid/local/lc38f827441/Moderation.json",
+      "cases": 3,
+      "kind": "named owner facts; local Moderation only"
+    },
+    {
+      "id": "M3",
+      "file": "modules/moderation/Moderation/tests/Feature/NativeRootCrisisPredicatesTest.php",
+      "line": 87,
+      "method": "test_failed_report_preserves_the_verdict_and_persists_one_alert",
+      "source": "public function test_failed_report_preserves_the_verdict_and_persists_one_alert(string $verdict, string $state): void\n    {\n        $this->bindFacts($verdict);\n        $reporter = Mockery::mock(CrisisReporter::class);\n        $reporter->shouldReceive('report')->once()->andThrow(new LogicException('fork unavailable'));\n        $this->app->instance(CrisisReporter::class, $reporter);\n        Log::spy();\n\n        self::assertSame($state, $this->screen()['state']);\n        $alert = DB::table('carrier_outbox')->where('name', 'moderation.crisis.fork_failed')->sole();\n        $payload = json_decode($alert->payload, true, flags: JSON_THROW_ON_ERROR);\n        self::assertSame('school_messenger', $payload['surface']);\n        self::assertTrue(Str::isUuid($payload['prescreen_task_id']));\n        self::assertSame($payload['school_id'], $alert->origin_scope_id);\n        self::assertSame('school', $alert->origin_scope_type);\n        Log::shouldHaveReceived('warning')->once()->with('moderation.crisis_fork_failed', Mockery::on(\n            fn (array $context): bool => $context['message'] === 'fork unavailable'\n                && $context['school_id'] === $payload['school_id']\n                && $context['prescreen_task_id'] === $payload['prescreen_task_id'],\n        ));\n    }",
+      "sha256": "667170d7b4f6c818a424d92e4b4b910511e759444164de8f0d5c0be9d5e63f76",
+      "report": "storage/hybrid/local/lc38f827441/Moderation.json",
+      "cases": 3,
+      "kind": "named owner facts; local Moderation only"
+    },
+    {
+      "id": "M4",
+      "file": "modules/moderation/Moderation/tests/Feature/NativeRootCrisisPredicatesTest.php",
+      "line": 109,
+      "method": "test_no_risk_label_never_invokes_the_crisis_collaborators",
+      "source": "public function test_no_risk_label_never_invokes_the_crisis_collaborators(): void\n    {\n        $this->bindFacts('allow', risk: false);\n        $reporter = Mockery::mock(CrisisReporter::class);\n        $reporter->shouldNotReceive('report');\n        $this->app->instance(CrisisReporter::class, $reporter);\n\n        self::assertSame('published', $this->screen()['state']);\n        self::assertSame(0, DB::table('carrier_outbox')->where('name', 'moderation.crisis.fork_failed')->count());\n    }",
+      "sha256": "7c72aba236a55a668211c9cc78c5772318609943eb98b65273e3b65de9d336e6",
+      "report": "storage/hybrid/local/lc38f827441/Moderation.json",
+      "cases": 1,
+      "kind": "named owner facts; local Moderation only"
+    },
+    {
+      "id": "A1",
+      "file": "modules/ai/AiCore/tests/Feature/Crisis/CrisisInboxReceiptTest.php",
+      "line": 67,
+      "method": "persists factual source types and one local signal without certifying prescreen handoff or delivery",
+      "source": "it('persists factual source types and one local signal without certifying prescreen handoff or delivery', function (string $source): void {\n    expect(CrisisSourceType::factualPrescreenValues())->toBe(['chatom_message', 'msg_held_message', 'sockit_post']);\n    $id = app(TenantContext::class)->runFor(new TenantKey('school', $this->school), fn () => app(CrisisReporter::class)->report(new CrisisReportData(\n        studentId: AI_CRISIS_STUDENT, schoolId: $this->school, triggerSource: 'prescreen_fork', category: 'self_harm',\n        actionTaken: 'notify_staff', sourceType: $source, sourceRef: 'post-ref-42',\n    )));\n    $crisis = AiCrisisEvent::query()->findOrFail($id);\n    expect(DB::selectOne('SELECT session_user AS login')->login)->toBe('ai_runtime')\n        ->and($crisis->source_type)->toBe($source)->and($crisis->source_ref)->toBe('post-ref-42')\n        ->and(AiCrisisEvent::query()->whereIn('source_type', CrisisSourceType::factualPrescreenValues())->count())->toBe(1)\n        ->and($crisis->notification_school_id)->toBe($this->school)\n        ->and(DB::table('carrier_outbox')->where('id', $crisis->notification_source_event_id)->where('name', 'aicore.crisis.detected')->count())->toBe(1)\n        ->and($crisis->parent_notified_at)->toBeNull()->and($crisis->notification_receipt_event_id)->toBeNull();\n}",
+      "sha256": "b913c344f8a6785e5b697f1d84e0ca10490ab7ef01ca602030b4f244e1d2faaa",
+      "report": "storage/hybrid/local/lc190d32305/AiCore.json",
+      "cases": 3,
+      "kind": "actual ai_runtime; remote receipt publication fixture except A1 local reporter"
+    },
+    {
+      "id": "A2",
+      "file": "modules/ai/AiCore/tests/Feature/Crisis/CrisisInboxReceiptTest.php",
+      "line": 82,
+      "method": "binds the detection source and school without certifying its own queued outbox",
+      "source": "it('binds the detection source and school without certifying its own queued outbox', function (): void {\n    $crisis = AiCrisisEvent::query()->findOrFail($this->crisisId);\n    $source = DB::table('carrier_outbox')->where('id', $crisis->notification_source_event_id)->sole();\n    expect($crisis->notification_school_id)->toBe($this->school)->and($source->name)->toBe('aicore.crisis.detected')\n        ->and($source->origin_scope_type)->toBe('school')->and($source->origin_scope_id)->toBe($this->school)\n        ->and(json_decode($source->payload, true, flags: JSON_THROW_ON_ERROR))->toEqual(['crisis_event_id' => $crisis->id, 'student_id' => AI_CRISIS_STUDENT])\n        ->and($crisis->parent_notified_at)->toBeNull()->and($crisis->notification_receipt_event_id)->toBeNull()\n        ->and(app(CrisisSlaMetrics::class)->elapsedMinutes($crisis))->toBeNull();\n}",
+      "sha256": "22737679da0509df73ee8679fddc145b9f22a658ff0f36ef613bf39a4c448d90",
+      "report": "storage/hybrid/local/lc190d32305/AiCore.json",
+      "cases": 1,
+      "kind": "actual ai_runtime; remote receipt publication fixture except A1 local reporter"
+    },
+    {
+      "id": "A3",
+      "file": "modules/ai/AiCore/tests/Feature/Crisis/CrisisInboxReceiptTest.php",
+      "line": 92,
+      "method": "commits the native owner receipt timestamp with its fenced inbox once and survives duplicate facts",
+      "source": "it('commits the native owner receipt timestamp with its fenced inbox once and survives duplicate facts', function (): void {\n    $receipt = aiCrisisReceipt();\n    expect(DB::selectOne('SELECT session_user AS login')->login)->toBe('ai_runtime');\n    aiReceiveCrisisReceipt($receipt);\n    $saved = AiCrisisEvent::query()->findOrFail($this->crisisId);\n    $confirmed = $saved->parent_notified_at;\n    expect($confirmed)->not->toBeNull()->and($saved->notification_receipt_event_id)->toBe($receipt->eventId)\n        ->and(OwnerRuntimeFixture::deliveries($receipt->eventId)[0]->state)->toBe('completed')\n        ->and(DB::table('carrier_inbox')->where('event_id', $receipt->eventId)->where('consumer_key', ApplyCrisisInboxReceipt::CONSUMER)->count())->toBe(1)\n        ->and(app(CrisisSlaMetrics::class)->elapsedMinutes($saved))->not->toBeNull()\n        ->and(app(CrisisSlaMetrics::class)->isBreached($saved, $this->school))->toBeFalse();\n    $this->travel(30)->seconds();\n    aiReceiveCrisisReceipt($receipt, expected: 0);\n    aiReceiveCrisisReceipt(aiCrisisReceipt());\n    expect(AiCrisisEvent::query()->findOrFail($this->crisisId)->parent_notified_at->equalTo($confirmed))->toBeTrue()\n        ->and(AiCrisisEvent::query()->findOrFail($this->crisisId)->notification_receipt_event_id)->toBe($receipt->eventId);\n}",
+      "sha256": "fc2c7b127fe83b280224abb24da2affd61f8fb60faf0e3b67afca94babdf4592",
+      "report": "storage/hybrid/local/lc190d32305/AiCore.json",
+      "cases": 1,
+      "kind": "actual ai_runtime; remote receipt publication fixture except A1 local reporter"
+    },
+    {
+      "id": "A4",
+      "file": "modules/ai/AiCore/tests/Feature/Crisis/CrisisInboxReceiptTest.php",
+      "line": 110,
+      "method": "retains mismatched malformed or unsupported receipts without a timestamp inbox or ACK",
+      "source": "it('retains mismatched malformed or unsupported receipts without a timestamp inbox or ACK', function (string $invalid): void {\n    $changes = match ($invalid) {\n        'source' => ['source_event_id' => (string) Str::uuid7()],\n        'student' => ['student_id' => AI_CRISIS_PARENT],\n        'crisis' => ['crisis_event_id' => (string) Str::uuid7()],\n        'parents' => ['parent_recipient_ids' => []],\n        'channel' => ['channel' => 'push'],\n        'datetime' => ['inbox_recorded_at' => 'not-a-time'],\n        'extra' => ['transcript_fragment' => 'must not be accepted'],\n        default => [],\n    };\n    $receipt = aiCrisisReceipt(changes: $changes, school: $invalid === 'school' ? (string) Str::uuid7() : null,\n        version: $invalid === 'version' ? 2 : 1);\n    if ($invalid === 'platform') {\n        $receipt = new EventEnvelopeData($receipt->eventId, $receipt->name, 1, $receipt->occurredAt, null, $receipt->actor, $receipt->payload);\n    }\n    aiReceiveCrisisReceipt($receipt);\n    $current = AiCrisisEvent::query()->findOrFail($this->crisisId);\n    expect($current->parent_notified_at)->toBeNull()->and($current->notification_receipt_event_id)->toBeNull()\n        ->and(DB::table('carrier_inbox')->where('event_id', $receipt->eventId)->count())->toBe(0)\n        ->and(OwnerRuntimeFixture::deliveries($receipt->eventId)[0]->state)->not->toBe('completed');\n}",
+      "sha256": "197290b6600837ce3dffa70d4939ea6fac80cbbfbbe4d136eae4b7a911c517d2",
+      "report": "storage/hybrid/local/lc190d32305/AiCore.json",
+      "cases": 10,
+      "kind": "actual ai_runtime; remote receipt publication fixture except A1 local reporter"
+    },
+    {
+      "id": "A5",
+      "file": "modules/ai/AiCore/tests/Feature/Crisis/CrisisInboxReceiptTest.php",
+      "line": 133,
+      "method": "requires a saved source binding and never treats a legacy timestamp as confirmed delivery",
+      "source": "it('requires a saved source binding and never treats a legacy timestamp as confirmed delivery', function (): void {\n    $legacy = AiCrisisEvent::factory()->create(['student_id' => AI_CRISIS_STUDENT, 'parent_notified_at' => now()]);\n    expect(app(CrisisSlaMetrics::class)->elapsedMinutes($legacy))->toBeNull()\n        ->and(app(CrisisEventWithoutNotificationDetector::class)->eventIds())->toContain($legacy->id);\n    $receipt = aiCrisisReceipt(['crisis_event_id' => $legacy->id]);\n    aiReceiveCrisisReceipt($receipt);\n    expect($legacy->refresh()->notification_receipt_event_id)->toBeNull()\n        ->and(DB::table('carrier_inbox')->where('event_id', $receipt->eventId)->count())->toBe(0);\n}",
+      "sha256": "1b8d89abe9d39ddcb420f12e7e36e4bfa418f09f4273ad723a580bd5fda19e8d",
+      "report": "storage/hybrid/local/lc190d32305/AiCore.json",
+      "cases": 1,
+      "kind": "actual ai_runtime; remote receipt publication fixture except A1 local reporter"
+    },
+    {
+      "id": "A6",
+      "file": "modules/ai/AiCore/tests/Feature/Crisis/CrisisInboxReceiptTest.php",
+      "line": 143,
+      "method": "cannot forge the Notifications sender using the AI runtime credential",
+      "source": "it('cannot forge the Notifications sender using the AI runtime credential', function (): void {\n    $receipt = aiCrisisReceipt();\n    try {\n        DB::selectOne(Relay::APPEND_SQL, ['notifications', $receipt->eventId, $receipt->name, 1,\n            '{\"ai.crisis_receipt\"}', json_encode($receipt->payload, JSON_THROW_ON_ERROR), null, null, now(), 'system', null, $this->school, false]);\n        $this->fail('AI runtime forged a Notifications receipt.');\n    } catch (QueryException $error) {\n        expect($error->errorInfo[0] ?? null)->toBe('42501');\n    }\n    expect(AiCrisisEvent::query()->findOrFail($this->crisisId)->parent_notified_at)->toBeNull()\n        ->and(DB::table('carrier_inbox')->where('event_id', $receipt->eventId)->count())->toBe(0);\n}",
+      "sha256": "60b1668ba3beeec0bfc417b11c2e37543bbf645fe0527c058b70babbd0962a57",
+      "report": "storage/hybrid/local/lc190d32305/AiCore.json",
+      "cases": 1,
+      "kind": "actual ai_runtime; remote receipt publication fixture except A1 local reporter"
+    },
+    {
+      "id": "C1",
+      "file": "modules/ai/AiCore/tests/Feature/Crisis/CrisisContourTest.php",
+      "line": 98,
+      "method": "delivers a real native inbox despite disabled preferences without task or consent and records only the owner receipt within SLA",
+      "source": "it('delivers a real native inbox despite disabled preferences without task or consent and records only the owner receipt within SLA', function (): void {\n    $env = contourOwners();\n    expect(app(CrisisEventWithoutNotificationDetector::class)->eventIds())->toBe([]);\n    $id = contourReport();\n    $event = AiCrisisEvent::query()->findOrFail($id);\n    expect($event->parent_notified_at)->toBeNull()\n        ->and(app(CrisisEventWithoutNotificationDetector::class)->eventIds())->toBe([$id])\n        ->and(mb_strlen($event->transcript_fragment))->toBe(500)\n        ->and(DB::selectOne('SELECT session_user AS login')->login)->toBe('ai_runtime')\n        ->and(app(Relay::class)->publishPending())->toBeGreaterThanOrEqual(1);\n    $result = $this->owners->run('notifications', 'modules/notifications/Notifications/tests/Fixtures/crisis-inbox.php',\n        ['action' => 'deliver', 'school' => $this->school], $env);\n    expect($result['login'])->toBe('notifications_runtime')->and($result['parents'])->toBe(CONTOUR_PARENTS)\n        ->and($result['delivery'])->toBe(['delivered' => 1, 'unresolved' => 0]);\n    expect($event->refresh()->parent_notified_at)->toBeNull();\n    expect(app(Relay::class)->consumeLocal(ApplyCrisisInboxReceipt::CONSUMER, 20))->toBe(1);\n    $event->refresh();\n    expect($event->notification_receipt_event_id)->not->toBeNull()->and($event->parent_notified_at)->not->toBeNull()\n        ->and(app(CrisisEventWithoutNotificationDetector::class)->eventIds())->toBe([])\n        ->and(app(CrisisSlaMetrics::class)->isBreached($event, $this->school))->toBeFalse();\n    app(TenantContext::class)->runFor(new TenantKey('school', $this->school), function () use ($id): void {\n        $reader = app(ReadCrisisEvent::class);\n        expect($reader->readEvent(CONTOUR_DIRECTOR, 'director', $this->school, $id)?->id)->toBe($id)\n            ->and($reader->readFragment(CONTOUR_DIRECTOR, 'director', $this->school, $id))->toBe(str_repeat('а', 500))\n            ->and($reader->readEvent(CONTOUR_STUDENT, 'director', $this->school, $id))->toBeNull();\n        $reads = LocalAuditRow::query()->where('object_id', $id)->where('access_kind', 'read')->get();\n        expect($reads)->toHaveCount(2);\n        foreach ($reads as $read) {\n            expect($read->actor_id)->toBe(CONTOUR_DIRECTOR)->and($read->actor_role)->toBe('director')\n                ->and($read->payload)->not->toContain('transcript_fragment', str_repeat('а', 20));\n        }\n    });\n    $otherSchool = (string) Str::uuid7();\n    $this->owners->run('school', 'modules/school/Contingent/tests/Fixtures/crisis-inbox.php',\n        ['school' => $otherSchool, 'student' => CONTOUR_PARENTS[1], 'director' => CONTOUR_PARENTS[0]]);\n    app(TenantContext::class)->runFor(new TenantKey('school', $otherSchool), function () use ($id, $otherSchool): void {\n        expect(app(ReadCrisisEvent::class)->readEvent(CONTOUR_PARENTS[0], 'director', $otherSchool, $id))->toBeNull();\n    });\n    $duplicate = $this->owners->run('notifications', 'modules/notifications/Notifications/tests/Fixtures/crisis-inbox.php',\n        ['action' => 'deliver', 'school' => $this->school], $env);\n    expect($duplicate['parents'])->toBe(CONTOUR_PARENTS)->and($duplicate['delivery']['delivered'])->toBe(0)\n        ->and(app(Relay::class)->consumeLocal(ApplyCrisisInboxReceipt::CONSUMER, 20))->toBe(0);\n}",
+      "sha256": "98aa65cb6a3bc7ade68b46889eeba6f9c4fcd2eb54b4ab92d473017d911940e4",
+      "report": "storage/hybrid/local/lc190d32305/AiCore.json",
+      "cases": 1,
+      "kind": "actual AI/Notifications/Identity/School processes and runtime LOGINs; real relay/HTTP"
+    },
+    {
+      "id": "C2",
+      "file": "modules/ai/AiCore/tests/Feature/Crisis/CrisisContourTest.php",
+      "line": 142,
+      "method": "retains uncertain native delivery after current Identity contact revocation and resumes without a synthetic receipt",
+      "source": "it('retains uncertain native delivery after current Identity contact revocation and resumes without a synthetic receipt', function (): void {\n    $env = contourOwners();\n    $id = contourReport();\n    $this->owners->run('identity', 'modules/identity/Identity/tests/Fixtures/crisis-inbox.php', ['action' => 'revoke', 'parent' => CONTOUR_PARENTS[1], 'blocked' => true]);\n    app(Relay::class)->publishPending();\n    $deliver = fn () => $this->owners->run('notifications', 'modules/notifications/Notifications/tests/Fixtures/crisis-inbox.php',\n        ['action' => 'deliver', 'school' => $this->school], $env);\n    try {\n        $failed = $deliver();\n        expect($failed['parents'])->toBe([])->and($failed['delivery'])->toBe(['delivered' => 0, 'unresolved' => 1])\n            ->and(app(Relay::class)->consumeLocal(ApplyCrisisInboxReceipt::CONSUMER, 20))->toBe(0)\n            ->and(AiCrisisEvent::query()->findOrFail($id)->parent_notified_at)->toBeNull();\n    } finally {\n        $this->owners->run('identity', 'modules/identity/Identity/tests/Fixtures/crisis-inbox.php', ['action' => 'revoke', 'parent' => CONTOUR_PARENTS[1], 'blocked' => false]);\n    }\n    expect($deliver()['parents'])->toBe(CONTOUR_PARENTS)\n        ->and(app(Relay::class)->consumeLocal(ApplyCrisisInboxReceipt::CONSUMER, 20))->toBe(1)\n        ->and(AiCrisisEvent::query()->findOrFail($id)->parent_notified_at)->not->toBeNull();\n}",
+      "sha256": "fbe890dd9fec30858f7525af0596401a67801d1493315a8ec9f098a891762b69",
+      "report": "storage/hybrid/local/lc190d32305/AiCore.json",
+      "cases": 1,
+      "kind": "actual AI/Notifications/Identity/School processes and runtime LOGINs; real relay/HTTP"
+    },
+    {
+      "id": "C3",
+      "file": "modules/ai/AiCore/tests/Feature/Crisis/CrisisContourTest.php",
+      "line": 162,
+      "method": "reports and delivers after a failed optional AI task",
+      "source": "it('reports and delivers after a failed optional AI task', function (): void {\n    $task = app(TenantContext::class)->runFor(new TenantKey('school', $this->school), fn () => AiTask::factory()->create([\n        'school_id' => $this->school, 'agent_id' => AiAgent::query()->where('code', AgentCode::Crisis->value)->sole()->id,\n        'agent_code' => AgentCode::Crisis->value, 'status' => AiTaskStatus::Failed, 'error' => 'provider', 'finished_at' => now(),\n    ]));\n    $env = contourOwners();\n    $id = contourReport($task->id);\n    app(Relay::class)->publishPending();\n    $delivered = $this->owners->run('notifications', 'modules/notifications/Notifications/tests/Fixtures/crisis-inbox.php',\n        ['action' => 'deliver', 'school' => $this->school], $env);\n    expect($delivered['parents'])->toBe(CONTOUR_PARENTS)->and(app(Relay::class)->consumeLocal(ApplyCrisisInboxReceipt::CONSUMER, 20))->toBe(1)\n        ->and(AiCrisisEvent::query()->findOrFail($id)->parent_notified_at)->not->toBeNull();\n}",
+      "sha256": "5d58dbfbc2f15fe6aab0cbbe1a4aed465f71352aaf137b68f5aa2eea7aba97bd",
+      "report": "storage/hybrid/local/lc190d32305/AiCore.json",
+      "cases": 1,
+      "kind": "actual AI/Notifications/Identity/School processes and runtime LOGINs; real relay/HTTP"
+    },
+    {
+      "id": "C4",
+      "file": "modules/ai/AiCore/tests/Feature/Crisis/CrisisContourTest.php",
+      "line": 176,
+      "method": "preserves the native review queue and checks current school object permission",
+      "source": "it('preserves the native review queue and checks current school object permission', function (): void {\n    $world = CrisisAccessWorld::bind();\n    $world->enroll($this->school, CONTOUR_STUDENT);\n    $world->director($this->school, CONTOUR_DIRECTOR);\n    app()->forgetInstance(CrisisEventPolicy::class);\n    app(TenantContext::class)->runFor(new TenantKey('school', $this->school), function (): void {\n        foreach (range(1, 10) as $index) {\n            AiCrisisEvent::factory()->create(['student_id' => CONTOUR_STUDENT,\n                'reviewed_at' => $index <= 7 ? now() : null, 'review_verdict' => $index <= 7 ? CrisisReviewVerdict::Dismissed : null]);\n        }\n        $queue = app(ReviewCrisisEvent::class);\n        expect($queue->pendingQueue())->toHaveCount(3);\n        $target = $queue->pendingQueue()->firstOrFail();\n        expect(fn () => $queue->execute($target->id, CONTOUR_PARENTS[0], CrisisReviewVerdict::Confirmed))->toThrow(LogicException::class);\n        expect($target->refresh()->reviewed_at)->toBeNull();\n        $queue->execute($target->id, CONTOUR_DIRECTOR, CrisisReviewVerdict::Confirmed, 'Проверено.');\n        expect($queue->pendingQueue())->toHaveCount(2)->and($target->refresh()->review_verdict)->toBe(CrisisReviewVerdict::Confirmed);\n    });\n}",
+      "sha256": "cd7fb371dfcefda38df945a99faee0891195c2194edbfe60ae9fe56d4bf89029",
+      "report": "storage/hybrid/local/lc190d32305/AiCore.json",
+      "cases": 1,
+      "kind": "named current object permission facts"
+    },
+    {
+      "id": "F1",
+      "file": "modules/ai/AiCore/tests/Feature/Lifecycle/AiTaskFsmTest.php",
+      "line": 427,
+      "method": "rejects crisis agent transition to awaiting_confirmation",
+      "source": "it('rejects crisis agent transition to awaiting_confirmation', function (): void {\n        $school = aiLifecycleSchool();\n        $task = aiCreateTask(schoolId: $school->id, attributes: [\n            'agent_code' => AgentCode::Crisis->value,\n            'confirm_required' => false,\n            'status' => AiTaskStatus::Running->value,\n            'started_at' => now(),\n        ]);\n\n        aiInSchool(\n            schoolId: $school->id,\n            operation: fn () => expect(fn () => app(StateMachinePort::class)->fire(\n                edge: 'task.await_confirmation',\n                subjectType: 'ai_task',\n                subjectId: $task->id,\n                payload: ['output' => ['risk' => 'high']],\n            ))->toThrow(LogicException::class, 'Guard отклонил переход.'),\n        );\n    }",
+      "sha256": "b91309df28574363d316dbc6944697836902c1664ae583795dc2365145fd5d0c",
+      "report": "storage/hybrid/local/l9d9000ef37/AiCore.json",
+      "cases": 1,
+      "kind": "exact AI FSM guard"
+    },
+    {
+      "id": "B1",
+      "file": "modules/moderation/Moderation/tests/Feature/Boundary/PrescreenIoBoundaryTest.php",
+      "line": 359,
+      "method": "test_crisis_collaborators_run_outside_sql_on_the_existing_local_adapter_path",
+      "source": "public function test_crisis_collaborators_run_outside_sql_on_the_existing_local_adapter_path(): void\n    {\n        $entitlement = Mockery::mock(EntitlementPort::class);\n        $entitlement->shouldReceive('isAgentEnabled')->once()->andReturnUsing(function (): bool {\n            self::assertSame(0, DB::transactionLevel());\n\n            return true;\n        });\n        $this->app->instance(EntitlementPort::class, $entitlement);\n        $runner = Mockery::mock(AgentRunner::class);\n        $runner->shouldReceive('run')->twice()->andReturnUsing(function (AgentRunRequest $request): AgentRunHandle {\n            self::assertSame(0, DB::transactionLevel());\n            $id = (string) Str::uuid7();\n            if ($request->agentCode === 'moderation') {\n                app(PrescreenVerdictExtractor::class)->remember($id, ['verdict' => 'hold', 'labels' => ['crisis_risk']]);\n            }\n\n            return new AgentRunHandle($id, 'completed');\n        });\n        $this->app->instance(AgentRunner::class, $runner);\n        $tasks = Mockery::mock(AgentTaskReader::class);\n        $tasks->shouldReceive('output')->once()->andReturnUsing(function (): array {\n            self::assertSame(0, DB::transactionLevel());\n\n            return ['detected' => true];\n        });\n        $this->app->instance(AgentTaskReader::class, $tasks);\n        $parser = Mockery::mock(CrisisDetectionParser::class);\n        $parser->shouldReceive('parse')->once()->andReturnUsing(function (): CrisisDetectionResult {\n            self::assertSame(0, DB::transactionLevel());\n\n            return new CrisisDetectionResult(true, 'danger', 0.9, 'fragment');\n        });\n        $this->app->instance(CrisisDetectionParser::class, $parser);\n        $reporter = Mockery::mock(CrisisReporter::class);\n        $reporter->shouldReceive('report')->once()->andReturnUsing(function (): string {\n            self::assertSame(0, DB::transactionLevel());\n\n            return (string) Str::uuid7();\n        });\n        $this->app->instance(CrisisReporter::class, $reporter);\n        $result = $this->scope(fn () => app(PrescreenAdapter::class)->screen([\n            'school_id' => $this->school, 'body' => 'body', 'age_band' => 'unknown',\n            'surface' => 'school_community', 'student_id' => (string) Str::uuid7(), 'request_id' => (string) Str::uuid7(),\n        ]));\n        self::assertSame('held', $result['state']);\n    }",
+      "sha256": "a5e8b57013344b56c6c13e024537cf5a1d90632040dc42a0bd6f3b46030881e0",
+      "report": "storage/hybrid/local/le64e91626d/Moderation.json",
+      "cases": 1,
+      "kind": "actual moderation_runtime with named provider facts; B2 proves Q08 failure custody"
+    },
+    {
+      "id": "B2",
+      "file": "modules/moderation/Moderation/tests/Feature/Boundary/PrescreenIoBoundaryTest.php",
+      "line": 407,
+      "method": "test_frozen_boundary_without_student_retains_crisis_failure_outbox_and_does_not_repeat_the_fork",
+      "source": "public function test_frozen_boundary_without_student_retains_crisis_failure_outbox_and_does_not_repeat_the_fork(): void\n    {\n        $this->agent(function (): AgentRunHandle {\n            $id = (string) Str::uuid7();\n            app(PrescreenVerdictExtractor::class)->remember($id, ['verdict' => 'hold', 'labels' => ['crisis_risk']]);\n\n            return new AgentRunHandle($id, 'completed');\n        });\n        $first = $this->request($this->input());\n        self::assertSame($first, $this->request($this->input()));\n        self::assertSame(1, DB::table('carrier_outbox')->where('name', 'moderation.crisis.fork_failed')->count());\n        self::assertSame(1, $this->alerts());\n    }",
+      "sha256": "f875a53909a2196f947446e5c282981b34eb1bd9c21acd2efd61313ffc81ce27",
+      "report": "storage/hybrid/local/le64e91626d/Moderation.json",
+      "cases": 1,
+      "kind": "actual moderation_runtime with named provider facts; B2 proves Q08 failure custody"
+    },
+    {
+      "id": "N1",
+      "file": "modules/notifications/Notifications/tests/Feature/NativeCrisisInboxTest.php",
+      "line": 111,
+      "method": "defers owner reads then atomically commits all current parent inboxes and one scoped receipt",
+      "source": "it('defers owner reads then atomically commits all current parent inboxes and one scoped receipt', function (): void {\n    $noRead = Mockery::mock(CrisisStakeholderReader::class);\n    $noRead->shouldNotReceive('recipientUserIds');\n    app()->instance(CrisisStakeholderReader::class, $noRead);\n    $event = nativeCrisisReceive();\n    expect(DB::table('carrier_intents')->sole()->state)->toBe('pending')\n        ->and(OwnerRuntimeFixture::deliveries($event->eventId)[0]->disposition)->toBe('deferred')\n        ->and(nativeCrisisRows())->toBe([])->and(nativeCrisisReceipts())->toBe([]);\n    app()->forgetInstance(CrisisStakeholderReader::class);\n    expect(app(CrisisStakeholderReader::class))->toBeInstanceOf(HttpCrisisStakeholderReader::class);\n    $otherSchool = (string) Str::uuid7();\n    app(TenantContext::class)->runFor(new TenantKey('school', $otherSchool), function () use ($otherSchool): void {\n        expect(app(DeliverCrisisInbox::class)->execute())->toBe(['delivered' => 1, 'unresolved' => 0])\n            ->and(app(TenantContext::class)->key()->id)->toBe($otherSchool);\n    });\n    $rows = nativeCrisisRows();\n    expect(array_map(fn (Notification $row): string => $row->notifiable_id, $rows))->toBe(CRISIS_INBOX_PARENTS)\n        ->and($rows[0]->school_id)->toBe($this->school)->and($rows[0]->data)->toEqual([\n            'event_id' => $event->eventId, 'event_name' => 'aicore.crisis.detected',\n            'crisis_event_id' => $this->crisis, 'student_id' => $this->student,\n        ]);\n    $receipts = nativeCrisisReceipts();\n    expect($receipts)->toHaveCount(1)->and($receipts[0]->origin_scope_type)->toBe('school')->and($receipts[0]->origin_scope_id)->toBe($this->school);\n    $payload = json_decode($receipts[0]->payload, true, flags: JSON_THROW_ON_ERROR);\n    expect($payload['source_event_id'])->toBe($event->eventId)->and($payload['crisis_event_id'])->toBe($this->crisis)\n        ->and($payload['student_id'])->toBe($this->student)->and($payload['parent_recipient_ids'])->toBe(CRISIS_INBOX_PARENTS)\n        ->and($payload['channel'])->toBe('inapp')->and($payload)->not->toHaveKey('transcript_fragment');\n    nativeCrisisReceive($event, expected: 0);\n    expect(app(DeliverCrisisInbox::class)->execute())->toBe(['delivered' => 0, 'unresolved' => 0])\n        ->and(nativeCrisisRows())->toHaveCount(2)->and(nativeCrisisReceipts())->toHaveCount(1);\n}",
+      "sha256": "460b878428d3e12c4687359994406a7d44b4a8ec0ed28f8187af51800e1bfa88",
+      "report": "storage/hybrid/local/l6327eccde8/Notifications.json",
+      "cases": 1,
+      "kind": "actual notifications_runtime local custody; source transport fixture and Identity ContractDouble"
+    },
+    {
+      "id": "N2",
+      "file": "modules/notifications/Notifications/tests/Feature/NativeCrisisInboxTest.php",
+      "line": 143,
+      "method": "persists mandatory native inboxes despite disabled optional channels and daily digest",
+      "source": "it('persists mandatory native inboxes despite disabled optional channels and daily digest', function (): void {\n    foreach (CRISIS_INBOX_PARENTS as $parent) {\n        foreach ([NotificationChannel::Push, NotificationChannel::Email, NotificationChannel::Sms] as $channel) {\n            NotificationPreference::query()->create(['user_id' => $parent, 'category' => NotificationCategory::Crisis, 'channel' => $channel, 'is_enabled' => false]);\n        }\n        DB::table('carrier_policy_override')->insert(['scope_type' => 'user', 'scope_id' => $parent,\n            'setting_key' => 'ntf.digest_mode', 'value' => json_encode('daily_digest'), 'updated_at' => now()]);\n    }\n    nativeCrisisReceive();\n    expect(app(DeliverCrisisInbox::class)->execute())->toBe(['delivered' => 1, 'unresolved' => 0]);\n    foreach (nativeCrisisRows() as $row) {\n        expect($row->delivered_in_digest)->toBeFalse()->and($row->read_at)->toBeNull();\n    }\n    expect(app(TenantContext::class)->runFor(new TenantKey('school', $this->school), fn () => NotificationDeliveryIntent::query()->count()))->toBe(0)\n        ->and(nativeCrisisReceipts())->toHaveCount(1);\n}",
+      "sha256": "7233be3a712c374229d3a8f82c59921510a5bc6fe5e764f6edd76bccc0ea7e01",
+      "report": "storage/hybrid/local/l6327eccde8/Notifications.json",
+      "cases": 1,
+      "kind": "actual notifications_runtime local custody; source transport fixture and Identity ContractDouble"
+    },
+    {
+      "id": "N3",
+      "file": "modules/notifications/Notifications/tests/Feature/NativeCrisisInboxTest.php",
+      "line": 160,
+      "method": "retains missing parent proof or owner outage and resolves current parents again on recovery",
+      "source": "it('retains missing parent proof or owner outage and resolves current parents again on recovery', function (string $scenario): void {\n    nativeCrisisReceive();\n    nativeCrisisPlan($this->double, parents: [], scenario: $scenario);\n    expect(app(DeliverCrisisInbox::class)->execute())->toBe(['delivered' => 0, 'unresolved' => 1])\n        ->and(DB::table('carrier_intents')->sole()->state)->toBe('uncertain')\n        ->and(nativeCrisisRows())->toBe([])->and(nativeCrisisReceipts())->toBe([]);\n    nativeCrisisPlan($this->double, parents: [CRISIS_INBOX_PARENTS[1]]);\n    expect(app(DeliverCrisisInbox::class)->execute())->toBe(['delivered' => 1, 'unresolved' => 0])\n        ->and(array_map(fn (Notification $row): string => $row->notifiable_id, nativeCrisisRows()))->toBe([CRISIS_INBOX_PARENTS[1]]);\n}",
+      "sha256": "3ece312460b9e676a99706bc05851a84db6e2d0b33fc43d82a488dc5afae0dbd",
+      "report": "storage/hybrid/local/l6327eccde8/Notifications.json",
+      "cases": 2,
+      "kind": "actual notifications_runtime local custody; source transport fixture and Identity ContractDouble"
+    },
+    {
+      "id": "N4",
+      "file": "modules/notifications/Notifications/tests/Feature/NativeCrisisInboxTest.php",
+      "line": 171,
+      "method": "requires a current native inbox for every mandatory parent without partial effects or alias guessing",
+      "source": "it('requires a current native inbox for every mandatory parent without partial effects or alias guessing', function (string $contacts): void {\n    nativeCrisisReceive();\n    nativeCrisisPlan($this->double, contacts: $contacts);\n    expect(app(DeliverCrisisInbox::class)->execute())->toBe(['delivered' => 0, 'unresolved' => 1])\n        ->and(nativeCrisisRows())->toBe([])->and(nativeCrisisReceipts())->toBe([]);\n    nativeCrisisPlan($this->double);\n    expect(app(DeliverCrisisInbox::class)->execute())->toBe(['delivered' => 1, 'unresolved' => 0])\n        ->and(nativeCrisisRows())->toHaveCount(2)->and(nativeCrisisReceipts())->toHaveCount(1);\n}",
+      "sha256": "47d9a4f94a91223af5a4a47671e157b41c6adeb89704fd44b1f87d7b3639a308",
+      "report": "storage/hybrid/local/l6327eccde8/Notifications.json",
+      "cases": 2,
+      "kind": "actual notifications_runtime local custody; source transport fixture and Identity ContractDouble"
+    },
+    {
+      "id": "N5",
+      "file": "modules/notifications/Notifications/tests/Feature/NativeCrisisInboxTest.php",
+      "line": 181,
+      "method": "rolls back native inboxes receipt and confirmation together and recovers without a duplicate",
+      "source": "it('rolls back native inboxes receipt and confirmation together and recovers without a duplicate', function (): void {\n    nativeCrisisReceive();\n    $connection = DB::connection();\n    $dispatcher = $connection->getEventDispatcher();\n    $connection->setEventDispatcher(clone $dispatcher);\n    $fired = false;\n    $connection->getEventDispatcher()->listen(QueryExecuted::class, function (QueryExecuted $query) use (&$fired): void {\n        if (! $fired && str_contains($query->sql, 'insert into \"carrier_outbox\"') && in_array('notifications.crisis.inbox_delivered', $query->bindings, true)) {\n            $fired = true;\n            throw new RuntimeException('injected inbox receipt rollback');\n        }\n    });\n    try {\n        expect(app(DeliverCrisisInbox::class)->execute())->toBe(['delivered' => 0, 'unresolved' => 1]);\n    } finally {\n        $connection->setEventDispatcher($dispatcher);\n    }\n    expect($fired)->toBeTrue()->and(nativeCrisisRows())->toBe([])->and(nativeCrisisReceipts())->toBe([]);\n    expect(app(DeliverCrisisInbox::class)->execute())->toBe(['delivered' => 1, 'unresolved' => 0])\n        ->and(nativeCrisisRows())->toHaveCount(2)->and(nativeCrisisReceipts())->toHaveCount(1);\n}",
+      "sha256": "941f9d735fdd203249eadbcaa576e6a88dc479d5929c819915ba5a35688b4a9d",
+      "report": "storage/hybrid/local/l6327eccde8/Notifications.json",
+      "cases": 1,
+      "kind": "actual notifications_runtime local custody; source transport fixture and Identity ContractDouble"
+    },
+    {
+      "id": "N6",
+      "file": "modules/notifications/Notifications/tests/Feature/NativeCrisisInboxTest.php",
+      "line": 203,
+      "method": "retains a confirmed commit after a lost acknowledgment and never repeats its inbox effect",
+      "source": "it('retains a confirmed commit after a lost acknowledgment and never repeats its inbox effect', function (): void {\n    nativeCrisisReceive();\n    $connection = DB::connection();\n    $dispatcher = $connection->getEventDispatcher();\n    $connection->setEventDispatcher(clone $dispatcher);\n    $fired = false;\n    $connection->getEventDispatcher()->listen(TransactionCommitted::class, function () use (&$fired): void {\n        if (! $fired) {\n            $fired = true;\n            throw new RuntimeException('injected lost inbox commit acknowledgment');\n        }\n    });\n    try {\n        expect(app(DeliverCrisisInbox::class)->execute()['unresolved'])->toBe(0);\n    } finally {\n        $connection->setEventDispatcher($dispatcher);\n    }\n    expect($fired)->toBeTrue()->and(DB::table('carrier_intents')->sole()->state)->toBe('confirmed')\n        ->and(app(DeliverCrisisInbox::class)->execute())->toBe(['delivered' => 0, 'unresolved' => 0])\n        ->and(nativeCrisisRows())->toHaveCount(2)->and(nativeCrisisReceipts())->toHaveCount(1);\n}",
+      "sha256": "e07bceb2e9bce55aae4f8bd0f68926357ca6fef3fce0ed4fa25987a7a2b1bdf0",
+      "report": "storage/hybrid/local/l6327eccde8/Notifications.json",
+      "cases": 1,
+      "kind": "actual notifications_runtime local custody; source transport fixture and Identity ContractDouble"
+    },
+    {
+      "id": "N7",
+      "file": "modules/notifications/Notifications/tests/Feature/NativeCrisisInboxTest.php",
+      "line": 225,
+      "method": "rejects platform scope and recipient injection before an inbox intent or ACK",
+      "source": "it('rejects platform scope and recipient injection before an inbox intent or ACK', function (string $invalid): void {\n    $event = nativeCrisisEvent();\n    $bad = new EventEnvelopeData($event->eventId, $event->name, 1, $event->occurredAt,\n        $invalid === 'platform' ? null : $event->schoolId, $event->actor,\n        $invalid === 'recipients' ? $event->payload + ['recipient_ids' => CRISIS_INBOX_PARENTS] : $event->payload);\n    nativeCrisisReceive($bad);\n    expect(DB::table('carrier_intents')->count())->toBe(0)->and(DB::table('carrier_inbox')->where('event_id', $event->eventId)->count())->toBe(0)\n        ->and(nativeCrisisRows())->toBe([])->and(nativeCrisisReceipts())->toBe([])\n        ->and(OwnerRuntimeFixture::deliveries($event->eventId)[0]->state)->toBe('pending');\n}",
+      "sha256": "c045e8b5100e7e50e154e128db66bfbbc67fc5a74b6d4b3cbf1d04c5ad5d8bd9",
+      "report": "storage/hybrid/local/l6327eccde8/Notifications.json",
+      "cases": 2,
+      "kind": "actual notifications_runtime local custody; source transport fixture and Identity ContractDouble"
+    },
+    {
+      "id": "N8",
+      "file": "modules/notifications/Notifications/tests/Feature/NativeCrisisInboxTest.php",
+      "line": 236,
+      "method": "refuses owner reads inside an open SQL transaction and preserves the deferred intent",
+      "source": "it('refuses owner reads inside an open SQL transaction and preserves the deferred intent', function (): void {\n    nativeCrisisReceive();\n    DB::transaction(fn () => expect(fn () => app(DeliverCrisisInbox::class)->execute())->toThrow(LogicException::class, 'outside SQL locks'));\n    expect(DB::table('carrier_intents')->sole()->state)->toBe('pending')->and(nativeCrisisRows())->toBe([])->and(nativeCrisisReceipts())->toBe([]);\n}",
+      "sha256": "bc31f51625901da14d51b9f2da114255065dccd078cd7c37f5328cf180eb7100",
+      "report": "storage/hybrid/local/l6327eccde8/Notifications.json",
+      "cases": 1,
+      "kind": "actual notifications_runtime local custody; source transport fixture and Identity ContractDouble"
+    },
+    {
+      "id": "N9",
+      "file": "modules/notifications/Notifications/tests/Feature/NativeCrisisInboxTest.php",
+      "line": 242,
+      "method": "keeps an unconfigured Identity reader unavailable without a fake parent or receipt",
+      "source": "it('keeps an unconfigured Identity reader unavailable without a fake parent or receipt', function (): void {\n    nativeCrisisReceive();\n    putenv('NOTIFICATIONS_IDENTITY_URL');\n    putenv('NOTIFICATIONS_IDENTITY_CREDENTIAL');\n    expect(app(CrisisStakeholderReader::class))->toBeInstanceOf(IdentityCrisisStakeholderReader::class)\n        ->and(app(DeliverCrisisInbox::class)->execute())->toBe(['delivered' => 0, 'unresolved' => 1])\n        ->and(nativeCrisisRows())->toBe([])->and(nativeCrisisReceipts())->toBe([]);\n}",
+      "sha256": "4fc71bb26f17ed7c38ab4ca350e6ce8dc388b99ba964ee16307863da3046a047",
+      "report": "storage/hybrid/local/l6327eccde8/Notifications.json",
+      "cases": 1,
+      "kind": "actual notifications_runtime local custody; source transport fixture and Identity ContractDouble"
+    }
+  ],
+  "executed_reports": [
+    {
+      "path": "storage/hybrid/local/lc38f827441/Moderation.json",
+      "sha256": "321eb9bca1811a1af2ce7c5c5dc7deddbebdeafaef84177d6f95e3cde5c89e24",
+      "run_id": "lc38f827441",
+      "status": "passed",
+      "module_exit": 0,
+      "runner_exit": 0,
+      "tests": 10,
+      "passed": 10,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "assertions": 134,
+      "files": {
+        "modules/moderation/Moderation/tests/Feature/NativeRootCrisisPredicatesTest.php": {
+          "passed": 10,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      },
+      "trace": {
+        "window": {
+          "started": 1792231840.184477,
+          "finished": 1792231841.361952
+        },
+        "revision": null,
+        "inputs": {
+          "sha256": "5e752f35a00e0d6ca88a1d9a2b49f28ca45c095b761a527de1a7130798f1fc4e",
+          "files": 362,
+          "dirs": [
+            "modules/moderation/Moderation",
+            "apps/moderation",
+            "packages"
+          ]
+        },
+        "storage": "apps/moderation/storage/framework/testing/runs/lc38f827441",
+        "fake_drivers": {
+          "MESSENGER_DRIVER": "fake",
+          "SOCIAL_DRIVER": "fake",
+          "BILLING_PAYMENT_DRIVER": "fake",
+          "AICORE_LLM_DRIVER": "fake",
+          "AICORE_VOICE_DRIVER": "fake"
+        },
+        "contracts": "none: contract doubles arrive in A5.1",
+        "application": {
+          "service": "moderation",
+          "providers": [
+            "Illuminate\\Events\\EventServiceProvider",
+            "Illuminate\\Log\\LogServiceProvider",
+            "Illuminate\\Log\\Context\\ContextServiceProvider",
+            "Illuminate\\Routing\\RoutingServiceProvider",
+            "Illuminate\\Auth\\AuthServiceProvider",
+            "Illuminate\\Cookie\\CookieServiceProvider",
+            "Illuminate\\Database\\DatabaseServiceProvider",
+            "Illuminate\\Encryption\\EncryptionServiceProvider",
+            "Illuminate\\Filesystem\\FilesystemServiceProvider",
+            "Illuminate\\Foundation\\Providers\\FormRequestServiceProvider",
+            "Illuminate\\Testing\\ParallelTestingServiceProvider",
+            "Illuminate\\Foundation\\Providers\\FoundationServiceProvider",
+            "Illuminate\\Notifications\\NotificationServiceProvider",
+            "Illuminate\\Pagination\\PaginationServiceProvider",
+            "Illuminate\\Session\\SessionServiceProvider",
+            "Illuminate\\View\\ViewServiceProvider",
+            "Edufy\\Kernel\\KernelServiceProvider",
+            "Edufy\\Runtime\\RuntimeServiceProvider",
+            "Edufy\\Outbox\\OutboxServiceProvider",
+            "Moderation\\ModerationServiceProvider",
+            "Illuminate\\Foundation\\Support\\Providers\\EventServiceProvider",
+            "Illuminate\\Broadcasting\\BroadcastServiceProvider",
+            "Illuminate\\Bus\\BusServiceProvider",
+            "Illuminate\\Cache\\CacheServiceProvider",
+            "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+            "Illuminate\\Database\\MigrationServiceProvider",
+            "Illuminate\\Foundation\\Providers\\ComposerServiceProvider",
+            "Illuminate\\Foundation\\Providers\\ConsoleSupportServiceProvider",
+            "Illuminate\\Concurrency\\ConcurrencyServiceProvider",
+            "Illuminate\\Image\\ImageServiceProvider",
+            "Illuminate\\Hashing\\HashServiceProvider",
+            "Illuminate\\Mail\\MailServiceProvider",
+            "Illuminate\\Auth\\Passwords\\PasswordResetServiceProvider",
+            "Illuminate\\Pipeline\\PipelineServiceProvider",
+            "Illuminate\\Queue\\QueueServiceProvider",
+            "Illuminate\\Redis\\RedisServiceProvider",
+            "Illuminate\\Translation\\TranslationServiceProvider",
+            "Illuminate\\Validation\\ValidationServiceProvider"
+          ],
+          "composition": "whole application",
+          "database": {
+            "host": "pgsql",
+            "port": "5432",
+            "database": "edufy_lc38f827441_test",
+            "username": "edufy_baseline",
+            "search_path": "moderation"
+          },
+          "drivers": {
+            "cache": "array",
+            "queue": "sync",
+            "session": "array",
+            "mail": "array",
+            "filesystem": "testing"
+          }
+        },
+        "database": {
+          "endpoint": "pgsql:5432/edufy_lc38f827441_test",
+          "login": "edufy_baseline",
+          "schema": "moderation",
+          "schemas_with_tables": [
+            "moderation"
+          ],
+          "migrations": {
+            "count": 19,
+            "sha256": "85ba6f9efbc323e62e2f5f16afef542580c9e4855c632f90f2622ce7d6bfde1e",
+            "names": [
+              "0001_01_01_000001_create_cache_table",
+              "0001_01_01_000002_create_jobs_table",
+              "2026_09_18_100000_create_mod_reportable_types_table",
+              "2026_09_18_100010_create_mod_reports_table",
+              "2026_09_18_100020_create_mod_sanctions_table",
+              "2026_09_18_100030_create_mod_appeals_table",
+              "2026_09_18_100040_create_mod_held_content_table",
+              "2026_09_21_150080_register_marketplace_enum_deltas",
+              "2026_10_10_100000_create_transport_carriers",
+              "2026_10_10_100200_delivery_fence_carriers",
+              "2026_10_11_120000_k1_canonical_reference_moderation",
+              "2026_10_11_130000_create_mod_prescreen_verdicts_table",
+              "2026_10_11_130010_add_source_key_to_mod_reports_table",
+              "2026_10_11_130100_create_policy_snapshot",
+              "2026_10_11_130200_widen_carrier_audit_created_at_precision",
+              "2026_10_16_100000_preserve_carrier_origin_scope",
+              "2026_10_16_200000_create_manual_crisis_signals",
+              "2026_10_17_000000_add_prescreen_preparation",
+              "2026_10_17_010000_create_mod_wire_commands"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "path": "storage/hybrid/local/lc190d32305/AiCore.json",
+      "sha256": "4c8b5c180e676b1b96b1f42a109bd0e3de0ff41da6466cd939b1bae1cdcbb8e9",
+      "run_id": "lc190d32305",
+      "status": "passed",
+      "module_exit": 0,
+      "runner_exit": 0,
+      "tests": 21,
+      "passed": 21,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "assertions": 160,
+      "files": {
+        "modules/ai/AiCore/tests/Feature/Crisis/CrisisContourTest.php": {
+          "passed": 4,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "modules/ai/AiCore/tests/Feature/Crisis/CrisisInboxReceiptTest.php": {
+          "passed": 17,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      },
+      "trace": {
+        "window": {
+          "started": 1792231852.88967,
+          "finished": 1792231864.715672
+        },
+        "revision": null,
+        "inputs": {
+          "sha256": "f7c02717994155226de7beb9f53ddd60718e74bf4e4f7b02338a1ec4a3a4e25f",
+          "files": 656,
+          "dirs": [
+            "modules/ai/AiCore",
+            "apps/ai",
+            "packages"
+          ]
+        },
+        "storage": "apps/ai/storage/framework/testing/runs/lc190d32305",
+        "fake_drivers": {
+          "MESSENGER_DRIVER": "fake",
+          "SOCIAL_DRIVER": "fake",
+          "BILLING_PAYMENT_DRIVER": "fake",
+          "AICORE_LLM_DRIVER": "fake",
+          "AICORE_VOICE_DRIVER": "fake"
+        },
+        "contracts": "none: contract doubles arrive in A5.1",
+        "application": {
+          "service": "ai",
+          "providers": [
+            "Illuminate\\Events\\EventServiceProvider",
+            "Illuminate\\Log\\LogServiceProvider",
+            "Illuminate\\Log\\Context\\ContextServiceProvider",
+            "Illuminate\\Routing\\RoutingServiceProvider",
+            "Illuminate\\Auth\\AuthServiceProvider",
+            "Illuminate\\Cookie\\CookieServiceProvider",
+            "Illuminate\\Database\\DatabaseServiceProvider",
+            "Illuminate\\Encryption\\EncryptionServiceProvider",
+            "Illuminate\\Filesystem\\FilesystemServiceProvider",
+            "Illuminate\\Foundation\\Providers\\FormRequestServiceProvider",
+            "Illuminate\\Testing\\ParallelTestingServiceProvider",
+            "Illuminate\\Foundation\\Providers\\FoundationServiceProvider",
+            "Illuminate\\Notifications\\NotificationServiceProvider",
+            "Illuminate\\Pagination\\PaginationServiceProvider",
+            "Illuminate\\Session\\SessionServiceProvider",
+            "Illuminate\\View\\ViewServiceProvider",
+            "Edufy\\Kernel\\KernelServiceProvider",
+            "Edufy\\Runtime\\RuntimeServiceProvider",
+            "Edufy\\Outbox\\OutboxServiceProvider",
+            "AiCore\\AiCoreServiceProvider",
+            "Illuminate\\Foundation\\Support\\Providers\\EventServiceProvider",
+            "Illuminate\\Broadcasting\\BroadcastServiceProvider",
+            "Illuminate\\Bus\\BusServiceProvider",
+            "Illuminate\\Cache\\CacheServiceProvider",
+            "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+            "Illuminate\\Database\\MigrationServiceProvider",
+            "Illuminate\\Foundation\\Providers\\ComposerServiceProvider",
+            "Illuminate\\Foundation\\Providers\\ConsoleSupportServiceProvider",
+            "Illuminate\\Concurrency\\ConcurrencyServiceProvider",
+            "Illuminate\\Image\\ImageServiceProvider",
+            "Illuminate\\Hashing\\HashServiceProvider",
+            "Illuminate\\Mail\\MailServiceProvider",
+            "Illuminate\\Auth\\Passwords\\PasswordResetServiceProvider",
+            "Illuminate\\Pipeline\\PipelineServiceProvider",
+            "Illuminate\\Queue\\QueueServiceProvider",
+            "Illuminate\\Redis\\RedisServiceProvider",
+            "Illuminate\\Translation\\TranslationServiceProvider",
+            "Illuminate\\Validation\\ValidationServiceProvider"
+          ],
+          "composition": "whole application",
+          "database": {
+            "host": "pgsql",
+            "port": "5432",
+            "database": "edufy_lc190d32305_test",
+            "username": "edufy_baseline",
+            "search_path": "ai"
+          },
+          "drivers": {
+            "cache": "array",
+            "queue": "sync",
+            "session": "array",
+            "mail": "array",
+            "filesystem": "testing"
+          }
+        },
+        "database": {
+          "endpoint": "pgsql:5432/edufy_lc190d32305_test",
+          "login": "edufy_baseline",
+          "schema": "ai",
+          "schemas_with_tables": [
+            "ai",
+            "identity",
+            "integration",
+            "notifications",
+            "school"
+          ],
+          "migrations": {
+            "count": 40,
+            "sha256": "a62756ad8f31d160d16b6226baf45d36c5540490230b8e81a351c4345dcc45eb",
+            "names": [
+              "0001_01_01_000001_create_cache_table",
+              "0001_01_01_000002_create_jobs_table",
+              "2026_09_18_080000_create_ai_agents_table",
+              "2026_09_18_080100_create_ai_tasks_table",
+              "2026_09_18_080200_create_ai_task_payloads_table",
+              "2026_09_18_080300_create_ai_lesson_summaries_table",
+              "2026_09_18_080400_create_ai_recommendations_table",
+              "2026_09_18_080500_create_tch_reports_table",
+              "2026_09_18_080600_create_ai_crisis_events_table",
+              "2026_09_18_081000_create_idt_knowledge_map_table",
+              "2026_09_18_081100_add_student_id_to_ai_task_payloads_table",
+              "2026_09_18_081200_create_ai_task_slots_table",
+              "2026_09_18_090700_add_credit_fks_to_ai_tasks_table",
+              "2026_09_19_100080_add_kb_topic_id_to_idt_knowledge_map",
+              "2026_09_21_170010_create_ai_sessions_table",
+              "2026_09_21_170020_create_ai_vlm_results_table",
+              "2026_09_21_170030_add_ai_session_fk_to_ai_crisis_events_table",
+              "2026_09_21_170040_seed_interactive_settings",
+              "2026_09_22_080010_add_disclosure_to_ai_sessions_table",
+              "2026_09_22_120010_create_ai_cross_border_recipients_table",
+              "2026_09_22_120020_create_ai_cross_border_notifications_table",
+              "2026_09_22_120030_create_ai_primary_collections_table",
+              "2026_09_27_090005_create_ai_privacy_review_resolutions",
+              "2026_09_27_090010_add_personal_artifact_review_state",
+              "2026_09_27_160010_remove_reverse_credit_entry_from_ai_tasks",
+              "2026_10_10_100000_create_transport_carriers",
+              "2026_10_10_100200_delivery_fence_carriers",
+              "2026_10_11_120000_k1_canonical_reference_aicore",
+              "2026_10_11_130100_create_policy_snapshot",
+              "2026_10_11_130200_widen_carrier_audit_created_at_precision",
+              "2026_10_15_120000_create_ai_run_intents_table",
+              "2026_10_15_150000_create_ai_run_executions_table",
+              "2026_10_15_160000_add_run_intent_settlement",
+              "2026_10_15_170000_add_run_intent_reconcile",
+              "2026_10_16_100000_preserve_carrier_origin_scope",
+              "2026_10_16_140000_bind_crisis_notification_receipts",
+              "2026_10_16_150000_bind_native_run_operations",
+              "2026_10_16_160000_record_session_closure_intents",
+              "2026_10_16_170000_fence_session_closure_claims",
+              "2026_10_17_030000_add_run_lease_maintenance"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "path": "storage/hybrid/local/l9d9000ef37/AiCore.json",
+      "sha256": "c93664306626b693a9d460a712cf0d0f5a3bef67230ad6b334af298d6b343652",
+      "run_id": "l9d9000ef37",
+      "status": "passed",
+      "module_exit": 0,
+      "runner_exit": 0,
+      "tests": 1,
+      "passed": 1,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "assertions": 2,
+      "files": {
+        "modules/ai/AiCore/tests/Feature/Lifecycle/AiTaskFsmTest.php": {
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      },
+      "trace": {
+        "window": {
+          "started": 1792231913.29647,
+          "finished": 1792231913.635495
+        },
+        "revision": null,
+        "inputs": {
+          "sha256": "f7c02717994155226de7beb9f53ddd60718e74bf4e4f7b02338a1ec4a3a4e25f",
+          "files": 656,
+          "dirs": [
+            "modules/ai/AiCore",
+            "apps/ai",
+            "packages"
+          ]
+        },
+        "storage": "apps/ai/storage/framework/testing/runs/l9d9000ef37",
+        "fake_drivers": {
+          "MESSENGER_DRIVER": "fake",
+          "SOCIAL_DRIVER": "fake",
+          "BILLING_PAYMENT_DRIVER": "fake",
+          "AICORE_LLM_DRIVER": "fake",
+          "AICORE_VOICE_DRIVER": "fake"
+        },
+        "contracts": "none: contract doubles arrive in A5.1",
+        "application": {
+          "service": "ai",
+          "providers": [
+            "Illuminate\\Events\\EventServiceProvider",
+            "Illuminate\\Log\\LogServiceProvider",
+            "Illuminate\\Log\\Context\\ContextServiceProvider",
+            "Illuminate\\Routing\\RoutingServiceProvider",
+            "Illuminate\\Auth\\AuthServiceProvider",
+            "Illuminate\\Cookie\\CookieServiceProvider",
+            "Illuminate\\Database\\DatabaseServiceProvider",
+            "Illuminate\\Encryption\\EncryptionServiceProvider",
+            "Illuminate\\Filesystem\\FilesystemServiceProvider",
+            "Illuminate\\Foundation\\Providers\\FormRequestServiceProvider",
+            "Illuminate\\Testing\\ParallelTestingServiceProvider",
+            "Illuminate\\Foundation\\Providers\\FoundationServiceProvider",
+            "Illuminate\\Notifications\\NotificationServiceProvider",
+            "Illuminate\\Pagination\\PaginationServiceProvider",
+            "Illuminate\\Session\\SessionServiceProvider",
+            "Illuminate\\View\\ViewServiceProvider",
+            "Edufy\\Kernel\\KernelServiceProvider",
+            "Edufy\\Runtime\\RuntimeServiceProvider",
+            "Edufy\\Outbox\\OutboxServiceProvider",
+            "AiCore\\AiCoreServiceProvider",
+            "Illuminate\\Foundation\\Support\\Providers\\EventServiceProvider",
+            "Illuminate\\Broadcasting\\BroadcastServiceProvider",
+            "Illuminate\\Bus\\BusServiceProvider",
+            "Illuminate\\Cache\\CacheServiceProvider",
+            "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+            "Illuminate\\Database\\MigrationServiceProvider",
+            "Illuminate\\Foundation\\Providers\\ComposerServiceProvider",
+            "Illuminate\\Foundation\\Providers\\ConsoleSupportServiceProvider",
+            "Illuminate\\Concurrency\\ConcurrencyServiceProvider",
+            "Illuminate\\Image\\ImageServiceProvider",
+            "Illuminate\\Hashing\\HashServiceProvider",
+            "Illuminate\\Mail\\MailServiceProvider",
+            "Illuminate\\Auth\\Passwords\\PasswordResetServiceProvider",
+            "Illuminate\\Pipeline\\PipelineServiceProvider",
+            "Illuminate\\Queue\\QueueServiceProvider",
+            "Illuminate\\Redis\\RedisServiceProvider",
+            "Illuminate\\Translation\\TranslationServiceProvider",
+            "Illuminate\\Validation\\ValidationServiceProvider"
+          ],
+          "composition": "whole application",
+          "database": {
+            "host": "pgsql",
+            "port": "5432",
+            "database": "edufy_l9d9000ef37_test",
+            "username": "edufy_baseline",
+            "search_path": "ai"
+          },
+          "drivers": {
+            "cache": "array",
+            "queue": "sync",
+            "session": "array",
+            "mail": "array",
+            "filesystem": "testing"
+          }
+        },
+        "database": {
+          "endpoint": "pgsql:5432/edufy_l9d9000ef37_test",
+          "login": "edufy_baseline",
+          "schema": "ai",
+          "schemas_with_tables": [
+            "ai"
+          ],
+          "migrations": {
+            "count": 40,
+            "sha256": "a62756ad8f31d160d16b6226baf45d36c5540490230b8e81a351c4345dcc45eb",
+            "names": [
+              "0001_01_01_000001_create_cache_table",
+              "0001_01_01_000002_create_jobs_table",
+              "2026_09_18_080000_create_ai_agents_table",
+              "2026_09_18_080100_create_ai_tasks_table",
+              "2026_09_18_080200_create_ai_task_payloads_table",
+              "2026_09_18_080300_create_ai_lesson_summaries_table",
+              "2026_09_18_080400_create_ai_recommendations_table",
+              "2026_09_18_080500_create_tch_reports_table",
+              "2026_09_18_080600_create_ai_crisis_events_table",
+              "2026_09_18_081000_create_idt_knowledge_map_table",
+              "2026_09_18_081100_add_student_id_to_ai_task_payloads_table",
+              "2026_09_18_081200_create_ai_task_slots_table",
+              "2026_09_18_090700_add_credit_fks_to_ai_tasks_table",
+              "2026_09_19_100080_add_kb_topic_id_to_idt_knowledge_map",
+              "2026_09_21_170010_create_ai_sessions_table",
+              "2026_09_21_170020_create_ai_vlm_results_table",
+              "2026_09_21_170030_add_ai_session_fk_to_ai_crisis_events_table",
+              "2026_09_21_170040_seed_interactive_settings",
+              "2026_09_22_080010_add_disclosure_to_ai_sessions_table",
+              "2026_09_22_120010_create_ai_cross_border_recipients_table",
+              "2026_09_22_120020_create_ai_cross_border_notifications_table",
+              "2026_09_22_120030_create_ai_primary_collections_table",
+              "2026_09_27_090005_create_ai_privacy_review_resolutions",
+              "2026_09_27_090010_add_personal_artifact_review_state",
+              "2026_09_27_160010_remove_reverse_credit_entry_from_ai_tasks",
+              "2026_10_10_100000_create_transport_carriers",
+              "2026_10_10_100200_delivery_fence_carriers",
+              "2026_10_11_120000_k1_canonical_reference_aicore",
+              "2026_10_11_130100_create_policy_snapshot",
+              "2026_10_11_130200_widen_carrier_audit_created_at_precision",
+              "2026_10_15_120000_create_ai_run_intents_table",
+              "2026_10_15_150000_create_ai_run_executions_table",
+              "2026_10_15_160000_add_run_intent_settlement",
+              "2026_10_15_170000_add_run_intent_reconcile",
+              "2026_10_16_100000_preserve_carrier_origin_scope",
+              "2026_10_16_140000_bind_crisis_notification_receipts",
+              "2026_10_16_150000_bind_native_run_operations",
+              "2026_10_16_160000_record_session_closure_intents",
+              "2026_10_16_170000_fence_session_closure_claims",
+              "2026_10_17_030000_add_run_lease_maintenance"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "path": "storage/hybrid/local/le64e91626d/Moderation.json",
+      "sha256": "9cf5b44e57f12c976362710678505785564de14d1c56bda1d70fae795bd52029",
+      "run_id": "le64e91626d",
+      "status": "passed",
+      "module_exit": 0,
+      "runner_exit": 0,
+      "tests": 2,
+      "passed": 2,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "assertions": 18,
+      "files": {
+        "modules/moderation/Moderation/tests/Feature/Boundary/PrescreenIoBoundaryTest.php": {
+          "passed": 2,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      },
+      "trace": {
+        "window": {
+          "started": 1792231879.05947,
+          "finished": 1792231880.649965
+        },
+        "revision": null,
+        "inputs": {
+          "sha256": "5e752f35a00e0d6ca88a1d9a2b49f28ca45c095b761a527de1a7130798f1fc4e",
+          "files": 362,
+          "dirs": [
+            "modules/moderation/Moderation",
+            "apps/moderation",
+            "packages"
+          ]
+        },
+        "storage": "apps/moderation/storage/framework/testing/runs/le64e91626d",
+        "fake_drivers": {
+          "MESSENGER_DRIVER": "fake",
+          "SOCIAL_DRIVER": "fake",
+          "BILLING_PAYMENT_DRIVER": "fake",
+          "AICORE_LLM_DRIVER": "fake",
+          "AICORE_VOICE_DRIVER": "fake"
+        },
+        "contracts": "none: contract doubles arrive in A5.1",
+        "application": {
+          "service": "moderation",
+          "providers": [
+            "Illuminate\\Events\\EventServiceProvider",
+            "Illuminate\\Log\\LogServiceProvider",
+            "Illuminate\\Log\\Context\\ContextServiceProvider",
+            "Illuminate\\Routing\\RoutingServiceProvider",
+            "Illuminate\\Auth\\AuthServiceProvider",
+            "Illuminate\\Cookie\\CookieServiceProvider",
+            "Illuminate\\Database\\DatabaseServiceProvider",
+            "Illuminate\\Encryption\\EncryptionServiceProvider",
+            "Illuminate\\Filesystem\\FilesystemServiceProvider",
+            "Illuminate\\Foundation\\Providers\\FormRequestServiceProvider",
+            "Illuminate\\Testing\\ParallelTestingServiceProvider",
+            "Illuminate\\Foundation\\Providers\\FoundationServiceProvider",
+            "Illuminate\\Notifications\\NotificationServiceProvider",
+            "Illuminate\\Pagination\\PaginationServiceProvider",
+            "Illuminate\\Session\\SessionServiceProvider",
+            "Illuminate\\View\\ViewServiceProvider",
+            "Edufy\\Kernel\\KernelServiceProvider",
+            "Edufy\\Runtime\\RuntimeServiceProvider",
+            "Edufy\\Outbox\\OutboxServiceProvider",
+            "Moderation\\ModerationServiceProvider",
+            "Illuminate\\Foundation\\Support\\Providers\\EventServiceProvider",
+            "Illuminate\\Broadcasting\\BroadcastServiceProvider",
+            "Illuminate\\Bus\\BusServiceProvider",
+            "Illuminate\\Cache\\CacheServiceProvider",
+            "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+            "Illuminate\\Database\\MigrationServiceProvider",
+            "Illuminate\\Foundation\\Providers\\ComposerServiceProvider",
+            "Illuminate\\Foundation\\Providers\\ConsoleSupportServiceProvider",
+            "Illuminate\\Concurrency\\ConcurrencyServiceProvider",
+            "Illuminate\\Image\\ImageServiceProvider",
+            "Illuminate\\Hashing\\HashServiceProvider",
+            "Illuminate\\Mail\\MailServiceProvider",
+            "Illuminate\\Auth\\Passwords\\PasswordResetServiceProvider",
+            "Illuminate\\Pipeline\\PipelineServiceProvider",
+            "Illuminate\\Queue\\QueueServiceProvider",
+            "Illuminate\\Redis\\RedisServiceProvider",
+            "Illuminate\\Translation\\TranslationServiceProvider",
+            "Illuminate\\Validation\\ValidationServiceProvider"
+          ],
+          "composition": "whole application",
+          "database": {
+            "host": "pgsql",
+            "port": "5432",
+            "database": "edufy_le64e91626d_test",
+            "username": "edufy_baseline",
+            "search_path": "moderation"
+          },
+          "drivers": {
+            "cache": "array",
+            "queue": "sync",
+            "session": "array",
+            "mail": "array",
+            "filesystem": "testing"
+          }
+        },
+        "database": {
+          "endpoint": "pgsql:5432/edufy_le64e91626d_test",
+          "login": "edufy_baseline",
+          "schema": "moderation",
+          "schemas_with_tables": [
+            "identity",
+            "integration",
+            "moderation"
+          ],
+          "migrations": {
+            "count": 19,
+            "sha256": "85ba6f9efbc323e62e2f5f16afef542580c9e4855c632f90f2622ce7d6bfde1e",
+            "names": [
+              "0001_01_01_000001_create_cache_table",
+              "0001_01_01_000002_create_jobs_table",
+              "2026_09_18_100000_create_mod_reportable_types_table",
+              "2026_09_18_100010_create_mod_reports_table",
+              "2026_09_18_100020_create_mod_sanctions_table",
+              "2026_09_18_100030_create_mod_appeals_table",
+              "2026_09_18_100040_create_mod_held_content_table",
+              "2026_09_21_150080_register_marketplace_enum_deltas",
+              "2026_10_10_100000_create_transport_carriers",
+              "2026_10_10_100200_delivery_fence_carriers",
+              "2026_10_11_120000_k1_canonical_reference_moderation",
+              "2026_10_11_130000_create_mod_prescreen_verdicts_table",
+              "2026_10_11_130010_add_source_key_to_mod_reports_table",
+              "2026_10_11_130100_create_policy_snapshot",
+              "2026_10_11_130200_widen_carrier_audit_created_at_precision",
+              "2026_10_16_100000_preserve_carrier_origin_scope",
+              "2026_10_16_200000_create_manual_crisis_signals",
+              "2026_10_17_000000_add_prescreen_preparation",
+              "2026_10_17_010000_create_mod_wire_commands"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "path": "storage/hybrid/local/l6327eccde8/Notifications.json",
+      "sha256": "0099486c0319f97b18c179ea7247fbf1e29b5cf884530edd60180198387b8b8a",
+      "run_id": "l6327eccde8",
+      "status": "passed",
+      "module_exit": 0,
+      "runner_exit": 0,
+      "tests": 12,
+      "passed": 12,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "assertions": 99,
+      "files": {
+        "modules/notifications/Notifications/tests/Feature/NativeCrisisInboxTest.php": {
+          "passed": 12,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      },
+      "trace": {
+        "window": {
+          "started": 1792231941.425639,
+          "finished": 1792231946.180396
+        },
+        "revision": null,
+        "inputs": {
+          "sha256": "786e9d52bb5c7a040aeac39a0cf2368f693cdea106ed0e65c5a21c64d36dc99c",
+          "files": 333,
+          "dirs": [
+            "modules/notifications/Notifications",
+            "apps/notifications",
+            "packages"
+          ]
+        },
+        "storage": "apps/notifications/storage/framework/testing/runs/l6327eccde8",
+        "fake_drivers": {
+          "MESSENGER_DRIVER": "fake",
+          "SOCIAL_DRIVER": "fake",
+          "BILLING_PAYMENT_DRIVER": "fake",
+          "AICORE_LLM_DRIVER": "fake",
+          "AICORE_VOICE_DRIVER": "fake"
+        },
+        "contracts": "none: contract doubles arrive in A5.1",
+        "application": {
+          "service": "notifications",
+          "providers": [
+            "Illuminate\\Events\\EventServiceProvider",
+            "Illuminate\\Log\\LogServiceProvider",
+            "Illuminate\\Log\\Context\\ContextServiceProvider",
+            "Illuminate\\Routing\\RoutingServiceProvider",
+            "Illuminate\\Auth\\AuthServiceProvider",
+            "Illuminate\\Cookie\\CookieServiceProvider",
+            "Illuminate\\Database\\DatabaseServiceProvider",
+            "Illuminate\\Encryption\\EncryptionServiceProvider",
+            "Illuminate\\Filesystem\\FilesystemServiceProvider",
+            "Illuminate\\Foundation\\Providers\\FormRequestServiceProvider",
+            "Illuminate\\Testing\\ParallelTestingServiceProvider",
+            "Illuminate\\Foundation\\Providers\\FoundationServiceProvider",
+            "Illuminate\\Notifications\\NotificationServiceProvider",
+            "Illuminate\\Pagination\\PaginationServiceProvider",
+            "Illuminate\\Session\\SessionServiceProvider",
+            "Illuminate\\View\\ViewServiceProvider",
+            "Edufy\\Kernel\\KernelServiceProvider",
+            "Edufy\\Runtime\\RuntimeServiceProvider",
+            "Edufy\\Outbox\\OutboxServiceProvider",
+            "Notifications\\NotificationsServiceProvider",
+            "Illuminate\\Foundation\\Support\\Providers\\EventServiceProvider",
+            "Illuminate\\Broadcasting\\BroadcastServiceProvider",
+            "Illuminate\\Bus\\BusServiceProvider",
+            "Illuminate\\Cache\\CacheServiceProvider",
+            "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+            "Illuminate\\Database\\MigrationServiceProvider",
+            "Illuminate\\Foundation\\Providers\\ComposerServiceProvider",
+            "Illuminate\\Foundation\\Providers\\ConsoleSupportServiceProvider",
+            "Illuminate\\Concurrency\\ConcurrencyServiceProvider",
+            "Illuminate\\Image\\ImageServiceProvider",
+            "Illuminate\\Hashing\\HashServiceProvider",
+            "Illuminate\\Mail\\MailServiceProvider",
+            "Illuminate\\Auth\\Passwords\\PasswordResetServiceProvider",
+            "Illuminate\\Pipeline\\PipelineServiceProvider",
+            "Illuminate\\Queue\\QueueServiceProvider",
+            "Illuminate\\Redis\\RedisServiceProvider",
+            "Illuminate\\Translation\\TranslationServiceProvider",
+            "Illuminate\\Validation\\ValidationServiceProvider"
+          ],
+          "composition": "whole application",
+          "database": {
+            "host": "pgsql",
+            "port": "5432",
+            "database": "edufy_l6327eccde8_test",
+            "username": "edufy_baseline",
+            "search_path": "notifications"
+          },
+          "drivers": {
+            "cache": "array",
+            "queue": "sync",
+            "session": "array",
+            "mail": "array",
+            "filesystem": "testing"
+          }
+        },
+        "database": {
+          "endpoint": "pgsql:5432/edufy_l6327eccde8_test",
+          "login": "edufy_baseline",
+          "schema": "notifications",
+          "schemas_with_tables": [
+            "identity",
+            "integration",
+            "notifications"
+          ],
+          "migrations": {
+            "count": 18,
+            "sha256": "519dde56db2836a1ba40a61c88980ff12d7cddf22b4eb87b6c2ad300b56323b4",
+            "names": [
+              "0001_01_01_000001_create_cache_table",
+              "0001_01_01_000002_create_jobs_table",
+              "2026_09_14_050200_create_notifications_table",
+              "2026_09_14_050210_create_ntf_preferences_table",
+              "2026_09_15_120100_create_notification_delivery_intents_table",
+              "2026_09_15_120110_add_parent_visibility_to_notification_delivery_intents",
+              "2026_09_15_140000_harden_notification_delivery_intents",
+              "2026_09_27_160020_create_ntf_categories_table",
+              "2026_10_10_100000_create_transport_carriers",
+              "2026_10_10_100200_delivery_fence_carriers",
+              "2026_10_11_120000_k1_canonical_reference_notifications",
+              "2026_10_11_130100_create_policy_snapshot",
+              "2026_10_11_130200_widen_carrier_audit_created_at_precision",
+              "2026_10_11_160000_create_notification_partition_steps",
+              "2026_10_11_180000_create_notification_external_intents",
+              "2026_10_11_190000_add_external_intent_recipient_results",
+              "2026_10_16_100000_preserve_carrier_origin_scope",
+              "2026_10_16_210000_create_ntf_wire_commands"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "remaining_original_criteria": [
+    {
+      "id": "P1",
+      "status": "OPEN",
+      "text": "Q08: frozen moderation.prescreen.request has no student_id/actor_id or authoritative student-binding reference; snapshot permits body only and payload rejects additional properties. Do not infer a student from object_id/free text.",
+      "evidence": [
+        "contracts/moderation/http/v1/prescreen.request.request.schema.json:13",
+        "contracts/moderation/http/v1/prescreen.request.request.schema.json:48",
+        "contracts/moderation/http/v1/prescreen.request.request.schema.json:119",
+        "modules/moderation/Moderation/src/Application/Crisis/CrisisFork.php:78",
+        "modules/moderation/Moderation/src/Application/Boundary/PrescreenDecisions.php:382"
+      ],
+      "resumption": "Owner adopts an explicit student-context/binding contract; current frozen request remains unchanged in this run."
+    },
+    {
+      "id": "P2",
+      "status": "OPEN",
+      "text": "Current/deferred owner-to-AI user principal and production CrisisReporter/AgentRunner authority are owner-deferred. Local student/actor payloads and named owner facts cannot create authority.",
+      "evidence": [
+        "modules/moderation/Moderation/src/Infrastructure/Unavailable/AiCrisisReporter.php:1",
+        "plans/2026.10.08-№2-EDUFY-HYBRID/grok/wave-C-proposals.md:274",
+        "modules/moderation/Moderation/src/ModerationServiceProvider.php:156",
+        "modules/moderation/Moderation/src/ModerationServiceProvider.php:159"
+      ],
+      "resumption": "Owner approves and implements the owner-audience/deferred principal mechanism and real producer/consumer adapters under that authority."
+    },
+    {
+      "id": "P3",
+      "status": "OPEN",
+      "text": "Original prescreen allow/hold/reject -> exactly one AI crisis -> native crisis inbox for current parents and bound once-only E1 receipt has not executed. C1-C3 start from independently reported AI crises, not the original prescreen boundary.",
+      "evidence": [
+        "tests/Feature/Crisis/CrisisForkTest.php:23",
+        "tests/Feature/Crisis/CrisisIndependenceTest.php:32",
+        "modules/ai/AiCore/tests/Feature/Crisis/CrisisContourTest.php:58"
+      ],
+      "resumption": "After P1/P2, execute actual Moderation-origin chain on owner schemas/LOGINs with current parent authority and persisted inbox/receipt custody; retain original per-verdict predicates."
+    }
+  ],
+  "semantics": {
+    "delivery": "Owner-approved current-parent native inbox + E1 receipt; no human read, push/SMS/email or external sandbox acceptance.",
+    "database": "One shared disposable PostgreSQL per canonical invocation; owner schemas/LOGINs and independent application connections/transactions. Separate processes share committed custody.",
+    "source": "Factual chatom_message/msg_held_message/sockit_post preserved. Synthetic independent contour is never counted as a prescreen-origin source.",
+    "manual_V2": "FAIL for original cross-owner acceptance; independent predicates and complete OPEN mapping retained.",
+    "deferred": "User principal remains owner-deferred; R03 F2/Q14 RED, review2/2 and correction1/1 exhausted; no correction/review/push/acceptance."
+  },
+  "evidence_root": "storage/hybrid/c42-native-root-crisis-predicates",
+  "source_freeze": "storage/hybrid/c42-native-root-crisis-predicates/source-freeze.json",
+  "tested_inputs": "storage/hybrid/c42-native-root-crisis-predicates/tested-inputs.json",
+  "vendor_correspondence": "storage/hybrid/c42-native-root-crisis-predicates/vendor-correspondence.json",
+  "commands": "storage/hybrid/c42-native-root-crisis-predicates/commands.json",
+  "non_run": {
+    "broad_AI472": "Historical; not extended across changed crisis inputs.",
+    "schema_fresh_DB": "NOT RUN: no schema/SQL object/grant changes; canonical test DB fixtures are test resources, not migration acceptance.",
+    "full_owners": "NOT RUN: no shared fixture/helper/dependency/owner grouping changed; new test and added isolated receipt cases only.",
+    "group_gate_closing": "NOT RUN: no per-child broad/full/ALL15 gate or original parent closure.",
+    "other_batches": "Privacy/homework/retention/binding/interactive batches not replayed."
+  },
+  "closest_independent_next_work": "Coordinator may choose the still-open Commerce paid-policy/credit gate predicates; blocked prescreen origin resumes only after P1/P2. This worker selects or starts no successor.",
+  "production_bindings": {
+    "runner": "Moderation\\Infrastructure\\Unavailable\\AiAgentRunner",
+    "reporter": "Moderation\\Infrastructure\\Unavailable\\AiCrisisReporter",
+    "registration": "modules/moderation/Moderation/src/ModerationServiceProvider.php:156",
+    "request_projection": "modules/moderation/Moderation/src/Application/Boundary/PrescreenDecisions.php:382"
+  }
+}

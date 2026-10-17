@@ -12238,13 +12238,13 @@
         "file": "tests/Feature/Crisis/CrisisForkTest.php",
         "kind": "test",
         "status": "pending:C4.2",
-        "note": "A4.1: cross-service chain (ai, moderation, notifications); target tests/System against actual owners; runs in the iteration of the last-ready owner (C4.2); business assertions kept"
+        "note": "A4.1: cross-service chain (ai, moderation, notifications); target tests/System against actual owners; runs in the iteration of the last-ready owner (C4.2); business assertions kept. C4.2 bounded root-crisis trace: exact original declarations/assertions/helpers frozen, docs/05_AI/c42-native-root-crisis-predicates.json. Fresh independent Moderation10, AI receipt17/contour4/FSM1 and Notifications12 do not prove the prescreen-origin chain: Q08 lacks student context and owner-to-AI principal remains deferred. No promotion."
       },
       {
         "file": "tests/Feature/Crisis/CrisisIndependenceTest.php",
         "kind": "test",
         "status": "pending:C4.2",
-        "note": "A4.1: cross-service chain (ai, moderation, notifications); target tests/System against actual owners; runs in the iteration of the last-ready owner (C4.2); business assertions kept"
+        "note": "A4.1: cross-service chain (ai, moderation, notifications); target tests/System against actual owners; runs in the iteration of the last-ready owner (C4.2); business assertions kept. C4.2 bounded root-crisis trace: docs/05_AI/c42-native-root-crisis-predicates.json preserves all four declarations and six expanded cases. Native local verdict/failure/no-risk mechanics and the exact FSM guard execute; persisted AI event/Notifications delivery from all three original prescreen verdicts remain OPEN under Q08/deferred authority. No promotion."
       },
       {
         "file": "tests/Feature/Crisis/CrisisReadAuditTest.php",
@@ -12256,7 +12256,7 @@
         "file": "tests/Feature/Crisis/support.php",
         "kind": "support",
         "status": "pending:C4.2",
-        "note": "A4.1: cross-service chain (ai, commerce, identity, moderation, notifications, platform, school); target tests/System against actual owners; runs in the iteration of the last-ready owner (C4.2); business assertions kept"
+        "note": "A4.1: cross-service chain (ai, commerce, identity, moderation, notifications, platform, school); target tests/System against actual owners; runs in the iteration of the last-ready owner (C4.2); business assertions kept. C4.2 bounded root-crisis trace: all seven helper bodies/imports preserved unchanged and mapped in docs/05_AI/c42-native-root-crisis-predicates.json. Removed root lifecycle helper path is not executable; owner helpers replace local mechanics only. Actual owner contour proves adopted native parent inbox plus E1 receipt independently, never this synthetic listener/ack helper or the separate Moderation school-admin path. No promotion."
       },
       {
         "file": "tests/Feature/HealthCheckTest.php",
@@ -17425,10 +17425,10 @@
         "kind": "test",
         "service": "ai",
         "status": "moved",
-        "note": "C4.2 real ai_runtime fenced receipt/source-school-student binding, no queued-outbox delivery marker, invalid receipts retained without ACK, duplicate timestamp unchanged, actual foreign producer denied. Remote Notifications publication is an explicit transport fixture; not live cross-service acceptance.",
+        "note": "C4.2 real ai_runtime fenced receipt/source-school-student binding, no queued-outbox delivery marker, invalid receipts retained without ACK, duplicate timestamp unchanged, actual foreign producer denied. Remote Notifications publication is an explicit transport fixture; not live cross-service acceptance. Native root-crisis trace adds three factual-source persistence cases without certifying prescreen handoff; fresh lc190d32305 records17 actual cases (prior14 retained). Live independent delivery remains CrisisContourTest.",
         "result": {
           "integration": {
-            "passed": 14,
+            "passed": 17,
             "failed": 0,
             "errors": 0,
             "skipped": 0
@@ -17802,6 +17802,22 @@
         "result": {
           "integration": {
             "passed": 9,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/moderation/Moderation/tests/Feature/NativeRootCrisisPredicatesTest.php",
+        "kind": "test",
+        "module": "Moderation",
+        "service": "moderation",
+        "status": "moved",
+        "note": "Bounded root-crisis independent local adapter proof: allow/hold/reject, factual sources, failed reporter warning plus durable alert, and no-risk collaborator refusal. Actual canonical lc38f827441:10passed/134assertions. AI/Commerce are named component facts, not production wire or prescreen-origin AI/Notifications acceptance; original three root paths stay pending:C4.2. Mapping docs/05_AI/c42-native-root-crisis-predicates.json.",
+        "result": {
+          "integration": {
+            "passed": 10,
             "failed": 0,
             "errors": 0,
             "skipped": 0

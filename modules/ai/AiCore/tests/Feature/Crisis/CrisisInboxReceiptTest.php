@@ -5,6 +5,7 @@ declare(strict_types=1);
 use AiCore\Application\Crisis\ApplyCrisisInboxReceipt;
 use AiCore\Contracts\CrisisReportData;
 use AiCore\Contracts\CrisisReporter;
+use AiCore\Domain\Enums\CrisisSourceType;
 use AiCore\Domain\Models\AiCrisisEvent;
 use AiCore\Infrastructure\Crisis\CrisisSlaMetrics;
 use AiCore\Infrastructure\Detectors\CrisisEventWithoutNotificationDetector;
@@ -62,6 +63,21 @@ function aiReceiveCrisisReceipt(EventEnvelopeData $receipt, int $expected = 1): 
     TransportPublicationFixture::publish(event: $receipt, producer: 'notifications', consumer: ApplyCrisisInboxReceipt::CONSUMER);
     expect(app(Relay::class)->consumeLocal(ApplyCrisisInboxReceipt::CONSUMER, limit: 1))->toBe($expected);
 }
+
+it('persists factual source types and one local signal without certifying prescreen handoff or delivery', function (string $source): void {
+    expect(CrisisSourceType::factualPrescreenValues())->toBe(['chatom_message', 'msg_held_message', 'sockit_post']);
+    $id = app(TenantContext::class)->runFor(new TenantKey('school', $this->school), fn () => app(CrisisReporter::class)->report(new CrisisReportData(
+        studentId: AI_CRISIS_STUDENT, schoolId: $this->school, triggerSource: 'prescreen_fork', category: 'self_harm',
+        actionTaken: 'notify_staff', sourceType: $source, sourceRef: 'post-ref-42',
+    )));
+    $crisis = AiCrisisEvent::query()->findOrFail($id);
+    expect(DB::selectOne('SELECT session_user AS login')->login)->toBe('ai_runtime')
+        ->and($crisis->source_type)->toBe($source)->and($crisis->source_ref)->toBe('post-ref-42')
+        ->and(AiCrisisEvent::query()->whereIn('source_type', CrisisSourceType::factualPrescreenValues())->count())->toBe(1)
+        ->and($crisis->notification_school_id)->toBe($this->school)
+        ->and(DB::table('carrier_outbox')->where('id', $crisis->notification_source_event_id)->where('name', 'aicore.crisis.detected')->count())->toBe(1)
+        ->and($crisis->parent_notified_at)->toBeNull()->and($crisis->notification_receipt_event_id)->toBeNull();
+})->with(['chatom_message', 'msg_held_message', 'sockit_post']);
 
 it('binds the detection source and school without certifying its own queued outbox', function (): void {
     $crisis = AiCrisisEvent::query()->findOrFail($this->crisisId);
