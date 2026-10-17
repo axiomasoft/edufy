@@ -650,8 +650,13 @@
     ],
     "execution_started": true,
     "execution_worktree": "/tmp/edufy-orch-execution",
-    "current_run": null,
+    "current_run": "cnd-20261017T010900Z-ae9001",
     "last_result": "orch/results/F05--moderation-command-durability.json"
   },
-  "current_run": null
+  "current_run": {
+    "item": "F05",
+    "child": "school-command-durability",
+    "run_id": "cnd-20261017T010900Z-ae9001",
+    "execution_directory": "/tmp/edufy-orch-execution"
+  }
 }

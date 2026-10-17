@@ -378,11 +378,11 @@
     },
     "F05": {
       "status": "in_progress",
-      "run_id": "cnd-20261017T004521Z-03ecfc",
+      "run_id": "cnd-20261017T010900Z-ae9001",
       "head_sha": "939e86233c65e73a30039b89c7db526a1c9a1558",
       "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F05.json",
       "execution_directory": "/tmp/edufy-orch-execution",
-      "phase": "school_commands_pending",
+      "phase": "school_command_durability",
       "children": [
         {
           "id": "F05/files-command-durability",
@@ -401,6 +401,12 @@
           "native_status": "done",
           "head_sha": "939e86233c65e73a30039b89c7db526a1c9a1558",
           "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F05--moderation-command-durability.json"
+        },
+        {
+          "id": "F05/school-command-durability",
+          "status": "in_progress",
+          "run_id": "cnd-20261017T010900Z-ae9001",
+          "focus": "Four actual School platform-ban-staff-membership commands bound by Contingent on shared SchoolOrg kernel: atomic durable outcomes/current reauthorization/outside-lock IO/custody; complete original F05 inventory."
         }
       ],
       "remaining_bound_in_memory_owners": [
@@ -892,5 +898,10 @@
     "A02"
   ],
   "execution_worktree": "/tmp/edufy-orch-execution",
-  "current_run": null
+  "current_run": {
+    "item": "F05",
+    "child": "school-command-durability",
+    "run_id": "cnd-20261017T010900Z-ae9001",
+    "execution_directory": "/tmp/edufy-orch-execution"
+  }
 }
