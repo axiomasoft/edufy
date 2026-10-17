@@ -692,7 +692,8 @@
       "report": "orch/results/F18--durable-source-preparation.json",
       "sha256": "f298b73c3e2473683aa1cccf42495763ffce224d3d3469f16f5224fcb6c21d1f",
       "actual_fresh_clone_acceptance": false
-    }
+    },
+    "last_optimization": "orch/results/OPT02.json"
   },
   "current_run": null
 }

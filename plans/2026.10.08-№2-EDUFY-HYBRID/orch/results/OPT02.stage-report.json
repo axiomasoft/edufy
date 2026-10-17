@@ -1,0 +1,66 @@
+{
+  "changed_paths": [
+    "plans/2026.10.08-№2-EDUFY-HYBRID/orch/CHECKS.md",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/orch/EXECUTION.md",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/orch/OPTIMIZATION.md",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/orch/README.md"
+  ],
+  "checks_run": [
+    {
+      "cmd": "git diff --check",
+      "exit": 2,
+      "id": "V1"
+    },
+    {
+      "cmd": "git diff --check",
+      "exit": 0,
+      "id": "V1"
+    },
+    {
+      "cmd": "git diff --check",
+      "exit": 0,
+      "id": "V1"
+    },
+    {
+      "id": "V2",
+      "procedure": "Prove concrete measured document/input reduction and unchanged original sources/queue/routes/review/check cadence/state invariants; meaningful deterministic checks for helper edits. No DB/suites or paid calls.",
+      "verdict": "pass"
+    }
+  ],
+  "evidence": [
+    "storage/hybrid/orchestration-optimization-2/opt02-3edb8c08c4ae/report.md",
+    "storage/hybrid/orchestration-optimization-2/opt02-3edb8c08c4ae/final-verification.json",
+    "storage/hybrid/orchestration-optimization-2/opt02-3edb8c08c4ae/commands.json",
+    "storage/hybrid/orchestration-optimization-2/opt02-3edb8c08c4ae/control-read-observations.json",
+    "storage/hybrid/orchestration-optimization-2/opt02-3edb8c08c4ae/deterministic-validation.json",
+    "storage/hybrid/orchestration-optimization-2/opt02-3edb8c08c4ae/native-dry-run.log"
+  ],
+  "open_issues": [
+    {
+      "impact": "No remaining check failure.",
+      "kind": "note",
+      "next": "None.",
+      "text": "Initial V1 found an added EOF blank line; repaired within EXECUTION. Both subsequent runs passed."
+    },
+    {
+      "impact": "No runtime savings claim; cached input is not new spend.",
+      "kind": "note",
+      "next": "Observe future comparable runs through existing telemetry.",
+      "text": "Measured reduction concerns mandatory document payload. EXECUTION grew from 14839 to 25114 bytes; input JSON retains unchanged read pointers. Token/time/cost savings remain unmeasured."
+    },
+    {
+      "impact": "Saved native input is validation evidence, not a successor launch artifact.",
+      "kind": "note",
+      "next": "Use final-verification.json for integration.",
+      "text": "Earlier preservation/measurement files precede the EOF relocation; final-verification.json contains final document hashes and locations. Temporary validation paths were removed."
+    },
+    {
+      "impact": "This support closes no product criteria.",
+      "kind": "note",
+      "next": "After verifying the other completed run, integrate only the four Markdown changes. Preserve R03F2/Q14RED, unavailable-provider constraints, original C6.2 before D, routes, cadence, review ownership/caps and frozen-source serialization.",
+      "text": "Coordinator integration remains outside executor ownership. No commit or other worktree mutation performed."
+    }
+  ],
+  "summary": "Reduced mandatory README/CHECKS from 30793 bytes/297 lines to 25342 bytes/249 lines: 5451 bytes and 48 lines removed. Moved nine command examples and complete operator blocks to on-demand EXECUTION; clarified sufficient-manifest references without removing proof. prepare.py unchanged. prepare.py check and evidence validate.py exited 0, covering syntax, temporary deterministic render, identical native input and native dry-run. All 176 protected hashes unchanged; no worker launch, paid calls or product acceptance.",
+  "status": "done"
+}

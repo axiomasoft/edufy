@@ -1571,7 +1571,7 @@
     },
     {
       "id": "OPT02",
-      "status": "in_progress",
+      "status": "done",
       "run_id": "cnd-20261017T114623Z-fd9e18",
       "input_id": "adhoc@3edb8c08c4ae",
       "route": "codex/gpt-6.1-sol/xhigh",
@@ -1580,8 +1580,17 @@
       "purpose": "Owner requests immediate ongoing optimization. Implement measured context/receipt/preparation reductions preserving all rules; isolated docs/helper scope, no DB/product mutation.",
       "authority": "Latest owner instruction: apply optimizations as bottlenecks appear. Coordinator remains observe/control; helper/code implementation native only.",
       "formal_review": false,
-      "activation": "after verification and integration at completed-run boundary",
-      "preclaim_rejection": "Manual input digest rejected before any run/model; regenerated via native input adhoc; successful actual run listed above."
+      "activation": "future_inputs_after_product_boundary_verified",
+      "preclaim_rejection": "Manual input digest rejected before any run/model; regenerated via native input adhoc; successful actual run listed above.",
+      "head_sha": "ae1a17811a175a9c4e289d4326ce4cb41a3902fb",
+      "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/OPT02.json",
+      "observed_reduction": {
+        "mandatory_before_bytes": 30793,
+        "after_bytes": 25342,
+        "reduced_bytes": 5451,
+        "reduced_lines": 48,
+        "time_savings": "NOT_MEASURED"
+      }
     }
   ]
 }
