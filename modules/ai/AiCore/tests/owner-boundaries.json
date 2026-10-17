@@ -1,6 +1,13 @@
 {
   "tests": [
     {
+      "class": "NativeInteractiveRetentionTest",
+      "owners": [
+        "identity",
+        "ai"
+      ]
+    },
+    {
       "class": "NativePersonalDataReviewTest",
       "owners": [
         "identity",

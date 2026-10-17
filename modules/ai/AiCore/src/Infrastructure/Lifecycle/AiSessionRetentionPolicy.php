@@ -12,6 +12,7 @@ use AiCore\Infrastructure\Lifecycle\Concerns\ReadsPlatformRetentionFloor;
 use Carbon\CarbonImmutable;
 use Edufy\Kernel\Lifecycle\RetentionPolicy;
 use Edufy\Kernel\Lifecycle\RetentionResult;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 /** Пол 0 до вердикта P0.13: джоб выполняется и не удаляет строки. */
 final readonly class AiSessionRetentionPolicy implements RetentionPolicy
@@ -50,7 +51,7 @@ final readonly class AiSessionRetentionPolicy implements RetentionPolicy
         $result = new RetentionResult;
 
         OwnerAdmission::resolve($this->registry, DataLifecycleRegistry::class)->forEachContext(function () use ($at, $days, $result): void {
-            $query = AiSession::query();
+            $query = AiSession::query()->where('school_id', app(TenantContext::class)->key()->storedId());
             if ($days <= 0) {
                 $count = (clone $query)->count();
                 $result->candidates += $count;

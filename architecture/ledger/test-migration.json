@@ -17754,6 +17754,28 @@
             }
           }
         }
+      },
+      {
+        "file": "modules/ai/AiCore/tests/Feature/Lifecycle/NativeInteractiveRetentionTest.php",
+        "kind": "test",
+        "service": "ai",
+        "status": "moved",
+        "note": "C4.2 native interactive retention component proof: l2dcff88174,5passed/106assertions; full AI le2f6d21079 with exact final-test closure bridge. Actual ai_runtime LOGIN, canonical references, installed local snapshot/override settings, owner policies and local erasure; explicit Platform traversal facts only, production admissions unchanged. Original remains pending; map docs/05_AI/c42-native-interactive-retention-assertions.json.",
+        "result": {
+          "integration": {
+            "passed": 5,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/ai/AiCore/tests/Feature/Lifecycle/InteractiveRetentionTest.php",
+        "kind": "test",
+        "service": "ai",
+        "status": "pending:C4.2",
+        "note": "C4.2 bounded native interactive retention assertion migration: original four methods and29 expressions preserved unchanged; native l2dcff88174,5passed/106assertions plus existing workspace perimeter predicates prove local behavior. Installed SettingsPort put/resolve executes native local snapshots/overrides; actual Platform upstream policy delivery, registry traversal, RunRetentionPurge and production erasure dispatch remain OPEN. Mapping docs/05_AI/c42-native-interactive-retention-assertions.json; no parent closure or forward disposition."
       }
     ]
   },
