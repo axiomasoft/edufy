@@ -243,8 +243,8 @@
   },
   "items": {
     "F08c2": {
-      "status": "pending",
-      "run_id": "cnd-20261017T202512Z-0841fd",
+      "status": "in_progress",
+      "run_id": "cnd-20261017T211011Z-ead72a",
       "head_sha": "4a7ad3bf0addad5196846f6ecef97d52b62ea85c",
       "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F08c2--locked-documentary-approval.json",
       "attempts": [
@@ -258,7 +258,7 @@
       ],
       "execution_directory": "/tmp/edufy-orch-execution",
       "resume_count": 2,
-      "reason": "Three bounded implementation children saved; exact original F08c2 coverage requires native receipt reconciliation, broader F08 remains OPEN",
+      "reason": "Native exact original criteria/receipt reconciliation running; no product implementation or formal R01 review",
       "resumption_condition": "Ready native read-only original acceptance reconciliation; no owner input required",
       "owner_disposition": {
         "quote": "выбери самый правильныый вариант",
@@ -751,7 +751,7 @@
         {
           "id": "F08c2/original-acceptance-reconciliation",
           "parent": "F08c2",
-          "status": "pending",
+          "status": "in_progress",
           "kind": "bounded_read_only_original_criteria_receipt_reconciliation",
           "depends_on": [
             "F08c2/interactive-admission",
@@ -759,7 +759,17 @@
             "F08c2/locked-documentary-approval"
           ],
           "scope": "Map unchanged original F08c2 clauses and adopted Q01 to three native implementation receipts at current candidate; separate child implementation status from wider F08 and mandatory grouped independent acceptance. No product edits, new tests, formal review or budget consumption.",
-          "parent_original_acceptance": "OPEN"
+          "parent_original_acceptance": "OPEN",
+          "item": "F08c2",
+          "part": "original-acceptance-reconciliation",
+          "run_id": "cnd-20261017T211011Z-ead72a",
+          "base_sha": "94ed08ece6e0786cd8e7628eaa2cba81221cc82f",
+          "input_id": "adhoc@36406d380204",
+          "input_digest": "36406d38020441265034bcc34053fb4bba200994dbce8992c2b66a770df2ba86",
+          "route": "codex/gpt-6.1-sol/xhigh",
+          "execution_directory": "/tmp/edufy-orch-execution",
+          "config": "/tmp/edufy-orch-execution/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F08c2--original-acceptance-reconciliation-runtime.toml",
+          "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F08c2-original-acceptance-reconciliation-launch.json"
         }
       ],
       "next_part": "original-acceptance-reconciliation",
@@ -3851,7 +3861,21 @@
     "A02"
   ],
   "execution_worktree": "/tmp/edufy-orch-execution",
-  "current_run": null,
+  "current_run": {
+    "item": "F08c2",
+    "part": "original-acceptance-reconciliation",
+    "run_id": "cnd-20261017T211011Z-ead72a",
+    "base_sha": "94ed08ece6e0786cd8e7628eaa2cba81221cc82f",
+    "input_id": "adhoc@36406d380204",
+    "input_digest": "36406d38020441265034bcc34053fb4bba200994dbce8992c2b66a770df2ba86",
+    "route": "codex/gpt-6.1-sol/xhigh",
+    "execution_directory": "/tmp/edufy-orch-execution",
+    "config": "/tmp/edufy-orch-execution/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F08c2--original-acceptance-reconciliation-runtime.toml",
+    "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F08c2-original-acceptance-reconciliation-launch.json",
+    "kind": "bounded_read_only_original_criteria_receipt_reconciliation",
+    "status": "in_progress",
+    "parent_original_acceptance": "OPEN"
+  },
   "coordinator_role": {
     "owner_instruction_date": "2026-10-17",
     "mode": "observe_control_native_orch_only",

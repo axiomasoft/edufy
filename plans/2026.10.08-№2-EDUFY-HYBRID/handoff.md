@@ -1,3 +1,14 @@
+# Native сверка исходного F08c2 запущена
+
+cnd-20261017T211011Z-ead72a, adhoc@36406d380204, base 94ed08ece6e0786cd8e7628eaa2cba81221cc82f.
+Read-only Sol/xhigh в W: exact criteria -> три native implementation receipts ->
+current closure hashes. Исходный пункт не меняется; no DB/tests/code/full audit,
+нет formal R01 review или расхода caps. Все predecessor receipts и named evidence
+проверены до claim. Parent/group/original iteration acceptance OPEN. Root только
+наблюдает; source/input/config/HEAD W не меняются до terminal boundary.
+
+---
+
 # Атомарное documentary approval сохранено; далее сверка исходного F08c2
 
 Native cnd-20261017T202512Z-0841fd, adhoc@a976c9485fb2, same-run resume1 завершён.
