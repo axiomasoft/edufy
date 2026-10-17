@@ -18,14 +18,20 @@ final readonly class SubmitEntry
     public function execute(string $entryId, string $actorId, array $payload = []): string
     {
         OwnerAdmission::require('content.application.knowledge.publication.submitentry.execute');
-        OwnerAdmission::resolve($this->submitContext, KbSubmitPrescreenContext::class)->reset();
+        $context = OwnerAdmission::resolve($this->submitContext, KbSubmitPrescreenContext::class);
+        $context->reset();
+        $context->remember(app(KbPublicationBinding::class)->prepare($entryId));
 
-        return OwnerAdmission::resolve($this->machines, StateMachinePort::class)->fire(
-            edge: 'kb_entry.submit',
-            subjectType: 'kb_entry',
-            subjectId: $entryId,
-            actorId: $actorId,
-            payload: $payload,
-        );
+        try {
+            return OwnerAdmission::resolve($this->machines, StateMachinePort::class)->fire(
+                edge: 'kb_entry.submit',
+                subjectType: 'kb_entry',
+                subjectId: $entryId,
+                actorId: $actorId,
+                payload: $payload,
+            );
+        } finally {
+            $context->reset();
+        }
     }
 }

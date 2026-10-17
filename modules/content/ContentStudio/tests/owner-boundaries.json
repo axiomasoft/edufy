@@ -1,0 +1,43 @@
+{
+  "tests": [
+    {
+      "class": "KbPublicationTest",
+      "owners": [
+        "identity",
+        "content"
+      ]
+    },
+    {
+      "class": "KbResolverTest",
+      "owners": [
+        "identity",
+        "content"
+      ]
+    },
+    {
+      "class": "KbResolverCacheTest",
+      "owners": [
+        "identity",
+        "content"
+      ]
+    },
+    {
+      "class": "KbResolverIsolationTest",
+      "owners": [
+        "identity",
+        "content"
+      ]
+    },
+    {
+      "class": "HttpPublicationPrescreenTest",
+      "owners": [
+        "identity",
+        "content"
+      ]
+    }
+  ],
+  "canonical_accounts": [
+    "01920000-0000-7000-8000-0000000000b1",
+    "01920000-0000-7000-8000-0000000000b2"
+  ]
+}

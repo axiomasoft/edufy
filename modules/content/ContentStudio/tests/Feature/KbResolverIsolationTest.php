@@ -7,23 +7,28 @@ use ContentStudio\Contracts\KbResolverPort;
 use ContentStudio\Domain\Knowledge\Enums\KbEntryMode;
 use ContentStudio\Domain\Knowledge\Models\KbEntry;
 use ContentStudio\Domain\Knowledge\Models\KbTopic;
-use Identity\Domain\Models\User;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Platform\Database\Seeders\SetScopeLevelsSeeder;
-use Platform\Domain\Models\SetScopeLevel;
-use SchoolOrg\Domain\Models\School;
+use ContentStudio\Tests\Support\KbOwnerFixture;
+use Edufy\Testing\ServiceTestCase;
+use Illuminate\Support\Str;
 
-uses(RefreshDatabase::class);
+require_once __DIR__.'/../Support/KbOwnerFixture.php';
+
+uses(ServiceTestCase::class, KbOwnerFixture::class)->group('k1-real');
+
+// Foreign scope/account IDs and scope precedence are named port/reference fixtures; no foreign provider is loaded.
+
+afterEach(function (): void {
+    $this->restoreKbOwner();
+});
 
 beforeEach(function (): void {
+    $this->connectKbOwner();
     config(['cache.default' => 'array']);
-    $this->seed(SetScopeLevelsSeeder::class);
-    SetScopeLevel::query()->whereIn('key', ['platform', 'school'])->update(['is_active' => true]);
     $this->resolver = app(KbResolverPort::class);
-    $this->creator = User::factory()->create();
+    $this->creator = (object) ['id' => '01920000-0000-7000-8000-0000000000b1'];
     $this->topic = KbTopic::factory()->create();
-    $this->schoolA = School::factory()->create();
-    $this->schoolB = School::factory()->create();
+    $this->schoolA = (object) ['id' => (string) Str::uuid7()];
+    $this->schoolB = (object) ['id' => (string) Str::uuid7()];
 });
 
 it('does not leak school scoped entries across school contexts', function (): void {

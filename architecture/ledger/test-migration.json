@@ -17948,5 +17948,105 @@
         }
       }
     ]
+  },
+  "f15_kb_immutable_prescreen_binding": {
+    "new_or_changed": [
+      {
+        "file": "modules/content/ContentStudio/tests/Feature/KbPublicationTest.php",
+        "kind": "test",
+        "module": "ContentStudio",
+        "service": "content",
+        "status": "moved",
+        "note": "F15 bounded KB: actual Content owner runtime, canonical-reference fixture, exact immutable request/current verdict binding, stable confirmation after revision-bound replay becomes forbidden, local audit/outbox rollback. Moderation/Platform are named external fixtures; no module QA/F07/principal/real LLM acceptance claim. Canonical evidence: storage/hybrid/local/l0fd2fef535/ContentStudio.json.",
+        "result": {
+          "integration": {
+            "passed": 29,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/content/ContentStudio/tests/Feature/KbResolverTest.php",
+        "kind": "test",
+        "module": "ContentStudio",
+        "service": "content",
+        "status": "moved",
+        "note": "F15 bounded KB: actual Content owner runtime, canonical-reference fixture, exact immutable request/current verdict binding, stable confirmation after revision-bound replay becomes forbidden, local audit/outbox rollback. Moderation/Platform are named external fixtures; no module QA/F07/principal/real LLM acceptance claim. Canonical evidence: storage/hybrid/local/l358d511532/ContentStudio.json.",
+        "result": {
+          "integration": {
+            "passed": 5,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/content/ContentStudio/tests/Feature/KbResolverCacheTest.php",
+        "kind": "test",
+        "module": "ContentStudio",
+        "service": "content",
+        "status": "moved",
+        "note": "F15 bounded KB: actual Content owner runtime, canonical-reference fixture, exact immutable request/current verdict binding, stable confirmation after revision-bound replay becomes forbidden, local audit/outbox rollback. Moderation/Platform are named external fixtures; no module QA/F07/principal/real LLM acceptance claim. Canonical evidence: storage/hybrid/local/l358d511532/ContentStudio.json.",
+        "result": {
+          "integration": {
+            "passed": 2,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/content/ContentStudio/tests/Feature/KbResolverIsolationTest.php",
+        "kind": "test",
+        "module": "ContentStudio",
+        "service": "content",
+        "status": "moved",
+        "note": "F15 bounded KB: actual Content owner runtime, canonical-reference fixture, exact immutable request/current verdict binding, stable confirmation after revision-bound replay becomes forbidden, local audit/outbox rollback. Moderation/Platform are named external fixtures; no module QA/F07/principal/real LLM acceptance claim. Canonical evidence: storage/hybrid/local/l358d511532/ContentStudio.json.",
+        "result": {
+          "integration": {
+            "passed": 2,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/content/ContentStudio/tests/Feature/KbPublicationBasisMigrationTest.php",
+        "kind": "test",
+        "module": "ContentStudio",
+        "service": "content",
+        "status": "moved",
+        "note": "F15 bounded KB: actual Content owner runtime, canonical-reference fixture, exact immutable request/current verdict binding, stable confirmation after revision-bound replay becomes forbidden, local audit/outbox rollback. Moderation/Platform are named external fixtures; no module QA/F07/principal/real LLM acceptance claim. Canonical evidence: storage/hybrid/local/l358d511532/ContentStudio.json.",
+        "result": {
+          "integration": {
+            "passed": 3,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/content/ContentStudio/tests/Feature/HttpPublicationPrescreenTest.php",
+        "kind": "test",
+        "module": "ContentStudio",
+        "service": "content",
+        "status": "moved",
+        "note": "F15 bounded KB: actual Content owner runtime, canonical-reference fixture, exact immutable request/current verdict binding, stable confirmation after revision-bound replay becomes forbidden, local audit/outbox rollback. Moderation/Platform are named external fixtures; no module QA/F07/principal/real LLM acceptance claim. Canonical evidence: storage/hybrid/local/l358d511532/ContentStudio.json.",
+        "result": {
+          "integration": {
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      }
+    ]
   }
 }

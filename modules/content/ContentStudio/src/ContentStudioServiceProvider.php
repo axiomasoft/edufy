@@ -65,6 +65,7 @@ use ContentStudio\Application\Ports\Commerce\CreditReservations;
 use ContentStudio\Application\Ports\Commerce\EntitlementPort;
 use ContentStudio\Application\Ports\Identity\AnonymizedActors;
 use ContentStudio\Application\Ports\Moderation\HeldPrescreenQueue;
+use ContentStudio\Application\Ports\Moderation\PublicationPrescreen;
 use ContentStudio\Application\Ports\Platform\DataLifecycleRegistry;
 use ContentStudio\Application\Ports\Platform\EventOutboxReader;
 use ContentStudio\Application\Ports\Platform\RetentionDays;
@@ -82,6 +83,7 @@ use ContentStudio\Domain\Knowledge\Enums\KbEntryStatus;
 use ContentStudio\Domain\Knowledge\Models\KbEntry;
 use ContentStudio\Domain\Knowledge\Models\KbSource;
 use ContentStudio\Infrastructure\Clients\Moderation\HttpHeldPrescreenQueue;
+use ContentStudio\Infrastructure\Clients\Moderation\HttpPublicationPrescreen;
 use ContentStudio\Infrastructure\Composition\OwnerAdmission;
 use ContentStudio\Infrastructure\Content\PublishedModuleEloquentReader;
 use ContentStudio\Infrastructure\Knowledge\CachedKbResolver;
@@ -252,7 +254,7 @@ final class ContentStudioServiceProvider extends ServiceProvider
             modelClass: KbEntry::class,
             edges: $this->app->make(KbEntryStatusMachine::class)->transitions(),
             carrier: new NamedStateCarrier(
-                fields: ['status', 'moderated_by', 'moderated_at', 'version'],
+                fields: ['status', 'moderated_by', 'moderated_at', 'version', 'published_basis_id'],
                 read: static fn (array $snapshot): string => self::stateString($snapshot['status'] ?? null),
                 changes: static fn (string $target, array $payload): array => $entryStateChanges->apply(target: $target, payload: $payload),
             ),
@@ -301,6 +303,7 @@ final class ContentStudioServiceProvider extends ServiceProvider
         $this->app->bind(ProductionProvenance::class, AiProductionProvenance::class);
         $this->app->bind(AnonymizedActors::class, IdentityAnonymizedActors::class);
         $this->app->bind(HeldPrescreenQueue::class, fn (): HeldPrescreenQueue => new HttpHeldPrescreenQueue($this->moderationClient(), $this->moderationContext()));
+        $this->app->bind(PublicationPrescreen::class, fn (): PublicationPrescreen => new HttpPublicationPrescreen($this->moderationClient(), $this->moderationContext()));
         $this->app->bind(ClassDirectory::class, SchoolClassDirectory::class);
         $this->app->bind(EventOutboxReader::class, OwnEventOutboxReader::class);
         $this->app->bind(SettingsCatalogSync::class, PlatformSettingsCatalogSync::class);

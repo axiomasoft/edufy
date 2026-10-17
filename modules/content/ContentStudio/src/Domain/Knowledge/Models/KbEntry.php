@@ -26,6 +26,8 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
  * @property ?string $scope_id
  * @property KbEntryMode $mode
  * @property int $version
+ * @property int $material_revision
+ * @property string|null $published_basis_id
  * @property array<string, mixed> $content
  * @property int|null $age_min
  * @property int|null $age_max
@@ -50,6 +52,7 @@ final class KbEntry extends Model
     {
         return [
             'content' => 'array',
+            'material_revision' => 'integer',
             'mode' => KbEntryMode::class,
             'status' => KbEntryStatus::class,
             'moderated_at' => 'immutable_datetime',

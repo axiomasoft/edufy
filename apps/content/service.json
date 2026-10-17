@@ -47,6 +47,8 @@
       "commerce.entitlements.check",
       "identity.anonymized_actors.first_or_create_by_email",
       "moderation.held_prescreen_queue.enqueue",
+      "moderation.prescreen.request",
+      "moderation.prescreen.status",
       "platform.data_lifecycle_registry.erasure_handlers",
       "platform.data_lifecycle_registry.policies",
       "platform.data_lifecycle_registry.register",

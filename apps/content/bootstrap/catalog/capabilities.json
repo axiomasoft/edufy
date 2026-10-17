@@ -168,14 +168,14 @@
       "reason": "A2 owner integration pending; B/C business protocols are unavailable."
     },
     "content.application.knowledge.kbcandidatequery.publishedForTopic": {
-      "available": false,
+      "available": true,
       "owner": "content",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "F15 bounded KB binding: immutable material, exact authenticated Moderation request replay/current status and SQL fence; external availability, interactive publisher authority and F07 remain separate."
     },
     "content.application.knowledge.kbresolver.resolve": {
-      "available": false,
+      "available": true,
       "owner": "content",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "F15 bounded KB binding: immutable material, exact authenticated Moderation request replay/current status and SQL fence; external availability, interactive publisher authority and F07 remain separate."
     },
     "content.application.knowledge.legal.approvesource.execute": {
       "available": false,
@@ -208,34 +208,34 @@
       "reason": "A2 owner integration pending; B/C business protocols are unavailable."
     },
     "content.application.knowledge.publication.archiveentry.execute": {
-      "available": false,
+      "available": true,
       "owner": "content",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "F15 bounded KB binding: immutable material, exact authenticated Moderation request replay/current status and SQL fence; external availability, interactive publisher authority and F07 remain separate."
     },
     "content.application.knowledge.publication.kbentrypublicationactions.preparePublish": {
-      "available": false,
+      "available": true,
       "owner": "content",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "F15 bounded KB binding: immutable material, exact authenticated Moderation request replay/current status and SQL fence; external availability, interactive publisher authority and F07 remain separate."
     },
     "content.application.knowledge.publication.publicationguards.canPublish": {
-      "available": false,
+      "available": true,
       "owner": "content",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "F15 bounded KB binding: immutable material, exact authenticated Moderation request replay/current status and SQL fence; external availability, interactive publisher authority and F07 remain separate."
     },
     "content.application.knowledge.publication.publishentry.execute": {
-      "available": false,
+      "available": true,
       "owner": "content",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "F15 bounded KB binding: immutable material, exact authenticated Moderation request replay/current status and SQL fence; external availability, interactive publisher authority and F07 remain separate."
     },
     "content.application.knowledge.publication.rejectentry.execute": {
-      "available": false,
+      "available": true,
       "owner": "content",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "F15 bounded KB binding: immutable material, exact authenticated Moderation request replay/current status and SQL fence; external availability, interactive publisher authority and F07 remain separate."
     },
     "content.application.knowledge.publication.submitentry.execute": {
-      "available": false,
+      "available": true,
       "owner": "content",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "F15 bounded KB binding: immutable material, exact authenticated Moderation request replay/current status and SQL fence; external availability, interactive publisher authority and F07 remain separate."
     },
     "content.application.knowledge.recordpretrainingcompletion.execute": {
       "available": false,
@@ -323,19 +323,19 @@
       "reason": "A2 owner schema and business operation unavailable pending B/C integration."
     },
     "content.infrastructure.knowledge.cachedkbresolver.resolve": {
-      "available": false,
+      "available": true,
       "owner": "content",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "F15 bounded KB binding: immutable material, exact authenticated Moderation request replay/current status and SQL fence; external availability, interactive publisher authority and F07 remain separate."
     },
     "content.infrastructure.knowledge.kbcacheinvalidator.touchTopic": {
-      "available": false,
+      "available": true,
       "owner": "content",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "F15 bounded KB binding: immutable material, exact authenticated Moderation request replay/current status and SQL fence; external availability, interactive publisher authority and F07 remain separate."
     },
     "content.infrastructure.knowledge.legalpublicationgateimpl.isCleared": {
-      "available": false,
+      "available": true,
       "owner": "content",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "F15 bounded KB binding: immutable material, exact authenticated Moderation request replay/current status and SQL fence; external availability, interactive publisher authority and F07 remain separate."
     },
     "content.infrastructure.lifecycle.kbpretrainingcompletionretentionpolicy.purge": {
       "available": false,
@@ -353,9 +353,9 @@
       "reason": "A2 owner integration pending; B/C business protocols are unavailable."
     },
     "content.infrastructure.moderation.kbprescreenadapter.screen": {
-      "available": false,
+      "available": true,
       "owner": "content",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "F15 bounded KB binding: immutable material, exact authenticated Moderation request replay/current status and SQL fence; external availability, interactive publisher authority and F07 remain separate."
     },
     "content.infrastructure.pipeline.agentrunnergateway.dispatchVidJob": {
       "available": false,

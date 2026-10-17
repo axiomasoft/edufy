@@ -1,0 +1,124 @@
+<?php
+
+declare(strict_types=1);
+
+namespace ContentStudio\Tests\Support;
+
+use Closure;
+use ContentStudio\Application\Ports\Moderation\PublicationPrescreen;
+use ContentStudio\Application\Ports\Platform\ScopeLevelDescriptor;
+use ContentStudio\Application\Ports\Platform\ScopeLevelRegistry;
+use Edufy\Kernel\Tenancy\BelongsToTenant;
+use Edufy\Runtime\CapabilityUnavailable;
+use Edufy\Testing\CommittedDatabase;
+use Edufy\Testing\OwnerRuntimeFixture;
+use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use LogicException;
+
+/** Actual Content runtime/relational schema. Identity accounts are separately committed K1 fixtures. */
+trait KbOwnerFixture
+{
+    use CommittedDatabase;
+
+    protected function connectKbOwner(): void
+    {
+        OwnerRuntimeFixture::connect();
+        $this->app->instance(ScopeLevelRegistry::class, new KbScopeLevelsFixture);
+    }
+
+    protected function restoreKbOwner(): void
+    {
+        OwnerRuntimeFixture::restore();
+    }
+}
+
+/** Read fixture over the real audit carrier with the standard tenant scope. */
+#[Table(name: 'carrier_audit')]
+final class KbAuditReadFixture extends Model
+{
+    use BelongsToTenant;
+
+    public function allowsPlatformSchoolRows(): bool
+    {
+        return false;
+    }
+}
+
+/** Named Platform port fixture; no Platform provider/data enters Content. */
+final class KbScopeLevelsFixture implements ScopeLevelRegistry
+{
+    public bool $network = false;
+
+    public function activeLevelsFor(string $resolver): array
+    {
+        $levels = [new ScopeLevelDescriptor('platform', 0, null), new ScopeLevelDescriptor('region', 10, 'org_regions'),
+            new ScopeLevelDescriptor('school', 20, 'org_schools'), new ScopeLevelDescriptor('class', 30, 'org_classes')];
+        if ($this->network) {
+            $levels[] = new ScopeLevelDescriptor('network', 15, 'org_school_networks');
+        }
+
+        return $levels;
+    }
+}
+
+/** Named external Moderation port fixture; asserts IO is outside SQL; no real LLM claim. */
+final class KbPrescreenFixture implements PublicationPrescreen
+{
+    public array $calls = [];
+
+    public array $results = [];
+
+    private array $commandRevisions = [];
+
+    public ?Closure $onRequest = null;
+
+    public ?Closure $onStatus = null;
+
+    public function request(array $request, string $operationId): array
+    {
+        if (DB::transactionLevel() !== 0) {
+            throw new LogicException('Fixture observed IO under SQL transaction.');
+        }
+        $this->calls[] = [$request, $operationId];
+        if (! isset($this->results[$operationId])) {
+            foreach ($this->calls as [$priorRequest, $priorOperation]) {
+                if ($priorOperation !== $operationId && $priorRequest === $request && isset($this->results[$priorOperation])) {
+                    // A new confirmation operation reads the same owning object verdict, never dispatches a new gate.
+                    $this->results[$operationId] = $this->results[$priorOperation];
+                    break;
+                }
+            }
+        }
+        $this->results[$operationId] ??= [
+            'prescreen_id' => (string) Str::uuid7(), 'verdict' => 'allowed', 'status' => 'active', 'complete' => true,
+            'current' => true, 'object_revision' => $request['object_revision'], 'policy_version' => 1,
+            'revision' => 1, 'held_id' => null, 'reasons' => [],
+        ];
+
+        if (isset($this->commandRevisions[$operationId]) && $this->commandRevisions[$operationId] !== $this->results[$operationId]['revision']) {
+            throw new CapabilityUnavailable('moderation.prescreen.request', 'moderation', 'wire:forbidden:not_applied');
+        }
+        $result = $this->onRequest === null ? $this->results[$operationId] : ($this->onRequest)($request, $operationId, $this->results[$operationId]);
+        $this->commandRevisions[$operationId] ??= $result['revision'];
+
+        return $this->results[$operationId] = $result;
+    }
+
+    public function status(string $prescreenId, ?string $schoolId): array
+    {
+        if (DB::transactionLevel() !== 0) {
+            throw new LogicException('Fixture observed status IO under SQL transaction.');
+        }
+        foreach ($this->results as $result) {
+            if ($result['prescreen_id'] === $prescreenId) {
+                $result = array_diff_key($result, ['content_out' => true]);
+
+                return $this->onStatus === null ? $result : ($this->onStatus)($result);
+            }
+        }
+        throw new LogicException('Unknown fixture verdict.');
+    }
+}

@@ -26794,6 +26794,133 @@
         "SchoolCommandMigrationTest",
         "tools/bin/db verify V1"
       ]
+    },
+    {
+      "id": "table:kb_publication_bases",
+      "name": "kb_publication_bases",
+      "kind": "table",
+      "models": [{"class": "ContentStudio\\Domain\\Knowledge\\Models\\KbPublicationBasis", "path": "modules/content/ContentStudio/src/Domain/Knowledge/Models/KbPublicationBasis.php"}],
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_040000_create_kb_publication_bases.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "F15 immutable KB material revision and durable exact Moderation request/accepted verdict custody",
+      "status": "installed_C4.3",
+      "owning_slice": "C4",
+      "verification": [
+        "KbPublicationTest",
+        "KbPublicationBasisMigrationTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "function:kb_material_revision_guard",
+      "name": "kb_material_revision_guard",
+      "kind": "function",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_040000_create_kb_publication_bases.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "F15 immutable KB material revision and durable exact Moderation request/accepted verdict custody",
+      "status": "installed_C4.3",
+      "owning_slice": "C4",
+      "verification": [
+        "KbPublicationTest",
+        "KbPublicationBasisMigrationTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "function:kb_publication_basis_custody",
+      "name": "kb_publication_basis_custody",
+      "kind": "function",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_040000_create_kb_publication_bases.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "F15 immutable KB material revision and durable exact Moderation request/accepted verdict custody",
+      "status": "installed_C4.3",
+      "owning_slice": "C4",
+      "verification": [
+        "KbPublicationTest",
+        "KbPublicationBasisMigrationTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "trigger:kb_entries.kb_material_revision_guard",
+      "name": "kb_entries.kb_material_revision_guard",
+      "kind": "trigger",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_040000_create_kb_publication_bases.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "F15 immutable KB material revision and durable exact Moderation request/accepted verdict custody",
+      "status": "installed_C4.3",
+      "owning_slice": "C4",
+      "verification": [
+        "KbPublicationTest",
+        "KbPublicationBasisMigrationTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "trigger:kb_publication_bases.kb_publication_basis_custody",
+      "name": "kb_publication_bases.kb_publication_basis_custody",
+      "kind": "trigger",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_040000_create_kb_publication_bases.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "F15 immutable KB material revision and durable exact Moderation request/accepted verdict custody",
+      "status": "installed_C4.3",
+      "owning_slice": "C4",
+      "verification": [
+        "KbPublicationTest",
+        "KbPublicationBasisMigrationTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "constraint:kb_publication_basis_acceptance",
+      "name": "kb_publication_basis_acceptance",
+      "kind": "constraint",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_040000_create_kb_publication_bases.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "F15 immutable KB material revision and durable exact Moderation request/accepted verdict custody",
+      "status": "installed_C4.3",
+      "owning_slice": "C4",
+      "verification": [
+        "KbPublicationTest",
+        "KbPublicationBasisMigrationTest",
+        "tools/bin/db verify V1"
+      ]
     }
   ],
   "migrations": [

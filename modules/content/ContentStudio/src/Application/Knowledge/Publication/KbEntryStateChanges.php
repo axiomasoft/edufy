@@ -27,6 +27,8 @@ final readonly class KbEntryStateChanges
             }
             $changes['moderated_by'] = $moderatedBy;
             $changes['moderated_at'] = $this->moderatedAt($payload['moderated_at'] ?? null);
+            $changes['published_basis_id'] = OwnerAdmission::resolve($this->publishContext, KbPublishContext::class)->basisId
+                ?? throw new \LogicException('Publishing requires an accepted immutable KB basis.');
             if (OwnerAdmission::resolve($this->publishContext, KbPublishContext::class)->version !== null) {
                 $changes['version'] = OwnerAdmission::resolve($this->publishContext, KbPublishContext::class)->version;
             }

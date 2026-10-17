@@ -6,6 +6,7 @@ namespace ContentStudio\Application\Knowledge\Publication;
 
 use ContentStudio\Contracts\LegalPublicationGate;
 use ContentStudio\Domain\Knowledge\Models\KbEntry;
+use ContentStudio\Domain\Knowledge\Models\KbSource;
 use ContentStudio\Infrastructure\Composition\OwnerAdmission;
 
 final readonly class PublicationGuards
@@ -23,6 +24,14 @@ final readonly class PublicationGuards
         $entry = KbEntry::query()->with('source')->find($snapshot['id']);
         if ($entry === null) {
             return false;
+        }
+
+        if (app(KbPublishContext::class)->prescreen?->verdict !== 'allow'
+            || ! app(KbPublicationBinding::class)->matches($snapshot, app(KbPublishContext::class)->prescreen)) {
+            return false;
+        }
+        if ($entry->source_id !== null) {
+            KbSource::query()->lockForUpdate()->findOrFail($entry->source_id);
         }
 
         $entryId = $entry->getKey();

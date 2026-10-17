@@ -2,41 +2,42 @@
 
 declare(strict_types=1);
 
+use ContentStudio\Application\Knowledge\KbResolver;
+use ContentStudio\Application\Ports\Platform\ScopeLevelRegistry;
 use ContentStudio\Contracts\KbContext;
 use ContentStudio\Contracts\KbResolution;
 use ContentStudio\Contracts\KbResolverPort;
 use ContentStudio\Domain\Knowledge\Enums\KbEntryMode;
 use ContentStudio\Domain\Knowledge\Models\KbEntry;
 use ContentStudio\Domain\Knowledge\Models\KbTopic;
+use ContentStudio\Tests\Support\KbOwnerFixture;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Government\Domain\Models\Country;
-use Government\Domain\Models\Region;
-use Identity\Domain\Models\User;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Platform\Database\Seeders\SetScopeLevelsSeeder;
-use Platform\Domain\Models\SetScopeLevel;
-use SchoolOrg\Domain\Models\AcademicYear;
-use SchoolOrg\Domain\Models\School;
-use SchoolOrg\Domain\Models\SchoolClass;
-use SchoolOrg\Domain\Models\SchoolNetwork;
+use Edufy\Testing\ServiceTestCase;
+use Illuminate\Support\Str;
 
-uses(RefreshDatabase::class);
+require_once __DIR__.'/../Support/KbOwnerFixture.php';
+
+uses(ServiceTestCase::class, KbOwnerFixture::class)->group('k1-real');
+
+// Foreign scope/account IDs and scope precedence are named port/reference fixtures; no foreign provider is loaded.
+
+afterEach(function (): void {
+    $this->restoreKbOwner();
+});
 
 beforeEach(function (): void {
+    $this->connectKbOwner();
     config(['cache.default' => 'array']);
-    $this->seed(SetScopeLevelsSeeder::class);
-    SetScopeLevel::query()->whereIn('key', ['platform', 'region', 'school', 'class', 'network'])->update(['is_active' => true]);
     $this->resolver = app(KbResolverPort::class);
-    $this->creator = User::factory()->create();
+    $this->creator = (object) ['id' => '01920000-0000-7000-8000-0000000000b1'];
 });
 
 it('reproduces the doc 13 section 2.1 control vector', function (): void {
     $tenant = app(TenantContext::class);
     $fixture = $tenant->runFor(TenantKey::platform(), function () {
-        $country = Country::query()->create(['code' => 'RU', 'name' => 'Russia']);
-        $region = Region::query()->create(['code' => 'TA', 'name' => 'Tatarstan', 'country_id' => $country->id]);
-        $school = School::factory()->create(['country_id' => $country->id, 'region_id' => $region->id, 'name' => 'Gymnasium 42']);
+        $region = (object) ['id' => (string) Str::uuid7()];
+        $school = (object) ['id' => (string) Str::uuid7()];
         $topic = KbTopic::factory()->create(['topic_key' => 'counting-methodology']);
 
         kbPublishedEntry(topic: $topic, creator: $this->creator, content: kbMarker('E1'), mode: KbEntryMode::Override);
@@ -46,15 +47,7 @@ it('reproduces the doc 13 section 2.1 control vector', function (): void {
 
         return compact('region', 'school', 'topic');
     });
-    $class = $tenant->runFor(new TenantKey('school', $fixture['school']->id), function () use ($fixture) {
-        $year = AcademicYear::factory()->create(['school_id' => $fixture['school']->id]);
-
-        return SchoolClass::factory()->create([
-            'school_id' => $fixture['school']->id,
-            'academic_year_id' => $year->id,
-            'name' => '1A',
-        ]);
-    });
+    $class = (object) ['id' => (string) Str::uuid7()];
 
     $resolution = $this->resolver->resolve(
         topicId: $fixture['topic']->id,
@@ -92,7 +85,7 @@ it('prefers a narrower platform age override when no school override exists', fu
 it('supports age-only context without geo scopes', function (): void {
     $topic = KbTopic::factory()->create();
     kbPublishedEntry(topic: $topic, creator: $this->creator, content: kbMarker('neutral'), mode: KbEntryMode::Override);
-    kbPublishedEntry(topic: $topic, creator: $this->creator, content: kbMarker('school'), mode: KbEntryMode::Override, scopeType: 'org_schools', scopeId: School::factory()->create()->id);
+    kbPublishedEntry(topic: $topic, creator: $this->creator, content: kbMarker('school'), mode: KbEntryMode::Override, scopeType: 'org_schools', scopeId: (string) Str::uuid7());
 
     $resolution = $this->resolver->resolve(
         topicId: $topic->id,
@@ -104,8 +97,8 @@ it('supports age-only context without geo scopes', function (): void {
 
 it('resolves a newly activated registry scope level without changing resolver code', function (): void {
     $topic = KbTopic::factory()->create();
-    $network = SchoolNetwork::factory()->create();
-    SetScopeLevel::query()->where('key', 'network')->update(['resolvers' => ['set', 'kb']]);
+    $network = (object) ['id' => (string) Str::uuid7()];
+    app(ScopeLevelRegistry::class)->network = true;
 
     kbPublishedEntry(
         topic: $topic,
@@ -126,7 +119,7 @@ it('resolves a newly activated registry scope level without changing resolver co
 });
 
 it('does not hardcode scope level literals in the resolver implementation', function (): void {
-    $source = file_get_contents(base_path('modules/content/ContentStudio/src/Application/Knowledge/KbResolver.php'));
+    $source = file_get_contents((new ReflectionClass(KbResolver::class))->getFileName());
     expect($source)->not->toBeFalse();
     expect(preg_match("/'(platform|school|class|region)'/", (string) $source))->toBe(0);
 });
@@ -150,7 +143,7 @@ function kbMarkers(KbResolution $resolution): array
 
 function kbPublishedEntry(
     KbTopic $topic,
-    User $creator,
+    object $creator,
     array $content,
     KbEntryMode $mode,
     ?string $scopeType = null,

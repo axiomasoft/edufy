@@ -18,14 +18,20 @@ final readonly class PublishEntry
     public function execute(string $entryId, string $actorId, array $payload): string
     {
         OwnerAdmission::require('content.application.knowledge.publication.publishentry.execute');
-        OwnerAdmission::resolve($this->publishContext, KbPublishContext::class)->reset();
+        $context = OwnerAdmission::resolve($this->publishContext, KbPublishContext::class);
+        $context->reset();
+        $context->prescreen = app(KbPublicationBinding::class)->prepare($entryId, publishing: true);
 
-        return OwnerAdmission::resolve($this->machines, StateMachinePort::class)->fire(
-            edge: 'kb_entry.publish',
-            subjectType: 'kb_entry',
-            subjectId: $entryId,
-            actorId: $actorId,
-            payload: [...$payload, '_actor_id' => $actorId],
-        );
+        try {
+            return OwnerAdmission::resolve($this->machines, StateMachinePort::class)->fire(
+                edge: 'kb_entry.publish',
+                subjectType: 'kb_entry',
+                subjectId: $entryId,
+                actorId: $actorId,
+                payload: [...$payload, '_actor_id' => $actorId],
+            );
+        } finally {
+            $context->reset();
+        }
     }
 }
