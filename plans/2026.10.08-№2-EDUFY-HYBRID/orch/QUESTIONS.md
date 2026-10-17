@@ -4,6 +4,15 @@
 останавливает независимые готовые пункты. Невыполненные критерии остаются
 открытыми; отсутствие ответа не разрешает менять frozen contracts или scope.
 
+## Q05 — удаление активного antivirus scope выполнено native worker
+
+Native cnd-20261017T161419Z-8c5013, product `66f8870780df29709090644ba754f936a03bd0f7`, receipt
+`results/F11--owner-antivirus-removal.json`. Scanner API/queue/DTO/schema удалены;
+шесть full suites 1137 executions/8947 assertions, K2/delivery/freshinstall/grants
+PASS. Новый scanner provider больше не требуется. Parent F11 OPEN: trusted
+admission/current-source критерии не закрыты этим child. Original source/history
+сохранены. Обычный group gate/closing --full/new-head CI этим child не выполнены.
+
 ## Q12 — exact-head CI запущен в новом зеркале
 
 `codle/edufy` принял проверенный `95e8fa01dd48cb03777164f71a592e59e709588f`,

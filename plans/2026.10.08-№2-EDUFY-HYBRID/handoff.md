@@ -1,3 +1,26 @@
+# Q05 native removal integrated; original F11 remains OPEN
+
+Product 66f8870780df29709090644ba754f936a03bd0f7 saved via scoped native worktree commit and FF;86paths,
+253insertions/1096deletions. Native cnd-20261017T161419Z-8c5013 done/V1/V2PASS childonly.
+4879sourceentries/171215vendorfiles/7097artifacthashes verified;23finalcommands
+exit0,sevenearlierfailedattempts retained. Fullsixowners1137executions/8947assertions,
+Filesfinal14/144,Govrealruntime11/230,K2 20/20,delivery20/20,freshinstall46/46,
+privilegematrix868/868,static33,contractnegatives22;15deferred+5replaced NOTRUN.
+Exact closurebridge3de8641c..08fc135c changesonlystandaloneK2fixture; final3501cda0
+adds authorizedEXECUTIONscanner guidancecleanup. MetadataFFbridge preserved all
+recordedsource and nativepatch bytes. ChilddoesnotcloseF11;Q01A approved but
+trustedentryF08c2pending, real-source/original acceptanceOPEN. R01verdict/caps unchanged.
+Native artifacts/historycopiedwithrsync update, canonical7097hashes reverified.
+No active native run now. Next prepared F18-ci-runtime-preconditions-focus.txt,
+ordinaryCIinternalsetup/grouping fix fromnative3pathproposal, notR03F2correction.
+Must syncexecutiontree to currentmetadata, copy named CI/F18 predecessor artifacts,
+prepare factory/dryrun/launch/registeractualID. No new readonlyloop needed.
+Mirror CI exact95e8 finalRED34success/4failure; Q05/newcandidate CI NOTRUN.
+Allowneradoptions Q03/Q04/Q18/Q01A/Q16 and Q10metering retained. Foreignrootdirty
+paths unchanged; no newpush, mainmerge/deploy, reset/restore or broadcleanup.
+
+---
+
 # CI triage complete; bounded internal fix next after primary boundary
 
 Native cnd-20261017T164828Z-3130ed done/V1/V2PASS triage-only.23exact95e8sourceblobs,15inputs,

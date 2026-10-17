@@ -1,0 +1,69 @@
+{
+  "status": "done",
+  "parent": "F11",
+  "parent_original_acceptance": "OPEN",
+  "kind": "bounded_owner_Q05_scope_retirement",
+  "run_id": "cnd-20261017T161419Z-8c5013",
+  "input_id": "adhoc@b9e1a3efa739",
+  "route": "codex/gpt-6.1-sol/xhigh",
+  "frozen_base": "ddc03c446d78cacbb22547c47fb66fab209c2ede",
+  "product_commit": "66f8870780df29709090644ba754f936a03bd0f7",
+  "source_digest": "3501cda0177ecc1390d980c2f34c1554f8e38dc1cd9b2628701fd4f1828eda36",
+  "stage_report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F11--owner-antivirus-removal.stage-report.json",
+  "coverage": "storage/hybrid/f11-owner-antivirus-removal-b9e1a3efa739/coverage.json",
+  "checks": "storage/hybrid/f11-owner-antivirus-removal-b9e1a3efa739/check-receipts.json",
+  "integration_bridge": "storage/hybrid/f11-owner-antivirus-removal-b9e1a3efa739/coordinator-integration.json",
+  "verified": {
+    "source_entries": 4879,
+    "vendor_files": 171215,
+    "artifact_hashes": 7097,
+    "final_command_receipts": 23,
+    "all_final_exits": 0,
+    "failed_attempts_preserved": 7,
+    "V1": "PASS",
+    "V2": "PASS_child_only",
+    "scoped_changed_paths": 86
+  },
+  "checks_summary": {
+    "full_owners": [
+      "files",
+      "government",
+      "school",
+      "academy",
+      "moderation",
+      "commerce"
+    ],
+    "full_test_executions": 1137,
+    "full_assertions": 8947,
+    "skipped": 0,
+    "Files_scoped_final": "14/144",
+    "Government_real_owner_runtime": "11/230",
+    "K2": "20/20 fresh run DB",
+    "delivery_fence": "20/20",
+    "fresh_install_rollback": "46/46",
+    "privilege_matrix": "868/868",
+    "isolation_CDA": "six owners PASS",
+    "static_architecture": 33,
+    "contract_negatives": 22,
+    "contract_doubles": "70 HTTP calls/9 remaining operations",
+    "compat": "five scanner-only findings explicitly waived through existing draft mechanism under Q05/Q13"
+  },
+  "preserved_NOT_RUN": {
+    "deferred_files": 15,
+    "historical_replaced_files": 5,
+    "ordinary_group_gate": "NOT_RUN",
+    "closing_full": "NOT_RUN",
+    "new_candidate_remote_CI": "NOT_RUN"
+  },
+  "parent_open": [
+    {
+      "scope": "F11 remaining original acceptance outside this bounded removal child",
+      "status": "OPEN",
+      "note": "This child does not close parent F11 or promote old R01 verdict; coordinator owns remaining criterion dispositions. Existing Q01 trusted admission/principal decision is outside this child. Explicit snapshot/config/current-authority fixtures do not deliver that missing admission or certify a real source."
+    }
+  ],
+  "coordinator_evidence_notes": [
+    "Initial bridge lookup selected source-freeze-3, which predates added negative UploadProtocol tests; corrected to the explicit 3de8641c source digest in all six full-suite receipts and closure-bridge. Exact post-suite delta only standalone K2 fixture; final additional input only authorized EXECUTION guidance. No product changes or tests rerun by coordinator.",
+    "Native Q05 input omitted edufy-pint pin. Worker used edufy-f11-format/static; network pool failure and targeted removal of eight finished empty networks retained. Future input explicitly pins existing project. No broad prune or new optimizer run."
+  ]
+}
