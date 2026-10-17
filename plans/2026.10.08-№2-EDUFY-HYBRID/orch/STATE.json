@@ -878,11 +878,11 @@
       "remaining": "F2 unresolved; Q14 owner exception required for another correction/review. No original acceptance or push."
     },
     "C4.2-remaining": {
-      "status": "pending",
-      "run_id": "cnd-20261017T100702Z-b99ada",
+      "status": "in_progress",
+      "run_id": "cnd-20261017T102423Z-c12fd1",
       "head_sha": "eb19bfec8dfd9ad3e6d38ac376b404bc8518ae1e",
       "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/C4.2-remaining--native-root-crisis-predicates.json",
-      "phase": "partial_verified_11_pending_remaining_CreditGate_localwork",
+      "phase": "native_paid_admission_policy_metrics",
       "execution_directory": "/tmp/edufy-orch-execution",
       "children": [
         {
@@ -1007,6 +1007,14 @@
             "P1/Q08 and P2 remain blocked: the frozen prescreen request lacks authoritative student context; owner-to-AI principal and production handoff authority remain deferred.",
             "P3: original allow/hold/reject-to-one-AI-crisis-and-native-parent-inbox criteria, factual prescreen provenance, and no-risk foreign zero-event criterion remain OPEN. Independent contour delivery does not establish prescreen origin."
           ]
+        },
+        {
+          "id": "C4.2-remaining/native-paid-admission-policy-metrics",
+          "status": "in_progress",
+          "run_id": "cnd-20261017T102423Z-c12fd1",
+          "base_sha": "ca5995fa21dc0ae5bbd0cf918444e2219e523d41",
+          "focus": "Remaining adopted CreditGate overdue/denialmetric/expiry-notification predicates; implement available owner-local behavior, no newprotocol or financialauthority.",
+          "route": "codex/gpt-6.1-sol/xhigh"
         }
       ],
       "remaining_pending_count": 11,
@@ -1449,7 +1457,7 @@
     "A02"
   ],
   "execution_worktree": "/tmp/edufy-orch-execution",
-  "current_run": null,
+  "current_run": "cnd-20261017T102423Z-c12fd1",
   "coordinator_role": {
     "owner_instruction_date": "2026-10-17",
     "mode": "observe_control_native_orch_only",

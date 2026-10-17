@@ -632,7 +632,7 @@
       "F05",
       "F02"
     ],
-    "last_unit": "Rootcrisis trace partialverified5runs46/413,3originalentriesremainpendingQ08/origin/principal;11unchanged. Next remainingCreditGate localpolicy/metricwork;R03F2/Q14RED.",
+    "last_unit": "Native paid-admission policy/metrics active cnd-20261017T102423Z-c12fd1;11pending; originalexpiryprotocol compatibility toverify,Q10financialauthorityOPEN,R03F2/Q14RED.",
     "additional_followup": "grok/review-C-static-additional-2026-10-16.md",
     "group_review": {
       "R01": "GREEN available implemented scope only",
@@ -679,7 +679,7 @@
     ],
     "execution_started": true,
     "execution_worktree": "/tmp/edufy-orch-execution",
-    "current_run": null,
+    "current_run": "cnd-20261017T102423Z-c12fd1",
     "last_result": "orch/results/C4.2-remaining--native-root-crisis-predicates.json",
     "last_push": {
       "remote": "mirror",
@@ -694,5 +694,5 @@
       "actual_fresh_clone_acceptance": false
     }
   },
-  "current_run": null
+  "current_run": "cnd-20261017T102423Z-c12fd1"
 }
