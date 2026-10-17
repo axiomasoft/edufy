@@ -1,3 +1,22 @@
+# Coordinator clarification: canonical host runner temporary runtime IS AUTHORIZED
+
+The edufy-pint/edufy-pint_tools pin applies to TOOLS. Mandatory user/CHECKS host
+runner php tools/bin/test <owner> <filter> is authorized WITH its existing
+tools/bin/lib/test-local.php edufy-local-* temporary Compose project, guarded
+test DB/roles/fixtures and self-owned cleanup. This is not an ad-hoc tools project
+or broad cleanup. Do not require permanent PostgreSQL inside tools-only edufy-pint.
+No shared runner edits or new custom runtime. UID/GID and serial DB/tests remain.
+Original focus prohibits fresh ad-hoc tools projects, not the explicitly required
+canonical runner. No new owner permission, authority, acceptance waiver or route.
+
+Native cnd-20261017T180804Z-813554 resume1 stopped V2FAIL before code. Both attempts
+archived under storage/hybrid/f08c2-interactive-admission-history/{attempt0,resume1};
+raw stage reports tracked. At this finished boundary sync metadata ONLY; product
+bytes/input/config unchanged. Then same run/config resume --retry adhoc@c64a02903554,
+with UID/GID. No paid review/correction or new implementation run. Parent OPEN.
+
+---
+
 # Same native admission run resumed after bounded runtime recovery
 
 cnd-20261017T180804Z-813554 resume1 active, adhoc@c64a02903554, same539ac1e3/base

@@ -1,5 +1,10 @@
 # Вопросы владельцу для утреннего разбора
 
+Runtime clarification (не вопрос владельцу): tools pin edufy-pint относится к
+tools, обязательный host runner php tools/bin/test разрешён со штатными временными
+edufy-local-* test runtime и собственным cleanup. См. верхний handoff; product
+criteria/authority/review budgets не меняются.
+
 По поручению владельца 2026-10-16 вопросы накапливаются здесь. Их наличие не
 останавливает независимые готовые пункты. Невыполненные критерии остаются
 открытыми; отсутствие ответа не разрешает менять frozen contracts или scope.

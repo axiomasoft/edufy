@@ -1,0 +1,28 @@
+{
+  "status": "blocked",
+  "parent": "F08c2",
+  "part": "interactive-admission",
+  "run_id": "cnd-20261017T180804Z-813554",
+  "input_id": "adhoc@c64a02903554",
+  "resume_count": 1,
+  "route": "codex/gpt-6.1-sol/xhigh",
+  "base_sha": "539ac1e3a27cdbe5fec47e2d5a5d02d990a676e9",
+  "V1": "PASS",
+  "V2": "FAIL",
+  "product_changes": [],
+  "reason": "Worker interpreted tools project pin as prohibiting canonical host runner edufy-local-* disposable runtime. No product implementation started.",
+  "verified": {
+    "source_hashes": 34,
+    "explicitly_absent": 0,
+    "artifact_hashes": 39,
+    "tracked_diff": "empty"
+  },
+  "evidence": "storage/hybrid/f08c2-interactive-admission-history/resume1/index.json",
+  "historical_prefix_mapping": {
+    "original": "storage/hybrid/f08c2-interactive-admission/",
+    "archived": "storage/hybrid/f08c2-interactive-admission-history/resume1/"
+  },
+  "coordinator_disposition": "Internal input interpretation corrected: user/CHECKS require php tools/bin/test; tools-only edufy-pint pin does not prohibit existing canonical test-local temporary projects or their own cleanup. No new custom project or broad cleanup authorized.",
+  "next": "Resume same native run/config after committed metadata clarification at finished boundary, UID/GID; original product source unchanged",
+  "parent_original_acceptance": "OPEN"
+}

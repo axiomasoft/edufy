@@ -23,5 +23,10 @@
     "Pint/workspace/contracts/ledger/isolation",
     "DB/gate/full/new CI"
   ],
-  "parent_original_acceptance": "OPEN"
+  "parent_original_acceptance": "OPEN",
+  "archived_evidence": "storage/hybrid/f08c2-interactive-admission-history/attempt0/",
+  "historical_prefix_mapping": {
+    "original": "storage/hybrid/f08c2-interactive-admission/",
+    "archived": "storage/hybrid/f08c2-interactive-admission-history/attempt0/"
+  }
 }
