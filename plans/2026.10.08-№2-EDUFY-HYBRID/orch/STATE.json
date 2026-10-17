@@ -573,11 +573,11 @@
       }
     },
     "F15": {
-      "status": "pending",
-      "run_id": "cnd-20261017T044546Z-8553f7",
+      "status": "in_progress",
+      "run_id": "cnd-20261017T052746Z-3ec5a6",
       "head_sha": "3ddbc34c985148e9dd159ba2f40da90d3f744e61",
       "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F15--module-material-qa-basis.json",
-      "phase": "remaining_module_prescreen_publication_withdrawal",
+      "phase": "module_prescreen_publication_basis",
       "execution_directory": "/tmp/edufy-orch-execution",
       "children": [
         {
@@ -606,6 +606,12 @@
           "head_sha": "3ddbc34c985148e9dd159ba2f40da90d3f744e61",
           "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F15--module-material-qa-basis.json",
           "limits": "Supported platform/school QA prerequisite only; class scope, actual publication and parent acceptance OPEN."
+        },
+        {
+          "id": "F15/module-prescreen-publication-basis",
+          "status": "in_progress",
+          "run_id": "cnd-20261017T052746Z-3ec5a6",
+          "focus": "Existing module prescreen/current material-QA/final manifest/publication protocol; production admissions closed; later module withdrawal and full original criteria OPEN."
         }
       ],
       "attempts": [
