@@ -93,6 +93,23 @@ final class PrescreenIoBoundaryTest extends ServiceTestCase
         self::assertSame(1, $calls);
     }
 
+    public function test_status_omits_rewritten_content_while_owner_request_and_replay_return_it_exactly(): void
+    {
+        $this->agent(function (AgentRunRequest $request): AgentRunHandle {
+            $id = (string) Str::uuid7();
+            app(PrescreenVerdictExtractor::class)->remember($id, ['verdict' => 'allow', 'content_out' => 'clean']);
+
+            return new AgentRunHandle($id, 'completed');
+        });
+        $first = $this->request($this->input());
+        self::assertSame('clean', $first['content_out']);
+        $status = $this->scope(fn () => app(PrescreenDecisions::class)->status($first['prescreen_id']));
+        self::assertSame(array_diff_key($first, ['content_out' => true]), $status);
+        self::assertSame($first, $this->request($this->input()));
+        $stored = $this->scope(fn () => PrescreenVerdict::query()->findOrFail($first['prescreen_id']));
+        self::assertSame('clean', $stored->prepared_outcome['content_out']);
+    }
+
     public function test_ambient_transaction_refuses_before_entitlement_gate_or_intent(): void
     {
         $gate = Mockery::mock(PrescreenGate::class);

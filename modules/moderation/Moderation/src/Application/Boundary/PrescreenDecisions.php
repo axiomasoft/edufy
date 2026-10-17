@@ -287,11 +287,15 @@ final readonly class PrescreenDecisions
         });
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * Baseline non-content verdict metadata. The rewritten content belongs to the original owner request (and its
+     * durable replay); a status reader, possibly another owner in the same school, never receives it.
+     *
+     * @return array<string, mixed>
+     */
     public function status(string $prescreenId): array
     {
-
-        return $this->view($this->find($prescreenId));
+        return $this->view($this->find($prescreenId), content: false);
     }
 
     /**
@@ -440,7 +444,7 @@ final readonly class PrescreenDecisions
     }
 
     /** @return array<string, mixed> */
-    private function view(PrescreenVerdict $verdict): array
+    private function view(PrescreenVerdict $verdict, bool $content = true): array
     {
         if ($verdict->preparation !== 'committed') {
             throw new CapabilityUnavailable('moderation.prescreen.status', 'moderation', 'prescreen_not_committed');
@@ -463,7 +467,7 @@ final readonly class PrescreenDecisions
             'revision' => $verdict->revision,
             'held_id' => $verdict->held_id,
             'reasons' => $verdict->reasons ?? [],
-        ] + ($verdict->verdict === 'allowed' && $verdict->status === 'active' && ! $newer
+        ] + ($content && $verdict->verdict === 'allowed' && $verdict->status === 'active' && ! $newer
             && isset($verdict->prepared_outcome['content_out']) ? ['content_out' => $verdict->prepared_outcome['content_out']] : []);
     }
 

@@ -10,6 +10,7 @@ use AiCore\Application\Run\MaintainRunLeases;
 use AiCore\Contracts\AgentRunner;
 use AiCore\Contracts\AgentRunRequest;
 use AiCore\Database\Seeders\AiAgentsSeeder;
+use AiCore\Domain\Enums\AiTaskStatus;
 use AiCore\Domain\Models\AiAgent;
 use AiCore\Domain\Models\AiRunExecution;
 use AiCore\Domain\Models\AiRunIntent;
@@ -409,6 +410,53 @@ final class RunLeaseRuntimeTest extends ServiceTestCase
         self::assertSame('reserved', $this->commerce(['action' => 'inspect', 'account' => $this->account])['state']);
     }
 
+    public function test_hundred_future_scheduled_obligations_do_not_starve_a_due_running_obligation_before_expiry(): void
+    {
+        $this->leaseUntil(now()->addSeconds(120)->toIso8601String());
+        $work = $this->startProvider();
+        $due = $this->intent()->id;
+        $skipped = $this->futureScheduledObligations($due, 100);
+        $before = $this->scope(fn () => AiRunIntent::query()->where('ai_run_intents.school_id', $this->school)->whereIn('id', array_keys($skipped))
+            ->get()->mapWithKeys(fn (AiRunIntent $row): array => [$row->id => [$row->lease_maintenance, $row->lease_expires_at->toIso8601String(), $row->updated_at->toIso8601String()]])->all());
+
+        // The first pass only examines and rotates the 100 oldest rows: no owner or provider call, no premature redispatch.
+        $first = $this->runWorker(['action' => 'lease'])['report'][$this->school];
+        self::assertSame(['checked' => 0, 'confirmed' => 0, 'operator_needed' => 0], $first);
+        self::assertSame([], $this->calls('status'));
+        self::assertSame([], $this->calls('renew'));
+        $this->scope(function () use ($before, $skipped): void {
+            $after = AiRunIntent::query()->where('ai_run_intents.school_id', $this->school)->whereIn('id', array_keys($skipped))->get()->keyBy('id');
+            self::assertCount(100, $after);
+            foreach ($before as $id => [$state, $lease, $updatedAt]) {
+                // Only the rotation timestamp moves: command identity, body, token and counters stay exact.
+                self::assertEquals($state, $after[$id]->lease_maintenance);
+                self::assertSame($lease, $after[$id]->lease_expires_at->toIso8601String());
+                self::assertSame(AiRunIntent::RESERVED, $after[$id]->state);
+                self::assertNull($after[$id]->reason);
+                self::assertGreaterThan($updatedAt, $after[$id]->updated_at->toIso8601String());
+            }
+        });
+
+        // The second pass reaches the due obligation while its original lease is still current.
+        $second = $this->runWorker(['action' => 'lease'])['report'][$this->school];
+        self::assertSame(['checked' => 1, 'confirmed' => 1, 'operator_needed' => 0], $second);
+        self::assertCount(1, $this->calls('status'));
+        self::assertCount(1, $this->calls('renew'));
+        $this->scope(function () use ($due): void {
+            $row = AiRunIntent::query()->where('ai_run_intents.school_id', $this->school)->whereKey($due)->sole();
+            self::assertSame(AiRunIntent::RESERVED, $row->state);
+            self::assertNull($row->reason);
+            self::assertSame('confirmed', $row->lease_maintenance['outcome']);
+        });
+        self::assertSame([], $this->calls('capture'));
+        self::assertSame([], $this->calls('release'));
+        self::assertCount(1, $this->calls('provider'));
+        file_put_contents($this->provider, 'success');
+        $work->wait();
+        self::assertTrue($work->isSuccessful(), $work->getErrorOutput());
+        $this->assertOutsideIo();
+    }
+
     public function test_mismatched_task_reservation_binding_requires_operator_without_owner_io(): void
     {
         $this->startProvider();
@@ -482,6 +530,45 @@ final class RunLeaseRuntimeTest extends ServiceTestCase
     private function execution(): AiRunExecution
     {
         return $this->scope(fn () => AiRunExecution::query()->where('ai_run_executions.school_id', $this->school)->whereKey($this->execution)->sole());
+    }
+
+    /**
+     * Committed copies of the running obligation, each with a retained renewal command scheduled for later and an
+     * older rotation timestamp than the due one; none exists at Commerce, so any owner call about them would fail loudly.
+     *
+     * @return array<string, array<string, mixed>> intent id => saved renewal state
+     */
+    private function futureScheduledObligations(string $due, int $count): array
+    {
+        $states = [];
+        $this->scope(function () use ($due, $count, &$states): void {
+            $template = AiRunIntent::query()->where('ai_run_intents.school_id', $this->school)->whereKey($due)->sole();
+            $task = AiTask::query()->whereKey($template->task_id)->sole();
+            $execution = AiRunExecution::query()->where('ai_run_executions.school_id', $this->school)->where('task_id', $task->id)->sole();
+            for ($i = 0; $i < $count; $i++) {
+                $operation = (string) Str::uuid7();
+                $reservation = (string) Str::uuid7();
+                $pending = $i % 2 === 1;
+                $copy = AiTask::factory()->create(['school_id' => $this->school, 'agent_id' => $task->agent_id, 'agent_code' => $task->agent_code,
+                    'status' => AiTaskStatus::Running, 'credits_cost' => $task->credits_cost, 'reservation_id' => $reservation,
+                    'operation_id' => $operation, 'request_hash' => $task->request_hash]);
+                $run = (new AiRunExecution)->forceFill(['school_id' => $this->school, 'task_id' => $copy->id, 'agent_code' => $copy->agent_code,
+                    'prompt' => $execution->prompt, 'state' => AiRunExecution::RUNNING, 'started_at' => $execution->started_at]);
+                $run->save();
+                $state = ['operation_id' => (string) Str::uuid7(), 'baseline' => now()->addMinutes(15)->toIso8601String(),
+                    'lease_seconds' => 900, 'attempts' => 1, 'recoveries' => 1, 'token' => $pending ? (string) Str::uuid7() : null,
+                    'outcome' => $pending ? 'pending' : 'confirmed', 'error' => null, 'after' => now()->addMinutes(12)->toIso8601String()];
+                $intent = (new AiRunIntent)->forceFill(['school_id' => $this->school, 'operation_id' => $operation, 'task_id' => $copy->id,
+                    'agent_code' => $copy->agent_code, 'account_ref' => $template->account_ref, 'amount_minor' => $template->amount_minor,
+                    'consent_ref' => $template->consent_ref, 'data_ref' => $template->data_ref, 'state' => AiRunIntent::RESERVED,
+                    'reservation_id' => $reservation, 'lease_expires_at' => now()->addMinutes(15), 'lease_maintenance' => $state,
+                    'created_at' => now()->subMinutes(10), 'updated_at' => now()->subMinutes(10)]);
+                $intent->save();
+                $states[$intent->id] = $state;
+            }
+        });
+
+        return $states;
     }
 
     private function leaseUntil(string $until): void

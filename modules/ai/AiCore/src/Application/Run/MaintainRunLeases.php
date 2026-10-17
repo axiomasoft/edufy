@@ -107,6 +107,10 @@ final readonly class MaintainRunLeases
                 return $row;
             }
             if ($state !== null && CarbonImmutable::parse($state['after'])->isFuture()) {
+                // Rotate rows scheduled for later so a batch of 100 does not starve due obligations; timestamp only,
+                // the renewal identity, body, token and counters stay exact and no owner or provider is called.
+                $this->saveIntent($row, []);
+
                 return null;
             }
             $pending = in_array($state['outcome'] ?? null, ['pending', 'unknown'], true);

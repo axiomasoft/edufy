@@ -87,6 +87,41 @@ final class ModerationWireBoundaryTest extends TestCase
         self::assertFalse($status->json('data.result.current'));
     }
 
+    public function test_status_returns_only_non_content_verdict_metadata_while_the_owner_request_and_replay_keep_the_rewritten_result(): void
+    {
+        $gate = \Mockery::mock(PrescreenGate::class);
+        $gate->shouldReceive('screen')->once()->andReturn(['state' => 'published', 'published_body' => 'Rewritten community text']);
+        $this->app->instance(PrescreenGate::class, $gate);
+        $operations = ['moderation.prescreen.request', 'moderation.prescreen.status'];
+        config()->set('moderation.wire.credentials', [
+            ['caller' => 'community', 'sha256' => hash('sha256', self::BEARER), 'operations' => $operations, 'testing' => true],
+            ['caller' => 'content', 'sha256' => hash('sha256', self::BEARER.'content'), 'operations' => $operations, 'testing' => true],
+        ]);
+        $this->app->forgetInstance(WireKernel::class);
+        $this->app->forgetInstance(CredentialStore::class);
+
+        $operationId = $this->uuid();
+        $first = $this->prescreen('Original community text', operationId: $operationId);
+        self::assertSame(200, $first->status(), (string) $first->getContent());
+        self::assertSame(['allowed', 'Rewritten community text'], [$first->json('data.result.verdict'), $first->json('data.result.content_out')]);
+        $replay = $this->prescreen('Original community text', operationId: $operationId);
+        self::assertSame($this->canonical($first->json()), $this->canonical($replay->json()));
+        self::assertSame('Rewritten community text', $replay->json('data.result.content_out'));
+        $id = $first->json('data.result.prescreen_id');
+
+        $keys = ['prescreen_id', 'verdict', 'status', 'complete', 'current', 'object_revision', 'policy_version', 'revision', 'held_id', 'reasons'];
+        foreach ([self::BEARER, self::BEARER.'content'] as $bearer) {
+            $status = $this->wire('prescreen/status', ['prescreen_id' => $id], bearer: $bearer);
+            self::assertSame(200, $status->status(), (string) $status->getContent());
+            $result = $status->json('data.result');
+            self::assertSame($keys, array_keys($result));
+            self::assertSame(['allowed', true, true], [$result['verdict'], $result['complete'], $result['current']]);
+            self::assertStringNotContainsString('Rewritten community text', (string) $status->getContent());
+        }
+        // Status never rewrites the stored outcome: the original owner still replays the exact result.
+        self::assertSame($this->canonical($first->json()), $this->canonical($this->prescreen('Original community text', operationId: $operationId)->json()));
+    }
+
     public function test_policy_mismatch_bad_hash_foreign_owner_and_foreign_school_are_rejected_without_effect(): void
     {
         self::assertError($this->prescreen('Body', policyVersion: 2), 409, 'stale_revision');
@@ -246,11 +281,11 @@ final class ModerationWireBoundaryTest extends TestCase
     }
 
     /** @param array<string, mixed> $payload */
-    private function wire(string $path, array $payload, ?string $actor = null, ?int $expectedRevision = null, ?string $operationId = null): TestResponse
+    private function wire(string $path, array $payload, ?string $actor = null, ?int $expectedRevision = null, ?string $operationId = null, string $bearer = self::BEARER): TestResponse
     {
         $operation = str_replace(['-', '/'], ['_', '.'], $path);
 
-        return $this->withToken(self::BEARER)->postJson('/internal/v1/'.$path, [
+        return $this->withToken($bearer)->postJson('/internal/v1/'.$path, [
             'operation_id' => $operationId ?? $this->uuid(),
             'correlation_id' => $this->uuid(),
             'causation_id' => null,
