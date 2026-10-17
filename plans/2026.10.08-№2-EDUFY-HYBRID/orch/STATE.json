@@ -1146,5 +1146,20 @@
       "record owner questions and continue independent ready work"
     ],
     "resource_policy": "No parallel coordinator implementation or speculative detailed design; prepare only the next concrete worker scope."
-  }
+  },
+  "supplementary_runs": [
+    {
+      "id": "OPT01",
+      "status": "in_progress",
+      "run_id": "cnd-20261017T060443Z-95ed26",
+      "input_id": "adhoc@9f3bc0b1e993",
+      "route": "codex/gpt-6.1-sol/xhigh",
+      "execution_directory": "/tmp/edufy-orch-optimization",
+      "base_sha": "ed44b502",
+      "purpose": "Owner-authorized execution-plan bottleneck audit and documentation optimizations; parallel isolated docs only; active product run untouched.",
+      "authority": "Execution documentation only; state/queue/product/routes/reviews/cadence/original acceptance unchanged.",
+      "formal_review": false,
+      "activation": "After coordinator verification/integration; no mutation of active inputs or execution checkout."
+    }
+  ]
 }
