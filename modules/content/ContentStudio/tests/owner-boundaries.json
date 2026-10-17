@@ -1,6 +1,11 @@
 {
   "tests": [
     {
+      "class": "KbProducerDeliveryTest",
+      "owners": ["identity", "content", "moderation"],
+      "runtime_apps": ["moderation"]
+    },
+    {
       "class": "KbProductionClosureTest",
       "owners": [
         "identity",

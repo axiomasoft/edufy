@@ -138,6 +138,18 @@ class Relay
                 } elseif (! property_exists($row, 'school_id')) {
                     throw new LogicException('Outbox row has no explicit school/platform scope.');
                 }
+                if ($this->outboxTable === 'carrier_outbox' && $row->name === 'owner.audit.recorded') {
+                    // LocalAuditWriter's synthetic marker has no concrete producer alias. Retain it for
+                    // recovery, without authenticating "owner" as this service or blocking real domain facts.
+                    // The actual audit remains in this owner's carrier_audit; this is never delivery completion.
+                    DB::table($this->outboxTable)->where('id', $row->id)->whereNull('relayed_at')->update([
+                        'status' => 'dead', 'last_error' => 'producer_identity_unavailable',
+                        'claimed_at' => null, 'claimed_by' => null, 'updated_at' => now(),
+                    ]);
+                    Log::error('domain-event.producer-quarantined', ['event_id' => $row->id]);
+
+                    continue;
+                }
                 try {
                     $recipients = $this->registry->definition(name: $row->name, version: (int) $row->schema_version)['subscribers'];
                 } catch (LogicException) {

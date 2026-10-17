@@ -18156,5 +18156,18 @@
         }
       }
     ]
+  },
+  "f07_kb_producer_delivery": {
+    "new_or_changed": [
+      {
+        "file": "modules/content/ContentStudio/tests/Feature/KbProducerDeliveryTest.php",
+        "kind": "test",
+        "module": "ContentStudio",
+        "service": "content",
+        "status": "moved",
+        "note": "Bounded F07 producer/delivery proof: actual Moderation app/runtime request via HTTP, named canonical human attribution into existing completion/revoke actions, durable outbox and SQL Relay to Content runtime. Local new catalog only; empty v1 catalog negative preserves historical uncertainty. Actual SQL outage/retry/DLQ/replay and physical competing consumers. Canonical command: php tools/bin/test content KbProducerDeliveryTest; run lbccc225e8a: 6 passed, 1358 assertions; evidence storage/hybrid/f07-content-kb-producer-delivery. Provider/human authority, historical cutover and parent acceptance remain OPEN.",
+        "result": {"integration": {"passed": 6, "failed": 0, "errors": 0, "skipped": 0}}
+      }
+    ]
   }
 }

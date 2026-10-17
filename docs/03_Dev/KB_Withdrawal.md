@@ -41,16 +41,48 @@ completed. Content module/clip verdicts have no KB basis and remain unresolved
 until their own owner consumer exists.
 
 Production publication, reading and their helper admissions remain closed.
-Positive component tests explicitly use `KbOwnerFixture` and a named Moderation
-prescreen port fixture, Platform scope registry and School class-directory port
-fixtures. SQL delivery tests use the existing administrator-created
-`TransportPublicationFixture`, real Content runtime LOGINs and committed K1
-fixtures; they do not establish a deployed Moderation producer or live provider.
+The earlier local-effect tests use `KbOwnerFixture`, named foreign ports and
+administrator-created `TransportPublicationFixture` rows. Their limits remain.
 
-E1 fixes recipients at publication. Registration applies to newly published
-events; it does not backfill historical empty-recipient publications. A separate
-bounded delivery/cutover/recovery closure must prove real Moderation outbox →
-relay → Content consumer, define an authorized historical cutover/backfill and
-prove outage/DLQ recovery against that exact recipient set. These criteria remain
-open, as do module/clip readers, Marketplace, Community/SocKit/Chatom, Showcase
-and the remaining original F07/C4.3/C5.1 acceptance.
+`KbProducerDeliveryTest` additionally uses the actual Content HTTP prescreen
+adapter and a separate Moderation app under `moderation_runtime`. Platform
+requests follow the existing mandatory held path; the real queue/completion
+action uses explicitly named canonical human attribution, then Content confirms
+the identical material through the existing F15 confirmation operation. This
+does not prove trusted moderator authority or live LLM evaluation. The owner
+revoke action commits its verdict, audit and outbox. Actual Relay/SQL append pins
+the current recipient set in a fresh local test catalog; no administrator creates
+these publication or delivery rows. Content applies the effect under
+`content_runtime`, including with production admissions restored to closed.
+
+The producer proof exposed generic `owner.audit.recorded` markers blocking the
+entire publication transaction with SQL `42501`: `owner` has no concrete producer
+alias. Relay now retains those markers as local dead letters with
+`producer_identity_unavailable`, no `relayed_at` or completion, while publishing
+real domain events. The actual local audit remains intact. No alias, grant,
+event name, payload or SQL API changes. Other SQL permission failures still fail.
+
+Two simultaneous Content processes prove competing delivery claims. A separate
+runtime connection holds the actual audit lock during eight failed applications;
+each effect/inbox transaction rolls back, SQL backoff/exhaustion owns retries,
+and owner replay recovers the same recipient. Lost-claim/lease recovery fences
+the old token. Named clock fixtures only advance due/expiry timestamps; they do
+not manufacture attempts, outcomes or recipients. A failed cache invalidation
+cannot restore text. These are disposable SQL integration proofs, not deployment
+or process-kill/provider acceptance.
+
+E1 fixes recipients at publication. SQL also pins catalog recipients on the first
+`(producer,name,version)` append. The negative test creates an empty v1 catalog
+through the real producer using an explicitly named older local registry config;
+restoring today's registry changes neither old publications nor later v1
+publications in that catalog. `regconsumer` only registers consumer identity;
+the existing API has retirement but no recipient-enrollment/backfill operation.
+No retrospective mutation, historical coverage or HWM is claimed or required by
+this child. External catalog/data inventory is unavailable. If a target has this
+empty v1 catalog, its forward recipient enrollment and any historical recovery
+need an explicitly adopted owner cutover input; this proof chooses neither.
+
+Real provider and human authority, historical uncertainty, unresolved module/clip
+custody/readers, Marketplace, Community/SocKit/Chatom, Showcase and the remaining
+original F07/C4.3/C5.1 acceptance stay open. The bounded producer/delivery/recovery
+proof does not close them or enable any production admission.

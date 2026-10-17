@@ -13,6 +13,14 @@ the event payload. OutboxWriter, transactional audit and the existing Files K2
 writer record it in the owner transaction. These columns do not grant business
 read/write authority or change the tenant SQL guard.
 
+The synthetic `owner.audit.recorded` rows made by transactional local audit have
+no concrete authenticated producer alias. Relay retains them in the local outbox
+as `dead` with `producer_identity_unavailable`, without publication, `relayed_at`
+or delivery completion. Their local `carrier_audit` records remain intact. This
+prevents an unpublishable marker from rolling back the same batch's real domain
+publications. It does not grant an `owner` alias, rename the marker or invent its
+remote consumers/recovery protocol. Other SQL `42501` errors still propagate.
+
 The current 13-argument integration append declares platform explicitly; the
 5/12-argument APIs remain available. Relay resolves school/platform from the committed
 origin, independently of its worker context. A missing, invalid or unsupported
