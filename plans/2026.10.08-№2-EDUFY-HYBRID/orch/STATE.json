@@ -2412,5 +2412,13 @@
         "acceptance": "Runtime publish/withdraw and recipient acceptance OPEN"
       }
     }
-  ]
+  ],
+  "owner_authority_questions_pending": {
+    "asked_at": "2026-10-17T16:24:07.226993+00:00",
+    "source": "docs/03_Dev/Owner_Actor_Authority_Questions.md",
+    "Q01": "D1 interactive Identity audience credentials versus backend delegation",
+    "Q10": "D2-D3 payer, budget authority role, per-check currency/cap, period cap, expiry, ledger readers",
+    "Q16": "D4-D6 teacher/admin homework decision, pending/conflict recovery and revocation effect versus literal rollback or initiator-only",
+    "approval": false
+  }
 }
