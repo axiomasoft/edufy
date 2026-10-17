@@ -52,7 +52,7 @@ final readonly class ReconcileRunPayments
                 $expected = $claim->settlement_action === 'capture' ? 'captured' : 'released';
                 if ($status->outcome === $expected && $status->reservationId === $claim->reservation_id) {
                     $answer = $status;
-                } elseif (in_array($status->outcome, ['captured', 'released', 'expired'], true) && ! ($status->outcome === 'expired' && $expected === 'released')) {
+                } elseif (in_array($status->outcome, ['captured', 'released'], true)) {
                     $answer = ReservationAnswer::unknown('operator:owner_terminal_mismatch');
                 } elseif (in_array($status->outcome, ['reserved', 'expired'], true) && $status->reservationId === $claim->reservation_id) {
                     $report['retried']++;

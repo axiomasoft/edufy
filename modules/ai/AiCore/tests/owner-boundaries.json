@@ -45,6 +45,26 @@
       "runtime_apps": [
         "commerce"
       ]
+    },
+    {
+      "class": "RunLeaseRuntimeTest",
+      "owners": [
+        "identity",
+        "ai",
+        "commerce",
+        "platform"
+      ],
+      "runtime_apps": [
+        "commerce",
+        "platform"
+      ]
+    },
+    {
+      "class": "RunLeaseMigrationTest",
+      "owners": [
+        "identity",
+        "ai"
+      ]
     }
   ],
   "canonical_accounts": [

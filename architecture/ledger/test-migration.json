@@ -17896,5 +17896,57 @@
         }
       }
     ]
+  },
+  "f02_lease_execution_reconciliation": {
+    "new_or_changed": [
+      {
+        "file": "modules/ai/AiCore/tests/Feature/Run/RunIntentTest.php",
+        "kind": "test",
+        "module": "AiCore",
+        "service": "ai",
+        "status": "moved",
+        "note": "F02: retain current reservation double contract; response/operator-marker atomicity with separate rollback and committed-reply-loss proofs; expired known capture retries the original command while terminal mismatch still requires operator. The paid dispatch-loss timeout now uses the bounded maintenance window. Full AI canonical ld590216673; see storage/hybrid/local/ld590216673/AiCore.json.",
+        "result": {
+          "integration": {
+            "passed": 75,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/ai/AiCore/tests/Feature/Run/RunLeaseMigrationTest.php",
+        "kind": "test",
+        "module": "AiCore",
+        "service": "ai",
+        "status": "moved",
+        "note": "F02: separate DDL class for empty rollback/reinstall and used pending/unknown/confirmed/operator/terminal custody refusal; tenant-scoped reads and no runtime-to-admin reconnect. Full AI canonical ld590216673; see storage/hybrid/local/ld590216673/AiCore.json.",
+        "result": {
+          "integration": {
+            "passed": 2,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/ai/AiCore/tests/Feature/Run/RunLeaseRuntimeTest.php",
+        "kind": "test",
+        "module": "AiCore",
+        "service": "ai",
+        "status": "moved",
+        "note": "F02 bounded child: actual AI/Commerce/Platform runtime LOGINs, real Commerce/Platform HTTP, named controllable blocking-provider/current-grant fixtures, concurrent lease/settlement/debit/reset, SIGKILL/restart/stale fences, budgets/deadline, expiry refusal and confirmed late capture/release. No real LLM, inbound AI runs, F03 principal or parent closure claim. Full AI canonical ld590216673; see storage/hybrid/local/ld590216673/AiCore.json.",
+        "result": {
+          "integration": {
+            "passed": 13,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      }
+    ]
   }
 }

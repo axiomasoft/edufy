@@ -336,3 +336,45 @@ including a pending reserve whose response was lost before task creation.
 HTTP adapters and runtime LOGINs, including same-operation replay and changed-body
 refusal. It proves account-reference compatibility, not holder authorization (F03),
 the generic wire registry (F05), or a real LLM/voice provider.
+
+## In-flight reservation maintenance (F02 bounded child)
+
+`ai:runs:leases {schoolId?}` runs independently of `ai:runs:work`; the scheduler
+starts it every minute in the background. An explicit school uses only its
+already admitted intents. The all-school path reads the existing current
+Platform acknowledgement over HTTP when `AI_PLATFORM_URL` and
+`AI_PLATFORM_CREDENTIAL` are configured. Missing credentials or acknowledgement
+fail closed. This directory is not historical membership or account authority;
+operators must also run the explicit-school command for outstanding obligations
+outside the current acknowledged list. Commerce transport continues to use
+`AI_COMMERCE_URL` and `AI_COMMERCE_CREDENTIAL`.
+
+The worker renews within 180 seconds of expiry using the existing 900-second
+Commerce lease. `AiRunIntent.lease_maintenance` stores the baseline, per-command
+operation identity, claim token and recovery/renewal budgets before HTTP. Status
+precedes every attempt: a committed extension with a lost reply is adopted;
+otherwise a still-live lease can retry only the same command/body. Competing
+workers fence their local responses, while Commerce durably deduplicates the
+command. SQL and delivery locks never enclose Commerce or provider IO.
+
+Maintenance allows at most five renewals, five recoveries per command and one
+hour from the original dispatch. These are bounded custody-maintenance windows,
+not evidence that the provider remains alive. Dispatch and the stale-task sweep
+respect that window for newly admitted paid executions. Expiry, exhausted
+budgets or the deadline persist operator state and retain the task/slot and
+Commerce hold; an uncertain call is never repeated or automatically released.
+Unknown provider exceptions retain the existing reconciliation path.
+
+Only the original provider call can persist a late confirmed response. It may
+retire a lease/unknown-outcome operator marker and use existing capture/settlement
+recovery, including an expired owner status; it cannot retire a binding or owner
+terminal mismatch. Queued expiry still refuses dispatch. Used maintenance data
+blocks destructive migration rollback even after a terminal intent state.
+
+`RunLeaseRuntimeTest` uses real AI/Commerce/Platform runtime LOGINs, real Commerce
+and Platform HTTP, and explicit controllable provider/current-grant fixtures.
+It proves renewal recovery, stale fences, kills, competing reserve/debit/refund/
+monthly reset, custody, owner outbox and AI audit/settlement behavior. Commerce
+consume retains its existing ledger event and does not gain an invented audit
+event. No real LLM availability, inbound `ai.runs.*` implementation, F03 holder
+admission, F16 payout or complete parent F02/C4.2 acceptance is claimed.

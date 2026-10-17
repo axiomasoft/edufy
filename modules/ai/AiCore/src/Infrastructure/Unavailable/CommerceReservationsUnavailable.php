@@ -30,4 +30,9 @@ final class CommerceReservationsUnavailable implements CommerceReservations
     {
         throw new CapabilityUnavailable('ai.commerce.reservations.status', 'commerce', 'wire_not_configured');
     }
+
+    public function renew(string $operationId, string $reservationId, int $leaseSeconds): ReservationAnswer
+    {
+        throw new CapabilityUnavailable('ai.commerce.reservations.renew', 'commerce', 'wire_not_configured');
+    }
 }

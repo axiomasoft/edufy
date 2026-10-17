@@ -34,6 +34,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property string|null $reconcile_token
  * @property string|null $reconcile_error
  * @property int $attempts
+ * @property array|null $lease_maintenance
  */
 #[Table(name: 'ai_run_intents')]
 final class AiRunIntent extends Model
@@ -53,6 +54,7 @@ final class AiRunIntent extends Model
     protected function casts(): array
     {
         return [
+            'lease_maintenance' => 'array',
             'reconcile_enabled' => 'boolean',
             'reconcile_after' => 'immutable_datetime',
             'reconcile_attempts' => 'integer',

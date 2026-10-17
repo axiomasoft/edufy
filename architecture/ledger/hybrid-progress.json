@@ -92553,6 +92553,10 @@
        "contract": "commerce.reservations.status",
        "iteration": "C4.2"
      },
+     "ai.commerce.reservations.renew": {
+       "contract": "commerce.reservations.renew",
+       "iteration": "C4.2"
+     },
      "ai.commerce.reservations.capture": {
        "contract": "commerce.reservations.capture",
        "iteration": "C4.2"

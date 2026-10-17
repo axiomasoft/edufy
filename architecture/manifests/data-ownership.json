@@ -32970,6 +32970,24 @@
         "up"
       ],
       "effect": "schema"
+    },
+    {
+      "path": "modules/ai/AiCore/database/migrations/2026_10_17_030000_add_run_lease_maintenance.php",
+      "sha256": "9951304ebc7eaf7e155705af510826e4d0fb06545c81dec0429cb4983c8227b2",
+      "module": "AiCore",
+      "service": "ai",
+      "origin": "module",
+      "load_state": "module_discovery",
+      "creates": [],
+      "alters": [
+        "table:ai_run_intents"
+      ],
+      "references": [],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
     }
   ],
   "limitations": [

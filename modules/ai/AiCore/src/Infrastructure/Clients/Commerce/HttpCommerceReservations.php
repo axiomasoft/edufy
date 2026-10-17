@@ -65,6 +65,26 @@ final readonly class HttpCommerceReservations implements CommerceReservations
         return $this->settlementAnswer($result, $reservationId, 'released');
     }
 
+    public function renew(string $operationId, string $reservationId, int $leaseSeconds): ReservationAnswer
+    {
+        $result = $this->client->call('commerce.reservations.renew', [
+            'reservation_id' => $reservationId, 'lease_seconds' => $leaseSeconds,
+        ], $this->context($operationId, 'reservations.renew'));
+        if ($result->ok() && ! $result->pending()) {
+            $row = is_array($result->data) ? ($result->data['result'] ?? null) : null;
+            if (is_array($row) && ($row['reservation_id'] ?? null) === $reservationId && is_string($row['lease_expires_at'] ?? null)) {
+                return ReservationAnswer::reserved($reservationId, $row['lease_expires_at']);
+            }
+
+            return ReservationAnswer::unknown('contract_violation');
+        }
+        if ($result->outcome === Outcome::NotApplied && ! $result->retryable) {
+            return ReservationAnswer::rejected('commerce.'.($result->error?->value ?? 'rejected'));
+        }
+
+        return ReservationAnswer::unknown('renew_outcome_unknown');
+    }
+
     private function context(string $operationId, string $purpose): CallContext
     {
         return new CallContext($operationId, (string) Str::uuid7(), ['type' => 'platform', 'owner' => 'commerce', 'id' => null, 'purpose' => $purpose]);

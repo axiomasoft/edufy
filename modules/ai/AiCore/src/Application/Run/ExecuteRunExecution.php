@@ -61,7 +61,8 @@ final readonly class ExecuteRunExecution
                 if ($row->state === AiRunExecution::READY) {
                     return [$row, 'capture'];
                 }
-                if ($row->state === AiRunExecution::RUNNING && $row->started_at->lte(now()->subSeconds(self::STALE_SECONDS))) {
+                if ($row->state === AiRunExecution::RUNNING && $row->started_at->lte(now()->subSeconds(self::STALE_SECONDS))
+                    && ! MaintainRunLeases::withinWindow($row, $intent)) {
                     $scoped()->update(['state' => AiRunExecution::UNCERTAIN, 'reason' => 'worker_lost_operator_needed', 'updated_at' => now()]);
                 }
 
@@ -87,6 +88,12 @@ final readonly class ExecuteRunExecution
             }
             $this->machines->fire(edge: 'task.start', subjectType: 'ai_task', subjectId: $row->task_id, actorId: $task->initiated_by);
             $scoped()->update(['state' => AiRunExecution::RUNNING, 'started_at' => now(), 'updated_at' => now()]);
+            if ($intent !== null) {
+                AiRunIntent::query()->where('ai_run_intents.school_id', $schoolId)->whereKey($intent->id)->update([
+                    'lease_maintenance' => json_encode(['outcome' => 'idle', 'attempts' => 0, 'recoveries' => 0, 'token' => null,
+                        'after' => now()->toIso8601String()], JSON_THROW_ON_ERROR), 'updated_at' => now(),
+                ]);
+            }
 
             return [$row, null];
         });
@@ -110,10 +117,23 @@ final readonly class ExecuteRunExecution
             min($result->tokensIn, $result->tokensOut, $result->latencyMs) >= 0 || throw new LogicException('Invalid provider metering.');
             $result->tokensOut <= 4096 || throw new LogicException('Provider exceeded the output token budget.');
             // The response and metering commit together; task payload/output remains hidden until U4 capture.
-            $scoped()->whereIn('state', [AiRunExecution::RUNNING, AiRunExecution::UNCERTAIN])->update([
-                'state' => AiRunExecution::READY, 'reason' => null, 'updated_at' => now(),
-                'result' => json_encode(get_object_vars($result), JSON_THROW_ON_ERROR),
-            ]);
+            DB::transaction(function () use ($scoped, $schoolId, $result): void {
+                $row = $scoped()->lockForUpdate()->firstOrFail();
+                if (! in_array($row->state, [AiRunExecution::RUNNING, AiRunExecution::UNCERTAIN], true)) {
+                    return;
+                }
+                AiTask::query()->where('ai_tasks.school_id', $schoolId)->whereKey($row->task_id)->lockForUpdate()->firstOrFail();
+                $intent = AiRunIntent::query()->where('ai_run_intents.school_id', $schoolId)->where('task_id', $row->task_id)->lockForUpdate()->first();
+                // Only the original, still running call can reach this response path. Lease expiry is not a
+                // provider outcome; a confirmed late result can settle the retained obligation without renewal.
+                if ($intent?->reason === 'operator_needed' && $intent->settlement_action === null
+                    && in_array($intent->reconcile_error, ['lease_expired_in_flight', 'lease_worker_deadline', 'lease_renewal_budget', 'lease_recovery_budget', 'provider_outcome_unknown'], true)) {
+                    AiRunIntent::query()->where('ai_run_intents.school_id', $schoolId)->whereKey($intent->id)
+                        ->update(['reason' => null, 'reconcile_enabled' => true, 'reconcile_error' => null, 'updated_at' => now()]);
+                }
+                $scoped()->update(['state' => AiRunExecution::READY, 'reason' => null, 'updated_at' => now(),
+                    'result' => json_encode(get_object_vars($result), JSON_THROW_ON_ERROR)]);
+            });
         } catch (Throwable) {
             // Exception text may contain provider credentials or prompt data; persist only a fixed reason.
             $scoped()->where('state', AiRunExecution::RUNNING)->update([

@@ -102,6 +102,7 @@ use AiCore\Infrastructure\Clients\Identity\HttpCrisisStakeholderReader;
 use AiCore\Infrastructure\Clients\Identity\HttpPrivacyReviewAuthority;
 use AiCore\Infrastructure\Clients\Identity\HttpSchoolMembershipReader;
 use AiCore\Infrastructure\Clients\Identity\HttpStudentAgeReader;
+use AiCore\Infrastructure\Clients\Platform\HttpLifecycleSchoolDirectory;
 use AiCore\Infrastructure\Compliance\RecordingInteractiveTransfer;
 use AiCore\Infrastructure\Crisis\CrisisAuditReader;
 use AiCore\Infrastructure\Crisis\CrisisReporterImpl;
@@ -167,6 +168,7 @@ use AiCore\Presentation\Console\CrossBorderReportCommand;
 use AiCore\Presentation\Console\EnsureAiPartitionsCommand;
 use AiCore\Presentation\Console\EvalTutorCommand;
 use AiCore\Presentation\Console\ExecuteAiRunsCommand;
+use AiCore\Presentation\Console\MaintainAiRunLeasesCommand;
 use AiCore\Presentation\Console\ProcessSessionClosuresCommand;
 use AiCore\Presentation\Console\ReconcileAiRunsCommand;
 use AiCore\Presentation\Console\ReconcileCreditsCommand;
@@ -330,6 +332,7 @@ final class AiCoreServiceProvider extends ServiceProvider
                 RunAiDetectorsCommand::class,
                 SweepAiTasksCommand::class,
                 ExecuteAiRunsCommand::class,
+                MaintainAiRunLeasesCommand::class,
                 ProcessSessionClosuresCommand::class,
                 ApplyConsentRevocationsCommand::class,
                 ReconcileAiRunsCommand::class,
@@ -343,6 +346,7 @@ final class AiCoreServiceProvider extends ServiceProvider
         $this->callAfterResolving(Schedule::class, static function (Schedule $schedule): void {
             $schedule->command('ai:ensure-partitions')->daily();
             $schedule->command('ai:tasks:sweep')->everyMinute()->withoutOverlapping();
+            $schedule->command('ai:runs:leases')->everyMinute()->withoutOverlapping()->runInBackground();
             $schedule->command('ai:sessions:sweep')->everyMinute()->withoutOverlapping();
             $schedule->command('ai:consents:apply')->everyMinute()->withoutOverlapping();
         });
@@ -429,7 +433,16 @@ final class AiCoreServiceProvider extends ServiceProvider
                 $app->make(TenantContext::class),
             );
         });
-        $this->app->bind(LifecycleSchoolDirectory::class, PlatformLifecycleSchoolDirectory::class);
+        $this->app->bind(LifecycleSchoolDirectory::class, function (Application $app): LifecycleSchoolDirectory {
+            $url = getenv('AI_PLATFORM_URL');
+            $secret = getenv('AI_PLATFORM_CREDENTIAL');
+            if (! is_string($url) || $url === '' || ! is_string($secret) || strlen($secret) < 32) {
+                return new PlatformLifecycleSchoolDirectory;
+            }
+
+            return new HttpLifecycleSchoolDirectory(new WireClient(new ContractCatalog($this->wireContractsDir()),
+                new OwnerEndpoint('ai', 'platform', $url, $secret, ! $app->environment('production'))));
+        });
         $this->app->bind(EntitlementPort::class, function (Application $app): EntitlementPort {
             [$url, $secret] = $this->commerceWire();
             if ($url === null || $secret === null) {

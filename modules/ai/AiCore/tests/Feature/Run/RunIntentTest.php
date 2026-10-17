@@ -12,6 +12,7 @@ use AiCore\Application\Ports\Platform\ErasureReviewSource;
 use AiCore\Application\Run\AiTaskRunWriter;
 use AiCore\Application\Run\CancelAgentRun;
 use AiCore\Application\Run\ExecuteRunExecution;
+use AiCore\Application\Run\MaintainRunLeases;
 use AiCore\Application\Run\ReconcileRunIntents;
 use AiCore\Application\Run\ReconcileRunPayments;
 use AiCore\Application\Run\RecordRunIntent;
@@ -97,6 +98,11 @@ function runIntentCommerce(ReservationAnswer ...$answers): object
             $this->settlements[] = ['release', $operationId, $reservationId, DB::transactionLevel()];
 
             return array_shift($this->settlementAnswers) ?? ReservationAnswer::unknown('lost_release_reply');
+        }
+
+        public function renew(string $operationId, string $reservationId, int $leaseSeconds): ReservationAnswer
+        {
+            throw new LogicException('This admission/settlement double does not implement lease maintenance.');
         }
 
         /** @param list<ReservationAnswer> $answers */
@@ -727,18 +733,33 @@ it('backs off and stops unknown settlement retries at the durable attempt cap', 
     });
 });
 
-it('hands a mismatched or expired owner outcome to an operator without another payment command', function (string $state): void {
+it('retains terminal mismatch and retries a known capture through expired custody with the same command', function (string $state): void {
     $id = (string) Str::uuid7();
     $commerce = runIntentStart(ReservationAnswer::reserved($id, now()->addMinutes(15)->toIso8601String()));
     $school = aiLifecycleSchool();
     $handle = aiRunAgent(aiRunRequest(schoolId: $school->id, agentCode: AgentCode::LessonSummary->value, subjectType: 'lsn_lessons'));
-    runIntentIn($school->id, function () use ($school, $commerce, $id, $state): void {
+    runIntentIn($school->id, function () use ($school, $commerce, $id, $state, $handle): void {
         app(ExecuteRunExecution::class)->execute($school->id, AiRunExecution::query()->where('ai_run_executions.school_id', $school->id)->sole()->id);
         $commerce->statusAnswers = [$state === 'expired' ? ReservationAnswer::expired($id) : ReservationAnswer::settled('released', $id)];
         $this->travel(61)->seconds();
         $this->artisan('ai:runs:reconcile', ['schoolId' => $school->id])->assertExitCode(0);
-        expect(AiRunIntent::query()->where('ai_run_intents.school_id', $school->id)->sole()->reason)->toBe('operator_needed')
-            ->and($commerce->settlements)->toHaveCount(1);
+        $intent = AiRunIntent::query()->where('ai_run_intents.school_id', $school->id)->sole();
+        expect(app(AgentTaskReader::class)->output($handle->taskId))->toBeNull();
+        if ($state === 'released') {
+            expect($intent->reason)->toBe('operator_needed')->and($commerce->settlements)->toHaveCount(1);
+
+            return;
+        }
+        // Expiry describes a retained hold, not a contradictory terminal owner outcome.
+        expect($intent->reason)->toBeNull()->and($commerce->settlements)->toHaveCount(2)
+            ->and($commerce->settlements[1][1])->toBe($commerce->settlements[0][1]);
+        $commerce->statusAnswers = [ReservationAnswer::expired($id)];
+        $commerce->settlementAnswers = [ReservationAnswer::settled('captured', $id)];
+        $this->travel(61)->seconds();
+        expect(app(ReconcileRunPayments::class)->execute($school->id)['confirmed'])->toBe(1)
+            ->and(AiRunIntent::query()->where('ai_run_intents.school_id', $school->id)->sole()->state)->toBe('captured')
+            ->and($commerce->settlements[2][1])->toBe($commerce->settlements[0][1])
+            ->and(app(AgentTaskReader::class)->output($handle->taskId))->not->toBeNull();
     });
 })->with(['released', 'expired']);
 
@@ -903,9 +924,30 @@ function runIntentStateWrite(string $table, string $state): Closure
 /** Persist a known LLM reply but lose the worker before selecting a payment. */
 function runIntentReadyBeforePayment(string $schoolId, string $executionId): void
 {
-    runIntentPersistenceLoss(runIntentStateWrite('ai_run_executions', AiRunExecution::READY), fn () => app(ExecuteRunExecution::class)->execute($schoolId, $executionId));
+    // Response and retirement of a lease operator marker now commit together. Lose the committed response,
+    // rather than throwing inside that transaction and correctly rolling the response back.
+    runIntentPersistenceLoss(runIntentStateWrite('ai_run_executions', AiRunExecution::READY), fn () => app(ExecuteRunExecution::class)->execute($schoolId, $executionId), afterCommit: true);
     expect(AiRunExecution::query()->where('ai_run_executions.school_id', $schoolId)->findOrFail($executionId)->state)->toBe(AiRunExecution::READY);
 }
+
+it('retains uncertain custody when the known-response transaction rolls back before commit', function (): void {
+    $id = (string) Str::uuid7();
+    $commerce = runIntentStart(ReservationAnswer::reserved($id, now()->addMinutes(15)->toIso8601String()));
+    $school = aiLifecycleSchool();
+    aiRunAgent(aiRunRequest($school->id, AgentCode::LessonSummary->value, 'lsn_lessons'));
+    runIntentIn($school->id, function () use ($school, $commerce): void {
+        $execution = AiRunExecution::query()->where('ai_run_executions.school_id', $school->id)->sole();
+        runIntentPersistenceLoss(runIntentStateWrite('ai_run_executions', AiRunExecution::READY),
+            fn () => app(ExecuteRunExecution::class)->execute($school->id, $execution->id));
+        $saved = AiRunExecution::query()->where('ai_run_executions.school_id', $school->id)->whereKey($execution->id)->sole();
+        expect($saved->state)->toBe(AiRunExecution::UNCERTAIN)->and($saved->result)->toBeNull()->and($commerce->settlements)->toBe([]);
+        $llm = Mockery::mock(LlmPort::class);
+        $llm->shouldNotReceive('complete');
+        app()->instance(LlmPort::class, $llm);
+        app(ExecuteRunExecution::class)->execute($school->id, $execution->id);
+        expect($commerce->settlements)->toBe([]);
+    });
+});
 
 it('recovers a lost reserve persistence transaction with the same operation and bounded attempt', function (): void {
     $id = (string) Str::uuid7();
@@ -959,7 +1001,7 @@ it('never replays a provider after losing the committed dispatch claim', functio
         expect(fn () => runIntentPersistenceLoss(runIntentStateWrite('ai_run_executions', AiRunExecution::RUNNING),
             fn () => app(ExecuteRunExecution::class)->execute($school->id, $execution->id), afterCommit: true,
         ))->toThrow(RuntimeException::class, 'simulated_persistence_boundary_loss');
-        $this->travel(ExecuteRunExecution::STALE_SECONDS + 1)->seconds();
+        $this->travel(MaintainRunLeases::MAX_RUNNING_SECONDS + 1)->seconds();
         app(ExecuteRunExecution::class)->execute($school->id, $execution->id);
         $report = app(ReconcileRunPayments::class)->execute($school->id);
         expect($report['operator_needed'])->toBe(1)

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AiCore\Application\Jobs;
 
 use AiCore\Application\Ports\Platform\SettingsPort;
+use AiCore\Application\Run\MaintainRunLeases;
 use AiCore\Domain\Enums\AiTaskStatus;
 use AiCore\Domain\Models\AiRunExecution;
 use AiCore\Domain\Models\AiRunIntent;
@@ -74,7 +75,7 @@ final readonly class SweepStaleRunsJob
                             }
                             $intent = AiRunIntent::query()->where('ai_run_intents.school_id', $schoolId)
                                 ->where('task_id', $task->id)->lockForUpdate()->first();
-                            if ($intent?->settlement_action !== null) {
+                            if ($intent?->settlement_action !== null || MaintainRunLeases::withinWindow($execution, $intent)) {
                                 return 0;
                             }
                             AiRunExecution::query()->where('ai_run_executions.school_id', $schoolId)->whereKey($execution->id)

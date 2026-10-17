@@ -16,5 +16,7 @@ interface CommerceReservations
 
     public function release(string $operationId, string $reservationId): ReservationAnswer;
 
+    public function renew(string $operationId, string $reservationId, int $leaseSeconds): ReservationAnswer;
+
     public function status(string $reservationId): ReservationAnswer;
 }

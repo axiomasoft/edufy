@@ -52,6 +52,7 @@
       "commerce.entitlements.check",
       "commerce.reservations.capture",
       "commerce.reservations.release",
+      "commerce.reservations.renew",
       "commerce.reservations.reserve",
       "commerce.reservations.status",
       "identity.consent_history.revocations",
