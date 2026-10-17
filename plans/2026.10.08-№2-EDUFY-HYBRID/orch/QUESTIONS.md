@@ -212,6 +212,21 @@ Identity3/36 использует edufy_baseline/in-process kernel; это не 
 acceptance. Marketplace no-tests и5deferred не PASS. Product diff пуст;
 4994inputs/1554mirrors unchanged. Возобновление — после указанного approved входа.
 
+## Q11 — R02/F1: retention переписанного content_out
+
+**Статус:** вопрос принятой owner policy; erasure-policy violation и deployed
+cross-owner enrollment не доказаны. Новый `prepared_outcome` и immutable wire
+outcome сохраняют rewritten text для exact durable replay. Какой принятый срок
+и erasure/disposition применяются к этому тексту при обязательной wire custody?
+Не выбираем самовольно purge/crypto/новый privacy protocol. Подтверждённый
+component status disclosure устраняется отдельной bounded correction; request/
+replay должен сохранить точный original-owner result. Q07 уже покрывает started
+unknown intent: не повторять provider и не считать bump revision одобренным
+способом reconciliation. Отказ replay после изменения verdict revision/status
+сохраняет current authorization; это не подтверждённый дефект.
+Evidence: `orch/results/R02--round1.review.json` / `.triage.json`, native cnd-20261017T021330Z-ec7bba.
+Reproductions PHP8.5/SQLite memory, не PostgreSQL runtime/production enrollment.
+
 ## Правила обновления
 
 - Добавлять подтверждённые вопросы с исходным ID, evidence и точным условием

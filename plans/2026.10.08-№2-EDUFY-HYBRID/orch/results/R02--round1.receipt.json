@@ -1,0 +1,129 @@
+{
+  "id": "R02",
+  "round": 1,
+  "run_id": "cnd-20261017T021330Z-ec7bba",
+  "candidate_sha": "5938a5cfa3e54a5e71579f443b6bbc04b9c8e5d9",
+  "base_sha": "c345fe8ccc5d1838a9df802d71b5271b99be480e",
+  "reviewer_route": "claude-code/sonnet/high",
+  "reviewer_resolved_model": "claude-sonnet-5-5",
+  "reviewer_ended": "2026-10-17T02:23:08Z",
+  "review_duration_s": 368.4,
+  "raw_verdict": "GREEN with Minor F1/Nit F2",
+  "confirmed": [
+    "F1",
+    "F2"
+  ],
+  "rejected": [],
+  "triager_route": "codex/gpt-6.1-sol/xhigh",
+  "triager_ended": "2026-10-17T02:28:50Z",
+  "reproduction_level": "PHP8.5 SQLite in-memory components, actual candidate classes/matching mirrors; F2 exact-decimal fixture shim for absent bcmath. Host Docker denied in read-only triager. Failed reproduction attempts retained in native stream. Not PostgreSQL/runtime or production enrollment proof.",
+  "product_changes": [],
+  "native_status": "done",
+  "next": "One Sonnet/high owning correction for two confirmed bounded fixes, then independent round2 changed closure; original criteria/blockers stillOPEN",
+  "preparation_runs": "R02--preparation-recovery.receipt.json; no prior completed reviewer",
+  "original_acceptance": "not_granted; F03/F16/Q05/Q07/Q08/Q09 limits preserved",
+  "review_step": {
+    "duration_s": 368.4,
+    "ended": "2026-10-17T02:23:08Z",
+    "result": {
+      "agent": "agent-20261017T021330Z-ec7bba-2",
+      "attempts": 1,
+      "exit": 0,
+      "findings": {
+        "findings": [
+          {
+            "basis": "security",
+            "confidence": "medium",
+            "failure_scenario": "Confirmed in the diff: the AI-rewritten content_out is now persisted in mod_prescreen_verdicts.prepared_outcome (line 118) and in mod_wire_commands.response_body. The wire table has UPDATE/DELETE triggers that always raise, and the erasure contour registers only Report, Sanction and Appeal. At base content_out existed only in the first response and was never stored. Also, view() (lines 466-467) now returns the stored content_out to every caller of the prescreen.status query for an active allowed verdict. status() looks the verdict up by id without checking the caller owner, which was already true at base. At base status never carried content, so a consumer owner that learns another owner's prescreen id could read its moderated text once such a consumer is enrolled. Today only the moderation service lists prescreen.status, so I treat the exposure as a hypothesis.",
+            "id": "F1",
+            "location": "modules/moderation/Moderation/src/Application/Boundary/PrescreenDecisions.php:118",
+            "reproduction": "Not run. Static: compare view() at base c345fe8c with HEAD, and the trigger in 2026_10_17_010000_create_mod_wire_commands.php.",
+            "severity": "Minor"
+          },
+          {
+            "basis": "correctness",
+            "confidence": "low",
+            "failure_scenario": "A row whose maintenance state has 'after' in the future returns null from claim() without touching updated_at. The explicit rotation for long leases (lines 118-122) is not applied here. A school with 100 or more in-flight runs, all in the confirmed/pending window of about 12 minutes, would keep those rows at the head of the 100-row batch ordered by updated_at. A newer run that comes due inside that window would not be examined. This needs more than 100 concurrent RUNNING executions in one school, so it is unlikely at current scale.",
+            "id": "F2",
+            "location": "modules/ai/AiCore/src/Application/Run/MaintainRunLeases.php:109",
+            "reproduction": "Not run.",
+            "severity": "Nit"
+          }
+        ],
+        "questions": [
+          "Is persisting the rewritten content_out indefinitely, in an immutable table with no lifecycle or erasure registration, an accepted owner decision? Or should the status read return only stored non-content fields?",
+          "A held or allowed prescreen replay now returns Forbidden once the verdict revision or status changes, for example after human completion. Is it intended that the owner never gets the original response and must issue a new operation id? I read this as the intended 'cached allow cannot survive' behavior, not a defect.",
+          "A prescreen attempt left in `started`, for example after a crash between the gate call and the prepared save, stays unavailable for that object revision with no operator or reconciliation path in this diff. Is bumping the object revision the intended recovery? The CONTEXT note says an unknown AgentRunner outcome is deliberately not redispatched."
+        ],
+        "residual_risk": "I did not run tests, so the full-suite counts (FullAI 439/2480, School 486/2850, Moderation 93/619, Files 23/200+5/273, Wire 22/908) are receipt claims I did not reproduce. The ten deferred AI tests marked pending:C4.2 are not a PASS. Original acceptance for F12 (Government Q01), F03 (cross-owner holder authority, Q10), F16 (payout protocol) and Q05/Q07/Q08 stays OPEN. The G02 ordinary gate and push have not run. Maintenance depends on the scheduler plus a Platform directory credential, and obligations outside the acknowledged school list need the explicit-school command (Q09). A dead worker's reservation can now be held for up to the 3600s window, with at most five renewals, before it goes to an operator, instead of the previous 300s stale sweep.",
+        "verdict": "GREEN"
+      },
+      "model": "claude-sonnet-5-5",
+      "session": "8e62bc86-c8e6-4762-8b17-a0fa965397d2",
+      "stream": ".swissknifeman/state/orch/conductor/cnd-20261017T021330Z-ec7bba/adhoc-5b70ab660c42/streams/review.1.jsonl",
+      "usage": {
+        "cached": 5395789,
+        "input": 168327,
+        "output": 37199
+      }
+    },
+    "role": "reviewer",
+    "route": "claude-code/sonnet/high",
+    "status": "done",
+    "tokens": {
+      "cached": 5395789,
+      "input": 168327,
+      "output": 37199
+    },
+    "verdict": "GREEN 2 finding(s)"
+  },
+  "triage_step": {
+    "duration_s": 342.0,
+    "ended": "2026-10-17T02:28:50Z",
+    "result": {
+      "agent": "agent-20261017T021330Z-ec7bba-3",
+      "attempts": 1,
+      "exit": 0,
+      "model": null,
+      "session": "01a147ab-90c7-7381-9c78-35a21d4429e2",
+      "stream": ".swissknifeman/state/orch/conductor/cnd-20261017T021330Z-ec7bba/adhoc-5b70ab660c42/streams/triage.1.jsonl",
+      "triage": {
+        "confirmed": [
+          {
+            "finding": "F1",
+            "fix": "In Moderation, make prescreen.status return only non-content verdict fields. Keep content_out available through the owner-bound prescreen request and durable replay. Regression: using the existing caller fixtures, query another owner's allowed verdict in the same school and assert no content_out is returned; verify that the original owner's request/replay still returns its exact rewritten result. Preserve durable custody and frozen schemas; retention policy requires separate owner disposition.",
+            "reproduction": {
+              "cmd": "APP_ENV=testing php8.5 <<'PHP'\n<?php\nrequire 'apps/moderation/vendor/autoload.php';\nrequire 'modules/moderation/Moderation/src/Application/Boundary/PrescreenDecisions.php';\nrequire 'modules/moderation/Moderation/src/Presentation/Internal/ModerationHandlers.php';\nuse Illuminate\\Database\\Capsule\\Manager as Capsule;\nuse Illuminate\\Support\\Facades\\Facade;\nuse Edufy\\Kernel\\Tenancy\\{TenantContext,TenantContextResolver};\nuse Edufy\\Wire\\Contracts\\ContractCatalog;\nuse Edufy\\Wire\\Server\\{CredentialStore,HandlerRegistry,WireKernel,InMemoryIdempotencyRegistry};\nuse Moderation\\Application\\Boundary\\{PrescreenDecisions,NamedReports};\nuse Moderation\\Presentation\\Internal\\ModerationHandlers;\n$c=new Capsule; $c->addConnection(['driver'=>'sqlite','database'=>':memory:']);\n$c->setAsGlobal(); $c->bootEloquent(); $app=$c->getContainer();\n\\Illuminate\\Container\\Container::setInstance($app);\n$app->instance('db',$c->getDatabaseManager()); Facade::setFacadeApplication($app);\n$app->instance(TenantContext::class,$tenant=new TenantContextResolver);\n$db=$c->getConnection();\nif($db->getDatabaseName()!==':memory:') throw new RuntimeException('Non-memory DB refused');\n$db->statement('CREATE TABLE mod_prescreen_verdicts (id TEXT PRIMARY KEY, school_id TEXT, owner TEXT, object_type TEXT, object_id TEXT, object_revision INTEGER, policy_version INTEGER, revision INTEGER, verdict TEXT, status TEXT, preparation TEXT, prepared_outcome TEXT, held_id TEXT, reasons TEXT)');\n$catalog=new ContractCatalog(getcwd().'/contracts');\n$op=$catalog->operations('moderation')['moderation.prescreen.status'];\n$envelope=json_decode(json_encode($op->examples['request']),true);\n$id=$envelope['payload']['prescreen_id']; $school=$envelope['scope']['id'];\n$secret='triage-isolated-content-bearer-00001'; $canary='community-only moderated text';\n$db->table('mod_prescreen_verdicts')->insert(['id'=>$id,'school_id'=>$school,'owner'=>'community','object_type'=>'post','object_id'=>'post-io','object_revision'=>1,'policy_version'=>1,'revision'=>1,'verdict'=>'allowed','status'=>'active','preparation'=>'committed','prepared_outcome'=>json_encode(['content_out'=>$canary]),'reasons'=>'[]']);\n$decisions=(new ReflectionClass(PrescreenDecisions::class))->newInstanceWithoutConstructor();\n$reports=(new ReflectionClass(NamedReports::class))->newInstanceWithoutConstructor();\n$handler=new ModerationHandlers($tenant,$decisions,$reports);\n$handlers=new HandlerRegistry($catalog,'moderation');\n$handlers->bind($op->id,fn($request)=>$handler->prescreenStatus($request));\n// Existing ModerationCommandRuntimeTest::setUp content/all-operations credential pattern.\n$operations=array_keys($catalog->operations('moderation'));\n$store=new CredentialStore('moderation',[['caller'=>'content','sha256'=>hash('sha256',$secret),'operations'=>$operations,'testing'=>true]],false);\n$kernel=new WireKernel($catalog,'moderation',$store,$handlers,new InMemoryIdempotencyRegistry);\n$response=$kernel->handle($op->method,$op->path,['authorization'=>'Bearer '.$secret],json_encode($envelope));\necho $response->json(),PHP_EOL;\n$body=json_decode($response->json(),true);\nexit($response->status===200 && ($body['data']['result']['content_out']??null)===$canary?1:0);\nPHP",
+              "exit": 1,
+              "observed": "The actual Wire kernel and status handler authenticated the existing runtime fixture's content caller and returned HTTP 200 with community-only moderated text from a community-owned verdict in the same school. Loading the c345fe8c PrescreenDecisions source in the same reproduction returned no content_out and exited 0. Confirmed narrowly as a component-level cross-owner disclosure. This does not prove deployed consumer enrollment or an erasure-policy violation; the fixture uses SQLite memory storage, not PostgreSQL."
+            }
+          },
+          {
+            "finding": "F2",
+            "fix": "In AiCore MaintainRunLeases::claim(), rotate a row before returning for future lease_maintenance.after, using the existing timestamp-only rotation without changing renewal identity, body, token or counters. Regression: place 100 future-scheduled confirmed/pending rows before one due running obligation; repeated maintenance must examine the due obligation before expiry while preserving the skipped rows' recovery state and preventing premature redispatch.",
+            "reproduction": {
+              "cmd": "APP_ENV=testing php8.5 <<'PHP'\n<?php\nnamespace AiCore\\Application\\Run {\n    // Host PHP 8.5 lacks ext-bcmath; exact multiplication for these fixture values.\n    function bcmul($a,$b,$scale) {\n        return \\Brick\\Math\\BigDecimal::of($a)->multipliedBy($b)->toScale($scale)->__toString();\n    }\n}\nnamespace {\nrequire 'apps/ai/vendor/autoload.php';\nrequire 'modules/ai/AiCore/src/Application/Run/MaintainRunLeases.php';\nuse AiCore\\Application\\Run\\MaintainRunLeases;\nuse AiCore\\Application\\Ports\\Commerce\\{CommerceReservations,ReservationAnswer};\nuse Illuminate\\Database\\Capsule\\Manager as Capsule;\nuse Illuminate\\Support\\Facades\\{Facade,Date};\nuse Edufy\\Kernel\\Tenancy\\{TenantContext,TenantContextResolver,TenantKey};\n$c=new Capsule;\n$c->addConnection(['driver'=>'sqlite','database'=>':memory:']);\n$c->setAsGlobal(); $c->bootEloquent();\n$app=$c->getContainer(); \\Illuminate\\Container\\Container::setInstance($app);\n$app->instance('db',$c->getDatabaseManager()); Facade::setFacadeApplication($app);\n$app->instance(TenantContext::class,$tenant=new TenantContextResolver);\n$db=$c->getConnection();\nif($db->getDatabaseName()!==':memory:') throw new \\RuntimeException('Non-memory DB refused');\n$db->statement('CREATE TABLE ai_run_intents (id TEXT PRIMARY KEY, school_id TEXT, task_id TEXT, state TEXT, settlement_action TEXT, reason TEXT, lease_maintenance TEXT, lease_expires_at TEXT, reservation_id TEXT, agent_code TEXT, account_ref TEXT, amount_minor INTEGER, operation_id TEXT, data_ref TEXT, reconcile_error TEXT, reconcile_enabled INTEGER, updated_at TEXT)');\n$db->statement('CREATE TABLE ai_run_executions (id TEXT PRIMARY KEY, school_id TEXT, task_id TEXT, state TEXT, started_at TEXT, agent_code TEXT, updated_at TEXT, reason TEXT)');\n$db->statement('CREATE TABLE ai_tasks (id TEXT PRIMARY KEY, school_id TEXT, reservation_id TEXT, credit_account_id TEXT, agent_code TEXT, credits_cost TEXT, operation_id TEXT, request_hash TEXT, status TEXT)');\nDate::setTestNow('2026-10-17 02:00:00 UTC');\n$school='01990000-0000-7000-8000-000000000001';\nfor($i=1;$i<=101;$i++) {\n    $id=(string)$i; $future=$i<=100;\n    $db->table('ai_tasks')->insert(['id'=>$id,'school_id'=>$school,'reservation_id'=>$id,'agent_code'=>'lesson_summary','credits_cost'=>'1.0000','status'=>'running']);\n    $db->table('ai_run_executions')->insert(['id'=>$id,'school_id'=>$school,'task_id'=>$id,'state'=>'running','started_at'=>now()->subMinutes(5),'agent_code'=>'lesson_summary']);\n    $db->table('ai_run_intents')->insert(['id'=>$id,'school_id'=>$school,'task_id'=>$id,'state'=>'reserved','agent_code'=>'lesson_summary','account_ref'=>'school:'.$school,'amount_minor'=>10000,'reservation_id'=>$id,'lease_expires_at'=>now()->addSeconds($future?900:120),'lease_maintenance'=>$future?json_encode(['outcome'=>'confirmed','after'=>now()->addMinutes(12)->toIso8601String(),'attempts'=>1]):null,'updated_at'=>now()->subSeconds($future?10:0)]);\n}\n$port=new class implements CommerceReservations {\n    public int $calls=0;\n    public function status(string $id): ReservationAnswer { $this->calls++; return ReservationAnswer::reserved($id,now()->addSeconds(900)->toIso8601String()); }\n    public function reserve(string $a,string $b,int $c,string $d,int $e): ReservationAnswer { throw new \\LogicException('unused'); }\n    public function capture(string $a,string $b,int $c): ReservationAnswer { throw new \\LogicException('unused'); }\n    public function release(string $a,string $b): ReservationAnswer { throw new \\LogicException('unused'); }\n    public function renew(string $a,string $b,int $c): ReservationAnswer { throw new \\LogicException('unused'); }\n};\n$worker=new MaintainRunLeases($port);\n$tenant->runFor(new TenantKey('school',$school),function()use($worker,$db,$port,$school){\n    foreach([0,60,181] as $seconds) {\n        Date::setTestNow(\\Carbon\\CarbonImmutable::parse('2026-10-17 02:00:00 UTC')->addSeconds($seconds));\n        echo json_encode(['seconds'=>$seconds,'report'=>$worker->execute($school),'owner_calls'=>$port->calls,'head_updated_at'=>$db->table('ai_run_intents')->where('id','1')->value('updated_at'),'run101_state'=>$db->table('ai_run_intents')->where('id','101')->value('lease_maintenance')]),PHP_EOL;\n    }\n    $missed=$port->calls===0 && $db->table('ai_run_intents')->where('id','101')->value('lease_maintenance')===null;\n    $db->table('ai_run_intents')->where('id','!=','101')->delete();\n    echo 'after removing only in-memory head: ',json_encode($worker->execute($school)),'; run101 reason=',$db->table('ai_run_intents')->where('id','101')->value('reconcile_error'),PHP_EOL;\n    exit($missed?1:0);\n});\n}\nPHP",
+              "exit": 1,
+              "observed": "At 0, 60 and 181 seconds, the candidate returned checked=0, confirmed=0, operator_needed=0 and made zero owner calls. The first 100 rows retained updated_at=01:59:50; due run 101 remained untouched beyond its 120-second lease. Removing only those in-memory head rows immediately produced operator_needed=1 with lease_expired_in_flight. This reproduces starvation with the actual candidate class and matching model mirrors. SQLite and an exact-decimal fixture adapter were used; no PostgreSQL/concurrency suite was claimed."
+            }
+          }
+        ],
+        "rejected": []
+      },
+      "usage": {
+        "cached": 2156416,
+        "input": 2283585,
+        "output": 20234
+      }
+    },
+    "role": "triager",
+    "route": "codex/gpt-6.1-sol/xhigh",
+    "status": "done",
+    "tokens": {
+      "cached": 2156416,
+      "input": 2283585,
+      "output": 20234
+    },
+    "verdict": "confirmed 2, rejected 0"
+  }
+}

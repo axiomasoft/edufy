@@ -650,13 +650,8 @@
     ],
     "execution_started": true,
     "execution_worktree": "/tmp/edufy-orch-execution",
-    "current_run": "cnd-20261017T021330Z-ec7bba",
-    "last_result": "orch/results/F03.json"
+    "current_run": null,
+    "last_result": "orch/results/R02--round1.receipt.json"
   },
-  "current_run": {
-    "item": "R02",
-    "round": 1,
-    "run_id": "cnd-20261017T021330Z-ec7bba",
-    "execution_directory": "/tmp/edufy-orch-execution"
-  }
+  "current_run": null
 }
