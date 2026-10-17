@@ -665,7 +665,7 @@
     ],
     "execution_started": true,
     "execution_worktree": "/tmp/edufy-orch-execution",
-    "current_run": null,
+    "current_run": "cnd-20261017T040843Z-764763",
     "last_result": "orch/results/F15--kb-immutable-prescreen-binding.json",
     "last_push": {
       "remote": "mirror",
@@ -675,5 +675,10 @@
       "external_ci": "failure_external_account_billing"
     }
   },
-  "current_run": null
+  "current_run": {
+    "item": "F15",
+    "child": "kb-production-exposure-closure",
+    "run_id": "cnd-20261017T040843Z-764763",
+    "execution_directory": "/tmp/edufy-orch-execution"
+  }
 }
