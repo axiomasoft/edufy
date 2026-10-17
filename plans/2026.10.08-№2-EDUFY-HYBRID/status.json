@@ -650,8 +650,12 @@
     ],
     "execution_started": true,
     "execution_worktree": "/tmp/edufy-orch-execution",
-    "current_run": null,
+    "current_run": "cnd-20261017T015631Z-cc8477",
     "last_result": "orch/results/F02--lease-execution-reconciliation.json"
   },
-  "current_run": null
+  "current_run": {
+    "item": "F03",
+    "run_id": "cnd-20261017T015631Z-cc8477",
+    "execution_directory": "/tmp/edufy-orch-execution"
+  }
 }
