@@ -1,3 +1,20 @@
+# Native locked documentary approval implementation running
+
+cnd-20261017T202512Z-0841fd adhoc@a976c9485fb2, base35e7b9eab34cc60e7cf60cd0678a5392c96831fd, Sol/xhigh W.
+Exact native scope fromaccepteddesign §6/9/10 and firsthandoff row2; no redesign/
+newauthority. Predecessors d593448e and9bc4b90f with receipts/evidence presentW
+beforeclaim. Finalcurrentfacts/FSM/exactbinding andatomicK2/membership/receipt/
+audit/outbox/intent effect, approvalonlylegacyreplace removal; broaderF08recovery/
+staging/currentModeration OPEN. Worker must map exactF08c2 separately, noautomatic
+parent/iteration/independentacceptance. Canonicalrunner testprojects/owncleanup
+authorized; toolsedufy-pint_tools UID/GID supplied. Defaults level0+CDA, serial
+DB/suites/sourcefreeze, necessaryowningmetadata paths explicit, no packageupgrades.
+No Wsource/input/config/HEAD updateswhilelive, sameID/configresume ifneeded.
+No newRxxreview/correctionbudget/groupgate/closingfull/newCI/push. Rootforeign
+changes preserved. Coordinator onlyobserves/controlsstate/diff/evidence/commits.
+
+---
+
 # Durable prepare/status integrated; next native locked documentary approval
 
 Product9bc4b90f57adbfcf70f4160536920bbfb08b73a0,29paths2241+/24-. Native
