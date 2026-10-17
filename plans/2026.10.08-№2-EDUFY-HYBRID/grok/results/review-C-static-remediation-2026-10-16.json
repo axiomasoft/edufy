@@ -123,9 +123,10 @@
       "evidence_or_remaining": "Admission stores consent/data reference; current consent, erasure and grant checked outside SQL before first provider attempt, with locked task binding; settlement recovery stays separate."
     },
     "F15": {
-      "status": "implemented_partial_not_accepted",
-      "evidence_or_remaining": "KB basis/client/fenced publisher implemented and tested on runtime54/206; named external collaborators only. Coordinator rejected child acceptance because12publication/read capabilities opened before F07. Repair closure next. Module/QA/entitlement/withdrawal and whole C4.3 remain OPEN.",
-      "kb_binding_report": "orch/results/F15--kb-immutable-prescreen-binding.json"
+      "status": "implemented_partial_verified",
+      "evidence_or_remaining": "Bounded KB binding and productionclosure verified; exact12admissionsfalse, default/component2/70, fullContent56/276. ModuleQA/currententitlement/uncertaincapture/actualproviders/withdrawal and wholeC4.3OPEN. Prior WIP rejection preserved, resolved by6c7cb2fa.",
+      "kb_binding_report": "orch/results/F15--kb-immutable-prescreen-binding.json",
+      "kb_closure_report": "orch/results/F15--kb-production-exposure-closure.json"
     },
     "F16": {
       "status": "blocked_missing_protocol",
@@ -532,7 +533,7 @@
     }
   ],
   "scope_instruction": "Owner 2026-10-16: stay within the review; record any independent additional findings for a new session.",
-  "next_unit": "F15/kb-production-exposure-closure",
+  "next_unit": "F07/content-kb-revision-withdrawal",
   "followups": {
     "F04": {
       "base": "141b30c9f05a1a07a7b1e9d3f2215146f1d7eece",

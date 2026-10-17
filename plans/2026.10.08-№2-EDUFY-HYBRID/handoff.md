@@ -1,3 +1,11 @@
+# F15 bounded KB принят с закрытым production; далее F07 KB withdrawal
+
+Native `cnd-20261017T040843Z-764763` завершён. Исправление `6c7cb2fa9a08a6347106097bc390d833aaa130da` вернуло12introduced capabilities вfalse; positive tests используют explicit named catalog. Default/component2/70, scoped40/217, полныйContent56/276, 19deferred; Libraryno-tests неPASS. Isolation/CDA/static/contracts/manifest/ledgerGREEN. Проверены5015inputs+57artifacts+8sources, canonicalinputs совпали в обоихcheckout; DB44/matrix868reuse4013hashes, не новыйпрогон. Последняяledgerправка — толькоwhitespace, JSONидентичен, отдельныйbridge сохранён. Receipt `orch/results/F15--kb-production-exposure-closure.json`.
+
+ПервыйKB WIP16d12 и rejection не переписаны; теперь его bounded scope завершён черезfollowup. ParentF15(moduleQA/иныеcriteria), F07 и wholeC4.3OPEN; R03ещё0/0. Следующийготовыйscope F07/content-kb-revision-withdrawal, productionpublication/readпокаclosed. Остальныевладельцы/требованиянеподменяютсяэтимKBрезультатом. Продолжатьавтоматически.
+
+---
+
 # F15 KB WIP сохранён; production closure исправить перед приёмкой
 
 Native `cnd-20261017T033008Z-3450c0` завершён done после Q1 clarification/resume; история первой остановки архивирована. Код WIP `16d12b2882320ac35dd4dd2969ce963af9f2d3ee`: 29 paths, актуальный Content54/206, cleanDB44, matrix868/868, static/isolation/contracts GREEN. Hashes29product+16inputs+2105artifacts совпали; canonical478inputs одинаковы в двух checkout. Root receipt `orch/results/F15--kb-immutable-prescreen-binding.json`.

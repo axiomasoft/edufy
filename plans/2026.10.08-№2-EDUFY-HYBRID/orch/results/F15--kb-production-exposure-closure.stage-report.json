@@ -1,0 +1,86 @@
+{
+  "changed_paths": [
+    "apps/content/bootstrap/catalog/capabilities.json",
+    "architecture/ledger/test-migration.json",
+    "architecture/manifests/capabilities.json",
+    "modules/content/ContentStudio/tests/Feature/KbProductionClosureTest.php",
+    "modules/content/ContentStudio/tests/Feature/KbPublicationTest.php",
+    "modules/content/ContentStudio/tests/Feature/KbResolverCacheTest.php",
+    "modules/content/ContentStudio/tests/Feature/KbResolverIsolationTest.php",
+    "modules/content/ContentStudio/tests/Feature/KbResolverTest.php",
+    "modules/content/ContentStudio/tests/Support/KbOwnerFixture.php",
+    "modules/content/ContentStudio/tests/owner-boundaries.json"
+  ],
+  "checks_run": [
+    {
+      "cmd": "git diff --check",
+      "exit": 0,
+      "id": "V1"
+    },
+    {
+      "id": "V2",
+      "procedure": "Prove all applicable original-point acceptance criteria with actual commands, exits and evidence; coordinator verifies these before recording done.",
+      "verdict": "pass"
+    }
+  ],
+  "evidence": [
+    "storage/hybrid/f15-kb-production-exposure-closure/commands.json",
+    "storage/hybrid/f15-kb-production-exposure-closure/candidate.json",
+    "storage/hybrid/f15-kb-production-exposure-closure/candidate.patch",
+    "storage/hybrid/f15-kb-production-exposure-closure/artifact-sha256.json",
+    "storage/hybrid/f15-kb-production-exposure-closure/required-source-digests.json",
+    "storage/hybrid/f15-kb-production-exposure-closure/capability-and-fixture-proof.json",
+    "storage/hybrid/f15-kb-production-exposure-closure/source-freeze-verification.json",
+    "storage/hybrid/f15-kb-production-exposure-closure/schema-db-evidence-reuse.json",
+    "storage/hybrid/f15-kb-production-exposure-closure/fixture-limits.json",
+    "storage/hybrid/f15-kb-production-exposure-closure/full-content.ContentStudio.json",
+    "storage/hybrid/f15-kb-production-exposure-closure/full-content.Library.json",
+    "storage/hybrid/f15-kb-production-exposure-closure/V2-bounded-acceptance.json"
+  ],
+  "open_issues": [
+    {
+      "impact": "This result does not close remaining original acceptance criteria or authorize production publication.",
+      "kind": "pending",
+      "next": "Coordinator retains the outstanding parent criteria.",
+      "text": "V2 covers this bounded child only. Parent F15 module QA/current entitlement/uncertain capture, F07 withdrawal/read/replay/rebuild/cutover, interactive publisher authority, real provider/production authority and whole C4.3 remain OPEN. Q1 supplied no owner waiver."
+    },
+    {
+      "impact": "Evidence proves the bounded owner/component behavior within these limits.",
+      "kind": "note",
+      "next": "Retain fixture-limits.json alongside acceptance evidence.",
+      "text": "Full Content passed 56 tests/276 assertions with 19 deferred files. Library returned no-tests, exit 3, not PASS. Moderation and Platform collaborators remain named fixtures; runtime tests assert actual content_runtime LOGIN."
+    },
+    {
+      "impact": "Prior schema results are retained without claiming a new DB run; the full Content run repeats three migration/custody cases.",
+      "kind": "note",
+      "next": "Use schema-db-evidence-reuse.json for the exact comparison.",
+      "text": "Prior DB44/matrix868 evidence was reused after verifying 4013 relevant input hashes, the prior candidate binding and evidence hashes. No separate clean DB or broad gate ran."
+    },
+    {
+      "impact": "Final candidate differs from the suite candidate only in ledger whitespace; all relevant test and production inputs match.",
+      "kind": "note",
+      "next": "Use source-freeze-verification.json to reconcile both candidate digests.",
+      "text": "After the owner run, unrelated ledger formatting was restored. JSON semantics remained identical; final ledger and V1 checks passed again."
+    },
+    {
+      "impact": "Recording, committing and grouped review remain coordinator-owned.",
+      "kind": "note",
+      "next": "Coordinator evaluates this child report.",
+      "text": "No plan mutations, commits, pushes or formal reviews occurred. Grouped R03 remains 0/0."
+    }
+  ],
+  "review_recommendation": {
+    "focus": [
+      "At scheduled grouped R03: architecture/manifests/capabilities.json",
+      "modules/content/ContentStudio/tests/Feature/KbProductionClosureTest.php",
+      "modules/content/ContentStudio/tests/Support/KbOwnerFixture.php"
+    ],
+    "reason_codes": [
+      "security_touched"
+    ],
+    "recommended": true,
+    "suggested_model_class": "implementation"
+  },
+  "status": "done",
+  "summary": "Restored exactly 12 introduced capabilities to production-closed state and regenerated the Content catalog. Positive tests now explicitly enable a named component catalog. Added actual default denial before SQL, prescreen and effects, plus denial of republish and cached reads after restoring production configuration. Preserved existing assertions. Scoped owner run passed 40 tests/217 assertions; final `php tools/bin/test content KbProductionClosureTest` passed 2/70; `php tools/bin/test content` passed 56/276. Pint, isolation/CDA, workspace, manifest, contracts, ledger and static architecture checks passed. Exact commands, exits and log hashes are retained in commands.json."
+}
