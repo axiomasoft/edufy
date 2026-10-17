@@ -571,7 +571,17 @@
         "answered_by": "coordinator",
         "answered_at": "2026-10-17T03:36:28Z",
         "scope": "Current service/school/owner/material binding only; already-deferred interactive publisher authority remains OPEN; no new protocol or assertion weakening."
-      }
+      },
+      "coordinator_pending_checks": [
+        {
+          "id": "F15-production-exposure-closure",
+          "status": "must_check_final_candidate",
+          "observation": "Intermediate diff enables 12 capabilities, including publish/read, before F07 withdrawal exists. Original F07 prohibits opening publication before that path.",
+          "evidence": "storage/hybrid/f15-kb-coordinator/capability-closure.json",
+          "required": "Final candidate retains production publication/exposure closure until actual F07; use explicit owner test configuration for local binding proofs. If still enabled, delegate a bounded same-model repair before accepting/publishing this child.",
+          "review_class": "coordinator acceptance verification; no formal grouped review counted"
+        }
+      ]
     },
     "F18": {
       "status": "pending",
