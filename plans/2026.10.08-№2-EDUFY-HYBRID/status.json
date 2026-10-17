@@ -811,5 +811,16 @@
     "config": "/tmp/edufy-orch-optimization/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F09--approved-source-implementation-preparation-runtime.toml",
     "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F09-approved-preparation-launch.json",
     "focus": "Approved D1-D6/A01-A12 original criterion mapping and bounded implementation children only; no product/DB modifications; original F09/C2.2 OPEN"
+  },
+  "owner_Q01_delegated_selection": {
+    "at": "2026-10-17T16:25:49.379421+00:00",
+    "source": "Owner answer to Q01 option question in current session",
+    "Q01": {
+      "quote": "выбери самый правильныый вариант",
+      "decision": "Owner delegated selection; adopt existing native recommendation D1 option A",
+      "document": "docs/03_Dev/Owner_Actor_Authority_Questions.md",
+      "scope": "Interactive trusted Identity entry with same-account separate audience credentials, no durable credential storage; no new backend delegation",
+      "implementation": "Authorized native implementation remains to execute and prove; original F08c2/F12 acceptance OPEN"
+    }
   }
 }
