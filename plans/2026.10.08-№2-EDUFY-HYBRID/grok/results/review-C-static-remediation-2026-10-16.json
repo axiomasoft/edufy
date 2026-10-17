@@ -1065,7 +1065,10 @@
       "correction_commit": "1f67f748e9bc77e29a570e3871b2b7b6ba4df3fe",
       "receipt": "orch/results/R02--owning-correction.receipt.json",
       "original_acceptance": "not_granted",
-      "report": "orch/results/R02.json"
+      "report": "orch/results/R02.json",
+      "gate": "GREEN",
+      "gate_run": "g0550403180609",
+      "gate_report": "orch/results/G02-gate.json"
     }
   }
 }

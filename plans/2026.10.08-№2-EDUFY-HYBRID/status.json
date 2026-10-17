@@ -328,7 +328,7 @@
       "remaining": "F12: current parent/minor owner reads under membership/FSM locks; historical result remains execution evidence."
     }
   },
-  "next_work": "OrdinaryG02gate fromc345fe8c onfinalcandidate, thenG03F07/F15/F18 andallindependentreadyqueue. Q01–Q11retained; originalCnotaccepted.",
+  "next_work": "Fast-forward mirror push after documentation checks and unchanged product-closure proof; then G03 F07/F15/F18 with native coordinator. All independent ready work continues; original C acceptance not granted.",
   "ci_mirror": {
     "repo": "edufier/edufy",
     "pr": 1,
@@ -611,8 +611,8 @@
       "F16",
       "F18"
     ],
-    "last_gate": "g0232202427057",
-    "last_gate_exit": 1,
+    "last_gate": "g0550403180609",
+    "last_gate_exit": 0,
     "verified_findings": [
       "F01",
       "F13",
@@ -657,14 +657,8 @@
     ],
     "execution_started": true,
     "execution_worktree": "/tmp/edufy-orch-execution",
-    "current_run": "g0550403180609",
-    "last_result": "orch/results/R02.json"
+    "current_run": null,
+    "last_result": "orch/results/G02-gate.json"
   },
-  "current_run": {
-    "group": "G02",
-    "phase": "ordinary_gate",
-    "run_id": "g0550403180609",
-    "candidate_sha": "432acd66ac4500c40244a87d11f739bce2b983ad",
-    "execution_directory": "/tmp/edufy-orch-execution"
-  }
+  "current_run": null
 }

@@ -1,3 +1,28 @@
+# SwissKnifeMan orch — G02: review и gate GREEN; далее G03
+
+G02 прошёл обычный gate `g0550403180609`: `bash tools/bin/gate c345fe8ccc5d1838a9df802d71b5271b99be480e --suites`, exit 0.
+Проверялся чистый execution worktree на `432acd66ac4500c40244a87d11f739bce2b983ad`;
+в диапазоне группы 133 пути, 76 PHP-файлов. Все 15 service checkpoints прошли:
+116 suites, из них 102 PASS, 10 no-tests, 4 skeleton, 0 failed. Последние две
+категории не считаются выполненными сценариями. Application/integration могут
+повторять те же tests; deferred остаются открытыми. Новая чистая DB-проверка:
+70 PASS / 0 FAIL; isolation/CDA всех 15 сервисов и остальные static checks GREEN.
+Результат: `orch/results/G02-gate.json`, полные логи — `storage/hybrid/gate/g0550403180609/`.
+
+R02 завершён двумя независимыми Sonnet/high review и одной отдельной correction.
+Последний verdict GREEN / 0 findings; исправления F1/F2 — `1f67f748`. История
+подготовок, triage, correction и обоих reviews сохранена в `orch/results/R02*.json`.
+Это приёмка доступного кода, а не исходной C: F03/F16 и Q01–Q11 остаются OPEN.
+Прежний G01 gate RED не переписан: Academy проходит в текущее время суток, но
+дата-зависимые тесты ещё должен исправить/сверить `C3.1-reconcile`.
+
+Следующий шаг: разрешённый fast-forward push в mirror с проверкой SHA, затем
+G03 (F07 → F15 → F18), далее вся независимая готовая очередь автоматически.
+До push выполнить docs/queue checks и доказать отсутствие product diff после
+gate. Original closing/full, fresh-clone и точный внешний CI не заявлены.
+
+---
+
 # SwissKnifeMan orch — R02 final GREEN; ordinary G02 gate next
 
 Finalnative cnd-20261017T024506Z-8dde12 done, Sonnet/high actual02:47:14–02:48:09UTC,
