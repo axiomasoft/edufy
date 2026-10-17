@@ -134,7 +134,7 @@
     },
     "G04": {
       "base_sha": "d2e48f5df62cc3e02b6deb9b42fe148c67ef10d5",
-      "head_sha": "71df7d17fe527c8998d738169b88c43ef85f7fca",
+      "head_sha": "9f989834a593f2d8db79242f89c2cebe12eb12b5",
       "gate_run": null,
       "push_sha": null,
       "review_rounds": 0,
@@ -878,11 +878,11 @@
       "remaining": "F2 unresolved; Q14 owner exception required for another correction/review. No original acceptance or push."
     },
     "C4.2-remaining": {
-      "status": "in_progress",
+      "status": "pending",
       "run_id": "cnd-20261017T082305Z-801f53",
-      "head_sha": "71df7d17fe527c8998d738169b88c43ef85f7fca",
-      "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/C4.2-remaining--paid-settlement-invariant-migration.json",
-      "phase": "native_personal_data_review_migration",
+      "head_sha": "9f989834a593f2d8db79242f89c2cebe12eb12b5",
+      "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/C4.2-remaining--native-personal-data-review-migration.json",
+      "phase": "partial_verified_14_pending_independent_work_ready",
       "execution_directory": "/tmp/edufy-orch-execution",
       "children": [
         {
@@ -905,11 +905,18 @@
         },
         {
           "id": "C4.2-remaining/native-personal-data-review-migration",
-          "status": "in_progress",
+          "status": "blocked",
           "run_id": "cnd-20261017T082305Z-801f53",
           "base_sha": "6e6a06df90f92b514fc84306b9332c5678827c69",
           "focus": "Migrate two personal-data/review test files onto native AI handlers with retained assertion map; external/global principal/lifecycle criteria OPEN.",
-          "route": "codex/gpt-6.1-sol/xhigh"
+          "route": "codex/gpt-6.1-sol/xhigh",
+          "phase": "native_local_predicates_verified_external_originals_OPEN",
+          "head_sha": "9f989834a593f2d8db79242f89c2cebe12eb12b5",
+          "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/C4.2-remaining--native-personal-data-review-migration.json",
+          "remaining": [
+            "Real Platform erasure submission, traversal/scheduling, lawful-hold facts and current moderator authority remain unavailable. Named component facts prove local mechanics only; production review/erasure capabilities remain disabled.",
+            "Actual Identity repeated-revoke deduplication, cross-owner revoke/resolution semantics and authorized Identity/School/AI principal propagation remain unproved. Two real ai_runtime processes prove local lock serialization and distinct episode isolation."
+          ]
         }
       ],
       "remaining_pending_count": 14,
@@ -1352,7 +1359,7 @@
     "A02"
   ],
   "execution_worktree": "/tmp/edufy-orch-execution",
-  "current_run": "cnd-20261017T082305Z-801f53",
+  "current_run": null,
   "coordinator_role": {
     "owner_instruction_date": "2026-10-17",
     "mode": "observe_control_native_orch_only",

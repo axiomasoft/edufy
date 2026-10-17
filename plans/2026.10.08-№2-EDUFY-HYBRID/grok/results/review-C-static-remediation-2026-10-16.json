@@ -1064,6 +1064,15 @@
       "pending_before": 19,
       "pending_after": 14,
       "remaining": "CreditGate3expectations plus13otherpendingfiles; fullC4.2OPEN"
+    },
+    "C4.2_native_personal_data_review": {
+      "native_run": "cnd-20261017T082305Z-801f53",
+      "product_sha": "9f989834a593f2d8db79242f89c2cebe12eb12b5",
+      "report": "orch/results/C4.2-remaining--native-personal-data-review-migration.json",
+      "status": "partial",
+      "pending_before": 14,
+      "pending_after": 14,
+      "originals_closed": 0
     }
   },
   "first_unit_implementation": "141b30c9f05a1a07a7b1e9d3f2215146f1d7eece",

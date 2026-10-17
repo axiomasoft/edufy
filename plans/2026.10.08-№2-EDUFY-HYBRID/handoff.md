@@ -1,3 +1,27 @@
+# C4.2: native privacy predicates сохранены, originals OPEN; далее Inv44
+
+Native cnd-20261017T082305Z-801f53 blocked/V2fail; product9f989834.
+Новые owner tests+fixture+AI class grouping и Platform retention-zero test,
+без production behavior/schema/policy/grants изменений. FullAI449/3109,
+9deferred; finalscope8/95 включён. Platform1/6 отдельно. Exact bridge одной
+усиленной episodeID assertion после full, и повтор8cases. Уникально450/3115,
+9newincluded. AI/Platform canonicalisolation0/CDA0 иstaticsGREEN.
+60originalexpressions/10method-helperhashes/10successors проверены;717inputs,
+2856artifacts,33commandlogs,12wholepackages,3canonicaldigests проверены.
+Receipt/rawstage:orch/results/C4.2-remaining--native-personal-data-review-migration*.
+Readable+machine mapping вdocs/05_AI/c42-native-personal-data-review-*.
+
+Оба originals unchanged/pending; общийinventory14→14. Не выдаватьcomponentfacts
+за реальныеPlatformsubmission/traversal/scheduler/hold/moderatorauthority,
+Identityrepeat-revoke и currentprincipal. Productioncapsclosed. No freshDB/groupgate.
+Предыдущие failureattempts/networkpool/fixturecorrections сохранены; очередной
+полныйAI не нужен безdrift. Следующий независимый batch:Inv44_SubjectWithdrawalTest,
+subject audit actualowner predicates; не повторять privacy илиpaid5replacements.
+R03F2/Q14RED,budgets2/1; parentC/DacceptanceOPEN, no push/extra review.
+Координатор только observe/control nativeorch; вопросы вQUESTIONS.md.
+
+---
+
 # C4.2: пять paid assertion replacements сохранены; далее personal-data batch
 
 Native cnd-20261017T080033Z-a2187a blocked/V2fail; product71df7d17.

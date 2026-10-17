@@ -1,0 +1,72 @@
+{
+  "changed_paths": [
+    "architecture/ledger/test-migration.json",
+    "modules/ai/AiCore/tests/owner-boundaries.json",
+    "modules/ai/AiCore/tests/Support/NativePrivacyFacts.php",
+    "modules/ai/AiCore/tests/Feature/PersonalData/NativePersonalDataReviewTest.php",
+    "modules/platform/Platform/tests/Feature/AiPrivacyRetentionSettingsTest.php",
+    "docs/05_AI/c42-native-personal-data-review-assertions.json",
+    "docs/05_AI/c42-native-personal-data-review-migration.md"
+  ],
+  "checks_run": [
+    {
+      "cmd": "git diff --check",
+      "exit": 0,
+      "id": "V1"
+    },
+    {
+      "id": "V2",
+      "procedure": "Prove all applicable original-point acceptance criteria with actual commands, exits and evidence; coordinator verifies these before recording done.",
+      "verdict": "fail"
+    }
+  ],
+  "evidence": [
+    "docs/05_AI/c42-native-personal-data-review-assertions.json",
+    "docs/05_AI/c42-native-personal-data-review-migration.md",
+    "storage/hybrid/c42-native-personal-data-review-migration/commands.json",
+    "storage/hybrid/c42-native-personal-data-review-migration/final-receipt.json",
+    "storage/hybrid/c42-native-personal-data-review-migration/final-candidate-input.json",
+    "storage/hybrid/c42-native-personal-data-review-migration/original-source-freeze.json",
+    "storage/hybrid/c42-native-personal-data-review-migration/original-source-freeze-after.json",
+    "storage/hybrid/c42-native-personal-data-review-migration/ai-owner-closure-bridge.json",
+    "storage/hybrid/c42-native-personal-data-review-migration/vendor-correspondence.json",
+    "storage/hybrid/c42-native-personal-data-review-migration/evidence-verification.json",
+    "storage/hybrid/c42-native-personal-data-review-migration/target-final.log",
+    "storage/hybrid/c42-native-personal-data-review-migration/ai-owner-suite.log",
+    "storage/hybrid/c42-native-personal-data-review-migration/platform-settings.log",
+    "storage/hybrid/c42-native-personal-data-review-migration/V2.json"
+  ],
+  "open_issues": [
+    {
+      "evidence": [
+        "modules/ai/AiCore/src/Infrastructure/Unavailable/PlatformErasureReviewSource.php:12",
+        "modules/identity/Identity/src/Application/Consents/PrivacyReviewAuthorizer.php:24",
+        "storage/hybrid/c42-native-personal-data-review-migration/V2.json"
+      ],
+      "impact": "Original lifecycle/erasure criteria and V2 remain incomplete; both historical files retain pending:C4.2.",
+      "kind": "escalation",
+      "next": "Resume with the adopted owning Platform implementations and current authority, then execute the retained real-owner criteria.",
+      "text": "Real Platform erasure submission, traversal/scheduling, lawful-hold facts and current moderator authority remain unavailable. Named component facts prove local mechanics only; production review/erasure capabilities remain disabled."
+    },
+    {
+      "impact": "The local concurrency result cannot close the original cross-owner predicates.",
+      "kind": "escalation",
+      "next": "Supply the adopted owner/principal protocol and run its real-owner scenarios without payload actor trust or an invented shared transaction.",
+      "text": "Actual Identity repeated-revoke deduplication, cross-owner revoke/resolution semantics and authorized Identity/School/AI principal propagation remain unproved. Two real ai_runtime processes prove local lock serialization and distinct episode isolation."
+    },
+    {
+      "impact": "Failed attempts remain recorded and contribute no passing-case counts.",
+      "kind": "difficulty",
+      "next": "Retain the exact commands, exits and logs in commands.json.",
+      "text": "The first run failed because Docker address pools were exhausted; removing this run's unused formatting network resolved it. Subsequent fixture failures concerned a duplicate seeded agent, the actual append-only SQLSTATE and contour-specific erasure facts; all were repaired and rechecked."
+    },
+    {
+      "impact": "This child does not close parent C4.2 or select subsequent work.",
+      "kind": "note",
+      "next": "Coordinator records the partial result and chooses the next authorized batch.",
+      "text": "No schema change, clean-install run, broad/full gate, review, commit or plan mutation occurred. R03F2/Q14 remains untouched. The closest independent remaining batch is Inv44_SubjectWithdrawalTest.php, subject to its own source audit."
+    }
+  ],
+  "status": "blocked",
+  "summary": "Added native AI personal-data/review tests and an owning Platform retention-settings test. Preserved both original files and mapped all 60 original assertion expressions with hashes. Commands passed: `php tools/bin/test ai NativePersonalDataReviewTest` (8 cases/95 assertions), `php tools/bin/test ai` (449/3109), and `php tools/bin/test platform AiPrivacyRetentionSettingsTest` (1/6). Final nonoverlapping evidence covers 450 cases/3115 assertions, with an exact bridge for the strengthened episode assertion. Required statics and default-level isolation pass. External original criteria remain open; pending inventory stays 14→14."
+}
