@@ -1,3 +1,12 @@
+# Q01 requested native suitability check running
+
+Native cnd-20261017T175420Z-6e575d, adhoc@4fb87fd4c4dc, a8209aac, Sol/xhigh; OPT
+read-only exact accepted Q01 design comparison and first implementation handoff.
+No product/DB/runtime changes or formal Rxx verdict; original parent OPEN.
+Current run/launch config recorded; observe same run, no relaunch.
+
+---
+
 # Q01 concrete contract accepted; native suitability check before implementation
 
 Owner: «Принимаю, но убедись, что это лучшее решение». Exact document SHA a112ee31…cbfd57.
