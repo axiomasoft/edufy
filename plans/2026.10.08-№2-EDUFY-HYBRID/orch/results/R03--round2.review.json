@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "basis": "correctness",
+      "confidence": "high",
+      "failure_scenario": "Для одной сцены существуют успешный video_gen с датой и его asset, а также failed/running attempt с created_at=NULL. Схема допускает NULL. PostgreSQL ORDER BY created_at DESC помещает NULL первым, однако Collection::sortBy помещает его последним: unique() отбрасывает проблемный attempt, и guard принимает старый успешный output. Аналогично пропускаются uncertain/unattested tasks. SQL QA проверяет текущие assembly/consistency, поэтому этот сценарий video_gen/tts не получает дополнительного запрета. Выбор должен сохранять SQL-семантику либо отказывать при неопределённом порядке.",
+      "id": "F2",
+      "location": "modules/content/ContentStudio/src/Application/Content/Publication/ModulePublicationBinding.php:80",
+      "reproduction": "Выполнен php8.5 с установленным vendor: точный блок выбора, asset custody и task checks извлечён из ModulePublicationBinding и привязан к экземпляру класса с AgentTaskReader fixture. Для NULL-created_at failed, running, uncertain и unattested attempts получен PASS; читался только old-task. Контроль с датированным новым failed attempt получил incomplete_or_uncertain_ai_output. Это изолированное воспроизведение guard без bootstrap приложения и записи в БД.",
+      "severity": "Major"
+    }
+  ],
+  "questions": [],
+  "residual_risk": "Обычный retry из прежнего F1 подтверждён регрессией и evidence; свежий Content — 196/7783, Deptrac — 0/0. Хеши исходников, artifacts, vendor mirrors и 48 членов F18 bundle совпали. Cache semantics, Domain guard и ровно одно baseline removal сохранены; diff-check прошёл. Production admissions остаются закрытыми. Verdict ограничен реализованной G03-дельтой: F07/F15/F18, полные C4.3/C5.2/C6.1/C/D и provider/principal/financial/Files/Library/Showcase acceptance остаются OPEN, включая published-r1 replacement lifecycle. Q13 applicability не доказана; Journal 9/37 остаётся component evidence. ALL15 gate перед push pending; freshDB и новая внешняя приёмка не заявляются. V2 означает только readiness. Это второй и последний review; дополнительные циклы не запускались.",
+  "verdict": "ATTENTION"
+}

@@ -1092,6 +1092,16 @@
       "reviews": 1,
       "corrections": 0,
       "original_acceptance": "OPEN"
+    },
+    "R03_round2": {
+      "verdict": "ATTENTION",
+      "report": "orch/results/R03--round2.json",
+      "confirmed_Major": "F2",
+      "reviews": 2,
+      "corrections": 1,
+      "original_acceptance": "OPEN",
+      "question": "Q14",
+      "blocker_kind": "internal_correctness_and_explicit_review_budget"
     }
   }
 }

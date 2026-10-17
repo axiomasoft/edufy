@@ -265,6 +265,32 @@ Evidence: native `cnd-20261017T050654Z-4e0b37`,
 `tools/bin/db` registration in appendevt и исходный `contracts.md` E1.
 Независимые module/F18 и последующие разрешённые пункты продолжаются автоматически.
 
+## Q14 — R03/F2: исключение из исчерпанного review budget
+
+**Статус:** внутренний подтверждённый дефект кода и предел разрешённых циклов,
+не внешний provider blocker. Второй R03 review и отдельный triage подтвердили:
+при `created_at=NULL` Collection выбирает старый успешный video_gen/tts вместо
+failed/running/uncertain/unattested попытки. Изолированное воспроизведение guard:
+8 нарушенных ожиданий, 6 успешных контролей; actual publisher/DB этим не доказаны.
+
+Разрешить ли для этого конкретного finding одну дополнительную bounded native
+owning correction и один независимый delta review на прежнем Sol/xhigh route?
+Нужна явная owner exception с сохранением уже завершённой истории 2 reviews /
+1 correction. До решения F2 и R03 RED, push/приёмка запрещены; counters не сброшены.
+Вторую correction не переименовывать в ordinary implementation.
+
+Основание — [orch/README.md:57–62](README.md): «На группу максимум два завершённых
+review и одна owning correction»; «Подтверждённый Major/Blocker должен быть исправлен
+или явно блокировать приёмку; лимит не превращает RED в GREEN».
+Skill [planner:workflow-craft](/home/vostrikov/.codex/plugins/cache/swissknifeman/planner/0.30.3/skills/workflow-craft/SKILL.md)
+также сохраняет bounded review/correction history; конкретный предел здесь задан README.
+
+Evidence: native `cnd-20261017T074501Z-25bab0`, frozen candidate `31acf72f`,
+`orch/results/R03--round2.json`, `.review.json`, `.triage.json`, `.findings.json`.
+Triage уже подготовил owning fix/regression scope; его наличие не разрешает новый цикл.
+Ordinary ALL15 G03 gate NOT RUN и остаётся обязательным после разрешения finding
+до push. Независимые ready пункты с выполненными prerequisites продолжаются.
+
 ## Правила обновления
 
 - Добавлять подтверждённые вопросы с исходным ID, evidence и точным условием

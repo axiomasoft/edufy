@@ -1,3 +1,28 @@
+# R03: второй review ATTENTION/F2, бюджет исчерпан; независимую очередь продолжать
+
+Native cnd-20261017T074501Z-25bab0 завершён stopped/ITEM_BLOCKED, exit1.
+Второй reviewer и отдельный triager подтвердили MajorF2: nullable created_at
+меняет выбор текущей video_gen/tts попытки и позволяет принять старый success.
+Это isolated guard reproduction, не actual publisher/DB run. Исходники не менялись.
+Receipt/raw reports: orch/results/R03--round2{,.review,.triage,.findings,.preparation}.json.
+Native history сохранена в основном checkout; candidate31acf72f frozen.
+
+Бюджет G03: два completed review / max2, одна formal owning correction / max1.
+F1 исправлен, F2 OPEN. Следующая correction/review требует конкретного исключения
+владельца — Q14 в orch/QUESTIONS.md, с точной ссылкой/цитатой README57–62.
+Не сбрасывать counters, не переименовывать finding fix в implementation и не
+выдавать лимит за GREEN. Это внутренний code/budget blocker, не внешний provider.
+R03 blocked; original F07/F15/F18 OPEN, bounded children/коммиты/evidence сохранены.
+ALL15 ordinary group gate NOT RUN; до push после реального разрешения R03 обязателен.
+
+Продолжать независимые ready пункты по фактическим depends_on и prerequisites.
+R03 не помечать done ради reconcile/C6.2; D строго после actual C acceptance.
+C4.2-remaining и C3.2-1 не зависят от R03 в QUEUE; проверить их исходный scope.
+Координатор не кодит: реализация только native orch, prescribed routes/check cadence.
+Вопросы сохранять в файл для утреннего разбора, не прерывая независимую работу.
+
+---
+
 # Content layer-контракт завершён; далее последний R03
 
 Native cnd-20261017T073132Z-669557, product c423ec9131427ebdee0d53494c10ab8b08a6d11c.

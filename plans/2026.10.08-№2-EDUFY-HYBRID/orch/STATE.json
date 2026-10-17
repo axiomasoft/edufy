@@ -84,7 +84,7 @@
       "head_sha": "31acf72fad996870c7d7e63d793695f0ddc02fee",
       "gate_run": null,
       "push_sha": null,
-      "review_rounds": 1,
+      "review_rounds": 2,
       "corrections": 1,
       "pending_group_checks": [
         {
@@ -111,12 +111,26 @@
       "review_scope": "Available implemented G03 code only; F07/F15/F18 original parents and fullC acceptance remainOPEN. See actual bounded receipts and F18/R03 leads.",
       "current_review_run": "cnd-20261017T074501Z-25bab0",
       "last_review_verdict": "ATTENTION",
-      "last_review_report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/R03--round1.json",
+      "last_review_report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/R03--round2.json",
       "correction_status": "completed_F1_verified",
       "current_correction_run": "cnd-20261017T071435Z-db040a",
       "correction_sha": "7465ee3b8b077fb8ddbefe7e79e94ca3b7c604fd",
       "current_implementation_completion_run": "cnd-20261017T073132Z-669557",
-      "final_review_slot_reserved": 2
+      "available_scope_review": "RED_confirmed_F2",
+      "review_status": "blocked_internal_F2_and_budget",
+      "gate_status": "NOT_RUN",
+      "push_status": "blocked_by_R03",
+      "review_round_reports": [
+        "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/R03--round1.json",
+        "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/R03--round2.json"
+      ],
+      "budget_blocker": {
+        "kind": "internal_correctness_and_explicit_review_budget",
+        "finding": "F2: NULL-created_at failed/running/uncertain/unattested video_gen/tts attempt discarded in favour of old successful output",
+        "source": "orch/README.md:57-62",
+        "question": "Q14",
+        "next": "Owner exception required for an additional bounded native correction and independent delta review. No automatic extra cycle, counter reset, GREEN, push or acceptance."
+      }
     },
     "G04": {
       "base_sha": null,
@@ -544,7 +558,7 @@
       "phase": "available_code_review_complete_original_acceptance_open"
     },
     "F07": {
-      "status": "pending",
+      "status": "blocked",
       "run_id": "cnd-20261017T055711Z-4c99b5",
       "head_sha": "a605371768f43fa1ab899f9cef8db2f8af0f05b5",
       "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F07--content-module-revision-withdrawal.json",
@@ -585,19 +599,20 @@
           "limits": "r1 accepted prescreen custody -> actual r2 publication is not publish r1 -> replace published r1 by r2. No new edit-after-publication lifecycle added; original criterion remains OPEN."
         }
       ],
-      "phase": "partial_implemented_verified",
+      "phase": "bounded_children_saved_original_acceptance_OPEN",
       "execution_directory": "/tmp/edufy-orch-execution",
-      "blocker_kind": "resolved_for_KB_only",
+      "blocker_kind": "original_acceptance_prerequisites_and_G03_internal_review",
       "reason": "KB owner mechanism/recovery verified on fresh catalog. Existing empty v1 catalog also leaves later v1 publications empty; target applicability unknown/Q13. Other owners and full original criteria OPEN.",
       "remaining": "fixture-limits.json other_open; whole original F07/C4.3 remains OPEN",
-      "module_sequence_remaining": "r1 accepted prescreen custody -> actual r2 publication is not publish r1 -> replace published r1 by r2. No new edit-after-publication lifecycle added; original criterion remains OPEN."
+      "module_sequence_remaining": "r1 accepted prescreen custody -> actual r2 publication is not publish r1 -> replace published r1 by r2. No new edit-after-publication lifecycle added; original criterion remains OPEN.",
+      "G03_review_blocker": "R03/F2; review2/2 and formalcorrection1/1 exhausted. Full parent criteria remain OPEN per existing remaining list."
     },
     "F15": {
-      "status": "pending",
+      "status": "blocked",
       "run_id": "cnd-20261017T073132Z-669557",
       "head_sha": "c423ec9131427ebdee0d53494c10ab8b08a6d11c",
       "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F15--content-layer-contract-completion.json",
-      "phase": "bounded_children_verified_final_R03_pending",
+      "phase": "bounded_children_saved_original_acceptance_OPEN",
       "execution_directory": "/tmp/edufy-orch-execution",
       "children": [
         {
@@ -695,10 +710,12 @@
       ],
       "class_scope_remaining": "Existing named ClassDirectory preparation outside SQL supported; live School adapter/current external authority remains unavailable and original acceptance OPEN.",
       "module_withdrawal_report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F07--content-module-revision-withdrawal.json",
-      "R03_confirmed_finding": "MajorF1: historical retained failed/retrying jobs wrongly deny current successful publication; owning correction required."
+      "R03_confirmed_finding": "F1 corrected by7465ee3b; final independentreview confirmed new MajorF2 NULL-created_at selection, unresolved/Q14.",
+      "G03_review_blocker": "R03/F2; review2/2 and formalcorrection1/1 exhausted. Full parent criteria remain OPEN per existing remaining list.",
+      "blocker_kind": "original_acceptance_prerequisites_and_G03_internal_review"
     },
     "F18": {
-      "status": "pending",
+      "status": "blocked",
       "run_id": "cnd-20261017T062927Z-8d15d3",
       "head_sha": "b7867da5df1a3e5f37e712c48981cd6588955f95",
       "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F18--assertion-disposition-trace.json",
@@ -708,7 +725,7 @@
         "model_calls": 0,
         "original_acceptance": "OPEN; assertion/disposition and fullwave evidence still required"
       },
-      "phase": "partial_verified_pending_R03_and_original_criteria",
+      "phase": "bounded_children_saved_original_acceptance_OPEN",
       "execution_directory": "/tmp/edufy-orch-execution",
       "children": [
         {
@@ -735,14 +752,16 @@
         "members": 48,
         "restore": "tar -xzf <bundle> from repository root restores ignored evidence paths; all48 member hashes independently verified."
       },
-      "R03_literal_resolution": "Round1 independently confirmed equivalence; two coordinator leads resolved without code changes. Baseline/component and original-parent limits remain."
+      "R03_literal_resolution": "Round1 independently confirmed equivalence; two coordinator leads resolved without code changes. Baseline/component and original-parent limits remain.",
+      "G03_review_blocker": "R03/F2; review2/2 and formalcorrection1/1 exhausted. Full parent criteria remain OPEN per existing remaining list.",
+      "blocker_kind": "original_acceptance_prerequisites_and_G03_internal_review"
     },
     "R03": {
-      "status": "in_progress",
+      "status": "blocked",
       "run_id": "cnd-20261017T074501Z-25bab0",
-      "head_sha": null,
-      "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/R03--correction.json",
-      "phase": "final_read_only_preparation_then_independent_delta_review",
+      "head_sha": "31acf72fad996870c7d7e63d793695f0ddc02fee",
+      "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/R03--round2.json",
+      "phase": "review_budget_exhausted_confirmed_Major_F2",
       "execution_directory": "/tmp/edufy-orch-execution",
       "candidate_sha": "31acf72fad996870c7d7e63d793695f0ddc02fee",
       "review_history": [
@@ -784,6 +803,58 @@
           "runtime_archive": "storage/hybrid/r03-coordinator/round1-runtime",
           "disk_preflight": "doctor disk19.1GiB free,15required; immutable completed history dedup preserved paths/content.",
           "broad_gate": "NOT RUN; ordinaryALL15G03 required after corrected review beforepush"
+        },
+        {
+          "id": "R03/round2",
+          "status": "ATTENTION_one_Major_confirmed_review_budget_exhausted",
+          "run_id": "cnd-20261017T074501Z-25bab0",
+          "native_status": "stopped",
+          "native_exit": 1,
+          "base_sha": "176c29e6adaf8e4f4718ae2d0dcbf1dbd4d6e546",
+          "candidate_sha": "31acf72fad996870c7d7e63d793695f0ddc02fee",
+          "source_frozen": true,
+          "product_changed_paths": [],
+          "review_route": "codex/gpt-6.1-sol/xhigh",
+          "preparation": "readiness_only, not independent verdict",
+          "review": {
+            "ended": "2026-10-17T07:53:02Z",
+            "duration_s": 277.4,
+            "verdict": "ATTENTION",
+            "findings": 1,
+            "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/R03--round2.review.json"
+          },
+          "triage": {
+            "ended": "2026-10-17T07:55:21Z",
+            "route": "codex/gpt-6.1-sol/xhigh",
+            "confirmed": [
+              "F2"
+            ],
+            "rejected": [],
+            "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/R03--round2.triage.json"
+          },
+          "budgets": {
+            "completed_reviews": 2,
+            "owning_corrections": 1,
+            "max_reviews": 2,
+            "max_corrections": 1
+          },
+          "blocker": {
+            "kind": "internal_correctness_and_explicit_review_budget",
+            "finding": "F2: NULL-created_at failed/running/uncertain/unattested video_gen/tts attempt discarded in favour of old successful output",
+            "source": "orch/README.md:57-62",
+            "question": "Q14",
+            "next": "Owner exception required for an additional bounded native correction and independent delta review. No automatic extra cycle, counter reset, GREEN, push or acceptance."
+          },
+          "reproduction_limits": "Reviewer and triager independently executed exact guard with installed vendor and fixtures; eight violated expectations, six passing controls. No app bootstrap/SQL execution/actual publication proof. No new suite or freshDB claim.",
+          "broad_gate": "NOT RUN; ordinary ALL15 gate remains required before push after actual review resolution",
+          "original_acceptance": "F07/F15/F18/fullC/D OPEN; code defect is not an external provider blocker",
+          "history_hashes": {
+            ".swissknifeman/state/orch/conductor/cnd-20261017T074501Z-25bab0/state.json": "6e948322243700133a600f604ea95abd44981ed501da61de29984dde347f3d1b",
+            ".swissknifeman/state/orch/conductor/cnd-20261017T074501Z-25bab0/adhoc-097ae2edda92/streams/executor.1.jsonl": "4d560eb66dc93bce0d13c232826283274230330cb107d31c7053c1efff691c26",
+            ".swissknifeman/state/orch/conductor/cnd-20261017T074501Z-25bab0/adhoc-097ae2edda92/streams/review.1.jsonl": "473b28fcb10037fb1b31d5ecedb40bdfbddc0832f4c3216a7483ab6951d44c61",
+            ".swissknifeman/state/orch/conductor/cnd-20261017T074501Z-25bab0/adhoc-097ae2edda92/streams/triage.1.jsonl": "81495a71e893d3f438b378c351b7263b95c0bd3421a0ac0f054a167ad673d51f"
+          },
+          "independent_work": "Continue queue-ready items with satisfied actual prerequisites; do not mark R03 done to unblock reconciliations or C6.2."
         }
       ],
       "correction_base_sha": "31bc5834774b68c09fe1ebf049809ab276b7c1e6",
@@ -801,7 +872,10 @@
           "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/R03--correction.json"
         }
       ],
-      "final_review_run": "cnd-20261017T074501Z-25bab0"
+      "final_review_run": "cnd-20261017T074501Z-25bab0",
+      "blocker_kind": "internal_correctness_and_explicit_review_budget",
+      "reason": "F2: NULL-created_at failed/running/uncertain/unattested video_gen/tts attempt discarded in favour of old successful output",
+      "remaining": "F2 unresolved; Q14 owner exception required for another correction/review. No original acceptance or push."
     },
     "C4.2-remaining": {
       "status": "pending",
@@ -1246,7 +1320,7 @@
     "A02"
   ],
   "execution_worktree": "/tmp/edufy-orch-execution",
-  "current_run": "cnd-20261017T074501Z-25bab0",
+  "current_run": null,
   "coordinator_role": {
     "owner_instruction_date": "2026-10-17",
     "mode": "observe_control_native_orch_only",
