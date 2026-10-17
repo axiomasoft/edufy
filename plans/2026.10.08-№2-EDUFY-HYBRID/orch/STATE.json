@@ -243,8 +243,8 @@
   },
   "items": {
     "F08c2": {
-      "status": "pending",
-      "run_id": "cnd-20261017T180804Z-813554",
+      "status": "in_progress",
+      "run_id": "cnd-20261017T193354Z-0fcfc8",
       "head_sha": "d593448eda16ecba18db4fb73d88d64e2c6ff462",
       "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F08c2--interactive-admission.json",
       "attempts": [
@@ -258,7 +258,7 @@
       ],
       "execution_directory": "/tmp/edufy-orch-execution",
       "resume_count": 2,
-      "reason": "Interactive admission child complete with scoped V2 PASS; original trusted Files prepare/status, durable intent and final FSM/K2 runtime acceptance OPEN",
+      "reason": "Native prepare-intent-status implementation active after admitted predecessor d593448e",
       "resumption_condition": "Native suitability check, then bounded approved implementation",
       "owner_disposition": {
         "quote": "выбери самый правильныый вариант",
@@ -652,13 +652,23 @@
           "requires_first_slice": true,
           "work": "Government immutable durable S/P/snapshot intent and atomic registry, Files prepare adapter, accepted Files/Government fenced status. Add Government prepare/status consumes and Files status provides/allowlists. New SQL object requires ownership registry/generated app catalog/migration/rollback checks. Actual T08–T14; no K2 success yet.",
           "parent": "F08c2",
-          "status": "pending",
+          "status": "in_progress",
           "depends_on": [
             "F08c2/interactive-admission"
           ],
           "proposal_source": "storage/hybrid/f08c2-admission-suitability/first-implementation-handoff.json",
           "accepted_design": "docs/03_Dev/Government_Reviewer_Admission_Design.md §5-7/§9",
-          "parent_original_acceptance": "OPEN"
+          "parent_original_acceptance": "OPEN",
+          "item": "F08c2",
+          "part": "prepare-intent-status",
+          "run_id": "cnd-20261017T193354Z-0fcfc8",
+          "base_sha": "97afaf83d5d00a11a4176b187d330984c50902a8",
+          "input_id": "adhoc@893ffb74df47",
+          "route": "codex/gpt-6.1-sol/xhigh",
+          "execution_directory": "/tmp/edufy-orch-execution",
+          "config": "/tmp/edufy-orch-execution/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F08c2--prepare-intent-status-runtime.toml",
+          "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F08c2-prepare-intent-status-launch.json",
+          "kind": "bounded_approved_implementation"
         }
       ],
       "next_part": "prepare-intent-status",
@@ -3750,7 +3760,20 @@
     "A02"
   ],
   "execution_worktree": "/tmp/edufy-orch-execution",
-  "current_run": null,
+  "current_run": {
+    "item": "F08c2",
+    "part": "prepare-intent-status",
+    "run_id": "cnd-20261017T193354Z-0fcfc8",
+    "base_sha": "97afaf83d5d00a11a4176b187d330984c50902a8",
+    "input_id": "adhoc@893ffb74df47",
+    "route": "codex/gpt-6.1-sol/xhigh",
+    "execution_directory": "/tmp/edufy-orch-execution",
+    "config": "/tmp/edufy-orch-execution/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F08c2--prepare-intent-status-runtime.toml",
+    "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F08c2-prepare-intent-status-launch.json",
+    "status": "in_progress",
+    "kind": "bounded_approved_implementation",
+    "parent_original_acceptance": "OPEN"
+  },
   "coordinator_role": {
     "owner_instruction_date": "2026-10-17",
     "mode": "observe_control_native_orch_only",

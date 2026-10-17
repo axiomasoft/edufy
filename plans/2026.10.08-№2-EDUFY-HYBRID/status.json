@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-10-17T19:31:29.161041+00:00",
+  "updated_at": "2026-10-17T19:34:09.421086+00:00",
   "status": "wave_C_authorized",
   "phase": "C",
   "step": "C4.2",
@@ -695,7 +695,20 @@
     },
     "last_optimization": "orch/results/OPT03.json"
   },
-  "current_run": null,
+  "current_run": {
+    "item": "F08c2",
+    "part": "prepare-intent-status",
+    "run_id": "cnd-20261017T193354Z-0fcfc8",
+    "base_sha": "97afaf83d5d00a11a4176b187d330984c50902a8",
+    "input_id": "adhoc@893ffb74df47",
+    "route": "codex/gpt-6.1-sol/xhigh",
+    "execution_directory": "/tmp/edufy-orch-execution",
+    "config": "/tmp/edufy-orch-execution/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F08c2--prepare-intent-status-runtime.toml",
+    "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F08c2-prepare-intent-status-launch.json",
+    "status": "in_progress",
+    "kind": "bounded_approved_implementation",
+    "parent_original_acceptance": "OPEN"
+  },
   "owner_responses_2026_10_17": {
     "at": "2026-10-17T14:47:23.707297+00:00",
     "source": "Owner reply in current Codex session, 2026-10-17",
