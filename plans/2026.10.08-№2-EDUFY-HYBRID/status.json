@@ -665,7 +665,7 @@
     ],
     "execution_started": true,
     "execution_worktree": "/tmp/edufy-orch-execution",
-    "current_run": null,
+    "current_run": "cnd-20261017T042014Z-bd30b2",
     "last_result": "orch/results/F15--kb-production-exposure-closure.json",
     "last_push": {
       "remote": "mirror",
@@ -675,5 +675,10 @@
       "external_ci": "failure_external_account_billing"
     }
   },
-  "current_run": null
+  "current_run": {
+    "item": "F07",
+    "child": "content-kb-revision-withdrawal",
+    "run_id": "cnd-20261017T042014Z-bd30b2",
+    "execution_directory": "/tmp/edufy-orch-execution"
+  }
 }
