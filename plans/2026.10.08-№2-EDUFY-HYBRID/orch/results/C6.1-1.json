@@ -1,0 +1,28 @@
+{
+  "id": "C6.1-1",
+  "status": "blocked",
+  "run_id": "cnd-20261017T112649Z-38efd6",
+  "route": "codex/gpt-6.1-sol/xhigh",
+  "base_sha": "938ef2fcd9b13df40ce2a73c7430b57a7b8159d6",
+  "head_sha": "938ef2fcd9b13df40ce2a73c7430b57a7b8159d6",
+  "product_changed_paths": [],
+  "native_changed_paths_note": "Raw stage lists ignored evidence outputs only. No tracked product diff, no product commit.",
+  "verification": {
+    "verified": true,
+    "source_hashes": 2375,
+    "evidence_hashes": 7,
+    "whole_vendor_packages": 5,
+    "commands": 4,
+    "product_changed_paths": [],
+    "canonical": "l8e45526a5c:0tests,3deferred,nativeexit3/host0 NOT RUN",
+    "direct_probe": "Unavailable Community adapters and foreign class absence only; no SQLdenial/publication/authority proof",
+    "V2": "fail; no adopted explicit public fact/authority input, no independent completed producer case found",
+    "remaining": "Permittedfact/minimumfields/privatefield rejection/revision-tombstone producer delivery OPEN; successors not launched."
+  },
+  "evidence": "storage/hybrid/c61-explicit-public-facts/adhoc-1e00dc1183d0",
+  "coordinator_evidence": "storage/hybrid/c61-coordinator/C6.1-1-verification.json",
+  "native_manual_V2": "fail retained",
+  "original_criteria": "Permitted public fact/minimumfields/privatefield rejection/revision+tombstone producer delivery OPEN. No completed independent public producer case found.",
+  "resume_condition": "An adopted explicit producer public publish/withdraw contract and authority/minimumfields/revision custody plus real emission/delivery/recipient path. Internal published status or generic draft query not sufficient.",
+  "question": "Q18"
+}

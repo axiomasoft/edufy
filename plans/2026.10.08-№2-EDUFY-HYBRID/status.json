@@ -632,7 +632,7 @@
       "F05",
       "F02"
     ],
-    "last_unit": "C6.1#1 active: explicit authorized public facts and private data rejection. C4.3 partial local135/947 saved, C5.2 SocKit unavailable per owner. R03F2/Q14 RED unchanged.",
+    "last_unit": "C6.1#1 blocked: no adopted explicit public fact/authority producer contract. No product changes; canonical0/no-tests3 retained, limited direct protection probe only. Q18 written. Audit remaining Content owner-client implementation separately.",
     "additional_followup": "grok/review-C-static-additional-2026-10-16.md",
     "group_review": {
       "R01": "GREEN available implemented scope only",
@@ -679,8 +679,8 @@
     ],
     "execution_started": true,
     "execution_worktree": "/tmp/edufy-orch-execution",
-    "current_run": "cnd-20261017T112649Z-38efd6",
-    "last_result": "orch/results/C4.3-1.json",
+    "current_run": null,
+    "last_result": "orch/results/C6.1-1.json",
     "last_push": {
       "remote": "mirror",
       "sha": "1ebe392ca5acf7499dacf14c6e4913209122954e",
@@ -694,5 +694,5 @@
       "actual_fresh_clone_acceptance": false
     }
   },
-  "current_run": "cnd-20261017T112649Z-38efd6"
+  "current_run": null
 }

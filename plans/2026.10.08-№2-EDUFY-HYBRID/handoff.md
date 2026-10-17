@@ -1,3 +1,25 @@
+# C6.1#1 blocked; проверить оставшийся Content client implementation scope
+
+Native cnd-20261017T112649Z-38efd6 blocked/V2FAIL, product changes нет.
+Showcase не имеет adopted explicit incoming public facts/authority contract:
+разобраны реальные School/Content/Community paths, generic draft query недостаточен.
+Q18 записан. Native stage changed_paths перечисляет ignored evidence, не продукт.
+2375 source hashes,7 evidence hashes,5 whole vendor packages verified. Canonical
+l8e45526a5c 0tests/3deferred/nativeexit3 при host0 — NOT RUN. Direct adapter/class
+probe ограничен, SQL denial/publication/tombstones не доказаны. Receipt C6.1-1.json.
+R05 blocked только по dependencies, calls/budget0. No ready queue items remain,
+но остаётся проверить конкретный unfinished Content owner-client seam из C4.3#1:
+нет Files consumer, AI/Commerce adapters unavailable. Нельзя автоматически считать
+недостающий код внешним blocker. Следующий bounded native child должен проверить
+уже принятые owner contracts/authority и дописать доступную consumer integration,
+если она не требует нового protocol/principal policy. R03F2 не исправлять, Q14 caps2/1.
+
+Все текущие C/D критерии OPEN по receipts; no new group/full gate/push/deploy.
+Coordinator native only; сохранить refs и history, вопросы в файл, продолжать
+разрешённую независимую работу. SocKit отсутствие уже подтверждено owner, не спрашивать.
+
+---
+
 # C4.3#1 partial сохранён; SocKit unavailable; далее Showcase
 
 Native cnd-20261017T111324Z-8fcdaf blocked/V2FAIL retained. Изменён только

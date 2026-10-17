@@ -44,11 +44,11 @@ Generated from STATE.json; coordinator records evidence there.
 | G05 | [ ] C5.2-3 Identity/membership/consent/Files/AI/commerce — declared contracts, no | pending | C5.2#3 |
 | G05 | [ ] C5.2-4 Report/cascade/crisis проходят реальные packages; optional AI outage не | pending | C5.2#4 |
 | G05 | [ ] C5.2-5 Обнови `apps/community/composer.json`/lock и providers, проверь образ (inventory/boot), | pending | C5.2#5 |
-| G05 | [ ] C6.1-1 Принимай только explicit разрешённые publish facts, minimum public fields; | in_progress | C6.1#1 |
+| G05 | [ ] C6.1-1 Принимай только explicit разрешённые publish facts, minimum public fields; | blocked | C6.1#1 |
 | G05 | [ ] C6.1-2 Rebuild generation/checkpoints/catch-up как Government; freshness/expiry. | pending | C6.1#2 |
 | G05 | [ ] C6.1-3 Для критичной выдачи используй authoritative owner validation, outage | pending | C6.1#3 |
 | G05 | [ ] C6.1-4 Public HTTP/router/provider independent; собственные storage/grants/DB. | pending | C6.1#4 |
-| G05 | [ ] R05 Групповое review: Content / Community / Showcase original numbered points | pending | C4.3-1, C4.3-2, C4.3-3, C4.3-4, C4.3-5, C5.2-1, C5.2-2, C5.2-3, C5.2-4, C5.2-5, C6.1-1, C6.1-2, C6.1-3, C6.1-4 |
+| G05 | [ ] R05 Групповое review: Content / Community / Showcase original numbered points | blocked | C4.3-1, C4.3-2, C4.3-3, C4.3-4, C4.3-5, C5.2-1, C5.2-2, C5.2-3, C5.2-4, C5.2-5, C6.1-1, C6.1-2, C6.1-3, C6.1-4 |
 | G06 | [ ] C6.2-1 Admin имеет audience/session/CSRF и capability navigation, ноль business | pending | C6.2#1 |
 | G06 | [ ] C6.2-2 Каждая команда — owner API с validated actor/reason/idempotency; owner | pending | C6.2#2 |
 | G06 | [ ] C6.2-3 Покажи существующие capabilities/explicit unavailable owner; owner failure | pending | C6.2#3 |

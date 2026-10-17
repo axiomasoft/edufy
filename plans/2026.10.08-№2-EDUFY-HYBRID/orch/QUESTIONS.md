@@ -357,6 +357,28 @@ orch/results/C4.2-remaining--native-paid-admission-policy-metrics.json,
 docs/05_AI/c42-native-paid-admission-policy-metrics.md. Локальный41-case proof не
 является delivery acceptance; CreditGateTest и всего11paths pending сохранены.
 
+## Q18 — C6.1: первый разрешённый public publish/withdraw producer contract
+
+**Статус:** C6.1#1 OPEN. Проверены School, Content, Community отдельно; отсутствующий
+SocKit и R03 не использовались как общий запрет независимых producer cases.
+В apps/public consumes.events пуст, входящих handlers нет. Draft public.projections.read
+не даёт public authority или whitelist. studio.module.published содержит module_id,
+без Showcase subscriber и public revision/withdraw custody; social.post.promoted
+тоже не задаёт public payload/custody. School journal publication — private workflow.
+
+Нужен уже принятый public publish/withdraw contract хотя бы одного реального producer:
+object/scope и authority custody, минимальные разрешённые поля, private/unknown-field
+rejection, identity/revision и durable withdrawal/tombstone, реальный recipient/delivery.
+Если такого решения ещё нет, выбор новой public disclosure policy требует явного
+решения владельца. Внутренний published status, service bearer и named fixtures не
+подменяют его. Существующие страницы с произвольными blocks — не owner-issued fact.
+
+Evidence: native cnd-20261017T112649Z-38efd6, orch/results/C6.1-1.json,
+storage/hybrid/c61-explicit-public-facts/adhoc-1e00dc1183d0/assessment.md.
+2375 input hashes и5 vendor packages verified; canonical l8e45526a5c дал0tests,
+3deferred/nativeexit3, NOT RUN. Прямой probe проверил unavailable adapters/class
+absence, а не publication/SQL denial. Новый public protocol/fields не придуманы.
+
 ## Правила обновления
 
 - Добавлять подтверждённые вопросы с исходным ID, evidence и точным условием
