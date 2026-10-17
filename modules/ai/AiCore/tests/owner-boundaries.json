@@ -1,6 +1,13 @@
 {
   "tests": [
     {
+      "class": "NativeKnowledgeMapMaterialBindingTest",
+      "owners": [
+        "identity",
+        "ai"
+      ]
+    },
+    {
       "class": "NativeInteractiveRetentionTest",
       "owners": [
         "identity",

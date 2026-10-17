@@ -17776,6 +17776,28 @@
         "service": "ai",
         "status": "pending:C4.2",
         "note": "C4.2 bounded native interactive retention assertion migration: original four methods and29 expressions preserved unchanged; native l2dcff88174,5passed/106assertions plus existing workspace perimeter predicates prove local behavior. Installed SettingsPort put/resolve executes native local snapshots/overrides; actual Platform upstream policy delivery, registry traversal, RunRetentionPurge and production erasure dispatch remain OPEN. Mapping docs/05_AI/c42-native-interactive-retention-assertions.json; no parent closure or forward disposition."
+      },
+      {
+        "file": "modules/ai/AiCore/tests/Feature/KnowledgeMapMaterialBindingTest.php",
+        "kind": "test",
+        "status": "pending:C4.2",
+        "note": "C4.2 bounded native material binding: original SHA256 6b010f6e5d4370f14970e55c33d54f7cc273eff71d4617d0bb589a883b8a6e1b and all four methods/six predicate expressions retained unchanged. Native consumer successors: l7baec6ece6 9passed/164assertions, included in full AI l3669d4276a 464passed/3387assertions. Named ConsentService/TopicResolutionPort facts prove local binding, answered unknown, fail-closed unavailable facts, current consent/tenant/transaction guards. Actual Content lookup/delivery remains OPEN; exact post-Content-delete NULL predicate remains OPEN without an adopted deletion/authority protocol. Mapping docs/05_AI/c42-native-knowledge-map-material-binding-assertions.json; no parent closure."
+      },
+      {
+        "file": "modules/ai/AiCore/tests/Feature/NativeKnowledgeMapMaterialBindingTest.php",
+        "kind": "test",
+        "module": "AiCore",
+        "service": "ai",
+        "status": "moved",
+        "note": "Bounded native AI material binding successors only; actual ai_runtime LOGIN on committed AI rows with opaque Content/School references and existing canonical Identity fixture. Named current consent/topic/erasure facts do not prove owner delivery. Canonical target l7baec6ece6 and full owner l3669d4276a both pass with final PHP/fixture/grouping inputs unchanged.",
+        "result": {
+          "integration": {
+            "passed": 9,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       }
     ]
   },

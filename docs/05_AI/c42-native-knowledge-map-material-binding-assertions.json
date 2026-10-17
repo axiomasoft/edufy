@@ -1,0 +1,346 @@
+{
+  "schema_version": 1,
+  "scope": "C4.2-remaining/native-knowledge-map-material-binding; AI-local consumer predicates only",
+  "original": {
+    "file": "modules/ai/AiCore/tests/Feature/KnowledgeMapMaterialBindingTest.php",
+    "sha256": "6b010f6e5d4370f14970e55c33d54f7cc273eff71d4617d0bb589a883b8a6e1b",
+    "status": "pending:C4.2",
+    "method_count": 4,
+    "assertion_statement_count": 4,
+    "predicate_expression_count": 6,
+    "source_copy": "storage/hybrid/c42-native-knowledge-map-material-binding/originals/KnowledgeMapMaterialBindingTest.php"
+  },
+  "original_methods": [
+    {
+      "id": "O1",
+      "method": "resolves catalog topics by key through TopicResolutionPort",
+      "line": 54,
+      "sha256": "474b8fbd22d10dd4d08a4144599bcf517ea4ffb484576b198f8c39732a56e978",
+      "source": "it('resolves catalog topics by key through TopicResolutionPort', function (): void {\n    $ref = app(TopicResolutionPort::class)->resolveByKey(topicKey: 'homework-fractions');\n\n    expect($ref)->not->toBeNull()\n        ->and($ref->id)->toBe($this->catalogTopic->id)\n        ->and($ref->topicKey)->toBe('homework-fractions');\n});",
+      "assertion_statements": [
+        {
+          "expression": "expect($ref)->not->toBeNull()\n        ->and($ref->id)->toBe($this->catalogTopic->id)\n        ->and($ref->topicKey)->toBe('homework-fractions');",
+          "sha256": "fbcbd1a93b7c1623382974dab96bdf89c8bc73d91ec930606db21d4227d3dc07",
+          "line": 57
+        }
+      ],
+      "predicates": [
+        {
+          "id": "O1-A1",
+          "expression": "expect($ref)->not->toBeNull()",
+          "sha256": "56a19f7c39cfe490f87f6e24c00b45ad6ac4e6f8ed5c5f2c92392b5b05663158",
+          "line": 57,
+          "disposition": "native_consumer_predicate",
+          "remaining_boundary": [
+            "P1"
+          ],
+          "successor": {
+            "id": "N2",
+            "file": "modules/ai/AiCore/tests/Feature/NativeKnowledgeMapMaterialBindingTest.php",
+            "method": "test_resolves_named_catalog_topic_fact_by_key",
+            "method_sha256": "6b0d29dc5d05ea5b79c900a0293ce1d347f6ed1afd95a220b4289d707fe798ed",
+            "line": 126,
+            "expression": "self::assertNotNull($ref);",
+            "sha256": "7aa4adfc96232dca2c912cf2da3736d72f01df6459f4b2bb98d12445ac3dde8c",
+            "result": "storage/hybrid/local/l7baec6ece6/AiCore.json"
+          }
+        },
+        {
+          "id": "O1-A2",
+          "expression": "->and($ref->id)->toBe($this->catalogTopic->id)",
+          "sha256": "9b250e30fc052f93864590a0232eb26e0c6e03ad1804c029574af529dc2f9a9d",
+          "line": 58,
+          "disposition": "native_consumer_predicate",
+          "remaining_boundary": [
+            "P1"
+          ],
+          "successor": {
+            "id": "N2",
+            "file": "modules/ai/AiCore/tests/Feature/NativeKnowledgeMapMaterialBindingTest.php",
+            "method": "test_resolves_named_catalog_topic_fact_by_key",
+            "method_sha256": "6b0d29dc5d05ea5b79c900a0293ce1d347f6ed1afd95a220b4289d707fe798ed",
+            "line": 127,
+            "expression": "self::assertSame($this->catalogTopic->id, $ref->id);",
+            "sha256": "00b3bc4c5dcddc3238aed100259b429347f06c78137417b2fc7a64b9c9e79a40",
+            "result": "storage/hybrid/local/l7baec6ece6/AiCore.json"
+          }
+        },
+        {
+          "id": "O1-A3",
+          "expression": "->and($ref->topicKey)->toBe('homework-fractions');",
+          "sha256": "7b689a900c62d894e2cfc5ae7c8d42cb0a63d4ef1d943ff5b3e88d5d6f03c5b7",
+          "line": 59,
+          "disposition": "native_consumer_predicate",
+          "remaining_boundary": [
+            "P1"
+          ],
+          "successor": {
+            "id": "N2",
+            "file": "modules/ai/AiCore/tests/Feature/NativeKnowledgeMapMaterialBindingTest.php",
+            "method": "test_resolves_named_catalog_topic_fact_by_key",
+            "method_sha256": "6b0d29dc5d05ea5b79c900a0293ce1d347f6ed1afd95a220b4289d707fe798ed",
+            "line": 128,
+            "expression": "self::assertSame('homework-fractions', $ref->topicKey);",
+            "sha256": "e6ac374186247dcef844a0cac8b78808a9a2933c02fed1c39fe6e64b53370385",
+            "result": "storage/hybrid/local/l7baec6ece6/AiCore.json"
+          }
+        }
+      ]
+    },
+    {
+      "id": "O2",
+      "method": "binds kb_topic_id when applyRunResult carries a catalog topic key",
+      "line": 62,
+      "sha256": "d792dae553c4c6a8dece0edb271aa2e6e80924f9b79bcdee9034e75b8414894d",
+      "source": "it('binds kb_topic_id when applyRunResult carries a catalog topic key', function (): void {\n    $entry = app(UpdateKnowledgeMap::class)->applyRunResult(\n        studentId: $this->student->id,\n        disciplineId: $this->discipline->id,\n        delta: new KnowledgeRunDelta(\n            topic: 'fractions',\n            subtopic: null,\n            mastery: 0.5,\n            catalogTopicKey: 'homework-fractions',\n        ),\n    );\n\n    expect($entry->kbTopicId)->toBe($this->catalogTopic->id);\n});",
+      "assertion_statements": [
+        {
+          "expression": "expect($entry->kbTopicId)->toBe($this->catalogTopic->id);",
+          "sha256": "6d6825d21c13722dcd9b6145d077a95da984a0918fd1a9463b1138f797b8add8",
+          "line": 74
+        }
+      ],
+      "predicates": [
+        {
+          "id": "O2-A1",
+          "expression": "expect($entry->kbTopicId)->toBe($this->catalogTopic->id);",
+          "sha256": "6d6825d21c13722dcd9b6145d077a95da984a0918fd1a9463b1138f797b8add8",
+          "line": 74,
+          "disposition": "native_consumer_predicate",
+          "remaining_boundary": [
+            "P1"
+          ],
+          "successor": {
+            "id": "N3",
+            "file": "modules/ai/AiCore/tests/Feature/NativeKnowledgeMapMaterialBindingTest.php",
+            "method": "test_binds_catalog_reference_on_real_platform_and_school_rows_and_updates",
+            "method_sha256": "e71b7fd32c41f53e97ca7857a87756145e437f8a8677206947246ed27e4a5381",
+            "line": 139,
+            "expression": "self::assertSame($this->catalogTopic->id, $entry->kbTopicId);",
+            "sha256": "f1aa5e5c6060edf0a5e5b686b7c4f11cfa2c0782c1bf457a7b9859a61f54ec48",
+            "result": "storage/hybrid/local/l7baec6ece6/AiCore.json"
+          }
+        }
+      ]
+    },
+    {
+      "id": "O3",
+      "method": "leaves kb_topic_id null when the catalog topic key is unknown",
+      "line": 77,
+      "sha256": "ce9d84839e3af9c879e2983fdc0c4f25663bf90e25b08807441c34e35b21ffe8",
+      "source": "it('leaves kb_topic_id null when the catalog topic key is unknown', function (): void {\n    $entry = app(UpdateKnowledgeMap::class)->applyRunResult(\n        studentId: $this->student->id,\n        disciplineId: $this->discipline->id,\n        delta: new KnowledgeRunDelta(\n            topic: 'fractions',\n            subtopic: null,\n            mastery: 0.5,\n            catalogTopicKey: 'missing-topic',\n        ),\n    );\n\n    expect($entry->kbTopicId)->toBeNull();\n});",
+      "assertion_statements": [
+        {
+          "expression": "expect($entry->kbTopicId)->toBeNull();",
+          "sha256": "34746e992690e07ec7e82f38fd1738f4c9ce76e5cebc04627a6e8f34192deb72",
+          "line": 89
+        }
+      ],
+      "predicates": [
+        {
+          "id": "O3-A1",
+          "expression": "expect($entry->kbTopicId)->toBeNull();",
+          "sha256": "34746e992690e07ec7e82f38fd1738f4c9ce76e5cebc04627a6e8f34192deb72",
+          "line": 89,
+          "disposition": "native_consumer_predicate",
+          "remaining_boundary": [
+            "P1"
+          ],
+          "successor": {
+            "id": "N4",
+            "file": "modules/ai/AiCore/tests/Feature/NativeKnowledgeMapMaterialBindingTest.php",
+            "method": "test_answered_unknown_topic_creates_an_unbound_ai_row",
+            "method_sha256": "55f7fb463ca6b530490e1d1fa0e2fb57b28cfca1523a4822c5b72914ba74707e",
+            "line": 169,
+            "expression": "self::assertNull($entry->kbTopicId);",
+            "sha256": "81700d9129f0e2c401024949b261e877724187ab62bb4fd89cdf64bb0f442793",
+            "result": "storage/hybrid/local/l7baec6ece6/AiCore.json"
+          }
+        }
+      ]
+    },
+    {
+      "id": "O4",
+      "method": "nulls kb_topic_id when the catalog topic row is deleted",
+      "line": 92,
+      "sha256": "0e7a380da1e1d69378b6a6543300d17c9c50bb6c3a76ff8e64e7d158d59b20d6",
+      "source": "it('nulls kb_topic_id when the catalog topic row is deleted', function (): void {\n    $entry = app(UpdateKnowledgeMap::class)->applyRunResult(\n        studentId: $this->student->id,\n        disciplineId: $this->discipline->id,\n        delta: new KnowledgeRunDelta(\n            topic: 'fractions',\n            subtopic: null,\n            mastery: 0.5,\n            catalogTopicKey: 'homework-fractions',\n        ),\n    );\n\n    $this->catalogTopic->delete();\n\n    expect(KnowledgeMapEntry::query()->whereKey($entry->id)->value('kb_topic_id'))->toBeNull();\n});",
+      "assertion_statements": [
+        {
+          "expression": "expect(KnowledgeMapEntry::query()->whereKey($entry->id)->value('kb_topic_id'))->toBeNull();",
+          "sha256": "3e77a923054ae29888816c1bb7e87260dad0d57f57d3ae66e863adf1038742b1",
+          "line": 106
+        }
+      ],
+      "predicates": [
+        {
+          "id": "O4-A1",
+          "expression": "expect(KnowledgeMapEntry::query()->whereKey($entry->id)->value('kb_topic_id'))->toBeNull();",
+          "sha256": "3e77a923054ae29888816c1bb7e87260dad0d57f57d3ae66e863adf1038742b1",
+          "line": 106,
+          "disposition": "open",
+          "remaining_boundary": [
+            "P2"
+          ]
+        }
+      ]
+    }
+  ],
+  "successors": [
+    {
+      "id": "N1",
+      "file": "modules/ai/AiCore/tests/Feature/NativeKnowledgeMapMaterialBindingTest.php",
+      "method": "test_production_topic_port_refuses_lookup_and_binding_without_writing",
+      "line": 109,
+      "sha256": "42e16445c987264871e9b7cfa8e8f35ce735f7f7be9c05a11a95888ef377509e",
+      "source": "    public function test_production_topic_port_refuses_lookup_and_binding_without_writing(): void\n    {\n        self::assertInstanceOf(ContentTopicResolutionUnavailable::class, $this->productionTopics);\n        $this->scope(null, function (): void {\n            $this->unavailable(fn () => $this->productionTopics->resolveByKey('homework-fractions'), 'ai.content.topic_resolution.resolve_by_key');\n            $this->unavailable(fn () => $this->productionTopics->resolveById($this->catalogTopic->id), 'ai.content.topic_resolution.resolve_by_id');\n            $profile = new UpdateKnowledgeMap(topics: $this->productionTopics);\n            $this->unavailable(fn () => $profile->applyRunResult($this->student, $this->discipline, $this->delta()), 'ai.content.topic_resolution.resolve_by_key');\n            self::assertSame(0, KnowledgeMapEntry::query()->count());\n            self::assertSame([], $this->consentReads);\n        });\n    }",
+      "result": "storage/hybrid/local/l7baec6ece6/AiCore.json",
+      "owner_suite_result": "storage/hybrid/local/l3669d4276a/AiCore.json"
+    },
+    {
+      "id": "N2",
+      "file": "modules/ai/AiCore/tests/Feature/NativeKnowledgeMapMaterialBindingTest.php",
+      "method": "test_resolves_named_catalog_topic_fact_by_key",
+      "line": 122,
+      "sha256": "6b0d29dc5d05ea5b79c900a0293ce1d347f6ed1afd95a220b4289d707fe798ed",
+      "source": "    public function test_resolves_named_catalog_topic_fact_by_key(): void\n    {\n        $this->scope(null, function (): void {\n            $ref = app(TopicResolutionPort::class)->resolveByKey(topicKey: 'homework-fractions');\n            self::assertNotNull($ref);\n            self::assertSame($this->catalogTopic->id, $ref->id);\n            self::assertSame('homework-fractions', $ref->topicKey);\n            self::assertSame([['homework-fractions', null]], $this->topicReads);\n            self::assertSame(0, KnowledgeMapEntry::query()->count());\n        });\n    }",
+      "result": "storage/hybrid/local/l7baec6ece6/AiCore.json",
+      "owner_suite_result": "storage/hybrid/local/l3669d4276a/AiCore.json"
+    },
+    {
+      "id": "N3",
+      "file": "modules/ai/AiCore/tests/Feature/NativeKnowledgeMapMaterialBindingTest.php",
+      "method": "test_binds_catalog_reference_on_real_platform_and_school_rows_and_updates",
+      "line": 134,
+      "sha256": "e71b7fd32c41f53e97ca7857a87756145e437f8a8677206947246ed27e4a5381",
+      "source": "    public function test_binds_catalog_reference_on_real_platform_and_school_rows_and_updates(): void\n    {\n        foreach ([null, $this->school] as $school) {\n            $this->scope($school, function () use ($school): void {\n                $entry = $this->write();\n                self::assertSame($this->catalogTopic->id, $entry->kbTopicId);\n                $row = KnowledgeMapEntry::query()->findOrFail($entry->id);\n                self::assertSame($this->catalogTopic->id, $row->kb_topic_id);\n                self::assertSame($school, $row->source_school_id);\n                self::assertSame($this->student, $row->student_id);\n                self::assertSame($this->discipline, $row->discipline_id);\n                self::assertSame(0.5, $row->mastery);\n                $updated = $this->write();\n                self::assertSame($entry->id, $updated->id);\n                self::assertSame($this->catalogTopic->id, $updated->kbTopicId);\n                self::assertSame(2, $row->refresh()->sessions_count);\n                self::assertSame($school, app(TenantContext::class)->key()->storedId());\n            });\n        }\n        self::assertSame([\n            [$this->student, 'ai_behavior_analysis', ConsentScope::Platform, null],\n            [$this->student, 'ai_behavior_analysis', ConsentScope::Platform, null],\n            [$this->student, 'ai_behavior_analysis', ConsentScope::School, $this->school],\n            [$this->student, 'ai_behavior_analysis', ConsentScope::Platform, null],\n            [$this->student, 'ai_behavior_analysis', ConsentScope::School, $this->school],\n            [$this->student, 'ai_behavior_analysis', ConsentScope::Platform, null],\n        ], $this->consentReads);\n        self::assertSame([['homework-fractions', null], ['homework-fractions', null], ['homework-fractions', $this->school], ['homework-fractions', $this->school]], $this->topicReads);\n        $this->scope(null, fn () => self::assertSame(2, KnowledgeMapEntry::query()->where('student_id', $this->student)->count()));\n    }",
+      "result": "storage/hybrid/local/l7baec6ece6/AiCore.json",
+      "owner_suite_result": "storage/hybrid/local/l3669d4276a/AiCore.json"
+    },
+    {
+      "id": "N4",
+      "file": "modules/ai/AiCore/tests/Feature/NativeKnowledgeMapMaterialBindingTest.php",
+      "method": "test_answered_unknown_topic_creates_an_unbound_ai_row",
+      "line": 165,
+      "sha256": "55f7fb463ca6b530490e1d1fa0e2fb57b28cfca1523a4822c5b72914ba74707e",
+      "source": "    public function test_answered_unknown_topic_creates_an_unbound_ai_row(): void\n    {\n        $this->scope(null, function (): void {\n            $entry = $this->write('missing-topic');\n            self::assertNull($entry->kbTopicId);\n            self::assertNull(KnowledgeMapEntry::query()->findOrFail($entry->id)->kb_topic_id);\n            self::assertSame([['missing-topic', null]], $this->topicReads);\n            self::assertCount(1, $this->consentReads);\n            self::assertSame(1, KnowledgeMapEntry::query()->count());\n        });\n    }",
+      "result": "storage/hybrid/local/l7baec6ece6/AiCore.json",
+      "owner_suite_result": "storage/hybrid/local/l3669d4276a/AiCore.json"
+    },
+    {
+      "id": "N5",
+      "file": "modules/ai/AiCore/tests/Feature/NativeKnowledgeMapMaterialBindingTest.php",
+      "method": "test_current_school_and_platform_denial_preserves_existing_binding_and_blocks_new_rows",
+      "line": 177,
+      "sha256": "dacf0b10583e7077739216fca6efdc8fc6206477b6bd4b783cfd1ea1f1c4ba99",
+      "source": "    public function test_current_school_and_platform_denial_preserves_existing_binding_and_blocks_new_rows(): void\n    {\n        $this->scope($this->school, function (): void {\n            $entry = $this->write();\n            $before = KnowledgeMapEntry::query()->findOrFail($entry->id)->getRawOriginal();\n            $this->current($this->school, false);\n            $this->denied(fn () => $this->write());\n            $this->denied(fn () => $this->write(topic: 'denied-new'));\n            $this->current($this->school, true);\n            $prepared = app(UpdateKnowledgeMap::class)->prepare($this->student, $this->discipline, $this->delta());\n            $this->current(null, false);\n            $this->denied(fn () => app(UpdateKnowledgeMap::class)->applyPrepared($prepared));\n            self::assertSame($before, KnowledgeMapEntry::query()->findOrFail($entry->id)->getRawOriginal());\n            self::assertSame(1, KnowledgeMapEntry::query()->count());\n            self::assertSame($this->school, app(TenantContext::class)->key()->storedId());\n            $this->current(null, true);\n            self::assertSame($entry->id, $this->write()->id);\n        });\n    }",
+      "result": "storage/hybrid/local/l7baec6ece6/AiCore.json",
+      "owner_suite_result": "storage/hybrid/local/l3669d4276a/AiCore.json"
+    },
+    {
+      "id": "N6",
+      "file": "modules/ai/AiCore/tests/Feature/NativeKnowledgeMapMaterialBindingTest.php",
+      "method": "test_unavailable_topic_or_consent_never_becomes_an_unknown_answer_or_a_write",
+      "line": 197,
+      "sha256": "221b681c6a1f0fe4f897c905e786e46f51f7a0a6da5141cec3c2185f7ed5cfff",
+      "source": "    public function test_unavailable_topic_or_consent_never_becomes_an_unknown_answer_or_a_write(): void\n    {\n        $this->scope(null, function (): void {\n            $entry = $this->write();\n            $before = KnowledgeMapEntry::query()->findOrFail($entry->id)->getRawOriginal();\n            $profile = new UpdateKnowledgeMap(topics: $this->productionTopics);\n            foreach (['fractions', 'outage-new'] as $topic) {\n                $this->unavailable(fn () => $profile->applyRunResult($this->student, $this->discipline, $this->delta(topic: $topic)), 'ai.content.topic_resolution.resolve_by_key');\n            }\n            // The scoped guard already exists; replace its explicit collaborator, not a cached current answer.\n            app()->instance(ConsentService::class, new IdentityConsentService);\n            app()->forgetInstance(ConsentRevocationHandler::class);\n            app()->forgetInstance(PersonalArtifactWriter::class);\n            foreach (['fractions', 'outage-new'] as $topic) {\n                $this->unavailable(fn () => $this->write(topic: $topic), 'ai.identity.consent_service.current');\n            }\n            self::assertSame($before, KnowledgeMapEntry::query()->findOrFail($entry->id)->getRawOriginal());\n            self::assertSame(1, KnowledgeMapEntry::query()->count());\n        });\n    }",
+      "result": "storage/hybrid/local/l7baec6ece6/AiCore.json",
+      "owner_suite_result": "storage/hybrid/local/l3669d4276a/AiCore.json"
+    },
+    {
+      "id": "N7",
+      "file": "modules/ai/AiCore/tests/Feature/NativeKnowledgeMapMaterialBindingTest.php",
+      "method": "test_unavailable_erasure_fact_denies_binding_before_mutation",
+      "line": 218,
+      "sha256": "1855825ecf4070d3912ac919aca67f2075e92011a6fa11182c7ae1244b0aa4e8",
+      "source": "    public function test_unavailable_erasure_fact_denies_binding_before_mutation(): void\n    {\n        $this->scope(null, function (): void {\n            app()->instance(ErasureReviewSource::class, new PlatformErasureReviewSource);\n            $this->unavailable(fn () => $this->write(), 'ai.platform.erasure_review_source.requests');\n            self::assertSame(0, KnowledgeMapEntry::query()->count());\n            self::assertSame([], $this->consentReads);\n        });\n    }",
+      "result": "storage/hybrid/local/l7baec6ece6/AiCore.json",
+      "owner_suite_result": "storage/hybrid/local/l3669d4276a/AiCore.json"
+    },
+    {
+      "id": "N8",
+      "file": "modules/ai/AiCore/tests/Feature/NativeKnowledgeMapMaterialBindingTest.php",
+      "method": "test_caller_transaction_is_refused_before_foreign_reads",
+      "line": 228,
+      "sha256": "414d36816f792bd65d70d0348e60cf224bdc22b850a712d9cd2fbb0bfd52859f",
+      "source": "    public function test_caller_transaction_is_refused_before_foreign_reads(): void\n    {\n        $this->scope(null, function (): void {\n            DB::beginTransaction();\n            try {\n                $this->write();\n                self::fail('A caller transaction reached foreign topic/consent IO.');\n            } catch (LogicException $exception) {\n                self::assertSame('Knowledge context must be prepared outside a local transaction.', $exception->getMessage());\n            } finally {\n                DB::rollBack();\n            }\n            self::assertSame([], $this->topicReads);\n            self::assertSame([], $this->consentReads);\n            self::assertSame(0, KnowledgeMapEntry::query()->count());\n        });\n    }",
+      "result": "storage/hybrid/local/l7baec6ece6/AiCore.json",
+      "owner_suite_result": "storage/hybrid/local/l3669d4276a/AiCore.json"
+    },
+    {
+      "id": "N9",
+      "file": "modules/ai/AiCore/tests/Feature/NativeKnowledgeMapMaterialBindingTest.php",
+      "method": "test_prepared_binding_cannot_cross_tenant_contexts",
+      "line": 246,
+      "sha256": "9d68ecfa9cd8b6c595ff5aabcdad31776af179401734a03eba24373bd9baa3f5",
+      "source": "    public function test_prepared_binding_cannot_cross_tenant_contexts(): void\n    {\n        $profile = app(UpdateKnowledgeMap::class);\n        $prepared = $this->scope($this->school, fn () => $profile->prepare($this->student, $this->discipline, $this->delta()));\n        $this->scope(null, function () use ($profile, $prepared): void {\n            try {\n                $profile->applyPrepared($prepared);\n                self::fail('Prepared topic binding crossed tenant contexts.');\n            } catch (LogicException $exception) {\n                self::assertSame('Prepared knowledge scope changed.', $exception->getMessage());\n            }\n            self::assertSame([], $this->consentReads);\n            self::assertSame(0, KnowledgeMapEntry::query()->count());\n        });\n    }",
+      "result": "storage/hybrid/local/l7baec6ece6/AiCore.json",
+      "owner_suite_result": "storage/hybrid/local/l3669d4276a/AiCore.json"
+    }
+  ],
+  "boundaries": [
+    {
+      "id": "P1",
+      "status": "OPEN",
+      "originals": [
+        "O1",
+        "O2",
+        "O3"
+      ],
+      "criterion": "Actual Content-owned lookup of an active catalog topic and answered unknown, delivered to the AI TopicResolutionPort through the adopted owner boundary. Named TopicRef/null facts prove only AI consumer handling.",
+      "evidence": [
+        "modules/ai/AiCore/src/AiCoreServiceProvider.php:476",
+        "modules/ai/AiCore/src/Infrastructure/Unavailable/ContentTopicResolutionUnavailable.php:11",
+        "modules/content/ContentStudio/src/Infrastructure/Knowledge/TopicResolutionAdapter.php:11"
+      ],
+      "resumption": "Use the adopted implemented Content-to-AI read boundary with actual owner records and current authorization. Content local port implementation does not bind the AI contract."
+    },
+    {
+      "id": "P2",
+      "status": "OPEN",
+      "originals": [
+        "O4"
+      ],
+      "criterion": "expect(KnowledgeMapEntry::query()->whereKey($entry->id)->value('kb_topic_id'))->toBeNull();",
+      "evidence": [
+        "modules/ai/AiCore/database/migrations/2026_09_19_100080_add_kb_topic_id_to_idt_knowledge_map.php:20",
+        "modules/content/ContentStudio/src/Domain/Knowledge/Models/KbTopic.php:24"
+      ],
+      "resumption": "An adopted owner deletion/authority protocol must implement the exact original post-delete null predicate. No foreign FK, direct Content mutation of AI, fabricated cascade or invented event is authorized."
+    }
+  ],
+  "accounting": {
+    "original_methods": 4,
+    "original_assertion_statements": 4,
+    "original_predicate_expressions": 6,
+    "native_consumer_predicates": 5,
+    "open_predicates": 1,
+    "native_runtime_cases": 9,
+    "source_expression_counts_are_not_runtime_case_counts": true,
+    "pending_paths_before": 12,
+    "pending_paths_after": 12,
+    "parent_C42_C_D": "OPEN"
+  },
+  "executions": {
+    "target": {
+      "cmd": "php tools/bin/test ai NativeKnowledgeMapMaterialBindingTest",
+      "exit": 0,
+      "result": "storage/hybrid/local/l7baec6ece6/AiCore.json",
+      "passed": 9,
+      "assertions": 164
+    },
+    "affected_owner": {
+      "cmd": "php tools/bin/test ai",
+      "exit": 0,
+      "result": "storage/hybrid/local/l3669d4276a/AiCore.json",
+      "passed": 464,
+      "assertions": 3387,
+      "deferred_files": 7
+    },
+    "nonoverlapping_counts": {
+      "cases": 464,
+      "assertions": 3387,
+      "new_cases_already_included": 9
+    }
+  }
+}
