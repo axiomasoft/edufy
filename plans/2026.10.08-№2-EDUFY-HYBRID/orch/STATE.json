@@ -564,7 +564,14 @@
           },
           "checks": "source/policy closure reproduction + diff check; no DB/suites/schema/fixtures changed; V2 fail and whole original acceptance remain OPEN"
         }
-      ]
+      ],
+      "resume_count": 1,
+      "clarification": {
+        "question": "Q1",
+        "answered_by": "coordinator",
+        "answered_at": "2026-10-17T03:36:28Z",
+        "scope": "Current service/school/owner/material binding only; already-deferred interactive publisher authority remains OPEN; no new protocol or assertion weakening."
+      }
     },
     "F18": {
       "status": "pending",
