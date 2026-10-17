@@ -21,8 +21,8 @@
       "evidence_or_remaining": "Generic wire commands now require current owner result authorization and a canonical actor/service binding before replay; current actor cannot be replaced by a different valid actor, renewed credentials are not hashed. Files owning prepare rows also retain actor/caller/object binding across an empty wire registry. Government K2 reviewer/hash repair is verified by the preceding unit. Durable atomic registry remains F05."
     },
     "F05": {
-      "status": "partial",
-      "evidence_or_remaining": "Commerce, Notifications and Platform now bind owner-local PostgreSQL command outcomes to local SQL effects in one guarded transaction, after current authorization. Commerce includes actual SIGKILL and physical concurrency proof. New Notifications3/39 and Platform3/30 prove restart/body conflict, receipt failure rollback and lost commit ACK; legacy lifecycle5/25 retained. Files/Moderation/School mutable handlers still require IO preparation. Seven providers remain in-memory, including read-only surfaces; no unimplemented command is certified. F11 separately proves Files upload intent receipts by caller+operation and byte enqueue recovery; generic Files wire registry/remaining handlers are still F05 scope, not certified by that bounded repair.",
+      "status": "implemented_verified_pending_group_review",
+      "evidence_or_remaining": "All 25 actually bound commands use durable owner-local PostgreSQL command outcomes. Prior Commerce/Notifications/Platform evidence retained; Files7, Moderation6, School4 verified in native children. Current authorization before replay and atomic local effects/outcome; external IO preparation outside SQL. Query-only memory registries and 51 unbound catalog commands do not create synthetic scope. Independent R02 pending.",
       "files": {
         "status": "implemented_verified",
         "commit": "0c44b472bb190aed1225841c084445583141545f",
@@ -38,6 +38,14 @@
         "report": "orch/results/F05--moderation-command-durability.json",
         "checks": "FullMod93/619, runtime14/267, Wire22/908, clean44/0, fresh Files23/200+5/273 and Gov12/282 on changed Wire",
         "remaining": "four actual School commands; Q07/Q08 limitations retained"
+      },
+      "school": {
+        "status": "implemented_verified",
+        "commit": "cef322d01034efec4aaa2ebe18e9bfe0a8473f13",
+        "run_id": "cnd-20261017T010900Z-ae9001",
+        "report": "orch/results/F05--school-command-durability.json",
+        "checks": "Scoped8/514, independentDDL4/24; fullSchool486/2850 with2deferred; clean44/0; static/isolation/CDA/catalog/contracts green",
+        "limit": "Existing restoreAllForUser no-op preserved; F03/external/principal unchanged"
       }
     },
     "F06": {

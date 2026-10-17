@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-10-16",
+  "updated_at": "2026-10-17T01:22:31.852714+00:00",
   "status": "wave_C_authorized",
   "phase": "C",
   "step": "C4.2",
@@ -328,7 +328,7 @@
       "remaining": "F12: current parent/minor owner reads under membership/FSM locks; historical result remains execution evidence."
     }
   },
-  "next_work": "Inspect/resume F09/annual-durable-worker native run cnd-20261016T201242Z-ae3a43 in /tmp/edufy-orch-execution. Four daily F09 children verified; parent partial. Then source consistency/F10 prerequisites and all independent ready work automatically. Questions in orch/QUESTIONS.md for morning.",
+  "next_work": "Native orch F02/lease-execution-reconciliation, then F03 and grouped R02 Sonnet/high from real G02 base c345fe8c. Continue independent ready queue automatically; questions in orch/QUESTIONS.md.",
   "ci_mirror": {
     "repo": "edufier/edufy",
     "pr": 1,
@@ -603,7 +603,6 @@
     "open_findings": [
       "F02",
       "F03",
-      "F05",
       "F07",
       "F08",
       "F09",
@@ -622,9 +621,10 @@
       "F17",
       "F04",
       "F06",
-      "F10"
+      "F10",
+      "F05"
     ],
-    "last_unit": "F05/moderation-command-durability",
+    "last_unit": "F05/school-command-durability",
     "additional_followup": "grok/review-C-static-additional-2026-10-16.md",
     "group_review": {
       "R01": "GREEN available implemented scope only",
@@ -650,13 +650,8 @@
     ],
     "execution_started": true,
     "execution_worktree": "/tmp/edufy-orch-execution",
-    "current_run": "cnd-20261017T010900Z-ae9001",
-    "last_result": "orch/results/F05--moderation-command-durability.json"
+    "current_run": null,
+    "last_result": "orch/results/F05--school-command-durability.json"
   },
-  "current_run": {
-    "item": "F05",
-    "child": "school-command-durability",
-    "run_id": "cnd-20261017T010900Z-ae9001",
-    "execution_directory": "/tmp/edufy-orch-execution"
-  }
+  "current_run": null
 }

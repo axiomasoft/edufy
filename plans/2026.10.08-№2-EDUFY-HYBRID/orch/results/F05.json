@@ -1,6 +1,7 @@
 {
   "id": "F05",
-  "status": "in_progress",
+  "status": "done_implemented_verified_pending_R02",
+  "head_sha": "cef322d01034efec4aaa2ebe18e9bfe0a8473f13",
   "children": [
     {
       "id": "F05/files-command-durability",
@@ -19,20 +20,55 @@
       "native_status": "done",
       "head_sha": "939e86233c65e73a30039b89c7db526a1c9a1558",
       "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F05--moderation-command-durability.json"
-    }
-  ],
-  "remaining": [
+    },
     {
-      "owner": "school",
-      "commands": [
-        "school.platform_ban_staff_membership.deactivate_all_for_user",
-        "school.platform_ban_staff_membership.deactivate_for_school",
-        "school.platform_ban_staff_membership.restore_all_for_user",
-        "school.platform_ban_staff_membership.restore_for_school"
-      ]
+      "id": "F05/school-command-durability",
+      "status": "done",
+      "run_id": "cnd-20261017T010900Z-ae9001",
+      "focus": "Four actual School platform-ban-staff-membership commands bound by Contingent on shared SchoolOrg kernel: atomic durable outcomes/current reauthorization/outside-lock IO/custody; complete original F05 inventory.",
+      "native_status": "done",
+      "head_sha": "cef322d01034efec4aaa2ebe18e9bfe0a8473f13",
+      "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F05--school-command-durability.json"
     }
   ],
-  "inventory": "storage/hybrid/f05-files-command-durability/provider-inventory-after.json + current Moderation change receipt",
-  "limits": "Files7 and Moderation6 done; original parent not closed until School4. Current shared-Wire Files/Gov regression freshly passed. No external availability fabricated.",
+  "inventory": "storage/hybrid/f05-school-command-durability/provider-inventory-after.json",
+  "inventory_validation": {
+    "observed_utc": "2026-10-17T01:19:29.606Z",
+    "providers_scanned": 21,
+    "wire_providers": [
+      "modules/learning/Tutoring/src/TutoringServiceProvider.php",
+      "modules/platform/Platform/src/PlatformServiceProvider.php",
+      "modules/identity/Identity/src/IdentityServiceProvider.php",
+      "modules/files/Files/src/FilesServiceProvider.php",
+      "modules/moderation/Moderation/src/ModerationServiceProvider.php",
+      "modules/notifications/Notifications/src/NotificationsServiceProvider.php",
+      "modules/commerce/Billing/src/BillingServiceProvider.php",
+      "modules/government/Government/src/GovernmentServiceProvider.php",
+      "modules/academy/Clubs/src/ClubsServiceProvider.php",
+      "modules/school/Contingent/src/ContingentServiceProvider.php",
+      "modules/school/Analytics/src/AnalyticsServiceProvider.php",
+      "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php",
+      "modules/school/Journal/src/JournalServiceProvider.php"
+    ],
+    "uncovered_wire_providers": [],
+    "unchanged_membership_writer": {
+      "path": "modules/school/Contingent/src/Infrastructure/Moderation/PlatformBanStaffMembershipWriter.php",
+      "base_sha256": "ed19d7ccd317fef3078063f5566050f92f405cc4943e315febd6b966516b24f4",
+      "current_sha256": "ed19d7ccd317fef3078063f5566050f92f405cc4943e315febd6b966516b24f4",
+      "matches": true
+    },
+    "bound_command_count": 25,
+    "bound_memory_commands": [],
+    "unbound_command_count": 51,
+    "memory_query_owners": [
+      "academy",
+      "government",
+      "identity",
+      "learning"
+    ]
+  },
+  "prior_evidence": "grok/results/review-C-static-remediation-2026-10-16.json followups F05_commerce and F05_other_owners retained",
+  "remaining_bound_memory_commands": [],
+  "limits": "25 actually bound commands durable. 51 catalog commands unbound, query-only owners unchanged. Original F03/principal and external protocols remain OPEN. Grouped independent R02 pending; original iterations not closed.",
   "review": "R02 pending"
 }

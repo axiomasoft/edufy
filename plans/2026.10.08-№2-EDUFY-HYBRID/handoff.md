@@ -1,3 +1,22 @@
+# SwissKnifeMan orch — F05 implemented; F02 next
+
+School native cnd-20261017T010900Z-ae9001 done; product cef322d01034efec4aaa2ebe18e9bfe0a8473f13. Four actual School
+commands owner-local PostgreSQL outcomes atomic with membership SQL, savepoint
+rollback for terminal partial errors, current autonomous Moderation authority
+before replay, >=7day immutable retention. Scoped8/514 + separateDDL4/24; fullSchool
+486/2850(lb7066a21e5),2deferred NOTpasses. Clean44/0, static/isolation/CDA/catalog/
+contracts/ledger green. Verified1864inputs/15candidate/864mirrors and command-log
+hashes, no mismatch; all25bound commands nowdurable (oldCommerce/Notifications/
+Platform evidence retained). ParentF05 implemented_verified, R02pending; 51unbound
+catalogcommands and query-only memoryowners not newendpoints. Existing School
+restoreAllForUser platform-tenant no-op explicitly preserved; no restoration-policy
+acceptance claimed. Failedscoped/ledger trials retained; histories mirrored--update.
+G02basec345fe8c, review/correction0. Next F02leaseintegration thenF03, groupedR02
+Sonnet/high, ordinarygroupgate; no push yet. Q01–Q08, G01gateRED/C3.1calendar followup,
+foreignmainpaths and rejectedF09WIP remain. Continue automatically.
+
+---
+
 # SwissKnifeMan orch — Moderation F05 child verified; School4 next
 
 Native cnd-20261017T004521Z-03ecfc done, product939e86233c65e73a30039b89c7db526a1c9a1558. Receipt/stage
