@@ -1,0 +1,47 @@
+{
+  "changed_paths": [
+    "docs/03_Dev/Government_Reviewer_Admission_Design.md"
+  ],
+  "checks_run": [
+    {
+      "cmd": "git diff --check",
+      "exit": 0,
+      "id": "V1"
+    },
+    {
+      "id": "V2",
+      "procedure": "Prove all applicable original-point acceptance criteria with actual commands, exits and evidence; coordinator verifies these before recording done.",
+      "verdict": "pass"
+    }
+  ],
+  "evidence": [
+    "storage/hybrid/f08c2-approved-identity-entry-design/index.json",
+    "storage/hybrid/f08c2-approved-identity-entry-design/design-self-check.json",
+    "storage/hybrid/f08c2-approved-identity-entry-design/design-self-check.log",
+    "storage/hybrid/f08c2-approved-identity-entry-design/self-check.procedure.txt",
+    "storage/hybrid/f08c2-approved-identity-entry-design/commands.json",
+    "storage/hybrid/f08c2-approved-identity-entry-design/v1.log"
+  ],
+  "open_issues": [
+    {
+      "impact": "No parent runtime criterion is closed.",
+      "kind": "pending",
+      "next": "Coordinator assigns the bounded implementation children and verifies their actual-owner acceptance.",
+      "text": "Full F08c2/F08/F11 runtime acceptance and T01–T16 remain OPEN/NOT RUN. This PASS covers the explicit design-only child."
+    },
+    {
+      "impact": "Implementation requires contract reconciliation, owning fixtures and actual deployment allowlists.",
+      "kind": "pending",
+      "next": "Reconcile the named contract delta in document sections 3–9; do not repeat the resolved A/B choice.",
+      "text": "The relay routes, second sensitive credential carrier, approve/status contracts, status permission and registrations are concrete proposals, not adopted executable contracts."
+    },
+    {
+      "impact": "Runtime acceptance must not claim linearizable remote revocation.",
+      "kind": "note",
+      "next": "Verify T06/T14 at the documented observation boundary; stronger semantics require a separate adopted authority protocol.",
+      "text": "Pre-lock online observations cannot guarantee atomic cross-owner revocation after the final Identity response. The design specifies refresh, expiry and freshness checks and explicitly preserves this limitation."
+    }
+  ],
+  "summary": "Created the concrete design for adopted Q01/D1 option A: Identity session relay, separate ephemeral Government/Files credentials, same-account validation, stable operation binding, pre-lock prepare and final locked checks. Design V2 passed D01–D12 and 13 static assertions; 66 source hashes remained unchanged. No runtime tests, product changes, plan mutations or commits.",
+  "status": "done"
+}

@@ -4,6 +4,22 @@
 останавливает независимые готовые пункты. Невыполненные критерии остаются
 открытыми; отсутствие ответа не разрешает менять frozen contracts или scope.
 
+## Q01 — конкретный admission-контракт готов, новый contract delta ожидает принятия
+
+Выбор D1/A уже закрыт решением «выбери самый правильныый вариант». Native
+cnd-20261017T173054Z-86b3c4 подготовил `docs/03_Dev/Government_Reviewer_Admission_Design.md`,
+SHA256 a112ee311e1ae6273579ef99ad6ce4224d7f6db19d0140ed90b54f4ea3cbfd57,
+commit5010520a.66sourcehashes/7artifacts verified; D01–D12 design-only PASS.
+Предлагаются Identity session relay, sensitive carrier второго credential,
+конкретные approve/status/registration contracts. Это ещё не исполняемые
+принятые frozen contracts. Исходный `sources/F08c2-continuation.md` запрещает
+изобретать endpoint вместо согласованного admission; поэтому задан один
+конкретный вопрос о принятии этого delta, а не повторный A/B.
+Явная граница: online current-facts до lock не дают атомарного отзыва после
+последнего ответа Identity; владелец выбирает принятие наблюдаемой границы либо
+отдельный строгий authority-fence design. Ответ пока не получен.
+T01–T16/runtime/F08c2/F08/F11 OPEN; независимая ready работа продолжается.
+
 ## Q05 — удаление активного antivirus scope выполнено native worker
 
 Native cnd-20261017T161419Z-8c5013, product `66f8870780df29709090644ba754f936a03bd0f7`, receipt

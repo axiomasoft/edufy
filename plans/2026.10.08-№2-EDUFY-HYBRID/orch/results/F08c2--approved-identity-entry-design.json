@@ -1,0 +1,34 @@
+{
+  "status": "done",
+  "kind": "bounded_design_only",
+  "parent": "F08c2",
+  "parent_acceptance": "OPEN",
+  "run_id": "cnd-20261017T173054Z-86b3c4",
+  "input_id": "adhoc@50f9c6bcacf4",
+  "route": "codex/gpt-6.1-sol/xhigh",
+  "frozen_base": "8da6dc9ad15e475f08fad46b8ec7c3bf04f80bcf",
+  "document": "docs/03_Dev/Government_Reviewer_Admission_Design.md",
+  "document_sha256": "a112ee311e1ae6273579ef99ad6ce4224d7f6db19d0140ed90b54f4ea3cbfd57",
+  "document_commit": "5010520ad64d7d009952f503265c5474b11afdc2",
+  "stage_report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F08c2--approved-identity-entry-design.stage-report.json",
+  "evidence": "storage/hybrid/f08c2-approved-identity-entry-design/index.json",
+  "verified": {
+    "sources": 66,
+    "artifacts": 7,
+    "D01_D12": "PASS_design_only",
+    "static_assertions": 13,
+    "V1": "PASS",
+    "V2": "PASS_design_only"
+  },
+  "not_run": [
+    "T01-T16 actual-owner runtime",
+    "DB",
+    "service suites",
+    "isolation/CDA",
+    "group gate",
+    "closing --full",
+    "new candidate CI"
+  ],
+  "contract_disposition": "Proposed concrete relay/carrier/approve/status/registrations pending adoption; selected A/B choice remains resolved",
+  "limit": "Pre-lock online observation does not guarantee atomic revocation after final Identity reply; stronger semantics require separate adopted authority protocol"
+}

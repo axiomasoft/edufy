@@ -695,22 +695,7 @@
     },
     "last_optimization": "orch/results/OPT03.json"
   },
-  "current_run": {
-    "id": "F08c2/approved-identity-entry-design",
-    "parent": "F08c2",
-    "item": "F08c2",
-    "kind": "bounded_design_only_under_selected_D1_A",
-    "status": "in_progress",
-    "run_id": "cnd-20261017T173054Z-86b3c4",
-    "base_sha": "8da6dc9ad15e475f08fad46b8ec7c3bf04f80bcf",
-    "input_id": "adhoc@50f9c6bcacf4",
-    "route": "codex/gpt-6.1-sol/xhigh",
-    "execution_directory": "/tmp/edufy-orch-execution",
-    "config": "/tmp/edufy-orch-execution/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F08c2--approved-identity-entry-design-runtime.toml",
-    "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F08c2-identity-entry-design-launch.json",
-    "scope": "Concretize trusted admission/ephemeral transport within owner-selected native D1/A; design-only, exact original F08c2 unchanged; no product/test/runtime mutation",
-    "parent_original_acceptance": "OPEN"
-  },
+  "current_run": null,
   "owner_responses_2026_10_17": {
     "at": "2026-10-17T14:47:23.707297+00:00",
     "source": "Owner reply in current Codex session, 2026-10-17",
@@ -767,7 +752,7 @@
     "review": "GREEN_F2_delta_only",
     "original_acceptance": "OPEN",
     "external_CI": "FAILURE completed38jobs:34success/4failure, exact95e8fa01; native internal precondition fixes ready after Q05",
-    "next_product_work": "Follow first-ready F08c2; native bounded trusted-entry design under selected A running. Prepared F18 CI fix remains pending.",
+    "next_product_work": "Continue next ready queue item F09 while Q01 concrete protocol adoption pending; prepared F18 CI fix retained",
     "Q05_child": "done",
     "Q05_parent": "OPEN"
   },
@@ -918,5 +903,39 @@
     "run_id": "cnd-20261017T161419Z-8c5013",
     "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F11--owner-antivirus-removal.json",
     "product_commit": "66f8870780df29709090644ba754f936a03bd0f7"
+  },
+  "Q01_concrete_contract_design": {
+    "status": "done",
+    "kind": "bounded_design_only",
+    "parent": "F08c2",
+    "parent_acceptance": "OPEN",
+    "run_id": "cnd-20261017T173054Z-86b3c4",
+    "input_id": "adhoc@50f9c6bcacf4",
+    "route": "codex/gpt-6.1-sol/xhigh",
+    "frozen_base": "8da6dc9ad15e475f08fad46b8ec7c3bf04f80bcf",
+    "document": "docs/03_Dev/Government_Reviewer_Admission_Design.md",
+    "document_sha256": "a112ee311e1ae6273579ef99ad6ce4224d7f6db19d0140ed90b54f4ea3cbfd57",
+    "document_commit": "5010520ad64d7d009952f503265c5474b11afdc2",
+    "stage_report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F08c2--approved-identity-entry-design.stage-report.json",
+    "evidence": "storage/hybrid/f08c2-approved-identity-entry-design/index.json",
+    "verified": {
+      "sources": 66,
+      "artifacts": 7,
+      "D01_D12": "PASS_design_only",
+      "static_assertions": 13,
+      "V1": "PASS",
+      "V2": "PASS_design_only"
+    },
+    "not_run": [
+      "T01-T16 actual-owner runtime",
+      "DB",
+      "service suites",
+      "isolation/CDA",
+      "group gate",
+      "closing --full",
+      "new candidate CI"
+    ],
+    "contract_disposition": "Proposed concrete relay/carrier/approve/status/registrations pending adoption; selected A/B choice remains resolved",
+    "limit": "Pre-lock online observation does not guarantee atomic revocation after final Identity reply; stronger semantics require separate adopted authority protocol"
   }
 }
