@@ -1,0 +1,197 @@
+{
+  "id": "R02-owning-correction",
+  "status": "implemented_verified_pending_round2",
+  "native_status": "done",
+  "run_id": "cnd-20261017T023050Z-461114",
+  "head_sha": "1f67f748e9bc77e29a570e3871b2b7b6ba4df3fe",
+  "source_freeze_base": "b3af17d3eda87095dc2050479fa4571ea4d0f0ef",
+  "metadata_ff": "a756febf",
+  "diff_sha256": "ea6dcdcc397aa9c045adfddd731972204bff45c1e505fed1422cdd639c728609",
+  "stage_report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/R02--owning-correction.stage-report.json",
+  "model": "claude-code/sonnet/high",
+  "native_interval": {
+    "start": "2026-10-17T02:30:50Z",
+    "end": "2026-10-17T02:40:29Z"
+  },
+  "findings": [
+    "F1 status disclosure repaired; retentionQ11 not selected",
+    "F2 future-after batch starvation repaired timestamp-only"
+  ],
+  "checks": [
+    {
+      "cmd": "php tools/bin/test ai RunLeaseRuntimeTest",
+      "log": "storage/hybrid/r02-exec/logs/ai-class-lease.log",
+      "summary": "storage/hybrid/local/lddedaa80c8/AiCore.json",
+      "summary_sha256": "4e435c8876c0a618dfb0bcee5107df26188a0692aef0f4b464bef0b70c22e48f",
+      "run_id": "lddedaa80c8",
+      "status": "passed",
+      "tests": 14,
+      "assertions": 780,
+      "exit": 0,
+      "input_sha256": "c06335caa0e1d518640594a138b7ac247d5a4b1d3295e7a8e0974b6b89c3c804",
+      "current_sha256": "c06335caa0e1d518640594a138b7ac247d5a4b1d3295e7a8e0974b6b89c3c804",
+      "matches": true,
+      "candidate_sha": "1f67f748e9bc77e29a570e3871b2b7b6ba4df3fe"
+    },
+    {
+      "cmd": "php tools/bin/test ai RunLeaseMigrationTest",
+      "log": "storage/hybrid/r02-exec/logs/ai-class-leasemig.log",
+      "summary": "storage/hybrid/local/lef8fe70ce3/AiCore.json",
+      "summary_sha256": "5502be8b7922ffd38235ed4f6141398d36c4eb9697fb07c4f59d63ae3cb08875",
+      "run_id": "lef8fe70ce3",
+      "status": "passed",
+      "tests": 2,
+      "assertions": 17,
+      "exit": 0,
+      "input_sha256": "c06335caa0e1d518640594a138b7ac247d5a4b1d3295e7a8e0974b6b89c3c804",
+      "current_sha256": "c06335caa0e1d518640594a138b7ac247d5a4b1d3295e7a8e0974b6b89c3c804",
+      "matches": true,
+      "candidate_sha": "1f67f748e9bc77e29a570e3871b2b7b6ba4df3fe"
+    },
+    {
+      "cmd": "php tools/bin/test ai RunIntentTest",
+      "log": "storage/hybrid/r02-exec/logs/ai-class-runintent.log",
+      "summary": "storage/hybrid/local/l69c194186e/AiCore.json",
+      "summary_sha256": "fa84575010a8b7da9957ec65201477c1b1301b778cc69265be4bc9cb258eec08",
+      "run_id": "l69c194186e",
+      "status": "passed",
+      "tests": 75,
+      "assertions": 563,
+      "exit": 0,
+      "input_sha256": "c06335caa0e1d518640594a138b7ac247d5a4b1d3295e7a8e0974b6b89c3c804",
+      "current_sha256": "c06335caa0e1d518640594a138b7ac247d5a4b1d3295e7a8e0974b6b89c3c804",
+      "matches": true,
+      "candidate_sha": "1f67f748e9bc77e29a570e3871b2b7b6ba4df3fe"
+    },
+    {
+      "cmd": "php tools/bin/test moderation ModerationCommandRuntimeTest",
+      "log": "storage/hybrid/r02-exec/logs/mod-class-cmd.log",
+      "summary": "storage/hybrid/local/l891c60753a/Moderation.json",
+      "summary_sha256": "6f12c93b3036397555cdd8d934a17b36091407b79ca816806e5c99d2b13d0a2a",
+      "run_id": "l891c60753a",
+      "status": "passed",
+      "tests": 9,
+      "assertions": 239,
+      "exit": 0,
+      "input_sha256": "fa4d853999b47e23af552396b8c2b9a43b8e77a397db1c54703a1ce70599178e",
+      "current_sha256": "fa4d853999b47e23af552396b8c2b9a43b8e77a397db1c54703a1ce70599178e",
+      "matches": true,
+      "candidate_sha": "1f67f748e9bc77e29a570e3871b2b7b6ba4df3fe"
+    },
+    {
+      "cmd": "php tools/bin/test moderation PrescreenIoBoundaryTest",
+      "log": "storage/hybrid/r02-exec/logs/mod-class-io.log",
+      "summary": "storage/hybrid/local/lded4ea48a8/Moderation.json",
+      "summary_sha256": "4692a2ba5aac2d032ecb906d8005bd91ad10d45768ad077ec87d5341816919b4",
+      "run_id": "lded4ea48a8",
+      "status": "passed",
+      "tests": 20,
+      "assertions": 118,
+      "exit": 0,
+      "input_sha256": "fa4d853999b47e23af552396b8c2b9a43b8e77a397db1c54703a1ce70599178e",
+      "current_sha256": "fa4d853999b47e23af552396b8c2b9a43b8e77a397db1c54703a1ce70599178e",
+      "matches": true,
+      "candidate_sha": "1f67f748e9bc77e29a570e3871b2b7b6ba4df3fe"
+    },
+    {
+      "cmd": "php tools/bin/test moderation ModerationWireBoundaryTest",
+      "log": "storage/hybrid/r02-exec/logs/mod-class-wire.log",
+      "summary": "storage/hybrid/local/l20ca14ad00/Moderation.json",
+      "summary_sha256": "3b7969810c4f55d3d10c794184132af8cc517a34a04f5877e85fea54296b879d",
+      "run_id": "l20ca14ad00",
+      "status": "passed",
+      "tests": 9,
+      "assertions": 98,
+      "exit": 0,
+      "input_sha256": "fa4d853999b47e23af552396b8c2b9a43b8e77a397db1c54703a1ce70599178e",
+      "current_sha256": "fa4d853999b47e23af552396b8c2b9a43b8e77a397db1c54703a1ce70599178e",
+      "matches": true,
+      "candidate_sha": "1f67f748e9bc77e29a570e3871b2b7b6ba4df3fe"
+    }
+  ],
+  "log_hashes": {
+    "storage/hybrid/r02-exec/logs/ai-repro-prefix.log": "5ccd5c16db23a21bac7b9595f2f0bc1f147de06d1b1bc37ff2dd55a2346da181",
+    "storage/hybrid/r02-exec/logs/mod-io-repro-prefix.log": "5d88108d315aae1963382c5db1100712052e787bf6824613716c523cb239d8de",
+    "storage/hybrid/r02-exec/logs/mod-wire-repro-prefix.log": "a49ffbe34e20469a99229b308ab9e052af0c3ac5d1a1015349cad2e50ee9835c",
+    "storage/hybrid/r02-exec/logs/ai-fixed-new.log": "99f7c1909e10a8097a75216cc28da391bcf198c7db67fbdfee2f942e10b661c6",
+    "storage/hybrid/r02-exec/logs/mod-io-fixed-new.log": "a242b7e97f8b31f8fd008079a406a7f22296e7e783e07b5fa008228f1660e625",
+    "storage/hybrid/r02-exec/logs/mod-wire-fixed-new.log": "9fc03b07207a02d50e05f4a894ea20425942dd5e1fd01e8992baa4ce5921cf47",
+    "storage/hybrid/r02-exec/logs/ai-class-lease.log": "acffb23f230da16d48274baac93b8b9ab84ab9d1016d7457e844181963f5dbcc",
+    "storage/hybrid/r02-exec/logs/ai-class-leasemig.log": "c8ffb086b7f525633ddb74377d69ad4260ac60bf4a921b9953d43ef0daf23ff1",
+    "storage/hybrid/r02-exec/logs/ai-class-runintent.log": "e9d3657097ca3d2d29d1a56523253838d4ea0af08b743f6f6d54ef4c4fac4d20",
+    "storage/hybrid/r02-exec/logs/mod-class-io.log": "f219b20aa73bd40b0e60366fa8419e1500d5f456e19a18c61b3a8e6b70cca02f",
+    "storage/hybrid/r02-exec/logs/mod-class-wire.log": "661be75f85b45dd4d5a2b19e21b379d60cfed1e07a8bf9298b5d40dd7cad97d6",
+    "storage/hybrid/r02-exec/logs/mod-class-cmd.log": "4266b5b10647763f06ca44b12781c8760c36b209979c69a8b8db0ca8f9d1cfd8",
+    "storage/hybrid/r02-exec/logs/pint.log": "555de85d218fd5968059265fe19d36607b94bee9754409212c7e6568d8bed7c1",
+    "storage/hybrid/r02-exec/logs/deptrac.log": "bd3ca241b04a23018328b7d5507f4943cb6d6b434ece44b48e22cd825cecdc57",
+    "storage/hybrid/r02-exec/logs/static-arch.log": "e942604e97a78e5faf87fc806d989978b72529a963d8b2dc4d91e167018442e4",
+    "storage/hybrid/r02-exec/logs/workspace.log": "ea49f3d4b4520266b74502b5fb0ade1dce19a0497c2f301bb7624164fee6adc6",
+    "storage/hybrid/r02-exec/logs/contracts.log": "4253c9097083c38a7e90aba5a97b0d0a45945bc236a66024a55382ce0a0d0ce7",
+    "storage/hybrid/r02-exec/logs/ledger.log": "4c7792f9aeaef2f126f4bdd22c83f518609e04490f42a2c70f6493ed6e875868",
+    "storage/hybrid/r02-exec/logs/iso4-ai.log": "68ef03d0dbfb1b73703054df09a1854b1334d7f143785ded583eaea25eed1ecf",
+    "storage/hybrid/r02-exec/logs/iso4-moderation.log": "cc066c24b21f713c7c89eae574228caa3253bd7deeff356d8d8fbf9fb2932172",
+    "storage/hybrid/r02-exec/logs/iso4-gate-ai.log": "4154d72aae6bddd72e769eb1ce083c90d65975ae1111fa730dd288037513f9b4",
+    "storage/hybrid/r02-exec/logs/iso4-gate-moderation.log": "0a2bc84425ca09ccb3b57becca4b8c1ab9085bd6f16c8e7e2b18c5e89e087c56",
+    "storage/hybrid/r02-exec/logs/prod.patch": "94ec7e96a55a30c0625ddef48d98e2f2b5e9213946f10807d8a0b930ea3bdcef"
+  },
+  "coordinator_verification": {
+    "candidate_files": 5,
+    "matches_report": true,
+    "runtime_mirrors": 985,
+    "mismatches": [],
+    "six_affected_input_digests_match": true,
+    "proof": "storage/hybrid/r02-coordinator/owning-correction/freeze-and-mirrors.json",
+    "runner_inputs": "storage/hybrid/r02-coordinator/owning-correction/runner-input-verification.json",
+    "coverage": "AI91/1360, Mod38/455; new cases included, not summed again. ModIO actualmoderation_runtime/namedcallbacks; Modwire PostgreSQL HTTP/kernelcomponent/owner doubles; AI realruntime/CommerceHTTP with100localcopies, no extraCommerceholds.",
+    "no_tests_trial": "storage/hybrid/r02-coordinator/no-tests-filter-note.json: canonical oldJSON/native stream retained; native temp-log reuse overwrote some original stdout.",
+    "temporary_logs_archive": "storage/hybrid/r02-coordinator/owning-correction/temp-logs",
+    "permission_denials": "Native listing and temporary-cleanup commands denied; required checks completed by safe alternatives, no permission widening. Coordinator receipt text also triggered a guard false positive before execution; rephrased without a deletion command.",
+    "static": "Pint5, Deptrac0, static29/0, workspace+manifest/contracts/ledger/isolation+CDA AI+Mod0. Schema unchanged, cleaninstall/fullowner/groupgate NOTRUN bycadence."
+  },
+  "limits": [
+    {
+      "impact": "Retention of prepared_outcome.content_out in mod_prescreen_verdicts is unchanged.",
+      "kind": "pending",
+      "next": "Owner answers Q11 separately.",
+      "text": "F1 is confirmed only as a component-level status content disclosure. No deployed consumer enrollment or erasure-policy violation was proven, and no retention, erasure, purge or crypto policy was chosen. Q11 (accepted retention policy) remains open."
+    },
+    {
+      "impact": "Original criteria for those items are not delivered.",
+      "kind": "blocker",
+      "next": "Unchanged blockers; owner input and external workflows.",
+      "text": "F03 (Commerce service-caller admission), F16 (payout external intent), Q07-Q10 production constraints, real LLM and whole-C acceptance remain OPEN. This bounded correction does not certify them."
+    },
+    {
+      "impact": "The group gate still follows later by the coordinator.",
+      "kind": "note",
+      "next": "Coordinator runs the R02 group gate on the final candidate diff.",
+      "text": "Verification was serial and class-aware. No ALL15, group gate or full closing was run because there was no fixture/dependency/grouping trigger and the schema is unchanged. No clean-install claim is made."
+    },
+    {
+      "impact": "Only test methods inside existing classes changed, so no full-owner trigger; no shared fixture or helper changed. The helper change is a private optional bearer argument of ModerationWireBoundaryTest::wire().",
+      "kind": "note",
+      "next": "None.",
+      "text": "The new F2 regression seeds its 100 skipped rows through the Eloquent models (AiTask via the testing factory, AiRunExecution, AiRunIntent) in the existing RunLeaseRuntimeTest class, because raw SQL on school carriers is refused by TenantSqlGuard. The skipped copies do not exist at Commerce; the test asserts exactly one status and one renew call, both for the real due reservation."
+    },
+    {
+      "class": "environment",
+      "evidence": [
+        "storage/hybrid/r02-exec/logs/iso4-gate-ai.log",
+        "storage/hybrid/r02-exec/logs/iso4-gate-moderation.log"
+      ],
+      "impact": "No tracked file outside the 5 changed paths; evidence logs are ignored.",
+      "kind": "deviation",
+      "outcome": "accepted",
+      "text": "The mirrors under apps/ai/vendor and apps/moderation/vendor were refreshed by the standard tools/bin/test sync. They are gitignored and not committed. Isolation and static tools ran in the edufy/tools:local container (PHP 8.5.8) with output under ignored storage/hybrid/r02-exec; the host default php is 8.4.1, so php8.5 was used for host-side scripts."
+    },
+    {
+      "impact": "the role could not use them",
+      "kind": "note",
+      "next": "widen allowedTools in the launch catalog or change the plan",
+      "text": "tools denied without a prompt: Bash×2"
+    }
+  ],
+  "review_rounds_used": 1,
+  "corrections_used": 1,
+  "remaining": "Final independent Sonnet changed-closure review thenordinaryG02gate; originalcriteriaOPEN."
+}

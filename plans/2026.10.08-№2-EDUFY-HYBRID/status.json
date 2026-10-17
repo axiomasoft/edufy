@@ -328,7 +328,7 @@
       "remaining": "F12: current parent/minor owner reads under membership/FSM locks; historical result remains execution evidence."
     }
   },
-  "next_work": "Grouped R02 Sonnet/high over full G02 candidate from c345fe8c with F03/F16 explicitly blocked; then continue all independent ready queue automatically. No original C acceptance.",
+  "next_work": "Final independent R02 Sonnet/high changedclosure review after1f67f748, sameG02basec345fe8c,1review/1correctionused; thenordinarygroupgate andindependentqueue.",
   "ci_mirror": {
     "repo": "edufier/edufy",
     "pr": 1,
@@ -650,13 +650,8 @@
     ],
     "execution_started": true,
     "execution_worktree": "/tmp/edufy-orch-execution",
-    "current_run": "cnd-20261017T023050Z-461114",
-    "last_result": "orch/results/R02--round1.receipt.json"
+    "current_run": null,
+    "last_result": "orch/results/R02--owning-correction.receipt.json"
   },
-  "current_run": {
-    "item": "R02",
-    "phase": "owning_correction",
-    "run_id": "cnd-20261017T023050Z-461114",
-    "execution_directory": "/tmp/edufy-orch-execution"
-  }
+  "current_run": null
 }

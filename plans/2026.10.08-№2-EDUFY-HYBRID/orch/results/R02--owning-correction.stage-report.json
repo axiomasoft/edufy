@@ -1,0 +1,103 @@
+{
+  "changed_paths": [
+    "modules/moderation/Moderation/src/Application/Boundary/PrescreenDecisions.php",
+    "modules/moderation/Moderation/tests/Feature/Boundary/PrescreenIoBoundaryTest.php",
+    "modules/moderation/Moderation/tests/Feature/Boundary/ModerationWireBoundaryTest.php",
+    "modules/ai/AiCore/src/Application/Run/MaintainRunLeases.php",
+    "modules/ai/AiCore/tests/Feature/Run/RunLeaseRuntimeTest.php"
+  ],
+  "checks_run": [
+    {
+      "cmd": "git diff --check",
+      "exit": 0,
+      "id": "V1"
+    },
+    {
+      "id": "V2",
+      "procedure": "Applicable criteria of the two confirmed corrections were proven with the commands recorded in evidence. Reproduction: prefix-code failures for all three regressions on PostgreSQL (php tools/bin/test ai 'RunLeaseRuntimeTest($|::test_hundred_future)'; php tools/bin/test moderation 'PrescreenIoBoundaryTest($|::test_status_omits)'; php tools/bin/test moderation 'ModerationWireBoundaryTest($|::test_status_returns_only)'; each exit 1). Fixed code: same filters exit 0; whole classes RunLeaseRuntimeTest, RunLeaseMigrationTest, RunIntentTest, PrescreenIoBoundaryTest, ModerationWireBoundaryTest, ModerationCommandRuntimeTest all exit 0; pint, deptrac, static-arch, workspace check and manifest, contracts check, test ledger and tools/bin/isolation for ai and moderation plus isolation-gate OK, all exit 0. F03/F16/Q07-Q11/real-LLM/whole-C criteria remain OPEN and are not claimed.",
+      "verdict": "pass"
+    }
+  ],
+  "evidence": [
+    "storage/hybrid/r02-exec/logs/ai-repro-prefix.log",
+    "storage/hybrid/r02-exec/logs/mod-io-repro-prefix.log",
+    "storage/hybrid/r02-exec/logs/mod-wire-repro-prefix.log",
+    "storage/hybrid/r02-exec/logs/ai-fixed-new.log",
+    "storage/hybrid/r02-exec/logs/mod-io-fixed-new.log",
+    "storage/hybrid/r02-exec/logs/mod-wire-fixed-new.log",
+    "storage/hybrid/r02-exec/logs/ai-class-lease.log",
+    "storage/hybrid/r02-exec/logs/ai-class-leasemig.log",
+    "storage/hybrid/r02-exec/logs/ai-class-runintent.log",
+    "storage/hybrid/r02-exec/logs/mod-class-io.log",
+    "storage/hybrid/r02-exec/logs/mod-class-wire.log",
+    "storage/hybrid/r02-exec/logs/mod-class-cmd.log",
+    "storage/hybrid/r02-exec/logs/pint.log",
+    "storage/hybrid/r02-exec/logs/deptrac.log",
+    "storage/hybrid/r02-exec/logs/static-arch.log",
+    "storage/hybrid/r02-exec/logs/workspace.log",
+    "storage/hybrid/r02-exec/logs/contracts.log",
+    "storage/hybrid/r02-exec/logs/ledger.log",
+    "storage/hybrid/r02-exec/logs/iso4-ai.log",
+    "storage/hybrid/r02-exec/logs/iso4-moderation.log",
+    "storage/hybrid/r02-exec/logs/iso4-gate-ai.log",
+    "storage/hybrid/r02-exec/logs/iso4-gate-moderation.log",
+    "storage/hybrid/r02-exec/logs/prod.patch"
+  ],
+  "open_issues": [
+    {
+      "impact": "Retention of prepared_outcome.content_out in mod_prescreen_verdicts is unchanged.",
+      "kind": "pending",
+      "next": "Owner answers Q11 separately.",
+      "text": "F1 is confirmed only as a component-level status content disclosure. No deployed consumer enrollment or erasure-policy violation was proven, and no retention, erasure, purge or crypto policy was chosen. Q11 (accepted retention policy) remains open."
+    },
+    {
+      "impact": "Original criteria for those items are not delivered.",
+      "kind": "blocker",
+      "next": "Unchanged blockers; owner input and external workflows.",
+      "text": "F03 (Commerce service-caller admission), F16 (payout external intent), Q07-Q10 production constraints, real LLM and whole-C acceptance remain OPEN. This bounded correction does not certify them."
+    },
+    {
+      "impact": "The group gate still follows later by the coordinator.",
+      "kind": "note",
+      "next": "Coordinator runs the R02 group gate on the final candidate diff.",
+      "text": "Verification was serial and class-aware. No ALL15, group gate or full closing was run because there was no fixture/dependency/grouping trigger and the schema is unchanged. No clean-install claim is made."
+    },
+    {
+      "impact": "Only test methods inside existing classes changed, so no full-owner trigger; no shared fixture or helper changed. The helper change is a private optional bearer argument of ModerationWireBoundaryTest::wire().",
+      "kind": "note",
+      "next": "None.",
+      "text": "The new F2 regression seeds its 100 skipped rows through the Eloquent models (AiTask via the testing factory, AiRunExecution, AiRunIntent) in the existing RunLeaseRuntimeTest class, because raw SQL on school carriers is refused by TenantSqlGuard. The skipped copies do not exist at Commerce; the test asserts exactly one status and one renew call, both for the real due reservation."
+    },
+    {
+      "class": "environment",
+      "evidence": [
+        "storage/hybrid/r02-exec/logs/iso4-gate-ai.log",
+        "storage/hybrid/r02-exec/logs/iso4-gate-moderation.log"
+      ],
+      "impact": "No tracked file outside the 5 changed paths; evidence logs are ignored.",
+      "kind": "deviation",
+      "outcome": "accepted",
+      "text": "The mirrors under apps/ai/vendor and apps/moderation/vendor were refreshed by the standard tools/bin/test sync. They are gitignored and not committed. Isolation and static tools ran in the edufy/tools:local container (PHP 8.5.8) with output under ignored storage/hybrid/r02-exec; the host default php is 8.4.1, so php8.5 was used for host-side scripts."
+    },
+    {
+      "impact": "the role could not use them",
+      "kind": "note",
+      "next": "widen allowedTools in the launch catalog or change the plan",
+      "text": "tools denied without a prompt: Bash×2"
+    }
+  ],
+  "review_recommendation": {
+    "focus": [
+      "PrescreenDecisions::status/view content flag: content_out only on the owner request/commit/replay path; revoke and completeHeld paths unchanged",
+      "MaintainRunLeases::claim future-after rotation: timestamp-only, no mutation of command identity/body/token/counters"
+    ],
+    "reason_codes": [
+      "security_touched",
+      "shared_module_changed"
+    ],
+    "recommended": true,
+    "suggested_model_class": "implementation"
+  },
+  "status": "done",
+  "summary": "F1: PrescreenDecisions::status() now returns only baseline non-content verdict fields (view(..., content: false)); the owner request/commit path and durable replay still return the exact rewritten content_out, with stored prepared_outcome, binding/authority checks, frozen schemas and retention untouched. F2: MaintainRunLeases::claim() now rotates updated_at only (saveIntent($row, [])) before returning for a future lease_maintenance.after, so 100 future confirmed/pending rows no longer starve a due RUNNING obligation; renewal identity/body/token/counters are untouched and no Commerce/provider call is made early. Three regressions were added (PrescreenIoBoundaryTest, ModerationWireBoundaryTest, RunLeaseRuntimeTest). All three failed on actual PostgreSQL with only the two production files reverted and passed after the fix. Affected whole classes passed: RunLeaseRuntimeTest 14, RunLeaseMigrationTest 2, RunIntentTest 75, PrescreenIoBoundaryTest 20, ModerationWireBoundaryTest 9, ModerationCommandRuntimeTest 9. Pint on the 5 changed PHP files, Deptrac, static-arch, workspace check and manifest, contracts check, test ledger and isolation (ai, moderation) exited 0. Source freeze: base HEAD b3af17d3eda87095dc2050479fa4571ea4d0f0ef plus dirty product diff sha256 ea6dcdcc397aa9c045adfddd731972204bff45c1e505fed1422cdd639c728609; module sources are byte-identical to the apps vendor mirrors. No ALL15, group gate or full closing was run (no fixture, dependency or grouping trigger; schema unchanged, so no clean-install claim)."
+}

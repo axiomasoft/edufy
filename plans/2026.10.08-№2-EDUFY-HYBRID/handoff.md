@@ -1,3 +1,24 @@
+# SwissKnifeMan orch — R02 correction verified; final review next
+
+Native cnd-20261017T023050Z-461114 Sonnet/high done; product 1f67f748e9bc77e29a570e3871b2b7b6ba4df3fe.
+F1 status metadata omits content_out; owner request/durable replay retains exact
+rewritten result. F2 future-after rows rotate only timestamp;100future rows no
+longer starve1due beforeexpiry. FivePHP paths; PostgreSQL RED→GREEN. Affected
+AI91/1360 andMod38/455, all6canonicalinputdigests matchcurrent,985mirrorsmatch.
+Static/Pint/Deptrac/contracts/workspace/manifest/ledger/isolation+CDA pass;
+no schema/sharedfixture/dependency/groupingchange, nofullowner/groupgate.
+Reports orch/results/R02--owning-correction*.json; frozen diff ea6dcdcc397aa9c045adfddd731972204bff45c1e505fed1422cdd639c728609.
+No-tests ClassTest$ attempts NOTpasses; canonicaloldJSON/nativehistory retained
+despite some tempstdout overwritten bynative. Permissiondenials resolved safely.
+G02basec345fe8c;1of2reviews/1of1correctionused. First actualreview ec7bba GREEN
+2findings, bothtriaged; older cce03e preparation neverreachedreview, phase-readiness
+helper corrected withoutreducingoriginalcriteria. Q11retentionpolicy separate;
+Q01–Q10/originalC3.1calendar followup OPEN. Next finalSonnet changedclosure review,
+ordinaryG02gate, allindependentreadywork automatically. No originalCacceptance,
+freshclone/currentexternalCI orpush yet.
+
+---
+
 # SwissKnifeMan orch — F03 blocked honestly; grouped R02 next
 
 Native cnd-20261017T015631Z-cc8477 stopped ITEM_BLOCKED, V2fail; productdiffempty.

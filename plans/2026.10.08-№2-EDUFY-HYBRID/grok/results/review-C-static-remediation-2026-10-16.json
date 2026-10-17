@@ -1054,6 +1054,15 @@
         "exit": 1,
         "report": "orch/results/G01-gate.json"
       }
+    },
+    "R02": {
+      "status": "round1GREEN_two_bounded_corrections_verified_pending_finalreview",
+      "base": "c345fe8ccc5d1838a9df802d71b5271b99be480e",
+      "reviews": 1,
+      "corrections": 1,
+      "correction_commit": "1f67f748e9bc77e29a570e3871b2b7b6ba4df3fe",
+      "receipt": "orch/results/R02--owning-correction.receipt.json",
+      "original_acceptance": "not_granted"
     }
   }
 }
