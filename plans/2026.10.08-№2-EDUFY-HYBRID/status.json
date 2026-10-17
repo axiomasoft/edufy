@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-10-17T10:40:43.703296+00:00",
+  "updated_at": "2026-10-17T14:47:23.707297+00:00",
   "status": "wave_C_authorized",
   "phase": "C",
   "step": "C4.2",
@@ -695,5 +695,53 @@
     },
     "last_optimization": "orch/results/OPT03.json"
   },
-  "current_run": null
+  "current_run": null,
+  "owner_responses_2026_10_17": {
+    "at": "2026-10-17T14:47:23.707297+00:00",
+    "source": "Owner reply in current Codex session, 2026-10-17",
+    "Q14": {
+      "decision": "approved",
+      "quote": "Q14 - разрешаю",
+      "additional_owning_corrections": 1,
+      "additional_independent_delta_reviews": 1,
+      "route": "codex/gpt-6.1-sol/xhigh",
+      "fallback": false,
+      "preserve_existing_counters": true
+    },
+    "Q13": {
+      "decision": "fresh_install_no_production",
+      "quote": "с нуля, прождакшена еще нет"
+    },
+    "Q05": {
+      "decision": "remove_antivirus_from_scope_and_implementation",
+      "quote": "это вообще не цель плана выпили все про антивирусы",
+      "execution": "Native owning worker required; old evidence remains historical; no fabricated clean verdict"
+    },
+    "Q02": {
+      "decision": "Billium package under development",
+      "path": "/home/vostrikov/projects/packages/billium",
+      "quote": "мы сейчас разрабатываем свой пакет ~/projects/packages/billium",
+      "acceptance": "not delivered by this statement; inspect actual package read-only"
+    },
+    "Q03_Q04": {
+      "decision": "source absent; design required",
+      "quote": "нет источника, надо проектировать",
+      "acceptance": "OPEN; do not invent historical facts"
+    },
+    "Q01_Q10_Q16": {
+      "decision": "explanation requested; no authority protocol approved",
+      "quote": "расскажи подробно"
+    },
+    "Q18": {
+      "decision": "inspect existing documentation; design if absent",
+      "quote": "надо проектировать, или посмотри в документации",
+      "acceptance": "No public disclosure policy selected"
+    },
+    "Q12": {
+      "decision": "use owner supplied CI mirror",
+      "url": "https://github.com/codle/edufy",
+      "quote": "вот зеркало для тестирования CI",
+      "acceptance": "Exact-head CI still requires actual execution"
+    }
+  }
 }

@@ -1,3 +1,21 @@
+# Owner ответы сохранены; Q14 разрешает дополнительный bounded цикл
+
+Проверены HEAD da69ece39b134beff00e5329a150614712d396a4 и native histories:
+main60 / execution58 / optimization3, все finished либо stopped; current_run=null.
+prepare check PASS (84 items/9 groups), next ready=[]/resume_first=[] до ответов.
+Owner разрешил Q14: +1 owning correction R03/F2 и +1 independent delta review,
+прежний codex/gpt-6.1-sol/xhigh/no fallback. Counters2/1 не сброшены;
+exception отдельно в STATE.groups.G03.owner_exceptions. Далее prepared fix scope
+из R03--round2 findings/triage, затем delta review и обычный ALL15 G03 gate.
+Q13 clean install/no production; Q05 owner исключил antivirus scope и поручил
+удаление через native worker. Q02 Billium в разработке, source package проверить.
+Q03/Q04 источника нет, требуется design; Q01/Q10/Q16 объяснить владельцу, protocol
+ещё не принят. Q18 inspect docs/design. Q12 CI mirror codle/edufy; exact CI OPEN.
+Полный текст/цитаты — QUESTIONS.md и STATE.owner_decisions. Исторические reports,
+source excerpts и budgets сохранены; plan/C/D не завершены. Чужие paths целы.
+
+---
+
 # OPT03 сохранён; доступная очередь исчерпана, original acceptance OPEN
 
 Native run `cnd-20261017T120544Z-4cf0b0`, Sol/xhigh, 12:05:44–12:11:26Z,

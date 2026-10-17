@@ -4,6 +4,30 @@
 останавливает независимые готовые пункты. Невыполненные критерии остаются
 открытыми; отсутствие ответа не разрешает менять frozen contracts или scope.
 
+## Решения владельца — 2026-10-17, текущая сессия
+
+- **Q14: разрешено** ровно одно дополнительное bounded native owning correction
+  R03/F2 и один independent delta review на codex/gpt-6.1-sol/xhigh, без fallback.
+  Цитата: «Q14 - разрешаю». Прежние 2 reviews / 1 correction сохраняются.
+- **Q13: чистая установка**, production ещё нет. Историческая empty-v1 catalog
+  negative proof остаётся evidence; существующего production cutover не требуется.
+- **Q05: исключён владельцем из scope**: «это вообще не цель плана выпили все про
+  антивирусы». Удаление активной реализации/требований — через native owning worker;
+  исторические отчёты не переписывать, не подделывать clean verdict.
+- **Q02: Billium в разработке** — `/home/vostrikov/projects/packages/billium`.
+  Проверить существующий API; это ещё не доказательство payout execution/status.
+- **Q03/Q04: источника нет, требуется проектирование**. Original acceptance OPEN;
+  историю, HWM и roster не выдумывать. Выбор source protocol ещё не сделан.
+- **Q01/Q10/Q16: запрошено подробное объяснение**, новый principal/financial/recovery
+  contract пока не утверждён.
+- **Q18: проверить документацию, затем проектировать недостающее**. Конкретные
+  public поля/authority/publish-withdraw protocol ещё не утверждены.
+- **Q12: зеркало для CI — `https://github.com/codle/edufy`**. Проверить доступ и
+  точный candidate после обязательного ordinary group gate; CI GREEN не заявлен.
+
+Нижние записи сохраняют историю вопроса и evidence на момент обнаружения;
+текущие owner dispositions выше имеют приоритет над прежним «требуется решение».
+
 ## Q01 — F08c2: доверенный вход reviewer credential
 
 **Статус:** требуется решение/вход владельца; F08c2 blocked, F08-rest dependent. Government F12 documentary

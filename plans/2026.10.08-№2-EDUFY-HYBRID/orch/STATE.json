@@ -129,8 +129,24 @@
         "finding": "F2: NULL-created_at failed/running/uncertain/unattested video_gen/tts attempt discarded in favour of old successful output",
         "source": "orch/README.md:57-62",
         "question": "Q14",
-        "next": "Owner exception required for an additional bounded native correction and independent delta review. No automatic extra cycle, counter reset, GREEN, push or acceptance."
-      }
+        "next": "One additional bounded correction for F2, then one independent delta review; ordinary G03 ALL15 gate before push.",
+        "status": "resolved_by_explicit_owner_exception"
+      },
+      "owner_exceptions": [
+        {
+          "question": "Q14",
+          "at": "2026-10-17T14:47:23.707297+00:00",
+          "finding": "F2",
+          "additional_owning_corrections": 1,
+          "additional_independent_delta_reviews": 1,
+          "route": "codex/gpt-6.1-sol/xhigh",
+          "used_owning_corrections": 0,
+          "used_delta_reviews": 0,
+          "prior_completed_reviews": 2,
+          "prior_corrections": 1,
+          "source_quote": "Q14 - разрешаю"
+        }
+      ]
     },
     "G04": {
       "base_sha": "d2e48f5df62cc3e02b6deb9b42fe148c67ef10d5",
@@ -766,7 +782,7 @@
       "run_id": "cnd-20261017T074501Z-25bab0",
       "head_sha": "31acf72fad996870c7d7e63d793695f0ddc02fee",
       "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/R03--round2.json",
-      "phase": "review_budget_exhausted_confirmed_Major_F2",
+      "phase": "owner_exception_Q14_approved_correction_pending",
       "execution_directory": "/tmp/edufy-orch-execution",
       "candidate_sha": "31acf72fad996870c7d7e63d793695f0ddc02fee",
       "review_history": [
@@ -880,7 +896,8 @@
       "final_review_run": "cnd-20261017T074501Z-25bab0",
       "blocker_kind": "internal_correctness_and_explicit_review_budget",
       "reason": "F2: NULL-created_at failed/running/uncertain/unattested video_gen/tts attempt discarded in favour of old successful output",
-      "remaining": "F2 unresolved; Q14 owner exception required for another correction/review. No original acceptance or push."
+      "remaining": "F2 unresolved; Q14 owner exception required for another correction/review. No original acceptance or push.",
+      "owner_exception": "groups.G03.owner_exceptions[-1]"
     },
     "C4.2-remaining": {
       "status": "blocked",
@@ -1608,6 +1625,56 @@
       "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/OPT03.json",
       "closed_product_criteria": [],
       "verification": "187 protected hashes,101 artifact hashes; six generated cases, both reviewer inputs byte-identical; final V1/V2 PASS; no product/DB/suite/gate/review run."
+    }
+  ],
+  "owner_decisions": [
+    {
+      "at": "2026-10-17T14:47:23.707297+00:00",
+      "source": "Owner reply in current Codex session, 2026-10-17",
+      "Q14": {
+        "decision": "approved",
+        "quote": "Q14 - разрешаю",
+        "additional_owning_corrections": 1,
+        "additional_independent_delta_reviews": 1,
+        "route": "codex/gpt-6.1-sol/xhigh",
+        "fallback": false,
+        "preserve_existing_counters": true
+      },
+      "Q13": {
+        "decision": "fresh_install_no_production",
+        "quote": "с нуля, прождакшена еще нет"
+      },
+      "Q05": {
+        "decision": "remove_antivirus_from_scope_and_implementation",
+        "quote": "это вообще не цель плана выпили все про антивирусы",
+        "execution": "Native owning worker required; old evidence remains historical; no fabricated clean verdict"
+      },
+      "Q02": {
+        "decision": "Billium package under development",
+        "path": "/home/vostrikov/projects/packages/billium",
+        "quote": "мы сейчас разрабатываем свой пакет ~/projects/packages/billium",
+        "acceptance": "not delivered by this statement; inspect actual package read-only"
+      },
+      "Q03_Q04": {
+        "decision": "source absent; design required",
+        "quote": "нет источника, надо проектировать",
+        "acceptance": "OPEN; do not invent historical facts"
+      },
+      "Q01_Q10_Q16": {
+        "decision": "explanation requested; no authority protocol approved",
+        "quote": "расскажи подробно"
+      },
+      "Q18": {
+        "decision": "inspect existing documentation; design if absent",
+        "quote": "надо проектировать, или посмотри в документации",
+        "acceptance": "No public disclosure policy selected"
+      },
+      "Q12": {
+        "decision": "use owner supplied CI mirror",
+        "url": "https://github.com/codle/edufy",
+        "quote": "вот зеркало для тестирования CI",
+        "acceptance": "Exact-head CI still requires actual execution"
+      }
     }
   ]
 }
