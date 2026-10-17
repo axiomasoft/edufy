@@ -1,0 +1,14 @@
+{
+  "id": "C5.1-reconcile/original-acceptance-assessment",
+  "status": "done_assessment_only",
+  "run_id": "cnd-20261017T152817Z-e30e7b",
+  "route": "codex/gpt-6.1-sol/xhigh",
+  "candidate_sha": "074a7d9837963a85d887a71b943a1f99dcc19c15",
+  "native_report": ".swissknifeman/state/orch/conductor/cnd-20261017T152817Z-e30e7b/adhoc-43899ca3b835/reports/executor.1.json",
+  "evidence": "storage/hybrid/c51-original-acceptance-assessment/evidence-index.json",
+  "assessment": "storage/hybrid/c51-original-acceptance-assessment/assessment.json",
+  "source_hashes_verified": 126,
+  "coverage": "4 original criteria,7 check obligations,10 bounded followup scopes; no tracked changes/DB/suites/gates",
+  "original_acceptance": "OPEN; original source text unchanged; pending internal consumer validity and existing school-grant work must continue separately.",
+  "predecessor_files_recovered_from_canonical_checkout": 11
+}

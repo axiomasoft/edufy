@@ -118,7 +118,7 @@
       "current_implementation_completion_run": "cnd-20261017T073132Z-669557",
       "available_scope_review": "GREEN_owner_exception_F2_delta_only",
       "review_status": "completed_owner_exception_Q14",
-      "gate_status": "RED",
+      "gate_status": "RUNNING_after_B6_repair",
       "push_status": "blocked_by_ordinary_group_gate",
       "review_round_reports": [
         "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/R03--round1.json",
@@ -154,8 +154,8 @@
           "owning_corrections_total": 2
         }
       ],
-      "gate_native_run": "cnd-20261017T151051Z-c98f37",
-      "gate_candidate_sha": "5de82cfc2f5270d457bad4f32d259dea717c54d5",
+      "gate_native_run": "cnd-20261017T153234Z-b3a28f",
+      "gate_candidate_sha": "95e8fa01dd48cb03777164f71a592e59e709588f",
       "gate_report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/G03-all15.json",
       "gate_exit": 1
     },
@@ -1545,25 +1545,236 @@
       "report": null
     },
     "C5.1-reconcile": {
-      "status": "in_progress",
-      "run_id": "cnd-20261017T152817Z-e30e7b",
+      "status": "pending",
+      "run_id": null,
       "head_sha": null,
-      "report": null,
-      "phase": "read_only_original_acceptance_assessment",
+      "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/C5.1-reconcile--assessment.json",
+      "phase": "ready_internal_children_parent_acceptance_OPEN",
       "execution_directory": "/tmp/edufy-orch-optimization",
       "children": [
         {
           "id": "C5.1-reconcile/original-acceptance-assessment",
-          "status": "in_progress",
+          "status": "done",
           "run_id": "cnd-20261017T152817Z-e30e7b",
           "route": "codex/gpt-6.1-sol/xhigh",
           "base_sha": "074a7d98",
           "execution_directory": "/tmp/edufy-orch-optimization",
           "config": "/tmp/edufy-orch-optimization/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/C5.1-reconcile--original-acceptance-assessment-runtime.toml",
           "input_id": "adhoc@43899ca3b835",
-          "original_acceptance": "OPEN; documentation/source assessment only, no DB/runtime overlap"
+          "original_acceptance": "OPEN; documentation/source assessment only, no DB/runtime overlap",
+          "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/C5.1-reconcile--assessment.json"
+        },
+        {
+          "id": "C5.1-reconcile/consumer-verdict-validity",
+          "kind": "internal_missing_work",
+          "original_criteria": [
+            "C5.1.1",
+            "C5.1.3",
+            "stale/incomplete verdict",
+            "revision/policy mismatch"
+          ],
+          "current_evidence": [
+            "modules/community/Messenger/src/Infrastructure/Clients/Moderation/HttpPrescreenGate.php:42",
+            "modules/community/Messenger/tests/Unit/Clients/Moderation/HttpModerationAdaptersTest.php:50"
+          ],
+          "bounded_scope": "Only the existing Messenger HTTP prescreen consumer and its named contract-double tests: validate successful returned current/complete/active verdict and expected object revision/policy before mapping allowed to exposure. Retain response identity/custody needed by the eventual existing package path; do not implement Chatom/SocKit or invent a response format.",
+          "resumption": "No missing provider product is needed for this component fix. Coordinator may schedule it independently after resource-safe setup; actual Community package acceptance remains a separate prerequisite.",
+          "acceptance": "Success with current allowed, held/rejected, stale/incomplete/revoked successful envelopes, wrong revision/policy, errors/timeouts; preserve current positive and no-effect negatives. Canonical affected existing class php tools/bin/test community HttpModerationAdaptersTest. This command is a future candidate, NOT RUN here.",
+          "parent": "C5.1-reconcile",
+          "status": "pending",
+          "assessment": "storage/hybrid/c51-original-acceptance-assessment/assessment.json",
+          "original_acceptance": "OPEN"
+        },
+        {
+          "id": "C5.1-reconcile/owner-authority-and-school-grants",
+          "kind": "internal_existing_path_plus_external_authority",
+          "original_criteria": [
+            "C5.1.2",
+            "C5.1.4",
+            "tenant/actor"
+          ],
+          "current_evidence": [
+            "modules/moderation/Moderation/src/ModerationServiceProvider.php:161",
+            "modules/moderation/Moderation/src/Presentation/Internal/ModerationHandlers.php:257",
+            "modules/identity/Identity/src/IdentityServiceProvider.php:115",
+            "modules/identity/Identity/src/Presentation/Internal/SchoolPermissionHandlers.php:16"
+          ],
+          "bounded_scope": "Connect Moderation school-permission reader to the already implemented Identity school permission boundary; preserve trusted actor/tenant/local grant checks and recheck on replay. Account for assertModerator currently short-circuiting through the unavailable platform reader before school review. Keep platform policy unavailable unless its existing owning authority is actually implemented/adopted; no new delegation or grants.",
+          "resumption": "Existing school grant endpoint is source-implemented, so not all work awaits owner design. Prove real Identity/School actor and grant facts with existing canonical owner fixtures. New platform reviewer/deferred principal mechanisms require explicit approved owner authority, not the auth proposal.",
+          "acceptance": "Actual authorized school reviewer succeeds; missing/revoked actor, other school, non-reviewer, changed current grant, timeout and replay do not mutate a verdict. Separate fixtures from real-owner observations.",
+          "parent": "C5.1-reconcile",
+          "status": "pending",
+          "assessment": "storage/hybrid/c51-original-acceptance-assessment/assessment.json",
+          "original_acceptance": "OPEN"
+        },
+        {
+          "id": "C5.1-reconcile/sanction-owner-effects",
+          "kind": "internal_missing_work",
+          "original_criteria": [
+            "C5.1.2",
+            "C5.1.3",
+            "local effect+outbox rollback"
+          ],
+          "current_evidence": [
+            "modules/moderation/Moderation/src/Infrastructure/Unavailable/SchoolPlatformBanStaffMembership.php:13",
+            "modules/moderation/Moderation/src/Infrastructure/Unavailable/SchoolSchoolStaffDirectory.php:13",
+            "modules/moderation/Moderation/src/Domain/Fsm/Guards/SanctionsGuard.php:24",
+            "modules/moderation/Moderation/src/Application/Processes/SanctionsProcessHandler.php:142",
+            "modules/school/Contingent/src/Presentation/Internal/StaffMembershipWireHandlers.php:24",
+            "modules/school/Contingent/src/ContingentServiceProvider.php:117"
+          ],
+          "bounded_scope": "Existing staff-target reader and four sanctioned School membership effects only. School producer handlers and service/scope authorization exist; Moderation still binds unavailable consumers. Do not simply swap in HTTP inside the existing sanction SQL transaction. Use the adopted durable local-effect/intent and outside-lock owner-call mechanism, current revalidation and existing wire idempotency; preserve named FSM/audit/outbox and denial.",
+          "resumption": "Coordinator selects the owning integration scope after school grant/actor facts can be proved and F18 resource work finishes. Existing APIs are inspected source, not proof of end-to-end effect or distributed atomicity.",
+          "acceptance": "Actual Moderation/School LOGIN effects for issue/expire/revoke/appeal as applicable; actor/tenant rejection, duplicate/reorder/timeout, no remote IO under SQL locks, rollback/custody and recovery without false completion.",
+          "parent": "C5.1-reconcile",
+          "status": "awaiting_exact_prerequisite_or_prior_child",
+          "assessment": "storage/hybrid/c51-original-acceptance-assessment/assessment.json",
+          "original_acceptance": "OPEN"
+        },
+        {
+          "id": "C5.1-reconcile/files-report-authorization",
+          "kind": "internal_deny_only_path_plus_owner_authorization_prerequisite",
+          "original_criteria": [
+            "C5.1.2"
+          ],
+          "current_evidence": [
+            "modules/moderation/Moderation/src/ModerationServiceProvider.php:109",
+            "modules/moderation/Moderation/src/Infrastructure/Files/ReportAttachmentVisibility.php:12",
+            "modules/moderation/Moderation/tests/Feature/Boundary/PrescreenIoBoundaryTest.php:218"
+          ],
+          "bounded_scope": "Existing Moderation report attachment/Files-reference path only: reconcile actual object authorization and K2 binding under existing Files owner rules. No antivirus product, no blanket access, no new file endpoint.",
+          "resumption": "An approved existing report-attachment/current actor object-permission mapping and actual K2 runtime fixture must be identified. Deny-only ReportAttachmentVisibility and a held Files reference do not supply it. If no adopted mapping exists, coordinator records the exact owner decision before implementation.",
+          "acceptance": "Authorized exact report/file/version/scope/hash path and foreign actor/tenant/version/revoke/no-K2 negatives, audit/local effect atomicity. Files-ref hold alone does not pass this acceptance.",
+          "parent": "C5.1-reconcile",
+          "status": "awaiting_exact_prerequisite_or_prior_child",
+          "assessment": "storage/hybrid/c51-original-acceptance-assessment/assessment.json",
+          "original_acceptance": "OPEN"
+        },
+        {
+          "id": "C5.1-reconcile/marketplace-accepted-basis-and-withdrawal",
+          "kind": "internal_missing_work",
+          "original_criteria": [
+            "C5.1.1",
+            "C5.1.2",
+            "C5.1.3"
+          ],
+          "current_evidence": [
+            "modules/commerce/Marketplace/src/MarketplaceServiceProvider.php:165",
+            "modules/commerce/Marketplace/src/Domain/Market/Services/MarketPrescreenRunner.php:56",
+            "modules/commerce/Marketplace/src/Domain/Market/Services/ListingPublicationGuard.php:41",
+            "storage/hybrid/c51-original-acceptance-assessment/revoke-search.json"
+          ],
+          "bounded_scope": "Existing listing publication only: exact owner-local immutable accepted request/revision/hash/policy basis, current exposure binding and concrete existing E1 revoke consumer with durable tombstone/read authority. Preserve adopted author/reviewer/financial policies and frozen Moderation wire. Generic listing approved status or ai_task_id is insufficient authority.",
+          "resumption": "Local integration can proceed without creating a provider product; any success using human review needs an adopted real reviewer path. Actual course listings remain constrained by their existing Learning product prerequisites. Do not call an unavailable School prescreen port a delivered moderation boundary.",
+          "acceptance": "Existing publish r1 -> revoke r1; current r2 survives late r1, duplicate/reorder, consumer outage/DLQ/recovery, actor/tenant negatives and effect/audit/outbox rollback under real owners.",
+          "parent": "C5.1-reconcile",
+          "status": "awaiting_exact_prerequisite_or_prior_child",
+          "assessment": "storage/hybrid/c51-original-acceptance-assessment/assessment.json",
+          "original_acceptance": "OPEN"
+        },
+        {
+          "id": "C5.1-reconcile/community-existing-package-withdrawal",
+          "kind": "internal_adapter_work_with_external_product_prerequisite",
+          "original_criteria": [
+            "C5.1.2",
+            "C5.1.3",
+            "C5.1.4"
+          ],
+          "current_evidence": [
+            "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php:15",
+            "modules/community/Social/src/Infrastructure/Drivers/SocialDriverManager.php:20",
+            "architecture/manifests/private-packages.json:43"
+          ],
+          "bounded_scope": "Existing C5.2 Chatom package adapter/policies only, then immutable publication binding and revision-aware autonomous withdrawal via accepted package API outside SQL locks. Actual Social/SocKit is a separate unavailable product prerequisite; no fake driver or package creation under C5.1.",
+          "resumption": "Accepted pinned Chatom API/provider composition and its approved relationship to the deferred SocKit/community realtime role are required before actual package acceptance. SocKit needs the existing product or an explicit owner scope decision. A lock pin alone is not a working adapter.",
+          "acceptance": "Actual package publication/prescreen/report/crisis under AI outage, current-revision revoke, duplicate/reorder/outage/recovery; no production fake or fabricated moderator actor.",
+          "parent": "C5.1-reconcile",
+          "status": "awaiting_exact_prerequisite_or_prior_child",
+          "assessment": "storage/hybrid/c51-original-acceptance-assessment/assessment.json",
+          "original_acceptance": "OPEN"
+        },
+        {
+          "id": "C5.1-reconcile/showcase-revoke-dependency",
+          "kind": "dependent_parent_work_not_new_product",
+          "original_criteria": [
+            "C5.1.3"
+          ],
+          "current_evidence": [
+            "apps/public/bootstrap/catalog/capabilities.json:1",
+            "storage/hybrid/c51-original-acceptance-assessment/revoke-search.json"
+          ],
+          "bounded_scope": "Reference original C6.1 explicit owner publish/withdraw/revision/tombstone/current serving work only. This assessment launches no C6.1 child and authorizes no proposal.",
+          "resumption": "Coordinator obtains the required owner-approved existing public-facts/projection contract before opening serving. Showcase design text is not approval.",
+          "acceptance": "Exact originating revision withdraw removes public exposure, rebuild/replay cannot erase its tombstone and late old revokes preserve newer facts. Closed serving is honest unavailable, not fulfilled acceptance.",
+          "parent": "C5.1-reconcile",
+          "status": "awaiting_exact_prerequisite_or_prior_child",
+          "assessment": "storage/hybrid/c51-original-acceptance-assessment/assessment.json",
+          "original_acceptance": "OPEN"
+        },
+        {
+          "id": "C5.1-reconcile/content-published-replacement-acceptance",
+          "kind": "remaining_original_scenario_not_reimplementation",
+          "original_criteria": [
+            "C5.1.3"
+          ],
+          "current_evidence": [
+            "modules/content/ContentStudio/tests/Feature/ModuleRevisionWithdrawalTest.php:248",
+            "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F07--content-module-revision-withdrawal.json"
+          ],
+          "bounded_scope": "Only the still-unproved original same-module published r1 -> actual replacement published r2 -> late revoke r1 lifecycle. Reuse already verified KB and module withdrawal/custody; do not rerun them unchanged or invent module edit-after-publication behavior.",
+          "resumption": "Use an adopted existing module replacement lifecycle if one exists. Current receipt states published material is immutable and proves accepted r1 custody -> actual r2 publication instead; if the original scenario needs a new product decision, preserve OPEN and ask the owner through coordinator rather than changing the criterion.",
+          "acceptance": "Actual two published revisions in the supported original lifecycle, then late old revoke preserves current r2, with exact accepted basis proof. Narrower accepted-but-never-published r1 is not PASS.",
+          "parent": "C5.1-reconcile",
+          "status": "awaiting_exact_prerequisite_or_prior_child",
+          "assessment": "storage/hybrid/c51-original-acceptance-assessment/assessment.json",
+          "original_acceptance": "OPEN"
+        },
+        {
+          "id": "C5.1-reconcile/unknown-provider-recovery",
+          "kind": "external_protocol_prerequisite_Q07",
+          "original_criteria": [
+            "C5.1.1",
+            "timeout"
+          ],
+          "current_evidence": [
+            "modules/moderation/Moderation/src/Application/Boundary/PrescreenDecisions.php:81",
+            "modules/moderation/Moderation/src/Application/Boundary/PrescreenDecisions.php:120",
+            "modules/moderation/Moderation/src/Application/Boundary/NamedReports.php:105",
+            "modules/moderation/Moderation/tests/Feature/Boundary/PrescreenIoBoundaryTest.php:284"
+          ],
+          "bounded_scope": "No implementation until the actual owning AgentRunner/provider supplies an adopted status/reconciliation/idempotency protocol for the retained stable attempt. Then recover that exact attempt without reissuing an unknown successful mutation.",
+          "resumption": "Q07 owner/provider specifies the real remote reconciliation operation, authority and exact attempt identity. Existing absence remains unavailable; optional LLM/voice/sandbox is not created to make GREEN.",
+          "acceptance": "Unknown-after-remote-success reconciles once using real owning status, retains custody until resolved, and never blindly redispatches; prepared known results continue local-only retries.",
+          "parent": "C5.1-reconcile",
+          "status": "awaiting_exact_prerequisite_or_prior_child",
+          "assessment": "storage/hybrid/c51-original-acceptance-assessment/assessment.json",
+          "original_acceptance": "OPEN"
+        },
+        {
+          "id": "C5.1-reconcile/trusted-prescreen-crisis-origin",
+          "kind": "external_binding_and_authority_prerequisite_Q08",
+          "original_criteria": [
+            "C5.1.2",
+            "C5.1.4",
+            "crisis no AI"
+          ],
+          "current_evidence": [
+            "contracts/moderation/http/v1/prescreen.request.request.schema.json:24",
+            "contracts/moderation/http/v1/prescreen.request.request.schema.json:119",
+            "modules/moderation/Moderation/src/Application/Boundary/PrescreenDecisions.php:382",
+            "modules/moderation/Moderation/src/Application/Crisis/CrisisFork.php:78",
+            "docs/05_AI/c42-native-root-crisis-predicates.md:89"
+          ],
+          "bounded_scope": "After adopted binding and owner-to-AI authority, connect the existing prescreen origin to the already implemented independent native AI crisis/parent inbox/receipt contour. No free-text/object-id/actor inference, wire field or principal is invented now.",
+          "resumption": "Owner explicitly adopts authoritative student context and its binding to exact owner/object/revision/school, plus deferred owner-to-AI principal/authority. Existing auth proposals are not approval. Optional provider products stay absent until supplied, not silently substituted.",
+          "acceptance": "Original allow/hold/reject prescreen origin preserves main verdict, factual source type/ref, exactly one AI crisis and current parent inbox+matching once-only receipt; no-risk yields zero foreign crisis; failure preserves alert and mandatory manual path. C4.2 original V2 FAIL remains until that proof exists.",
+          "parent": "C5.1-reconcile",
+          "status": "awaiting_exact_prerequisite_or_prior_child",
+          "assessment": "storage/hybrid/c51-original-acceptance-assessment/assessment.json",
+          "original_acceptance": "OPEN"
         }
-      ]
+      ],
+      "next_part": "consumer-verdict-validity"
     },
     "C1.1-reconcile": {
       "status": "pending",
@@ -1642,7 +1853,16 @@
     "A02"
   ],
   "execution_worktree": "/tmp/edufy-orch-execution",
-  "current_run": null,
+  "current_run": {
+    "item": "G03-ALL15-after-B6",
+    "role": "ordinary_group_gate",
+    "run_id": "cnd-20261017T153234Z-b3a28f",
+    "execution_directory": "/tmp/edufy-orch-execution",
+    "config": "/tmp/edufy-orch-execution/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/G03-all15-after-b6-runtime.toml",
+    "route": "codex/gpt-6.1-sol/xhigh",
+    "candidate_sha": "95e8fa01dd48cb03777164f71a592e59e709588f",
+    "input_id": "adhoc@3dad0231ba35"
+  },
   "coordinator_role": {
     "owner_instruction_date": "2026-10-17",
     "mode": "observe_control_native_orch_only",
@@ -1741,6 +1961,16 @@
       "purpose": "Owner explicitly requested detailed Q01/Q10/Q16 explanation and native-only work; one bounded documentation support piece, no implementation/authority decision.",
       "head_sha": "dd555bcd",
       "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/AUTH-explanation.json"
+    },
+    {
+      "id": "G03-ALL15-after-B6",
+      "status": "in_progress",
+      "run_id": "cnd-20261017T153234Z-b3a28f",
+      "route": "codex/gpt-6.1-sol/xhigh",
+      "execution_directory": "/tmp/edufy-orch-execution",
+      "candidate_sha": "95e8fa01dd48cb03777164f71a592e59e709588f",
+      "formal_review": false,
+      "purpose": "Required ordinary G03 gate after same failed check proven47/0 by F18 fixture repair."
     }
   ],
   "owner_decisions": [
