@@ -378,11 +378,11 @@
     },
     "F05": {
       "status": "in_progress",
-      "run_id": "cnd-20261017T002044Z-ea2f0c",
+      "run_id": "cnd-20261017T004521Z-03ecfc",
       "head_sha": "0c44b472bb190aed1225841c084445583141545f",
       "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F05.json",
       "execution_directory": "/tmp/edufy-orch-execution",
-      "phase": "moderation_and_school_commands_pending",
+      "phase": "moderation_command_durability",
       "children": [
         {
           "id": "F05/files-command-durability",
@@ -392,6 +392,12 @@
           "native_status": "done",
           "head_sha": "0c44b472bb190aed1225841c084445583141545f",
           "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F05--files-command-durability.json"
+        },
+        {
+          "id": "F05/moderation-command-durability",
+          "status": "in_progress",
+          "run_id": "cnd-20261017T004521Z-03ecfc",
+          "focus": "Six actual Moderation commands: durable owner outcomes atomic with local effects, reauthorization/current bindings, external IO before SQL, integrate F12 prescreen preparation; School4 remain."
         }
       ],
       "remaining_bound_in_memory_owners": [
@@ -894,5 +900,10 @@
     "A02"
   ],
   "execution_worktree": "/tmp/edufy-orch-execution",
-  "current_run": null
+  "current_run": {
+    "item": "F05",
+    "child": "moderation-command-durability",
+    "run_id": "cnd-20261017T004521Z-03ecfc",
+    "execution_directory": "/tmp/edufy-orch-execution"
+  }
 }
