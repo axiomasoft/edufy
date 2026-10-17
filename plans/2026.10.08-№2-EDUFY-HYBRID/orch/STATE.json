@@ -31,14 +31,14 @@
       "corrections": 0,
       "review_scope": "available implemented G02 code; F03/Q10 and F16/Q02 original criteria explicitly blocked",
       "original_acceptance": "not_granted",
-      "review_candidate_sha": "7a1cc8309a615b5f49e44e490ba841748bb09e26",
+      "review_candidate_sha": "5938a5cfa3e54a5e71579f443b6bbc04b9c8e5d9",
       "active_review": {
         "round": 1,
-        "run_id": "cnd-20261017T020346Z-cce03e",
-        "status": "rebuilding_preparation_input",
-        "candidate_sha": "7a1cc8309a615b5f49e44e490ba841748bb09e26",
-        "preparation_recovery": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/R02--preparation-recovery.receipt.json",
-        "completed_reviewers": 0
+        "run_id": "cnd-20261017T021330Z-ec7bba",
+        "status": "running_preparation_corrected_input",
+        "candidate_sha": "5938a5cfa3e54a5e71579f443b6bbc04b9c8e5d9",
+        "completed_reviewers": 0,
+        "prior_preparation_run": "cnd-20261017T020346Z-cce03e"
       },
       "preparation_runs": [
         {
@@ -476,12 +476,12 @@
     },
     "R02": {
       "status": "in_progress",
-      "run_id": "cnd-20261017T020346Z-cce03e",
-      "head_sha": "7a1cc8309a615b5f49e44e490ba841748bb09e26",
+      "run_id": "cnd-20261017T021330Z-ec7bba",
+      "head_sha": "5938a5cfa3e54a5e71579f443b6bbc04b9c8e5d9",
       "report": null,
       "base_sha": "c345fe8ccc5d1838a9df802d71b5271b99be480e",
       "execution_directory": "/tmp/edufy-orch-execution",
-      "phase": "available_scope_review_round1"
+      "phase": "available_scope_review_round1_corrected_preparation_input"
     },
     "F07": {
       "status": "pending",
@@ -946,7 +946,7 @@
   "current_run": {
     "item": "R02",
     "round": 1,
-    "run_id": "cnd-20261017T020346Z-cce03e",
+    "run_id": "cnd-20261017T021330Z-ec7bba",
     "execution_directory": "/tmp/edufy-orch-execution"
   }
 }
