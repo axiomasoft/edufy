@@ -109,7 +109,7 @@
         }
       ],
       "review_scope": "Available implemented G03 code only; F07/F15/F18 original parents and fullC acceptance remainOPEN. See actual bounded receipts and F18/R03 leads.",
-      "current_review_run": "cnd-20261017T074501Z-25bab0",
+      "current_review_run": "cnd-20261017T145950Z-222cf8",
       "last_review_verdict": "ATTENTION",
       "last_review_report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/R03--round2.json",
       "correction_status": "owner_exception_F2_completed_verified",
@@ -117,7 +117,7 @@
       "correction_sha": "175d7f0398af425258ed201de4d85b64977aba47",
       "current_implementation_completion_run": "cnd-20261017T073132Z-669557",
       "available_scope_review": "RED_confirmed_F2",
-      "review_status": "owner_exception_delta_review_pending",
+      "review_status": "owner_exception_delta_running",
       "gate_status": "NOT_RUN",
       "push_status": "blocked_by_R03",
       "review_round_reports": [
@@ -146,7 +146,9 @@
           "prior_corrections": 1,
           "source_quote": "Q14 - разрешаю",
           "correction_run_id": "cnd-20261017T144757Z-b550dc",
-          "correction_status": "done"
+          "correction_status": "done",
+          "delta_review_run_id": "cnd-20261017T145950Z-222cf8",
+          "delta_review_status": "running_preparation"
         }
       ]
     },
@@ -297,15 +299,17 @@
         },
         {
           "id": "F09/history-source-design",
-          "status": "in_progress",
+          "status": "done",
           "kind": "design_only_owner_requested",
           "run_id": "cnd-20261017T144932Z-a22963",
           "route": "codex/gpt-6.1-sol/xhigh",
           "base_sha": "675af8a4",
           "execution_directory": "/tmp/edufy-orch-optimization",
           "input_id": "adhoc@29ae2ad92c01",
-          "original_acceptance": "OPEN; proposed design only, no product implementation or source acceptance",
-          "config": "/tmp/edufy-orch-optimization/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F09--history-source-design-runtime.toml"
+          "original_acceptance": "OPEN; proposed design only; owner must approve D1-D6 before frozen contract implementation",
+          "config": "/tmp/edufy-orch-optimization/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F09--history-source-design-runtime.toml",
+          "head_sha": "00c6e2916af1fe52903de34dcda36331790e0967",
+          "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F09--history-source-design.json"
         }
       ],
       "execution_directory": "/tmp/edufy-orch-execution",
@@ -792,11 +796,11 @@
       "blocker_kind": "original_acceptance_prerequisites_and_G03_internal_review"
     },
     "R03": {
-      "status": "blocked",
-      "run_id": "cnd-20261017T144757Z-b550dc",
+      "status": "in_progress",
+      "run_id": "cnd-20261017T145950Z-222cf8",
       "head_sha": "175d7f0398af425258ed201de4d85b64977aba47",
       "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/R03--round2.json",
-      "phase": "owner_exception_F2_delta_review_pending",
+      "phase": "owner_exception_independent_delta_review",
       "execution_directory": "/tmp/edufy-orch-execution",
       "candidate_sha": "31acf72fad996870c7d7e63d793695f0ddc02fee",
       "review_history": [
@@ -1578,7 +1582,16 @@
     "A02"
   ],
   "execution_worktree": "/tmp/edufy-orch-execution",
-  "current_run": null,
+  "current_run": {
+    "item": "R03",
+    "role": "independent_delta_review",
+    "run_id": "cnd-20261017T145950Z-222cf8",
+    "execution_directory": "/tmp/edufy-orch-execution",
+    "config": "/tmp/edufy-orch-execution/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/R03-runtime.toml",
+    "route": "codex/gpt-6.1-sol/xhigh",
+    "base_sha": "d417c827",
+    "input_id": "adhoc@2298935df300"
+  },
   "coordinator_role": {
     "owner_instruction_date": "2026-10-17",
     "mode": "observe_control_native_orch_only",

@@ -34,8 +34,9 @@
   payout API нет; чужой checkout прочитан read-only. Q02 integration acceptance OPEN.
 - Q14 owning correction выполнена: product175d7f03, native cnd-20261017T144757Z-b550dc,
   publisher85/811, withdrawal/custody18/2823; independent delta review ещё требуется.
-- F09/history-source-design: native cnd-20261017T144932Z-a22963 в отдельном worktree,
-  design-only; новый wire/provenance/roster contract ещё не принят.
+- F09/history-source-design завершён, doc00c6e291: `docs/03_Dev/Government_Source_Coverage_Design.md`.
+  Native cnd-20261017T144932Z-a22963, design-only. Предложения D1–D6 требуют решения
+  владельца до реализации нового wire/provenance/roster contract; runtime acceptance OPEN.
 
 Нижние записи сохраняют историю вопроса и evidence на момент обнаружения;
 текущие owner dispositions выше имеют приоритет над прежним «требуется решение».

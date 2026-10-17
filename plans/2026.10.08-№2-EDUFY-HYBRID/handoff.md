@@ -1,3 +1,16 @@
+# Government source design сохранён; R03 independent delta review ещё running
+
+Native F09/history-source-design cnd-20261017T144932Z-a22963 done/V1/V2PASS designonly;
+doc commit00c6e291, docs/03_Dev/Government_Source_Coverage_Design.md (325lines).
+47 inputhashes unchanged across completed-run FFbridge,6 commandlogs иdochash verified.
+ProposalsD1-D6/scenariosA01-A12 конкретны; implementation/frozencontract approval
+и originalF09/C2.2 acceptance OPEN. Receipt orch/results/F09--history-source-design.json.
+R03 delta cnd-20261017T145950Z-222cf8 running in execution tree, originalconfigprefix;
+не менять его HEAD/input/source. Next independent docs scope Q18/C6.1#1, same reusable
+optimization tree. Coordinator only; owner requests minimal context/shortreceipts.
+
+---
+
 # Q14 owning correction сохранена; далее единственный разрешённый delta review
 
 Product175d7f03, native cnd-20261017T144757Z-b550dc, inputadhoc@4140dc1e592b,
