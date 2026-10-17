@@ -1,0 +1,48 @@
+{
+  "id": "C4.3-1/owner-client-contract-readiness",
+  "status": "partial_Commerce_component_verified_AI_Files_original_OPEN",
+  "native_status": "blocked",
+  "run_id": "cnd-20261017T113450Z-c6de08",
+  "route": "codex/gpt-6.1-sol/xhigh",
+  "base_sha": "1e6f73306df16bfbe5a20a3d9e09052e42bcbe92",
+  "head_sha": "8cb4d8328327e2225926c745690f9374b3813f1c",
+  "changed_paths": [
+    "architecture/ledger/test-migration.json",
+    "modules/content/ContentStudio/src/ContentStudioServiceProvider.php",
+    "modules/content/ContentStudio/src/Infrastructure/Clients/Commerce/HttpEntitlementPort.php",
+    "modules/content/ContentStudio/tests/Feature/HttpCommerceEntitlementPortTest.php"
+  ],
+  "summary": "Implemented existing Content Commerce read port via frozen wire; default unavailable without pair configuration, exact school/transaction/body/refusal controls. Component7/67, actual financial authority not accepted.",
+  "verification": {
+    "verified": true,
+    "source_inputs": 487,
+    "additional_reads": 13,
+    "candidate_paths": [
+      "architecture/ledger/test-migration.json",
+      "modules/content/ContentStudio/src/ContentStudioServiceProvider.php",
+      "modules/content/ContentStudio/src/Infrastructure/Clients/Commerce/HttpEntitlementPort.php",
+      "modules/content/ContentStudio/tests/Feature/HttpCommerceEntitlementPortTest.php"
+    ],
+    "artifact_hashes": 17,
+    "commands_logs": 15,
+    "whole_vendor_packages": 7,
+    "canonical": {
+      "run": "lcfc9eb74ff",
+      "tests": 7,
+      "assertions": 67,
+      "input_files": 513,
+      "sha256": "888176cc2353d78fac8be74487b671c9babaed40f9b8ecea32c359600fe46c9c"
+    },
+    "bridge": "Only ledger registration after final test; canonical owner513 inputs match currentexactly. Other ledger content unchanged.",
+    "limits": "Component consumer only; real credit_grant handler absent, no actual settlement/financial authority accepted. Prior135/947 historical and not proof of new provider/client path. R03F2 unchanged.",
+    "remaining": "AI compatible scalar client methods remain available bounded work; output/provenance array-vs-object and Files version/target/opaqueactor mapping require adopted protocol."
+  },
+  "evidence": "storage/hybrid/c43-owner-client-contract-readiness",
+  "coordinator_evidence": "storage/hybrid/c43-coordinator/C4.3-owner-client-verification.json",
+  "native_manual_V2": "fail retained",
+  "remaining": [
+    "Compatible AI scalar status/boolean methods are possible independent structural work; implement next without inventing missing output/provenance protocol or owner authority.",
+    "Frozen AI output/provenance representation mismatches and Files artifact-version/target/purpose/opaque actor mapping remain OPEN; Q19.",
+    "R03F2/Q14 RED, caps2/1; real credit_grant owner wire handler absent and original settlement/publication acceptance OPEN."
+  ]
+}

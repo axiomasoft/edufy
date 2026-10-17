@@ -379,6 +379,37 @@ storage/hybrid/c61-explicit-public-facts/adhoc-1e00dc1183d0/assessment.md.
 3deferred/nativeexit3, NOT RUN. Прямой probe проверил unavailable adapters/class
 absence, а не publication/SQL denial. Новый public protocol/fields не придуманы.
 
+## Q19 — C4.3: совместимость AI wire и Content artifact/Files mapping
+
+**Статус:** Commerce consumer component реализован (7/67), но original owner-client
+acceptance OPEN. Отдельная доступная работа — scalar AI status/boolean client methods;
+их отсутствие не объявлено внешним blocker и будет обработано native child.
+
+У frozen AI agent-task-reader.output data.result — JSON array|null, тогда как Content
+читает associative visual_stream/audio_stream/scenes/storage_ref (JSON object).
+Task summaries/prompt hashes ожидаются Content как task-ID-keyed dictionaries, но
+wire задаёт arrays без принятого item-to-task mapping. AgentRunRequest.input также
+array против существующего associative input. Нельзя придумать zip-by-order/keys
+или менять frozen v1 без принятого совместимого представления и mapping. Нужен
+принятый compatible output/provenance/run-input contract; actual owner handler должен
+сохранить capture/current entitlement/consent, а не выводить их из status string.
+
+Для Files реальный protocol/handlers существуют; Q01 Government не является общим
+Content blocker. Но Content local VidAsset.storage_ref и Storage disk не дают Files
+file_version_id/target/purpose/receipt lifecycle mapping. Content RequirePipelineActor
+содержит actorId, а Files attachments/download требуют canonical opaque actor credential
+и текущие permissions. Какой уже принятый Content artifact-to-Files mapping и authority
+path применять к этой части исходной Files integration? Не подменять storage_ref
+attachment/version/receipt ID и actorId credential. Нового artifact/principal protocol
+в этом child нет. Применимость фактического Files delivery остаётся OPEN до ясного
+owning mapping; существующий Content-local storage не назван Files delivery.
+
+Evidence: cnd-20261017T113450Z-c6de08,
+orch/results/C4.3-1--owner-client-contract-readiness.json и
+storage/hybrid/c43-owner-client-contract-readiness/assessment.md с точными schemas,
+handlers, consumer methods и строками. R03F2/Q14 untouched, production publication
+capabilities closed. Wire DoubleServer — component proof, не real grant/settlement.
+
 ## Правила обновления
 
 - Добавлять подтверждённые вопросы с исходным ID, evidence и точным условием

@@ -1,3 +1,30 @@
+# Commerce client сохранён; AI scalar work далее; OPT02 активен
+
+Native cnd-20261017T113450Z-c6de08 blocked/V2FAIL, product 8cb4d832. Implemented existing Content Commerce
+consumer: frozen operations/body/school/query/refusal semantics, config fallback
+unavailable, no grant conversion. Fresh lcfc9eb74ff 7/67; Libraryno-tests3. 487 inputs,
+13 additional reads,17 artifacts,15 logs,7 whole vendor packages иcanonical513 digest
+verified. Only ledger registration after tests; no other ledger changes. Prior135/947
+historical, не доказательство нового provider/client. Fullowner/schema/groupgate/review
+не запускались, no trigger. Actual credit_grant wire handler отсутствует; financial/
+publication acceptance не выдана. R03F2/Q14 RED/caps2/1 unchanged.
+
+Q19 записан: AI array/object/keyed-map mismatch и Files version/target/purpose/opaque
+actor mapping. При этом scalar AI status/bool ответы совместимы и остаются доступной
+bounded structural работой: следующий native child, без нового output/provenance или
+producer authority protocol. Не останавливаться, пока эта доступная часть не проверена.
+
+OPT02 active cnd-20261017T114623Z-fd9e18 в /tmp/edufy-orch-optimization, session22787,
+input adhoc@3edb8c08c4ae, route Sol/xhigh. Владелец явно велел внедрять оптимизации
+сразу по мере выявления. Worker сокращает повторные control docs/receipt overhead,
+может менять только orch README/CHECKS/EXECUTION/OPTIMIZATION/prepare.py; никаких
+product/DB/STATE/QUEUE/routes/caps/cadence changes. Интегрировать после проверки на
+границе завершённого product run; не менять live input/source. Root только coordinator.
+Первый OPT02 input rejected digest до run/model, regenerated native input adhoc;
+actualrun указан выше. Историю сохранять честно, counters review не затронуты.
+
+---
+
 # C6.1#1 blocked; проверить оставшийся Content client implementation scope
 
 Native cnd-20261017T112649Z-38efd6 blocked/V2FAIL, product changes нет.
