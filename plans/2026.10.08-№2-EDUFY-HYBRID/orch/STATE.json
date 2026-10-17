@@ -1062,10 +1062,13 @@
       "phase": "existing_missing_course_capability_denial_verified"
     },
     "C3.2-4": {
-      "status": "pending",
-      "run_id": null,
+      "status": "in_progress",
+      "run_id": "cnd-20261017T110636Z-8cd2e6",
       "head_sha": null,
-      "report": null
+      "report": null,
+      "base_sha": "f2c220e9eae9c6cf8ecaf9bf9875c3b176f051b2",
+      "route": "codex/gpt-6.1-sol/xhigh",
+      "focus": "Record existing skeleton status and reconcile owning docs; no original iteration acceptance or product expansion."
     },
     "R04": {
       "status": "pending",
@@ -1480,7 +1483,7 @@
     "A02"
   ],
   "execution_worktree": "/tmp/edufy-orch-execution",
-  "current_run": null,
+  "current_run": "cnd-20261017T110636Z-8cd2e6",
   "coordinator_role": {
     "owner_instruction_date": "2026-10-17",
     "mode": "observe_control_native_orch_only",

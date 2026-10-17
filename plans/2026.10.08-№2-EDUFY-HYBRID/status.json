@@ -632,7 +632,7 @@
       "F05",
       "F02"
     ],
-    "last_unit": "C3.2#3 native PASS with unchanged code, fresh Marketplace3/7. Next #4 skeleton status declaration; R04 and required full original-closing checks remain NOT RUN, no new iteration acceptance.",
+    "last_unit": "C3.2#4 active: skeleton status and owning documentation. Prior three points verified; R04/closing full remain required. C4.2 partial with 11 pending paths; R03 F2/Q14 RED.",
     "additional_followup": "grok/review-C-static-additional-2026-10-16.md",
     "group_review": {
       "R01": "GREEN available implemented scope only",
@@ -679,7 +679,7 @@
     ],
     "execution_started": true,
     "execution_worktree": "/tmp/edufy-orch-execution",
-    "current_run": null,
+    "current_run": "cnd-20261017T110636Z-8cd2e6",
     "last_result": "orch/results/C3.2-3.json",
     "last_push": {
       "remote": "mirror",
@@ -694,5 +694,5 @@
       "actual_fresh_clone_acceptance": false
     }
   },
-  "current_run": null
+  "current_run": "cnd-20261017T110636Z-8cd2e6"
 }
