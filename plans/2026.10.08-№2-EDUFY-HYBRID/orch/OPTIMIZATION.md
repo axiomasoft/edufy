@@ -17,5 +17,5 @@ conductor state для cnd-20261017T052746Z-3ec5a6 и трёх предыдущ�
 
 Эффект пока не измерен. Ни экономия в процентах, ни сроки не гарантированы.
 Групповые review, исходные критерии, DB serialization/source freeze и обязательный
-ordinary group gate остаются по README/CHECKS. Нового дорогого meta-audit run нет: 
+ordinary group gate остаются по README/CHECKS. Нового дорогого meta-audit run нет:
 анализ выполнен по уже сохранённой telemetry.
