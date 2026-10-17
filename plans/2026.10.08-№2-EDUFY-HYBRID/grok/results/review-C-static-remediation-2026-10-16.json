@@ -24,8 +24,11 @@
       }
     },
     "F03": {
-      "status": "open",
-      "evidence_or_remaining": "Reserve admission and financial reads still require holder-specific authority; deferred principal is not replaced by service authentication."
+      "status": "blocked",
+      "evidence_or_remaining": "Approved financial holder authority producer/policy absent; actual AI reserve/School financial reads carry no actor credential, Identity authentication facts alone lack holder permission. No product change; foreign account/school/missing principal/revocation/legitimate positive criteria OPEN. Baseline15/87 Billing +3/36 Identity with edufy_baseline/in-process kernel not distributed financial admission acceptance.",
+      "run_id": "cnd-20261017T015631Z-cc8477",
+      "report": "orch/results/F03.json",
+      "question": "Q10"
     },
     "F04": {
       "status": "implemented_verified",

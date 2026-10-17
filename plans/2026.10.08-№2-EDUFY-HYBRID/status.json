@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-10-17T01:56:11.249387+00:00",
+  "updated_at": "2026-10-17T02:03:17.667997+00:00",
   "status": "wave_C_authorized",
   "phase": "C",
   "step": "C4.2",
@@ -328,7 +328,7 @@
       "remaining": "F12: current parent/minor owner reads under membership/FSM locks; historical result remains execution evidence."
     }
   },
-  "next_work": "Native F03 bounded admission audit/implementation using only existing accepted authority input; then R02 Sonnet/high over G02 base c345fe8c. Continue all independent ready queue automatically; questions in orch/QUESTIONS.md.",
+  "next_work": "Grouped R02 Sonnet/high over full G02 candidate from c345fe8c with F03/F16 explicitly blocked; then continue all independent ready queue automatically. No original C acceptance.",
   "ci_mirror": {
     "repo": "edufier/edufy",
     "pr": 1,
@@ -624,7 +624,7 @@
       "F05",
       "F02"
     ],
-    "last_unit": "F02/lease-execution-reconciliation",
+    "last_unit": "F03 blocked admission audit",
     "additional_followup": "grok/review-C-static-additional-2026-10-16.md",
     "group_review": {
       "R01": "GREEN available implemented scope only",
@@ -650,12 +650,8 @@
     ],
     "execution_started": true,
     "execution_worktree": "/tmp/edufy-orch-execution",
-    "current_run": "cnd-20261017T015631Z-cc8477",
-    "last_result": "orch/results/F02--lease-execution-reconciliation.json"
+    "current_run": null,
+    "last_result": "orch/results/F03.json"
   },
-  "current_run": {
-    "item": "F03",
-    "run_id": "cnd-20261017T015631Z-cc8477",
-    "execution_directory": "/tmp/edufy-orch-execution"
-  }
+  "current_run": null
 }

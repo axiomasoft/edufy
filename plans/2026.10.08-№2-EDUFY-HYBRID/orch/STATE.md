@@ -14,7 +14,7 @@ Generated from STATE.json; coordinator records evidence there.
 | G02 | [x] F12-other P1. IO под локальными FSM transactions осталось в нескольких владельцах [Academy/Moderation remaining] | done | F12 remaining non-Government owners |
 | G02 | [x] F05 P1. Общая wire-идемпотентность недолговечна и не атомарна с mutation | done | F05 remaining |
 | G02 | [x] F02 P1. Reservation не обеспечивает сохранность зарезервированной суммы на всём жизненном цикле | done | F02 remaining |
-| G02 | [ ] F03 P1. Денежный admission принимает service caller за достаточное основание доступа к счёту | pending | F03 remaining |
+| G02 | [ ] F03 P1. Денежный admission принимает service caller за достаточное основание доступа к счёту | blocked | F03 remaining |
 | G02 | [ ] F16 P2. C4.1 payout external intent не реализован | blocked | F16 remaining |
 | G02 | [ ] R02 Групповое review: Commerce / durable commands / IO preparation | pending | F12-other, F05, F02, F03, F16 |
 | G03 | [ ] F07 P1. Moderation revoke заканчивается событием без product consumer | pending | F07 |

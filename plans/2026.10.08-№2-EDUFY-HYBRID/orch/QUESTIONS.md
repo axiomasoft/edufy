@@ -194,6 +194,24 @@ operator-needed outcome? Новый historical directory/authority protocol не
 unknown provider не повторяется и не освобождается. Evidence: native cnd-20261017T012256Z-743e0e / `orch/results/F02--lease-execution-reconciliation.json`, fullAI439/2480.
 Реальный LLM и F03 holder authority не сертифицированы provider/grant fixtures.
 
+## Q10 — F03: утверждённая financial holder authority
+
+**Статус:** реальный owner/protocol blocker, F03 OPEN/V2 fail. AI reserve и School
+financial reads передают CallContext без actor credential; Identity validate
+возвращает identity/revisions/expiry, не финансовое permission на holder/account.
+Нужны утверждённые producer + policy: Commerce audience, canonical actor/caller →
+конкретный holder/account/school, limits/revocation и допустимый positive path,
+доставляемые реальными callers. Какой уже принятый вход должен это обеспечить?
+Новый grant/delegation protocol/table, actor payload и service bearer вместо прав
+не выбраны; все paid workflows не отключены ради ложного delivered результата.
+Bounded autonomous settlement ранее принятого обязательства сохранён.
+Evidence: native cnd-20261017T015631Z-cc8477, `orch/results/F03.json` + raw stage;
+`ReservationHandlers.php:24`, `SchoolCreditReadHandlers.php:53`, actual HTTP clients
+AI/School и Identity `ValidateActorCredential.php:43`. Baseline Billing15/87,
+Identity3/36 использует edufy_baseline/in-process kernel; это не runtime financial
+acceptance. Marketplace no-tests и5deferred не PASS. Product diff пуст;
+4994inputs/1554mirrors unchanged. Возобновление — после указанного approved входа.
+
 ## Правила обновления
 
 - Добавлять подтверждённые вопросы с исходным ID, evidence и точным условием
