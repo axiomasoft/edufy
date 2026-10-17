@@ -339,7 +339,6 @@ deptrac:
     ContentStudio\Application\Knowledge\Publication\KbEntryPublicationActions:
       - ContentStudio\Infrastructure\Composition\OwnerAdmission
       - ContentStudio\Infrastructure\Knowledge\KbCacheInvalidator
-      - ContentStudio\Infrastructure\Moderation\KbPrescreenAdapter
     ContentStudio\Application\Knowledge\Publication\KbEntryStateChanges:
       - ContentStudio\Infrastructure\Composition\OwnerAdmission
     ContentStudio\Application\Knowledge\Publication\PublicationGuards:

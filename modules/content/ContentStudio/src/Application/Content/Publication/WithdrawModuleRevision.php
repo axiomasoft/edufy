@@ -37,15 +37,6 @@ final readonly class WithdrawModuleRevision
         return $responses->merge($accepted)->sortBy('sequence')->values();
     }
 
-    public static function allowsEdge(array $snapshot, array $payload): bool
-    {
-        return is_string($payload['withdrawal_id'] ?? null) && is_string($payload['event_id'] ?? null)
-            && CntModuleRevisionWithdrawal::query()->whereKey($payload['withdrawal_id'])->where('event_id', $payload['event_id'])
-                ->where('effect', 'withdrawn')->whereIn('material_basis_id', CntModulePrescreenRequest::query()->select('material_basis_id')
-                ->whereIn('id', CntModulePrescreenObservation::query()->select('request_id')
-                    ->whereIn('id', CntModulePublication::query()->select('accepted_id')->where('module_id', $snapshot['id'] ?? null))))->exists();
-    }
-
     public function handle(EventEnvelopeData $event, CntModulePrescreenObservation $accepted): void
     {
         $request = CntModulePrescreenRequest::query()->findOrFail($accepted->request_id);

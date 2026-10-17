@@ -15,10 +15,10 @@ use ContentStudio\Domain\Content\Models\CntModulePrescreenObservation;
 use ContentStudio\Domain\Content\Models\CntModulePrescreenRequest;
 use ContentStudio\Domain\Content\Models\CntModulePublicationPreparation;
 use ContentStudio\Domain\Content\Models\CntModuleRevisionWithdrawal;
-use ContentStudio\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Runtime\CapabilityUnavailable;
+use Edufy\Runtime\ServiceCatalog;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use LogicException;
@@ -38,7 +38,7 @@ final readonly class ModulePublicationBinding
     /** @return array<string, mixed> */
     public function prepare(string $moduleId): array
     {
-        OwnerAdmission::require('content.application.content.pipeline.firecontentmoduleedge.execute');
+        ServiceCatalog::requireCapability('content.application.content.pipeline.firecontentmoduleedge.execute', 'content');
         if (DB::transactionLevel() !== 0) {
             throw new LogicException('Module publication owner IO requires no caller transaction.');
         }
@@ -165,7 +165,7 @@ final readonly class ModulePublicationBinding
     /** Called with the FSM's module lock. No foreign IO. @param array<string, mixed> $prepared */
     public function accept(string $moduleId, array $prepared): CntModulePrescreenRequest
     {
-        OwnerAdmission::require('content.application.content.publication.publicationguards.canPublish');
+        ServiceCatalog::requireCapability('content.application.content.publication.publicationguards.canPublish', 'content');
         if (DB::transactionLevel() === 0) {
             throw new LogicException('Module acceptance requires the local publication transaction.');
         }

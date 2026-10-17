@@ -6,12 +6,12 @@ namespace ContentStudio\Application\Knowledge\Publication;
 
 use ContentStudio\Application\Content\Publication\WithdrawModuleRevision;
 use ContentStudio\Application\Knowledge\KbReadAuthority;
+use ContentStudio\Application\Ports\Knowledge\KbWithdrawalCache;
 use ContentStudio\Domain\Content\Models\CntModulePrescreenRequest;
 use ContentStudio\Domain\Knowledge\Enums\KbEntryStatus;
 use ContentStudio\Domain\Knowledge\Models\KbEntry;
 use ContentStudio\Domain\Knowledge\Models\KbPublicationBasis;
 use ContentStudio\Domain\Knowledge\Models\KbRevisionWithdrawal;
-use ContentStudio\Infrastructure\Knowledge\KbCacheInvalidator;
 use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Audit\AuditRecord;
 use Edufy\Kernel\Events\EventEnvelopeData;
@@ -26,7 +26,14 @@ final readonly class WithdrawKbRevision
 {
     public const CONSUMER = 'content.kb_revision_withdrawal';
 
-    public function __construct(private KbPublicationBinding $binding, private TenantContext $tenant, private AuditPort $audit, private StateMachinePort $machines) {}
+    public function __construct(
+        private KbPublicationBinding $binding,
+        private TenantContext $tenant,
+        private AuditPort $audit,
+        private StateMachinePort $machines,
+        private WithdrawModuleRevision $modules,
+        private KbWithdrawalCache $cache,
+    ) {}
 
     public function handle(EventEnvelopeData $event): void
     {
@@ -48,7 +55,7 @@ final readonly class WithdrawKbRevision
             return;
         }
         $basis = $this->binding->accepted('content', $payload['verdict_id'], $payload['object_revision'], $event->schoolId);
-        $modules = app(WithdrawModuleRevision::class)->accepted($event);
+        $modules = $this->modules->accepted($event);
         // Response replays and a new QA of identical bytes retain one exact object/material binding.
         $identities = CntModulePrescreenRequest::query()->whereIn('id', $modules->pluck('request_id'))
             ->get()->map(static fn ($request) => [$request->module_id, $request->material_basis_id, $request->school_id, $request->request['content_hash']])->unique();
@@ -56,7 +63,7 @@ final readonly class WithdrawKbRevision
             throw new LogicException('Ambiguous Content withdrawal custody.');
         }
         if ($modules->isNotEmpty()) {
-            app(WithdrawModuleRevision::class)->handle($event, $modules->last());
+            $this->modules->handle($event, $modules->last());
 
             return;
         }
@@ -86,6 +93,6 @@ final readonly class WithdrawKbRevision
             schoolId: $event->schoolId, objectType: 'kb_entry', objectId: $entry->id,
             payload: ['event_id' => $event->eventId, 'basis_id' => $basis->id, 'verdict_id' => $basis->verdict_id,
                 'object_revision' => $basis->object_revision, 'effect' => $effect]));
-        app(KbCacheInvalidator::class)->afterWithdrawal($entry->topic_id);
+        $this->cache->afterWithdrawal($entry->topic_id);
     }
 }

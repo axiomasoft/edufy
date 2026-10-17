@@ -6,8 +6,8 @@ namespace ContentStudio\Application\Content\Publication;
 
 use ContentStudio\Application\Ports\School\ClassDirectory;
 use ContentStudio\Domain\Content\Models\CntModule;
-use ContentStudio\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Runtime\ServiceCatalog;
 use Illuminate\Support\Facades\DB;
 use LogicException;
 
@@ -19,7 +19,7 @@ final readonly class ModulePublicationScope
     /** @return array{scope_type: ?string, scope_id: ?string, school_id: ?string} */
     public function prepare(string $moduleId): array
     {
-        OwnerAdmission::require('content.application.content.publication.publicationguards.hasApprovedQaReview');
+        ServiceCatalog::requireCapability('content.application.content.publication.publicationguards.hasApprovedQaReview', 'content');
         $entry = CntModule::query()->with('course.kbEntry')->findOrFail($moduleId)->course?->kbEntry
             ?? throw new LogicException('Module scope is incomplete.');
         $school = match ($entry->scope_type) {
@@ -37,7 +37,7 @@ final readonly class ModulePublicationScope
     /** SQL-only revalidation after all foreign preparation. @param array<string, mixed> $scope */
     public function assertCurrent(string $moduleId, array $scope): void
     {
-        OwnerAdmission::require('content.application.content.publication.publicationguards.hasApprovedQaReview');
+        ServiceCatalog::requireCapability('content.application.content.publication.publicationguards.hasApprovedQaReview', 'content');
         $entry = DB::selectOne('SELECT e.scope_type, e.scope_id FROM cnt_modules m JOIN cnt_courses c ON c.id = m.course_id JOIN kb_entries e ON e.id = c.kb_entry_id WHERE m.id = ?', [$moduleId]);
         if ($entry === null || $entry->scope_type !== $scope['scope_type'] || $entry->scope_id !== $scope['scope_id']
             || $this->tenant->key()->storedId() !== $scope['school_id']) {

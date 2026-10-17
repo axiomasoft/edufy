@@ -14,6 +14,7 @@ use ContentStudio\Application\Content\Publication\ModuleMaterialQa;
 use ContentStudio\Application\Content\Publication\ModulePublicationBinding;
 use ContentStudio\Application\Content\Publication\ModulePublicationContext;
 use ContentStudio\Application\Content\Publication\ModulePublicationScope;
+use ContentStudio\Application\Content\Publication\ModuleReadAuthority;
 use ContentStudio\Application\Content\Publication\PrepareModulePublication;
 use ContentStudio\Application\Content\Publication\PublicationReport;
 use ContentStudio\Application\Content\Publication\PublishModule;
@@ -106,15 +107,23 @@ final class ModulePrescreenPublicationTest extends ServiceTestCase
             DB::listen(function ($query) use (&$queries): void {
                 $queries[] = $query->sql;
             });
-            foreach ([fn () => $this->publish($module), fn () => app(PrepareModulePublication::class)->execute($module->id),
-                fn () => app(ModulePublicationBinding::class)->prepare($module->id),
-                fn () => app(ModulePublicationScope::class)->prepare($module->id),
-                fn () => app(BuildProductionManifest::class)->forModule($module->id)] as $attempt) {
+            foreach ([
+                ['content.application.content.pipeline.firecontentmoduleedge.execute', fn () => $this->publish($module)],
+                ['content.application.content.pipeline.firecontentmoduleedge.execute', fn () => app(PrepareModulePublication::class)->execute($module->id)],
+                ['content.application.content.pipeline.firecontentmoduleedge.execute', fn () => app(ModulePublicationBinding::class)->prepare($module->id)],
+                ['content.application.content.publication.publicationguards.canPublish', fn () => app(ModulePublicationBinding::class)->accept($module->id, [])],
+                ['content.application.content.publication.publicationguards.hasApprovedQaReview', fn () => app(ModulePublicationScope::class)->prepare($module->id)],
+                ['content.application.content.publication.publicationguards.hasApprovedQaReview', fn () => app(ModulePublicationScope::class)->assertCurrent($module->id, [])],
+                ['content.infrastructure.content.publishedmoduleeloquentreader.isPublished', fn () => app(ModuleReadAuthority::class)->allows($module->id)],
+                ['content.application.content.manifest.collectmoduleproductionsnapshot.collect', fn () => app(BuildProductionManifest::class)->forModule($module->id)],
+            ] as [$operation, $attempt]) {
                 try {
                     $attempt();
                     self::fail('Production must remain closed.');
-                } catch (CapabilityUnavailable) {
-                    self::assertTrue(true);
+                } catch (CapabilityUnavailable $error) {
+                    self::assertSame($operation, $error->operation);
+                    self::assertSame('content', $error->owner);
+                    self::assertSame(ServiceCatalog::read('capabilities.json')['capabilities'][$operation]['reason'], $error->reason);
                 }
             }
             self::assertSame([], $queries);

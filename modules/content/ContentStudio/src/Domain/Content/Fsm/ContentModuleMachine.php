@@ -8,8 +8,11 @@ use Closure;
 use ContentStudio\Application\Content\Pipeline\ContentModuleGuards;
 use ContentStudio\Application\Content\Pipeline\ContentModulePipelineActions;
 use ContentStudio\Application\Content\Publication\ModulePublicationActions;
-use ContentStudio\Application\Content\Publication\WithdrawModuleRevision;
 use ContentStudio\Domain\Content\Enums\ContentModuleStatus;
+use ContentStudio\Domain\Content\Models\CntModulePrescreenObservation;
+use ContentStudio\Domain\Content\Models\CntModulePrescreenRequest;
+use ContentStudio\Domain\Content\Models\CntModulePublication;
+use ContentStudio\Domain\Content\Models\CntModuleRevisionWithdrawal;
 use Edufy\Kernel\StateMachine\NamedTransition;
 use Edufy\Kernel\Support\ModelSnapshot;
 
@@ -45,7 +48,7 @@ final readonly class ContentModuleMachine
                 name: 'module.withdraw',
                 from: [ContentModuleStatus::Published->value],
                 to: ContentModuleStatus::Archived->value,
-                guard: static fn (array $snapshot, array $payload): bool => WithdrawModuleRevision::allowsEdge($snapshot, $payload),
+                guard: static fn (array $snapshot, array $payload): bool => self::allowsWithdrawal($snapshot, $payload),
                 policy: static fn (?string $actorId): bool => $actorId === null,
                 action: static fn (): null => null,
             ),
@@ -154,5 +157,14 @@ final readonly class ContentModuleMachine
                 action: $after('module.archive', ContentModuleStatus::Archived->value),
             ),
         ];
+    }
+
+    private static function allowsWithdrawal(array $snapshot, array $payload): bool
+    {
+        return is_string($payload['withdrawal_id'] ?? null) && is_string($payload['event_id'] ?? null)
+            && CntModuleRevisionWithdrawal::query()->whereKey($payload['withdrawal_id'])->where('event_id', $payload['event_id'])
+                ->where('effect', 'withdrawn')->whereIn('material_basis_id', CntModulePrescreenRequest::query()->select('material_basis_id')
+                ->whereIn('id', CntModulePrescreenObservation::query()->select('request_id')
+                    ->whereIn('id', CntModulePublication::query()->select('accepted_id')->where('module_id', $snapshot['id'] ?? null))))->exists();
     }
 }

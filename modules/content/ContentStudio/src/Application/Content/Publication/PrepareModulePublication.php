@@ -9,7 +9,7 @@ use ContentStudio\Domain\Content\Enums\ContentModuleStatus;
 use ContentStudio\Domain\Content\Models\CntModule;
 use ContentStudio\Domain\Content\Models\CntModuleMaterialBasis;
 use ContentStudio\Domain\Content\Models\CntModulePublicationPreparation;
-use ContentStudio\Infrastructure\Composition\OwnerAdmission;
+use Edufy\Runtime\ServiceCatalog;
 use Illuminate\Support\Facades\DB;
 use LogicException;
 
@@ -20,7 +20,7 @@ final readonly class PrepareModulePublication
 
     public function execute(string $moduleId): CntModulePublicationPreparation
     {
-        OwnerAdmission::require('content.application.content.pipeline.firecontentmoduleedge.execute');
+        ServiceCatalog::requireCapability('content.application.content.pipeline.firecontentmoduleedge.execute', 'content');
         if (DB::transactionLevel() !== 0) {
             throw new LogicException('Module provenance preparation requires no caller transaction.');
         }

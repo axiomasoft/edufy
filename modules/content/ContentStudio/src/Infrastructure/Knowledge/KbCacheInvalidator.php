@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace ContentStudio\Infrastructure\Knowledge;
 
+use ContentStudio\Application\Ports\Knowledge\KbWithdrawalCache;
 use ContentStudio\Infrastructure\Composition\OwnerAdmission;
 use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Throwable;
 
-final readonly class KbCacheInvalidator
+final readonly class KbCacheInvalidator implements KbWithdrawalCache
 {
     public function __construct(
         private Repository $cache,

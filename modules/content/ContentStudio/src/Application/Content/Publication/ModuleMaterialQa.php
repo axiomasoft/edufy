@@ -9,28 +9,28 @@ use ContentStudio\Domain\Content\Enums\QaReviewVerdict;
 use ContentStudio\Domain\Content\Models\CntModule;
 use ContentStudio\Domain\Content\Models\CntModuleMaterialBasis;
 use ContentStudio\Domain\Content\Models\CntQaReview;
-use ContentStudio\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Runtime\ServiceCatalog;
 use Illuminate\Support\Facades\DB;
 use LogicException;
 
 /** Local prerequisite only. The closed admission does not confer reviewer or publisher rights. */
 final readonly class ModuleMaterialQa
 {
-    public function __construct(private TenantContext $tenant) {}
+    public function __construct(private TenantContext $tenant, private ModulePublicationScope $scopes) {}
 
     public function record(string $moduleId, string $reviewerId, QaReviewVerdict $verdict, bool $consistencyOk, ?string $notes = null): CntQaReview
     {
         // Reuse the existing closed QA admission; never turn a named reviewer into an object right.
-        OwnerAdmission::require('content.application.content.publication.publicationguards.hasApprovedQaReview');
-        $scope = app(ModulePublicationScope::class)->prepare($moduleId);
+        ServiceCatalog::requireCapability('content.application.content.publication.publicationguards.hasApprovedQaReview', 'content');
+        $scope = $this->scopes->prepare($moduleId);
 
         return DB::transaction(function () use ($moduleId, $reviewerId, $verdict, $consistencyOk, $notes, $scope): CntQaReview {
             $module = CntModule::query()->lockForUpdate()->findOrFail($moduleId);
             if ($module->status !== ContentModuleStatus::QaPending) {
                 throw new LogicException('Module QA requires qa_pending.');
             }
-            app(ModulePublicationScope::class)->assertCurrent($moduleId, $scope);
+            $this->scopes->assertCurrent($moduleId, $scope);
             $basis = CntModuleMaterialBasis::query()->firstOrCreate([
                 'module_id' => $moduleId, 'material_revision' => $module->material_revision,
                 'school_id' => $this->tenant->key()->storedId(),
@@ -48,10 +48,10 @@ final readonly class ModuleMaterialQa
 
     public function currentApproved(string $moduleId, ?array $scope = null): ?CntQaReview
     {
-        OwnerAdmission::require('content.application.content.publication.publicationguards.hasApprovedQaReview');
+        ServiceCatalog::requireCapability('content.application.content.publication.publicationguards.hasApprovedQaReview', 'content');
 
         if ($scope === null && DB::transactionLevel() === 0) {
-            $scope = app(ModulePublicationScope::class)->prepare($moduleId);
+            $scope = $this->scopes->prepare($moduleId);
         }
 
         return DB::transaction(function () use ($moduleId, $scope): ?CntQaReview {
@@ -59,7 +59,7 @@ final readonly class ModuleMaterialQa
             if ($scope === null) {
                 $this->assertScope($moduleId);
             } else {
-                app(ModulePublicationScope::class)->assertCurrent($moduleId, $scope);
+                $this->scopes->assertCurrent($moduleId, $scope);
             }
             // Latest bound decision wins, including rejection; legacy rows can never become approvals.
             $review = CntQaReview::query()->where('module_id', $moduleId)

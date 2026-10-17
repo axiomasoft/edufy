@@ -65,6 +65,7 @@ use ContentStudio\Application\Ports\Ai\TopicResolutionPort;
 use ContentStudio\Application\Ports\Commerce\CreditReservations;
 use ContentStudio\Application\Ports\Commerce\EntitlementPort;
 use ContentStudio\Application\Ports\Identity\AnonymizedActors;
+use ContentStudio\Application\Ports\Knowledge\KbWithdrawalCache;
 use ContentStudio\Application\Ports\Moderation\HeldPrescreenQueue;
 use ContentStudio\Application\Ports\Moderation\PublicationPrescreen;
 use ContentStudio\Application\Ports\Platform\DataLifecycleRegistry;
@@ -142,6 +143,7 @@ final class ContentStudioServiceProvider extends ServiceProvider
         $this->registerUnavailableAdapters();
         $this->app->singleton(KbCacheKey::class);
         $this->app->singleton(KbCacheInvalidator::class);
+        $this->app->bind(KbWithdrawalCache::class, fn (Application $app): KbWithdrawalCache => $app->make(KbCacheInvalidator::class));
         $this->app->singleton(KbCandidateQuery::class);
         $this->app->singleton(KbResolver::class);
         $this->app->scoped(

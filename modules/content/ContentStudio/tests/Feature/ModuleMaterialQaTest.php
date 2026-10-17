@@ -67,6 +67,12 @@ final class ModuleMaterialQaTest extends ServiceTestCase
                     self::fail('Production must remain closed.');
                 } catch (CapabilityUnavailable $error) {
                     self::assertSame('content', $error->owner);
+                    $expected = ServiceCatalog::read('capabilities.json')['capabilities'][$error->operation];
+                    self::assertSame($expected['reason'], $error->reason);
+                    self::assertContains($error->operation, [
+                        'content.application.content.publication.publicationguards.hasApprovedQaReview',
+                        'content.application.content.publication.publicationguards.canPublish',
+                    ]);
                 }
             }
             self::assertSame([], $queries);
