@@ -1,0 +1,52 @@
+{
+  "changed_paths": [],
+  "checks_run": [
+    {
+      "cmd": "git diff --check",
+      "exit": 0,
+      "id": "V1"
+    },
+    {
+      "id": "V2",
+      "procedure": "Prove all applicable original-point acceptance criteria with actual commands, exits and evidence; coordinator verifies these before recording done.",
+      "verdict": "fail"
+    }
+  ],
+  "evidence": [
+    "storage/hybrid/f08c2-interactive-admission/index.json",
+    "storage/hybrid/f08c2-interactive-admission/preflight.json",
+    "storage/hybrid/f08c2-interactive-admission/commands.json",
+    "storage/hybrid/f08c2-interactive-admission/coverage.json",
+    "storage/hybrid/f08c2-interactive-admission/checks-not-run.json",
+    "storage/hybrid/f08c2-interactive-admission/source-freeze.json",
+    "storage/hybrid/f08c2-interactive-admission/v2-result.json"
+  ],
+  "open_issues": [
+    {
+      "evidence": [
+        "storage/hybrid/f08c2-interactive-admission/tools-container.log",
+        "storage/hybrid/f08c2-interactive-admission/project-containers.log",
+        "storage/hybrid/f08c2-interactive-admission/desktop-tools-containers.log",
+        "storage/hybrid/f08c2-interactive-admission/preflight.json"
+      ],
+      "impact": "The explicit missing-runtime stop condition blocks implementation and all actual-owner admission acceptance.",
+      "kind": "escalation",
+      "next": "Restore access to the prescribed existing edufy-pint runtime with edufy-pint_tools mounted to /tmp/edufy-orch-execution. Then set both EDUFY_TOOLS_UID and EDUFY_TOOLS_GID, verify mount/test guards/runtime LOGINs, and resume this same authorized child. No new design decision or production credential is requested.",
+      "severity": "high",
+      "text": "The prescribed edufy-pint_tools container is absent in Docker context default (inspection exit 1; no edufy-pint containers, including stopped ones). The only other configured context, desktop-linux, is unreachable (missing Docker socket). The required /app mount, guarded test DB and runtime LOGINs could not be verified. Both required UID/GID variables are unset."
+    },
+    {
+      "evidence": [
+        "storage/hybrid/f08c2-interactive-admission/coverage.json",
+        "storage/hybrid/f08c2-interactive-admission/checks-not-run.json",
+        "storage/hybrid/f08c2-interactive-admission/v2-result.json"
+      ],
+      "impact": "V2 fails for the child; parent-only acceptance remains separately OPEN.",
+      "kind": "pending",
+      "next": "Implement the assigned owning paths after runtime restoration and run the required affected checks serially; use coverage.json and checks-not-run.json for exact outstanding coverage and commands.",
+      "text": "Admission implementation and all child runtime subsets remain unproved. No suites, fixtures, DB work, formatting, contracts/workspace/ledger/isolation checks or broad gate ran. Existing predecessor design/suitability evidence was not promoted to runtime evidence."
+    }
+  ],
+  "summary": "Stopped at the explicit missing-runtime escalation before implementation. The accepted design SHA matches. No product files changed; only ignored evidence was written. V1 passed; V2 failed because no applicable child runtime criteria were proved.",
+  "status": "blocked"
+}
