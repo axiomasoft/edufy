@@ -763,7 +763,7 @@
     "candidate_sha": "95e8fa01dd48cb03777164f71a592e59e709588f",
     "review": "GREEN_F2_delta_only",
     "original_acceptance": "OPEN",
-    "external_CI": "queued: https://github.com/codle/edufy/actions/runs/39045614735, exact tested95e8fa01",
+    "external_CI": "Exact-head running with failures: Test contours, moderation, school; native read-only triage cnd-20261017T164828Z-3130ed",
     "next_product_work": "Q05 native removal running; then approved Q03/Q04 and Q18 bounded implementation"
   },
   "owner_design_approvals_2026_10_17": {
@@ -848,11 +848,16 @@
     "candidate_sha": "95e8fa01dd48cb03777164f71a592e59e709588f",
     "push_exit": 0,
     "remote_sha_verified": true,
-    "CI": "queued",
+    "CI": "in_progress_with_failed_jobs",
     "first_attempt_exit": 143,
     "retry_session": 57526,
     "ci_run_id": 39045614735,
-    "ci_url": "https://github.com/codle/edufy/actions/runs/39045614735"
+    "ci_url": "https://github.com/codle/edufy/actions/runs/39045614735",
+    "observed_failed_jobs": [
+      117433615417,
+      117433703210,
+      117433703264
+    ]
   },
   "Q10_scope_preparation_run": {
     "id": "F03/school-ai-metering-preparation",
@@ -868,5 +873,20 @@
     "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F03-metering-preparation-launch.json",
     "focus": "Owner Q10 school-AI usage/cost accounting scope override; exact current contract/criterion mapping and bounded implementation children; no monetary scope weakening; no product/DB mutations",
     "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F03--school-ai-metering-preparation.json"
+  },
+  "current_CI_triage": {
+    "id": "F18/ci-mirror-triage",
+    "parent": "F18",
+    "kind": "read_only_exact_head_CI_triage",
+    "status": "in_progress",
+    "run_id": "cnd-20261017T164828Z-3130ed",
+    "base_sha": "de31852a",
+    "tested_ci_candidate": "95e8fa01dd48cb03777164f71a592e59e709588f",
+    "input_id": "adhoc@9e17ff871776",
+    "route": "codex/gpt-6.1-sol/xhigh",
+    "execution_directory": "/tmp/edufy-orch-optimization",
+    "config": "/tmp/edufy-orch-optimization/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F18--ci-mirror-triage-runtime.toml",
+    "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F18-ci-mirror-triage-launch.json",
+    "focus": "Read raw CI failed logs at exact tested SHA; native diagnosis and bounded followup only, no source/runtime mutations or repeated review"
   }
 }

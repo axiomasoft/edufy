@@ -1,7 +1,20 @@
+# Native CI triage registered; primary Q05 tests continue
+
+Native cnd-20261017T164828Z-3130ed Sol/xhigh read-only triage running inoptimizationworktree
+on frozen de31852a; input adhoc@9e17ff871776. Exact CI source95e8fa01;
+logs for Testcontours117433615417, Moderation117433703210, School117433703264
+provided, otherjobs stillrunning. No new formalreview/correctionbudget used.
+Q12 startup blocker resolved by ownermirror run39045614735; externalCI isRED
+for observedjobs and not final GREEN. Q05 primary cnd-20261017T161419Z-8c5013
+stillrunning; contractscheck/compat repeatedPASS after explicitQ05 retirement
+entry in existing breaking_changes mechanism; fullaffected owners stillrequired.
+
+---
+
 # Q10 preparation saved; CI failed module-independence job awaiting native triage
 
-Native cnd-20261017T163445Z-4b85a8 done/V1/V2PASS preparation-only;83sourcehashes/9+artifacthashes
-verified (exact count in receipt),7flows/29formulations/4boundedchildren.
+Native cnd-20261017T163445Z-4b85a8 done/V1/V2PASS preparation-only;83sourcehashes/12artifacthashes
+verified,7flows/29formulations/4boundedchildren.
 First F03/school-ai-metering-local-observation is available AI-local accounting;
 F03pending but generic money-security criteria remainOPEN. C4.2 linked child stored
 under original C4.2-remaining parent. Unknown real monetary cost staysunknown,
