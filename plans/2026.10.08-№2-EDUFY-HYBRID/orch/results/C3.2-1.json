@@ -1,0 +1,69 @@
+{
+  "id": "C3.2-1",
+  "status": "done",
+  "run_id": "cnd-20261017T104108Z-4a8cbd",
+  "route": "codex/gpt-6.1-sol/xhigh",
+  "base_sha": "2e0676274cb47571fb01b2ea24a54d56bf050578",
+  "head_sha": "2e0676274cb47571fb01b2ea24a54d56bf050578",
+  "changed_paths": [],
+  "summary": "Existing independent Learning bootstrap, migration inventory, runner and discovery verified. Source unchanged; product behavior remains skeleton_not_implemented.",
+  "verification": {
+    "verified": true,
+    "manifests": {
+      "source-before.json": 844,
+      "source-after.json": 844,
+      "commerce-inputs.json": 443,
+      "commerce-inputs-final.json": 443,
+      "evidence-manifest.json": 68
+    },
+    "required_reads": 4,
+    "commands": 31,
+    "canonical": [
+      {
+        "name": "canonical-learning-Tutoring.json",
+        "run": "l067054da4f",
+        "tests": 3,
+        "assertions": 11,
+        "status": "passed",
+        "input_files": 209,
+        "sha256": "eb968d5df511b98286709082de5f29373d70abf5c5fe55bd8ed828f95df002d4"
+      },
+      {
+        "name": "canonical-commerce-Marketplace.json",
+        "run": "l94c9ff4857",
+        "tests": 3,
+        "assertions": 7,
+        "status": "passed",
+        "input_files": 618,
+        "sha256": "8e094e63c0658780f53bd679dea31ab84ef736c2ab1f05700bb6aabb0c8018f2"
+      },
+      {
+        "name": "learning-boot.json",
+        "run": "c32_learning_boot",
+        "tests": 3,
+        "assertions": 8,
+        "status": "passed",
+        "input_files": 209,
+        "sha256": "eb968d5df511b98286709082de5f29373d70abf5c5fe55bd8ed828f95df002d4"
+      },
+      {
+        "name": "learning-component.json",
+        "run": "c32_learning_component",
+        "tests": 7,
+        "assertions": 44,
+        "status": "passed",
+        "input_files": 209,
+        "sha256": "eb968d5df511b98286709082de5f29373d70abf5c5fe55bd8ed828f95df002d4"
+      }
+    ],
+    "vendor_packages": 6,
+    "changed_paths": [],
+    "acceptance": "C3.2#1 only; no original iteration or full C closure",
+    "not_run": "Billing no-tests exit3; TutorSessionEconomy deferred; group/full gate and DB44/70 NOT RUN",
+    "notes": "First production probe invalid rawexit0 preserved; fresh-process v2 used. Component testDB7chassis, no Tutoring domain migrations."
+  },
+  "evidence": "storage/hybrid/c32-independent-learning-runtime/20261017T104317Z-adhoc330620e64e61",
+  "coordinator_evidence": "storage/hybrid/c32-coordinator/C3.2-1-verification.json",
+  "remaining": "C3.2#2/#3/#4 not closed by this receipt; no original iteration/full C acceptance.",
+  "native_manual_V2": "pass"
+}

@@ -1,3 +1,27 @@
+# C3.2#1 проверен; далее C3.2#2
+
+Native cnd-20261017T104108Z-4a8cbd завершён с PASS. Продуктовый код не менялся.
+Подтверждены independent Learning bootstrap, cold/cached discovery и production
+credential denial. Отдельные прогоны: selected Tutoring 3/11, Marketplace denial
+3/7, service boot 3/8, component 7/44. Counts не суммируются как уникальные тесты.
+Component работал под learning_runtime: 7 chassis-миграций, 0 Tutoring-миграций,
+learning_owner, crs_courses/crs_steps отсутствуют. Это не DB44/70 или full install.
+
+Проверены 844 source files, 443 Commerce inputs, 68 artifacts, 4 required reads,
+4 canonical digests и 6 целых Learning vendor packages; isolation0/CDA и statics
+GREEN. Первый ошибочный production probe с raw exit0 сохранён, не принят;
+использованы свежие процессы v2. Billing no-tests/exit3 и TutorSessionEconomy
+pending:D2.1 остаются NOT RUN. Нет full owner/group/full gate или C acceptance.
+Receipt: orch/results/C3.2-1.json; evidence storage/hybrid/c32-independent-learning-runtime.
+
+Далее C3.2#2: уже существующие foreign interfaces/adapters. Prepared focus:
+orch/runtime/C3.2-2-focus.txt. До claim обновить W до последней MAIN metadata и
+проверить predecessor receipt. Переиспользовать свежую evidence лишь при полном
+совпадении closure; не повторять bootstrap/suites без причины. Coordinator только
+native orch; R03 F2/Q14 RED, budgets 2/1, исходные 11 C4.2 paths OPEN.
+
+---
+
 # C4.2 paid admission saved; independent C3.2 next
 
 Native cnd-20261017T102423Z-c12fd1 blocked/V2FAIL retained; product213c3ca6.
