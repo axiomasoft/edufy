@@ -44,7 +44,7 @@ Generated from STATE.json; coordinator records evidence there.
 | G05 | [ ] C5.2-3 Identity/membership/consent/Files/AI/commerce — declared contracts, no | pending | C5.2#3 |
 | G05 | [ ] C5.2-4 Report/cascade/crisis проходят реальные packages; optional AI outage не | pending | C5.2#4 |
 | G05 | [ ] C5.2-5 Обнови `apps/community/composer.json`/lock и providers, проверь образ (inventory/boot), | pending | C5.2#5 |
-| G05 | [ ] C6.1-1 Принимай только explicit разрешённые publish facts, minimum public fields; | pending | C6.1#1 |
+| G05 | [ ] C6.1-1 Принимай только explicit разрешённые publish facts, minimum public fields; | in_progress | C6.1#1 |
 | G05 | [ ] C6.1-2 Rebuild generation/checkpoints/catch-up как Government; freshness/expiry. | pending | C6.1#2 |
 | G05 | [ ] C6.1-3 Для критичной выдачи используй authoritative owner validation, outage | pending | C6.1#3 |
 | G05 | [ ] C6.1-4 Public HTTP/router/provider independent; собственные storage/grants/DB. | pending | C6.1#4 |

@@ -1150,10 +1150,13 @@
       "report": null
     },
     "C6.1-1": {
-      "status": "pending",
-      "run_id": null,
+      "status": "in_progress",
+      "run_id": "cnd-20261017T112649Z-38efd6",
       "head_sha": null,
-      "report": null
+      "report": null,
+      "base_sha": "938ef2fcd9b13df40ce2a73c7430b57a7b8159d6",
+      "route": "codex/gpt-6.1-sol/xhigh",
+      "focus": "Explicit permitted public publish facts/minimum fields and revision/tombstone withdrawal protection; independent adopted producer cases only."
     },
     "C6.1-2": {
       "status": "pending",
@@ -1496,7 +1499,7 @@
     "A02"
   ],
   "execution_worktree": "/tmp/edufy-orch-execution",
-  "current_run": null,
+  "current_run": "cnd-20261017T112649Z-38efd6",
   "coordinator_role": {
     "owner_instruction_date": "2026-10-17",
     "mode": "observe_control_native_orch_only",
