@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace ContentStudio\Tests\Feature;
 
 use Composer\Autoload\ClassLoader;
+use ContentStudio\Application\Content\Classification\ClassifyModuleAge;
+use ContentStudio\Application\Content\Classification\ModuleAgeClassificationException;
 use ContentStudio\Application\Content\Manifest\BuildProductionManifest;
 use ContentStudio\Application\Content\Pipeline\FireContentModuleEdge;
 use ContentStudio\Application\Content\Pipeline\ResolveStyleProfile;
@@ -27,6 +29,7 @@ use ContentStudio\Application\Ports\Commerce\EntitlementPort;
 use ContentStudio\Application\Ports\Moderation\PublicationPrescreen;
 use ContentStudio\Application\Ports\Platform\SettingsPort;
 use ContentStudio\Application\Ports\School\ClassDirectory;
+use ContentStudio\Domain\Content\Enums\AgeRating;
 use ContentStudio\Domain\Content\Enums\ContentModuleStatus;
 use ContentStudio\Domain\Content\Enums\QaReviewVerdict;
 use ContentStudio\Domain\Content\Enums\VidJobStatus;
@@ -39,6 +42,9 @@ use ContentStudio\Domain\Content\Models\CntQaReview;
 use ContentStudio\Domain\Content\Models\VidAsset;
 use ContentStudio\Domain\Content\Models\VidGenerationJob;
 use ContentStudio\Domain\Content\Models\VidScene;
+use ContentStudio\Domain\Knowledge\Enums\KbLegalStatus;
+use ContentStudio\Domain\Knowledge\Enums\KbSourceType;
+use ContentStudio\Domain\Knowledge\Models\KbSource;
 use ContentStudio\Infrastructure\Clients\Moderation\HttpPublicationPrescreen;
 use ContentStudio\Infrastructure\Pipeline\AgentRunnerGateway;
 use ContentStudio\Tests\Support\KbClassDirectoryFixture;
@@ -58,6 +64,7 @@ use Edufy\Wire\Client\CallContext;
 use Edufy\Wire\Client\WireClient;
 use Edufy\Wire\Contracts\ContractCatalog;
 use Edufy\Wire\Testing\DoubleServer;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
@@ -176,6 +183,108 @@ final class ModulePrescreenPublicationTest extends ServiceTestCase
             $this->restoreModulePublicationComponent();
             self::assertSame($production, ServiceCatalog::read('capabilities.json'));
             $this->denied(fn () => $this->publish($module));
+        });
+    }
+
+    public static function unclearedLegalSources(): array
+    {
+        $cases = [];
+        foreach ([KbSourceType::SovietTextbook, KbSourceType::ModernTextbook, KbSourceType::Hybrid] as $type) {
+            foreach ([KbLegalStatus::Unreviewed, KbLegalStatus::LegalReviewPending, KbLegalStatus::Rejected] as $status) {
+                $cases[$type->value.' '.$status->value] = [$type, $status];
+            }
+        }
+
+        return $cases;
+    }
+
+    #[DataProvider('unclearedLegalSources')]
+    public function test_current_qa_and_allowed_prescreen_cannot_replace_source_legal_approval(KbSourceType $type, KbLegalStatus $status): void
+    {
+        $this->scope(function () use ($type, $status): void {
+            $this->enableModulePublicationComponent();
+            $module = $this->moduleQaMaterial(self::ACTOR);
+            $source = KbSource::factory()->create(['source_type' => $type->value, 'legal_status' => $status->value, 'created_by' => self::ACTOR]);
+            $module->course->kbEntry->update(['source_id' => $source->id]);
+            $this->approve($module);
+            app(PrepareModulePublication::class)->execute($module->id);
+            $review = $this->approve($module);
+            $basis = CntModuleMaterialBasis::query()->findOrFail($review->material_basis_id);
+            $policy = $basis->policy;
+            self::assertSame($review->id, app(ModuleMaterialQa::class)->currentApproved($module->id)?->id);
+
+            $this->denied(fn () => $this->publish($module));
+
+            $report = app(ModulePublicationContext::class)->report;
+            self::assertSame('legal', $report->blockingGuard);
+            self::assertSame('blocked: legal_status_not_approved', $report->legalOutcome);
+            self::assertNotEmpty($this->prescreen->calls);
+            self::assertSame($status, $source->fresh()->legal_status);
+            self::assertSame($policy, $basis->fresh()->policy);
+            self::assertSame(0, CntModulePrescreenObservation::query()->where('kind', 'accepted')->count());
+            $this->unpublished($module);
+        });
+    }
+
+    public static function missingAgePolicy(): array
+    {
+        return ['missing rating' => [null, 'Named basis'], 'missing basis' => ['6+', null]];
+    }
+
+    #[DataProvider('missingAgePolicy')]
+    public function test_current_qa_and_allowed_prescreen_cannot_replace_missing_age_policy(?string $rating, ?string $basis): void
+    {
+        $this->scope(function () use ($rating, $basis): void {
+            $this->enableModulePublicationComponent();
+            $module = $this->moduleQaMaterial(self::ACTOR);
+            $module->update(['age_rating' => $rating, 'age_rating_basis' => $basis]);
+            $this->approve($module);
+            app(PrepareModulePublication::class)->execute($module->id);
+            $review = $this->approve($module);
+            self::assertSame($review->id, app(ModuleMaterialQa::class)->currentApproved($module->id)?->id);
+
+            $this->denied(fn () => $this->publish($module));
+
+            $report = app(ModulePublicationContext::class)->report;
+            self::assertSame('age', $report->blockingGuard);
+            self::assertSame('cleared', $report->legalOutcome);
+            self::assertSame('cleared', $report->qaOutcome);
+            self::assertSame('blocked: age_rating_or_basis_missing', $report->ageOutcome);
+            self::assertNotEmpty($this->prescreen->calls);
+            self::assertSame($rating, $module->fresh()->age_rating?->value);
+            self::assertSame($basis, $module->fresh()->age_rating_basis);
+            self::assertSame(0, CntModulePrescreenObservation::query()->where('kind', 'accepted')->count());
+            $this->unpublished($module);
+        });
+    }
+
+    public function test_blank_age_basis_is_rejected_before_changing_current_qa_or_publication(): void
+    {
+        $this->scope(function (): void {
+            $module = $this->ready();
+            $review = app(ModuleMaterialQa::class)->currentApproved($module->id);
+            self::assertNotNull($review);
+            $revision = $module->material_revision;
+            $basis = $module->age_rating_basis;
+            try {
+                app(ClassifyModuleAge::class)->execute($module->id, self::ACTOR, AgeRating::SixPlus, '   ');
+                self::fail('The age writer must reject a blank basis.');
+            } catch (ModuleAgeClassificationException $error) {
+                self::assertStringContainsString('непустого', $error->getMessage());
+            }
+            try {
+                DB::transaction(fn () => $module->update(['age_rating_basis' => '   ']));
+                self::fail('The owner constraint must reject a blank basis.');
+            } catch (QueryException $error) {
+                self::assertSame('23514', $error->getCode());
+                self::assertStringContainsString('cnt_modules_age_rating_basis_nonempty', $error->getMessage());
+            }
+            self::assertSame($basis, $module->fresh()->age_rating_basis);
+            self::assertSame($revision, $module->fresh()->material_revision);
+            self::assertSame($review->id, app(ModuleMaterialQa::class)->currentApproved($module->id)?->id);
+            self::assertSame(0, ModuleQaAuditRow::query()->where('action', 'content.module.age_classified')->count());
+            self::assertSame([], $this->prescreen->calls);
+            $this->unpublished($module);
         });
     }
 
