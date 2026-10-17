@@ -1,0 +1,26 @@
+{
+  "id": "F02",
+  "status": "done_implemented_verified_pending_R02",
+  "head_sha": "f09312782715a14f2c92dc24bdaa0232906b4a88",
+  "children": [
+    {
+      "id": "F02/lease-execution-reconciliation",
+      "status": "done",
+      "run_id": "cnd-20261017T012256Z-743e0e",
+      "focus": "Actual AI production executor renew/status/settlement integration; retained funds and confirmed late-result custody, stable durable renewal/recovery identities; original F03 separate.",
+      "native_status": "done_with_deviations",
+      "head_sha": "f09312782715a14f2c92dc24bdaa0232906b4a88",
+      "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F02--lease-execution-reconciliation.json"
+    }
+  ],
+  "aggregate_basis": "Earlier owner funds invariants retained in canonical remediation findings.F02 and validated Commerce run la54eeb084b; this child implements remaining durable renew/production execution/recovery protocol. Current actual runtime HTTP tests additionally prove concurrent reserve/debit/refund/reset and late settlement. Old runs are historical evidence, not falsely relabelled as new executions or unchanged whole shared-Wire closure.",
+  "checks": "FullAI439/2480 ld590216673, runtime13 + DDL2 + retainedRunIntent75, scoped77/580, clean44/0; contracts/isolation/CDA/architecture/ledger green. GroupR02 pending; no original C4.1/C4.2 closing/full acceptance.",
+  "limits": [
+    "Named blocking provider and current grant fixtures; no real LLM/provider availability, F03 holder/principal or inbound AI runs claim.",
+    "All-school scheduling uses the existing current Platform acknowledgement. Outstanding obligations outside that list need explicit-school scheduling; no historical membership or new account access is inferred.",
+    "Five renewal commands, five recovery claims per command, one-hour maintenance window. Exhaustion retains custody for operator confirmation; the provider is never blindly repeated.",
+    "Ten deferred AI tests remain NOT RUN; no parent F02/C4.2 closure or F16 delivery claimed."
+  ],
+  "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F02--lease-execution-reconciliation.json",
+  "review": "R02 pending"
+}

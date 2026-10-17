@@ -182,6 +182,18 @@ Evidence: frozen `contracts/moderation/http/v1/prescreen.request.request.schema.
 `CrisisFork.php`, test `test_frozen_boundary_without_student_retains_crisis_failure_outbox`;
 тот же native/report, что Q07. Никакой новый crisis/provider product не создан.
 
+## Q09 — F02: расписание обязательств вне текущего directory
+
+**Статус:** эксплуатационный вопрос, не blocker выполненного bounded lease/custody
+исправления и не разрешение на deploy. Автоматический `ai:runs:leases` использует
+существующий current acknowledged directory Platform; explicit `schoolId` path
+проверен. Кто и каким уже принятым расписанием обеспечивает вызовы для outstanding
+обязательств школы, отсутствующей в текущем directory, и разбирает сохранённый
+operator-needed outcome? Новый historical directory/authority protocol не выбран.
+Без дополнительного покрытия lease может истечь, но экономический hold сохраняется;
+unknown provider не повторяется и не освобождается. Evidence: native cnd-20261017T012256Z-743e0e / `orch/results/F02--lease-execution-reconciliation.json`, fullAI439/2480.
+Реальный LLM и F03 holder authority не сертифицированы provider/grant fixtures.
+
 ## Правила обновления
 
 - Добавлять подтверждённые вопросы с исходным ID, evidence и точным условием

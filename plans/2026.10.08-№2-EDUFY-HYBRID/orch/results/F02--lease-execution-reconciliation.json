@@ -1,0 +1,587 @@
+{
+  "id": "F02/lease-execution-reconciliation",
+  "status": "done_implemented_verified_pending_R02",
+  "native_status": "done_with_deviations",
+  "run_id": "cnd-20261017T012256Z-743e0e",
+  "head_sha": "f09312782715a14f2c92dc24bdaa0232906b4a88",
+  "model": "codex/gpt-6.1-sol/xhigh",
+  "stage_report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F02--lease-execution-reconciliation.stage-report.json",
+  "changed_paths": [
+    "apps/ai/bootstrap/catalog/data-ownership.json",
+    "apps/ai/service.json",
+    "architecture/ledger/hybrid-progress.json",
+    "architecture/ledger/test-migration.json",
+    "architecture/manifests/data-ownership.json",
+    "modules/ai/AiCore/CONTEXT.md",
+    "modules/ai/AiCore/database/migrations/2026_10_17_030000_add_run_lease_maintenance.php",
+    "modules/ai/AiCore/src/AiCoreServiceProvider.php",
+    "modules/ai/AiCore/src/Application/Jobs/SweepStaleRunsJob.php",
+    "modules/ai/AiCore/src/Application/Ports/Commerce/CommerceReservations.php",
+    "modules/ai/AiCore/src/Application/Run/ExecuteRunExecution.php",
+    "modules/ai/AiCore/src/Application/Run/MaintainRunLeases.php",
+    "modules/ai/AiCore/src/Application/Run/ReconcileRunPayments.php",
+    "modules/ai/AiCore/src/Domain/Models/AiRunIntent.php",
+    "modules/ai/AiCore/src/Infrastructure/Clients/Commerce/HttpCommerceReservations.php",
+    "modules/ai/AiCore/src/Infrastructure/Clients/Platform/HttpLifecycleSchoolDirectory.php",
+    "modules/ai/AiCore/src/Infrastructure/Unavailable/CommerceReservationsUnavailable.php",
+    "modules/ai/AiCore/src/Presentation/Console/MaintainAiRunLeasesCommand.php",
+    "modules/ai/AiCore/tests/Feature/Run/RunIntentTest.php",
+    "modules/ai/AiCore/tests/Feature/Run/RunLeaseMigrationTest.php",
+    "modules/ai/AiCore/tests/Feature/Run/RunLeaseRuntimeTest.php",
+    "modules/ai/AiCore/tests/Fixtures/run-lease.php",
+    "modules/ai/AiCore/tests/owner-boundaries.json",
+    "modules/commerce/Billing/tests/Fixtures/ai-lease.php"
+  ],
+  "acceptance": {
+    "id": "V2",
+    "procedure": "Prove all applicable original-point acceptance criteria with actual commands, exits and evidence; coordinator verifies these before recording done.",
+    "verdict": "pass",
+    "scope": "F02/lease-execution-reconciliation only; never closes original parent F02 or C4.2.",
+    "full_runner": "storage/hybrid/local/ld590216673/AiCore.json",
+    "full_tests": 439,
+    "full_assertions": 2480,
+    "new_runtime_tests": 13,
+    "new_migration_tests": 2,
+    "retained_run_intent_tests": 75,
+    "criteria": [
+      {
+        "requirement": "Independent lease maintenance during blocking provider work; retain expiry custody under concurrent reserve, debit, refund and monthly reset; confirmed late success settles once.",
+        "proof": [
+          "RunLeaseRuntimeTest::test_separate_lease_workers_maintain_blocking_work_then_retain_expiry_and_settle_late_success",
+          "closure-evidence.json"
+        ]
+      },
+      {
+        "requirement": "Durable command/body, bounded status-first recovery across lost reply/restart, two workers and stale fences; no duplicate dispatch/extension.",
+        "proof": [
+          "RunLeaseRuntimeTest::test_lost_renew_reply_and_sigkill_recover_by_status_without_a_second_extension",
+          "RunLeaseRuntimeTest::test_stale_heartbeat_reply_is_fenced_and_same_command_replay_cannot_extend_twice",
+          "RunLeaseRuntimeTest::test_recovery_is_bounded_and_cli_has_an_independent_background_schedule"
+        ]
+      },
+      {
+        "requirement": "Operator custody after deadline/expiry/unknown; current trusted task/school/reservation/amount/operation bindings; no revived expired lease or new principal requirement.",
+        "proof": [
+          "RunLeaseRuntimeTest::test_unknown_provider_outcome_retains_custody_and_never_releases_or_repeats_provider",
+          "RunLeaseRuntimeTest::test_renewal_budget_and_worker_deadline_retain_custody_without_indefinite_extensions",
+          "RunLeaseRuntimeTest::test_deadline_and_wrong_bindings_never_dispatch_or_renew_another_obligation",
+          "RunLeaseRuntimeTest::test_mismatched_task_reservation_binding_requires_operator_without_owner_io"
+        ]
+      },
+      {
+        "requirement": "Queued expiry refuses provider; known late capture/release, unknown capture reply and concurrent settlement recover through existing protocol; output remains private until capture.",
+        "proof": [
+          "RunLeaseRuntimeTest::test_pre_dispatch_expiry_refuses_provider",
+          "RunLeaseRuntimeTest::test_expired_never_dispatched_release_reconciles_a_lost_confirmed_reply",
+          "RunLeaseRuntimeTest::test_two_settlement_workers_recover_lost_capture_reply_after_expiry_without_duplicate_dispatch",
+          "RunIntentTest 75 passing cases"
+        ]
+      },
+      {
+        "requirement": "Actual owner apps/runtime LOGINs and existing Commerce/Platform HTTP, current acknowledgement failure/refusal and independent background CLI path; IO outside SQL.",
+        "proof": [
+          "RunLeaseRuntimeTest::test_all_school_lease_entrypoint_uses_actual_platform_http_current_acknowledgement",
+          "closure-evidence.json: 49 IO observations, 0 violations, 1573 matching vendor/source mirrors"
+        ]
+      },
+      {
+        "requirement": "Owner schema registered and verified; clean install/reset/reinstall, used custody refuses rollback; audit/outbox and frozen contracts/callbacks preserved.",
+        "proof": [
+          "catalog-narrow-verdict.json",
+          "db-clean-install.log: 44 passed, 0 failed",
+          "RunLeaseMigrationTest 2 passing cases",
+          "contracts-compat.log",
+          "closure-evidence.json"
+        ]
+      }
+    ],
+    "limits": [
+      "Named blocking provider and current grant fixtures; no real LLM/provider availability, F03 holder/principal or inbound AI runs claim.",
+      "All-school scheduling uses the existing current Platform acknowledgement. Outstanding obligations outside that list need explicit-school scheduling; no historical membership or new account access is inferred.",
+      "Five renewal commands, five recovery claims per command, one-hour maintenance window. Exhaustion retains custody for operator confirmation; the provider is never blindly repeated.",
+      "Ten deferred AI tests remain NOT RUN; no parent F02/C4.2 closure or F16 delivery claimed."
+    ],
+    "resolved_difficulties": [
+      "Runtime fixture declaration, database owner identity and tenant-qualified writes/reads were corrected inside the owning fixtures/application; no grants, SQL guard, shared harness, A01 or A02 were weakened.",
+      "Response/operator-marker retirement is now atomic: committed-response loss is injected after commit; a separate rollback negative proves uncertainty/no capture/no provider replay. Expired known capture now retries the same command; terminal mismatch still escalates.",
+      "One diagnostic filter selected no tests (host wrapper exit 0); it is not used as evidence. Old Unit client files are outside canonical integration discovery; real HTTP runtime tests prove renewal instead. The changed Unit additions were removed, restoring that file exactly.",
+      "Contract check initially found the missing renewal consumer ledger mapping. Added only the mapping to the existing frozen operation and reran to exit 0."
+    ]
+  },
+  "commands": [
+    {
+      "id": "pint-write",
+      "cmd": "EDUFY_TOOLS_UID=1000 EDUFY_TOOLS_GID=1000 docker compose -f docker/compose.tools.yaml -p edufy-f02-lease-static run --rm --no-deps -T --entrypoint tools/vendor/bin/pint tools modules/ai/AiCore/src/Application/Run/MaintainRunLeases.php modules/ai/AiCore/src/Application/Run/ExecuteRunExecution.php modules/ai/AiCore/src/Application/Run/ReconcileRunPayments.php modules/ai/AiCore/src/Application/Jobs/SweepStaleRunsJob.php modules/ai/AiCore/src/Application/Ports/Commerce/CommerceReservations.php modules/ai/AiCore/src/Domain/Models/AiRunIntent.php modules/ai/AiCore/src/Infrastructure/Clients/Commerce/HttpCommerceReservations.php modules/ai/AiCore/src/Infrastructure/Unavailable/CommerceReservationsUnavailable.php modules/ai/AiCore/src/Presentation/Console/MaintainAiRunLeasesCommand.php modules/ai/AiCore/src/AiCoreServiceProvider.php modules/ai/AiCore/database/migrations/2026_10_17_030000_add_run_lease_maintenance.php modules/ai/AiCore/tests/Feature/Run/RunIntentTest.php modules/ai/AiCore/tests/Feature/Run/RunLeaseRuntimeTest.php modules/ai/AiCore/tests/Feature/Run/RunLeaseMigrationTest.php modules/ai/AiCore/tests/Fixtures/run-lease.php modules/commerce/Billing/tests/Fixtures/ai-lease.php",
+      "exit": 0,
+      "started": "2026-10-17T01:31:30.772333+00:00",
+      "finished": "2026-10-17T01:31:32.128943+00:00",
+      "log": "storage/hybrid/f02-lease-execution-reconciliation/pint-write.log",
+      "sha256": "d614ee66123c032107389d5c3b73e4b3d22827fa27c6a27365844e9679338209"
+    },
+    {
+      "id": "manifest-write",
+      "cmd": "php tools/bin/workspace manifest --write",
+      "exit": 0,
+      "started": "2026-10-17T01:31:45.561466+00:00",
+      "finished": "2026-10-17T01:31:45.589804+00:00",
+      "log": "storage/hybrid/f02-lease-execution-reconciliation/manifest-write.log",
+      "sha256": "709d183ea43e99eac1fcd5741ceb31b9a93e8e34e29c7c8218f5872092766b4c"
+    },
+    {
+      "id": "scoped-runtime-01",
+      "cmd": "php tools/bin/test ai 'RunLeaseRuntimeTest'",
+      "exit": 1,
+      "started": "2026-10-17T01:31:56.147992+00:00",
+      "finished": "2026-10-17T01:32:06.726753+00:00",
+      "log": "storage/hybrid/f02-lease-execution-reconciliation/scoped-runtime-01.log",
+      "sha256": "16101cc9b311e826d08bb7cd038dbb167ba08503a440ce8c2ee9ee750887275b"
+    },
+    {
+      "id": "scoped-runtime-02",
+      "cmd": "php tools/bin/test ai 'RunLeaseRuntimeTest'",
+      "exit": 1,
+      "started": "2026-10-17T01:32:27.958441+00:00",
+      "finished": "2026-10-17T01:33:50.922713+00:00",
+      "log": "storage/hybrid/f02-lease-execution-reconciliation/scoped-runtime-02.log",
+      "sha256": "e2199cc04bb1c030fd1ba6630bb9d19e43b8cf64cdfb1aab8963a14b840de61b"
+    },
+    {
+      "id": "scoped-worker-diagnostic",
+      "cmd": "php tools/bin/test ai 'RunLeaseRuntimeTest(\\u0024|::test_pre_dispatch_expiry_refuses_provider)'",
+      "exit": 0,
+      "started": "2026-10-17T01:34:03.154290+00:00",
+      "finished": "2026-10-17T01:34:09.353027+00:00",
+      "log": "storage/hybrid/f02-lease-execution-reconciliation/scoped-worker-diagnostic.log",
+      "sha256": "8cfbd01cf5e21333f9f3953f7569510daa7426a0071bf88238066cf5bc4912e2"
+    },
+    {
+      "id": "scoped-worker-diagnostic-02",
+      "cmd": "php tools/bin/test ai 'RunLeaseRuntimeTest($|::test_pre_dispatch_expiry_refuses_provider)'",
+      "exit": 1,
+      "started": "2026-10-17T01:34:23.986421+00:00",
+      "finished": "2026-10-17T01:34:32.374258+00:00",
+      "log": "storage/hybrid/f02-lease-execution-reconciliation/scoped-worker-diagnostic-02.log",
+      "sha256": "06475a2b79e2ed1e07073765d9bc99bab8f814b9e878ec3e7f99d2fd8a079e2d"
+    },
+    {
+      "id": "scoped-worker-03",
+      "cmd": "php tools/bin/test ai 'RunLeaseRuntimeTest($|::test_pre_dispatch_expiry_refuses_provider)'",
+      "exit": 1,
+      "started": "2026-10-17T01:34:57.737898+00:00",
+      "finished": "2026-10-17T01:35:06.054125+00:00",
+      "log": "storage/hybrid/f02-lease-execution-reconciliation/scoped-worker-03.log",
+      "sha256": "ee1cb97832f285d6ce310247411af3850694a84773e61a85d3aae168b79d6ecb"
+    },
+    {
+      "id": "pint-tests",
+      "cmd": "EDUFY_TOOLS_UID=1000 EDUFY_TOOLS_GID=1000 docker compose -f docker/compose.tools.yaml -p edufy-f02-lease-static run --rm --no-deps -T --entrypoint tools/vendor/bin/pint tools modules/ai/AiCore/tests/Feature/Run/RunLeaseRuntimeTest.php modules/ai/AiCore/tests/Fixtures/run-lease.php modules/commerce/Billing/tests/Fixtures/ai-lease.php modules/ai/AiCore/tests/Unit/Clients/Commerce/HttpCommerceReservationsTest.php",
+      "exit": 0,
+      "started": "2026-10-17T01:35:42.103941+00:00",
+      "finished": "2026-10-17T01:35:42.719026+00:00",
+      "log": "storage/hybrid/f02-lease-execution-reconciliation/pint-tests.log",
+      "sha256": "5cda2b99fa8c624684bce026bb6314041a690cb5b7574ee048e719406803c02c"
+    },
+    {
+      "id": "scoped-runtime-04",
+      "cmd": "php tools/bin/test ai 'RunLeaseRuntimeTest'",
+      "exit": 1,
+      "started": "2026-10-17T01:35:49.106835+00:00",
+      "finished": "2026-10-17T01:36:04.366872+00:00",
+      "log": "storage/hybrid/f02-lease-execution-reconciliation/scoped-runtime-04.log",
+      "sha256": "1bfc7b39de29945bed573be60dbd3ac935452898efc626d5b807ced77418887f"
+    },
+    {
+      "id": "pint-scoped-05",
+      "cmd": "EDUFY_TOOLS_UID=1000 EDUFY_TOOLS_GID=1000 docker compose -f docker/compose.tools.yaml -p edufy-f02-lease-static run --rm --no-deps -T --entrypoint tools/vendor/bin/pint tools modules/ai/AiCore/src/Application/Run/MaintainRunLeases.php modules/ai/AiCore/src/Application/Run/ExecuteRunExecution.php modules/ai/AiCore/tests/Feature/Run/RunLeaseRuntimeTest.php modules/ai/AiCore/tests/Feature/Run/RunLeaseMigrationTest.php modules/commerce/Billing/tests/Fixtures/ai-lease.php",
+      "exit": 0,
+      "started": "2026-10-17T01:36:47.020605+00:00",
+      "finished": "2026-10-17T01:36:47.641178+00:00",
+      "log": "storage/hybrid/f02-lease-execution-reconciliation/pint-scoped-05.log",
+      "sha256": "5b9f4d8086a0e4059137263a3ed5c0f6ca3a2c7c03efc4be81a8840f151e6cd1"
+    },
+    {
+      "id": "scoped-runtime-05",
+      "cmd": "php tools/bin/test ai 'RunLeaseRuntimeTest'",
+      "exit": 1,
+      "started": "2026-10-17T01:36:51.699860+00:00",
+      "finished": "2026-10-17T01:37:12.866777+00:00",
+      "log": "storage/hybrid/f02-lease-execution-reconciliation/scoped-runtime-05.log",
+      "sha256": "3e51e73801831cf4c57e4943ecaf94f6d7f3e88a237cfeac23c48a3b79c402db"
+    },
+    {
+      "id": "pint-platform",
+      "cmd": "EDUFY_TOOLS_UID=1000 EDUFY_TOOLS_GID=1000 docker compose -f docker/compose.tools.yaml -p edufy-f02-lease-static run --rm --no-deps -T --entrypoint tools/vendor/bin/pint tools modules/ai/AiCore/src/AiCoreServiceProvider.php modules/ai/AiCore/src/Infrastructure/Clients/Platform/HttpLifecycleSchoolDirectory.php modules/ai/AiCore/tests/Feature/Run/RunLeaseRuntimeTest.php modules/ai/AiCore/tests/Fixtures/run-lease.php",
+      "exit": 0,
+      "started": "2026-10-17T01:38:38.622468+00:00",
+      "finished": "2026-10-17T01:38:39.418253+00:00",
+      "log": "storage/hybrid/f02-lease-execution-reconciliation/pint-platform.log",
+      "sha256": "2a5518cd8945f46473ab8f435ab5aaacceef1f806ab79702b6704572086df311"
+    },
+    {
+      "id": "scoped-runtime-06",
+      "cmd": "php tools/bin/test ai 'RunLeaseRuntimeTest'",
+      "exit": 0,
+      "started": "2026-10-17T01:38:53.166847+00:00",
+      "finished": "2026-10-17T01:39:18.211825+00:00",
+      "log": "storage/hybrid/f02-lease-execution-reconciliation/scoped-runtime-06.log",
+      "sha256": "29164e967186ff9f549285ffa6ed0dd321895b674283a27dbd2788500ed82607"
+    },
+    {
+      "id": "pint-final-source",
+      "cmd": "EDUFY_TOOLS_UID=1000 EDUFY_TOOLS_GID=1000 docker compose -f docker/compose.tools.yaml -p edufy-f02-lease-static run --rm --no-deps -T --entrypoint tools/vendor/bin/pint tools modules/ai/AiCore/src/Application/Run/MaintainRunLeases.php modules/ai/AiCore/tests/Feature/Run/RunLeaseRuntimeTest.php modules/ai/AiCore/tests/Feature/Run/RunLeaseMigrationTest.php",
+      "exit": 0,
+      "started": "2026-10-17T01:40:04.314256+00:00",
+      "finished": "2026-10-17T01:40:04.940996+00:00",
+      "log": "storage/hybrid/f02-lease-execution-reconciliation/pint-final-source.log",
+      "sha256": "7e9617bb0e4d65a65ccb627de43466580f82615e8d014193836c48b7ce0cc329"
+    },
+    {
+      "id": "db-start",
+      "cmd": "EDUFY_TOOLS_UID=1000 EDUFY_TOOLS_GID=1000 docker compose -f docker/compose.tools.yaml -p edufy-f02-lease-static --profile db up -d --wait pgsql",
+      "exit": 0,
+      "started": "2026-10-17T01:40:30.647844+00:00",
+      "finished": "2026-10-17T01:40:32.406510+00:00",
+      "log": "storage/hybrid/f02-lease-execution-reconciliation/db-start.log",
+      "sha256": "817b9bd4ec516d3c9e3c64fe95f465112b91b100ce5ae18928d10ab46ff133f3"
+    },
+    {
+      "id": "db-ready",
+      "cmd": "EDUFY_TOOLS_UID=1000 EDUFY_TOOLS_GID=1000 docker compose -f docker/compose.tools.yaml -p edufy-f02-lease-static exec -T pgsql pg_isready -U edufy_baseline -d postgres",
+      "exit": 0,
+      "started": "2026-10-17T01:40:47.014995+00:00",
+      "finished": "2026-10-17T01:40:47.136768+00:00",
+      "log": "storage/hybrid/f02-lease-execution-reconciliation/db-ready.log",
+      "sha256": "6e168fc3b5a0662104b5e5da92e87b870e8b7c65fec827d267115b5123d18614"
+    },
+    {
+      "id": "catalog-narrow",
+      "cmd": "EDUFY_TOOLS_UID=1000 EDUFY_TOOLS_GID=1000 docker compose -f docker/compose.tools.yaml -p edufy-f02-lease-static run --rm --no-deps -T -e EDUFY_DB_HOST=pgsql -e EDUFY_DB_ADMIN_USER=edufy_baseline -e EDUFY_DB_ADMIN_PASSWORD=disposable-baseline-only --entrypoint bash tools storage/hybrid/f02-lease-execution-reconciliation/catalog-narrow.sh",
+      "exit": 0,
+      "started": "2026-10-17T01:40:53.940302+00:00",
+      "finished": "2026-10-17T01:40:55.776357+00:00",
+      "log": "storage/hybrid/f02-lease-execution-reconciliation/catalog-narrow.log",
+      "sha256": "dafa9c9fd7ad37cb7c1553052a1431a95abe9383f6fda0f3ac4acbd410f691b4"
+    },
+    {
+      "id": "scoped-final",
+      "cmd": "php tools/bin/test ai 'RunLeaseRuntimeTest|RunLeaseMigrationTest|HttpCommerceReservationsTest|RunIntentTest'",
+      "exit": 1,
+      "started": "2026-10-17T01:41:14.808518+00:00",
+      "finished": "2026-10-17T01:41:56.113656+00:00",
+      "log": "storage/hybrid/f02-lease-execution-reconciliation/scoped-final.log",
+      "sha256": "50b2187faceeb85e921e918706b17775ddd17a1ccd389c525be5d603356dc888"
+    },
+    {
+      "id": "scoped-repaired",
+      "cmd": "php tools/bin/test ai 'RunLeaseRuntimeTest|RunLeaseMigrationTest|HttpCommerceReservationsTest|RunIntentTest'",
+      "exit": 1,
+      "started": "2026-10-17T01:42:31.854404+00:00",
+      "finished": "2026-10-17T01:43:11.866808+00:00",
+      "log": "storage/hybrid/f02-lease-execution-reconciliation/scoped-repaired.log",
+      "sha256": "ab4663180ae6a1b6fc62cc4a8bcf99140f4a6e6ce8eaa711ca8b70513123b461"
+    },
+    {
+      "id": "scoped-settlement-repaired",
+      "cmd": "php tools/bin/test ai 'RunIntentTest|RunLeaseMigrationTest'",
+      "exit": 0,
+      "started": "2026-10-17T01:43:56.718099+00:00",
+      "finished": "2026-10-17T01:44:19.029720+00:00",
+      "log": "storage/hybrid/f02-lease-execution-reconciliation/scoped-settlement-repaired.log",
+      "sha256": "c04f41138255459855345fe0c67b9a917792cd3daf07e9e428934d58103503de"
+    },
+    {
+      "id": "pint-sweep-proof",
+      "cmd": "EDUFY_TOOLS_UID=1000 EDUFY_TOOLS_GID=1000 docker compose -f docker/compose.tools.yaml -p edufy-f02-lease-static run --rm --no-deps -T --entrypoint tools/vendor/bin/pint tools modules/ai/AiCore/tests/Feature/Run/RunLeaseRuntimeTest.php modules/ai/AiCore/tests/Fixtures/run-lease.php",
+      "exit": 0,
+      "started": "2026-10-17T01:44:42.207485+00:00",
+      "finished": "2026-10-17T01:44:42.826106+00:00",
+      "log": "storage/hybrid/f02-lease-execution-reconciliation/pint-sweep-proof.log",
+      "sha256": "3cbd07472074a7017531b5b23087ed6ea3d55488d9f2ba72f6a251f33e2d4527"
+    },
+    {
+      "id": "scoped-limits-final",
+      "cmd": "php tools/bin/test ai 'RunLeaseRuntimeTest($|::test_deadline_and_wrong_bindings_never_dispatch_or_renew_another_obligation|::test_separate_lease_workers_maintain_blocking_work_then_retain_expiry_and_settle_late_success)'",
+      "exit": 1,
+      "started": "2026-10-17T01:45:08.822317+00:00",
+      "finished": "2026-10-17T01:45:10.151518+00:00",
+      "log": "storage/hybrid/f02-lease-execution-reconciliation/scoped-limits-final.log",
+      "sha256": "03d73c7fa99132b8f0f3b97e6eedae0b013927f09a9733f7d8120e9008dfa8be"
+    },
+    {
+      "id": "scoped-limits-final-02",
+      "cmd": "php tools/bin/test ai 'RunLeaseRuntimeTest($|::test_deadline_and_wrong_bindings_never_dispatch_or_renew_another_obligation|::test_separate_lease_workers_maintain_blocking_work_then_retain_expiry_and_settle_late_success)'",
+      "exit": 0,
+      "started": "2026-10-17T01:45:31.302715+00:00",
+      "finished": "2026-10-17T01:45:45.255018+00:00",
+      "log": "storage/hybrid/f02-lease-execution-reconciliation/scoped-limits-final-02.log",
+      "sha256": "c45f9c7b2e6710c3dd463d46a4696625dc804fc4dfeb78fdc15982b737ba5486"
+    },
+    {
+      "id": "scoped-renew-body-final",
+      "cmd": "php tools/bin/test ai 'RunLeaseRuntimeTest($|::test_lost_renew_reply_and_sigkill_recover_by_status_without_a_second_extension|::test_stale_heartbeat_reply_is_fenced_and_same_command_replay_cannot_extend_twice)'",
+      "exit": 0,
+      "started": "2026-10-17T01:46:09.121482+00:00",
+      "finished": "2026-10-17T01:46:21.180483+00:00",
+      "log": "storage/hybrid/f02-lease-execution-reconciliation/scoped-renew-body-final.log",
+      "sha256": "9eeab0aab8e95cb6629fc76354624429d0981b2f1e43d96df7e5213faa0d6c6b"
+    },
+    {
+      "id": "db-clean-install",
+      "cmd": "EDUFY_TOOLS_UID=1000 EDUFY_TOOLS_GID=1000 docker compose -f docker/compose.tools.yaml -p edufy-f02-lease-static run --rm --no-deps -T -e TEST_RUN_ID=f02_lease_clean_test -e EDUFY_DB_HOST=pgsql -e EDUFY_DB_ADMIN_USER=edufy_baseline -e EDUFY_DB_ADMIN_PASSWORD=disposable-baseline-only -e DB_ROLLBACK_SERVICES=ai -e DB_TEST_OUT=storage/hybrid/f02-lease-execution-reconciliation/db-clean --entrypoint bash tools tools/tests/db-clean-install.sh",
+      "exit": 0,
+      "started": "2026-10-17T01:46:58.265525+00:00",
+      "finished": "2026-10-17T01:47:10.379578+00:00",
+      "log": "storage/hybrid/f02-lease-execution-reconciliation/db-clean-install.log",
+      "sha256": "541a1301780b41efe239eef9a97cde91e9ac5b52dc482eee6f8af692fcabf52e"
+    },
+    {
+      "id": "workspace",
+      "cmd": "EDUFY_TOOLS_UID=1000 EDUFY_TOOLS_GID=1000 docker compose -f docker/compose.tools.yaml -p edufy-f02-lease-static run --rm --no-deps -T tools tools/bin/workspace check",
+      "exit": 0,
+      "started": "2026-10-17T01:47:25.656143+00:00",
+      "finished": "2026-10-17T01:47:26.080969+00:00",
+      "log": "storage/hybrid/f02-lease-execution-reconciliation/workspace.log",
+      "sha256": "2e05ea6c1e298074ae0ea4d98a0fc88a1b76eced127b0dc83766a08a841a80bb"
+    },
+    {
+      "id": "manifest",
+      "cmd": "EDUFY_TOOLS_UID=1000 EDUFY_TOOLS_GID=1000 docker compose -f docker/compose.tools.yaml -p edufy-f02-lease-static run --rm --no-deps -T tools tools/bin/workspace manifest --check",
+      "exit": 0,
+      "started": "2026-10-17T01:47:26.101803+00:00",
+      "finished": "2026-10-17T01:47:26.503869+00:00",
+      "log": "storage/hybrid/f02-lease-execution-reconciliation/manifest.log",
+      "sha256": "5dc9eaeba93ff15acd8cb3cbef54afc8977c8ffa9a1aa8511efb0c145447bfc5"
+    },
+    {
+      "id": "contracts",
+      "cmd": "EDUFY_TOOLS_UID=1000 EDUFY_TOOLS_GID=1000 docker compose -f docker/compose.tools.yaml -p edufy-f02-lease-static run --rm --no-deps -T tools tools/bin/contracts check",
+      "exit": 1,
+      "started": "2026-10-17T01:47:26.525143+00:00",
+      "finished": "2026-10-17T01:47:27.053260+00:00",
+      "log": "storage/hybrid/f02-lease-execution-reconciliation/contracts.log",
+      "sha256": "2c93e35fa149d5004deb113c5d1e3ccc7e9b8d1710f83afc04e48f9409918278"
+    },
+    {
+      "id": "contracts-repaired",
+      "cmd": "EDUFY_TOOLS_UID=1000 EDUFY_TOOLS_GID=1000 docker compose -f docker/compose.tools.yaml -p edufy-f02-lease-static run --rm --no-deps -T tools tools/bin/contracts check",
+      "exit": 0,
+      "started": "2026-10-17T01:48:08.697871+00:00",
+      "finished": "2026-10-17T01:48:09.188279+00:00",
+      "log": "storage/hybrid/f02-lease-execution-reconciliation/contracts-repaired.log",
+      "sha256": "dd602a3cd36c4cb3ae490a3f0f1634009689763a6f1d0a1c4203f5ce71432aca"
+    },
+    {
+      "id": "contracts-compat",
+      "cmd": "EDUFY_TOOLS_UID=1000 EDUFY_TOOLS_GID=1000 docker compose -f docker/compose.tools.yaml -p edufy-f02-lease-static run --rm --no-deps -T tools tools/bin/contracts compat --base-dir=storage/hybrid/f02-lease-execution-reconciliation/contracts-baseline/contracts",
+      "exit": 0,
+      "started": "2026-10-17T01:48:09.209940+00:00",
+      "finished": "2026-10-17T01:48:09.609406+00:00",
+      "log": "storage/hybrid/f02-lease-execution-reconciliation/contracts-compat.log",
+      "sha256": "c779aaea785d1d8930d343d455e8c6ea41cfdb6520ae795994a1aedaebbf6ce7"
+    },
+    {
+      "id": "deptrac",
+      "cmd": "EDUFY_TOOLS_UID=1000 EDUFY_TOOLS_GID=1000 docker compose -f docker/compose.tools.yaml -p edufy-f02-lease-static run --rm --no-deps -T --entrypoint tools/vendor/bin/deptrac tools analyse --config-file=tools/deptrac/layers.yaml --no-progress",
+      "exit": 0,
+      "started": "2026-10-17T01:48:09.632015+00:00",
+      "finished": "2026-10-17T01:48:10.346239+00:00",
+      "log": "storage/hybrid/f02-lease-execution-reconciliation/deptrac.log",
+      "sha256": "d5928f01d9bef26485265f1d76f202c9501f9a1f2851d6eb6f8adaac6d16a489"
+    },
+    {
+      "id": "static-arch",
+      "cmd": "EDUFY_TOOLS_UID=1000 EDUFY_TOOLS_GID=1000 docker compose -f docker/compose.tools.yaml -p edufy-f02-lease-static run --rm --no-deps -T tools tools/tests/static-arch/run.php",
+      "exit": 0,
+      "started": "2026-10-17T01:48:10.367099+00:00",
+      "finished": "2026-10-17T01:48:17.082571+00:00",
+      "log": "storage/hybrid/f02-lease-execution-reconciliation/static-arch.log",
+      "sha256": "9b726213184e109de890103ee5159820bc0df5219d1b05dcfd726cf6ced67620"
+    },
+    {
+      "id": "isolation-ai",
+      "cmd": "EDUFY_TOOLS_UID=1000 EDUFY_TOOLS_GID=1000 docker compose -f docker/compose.tools.yaml -p edufy-f02-lease-static run --rm --no-deps -T tools tools/bin/isolation ai --out=storage/hybrid/f02-lease-execution-reconciliation/isolation",
+      "exit": 0,
+      "started": "2026-10-17T01:48:17.101529+00:00",
+      "finished": "2026-10-17T01:48:19.180211+00:00",
+      "log": "storage/hybrid/f02-lease-execution-reconciliation/isolation-ai.log",
+      "sha256": "80108735b7398f9813c23c6b3080b92f0c7150c7ad8a4b0abd2829fcda982ea3"
+    },
+    {
+      "id": "full-ai",
+      "cmd": "php tools/bin/test ai",
+      "exit": 0,
+      "started": "2026-10-17T01:48:30.529091+00:00",
+      "finished": "2026-10-17T01:50:01.778509+00:00",
+      "log": "storage/hybrid/f02-lease-execution-reconciliation/full-ai.log",
+      "sha256": "d5045367878c4d1247c1ca993e9c80d41d2c45eb90ce14f249a57769cf54d2f8"
+    },
+    {
+      "id": "ledger",
+      "cmd": "EDUFY_TOOLS_UID=1000 EDUFY_TOOLS_GID=1000 docker compose -f docker/compose.tools.yaml -p edufy-f02-lease-static run --rm --no-deps -T tools tools/bin/test ledger",
+      "exit": 0,
+      "started": "2026-10-17T01:50:41.712092+00:00",
+      "finished": "2026-10-17T01:50:42.046992+00:00",
+      "log": "storage/hybrid/f02-lease-execution-reconciliation/ledger.log",
+      "sha256": "0ef96f2984c062e58dc064b28673fd39a3713ac61592f9b666d71968d57cde3d"
+    },
+    {
+      "id": "ledger-final",
+      "cmd": "EDUFY_TOOLS_UID=1000 EDUFY_TOOLS_GID=1000 docker compose -f docker/compose.tools.yaml -p edufy-f02-lease-static run --rm --no-deps -T tools tools/bin/test ledger",
+      "exit": 0,
+      "started": "2026-10-17T01:51:09.061897+00:00",
+      "finished": "2026-10-17T01:51:09.464384+00:00",
+      "log": "storage/hybrid/f02-lease-execution-reconciliation/ledger-final.log",
+      "sha256": "f2e2ad232e7ccbedc32f1fa70a5714817f25f6a24ac941fcc9dbb836fa821325"
+    },
+    {
+      "id": "db-cleanup",
+      "cmd": "EDUFY_TOOLS_UID=1000 EDUFY_TOOLS_GID=1000 docker compose -f docker/compose.tools.yaml -p edufy-f02-lease-static --profile db down -v",
+      "exit": 0,
+      "started": "2026-10-17T01:51:09.503341+00:00",
+      "finished": "2026-10-17T01:51:09.962807+00:00",
+      "log": "storage/hybrid/f02-lease-execution-reconciliation/db-cleanup.log",
+      "sha256": "dbbabde5a0f431bbac984004233504e0ee8fba89e88242aa38159796a2419ebc"
+    },
+    {
+      "id": "V1",
+      "cmd": "git diff --check",
+      "exit": 0,
+      "started": "2026-10-17T01:53:04.332767+00:00",
+      "finished": "2026-10-17T01:53:04.384289+00:00",
+      "log": "storage/hybrid/f02-lease-execution-reconciliation/V1.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "closure_evidence": {
+    "head": "b7240db06743dd25f6b085d1dacbbedc0ca83644",
+    "full_owner_trigger": "AiCore owner fixture grouping and CommerceReservations test implementation changed; one full AI run, no other full owner or group/ALL15 gate.",
+    "full_result": "storage/hybrid/local/ld590216673/AiCore.json",
+    "full_result_sha256": "8147385f4e5a2f9a67ad022df5eb488d1910b235d6369b4ea98e4e00d17ddba9",
+    "full": {
+      "run_id": "ld590216673",
+      "tests": 439,
+      "passed": 439,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "assertions": 2480,
+      "exit": 0
+    },
+    "deferred": {
+      "modules/ai/AiCore/tests/Feature/Acceptance/InteractiveEndToEndTest.php": "pending:C4.2",
+      "modules/ai/AiCore/tests/Feature/HomeworkCheck/HomeworkCheckE2eTest.php": "pending:C4.2",
+      "modules/ai/AiCore/tests/Feature/Invariants/Inv01_05_AiCannotWriteMarksTest.php": "pending:C4.2",
+      "modules/ai/AiCore/tests/Feature/Invariants/Inv20_AtomicHomeworkMarkTest.php": "pending:C4.2",
+      "modules/ai/AiCore/tests/Feature/Invariants/Inv41_42_ConsumeAndAtomicityTest.php": "pending:C4.2",
+      "modules/ai/AiCore/tests/Feature/Invariants/Inv44_SubjectWithdrawalTest.php": "pending:C4.2",
+      "modules/ai/AiCore/tests/Feature/KnowledgeMapMaterialBindingTest.php": "pending:C4.2",
+      "modules/ai/AiCore/tests/Feature/Lifecycle/InteractiveRetentionTest.php": "pending:C4.2",
+      "modules/ai/AiCore/tests/Feature/PersonalData/AiPersonalDataLifecycleTest.php": "pending:C4.2",
+      "modules/ai/AiCore/tests/Feature/PersonalData/ConsentExclusionReviewTest.php": "pending:C4.2"
+    },
+    "source_freeze_stable_during_full": true,
+    "full_inputs_sha256": "a25833478dae813d84b288faf313d6cc69d1b7ddf91a7959721d56b04a7e6fa3",
+    "final_inputs_sha256": "27102af8176e85794ebe41f9111c4b1752f7877be067d9888e9c190646ee6029",
+    "after_full_delta": [
+      "architecture/ledger/test-migration.json"
+    ],
+    "closure_unchanged_after_ledger_facts": true,
+    "mirrors_checked": 1573,
+    "mirror_mismatches": [],
+    "runtime_trace_files": [
+      "storage/hybrid/f02-lease-execution-reconciliation/runtime-ld590216673-test_mismatched_task_reservation_binding_requires_operator_without_owner_io-3f340274.jsonl",
+      "storage/hybrid/f02-lease-execution-reconciliation/runtime-ld590216673-test_two_settlement_workers_recover_lost_capture_reply_after_expiry_without_duplicate_dispatch-053c7d84.jsonl",
+      "storage/hybrid/f02-lease-execution-reconciliation/runtime-ld590216673-test_deadline_and_wrong_bindings_never_dispatch_or_renew_another_obligation-fab38264.jsonl",
+      "storage/hybrid/f02-lease-execution-reconciliation/runtime-ld590216673-test_stale_heartbeat_reply_is_fenced_and_same_command_replay_cannot_extend_twice-c1d6523c.jsonl",
+      "storage/hybrid/f02-lease-execution-reconciliation/runtime-ld590216673-test_all_school_lease_entrypoint_uses_actual_platform_http_current_acknowledgement-2c81ec22.jsonl",
+      "storage/hybrid/f02-lease-execution-reconciliation/runtime-ld590216673-test_two_settlement_workers_recover_lost_capture_reply_after_expiry_without_duplicate_dispatch-e2c1c354.jsonl",
+      "storage/hybrid/f02-lease-execution-reconciliation/runtime-ld590216673-test_unknown_provider_outcome_retains_custody_and_never_releases_or_repeats_provider-c6628966.jsonl",
+      "storage/hybrid/f02-lease-execution-reconciliation/runtime-ld590216673-test_recovery_is_bounded_and_cli_has_an_independent_background_schedule-8419620f.jsonl",
+      "storage/hybrid/f02-lease-execution-reconciliation/runtime-ld590216673-test_expired_never_dispatched_release_reconciles_a_lost_confirmed_reply-d572cea0.jsonl",
+      "storage/hybrid/f02-lease-execution-reconciliation/runtime-ld590216673-test_renewal_budget_and_worker_deadline_retain_custody_without_indefinite_extensions-6f7dbfd5.jsonl",
+      "storage/hybrid/f02-lease-execution-reconciliation/runtime-ld590216673-test_separate_lease_workers_maintain_blocking_work_then_retain_expiry_and_settle_late_success-48df19b2.jsonl",
+      "storage/hybrid/f02-lease-execution-reconciliation/runtime-ld590216673-test_lost_renew_reply_and_sigkill_recover_by_status_without_a_second_extension-2ecfc601.jsonl"
+    ],
+    "runtime_io_observations": 49,
+    "runtime_io_violations": [],
+    "unchanged_commerce_funds": {
+      "modules/commerce/Billing/src/Application/Reservations/ReserveCredits.php": {
+        "sha256": "5506a27c22e654df101a71f4459cf461f2eac15ce7017c61574508ab01062b54",
+        "unchanged_from_head": true
+      },
+      "modules/commerce/Billing/src/Application/Reservations/SettleReservation.php": {
+        "sha256": "04d25653f70409d80d4bf9801db870888e02e4ff2408f9c082ce91a9177fb96d",
+        "unchanged_from_head": true
+      },
+      "modules/commerce/Billing/src/Application/Grants/ResetGrants.php": {
+        "sha256": "609c9aef4debdbb09e84dd9247de6fef893a4316cdda1559412260337f6ff9e8",
+        "unchanged_from_head": true
+      },
+      "modules/commerce/Billing/src/Application/Ledger/AppendEntry.php": {
+        "sha256": "bbc278e91302481f28f39a3055938b80bcf8740ffc660ede29add308a9e08d69",
+        "unchanged_from_head": true
+      },
+      "modules/commerce/Billing/src/Application/Payments/PaymentTransitionWriter.php": {
+        "sha256": "0118e462618b518c5f733a290ae076bb987b001113e8733cf0ccb196eb49be91",
+        "unchanged_from_head": true
+      }
+    },
+    "prior_F02_receipt": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/results/review-C-static-remediation-2026-10-16.json",
+    "F05_receipts_read": [
+      "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F05.json",
+      "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F05--school-command-durability.json"
+    ],
+    "shared_wire_moderation_callbacks_and_frozen_contracts_unchanged": true,
+    "candidate_files": {
+      "apps/ai/bootstrap/catalog/data-ownership.json": "c742af0e456dffc01a0721fc60bd6002b99e7897990541b22e35b9f85c5c29b4",
+      "apps/ai/service.json": "e68b160d1290277ed20b1e719d7fe3e4093344f619490b76ed0d637a7b42be23",
+      "architecture/ledger/hybrid-progress.json": "1396394c9b09b1856bc0685530d417dfeaacf99e787ca56fa026daeac93843cb",
+      "architecture/ledger/test-migration.json": "b46b78b539a5115896af08dcb957192328497461f718349bd9a9790f565b06f8",
+      "architecture/manifests/data-ownership.json": "578de041e337b3fc8916a64971cf10f887f6624d91791b33d2717b421d2b1c6a",
+      "modules/ai/AiCore/CONTEXT.md": "4b7a5068799eba00449abc2dcd2cd6c78b8f0cbcc4e1842d2e3082bf5e689d17",
+      "modules/ai/AiCore/database/migrations/2026_10_17_030000_add_run_lease_maintenance.php": "9951304ebc7eaf7e155705af510826e4d0fb06545c81dec0429cb4983c8227b2",
+      "modules/ai/AiCore/src/AiCoreServiceProvider.php": "be7fc57e48329e013a7c72baa9bc5eb93049d81027d82d9dd56db7912d5b4104",
+      "modules/ai/AiCore/src/Application/Jobs/SweepStaleRunsJob.php": "16e5eb401f0a6ef7b6c2be1870e26f09056e7162231115c2d0dbc9e3a71fa13a",
+      "modules/ai/AiCore/src/Application/Ports/Commerce/CommerceReservations.php": "dff01973bf89190fce2226d162f69a7eba5ee553904f8963bf50ebd99e49ceb3",
+      "modules/ai/AiCore/src/Application/Run/ExecuteRunExecution.php": "599b92b145fbaa4655f43d2fe035738f3a1eda481e819b3ccc9537aab7af44b8",
+      "modules/ai/AiCore/src/Application/Run/MaintainRunLeases.php": "1c71cf13cbf82476cec0d3cc3a364e4589a09aa132a18cde99cdded7396d592d",
+      "modules/ai/AiCore/src/Application/Run/ReconcileRunPayments.php": "fef6d74690d8add79c273e394f01a5c76238ea210ef5d8bf03d69b766e050841",
+      "modules/ai/AiCore/src/Domain/Models/AiRunIntent.php": "184cbf95a71c8fcfbb7e8d39a4f504b8486b72017c0bd811d3ad4e7b4ceea298",
+      "modules/ai/AiCore/src/Infrastructure/Clients/Commerce/HttpCommerceReservations.php": "2473c415fa3e7cb525b79dee25d3c687fffb3be21f9435f7dfb3b0c27816a295",
+      "modules/ai/AiCore/src/Infrastructure/Clients/Platform/HttpLifecycleSchoolDirectory.php": "e64c0961d727d99e1929a2448f747b8cca4c7c60c1ee66cf1f838416c7b08966",
+      "modules/ai/AiCore/src/Infrastructure/Unavailable/CommerceReservationsUnavailable.php": "312f3e37c0a35b3185f23cc6e7dc0b8f422be3c9b5b1ad3fca3a1722673ed181",
+      "modules/ai/AiCore/src/Presentation/Console/MaintainAiRunLeasesCommand.php": "bf56a52e4b2b635dfb5a2424d72fd55509727abf65068ad6f303eaf202ae1505",
+      "modules/ai/AiCore/tests/Feature/Run/RunIntentTest.php": "fc14a2b15ef3378d45c3f95773272c763f5ad217441477cec47ca5f1b5cf1a17",
+      "modules/ai/AiCore/tests/Feature/Run/RunLeaseMigrationTest.php": "3587f685ce4050963cba350221125d28364499ac9426b410d7db9ced7f356276",
+      "modules/ai/AiCore/tests/Feature/Run/RunLeaseRuntimeTest.php": "a1ddf92f122cba8166ad124fa2aeae1e7932f384fccb72b1c62925d3bff315f7",
+      "modules/ai/AiCore/tests/Fixtures/run-lease.php": "46b0a82f7b95bfb878c7bd159f5d165f2da0b96ebfd7f7f8d682d2bba03fdc06",
+      "modules/ai/AiCore/tests/owner-boundaries.json": "12e6e87e85d625a46c407d0177959576bbc450ea406f43e77693e545a955df10",
+      "modules/commerce/Billing/tests/Fixtures/ai-lease.php": "e6b379b786938deac3a53ce0edae9f176f832635d4a2a13c6e971b8d6b7611af"
+    },
+    "checks_log_hashes_valid": true,
+    "limits": [
+      "Named blocking provider and current grant fixtures; no real LLM/provider availability, F03 holder/principal or inbound AI runs claim.",
+      "All-school scheduling uses the existing current Platform acknowledgement. Outstanding obligations outside that list need explicit-school scheduling; no historical membership or new account access is inferred.",
+      "Five renewal commands, five recovery claims per command, one-hour maintenance window. Exhaustion retains custody for operator confirmation; the provider is never blindly repeated.",
+      "Ten deferred AI tests remain NOT RUN; no parent F02/C4.2 closure or F16 delivery claimed."
+    ]
+  },
+  "coordinator_verification": {
+    "inputs": 4994,
+    "candidate": 24,
+    "runtime_mirrors": 1573,
+    "hash_mismatches": [],
+    "command_log_hash_mismatches": [],
+    "changed_paths_match": true,
+    "mirrors_receipt": "storage/hybrid/f02-lease-coordinator/mirror-verification.json",
+    "test_semantics": "Reviewed RunIntentTest change: terminal mismatch remains operator-only; expired retained hold now supports same-command confirmed late capture. Lost commit ACK injection moved after commit; new rollback negative proves no capture/provider replay. Old Unit file restored unchanged, no Unit PASS claim.",
+    "metadata_ff": "0c9e582f",
+    "verification_before_metadata_ff": true
+  },
+  "execution_directory": "/tmp/edufy-orch-execution",
+  "source_freeze_head": "b7240db06743dd25f6b085d1dacbbedc0ca83644",
+  "native_interval": {
+    "start": "2026-10-17T01:22:56Z",
+    "end": "2026-10-17T01:54:29Z"
+  }
+}

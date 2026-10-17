@@ -9,8 +9,19 @@
       "evidence_or_remaining": "Commerce resolves both stored school holder types; real AI-to-Commerce runtime HTTP reserve/capture and replay proved."
     },
     "F02": {
-      "status": "partial",
-      "evidence_or_remaining": "All unsettled/expired holds fund every debit and monthly expiry; runtime concurrency proved. Durable renew/worker lease/reconciliation integration still open."
+      "status": "implemented_verified_pending_group_review",
+      "evidence_or_remaining": "Earlier Commerce held-funds/debit/reset invariants retained; remaining actual AI lease execution integration now durable and bounded, real Commerce/Platform HTTP and runtime LOGINs, stable renew body/identity/status-first/fences, no IO under SQL, unknown custody retained, confirmed late capture/release. FullAI439/2480, 13actualruntime and2DDL cases. F03/principal/realLLM/F16/originalC4.1/C4.2 remain open; scheduler current-directory coverage and explicit-school operational limit recorded.",
+      "lease_execution": {
+        "commit": "f09312782715a14f2c92dc24bdaa0232906b4a88",
+        "run_id": "cnd-20261017T012256Z-743e0e",
+        "report": "orch/results/F02--lease-execution-reconciliation.json",
+        "limits": [
+          "Named blocking provider and current grant fixtures; no real LLM/provider availability, F03 holder/principal or inbound AI runs claim.",
+          "All-school scheduling uses the existing current Platform acknowledgement. Outstanding obligations outside that list need explicit-school scheduling; no historical membership or new account access is inferred.",
+          "Five renewal commands, five recovery claims per command, one-hour maintenance window. Exhaustion retains custody for operator confirmation; the provider is never blindly repeated.",
+          "Ten deferred AI tests remain NOT RUN; no parent F02/C4.2 closure or F16 delivery claimed."
+        ]
+      }
     },
     "F03": {
       "status": "open",

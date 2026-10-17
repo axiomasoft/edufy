@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-10-17T01:22:31.852714+00:00",
+  "updated_at": "2026-10-17T01:56:11.249387+00:00",
   "status": "wave_C_authorized",
   "phase": "C",
   "step": "C4.2",
@@ -328,7 +328,7 @@
       "remaining": "F12: current parent/minor owner reads under membership/FSM locks; historical result remains execution evidence."
     }
   },
-  "next_work": "Native orch F02/lease-execution-reconciliation, then F03 and grouped R02 Sonnet/high from real G02 base c345fe8c. Continue independent ready queue automatically; questions in orch/QUESTIONS.md.",
+  "next_work": "Native F03 bounded admission audit/implementation using only existing accepted authority input; then R02 Sonnet/high over G02 base c345fe8c. Continue all independent ready queue automatically; questions in orch/QUESTIONS.md.",
   "ci_mirror": {
     "repo": "edufier/edufy",
     "pr": 1,
@@ -601,7 +601,6 @@
     "acceptance": "not_granted",
     "wave_D": "not_started",
     "open_findings": [
-      "F02",
       "F03",
       "F07",
       "F08",
@@ -622,9 +621,10 @@
       "F04",
       "F06",
       "F10",
-      "F05"
+      "F05",
+      "F02"
     ],
-    "last_unit": "F05/school-command-durability",
+    "last_unit": "F02/lease-execution-reconciliation",
     "additional_followup": "grok/review-C-static-additional-2026-10-16.md",
     "group_review": {
       "R01": "GREEN available implemented scope only",
@@ -650,13 +650,8 @@
     ],
     "execution_started": true,
     "execution_worktree": "/tmp/edufy-orch-execution",
-    "current_run": "cnd-20261017T012256Z-743e0e",
-    "last_result": "orch/results/F05--school-command-durability.json"
+    "current_run": null,
+    "last_result": "orch/results/F02--lease-execution-reconciliation.json"
   },
-  "current_run": {
-    "item": "F02",
-    "child": "lease-execution-reconciliation",
-    "run_id": "cnd-20261017T012256Z-743e0e",
-    "execution_directory": "/tmp/edufy-orch-execution"
-  }
+  "current_run": null
 }
