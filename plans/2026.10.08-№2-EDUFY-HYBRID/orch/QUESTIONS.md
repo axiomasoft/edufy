@@ -227,6 +227,19 @@ unknown intent: не повторять provider и не считать bump rev
 Evidence: `orch/results/R02--round1.review.json` / `.triage.json`, native cnd-20261017T021330Z-ec7bba.
 Reproductions PHP8.5/SQLite memory, не PostgreSQL runtime/production enrollment.
 
+## Q12 — External CI: GitHub Actions billing/spending limit
+
+**Статус:** подтверждённый внешний account blocker. На опубликованном G02 SHA
+`1ebe392ca5acf7499dacf14c6e4913209122954e` run `38994290628` завершился failure:
+шесть jobs (включая CI gate) не начали steps, четыре skipped. GitHub annotations
+указывают failed account payments либо spending limit; точный вариант API не
+различает. Требуется восстановить доступную квоту/оплату Actions в аккаунте,
+после чего реально выполнить workflow для точного candidate и получить GREEN
+CI gate. Billing settings не менялись, повторных запусков без изменения внешнего
+условия нет. Локальный G02 gate GREEN не заменяет внешний CI и C6.2 acceptance.
+Evidence: `orch/results/G02-external-CI.json`, [actual run](https://github.com/edufier/edufy/actions/runs/38994290628).
+Независимая готовая разработка продолжается автоматически.
+
 ## Правила обновления
 
 - Добавлять подтверждённые вопросы с исходным ID, evidence и точным условием

@@ -1,3 +1,9 @@
+# G02 exact-head CI проверен: внешний account blocker; F15 продолжается
+
+GitHub run `38994290628` для published `1ebe392ca5acf7499dacf14c6e4913209122954e` — failure до запуска jobs: payments/spending limit по шести annotations; четыре зависимых jobs skipped. Это не product test failure и не GREEN. Q12 и `orch/results/G02-external-CI.json` сохраняют evidence/условие продолжения. Локальный gate GREEN остаётся отдельно. Не менять billing/не перезапускать вслепую; продолжать независимую очередь. F15 active native run указан в STATE.
+
+---
+
 # G03: F07 inventory сохранён; далее готовая F15 binding
 
 Native `cnd-20261017T031806Z-9a23ff` завершил read-only inventory, product diff пуст. Проверены hashes 4400 execution inputs; это fingerprint universe, не полный semantic review. Product inputs совпали с основным checkout; два ignored excerpts скопированы, прежний STATE сохранён отдельно. Отчёт `orch/results/F07--exposure-owner-prerequisites.json`. Все семь parent withdrawal criteria OPEN. Внутренний prerequisite: accepted immutable Content KB/module verdict/revision/hash/policy binding и owning fixtures. Сначала F15 KB slice, затем F07 actual owner withdrawal; продолжать автоматически. Внешние Q01–Q11 сохранены.

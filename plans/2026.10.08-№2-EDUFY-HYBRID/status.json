@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-10-17T03:29:39.763621+00:00",
+  "updated_at": "2026-10-17T03:32:58.116165+00:00",
   "status": "wave_C_authorized",
   "phase": "C",
   "step": "C4.2",
@@ -343,7 +343,15 @@
     "contour_followup": "grok/results/B5.1-ci-contours.json",
     "checked_SHA": "ec12722107f52695be5a9756c4edea4234027cc7",
     "result": "grok/results/B5.1-mirror-ci.json",
-    "note_2026_10_14": "Поля last_run/conclusion описывают B5.1 (история). Актуальный CI — в iterations.<ID> и голове handoff.md; последний зелёный на момент аудита: run 38180606472 (a18402c6, 38/38)."
+    "note_2026_10_14": "Поля last_run/conclusion описывают B5.1 (история). Актуальный CI — в iterations.<ID> и голове handoff.md; последний зелёный на момент аудита: run 38180606472 (a18402c6, 38/38).",
+    "current_exact_head": {
+      "sha": "1ebe392ca5acf7499dacf14c6e4913209122954e",
+      "run": 38994290628,
+      "conclusion": "failure",
+      "ci_gate": "failure",
+      "reason": "GitHub account billing/spending limit; jobs never started",
+      "report": "orch/results/G02-external-CI.json"
+    }
   },
   "resume_prompt": "grok/CONTINUE.md",
   "check_matrix": "grok/plan-audit.md",
@@ -664,7 +672,7 @@
       "sha": "1ebe392ca5acf7499dacf14c6e4913209122954e",
       "verified": true,
       "report": "orch/results/G02-push.json",
-      "external_ci": "not_verified"
+      "external_ci": "failure_external_account_billing"
     }
   },
   "current_run": {

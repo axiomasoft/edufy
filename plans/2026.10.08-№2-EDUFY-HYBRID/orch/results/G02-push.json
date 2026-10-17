@@ -31,5 +31,10 @@
     "path_parser_note": "First bridge assertion compared C-quoted Unicode paths; NUL paths now validate exact plan-only set. No product changes/check reruns."
   },
   "external_ci": "Not verified for this SHA. Older ci_mirror fields are historical, no current CI GREEN or original C acceptance claim.",
-  "note": "Local next metadata commit records this already verified push; no self-referencing latest-HEAD claim."
+  "note": "Local next metadata commit records this already verified push; no self-referencing latest-HEAD claim.",
+  "external_ci_followup": {
+    "status": "failure_external_account_billing",
+    "run": 38994290628,
+    "report": "orch/results/G02-external-CI.json"
+  }
 }
