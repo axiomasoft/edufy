@@ -28,7 +28,16 @@
       "gate_run": null,
       "push_sha": null,
       "review_rounds": 0,
-      "corrections": 0
+      "corrections": 0,
+      "review_scope": "available implemented G02 code; F03/Q10 and F16/Q02 original criteria explicitly blocked",
+      "original_acceptance": "not_granted",
+      "review_candidate_sha": "7a1cc8309a615b5f49e44e490ba841748bb09e26",
+      "active_review": {
+        "round": 1,
+        "run_id": "cnd-20261017T020346Z-cce03e",
+        "status": "running",
+        "candidate_sha": "7a1cc8309a615b5f49e44e490ba841748bb09e26"
+      }
     },
     "G03": {
       "base_sha": null,
@@ -455,10 +464,13 @@
       "reason": "No agreed external payout execution/status provider protocol exists in the inspected implementation. Local confirmed ledger is not external execution; no new payment product selected."
     },
     "R02": {
-      "status": "pending",
-      "run_id": null,
-      "head_sha": null,
-      "report": null
+      "status": "in_progress",
+      "run_id": "cnd-20261017T020346Z-cce03e",
+      "head_sha": "7a1cc8309a615b5f49e44e490ba841748bb09e26",
+      "report": null,
+      "base_sha": "c345fe8ccc5d1838a9df802d71b5271b99be480e",
+      "execution_directory": "/tmp/edufy-orch-execution",
+      "phase": "available_scope_review_round1"
     },
     "F07": {
       "status": "pending",
@@ -920,5 +932,10 @@
     "A02"
   ],
   "execution_worktree": "/tmp/edufy-orch-execution",
-  "current_run": null
+  "current_run": {
+    "item": "R02",
+    "round": 1,
+    "run_id": "cnd-20261017T020346Z-cce03e",
+    "execution_directory": "/tmp/edufy-orch-execution"
+  }
 }
