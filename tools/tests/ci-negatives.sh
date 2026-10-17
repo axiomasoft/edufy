@@ -155,6 +155,7 @@ find modules -mindepth 2 -maxdepth 2 -type d -exec cp -r --parents {} "$TMP/sa"/
 cp -r --parents packages/kernel/src packages/runtime/src "$TMP/sa"/
 cp -r --parents tools/bin/capabilities architecture/manifests/capabilities.json "$TMP/sa"/
 cp -r --parents architecture/manifests/data-ownership.json architecture/ledger/hybrid-progress.json architecture/ledger/table-ownership-baseline.json architecture/ledger/test-migration.json "$TMP/sa"/
+cp --parents docs/03_Dev/design/19_MODULE_MAP.md deptrac.yaml "$TMP/sa"/
 out=$(STATIC_ARCH_ROOT="$TMP/sa" php tools/tests/static-arch/run.php 2>&1); rc=$?
 check "B6 static-arch copy passes" 0 $rc 'static-arch: [0-9]+ rules, 0 failed, 0 errors' "$out"
 printf '<?php\n\nnamespace Journal\\Application;\n\nuse OpenAI\\Client;\n\nfinal class A52LlmProbe {}\n' > "$TMP/sa/modules/school/Journal/src/Application/A52LlmProbe.php"
