@@ -156,6 +156,32 @@ Evidence: R01 round1 review/triage в `orch/results/`.
 Исправление/приёмка относится к существующему `C3.1-reconcile`, пока OPEN.
 Групповой push не сделан, пропущенные после first failure suites/db NOT RUN.
 
+## Q07 — Moderation: reconciliation неизвестного AgentRunner outcome
+
+**Статус:** ограничение production recovery, не blocker завершённой подчасти
+F12 IO safety. Принятый `AgentRunRequest` не передаёт retry identity/status protocol.
+После process loss при неизвестном результате started intent сохраняется и не
+отправляется повторно. Prepared result может повторить локальный commit безопасно.
+Какой существующий accepted provider/outcome evidence позволяет разобрать такую
+неоднозначность? Новый protocol или автоматический повтор не выбраны.
+Evidence: `orch/results/F12-other--moderation-prescreen-io.json`, native
+`cnd-20261016T235953Z-aacde4`; `modules/moderation/Moderation/src/Application/Ports/Ai/AgentRunRequest.php`.
+Реальная enabled Commerce/AI/LLM/SocKit availability не доказана именованными doubles.
+
+## Q08 — Moderation: student context для wire crisis path
+
+**Статус:** frozen `moderation.prescreen.request` не содержит student context,
+который нужен local crisis fork. Совместимый отказ сохраняет существующий failure
+outbox; успешное открытие crisis по этому wire path не заявлено. Какой принятый
+trusted вход/owner fact либо согласованный контракт должен доставлять student
+binding? Не выводить student/actor из текста/object_id и не добавлять wire field
+самовольно. Direct local adapter mechanics с именованными facts не доказывают
+полный production wire crisis path. Это отдельный вход к исходной C5.1/full
+приёмке, не повод отменять выполненную IO-safety подчасть.
+Evidence: frozen `contracts/moderation/http/v1/prescreen.request.request.schema.json`,
+`CrisisFork.php`, test `test_frozen_boundary_without_student_retains_crisis_failure_outbox`;
+тот же native/report, что Q07. Никакой новый crisis/provider product не создан.
+
 ## Правила обновления
 
 - Добавлять подтверждённые вопросы с исходным ID, evidence и точным условием

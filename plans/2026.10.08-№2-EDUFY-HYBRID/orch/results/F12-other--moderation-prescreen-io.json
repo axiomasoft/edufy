@@ -1,0 +1,339 @@
+{
+  "id": "F12-other/moderation-prescreen-io",
+  "status": "done_for_bounded_IO_criteria",
+  "native_status": "done",
+  "run_id": "cnd-20261016T235953Z-aacde4",
+  "head_sha": "776b8e93fe97b2d48734d17a3eb532d05c902183",
+  "model": "codex/gpt-6.1-sol/xhigh",
+  "stage_report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F12-other--moderation-prescreen-io.stage-report.json",
+  "changed_paths": [
+    "architecture/ledger/test-migration.json",
+    "modules/moderation/Moderation/database/migrations/2026_10_17_000000_add_prescreen_preparation.php",
+    "modules/moderation/Moderation/src/Application/Boundary/PrescreenDecisions.php",
+    "modules/moderation/Moderation/src/Application/Crisis/CrisisFork.php",
+    "modules/moderation/Moderation/src/Application/Prescreen/PrescreenAdapter.php",
+    "modules/moderation/Moderation/src/Domain/Models/PrescreenVerdict.php",
+    "modules/moderation/Moderation/src/Presentation/Internal/ModerationHandlers.php",
+    "modules/moderation/Moderation/tests/Feature/Boundary/ModerationWireBoundaryTest.php",
+    "modules/moderation/Moderation/tests/Feature/Boundary/PrescreenIoBoundaryTest.php",
+    "modules/moderation/Moderation/tests/Feature/Boundary/PrescreenPreparationMigrationTest.php",
+    "modules/moderation/Moderation/tests/Feature/HeldQueueTest.php",
+    "modules/moderation/Moderation/tests/Fixtures/prescreen-worker.php",
+    "modules/moderation/Moderation/tests/owner-boundaries.json"
+  ],
+  "verification": {
+    "head": "311aac8fb1c728a2de220968a0774a8ef5536b0d",
+    "initial_worktree": "clean",
+    "scope": "F12-other/moderation-prescreen-io only",
+    "candidate_inputs": {
+      "manifest": "storage/hybrid/f12-moderation-prescreen-io/final-inputs.sha256",
+      "sha256": "7248fec1de945d1603a83b53e4f4c697d004b3935599e19608f723af6bcd8b8e",
+      "files": 359,
+      "freeze_verified_again": "storage/hybrid/f12-moderation-prescreen-io/verification-end-inputs.sha256"
+    },
+    "runner_inputs": {
+      "sha256": "a284b05615e70e46ab8db780b584af5f6db3cdbe03fa1964aec67e76c3c6de5f",
+      "files": 351,
+      "dirs": [
+        "modules/moderation/Moderation",
+        "apps/moderation",
+        "packages"
+      ],
+      "note": "Identical in all three successful canonical summaries; runner revision=null for a worktree, so the HEAD above is captured independently."
+    },
+    "commands": [
+      {
+        "id": "T1",
+        "cmd": "php tools/bin/test moderation 'PrescreenIoBoundaryTest' > storage/hybrid/f12-moderation-prescreen-io/scoped-01.log 2>&1",
+        "log": "storage/hybrid/f12-moderation-prescreen-io/scoped-01.log",
+        "exit": 1
+      },
+      {
+        "id": "T2",
+        "cmd": "php tools/bin/test moderation 'PrescreenIoBoundaryTest' > storage/hybrid/f12-moderation-prescreen-io/scoped-02.log 2>&1",
+        "log": "storage/hybrid/f12-moderation-prescreen-io/scoped-02.log",
+        "exit": 1
+      },
+      {
+        "id": "T3",
+        "cmd": "php tools/bin/test moderation 'PrescreenIoBoundaryTest' > storage/hybrid/f12-moderation-prescreen-io/scoped-03.log 2>&1",
+        "log": "storage/hybrid/f12-moderation-prescreen-io/scoped-03.log",
+        "exit": 1
+      },
+      {
+        "id": "T4",
+        "cmd": "php tools/bin/test moderation 'PrescreenIoBoundaryTest' > storage/hybrid/f12-moderation-prescreen-io/scoped-04.log 2>&1",
+        "log": "storage/hybrid/f12-moderation-prescreen-io/scoped-04.log",
+        "exit": 1
+      },
+      {
+        "id": "T5",
+        "cmd": "php tools/bin/test moderation 'PrescreenIoBoundaryTest' > storage/hybrid/f12-moderation-prescreen-io/scoped-05.log 2>&1",
+        "log": "storage/hybrid/f12-moderation-prescreen-io/scoped-05.log",
+        "exit": 0
+      },
+      {
+        "id": "T6",
+        "cmd": "php tools/bin/test moderation '(ModerationWireBoundaryTest|PrescreenPreparationMigrationTest|HeldQueueTest|PrescreenMappingTest)($|::)' > storage/hybrid/f12-moderation-prescreen-io/compatible-scoped-01.log 2>&1",
+        "log": "storage/hybrid/f12-moderation-prescreen-io/compatible-scoped-01.log",
+        "exit": 0
+      },
+      {
+        "id": "T7",
+        "cmd": "php tools/bin/test moderation > storage/hybrid/f12-moderation-prescreen-io/full-moderation.log 2>&1",
+        "log": "storage/hybrid/f12-moderation-prescreen-io/full-moderation.log",
+        "exit": 0
+      },
+      {
+        "id": "C2",
+        "cmd": "EDUFY_TOOLS_UID=1000 EDUFY_TOOLS_GID=1000 docker compose -f docker/compose.tools.yaml -p edufy-f12-moderation-static run --rm --no-deps -T tools tools/bin/workspace manifest --check > storage/hybrid/f12-moderation-prescreen-io/manifest.log 2>&1",
+        "exit": 0,
+        "log": "storage/hybrid/f12-moderation-prescreen-io/manifest.log"
+      },
+      {
+        "id": "C4",
+        "cmd": "EDUFY_TOOLS_UID=1000 EDUFY_TOOLS_GID=1000 docker compose -f docker/compose.tools.yaml -p edufy-f12-moderation-static run --rm --no-deps -T tools tools/bin/test ledger > storage/hybrid/f12-moderation-prescreen-io/ledger.log 2>&1",
+        "exit": 1,
+        "log": "storage/hybrid/f12-moderation-prescreen-io/ledger.log"
+      },
+      {
+        "id": "C1",
+        "cmd": "EDUFY_TOOLS_UID=1000 EDUFY_TOOLS_GID=1000 docker compose -f docker/compose.tools.yaml -p edufy-f12-moderation-static run --rm --no-deps -T tools tools/bin/workspace check > storage/hybrid/f12-moderation-prescreen-io/workspace.log 2>&1",
+        "exit": 0,
+        "log": "storage/hybrid/f12-moderation-prescreen-io/workspace.log"
+      },
+      {
+        "id": "C3",
+        "cmd": "EDUFY_TOOLS_UID=1000 EDUFY_TOOLS_GID=1000 docker compose -f docker/compose.tools.yaml -p edufy-f12-moderation-static run --rm --no-deps -T tools tools/bin/contracts check > storage/hybrid/f12-moderation-prescreen-io/contracts.log 2>&1",
+        "exit": 0,
+        "log": "storage/hybrid/f12-moderation-prescreen-io/contracts.log"
+      },
+      {
+        "id": "C5",
+        "cmd": "EDUFY_TOOLS_UID=1000 EDUFY_TOOLS_GID=1000 docker compose -f docker/compose.tools.yaml -p edufy-f12-moderation-static run --rm --no-deps -T --entrypoint tools/vendor/bin/deptrac tools analyse --config-file=tools/deptrac/layers.yaml --no-progress > storage/hybrid/f12-moderation-prescreen-io/deptrac.log 2>&1",
+        "exit": 0,
+        "log": "storage/hybrid/f12-moderation-prescreen-io/deptrac.log"
+      },
+      {
+        "id": "C6",
+        "cmd": "EDUFY_TOOLS_UID=1000 EDUFY_TOOLS_GID=1000 docker compose -f docker/compose.tools.yaml -p edufy-f12-moderation-static run --rm --no-deps -T tools tools/tests/static-arch/run.php > storage/hybrid/f12-moderation-prescreen-io/static-arch.log 2>&1",
+        "exit": 0,
+        "log": "storage/hybrid/f12-moderation-prescreen-io/static-arch.log"
+      },
+      {
+        "id": "C4b",
+        "cmd": "EDUFY_TOOLS_UID=1000 EDUFY_TOOLS_GID=1000 docker compose -f docker/compose.tools.yaml -p edufy-f12-moderation-static run --rm --no-deps -T tools tools/bin/test ledger > storage/hybrid/f12-moderation-prescreen-io/ledger-02.log 2>&1",
+        "exit": 1,
+        "log": "storage/hybrid/f12-moderation-prescreen-io/ledger-02.log"
+      },
+      {
+        "id": "C7",
+        "cmd": "EDUFY_TOOLS_UID=1000 EDUFY_TOOLS_GID=1000 docker compose -f docker/compose.tools.yaml -p edufy-f12-moderation-static run --rm --no-deps -T tools tools/bin/isolation moderation --out=storage/hybrid/f12-moderation-prescreen-io/isolation > storage/hybrid/f12-moderation-prescreen-io/isolation.log 2>&1",
+        "exit": 0,
+        "log": "storage/hybrid/f12-moderation-prescreen-io/isolation.log"
+      },
+      {
+        "id": "C8",
+        "cmd": "php tools/tests/isolation-gate.php storage/hybrid/f12-moderation-prescreen-io/isolation/moderation.json > storage/hybrid/f12-moderation-prescreen-io/isolation-gate.log 2>&1",
+        "exit": 0,
+        "log": "storage/hybrid/f12-moderation-prescreen-io/isolation-gate.log"
+      },
+      {
+        "id": "C4c",
+        "cmd": "EDUFY_TOOLS_UID=1000 EDUFY_TOOLS_GID=1000 docker compose -f docker/compose.tools.yaml -p edufy-f12-moderation-static run --rm --no-deps -T tools tools/bin/test ledger > storage/hybrid/f12-moderation-prescreen-io/ledger-final.log 2>&1",
+        "exit": 0,
+        "log": "storage/hybrid/f12-moderation-prescreen-io/ledger-final.log"
+      },
+      {
+        "id": "C10",
+        "cmd": "git diff --exit-code d2b08571 HEAD -- modules/academy/Clubs apps/academy packages/kernel packages/runtime packages/wire packages/testing tools/bin/test tools/testing > storage/hybrid/f12-moderation-prescreen-io/academy-unchanged.log",
+        "exit": 0,
+        "log": "storage/hybrid/f12-moderation-prescreen-io/academy-unchanged.log"
+      },
+      {
+        "id": "C11",
+        "cmd": "git diff --exit-code HEAD -- contracts > storage/hybrid/f12-moderation-prescreen-io/contracts-unchanged.log",
+        "exit": 0,
+        "log": "storage/hybrid/f12-moderation-prescreen-io/contracts-unchanged.log"
+      },
+      {
+        "id": "C9",
+        "cmd": "git archive --format=tar HEAD contracts > storage/hybrid/f12-moderation-prescreen-io/contracts-base.tar",
+        "exit": 0,
+        "log": "storage/hybrid/f12-moderation-prescreen-io/contracts-base.tar"
+      },
+      {
+        "id": "C12",
+        "cmd": "EDUFY_TOOLS_UID=1000 EDUFY_TOOLS_GID=1000 docker compose -f docker/compose.tools.yaml -p edufy-f12-moderation-static run --rm --no-deps -T tools tools/bin/contracts compat --base-dir=storage/hybrid/f12-moderation-prescreen-io/contracts-base > storage/hybrid/f12-moderation-prescreen-io/contracts-compat.log 2>&1",
+        "exit": 0,
+        "log": "storage/hybrid/f12-moderation-prescreen-io/contracts-compat.log"
+      },
+      {
+        "id": "V1",
+        "cmd": "git diff --check",
+        "exit": 0,
+        "log": "storage/hybrid/f12-moderation-prescreen-io/diff-check.log"
+      }
+    ],
+    "successful_suites": [
+      {
+        "run_id": "le96e7c0f9e",
+        "tests": 19,
+        "assertions": 111,
+        "summary": "storage/hybrid/local/le96e7c0f9e/Moderation.json",
+        "closure": "actual moderation_runtime, named Commerce/AgentRunner/crisis doubles, default unavailable-provider human hold"
+      },
+      {
+        "run_id": "lf1163b5ad6",
+        "tests": 31,
+        "assertions": 130,
+        "summary": "storage/hybrid/local/lf1163b5ad6/Moderation.json",
+        "closure": "wire replay/revoke, existing held queue and mappings, migration round-trip/legacy compatibility and used custody"
+      },
+      {
+        "run_id": "laeb64b57fd",
+        "tests": 79,
+        "assertions": 352,
+        "summary": "storage/hybrid/local/laeb64b57fd/Moderation.json",
+        "closure": "one full Moderation run required by owner-boundaries fixture and committed test grouping changes"
+      }
+    ],
+    "criteria": [
+      {
+        "criterion": "External Commerce/agent/crisis collaborators outside SQL locks; caller transaction refusal before calls",
+        "proof": [
+          "T5",
+          "T7"
+        ],
+        "tests": [
+          "test_entitlement_and_agent_run_outside_sql_and_redaction_replays_from_durable_outcome",
+          "test_ambient_transaction_refuses_before_entitlement_gate_or_intent",
+          "test_crisis_collaborators_run_outside_sql_on_the_existing_local_adapter_path"
+        ]
+      },
+      {
+        "criterion": "Exact caller/owner/object/revision/hash/policy/school/source/age/surface binding and latest local revision check",
+        "proof": [
+          "T5",
+          "T6",
+          "T7"
+        ],
+        "tests": [
+          "test_local_binding_is_revalidated_after_preparation",
+          "test_exact_request_binding_rejects_changed_school_source_age_and_policy_before_io",
+          "test_new_revision_during_io_prevents_old_publication_and_stale_replay",
+          "test_cached_prescreen_command_cannot_replay_allow_after_revoke_or_newer_revision"
+        ]
+      },
+      {
+        "criterion": "Delayed owner leaves durable row/object lock available; two process exact contention; lost response never automatically redispatches",
+        "proof": [
+          "T5",
+          "T7"
+        ],
+        "tests": [
+          "test_delayed_owner_leaves_row_and_object_locks_free_and_two_process_replay_dispatches_once",
+          "test_process_loss_after_remote_mutation_leaves_custody_and_never_redispatches"
+        ]
+      },
+      {
+        "criterion": "Prepared IO survives local commit rollback; atomic held, verdict, audit, outbox; used request custody cannot be downgraded away",
+        "proof": [
+          "T5",
+          "T6",
+          "T7"
+        ],
+        "tests": [
+          "test_commit_failure_retains_prepared_intent_and_retries_atomic_held_audit_outbox_without_remote_io",
+          "test_used_intent_custody_refuses_schema_rollback"
+        ]
+      },
+      {
+        "criterion": "Compatible default unavailable-provider, Files/platform human holds, conservative unknown age; no fabricated providers/protocols",
+        "proof": [
+          "T5",
+          "T6",
+          "T7"
+        ],
+        "limits": "Enabled production Commerce/AI/LLM/SocKit availability remains blocked; named doubles do not prove it. Frozen wire lacks the student context used by the local crisis path; its existing failure event is retained."
+      },
+      {
+        "criterion": "Isolation/CDA, contracts/compat, workspace/generated manifest/catalog, ledger, Pint and layers",
+        "proof": [
+          "C1",
+          "C2",
+          "C3",
+          "C4c",
+          "C5",
+          "C6",
+          "C7",
+          "C8",
+          "C12",
+          "T7"
+        ],
+        "details": "No new SQL relation/function/trigger: only columns and an index on already registered mod_prescreen_verdicts. Existing ownership catalog remains valid. T7 canonical wrapper runs Pint --test on all 11 changed PHP files."
+      }
+    ],
+    "resolved_difficulties": [
+      {
+        "checks": [
+          "T1"
+        ],
+        "text": "Incorrect TenantContext accessor corrected to TenantKey::storedId."
+      },
+      {
+        "checks": [
+          "T2"
+        ],
+        "text": "Stopped a self-wait in the newly written migration test after restoring the runtime fixture mid-application. PostgreSQL showed an admin transaction holding the intent and another admin connection waiting on its update. SIGINT did not unblock it; SIGTERM stopped only that Pest process. The runner exited 1 and cleaned its disposable resources. Moved DDL testing to an independent test class; no shared harness or grants changes."
+      },
+      {
+        "checks": [
+          "T3",
+          "T4"
+        ],
+        "text": "New audit assertions first lacked explicit tenant context, then were rejected as raw carrier reads. Switched to the existing scoped AuditReadFeed; assertions retained."
+      },
+      {
+        "checks": [
+          "C4",
+          "C4b"
+        ],
+        "text": "New test files required both ledger registration and an observed runner result. Added only these owned entries after successful runs; C4c passes."
+      }
+    ],
+    "reuse": {
+      "academy_product": "d2b08571",
+      "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F12-other--academy-membership-io.json",
+      "proof": "C10 exit 0 for unchanged Academy/module/app and shared kernel/runtime/wire/testing/runner closure; no Academy rerun. No existing ledger entry was changed."
+    },
+    "limitations": [
+      "Current-observation semantics only; no cross-service atomicity claim.",
+      "Unfinished started intents deliberately remain unavailable rather than reissuing a possibly successful mutation; safe recovery requires owning remote reconciliation input, which the current AgentRunner contract lacks.",
+      "Existing committed legacy verdicts keep their original persisted identity/source/school contract; missing historical age/surface metadata is not invented. All new requests receive a full binding hash.",
+      "F05 registry provider switch is not implemented. Its future durable outcome must join the short local commit phase, never wrap request IO in AtomicIdempotencyRegistry::runCommand; ambient refusal enforces this.",
+      "Government Q01 and the unchanged Academy calendar/G01 RED remain separate. No parent F12 closure, broad gate/ALL15, plan edit, commit or push."
+    ]
+  },
+  "coordinator_verification": {
+    "input_hashes_verified": 359,
+    "candidate_hashes_verified": 13,
+    "runtime_source_mirrors_verified": 5,
+    "mismatches": [],
+    "source_freeze": "final-inputs.sha256 and verification-end-inputs.sha256 byte-identical; all hashes matched independently before metadata ff",
+    "runner_inputs": "All successful runner JSONs passed with identical a284b05615e70e46ab8db780b584af5f6db3cdbe03fa1964aec67e76c3c6de5f",
+    "checks": "19/111 runtime,31/130 compatibility+migration,79/352 full owner; zero skipped/deferred in actual results",
+    "limits": [
+      "Named Commerce/AgentRunner/crisis doubles are mechanisms only; default unavailable provider human hold works, enabled production provider availability not proved.",
+      "Started unknown attempt stays unavailable with custody; never blindly redispatched. Prepared result local commit retry proved. No missing retry/status protocol invented.",
+      "Frozen wire lacks student context for crisis path; original failure outbox retained, no actor/student inference or new wire field.",
+      "Legacy committed identity/source/school retained without retroactively inventing age/surface metadata.",
+      "F05 outcome must join short local commit, never transaction-wrap IO; F05 provider switch still separate.",
+      "A01-like new migration fixture self-wait interrupted; all nonzero exits retained, fixed with separate class using existing harness/grants.",
+      "Academy unchanged source reuse proved; its full RED and G01 gate RED remain under C3.1-reconcile."
+    ]
+  },
+  "review": "scheduled grouped R02 only; no child review",
+  "original_F12": "partial Government Q01 remains; enabled provider/crisis protocols separate full-program acceptance",
+  "push": "not_done"
+}

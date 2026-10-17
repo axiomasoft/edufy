@@ -1,0 +1,103 @@
+{
+  "changed_paths": [
+    "architecture/ledger/test-migration.json",
+    "modules/moderation/Moderation/database/migrations/2026_10_17_000000_add_prescreen_preparation.php",
+    "modules/moderation/Moderation/src/Application/Boundary/PrescreenDecisions.php",
+    "modules/moderation/Moderation/src/Application/Crisis/CrisisFork.php",
+    "modules/moderation/Moderation/src/Application/Prescreen/PrescreenAdapter.php",
+    "modules/moderation/Moderation/src/Domain/Models/PrescreenVerdict.php",
+    "modules/moderation/Moderation/src/Presentation/Internal/ModerationHandlers.php",
+    "modules/moderation/Moderation/tests/Feature/Boundary/ModerationWireBoundaryTest.php",
+    "modules/moderation/Moderation/tests/Feature/Boundary/PrescreenIoBoundaryTest.php",
+    "modules/moderation/Moderation/tests/Feature/Boundary/PrescreenPreparationMigrationTest.php",
+    "modules/moderation/Moderation/tests/Feature/HeldQueueTest.php",
+    "modules/moderation/Moderation/tests/Fixtures/prescreen-worker.php",
+    "modules/moderation/Moderation/tests/owner-boundaries.json"
+  ],
+  "checks_run": [
+    {
+      "cmd": "git diff --check",
+      "exit": 0,
+      "id": "V1"
+    },
+    {
+      "id": "V2",
+      "procedure": "Prove all applicable original-point acceptance criteria with actual commands, exits and evidence; coordinator verifies these before recording done.",
+      "verdict": "pass"
+    }
+  ],
+  "evidence": [
+    "storage/hybrid/f12-moderation-prescreen-io/verification.json",
+    "storage/hybrid/f12-moderation-prescreen-io/final-inputs.sha256",
+    "storage/hybrid/f12-moderation-prescreen-io/verification-end-inputs.sha256",
+    "storage/hybrid/f12-moderation-prescreen-io/changed-paths.sha256",
+    "storage/hybrid/f12-moderation-prescreen-io/scoped-05.log",
+    "storage/hybrid/f12-moderation-prescreen-io/compatible-scoped-01.log",
+    "storage/hybrid/f12-moderation-prescreen-io/full-moderation.log",
+    "storage/hybrid/local/le96e7c0f9e/Moderation.json",
+    "storage/hybrid/local/lf1163b5ad6/Moderation.json",
+    "storage/hybrid/local/laeb64b57fd/Moderation.json",
+    "storage/hybrid/f12-moderation-prescreen-io/isolation/moderation.json",
+    "storage/hybrid/f12-moderation-prescreen-io/academy-unchanged.log"
+  ],
+  "open_issues": [
+    {
+      "impact": "V2 covers this child's applicable IO-safety criteria, not live provider delivery.",
+      "kind": "pending",
+      "next": "Resume live integration verification when accepted real owner adapters/providers are available; do not invent a replacement protocol.",
+      "text": "Enabled production prescreen availability remains blocked by unavailable Commerce/AI adapters and absent production LLM/SocKit. Enabled-provider safety uses named doubles; actual runtime SQL and the compatible human-hold path are proved."
+    },
+    {
+      "impact": "Ambiguous attempts retain custody and sacrifice automatic recovery to prevent duplicate mutations.",
+      "kind": "note",
+      "next": "Reconciliation requires owning remote outcome evidence; the current AgentRunner contract supplies no reconciliation protocol.",
+      "text": "A started attempt with an unknown remote outcome remains unavailable and is never automatically redispatched. Prepared results can retry the local commit without repeating remote effects."
+    },
+    {
+      "impact": "Preserves existing compatible verdict replay without claiming retroactive metadata completeness.",
+      "kind": "note",
+      "next": "None within this child.",
+      "text": "Legacy committed verdicts retain their original persisted identity/source/school contract. Missing historical age/surface metadata is not invented; new requests receive the complete binding hash."
+    },
+    {
+      "impact": "Resolved. No shared harness, grants or assertion weakening.",
+      "kind": "difficulty",
+      "next": "Use the final successful receipts.",
+      "text": "Initial trials exposed an incorrect tenant accessor, audit assertions using unsupported carrier reads, and a self-wait in the new migration test after a runtime-to-administrator switch. Corrected the accessor, used the existing scoped audit reader, and separated migration testing. The interrupted run exited 1; all trial commands and exits are retained."
+    },
+    {
+      "impact": "Required owner regression and registration checks completed.",
+      "kind": "note",
+      "next": "Coordinator records plan state and commits.",
+      "text": "Fixture/grouping changes triggered one full Moderation run. New test registrations required observed runner results in the product test ledger; the final ledger check passed."
+    },
+    {
+      "impact": "Preserves safe later F05 integration without implementing it here.",
+      "kind": "pending",
+      "next": "Retain the ambient guard and persisted request binding during F05 integration.",
+      "text": "F05 provider switching remains separate. Its durable registry outcome must join the short local commit phase; wrapping the whole prescreen command in a registry transaction is rejected before IO."
+    },
+    {
+      "impact": "This child does not close remaining parent F12 criteria.",
+      "kind": "note",
+      "next": "Coordinator alone determines parent closure.",
+      "text": "Academy evidence at d2b08571 is reused with unchanged-source closure proof. Government Q01 and the known Academy calendar/G01 RED remain separate; no Academy rerun or calendar change occurred."
+    }
+  ],
+  "review_recommendation": {
+    "focus": [
+      "Existing G02/R02 grouped review: PrescreenDecisions phase and replay binding",
+      "Preparation migration custody guard",
+      "ModerationHandlers authorization before cached command replay"
+    ],
+    "reason_codes": [
+      "schema_changed",
+      "public_api_changed",
+      "security_touched"
+    ],
+    "recommended": true,
+    "suggested_model_class": "implementation"
+  },
+  "status": "done",
+  "summary": "Implemented the bounded Moderation prescreen IO-safety child: durable request identity, IO outside SQL locks, ambient transaction refusal, exact binding and latest-revision validation, prepared-result replay, and atomic held/verdict/audit/outbox commit. Canonical checks passed: runtime scope 19 tests/111 assertions; compatible scope 31/130; full Moderation 79/352. Commands were php tools/bin/test moderation 'PrescreenIoBoundaryTest'; php tools/bin/test moderation '(ModerationWireBoundaryTest|PrescreenPreparationMigrationTest|HeldQueueTest|PrescreenMappingTest)($|::)'; php tools/bin/test moderation. Required static checks passed. Exact commands, exits, run IDs, logs and digests are in verification.json. No parent closure, plan edits, commits or broad gate."
+}

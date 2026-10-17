@@ -24,7 +24,7 @@
     },
     "G02": {
       "base_sha": "c345fe8ccc5d1838a9df802d71b5271b99be480e",
-      "head_sha": "d2b08571ee5eee50d04b03311039ca381f86cd73",
+      "head_sha": "776b8e93fe97b2d48734d17a3eb532d05c902183",
       "gate_run": null,
       "push_sha": null,
       "review_rounds": 0,
@@ -348,9 +348,9 @@
       "group_gate": "RED, baseline Academy timezone case"
     },
     "F12-other": {
-      "status": "in_progress",
+      "status": "done",
       "run_id": "cnd-20261016T235953Z-aacde4",
-      "head_sha": "d2b08571ee5eee50d04b03311039ca381f86cd73",
+      "head_sha": "776b8e93fe97b2d48734d17a3eb532d05c902183",
       "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F12-other.json",
       "execution_directory": "/tmp/edufy-orch-execution",
       "children": [
@@ -366,12 +366,15 @@
         },
         {
           "id": "F12-other/moderation-prescreen-io",
-          "status": "in_progress",
+          "status": "done",
           "run_id": "cnd-20261016T235953Z-aacde4",
-          "focus": "Original Moderation prescreen owner IO before SQL, immutable request/object/revision/hash/policy binding and safe persisted mutation intent; no missing SocKit/provider invented."
+          "focus": "Original Moderation prescreen owner IO before SQL, immutable request/object/revision/hash/policy binding and safe persisted mutation intent; no missing SocKit/provider invented.",
+          "native_status": "done",
+          "head_sha": "776b8e93fe97b2d48734d17a3eb532d05c902183",
+          "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F12-other--moderation-prescreen-io.json"
         }
       ],
-      "phase": "moderation_prescreen_in_progress"
+      "phase": "both_non_government_IO_children_verified"
     },
     "F05": {
       "status": "pending",
@@ -856,10 +859,5 @@
     "A02"
   ],
   "execution_worktree": "/tmp/edufy-orch-execution",
-  "current_run": {
-    "item": "F12-other",
-    "child": "moderation-prescreen-io",
-    "run_id": "cnd-20261016T235953Z-aacde4",
-    "execution_directory": "/tmp/edufy-orch-execution"
-  }
+  "current_run": null
 }

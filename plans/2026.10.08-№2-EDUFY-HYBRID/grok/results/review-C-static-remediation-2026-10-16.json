@@ -63,6 +63,14 @@
         "report": "orch/results/F12-other--academy-membership-io.json",
         "checks": "53/490 affected; full114pass2baselineerrors930assertions,3deferred; static/isolation/CDA green",
         "remaining": "Moderation/GovernmentQ01, full original acceptance OPEN"
+      },
+      "moderation": {
+        "status": "implemented_verified_for_IO_safety",
+        "commit": "776b8e93fe97b2d48734d17a3eb532d05c902183",
+        "run_id": "cnd-20261016T235953Z-aacde4",
+        "report": "orch/results/F12-other--moderation-prescreen-io.json",
+        "checks": "19/111 scoped,31/130 compatibility,79/352 fullGREEN; schema custody/migration proof; static/isolation/CDA/contracts green",
+        "remaining": "GovernmentQ01; actual enabled providers/ambiguous reconciliation and frozen-wire student context not fabricated"
       }
     },
     "F13": {

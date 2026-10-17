@@ -1,3 +1,26 @@
+# SwissKnifeMan orch — both F12-other IO children verified; F05 next
+
+Moderation native cnd-20261016T235953Z-aacde4 done, product776b8e93fe97b2d48734d17a3eb532d05c902183. Exactstage/receipt
+orch/results/F12-other--moderation-prescreen-io*.json; aggregateF12-other done ONLY
+for Academy/Moderation IO. WholeF12 still GovernmentQ01 partial. Durable request on
+existing verdict row, bound input/latestrevision, ambient refusal, prepared-result
+retry, atomic held/verdict/audit/outbox, cached replay stale/revoke refusal. Started
+unknown attempts retain custody/no redispatch; no provider protocol invented.
+FullModeration79/352GREEN, runtime19/111,compatibility+migration31/130;0deferred.
+All359input/13candidate hashes,5vendor source mirrors verified; sourcefreeze exact,
+three runner digests identical. Static/workspace/contracts/compat/ledger/isolation/
+CDA/Pint/Deptrac green. A01-like newmigrationfixture interrupted/nonzero preserved,
+separateDDLclass fixed without sharedharness/grants. Legacy row identity retained.
+Questions Q07 ambiguousAgentRunner recovery and Q08 frozenstudentcontext added;
+real enabledprovider/productioncrisis availability NOT proved by doubles. Academy
+unchanged verifiedreuse, fullbaselineRED and G01gateRED remain. No push/group2review.
+G02basec345fe8c immutable; next F05/files-command-durability prepared only, then
+remainingF05 actualcommands, F02 lease-execution-reconciliation prepared only, F03,
+R02Sonnet. Continue automatically. All histories/evidence mirrored --update,
+mainforeigndeletion/untrackedstatic intact; rejectedF09WIP excluded.
+
+---
+
 # SwissKnifeMan orch — Moderation prescreen child active
 
 Current native cnd-20261016T235953Z-aacde4, adhoc242aa828b376, GPT6.1Sol/xhigh.
