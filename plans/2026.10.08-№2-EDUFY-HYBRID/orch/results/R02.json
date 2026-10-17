@@ -1,0 +1,25 @@
+{
+  "id": "R02",
+  "status": "done_available_code_review",
+  "verdict": "GREEN",
+  "base_sha": "c345fe8ccc5d1838a9df802d71b5271b99be480e",
+  "candidate_sha": "2be90044a34f16a18e052250cb311607ebd8b822",
+  "product_head_sha": "1f67f748e9bc77e29a570e3871b2b7b6ba4df3fe",
+  "review_rounds": 2,
+  "owning_corrections": 1,
+  "round1": "orch/results/R02--round1.receipt.json",
+  "correction": "orch/results/R02--owning-correction.receipt.json",
+  "round2": "orch/results/R02--round2.receipt.json",
+  "preparation_history": "orch/results/R02--preparation-recovery.receipt.json",
+  "original_acceptance": "not_granted",
+  "original_blockers": [
+    "F03/Q10 approvedfinancialholderauthority",
+    "F16/Q02payoutprotocol/provider",
+    "F12Government/Q01 priorgroup",
+    "Q05/Q07/Q08externalprotocols",
+    "Q09operationalcoverage/Q11acceptedretentionpolicy"
+  ],
+  "gate": "NOT RUN yet",
+  "push": "NOT RUN",
+  "residual_risk": "I did not re-run the PostgreSQL tests and relied on the recorded evidence (new regressions failed with the two production files reverted, then passed). I found no in-repo status consumer that needs content_out, but I could not check deployed external consumers. Under more than 200 future-scheduled rows, a due row can wait several maintenance passes (about N/100), the same bounded round-robin the existing long-lease rotation gives. Q07 to Q11, F03/F16 payout, real LLM, Files and Government remain OPEN, and this verdict does not certify the original acceptance."
+}

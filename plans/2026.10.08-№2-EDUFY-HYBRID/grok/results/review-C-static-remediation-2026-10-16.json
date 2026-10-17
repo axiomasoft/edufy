@@ -9,7 +9,7 @@
       "evidence_or_remaining": "Commerce resolves both stored school holder types; real AI-to-Commerce runtime HTTP reserve/capture and replay proved."
     },
     "F02": {
-      "status": "implemented_verified_pending_group_review",
+      "status": "implemented_verified_group_review_GREEN",
       "evidence_or_remaining": "Earlier Commerce held-funds/debit/reset invariants retained; remaining actual AI lease execution integration now durable and bounded, real Commerce/Platform HTTP and runtime LOGINs, stable renew body/identity/status-first/fences, no IO under SQL, unknown custody retained, confirmed late capture/release. FullAI439/2480, 13actualruntime and2DDL cases. F03/principal/realLLM/F16/originalC4.1/C4.2 remain open; scheduler current-directory coverage and explicit-school operational limit recorded.",
       "lease_execution": {
         "commit": "f09312782715a14f2c92dc24bdaa0232906b4a88",
@@ -21,7 +21,8 @@
           "Five renewal commands, five recovery claims per command, one-hour maintenance window. Exhaustion retains custody for operator confirmation; the provider is never blindly repeated.",
           "Ten deferred AI tests remain NOT RUN; no parent F02/C4.2 closure or F16 delivery claimed."
         ]
-      }
+      },
+      "group_review": "orch/results/R02.json"
     },
     "F03": {
       "status": "blocked",
@@ -35,7 +36,7 @@
       "evidence_or_remaining": "Generic wire commands now require current owner result authorization and a canonical actor/service binding before replay; current actor cannot be replaced by a different valid actor, renewed credentials are not hashed. Files owning prepare rows also retain actor/caller/object binding across an empty wire registry. Government K2 reviewer/hash repair is verified by the preceding unit. Durable atomic registry remains F05."
     },
     "F05": {
-      "status": "implemented_verified_pending_group_review",
+      "status": "implemented_verified_group_review_GREEN",
       "evidence_or_remaining": "All 25 actually bound commands use durable owner-local PostgreSQL command outcomes. Prior Commerce/Notifications/Platform evidence retained; Files7, Moderation6, School4 verified in native children. Current authorization before replay and atomic local effects/outcome; external IO preparation outside SQL. Query-only memory registries and 51 unbound catalog commands do not create synthetic scope. Independent R02 pending.",
       "files": {
         "status": "implemented_verified",
@@ -60,7 +61,8 @@
         "report": "orch/results/F05--school-command-durability.json",
         "checks": "Scoped8/514, independentDDL4/24; fullSchool486/2850 with2deferred; clean44/0; static/isolation/CDA/catalog/contracts green",
         "limit": "Existing restoreAllForUser no-op preserved; F03/external/principal unchanged"
-      }
+      },
+      "group_review": "orch/results/R02.json"
     },
     "F06": {
       "status": "implemented_verified",
@@ -1056,13 +1058,14 @@
       }
     },
     "R02": {
-      "status": "round1GREEN_two_bounded_corrections_verified_pending_finalreview",
+      "status": "GREEN_available_code_only",
       "base": "c345fe8ccc5d1838a9df802d71b5271b99be480e",
-      "reviews": 1,
+      "reviews": 2,
       "corrections": 1,
       "correction_commit": "1f67f748e9bc77e29a570e3871b2b7b6ba4df3fe",
       "receipt": "orch/results/R02--owning-correction.receipt.json",
-      "original_acceptance": "not_granted"
+      "original_acceptance": "not_granted",
+      "report": "orch/results/R02.json"
     }
   }
 }

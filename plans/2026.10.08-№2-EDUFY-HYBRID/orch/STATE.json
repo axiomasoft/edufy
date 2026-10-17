@@ -27,17 +27,19 @@
       "head_sha": "1f67f748e9bc77e29a570e3871b2b7b6ba4df3fe",
       "gate_run": null,
       "push_sha": null,
-      "review_rounds": 1,
+      "review_rounds": 2,
       "corrections": 1,
       "review_scope": "available implemented G02 code; F03/Q10 and F16/Q02 original criteria explicitly blocked",
-      "original_acceptance": "not_granted",
-      "review_candidate_sha": "5938a5cfa3e54a5e71579f443b6bbc04b9c8e5d9",
+      "original_acceptance": "not_granted; F03/Q10 andF16/Q02 blocked; productionconstraints retained",
+      "review_candidate_sha": "2be90044a34f16a18e052250cb311607ebd8b822",
       "active_review": {
         "round": 2,
         "run_id": "cnd-20261017T024506Z-8dde12",
-        "status": "running_preparation",
+        "status": "done",
         "candidate_sha": "2be90044a34f16a18e052250cb311607ebd8b822",
-        "completed_reviewers": 1
+        "completed_reviewers": 2,
+        "reviewer_started_at": "2026-10-17T02:47:14Z",
+        "reviewer_completed_at": "2026-10-17T02:48:09Z"
       },
       "preparation_runs": [
         {
@@ -48,9 +50,10 @@
           "receipt": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/R02--preparation-recovery.receipt.json"
         }
       ],
-      "available_scope_review": "round1 GREEN with2confirmed findings; bounded correction chosen",
+      "available_scope_review": "GREEN",
       "review_round_reports": [
-        "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/R02--round1.receipt.json"
+        "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/R02--round1.receipt.json",
+        "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/R02--round2.receipt.json"
       ],
       "owning_correction": {
         "run_id": "cnd-20261017T023050Z-461114",
@@ -491,13 +494,13 @@
       "reason": "No agreed external payout execution/status provider protocol exists in the inspected implementation. Local confirmed ledger is not external execution; no new payment product selected."
     },
     "R02": {
-      "status": "in_progress",
+      "status": "done",
       "run_id": "cnd-20261017T024506Z-8dde12",
       "head_sha": "2be90044a34f16a18e052250cb311607ebd8b822",
-      "report": null,
+      "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/R02.json",
       "base_sha": "c345fe8ccc5d1838a9df802d71b5271b99be480e",
       "execution_directory": "/tmp/edufy-orch-execution",
-      "phase": "final_review_round2"
+      "phase": "available_code_review_complete_original_acceptance_open"
     },
     "F07": {
       "status": "pending",
@@ -942,7 +945,14 @@
       "status": "pending",
       "run_id": null,
       "head_sha": null,
-      "report": null
+      "report": null,
+      "related_followups": [
+        {
+          "source": "R02round2",
+          "issue": "With >200future-scheduledrows, due obligation waits about N/100maintenancepasses. Boundedfairnessproof101rows doesnotcertifyDload/latency. Retain fororiginalperformance/schedulingchecks, no newMajor established.",
+          "evidence": "orch/results/R02--round2.review.json"
+        }
+      ]
     }
   },
   "baseline_unrelated": [
@@ -959,10 +969,5 @@
     "A02"
   ],
   "execution_worktree": "/tmp/edufy-orch-execution",
-  "current_run": {
-    "item": "R02",
-    "round": 2,
-    "run_id": "cnd-20261017T024506Z-8dde12",
-    "execution_directory": "/tmp/edufy-orch-execution"
-  }
+  "current_run": null
 }
