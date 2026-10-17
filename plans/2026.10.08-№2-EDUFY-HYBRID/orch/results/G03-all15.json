@@ -1,0 +1,18 @@
+{
+  "id": "G03-ALL15",
+  "status": "blocked",
+  "run_id": "cnd-20261017T151051Z-c98f37",
+  "route": "codex/gpt-6.1-sol/xhigh",
+  "candidate_sha": "5de82cfc2f5270d457bad4f32d259dea717c54d5",
+  "group_base": "176c29e6adaf8e4f4718ae2d0dcbf1dbd4d6e546",
+  "native_gate_id": "g1813531666746",
+  "command": "bash tools/bin/gate 176c29e6adaf8e4f4718ae2d0dcbf1dbd4d6e546 --suites",
+  "exit": 1,
+  "stage_report": ".swissknifeman/state/orch/conductor/cnd-20261017T151051Z-c98f37/adhoc-4cd353752671/reports/executor.1.json",
+  "receipt": "storage/hybrid/g03-all15-owner-exception-gate/receipt.json",
+  "source_freeze": "18785 input hashes matched; artifact-hashes manifest verified; HEAD/source unchanged; generated ignored Testbench vendor link changed by native negatives",
+  "first_failure": "B6 sandbox in tools/tests/ci-negatives.sh omits docs/03_Dev/design/19_MODULE_MAP.md and deptrac.yaml used by unchanged static rule; three unexpected exit2 results",
+  "coverage": "ALL15 selected; ordinary isolation/CDA/owner suites/DB/workspace negatives/contracts negatives NOT RUN after fail-fast",
+  "runtime_limits": "four pre-existing Relay vendor mismatches for owners not reached; no acceptance reuse; Testbench generated link target removed by native cleanup",
+  "next": "Native bounded F18 CI-negative B6 fixture repair, preserve guards/assertions, first repeat failed CI negatives; then ordinary ALL15 gate on new candidate. No F2 or review-budget reset."
+}

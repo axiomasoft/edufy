@@ -1,3 +1,21 @@
+# ALL15 G03 gate RED на B6 fixture; owning repair далее
+
+Native cnd-20261017T151051Z-c98f37 stopped/blocked V2FAIL, gate g1813531666746,
+exact ordinary commandgroupbase176c29e6 наcandidate5de82cfc. ALL15selected;
+negatives44PASS/3FAIL, B6 omits module-map/deptrac.yaml needed by existing rule,
+three exits2 вместо0/1. Source18785hashes/artifactmanifest verified; canonicalsource
+иHEAD unchanged. IgnoredTestbenchvendorlink retargeted bynativeprobe thencleanup,
+4 preexisting Relayvendor mismatches remain forunreachedowners. Suites/DB/ordinary
+isolation and laternegatives NOTRUN. Receipt G03-all15.json, rawhistory/evidence copied.
+Next bounded native F18 CI-negative B6 fixture repair only; preserve unchangedrule,
+allnegativeassertions, A01/A02, caps3reviews/2corrections. Reproducefailednegatives
+beforeanotherfullgate. This is gatefixture completion, not F2/newformalreviewcorrection.
+AUTH-EXPLANATION cnd-20261017T151549Z-09809b running inoptimizationtree, do notsyncit.
+Q05 removalstillpending,7readyreconciles retained; Governmentdesignawaitsowneranswer,
+Showcaseproposaldoc0d93cffe notadopted. No push/CI/mainmerge/deploy.
+
+---
+
 # Q18 public design сохранён; ALL15 gate running
 
 Native cnd-20261017T150346Z-5a6fdc done/V1/V2PASS design-only, doc0d93cffe,
