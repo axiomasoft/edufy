@@ -1,3 +1,18 @@
+# First-ready F08c2 native design running; coordinator only controls state/evidence
+
+prepare.py next afterQ05 integration selectedF08c2 first. Following queueorder:
+cnd-20261017T173054Z-86b3c4 at 8da6dc9ad15e475f08fad46b8ec7c3bf04f80bcf, adhoc@50f9c6bcacf4, Sol/xhigh,
+config/argv inSTATE.current_run. Design-onlyconcretization of owner-selectedD1/A:
+actualtrustedentry currentlyabsent, exacttransport/contract needed; no repeated
+A/Bchoice, no arbitrary endpoint/serviceprincipal/cookies merelyfortestGREEN.
+Native worker owns design/selfcheck; coordinator writes no product/tests/helpers.
+Current run may write only nameddesign doc and ignored evidence; noDB/runtime.
+Q05 product66f88707 and receipts8da6dc9a saved; parentF11OPEN. CIexact95e8
+RED34/4; nativeF18three-pathfixfocus prepared butnotlaunched, pendingqueueorder.
+No extra review/correctionbudget, no newpush/mainmerge/deploy.
+
+---
+
 # Q05 native removal integrated; original F11 remains OPEN
 
 Product 66f8870780df29709090644ba754f936a03bd0f7 saved via scoped native worktree commit and FF;86paths,
