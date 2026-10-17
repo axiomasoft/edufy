@@ -70,3 +70,31 @@
 Ни один пункт этой матрицы не разрешает подменить real-owner acceptance double,
 пропустить обязательную negative/concurrency проверку, изменить frozen protocol
 или закрыть unavailable provider как доставленный продукт.
+
+## Применение матрицы без повторного setup
+
+Эти процедуры уточняют исполнение прежней матрицы, не меняют её частоту или критерии.
+Перед первым затронутым owner используй [runner/fixture checklist](EXECUTION.md#runner).
+Compose tools требует **обе** переменные `EDUFY_TOOLS_UID` и `EDUFY_TOOLS_GID`;
+канонический host runner остаётся `php tools/bin/test <owner> [filter]`.
+Сначала проверь выбранный класс в `tests/owner-boundaries.json`, named FSM edges,
+tenant context и committed rows для другого connection/process. Успешный старый
+setup переиспользуется лишь с неизменённой closure; отдельный новый smoke-suite
+на каждый child не вводится. Неверный filter/fixture исправляется в owning scope,
+не ослаблением guard, grants или переходом на root/vendor runner.
+
+Форматирование, generated catalog/manifest и необходимые fixture изменения заверши
+**до** final проверок. Capture command/exit/run/input/source freeze по ходу;
+[receipt](EXECUTION.md#receipt) ссылается на native artifacts и существующие логи.
+Старый GREEN используй по [правилу closure](EXECUTION.md#reuse), с явной причиной
+каждого NOT RUN; новый changed-behavior check обязателен. Formatting-only различие
+не считать автоматически безопасным: нужен точный проверяемый bridge, иначе
+затронутая проверка повторяется. При source drift останови использование evidence
+и пересчитай affected closure; обязательный конечный group diff должен быть покрыт.
+
+В G03 изменение `packages/outbox/src/Relay.php` в
+`cnd-20261017T050654Z-4e0b37` требует ALL15 ordinary group gate до push:
+`bash tools/bin/gate 176c29e6adaf8e4f4718ae2d0dcbf1dbd4d6e546 --suites`.
+Content/Moderation GREEN не заменяет остальных owners. Это уже записанный trigger,
+не дополнительный per-child gate. Library `no-tests`/exit 3 остаётся NOT RUN,
+даже если агрегирующий host command вернул 0; так же сохраняются deferred/skipped.

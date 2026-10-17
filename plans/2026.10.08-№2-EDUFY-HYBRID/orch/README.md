@@ -170,3 +170,28 @@ Docker по trusted host profile текущего проекта; review ост�
 и CLI auth status. Это не платный end-to-end model run и не гарантия будущей квоты.
 Нельзя сообщать, что worker уже исполнялся, по одному dry-run. Отчёт подготовки —
 `ENVIRONMENT.json`.
+
+## OPT01: применение на следующей границе
+
+Дополнительная оптимизация исполнения описана в [OPTIMIZATION.md](OPTIMIZATION.md),
+операционные шаблоны — в [EXECUTION.md](EXECUTION.md). Это не Rxx, не закрытие
+finding и не новая очередь. Прежние источники, критерии, маршруты, review budgets,
+CHECKS cadence и C6.2 → D остаются обязательными.
+
+Координатор включает guidance только после проверки и интеграции на границе
+завершённого native run. Уже запущенный worker продолжает по своему frozen input;
+его input/config и проверяемый source нельзя менять ради этой оптимизации.
+Не останавливать текущую работу и не синхронизировать docs в тестируемое дерево.
+
+На следующем claim координатор добавляет в существующий native input короткий
+handoff по [шаблону](EXECUTION.md#handoff): точный sub-scope исходного ID,
+проверенные prerequisites/fixture refs, closure прежнего GREEN, обязательные
+проверки и остаток parent. Worker читает обязательные `reads` полностью; дополнительные
+источники — по нужным символам и owning paths. Не копировать туда всю историю.
+Сам playbook читать по роли/нужному разделу, не добавлять целиком в каждый input.
+
+Во время worker координатор наблюдает native status/progress, проверяет доступность
+evidence и готовит только ближайший конкретный scope. Product/helper code остаётся
+за native workers. Независимые read-only/docs задачи допустимы по
+[матрице ресурсов](EXECUTION.md#parallelism); DB/suites/gate и изменения их closure
+остаются последовательными. Новых разрешений, review или gates OPT01 не добавляет.
