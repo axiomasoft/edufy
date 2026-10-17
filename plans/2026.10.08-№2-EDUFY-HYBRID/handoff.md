@@ -1,3 +1,16 @@
+# Same admission run resume2 active; actual source HEAD unchanged
+
+cnd-20261017T180804Z-813554 resume2, same539ac1e3 base/input/config, Sol/xhigh.
+Planned metadataFF was NOT performed: guard rejected Git quoted Unicode path names,
+then shell continued into resume; coordinator oversight recorded without fake bridge.
+Own ignored coordinator-runtime-recovery.json now carries canonical runner clarification,
+no product/source/input/config/HEAD changes. Actual currentrun registered. Use -z
+for any subsequent pathname guards and gate dependent commands on success.
+Original canonicalrunner allowed; tools pin remains edufy-pint only.
+No original acceptance, review verdict or counters promoted.
+
+---
+
 # Coordinator clarification: canonical host runner temporary runtime IS AUTHORIZED
 
 The edufy-pint/edufy-pint_tools pin applies to TOOLS. Mandatory user/CHECKS host
