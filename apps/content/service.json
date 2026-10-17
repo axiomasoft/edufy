@@ -64,6 +64,8 @@
       "school.class_directory.school_id_of_class",
       "school.prescreen_port.start"
     ],
-    "events": []
+    "events": [
+      "moderation.verdict.revoked"
+    ]
   }
 }

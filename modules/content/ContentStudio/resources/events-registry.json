@@ -81,6 +81,62 @@
             "status": "active",
             "deprecated_since": null,
             "replaced_by": null
+        },
+        {
+            "name": "moderation.verdict.revoked",
+            "schema_version": 1,
+            "owner_module": "ContentStudio",
+            "class": "ContentStudio\\Domain\\Knowledge\\Events\\ModerationVerdictRevoked",
+            "payload_fields": [
+                {
+                    "name": "verdict_id",
+                    "type": "uuid",
+                    "required": true
+                },
+                {
+                    "name": "owner",
+                    "type": "enum",
+                    "required": true,
+                    "values": [
+                        "academy",
+                        "ai",
+                        "commerce",
+                        "community",
+                        "content",
+                        "files",
+                        "government",
+                        "identity",
+                        "learning",
+                        "notifications",
+                        "platform",
+                        "public",
+                        "school"
+                    ]
+                },
+                {
+                    "name": "object_revision",
+                    "type": "integer",
+                    "required": true
+                },
+                {
+                    "name": "school_id",
+                    "type": "uuid",
+                    "required": false
+                }
+            ],
+            "emitters": [
+                "Moderation"
+            ],
+            "subscribers": [
+                "content.kb_revision_withdrawal"
+            ],
+            "cancellable": false,
+            "status": "active",
+            "deprecated_since": null,
+            "replaced_by": null
         }
-    ]
+    ],
+    "handlers": {
+        "content.kb_revision_withdrawal": "ContentStudio\\Application\\Knowledge\\Publication\\WithdrawKbRevision"
+    }
 }

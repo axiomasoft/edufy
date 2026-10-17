@@ -9,6 +9,7 @@ use ContentStudio\Application\Ports\School\ClassDirectory;
 use ContentStudio\Domain\Knowledge\Enums\KbEntryStatus;
 use ContentStudio\Domain\Knowledge\Models\KbEntry;
 use ContentStudio\Domain\Knowledge\Models\KbPublicationBasis;
+use ContentStudio\Domain\Knowledge\Models\KbRevisionWithdrawal;
 use Edufy\Kernel\Support\ModelSnapshot;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Runtime\CapabilityUnavailable;
@@ -138,6 +139,9 @@ final readonly class KbPublicationBinding
     public function accept(KbPrescreenOutcome $outcome): string
     {
         $basis = KbPublicationBasis::query()->lockForUpdate()->findOrFail($outcome->basis?->id);
+        if (KbRevisionWithdrawal::query()->where('basis_id', $basis->id)->exists()) {
+            throw new LogicException('KB revision has been authoritatively withdrawn.');
+        }
         $result = $outcome->result;
         if ($basis->verdict_id !== null && ($basis->verdict_id !== $result['prescreen_id']
             || $basis->policy_version !== $result['policy_version'] || $basis->verdict_revision > $result['revision'])) {

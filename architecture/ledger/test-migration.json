@@ -18068,5 +18068,41 @@
         }
       }
     ]
+  },
+  "f07_kb_revision_withdrawal": {
+    "new_or_changed": [
+      {
+        "file": "modules/content/ContentStudio/tests/Feature/KbRevisionWithdrawalTest.php",
+        "kind": "test",
+        "module": "ContentStudio",
+        "service": "content",
+        "status": "moved",
+        "note": "Bounded F07 KB owner effect/read proof under content_runtime and committed K1 fixtures: actual publisher, SQL Relay/FencedConsumer with named remote publication/prescreen fixtures, exact revision, duplicate/reorder, local rollback/retry, warm/cold/cache outage, school/origin and legacy denial. Canonical command: php tools/bin/test content KbRevisionWithdrawalTest; storage/hybrid/local/lb8e349be06/ContentStudio.json. No real Moderation producer deployment, historical recipient backfill, other products or parent acceptance.",
+        "result": {
+          "integration": {
+            "passed": 20,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/content/ContentStudio/tests/Feature/KbWithdrawalMigrationTest.php",
+        "kind": "test",
+        "module": "ContentStudio",
+        "service": "content",
+        "status": "moved",
+        "note": "DDL-only empty rollback/reinstall and used immutable withdrawal custody. php tools/bin/test content KbWithdrawalMigrationTest; storage/hybrid/local/l3aff0c456b/ContentStudio.json. Schema rows do not stand for product publication acceptance.",
+        "result": {
+          "integration": {
+            "passed": 2,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      }
+    ]
   }
 }

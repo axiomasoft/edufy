@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\Collection;
 final class KbCandidateQuery
 {
     /** @return Collection<int, KbEntry> */
-    public function publishedForTopic(string $topicId, ?int $studentAge): Collection
+    public function publishedForTopic(string $topicId, ?int $studentAge, ?string $schoolId = null): Collection
     {
         OwnerAdmission::require('content.application.knowledge.kbcandidatequery.publishedForTopic');
 
@@ -33,6 +33,8 @@ final class KbCandidateQuery
                     $query->where('age_min', '<=', $studentAge)->where('age_max', '>=', $studentAge);
                 });
             })
-            ->get();
+            ->get()
+            ->filter(fn (KbEntry $entry): bool => app(KbReadAuthority::class)->allows($entry, $schoolId))
+            ->values();
     }
 }

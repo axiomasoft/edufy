@@ -41,6 +41,13 @@
         "identity",
         "content"
       ]
+    },
+    {
+      "class": "KbRevisionWithdrawalTest",
+      "owners": [
+        "identity",
+        "content"
+      ]
     }
   ],
   "canonical_accounts": [

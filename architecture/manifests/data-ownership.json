@@ -26921,6 +26921,117 @@
         "KbPublicationBasisMigrationTest",
         "tools/bin/db verify V1"
       ]
+    },
+    {
+      "id": "table:kb_revision_withdrawals",
+      "name": "kb_revision_withdrawals",
+      "kind": "table",
+      "models": [
+        {
+          "class": "ContentStudio\\Domain\\Knowledge\\Models\\KbRevisionWithdrawal",
+          "path": "modules/content/ContentStudio/src/Domain/Knowledge/Models/KbRevisionWithdrawal.php"
+        }
+      ],
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_050000_create_kb_revision_withdrawals.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "F07 durable matched KB withdrawal authority, replay custody and publication fence",
+      "status": "installed_C4.3",
+      "owning_slice": "C4",
+      "verification": [
+        "KbRevisionWithdrawalTest",
+        "KbWithdrawalMigrationTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "function:kb_withdrawal_custody",
+      "name": "kb_withdrawal_custody",
+      "kind": "function",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_050000_create_kb_revision_withdrawals.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "F07 durable matched KB withdrawal authority, replay custody and publication fence",
+      "status": "installed_C4.3",
+      "owning_slice": "C4",
+      "verification": [
+        "KbRevisionWithdrawalTest",
+        "KbWithdrawalMigrationTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "function:kb_withdrawn_publication_guard",
+      "name": "kb_withdrawn_publication_guard",
+      "kind": "function",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_050000_create_kb_revision_withdrawals.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "F07 durable matched KB withdrawal authority, replay custody and publication fence",
+      "status": "installed_C4.3",
+      "owning_slice": "C4",
+      "verification": [
+        "KbRevisionWithdrawalTest",
+        "KbWithdrawalMigrationTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "trigger:kb_revision_withdrawals.kb_withdrawal_custody",
+      "name": "kb_revision_withdrawals.kb_withdrawal_custody",
+      "kind": "trigger",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_050000_create_kb_revision_withdrawals.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "F07 durable matched KB withdrawal authority, replay custody and publication fence",
+      "status": "installed_C4.3",
+      "owning_slice": "C4",
+      "verification": [
+        "KbRevisionWithdrawalTest",
+        "KbWithdrawalMigrationTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "trigger:kb_entries.kb_withdrawn_publication_guard",
+      "name": "kb_entries.kb_withdrawn_publication_guard",
+      "kind": "trigger",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_050000_create_kb_revision_withdrawals.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "F07 durable matched KB withdrawal authority, replay custody and publication fence",
+      "status": "installed_C4.3",
+      "owning_slice": "C4",
+      "verification": [
+        "KbRevisionWithdrawalTest",
+        "KbWithdrawalMigrationTest",
+        "tools/bin/db verify V1"
+      ]
     }
   ],
   "migrations": [

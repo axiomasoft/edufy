@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use ContentStudio\Application\Knowledge\KbResolver;
+use ContentStudio\Application\Ports\Moderation\PublicationPrescreen;
 use ContentStudio\Application\Ports\Platform\ScopeLevelRegistry;
 use ContentStudio\Contracts\KbContext;
 use ContentStudio\Contracts\KbResolution;
@@ -11,10 +12,13 @@ use ContentStudio\Domain\Knowledge\Enums\KbEntryMode;
 use ContentStudio\Domain\Knowledge\Models\KbEntry;
 use ContentStudio\Domain\Knowledge\Models\KbTopic;
 use ContentStudio\Tests\Support\KbOwnerFixture;
+use ContentStudio\Tests\Support\KbPrescreenFixture;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Testing\ServiceTestCase;
 use Illuminate\Support\Str;
+
+use function ContentStudio\Tests\Support\publishKbOwnerEntry;
 
 require_once __DIR__.'/../Support/KbOwnerFixture.php';
 
@@ -29,6 +33,7 @@ afterEach(function (): void {
 beforeEach(function (): void {
     $this->connectKbOwner();
     $this->enableKbComponentCapabilities();
+    app()->instance(PublicationPrescreen::class, new KbPrescreenFixture);
     config(['cache.default' => 'array']);
     $this->resolver = app(KbResolverPort::class);
     $this->creator = (object) ['id' => '01920000-0000-7000-8000-0000000000b1'];
@@ -152,7 +157,7 @@ function kbPublishedEntry(
     ?int $ageMin = null,
     ?int $ageMax = null,
 ): KbEntry {
-    return KbEntry::factory()->published(moderator: $creator)->create([
+    return publishKbOwnerEntry([
         'topic_id' => $topic->id,
         'scope_type' => $scopeType,
         'scope_id' => $scopeId,

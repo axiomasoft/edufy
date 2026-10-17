@@ -23,10 +23,13 @@ final class KbPublicationBasisMigrationTest extends ServiceTestCase
     public function test_empty_rollback_and_reinstall_restore_owner_schema(): void
     {
         $migration = $this->migration();
+        $withdrawal = require dirname(__DIR__, 2).'/database/migrations/2026_10_17_050000_create_kb_revision_withdrawals.php';
+        $withdrawal->down();
         $migration->down();
         self::assertFalse(Schema::hasTable('kb_publication_bases'));
         self::assertFalse(Schema::hasColumn('kb_entries', 'material_revision'));
         $migration->up();
+        $withdrawal->up();
         self::assertTrue(Schema::hasTable('kb_publication_bases'));
         self::assertTrue(Schema::hasColumn('kb_entries', 'published_basis_id'));
     }

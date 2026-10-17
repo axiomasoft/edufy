@@ -5,10 +5,16 @@ declare(strict_types=1);
 namespace ContentStudio\Tests\Support;
 
 use Closure;
+use ContentStudio\Application\Knowledge\Publication\PublishEntry;
+use ContentStudio\Application\Knowledge\Publication\SubmitEntry;
 use ContentStudio\Application\Ports\Moderation\PublicationPrescreen;
 use ContentStudio\Application\Ports\Platform\ScopeLevelDescriptor;
 use ContentStudio\Application\Ports\Platform\ScopeLevelRegistry;
+use ContentStudio\Application\Ports\School\ClassDirectory;
+use ContentStudio\Domain\Knowledge\Models\KbEntry;
 use Edufy\Kernel\Tenancy\BelongsToTenant;
+use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Runtime\CapabilityUnavailable;
 use Edufy\Runtime\ServiceCatalog;
 use Edufy\Testing\CommittedDatabase;
@@ -66,6 +72,40 @@ trait KbOwnerFixture
             $this->app->setBasePath($this->kbProductionBasePath);
             $this->kbProductionBasePath = null;
         }
+    }
+}
+
+/** Owning positive fixture: actual named publication, with explicit Moderation port fixture, never invented legacy custody. */
+function publishKbOwnerEntry(array $attributes, ?string $moderator = null, ?string $schoolId = null): KbEntry
+{
+    $school = match ($attributes['scope_type'] ?? null) {
+        'org_schools' => $attributes['scope_id'],
+        'org_classes' => $schoolId ?? throw new LogicException('A class publication fixture requires its explicit school.'),
+        default => null,
+    };
+
+    return app(TenantContext::class)->runFor($school === null ? TenantKey::platform() : new TenantKey('school', $school), function () use ($attributes, $moderator): KbEntry {
+        $entry = KbEntry::factory()->create($attributes);
+        $moderator ??= $entry->created_by;
+        app(SubmitEntry::class)->execute($entry->id, $entry->created_by);
+        app(PublishEntry::class)->execute($entry->id, $moderator, ['moderated_by' => $moderator, 'moderated_at' => now()->toIso8601String()]);
+
+        return $entry->refresh();
+    });
+}
+
+/** Named School port fixture; lookup is remote IO at publication, never an SQL-lock collaborator. */
+final readonly class KbClassDirectoryFixture implements ClassDirectory
+{
+    public function __construct(private array $schools) {}
+
+    public function schoolIdOfClass(string $classId): ?string
+    {
+        if (DB::transactionLevel() !== 0) {
+            throw new LogicException('ClassDirectory fixture observed IO under SQL transaction.');
+        }
+
+        return $this->schools[$classId] ?? null;
     }
 }
 

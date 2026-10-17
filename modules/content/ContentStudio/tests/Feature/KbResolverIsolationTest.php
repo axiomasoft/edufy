@@ -2,14 +2,17 @@
 
 declare(strict_types=1);
 
+use ContentStudio\Application\Ports\Moderation\PublicationPrescreen;
 use ContentStudio\Contracts\KbContext;
 use ContentStudio\Contracts\KbResolverPort;
 use ContentStudio\Domain\Knowledge\Enums\KbEntryMode;
-use ContentStudio\Domain\Knowledge\Models\KbEntry;
 use ContentStudio\Domain\Knowledge\Models\KbTopic;
 use ContentStudio\Tests\Support\KbOwnerFixture;
+use ContentStudio\Tests\Support\KbPrescreenFixture;
 use Edufy\Testing\ServiceTestCase;
 use Illuminate\Support\Str;
+
+use function ContentStudio\Tests\Support\publishKbOwnerEntry;
 
 require_once __DIR__.'/../Support/KbOwnerFixture.php';
 
@@ -24,6 +27,7 @@ afterEach(function (): void {
 beforeEach(function (): void {
     $this->connectKbOwner();
     $this->enableKbComponentCapabilities();
+    app()->instance(PublicationPrescreen::class, new KbPrescreenFixture);
     config(['cache.default' => 'array']);
     $this->resolver = app(KbResolverPort::class);
     $this->creator = (object) ['id' => '01920000-0000-7000-8000-0000000000b1'];
@@ -33,7 +37,7 @@ beforeEach(function (): void {
 });
 
 it('does not leak school scoped entries across school contexts', function (): void {
-    KbEntry::factory()->published(moderator: $this->creator)->create([
+    publishKbOwnerEntry([
         'topic_id' => $this->topic->id,
         'scope_type' => 'org_schools',
         'scope_id' => $this->schoolA->id,
@@ -41,7 +45,7 @@ it('does not leak school scoped entries across school contexts', function (): vo
         'created_by' => $this->creator->id,
         'content' => ['schema_version' => 1, 'sections' => [['kind' => 'method', 'body' => ['school' => 'A']]]],
     ]);
-    KbEntry::factory()->published(moderator: $this->creator)->create([
+    publishKbOwnerEntry([
         'topic_id' => $this->topic->id,
         'scope_type' => 'org_schools',
         'scope_id' => $this->schoolA->id,
@@ -61,7 +65,7 @@ it('does not leak school scoped entries across school contexts', function (): vo
 });
 
 it('does not serve cached school A entries to school B after school A was resolved first', function (): void {
-    KbEntry::factory()->published(moderator: $this->creator)->create([
+    publishKbOwnerEntry([
         'topic_id' => $this->topic->id,
         'scope_type' => 'org_schools',
         'scope_id' => $this->schoolA->id,

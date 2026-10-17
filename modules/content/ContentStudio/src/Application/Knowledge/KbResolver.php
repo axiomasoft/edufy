@@ -30,7 +30,7 @@ final readonly class KbResolver implements KbResolverPort
         $carrierToLevel = $this->carrierIndex(levels: $levels);
         $platformKey = $this->platformKey(levels: $levels);
         $contextScopes = $this->contextScopes(levels: $levels, scopeIds: $context->scopeIds);
-        $published = OwnerAdmission::resolve($this->candidates, KbCandidateQuery::class)->publishedForTopic(topicId: $topicId, studentAge: $context->studentAge);
+        $published = OwnerAdmission::resolve($this->candidates, KbCandidateQuery::class)->publishedForTopic(topicId: $topicId, studentAge: $context->studentAge, schoolId: app(KbReadAuthority::class)->schoolFor($levels, $context->scopeIds));
         $applicable = $published
             ->filter(fn (KbEntry $entry): bool => $this->matchesGeo(entry: $entry, contextScopes: $contextScopes))
             ->values();

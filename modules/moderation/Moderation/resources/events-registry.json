@@ -100,7 +100,7 @@
                 {"name": "school_id", "type": "uuid", "required": false}
             ],
             "emitters": ["Moderation"],
-            "subscribers": [],
+            "subscribers": ["content.kb_revision_withdrawal"],
             "cancellable": false,
             "status": "active",
             "deprecated_since": null,

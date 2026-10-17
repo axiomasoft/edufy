@@ -17,6 +17,8 @@ use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Testing\ServiceTestCase;
 
+use function ContentStudio\Tests\Support\publishKbOwnerEntry;
+
 require_once __DIR__.'/../Support/KbOwnerFixture.php';
 
 uses(ServiceTestCase::class, KbOwnerFixture::class)->group('k1-real');
@@ -30,6 +32,7 @@ afterEach(function (): void {
 beforeEach(function (): void {
     $this->connectKbOwner();
     $this->enableKbComponentCapabilities();
+    app()->instance(PublicationPrescreen::class, new KbPrescreenFixture);
     config(['cache.default' => 'array']);
     $this->resolver = app(KbResolverPort::class);
     $this->creator = (object) ['id' => '01920000-0000-7000-8000-0000000000b1'];
@@ -37,7 +40,7 @@ beforeEach(function (): void {
 });
 
 it('invalidates cached resolution after immutable replacement publication commits', function (): void {
-    $entry = KbEntry::factory()->published(moderator: $this->creator)->create([
+    $entry = publishKbOwnerEntry([
         'topic_id' => $this->topic->id,
         'mode' => KbEntryMode::Override->value,
         'created_by' => $this->creator->id,
@@ -61,13 +64,13 @@ it('invalidates cached resolution after immutable replacement publication commit
 });
 
 it('does not reuse cache entries when age is omitted from the context key', function (): void {
-    KbEntry::factory()->published(moderator: $this->creator)->create([
+    publishKbOwnerEntry([
         'topic_id' => $this->topic->id,
         'mode' => KbEntryMode::Override->value,
         'created_by' => $this->creator->id,
         'content' => ['schema_version' => 1, 'sections' => [['kind' => 'method', 'body' => ['v' => 'all-ages']]]],
     ]);
-    KbEntry::factory()->published(moderator: $this->creator)->create([
+    publishKbOwnerEntry([
         'topic_id' => $this->topic->id,
         'age_min' => 5,
         'age_max' => 7,

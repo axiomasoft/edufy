@@ -32,6 +32,13 @@ final readonly class KbCacheInvalidator
         $this->bumpGeneration(topicKey: $this->keys->topic(topicId: $topicId));
     }
 
+    /** Withdrawal stays available while interactive publication/read helper admissions remain closed. */
+    public function afterWithdrawal(string $topicId): void
+    {
+        $topicKey = $this->keys->topic($topicId);
+        DB::afterCommit(fn () => $this->bumpGeneration($topicKey));
+    }
+
     private function bumpGeneration(string $topicKey): void
     {
         try {
