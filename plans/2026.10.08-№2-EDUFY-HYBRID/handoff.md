@@ -1,3 +1,32 @@
+# OPT03 сохранён; доступная очередь исчерпана, original acceptance OPEN
+
+Native run `cnd-20261017T120544Z-4cf0b0`, Sol/xhigh, 12:05:44–12:11:26Z,
+завершён done/V1/V2 PASS. Worker изменил только 8 строк guidance в prepare.py;
+commit `c6e469b82db1682831e0e378bc8daa759cc5c253`. Coordinator код не писал. Receipt `orch/results/OPT03.json`.
+
+Проверены 187 unchanged protected hashes, 101 artifact hashes, шесть deterministic
+input cases: implementation/child/review Sol+Sonnet/fix Sol+Sonnet. Оба review input
+побайтово прежние; остальные меняют только goal/request и штатные ID/digest.
+V2 procedures, mandatory reads, excerpts, routes/options/caps/cadence не изменены.
+Ошибки двух временных validator attempts сохранены; final comparison PASS.
+Изменение применяется только к будущим inputs, parent OPEN и реальные failures
+не превращает в PASS. Наблюдавшийся extra executor занял 255.7s без product delta;
+будущая экономия времени/токенов/стоимости не измерена.
+
+`prepare.py next`: ready=[], resume_first=[], next=null. Активных native runs нет.
+Не запускать вновь unchanged локальные batches или новые оптимизации без evidence.
+Дальнейшее исполнение требует реальных входов из `orch/QUESTIONS.md`: прежде всего
+Q14 — confirmed R03 Major F2 и exhausted 2-review/1-correction budget, не внешний
+provider. Нужна owner exception для дополнительной native owning correction и
+independent delta review; без неё не исправлять F2 под другим queue ID.
+Прочие отсутствующие prerequisites: owner authority/policies/protocol mappings,
+реальные providers и точный CI billing blocker. C4.3/C5.2/C6.1 остаются blocked;
+R04/R05 dependency-blocked, review calls/budgets не расходованы. C6.2/D не начаты.
+Сохранять прежние Q01–Q19, local GREEN и NOT RUN раздельно; mandatory ALL15 G03 gate,
+original closing --full и actual independent acceptance не выполнены.
+Последний verified mirror push по-прежнему `1ebe392ca5acf7499dacf14c6e4913209122954e`;
+новых push/merge/deploy не было. Чужие .composer-opt deletion и untracked review целы.
+
 # OPT02 интегрирован; следующий OPT03 — scope/verdict/status consistency
 
 Docs commit ae1a1781, native cnd-20261017T114623Z-fd9e18 PASS. MandatoryREADME/CHECKS

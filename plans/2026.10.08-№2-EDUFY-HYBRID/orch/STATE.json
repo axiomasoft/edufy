@@ -1594,7 +1594,7 @@
     },
     {
       "id": "OPT03",
-      "status": "in_progress",
+      "status": "done",
       "run_id": "cnd-20261017T120544Z-4cf0b0",
       "input_id": "adhoc@0c0d4c08dff7",
       "route": "codex/gpt-6.1-sol/xhigh",
@@ -1603,7 +1603,11 @@
       "purpose": "Immediately fix observed generated child-scope/V2/status ambiguity that caused automatic executor2 without product changes. Preserve criteria/checks/options/routes/caps and review readiness.",
       "authority": "Latest owner instruction: implement optimizations as they appear, no repeated permission. Helper edits delegated native only.",
       "formal_review": false,
-      "activation": "future_inputs_after_verified_integration"
+      "activation": "future_inputs_after_verified_integration",
+      "head_sha": "c6e469b82db1682831e0e378bc8daa759cc5c253",
+      "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/OPT03.json",
+      "closed_product_criteria": [],
+      "verification": "187 protected hashes,101 artifact hashes; six generated cases, both reviewer inputs byte-identical; final V1/V2 PASS; no product/DB/suite/gate/review run."
     }
   ]
 }
