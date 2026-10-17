@@ -1150,7 +1150,7 @@
   "supplementary_runs": [
     {
       "id": "OPT01",
-      "status": "in_progress",
+      "status": "done",
       "run_id": "cnd-20261017T060443Z-95ed26",
       "input_id": "adhoc@9f3bc0b1e993",
       "route": "codex/gpt-6.1-sol/xhigh",
@@ -1159,7 +1159,10 @@
       "purpose": "Owner-authorized execution-plan bottleneck audit and documentation optimizations; parallel isolated docs only; active product run untouched.",
       "authority": "Execution documentation only; state/queue/product/routes/reviews/cadence/original acceptance unchanged.",
       "formal_review": false,
-      "activation": "After coordinator verification/integration; no mutation of active inputs or execution checkout."
+      "activation": "future_native_inputs_only",
+      "head_sha": "77d07118a40ae30b6e6fd09fa18667a4c5422877",
+      "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/OPT01.json",
+      "closed_product_criteria": []
     }
   ]
 }

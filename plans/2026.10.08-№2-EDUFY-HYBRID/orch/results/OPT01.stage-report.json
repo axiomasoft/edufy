@@ -1,0 +1,52 @@
+{
+  "changed_paths": [
+    "plans/2026.10.08-№2-EDUFY-HYBRID/orch/README.md",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/orch/CHECKS.md",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/orch/OPTIMIZATION.md",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/orch/EXECUTION.md",
+    "storage/hybrid/orchestration-optimization/report.md",
+    "storage/hybrid/orchestration-optimization/observations.json",
+    "storage/hybrid/orchestration-optimization/protected-baseline.json",
+    "storage/hybrid/orchestration-optimization/validation.json",
+    "storage/hybrid/orchestration-optimization/validation.log",
+    "storage/hybrid/orchestration-optimization/native-dry-run.json",
+    "storage/hybrid/orchestration-optimization/invariants.json"
+  ],
+  "checks_run": [
+    {
+      "cmd": "git diff --check",
+      "exit": 0,
+      "id": "V1"
+    },
+    {
+      "id": "V2",
+      "procedure": "Verify documented optimizations against measured native history; prove unchanged source/queue/routes/review/cadence/acceptance/state invariants and cheap plan validation. No DB or suites.",
+      "verdict": "pass"
+    }
+  ],
+  "evidence": [
+    "storage/hybrid/orchestration-optimization/report.md",
+    "storage/hybrid/orchestration-optimization/observations.json",
+    "storage/hybrid/orchestration-optimization/protected-baseline.json",
+    "storage/hybrid/orchestration-optimization/validation.json",
+    "storage/hybrid/orchestration-optimization/validation.log",
+    "storage/hybrid/orchestration-optimization/native-dry-run.json",
+    "storage/hybrid/orchestration-optimization/invariants.json"
+  ],
+  "open_issues": [
+    {
+      "impact": "No savings percentage, fresh-spend total or ETA is claimed.",
+      "kind": "note",
+      "next": "Compare comparable future native runs using existing telemetry.",
+      "text": "Performance gains remain unmeasured; tool counts do not establish wasted time, and provider cache accounting differs."
+    },
+    {
+      "impact": "The live F07 worker and frozen input/config remain untouched. Original acceptance, external blockers and mandatory G03 ALL15 coverage remain open.",
+      "kind": "note",
+      "next": "Integrate only the four Markdown changes, preserving newer coordinator work; follow report.md integration instructions.",
+      "text": "Guidance applies only after coordinator integration at a completed native-run boundary."
+    }
+  ],
+  "status": "done",
+  "summary": "Implemented documentation-only OPT01 optimizations grounded in completed native histories: targeted handoffs, bounded workers, runner/fixture guidance, incremental receipts, precise evidence reuse, coordinator monitoring and early blocker detection. Added execution templates while preserving original instructions. git diff --check, prepare.py check, redirected temporary render, native dry-run and invariant validation all exited 0. No product tests, shared runtime operations, commits or product closures."
+}

@@ -1,3 +1,24 @@
+# OPT01: оптимизации исполнения сохранены
+
+По поручению владельца отдельный native orch worker
+`cnd-20261017T060443Z-95ed26` выполнил документационную оптимизацию параллельно
+с F07; без встроенных субагентов, DB/suites или изменения активного input.
+Commit `77d07118`: README/CHECKS additions, on-demand EXECUTION и evidence-backed
+OPTIMIZATION. Координатор проверил4Markdown paths,15protected hashes, сохранность
+исходных инструкций и5cheap commands exit0. Receipt: `orch/results/OPT01.json`.
+Применять к будущим frozen inputs: короткий handoff, существующие fixtures/runner,
+инкрементальные receipts, точная closure reuse и native status/new tail.
+Routes,review budgets,cadence,original criteria,closed admissions и blockers прежние.
+Экономия пока не измерена; новых audit calls для её измерения не создавать.
+F07 `cnd-20261017T055711Z-4c99b5` продолжает в прежнем frozen execution tree.
+Его старые README/CHECKS сохранены в storage/hybrid/f07-module-coordinator/source-freeze
+для доказательства required-read hashes; не синхронизировать дерево до завершения.
+Optional native plan_support registrar note не записан из-за отсутствия planner-orch;
+actual run finished, stage report/history и canonical coordinator receipt сохранены.
+Это не blocker исполнения и не повод переносить план в другой planner.
+
+---
+
 # F15: bounded module publication сохранён
 
 Native `cnd-20261017T052746Z-3ec5a6`, product `c271d973`: точные final material/QA,

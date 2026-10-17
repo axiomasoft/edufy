@@ -1,0 +1,53 @@
+{
+  "id": "OPT01",
+  "status": "done_execution_documentation_only",
+  "run_id": "cnd-20261017T060443Z-95ed26",
+  "route": "codex/gpt-6.1-sol/xhigh",
+  "interval": {
+    "start": "2026-10-17T06:04:44Z",
+    "end": "2026-10-17T06:16:22Z"
+  },
+  "worker_base_sha": "ed44b502edb4181cb2b35e56b1dcca22659623cf",
+  "documentation_sha": "77d07118a40ae30b6e6fd09fa18667a4c5422877",
+  "stage_report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/OPT01.stage-report.json",
+  "implemented": [
+    "targeted handoff",
+    "bounded worker outcomes",
+    "runner and fixture prerequisites",
+    "incremental command/input receipts",
+    "exact owner closure reuse",
+    "status/new-tail monitoring and native resume",
+    "safe isolated read-only/docs parallelism",
+    "early existing blocker detection"
+  ],
+  "verification": {
+    "changed_markdown_paths": 4,
+    "protected_hashes": 15,
+    "original_instruction_prefixes": true,
+    "cheap_command_exits": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "invariant_report": "storage/hybrid/orchestration-optimization/invariants.json",
+    "docs_and_scope_review": "coordinator verified; formal Rxx review not consumed"
+  },
+  "evidence_hashes": {
+    "storage/hybrid/orchestration-optimization/validation.json": "1c464242823d5656371d607cb8aa4c271908683bf0a9cc31c528825e7ca63ca5",
+    "storage/hybrid/orchestration-optimization/native-dry-run.json": "726e90447bb8f42d307876955ff751bb9a2630f337076dbd0e32ca7cd1101968",
+    "storage/hybrid/orchestration-optimization/observations.json": "47341b4237c893d80cf829ea0d44b90425f6da0ff61602f459743c047637db85",
+    "storage/hybrid/orchestration-optimization/invariants.json": "12e051f857fbc0759054f0896c5df02b856b56b5df297ad7c13cfc989f2cb3f9",
+    "storage/hybrid/orchestration-optimization/protected-baseline.json": "a2dfc1b42d7b37f295a0dceff0ce5ed49470c07536c925b983f496523ca09b7c",
+    "storage/hybrid/orchestration-optimization/telemetry-snapshot.json": "d50e8c5cc20b92c2edd08d9a00c8a3db400bf5068f14ad55b5b7249c2f054b4d",
+    "storage/hybrid/orchestration-optimization/validation.log": "07206b207e96bb48c39391ec47c750183b24e9e2cdd193a288f7d5904b72c7ce",
+    "storage/hybrid/orchestration-optimization/assignment.txt": "aec0221653f9dbb915dd62fb087922a34b5f1a26221f7ffe9e649051a40865dc",
+    "storage/hybrid/orchestration-optimization/report.md": "2944bf12c705d7819d25368361795029fd63d038b9f6a65ff1e3acc18edf5dd4"
+  },
+  "live_product_run": "cnd-20261017T055711Z-4c99b5",
+  "live_input_and_execution_tree": "untouched; guide bytes archived for current frozen-run verification",
+  "activation": "Future native inputs after completed OPT01 integration only; current F07 unchanged.",
+  "limits": "No measured savings or ETA; no product criterion closure; routes/review/cadence/blockers unchanged.",
+  "native_note": "WORK_SOURCE_NO_NOTE / planner-orch PLUGIN_NOT_FOUND for optional plan_support registrar note; native run and actual report completed. Canonical record preserved here by coordinator; no new planner required."
+}
