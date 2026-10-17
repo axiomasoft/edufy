@@ -6,9 +6,9 @@ Generated from STATE.json; coordinator records evidence there.
 |---|---|---|---|
 | G01 | [ ] F08c2 F08c2 — trusted reviewer actor context и Files prepare до SQL locks | blocked | F08c2 |
 | G01 | [ ] F08-rest P1. Government vetting несовместим с реальными Moderation и Files | pending | F08 remaining |
-| G01 | [ ] F09 P1. Government report rebuild не реализует принятый durable generation protocol | blocked | F09 |
+| G01 | [ ] F09 P1. Government report rebuild не реализует принятый durable generation protocol | pending | F09 |
 | G01 | [x] F10 P1. Government получает недостоверную completeness и теряет provenance daily facts | done | F10 |
-| G01 | [ ] F11 P1. Government export имеет циклическую Files authorization и не сохраняет стадии внешнего IO | blocked | F11 |
+| G01 | [ ] F11 P1. Government export имеет циклическую Files authorization и не сохраняет стадии внешнего IO | in_progress | F11 |
 | G01 | [ ] F12-government P1. IO под локальными FSM transactions осталось в нескольких владельцах [Government] | blocked | F12: Government remaining |
 | G01 | [x] R01 Групповое review: Government / Files: F08–F12, Government remainder | done | F08c2, F08-rest, F09, F10, F11, F12-government |
 | G02 | [x] F12-other P1. IO под локальными FSM transactions осталось в нескольких владельцах [Academy/Moderation remaining] | done | F12 remaining non-Government owners |
@@ -44,7 +44,7 @@ Generated from STATE.json; coordinator records evidence there.
 | G05 | [ ] C5.2-3 Identity/membership/consent/Files/AI/commerce — declared contracts, no | pending | C5.2#3 |
 | G05 | [ ] C5.2-4 Report/cascade/crisis проходят реальные packages; optional AI outage не | pending | C5.2#4 |
 | G05 | [ ] C5.2-5 Обнови `apps/community/composer.json`/lock и providers, проверь образ (inventory/boot), | pending | C5.2#5 |
-| G05 | [ ] C6.1-1 Принимай только explicit разрешённые publish facts, minimum public fields; | blocked | C6.1#1 |
+| G05 | [ ] C6.1-1 Принимай только explicit разрешённые publish facts, minimum public fields; | pending | C6.1#1 |
 | G05 | [ ] C6.1-2 Rebuild generation/checkpoints/catch-up как Government; freshness/expiry. | pending | C6.1#2 |
 | G05 | [ ] C6.1-3 Для критичной выдачи используй authoritative owner validation, outage | pending | C6.1#3 |
 | G05 | [ ] C6.1-4 Public HTTP/router/provider independent; собственные storage/grants/DB. | pending | C6.1#4 |

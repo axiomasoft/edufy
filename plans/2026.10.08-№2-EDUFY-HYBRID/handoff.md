@@ -1,3 +1,17 @@
+# Q03/Q04 и Q18 утверждены; Q05 native implementation running
+
+Владелец отдельно принял Government D1–D6/A01–A12 и Showcase O1–O4,
+разрешил реализацию обоих проектов. SHA256 документов в STATE.owner_decisions.
+Реализация только через native workers, original acceptance OPEN; Q01/Q10/Q16
+этими ответами не утверждены. F09/C6.1-1 pending для bounded approved implementation.
+Q05 native cnd-20261017T161419Z-8c5013, adhoc@b9e1a3efa739, Sol/xhigh,
+frozen base ddc03c446d78cacbb22547c47fb66fab209c2ede, execution worktree.
+Config/argv в STATE.current_run; source/live input не менять.
+CI push tested95e8fa01 ещё выполняется (shell session66807), ref не подтверждён;
+CI GREEN не заявлен. R03 counters3/2 сохраняются, нового review разрешения нет.
+
+---
+
 # ALL15 G03 GREEN на95e8fa01; exact-tested CI mirror push далее
 
 Native cnd-20261017T153234Z-b3a28f done/V1/V2PASS, gate g1834311726899 exit0,

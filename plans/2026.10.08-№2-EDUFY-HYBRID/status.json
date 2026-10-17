@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-10-17T16:09:09.254149+00:00",
+  "updated_at": "2026-10-17T16:15:03.566018+00:00",
   "status": "wave_C_authorized",
   "phase": "C",
   "step": "C4.2",
@@ -695,7 +695,19 @@
     },
     "last_optimization": "orch/results/OPT03.json"
   },
-  "current_run": null,
+  "current_run": {
+    "run_id": "cnd-20261017T161419Z-8c5013",
+    "item": "F11",
+    "part": "owner-antivirus-removal",
+    "status": "running",
+    "input_id": "adhoc@b9e1a3efa739",
+    "base_sha": "ddc03c446d78cacbb22547c47fb66fab209c2ede",
+    "route": "codex/gpt-6.1-sol/xhigh",
+    "execution_directory": "/tmp/edufy-orch-execution",
+    "config": "/tmp/edufy-orch-execution/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F11--owner-antivirus-removal-runtime.toml",
+    "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/Q05-removal-launch.json",
+    "started_at": "2026-10-17T16:14:19Z"
+  },
   "owner_responses_2026_10_17": {
     "at": "2026-10-17T14:47:23.707297+00:00",
     "source": "Owner reply in current Codex session, 2026-10-17",
@@ -752,6 +764,38 @@
     "review": "GREEN_F2_delta_only",
     "original_acceptance": "OPEN",
     "external_CI": "NOT_RUN; next push to codle/edufy of tested SHA only",
-    "next_product_work": "Owner requested Q05 antivirus feature removal; then available original internal children"
+    "next_product_work": "Q05 native removal running; then approved Q03/Q04 and Q18 bounded implementation"
+  },
+  "owner_design_approvals_2026_10_17": {
+    "at": "2026-10-17T16:15:03.566018+00:00",
+    "source": "Explicit owner replies to native design approval questions in current session",
+    "Q03_Q04": {
+      "decision": "design_accepted_implementation_authorized",
+      "quote": "Принимаю проект и разрешаю реализацию",
+      "document": "docs/03_Dev/Government_Source_Coverage_Design.md",
+      "sha256": "8123bb4959be3b083c6cf3ed056d687110a85eedd10e58ab09dfbedefbb7a81e",
+      "accepted_decisions": [
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "D5",
+        "D6"
+      ],
+      "acceptance": "A01-A12 remain to implement and prove; no invented pre-go-live history"
+    },
+    "Q18": {
+      "decision": "design_accepted_implementation_authorized",
+      "quote": "Принимаю проект и разрешаю реализацию",
+      "document": "docs/03_Dev/Showcase_Public_Facts_Design.md",
+      "sha256": "059a0276c011e88b9eaf61f45224f987453ef0c5c2c919e8441d17bcf0d2b5c4",
+      "accepted_decisions": [
+        "O1",
+        "O2",
+        "O3",
+        "O4"
+      ],
+      "acceptance": "Runtime publish/withdraw and recipient acceptance OPEN"
+    }
   }
 }
