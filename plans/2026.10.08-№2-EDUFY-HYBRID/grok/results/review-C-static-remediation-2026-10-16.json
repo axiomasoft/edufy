@@ -69,9 +69,10 @@
       "evidence_or_remaining": "School-scoped accepted danger reports and moderator crisis decisions now atomically retain one manual signal/outbox, independent of optional AI/Commerce or a missing student. Authenticated E1 declares the narrow Moderation native floor and records a durable Notifications intent. Current Identity-to-School admin/director roster and canonical contacts precede atomic inbox/dedup/confirmation. Actual four-owner runtime contour2/27 and component5/35 passed. Unscoped platform reports retain their existing queue; no platform audience is inferred. No human-read, AI parent receipt or external delivery claim."
     },
     "F07": {
-      "status": "open_internal_prerequisite",
-      "evidence_or_remaining": "Read-only native inventory completed, no product change. All seven actual withdrawal criteria OPEN; F15 immutable KB/module binding and owning runtime fixtures are ready internal work, not an external provider blocker.",
-      "inventory_report": "orch/results/F07--exposure-owner-prerequisites.json"
+      "status": "implemented_partial_verified",
+      "evidence_or_remaining": "KB matched-revision tombstone/effect/read/cache/SessionKnowledge verified; full Content78/442, scoped withdrawal20, cleanDB44/matrix868, default publication/read admissions closed. Real producer delivery/cutover and remaining owners remainOPEN.",
+      "inventory_report": "orch/results/F07--exposure-owner-prerequisites.json",
+      "kb_withdrawal_report": "orch/results/F07--content-kb-revision-withdrawal.json"
     },
     "F08": {
       "status": "partial",
@@ -534,7 +535,7 @@
     }
   ],
   "scope_instruction": "Owner 2026-10-16: stay within the review; record any independent additional findings for a new session.",
-  "next_unit": "F07/content-kb-revision-withdrawal",
+  "next_unit": "Continue independent F07/F15/F18 scopes; grouped R03 then remaining queue. Original acceptance and Q01–Q12 remain OPEN.",
   "followups": {
     "F04": {
       "base": "141b30c9f05a1a07a7b1e9d3f2215146f1d7eece",

@@ -1,3 +1,28 @@
+# F07: KB withdrawal/read завершён; родитель остаётся OPEN
+
+Bounded native `cnd-20261017T042014Z-bd30b2` завершён; product commit
+`e31da9c99c0d2ef984e909f715fab9e0afff24bc`. Реализованы точный revision withdrawal,
+immutable tombstone, атомарные owner effect/audit/outbox/inbox и защита late allow.
+Candidates/resolver/warm cache/SessionKnowledge проверяют local SQL authority.
+Полный Content: 78 tests / 442 assertions; withdrawal 20, migration 2;
+Moderation affected 18/337; clean DB44/0 и matrix868/868. 19 deferred и Library
+no-tests не PASS. Production12 admissions false, frozen wire неизменён.
+
+Координатор проверил 5024 inputs, 2070 artifacts, 9 required sources,
+407 vendor pairs; canonical486inputs совпали в двух checkout. История failed
+attempts и native runs сохранена. Frozen worker README архивирован: MAIN только
+добавил source-package fallback документацию, cadence/routes/criteria не менялись.
+Receipt: `orch/results/F07--content-kb-revision-withdrawal.json`.
+
+F07 parent OPEN: actual Moderation producer delivery, authorized historical
+recipient cutover/recovery и другие owners. F15 module material/QA/prescreen и
+F18 assertion/disposition trace продолжаются отдельно; R03 ещё0reviews/0fixes.
+Не выдавать named remote-publication fixture за deployment. Q01–Q12 остаются.
+Следующие независимые bounded части выполнять автоматически; D до C acceptance
+не начинать. Никакого merge main/deploy.
+
+---
+
 # F15: KB binding проверен, production закрыт; далее F07
 
 Приняты две bounded части F15: immutable KB binding и production closure.

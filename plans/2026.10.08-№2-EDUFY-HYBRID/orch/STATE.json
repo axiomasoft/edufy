@@ -513,10 +513,10 @@
       "phase": "available_code_review_complete_original_acceptance_open"
     },
     "F07": {
-      "status": "in_progress",
+      "status": "pending",
       "run_id": "cnd-20261017T042014Z-bd30b2",
-      "head_sha": "b9c6bdbc466ef6b10de0f5e5f1e27cfeb952bcc1",
-      "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F07--exposure-owner-prerequisites.json",
+      "head_sha": "e31da9c99c0d2ef984e909f715fab9e0afff24bc",
+      "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F07--content-kb-revision-withdrawal.json",
       "children": [
         {
           "id": "F07/exposure-owner-prerequisites",
@@ -528,15 +528,26 @@
         },
         {
           "id": "F07/content-kb-revision-withdrawal",
-          "status": "in_progress",
+          "status": "done",
           "run_id": "cnd-20261017T042014Z-bd30b2",
-          "focus": "Known immutable KB basis revision withdrawal +actual reader/cache/tombstone authority; preserve productionclosure; actual delivery/cutover evidence distinct, remaining owners/full parent OPEN."
+          "focus": "Known immutable KB basis revision withdrawal +actual reader/cache/tombstone authority; preserve productionclosure; actual delivery/cutover evidence distinct, remaining owners/full parent OPEN.",
+          "head_sha": "e31da9c99c0d2ef984e909f715fab9e0afff24bc",
+          "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F07--content-kb-revision-withdrawal.json"
         }
       ],
-      "phase": "content_kb_revision_withdrawal",
+      "phase": "remaining_kb_delivery_cutover_and_module_owner_prerequisites",
       "execution_directory": "/tmp/edufy-orch-execution",
       "blocker_kind": "resolved_for_KB_only",
-      "reason": "F15 KB immutable binding now implemented/tested with productionclosed; KB withdrawal scope ready. Other owners/module bindings and all original withdrawal criteria remainOPEN."
+      "reason": "Bounded KB effect/read complete. Real producer delivery/cutover and other owner/module bindings remain OPEN; continue independently ready scoped work.",
+      "remaining": {
+        "id": "F07/content-kb-delivery-cutover-recovery",
+        "criteria": [
+          "Prove actual Moderation producer/outbox -> relay -> Content consumer for newly fixed recipients using existing protocol and actual deployment credentials.",
+          "Define and execute an authorized historical recipient cutover/backfill with exact generation/high-water/catch-up facts; registration alone must not alter historical empty-recipient publications.",
+          "Prove consumer outage, exhausted/DLQ recovery, duplicate/reorder and receipt completion against that exact fixed recipient set, without treating unresolved legacy/module custody as KB withdrawal."
+        ],
+        "status": "OPEN"
+      }
     },
     "F15": {
       "status": "pending",
