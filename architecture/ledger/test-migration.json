@@ -18048,5 +18048,25 @@
         }
       }
     ]
+  },
+  "f15_kb_production_exposure_closure": {
+    "new_or_changed": [
+      {
+        "file": "modules/content/ContentStudio/tests/Feature/KbProductionClosureTest.php",
+        "kind": "test",
+        "module": "ContentStudio",
+        "service": "content",
+        "status": "moved",
+        "note": "F15 bounded production closure: actual content_runtime and canonical-reference fixture; 12 default admissions denied before SQL/prescreen/effects, explicit named component catalog separately publishes, restored production denies republish and cached read. No F07 withdrawal, interactive principal or real provider acceptance. Canonical scoped evidence: storage/hybrid/local/lfdabc03462/ContentStudio.json; final verification: storage/hybrid/f15-kb-production-exposure-closure/commands.json.",
+        "result": {
+          "integration": {
+            "passed": 2,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      }
+    ]
   }
 }

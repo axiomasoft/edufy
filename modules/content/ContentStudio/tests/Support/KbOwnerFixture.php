@@ -10,8 +10,10 @@ use ContentStudio\Application\Ports\Platform\ScopeLevelDescriptor;
 use ContentStudio\Application\Ports\Platform\ScopeLevelRegistry;
 use Edufy\Kernel\Tenancy\BelongsToTenant;
 use Edufy\Runtime\CapabilityUnavailable;
+use Edufy\Runtime\ServiceCatalog;
 use Edufy\Testing\CommittedDatabase;
 use Edufy\Testing\OwnerRuntimeFixture;
+use Edufy\Testing\TestResourceGuard;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
@@ -23,6 +25,8 @@ trait KbOwnerFixture
 {
     use CommittedDatabase;
 
+    private ?string $kbProductionBasePath = null;
+
     protected function connectKbOwner(): void
     {
         OwnerRuntimeFixture::connect();
@@ -31,8 +35,57 @@ trait KbOwnerFixture
 
     protected function restoreKbOwner(): void
     {
+        $this->restoreKbProductionCapabilities();
         OwnerRuntimeFixture::restore();
     }
+
+    /** Explicit component configuration, never publication authority or a production catalog mutation. */
+    protected function enableKbComponentCapabilities(): void
+    {
+        if ($this->kbProductionBasePath !== null) {
+            throw new LogicException('KB component capabilities are already configured.');
+        }
+        $catalog = ServiceCatalog::read('capabilities.json');
+        foreach (KbComponentCapabilities::IDS as $id) {
+            $catalog['capabilities'][$id]['available'] = true;
+            $catalog['capabilities'][$id]['reason'] = 'Named KB component fixture only; F07 and production authority remain open.';
+        }
+        $temporary = TestResourceGuard::storageRoot().'/kb-component-'.Str::uuid7();
+        mkdir($temporary.'/bootstrap/catalog', 0700, true);
+        foreach (['modules.json', 'data-ownership.json'] as $file) {
+            copy(ServiceCatalog::path($file), $temporary.'/bootstrap/catalog/'.$file);
+        }
+        file_put_contents($temporary.'/bootstrap/catalog/capabilities.json', json_encode($catalog, JSON_THROW_ON_ERROR));
+        $this->kbProductionBasePath = $this->app->basePath();
+        $this->app->setBasePath($temporary);
+    }
+
+    protected function restoreKbProductionCapabilities(): void
+    {
+        if ($this->kbProductionBasePath !== null) {
+            $this->app->setBasePath($this->kbProductionBasePath);
+            $this->kbProductionBasePath = null;
+        }
+    }
+}
+
+/** Exact component admissions under test; unrelated service capabilities retain their production values. */
+final class KbComponentCapabilities
+{
+    public const array IDS = [
+        'content.infrastructure.moderation.kbprescreenadapter.screen',
+        'content.application.knowledge.kbresolver.resolve',
+        'content.application.knowledge.publication.publishentry.execute',
+        'content.application.knowledge.publication.rejectentry.execute',
+        'content.application.knowledge.publication.archiveentry.execute',
+        'content.application.knowledge.publication.submitentry.execute',
+        'content.infrastructure.knowledge.legalpublicationgateimpl.isCleared',
+        'content.infrastructure.knowledge.cachedkbresolver.resolve',
+        'content.infrastructure.knowledge.kbcacheinvalidator.touchTopic',
+        'content.application.knowledge.publication.publicationguards.canPublish',
+        'content.application.knowledge.publication.kbentrypublicationactions.preparePublish',
+        'content.application.knowledge.kbcandidatequery.publishedForTopic',
+    ];
 }
 
 /** Read fixture over the real audit carrier with the standard tenant scope. */
@@ -68,6 +121,8 @@ final class KbScopeLevelsFixture implements ScopeLevelRegistry
 final class KbPrescreenFixture implements PublicationPrescreen
 {
     public array $calls = [];
+
+    public array $statusCalls = [];
 
     public array $results = [];
 
@@ -112,6 +167,7 @@ final class KbPrescreenFixture implements PublicationPrescreen
         if (DB::transactionLevel() !== 0) {
             throw new LogicException('Fixture observed status IO under SQL transaction.');
         }
+        $this->statusCalls[] = [$prescreenId, $schoolId];
         foreach ($this->results as $result) {
             if ($result['prescreen_id'] === $prescreenId) {
                 $result = array_diff_key($result, ['content_out' => true]);

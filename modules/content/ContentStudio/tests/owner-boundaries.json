@@ -1,6 +1,13 @@
 {
   "tests": [
     {
+      "class": "KbProductionClosureTest",
+      "owners": [
+        "identity",
+        "content"
+      ]
+    },
+    {
       "class": "KbPublicationTest",
       "owners": [
         "identity",

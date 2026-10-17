@@ -55,6 +55,7 @@ final class KbPublicationTest extends ServiceTestCase
     {
         parent::setUp();
         $this->connectKbOwner();
+        $this->enableKbComponentCapabilities();
         $this->prescreen = new KbPrescreenFixture;
         $this->app->instance(PublicationPrescreen::class, $this->prescreen);
     }

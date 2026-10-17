@@ -28,6 +28,7 @@ afterEach(function (): void {
 
 beforeEach(function (): void {
     $this->connectKbOwner();
+    $this->enableKbComponentCapabilities();
     config(['cache.default' => 'array']);
     $this->resolver = app(KbResolverPort::class);
     $this->creator = (object) ['id' => '01920000-0000-7000-8000-0000000000b1'];

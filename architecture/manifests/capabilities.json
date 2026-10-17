@@ -692,9 +692,9 @@
       "reason": "P12 (owner decision 2026-10-11): the detector reads content's own outbox carrier; no foreign capability."
     },
     "content.infrastructure.moderation.kbprescreenadapter.screen": {
-      "available": true,
+      "available": false,
       "owner": "content",
-      "reason": "F15 bounded KB binding: immutable material, exact authenticated Moderation request replay/current status and SQL fence; external availability, interactive publisher authority and F07 remain separate."
+      "reason": "F15 immutable KB binding implemented; production closed pending F07 revision-aware withdrawal/read/replay/rebuild and production publisher authority."
     },
     "content.infrastructure.moderation.kbprescreenadapter.resolveSchoolId": {
       "available": false,
@@ -812,9 +812,9 @@
       "reason": "A2 owner integration pending; B/C business protocols are unavailable."
     },
     "content.application.knowledge.kbresolver.resolve": {
-      "available": true,
+      "available": false,
       "owner": "content",
-      "reason": "F15 bounded KB binding: immutable material, exact authenticated Moderation request replay/current status and SQL fence; external availability, interactive publisher authority and F07 remain separate."
+      "reason": "F15 immutable KB binding implemented; production closed pending F07 revision-aware withdrawal/read/replay/rebuild and production publisher authority."
     },
     "content.application.knowledge.resolvetopicbykey.execute": {
       "available": false,
@@ -827,24 +827,24 @@
       "reason": "A2 owner integration pending; B/C business protocols are unavailable."
     },
     "content.application.knowledge.publication.publishentry.execute": {
-      "available": true,
+      "available": false,
       "owner": "content",
-      "reason": "F15 bounded KB binding: immutable material, exact authenticated Moderation request replay/current status and SQL fence; external availability, interactive publisher authority and F07 remain separate."
+      "reason": "F15 immutable KB binding implemented; production closed pending F07 revision-aware withdrawal/read/replay/rebuild and production publisher authority."
     },
     "content.application.knowledge.publication.rejectentry.execute": {
-      "available": true,
+      "available": false,
       "owner": "content",
-      "reason": "F15 bounded KB binding: immutable material, exact authenticated Moderation request replay/current status and SQL fence; external availability, interactive publisher authority and F07 remain separate."
+      "reason": "F15 immutable KB binding implemented; production closed pending F07 revision-aware withdrawal/read/replay/rebuild and production publisher authority."
     },
     "content.application.knowledge.publication.archiveentry.execute": {
-      "available": true,
+      "available": false,
       "owner": "content",
-      "reason": "F15 bounded KB binding: immutable material, exact authenticated Moderation request replay/current status and SQL fence; external availability, interactive publisher authority and F07 remain separate."
+      "reason": "F15 immutable KB binding implemented; production closed pending F07 revision-aware withdrawal/read/replay/rebuild and production publisher authority."
     },
     "content.application.knowledge.publication.submitentry.execute": {
-      "available": true,
+      "available": false,
       "owner": "content",
-      "reason": "F15 bounded KB binding: immutable material, exact authenticated Moderation request replay/current status and SQL fence; external availability, interactive publisher authority and F07 remain separate."
+      "reason": "F15 immutable KB binding implemented; production closed pending F07 revision-aware withdrawal/read/replay/rebuild and production publisher authority."
     },
     "content.application.lifecycle.erasurehandler.anonymizedActorId": {
       "available": false,
@@ -872,19 +872,19 @@
       "reason": "A2 owner schema and business operation unavailable pending B/C integration."
     },
     "content.infrastructure.knowledge.legalpublicationgateimpl.isCleared": {
-      "available": true,
+      "available": false,
       "owner": "content",
-      "reason": "F15 bounded KB binding: immutable material, exact authenticated Moderation request replay/current status and SQL fence; external availability, interactive publisher authority and F07 remain separate."
+      "reason": "F15 immutable KB binding implemented; production closed pending F07 revision-aware withdrawal/read/replay/rebuild and production publisher authority."
     },
     "content.infrastructure.knowledge.cachedkbresolver.resolve": {
-      "available": true,
+      "available": false,
       "owner": "content",
-      "reason": "F15 bounded KB binding: immutable material, exact authenticated Moderation request replay/current status and SQL fence; external availability, interactive publisher authority and F07 remain separate."
+      "reason": "F15 immutable KB binding implemented; production closed pending F07 revision-aware withdrawal/read/replay/rebuild and production publisher authority."
     },
     "content.infrastructure.knowledge.kbcacheinvalidator.touchTopic": {
-      "available": true,
+      "available": false,
       "owner": "content",
-      "reason": "F15 bounded KB binding: immutable material, exact authenticated Moderation request replay/current status and SQL fence; external availability, interactive publisher authority and F07 remain separate."
+      "reason": "F15 immutable KB binding implemented; production closed pending F07 revision-aware withdrawal/read/replay/rebuild and production publisher authority."
     },
     "content.infrastructure.detectors.publishedwithoutagemanifestdetector.violationCount": {
       "available": false,
@@ -1012,19 +1012,19 @@
       "reason": "A2 owner schema and business operation unavailable pending B/C integration."
     },
     "content.application.knowledge.publication.publicationguards.canPublish": {
-      "available": true,
+      "available": false,
       "owner": "content",
-      "reason": "F15 bounded KB binding: immutable material, exact authenticated Moderation request replay/current status and SQL fence; external availability, interactive publisher authority and F07 remain separate."
+      "reason": "F15 immutable KB binding implemented; production closed pending F07 revision-aware withdrawal/read/replay/rebuild and production publisher authority."
     },
     "content.application.knowledge.publication.kbentrypublicationactions.preparePublish": {
-      "available": true,
+      "available": false,
       "owner": "content",
-      "reason": "F15 bounded KB binding: immutable material, exact authenticated Moderation request replay/current status and SQL fence; external availability, interactive publisher authority and F07 remain separate."
+      "reason": "F15 immutable KB binding implemented; production closed pending F07 revision-aware withdrawal/read/replay/rebuild and production publisher authority."
     },
     "content.application.knowledge.kbcandidatequery.publishedForTopic": {
-      "available": true,
+      "available": false,
       "owner": "content",
-      "reason": "F15 bounded KB binding: immutable material, exact authenticated Moderation request replay/current status and SQL fence; external availability, interactive publisher authority and F07 remain separate."
+      "reason": "F15 immutable KB binding implemented; production closed pending F07 revision-aware withdrawal/read/replay/rebuild and production publisher authority."
     },
     "content.application.lifecycle.erasurehandler.erase": {
       "available": false,
