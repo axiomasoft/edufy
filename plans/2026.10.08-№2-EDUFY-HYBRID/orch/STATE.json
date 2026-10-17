@@ -1591,6 +1591,19 @@
         "reduced_lines": 48,
         "time_savings": "NOT_MEASURED"
       }
+    },
+    {
+      "id": "OPT03",
+      "status": "in_progress",
+      "run_id": "cnd-20261017T120544Z-4cf0b0",
+      "input_id": "adhoc@0c0d4c08dff7",
+      "route": "codex/gpt-6.1-sol/xhigh",
+      "execution_directory": "/tmp/edufy-orch-optimization",
+      "base_sha": "49e7de83",
+      "purpose": "Immediately fix observed generated child-scope/V2/status ambiguity that caused automatic executor2 without product changes. Preserve criteria/checks/options/routes/caps and review readiness.",
+      "authority": "Latest owner instruction: implement optimizations as they appear, no repeated permission. Helper edits delegated native only.",
+      "formal_review": false,
+      "activation": "future_inputs_after_verified_integration"
     }
   ]
 }
