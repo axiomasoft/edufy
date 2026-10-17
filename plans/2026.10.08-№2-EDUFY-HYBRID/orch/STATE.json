@@ -24,7 +24,7 @@
     },
     "G02": {
       "base_sha": "c345fe8ccc5d1838a9df802d71b5271b99be480e",
-      "head_sha": "0c44b472bb190aed1225841c084445583141545f",
+      "head_sha": "939e86233c65e73a30039b89c7db526a1c9a1558",
       "gate_run": null,
       "push_sha": null,
       "review_rounds": 0,
@@ -379,10 +379,10 @@
     "F05": {
       "status": "in_progress",
       "run_id": "cnd-20261017T004521Z-03ecfc",
-      "head_sha": "0c44b472bb190aed1225841c084445583141545f",
+      "head_sha": "939e86233c65e73a30039b89c7db526a1c9a1558",
       "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F05.json",
       "execution_directory": "/tmp/edufy-orch-execution",
-      "phase": "moderation_command_durability",
+      "phase": "school_commands_pending",
       "children": [
         {
           "id": "F05/files-command-durability",
@@ -395,23 +395,15 @@
         },
         {
           "id": "F05/moderation-command-durability",
-          "status": "in_progress",
+          "status": "done",
           "run_id": "cnd-20261017T004521Z-03ecfc",
-          "focus": "Six actual Moderation commands: durable owner outcomes atomic with local effects, reauthorization/current bindings, external IO before SQL, integrate F12 prescreen preparation; School4 remain."
+          "focus": "Six actual Moderation commands: durable owner outcomes atomic with local effects, reauthorization/current bindings, external IO before SQL, integrate F12 prescreen preparation; School4 remain.",
+          "native_status": "done",
+          "head_sha": "939e86233c65e73a30039b89c7db526a1c9a1558",
+          "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F05--moderation-command-durability.json"
         }
       ],
       "remaining_bound_in_memory_owners": [
-        {
-          "owner": "moderation",
-          "commands": [
-            "moderation.held_message_reports.open",
-            "moderation.held_prescreen_queue.enqueue",
-            "moderation.prescreen.request",
-            "moderation.reports.submit",
-            "moderation.school_moderation_analytics_reader.open_report_count",
-            "moderation.verdicts.revoke"
-          ]
-        },
         {
           "owner": "school",
           "commands": [
@@ -900,10 +892,5 @@
     "A02"
   ],
   "execution_worktree": "/tmp/edufy-orch-execution",
-  "current_run": {
-    "item": "F05",
-    "child": "moderation-command-durability",
-    "run_id": "cnd-20261017T004521Z-03ecfc",
-    "execution_directory": "/tmp/edufy-orch-execution"
-  }
+  "current_run": null
 }

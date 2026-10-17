@@ -30,6 +30,14 @@
         "report": "orch/results/F05--files-command-durability.json",
         "checks": "FullFiles23/200+5/273; Gov12/282; K220/0; clean44/0; negatives47+18+22/0",
         "remaining": "six Moderation + four School actualcommands; query-only/unbound not new scope"
+      },
+      "moderation": {
+        "status": "implemented_verified",
+        "commit": "939e86233c65e73a30039b89c7db526a1c9a1558",
+        "run_id": "cnd-20261017T004521Z-03ecfc",
+        "report": "orch/results/F05--moderation-command-durability.json",
+        "checks": "FullMod93/619, runtime14/267, Wire22/908, clean44/0, fresh Files23/200+5/273 and Gov12/282 on changed Wire",
+        "remaining": "four actual School commands; Q07/Q08 limitations retained"
       }
     },
     "F06": {
