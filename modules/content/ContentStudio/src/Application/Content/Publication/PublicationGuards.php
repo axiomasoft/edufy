@@ -6,9 +6,7 @@ namespace ContentStudio\Application\Content\Publication;
 
 use ContentStudio\Application\Ports\Commerce\EntitlementPort;
 use ContentStudio\Contracts\LegalPublicationGate;
-use ContentStudio\Domain\Content\Enums\QaReviewVerdict;
 use ContentStudio\Domain\Content\Models\CntModule;
-use ContentStudio\Domain\Content\Models\CntQaReview;
 use ContentStudio\Domain\Knowledge\Models\KbEntry;
 use ContentStudio\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\Audit\AuditPort;
@@ -85,8 +83,8 @@ final readonly class PublicationGuards
         }
         $report->qaOutcome = 'cleared';
 
-        $ageRating = $snapshot['age_rating'] ?? null;
-        $ageBasis = $snapshot['age_rating_basis'] ?? null;
+        $ageRating = $module->age_rating;
+        $ageBasis = $module->age_rating_basis;
         if ($ageRating === null || $ageRating === '' || ! is_string($ageBasis) || trim($ageBasis) === '') {
             $report->blockingGuard = 'age';
             $report->ageOutcome = 'blocked: age_rating_or_basis_missing';
@@ -108,10 +106,7 @@ final readonly class PublicationGuards
     {
         OwnerAdmission::require('content.application.content.publication.publicationguards.hasApprovedQaReview');
 
-        return CntQaReview::query()
-            ->where('module_id', $moduleId)
-            ->where('verdict', QaReviewVerdict::Approved->value)
-            ->exists();
+        return app(ModuleMaterialQa::class)->currentApproved($moduleId) !== null;
     }
 
     private function entitlementAllowsPublication(KbEntry $entry, string $moduleId, PublicationReport $report): bool

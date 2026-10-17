@@ -48,6 +48,20 @@
         "identity",
         "content"
       ]
+    },
+    {
+      "class": "ModuleMaterialQaTest",
+      "owners": [
+        "identity",
+        "content"
+      ]
+    },
+    {
+      "class": "ModuleMaterialQaMigrationTest",
+      "owners": [
+        "identity",
+        "content"
+      ]
     }
   ],
   "canonical_accounts": [

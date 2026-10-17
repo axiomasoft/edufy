@@ -1889,6 +1889,453 @@
         "KbWithdrawalMigrationTest",
         "tools/bin/db verify V1"
       ]
+    },
+    {
+      "id": "table:cnt_module_material_bases",
+      "name": "cnt_module_material_bases",
+      "kind": "table",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_060000_create_module_material_qa_basis.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "F15 owner-local immutable module material and exact current QA prerequisite; no publication authority",
+      "status": "installed_C4.3",
+      "owning_slice": "C4",
+      "verification": [
+        "ModuleMaterialQaTest",
+        "ModuleMaterialQaMigrationTest",
+        "tools/bin/db verify V1"
+      ],
+      "models": [
+        {
+          "class": "ContentStudio\\Domain\\Content\\Models\\CntModuleMaterialBasis",
+          "path": "modules/content/ContentStudio/src/Domain/Content/Models/CntModuleMaterialBasis.php"
+        }
+      ]
+    },
+    {
+      "id": "sequence:cnt_qa_reviews_decision_sequence_seq",
+      "name": "cnt_qa_reviews_decision_sequence_seq",
+      "kind": "sequence",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_060000_create_module_material_qa_basis.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "F15 owner-local immutable module material and exact current QA prerequisite; no publication authority",
+      "status": "installed_C4.3",
+      "owning_slice": "C4",
+      "verification": [
+        "ModuleMaterialQaTest",
+        "ModuleMaterialQaMigrationTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "function:cnt_module_material_snapshot",
+      "name": "cnt_module_material_snapshot",
+      "kind": "function",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_060000_create_module_material_qa_basis.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "F15 owner-local immutable module material and exact current QA prerequisite; no publication authority",
+      "status": "installed_C4.3",
+      "owning_slice": "C4",
+      "verification": [
+        "ModuleMaterialQaTest",
+        "ModuleMaterialQaMigrationTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "function:cnt_module_revision_guard",
+      "name": "cnt_module_revision_guard",
+      "kind": "function",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_060000_create_module_material_qa_basis.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "F15 owner-local immutable module material and exact current QA prerequisite; no publication authority",
+      "status": "installed_C4.3",
+      "owning_slice": "C4",
+      "verification": [
+        "ModuleMaterialQaTest",
+        "ModuleMaterialQaMigrationTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "function:cnt_module_dependency_revision",
+      "name": "cnt_module_dependency_revision",
+      "kind": "function",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_060000_create_module_material_qa_basis.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "F15 owner-local immutable module material and exact current QA prerequisite; no publication authority",
+      "status": "installed_C4.3",
+      "owning_slice": "C4",
+      "verification": [
+        "ModuleMaterialQaTest",
+        "ModuleMaterialQaMigrationTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "function:cnt_module_basis_custody",
+      "name": "cnt_module_basis_custody",
+      "kind": "function",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_060000_create_module_material_qa_basis.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "F15 owner-local immutable module material and exact current QA prerequisite; no publication authority",
+      "status": "installed_C4.3",
+      "owning_slice": "C4",
+      "verification": [
+        "ModuleMaterialQaTest",
+        "ModuleMaterialQaMigrationTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "function:cnt_module_qa_custody",
+      "name": "cnt_module_qa_custody",
+      "kind": "function",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_060000_create_module_material_qa_basis.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "F15 owner-local immutable module material and exact current QA prerequisite; no publication authority",
+      "status": "installed_C4.3",
+      "owning_slice": "C4",
+      "verification": [
+        "ModuleMaterialQaTest",
+        "ModuleMaterialQaMigrationTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "function:cnt_module_qa_current",
+      "name": "cnt_module_qa_current",
+      "kind": "function",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_060000_create_module_material_qa_basis.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "F15 owner-local immutable module material and exact current QA prerequisite; no publication authority",
+      "status": "installed_C4.3",
+      "owning_slice": "C4",
+      "verification": [
+        "ModuleMaterialQaTest",
+        "ModuleMaterialQaMigrationTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "trigger:cnt_modules.cnt_module_revision_guard",
+      "name": "cnt_modules.cnt_module_revision_guard",
+      "kind": "trigger",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_060000_create_module_material_qa_basis.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "F15 owner-local immutable module material and exact current QA prerequisite; no publication authority",
+      "status": "installed_C4.3",
+      "owning_slice": "C4",
+      "verification": [
+        "ModuleMaterialQaTest",
+        "ModuleMaterialQaMigrationTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "trigger:cnt_module_material_bases.cnt_module_basis_custody",
+      "name": "cnt_module_material_bases.cnt_module_basis_custody",
+      "kind": "trigger",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_060000_create_module_material_qa_basis.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "F15 owner-local immutable module material and exact current QA prerequisite; no publication authority",
+      "status": "installed_C4.3",
+      "owning_slice": "C4",
+      "verification": [
+        "ModuleMaterialQaTest",
+        "ModuleMaterialQaMigrationTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "trigger:cnt_qa_reviews.cnt_module_qa_custody",
+      "name": "cnt_qa_reviews.cnt_module_qa_custody",
+      "kind": "trigger",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_060000_create_module_material_qa_basis.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "F15 owner-local immutable module material and exact current QA prerequisite; no publication authority",
+      "status": "installed_C4.3",
+      "owning_slice": "C4",
+      "verification": [
+        "ModuleMaterialQaTest",
+        "ModuleMaterialQaMigrationTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "trigger:cnt_scripts.cnt_module_dependency_revision",
+      "name": "cnt_scripts.cnt_module_dependency_revision",
+      "kind": "trigger",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_060000_create_module_material_qa_basis.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "F15 owner-local immutable module material and exact current QA prerequisite; no publication authority",
+      "status": "installed_C4.3",
+      "owning_slice": "C4",
+      "verification": [
+        "ModuleMaterialQaTest",
+        "ModuleMaterialQaMigrationTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "trigger:vid_storyboards.cnt_module_dependency_revision",
+      "name": "vid_storyboards.cnt_module_dependency_revision",
+      "kind": "trigger",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_060000_create_module_material_qa_basis.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "F15 owner-local immutable module material and exact current QA prerequisite; no publication authority",
+      "status": "installed_C4.3",
+      "owning_slice": "C4",
+      "verification": [
+        "ModuleMaterialQaTest",
+        "ModuleMaterialQaMigrationTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "trigger:vid_scenes.cnt_module_dependency_revision",
+      "name": "vid_scenes.cnt_module_dependency_revision",
+      "kind": "trigger",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_060000_create_module_material_qa_basis.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "F15 owner-local immutable module material and exact current QA prerequisite; no publication authority",
+      "status": "installed_C4.3",
+      "owning_slice": "C4",
+      "verification": [
+        "ModuleMaterialQaTest",
+        "ModuleMaterialQaMigrationTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "trigger:vid_generation_jobs.cnt_module_dependency_revision",
+      "name": "vid_generation_jobs.cnt_module_dependency_revision",
+      "kind": "trigger",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_060000_create_module_material_qa_basis.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "F15 owner-local immutable module material and exact current QA prerequisite; no publication authority",
+      "status": "installed_C4.3",
+      "owning_slice": "C4",
+      "verification": [
+        "ModuleMaterialQaTest",
+        "ModuleMaterialQaMigrationTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "trigger:vid_assets.cnt_module_dependency_revision",
+      "name": "vid_assets.cnt_module_dependency_revision",
+      "kind": "trigger",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_060000_create_module_material_qa_basis.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "F15 owner-local immutable module material and exact current QA prerequisite; no publication authority",
+      "status": "installed_C4.3",
+      "owning_slice": "C4",
+      "verification": [
+        "ModuleMaterialQaTest",
+        "ModuleMaterialQaMigrationTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "trigger:cnt_courses.cnt_module_dependency_revision",
+      "name": "cnt_courses.cnt_module_dependency_revision",
+      "kind": "trigger",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_060000_create_module_material_qa_basis.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "F15 owner-local immutable module material and exact current QA prerequisite; no publication authority",
+      "status": "installed_C4.3",
+      "owning_slice": "C4",
+      "verification": [
+        "ModuleMaterialQaTest",
+        "ModuleMaterialQaMigrationTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "trigger:kb_entries.cnt_module_dependency_revision",
+      "name": "kb_entries.cnt_module_dependency_revision",
+      "kind": "trigger",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_060000_create_module_material_qa_basis.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "F15 owner-local immutable module material and exact current QA prerequisite; no publication authority",
+      "status": "installed_C4.3",
+      "owning_slice": "C4",
+      "verification": [
+        "ModuleMaterialQaTest",
+        "ModuleMaterialQaMigrationTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "trigger:kb_sources.cnt_module_dependency_revision",
+      "name": "kb_sources.cnt_module_dependency_revision",
+      "kind": "trigger",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_060000_create_module_material_qa_basis.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "F15 owner-local immutable module material and exact current QA prerequisite; no publication authority",
+      "status": "installed_C4.3",
+      "owning_slice": "C4",
+      "verification": [
+        "ModuleMaterialQaTest",
+        "ModuleMaterialQaMigrationTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "trigger:cnt_style_profiles.cnt_module_dependency_revision",
+      "name": "cnt_style_profiles.cnt_module_dependency_revision",
+      "kind": "trigger",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_060000_create_module_material_qa_basis.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "F15 owner-local immutable module material and exact current QA prerequisite; no publication authority",
+      "status": "installed_C4.3",
+      "owning_slice": "C4",
+      "verification": [
+        "ModuleMaterialQaTest",
+        "ModuleMaterialQaMigrationTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "trigger:cnt_templates.cnt_module_dependency_revision",
+      "name": "cnt_templates.cnt_module_dependency_revision",
+      "kind": "trigger",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_060000_create_module_material_qa_basis.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "F15 owner-local immutable module material and exact current QA prerequisite; no publication authority",
+      "status": "installed_C4.3",
+      "owning_slice": "C4",
+      "verification": [
+        "ModuleMaterialQaTest",
+        "ModuleMaterialQaMigrationTest",
+        "tools/bin/db verify V1"
+      ]
     }
   ],
   "migrations": [
@@ -2552,6 +2999,59 @@
         ]
       },
       "effect": "data_registration_or_seed"
+    },
+    {
+      "path": "modules/content/ContentStudio/database/migrations/2026_10_17_060000_create_module_material_qa_basis.php",
+      "module": "ContentStudio",
+      "service": "content",
+      "origin": "module",
+      "load_state": "module_discovery",
+      "creates": [
+        "table:cnt_module_material_bases",
+        "sequence:cnt_qa_reviews_decision_sequence_seq",
+        "function:cnt_module_material_snapshot",
+        "function:cnt_module_revision_guard",
+        "function:cnt_module_dependency_revision",
+        "function:cnt_module_basis_custody",
+        "function:cnt_module_qa_custody",
+        "function:cnt_module_qa_current",
+        "trigger:cnt_modules.cnt_module_revision_guard",
+        "trigger:cnt_module_material_bases.cnt_module_basis_custody",
+        "trigger:cnt_qa_reviews.cnt_module_qa_custody",
+        "trigger:cnt_scripts.cnt_module_dependency_revision",
+        "trigger:vid_storyboards.cnt_module_dependency_revision",
+        "trigger:vid_scenes.cnt_module_dependency_revision",
+        "trigger:vid_generation_jobs.cnt_module_dependency_revision",
+        "trigger:vid_assets.cnt_module_dependency_revision",
+        "trigger:cnt_courses.cnt_module_dependency_revision",
+        "trigger:kb_entries.cnt_module_dependency_revision",
+        "trigger:kb_sources.cnt_module_dependency_revision",
+        "trigger:cnt_style_profiles.cnt_module_dependency_revision",
+        "trigger:cnt_templates.cnt_module_dependency_revision"
+      ],
+      "alters": [
+        "table:cnt_modules",
+        "table:cnt_qa_reviews"
+      ],
+      "references": [
+        "table:cnt_modules",
+        "table:cnt_qa_reviews",
+        "table:cnt_courses",
+        "table:cnt_scripts",
+        "table:vid_storyboards",
+        "table:vid_scenes",
+        "table:vid_generation_jobs",
+        "table:vid_assets",
+        "table:kb_entries",
+        "table:kb_sources",
+        "table:cnt_style_profiles",
+        "table:cnt_templates"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
     }
   ],
   "limitations": [

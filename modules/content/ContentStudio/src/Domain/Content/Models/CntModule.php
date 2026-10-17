@@ -22,6 +22,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $id
  * @property string $course_id
  * @property int $sequence
+ * @property int $material_revision
  * @property string $title
  * @property string|null $summary
  * @property int $target_duration_minutes
@@ -51,6 +52,7 @@ final class CntModule extends Model
             'age_rating' => AgeRating::class,
             'age_rated_at' => 'immutable_datetime',
             'production_manifest' => 'array',
+            'material_revision' => 'integer',
         ];
     }
 

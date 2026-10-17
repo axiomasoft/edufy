@@ -17,6 +17,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /**
  * @property string $id
  * @property string $module_id
+ * @property string|null $material_basis_id
+ * @property int $decision_sequence
  * @property string $reviewed_by
  * @property QaReviewVerdict $verdict
  * @property bool $consistency_ok

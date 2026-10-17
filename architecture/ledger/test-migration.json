@@ -18104,5 +18104,57 @@
         }
       }
     ]
+  },
+  "f15_module_material_qa_basis": {
+    "new_or_changed": [
+      {
+        "file": "modules/content/ContentStudio/tests/Feature/ModuleMaterialQaTest.php",
+        "kind": "test",
+        "module": "ContentStudio",
+        "service": "content",
+        "status": "moved",
+        "note": "F15 bounded local material/QA prerequisite only. Actual content_runtime and committed K1 accounts; test-only catalog admissions, actual publication QA guard, exact database-derived material/policy, ABA, latest rejection, incomplete/failed production, school/module/canonical denial, local rollback and independent-connection lock conflict. No reviewer authority, external moderation, actual module publication/withdrawal or provider acceptance. php tools/bin/test content; storage/hybrid/local/lf3ba3559eb/ContentStudio.json.",
+        "result": {
+          "integration": {
+            "passed": 29,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/content/ContentStudio/tests/Feature/ModuleMaterialQaMigrationTest.php",
+        "kind": "test",
+        "module": "ContentStudio",
+        "service": "content",
+        "status": "moved",
+        "note": "F15 owning DDL empty rollback/reinstall, immutable material/bound QA custody, SQL-derived hashes and preservation of historical published material without inventing approval. Administrator DDL contour and named historical row fixture, not publication acceptance. php tools/bin/test content; storage/hybrid/local/lf3ba3559eb/ContentStudio.json.",
+        "result": {
+          "integration": {
+            "passed": 4,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/content/ContentStudio/tests/Feature/Library/LibrarySegmentSelectionTest.php",
+        "kind": "test",
+        "module": "ContentStudio",
+        "service": "content",
+        "status": "moved",
+        "note": "Historical published read fixture now constructs all material before freezing status; all deterministic selection assertions retained. No QA/provider/publication acceptance. php tools/bin/test content LibrarySegmentSelectionTest; storage/hybrid/local/ld9c739846d/ContentStudio.json.",
+        "result": {
+          "integration": {
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      }
+    ]
   }
 }
