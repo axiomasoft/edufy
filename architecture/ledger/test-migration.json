@@ -17703,6 +17703,21 @@
         "note": "C4.2 bounded homework owner assertion migration. Original SHA256 01f320479e371e27627cd9898d8cb480038d8617eafe0def046c1ccc48e29752 retained unchanged; exact expressions and successor mapping docs/05_AI/c42-homework-owner-boundary-assertions.json. Independent local component predicates only; production AI owner command/reader and current/deferred principal remain unavailable. Inv44 legacy catalog admits a foreign jrn_submissions scan, which actually fails 42P01 on native AI; no adopted withdrawal query/durable delivery contract or shared transaction is invented."
       },
       {
+        "file": "modules/school/Journal/tests/Feature/Homework/NativeHomeworkAcceptanceTest.php",
+        "kind": "test",
+        "service": "school",
+        "status": "moved",
+        "note": "C4.2 native homework acceptance predicates: l90453f57ff proves 13 local/component cases; exact 13 original declarations / 17 dataset cases / 22 assertion expressions mapped in docs/05_AI/c42-native-homework-acceptance-predicates.json. No original file promotion: remote confirmation/rejection rollback, principal and actual cross-owner delivery remain pending:C4.2.",
+        "result": {
+          "integration": {
+            "passed": 13,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
         "file": "modules/school/Journal/tests/Feature/Homework/NativeHomeworkOwnerBoundaryTest.php",
         "kind": "test",
         "service": "school",

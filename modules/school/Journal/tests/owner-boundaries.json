@@ -2,6 +2,10 @@
   "isolated_tests": ["JournalRunsAloneTest"],
   "tests": [
     {
+      "class": "NativeHomeworkAcceptanceTest",
+      "owners": ["identity", "school"]
+    },
+    {
       "class": "NativeHomeworkOwnerBoundaryTest",
       "owners": ["identity", "school"]
     }

@@ -574,11 +574,15 @@ it('keeps a captured paid homework proposal unattested until its initiator confi
             ->and($reader->isAttested($handle->taskId))->toBeFalse();
         expect(fn () => app(ConfirmAgentRun::class)->confirm($handle->taskId, UserRef::create()->id))->toThrow(ValidationException::class);
         expect($reader->isAttested($handle->taskId))->toBeFalse();
+        $outputBefore = $reader->output($handle->taskId);
+        expect($outputBefore)->toBeArray()
+            ->and($outputBefore['preview']['ai_suggested_value'])->toBe('5');
         app(ConfirmAgentRun::class)->confirm($handle->taskId, $actor);
         expect($reader->isAttested($handle->taskId))->toBeTrue()
             ->and(AiTask::query()->whereKey($handle->taskId)->sole()->status)->toBe(AiTaskStatus::Completed)
             ->and($commerce->settlements)->toHaveCount(1)
             ->and($commerce->settlements[0][4])->toBe(0);
+        expect($reader->output($handle->taskId))->toBe($outputBefore);
     });
 });
 

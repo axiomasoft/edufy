@@ -18,7 +18,10 @@ final class HomeworkOwnerFacts implements AgentRunCancellation, AgentTaskReader,
 
     public ?Closure $afterCommand = null;
 
-    public function __construct(private readonly string $taskId) {}
+    public function __construct(
+        private readonly string $taskId,
+        private readonly array $taskOutput = ['feedback' => 'Original proposal'],
+    ) {}
 
     public function bind(): void
     {
@@ -34,7 +37,7 @@ final class HomeworkOwnerFacts implements AgentRunCancellation, AgentTaskReader,
 
     public function output(string $taskId): ?array
     {
-        return $taskId === $this->taskId ? ['feedback' => 'Original proposal'] : null;
+        return $taskId === $this->taskId ? $this->taskOutput : null;
     }
 
     public function isAwaitingConfirmation(string $taskId): bool
