@@ -783,6 +783,16 @@
           "head_sha": "b7867da5df1a3e5f37e712c48981cd6588955f95",
           "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F18--assertion-disposition-trace.json",
           "limits": "Bounded trace inventory/static/component only; original parent OPEN. R03 round1 resolved the two literal equivalence leads."
+        },
+        {
+          "id": "F18/ci-negatives-b6-fixture",
+          "status": "in_progress",
+          "run_id": "cnd-20261017T152333Z-6df2bd",
+          "route": "codex/gpt-6.1-sol/xhigh",
+          "execution_directory": "/tmp/edufy-orch-execution",
+          "base_sha": "4429a34e",
+          "input_id": "adhoc@dca36744b449",
+          "parent_acceptance": "OPEN; only existing static-rule fixture dependencies; not F2 or formal reviewer correction"
         }
       ],
       "remaining": [
@@ -1615,7 +1625,17 @@
     "A02"
   ],
   "execution_worktree": "/tmp/edufy-orch-execution",
-  "current_run": null,
+  "current_run": {
+    "item": "F18",
+    "part": "ci-negatives-b6-fixture",
+    "role": "owning_gate_fixture_implementation",
+    "run_id": "cnd-20261017T152333Z-6df2bd",
+    "execution_directory": "/tmp/edufy-orch-execution",
+    "config": "/tmp/edufy-orch-execution/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F18--ci-negatives-b6-fixture-runtime.toml",
+    "route": "codex/gpt-6.1-sol/xhigh",
+    "base_sha": "4429a34e",
+    "input_id": "adhoc@dca36744b449"
+  },
   "coordinator_role": {
     "owner_instruction_date": "2026-10-17",
     "mode": "observe_control_native_orch_only",
@@ -1703,7 +1723,7 @@
     },
     {
       "id": "AUTH-EXPLANATION",
-      "status": "in_progress",
+      "status": "done",
       "run_id": "cnd-20261017T151549Z-09809b",
       "route": "codex/gpt-6.1-sol/xhigh",
       "execution_directory": "/tmp/edufy-orch-optimization",
@@ -1711,7 +1731,9 @@
       "input_id": "adhoc@32b5725d5864",
       "config": "/tmp/edufy-orch-optimization/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/AUTH-explanation-runtime.toml",
       "formal_review": false,
-      "purpose": "Owner explicitly requested detailed Q01/Q10/Q16 explanation and native-only work; one bounded documentation support piece, no implementation/authority decision."
+      "purpose": "Owner explicitly requested detailed Q01/Q10/Q16 explanation and native-only work; one bounded documentation support piece, no implementation/authority decision.",
+      "head_sha": "dd555bcd",
+      "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/AUTH-explanation.json"
     }
   ],
   "owner_decisions": [

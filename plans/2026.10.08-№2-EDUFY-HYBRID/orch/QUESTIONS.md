@@ -18,8 +18,9 @@
   Проверить существующий API; это ещё не доказательство payout execution/status.
 - **Q03/Q04: источника нет, требуется проектирование**. Original acceptance OPEN;
   историю, HWM и roster не выдумывать. Выбор source protocol ещё не сделан.
-- **Q01/Q10/Q16: запрошено подробное объяснение**, новый principal/financial/recovery
-  contract пока не утверждён.
+- **Q01/Q10/Q16: подробное объяснение готово** — `docs/03_Dev/Owner_Actor_Authority_Questions.md`,
+  native cnd-20261017T151549Z-09809b, docdd555bcd. Текущие цепочки,88 file:line refs,
+  альтернативы и D1–D6; новый principal/financial/recovery contract пока не утверждён.
 - **Q18: docs проверены, проект готов**: `docs/03_Dev/Showcase_Public_Facts_Design.md`,
   native cnd-20261017T150346Z-5a6fdc, doc0d93cffe. Предложен минимальный SchoolOrg
   producer; решения O1–O4 ещё не утверждены, runtime acceptance OPEN.

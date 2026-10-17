@@ -14,5 +14,12 @@
   "first_failure": "B6 sandbox in tools/tests/ci-negatives.sh omits docs/03_Dev/design/19_MODULE_MAP.md and deptrac.yaml used by unchanged static rule; three unexpected exit2 results",
   "coverage": "ALL15 selected; ordinary isolation/CDA/owner suites/DB/workspace negatives/contracts negatives NOT RUN after fail-fast",
   "runtime_limits": "four pre-existing Relay vendor mismatches for owners not reached; no acceptance reuse; Testbench generated link target removed by native cleanup",
-  "next": "Native bounded F18 CI-negative B6 fixture repair, preserve guards/assertions, first repeat failed CI negatives; then ordinary ALL15 gate on new candidate. No F2 or review-budget reset."
+  "next": "Native bounded F18 CI-negative B6 fixture repair, preserve guards/assertions, first repeat failed CI negatives; then ordinary ALL15 gate on new candidate. No F2 or review-budget reset.",
+  "coordinator_verification": {
+    "input_entries_verified": 18785,
+    "symlink_entries": 49,
+    "artifact_hashes_verified": 48,
+    "mismatches": 0,
+    "first_attempt": "Verifier initially treated typed symlink records as file hashes and asserted; no source mismatch. Corrected type-aware path/target/content verification passed. Native proof unchanged."
+  }
 }

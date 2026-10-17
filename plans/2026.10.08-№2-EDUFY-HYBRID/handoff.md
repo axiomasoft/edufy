@@ -1,3 +1,18 @@
+# Подробное объяснение Q01/Q10/Q16 сохранено; F18 B6 repair running
+
+AUTH-EXPLANATION cnd-20261017T151549Z-09809b done/docV1/V2PASS, docdd555bcd,
+docs/03_Dev/Owner_Actor_Authority_Questions.md. 49sourcehashes unchanged across FF,
+dochash verified;88refs nativechecked. D1-D6 proposals only; policies не утверждены.
+F18/ci-negatives-b6-fixture cnd-20261017T152333Z-6df2bd running вexecutiontree;
+HEAD4429a34e/source frozen. Corrected coordinator type-aware verification of prior
+ALL15 evidence:18785entries incl49symlinks +48artifacts matched; initial verifier
+mishandled symlink records, native proof/source did not change. Receipt updated.
+Next allowed independent docs-only work — firstready C5.1-reconcile sourceassessment,
+no DB/runtime/product overlap. Q05 removal remains prepared/pending after gatefix;
+CI mirror push waits ordinarygroupgate. No original acceptance/push/deploy claimed.
+
+---
+
 # ALL15 G03 gate RED на B6 fixture; owning repair далее
 
 Native cnd-20261017T151051Z-c98f37 stopped/blocked V2FAIL, gate g1813531666746,
