@@ -134,7 +134,7 @@
     },
     "G04": {
       "base_sha": "d2e48f5df62cc3e02b6deb9b42fe148c67ef10d5",
-      "head_sha": "e7ade284cdbd9b832b741d492adff130cfa1b229",
+      "head_sha": "9c63f5e31f3cfe91e6bc6b02d0ed0737171c957c",
       "gate_run": null,
       "push_sha": null,
       "review_rounds": 0,
@@ -878,11 +878,11 @@
       "remaining": "F2 unresolved; Q14 owner exception required for another correction/review. No original acceptance or push."
     },
     "C4.2-remaining": {
-      "status": "in_progress",
+      "status": "pending",
       "run_id": "cnd-20261017T094803Z-33c846",
-      "head_sha": "e7ade284cdbd9b832b741d492adff130cfa1b229",
-      "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/C4.2-remaining--native-interactive-acceptance-predicates.json",
-      "phase": "native_homework_acceptance_predicates",
+      "head_sha": "9c63f5e31f3cfe91e6bc6b02d0ed0737171c957c",
+      "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/C4.2-remaining--native-homework-acceptance-predicates.json",
+      "phase": "partial_verified_11_pending_independent_work_ready",
       "execution_directory": "/tmp/edufy-orch-execution",
       "children": [
         {
@@ -980,11 +980,18 @@
         },
         {
           "id": "C4.2-remaining/native-homework-acceptance-predicates",
-          "status": "in_progress",
+          "status": "blocked",
           "run_id": "cnd-20261017T094803Z-33c846",
           "base_sha": "33a519272c79fa39817d14ad02d7f910f73bca45",
-          "focus": "One17-method homework acceptance migration; School/AI native owners, preserve crossowner rollback/principal/recovery gaps OPEN.",
-          "route": "codex/gpt-6.1-sol/xhigh"
+          "focus": "13declarations/17datasetcases, preserved remote rollback/teacher-initiator/principal/recovery gaps OPEN.",
+          "route": "codex/gpt-6.1-sol/xhigh",
+          "phase": "owner_local_predicates_verified_original_crossowner_acceptance_OPEN",
+          "head_sha": "9c63f5e31f3cfe91e6bc6b02d0ed0737171c957c",
+          "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/C4.2-remaining--native-homework-acceptance-predicates.json",
+          "remaining": [
+            "Exact remote rollback predicates remain OPEN: O2 after Journal mark INSERT failure, all three O9 rejection fault datasets, and O13 after term mismatch. Journal rollback cannot undo an answered AI commit.",
+            "Production School-to-AI principal and command delivery remain unavailable. Automatic submission uses the student as initiator, Journal confirmation uses the teacher, and native AI permits only the initiator."
+          ]
         }
       ],
       "remaining_pending_count": 11,
@@ -1427,7 +1434,7 @@
     "A02"
   ],
   "execution_worktree": "/tmp/edufy-orch-execution",
-  "current_run": "cnd-20261017T094803Z-33c846",
+  "current_run": null,
   "coordinator_role": {
     "owner_instruction_date": "2026-10-17",
     "mode": "observe_control_native_orch_only",

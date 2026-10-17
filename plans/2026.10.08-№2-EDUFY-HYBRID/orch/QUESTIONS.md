@@ -310,6 +310,34 @@ Evidence: native `cnd-20261017T091749Z-e4960c`,
 `docs/05_AI/c42-native-knowledge-map-material-binding-assertions.json` P2/O4,
 original test L106, migration `2026_09_19_100080_add_kb_topic_id_to_idt_knowledge_map.php` L20.
 
+## Q16 — C4.2 homework: teacher authority и outcome после независимых commits
+
+**Статус:** конкретизация уже отложенного owner-to-AI principal вопроса; original
+HomeworkCheckE2eTest остаётся OPEN, не новая причина остановки независимой работы.
+Auto-submit передаёт student как initiator; Journal confirmation вызывает teacher;
+AI ConfirmAgentRun разрешает только initiator. Одной доставки credential для
+teacher недостаточно: нужна принятая owner authority/actor policy. Actor ID нельзя
+подменить или считать grant на AI-команду.
+
+Второй конкретный gap — исходные assertions требуют откатить AI confirmation/
+rejection после ошибки Journal mark INSERT, трёх rejection fault points и term
+mismatch. Реальный Journal rollback не отменяет уже отвеченный AI commit.
+PostgreSQL общий; это независимые приложения/соединения и owner-транзакции,
+а не разные физические БД. Local rollback и сохранённый remote outcome доказаны
+в компонентном контуре, реальная recovery acceptance не заявлена.
+
+На какую уже принятую actor/authority и command/recovery policy опираться для
+этих сценариев? Если решения ещё нет, требуется выбрать его явно в рамках
+отложенного архитектурного вопроса. Новый delegation/compensation protocol,
+terminal rollback edge или shared transaction не выбирались; исходные predicates
+не удалены и не объявлены obsolete. Локальная миграция других частей продолжается.
+Evidence: native `cnd-20261017T094803Z-33c846`,
+`orch/results/C4.2-remaining--native-homework-acceptance-predicates.json`,
+`docs/05_AI/c42-native-homework-acceptance-predicates.json` O2/O9/O13,
+Submit.php:46 → AiCheckPortAdapter.php:43 → ConfirmAgentRun.php:86,
+ConfirmAiCheck.php:48 и RejectAiCheck.php:43. School510/3134, freshAI103/698;
+исходный13declarations/17cases файл unchanged/pending. Без UI-вопроса, для утра.
+
 ## Правила обновления
 
 - Добавлять подтверждённые вопросы с исходным ID, evidence и точным условием

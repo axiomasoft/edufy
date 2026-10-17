@@ -1,3 +1,27 @@
+# C4.2 homework partial: School510 + freshAI103, original crossowner criteria OPEN
+
+Native cnd-20261017T094803Z-33c846 blocked/V2FAIL; product9c63f5e3.
+Original13declarations/17datasetcases unchanged;22expressions/53predicateparts
+и27successors preserved. NewJournal13/164 includedinfullSchool510/3134;
+freshAI103/698 includes strengthenedimmutableoutputassertions, total613/3832
+безsubsets. PriorfullAI472/3663historicalonly, exactone-file bridge; no freshfullAI.
+2335sources/41frozenreads/3633artifacts/22wholepackages2016pairs/25logs иcanonical
+current/historicaldigests verified. No productioncode/schema/grants/admissionsdiff.
+Allstatics/defaultisolation0/CDA GREEN. No DB/groupgate/review. Pending11→11.
+Receipt/rawstage:orch/results/C4.2-remaining--native-homework-acceptance-predicates*.
+
+Q16вQUESTIONS: auto-submitstudentinitiator vs teacherconfirmation vs AIonlyinitiator;
+иremoteAIrollback afterJournalfaults. Actorpayloadнеgrant, localrollbackнерemote
+rollback. One sharedPG/ownerschemas/LOGINs, независимыеconnections/transactions;
+не15physicalDB. Currentprincipal/delivery/recoverypolicyневыбраны, originalOPEN.
+Nextindependent: rootcrisis originalpredicates orremainingCommercepolicy/metric.
+Native suggestionConsentExclusion duplicate: localprivacybatchalreadyexecuted,
+неповторятьбезdrift/newinput. Неизобретатьfutureproduct/protocol. R03F2/Q14RED,
+budgets2/1; no extra cycle/push/acceptance. Coordinatoronlyobserve/control nativeorch.
+Вопросывфайл; readyпродолжатьавтоматически, latestmetadataffдоclaim.
+
+---
+
 # C4.2 interactive fake-driver testcase migrated: pending12→11
 
 Native cnd-20261017T093213Z-d25851 finished/V2PASSbounded; producte7ade284.

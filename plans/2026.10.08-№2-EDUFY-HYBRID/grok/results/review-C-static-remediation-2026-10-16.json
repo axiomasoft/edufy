@@ -1110,6 +1110,16 @@
       "pending_before": 12,
       "pending_after": 11,
       "original_files_promoted": 1
+    },
+    "C4.2_native_homework_acceptance": {
+      "native_run": "cnd-20261017T094803Z-33c846",
+      "product_sha": "9c63f5e31f3cfe91e6bc6b02d0ed0737171c957c",
+      "report": "orch/results/C4.2-remaining--native-homework-acceptance-predicates.json",
+      "status": "partial",
+      "pending_before": 11,
+      "pending_after": 11,
+      "original_files_promoted": 0,
+      "question": "Q16"
     }
   },
   "first_unit_implementation": "141b30c9f05a1a07a7b1e9d3f2215146f1d7eece",

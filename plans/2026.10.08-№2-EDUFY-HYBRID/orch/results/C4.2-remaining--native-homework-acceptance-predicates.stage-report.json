@@ -1,0 +1,85 @@
+{
+  "changed_paths": [
+    "architecture/ledger/test-migration.json",
+    "docs/05_AI/c42-native-homework-acceptance-predicates.json",
+    "docs/05_AI/c42-native-homework-acceptance-predicates.md",
+    "modules/ai/AiCore/tests/Feature/Run/RunIntentTest.php",
+    "modules/school/Journal/tests/Feature/Homework/NativeHomeworkAcceptanceTest.php",
+    "modules/school/Journal/tests/Support/HomeworkOwnerFacts.php",
+    "modules/school/Journal/tests/owner-boundaries.json"
+  ],
+  "checks_run": [
+    {
+      "cmd": "git diff --check",
+      "exit": 0,
+      "id": "V1"
+    },
+    {
+      "id": "V2",
+      "procedure": "Prove all applicable original-point acceptance criteria with actual commands, exits and evidence; coordinator verifies these before recording done.",
+      "verdict": "fail"
+    }
+  ],
+  "evidence": [
+    "storage/hybrid/c42-native-homework-acceptance-predicates/receipt.json",
+    "storage/hybrid/c42-native-homework-acceptance-predicates/commands.jsonl",
+    "storage/hybrid/c42-native-homework-acceptance-predicates/V1.log",
+    "storage/hybrid/c42-native-homework-acceptance-predicates/V2.json",
+    "storage/hybrid/c42-native-homework-acceptance-predicates/verification.json",
+    "storage/hybrid/c42-native-homework-acceptance-predicates/source-freeze.json",
+    "storage/hybrid/c42-native-homework-acceptance-predicates/source-vendor-correspondence.json",
+    "storage/hybrid/c42-native-homework-acceptance-predicates/ai-reuse-bridge.json",
+    "storage/hybrid/c42-native-homework-acceptance-predicates/artifact-index.json",
+    "docs/05_AI/c42-native-homework-acceptance-predicates.json"
+  ],
+  "open_issues": [
+    {
+      "evidence": [
+        "modules/school/Journal/src/Application/Homework/ConfirmAiCheck.php:48",
+        "modules/school/Journal/src/Application/Homework/RejectAiCheck.php:43",
+        "docs/05_AI/c42-native-homework-acceptance-predicates.json"
+      ],
+      "impact": "The original HomeworkCheckE2eTest.php cannot be promoted; V2 fails.",
+      "kind": "escalation",
+      "next": "Resume after adoption of the missing cross-owner command/recovery policy and actual recovery proof.",
+      "severity": "high",
+      "text": "Exact remote rollback predicates remain OPEN: O2 after Journal mark INSERT failure, all three O9 rejection fault datasets, and O13 after term mismatch. Journal rollback cannot undo an answered AI commit."
+    },
+    {
+      "evidence": [
+        "modules/school/Journal/src/Application/Homework/Submit.php:46",
+        "modules/school/Journal/src/Infrastructure/Ai/AiCheckPortAdapter.php:43",
+        "modules/ai/AiCore/src/Application/Run/ConfirmAgentRun.php:86"
+      ],
+      "impact": "Named component success does not establish connected admission, confirmation, rejection or withdrawal acceptance.",
+      "kind": "escalation",
+      "next": "Adopt authorized current/deferred principal and actor/initiator policy, then prove actual owner delivery.",
+      "severity": "high",
+      "text": "Production School-to-AI principal and command delivery remain unavailable. Automatic submission uses the student as initiator, Journal confirmation uses the teacher, and native AI permits only the initiator."
+    },
+    {
+      "evidence": [
+        "storage/hybrid/c42-native-homework-acceptance-predicates/school-scope.log",
+        "storage/hybrid/c42-native-homework-acceptance-predicates/ledger.log"
+      ],
+      "impact": "Failed attempts remain preserved; final affected checks pass.",
+      "kind": "difficulty",
+      "next": "No remaining local repair.",
+      "text": "The first scoped School run failed on two fixture errors; both were corrected using persisted values and named transitions. The first ledger check failed because the new test lacked registration; registration now passes."
+    },
+    {
+      "impact": "Original C4.2/C/D remains OPEN; R03F2/Q14 remains untouched and RED.",
+      "kind": "note",
+      "next": "Coordinator records the partial result and owns subsequent checkpoints.",
+      "text": "Pending C4.2 paths remain 11→11; zero original files were promoted. Full School covered the shared fixture/grouping change. Historical full AI 472/3663 was retained through an exact input bridge; changed AI assertions were rerun. Schema/freshDB, broad/full/ALL15 and review gates were not run because their triggers do not apply."
+    },
+    {
+      "impact": "No successor was started or selected.",
+      "kind": "note",
+      "next": "Coordinator chooses the next bounded batch.",
+      "text": "The closest independent follow-up candidate is an owner-local predicate audit of ConsentExclusionReviewTest.php; its independence is not established here."
+    }
+  ],
+  "status": "blocked",
+  "summary": "Implemented independent homework predicates in Journal and strengthened native AI output-immutability assertions. Preserved the original 13 declarations, 17 dataset cases, and all 22 assertion expressions. Tests passed: php tools/bin/test school NativeHomeworkAcceptanceTest (13 cases/164 assertions); php tools/bin/test school (510/3134); php tools/bin/test ai \"AiTaskFsmTest|AgentRunnerLifecycleTest|RunIntentTest\" (103/698). Final nonoverlapping coverage: 613 cases/3832 assertions. Applicable static checks passed. Original cross-owner acceptance remains OPEN."
+}
