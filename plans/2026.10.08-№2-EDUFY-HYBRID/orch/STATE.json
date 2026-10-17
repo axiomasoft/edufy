@@ -243,10 +243,10 @@
   },
   "items": {
     "F08c2": {
-      "status": "in_progress",
+      "status": "pending",
       "run_id": "cnd-20261017T202512Z-0841fd",
-      "head_sha": "9bc4b90f57adbfcf70f4160536920bbfb08b73a0",
-      "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F08c2--prepare-intent-status.json",
+      "head_sha": "4a7ad3bf0addad5196846f6ecef97d52b62ea85c",
+      "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F08c2--locked-documentary-approval.json",
       "attempts": [
         {
           "run_id": "cnd-20261016T185025Z-e00816",
@@ -258,8 +258,8 @@
       ],
       "execution_directory": "/tmp/edufy-orch-execution",
       "resume_count": 2,
-      "reason": "Same locked approval run resumed with authoritative necessary Identity success consumer scope answer",
-      "resumption_condition": "Native suitability check, then bounded approved implementation",
+      "reason": "Three bounded implementation children saved; exact original F08c2 coverage requires native receipt reconciliation, broader F08 remains OPEN",
+      "resumption_condition": "Ready native read-only original acceptance reconciliation; no owner input required",
       "owner_disposition": {
         "quote": "выбери самый правильныый вариант",
         "decision": "Owner delegated selection; adopt existing native recommendation D1 option A",
@@ -693,7 +693,7 @@
           "requires_first_slice": true,
           "work": "After prepare/status, final online refresh/deadlines then current local FSM/reviewer/basis/exact-binding checks, approval-only legacy replace removal, atomic K2/membership/receipt/audit/outbox/intent. Full T01 plus T06/T11/T13–T16; successful admission cannot bypass these.",
           "parent": "F08c2",
-          "status": "in_progress",
+          "status": "done",
           "depends_on": [
             "F08c2/interactive-admission",
             "F08c2/prepare-intent-status"
@@ -711,7 +711,7 @@
           "config": "/tmp/edufy-orch-execution/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F08c2--locked-documentary-approval-runtime.toml",
           "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F08c2-locked-approval-launch.json",
           "kind": "bounded_approved_implementation",
-          "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F08c2--locked-documentary-approval.scope-blocked.json",
+          "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F08c2--locked-documentary-approval.json",
           "scope_reconciliation": "Coordinator authorized necessary Identity success consumer and owning tests/metadata using existing adopted contract; same run/input/config resume. No new protocol/authority/review exception.",
           "identity_additional_paths": [
             "modules/identity/Identity/src/Infrastructure/Clients/Government/ReviewerAdmissionClient.php",
@@ -731,10 +731,38 @@
           "resume_launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F08c2-locked-approval-resume1-launch.json",
           "native_question": "Q1-identity-success-consumer-scope",
           "native_question_state": "answered_and_injected_by_conductor",
-          "native_answer_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F08c2-identity-success-scope-answer.json"
+          "native_answer_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F08c2-identity-success-scope-answer.json",
+          "head_sha": "4a7ad3bf0addad5196846f6ecef97d52b62ea85c",
+          "verified": {
+            "V1": "PASS",
+            "V2": "PASS_explicit_child_scope",
+            "source_hashes": 1362,
+            "fixture_hashes": 179,
+            "dependency_hashes": 16,
+            "vendor_mappings": 840,
+            "vendor_metadata": 12,
+            "artifacts": 3355,
+            "runner_receipts": 21,
+            "command_logs": 49,
+            "changed_paths": 13,
+            "source_unchanged_across_metadata_bridge_and_root_ff": true
+          }
+        },
+        {
+          "id": "F08c2/original-acceptance-reconciliation",
+          "parent": "F08c2",
+          "status": "pending",
+          "kind": "bounded_read_only_original_criteria_receipt_reconciliation",
+          "depends_on": [
+            "F08c2/interactive-admission",
+            "F08c2/prepare-intent-status",
+            "F08c2/locked-documentary-approval"
+          ],
+          "scope": "Map unchanged original F08c2 clauses and adopted Q01 to three native implementation receipts at current candidate; separate child implementation status from wider F08 and mandatory grouped independent acceptance. No product edits, new tests, formal review or budget consumption.",
+          "parent_original_acceptance": "OPEN"
         }
       ],
-      "next_part": "locked-documentary-approval",
+      "next_part": "original-acceptance-reconciliation",
       "concrete_contract_proposal": {
         "status": "done",
         "kind": "bounded_design_only",
@@ -3823,25 +3851,7 @@
     "A02"
   ],
   "execution_worktree": "/tmp/edufy-orch-execution",
-  "current_run": {
-    "item": "F08c2",
-    "part": "locked-documentary-approval",
-    "run_id": "cnd-20261017T202512Z-0841fd",
-    "base_sha": "35e7b9eab34cc60e7cf60cd0678a5392c96831fd",
-    "input_id": "adhoc@a976c9485fb2",
-    "route": "codex/gpt-6.1-sol/xhigh",
-    "execution_directory": "/tmp/edufy-orch-execution",
-    "config": "/tmp/edufy-orch-execution/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F08c2--locked-documentary-approval-runtime.toml",
-    "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F08c2-locked-approval-launch.json",
-    "kind": "bounded_approved_implementation",
-    "parent_original_acceptance": "OPEN",
-    "status": "in_progress",
-    "resume_count": 1,
-    "resume_launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F08c2-locked-approval-resume1-launch.json",
-    "native_question": "Q1-identity-success-consumer-scope",
-    "native_question_state": "answered_and_injected_by_conductor",
-    "native_answer_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F08c2-identity-success-scope-answer.json"
-  },
+  "current_run": null,
   "coordinator_role": {
     "owner_instruction_date": "2026-10-17",
     "mode": "observe_control_native_orch_only",

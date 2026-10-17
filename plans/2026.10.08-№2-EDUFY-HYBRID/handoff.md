@@ -1,3 +1,30 @@
+# Атомарное documentary approval сохранено; далее сверка исходного F08c2
+
+Native cnd-20261017T202512Z-0841fd, adhoc@a976c9485fb2, same-run resume1 завершён.
+Product 4a7ad3bf0addad5196846f6ecef97d52b62ea85c: 13 owning paths, 663+/65-.
+Scoped V1/V2 PASS. Финальные Government 159/3753, Identity 90/799, Files 32/487;
+все три level0+CDA/ratchet, static/contracts/compat/ledger/Pint GREEN. Это свежие
+runs l92da499d0c/lcb7b2f1be7/l1e4053b111, не reuse прежних Identity проверок.
+Проверены 1362 source SHA, 179 fixtures, 16 dependencies, 840 vendor mappings,
+12 vendor metadata, 3355 artifacts, 21 receipts, 49 command logs. Все source bytes
+сохранены через metadata FF a068a709 и product FF. История initial blocked V2,
+13 nonzero команд и native Q1/ответ сохранены; grants/versions не менялись.
+Результат: orch/results/F08c2--locked-documentary-approval.json; длинные evidence:
+storage/hybrid/f08c2-locked-documentary-approval/, coordinator-integration.json.
+
+Current_run null. F08c2 pending / original acceptance OPEN. Следующий native scope:
+original-acceptance-reconciliation — read-only сопоставить исходные критерии
+с тремя сохранёнными частями и принятым Q01, отделить остаток wider F08 от F08c2.
+Это обычная сверка receipts, не independent R01 review и не новый review budget.
+Accepted bytes/stored prescreen — fixtures, named resubmit no-op только тестовый;
+remote revocation после последнего owner response остаётся принятой race boundary.
+Дальнейшие staging/recovery/current Moderation, F11/Government F12 и original
+iteration/C6.2 acceptance OPEN. Девять Government D2.1 файлов deferred/NOT RUN.
+Новых ALL15/full/build/load/CI/push/deploy не было; последнее CI 95e8fa01 RED.
+Чужие deletion/untracked сохранены. Координатор код и тесты не писал.
+
+---
+
 # Locked approval same-run resume1 with Identity scope answer injected
 
 cnd-20261017T202512Z-0841fd resume1 active, adhoc@a976c9485fb2, same35e7b9ea
