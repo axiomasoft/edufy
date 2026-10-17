@@ -79,6 +79,9 @@ final class WireKernel
                 if ($binding === null || $binding === '') {
                     return $this->error(ErrorCode::NotImplemented, $operationId, $correlationId);
                 }
+                // The owner durably admits the exact operation before remote IO,
+                // skipping IO for a retained outcome. Dispatch rechecks under lock.
+                $this->handlers->prepareCommand($request, $hash, $binding);
             }
             $execute = fn (): WireResponse => $this->dispatch($op, $request, $hash, $binding, $handler);
 
@@ -103,6 +106,9 @@ final class WireKernel
         $ranHandler = false;
         try {
             if ($op->isCommand()) {
+                if (! $this->handlers->revalidateCommand($request, $binding)) {
+                    return $this->error(ErrorCode::Forbidden, $operationId, $correlationId);
+                }
                 $stored = $this->registry->find($caller->service, $operationId);
                 if ($stored !== null) {
                     if ($stored->authorizationBinding === null || ! hash_equals($stored->authorizationBinding, $binding)) {

@@ -48,6 +48,12 @@ final readonly class PrescreenDecisions
      */
     public function request(string $caller, array $request): array
     {
+        return $this->commit($caller, $request, $this->prepare($caller, $request));
+    }
+
+    /** Durable owning attempt and external IO only; the local decision is committed separately. */
+    public function prepare(string $caller, array $request): string
+    {
         // Also protects a future durable wire registry: it must join the local commit phase,
         // never wrap this entire command (including Commerce/AI IO) in its transaction.
         if (DB::connection()->transactionLevel() !== 0) {
@@ -115,13 +121,23 @@ final readonly class PrescreenDecisions
             throw new CapabilityUnavailable('moderation.prescreen.request', 'moderation', 'prescreen_attempt_in_progress_or_unknown');
         }
 
-        return DB::transaction(function () use ($request, $binding, $verdict, $tenant): array {
+        return $verdict->id;
+    }
+
+    /** Pure local phase; joins the wire outcome transaction, and remains usable standalone. */
+    public function commit(string $caller, array $request, string $verdictId): array
+    {
+        $this->assertRequest($caller, $request);
+        $binding = $this->binding($caller, $request);
+        $tenant = $this->tenant->key();
+
+        return DB::transaction(function () use ($request, $binding, $verdictId, $tenant): array {
             if ($tenant != $this->tenant->key()) {
                 throw new LogicException('Prescreen tenant changed before local commit.');
             }
             $this->lockObject($request);
             $this->assertLatest($request);
-            $current = PrescreenVerdict::query()->lockForUpdate()->findOrFail($verdict->id);
+            $current = PrescreenVerdict::query()->lockForUpdate()->findOrFail($verdictId);
             $this->assertBinding($current, $binding, $request);
             if ($current->preparation === 'prepared') {
                 $outcome = $current->prepared_outcome;
@@ -157,13 +173,17 @@ final readonly class PrescreenDecisions
      *
      * @param  array<string, mixed>  $request
      */
-    public function authorizationBinding(string $caller, array $request): string
+    public function authorizationBinding(string $caller, array $request, bool $lock = false): string
     {
         $this->assertRequest($caller, $request);
+        if ($lock) {
+            $this->lockObject($request);
+        }
         $this->assertLatest($request);
         $binding = $this->binding($caller, $request);
-        $same = $this->object($request)->where('object_revision', $request['object_revision'])
-            ->where('policy_version', self::POLICY_VERSION)->first();
+        $query = $this->object($request)->where('object_revision', $request['object_revision'])
+            ->where('policy_version', self::POLICY_VERSION);
+        $same = ($lock ? $query->lockForUpdate() : $query)->first();
         if ($same !== null) {
             $this->assertBinding($same, $binding, $request);
         }
@@ -304,7 +324,10 @@ final readonly class PrescreenDecisions
     {
 
         return DB::transaction(function () use ($prescreenId, $actorId, $expectedRevision, $reason): array {
-            $verdict = $this->find($prescreenId);
+            $verdict = Str::isUuid($prescreenId) ? PrescreenVerdict::query()->lockForUpdate()->find($prescreenId) : null;
+            if ($verdict === null) {
+                throw new BoundaryRejected(BoundaryRejected::NOT_FOUND, '/payload/prescreen_id', 'Unknown prescreen id in this scope.');
+            }
             if ($verdict->status === 'revoked') {
                 return $this->view($verdict);
             }

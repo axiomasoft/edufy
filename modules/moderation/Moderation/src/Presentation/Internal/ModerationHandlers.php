@@ -12,9 +12,12 @@ use Edufy\Wire\ErrorCode;
 use Edufy\Wire\Server\HandlerResult;
 use Edufy\Wire\Server\OperationRequest;
 use Edufy\Wire\WireException;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use LogicException;
 use Moderation\Application\Boundary\BoundaryRejected;
+use Moderation\Application\Boundary\CommandAdmission;
 use Moderation\Application\Boundary\NamedReports;
 use Moderation\Application\Boundary\PrescreenDecisions;
 use Moderation\Application\Ports\Identity\ActorPrincipals;
@@ -22,7 +25,9 @@ use Moderation\Contracts\ActiveComplaintReader;
 use Moderation\Contracts\PrescreenGate;
 use Moderation\Contracts\SchoolModerationAnalyticsReader;
 use Moderation\Domain\Fsm\Policies\SanctionsPolicy;
+use Moderation\Domain\Models\WireCommand;
 use Moderation\Infrastructure\Ports\ActiveTeachingSanctionLookup;
+use WeakMap;
 
 /**
  * C5.1 handlers of the moderation wire boundary (contracts/moderation/http/v1). Every handler runs in the tenant of
@@ -33,26 +38,42 @@ final readonly class ModerationHandlers
 {
     private const LISTING_TYPE = 'mkt_listings';
 
+    /** @var WeakMap<OperationRequest, array> Facts belong to this immutable request only; no credential is persisted. */
+    private WeakMap $commands;
+
     public function __construct(
         private TenantContext $tenant,
         private PrescreenDecisions $prescreens,
         private NamedReports $reports,
-    ) {}
+    ) {
+        $this->commands = new WeakMap;
+    }
 
     /** Current actor/result authority only; replay must not repeat a verdict or complaint mutation. */
     public function authorizeCommand(OperationRequest $request): string
     {
+        if (DB::transactionLevel() !== 0) {
+            throw new LogicException('Current moderation authority requires no caller transaction.');
+        }
         $key = $this->scopeKey($request);
         if ($request->operation->id === 'moderation.prescreen.request') {
             $this->assertSchool($request, $request->payload['school_id'] ?? null);
             try {
-                return $this->tenant->runFor($key, fn (): string => $this->prescreens->authorizationBinding($request->caller->service, $request->payload));
+                $binding = $this->tenant->runFor($key, fn (): string => $this->prescreens->authorizationBinding($request->caller->service, $request->payload));
+                $this->commands[$request] = ['binding' => $binding, 'tenant' => $key];
+
+                return $binding;
             } catch (BoundaryRejected $error) {
                 throw new WireException(ErrorCode::from($error->reason), [['pointer' => $error->pointer, 'reason' => 'moderation.'.$error->reason]]);
             }
         }
         if (! in_array($request->operation->id, ['moderation.verdicts.revoke', 'moderation.reports.submit'], true)) {
-            return 'service:'.$request->caller->service;
+            $this->assertSchool($request, $request->operation->id === 'moderation.held_prescreen_queue.enqueue'
+                ? ($request->payload['request']['school_id'] ?? null) : ($request->payload['school_id'] ?? null));
+            $binding = 'service:'.$request->caller->service;
+            $this->commands[$request] = ['binding' => $binding, 'tenant' => $key];
+
+            return $binding;
         }
         $actor = $this->actor($request);
         if ($request->operation->id === 'moderation.verdicts.revoke') {
@@ -63,7 +84,48 @@ final readonly class ModerationHandlers
             }
         }
 
-        return 'actor:'.$actor;
+        $binding = 'actor:'.$actor;
+        $this->commands[$request] = ['binding' => $binding, 'tenant' => $key, 'actor' => $actor];
+
+        return $binding;
+    }
+
+    public function prepareCommand(OperationRequest $request, string $hash, string $binding): void
+    {
+        $facts = $this->command($request);
+        app(CommandAdmission::class)->admit($request, $hash, $binding);
+        if (DB::table((new WireCommand)->getTable())->where('caller_service', $request->caller->service)->where('operation_id', $request->operationId)->exists()) {
+            return;
+        }
+        if ($request->operation->id === 'moderation.prescreen.request') {
+            $facts['prescreen_id'] = $this->run($request, fn () => $this->prescreens->prepare($request->caller->service, $request->payload), local: false);
+        }
+        if ($request->operation->id === 'moderation.reports.submit') {
+            $facts['report'] = $this->run($request, fn () => $this->reports->prepareSubmit($request->caller->service,
+                $facts['tenant']->storedId(), $facts['actor'], $request->payload), local: false);
+        }
+        $this->commands[$request] = $facts;
+    }
+
+    /** Local state is re-read under the registry transaction, also before a replay. */
+    public function revalidateCommand(OperationRequest $request): string
+    {
+        $facts = $this->command($request);
+        if ($request->operation->id === 'moderation.prescreen.request') {
+            return $this->run($request, fn () => $this->prescreens->authorizationBinding($request->caller->service, $request->payload, lock: true), local: false);
+        }
+
+        return $facts['binding'];
+    }
+
+    private function command(OperationRequest $request): array
+    {
+        $facts = $this->commands[$request] ?? null;
+        if ($facts === null || $facts['tenant'] != $this->scopeKey($request)) {
+            throw new WireException(ErrorCode::Forbidden);
+        }
+
+        return $facts;
     }
 
     public function prescreenRequest(OperationRequest $request): HandlerResult
@@ -71,7 +133,9 @@ final readonly class ModerationHandlers
         $payload = $request->payload;
         $this->assertSchool($request, $payload['school_id'] ?? null);
 
-        return $this->run($request, fn (): HandlerResult => new HandlerResult(['result' => $this->prescreens->request($request->caller->service, $payload)]));
+        $facts = $this->command($request);
+
+        return $this->run($request, fn (): HandlerResult => new HandlerResult(['result' => $this->prescreens->commit($request->caller->service, $payload, $facts['prescreen_id'])]));
     }
 
     public function prescreenStatus(OperationRequest $request): HandlerResult
@@ -81,10 +145,9 @@ final readonly class ModerationHandlers
 
     public function verdictRevoke(OperationRequest $request): HandlerResult
     {
-        $actor = $this->actor($request);
+        $actor = $this->command($request)['actor'];
 
         return $this->run($request, function () use ($request, $actor): HandlerResult {
-            $this->assertModerator($request, $actor);
             $view = $this->prescreens->revoke((string) $request->payload['prescreen_id'], $actor, $request->expectedRevision, (string) $request->payload['reason']);
 
             return new HandlerResult(['result' => $view], 'done', $view['revision']);
@@ -118,13 +181,15 @@ final readonly class ModerationHandlers
 
     public function submitReport(OperationRequest $request): HandlerResult
     {
-        $actor = $this->actor($request);
+        $facts = $this->command($request);
+        $actor = $facts['actor'];
 
         return $this->run($request, fn (): HandlerResult => new HandlerResult(['result' => ['report_id' => $this->reports->submit(
             caller: $request->caller->service,
             schoolId: $request->scope['type'] === 'school' ? $request->scope['id'] : null,
             reporterId: $actor,
             payload: $request->payload,
+            preparation: $facts['report'] ?? null,
         )]]));
     }
 
@@ -203,12 +268,12 @@ final readonly class ModerationHandlers
         }
     }
 
-    /** @param callable(): HandlerResult $operation */
-    private function run(OperationRequest $request, callable $operation): HandlerResult
+    /** Command savepoints roll back partial local effects before a terminal rejection is stored. */
+    private function run(OperationRequest $request, callable $operation, bool $local = true): mixed
     {
         $key = $this->scopeKey($request);
         try {
-            return $this->tenant->runFor($key, $operation);
+            return $this->tenant->runFor($key, fn () => $local && $request->operation->isCommand() ? DB::transaction($operation) : $operation());
         } catch (WireException $e) {
             throw $e;
         } catch (BoundaryRejected $e) {

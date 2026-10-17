@@ -37,10 +37,10 @@ final readonly class SanctionsProcessHandler
     ) {}
 
     /** @param array<string, mixed> $payload */
-    public function reportAction(array $payload, ?string $actorId): string
+    public function reportAction(array $payload, ?string $actorId, ?array $preparation = null): string
     {
         OwnerAdmission::require('moderation.application.processes.sanctionsprocesshandler.reportAction');
-        $report = Report::query()->create([
+        $report = Report::query()->create(($preparation === null ? [] : ['id' => $preparation['report_id']]) + [
             'school_id' => $payload['school_id'] ?? null,
             'reporter_id' => $actorId,
             'reportable_type' => $payload['reportable_type'] ?? 'users',
@@ -60,6 +60,7 @@ final readonly class SanctionsProcessHandler
             report: $report,
             studentId: is_string($payload['student_id'] ?? null) ? $payload['student_id'] : (is_string($payload['reportable_id'] ?? null) ? $payload['reportable_id'] : null),
             transcript: is_string($payload['transcript'] ?? null) ? $payload['transcript'] : (is_string($payload['comment'] ?? null) ? $payload['comment'] : null),
+            preparedAiFailed: $preparation['ai_failed'] ?? null,
         );
 
         return $report->id;

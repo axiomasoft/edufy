@@ -17787,6 +17787,28 @@
       }
     ]
   },
+  "f05_moderation_command_durability": {
+    "new_or_changed": [
+      {
+        "file": "modules/moderation/Moderation/tests/Feature/Boundary/ModerationCommandMigrationTest.php",
+        "kind": "test",
+        "module": "Moderation",
+        "service": "moderation",
+        "status": "moved",
+        "note": "F05 Moderation DDL-only migration round-trip, seven-day terminal retention and immutable terminal/admitted/optional-handoff custody; canonical l0d96995118. No runtime-to-admin reconnect.",
+        "result": {"integration": {"passed": 5, "failed": 0, "errors": 0, "skipped": 0}}
+      },
+      {
+        "file": "modules/moderation/Moderation/tests/Feature/Boundary/ModerationCommandRuntimeTest.php",
+        "kind": "test",
+        "module": "Moderation",
+        "service": "moderation",
+        "status": "moved",
+        "note": "F05 Moderation actual runtime/app, real Identity HTTP; six commands, post-commit SIGKILL, process contention, exact body/caller/actor/tenant admission, current revoke, atomic rejection/unknown rollback, retained external ambiguity and prepared local retry. Moderator/Commerce/AI are explicit fixtures. Canonical l0d96995118.",
+        "result": {"integration": {"passed": 9, "failed": 0, "errors": 0, "skipped": 0}}
+      }
+    ]
+  },
   "f05_files_command_durability": {
     "new_or_changed": [
       {

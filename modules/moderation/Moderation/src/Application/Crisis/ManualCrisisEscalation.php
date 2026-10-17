@@ -8,6 +8,7 @@ use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Audit\AuditRecord;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Illuminate\Support\Facades\DB;
 use LogicException;
 use Moderation\Application\Ports\Ai\CrisisReportData;
 use Moderation\Application\Ports\Ai\CrisisReporter;
@@ -26,7 +27,7 @@ final readonly class ManualCrisisEscalation
         private AuditPort|false|null $audit = null,
     ) {}
 
-    public function fromDangerReport(Report $report, ?string $studentId, ?string $transcript = null): void
+    public function fromDangerReport(Report $report, ?string $studentId, ?string $transcript = null, ?bool $preparedAiFailed = null): void
     {
         OwnerAdmission::require('moderation.application.crisis.manualcrisisescalation.fromDangerReport');
         if ($report->reason !== ReportReason::Danger) {
@@ -34,6 +35,14 @@ final readonly class ManualCrisisEscalation
         }
         if ($report->school_id === null) {
             // Existing platform reports stay in their human queue; a school staff audience is not inferred.
+            return;
+        }
+        if ($preparedAiFailed !== null) {
+            app(RecordManualCrisisSignal::class)->execute($report, 'manual_report_danger');
+            if ($preparedAiFailed) {
+                $this->withoutAi($report, 'manual_report_danger');
+            }
+
             return;
         }
 
@@ -44,6 +53,31 @@ final readonly class ManualCrisisEscalation
             triggerSource: 'manual_report_danger',
             sourceType: CrisisSourceType::ModReport,
         );
+    }
+
+    /** Existing optional handoff, outside local locks; no report/notification/audit mutation here. */
+    public function prepareDangerReport(Report $report): bool
+    {
+        if (DB::transactionLevel() !== 0) {
+            throw new LogicException('Optional report AI requires no caller transaction.');
+        }
+        try {
+            $this->reportToAi($report, (string) $report->reportable_id, (string) $report->school_id,
+                $report->comment, 'manual_report_danger', CrisisSourceType::ModReport);
+
+            return false;
+        } catch (Throwable) {
+            return true;
+        }
+    }
+
+    private function withoutAi(Report $report, string $triggerSource): void
+    {
+        OwnerAdmission::resolve($this->audit, AuditPort::class)->write(new AuditRecord(
+            action: 'moderation.crisis.manual_without_ai', schoolId: $report->school_id,
+            objectType: 'mod_reports', objectId: (string) $report->id,
+            payload: ['trigger_source' => $triggerSource],
+        ));
     }
 
     public function fromModeratorCrisisDecision(Report $report, ?string $studentId, ?string $transcript, string $actorId): void
@@ -82,13 +116,7 @@ final readonly class ManualCrisisEscalation
                 $this->reportToAi($report, $resolvedStudentId, $schoolId, $transcript, $triggerSource, $sourceType);
             } catch (Throwable) {
                 // The committed human signal is independent of an absent subject, refused principal or unknown AI.
-                OwnerAdmission::resolve($this->audit, AuditPort::class)->write(new AuditRecord(
-                    action: 'moderation.crisis.manual_without_ai',
-                    schoolId: $schoolId,
-                    objectType: 'mod_reports',
-                    objectId: (string) $report->id,
-                    payload: ['trigger_source' => $triggerSource],
-                ));
+                $this->withoutAi($report, $triggerSource);
             }
         });
     }

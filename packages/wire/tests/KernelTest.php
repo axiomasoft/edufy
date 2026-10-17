@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace Edufy\Wire\Tests;
 
 use Edufy\Wire\ErrorCode;
+use Edufy\Wire\Server\AtomicIdempotencyRegistry;
 use Edufy\Wire\Server\CredentialStore;
 use Edufy\Wire\Server\HandlerRegistry;
 use Edufy\Wire\Server\HandlerResult;
 use Edufy\Wire\Server\InMemoryIdempotencyRegistry;
 use Edufy\Wire\Server\OperationRequest;
+use Edufy\Wire\Server\StoredOutcome;
 use Edufy\Wire\Server\WireKernel;
 use Edufy\Wire\Server\WireResponse;
 use Edufy\Wire\WireConfigurationError;
@@ -196,6 +198,66 @@ final class KernelTest extends WireTestCase
         (new HandlerRegistry(self::catalog(), 'commerce'))->bind('commerce.Billing\\CreditLedger::append', static fn () => null);
     }
 
+    public function test_owner_preparation_precedes_atomic_dispatch_and_local_revalidation_guards_replay(): void
+    {
+        $registry = new PhaseRegistry;
+        $localBinding = 'actor:owner';
+        $remoteCalls = 0;
+        $admitted = [];
+        $handlers = new HandlerRegistry(self::catalog(), 'commerce');
+        $handlers->bind('commerce.reservations.reserve', function () use ($registry): HandlerResult {
+            self::assertTrue($registry->active);
+            $this->calls++;
+
+            return new HandlerResult(['result' => ['reservation_id' => self::uuid(77), 'lease_expires_at' => '2026-10-09T00:10:00Z']]);
+        }, function () use ($registry): string {
+            self::assertFalse($registry->active, 'current remote authority must precede SQL');
+
+            return 'actor:owner';
+        }, function (OperationRequest $request, string $hash, string $binding) use ($registry, &$remoteCalls, &$admitted): void {
+            self::assertFalse($registry->active, 'owner admission/IO must precede the final SQL transaction');
+            self::assertSame('actor:owner', $binding);
+            if (isset($admitted[$request->operationId]) && $admitted[$request->operationId] !== $hash) {
+                throw new WireException(ErrorCode::IdempotencyConflict);
+            }
+            $admitted[$request->operationId] = $hash;
+            if ($registry->find($request->caller->service, $request->operationId) === null) {
+                $remoteCalls++;
+            }
+        }, function () use ($registry, &$localBinding): string {
+            self::assertTrue($registry->active, 'local state must be rechecked under the final SQL transaction');
+
+            return $localBinding;
+        });
+        $kernel = new WireKernel(self::catalog(), 'commerce', new CredentialStore('commerce', [
+            ['caller' => 'ai', 'sha256' => hash('sha256', self::SECRET), 'operations' => ['commerce.reservations.reserve']],
+        ], production: true), $handlers, $registry);
+        $first = $this->post($kernel, $this->envelope());
+        self::assertSame(200, $first->status);
+        self::assertSame($first->body, $this->post($kernel, $this->envelope())->body);
+        self::assertSame('idempotency_conflict', $this->post($kernel, $this->envelope(1, 999))->body['code']);
+        $localBinding = 'actor:changed-local-revision';
+        self::assertSame(403, $this->post($kernel, $this->envelope())->status);
+        self::assertSame([1, 1], [$remoteCalls, $this->calls]);
+        // Rebinding an existing handler clears its old preparation and local guard.
+        $handlers->bind('commerce.reservations.reserve', static fn () => throw new RuntimeException, static fn () => 'actor:owner');
+        self::assertSame($first->body, $this->post($kernel, $this->envelope())->body);
+    }
+
+    public function test_refused_preparation_does_not_poison_an_admitted_operation_with_a_terminal_outcome(): void
+    {
+        $registry = new PhaseRegistry;
+        $handlers = new HandlerRegistry(self::catalog(), 'commerce');
+        $handlers->bind('commerce.reservations.reserve', static fn () => throw new RuntimeException,
+            static fn () => 'actor:owner', static fn () => throw new WireException(ErrorCode::IdempotencyConflict));
+        $kernel = new WireKernel(self::catalog(), 'commerce', new CredentialStore('commerce', [
+            ['caller' => 'ai', 'sha256' => hash('sha256', self::SECRET), 'operations' => ['commerce.reservations.reserve']],
+        ], production: true), $handlers, $registry);
+        self::assertSame(409, $this->post($kernel, $this->envelope())->status);
+        self::assertNull($registry->find('ai', self::uuid(1)));
+        self::assertFalse($registry->active);
+    }
+
     public function test_credential_store_refuses_plaintext_and_testing_entries_in_production(): void
     {
         try {
@@ -206,5 +268,41 @@ final class KernelTest extends WireTestCase
         }
         $this->expectException(WireConfigurationError::class);
         new CredentialStore('commerce', [['caller' => 'ai', 'sha256' => hash('sha256', self::SECRET), 'operations' => [], 'testing' => true]], production: true);
+    }
+}
+
+/** Phase-order double only; real PostgreSQL rollback/custody is covered by owner runtime tests. */
+final class PhaseRegistry implements AtomicIdempotencyRegistry
+{
+    public bool $active = false;
+
+    private array $outcomes = [];
+
+    public function runCommand(string $caller, string $operationId, callable $operation): WireResponse
+    {
+        $this->active = true;
+        try {
+            return $operation();
+        } finally {
+            $this->active = false;
+        }
+    }
+
+    public function find(string $caller, string $operationId): ?StoredOutcome
+    {
+        return $this->outcomes[$caller.$operationId] ?? null;
+    }
+
+    public function remember(string $caller, string $operationId, StoredOutcome $outcome, int $retentionDays): void
+    {
+        self::assertActive($this->active);
+        $this->outcomes[$caller.$operationId] = $outcome;
+    }
+
+    private static function assertActive(bool $active): void
+    {
+        if (! $active) {
+            throw new RuntimeException('Outcome stored outside the atomic phase.');
+        }
     }
 }

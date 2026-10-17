@@ -17,10 +17,12 @@ use Edufy\Wire\Contracts\ContractCatalog;
 use Edufy\Wire\Server\CredentialStore;
 use Edufy\Wire\Server\HandlerRegistry;
 use Edufy\Wire\Server\HandlerResult;
-use Edufy\Wire\Server\InMemoryIdempotencyRegistry;
+use Edufy\Wire\Server\IdempotencyRegistry;
 use Edufy\Wire\Server\OperationRequest;
+use Edufy\Wire\Server\PostgresIdempotencyRegistry;
 use Edufy\Wire\Server\WireKernel;
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\ServiceProvider;
 use Moderation\Application\Ports\Ai\AgentRunner;
 use Moderation\Application\Ports\Ai\AgentTaskReader;
@@ -55,6 +57,7 @@ use Moderation\Domain\Fsm\SanctionMachine;
 use Moderation\Domain\Models\Appeal;
 use Moderation\Domain\Models\Report;
 use Moderation\Domain\Models\Sanction;
+use Moderation\Domain\Models\WireCommand;
 use Moderation\Infrastructure\Audit\LocalAuditReadFeed;
 use Moderation\Infrastructure\Clients\Identity\HttpActorPrincipals;
 use Moderation\Infrastructure\Composition\OwnerAdmission;
@@ -167,29 +170,40 @@ final class ModerationServiceProvider extends ServiceProvider
     /** C5.1: the moderation owner boundary (contracts/moderation/http/v1); one handler per operation. */
     private function registerWire(): void
     {
+        $this->app->singleton(ModerationHandlers::class);
+        $this->app->singleton(IdempotencyRegistry::class, fn () => new PostgresIdempotencyRegistry(
+            query: static fn (string $sql, array $bindings): array => DB::select($sql, $bindings),
+            inTransaction: static fn (): bool => DB::transactionLevel() > 0,
+            transaction: static fn (callable $operation) => DB::transaction($operation),
+            table: (new WireCommand)->getTable(), owner: 'moderation',
+        ));
         $this->app->singleton(WireKernel::class, function (): WireKernel {
             $catalog = new ContractCatalog($this->contractsDir());
             $entries = config('moderation.wire.credentials');
             $handlers = new HandlerRegistry($catalog, 'moderation');
-            $handlers->bind('moderation.prescreen.request', fn (OperationRequest $r): HandlerResult => $this->app->make(ModerationHandlers::class)->prescreenRequest($r), fn (OperationRequest $r): string => $this->app->make(ModerationHandlers::class)->authorizeCommand($r));
+            $handler = $this->app->make(ModerationHandlers::class);
+            $authorize = fn (OperationRequest $r): string => $handler->authorizeCommand($r);
+            $prepare = fn (OperationRequest $r, string $hash, string $binding) => $handler->prepareCommand($r, $hash, $binding);
+            $revalidate = fn (OperationRequest $r): string => $handler->revalidateCommand($r);
+            $handlers->bind('moderation.prescreen.request', fn (OperationRequest $r): HandlerResult => $handler->prescreenRequest($r), $authorize, $prepare, $revalidate);
             $handlers->bind('moderation.prescreen.status', fn (OperationRequest $r): HandlerResult => $this->app->make(ModerationHandlers::class)->prescreenStatus($r));
-            $handlers->bind('moderation.verdicts.revoke', fn (OperationRequest $r): HandlerResult => $this->app->make(ModerationHandlers::class)->verdictRevoke($r), fn (OperationRequest $r): string => $this->app->make(ModerationHandlers::class)->authorizeCommand($r));
+            $handlers->bind('moderation.verdicts.revoke', fn (OperationRequest $r): HandlerResult => $handler->verdictRevoke($r), $authorize, $prepare, $revalidate);
             $handlers->bind('moderation.prescreen_gate.resolve_held', fn (OperationRequest $r): HandlerResult => $this->app->make(ModerationHandlers::class)->resolveHeld($r));
-            $handlers->bind('moderation.held_prescreen_queue.enqueue', fn (OperationRequest $r): HandlerResult => $this->app->make(ModerationHandlers::class)->enqueueHeld($r), fn (OperationRequest $r): string => $this->app->make(ModerationHandlers::class)->authorizeCommand($r));
-            $handlers->bind('moderation.held_message_reports.open', fn (OperationRequest $r): HandlerResult => $this->app->make(ModerationHandlers::class)->openHeldMessageReport($r), fn (OperationRequest $r): string => $this->app->make(ModerationHandlers::class)->authorizeCommand($r));
-            $handlers->bind('moderation.reports.submit', fn (OperationRequest $r): HandlerResult => $this->app->make(ModerationHandlers::class)->submitReport($r), fn (OperationRequest $r): string => $this->app->make(ModerationHandlers::class)->authorizeCommand($r));
+            $handlers->bind('moderation.held_prescreen_queue.enqueue', fn (OperationRequest $r): HandlerResult => $handler->enqueueHeld($r), $authorize, $prepare, $revalidate);
+            $handlers->bind('moderation.held_message_reports.open', fn (OperationRequest $r): HandlerResult => $handler->openHeldMessageReport($r), $authorize, $prepare, $revalidate);
+            $handlers->bind('moderation.reports.submit', fn (OperationRequest $r): HandlerResult => $handler->submitReport($r), $authorize, $prepare, $revalidate);
             $handlers->bind('moderation.active_complaint_reader.is_active', fn (OperationRequest $r): HandlerResult => $this->app->make(ModerationHandlers::class)->complaintIsActive($r));
             $handlers->bind('moderation.listing_report_status.has_open_report', fn (OperationRequest $r): HandlerResult => $this->app->make(ModerationHandlers::class)->listingHasOpenReport($r));
             $handlers->bind('moderation.listing_report_status.has_confirmed_violation', fn (OperationRequest $r): HandlerResult => $this->app->make(ModerationHandlers::class)->listingHasConfirmedViolation($r));
             $handlers->bind('moderation.teaching_sanction_lookup.has_blocking_sanction', fn (OperationRequest $r): HandlerResult => $this->app->make(ModerationHandlers::class)->hasBlockingSanction($r));
-            $handlers->bind('moderation.school_moderation_analytics_reader.open_report_count', fn (OperationRequest $r): HandlerResult => $this->app->make(ModerationHandlers::class)->openReportCount($r), fn (OperationRequest $r): string => $this->app->make(ModerationHandlers::class)->authorizeCommand($r));
+            $handlers->bind('moderation.school_moderation_analytics_reader.open_report_count', fn (OperationRequest $r): HandlerResult => $handler->openReportCount($r), $authorize, $prepare, $revalidate);
 
             return new WireKernel(
                 catalog: $catalog,
                 owner: 'moderation',
                 credentials: new CredentialStore('moderation', is_array($entries) ? $entries : [], $this->app->environment('production')),
                 handlers: $handlers,
-                registry: new InMemoryIdempotencyRegistry,
+                registry: $this->app->make(IdempotencyRegistry::class),
             );
         });
     }

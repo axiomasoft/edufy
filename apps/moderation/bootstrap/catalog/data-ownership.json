@@ -876,6 +876,216 @@
       "verification": [
         "tools/bin/db verify V1"
       ]
+    },
+    {
+      "id": "table:mod_wire_commands",
+      "name": "mod_wire_commands",
+      "kind": "table",
+      "owner_module": "Moderation",
+      "owner_service": "moderation",
+      "schema": "moderation",
+      "creator": {
+        "migration_owner": "Moderation",
+        "path": "modules/moderation/Moderation/database/migrations/2026_10_17_010000_create_mod_wire_commands.php",
+        "target_role": "moderation_migrator"
+      },
+      "ownership_basis": "F05 Moderation: exact command admission before IO, atomic local outcome, minimum seven-day terminal retention and immutable unresolved preparation custody",
+      "status": "installed_C5.1",
+      "owning_slice": "C5",
+      "verification": [
+        "ModerationCommandRuntimeTest",
+        "ModerationCommandMigrationTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "table:mod_wire_admissions",
+      "name": "mod_wire_admissions",
+      "kind": "table",
+      "owner_module": "Moderation",
+      "owner_service": "moderation",
+      "schema": "moderation",
+      "creator": {
+        "migration_owner": "Moderation",
+        "path": "modules/moderation/Moderation/database/migrations/2026_10_17_010000_create_mod_wire_commands.php",
+        "target_role": "moderation_migrator"
+      },
+      "ownership_basis": "F05 Moderation: exact command admission before IO, atomic local outcome, minimum seven-day terminal retention and immutable unresolved preparation custody",
+      "status": "installed_C5.1",
+      "owning_slice": "C5",
+      "verification": [
+        "ModerationCommandRuntimeTest",
+        "ModerationCommandMigrationTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "table:mod_report_preparations",
+      "name": "mod_report_preparations",
+      "kind": "table",
+      "owner_module": "Moderation",
+      "owner_service": "moderation",
+      "schema": "moderation",
+      "creator": {
+        "migration_owner": "Moderation",
+        "path": "modules/moderation/Moderation/database/migrations/2026_10_17_010000_create_mod_wire_commands.php",
+        "target_role": "moderation_migrator"
+      },
+      "ownership_basis": "F05 Moderation: exact command admission before IO, atomic local outcome, minimum seven-day terminal retention and immutable unresolved preparation custody",
+      "status": "installed_C5.1",
+      "owning_slice": "C5",
+      "verification": [
+        "ModerationCommandRuntimeTest",
+        "ModerationCommandMigrationTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "function:mod_wire_command_custody",
+      "name": "mod_wire_command_custody",
+      "kind": "function",
+      "owner_module": "Moderation",
+      "owner_service": "moderation",
+      "schema": "moderation",
+      "creator": {
+        "migration_owner": "Moderation",
+        "path": "modules/moderation/Moderation/database/migrations/2026_10_17_010000_create_mod_wire_commands.php",
+        "target_role": "moderation_migrator"
+      },
+      "ownership_basis": "F05 Moderation: exact command admission before IO, atomic local outcome, minimum seven-day terminal retention and immutable unresolved preparation custody",
+      "status": "installed_C5.1",
+      "owning_slice": "C5",
+      "verification": [
+        "ModerationCommandRuntimeTest",
+        "ModerationCommandMigrationTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "function:mod_report_preparation_custody",
+      "name": "mod_report_preparation_custody",
+      "kind": "function",
+      "owner_module": "Moderation",
+      "owner_service": "moderation",
+      "schema": "moderation",
+      "creator": {
+        "migration_owner": "Moderation",
+        "path": "modules/moderation/Moderation/database/migrations/2026_10_17_010000_create_mod_wire_commands.php",
+        "target_role": "moderation_migrator"
+      },
+      "ownership_basis": "F05 Moderation: exact command admission before IO, atomic local outcome, minimum seven-day terminal retention and immutable unresolved preparation custody",
+      "status": "installed_C5.1",
+      "owning_slice": "C5",
+      "verification": [
+        "ModerationCommandRuntimeTest",
+        "ModerationCommandMigrationTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "trigger:mod_wire_commands.mod_wire_command_custody",
+      "name": "mod_wire_commands.mod_wire_command_custody",
+      "kind": "trigger",
+      "owner_module": "Moderation",
+      "owner_service": "moderation",
+      "schema": "moderation",
+      "creator": {
+        "migration_owner": "Moderation",
+        "path": "modules/moderation/Moderation/database/migrations/2026_10_17_010000_create_mod_wire_commands.php",
+        "target_role": "moderation_migrator"
+      },
+      "ownership_basis": "F05 Moderation: exact command admission before IO, atomic local outcome, minimum seven-day terminal retention and immutable unresolved preparation custody",
+      "status": "installed_C5.1",
+      "owning_slice": "C5",
+      "verification": [
+        "ModerationCommandRuntimeTest",
+        "ModerationCommandMigrationTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "trigger:mod_wire_admissions.mod_wire_admission_custody",
+      "name": "mod_wire_admissions.mod_wire_admission_custody",
+      "kind": "trigger",
+      "owner_module": "Moderation",
+      "owner_service": "moderation",
+      "schema": "moderation",
+      "creator": {
+        "migration_owner": "Moderation",
+        "path": "modules/moderation/Moderation/database/migrations/2026_10_17_010000_create_mod_wire_commands.php",
+        "target_role": "moderation_migrator"
+      },
+      "ownership_basis": "F05 Moderation: exact command admission before IO, atomic local outcome, minimum seven-day terminal retention and immutable unresolved preparation custody",
+      "status": "installed_C5.1",
+      "owning_slice": "C5",
+      "verification": [
+        "ModerationCommandRuntimeTest",
+        "ModerationCommandMigrationTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "trigger:mod_report_preparations.mod_report_preparation_custody",
+      "name": "mod_report_preparations.mod_report_preparation_custody",
+      "kind": "trigger",
+      "owner_module": "Moderation",
+      "owner_service": "moderation",
+      "schema": "moderation",
+      "creator": {
+        "migration_owner": "Moderation",
+        "path": "modules/moderation/Moderation/database/migrations/2026_10_17_010000_create_mod_wire_commands.php",
+        "target_role": "moderation_migrator"
+      },
+      "ownership_basis": "F05 Moderation: exact command admission before IO, atomic local outcome, minimum seven-day terminal retention and immutable unresolved preparation custody",
+      "status": "installed_C5.1",
+      "owning_slice": "C5",
+      "verification": [
+        "ModerationCommandRuntimeTest",
+        "ModerationCommandMigrationTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "constraint:mod_wire_commands_terminal",
+      "name": "mod_wire_commands_terminal",
+      "kind": "constraint",
+      "owner_module": "Moderation",
+      "owner_service": "moderation",
+      "schema": "moderation",
+      "creator": {
+        "migration_owner": "Moderation",
+        "path": "modules/moderation/Moderation/database/migrations/2026_10_17_010000_create_mod_wire_commands.php",
+        "target_role": "moderation_migrator"
+      },
+      "ownership_basis": "F05 Moderation: exact command admission before IO, atomic local outcome, minimum seven-day terminal retention and immutable unresolved preparation custody",
+      "status": "installed_C5.1",
+      "owning_slice": "C5",
+      "verification": [
+        "ModerationCommandRuntimeTest",
+        "ModerationCommandMigrationTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "constraint:mod_report_preparation_phase",
+      "name": "mod_report_preparation_phase",
+      "kind": "constraint",
+      "owner_module": "Moderation",
+      "owner_service": "moderation",
+      "schema": "moderation",
+      "creator": {
+        "migration_owner": "Moderation",
+        "path": "modules/moderation/Moderation/database/migrations/2026_10_17_010000_create_mod_wire_commands.php",
+        "target_role": "moderation_migrator"
+      },
+      "ownership_basis": "F05 Moderation: exact command admission before IO, atomic local outcome, minimum seven-day terminal retention and immutable unresolved preparation custody",
+      "status": "installed_C5.1",
+      "owning_slice": "C5",
+      "verification": [
+        "ModerationCommandRuntimeTest",
+        "ModerationCommandMigrationTest",
+        "tools/bin/db verify V1"
+      ]
     }
   ],
   "migrations": [
@@ -1039,6 +1249,33 @@
         "up"
       ],
       "effect": "data_registration_or_seed"
+    },
+    {
+      "path": "modules/moderation/Moderation/database/migrations/2026_10_17_010000_create_mod_wire_commands.php",
+      "sha256": "e037985bea0c30e603d9d684a2e18f7ac35db245a925a9aa47d59fbb0eb38aa1",
+      "module": "Moderation",
+      "service": "moderation",
+      "origin": "module",
+      "load_state": "module_discovery",
+      "creates": [
+        "table:mod_wire_commands",
+        "table:mod_wire_admissions",
+        "table:mod_report_preparations",
+        "function:mod_wire_command_custody",
+        "function:mod_report_preparation_custody",
+        "trigger:mod_wire_commands.mod_wire_command_custody",
+        "trigger:mod_wire_admissions.mod_wire_admission_custody",
+        "trigger:mod_report_preparations.mod_report_preparation_custody",
+        "constraint:mod_wire_commands_terminal",
+        "constraint:mod_report_preparation_phase"
+      ],
+      "alters": [],
+      "references": [],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
     }
   ],
   "limitations": [

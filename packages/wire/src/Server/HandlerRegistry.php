@@ -19,14 +19,22 @@ final class HandlerRegistry
     /** @var array<string, callable(OperationRequest): string> Current result authority, without mutation. */
     private array $authorizers = [];
 
+    /** @var array<string, callable(OperationRequest, string, string): void> Owner admission and IO, before the atomic local phase. */
+    private array $preparers = [];
+
+    /** @var array<string, callable(OperationRequest): string> Local state only, under the command transaction, including replay. */
+    private array $revalidators = [];
+
     public function __construct(private readonly ContractCatalog $catalog, public readonly string $owner) {}
 
     /**
      * @param  callable(OperationRequest): HandlerResult  $handler
      * @param  (callable(OperationRequest): string)|null  $authorize  Current authority and stable actor/service binding.
      *                                                                Commands without an authorizer remain unavailable; queries authorize in their handler.
+     * @param  (callable(OperationRequest, string, string): void)|null  $prepare  Owns durable admission before IO; receives input hash and current authority binding.
+     * @param  (callable(OperationRequest): string)|null  $revalidate  Local authority only; no IO, called inside the atomic phase even on replay.
      */
-    public function bind(string $operationId, callable $handler, ?callable $authorize = null): void
+    public function bind(string $operationId, callable $handler, ?callable $authorize = null, ?callable $prepare = null, ?callable $revalidate = null): void
     {
         if (! isset($this->catalog->operations($this->owner)[$operationId])) {
             throw new InvalidArgumentException("{$operationId} is not declared by {$this->owner}");
@@ -36,6 +44,13 @@ final class HandlerRegistry
             unset($this->authorizers[$operationId]);
         } else {
             $this->authorizers[$operationId] = $authorize;
+        }
+        unset($this->preparers[$operationId], $this->revalidators[$operationId]);
+        if ($prepare !== null) {
+            $this->preparers[$operationId] = $prepare;
+        }
+        if ($revalidate !== null) {
+            $this->revalidators[$operationId] = $revalidate;
         }
     }
 
@@ -50,5 +65,20 @@ final class HandlerRegistry
         $authorize = $this->authorizers[$request->operation->id] ?? null;
 
         return $authorize === null ? null : $authorize($request);
+    }
+
+    public function prepareCommand(OperationRequest $request, string $hash, string $binding): void
+    {
+        $prepare = $this->preparers[$request->operation->id] ?? null;
+        if ($prepare !== null) {
+            $prepare($request, $hash, $binding);
+        }
+    }
+
+    public function revalidateCommand(OperationRequest $request, string $binding): bool
+    {
+        $revalidate = $this->revalidators[$request->operation->id] ?? null;
+
+        return $revalidate === null || hash_equals($binding, $revalidate($request));
     }
 }

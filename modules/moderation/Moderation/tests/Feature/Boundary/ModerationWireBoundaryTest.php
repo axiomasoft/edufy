@@ -107,7 +107,7 @@ final class ModerationWireBoundaryTest extends TestCase
         $operationId = $this->uuid();
         $first = $this->prescreen('Body', operationId: $operationId);
         self::assertSame('allowed', $first->json('data.result.verdict'));
-        self::assertSame($first->json(), $this->prescreen('Body', operationId: $operationId)->json());
+        self::assertSame($this->canonical($first->json()), $this->canonical($this->prescreen('Body', operationId: $operationId)->json()));
         $revoke = $this->wire('verdicts/revoke', ['prescreen_id' => $first->json('data.result.prescreen_id'), 'reason' => 'withdraw'],
             actor: 'moderator-token', expectedRevision: 1);
         self::assertSame(200, $revoke->status(), (string) $revoke->getContent());
@@ -179,7 +179,7 @@ final class ModerationWireBoundaryTest extends TestCase
         $replay = $post('moderator-token');
         self::assertSame(200, $replay->status(), (string) $replay->getContent());
         self::assertSame('true', $replay->headers->get('Edufy-Idempotent-Replay'));
-        self::assertSame($done->json(), $replay->json());
+        self::assertSame($this->canonical($done->json()), $this->canonical($replay->json()));
         self::assertCount(1, $this->outbox('moderation.verdict.revoked'));
     }
 
@@ -266,6 +266,19 @@ final class ModerationWireBoundaryTest extends TestCase
     {
         self::assertSame($status, $response->status(), (string) $response->getContent());
         self::assertSame($code, $response->json('code'));
+    }
+
+    /** PostgreSQL jsonb sorts object members; JSON values, types and list order remain exact. */
+    private function canonical(mixed $value): mixed
+    {
+        if (! is_array($value)) {
+            return $value;
+        }
+        if (! array_is_list($value)) {
+            ksort($value);
+        }
+
+        return array_map($this->canonical(...), $value);
     }
 }
 

@@ -1,6 +1,11 @@
 {
   "tests": [
     {
+      "class": "ModerationCommandRuntimeTest",
+      "owners": ["identity", "moderation"],
+      "runtime_apps": ["identity"]
+    },
+    {
       "class": "PrescreenIoBoundaryTest",
       "owners": ["identity", "moderation"]
     },
