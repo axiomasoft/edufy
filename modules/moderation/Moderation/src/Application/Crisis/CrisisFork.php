@@ -7,6 +7,7 @@ namespace Moderation\Application\Crisis;
 use Edufy\Kernel\Events\EventBus;
 use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use LogicException;
 use Moderation\Application\Ports\Ai\AgentCode;
@@ -54,7 +55,7 @@ final readonly class CrisisFork
             ]);
             $surface = $request['surface'] ?? 'unknown';
 
-            OwnerAdmission::resolve($this->events, EventBus::class)->publish(new ModerationCrisisForkFailed(
+            DB::transaction(fn () => OwnerAdmission::resolve($this->events, EventBus::class)->publish(new ModerationCrisisForkFailed(
                 tenant: OwnerAdmission::resolve($this->tenant, TenantContext::class),
                 registry: OwnerAdmission::resolve($this->registry, EventRegistry::class),
                 payload: [
@@ -62,7 +63,7 @@ final readonly class CrisisFork
                     'prescreen_task_id' => $prescreenTaskId,
                     'surface' => is_string($surface) && $surface !== '' ? $surface : 'unknown',
                 ],
-            ));
+            )));
         }
     }
 

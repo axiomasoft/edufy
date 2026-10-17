@@ -9,8 +9,12 @@ use Edufy\Kernel\Audit\AuditRecord;
 use Edufy\Kernel\Events\EventBus;
 use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Runtime\CapabilityUnavailable;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use LogicException;
 use Moderation\Application\Prescreen\HeldWithoutCase;
 use Moderation\Contracts\PrescreenGate;
 use Moderation\Domain\Events\ModerationVerdictRevoked;
@@ -44,61 +48,200 @@ final readonly class PrescreenDecisions
      */
     public function request(string $caller, array $request): array
     {
+        // Also protects a future durable wire registry: it must join the local commit phase,
+        // never wrap this entire command (including Commerce/AI IO) in its transaction.
+        if (DB::connection()->transactionLevel() !== 0) {
+            throw new LogicException('Prescreen owner IO requires no caller transaction.');
+        }
+        $this->assertRequest($caller, $request);
+        $snapshot = $request['snapshot'] ?? null;
+        $filesRef = $request['files_ref'] ?? null;
+        $tenant = $this->tenant->key();
+        $binding = $this->binding($caller, $request);
+        $dispatch = false;
+        try {
+            $verdict = DB::transaction(function () use ($request, $snapshot, $binding, &$dispatch): PrescreenVerdict {
+                $this->lockObject($request);
+                $this->assertLatest($request);
+                $same = $this->object($request)->where('object_revision', $request['object_revision'])
+                    ->where('policy_version', self::POLICY_VERSION)->first();
+                if ($same !== null) {
+                    $this->assertBinding($same, $binding, $request);
+
+                    return $same;
+                }
+                $dispatch = true;
+
+                // The verdict ID is the durable owning intent and stable gate request ID.
+                // A started attempt is never automatically reclaimed: AgentRunner has no
+                // idempotency/reconciliation protocol for an ambiguous remote success.
+                return PrescreenVerdict::query()->create([
+                    'school_id' => $request['school_id'] ?? null,
+                    'owner' => $request['owner'],
+                    'object_type' => $request['object_type'],
+                    'object_id' => $request['object_id'],
+                    'object_revision' => $request['object_revision'],
+                    'content_hash' => $request['content_hash'],
+                    'policy_version' => self::POLICY_VERSION,
+                    'source' => is_array($snapshot) ? 'snapshot' : 'files_ref',
+                    'verdict' => 'held',
+                    'status' => 'preparing',
+                    'preparation' => 'started',
+                    'request_binding' => $binding,
+                    'revision' => 1,
+                ]);
+            });
+        } catch (QueryException $exception) {
+            // Global object identity may already belong to another school; do not
+            // bypass tenant scopes to disclose that row, and do not dispatch IO.
+            if ($exception->getCode() === '23505') {
+                throw new BoundaryRejected(BoundaryRejected::CONFLICT, '/payload', 'This object revision already has a different request binding.');
+            }
+            throw $exception;
+        }
+
+        if ($dispatch) {
+            $preparedRequest = [...$request, 'request_id' => $verdict->id];
+            $outcome = is_array($snapshot) ? $this->screen($preparedRequest, (string) $snapshot['body'])
+                : ['verdict' => 'held', 'enqueue_hold' => true, 'hold_ref' => (string) $filesRef['file_id']];
+            if ($tenant != $this->tenant->key() || DB::connection()->transactionLevel() !== 0) {
+                throw new LogicException('Prescreen context changed during owner IO.');
+            }
+            // Retain the prepared response independently of the decision commit. A
+            // failed local commit can retry this phase without calling the gate again.
+            $verdict->forceFill(['prepared_outcome' => $outcome, 'preparation' => 'prepared'])->save();
+        }
+        if ($verdict->preparation === 'started') {
+            throw new CapabilityUnavailable('moderation.prescreen.request', 'moderation', 'prescreen_attempt_in_progress_or_unknown');
+        }
+
+        return DB::transaction(function () use ($request, $binding, $verdict, $tenant): array {
+            if ($tenant != $this->tenant->key()) {
+                throw new LogicException('Prescreen tenant changed before local commit.');
+            }
+            $this->lockObject($request);
+            $this->assertLatest($request);
+            $current = PrescreenVerdict::query()->lockForUpdate()->findOrFail($verdict->id);
+            $this->assertBinding($current, $binding, $request);
+            if ($current->preparation === 'prepared') {
+                $outcome = $current->prepared_outcome;
+                if (($outcome['enqueue_hold'] ?? false) === true) {
+                    $outcome = [...$outcome, ...$this->holdBody(
+                        [...$request, 'request_id' => $current->id], (string) ($request['snapshot']['body'] ?? ''),
+                        (string) ($outcome['hold_ref'] ?? $request['object_id']),
+                    )];
+                }
+                $current->forceFill([
+                    'verdict' => $outcome['verdict'],
+                    'status' => 'active',
+                    'held_id' => $outcome['held_id'] ?? null,
+                    'case_id' => $outcome['case_id'] ?? null,
+                    'reasons' => $outcome['reasons'] ?? null,
+                    'preparation' => 'committed',
+                ])->save();
+                $this->auditPort()->write(new AuditRecord(
+                    action: 'moderation.prescreen.committed', actorId: null, schoolId: $current->school_id,
+                    objectType: 'mod_prescreen_verdicts', objectId: $current->id,
+                    payload: ['verdict' => $current->verdict, 'object_revision' => $current->object_revision],
+                ));
+            }
+
+            return $this->view($current);
+        });
+    }
+
+    /**
+     * Local result authority before wire replay. A cached allow cannot survive a
+     * newer object revision, a revoke, or a human change to the stored verdict.
+     * No external collaborator or registry transaction is needed for this read.
+     *
+     * @param  array<string, mixed>  $request
+     */
+    public function authorizationBinding(string $caller, array $request): string
+    {
+        $this->assertRequest($caller, $request);
+        $this->assertLatest($request);
+        $binding = $this->binding($caller, $request);
+        $same = $this->object($request)->where('object_revision', $request['object_revision'])
+            ->where('policy_version', self::POLICY_VERSION)->first();
+        if ($same !== null) {
+            $this->assertBinding($same, $binding, $request);
+        }
+
+        return 'service:'.$caller.':prescreen:'.$binding.':'.($same?->revision ?? 1).':'
+            .($same?->status === 'revoked' ? 'revoked' : 'active');
+    }
+
+    /** @param array<string, mixed> $request */
+    private function assertRequest(string $caller, array $request): void
+    {
         if ($request['owner'] !== $caller) {
             throw new BoundaryRejected(BoundaryRejected::FORBIDDEN, '/payload/owner', 'A product owner prescreens only its own objects.');
         }
         if (isset($request['policy_version']) && $request['policy_version'] !== self::POLICY_VERSION) {
             throw new BoundaryRejected(BoundaryRejected::STALE, '/payload/policy_version', 'Moderation policy version mismatch.');
         }
+        if (($request['school_id'] ?? null) !== $this->tenant->key()->storedId()) {
+            throw new BoundaryRejected(BoundaryRejected::FORBIDDEN, '/payload/school_id', 'Prescreen school must match the trusted tenant.');
+        }
         $snapshot = $request['snapshot'] ?? null;
-        $filesRef = $request['files_ref'] ?? null;
-        if (is_array($snapshot) === is_array($filesRef)) {
+        if (is_array($snapshot) === is_array($request['files_ref'] ?? null)) {
             throw new BoundaryRejected(BoundaryRejected::INVALID, '/payload', 'Exactly one of snapshot or files_ref is required.');
         }
         if (is_array($snapshot) && ! hash_equals($request['content_hash'], hash('sha256', (string) $snapshot['body']))) {
             throw new BoundaryRejected(BoundaryRejected::INVALID, '/payload/content_hash', 'content_hash is not the sha256 of the snapshot body.');
         }
+    }
 
-        return DB::transaction(function () use ($request, $snapshot, $filesRef): array {
-            $object = PrescreenVerdict::query()
-                ->where('owner', $request['owner'])
-                ->where('object_type', $request['object_type'])
-                ->where('object_id', $request['object_id']);
-            $same = (clone $object)
-                ->where('object_revision', $request['object_revision'])
-                ->where('content_hash', $request['content_hash'])
-                ->where('policy_version', self::POLICY_VERSION)
-                ->first();
-            if ($same !== null) {
-                return $this->view($same);
-            }
-            if ((clone $object)->where('object_revision', '>', $request['object_revision'])->exists()) {
-                throw new BoundaryRejected(BoundaryRejected::STALE, '/payload/object_revision', 'A newer revision of this object was already prescreened.');
-            }
-            if ((clone $object)->where('object_revision', $request['object_revision'])->where('content_hash', '!=', $request['content_hash'])->exists()) {
-                throw new BoundaryRejected(BoundaryRejected::CONFLICT, '/payload/content_hash', 'The same revision was prescreened with different content.');
-            }
+    /** @param array<string, mixed> $request */
+    private function object(array $request): Builder
+    {
+        return PrescreenVerdict::query()->where('owner', $request['owner'])
+            ->where('object_type', $request['object_type'])->where('object_id', $request['object_id']);
+    }
 
-            $outcome = is_array($snapshot) ? $this->screen($request, (string) $snapshot['body']) : $this->holdFile($request, $filesRef);
-            $verdict = PrescreenVerdict::query()->create([
-                'school_id' => $request['school_id'] ?? null,
-                'owner' => $request['owner'],
-                'object_type' => $request['object_type'],
-                'object_id' => $request['object_id'],
-                'object_revision' => $request['object_revision'],
-                'content_hash' => $request['content_hash'],
-                'policy_version' => self::POLICY_VERSION,
-                'source' => is_array($snapshot) ? 'snapshot' : 'files_ref',
-                'verdict' => $outcome['verdict'],
-                'status' => 'active',
-                'held_id' => $outcome['held_id'] ?? null,
-                'case_id' => $outcome['case_id'] ?? null,
-                'reasons' => $outcome['reasons'] ?? null,
-                'revision' => 1,
-            ]);
+    /** @param array<string, mixed> $request */
+    private function lockObject(array $request): void
+    {
+        DB::select('SELECT pg_advisory_xact_lock(hashtextextended(?, 0))', [
+            'moderation.prescreen:'.json_encode([$request['owner'], $request['object_type'], $request['object_id']], JSON_THROW_ON_ERROR),
+        ]);
+    }
 
-            return $this->view($verdict) + (isset($outcome['content_out']) ? ['content_out' => $outcome['content_out']] : []);
-        });
+    /** @param array<string, mixed> $request */
+    private function assertLatest(array $request): void
+    {
+        if ($this->object($request)->where('object_revision', '>', $request['object_revision'])->exists()) {
+            throw new BoundaryRejected(BoundaryRejected::STALE, '/payload/object_revision', 'A newer revision of this object was already requested.');
+        }
+        if ($this->object($request)->where('object_revision', $request['object_revision'])->where('content_hash', '!=', $request['content_hash'])->exists()) {
+            throw new BoundaryRejected(BoundaryRejected::CONFLICT, '/payload/content_hash', 'The same revision was requested with different content.');
+        }
+    }
+
+    /** @param array<string, mixed> $request */
+    private function binding(string $caller, array $request): string
+    {
+        return hash('sha256', json_encode([
+            $caller, $request['owner'], $request['object_type'], $request['object_id'], $request['object_revision'],
+            $request['content_hash'], self::POLICY_VERSION, $request['school_id'] ?? null,
+            $request['age_band'], $request['surface'], $request['minor_surface'],
+            isset($request['snapshot']) ? 'snapshot' : 'files_ref',
+            $request['files_ref']['file_id'] ?? null, $request['files_ref']['version'] ?? null,
+        ], JSON_THROW_ON_ERROR));
+    }
+
+    /** @param array<string, mixed> $request */
+    private function assertBinding(PrescreenVerdict $verdict, string $binding, array $request): void
+    {
+        if ($verdict->owner !== $request['owner'] || $verdict->object_type !== $request['object_type']
+            || $verdict->object_id !== $request['object_id'] || $verdict->object_revision !== $request['object_revision']
+            || $verdict->content_hash !== $request['content_hash'] || $verdict->policy_version !== self::POLICY_VERSION
+            || $verdict->school_id !== ($request['school_id'] ?? null)
+            || $verdict->source !== (isset($request['snapshot']) ? 'snapshot' : 'files_ref')
+            || ($verdict->request_binding !== null && ! hash_equals($verdict->request_binding, $binding))) {
+            throw new BoundaryRejected(BoundaryRejected::CONFLICT, '/payload', 'Prescreen request binding changed.');
+        }
     }
 
     /**
@@ -207,7 +350,7 @@ final readonly class PrescreenDecisions
         $schoolId = $request['school_id'] ?? null;
         if (! is_string($schoolId)) {
             // Platform content (no school) has no AI entitlement contour: the mandatory gate holds it for a human.
-            return $this->holdBody($request, $body, $request['object_id']);
+            return ['verdict' => 'held', 'enqueue_hold' => true];
         }
         $result = $this->gate->screen(request: [
             'school_id' => $schoolId,
@@ -216,8 +359,11 @@ final readonly class PrescreenDecisions
             'body' => $body,
             'age_band' => $request['age_band'],
             'minor_surface' => $request['minor_surface'],
-            'request_id' => (string) Str::uuid7(),
+            'request_id' => $request['request_id'],
             'subject_type' => $request['object_type'],
+            // Owner-local instruction only, never part of the wire/provider input:
+            // held row, audit, verdict and outbox belong to the final local commit.
+            'defer_local_hold' => true,
         ]);
         $state = $result['state'] ?? 'held';
 
@@ -231,18 +377,8 @@ final readonly class PrescreenDecisions
             'case_id' => is_string($result['case_id'] ?? null) ? $result['case_id'] : null,
             'reasons' => is_array($result['reasons'] ?? null) ? array_values(array_map('strval', $result['reasons'])) : null,
             'content_out' => $state === 'published' && is_string($result['published_body'] ?? null) && $result['published_body'] !== $body ? $result['published_body'] : null,
+            'enqueue_hold' => $state === 'held' && ! isset($result['held_id']) && ! isset($result['case_id']),
         ], static fn (mixed $value): bool => $value !== null);
-    }
-
-    /**
-     * @param  array<string, mixed>  $request
-     * @param  array<string, mixed>  $filesRef
-     * @return array{verdict: string, held_id: string}
-     */
-    private function holdFile(array $request, array $filesRef): array
-    {
-        // A Files reference (K2) is not read by the synchronous gate; a human reviews it through Files.
-        return $this->holdBody($request, '', (string) $filesRef['file_id']);
     }
 
     /**
@@ -257,8 +393,8 @@ final readonly class PrescreenDecisions
             'content_ref' => mb_substr($ref, 0, 40),
             'body' => $body,
             'original_body' => $body,
-            'request_id' => (string) Str::uuid7(),
-            'minor_surface' => $request['minor_surface'],
+            'request_id' => $request['request_id'],
+            'minor_surface' => $request['minor_surface'] || $request['age_band'] !== 'adult',
         ]);
 
         return ['verdict' => 'held', 'held_id' => $held['held_id']];
@@ -283,6 +419,9 @@ final readonly class PrescreenDecisions
     /** @return array<string, mixed> */
     private function view(PrescreenVerdict $verdict): array
     {
+        if ($verdict->preparation !== 'committed') {
+            throw new CapabilityUnavailable('moderation.prescreen.status', 'moderation', 'prescreen_not_committed');
+        }
         $newer = PrescreenVerdict::query()
             ->where('owner', $verdict->owner)
             ->where('object_type', $verdict->object_type)
@@ -301,7 +440,8 @@ final readonly class PrescreenDecisions
             'revision' => $verdict->revision,
             'held_id' => $verdict->held_id,
             'reasons' => $verdict->reasons ?? [],
-        ];
+        ] + ($verdict->verdict === 'allowed' && $verdict->status === 'active' && ! $newer
+            && isset($verdict->prepared_outcome['content_out']) ? ['content_out' => $verdict->prepared_outcome['content_out']] : []);
     }
 
     private function auditPort(): AuditPort

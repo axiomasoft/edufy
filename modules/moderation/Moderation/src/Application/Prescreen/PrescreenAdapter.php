@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Moderation\Application\Prescreen;
 
 use Edufy\Runtime\CapabilityUnavailable;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use LogicException;
 use Moderation\Application\Crisis\CrisisFork;
 use Moderation\Application\Ports\Ai\AgentCode;
 use Moderation\Application\Ports\Ai\AgentRunner;
@@ -43,12 +45,15 @@ final readonly class PrescreenAdapter implements PrescreenGate
             throw ValidationException::withMessages(['school_id' => ['school_id uuid is required.']]);
         }
 
+        if (DB::connection()->transactionLevel() !== 0) {
+            throw new LogicException('Prescreen collaborators require no caller transaction.');
+        }
+        // Unknown age is a minor contour even when the caller omitted/misclassified
+        // the surface. Preserve the human alert when the optional provider is absent.
+        $request['minor_surface'] = ($request['minor_surface'] ?? true) === true || $request['age_band'] !== 'adult';
+
         if (! $this->agentEnabled(schoolId: $schoolId)) {
-            return OwnerAdmission::resolve($this->heldWithoutCase, HeldWithoutCase::class)->enqueue(request: [
-                ...$request,
-                'original_body' => $originalBody,
-                'request_id' => $request['request_id'] ?? (string) Str::uuid7(),
-            ]);
+            return $this->hold($request, $originalBody);
         }
 
         try {
@@ -67,7 +72,7 @@ final readonly class PrescreenAdapter implements PrescreenGate
                 schoolId: $schoolId,
                 input: $input,
                 subjectType: is_string($subjectType) ? $subjectType : null,
-                subjectId: is_string($subjectId) ? $subjectId : null,
+                subjectId: is_string($subjectId) ? $subjectId : ($request['request_id'] ?? null),
                 initiatedBy: is_string($initiatedBy) ? $initiatedBy : null,
             ));
             $output = OwnerAdmission::resolve($this->extractor, PrescreenVerdictExtractor::class)->extract(taskId: $handle->taskId, input: $input);
@@ -92,12 +97,22 @@ final readonly class PrescreenAdapter implements PrescreenGate
         } catch (ValidationException $exception) {
             throw $exception;
         } catch (Throwable) {
-            return OwnerAdmission::resolve($this->heldWithoutCase, HeldWithoutCase::class)->enqueue(request: [
-                ...$request,
-                'original_body' => $originalBody,
-                'request_id' => $request['request_id'] ?? (string) Str::uuid7(),
-            ]);
+            return $this->hold($request, $originalBody);
         }
+    }
+
+    /** @param array<string, mixed> $request */
+    private function hold(array $request, string $originalBody): array
+    {
+        if (($request['defer_local_hold'] ?? false) === true) {
+            return ['state' => 'held', 'unconfigured' => true];
+        }
+
+        return OwnerAdmission::resolve($this->heldWithoutCase, HeldWithoutCase::class)->enqueue(request: [
+            ...$request,
+            'original_body' => $originalBody,
+            'request_id' => $request['request_id'] ?? (string) Str::uuid7(),
+        ]);
     }
 
     /**

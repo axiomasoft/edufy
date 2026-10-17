@@ -28,6 +28,9 @@ use Illuminate\Database\Eloquent\Model;
  * @property list<string>|null $reasons
  * @property int $revision
  * @property string|null $revoke_reason
+ * @property string $preparation
+ * @property string|null $request_binding
+ * @property array<string, mixed>|null $prepared_outcome
  */
 #[Table(name: 'mod_prescreen_verdicts')]
 final class PrescreenVerdict extends Model
@@ -48,6 +51,7 @@ final class PrescreenVerdict extends Model
             'policy_version' => 'integer',
             'revision' => 'integer',
             'reasons' => 'array',
+            'prepared_outcome' => 'array',
             'revoked_at' => 'immutable_datetime',
         ];
     }

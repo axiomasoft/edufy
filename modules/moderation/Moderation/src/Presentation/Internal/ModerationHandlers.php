@@ -43,6 +43,14 @@ final readonly class ModerationHandlers
     public function authorizeCommand(OperationRequest $request): string
     {
         $key = $this->scopeKey($request);
+        if ($request->operation->id === 'moderation.prescreen.request') {
+            $this->assertSchool($request, $request->payload['school_id'] ?? null);
+            try {
+                return $this->tenant->runFor($key, fn (): string => $this->prescreens->authorizationBinding($request->caller->service, $request->payload));
+            } catch (BoundaryRejected $error) {
+                throw new WireException(ErrorCode::from($error->reason), [['pointer' => $error->pointer, 'reason' => 'moderation.'.$error->reason]]);
+            }
+        }
         if (! in_array($request->operation->id, ['moderation.verdicts.revoke', 'moderation.reports.submit'], true)) {
             return 'service:'.$request->caller->service;
         }

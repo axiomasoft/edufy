@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Moderation\Tests\Feature;
 
 use Edufy\Runtime\CapabilityUnavailable;
-use Illuminate\Foundation\Testing\RefreshDatabase;
+use Edufy\Testing\CommittedDatabase;
 use Moderation\Application\Ports\Commerce\EntitlementPort;
 use Moderation\Application\Queue\QueueSlaMetric;
 use Moderation\Application\Queue\RescreenHeldJob;
@@ -23,7 +23,7 @@ use Tests\TestCase;
  */
 final class HeldQueueTest extends TestCase
 {
-    use ModerationTestSupport, RefreshDatabase;
+    use CommittedDatabase, ModerationTestSupport;
 
     private string $schoolId;
 

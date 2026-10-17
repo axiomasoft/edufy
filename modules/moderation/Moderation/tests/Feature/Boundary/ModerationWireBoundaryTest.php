@@ -5,13 +5,14 @@ declare(strict_types=1);
 namespace Moderation\Tests\Feature\Boundary;
 
 use Edufy\Runtime\CapabilityUnavailable;
+use Edufy\Testing\CommittedDatabase;
 use Edufy\Wire\Server\CredentialStore;
 use Edufy\Wire\Server\WireKernel;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
 use Moderation\Application\Ports\Identity\ActorPrincipals;
 use Moderation\Application\Queue\ResolveHeldContent;
+use Moderation\Contracts\PrescreenGate;
 use Moderation\Domain\Models\PrescreenVerdict;
 use Moderation\Domain\Models\Report;
 use Moderation\Tests\Support\ModerationTestSupport;
@@ -24,7 +25,7 @@ use Tests\TestCase;
  */
 final class ModerationWireBoundaryTest extends TestCase
 {
-    use ModerationTestSupport, RefreshDatabase;
+    use CommittedDatabase, ModerationTestSupport;
 
     private const BEARER = 'community-moderation-bearer-secret-0001';
 
@@ -96,6 +97,25 @@ final class ModerationWireBoundaryTest extends TestCase
         self::assertSame(422, $invalid->status());
         self::assertSame(0, $this->inSchool($this->schoolA, fn (): int => PrescreenVerdict::query()->count()));
         self::assertSame(0, $this->inSchool($this->schoolB, fn (): int => PrescreenVerdict::query()->count()));
+    }
+
+    public function test_cached_prescreen_command_cannot_replay_allow_after_revoke_or_newer_revision(): void
+    {
+        $gate = \Mockery::mock(PrescreenGate::class);
+        $gate->shouldReceive('screen')->twice()->andReturn(['state' => 'published']);
+        $this->app->instance(PrescreenGate::class, $gate);
+        $operationId = $this->uuid();
+        $first = $this->prescreen('Body', operationId: $operationId);
+        self::assertSame('allowed', $first->json('data.result.verdict'));
+        self::assertSame($first->json(), $this->prescreen('Body', operationId: $operationId)->json());
+        $revoke = $this->wire('verdicts/revoke', ['prescreen_id' => $first->json('data.result.prescreen_id'), 'reason' => 'withdraw'],
+            actor: 'moderator-token', expectedRevision: 1);
+        self::assertSame(200, $revoke->status(), (string) $revoke->getContent());
+        self::assertError($this->prescreen('Body', operationId: $operationId), 403, 'forbidden');
+        self::assertSame('rejected', $this->prescreen('Body')->json('data.result.verdict'));
+        self::assertSame('allowed', $this->prescreen('new body', revision: 2)->json('data.result.verdict'));
+        self::assertError($this->prescreen('Body', operationId: $operationId), 409, 'stale_revision');
+        self::assertError($this->prescreen('Body'), 409, 'stale_revision');
     }
 
     public function test_revoke_requires_a_moderator_current_revision_and_publishes_one_event(): void
@@ -208,7 +228,7 @@ final class ModerationWireBoundaryTest extends TestCase
     }
 
     private function prescreen(string $body, int $revision = 1, ?int $policyVersion = null, ?string $hash = null,
-        string $owner = 'community', ?string $payloadSchool = null): TestResponse
+        string $owner = 'community', ?string $payloadSchool = null, ?string $operationId = null): TestResponse
     {
         return $this->wire('prescreen/request', array_filter([
             'owner' => $owner,
@@ -222,7 +242,7 @@ final class ModerationWireBoundaryTest extends TestCase
             'minor_surface' => true,
             'school_id' => $payloadSchool ?? $this->schoolA,
             'policy_version' => $policyVersion,
-        ], static fn (mixed $value): bool => $value !== null));
+        ], static fn (mixed $value): bool => $value !== null), operationId: $operationId);
     }
 
     /** @param array<string, mixed> $payload */

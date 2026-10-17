@@ -17750,4 +17750,41 @@
       }
     ]
   }
+,
+  "f12_moderation_prescreen_io": {
+    "new_or_changed": [
+      {
+        "file": "modules/moderation/Moderation/tests/Feature/Boundary/PrescreenIoBoundaryTest.php",
+        "kind": "test",
+        "module": "Moderation",
+        "service": "moderation",
+        "status": "moved",
+        "note": "Owner-local prescreen IO, request custody, committed runtime LOGIN and process contention; remote Commerce/AI callbacks are named doubles.",
+        "result": {
+          "integration": {
+            "passed": 19,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/moderation/Moderation/tests/Feature/Boundary/PrescreenPreparationMigrationTest.php",
+        "kind": "test",
+        "module": "Moderation",
+        "service": "moderation",
+        "status": "moved",
+        "note": "Owning preparation migration round-trip, legacy compatibility and refusal to lose used request custody.",
+        "result": {
+          "integration": {
+            "passed": 4,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      }
+    ]
+  }
 }
