@@ -1404,7 +1404,7 @@
       ]
     },
     "F03": {
-      "status": "blocked",
+      "status": "pending",
       "run_id": "cnd-20261017T015631Z-cc8477",
       "head_sha": "c6a8b48a3c4336bd1fbae9ee2a8b950b3b3676a5",
       "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F03.json",
@@ -1422,7 +1422,7 @@
           "id": "F03/school-ai-metering-preparation",
           "parent": "F03",
           "kind": "read_only_scope_reconciliation",
-          "status": "in_progress",
+          "status": "done",
           "run_id": "cnd-20261017T163445Z-4b85a8",
           "base_sha": "d23102a7",
           "route": "codex/gpt-6.1-sol/xhigh",
@@ -1430,9 +1430,116 @@
           "execution_directory": "/tmp/edufy-orch-optimization",
           "config": "/tmp/edufy-orch-optimization/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F03--school-ai-metering-preparation-runtime.toml",
           "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F03-metering-preparation-launch.json",
-          "focus": "Owner Q10 school-AI usage/cost accounting scope override; exact current contract/criterion mapping and bounded implementation children; no monetary scope weakening; no product/DB mutations"
+          "focus": "Owner Q10 school-AI usage/cost accounting scope override; exact current contract/criterion mapping and bounded implementation children; no monetary scope weakening; no product/DB mutations",
+          "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F03--school-ai-metering-preparation.json",
+          "original_acceptance": "OPEN; preparation-only V2 PASS"
+        },
+        {
+          "id": "F03/school-ai-metering-local-observation",
+          "original": [
+            "F03 scope override Q10",
+            "C4.2#3"
+          ],
+          "ready": "yes; first",
+          "paths": [
+            "modules/ai/AiCore/src/Application/Reconciliation/",
+            "modules/ai/AiCore/tests/Feature/Reconciliation/"
+          ],
+          "deliver": "Internal per-school usage reader with stable execution identity; school, agent, subject/student, original initiating actor, model, tokens, latency, response/completeness state. Counts known execution results once; no prompt/output exposed. Report source/provenance and missing data explicitly; retain CreditSpendReport unchanged.",
+          "acceptance": [
+            "known private result counted before capture/finalization",
+            "known provider response followed by release still counted",
+            "queued/uncertain gives unknown/incomplete, not zero usage",
+            "duplicates/terminal replay do not multiply usage",
+            "foreign tenant rejected; ambiguous/legacy actors retained unknown",
+            "no monetary writes or new provider calls; fake rows explicitly fixture provenance",
+            "no guessed provider price/currency, tariffs or school invoice"
+          ],
+          "commands_proposed_not_run": [
+            "php tools/bin/test ai 'SchoolAiUsageReportTest|CreditSpendReportTest'"
+          ],
+          "new_tests": [
+            "SchoolAiUsageReportTest (proposed, does not exist yet)"
+          ],
+          "parent": "F03",
+          "status": "pending",
+          "proposal_source": "storage/hybrid/f03-school-ai-metering-preparation/assessment.json"
+        },
+        {
+          "id": "F03/school-ai-metered-execution",
+          "original": [
+            "F03 scope override Q10",
+            "C4.2#1",
+            "C4.2#2",
+            "C4.2#3",
+            "C4.2#4"
+          ],
+          "ready": "dependent on first child and a bounded internal execution contract; routine engineering within Q10, not school-budget approval",
+          "paths": [
+            "modules/ai/AiCore/src/Application/Run/",
+            "modules/ai/AiCore/src/Domain/",
+            "modules/ai/AiCore/database/migrations/",
+            "modules/ai/AiCore/tests/Feature/Run/",
+            "apps/ai/bootstrap/catalog/",
+            "architecture/ owning registry if schema changes"
+          ],
+          "deliver": "Explicit persisted school-metered accounting classification selected only by a trusted validated owner entry. New metered work records usage without school account/reserve/refill. Keep legacy paid task/intent/reservation states immutable and on existing capture/output guards; existing obligations reconcile as before. Do not globally zero credits_cost, inject estimates=0, remove paying-context CHECK, bypass all entitlement/consent guards or add a payload free flag. Store estimated accounting separately from actual money; provider monetary cost remains unavailable without source.",
+          "acceptance": [
+            "new metered school run has no Commerce financial effect",
+            "classification is durable, immutable and not caller-selectable authorization",
+            "generic paid task still requires genuine reservation and confirmed capture",
+            "crash/unknown provider does not replay or double-count",
+            "existing held/captured/expired obligations survive migration/rollback and reconcile without new expenditure",
+            "current object/consent and feature availability remain required; no financial grants invented"
+          ],
+          "commands_proposed_not_run": [
+            "php tools/bin/test ai 'SchoolMeteredExecutionTest|RunIntentTest|RunIntentRollbackTest|RunOperationBindingMigrationTest|ProviderAvailabilityTest'",
+            "php tools/bin/test ai 'CommerceReservationContourTest|RunLeaseRuntimeTest'"
+          ],
+          "note": "Schema/catalog/rollback checks only if this child actually changes those inputs. No new billing mode or migration created in this preparation.",
+          "parent": "F03",
+          "status": "pending",
+          "proposal_source": "storage/hybrid/f03-school-ai-metering-preparation/assessment.json"
+        },
+        {
+          "id": "F03/school-ai-metering-owner-read",
+          "original": [
+            "F03 object/school authority preserved",
+            "C4.2#3",
+            "C4.2#5"
+          ],
+          "ready": "dependent on local observation; bounded producer/consumer contract and current access binding must be implemented before exposure",
+          "paths": [
+            "modules/ai/AiCore/ owning usage reader/handler",
+            "contracts/ai/ compatible versioned usage read",
+            "apps/ai/service.json",
+            "modules/school/Analytics/ local usage port/client/report",
+            "apps/school/service.json"
+          ],
+          "deliver": "Expose only metering facts from AI owner; School consumes through wire and keeps its own aggregate. Add precise compatible schema and provides/consumes registrations; a school selector is never a grant. Use current validated actor/object authority, or an explicitly limited operation authority already accepted for the exact use; absent proof refuses. Do not assume Q01 Government credential transport already solves AI. Keep BillingSource and Commerce ledger APIs financial.",
+          "acceptance": [
+            "real allowed school path and foreign school denied despite valid service bearer",
+            "missing/expired/wrong-audience/foreign actor or revoked access denied before data exposure",
+            "bounded pagination, stable snapshot/cursor and repeated reads",
+            "unavailable page never a successful partial total",
+            "runtime School→AI producer and consumer tested, not only manifests/doubles"
+          ],
+          "commands_proposed_not_run": [
+            "php tools/bin/test ai 'SchoolAiUsageReadWireTest|SchoolAiUsageReportTest'",
+            "php tools/bin/test school SchoolAiUsageClientTest"
+          ],
+          "new_tests": [
+            "SchoolAiUsageReadWireTest",
+            "SchoolAiUsageClientTest"
+          ],
+          "parent": "F03",
+          "status": "pending",
+          "proposal_source": "storage/hybrid/f03-school-ai-metering-preparation/assessment.json"
         }
-      ]
+      ],
+      "next_part": "school-ai-metering-local-observation",
+      "reason": "Owner Q10 usage/cost accounting scope has available internal bounded implementation; generic monetary F03 admission/read criteria still OPEN",
+      "implementation_preparation": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F03--school-ai-metering-preparation.json"
     },
     "F16": {
       "status": "blocked",
@@ -1950,6 +2057,39 @@
             "O8 expiry notification once-only delivery OPEN: native pre-task reservation lacks adopted task/agent/recipient/scope bindings required by frozen v1; general Notifications event route unavailable. Q17 records exact condition, no fabricated facts or schema change.",
             "F03/Q10 financial authority, original C4.2/C/D acceptance and R03F2/Q14 unchanged; no completed criterion waiver."
           ]
+        },
+        {
+          "id": "C4.2/school-ai-linked-admission-and-recovery",
+          "original": [
+            "C4.2#1",
+            "C4.2#2",
+            "C4.2#3",
+            "C4.2#5",
+            "Q16 D4-D6"
+          ],
+          "ready": "separate dependent original C4.2 child; not scheduled by this executor",
+          "paths": [
+            "modules/school/Journal/",
+            "modules/ai/AiCore/",
+            "contracts/ai/",
+            "apps/school/",
+            "apps/ai/"
+          ],
+          "deliver": "Persist School command before cross-owner IO, bind operation/request/attempt/task and real student initiator; deliver current responsible teacher decision separately. Implement accepted pending/conflict recovery with current consent/authority and immutable AI output. Stable metering attribution is shared correlation, not permission. No remote call under current Submit/Confirm SQL locks.",
+          "acceptance": [
+            "auto student initiation and authorized responsible teacher acceptance",
+            "former/foreign teacher, spoofed student, missing owner subject proof refused",
+            "unknown remote outcome reconciles exact operation without new generation",
+            "accepted D5 pending/conflict semantics mapped explicitly against O2/O9/O13; no silent assertion deletion",
+            "D6 revocation stops new domain effect and retains actual old financial obligation only"
+          ],
+          "commands_proposed_not_run": [
+            "php tools/bin/test school 'NativeHomeworkAcceptanceTest|NativeHomeworkOwnerBoundaryTest|HomeworkAiCheckConcurrencyTest'"
+          ],
+          "note": "Actual cross-owner acceptance additionally needs a real owner-boundary scenario registered in owner-boundaries.json; current School tests use explicit AI facts, not a delivered remote contour.",
+          "parent": "C4.2-remaining",
+          "status": "pending",
+          "proposal_source": "storage/hybrid/f03-school-ai-metering-preparation/assessment.json"
         }
       ],
       "remaining_pending_count": 11,
@@ -3150,7 +3290,7 @@
       "id": "F03/school-ai-metering-preparation",
       "parent": "F03",
       "kind": "read_only_scope_reconciliation",
-      "status": "in_progress",
+      "status": "done",
       "run_id": "cnd-20261017T163445Z-4b85a8",
       "base_sha": "d23102a7",
       "route": "codex/gpt-6.1-sol/xhigh",
@@ -3158,7 +3298,8 @@
       "execution_directory": "/tmp/edufy-orch-optimization",
       "config": "/tmp/edufy-orch-optimization/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F03--school-ai-metering-preparation-runtime.toml",
       "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F03-metering-preparation-launch.json",
-      "focus": "Owner Q10 school-AI usage/cost accounting scope override; exact current contract/criterion mapping and bounded implementation children; no monetary scope weakening; no product/DB mutations"
+      "focus": "Owner Q10 school-AI usage/cost accounting scope override; exact current contract/criterion mapping and bounded implementation children; no monetary scope weakening; no product/DB mutations",
+      "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F03--school-ai-metering-preparation.json"
     }
   ],
   "owner_decisions": [
@@ -3279,5 +3420,9 @@
     "Q10": "RESOLVED by owner scope override: usage/cost accounting now, centralized Edufy billing; school wallet/budget questions superseded",
     "Q16": "RESOLVED: native D4-D6 explicitly accepted",
     "approval": "Q01 selected under owner delegation, Q10 scope overridden, Q16 approved; implementation OPEN"
+  },
+  "execution_handoff_requirements": {
+    "compose": "Explicitly carry edufy-pint / edufy-pint_tools and EDUFY_TOOLS_UID/GID in every next native input; no ad-hoc Compose project",
+    "basis": "Observed Q05 input omitted explicit project pin; worker created edufy-f11-format/static; static failed Docker address pool, targeted eight finished empty networks removed by native worker. Coordinator propagation oversight recorded; no new optimizer loop or broad prune."
   }
 }
