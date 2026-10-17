@@ -6682,7 +6682,7 @@
         "file": "modules/ai/AiCore/tests/Feature/PersonalData/ConsentExclusionReviewTest.php",
         "kind": "test",
         "status": "pending:C4.2",
-        "note": "class uses trait Identity\\Tests\\Feature\\PrivacyReviewFixtures (identity test fixture, another service): fatal at load in the module app"
+        "note": "C4.2 native personal-data assertion migration: original SHA256 a6078dd43f385183e7b60e4868b9bd66a246812c779414175b6351ed1e4ed76f retained unchanged. Partial native component proof: NativePersonalDataReviewTest 8/8 in l7a79be4dca; AI449/449 l41bbe9e82e with exact assertion-only closure bridge; lifecycle declarations in the same run; owning Platform settings l610ed81744 1/1. Mapping docs/05_AI/c42-native-personal-data-review-migration.md. Real Platform erasure/current authority, Identity revoke deduplication and cross-owner principal/revoke concurrency remain OPEN; original file stays pending:C4.2, no parent closure."
       },
       {
         "file": "modules/community/Social/tests/Feature/ConsentRevocationReviewTest.php",
@@ -7812,7 +7812,7 @@
           }
         },
         "status": "pending:C4.2",
-        "note": "A4.1: red in apps/ai (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.2; assertions kept"
+        "note": "C4.2 native personal-data assertion migration: original SHA256 c936b84e1deaf69cee9ce97b29c5ab285c28d2a95fc0053db0c35782de367a14 retained unchanged. Partial native component proof: NativePersonalDataReviewTest 8/8 in l7a79be4dca; AI449/449 l41bbe9e82e with exact assertion-only closure bridge; lifecycle declarations in the same run; owning Platform settings l610ed81744 1/1. Mapping docs/05_AI/c42-native-personal-data-review-migration.md. Real Platform erasure/current authority, Identity revoke deduplication and cross-owner principal/revoke concurrency remain OPEN; original file stays pending:C4.2, no parent closure."
       },
       {
         "file": "modules/ai/AiCore/tests/Feature/Reconciliation/CreditBijectionTest.php",
@@ -17627,6 +17627,53 @@
         "result": {
           "integration": {
             "passed": 76,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/ai/AiCore/tests/Feature/PersonalData/NativePersonalDataReviewTest.php",
+        "kind": "test",
+        "service": "ai",
+        "status": "moved",
+        "note": "C4.2 native personal-data component proof: l7a79be4dca,8passed/95assertions; AI449/3109 l41bbe9e82e with exact assertion-only closure bridge; actual two ai_runtime processes block on the local artifact lock, preserve one immutable old resolution and a distinct next episode. Temporary named test catalog only; production review/erasure remain unavailable. Mapping docs/05_AI/c42-native-personal-data-review-migration.md.",
+        "result": {
+          "integration": {
+            "passed": 8,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/ai/AiCore/tests/Support/NativePrivacyFacts.php",
+        "kind": "support",
+        "service": "ai",
+        "status": "moved",
+        "note": "Explicit scoped Identity/Platform answers and disposable six-capability component catalog. No owner policy implementation, foreign SQL, real Platform scheduling or principal propagation. Consumer counts identify actual tests, not independent helper cases.",
+        "result": {
+          "consumers": {
+            "modules/ai/AiCore/tests/Feature/PersonalData/NativePersonalDataReviewTest.php": {
+              "passed": 8,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            }
+          }
+        }
+      },
+      {
+        "file": "modules/platform/Platform/tests/Feature/AiPrivacyRetentionSettingsTest.php",
+        "kind": "test",
+        "service": "platform",
+        "status": "moved",
+        "note": "C4.2 original AiPersonalDataLifecycleTest zero-retention predicate on its actual Platform catalog/writer; l610ed81744,1passed/6assertions. Both min=1 and zero-denial retained; default90/180 unchanged.",
+        "result": {
+          "integration": {
+            "passed": 1,
             "failed": 0,
             "errors": 0,
             "skipped": 0

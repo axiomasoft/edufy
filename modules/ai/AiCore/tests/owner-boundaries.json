@@ -1,6 +1,13 @@
 {
   "tests": [
     {
+      "class": "NativePersonalDataReviewTest",
+      "owners": [
+        "identity",
+        "ai"
+      ]
+    },
+    {
       "class": "CrisisInboxReceiptTest",
       "owners": [
         "identity",
