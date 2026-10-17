@@ -27,7 +27,7 @@
       "head_sha": "f09312782715a14f2c92dc24bdaa0232906b4a88",
       "gate_run": null,
       "push_sha": null,
-      "review_rounds": 0,
+      "review_rounds": 1,
       "corrections": 0,
       "review_scope": "available implemented G02 code; F03/Q10 and F16/Q02 original criteria explicitly blocked",
       "original_acceptance": "not_granted",
@@ -35,12 +35,14 @@
       "active_review": {
         "round": 1,
         "run_id": "cnd-20261017T021330Z-ec7bba",
-        "status": "reviewer_running",
+        "status": "triager_running",
         "candidate_sha": "5938a5cfa3e54a5e71579f443b6bbc04b9c8e5d9",
-        "completed_reviewers": 0,
+        "completed_reviewers": 1,
         "prior_preparation_run": "cnd-20261017T020346Z-cce03e",
         "reviewer_started_at": "2026-10-17T02:16:59Z",
-        "preparation_checks": "GREEN readiness only;254implementation locations/144hashes verified; auxiliary preparation archive directories copied MAIN->W after prep before review continuation"
+        "preparation_checks": "GREEN readiness only;254implementation locations/144hashes verified; auxiliary preparation archive directories copied MAIN->W after prep before review continuation",
+        "reviewer_completed_at": "2026-10-17T02:23:08Z",
+        "raw_verdict": "GREEN with2findings; awaiting Codex triage"
       },
       "preparation_runs": [
         {
