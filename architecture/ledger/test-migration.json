@@ -17679,6 +17679,81 @@
             "skipped": 0
           }
         }
+      },
+      {
+        "file": "modules/ai/AiCore/tests/Feature/Invariants/Inv01_05_AiCannotWriteMarksTest.php",
+        "kind": "test",
+        "service": "ai",
+        "status": "replaced_by:modules/school/Journal/tests/Feature/Invariants/AiAttestationInvariantTest.php",
+        "note": "C4.2 bounded homework owner assertion migration. Original SHA256 811d2b3cfa91ae537b8fd82871f6112103b3eba183472d26519dd7f7ee40ab17 retained unchanged; exact expressions and successor mapping docs/05_AI/c42-homework-owner-boundary-assertions.json. Executed owning Journal predicates; AI facts are explicit component answers, not a production principal/delivery claim."
+      },
+      {
+        "file": "modules/ai/AiCore/tests/Feature/Invariants/Inv20_AtomicHomeworkMarkTest.php",
+        "kind": "test",
+        "service": "ai",
+        "status": "replaced_by:modules/school/Journal/tests/Feature/Homework/NativeHomeworkOwnerBoundaryTest.php",
+        "note": "C4.2 bounded homework owner assertion migration. Original SHA256 b70cfb832326edd3e622c192cb8faf834a656c37c4993900f35334316caaf36e retained unchanged; exact expressions and successor mapping docs/05_AI/c42-homework-owner-boundary-assertions.json. Executed owning Journal predicates; AI facts are explicit component answers, not a production principal/delivery claim."
+      },
+      {
+        "file": "modules/ai/AiCore/tests/Feature/Invariants/Inv44_SubjectWithdrawalTest.php",
+        "kind": "test",
+        "service": "ai",
+        "status": "pending:C4.2",
+        "note": "C4.2 bounded homework owner assertion migration. Original SHA256 0128f1eb30f60a4bec914fc892f8ba74ffd6e2758c4b21ff738b4e05cc4f0065 retained unchanged; exact expressions and successor mapping docs/05_AI/c42-homework-owner-boundary-assertions.json. Independent local component predicates only; production AI owner command/reader and current/deferred principal remain unavailable. Inv44 legacy catalog admits a foreign jrn_submissions scan, which actually fails 42P01 on native AI; no adopted withdrawal query/durable delivery contract or shared transaction is invented."
+      },
+      {
+        "file": "modules/school/Journal/tests/Feature/Homework/HomeworkAiCheckConcurrencyTest.php",
+        "kind": "test",
+        "service": "school",
+        "status": "pending:C4.2",
+        "note": "C4.2 bounded homework owner assertion migration. Original SHA256 01f320479e371e27627cd9898d8cb480038d8617eafe0def046c1ccc48e29752 retained unchanged; exact expressions and successor mapping docs/05_AI/c42-homework-owner-boundary-assertions.json. Independent local component predicates only; production AI owner command/reader and current/deferred principal remain unavailable. Inv44 legacy catalog admits a foreign jrn_submissions scan, which actually fails 42P01 on native AI; no adopted withdrawal query/durable delivery contract or shared transaction is invented."
+      },
+      {
+        "file": "modules/school/Journal/tests/Feature/Homework/NativeHomeworkOwnerBoundaryTest.php",
+        "kind": "test",
+        "service": "school",
+        "status": "moved",
+        "note": "C4.2 bounded homework owner boundary: l872385cd6d local owner atomic return/rollback, cancellation outcomes and two actual school_runtime LOGIN lock races; explicit component facts only. Mapping docs/05_AI/c42-homework-owner-boundary-assertions.json.",
+        "result": {
+          "integration": {
+            "passed": 8,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/ai/AiCore/tests/Feature/Invariants/HomeworkOwnerBoundaryTest.php",
+        "kind": "test",
+        "service": "ai",
+        "status": "moved",
+        "note": "C4.2 bounded homework owner boundary: l4c0f1bcab6 actual missing-contract negative evidence only, not a positive withdrawal scan. Mapping docs/05_AI/c42-homework-owner-boundary-assertions.json.",
+        "result": {
+          "integration": {
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/school/Journal/tests/Support/HomeworkOwnerFacts.php",
+        "kind": "support",
+        "service": "school",
+        "status": "moved",
+        "note": "C4.2 bounded homework owner boundary: l872385cd6d local owner atomic return/rollback, cancellation outcomes and two actual school_runtime LOGIN lock races; explicit component facts only. Mapping docs/05_AI/c42-homework-owner-boundary-assertions.json.",
+        "result": {
+          "consumers": {
+            "modules/school/Journal/tests/Feature/Homework/NativeHomeworkOwnerBoundaryTest.php": {
+              "passed": 8,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            }
+          }
+        }
       }
     ]
   },
