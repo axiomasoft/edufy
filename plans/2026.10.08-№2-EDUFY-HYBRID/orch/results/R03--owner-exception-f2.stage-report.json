@@ -1,0 +1,71 @@
+{
+  "changed_paths": [
+    "modules/content/ContentStudio/src/Application/Content/Publication/ModulePublicationBinding.php",
+    "modules/content/ContentStudio/tests/Feature/ModulePrescreenPublicationTest.php"
+  ],
+  "checks_run": [
+    {
+      "cmd": "git diff --check",
+      "exit": 0,
+      "id": "V1"
+    },
+    {
+      "id": "V2",
+      "procedure": "Prove all applicable original-point acceptance criteria with actual commands, exits and evidence; coordinator verifies these before recording done.",
+      "verdict": "pass"
+    }
+  ],
+  "evidence": [
+    "storage/hybrid/r03-owner-exception-f2/receipt.json",
+    "storage/hybrid/r03-owner-exception-f2/commands.json",
+    "storage/hybrid/r03-owner-exception-f2/V2.json",
+    "storage/hybrid/r03-owner-exception-f2/publisher-red.log",
+    "storage/hybrid/r03-owner-exception-f2/publisher-green.log",
+    "storage/hybrid/r03-owner-exception-f2/affected-publication-custody.log",
+    "storage/hybrid/r03-owner-exception-f2/triage-guard-green.log",
+    "storage/hybrid/r03-owner-exception-f2/native-input-manifest.json",
+    "storage/hybrid/r03-owner-exception-f2/assertion-preservation.json",
+    "storage/hybrid/r03-owner-exception-f2/vendor-source-proof.json",
+    "storage/hybrid/r03-owner-exception-f2/final-source.patch",
+    "storage/hybrid/r03-owner-exception-f2/artifact-hashes.json"
+  ],
+  "open_issues": [
+    {
+      "impact": "Исправление не закрывает родительскую приёмку и не изменяет прежний независимый ATTENTION verdict.",
+      "kind": "pending",
+      "next": "Координатор сохраняет открытые критерии отдельно от результата child.",
+      "text": "V2 PASS относится только к явному F2 child. Родительские F07/F15/F18, полные C/D и внешние provider/principal/financial/Files/Library/Showcase критерии остаются OPEN."
+    },
+    {
+      "impact": "Групповой checkpoint ещё не подтверждён.",
+      "kind": "pending",
+      "next": "Координатор проводит независимый delta review, затем отдельный native ALL15 gate.",
+      "text": "Независимый delta review и обязательный ALL15 G03 gate здесь не запускались."
+    },
+    {
+      "impact": "Неисполненные сценарии не считаются PASS; runtime evidence покрывает 85 publisher и 18 affected withdrawal/custody тестов.",
+      "kind": "note",
+      "next": "Сохранить эти ограничения при регистрации evidence.",
+      "text": "Library сохранил no-tests/exit 3; ContentStudio сохраняет 19 deferred файлов. Общие fixtures не менялись; полный Content suite не запускался."
+    },
+    {
+      "impact": "Путь сохранён и не включён в frozen product patch.",
+      "kind": "note",
+      "next": "Координатор учитывает стороннее изменение отдельно.",
+      "text": "После тестов обнаружен сторонний dirty path plans/2026.10.08-№2-EDUFY-HYBRID/orch/QUESTIONS.md; executor его не читал, не редактировал и не восстанавливал."
+    }
+  ],
+  "review_recommendation": {
+    "focus": [
+      "ModulePublicationBinding.php: NULL-first selection до unique(), сохранность output custody.",
+      "ModulePrescreenPublicationTest.php: восемь NULL-регрессий и прежние положительные RetryGenerationJob-контроли."
+    ],
+    "reason_codes": [
+      "security_touched"
+    ],
+    "recommended": true,
+    "suggested_model_class": "implementation"
+  },
+  "status": "done",
+  "summary": "Исправлен только подтверждённый R03 F2: выбор текущей попытки сохраняет created_at DESC NULLS FIRST, id DESC и прежние проверки custody/status/attestation. Добавлены восемь регрессий через реальный publisher. php tools/bin/test content ModulePrescreenPublicationTest: RED exit 1 (8 failed, 77 passed), GREEN exit 0 (85 tests, 811 assertions). php tools/bin/test content 'ModuleRevisionWithdrawalTest|ModuleMaterialQaMigrationTest': exit 0 (18 tests, 2823 assertions). Исходное triage-воспроизведение: exit 0, 14 совпавших ожиданий. Pint, Deptrac, static-arch, isolation/CDA, workspace, manifest, contracts и ledger прошли; точные команды, exits и native receipts сохранены. Исходники заморожены; коммитов и изменений plan/state нет."
+}

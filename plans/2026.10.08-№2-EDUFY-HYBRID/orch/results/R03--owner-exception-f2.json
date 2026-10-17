@@ -1,0 +1,188 @@
+{
+  "id": "R03/owner-exception-F2",
+  "kind": "formal_owning_correction_owner_exception_Q14",
+  "status": "done_child_only",
+  "run_id": "cnd-20261017T144757Z-b550dc",
+  "route": "codex/gpt-6.1-sol/xhigh",
+  "base_sha": "675af8a4",
+  "head_sha": "175d7f0398af425258ed201de4d85b64977aba47",
+  "input_id": "adhoc@4140dc1e592b",
+  "input_config": "orch/runtime/R03--owner-exception-f2-fix-runtime.toml",
+  "stage_report": ".swissknifeman/state/orch/conductor/cnd-20261017T144757Z-b550dc/adhoc-4140dc1e592b/reports/executor.1.json",
+  "changed_paths": [
+    "modules/content/ContentStudio/src/Application/Content/Publication/ModulePublicationBinding.php",
+    "modules/content/ContentStudio/tests/Feature/ModulePrescreenPublicationTest.php"
+  ],
+  "checks": [
+    {
+      "label": "publisher-red",
+      "cmd": "php tools/bin/test content ModulePrescreenPublicationTest",
+      "log": "storage/hybrid/r03-owner-exception-f2/publisher-red.log",
+      "started": "2026-10-17T14:50:21.592Z",
+      "exit": 1,
+      "log_sha256": "036880a8620e6f9711b8a30190340ace001310759383a445af014fc34f7e87a7",
+      "ended": "2026-10-17T14:51:08.775Z",
+      "native_results": [
+        "storage/hybrid/local/l50e91b6d2d/ContentStudio.json",
+        "storage/hybrid/local/l50e91b6d2d/Library.json"
+      ]
+    },
+    {
+      "label": "publisher-green",
+      "cmd": "php tools/bin/test content ModulePrescreenPublicationTest",
+      "log": "storage/hybrid/r03-owner-exception-f2/publisher-green.log",
+      "started": "2026-10-17T14:51:24.382Z",
+      "exit": 0,
+      "log_sha256": "e844528505266e82f859bc0341c3824184ad61c5a18e977af04ac7c59b0af553",
+      "ended": "2026-10-17T14:52:04.319Z",
+      "native_results": [
+        "storage/hybrid/local/l36cc914302/ContentStudio.json",
+        "storage/hybrid/local/l36cc914302/Library.json"
+      ]
+    },
+    {
+      "label": "affected-publication-custody",
+      "cmd": "php tools/bin/test content 'ModuleRevisionWithdrawalTest|ModuleMaterialQaMigrationTest'",
+      "log": "storage/hybrid/r03-owner-exception-f2/affected-publication-custody.log",
+      "started": "2026-10-17T14:52:04.333Z",
+      "exit": 0,
+      "log_sha256": "e4f7e3737d1bf554fc769f66ecbca7fb127c59e1f84d95fea59854419421be53",
+      "ended": "2026-10-17T14:52:47.393Z",
+      "native_results": [
+        "storage/hybrid/local/lb4ee08083b/ContentStudio.json",
+        "storage/hybrid/local/lb4ee08083b/Library.json"
+      ]
+    },
+    {
+      "label": "workspace",
+      "cmd": "php tools/bin/workspace check",
+      "log": "storage/hybrid/r03-owner-exception-f2/workspace.log",
+      "started": "2026-10-17T14:52:55.252Z",
+      "exit": 0,
+      "log_sha256": "533232c212207fced12e5d3ad27b9db2af0026b27f91feccabd9d72dd06b4db0",
+      "ended": "2026-10-17T14:52:55.547Z",
+      "native_results": []
+    },
+    {
+      "label": "manifest",
+      "cmd": "php tools/bin/workspace manifest --check",
+      "log": "storage/hybrid/r03-owner-exception-f2/manifest.log",
+      "started": "2026-10-17T14:52:55.557Z",
+      "exit": 0,
+      "log_sha256": "d72b7b8f1ed3be987fc1150ff4e50e52592ba722a792aa165b9a2f361d904064",
+      "ended": "2026-10-17T14:52:55.689Z",
+      "native_results": []
+    },
+    {
+      "label": "ledger",
+      "cmd": "php tools/bin/test ledger",
+      "log": "storage/hybrid/r03-owner-exception-f2/ledger.log",
+      "started": "2026-10-17T14:52:55.697Z",
+      "exit": 0,
+      "log_sha256": "4831dc5b42068202d8b07f1a7840f70b768f884513d62b9b2fb52be834b26509",
+      "ended": "2026-10-17T14:52:55.835Z",
+      "native_results": []
+    },
+    {
+      "label": "contracts",
+      "cmd": "env EDUFY_TOOLS_UID=1000 EDUFY_TOOLS_GID=1000 docker compose -f docker/compose.tools.yaml -p edufy-pint run --rm --no-deps -T --entrypoint php tools tools/bin/contracts check",
+      "log": "storage/hybrid/r03-owner-exception-f2/contracts.log",
+      "started": "2026-10-17T14:52:55.844Z",
+      "exit": 0,
+      "log_sha256": "e83a461409cbd1c8c4e2d0c0050938eaa9b5d7c9313d11854a5b5db30593da83",
+      "ended": "2026-10-17T14:52:56.512Z",
+      "native_results": []
+    },
+    {
+      "label": "deptrac",
+      "cmd": "env EDUFY_TOOLS_UID=1000 EDUFY_TOOLS_GID=1000 docker compose -f docker/compose.tools.yaml -p edufy-pint run --rm --no-deps -T --entrypoint bash tools -c 'cd tools/deptrac && ../vendor/bin/deptrac analyse --config-file=layers.yaml --no-progress'",
+      "log": "storage/hybrid/r03-owner-exception-f2/deptrac.log",
+      "started": "2026-10-17T14:52:56.513Z",
+      "exit": 0,
+      "log_sha256": "9fb358276d08342e56fa9cfae3cca269d1dbc57c53708e92282c9d6c11f35fcf",
+      "ended": "2026-10-17T14:52:57.476Z",
+      "native_results": []
+    },
+    {
+      "label": "static-arch",
+      "cmd": "env EDUFY_TOOLS_UID=1000 EDUFY_TOOLS_GID=1000 docker compose -f docker/compose.tools.yaml -p edufy-pint run --rm --no-deps -T --entrypoint php tools tools/tests/static-arch/run.php",
+      "log": "storage/hybrid/r03-owner-exception-f2/static-arch.log",
+      "started": "2026-10-17T14:52:57.477Z",
+      "exit": 0,
+      "log_sha256": "4d43d3a7e467253476f695c455087f42f9a96fb317c3922b494393f0b30991ab",
+      "ended": "2026-10-17T14:53:04.614Z",
+      "native_results": []
+    },
+    {
+      "label": "isolation",
+      "cmd": "env EDUFY_TOOLS_UID=1000 EDUFY_TOOLS_GID=1000 docker compose -f docker/compose.tools.yaml -p edufy-pint run --rm --no-deps -T --entrypoint php tools tools/bin/isolation content --out=storage/hybrid/r03-owner-exception-f2/isolation",
+      "log": "storage/hybrid/r03-owner-exception-f2/isolation.log",
+      "started": "2026-10-17T14:53:04.616Z",
+      "exit": 0,
+      "log_sha256": "ddaa47c4ce3c526f20e92cf750d92f716ca27ce0dcffb65b871afb93625e3d2d",
+      "ended": "2026-10-17T14:53:06.965Z",
+      "native_results": []
+    },
+    {
+      "label": "isolation-gate",
+      "cmd": "php tools/tests/isolation-gate.php storage/hybrid/r03-owner-exception-f2/isolation/content.json",
+      "log": "storage/hybrid/r03-owner-exception-f2/isolation-gate.log",
+      "started": "2026-10-17T14:53:06.966Z",
+      "exit": 0,
+      "log_sha256": "4dd2897bbfb7cb80a82935c0845d894954c5eaf1944936f4ba8c7f541367d6f5",
+      "ended": "2026-10-17T14:53:07.040Z",
+      "native_results": []
+    },
+    {
+      "label": "triage-guard-green",
+      "cmd": "php8.5 storage/hybrid/r03-owner-exception-f2/triage-reproduction.php",
+      "log": "storage/hybrid/r03-owner-exception-f2/triage-guard-green.log",
+      "started": "2026-10-17T14:53:43.709Z",
+      "exit": 0,
+      "log_sha256": "72db6fedf86610afb08a36e3715979af18d129a834a85f61d1ef171f4c36bbc1",
+      "ended": "2026-10-17T14:53:43.863Z",
+      "native_results": []
+    },
+    {
+      "label": "pint-final",
+      "cmd": "env EDUFY_TOOLS_UID=1000 EDUFY_TOOLS_GID=1000 docker compose -f docker/compose.tools.yaml -p edufy-pint run --rm --no-deps -T --entrypoint tools/vendor/bin/pint tools --test modules/content/ContentStudio/src/Application/Content/Publication/ModulePublicationBinding.php modules/content/ContentStudio/tests/Feature/ModulePrescreenPublicationTest.php",
+      "log": "storage/hybrid/r03-owner-exception-f2/pint-final.log",
+      "started": "2026-10-17T14:54:47.966Z",
+      "exit": 0,
+      "log_sha256": "777cdcb640cc49ac3d9316b0a46088a7b3652e7178cba1974e77ed902db89fde",
+      "ended": "2026-10-17T14:54:48.757Z",
+      "native_results": []
+    },
+    {
+      "label": "V1",
+      "cmd": "git diff --check",
+      "log": "storage/hybrid/r03-owner-exception-f2/V1.log",
+      "started": "2026-10-17T14:54:48.760Z",
+      "exit": 0,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "ended": "2026-10-17T14:54:48.821Z",
+      "native_results": []
+    }
+  ],
+  "verification": {
+    "frozen_inputs": 1431,
+    "unchanged_final_inputs": 1431,
+    "artifact_hashes_verified": 1047,
+    "command_logs_verified": 14,
+    "vendor_source_pairs_verified": 216,
+    "publisher_red": "8 failed/77 passed, exit1",
+    "publisher_green": "85/811, exit0",
+    "withdrawal_custody": "18/2823, exit0",
+    "triage_guard": "14 matched, 0 failed",
+    "Library": "no-tests/exit3 NOT RUN",
+    "ContentStudio_deferred_files": 19,
+    "full_content": "NOT RUN; shared fixtures not changed"
+  },
+  "budgets": {
+    "completed_reviews": 2,
+    "owning_corrections": 2,
+    "owner_exception_extra_corrections_used": 1,
+    "owner_exception_extra_reviews_used": 0
+  },
+  "limits": "Independent delta review/ALL15 G03 gate NOT RUN; original F07/F15/F18/C/D OPEN; current production admissions unchanged. Coordinator supplementary QUESTIONS edit only, worker did not touch it, preserved as runtime note then canonical metadata updated at boundary."
+}

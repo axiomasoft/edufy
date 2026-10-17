@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-10-17T14:47:23.707297+00:00",
+  "updated_at": "2026-10-17T14:59:27.580479+00:00",
   "status": "wave_C_authorized",
   "phase": "C",
   "step": "C4.2",
@@ -743,5 +743,14 @@
       "quote": "вот зеркало для тестирования CI",
       "acceptance": "Exact-head CI still requires actual execution"
     }
+  },
+  "orch_latest_checkpoint": {
+    "item": "R03/owner-exception-F2",
+    "status": "correction_done_delta_review_pending",
+    "product_sha": "175d7f0398af425258ed201de4d85b64977aba47",
+    "run_id": "cnd-20261017T144757Z-b550dc",
+    "original_acceptance": "OPEN",
+    "CI_mirror": "codle/edufy",
+    "CI": "NOT_RUN; secret provisioned"
   }
 }

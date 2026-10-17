@@ -25,6 +25,18 @@
 - **Q12: зеркало для CI — `https://github.com/codle/edufy`**. Проверить доступ и
   точный candidate после обязательного ordinary group gate; CI GREEN не заявлен.
 
+Проверенные новые входы:
+- `codle/edufy`: private mirror доступен, Actions enabled; branches/workflows пока
+  пусты. `CHATOM_TOKEN` сохранён только как GitHub Actions repository secret, доступ
+  к Chatom проверен. Owner также подтвердил «проставил». Значение токена нигде в
+  repository/state/evidence не записывается. Exact-head CI пока NOT RUN.
+- Billium README/AGENTS/inventory: пакет содержит planning/design, исполняемого
+  payout API нет; чужой checkout прочитан read-only. Q02 integration acceptance OPEN.
+- Q14 owning correction выполнена: product175d7f03, native cnd-20261017T144757Z-b550dc,
+  publisher85/811, withdrawal/custody18/2823; independent delta review ещё требуется.
+- F09/history-source-design: native cnd-20261017T144932Z-a22963 в отдельном worktree,
+  design-only; новый wire/provenance/roster contract ещё не принят.
+
 Нижние записи сохраняют историю вопроса и evidence на момент обнаружения;
 текущие owner dispositions выше имеют приоритет над прежним «требуется решение».
 
