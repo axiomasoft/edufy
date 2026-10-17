@@ -20,8 +20,9 @@
     "Q09operationalcoverage/Q11acceptedretentionpolicy"
   ],
   "gate": "GREEN",
-  "push": "NOT RUN",
+  "push": "verified 1ebe392ca5acf7499dacf14c6e4913209122954e",
   "residual_risk": "I did not re-run the PostgreSQL tests and relied on the recorded evidence (new regressions failed with the two production files reverted, then passed). I found no in-repo status consumer that needs content_out, but I could not check deployed external consumers. Under more than 200 future-scheduled rows, a due row can wait several maintenance passes (about N/100), the same bounded round-robin the existing long-lease rotation gives. Q07 to Q11, F03/F16 payout, real LLM, Files and Government remain OPEN, and this verdict does not certify the original acceptance.",
   "gate_report": "orch/results/G02-gate.json",
-  "gate_run": "g0550403180609"
+  "gate_run": "g0550403180609",
+  "push_report": "orch/results/G02-push.json"
 }

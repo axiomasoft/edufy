@@ -328,7 +328,7 @@
       "remaining": "F12: current parent/minor owner reads under membership/FSM locks; historical result remains execution evidence."
     }
   },
-  "next_work": "Fast-forward mirror push after documentation checks and unchanged product-closure proof; then G03 F07/F15/F18 with native coordinator. All independent ready work continues; original C acceptance not granted.",
+  "next_work": "G03 F07/exposure-owner-prerequisites source inventory, then bounded ready F07/F15/F18 implementation; grouped R03 Codex. Continue automatically, original C acceptance OPEN.",
   "ci_mirror": {
     "repo": "edufier/edufy",
     "pr": 1,
@@ -658,7 +658,14 @@
     "execution_started": true,
     "execution_worktree": "/tmp/edufy-orch-execution",
     "current_run": null,
-    "last_result": "orch/results/G02-gate.json"
+    "last_result": "orch/results/G02-gate.json",
+    "last_push": {
+      "remote": "mirror",
+      "sha": "1ebe392ca5acf7499dacf14c6e4913209122954e",
+      "verified": true,
+      "report": "orch/results/G02-push.json",
+      "external_ci": "not_verified"
+    }
   },
   "current_run": null
 }

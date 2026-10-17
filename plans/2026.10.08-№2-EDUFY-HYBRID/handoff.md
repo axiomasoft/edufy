@@ -1,3 +1,23 @@
+# SwissKnifeMan orch — G02 опубликован; начинается G03
+
+Fast-forward push в mirror выполнен и отдельно проверен через ls-remote:
+`1ebe392ca5acf7499dacf14c6e4913209122954e`, branch `feat/edufy-hybrid-2026-10-08`.
+Receipt: `orch/results/G02-push.json`. Gate проверял `432acd66`; до published SHA
+изменились только шесть plan/evidence файлов, product diff пуст. JSON/source,
+syntax, diff и native dry-run проверки прошли. Точный внешний CI ещё не проверен.
+
+G02: R02 GREEN (2 reviews / 1 correction), обычный ALL15 gate GREEN, 102 PASS
+из 116 suites, 10 no-tests / 4 skeleton отдельно, DB 70/0. G01 код включён в этот
+более поздний snapshot, но прежний G01 gate RED и C3.1 дата-зависимый остаток
+не переписаны. Original C и Q01–Q11 остаются открытыми в указанном объёме.
+
+Далее G03: F07/exposure-owner-prerequisites, затем все доступные bounded части
+F07/F15/F18 и grouped R03 на Codex. Source audit сначала устанавливает реальные
+exposure owners и accepted revision/verdict bindings, не выдаёт регистрацию
+consumer или закрытые capabilities за actual withdrawal. Продолжать автоматически.
+
+---
+
 # SwissKnifeMan orch — G02: review и gate GREEN; далее G03
 
 G02 прошёл обычный gate `g0550403180609`: `bash tools/bin/gate c345fe8ccc5d1838a9df802d71b5271b99be480e --suites`, exit 0.

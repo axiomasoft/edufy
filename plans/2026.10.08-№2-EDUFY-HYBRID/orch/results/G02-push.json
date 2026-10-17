@@ -1,0 +1,35 @@
+{
+  "group": "G02",
+  "remote": "mirror",
+  "ref": "refs/heads/feat/edufy-hybrid-2026-10-08",
+  "previous_sha": "10ba9174d7b13af69535f809602aa8ac1ab7d934",
+  "push_command": "git push mirror HEAD:refs/heads/feat/edufy-hybrid-2026-10-08",
+  "push_exit": 0,
+  "pushed_sha": "1ebe392ca5acf7499dacf14c6e4913209122954e",
+  "verify_command": "git ls-remote mirror refs/heads/feat/edufy-hybrid-2026-10-08",
+  "verify_exit": 0,
+  "verified_remote_sha": "1ebe392ca5acf7499dacf14c6e4913209122954e",
+  "gate_run": "g0550403180609",
+  "gate_candidate_sha": "432acd66ac4500c40244a87d11f739bce2b983ad",
+  "docs_bridge": {
+    "gate_candidate_sha": "432acd66ac4500c40244a87d11f739bce2b983ad",
+    "publish_candidate_sha": "1ebe392ca5acf7499dacf14c6e4913209122954e",
+    "product_diff": [],
+    "metadata_paths": [
+      "plans/2026.10.08-№2-EDUFY-HYBRID/grok/results/review-C-static-remediation-2026-10-16.json",
+      "plans/2026.10.08-№2-EDUFY-HYBRID/handoff.md",
+      "plans/2026.10.08-№2-EDUFY-HYBRID/orch/STATE.json",
+      "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/G02-gate.json",
+      "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/R02.json",
+      "plans/2026.10.08-№2-EDUFY-HYBRID/status.json"
+    ],
+    "diff_check_exit": 0,
+    "json_source_check": "prepare.py check0:84items/9groups unchanged original sourcehashes",
+    "syntax_check": "prepare.py compile0",
+    "native_dry_run": "F07 ordinary executor gpt-6.1-sol/xhigh available; preparedonly, notlaunched",
+    "source_excerpt_F15_sha256": "d9dd19e7a0617464850f20f1db5f04b99be151a2e38da4db0a8111636fd18387",
+    "path_parser_note": "First bridge assertion compared C-quoted Unicode paths; NUL paths now validate exact plan-only set. No product changes/check reruns."
+  },
+  "external_ci": "Not verified for this SHA. Older ci_mirror fields are historical, no current CI GREEN or original C acceptance claim.",
+  "note": "Local next metadata commit records this already verified push; no self-referencing latest-HEAD claim."
+}

@@ -192,8 +192,9 @@
   },
   "console": "storage/hybrid/g02-gate-coordinator/console.log",
   "console_sha256": "358d833aff7ce6eee394ac4cdc197a27db575e2c14c5b95437c35c1ef650250d",
-  "push": "pending",
+  "push": "verified 1ebe392ca5acf7499dacf14c6e4913209122954e",
   "ci": "Exact published-head externalCI not verified; CI remains authority.",
   "original_acceptance": "not_granted; Q01–Q11 and F03/F16/etc preserved",
-  "G01_note": "Historical G01gate g0232202427057 RED remains onoldcandidate; unchanged date-sensitive Academy tests nowpass but no clockbugfix claimed. C3.1-reconcile stillownsresolution."
+  "G01_note": "Historical G01gate g0232202427057 RED remains onoldcandidate; unchanged date-sensitive Academy tests nowpass but no clockbugfix claimed. C3.1-reconcile stillownsresolution.",
+  "push_report": "orch/results/G02-push.json"
 }
