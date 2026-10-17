@@ -84,7 +84,7 @@
       "head_sha": "a329ae17d57424849d577c205874f13435095150",
       "gate_run": null,
       "push_sha": null,
-      "review_rounds": 0,
+      "review_rounds": 1,
       "corrections": 0,
       "pending_group_checks": [
         {
@@ -97,7 +97,9 @@
         }
       ],
       "review_scope": "Available implemented G03 code only; F07/F15/F18 original parents and fullC acceptance remainOPEN. See actual bounded receipts and F18/R03 leads.",
-      "current_review_run": "cnd-20261017T065853Z-3c9b91"
+      "current_review_run": "cnd-20261017T065853Z-3c9b91",
+      "last_review_verdict": "ATTENTION",
+      "last_review_report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/R03--round1.json"
     },
     "G04": {
       "base_sha": null,
@@ -610,12 +612,14 @@
         },
         {
           "id": "F15/module-prescreen-publication-basis",
-          "status": "done",
+          "status": "pending",
           "run_id": "cnd-20261017T052746Z-3ec5a6",
           "focus": "Existing module prescreen/current material-QA/final manifest/publication protocol; production admissions closed; later module withdrawal and full original criteria OPEN.",
           "head_sha": "c271d973",
           "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F15--module-prescreen-publication-basis.json",
-          "limits": "Bounded module protocol with named foreign fixtures; paid expiry/capture and actual principal/provider original acceptance OPEN."
+          "limits": "Bounded module protocol with named foreign fixtures; paid expiry/capture and actual principal/provider original acceptance OPEN.",
+          "phase": "R03_F1_owning_correction_required",
+          "prior_verified_report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F15--module-prescreen-publication-basis.json"
         }
       ],
       "attempts": [
@@ -664,7 +668,8 @@
         "Bounded module effect/read now verified under F07; full published-r1->new-r2 lifecycle, external cutover/read/provider/authority and original C4.3 acceptance OPEN."
       ],
       "class_scope_remaining": "Existing named ClassDirectory preparation outside SQL supported; live School adapter/current external authority remains unavailable and original acceptance OPEN.",
-      "module_withdrawal_report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F07--content-module-revision-withdrawal.json"
+      "module_withdrawal_report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F07--content-module-revision-withdrawal.json",
+      "R03_confirmed_finding": "MajorF1: historical retained failed/retrying jobs wrongly deny current successful publication; owning correction required."
     },
     "F18": {
       "status": "pending",
@@ -688,11 +693,11 @@
           "handoff_optimization": "OPT01 on-demand references and incremental evidence; no broad per-child gate or formal review.",
           "head_sha": "b7867da5df1a3e5f37e712c48981cd6588955f95",
           "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F18--assertion-disposition-trace.json",
-          "limits": "Bounded trace inventory/component/static only; parent OPEN, two literal negative equivalence questions remain for R03."
+          "limits": "Bounded trace inventory/static/component only; original parent OPEN. R03 round1 resolved the two literal equivalence leads."
         }
       ],
       "remaining": [
-        "All19mapping references provided; two literal negative predicates require R03 equivalence verification, so their preservation acceptance remains OPEN.",
+        "All19 Club mapping predicates independently confirmed by R03 round1 at static/component level; full-wave original/runtime criteria remain OPEN.",
         "F09/F11 proofs historical when closure drift; unrelated source-consistency prototype never transferred to current candidate.",
         "Owner waivers require primary evidence; executor proposals do not move originalC obligations toD.",
         "No fullC acceptance, freshclone, externalCI, realprovider/principal/scanner/HWM/roster or fullparentF18 certified."
@@ -703,16 +708,58 @@
         "bytes": 1058513,
         "members": 48,
         "restore": "tar -xzf <bundle> from repository root restores ignored evidence paths; all48 member hashes independently verified."
-      }
+      },
+      "R03_literal_resolution": "Round1 independently confirmed equivalence; two coordinator leads resolved without code changes. Baseline/component and original-parent limits remain."
     },
     "R03": {
-      "status": "in_progress",
+      "status": "pending",
       "run_id": "cnd-20261017T065853Z-3c9b91",
       "head_sha": null,
-      "report": null,
-      "phase": "read_only_preparation_then_independent_review",
+      "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/R03--round1.json",
+      "phase": "confirmed_Major_owning_correction_ready",
       "execution_directory": "/tmp/edufy-orch-execution",
-      "candidate_sha": "a329ae17d57424849d577c205874f13435095150"
+      "candidate_sha": "a329ae17d57424849d577c205874f13435095150",
+      "review_history": [
+        {
+          "id": "R03/round1",
+          "status": "ATTENTION_one_Major_confirmed",
+          "run_id": "cnd-20261017T065853Z-3c9b91",
+          "native_status": "stopped",
+          "base_sha": "176c29e6adaf8e4f4718ae2d0dcbf1dbd4d6e546",
+          "candidate_sha": "a329ae17d57424849d577c205874f13435095150",
+          "review_route": "codex/gpt-6.1-sol/xhigh",
+          "preparation": "readiness_only, not independent verdict",
+          "review": {
+            "ended": "2026-10-17T07:06:32Z",
+            "duration_s": 231.9,
+            "verdict": "ATTENTION",
+            "findings": 1,
+            "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/R03--round1.review.json"
+          },
+          "triage": {
+            "ended": "2026-10-17T07:09:58Z",
+            "route": "codex/gpt-6.1-sol/xhigh",
+            "confirmed": [
+              "F1"
+            ],
+            "rejected": [],
+            "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/R03--round1.triage.json"
+          },
+          "next": "Single owning correction on same reviewer model, then final independent delta review",
+          "budgets": {
+            "completed_reviews": 1,
+            "owning_corrections": 0,
+            "max_reviews": 2,
+            "max_corrections": 1
+          },
+          "original_acceptance": "F07/F15/F18/fullC/D OPEN; not an external blocker",
+          "F18_lead_resolution": "Reviewer confirmed ClubJournal literal equivalence; baseline component qualification retained.",
+          "source_frozen": true,
+          "runtime_archive": "storage/hybrid/r03-coordinator/round1-runtime",
+          "disk_preflight": "doctor disk19.1GiB free,15required; immutable completed history dedup preserved paths/content.",
+          "broad_gate": "NOT RUN; ordinaryALL15G03 required after corrected review beforepush"
+        }
+      ]
     },
     "C4.2-remaining": {
       "status": "pending",
@@ -1157,7 +1204,7 @@
     "A02"
   ],
   "execution_worktree": "/tmp/edufy-orch-execution",
-  "current_run": "cnd-20261017T065853Z-3c9b91",
+  "current_run": null,
   "coordinator_role": {
     "owner_instruction_date": "2026-10-17",
     "mode": "observe_control_native_orch_only",

@@ -132,7 +132,8 @@
       "kb_closure_report": "orch/results/F15--kb-production-exposure-closure.json",
       "module_qa_report": "orch/results/F15--module-material-qa-basis.json",
       "module_publication_report": "orch/results/F15--module-prescreen-publication-basis.json",
-      "module_withdrawal_report": "orch/results/F07--content-module-revision-withdrawal.json"
+      "module_withdrawal_report": "orch/results/F07--content-module-revision-withdrawal.json",
+      "R03_Major_F1": "Current historical generation-job rejection reproduced; owning correction pending."
     },
     "F16": {
       "status": "blocked_missing_protocol",
@@ -1080,6 +1081,14 @@
       "gate": "GREEN",
       "gate_run": "g0550403180609",
       "gate_report": "orch/results/G02-gate.json"
+    },
+    "R03_round1": {
+      "verdict": "ATTENTION",
+      "report": "orch/results/R03--round1.json",
+      "confirmed_Major": "F1",
+      "reviews": 1,
+      "corrections": 0,
+      "original_acceptance": "OPEN"
     }
   }
 }

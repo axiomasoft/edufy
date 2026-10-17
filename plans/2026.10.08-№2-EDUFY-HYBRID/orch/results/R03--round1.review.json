@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "basis": "correctness",
+      "confidence": "high",
+      "failure_scenario": "A generation attempt fails, RetryGenerationJob retains it as retrying and creates a successful replacement. Even after current production and final-material QA succeed, publication rejects the retained predecessor with incomplete_or_uncertain_ai_output: this loop requires every historical job to have succeeded. The material snapshot includes all attempts, whereas cnt_module_qa_current selects the latest consistency/assembly jobs. Normal retry recovery therefore cannot reach publication while preserving its history. Validate the selected production attempts while retaining rejection of current incomplete or uncertain work.",
+      "id": "F1",
+      "location": "modules/content/ContentStudio/src/Application/Content/Publication/ModulePublicationBinding.php:79",
+      "reproduction": "Executed the exact foreach block extracted from prepare() using PHP CLI and an in-memory task reader returning completed/attested. A succeeded-only control passed; retrying+succeeded and failed+succeeded histories both threw incomplete_or_uncertain_ai_output. RetryGenerationJob.php:58-81 confirms predecessor retention and creation of a separate attempt. This was an isolated guard reproduction, without application bootstrap or database execution.",
+      "severity": "Major"
+    }
+  ],
+  "questions": [],
+  "residual_risk": "Reviewed the explicitly requested 176c29e6…a329ae17 range; the packaged working-tree diff itself is empty. Diff checks and prepare.py check passed. Evidence-manifest hashes and all 48 F18 bundle members matched. ClubJournal literal equivalence was confirmed. V2 remains preparation readiness only. Original F07/F15/F18, C4.3/C5.2/C6.1/full-C and D acceptance remain OPEN, including provider/principal/financial/Files/Library and published-r1 replacement limitations. Journal 9/37 is component evidence under edufy_baseline. ALL15 G03 gate remains required before push. Q13 target applicability is unproved; if inventory confirms an empty-v1 catalog, resumption requires an adopted enrollment/recovery decision.",
+  "verdict": "ATTENTION"
+}

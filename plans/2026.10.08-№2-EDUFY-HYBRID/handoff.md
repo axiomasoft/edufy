@@ -1,3 +1,33 @@
+# R03 round1: один подтверждённый Major; далее owning correction
+
+Native `cnd-20261017T065853Z-3c9b91`: preparation readiness GREEN,
+independent reviewer ATTENTION/F1 Major, отдельный triager подтвердил F1.
+Native run stopped/ITEM_BLOCKED означает ожидание owning correction, не внешний blocker.
+Range: 176c29e6adaf8e4f4718ae2d0dcbf1dbd4d6e546 → a329ae17.
+
+ModulePublicationBinding проверяет все historical jobs, поэтому retained failed/retrying
+predecessor блокирует публикацию после успешного retry и нового QA.
+Исправлять выбранные текущие attempts по существующей production/QA семантике,
+сохраняя history и отказ для текущих incomplete/failed/uncertain/unattested outputs.
+Нужен настоящий publisher regression с RetryGenerationJob, а не только isolated loop.
+Confirmed package: orch/results/R03--round1.findings.json; raw review/triage сохранены.
+
+Review budget: 1 completed / максимум 2; owning corrections: 0 / максимум 1.
+Следующий call: prepare R03 --fix --findings <confirmed path>, Sol/xhigh.
+После исправления — один независимый delta review с тем же group base и новым head.
+Reviewer подтвердил эквивалентность ClubJournal literals; эти leads закрыты без правки.
+Journal proof остаётся baseline/component, full original F07/F15/F18/C/D OPEN.
+
+Полная синхронизация лишне дублировала старую историю; исправлено hard-link dedup
+идентичных immutable completed artifacts с сохранением paths/content. Утилита
+hardlink для gate duplicates игнорирует filesystem mtime, сохраняет mode/owner/xattrs;
+actual run timestamps внутри records неизменны. Doctor подтвердил 19.1 GiB free
+при требуемых 15. Новые transfers — только по manifest refs; conductor state и
+active outputs не hard-link. Старую immutable evidence не переписывать in place.
+Ordinary ALL15 group gate до push остаётся обязательным после GREEN review.
+
+---
+
 # F18: сохранён bounded trace; далее R03
 
 Native `cnd-20261017T062927Z-8d15d3`, product `b7867da5`.
