@@ -1,3 +1,32 @@
+# C4.2: пять paid assertion replacements сохранены; далее personal-data batch
+
+Native cnd-20261017T080033Z-a2187a blocked/V2fail; product71df7d17.
+Pending19→14; originals сохранены. Commerce23/193,School35/128,AI102/679+5/10:
+165/1010 без пересечения subsets,15newcases включены. Runtime race10/8,
+once-only debit/lostACK/custody/confirmation проверены. Journal raw scanner
+переведён на owning tenant-scoped Eloquent после воспроизведённого отказа.
+Seven paths scoped committed; guards/immutability/production admissions сохранены.
+2755inputs,110artifacts,7paths/7reads,6originals,26mappingblocks,38successors,
+2293vendorpairs,24wholepackages,4canonicaldigests verified. Ledger45sections
+unchanged, c4_2_units append-only10entries. No shared helper/grouping/dependency/
+schema change; nofullsuite/freshDB/groupgate. Receipt/raw stage-report:
+orch/results/C4.2-remaining--paid-settlement-invariant-migration{,.stage-report}.json.
+
+Native additionallevel4 isolationRED63/20/1 сохранён; это не новое mandatory
+требование. tools/bin/isolation(default0)/gate не менялись. Отсутствовавшие штатные
+level0 gates coordinator выполнил после native:AI/Commerce/School all0/CDA0.
+Docker automatic-removal flag отклонён safe-dirs hook; безопасный запуск без
+удаления прошёл, policy неизменна. Остановленные собственные containers сохранены.
+Исходный nativeV2fail не переписан; child/parentOPEN поCreditGate.
+CreditGate: dailyDenials, expiry notification delivery, block_new_ai admission
+не перенесены. Это implementation gap, не автоматически external blocker/waiver.
+Применять existing policy где возможно; только genuinely new authority/transport
+нуждается во входе. Следующий independent child:AiPersonalDataLifecycleTest и
+ConsentExclusionReviewTest. Не повторять5verified replacements илиStartSession
+(ужеfixed141b30c9). R03F2/Q14RED,budgets2/1; no extra cycle/push/acceptance.
+
+---
+
 # R03: второй review ATTENTION/F2, бюджет исчерпан; независимую очередь продолжать
 
 Native cnd-20261017T074501Z-25bab0 завершён stopped/ITEM_BLOCKED, exit1.

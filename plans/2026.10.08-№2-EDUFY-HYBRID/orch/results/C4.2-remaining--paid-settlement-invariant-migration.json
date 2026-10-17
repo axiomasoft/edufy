@@ -1,0 +1,115 @@
+{
+  "id": "C4.2-remaining/paid-settlement-invariant-migration",
+  "status": "partial_verified_parent_and_child_OPEN",
+  "native_status": "blocked",
+  "run_id": "cnd-20261017T080033Z-a2187a",
+  "route": "codex/gpt-6.1-sol/xhigh",
+  "base_sha": "d2e48f5df62cc3e02b6deb9b42fe148c67ef10d5",
+  "head_sha": "71df7d17fe527c8998d738169b88c43ef85f7fca",
+  "product_changed_paths": [
+    "architecture/ledger/test-migration.json",
+    "docs/05_AI/c42-paid-settlement-invariant-migration.md",
+    "modules/ai/AiCore/tests/Feature/Run/RunIntentTest.php",
+    "modules/commerce/Billing/tests/Feature/Reservations/PaidSettlementInvariantTest.php",
+    "modules/commerce/Billing/tests/Feature/Reservations/ReserveConcurrencyTest.php",
+    "modules/school/Journal/src/Infrastructure/Ai/HomeworkIntegrityScanAdapter.php",
+    "modules/school/Journal/tests/Feature/Invariants/AiAttestationInvariantTest.php"
+  ],
+  "pending_C4_2": {
+    "before": 19,
+    "after": 14,
+    "replaced_original_files": 5,
+    "retained_pending_original_files": 1
+  },
+  "checks": {
+    "commerce": "le55e9d5af6:23/193",
+    "school": "l1e801a1853:35/128",
+    "ai_settlement": "l9c9a8f8c35:102/679",
+    "ai_paying_context": "l4405388f56:5/10",
+    "counts": "Nonoverlapping165/1010; new15 included; failed/subsets excluded.",
+    "canonical_isolation_level0": "AI/Commerce/School gate0 after native completion. Unchanged default used by tools/bin/gate; no threshold changes.",
+    "native_additional_level4": "RED63/20/1 preserved as additional diagnostics on unchanged source, not a new mandatory requirement.",
+    "statics": "workspace/manifest/ledger/contracts/compat/Deptrac/static33/CDA GREEN",
+    "full_suites": "NOT RUN; no shared fixture/helper/grouping/dependency changes.",
+    "schema_freshDB": "NOT RUN; no schema changes",
+    "group_gate": "NOT RUN; checkpoint not reached"
+  },
+  "verification": {
+    "verified": true,
+    "counts": {
+      "final_inputs": 2755,
+      "artifacts": 110,
+      "candidate_files": 7,
+      "required_reads": 7,
+      "originals": 6,
+      "original_blocks": 26,
+      "successor_refs": 38,
+      "vendor_pairs": 2293,
+      "commands": 34,
+      "preserved_ledger_sections": 45,
+      "append_only_entries": 10,
+      "whole_vendor_packages": 24
+    },
+    "canonical_runs": [
+      {
+        "run": "l1e801a1853",
+        "files": 1067,
+        "sha256": "c7e2c4bfc97858e8dbd8275a8c9d3a5c3a733e124084c6c894e091c7ae1b16c6"
+      },
+      {
+        "run": "l9c9a8f8c35",
+        "files": 651,
+        "sha256": "28cb893b7b4738d5afc432fde5b685d8991da66cc5b7f19c848bb4df71b1e8d6"
+      },
+      {
+        "run": "le55e9d5af6",
+        "files": 616,
+        "sha256": "4759227cc60e1f00062da27daab7b7894d9a28252f0cba45593eb6db5b315f45"
+      },
+      {
+        "run": "l4405388f56",
+        "files": 651,
+        "sha256": "28cb893b7b4738d5afc432fde5b685d8991da66cc5b7f19c848bb4df71b1e8d6"
+      }
+    ],
+    "canonical_level0_isolation": "AI/Commerce/School GREEN; unchanged standard default used by tools/bin/gate",
+    "additional_level4": "Original native RED retained as additional diagnostics, no new mandatory threshold",
+    "parent_and_child": "Partial/blocked; CreditGate three expectations OPEN; no review or full acceptance",
+    "whole_vendor_packages": [
+      "ai:edufy/ai-core",
+      "ai:edufy/kernel",
+      "ai:edufy/outbox",
+      "ai:edufy/runtime",
+      "ai:edufy/testing",
+      "ai:edufy/wire",
+      "commerce:edufy/billing",
+      "commerce:edufy/kernel",
+      "commerce:edufy/marketplace",
+      "commerce:edufy/outbox",
+      "commerce:edufy/runtime",
+      "commerce:edufy/testing",
+      "commerce:edufy/wire",
+      "school:axiomasoft/azguard",
+      "school:edufy/analytics",
+      "school:edufy/contingent",
+      "school:edufy/journal",
+      "school:edufy/kernel",
+      "school:edufy/outbox",
+      "school:edufy/runtime",
+      "school:edufy/school-org",
+      "school:edufy/testing",
+      "school:edufy/timetable",
+      "school:edufy/wire"
+    ]
+  },
+  "evidence": "storage/hybrid/c42-paid-settlement-invariant-migration",
+  "coordinator_evidence": "storage/hybrid/c42-paid-coordinator",
+  "assertion_mapping": "docs/05_AI/c42-paid-settlement-invariant-migration.md;26blocks/38successors",
+  "remaining": [
+    "CreditGate denial metric, expiry notification once-only delivery and overdue block_new_ai admission remain unimplemented/unproved. Missing implementation is not automatically an external blocker or waiver. Reuse adopted existing policy where possible; only genuinely new authority/transport requires owner input.",
+    "Additional level4 diagnostics preserved for owning followup, no mandatory scope expansion.",
+    "Provider/principal/F03Q10/fullC OPEN; R03F2 untouched."
+  ],
+  "native_manual_V2": "fail retained; no full child acceptance",
+  "next": "Independent native personal-data lifecycle batch, two files; do not replay completed five replacements."
+}

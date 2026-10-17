@@ -1055,6 +1055,15 @@
       },
       "group_review": "pending R01",
       "group_gate": "not run"
+    },
+    "C4.2_paid_settlement_invariant_migration": {
+      "native_run": "cnd-20261017T080033Z-a2187a",
+      "product_sha": "71df7d17fe527c8998d738169b88c43ef85f7fca",
+      "report": "orch/results/C4.2-remaining--paid-settlement-invariant-migration.json",
+      "status": "partial",
+      "pending_before": 19,
+      "pending_after": 14,
+      "remaining": "CreditGate3expectations plus13otherpendingfiles; fullC4.2OPEN"
     }
   },
   "first_unit_implementation": "141b30c9f05a1a07a7b1e9d3f2215146f1d7eece",

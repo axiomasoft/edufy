@@ -134,7 +134,7 @@
     },
     "G04": {
       "base_sha": "d2e48f5df62cc3e02b6deb9b42fe148c67ef10d5",
-      "head_sha": "d2e48f5df62cc3e02b6deb9b42fe148c67ef10d5",
+      "head_sha": "71df7d17fe527c8998d738169b88c43ef85f7fca",
       "gate_run": null,
       "push_sha": null,
       "review_rounds": 0,
@@ -878,23 +878,34 @@
       "remaining": "F2 unresolved; Q14 owner exception required for another correction/review. No original acceptance or push."
     },
     "C4.2-remaining": {
-      "status": "in_progress",
+      "status": "pending",
       "run_id": "cnd-20261017T080033Z-a2187a",
-      "head_sha": null,
-      "report": null,
-      "phase": "paid_settlement_invariant_migration",
+      "head_sha": "71df7d17fe527c8998d738169b88c43ef85f7fca",
+      "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/C4.2-remaining--paid-settlement-invariant-migration.json",
+      "phase": "partial_verified_14_pending_independent_work_ready",
       "execution_directory": "/tmp/edufy-orch-execution",
       "children": [
         {
           "id": "C4.2-remaining/paid-settlement-invariant-migration",
-          "status": "in_progress",
+          "status": "blocked",
           "run_id": "cnd-20261017T080033Z-a2187a",
           "base_sha": "d2e48f5df62cc3e02b6deb9b42fe148c67ef10d5",
           "focus": "Migrate six legacy paid accounting/completion test files to current native owner protocols with per-assertion trace; provider/principal/fullparent remain OPEN.",
           "launch": "orch/runtime/C4.2-paid-settlement-launch.json",
-          "route": "codex/gpt-6.1-sol/xhigh"
+          "route": "codex/gpt-6.1-sol/xhigh",
+          "phase": "five_file_replacements_verified_three_CreditGate_expectations_OPEN",
+          "head_sha": "71df7d17fe527c8998d738169b88c43ef85f7fca",
+          "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/C4.2-remaining--paid-settlement-invariant-migration.json",
+          "native_status": "blocked",
+          "remaining": [
+            "CreditGate denial metric, expiry notification once-only delivery and overdue block_new_ai admission remain unimplemented/unproved. Missing implementation is not automatically an external blocker or waiver. Reuse adopted existing policy where possible; only genuinely new authority/transport requires owner input.",
+            "Additional level4 diagnostics preserved for owning followup, no mandatory scope expansion.",
+            "Provider/principal/F03Q10/fullC OPEN; R03F2 untouched."
+          ]
         }
-      ]
+      ],
+      "remaining_pending_count": 14,
+      "remaining": "CreditGate3missingbehaviors plus13otherpendingfiles; original provider/principal/fullparentOPEN."
     },
     "C3.2-1": {
       "status": "pending",
@@ -1333,7 +1344,7 @@
     "A02"
   ],
   "execution_worktree": "/tmp/edufy-orch-execution",
-  "current_run": "cnd-20261017T080033Z-a2187a",
+  "current_run": null,
   "coordinator_role": {
     "owner_instruction_date": "2026-10-17",
     "mode": "observe_control_native_orch_only",
