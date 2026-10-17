@@ -243,7 +243,7 @@
   },
   "items": {
     "F08c2": {
-      "status": "in_progress",
+      "status": "pending",
       "run_id": "cnd-20261016T185025Z-e00816",
       "head_sha": "692787859bfbcb83cd374101b0f3bed9eb41fae2",
       "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F08c2.json",
@@ -258,7 +258,7 @@
       ],
       "execution_directory": "/tmp/edufy-orch-execution",
       "resume_count": 2,
-      "reason": "Internal tools runtime missing; native recovery authorized, then resume original implementation run",
+      "reason": "Tools runtime restored, CLI readiness proved; resume stopped original implementation with UID/GID",
       "resumption_condition": "Native suitability check, then bounded approved implementation",
       "owner_disposition": {
         "quote": "выбери самый правильныый вариант",
@@ -548,7 +548,7 @@
         {
           "id": "F08c2/tools-runtime-recovery",
           "parent": "F08c2",
-          "status": "in_progress",
+          "status": "done",
           "kind": "bounded_native_execution_environment_recovery",
           "scope": "Restore existing edufy-pint tools runtime using local image/Compose, UID/GID and exact W mount; no product/test/helper/DB mutations; then coordinator resumes same implementation run",
           "parent_original_acceptance": "OPEN",
@@ -560,10 +560,19 @@
           "route": "codex/gpt-6.1-sol/xhigh",
           "execution_directory": "/tmp/edufy-orch-optimization",
           "config": "/tmp/edufy-orch-optimization/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F08c2--tools-runtime-recovery-runtime.toml",
-          "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F08c2-tools-runtime-recovery-launch.json"
+          "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F08c2-tools-runtime-recovery-launch.json",
+          "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F08c2--tools-runtime-recovery.json",
+          "verified": {
+            "source_hashes": 35,
+            "explicitly_absent_entries": 4,
+            "artifact_hashes": 11,
+            "runtime_hashes_reported": 10,
+            "command_receipts": 37,
+            "tracked_diff": "empty"
+          }
         }
       ],
-      "next_part": "tools-runtime-recovery",
+      "next_part": "interactive-admission",
       "concrete_contract_proposal": {
         "status": "done",
         "kind": "bounded_design_only",
@@ -644,6 +653,50 @@
           "No formal Rxx verdict/counter changes"
         ],
         "coordinator_verification_note": "sources.json is a list; initial dictionary parsing assumption rejected before checks, corrected type-aware verification passed; no worker source/evidence mutation."
+      },
+      "tools_runtime_recovery": {
+        "status": "done",
+        "kind": "bounded_native_execution_environment_recovery",
+        "parent": "F08c2",
+        "parent_acceptance": "OPEN",
+        "run_id": "cnd-20261017T181440Z-772e09",
+        "input_id": "adhoc@fb3a92dc09be",
+        "route": "codex/gpt-6.1-sol/xhigh",
+        "base_sha": "ec66f2c14afb4259064030dedaafb25bc7ecae04",
+        "V1": "PASS",
+        "V2": "PASS_runtime_recovery_only",
+        "verified": {
+          "source_hashes": 35,
+          "explicitly_absent_entries": 4,
+          "artifact_hashes": 11,
+          "runtime_hashes_reported": 10,
+          "command_receipts": 37,
+          "tracked_diff": "empty"
+        },
+        "runtime": {
+          "context": "default",
+          "container_id": "4e98d92f72aa5db62fa3e2ee1181050a4217719a86161e4cb12de227eb76817d",
+          "name": "edufy-pint_tools",
+          "project": "edufy-pint",
+          "service": "tools",
+          "image_id": "sha256:99df309a6f8a23c2e23ae80e54adceededafe33f2e2dd9274b8acc3c3102457c",
+          "local_image": "edufy/tools:local",
+          "mount_source": "/tmp/edufy-orch-execution",
+          "mount_target": "/app",
+          "uid": 1000,
+          "gid": 1000,
+          "running": true,
+          "http_server_healthcheck": "unhealthy; inherited server probe does not cover this CLI process",
+          "cli_readiness": "proved"
+        },
+        "receipt": "storage/hybrid/f08c2-tools-runtime-recovery/receipt.json",
+        "resume": "storage/hybrid/f08c2-tools-runtime-recovery/coordinator-resume.json",
+        "not_run": [
+          "DB/runtime LOGIN readiness",
+          "original implementation/owner tests",
+          "original parent acceptance"
+        ],
+        "verification_note": "ENOENT manifest entries explicitly verified absent; initial direct-file assumption rejected, corrected typed verification passed. No source/evidence changes."
       }
     },
     "F08-rest": {
@@ -3602,20 +3655,7 @@
     "A02"
   ],
   "execution_worktree": "/tmp/edufy-orch-execution",
-  "current_run": {
-    "item": "F08c2",
-    "part": "tools-runtime-recovery",
-    "run_id": "cnd-20261017T181440Z-772e09",
-    "base_sha": "ec66f2c14afb4259064030dedaafb25bc7ecae04",
-    "input_id": "adhoc@fb3a92dc09be",
-    "route": "codex/gpt-6.1-sol/xhigh",
-    "execution_directory": "/tmp/edufy-orch-optimization",
-    "config": "/tmp/edufy-orch-optimization/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F08c2--tools-runtime-recovery-runtime.toml",
-    "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F08c2-tools-runtime-recovery-launch.json",
-    "status": "in_progress",
-    "kind": "bounded_native_execution_environment_recovery",
-    "parent_original_acceptance": "OPEN"
-  },
+  "current_run": null,
   "coordinator_role": {
     "owner_instruction_date": "2026-10-17",
     "mode": "observe_control_native_orch_only",

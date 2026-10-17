@@ -1,0 +1,45 @@
+{
+  "changed_paths": [],
+  "checks_run": [
+    {
+      "cmd": "git diff --check",
+      "exit": 0,
+      "id": "V1"
+    },
+    {
+      "id": "V2",
+      "procedure": "Prove all applicable original-point acceptance criteria with actual commands, exits and evidence; coordinator verifies these before recording done.",
+      "verdict": "pass"
+    }
+  ],
+  "evidence": [
+    "storage/hybrid/f08c2-tools-runtime-recovery/receipt.json",
+    "storage/hybrid/f08c2-tools-runtime-recovery/commands.json",
+    "storage/hybrid/f08c2-tools-runtime-recovery/commands.log",
+    "storage/hybrid/f08c2-tools-runtime-recovery/v2-result.json",
+    "storage/hybrid/f08c2-tools-runtime-recovery/artifact-hashes.json",
+    "storage/hybrid/f08c2-tools-runtime-recovery/coordinator-resume.json"
+  ],
+  "open_issues": [
+    {
+      "impact": "No database or runtime LOGIN readiness is claimed; this does not fail the conditional child criterion.",
+      "kind": "note",
+      "next": "Use the authorized guarded runner setup during the original implementation run.",
+      "text": "Conditional guarded DB/runtime LOGIN checks remain NOT RUN: no pgsql endpoint or guarded DB configuration is available in this tools-only runtime. Availability was checked without connecting."
+    },
+    {
+      "impact": "CLI readiness is proved; HTTP service health is not.",
+      "kind": "difficulty",
+      "next": "Use the verified tools execution runtime and retain this healthcheck limitation.",
+      "text": "The persistent CLI container inherits an HTTP server healthcheck and reports unhealthy. PHP, tools and autoload execution passed. Installed Compose run and Docker update offer no healthcheck-disable option; configuration was preserved."
+    },
+    {
+      "impact": "Completing runtime recovery closes no parent product criteria.",
+      "kind": "pending",
+      "next": "Coordinator resumes the same original run/config with both UID/GID variables exported.",
+      "text": "Original interactive-admission implementation and all remaining F08c2 parent acceptance remain OPEN/NOTRUN."
+    }
+  ],
+  "summary": "Restored edufy-pint_tools from the existing local image using canonical Compose tooling. Verified project identity, /app mount to /tmp/edufy-orch-execution, UID/GID 1000:1000, sentinel writability/removal, PHP, tools and owner autoloads. Both checkouts and original native artifacts remain unchanged. Coordinator resume: cnd-20261017T180804Z-813554, unchanged config /tmp/edufy-orch-execution/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F08c2--interactive-admission-runtime.toml; export EDUFY_TOOLS_UID=$(id -u) EDUFY_TOOLS_GID=$(id -g). No implementation tests, agents or resume were executed.",
+  "status": "done"
+}

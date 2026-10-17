@@ -1,3 +1,15 @@
+# Tools runtime restored; resume same native implementation now
+
+Recovery cnd-20261017T181440Z-772e09 done/V1/V2PASS runtimeonly.35sourcehashes,4explicit
+ENOENT,11artifacthashes verified; source/nativeconfig/HEAD unchanged. edufy-pint_tools
+container4e98d92f… running, /app W, UID/GID1000. CLIready; inheritedserverhealthprobe
+unhealthy retained, DB/LOGINreadiness NOTRUN. Original implementation must verify
+guardedrunner setup. Resume cnd-20261017T180804Z-813554 with original config and
+--retry adhoc@c64a02903554, export bothUID/GID. No newrun/base/config or counter reset.
+Original priorblocked report retained, product runtime/parent OPEN.
+
+---
+
 # Native tools runtime recovery running before same-run resume
 
 cnd-20261017T181440Z-772e09 adhoc@fb3a92dc09be Sol/xhigh OPT; existing edufy-pint tools only,

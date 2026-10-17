@@ -1,0 +1,44 @@
+{
+  "status": "done",
+  "kind": "bounded_native_execution_environment_recovery",
+  "parent": "F08c2",
+  "parent_acceptance": "OPEN",
+  "run_id": "cnd-20261017T181440Z-772e09",
+  "input_id": "adhoc@fb3a92dc09be",
+  "route": "codex/gpt-6.1-sol/xhigh",
+  "base_sha": "ec66f2c14afb4259064030dedaafb25bc7ecae04",
+  "V1": "PASS",
+  "V2": "PASS_runtime_recovery_only",
+  "verified": {
+    "source_hashes": 35,
+    "explicitly_absent_entries": 4,
+    "artifact_hashes": 11,
+    "runtime_hashes_reported": 10,
+    "command_receipts": 37,
+    "tracked_diff": "empty"
+  },
+  "runtime": {
+    "context": "default",
+    "container_id": "4e98d92f72aa5db62fa3e2ee1181050a4217719a86161e4cb12de227eb76817d",
+    "name": "edufy-pint_tools",
+    "project": "edufy-pint",
+    "service": "tools",
+    "image_id": "sha256:99df309a6f8a23c2e23ae80e54adceededafe33f2e2dd9274b8acc3c3102457c",
+    "local_image": "edufy/tools:local",
+    "mount_source": "/tmp/edufy-orch-execution",
+    "mount_target": "/app",
+    "uid": 1000,
+    "gid": 1000,
+    "running": true,
+    "http_server_healthcheck": "unhealthy; inherited server probe does not cover this CLI process",
+    "cli_readiness": "proved"
+  },
+  "receipt": "storage/hybrid/f08c2-tools-runtime-recovery/receipt.json",
+  "resume": "storage/hybrid/f08c2-tools-runtime-recovery/coordinator-resume.json",
+  "not_run": [
+    "DB/runtime LOGIN readiness",
+    "original implementation/owner tests",
+    "original parent acceptance"
+  ],
+  "verification_note": "ENOENT manifest entries explicitly verified absent; initial direct-file assumption rejected, corrected typed verification passed. No source/evidence changes."
+}
