@@ -1,8 +1,21 @@
-# F15 bounded KB принят с закрытым production; далее F07 KB withdrawal
+# F15: KB binding проверен, production закрыт; далее F07
 
-Native `cnd-20261017T040843Z-764763` завершён. Исправление `6c7cb2fa9a08a6347106097bc390d833aaa130da` вернуло12introduced capabilities вfalse; positive tests используют explicit named catalog. Default/component2/70, scoped40/217, полныйContent56/276, 19deferred; Libraryno-tests неPASS. Isolation/CDA/static/contracts/manifest/ledgerGREEN. Проверены5015inputs+57artifacts+8sources, canonicalinputs совпали в обоихcheckout; DB44/matrix868reuse4013hashes, не новыйпрогон. Последняяledgerправка — толькоwhitespace, JSONидентичен, отдельныйbridge сохранён. Receipt `orch/results/F15--kb-production-exposure-closure.json`.
+Приняты две bounded части F15: immutable KB binding и production closure.
+Исправление `6c7cb2fa` вернуло 12 admissions в false. Положительные тесты
+используют именованный component catalog; default/component proof — 2/70,
+полный Content — 56 tests / 276 assertions. 19 deferred файлов и Library
+no-tests не считаются PASS. Receipt: `orch/results/F15--kb-production-exposure-closure.json`.
 
-ПервыйKB WIP16d12 и rejection не переписаны; теперь его bounded scope завершён черезfollowup. ParentF15(moduleQA/иныеcriteria), F07 и wholeC4.3OPEN; R03ещё0/0. Следующийготовыйscope F07/content-kb-revision-withdrawal, productionpublication/readпокаclosed. Остальныевладельцы/требованиянеподменяютсяэтимKBрезультатом. Продолжатьавтоматически.
+Проверены 5015 inputs, 57 artifacts и 8 required sources. Canonical runner
+input digest совпал в обоих checkout. DB44/matrix868 переиспользованы после
+проверки 4013 relevant hashes; это не новый DB run. После полного suite менялись
+только bytes форматирования ledger: JSON и выбор тестов идентичны, bridge сохранён.
+Первоначальный WIP и его rejection остаются в истории.
+
+Parent F15 (включая module QA), F07 и whole C4.3 остаются OPEN. R03 ещё 0/0.
+Следующий готовый scope — F07/content-kb-revision-withdrawal: реальный owner effect
+и reader/cache, с закрытыми production publication/read admissions. Продолжать
+автоматически; Q01–Q12 и остальные исходные критерии сохраняются.
 
 ---
 
