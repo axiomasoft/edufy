@@ -72,6 +72,10 @@ final class ReviewerRelayController extends Controller
             throw new WireException(ErrorCode::Invalid);
         }
         $result = app(RelayReviewerApproval::class)->execute($request->session(), $input, $status);
+        if ($result->ok()) {
+            return new JsonResponse(['operation_id' => $result->operationId, 'status' => $result->status,
+                'revision' => $result->revision, 'data' => $result->data], $result->httpStatus);
+        }
 
         return new JsonResponse(['operation_id' => $result->operationId, 'code' => $result->error?->value,
             'outcome' => $result->outcome->value, 'retryable' => $result->retryable], $result->httpStatus ?? 503);

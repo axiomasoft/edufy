@@ -77,8 +77,8 @@ Actor-bound input/prepare before locks and complete K2 integration remain F08 wo
 
 ## Historical reviewer admission audit (F08c2)
 
-The audit below records the pre-admission baseline. The implemented bounded preparation
-and status boundary is described at the end of this passport; final approval remains open.
+The audit below records the pre-admission baseline. The implemented preparation, status
+and locked approval boundaries are described at the end of this passport.
 
 Source audit on 2026-10-16 at `eb4bf1261c996d86df484d61674655fdbb26ec5a`:
 there is no existing Government vetting command/user admission that supplies an
@@ -255,7 +255,7 @@ fixture checks an actual owner LOGIN and rejects a surrounding transaction
 the missing admission. F08c1's visibility callback remains implemented, but its
 prior green evidence does not establish F08c2 or distributed prepare/K2.
 
-## Documentary prepare intent and status (F08c2 bounded child)
+## Documentary prepare intent and status (F08c2 predecessor)
 
 The adopted interactive Identity relay supplies distinct ephemeral Government and Files
 credentials for the same canonical reviewer. `ReviewerAdmission` validates both online,
@@ -297,6 +297,38 @@ legacy replacement no-op and stored-prescreen FSM fixture; neither delivers appl
 staging or current Moderation. The adopted observation cannot see revocation committed
 after the final owner response; the next admission/status rechecks it online.
 
-Parent OPEN: locked documentary approval and final policy/FSM/K2 effects, crash/custody
-recovery after approval, submit/resubmit staging and current Moderation. This bounded
-child creates no successful approval/membership/K2 result and restores no scanner API.
+At that predecessor boundary, approval deliberately remained unavailable. The following
+section supersedes its 501/effect limits; the wider parent remains OPEN.
+
+## Locked documentary approval (F08c2 bounded child)
+
+After durable S/P preparation/status, Government refreshes both credentials, current
+reviewer/candidate and appointment policy outside SQL. Invocation-local facts expire
+within two monotonic seconds and before credential/prepare expiry, with UTC date/clock
+checks. The existing registry/intent/FSM locks have a 200ms wait bound; local checkpoints
+run after blocking SQL and before commit. Current subject/basis/request/case/prescreen,
+reviewer, policy snapshot/override and exact immutable version binding must still match.
+The named FSM, public K2 function, membership, Files consumption/binding, local receipt,
+audit/outbox, intent and command outcome commit on the same Government connection.
+Unknown results and injected post-write failures roll back these effects together;
+the independently committed preparation remains in custody for explicit status/retry.
+
+Approval no longer calls legacy replaceBasis. Submit/resubmit retain their separate
+staging seam. The Identity relay delivers only schema-validated success/status bound
+to the operation, object and applicable revision; malformed/secret-bearing owner replies
+fail closed. Approved replay/status reauthorize current same-account reviewer rights and
+retained binding locally, without the in_review-only Files callback. Refreshed credentials
+do not change command hashes or duplicate effects. No credentials enter durable intents,
+outcomes, audit/outbox, session references, jobs or diagnostic output.
+
+Actual-owner tests cover password login/CSRF through Files/K2, concurrent/replayed S,
+revocation during prepare, stale named resubmit, immutable/expired/rebound versions,
+pre-lock IO probes, SQL lock contention, freshness/credential expiry, local policy change,
+post-write rollback and a lost successful HTTP reply. Accepted bytes and stored prescreen
+remain fixtures; the named resubmit no-op exists only in the owning test fixture.
+Revocation after the final owner response retains the adopted observation race.
+
+Parent OPEN: broader approved-result/custody recovery, applicant staging, current
+Moderation producer/resolution, remaining F08/F11/Government F12 and independent/iteration
+acceptance. Deployment still requires real scoped pair credentials/allowlists, HTTPS,
+current policy and ingress/APM redaction. Q05's no-antivirus baseline is preserved.

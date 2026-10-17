@@ -41,6 +41,7 @@ final readonly class ReviewerAdmissionClient
         }
         $op = $this->catalog->operation($operation);
         $s = $context->operationId;
+        $expectedRevision = $context->expectedRevision;
         $wire = json_encode($context->envelope($payload, $op->isCommand()), JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
         if ($this->catalog->validator()->validate(json_decode($wire), $op->requestSchemaId) !== []
             || preg_match('/^[A-Za-z0-9_-]{43}$/D', $filesCredential) !== 1) {
@@ -66,12 +67,19 @@ final readonly class ReviewerAdmissionClient
         $raw = (string) $response->getBody();
         $body = json_decode($raw, true);
         $json = json_decode($raw);
-        // Effect and durable status integration is absent in this slice. A success can never escape this relay.
         if ($status === $op->successStatus) {
             $valid = is_array($body) && ($body['operation_id'] ?? null) === $s
                 && $this->catalog->validator()->validate($json, $op->responseSchemaId) === [];
+            $result = $body['data']['result'] ?? null;
+            $valid = $valid && ($operation === 'government.vetting.approve'
+                ? ($result['verification_id'] ?? null) === $payload['verification_id'] && $body['revision'] === $expectedRevision
+                : ($result['approval_operation_id'] ?? null) === $payload['approval_operation_id']);
+            if (! $valid) {
+                return WireResult::failure($s, 503, ErrorCode::ContractViolation, Outcome::Unknown);
+            }
 
-            return WireResult::failure($s, 503, $valid ? ErrorCode::Unavailable : ErrorCode::ContractViolation, Outcome::Unknown);
+            return WireResult::success($s, $status, $body['status'], $body['revision'], ['result' => $result],
+                $response->getHeaderLine('Edufy-Idempotent-Replay') === 'true');
         }
         if (is_array($body) && $this->catalog->validator()->validate($json, SchemaValidator::BASE.'_shared/error.schema.json') === []) {
             $code = ErrorCode::from($body['code']);

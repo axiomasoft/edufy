@@ -42,6 +42,8 @@ final class ReviewerRelayOwnerTest extends ServiceTestCase
 
     private ?string $failure = null;
 
+    private ?\Closure $reply = null;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -77,6 +79,9 @@ final class ReviewerRelayOwnerTest extends ServiceTestCase
             }
             if ($this->failure === 'timeout') {
                 throw new RequestException('transport sentinel '.$g.$f.$this->bearer, $request);
+            }
+            if ($this->reply !== null) {
+                return Create::promiseFor(new Response(200, ['Content-Type' => 'application/json'], json_encode(($this->reply)($body), JSON_THROW_ON_ERROR)));
             }
 
             return Create::promiseFor(new Response(501, ['Content-Type' => 'application/json'], json_encode([
@@ -128,6 +133,53 @@ final class ReviewerRelayOwnerTest extends ServiceTestCase
                 $this->assertTrue($this->secretsAbsent(file_get_contents($log)));
             }
         }
+    }
+
+    public function test_validated_approval_and_actor_bound_status_are_delivered_without_secrets(): void
+    {
+        $this->login();
+        $body = $this->body();
+        $this->reply = static fn ($wire) => ['operation_id' => $wire['operation_id'], 'status' => 'done', 'revision' => 0,
+            'data' => ['result' => ['verification_id' => $wire['payload']['verification_id'], 'status' => 'approved']]];
+        $this->postJson('/identity/government/vetting/approve', $body)->assertOk()->assertExactJson([
+            'operation_id' => $body['operation_id'], 'status' => 'done', 'revision' => 0,
+            'data' => ['result' => ['verification_id' => $body['verification_id'], 'status' => 'approved']],
+        ]);
+        $this->reply = static fn ($wire) => ['operation_id' => $wire['operation_id'], 'status' => 'done', 'revision' => 0,
+            'data' => ['result' => ['approval_operation_id' => $wire['payload']['approval_operation_id'], 'state' => 'approved']]];
+        $response = $this->postJson('/identity/government/vetting/approval-status', array_intersect_key($body, array_flip(['operation_id', 'verification_id', 'ministry_id'])))
+            ->assertOk()->assertJsonPath('data.result.approval_operation_id', $body['operation_id'])->assertJsonPath('data.result.state', 'approved');
+        $this->assertTrue($this->secretsAbsent($response->getContent()));
+        $this->assertTrue($this->secretsAbsent(json_encode(session()->get(RelayReviewerApproval::REFERENCES))));
+    }
+
+    public function test_malformed_or_mismatched_owner_success_never_escapes_the_relay(): void
+    {
+        $this->login();
+        $body = $this->body();
+        foreach (['operation', 'verification', 'revision', 'status', 'extra', 'secret'] as $fault) {
+            $this->reply = function ($wire) use ($fault): array {
+                $reply = ['operation_id' => $wire['operation_id'], 'status' => 'done', 'revision' => 0,
+                    'data' => ['result' => ['verification_id' => $wire['payload']['verification_id'], 'status' => 'approved']]];
+                match ($fault) {
+                    'operation' => $reply['operation_id'] = CallContext::uuid(),
+                    'verification' => $reply['data']['result']['verification_id'] = CallContext::uuid(),
+                    'revision' => $reply['revision'] = 1,
+                    'status' => $reply['status'] = 'pending',
+                    'extra' => $reply['data']['secret'] = $wire['actor_credential'],
+                    'secret' => $reply['data']['result']['verification_id'] = $wire['actor_credential'],
+                };
+
+                return $reply;
+            };
+            $response = $this->postJson('/identity/government/vetting/approve', $body)->assertStatus(503)
+                ->assertJsonPath('code', 'contract_violation')->assertJsonPath('outcome', 'unknown');
+            $this->assertTrue($this->secretsAbsent($response->getContent()));
+        }
+        $this->reply = static fn ($wire) => ['operation_id' => $wire['operation_id'], 'status' => 'done', 'revision' => 0,
+            'data' => ['result' => ['approval_operation_id' => CallContext::uuid(), 'state' => 'approved']]];
+        $this->postJson('/identity/government/vetting/approval-status', array_intersect_key($body, array_flip(['operation_id', 'verification_id', 'ministry_id'])))
+            ->assertStatus(503)->assertJsonPath('code', 'contract_violation');
     }
 
     public function test_csrf_session_exact_json_injection_and_same_s_conflicts_precede_transport(): void

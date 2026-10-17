@@ -20,6 +20,8 @@ final class VettingOwnerReads implements VettingOwnerFacts
     /** @var array<string, mixed>|null */
     private ?array $policy = null;
 
+    private ?Closure $deadline = null;
+
     /**
      * @template T
      * @template R
@@ -28,7 +30,7 @@ final class VettingOwnerReads implements VettingOwnerFacts
      * @param  Closure(T): R  $commit
      * @return R
      */
-    public function run(Closure $observe, Closure $commit): mixed
+    public function run(Closure $observe, Closure $commit, ?Closure $deadline = null): mixed
     {
         self::outsideTransaction();
         if ($this->facts !== null) {
@@ -44,12 +46,29 @@ final class VettingOwnerReads implements VettingOwnerFacts
                 throw new LogicException('Vetting observations crossed the appointment date boundary.');
             }
             $this->observing = false;
+            $this->deadline = $deadline;
+            $this->checkpoint();
 
             return $commit($observation);
         } finally {
             $this->facts = null;
             $this->observing = false;
             $this->policy = null;
+            $this->deadline = null;
+        }
+    }
+
+    /** Local checks only: safe after blocking SQL and immediately before commit. */
+    public function checkpoint(): void
+    {
+        if ($this->facts === null || $this->observing) {
+            return;
+        }
+        ($this->deadline)?->__invoke();
+        if ($this->policy !== null && ($this->policy !== $this->policyBinding()
+            || (($this->policy['snapshot']['fresh_until'] ?? null) !== null
+                && strtotime($this->policy['snapshot']['fresh_until']) <= time()))) {
+            throw new LogicException('Appointment policy changed or expired after owner observation.');
         }
     }
 
@@ -124,6 +143,7 @@ final class VettingOwnerReads implements VettingOwnerFacts
     private function read(string $key, Closure $read): mixed
     {
         if ($this->facts !== null && ! $this->observing) {
+            $this->checkpoint();
             if (! array_key_exists($key, $this->facts)) {
                 throw new LogicException('Missing owner observation for this vetting command: '.$key);
             }

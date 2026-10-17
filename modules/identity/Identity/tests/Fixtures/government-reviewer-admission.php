@@ -62,6 +62,14 @@ switch ($input['action'] ?? 'setup') {
     case 'revision':
         $user->forceFill(['principal_revision' => $user->principal_revision + 1])->save();
         break;
+    case 'credential_revoke':
+        DB::table('idt_actor_credentials')->where('account_id', $user->id)->update(['revoked_at' => now()]);
+        break;
+    case 'short_credential':
+        $expiry = now()->addSeconds(2)->startOfSecond();
+        DB::table('idt_actor_credentials')->where('account_id', $user->id)->update(['expires_at' => $expiry]);
+        $result['expires_at'] = $expiry->getTimestamp();
+        break;
     case 'revoke':
         app(IdentitySessionGate::class)->revokeAccount($user->id);
         break;

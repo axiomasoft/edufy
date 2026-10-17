@@ -120,6 +120,18 @@ final readonly class MinistryVettingProcessHandler implements MinistryVettingPro
         }
     }
 
+    /** Internal admission seam: caller owns the transaction and invocation-only current facts. */
+    public function approvePrepared(string $verificationId, array $payload, string $actorId, array $observed): string
+    {
+        GovernmentAdmission::require('government.vetting.execute');
+        if (DB::transactionLevel() < 1) {
+            throw new LogicException('Prepared approval requires the local command transaction.');
+        }
+        $this->reads()->checkpoint();
+
+        return $this->approveWithBinding($verificationId, $payload, $actorId, $observed);
+    }
+
     /**
      * @param  array<string, mixed>  $payload
      */
@@ -127,6 +139,7 @@ final readonly class MinistryVettingProcessHandler implements MinistryVettingPro
     {
         return DB::transaction(function () use ($edge, $verificationId, $payload, $actorId, $observed): string {
             $v = MinistryStaffVerification::query()->lockForUpdate()->findOrFail($verificationId);
+            $this->reads()->checkpoint();
             $this->assertObservation($observed, $v->attributesToArray());
             // Retried decisions recheck authority and never replay durable effects.
             if ($edge === 'gov_vetting.approve' && $v->status === 'approved') {
@@ -281,12 +294,12 @@ final readonly class MinistryVettingProcessHandler implements MinistryVettingPro
         if ($verb === 'approve') {
             $actor = $this->requiredString($payload, '_actor_id');
             $this->lockPair(userId: $this->requiredString($subject, 'user_id'), ministryId: $this->requiredString($subject, 'ministry_id'));
-            $this->replaceBasis(verification: $v);
             if ($v->basis_file_id !== null && (! is_string($payload['prepared_operation_id'] ?? null) || $payload['prepared_operation_id'] === '')) {
                 throw new LogicException('Approval of a documentary file requires a prepared binding.');
             }
             $expires = $this->guard()->expiry(requested: $this->requiredString($subject, 'requested_until'));
             $previous = MinistryStaff::query()->where('user_id', $v->user_id)->where('ministry_id', $v->ministry_id)->where('is_active', true)->lockForUpdate()->first();
+            $this->reads()->checkpoint();
             if ($previous !== null) {
                 if (($previous->expires_at ?? throw new LogicException('Membership lacks expiry.'))->toDateString() < today()->toDateString()) {
                     $this->expire(membershipId: $previous->id);
@@ -351,6 +364,7 @@ final readonly class MinistryVettingProcessHandler implements MinistryVettingPro
             expectedRevision: $payload['expected_revision'],
             requestHash: $payload['_request_hash'],
         );
+        $this->reads()->checkpoint();
     }
 
     /** @param array<string, mixed> $payload */
@@ -437,6 +451,7 @@ final readonly class MinistryVettingProcessHandler implements MinistryVettingPro
     private function lockPair(string $userId, string $ministryId): void
     {
         DB::select('SELECT pg_advisory_xact_lock(hashtextextended(?, 0))', ['gov-vetting:'.$userId.':'.$ministryId]);
+        $this->reads()->checkpoint();
     }
 
     /**

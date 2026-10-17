@@ -12,6 +12,8 @@ use Government\Application\Ports\Identity\AccountReader;
 use Government\Domain\Fsm\Policies\MinistryVettingPolicy;
 use Government\Domain\Models\Ministry;
 use Government\Domain\Models\MinistryStaffVerification;
+use Government\Domain\Models\VettingApprovalIntent;
+use Government\Domain\Models\VettingCommand;
 use Government\Infrastructure\Clients\Identity\ReviewerPrincipalValidator;
 use Illuminate\Support\Facades\DB;
 use SensitiveParameter;
@@ -46,10 +48,20 @@ final readonly class ReviewerAdmission
         $actor = $this->principals->validate($context);
         $verification = MinistryStaffVerification::query()->where('ministry_id', $scope['id'])->find($request->payload['verification_id']);
         if ($verification === null || ! Ministry::query()->whereKey($verification->ministry_id)->exists()
-            || $verification->status !== 'in_review' || ! $verification->prescreen_completed || $verification->basis_file_id === null
+            || ! in_array($verification->status, ['in_review', 'approved'], true) || ! $verification->prescreen_completed || $verification->basis_file_id === null
             || ! $this->policy->reviewer($actor['account_id'], $verification->attributesToArray())
             || ! $this->accounts->exists($verification->user_id)) {
             throw new WireException(ErrorCode::Forbidden);
+        }
+        if ($verification->status === 'approved') {
+            $s = $request->operation->isCommand() ? $request->operationId : $request->payload['approval_operation_id'];
+            $intent = VettingApprovalIntent::query()->where('caller_service', 'identity')->where('operation_id', $s)->first();
+            if ($intent === null || $intent->state !== 'approved' || $intent->actor_account_id !== $actor['account_id']
+                || $intent->verification_id !== $verification->id || $intent->ministry_id !== $scope['id']
+                || ! self::matchesSnapshot($intent->snapshot, self::snapshot($verification), true)
+                || ! VettingCommand::query()->where('caller_service', 'identity')->where('operation_id', $s)->where('http_status', 200)->exists()) {
+                throw new WireException(ErrorCode::Forbidden);
+            }
         }
         if ($request->operation->isCommand() && $request->expectedRevision !== $verification->basis_revision) {
             throw new WireException(ErrorCode::StaleRevision);
@@ -73,8 +85,20 @@ final readonly class ReviewerAdmission
     {
         $elapsed = (hrtime(true) - $observation['started']) / 1e9;
         if ($elapsed < 0 || $elapsed > 2 || abs((microtime(true) - $observation['wall']) - $elapsed) > 0.5
-            || gmdate('Y-m-d') !== $observation['date'] || time() >= strtotime($observation['actor']['expires_at'])) {
+            || gmdate('Y-m-d') !== $observation['date'] || time() >= strtotime($observation['actor']['expires_at'])
+            || (isset($observation['prepared_expires_at']) && time() >= $observation['prepared_expires_at'])) {
             throw new WireException(ErrorCode::Unavailable);
         }
+    }
+
+    public static function matchesSnapshot(array $captured, array $current, bool $approved = false): bool
+    {
+        if ($approved && ($captured['status'] ?? null) === 'in_review' && ($current['status'] ?? null) === 'approved') {
+            $current['status'] = 'in_review';
+        }
+        ksort($captured);
+        ksort($current);
+
+        return $captured === $current;
     }
 }

@@ -12,6 +12,8 @@ use Files\Application\Uploads\CreateUpload;
 use Files\Contracts\FileBytes;
 use Files\Domain\Models\File;
 use Files\Domain\Models\PreparedAttachment;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 
 require dirname(__DIR__, 5).'/tools/testing/OwnerApplications.php';
@@ -56,11 +58,37 @@ $result = app(TenantContext::class)->runFor(TenantKey::platform(), function () u
     if ($input['action'] === 'missing') {
         File::query()->whereKey($input['file'])->delete();
     }
+    if ($input['action'] === 'stale_receipt_version') {
+        $receipt = PreparedAttachment::query()->where('operation_id', $input['p'])->firstOrFail();
+        DB::table('att_prepared_attachment_files')->where('prepared_id', $receipt->id)->increment('expected_version_number');
+    }
+    if ($input['action'] === 'immutable_probe') {
+        $denied = [];
+        foreach (['sha256' => null, 'version_number' => 2] as $column => $value) {
+            try {
+                DB::transaction(fn () => File::query()->whereKey($input['file'])->update([$column => $value]));
+                $denied[$column] = false;
+            } catch (QueryException) {
+                $denied[$column] = true;
+            }
+        }
+        $file = File::query()->findOrFail($input['file']);
+
+        return ['immutable_mutations_denied' => $denied, 'sha256' => $file->sha256, 'version_number' => $file->version_number,
+            'bytes_sha256' => hash('sha256', app(FileBytes::class)->get($file->storage_key))];
+    }
     $receipts = PreparedAttachment::query()->where('object_id', $input['verification'])->get();
 
-    return ['receipts' => $receipts->map(fn ($r) => $r->attributesToArray()
+    $result = ['receipts' => $receipts->map(fn ($r) => $r->attributesToArray()
         + ['versions' => $r->files()->orderBy('position')->pluck('file_version_id')->all()])->all(),
         'commands' => DB::table('att_wire_commands')->whereIn('operation_id', $receipts->pluck('operation_id'))->get()->toArray(),
         'bindings' => DB::table('att_bindings')->where('object_id', $input['verification'])->count()];
+    if (($input['effects'] ?? false) === true) {
+        $result['audit'] = (new class extends Model {})->setTable('carrier_audit')->newQuery()->whereNull('carrier_audit.school_id')->get()->toArray();
+        $result['outbox'] = (new class extends Model {})->setTable('carrier_outbox')->newQuery()->where('origin_scope_type', 'platform')->whereNull('origin_scope_id')->get()->toArray();
+        $result['jobs'] = DB::table('jobs')->get()->toArray();
+    }
+
+    return $result;
 });
 echo json_encode(['login' => DB::selectOne('SELECT session_user AS login')->login] + $result, JSON_THROW_ON_ERROR);

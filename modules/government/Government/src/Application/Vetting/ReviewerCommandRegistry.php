@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Government\Application\Vetting;
 
+use Closure;
 use Edufy\Wire\Server\AtomicIdempotencyRegistry;
 use Edufy\Wire\Server\PostgresIdempotencyRegistry;
 use Edufy\Wire\Server\StoredOutcome;
@@ -11,23 +12,35 @@ use Edufy\Wire\Server\WireResponse;
 use Government\Domain\Models\VettingCommand;
 use Illuminate\Support\Facades\DB;
 
-/** Owner-local registry. The unavailable approval child (501) is not a retained terminal result. */
+/** Preparation/observation surrounds the registry; only local effects enter its transaction. */
 final readonly class ReviewerCommandRegistry implements AtomicIdempotencyRegistry
 {
     private PostgresIdempotencyRegistry $registry;
 
-    public function __construct()
+    public function __construct(private ?Closure $around = null)
     {
         $this->registry = new PostgresIdempotencyRegistry(
-            query: static fn (string $sql, array $bindings): array => DB::select($sql, $bindings),
+            query: static function (string $sql, array $bindings): array {
+                $rows = DB::select($sql, $bindings);
+                app(VettingOwnerReads::class)->checkpoint();
+
+                return $rows;
+            },
             inTransaction: static fn (): bool => DB::transactionLevel() > 0,
-            transaction: static fn (callable $operation) => ReviewerPreparation::bounded($operation),
+            transaction: static fn (callable $operation) => ReviewerPreparation::bounded(function () use ($operation) {
+                $result = $operation();
+                app(VettingOwnerReads::class)->checkpoint();
+
+                return $result;
+            }),
             table: (new VettingCommand)->getTable(), owner: 'government');
     }
 
     public function runCommand(string $caller, string $operationId, callable $operation): WireResponse
     {
-        return $this->registry->runCommand($caller, strtolower($operationId), $operation);
+        $run = fn () => $this->registry->runCommand($caller, strtolower($operationId), $operation);
+
+        return $this->around === null ? $run() : ($this->around)($run);
     }
 
     public function find(string $caller, string $operationId): ?StoredOutcome
@@ -37,10 +50,9 @@ final readonly class ReviewerCommandRegistry implements AtomicIdempotencyRegistr
 
     public function remember(string $caller, string $operationId, StoredOutcome $outcome, int $retentionDays): void
     {
-        // WireKernel also offers nonretryable 501 to remember(). It must reach runCommand's 5xx rollback,
-        // never a terminal INSERT or a fabricated successful approval. All local changes still roll back.
+        // Unavailable/unknown results roll back all local effects and are never retained as terminal.
         if ($outcome->status < 500) {
-            $this->registry->remember($caller, strtolower($operationId), $outcome, $retentionDays);
+            $this->registry->remember($caller, strtolower($operationId), $outcome, max(30, $retentionDays));
         }
     }
 }

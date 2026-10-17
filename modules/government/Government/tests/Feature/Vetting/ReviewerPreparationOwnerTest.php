@@ -6,6 +6,7 @@ namespace Government\Tests\Feature\Vetting;
 
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Outbox\PolicySnapshot;
 use Edufy\Testing\OwnerRuntimeFixture;
 use Edufy\Testing\ServiceTestCase;
 use Edufy\Tools\Testing\OwnerApplications;
@@ -28,6 +29,7 @@ use GuzzleHttp\Exception\RequestException;
 use GuzzleHttp\HandlerStack;
 use GuzzleHttp\Promise\Utils;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Symfony\Component\Process\Exception\ProcessSignaledException;
@@ -122,6 +124,7 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
         $this->v = MinistryStaffVerification::factory()->create(['user_id' => $this->candidate, 'submitted_by' => $this->candidate,
             'ministry_id' => $ministry->id, 'basis_file_id' => $file['file'],
             'status' => 'in_review', 'basis_revision' => 0, 'prescreen_completed' => true]);
+        app(PolicySnapshot::class)->remember('platform', null, 1, ['gov.appointment_max_months' => 12], []);
         $this->before = $this->counts();
         config()->set('database.connections.prepare_probe', config('database.connections.pgsql'));
         $this->assertFalse(class_exists('Files\\Domain\\Models\\File'));
@@ -139,7 +142,7 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
         parent::tearDown();
     }
 
-    public function test_actual_login_relay_exact_durable_snapshot_and_authorized_status_without_domain_effect(): void
+    public function test_actual_login_relay_exact_durable_snapshot_and_atomic_documentary_approval(): void
     {
         $pair = $this->identity('issue');
         $s = CallContext::uuid();
@@ -156,13 +159,15 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
         $diagnostic = ['reply' => json_decode((string) $reply->getBody(), true),
             'intents' => VettingApprovalIntent::query()->get()->map->attributesToArray()->all(), 'files' => $this->files('inspect')];
         $this->record('positive-checkpoint', $diagnostic);
-        $this->assertSame(501, $reply->getStatusCode(), json_encode($diagnostic));
+        $this->assertSame(200, $reply->getStatusCode(), json_encode($diagnostic));
         $intent = VettingApprovalIntent::query()->firstOrFail();
-        $this->assertSame([$s, $this->reviewer, $this->v->id, $this->v->ministry_id, 0, [$this->v->basis_file_id], 'prepared'],
+        $this->assertSame([$s, $this->reviewer, $this->v->id, $this->v->ministry_id, 0, [$this->v->basis_file_id], 'approved'],
             [$intent->operation_id, $intent->actor_account_id, $intent->verification_id, $intent->ministry_id, $intent->basis_revision, $intent->file_version_ids, $intent->state]);
         $this->assertSame($this->v->request_id, $intent->snapshot['request_id']);
-        $this->assertSame('prepared', $this->send($pair, $s, true)['body']['data']['result']['state']);
-        $this->assertSame(501, $this->send($pair, $s, notes: $body['review_notes'])['status']);
+        $this->assertSame('approved', $this->send($pair, $s, true)['body']['data']['result']['state']);
+        $approvedCounts = $this->counts();
+        $this->assertSame(200, $this->send($pair, $s, notes: $body['review_notes'])['status']);
+        $this->assertSame($approvedCounts, $this->counts());
         $actual = $this->files('inspect');
         $this->assertCount(1, $actual['receipts']);
         $receipt = $actual['receipts'][0];
@@ -171,13 +176,26 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
             [$receipt['operation_id'], $receipt['caller_service'], $receipt['actor_account_id'], $receipt['object_type'], $receipt['object_id'],
                 $receipt['scope_type'], $receipt['scope_id'], $receipt['purpose'], $receipt['expected_object_revision'], $receipt['versions']]);
         $this->assertSame($intent->prepare_input_hash, $actual['commands'][0]['input_hash']);
-        $this->assertSame($this->before, $this->counts());
-        $stored = json_encode([$intent->attributesToArray(), $actual], JSON_THROW_ON_ERROR);
-        foreach ([$pair['g'], $pair['f'], $this->login['password'], $csrf, $this->governmentBearer, $this->filesBearer, $this->identityBearer] as $secret) {
-            $this->assertStringNotContainsString($secret, $stored);
-        }
+        $this->assertSame('approved', $this->v->fresh()->status);
+        $this->assertSame(1, MinistryStaff::query()->where('verification_id', $this->v->id)->count());
+        $this->assertSame(1, $actual['bindings']);
+        $this->assertNotNull($receipt['consumed_at']);
+        app(TenantContext::class)->runFor(TenantKey::platform(), function (): void {
+            $audit = (new class extends Model {})->setTable('carrier_audit');
+            $this->assertSame(1, $audit->newQuery()->whereNull('carrier_audit.school_id')->where('action', 'k2.approval')->count());
+            $this->assertSame(1, $audit->newQuery()->whereNull('carrier_audit.school_id')->where('action', 'gov_staff.appointed')->count());
+        });
+        $this->assertSame(1, DB::table('gov_vetting_commands')->count());
+        $this->assertGreaterThan($this->before['outbox'], $approvedCounts['outbox']);
+        $statusBody = array_intersect_key($body, array_flip(['operation_id', 'verification_id', 'ministry_id']));
+        $status = $browser->post($this->identityUrl.'/identity/government/vetting/approval-status', ['headers' => ['X-CSRF-TOKEN' => $csrf], 'json' => $statusBody]);
+        $this->assertSame(200, $status->getStatusCode());
+        $this->assertSame('approved', json_decode((string) $status->getBody(), true)['data']['result']['state']);
+        $this->assertSame(200, $browser->post($this->identityUrl.'/identity/government/vetting/approve', ['headers' => ['X-CSRF-TOKEN' => $csrf], 'json' => $body])->getStatusCode());
+        $this->assertSame($approvedCounts, $this->counts());
+        $this->assertNoSecrets([$pair['g'], $pair['f'], $this->login['password'], $csrf, ...array_map(fn ($cookie) => $cookie['Value'], $browser->getConfig('cookies')->toArray())]);
         $this->record('T08', ['operation' => $s, 'prepared' => $intent->prepared_operation_id, 'exact_receipt' => $receipt,
-            'hash_matches' => true, 'secrets_absent' => true, 'domain_effects_unchanged' => true]);
+            'hash_matches' => true, 'secrets_absent' => true, 'exactly_one_atomic_approval' => true]);
     }
 
     public function test_concurrent_same_s_reuses_one_p_and_changed_input_actor_and_scope_cannot_adopt_it(): void
@@ -188,10 +206,13 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
         $options = ['headers' => $this->headers($pair), 'json' => $this->envelope($pair, $s)];
         $responses = Utils::unwrap([$client->postAsync($this->governmentUrl.'/internal/v1/vetting/approve', $options),
             $client->postAsync($this->governmentUrl.'/internal/v1/vetting/approve', $options)]);
-        foreach ($responses as $response) {
-            $this->assertContains($response->getStatusCode(), [501, 503]);
+        $statuses = array_map(fn ($response) => $response->getStatusCode(), $responses);
+        foreach ($statuses as $status) {
+            $this->assertContains($status, [200, 409, 503]);
         }
-        $this->assertSame(501, $this->send($pair, $s)['status']);
+        $this->assertContains(200, $statuses);
+        $this->assertSame(200, $this->send($pair, $s)['status']);
+        $approved = $this->counts();
         $this->assertSame(1, VettingApprovalIntent::query()->count());
         $this->assertCount(1, $this->files('inspect')['receipts']);
         $p = VettingApprovalIntent::query()->firstOrFail()->prepared_operation_id;
@@ -201,7 +222,9 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
         $this->assertSame(403, $this->send($pair, $s, change: ['scope' => ['id' => CallContext::uuid()]])['status']);
         $this->assertSame(409, $this->send($pair, $s, change: ['expected_revision' => 1])['status']);
         $this->assertSame($p, VettingApprovalIntent::query()->firstOrFail()->prepared_operation_id);
-        $this->assertSame($this->before, $this->counts());
+        $this->assertSame($approved, $this->counts());
+        $this->assertSame(1, $approved['membership']);
+        $this->assertSame(1, $this->files('inspect')['bindings']);
     }
 
     public function test_lost_real_prepare_reply_requires_status_and_exact_p_retry_and_crash_preserves_unknown_custody(): void
@@ -221,9 +244,13 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
         $this->assertSame('prepare_unknown', $intent->state);
         $this->assertCount(1, $this->files('inspect')['receipts']);
         $this->assertSame('prepared', $this->send($pair, $s, true)['body']['data']['result']['state']);
-        $this->assertSame(501, $this->local($pair, $s)['status']);
+        $this->assertSame(200, $this->local($pair, $s)['status']);
         $this->assertSame(['/internal/v1/attachments/prepare', '/internal/v1/attachments/status'], $calls);
         $this->assertSame($intent->prepared_operation_id, $intent->fresh()->prepared_operation_id);
+        // A second committed documentary request exercises crash recovery independently of the first terminal approval.
+        $this->v = MinistryStaffVerification::factory()->create(['user_id' => $this->candidate, 'submitted_by' => $this->candidate,
+            'ministry_id' => $this->v->ministry_id, 'basis_file_id' => $this->files('accept', ['ministry' => $this->v->ministry_id])['file'],
+            'status' => 'in_review', 'basis_revision' => 0, 'prescreen_completed' => true]);
         $crashS = CallContext::uuid();
         $worker = $this->worker('government', 'modules/government/Government/tests/Fixtures/reviewer-prepare-worker.php', [
             'envelope' => $this->envelope($pair, $crashS), 'bearer' => $this->governmentBearer, 'f' => $pair['f'],
@@ -238,9 +265,10 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
         $crashed = VettingApprovalIntent::query()->where('operation_id', $crashS)->firstOrFail();
         $this->assertSame('prepare_unknown', $crashed->state);
         $this->assertSame('prepared', $this->send($pair, $crashS, true)['body']['data']['result']['state']);
-        $this->assertSame(501, $this->send($pair, $crashS)['status']);
-        $this->assertCount(2, $this->files('inspect')['receipts']);
-        $this->assertSame($this->before, $this->counts());
+        $this->assertSame(200, $this->send($pair, $crashS)['status']);
+        $this->assertCount(1, $this->files('inspect')['receipts']);
+        $this->assertSame(2, $this->counts()['membership']);
+        $this->assertSame(2, $this->counts()['government_results']);
         $this->record('T09', ['actual_sigkill' => true, 'lost_reply_outcome' => 'unknown', 'old_p_preserved' => true, 'prepare_counts' => [1, 2]]);
     }
 
@@ -279,6 +307,7 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
     public function test_full_owner_snapshot_changes_during_prepare_and_missing_version_reject_without_membership(): void
     {
         $pair = $this->identity('issue');
+        // Basis columns/revision are SQL-guarded and change only through the named resubmit scenario below.
         foreach (['request_id', 'case_id', 'prescreen_completed', 'submitted_by'] as $field) {
             $original = $this->v->getAttributes()[$field] ?? null;
             $value = match ($field) {
@@ -292,11 +321,20 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
                 }
             });
             $result = $this->local($pair, CallContext::uuid());
+            $this->record('snapshot-'.$field, ['status' => $result['status'], 'code' => $result['body']['code'] ?? null]);
             $this->assertContains($result['status'], [403, 409], $field);
             DB::connection('prepare_probe')->table('idt_ministry_staff_verifications')->where('id', $this->v->id)->update([$field => $original]);
             $this->assertSame($this->before, $this->counts());
         }
         $missing = $this->files('accept', ['ministry' => $this->v->ministry_id]);
+        // Identity of an existing subject is immutable even to its owner runtime.
+        try {
+            DB::connection('prepare_probe')->table('idt_ministry_staff_verifications')->where('id', $this->v->id)->update(['user_id' => $this->reviewer]);
+            $this->fail('Immutable subject changed.');
+        } catch (QueryException $error) {
+            $this->assertSame('23514', $error->errorInfo[0]);
+            $this->assertSame($this->candidate, $this->v->fresh()->user_id);
+        }
         $this->v = MinistryStaffVerification::factory()->create(['user_id' => $this->candidate, 'submitted_by' => $this->candidate,
             'status' => 'in_review', 'basis_revision' => 0, 'prescreen_completed' => true, 'basis_file_id' => $missing['file']]);
         $this->files('missing', ['file' => $missing['file']]);
@@ -330,13 +368,14 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
             $this->assertArrayNotHasKey('actor_credential', $redacted);
             $this->record('T08-actual-request', $redacted + ['intent_committed_before_http' => true]);
         });
-        $this->assertSame(501, $this->local($pair, CallContext::uuid())['status']);
+        $this->assertSame(200, $this->local($pair, CallContext::uuid())['status']);
         $this->assertSame(9, $reads, 'Initial and final G/F/admin/candidate plus Files prepare use real owner HTTP.');
+        $approved = $this->counts();
         DB::transaction(function () use ($pair): void {
             $this->assertSame(503, $this->local($pair, CallContext::uuid())['status']);
         });
         $this->assertSame(9, $reads);
-        $this->assertSame($this->before, $this->counts());
+        $this->assertSame($approved, $this->counts());
     }
 
     public function test_unknown_fenced_status_expiry_and_hash_conflict_preserve_the_original_intent(): void
@@ -401,6 +440,9 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
             $basis = array_intersect_key($this->v->attributesToArray(), array_flip(['basis_kind', 'basis_reference', 'requested_until', 'position']));
             $basis['basis_file_id'] = $newFile;
             $basis['basis_reference'] = 'Explicit newly submitted documentary basis';
+            $basis['basis_kind'] = 'power_of_attorney';
+            $basis['position'] = 'new documentary position';
+            $basis['requested_until'] = today()->addDays(10)->toDateString();
             $actual = $this->owners->run('government', 'modules/government/Government/tests/Fixtures/reviewer-prepare-worker.php', [
                 'action' => 'resubmit', 'verification' => $this->v->id, 'reviewer' => $this->reviewer, 'candidate' => $this->candidate, 'basis' => $basis,
             ], $this->governmentEnv);
@@ -441,11 +483,11 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
         $late = false;
         $reads = 0;
         $s = CallContext::uuid();
-        $this->assertSame(501, $this->local($pair, $s)['status'], 'Post-final-response revocation cannot retroactively change an already returned owner observation. No approval is enabled.');
+        $this->assertSame(200, $this->local($pair, $s)['status'], 'Post-final-response revocation cannot retroactively change an already returned owner observation.');
         $this->assertSame(403, $this->send($pair, $s, true)['status']);
-        $this->assertSame($this->before, $this->counts());
+        $this->assertSame(1, $this->counts()['membership']);
         $this->record('T14-late-response', ['late_response_ms' => 2100, 'expired_observation_denied' => true,
-            'post_final_owner_response_revocation' => 'outside the adopted observation; next authorized status denies', 'no_approval_or_membership' => true]);
+            'post_final_owner_response_revocation' => 'outside the adopted observation; approval commits, next authorized status denies', 'membership' => 1]);
     }
 
     public function test_revocation_before_final_refresh_and_lock_delay_past_freshness_reject_without_http_under_locks(): void
@@ -480,6 +522,294 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
         $this->assertSame($this->before, $this->counts());
         $this->record('T14', ['revoke_before_final_response_denied' => true, 'local_delay_ms' => 2100, 'rollback' => true,
             'remote_observation_boundary' => 'Revocation committed after the final owner response is not linearizably observable under Government SQL locks.']);
+    }
+
+    public function test_final_refresh_rejects_credential_session_revision_and_reviewer_changes_during_prepare(): void
+    {
+        foreach (['credential_revoke', 'revoke', 'revision', 'admin_loss'] as $change) {
+            $this->identity('setup');
+            $pair = $this->identity('issue');
+            $this->filesTransport(function ($request, $response) use ($change): void {
+                if (str_ends_with($request->getUri()->getPath(), '/prepare') && $response->getStatusCode() === 200) {
+                    $this->identity($change);
+                }
+            });
+            $s = CallContext::uuid();
+            $this->assertSame(403, $this->local($pair, $s)['status'], $change);
+            $this->assertSame(403, $this->send($pair, $s, true)['status'], $change);
+            $this->assertSame($this->before, $this->counts());
+            $receipts = $this->files('inspect')['receipts'];
+            $this->assertNotEmpty($receipts);
+            foreach ($receipts as $receipt) {
+                $this->assertNull($receipt['consumed_at']);
+            }
+        }
+        $this->record('T06-current-authority', ['actual_online_changes' => ['credential_revoke', 'session_revoke', 'principal_revision', 'admin_loss'],
+            'all_denied' => true, 'no_membership_audit_outbox_outcome' => true, 'pending_custody_preserved' => true]);
+    }
+
+    public function test_actual_k2_rejects_expired_or_stale_version_receipts_and_immutable_hash_mutations_are_guarded(): void
+    {
+        $pair = $this->identity('issue');
+        $immutable = $this->files('immutable_probe', ['file' => $this->v->basis_file_id]);
+        $this->assertSame(['sha256' => true, 'version_number' => true], $immutable['immutable_mutations_denied']);
+        $this->assertSame($immutable['sha256'], $immutable['bytes_sha256']);
+        $this->assertSame(1, $immutable['version_number']);
+        foreach (['expire', 'stale_receipt_version', 'missing'] as $fault) {
+            $this->filesTransport(function ($request, $response) use ($fault): void {
+                if (str_ends_with($request->getUri()->getPath(), '/prepare') && $response->getStatusCode() === 200) {
+                    $p = json_decode((string) $request->getBody(), true)['operation_id'];
+                    $this->files($fault, ['p' => $p, 'file' => $this->v->basis_file_id]);
+                }
+            });
+            $s = CallContext::uuid();
+            $this->assertSame(503, $this->local($pair, $s)['status'], $fault);
+            $this->assertSame($this->before, $this->counts());
+            $this->assertSame('in_review', $this->v->fresh()->status);
+            $files = $this->files('inspect');
+            $this->assertSame(0, $files['bindings']);
+            foreach ($files['receipts'] as $receipt) {
+                $this->assertNull($receipt['consumed_at']);
+            }
+        }
+        $this->record('T11-k2-negative', ['immutable_hash_version_mutations_denied' => true, 'bytes_hash_preserved' => true,
+            'actual_k2_expired_receipt_rejected' => true, 'actual_k2_stale_version_rejected' => true, 'actual_k2_missing_version_rejected' => true, 'no_local_effects' => true]);
+    }
+
+    public function test_actual_competing_approval_binds_the_version_and_stale_approval_cannot_rebind_it(): void
+    {
+        $pair = $this->identity('issue');
+        $otherCandidate = $this->identity('new')['account'];
+        $other = MinistryStaffVerification::factory()->create(['user_id' => $otherCandidate, 'submitted_by' => $otherCandidate,
+            'ministry_id' => $this->v->ministry_id, 'basis_file_id' => $this->v->basis_file_id,
+            'status' => 'in_review', 'basis_revision' => 0, 'prescreen_completed' => true]);
+        $competing = null;
+        $competingReply = null;
+        $prepareStatus = null;
+        $this->filesTransport(function ($request, $response) use ($pair, $other, &$competing, &$competingReply, &$prepareStatus): void {
+            $prepareStatus = $response->getStatusCode();
+            if (str_ends_with($request->getUri()->getPath(), '/prepare') && $response->getStatusCode() === 200) {
+                $competingReply = $this->send($pair, CallContext::uuid(), change: ['payload' => ['verification_id' => $other->id]]);
+                $competing = $this->counts();
+            }
+        });
+        $primaryReply = $this->local($pair, CallContext::uuid());
+        $this->record('rebind-diagnostic', ['prepare_status' => $prepareStatus, 'competing_reply' => $competingReply]);
+        $this->assertSame(200, $competingReply['status'] ?? null);
+        $this->assertSame(503, $primaryReply['status']);
+        $this->assertNotNull($competing);
+        $this->assertSame($competing, $this->counts());
+        $this->assertSame(1, $competing['membership']);
+        $this->assertSame('approved', $other->fresh()->status);
+        $this->assertSame('in_review', $this->v->fresh()->status);
+        $this->assertSame(0, $this->files('inspect')['bindings']);
+        $this->assertNull($this->files('inspect')['receipts'][0]['consumed_at']);
+        $this->record('T11-real-rebind', ['competing_actual_http_approval' => true, 'one_membership_and_consumed_binding' => true,
+            'original_approval_rejected_by_k2' => true, 'original_receipt_pending' => true]);
+    }
+
+    public function test_sql_delay_past_advertised_credential_expiry_and_changed_local_policy_fail_closed(): void
+    {
+        $pair = $this->identity('issue');
+        $expiry = null;
+        $this->filesTransport(function ($request, $response) use (&$expiry): void {
+            if (str_ends_with($request->getUri()->getPath(), '/prepare') && $response->getStatusCode() === 200) {
+                $expiry = $this->identity('short_credential')['expires_at'];
+            }
+        });
+        $http = 0;
+        $this->identityTransport(function () use (&$http): void {
+            $http++;
+            $this->assertSame(0, DB::transactionLevel());
+        });
+        $fault = 'expiry';
+        $triggered = false;
+        DB::listen(function ($query) use (&$fault, &$triggered, &$expiry, &$http): void {
+            if ($fault === null || $triggered || $http < 8 || ! str_contains($query->sql, '"gov_vetting_approval_intents"') || ! str_contains($query->sql, 'for update')) {
+                return;
+            }
+            $triggered = true;
+            if ($fault === 'expiry') {
+                usleep((int) max(1, ($expiry - microtime(true) + 0.05) * 1_000_000));
+            } else {
+                // Independent current local policy update, committed while the final facts are already captured.
+                DB::connection('prepare_probe')->table('carrier_policy_snapshot')->where('scope_type', 'platform')->whereNull('scope_id')
+                    ->update(['version' => 2, 'values' => json_encode(['gov.appointment_max_months' => 1])]);
+            }
+        });
+        $this->assertSame(503, $this->local($pair, CallContext::uuid())['status']);
+        $this->assertTrue($triggered);
+        $this->assertSame(8, $http);
+        $this->assertSame($this->before, $this->counts());
+        $this->filesTransport();
+        $pair = $this->identity('issue');
+        $http = 0;
+        $fault = 'policy';
+        $triggered = false;
+        $this->assertSame(503, $this->local($pair, CallContext::uuid())['status']);
+        $fault = null;
+        $this->assertTrue($triggered);
+        $this->assertSame(8, $http);
+        $this->assertSame($this->before, $this->counts());
+        $this->record('T14-credential-policy', ['credential_expiry_after_sql_delay' => true, 'current_local_policy_changed' => true,
+            'all_effects_rolled_back' => true, 'no_http_under_sql_locks' => true]);
+    }
+
+    public function test_faults_after_real_k2_membership_audit_outbox_intent_and_outcome_roll_back_then_lost_reply_replays_once(): void
+    {
+        $pair = $this->identity('issue');
+        $s = CallContext::uuid();
+        $fault = null;
+        $triggered = false;
+        $k2 = 0;
+        DB::listen(function ($query) use (&$fault, &$triggered, &$k2, $pair): void {
+            $sql = strtolower($query->sql);
+            if (str_contains($sql, 'files.commit_binding_v1(')) {
+                $k2++;
+                $this->assertSame(DB::connection()->getPdo(), $query->connection->getPdo());
+                $this->assertGreaterThan(0, $query->connection->transactionLevel());
+            }
+            $hit = match ($fault) {
+                'k2' => str_contains($sql, 'files.commit_binding_v1('),
+                'membership' => str_starts_with($sql, 'insert into "idt_ministry_staff"'),
+                'audit' => str_starts_with(str_replace('"', '', $sql), 'insert into carrier_audit') && in_array('gov_staff.appointed', $query->bindings, true),
+                'outbox' => str_starts_with($sql, 'insert into "carrier_outbox"'),
+                'intent' => str_starts_with($sql, 'update "gov_vetting_approval_intents"') && in_array('approved', $query->bindings, true),
+                'outcome' => str_starts_with($sql, 'insert into "gov_vetting_commands"'),
+                default => false,
+            };
+            if ($hit && ! $triggered) {
+                $triggered = true;
+                throw new \RuntimeException('Named post-write failure '.$pair['g'].$pair['f']);
+            }
+        });
+        $prepared = null;
+        foreach (['k2', 'membership', 'audit', 'outbox', 'intent', 'outcome'] as $point) {
+            $fault = $point;
+            $triggered = false;
+            $result = $this->local($pair, $s);
+            $this->assertTrue($triggered, $point);
+            $this->assertSame([503, 'unknown'], [$result['status'], $result['body']['outcome']], $point);
+            $this->assertFalse(str_contains(json_encode($result), $pair['g']));
+            $this->assertFalse(str_contains(json_encode($result), $pair['f']));
+            $this->assertSame(0, DB::transactionLevel());
+            $this->assertSame($this->before, $this->counts());
+            $this->assertSame('in_review', $this->v->fresh()->status);
+            $intent = VettingApprovalIntent::query()->where('operation_id', $s)->firstOrFail();
+            $this->assertSame('prepared', $intent->state);
+            $prepared ??= $intent->prepared_operation_id;
+            $this->assertSame($prepared, $intent->prepared_operation_id);
+            $files = $this->files('inspect');
+            $this->assertCount(1, $files['receipts']);
+            $this->assertNull($files['receipts'][0]['consumed_at']);
+            $this->assertSame(0, $files['bindings']);
+            $this->assertNoSecrets([$pair['g'], $pair['f']]);
+        }
+        $fault = null;
+        $this->assertSame(6, $k2, 'K2 executed on the same open Government PDO in every rollback case.');
+        $this->record('rollback-ready-for-http', ['counts' => $this->counts(), 'intent' => VettingApprovalIntent::query()->where('operation_id', $s)->firstOrFail()->state]);
+        $stack = HandlerStack::create();
+        $lost = false;
+        $received = null;
+        $stack->push(function ($next) use (&$lost, &$received) {
+            return function ($request, $options) use ($next, &$lost, &$received) {
+                return $next($request, $options)->then(function ($response) use ($request, &$lost, &$received): never {
+                    $received = ['status' => $response->getStatusCode(), 'code' => json_decode((string) $response->getBody(), true)['code'] ?? null];
+                    $lost = true;
+                    throw new RequestException('Named lost successful Government reply.', $request);
+                });
+            };
+        });
+        try {
+            (new Client(['handler' => $stack, 'http_errors' => false]))->post($this->governmentUrl.'/internal/v1/vetting/approve',
+                ['headers' => $this->headers($pair), 'json' => $this->envelope($pair, $s)]);
+            $this->fail('Named reply loss did not occur.');
+        } catch (RequestException $error) {
+            $this->record('lost-reply-diagnostic', ['received' => $received, 'error_class' => $error::class]);
+            $this->assertTrue($lost);
+        }
+        $this->assertSame(200, $received['status']);
+        $this->assertSame('approved', $this->send($pair, $s, true)['body']['data']['result']['state']);
+        $approved = $this->counts();
+        $refreshed = $this->identity('issue');
+        $this->assertSame(200, $this->send($refreshed, $s)['status']);
+        $this->assertSame($approved, $this->counts());
+        $this->assertNoSecrets([$pair['g'], $pair['f'], $refreshed['g'], $refreshed['f']]);
+        $this->assertSame(1, $approved['membership']);
+        $this->assertSame(1, $approved['government_results']);
+        $this->assertSame(1, $this->files('inspect')['bindings']);
+        $this->identity('admin_loss');
+        $this->assertSame(403, $this->send($refreshed, $s)['status']);
+        $this->assertSame(403, $this->send($refreshed, $s, true)['status']);
+        $this->assertSame($approved, $this->counts());
+        $this->record('T15-atomic-effect', ['same_government_pdo' => true, 'faults_after_real_writes' => ['k2', 'membership', 'audit', 'outbox', 'intent', 'outcome'],
+            'all_rolled_back' => true, 'pending_receipt_preserved' => true, 'lost_successful_http_reply' => true, 'one_authorized_retained_result' => true,
+            'refreshed_credentials_same_hash' => true, 'role_loss_denies_replay_and_status' => true]);
+    }
+
+    public function test_actual_verification_lock_contention_is_bounded_and_retry_refreshes_before_approval(): void
+    {
+        $pair = $this->identity('issue');
+        $http = 0;
+        $held = false;
+        $hold = true;
+        $probe = DB::connection('prepare_probe');
+        $this->identityTransport(function () use (&$http): void {
+            $http++;
+            $this->assertSame(0, DB::transactionLevel());
+        }, function () use (&$http, &$held, &$hold, $probe): void {
+            if ($http === 8 && $hold) {
+                $probe->beginTransaction();
+                $probe->select('SELECT id FROM idt_ministry_staff_verifications WHERE id = ? FOR UPDATE', [$this->v->id]);
+                $held = true;
+            }
+        });
+        $s = CallContext::uuid();
+        try {
+            $this->assertSame(503, $this->local($pair, $s)['status']);
+            $this->assertTrue($held);
+            $this->assertSame(8, $http);
+            $this->assertSame(0, DB::transactionLevel());
+            $this->assertSame($this->before, $this->counts());
+        } finally {
+            if ($probe->transactionLevel() > 0) {
+                $probe->rollBack();
+            }
+        }
+        $hold = false;
+        $http = 0;
+        $this->assertSame(200, $this->local($pair, $s)['status']);
+        $this->assertSame(8, $http);
+        $this->assertSame(1, $this->counts()['membership']);
+        $this->record('T14-real-lock', ['independent_sql_lock' => true, 'bounded_lock_timeout' => true, 'no_http_under_sql_locks' => true,
+            'failed_attempt_no_effects' => true, 'explicit_retry_refreshed_authority' => true]);
+    }
+
+    private function assertNoSecrets(array $secrets): void
+    {
+        $government = app(TenantContext::class)->runFor(TenantKey::platform(), fn () => [
+            VettingApprovalIntent::query()->get()->toArray(), DB::table('gov_vetting_commands')->get()->toArray(),
+            (new class extends Model {})->setTable('carrier_audit')->newQuery()->whereNull('carrier_audit.school_id')->get()->toArray(),
+            (new class extends Model {})->setTable('carrier_outbox')->newQuery()->where('origin_scope_type', 'platform')->whereNull('origin_scope_id')->get()->toArray(),
+            DB::table('jobs')->get()->toArray(),
+        ]);
+        $identity = $this->identity('inspect');
+        $surfaces = [json_encode($government), json_encode($this->files('inspect', ['effects' => true])), json_encode($identity['references'])];
+        foreach (glob(storage_path('logs/*')) ?: [] as $log) {
+            if (is_file($log)) {
+                $surfaces[] = file_get_contents($log);
+            }
+        }
+        $secrets = [...$secrets, $this->governmentBearer, $this->filesBearer, $this->identityBearer, $this->login['password']];
+        foreach ($secrets as $secret) {
+            foreach ($surfaces as $surface) {
+                $this->assertFalse(str_contains($surface, $secret), 'Secret reached a durable surface.');
+                $this->assertFalse(str_contains($surface, hash('sha256', $secret)), 'Secret-derived hash reached a durable surface.');
+            }
+            $this->assertFalse(str_contains(json_encode([$identity['credentials'], $identity['sessions']]), $secret));
+        }
+        $this->record('T16', ['plaintext_and_secret_hashes_absent_from_government_files_session_drafts_logs_jobs' => true,
+            'identity_credential_hashes_only_in_identity_credential_storage' => true, 'assertions_record_boolean_only' => true]);
     }
 
     private function identityTransport(callable $before, ?callable $after = null): void
@@ -531,8 +861,10 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
 
     private function send(array $pair, string $s, bool $status = false, ?string $notes = null, array $change = []): array
     {
+        $envelope = $this->envelope($pair, $s, $status, $notes);
+        $envelope['payload'] = (array) $envelope['payload'];
         $response = (new Client(['http_errors' => false]))->post($this->governmentUrl.'/internal/v1/vetting/'.($status ? 'approval-status' : 'approve'),
-            ['headers' => $this->headers($pair), 'json' => array_replace_recursive($this->envelope($pair, $s, $status, $notes), $change)]);
+            ['headers' => $this->headers($pair), 'json' => array_replace_recursive($envelope, $change)]);
 
         return ['status' => $response->getStatusCode(), 'body' => json_decode((string) $response->getBody(), true)];
     }
@@ -591,7 +923,7 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
 
     private function record(string $name, array $data): void
     {
-        $dir = dirname(base_path(), 2).'/storage/hybrid/f08c2-prepare-intent-status/runtime';
+        $dir = dirname(base_path(), 2).'/storage/hybrid/f08c2-locked-documentary-approval/runtime';
         if (! is_dir($dir)) {
             mkdir($dir, 0775, true);
         }
