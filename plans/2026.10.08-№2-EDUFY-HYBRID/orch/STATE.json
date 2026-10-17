@@ -35,10 +35,12 @@
       "active_review": {
         "round": 1,
         "run_id": "cnd-20261017T021330Z-ec7bba",
-        "status": "running_preparation_corrected_input",
+        "status": "reviewer_running",
         "candidate_sha": "5938a5cfa3e54a5e71579f443b6bbc04b9c8e5d9",
         "completed_reviewers": 0,
-        "prior_preparation_run": "cnd-20261017T020346Z-cce03e"
+        "prior_preparation_run": "cnd-20261017T020346Z-cce03e",
+        "reviewer_started_at": "2026-10-17T02:16:59Z",
+        "preparation_checks": "GREEN readiness only;254implementation locations/144hashes verified; auxiliary preparation archive directories copied MAIN->W after prep before review continuation"
       },
       "preparation_runs": [
         {
