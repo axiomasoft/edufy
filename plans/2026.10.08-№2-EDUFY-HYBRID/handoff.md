@@ -1,3 +1,13 @@
+# Native tools runtime recovery running before same-run resume
+
+cnd-20261017T181440Z-772e09 adhoc@fb3a92dc09be Sol/xhigh OPT; existing edufy-pint tools only,
+available local image/no build/pull, exact /app mount W, UID/GID set. No source/DB
+mutations or original tests. W HEAD/input/config unchanged at stopped implementation
+cnd-20261017T180804Z-813554; recovery worker cannot resume it. Coordinator resumes
+same run/config after evidence verification, no review/correction count change.
+
+---
+
 # Native implementation stopped before edits: internal tools runtime recovery next
 
 cnd-20261017T180804Z-813554 stopped/blocked, V2FAIL; source37/artifacts31 verified,
