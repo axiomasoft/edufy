@@ -23,13 +23,14 @@ final readonly class ModuleMaterialQa
     {
         // Reuse the existing closed QA admission; never turn a named reviewer into an object right.
         OwnerAdmission::require('content.application.content.publication.publicationguards.hasApprovedQaReview');
+        $scope = app(ModulePublicationScope::class)->prepare($moduleId);
 
-        return DB::transaction(function () use ($moduleId, $reviewerId, $verdict, $consistencyOk, $notes): CntQaReview {
+        return DB::transaction(function () use ($moduleId, $reviewerId, $verdict, $consistencyOk, $notes, $scope): CntQaReview {
             $module = CntModule::query()->lockForUpdate()->findOrFail($moduleId);
             if ($module->status !== ContentModuleStatus::QaPending) {
                 throw new LogicException('Module QA requires qa_pending.');
             }
-            $this->assertScope($moduleId);
+            app(ModulePublicationScope::class)->assertCurrent($moduleId, $scope);
             $basis = CntModuleMaterialBasis::query()->firstOrCreate([
                 'module_id' => $moduleId, 'material_revision' => $module->material_revision,
                 'school_id' => $this->tenant->key()->storedId(),
@@ -45,17 +46,29 @@ final readonly class ModuleMaterialQa
         });
     }
 
-    public function currentApproved(string $moduleId): ?CntQaReview
+    public function currentApproved(string $moduleId, ?array $scope = null): ?CntQaReview
     {
         OwnerAdmission::require('content.application.content.publication.publicationguards.hasApprovedQaReview');
 
-        return DB::transaction(function () use ($moduleId): ?CntQaReview {
+        if ($scope === null && DB::transactionLevel() === 0) {
+            $scope = app(ModulePublicationScope::class)->prepare($moduleId);
+        }
+
+        return DB::transaction(function () use ($moduleId, $scope): ?CntQaReview {
             CntModule::query()->lockForUpdate()->findOrFail($moduleId);
-            $this->assertScope($moduleId);
+            if ($scope === null) {
+                $this->assertScope($moduleId);
+            } else {
+                app(ModulePublicationScope::class)->assertCurrent($moduleId, $scope);
+            }
             // Latest bound decision wins, including rejection; legacy rows can never become approvals.
             $review = CntQaReview::query()->where('module_id', $moduleId)
                 ->whereNotNull('material_basis_id')->orderByDesc('decision_sequence')->first();
             if ($review === null || $review->verdict !== QaReviewVerdict::Approved || ! $review->consistency_ok) {
+                return null;
+            }
+            if (! CntModuleMaterialBasis::query()->whereKey($review->material_basis_id)
+                ->where('school_id', $this->tenant->key()->storedId())->exists()) {
                 return null;
             }
             $current = DB::selectOne('SELECT cnt_module_qa_current(?) AS current', [$review->id]);

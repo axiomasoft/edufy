@@ -2336,6 +2336,204 @@
         "ModuleMaterialQaMigrationTest",
         "tools/bin/db verify V1"
       ]
+    },
+    {
+      "id": "table:cnt_module_publication_preparations",
+      "name": "cnt_module_publication_preparations",
+      "kind": "table",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_070000_create_module_publication_custody.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "F15 append-only exact module publication preparation, request and observed verdict custody; production admissions closed",
+      "status": "installed_C4.3",
+      "owning_slice": "C4",
+      "verification": [
+        "ModulePrescreenPublicationTest",
+        "tools/bin/db verify V1"
+      ],
+      "models": [
+        {
+          "class": "ContentStudio\\Domain\\Content\\Models\\CntModulePublicationPreparation",
+          "path": "modules/content/ContentStudio/src/Domain/Content/Models/CntModulePublicationPreparation.php"
+        }
+      ]
+    },
+    {
+      "id": "table:cnt_module_prescreen_requests",
+      "name": "cnt_module_prescreen_requests",
+      "kind": "table",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_070000_create_module_publication_custody.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "F15 append-only exact module publication preparation, request and observed verdict custody; production admissions closed",
+      "status": "installed_C4.3",
+      "owning_slice": "C4",
+      "verification": [
+        "ModulePrescreenPublicationTest",
+        "tools/bin/db verify V1"
+      ],
+      "models": [
+        {
+          "class": "ContentStudio\\Domain\\Content\\Models\\CntModulePrescreenRequest",
+          "path": "modules/content/ContentStudio/src/Domain/Content/Models/CntModulePrescreenRequest.php"
+        }
+      ]
+    },
+    {
+      "id": "table:cnt_module_prescreen_observations",
+      "name": "cnt_module_prescreen_observations",
+      "kind": "table",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_070000_create_module_publication_custody.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "F15 append-only exact module publication preparation, request and observed verdict custody; production admissions closed",
+      "status": "installed_C4.3",
+      "owning_slice": "C4",
+      "verification": [
+        "ModulePrescreenPublicationTest",
+        "tools/bin/db verify V1"
+      ],
+      "models": [
+        {
+          "class": "ContentStudio\\Domain\\Content\\Models\\CntModulePrescreenObservation",
+          "path": "modules/content/ContentStudio/src/Domain/Content/Models/CntModulePrescreenObservation.php"
+        }
+      ]
+    },
+    {
+      "id": "sequence:cnt_module_prescreen_observations_sequence_seq",
+      "name": "cnt_module_prescreen_observations_sequence_seq",
+      "kind": "sequence",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_070000_create_module_publication_custody.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "F15 append-only module publication custody",
+      "status": "installed_C4.3",
+      "owning_slice": "C4",
+      "verification": [
+        "ModulePrescreenPublicationTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "function:cnt_module_publication_custody",
+      "name": "cnt_module_publication_custody",
+      "kind": "function",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_070000_create_module_publication_custody.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "F15 append-only module publication custody",
+      "status": "installed_C4.3",
+      "owning_slice": "C4",
+      "verification": [
+        "ModulePrescreenPublicationTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "trigger:cnt_module_publication_preparations.cnt_module_publication_custody",
+      "name": "cnt_module_publication_preparations.cnt_module_publication_custody",
+      "kind": "trigger",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_070000_create_module_publication_custody.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "F15 append-only module publication custody",
+      "status": "installed_C4.3",
+      "owning_slice": "C4",
+      "verification": [
+        "ModulePrescreenPublicationTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "trigger:cnt_module_prescreen_requests.cnt_module_publication_custody",
+      "name": "cnt_module_prescreen_requests.cnt_module_publication_custody",
+      "kind": "trigger",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_070000_create_module_publication_custody.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "F15 append-only module publication custody",
+      "status": "installed_C4.3",
+      "owning_slice": "C4",
+      "verification": [
+        "ModulePrescreenPublicationTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "trigger:cnt_module_prescreen_observations.cnt_module_publication_custody",
+      "name": "cnt_module_prescreen_observations.cnt_module_publication_custody",
+      "kind": "trigger",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_070000_create_module_publication_custody.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "F15 append-only module publication custody",
+      "status": "installed_C4.3",
+      "owning_slice": "C4",
+      "verification": [
+        "ModulePrescreenPublicationTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "function:cnt_module_prescreen_body",
+      "name": "cnt_module_prescreen_body",
+      "kind": "function",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_17_070000_create_module_publication_custody.php",
+        "target_role": "content_migrator"
+      },
+      "ownership_basis": "F15 exact SQL JSONB material/policy body with explicit school; no raw tenancy bypass",
+      "status": "installed_C4.3",
+      "owning_slice": "C4",
+      "verification": [
+        "ModulePrescreenPublicationTest",
+        "tools/bin/db verify V1"
+      ]
     }
   ],
   "migrations": [
@@ -3050,6 +3248,41 @@
       "candidates": [],
       "up_reachable_methods": [
         "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "modules/content/ContentStudio/database/migrations/2026_10_17_070000_create_module_publication_custody.php",
+      "module": "ContentStudio",
+      "service": "content",
+      "origin": "module",
+      "load_state": "module_discovery",
+      "creates": [
+        "table:cnt_module_publication_preparations",
+        "table:cnt_module_prescreen_requests",
+        "table:cnt_module_prescreen_observations",
+        "sequence:cnt_module_prescreen_observations_sequence_seq",
+        "function:cnt_module_publication_custody",
+        "trigger:cnt_module_publication_preparations.cnt_module_publication_custody",
+        "trigger:cnt_module_prescreen_requests.cnt_module_publication_custody",
+        "trigger:cnt_module_prescreen_observations.cnt_module_publication_custody",
+        "function:cnt_module_prescreen_body"
+      ],
+      "alters": [
+        "function:cnt_module_basis_custody"
+      ],
+      "references": [
+        "table:cnt_modules",
+        "table:cnt_module_material_bases",
+        "table:cnt_qa_reviews",
+        "table:cnt_module_publication_preparations",
+        "table:cnt_module_prescreen_requests",
+        "table:cnt_module_prescreen_observations"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up",
+        "basisGuard"
       ],
       "effect": "schema"
     }

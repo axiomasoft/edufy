@@ -11,6 +11,10 @@ final class ModulePublicationContext
     /** @var array<string, mixed>|null */
     public ?array $manifestPayload = null;
 
+    public ?array $prepared = null;
+
+    public ?array $scope = null;
+
     public function __construct()
     {
         $this->report = new PublicationReport;
@@ -20,5 +24,7 @@ final class ModulePublicationContext
     {
         $this->report = new PublicationReport;
         $this->manifestPayload = null;
+        $this->prepared = null;
+        $this->scope = null;
     }
 }

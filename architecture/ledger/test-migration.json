@@ -18169,5 +18169,41 @@
         "result": {"integration": {"passed": 6, "failed": 0, "errors": 0, "skipped": 0}}
       }
     ]
+  },
+  "f15_module_prescreen_publication_basis": {
+    "new_or_changed": [
+      {
+        "file": "modules/content/ContentStudio/tests/Feature/ModulePrescreenPublicationTest.php",
+        "kind": "test",
+        "module": "ContentStudio",
+        "service": "content",
+        "status": "moved",
+        "note": "Bounded F15 existing module protocol: actual content_runtime/FSM/audit/outbox, explicit final-manifest preparation and separate final QA, append-only request/response custody, exact confirmation/retry, late/revoke fencing, HTTP contract component and independent lock conflict. Named AI/financial/Moderation ports and HTTP double; canonical attribution only. No live provider, financial entitlement, interactive principal, module withdrawal or full original F15/C4.3 acceptance. Final command php tools/bin/test content; storage/hybrid/local/l00dff9164c/ContentStudio.json: new file 33 passed, full owner 150 passed / 2204 assertions.",
+        "result": {
+          "integration": {
+            "passed": 33,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/content/ContentStudio/tests/Feature/ModuleMaterialQaMigrationTest.php",
+        "kind": "test",
+        "module": "ContentStudio",
+        "service": "content",
+        "status": "moved",
+        "note": "Preserves all four material/QA migration scenarios and historical-custody assertions. Empty roundtrip now removes/reinstalls the dependent publication migration in dependency order. Final php tools/bin/test content; storage/hybrid/local/l00dff9164c/ContentStudio.json.",
+        "result": {
+          "integration": {
+            "passed": 4,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      }
+    ]
   }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ContentStudio\Application\Content\Manifest;
 
+use ContentStudio\Application\Content\Publication\ModuleMaterialQa;
 use ContentStudio\Application\Ports\Ai\ProductionProvenance;
 use ContentStudio\Domain\Content\Enums\HumanContributionRole;
 use ContentStudio\Domain\Content\Models\CntModule;
@@ -15,7 +16,9 @@ use ContentStudio\Domain\Content\ValueObjects\ProductionManifest;
 use ContentStudio\Infrastructure\Composition\OwnerAdmission;
 use DateTimeImmutable;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Runtime\CapabilityUnavailable;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
 final readonly class CollectModuleProductionSnapshot
 {
@@ -26,17 +29,25 @@ final readonly class CollectModuleProductionSnapshot
     public function collect(string $moduleId, ?DateTimeImmutable $builtAt = null): ProductionManifest
     {
         OwnerAdmission::require('content.application.content.manifest.collectmoduleproductionsnapshot.collect');
+        if (DB::transactionLevel() !== 0) {
+            throw new \LogicException('Production provenance IO requires no caller transaction.');
+        }
         $module = CntModule::query()->whereKey($moduleId)->firstOrFail();
         $builtAt ??= new DateTimeImmutable('now', new \DateTimeZone('UTC'));
 
         $scripts = CntScript::query()->where('module_id', $moduleId)->orderBy('version')->get();
         $storyboards = VidStoryboard::query()->where('module_id', $moduleId)->get();
         $jobs = VidGenerationJob::query()->where('module_id', $moduleId)->get();
-        $qaReview = CntQaReview::query()->where('module_id', $moduleId)->first();
+        $qaReview = app(ModuleMaterialQa::class)->currentApproved($moduleId);
 
         $taskIds = $this->collectTaskIds(scripts: $scripts, storyboards: $storyboards, jobs: $jobs);
         /** @var Collection<string, array{agent_code: ?string, model: ?string}> $tasks */
         $tasks = collect(app(ProductionProvenance::class)->taskSummaries($taskIds));
+        foreach ($taskIds as $taskId) {
+            if (! is_array($tasks->get($taskId)) || ! is_string($tasks->get($taskId)['model'] ?? null)) {
+                throw new CapabilityUnavailable('content.ai.production_provenance', 'ai', 'missing_task_provenance');
+            }
+        }
         $payloadHashes = $this->promptHashesForTasks(taskIds: $taskIds);
 
         $models = $this->collectModels(jobs: $jobs, tasks: $tasks);
@@ -103,7 +114,9 @@ final readonly class CollectModuleProductionSnapshot
         $hashes = app(ProductionProvenance::class)->promptHashes($taskIds);
 
         foreach ($taskIds as $taskId) {
-            $hashes[$taskId] ??= hash('sha256', 'missing-payload:'.$taskId);
+            if (! is_string($hashes[$taskId] ?? null) || preg_match('/^[0-9a-f]{64}$/D', $hashes[$taskId]) !== 1) {
+                throw new CapabilityUnavailable('content.ai.production_provenance', 'ai', 'missing_prompt_hash');
+            }
         }
 
         return $hashes;

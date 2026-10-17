@@ -1,0 +1,618 @@
+<?php
+
+declare(strict_types=1);
+
+namespace ContentStudio\Tests\Feature;
+
+use Composer\Autoload\ClassLoader;
+use ContentStudio\Application\Content\Manifest\BuildProductionManifest;
+use ContentStudio\Application\Content\Pipeline\FireContentModuleEdge;
+use ContentStudio\Application\Content\Publication\ModuleMaterialQa;
+use ContentStudio\Application\Content\Publication\ModulePublicationBinding;
+use ContentStudio\Application\Content\Publication\ModulePublicationContext;
+use ContentStudio\Application\Content\Publication\ModulePublicationScope;
+use ContentStudio\Application\Content\Publication\PrepareModulePublication;
+use ContentStudio\Application\Content\Publication\PublicationReport;
+use ContentStudio\Application\Content\Publication\PublishModule;
+use ContentStudio\Application\Ports\Ai\AgentTaskReader;
+use ContentStudio\Application\Ports\Ai\ProductionProvenance;
+use ContentStudio\Application\Ports\Commerce\EntitlementPort;
+use ContentStudio\Application\Ports\Moderation\PublicationPrescreen;
+use ContentStudio\Application\Ports\School\ClassDirectory;
+use ContentStudio\Domain\Content\Enums\ContentModuleStatus;
+use ContentStudio\Domain\Content\Enums\QaReviewVerdict;
+use ContentStudio\Domain\Content\Models\CntModule;
+use ContentStudio\Domain\Content\Models\CntModulePrescreenObservation;
+use ContentStudio\Domain\Content\Models\CntModulePrescreenRequest;
+use ContentStudio\Domain\Content\Models\CntModulePublicationPreparation;
+use ContentStudio\Domain\Content\Models\CntQaReview;
+use ContentStudio\Infrastructure\Clients\Moderation\HttpPublicationPrescreen;
+use ContentStudio\Tests\Support\KbClassDirectoryFixture;
+use ContentStudio\Tests\Support\KbPrescreenFixture;
+use ContentStudio\Tests\Support\ModulePublicationForeignFixture;
+use ContentStudio\Tests\Support\ModulePublicationOwnerFixture;
+use ContentStudio\Tests\Support\ModuleQaAuditRow;
+use Edufy\Kernel\Audit\AuditKey;
+use Edufy\Kernel\Audit\AuditPort;
+use Edufy\Kernel\Audit\AuditRecord;
+use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Runtime\CapabilityUnavailable;
+use Edufy\Runtime\ServiceCatalog;
+use Edufy\Testing\ServiceTestCase;
+use Edufy\Wire\Client\CallContext;
+use Edufy\Wire\Client\WireClient;
+use Edufy\Wire\Contracts\ContractCatalog;
+use Edufy\Wire\Testing\DoubleServer;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
+
+require_once __DIR__.'/../Support/ModulePublicationOwnerFixture.php';
+
+/** Real Content LOGIN/FSM/audit/outbox; named external ports, never live provider/principal/financial acceptance. */
+#[Group('k1-real')]
+final class ModulePrescreenPublicationTest extends ServiceTestCase
+{
+    use ModulePublicationOwnerFixture;
+
+    private const string ACTOR = '01920000-0000-7000-8000-0000000000b1';
+
+    private const string REVIEWER = '01920000-0000-7000-8000-0000000000b2';
+
+    private KbPrescreenFixture $prescreen;
+
+    private ModulePublicationForeignFixture $foreign;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->connectModuleQa();
+        $this->prescreen = new KbPrescreenFixture;
+        $this->foreign = new ModulePublicationForeignFixture;
+        $this->app->instance(PublicationPrescreen::class, $this->prescreen);
+        foreach ([ProductionProvenance::class, AgentTaskReader::class, EntitlementPort::class] as $port) {
+            $this->app->instance($port, $this->foreign);
+        }
+    }
+
+    protected function tearDown(): void
+    {
+        $this->restoreModulePublicationComponent();
+        $this->restoreModuleQa();
+        parent::tearDown();
+    }
+
+    public function test_production_publisher_preparer_collector_and_helpers_deny_before_sql_and_foreign_io(): void
+    {
+        $this->scope(function (): void {
+            $module = $this->moduleQaMaterial(self::ACTOR);
+            $queries = [];
+            DB::listen(function ($query) use (&$queries): void {
+                $queries[] = $query->sql;
+            });
+            foreach ([fn () => $this->publish($module), fn () => app(PrepareModulePublication::class)->execute($module->id),
+                fn () => app(ModulePublicationBinding::class)->prepare($module->id),
+                fn () => app(ModulePublicationScope::class)->prepare($module->id),
+                fn () => app(BuildProductionManifest::class)->forModule($module->id)] as $attempt) {
+                try {
+                    $attempt();
+                    self::fail('Production must remain closed.');
+                } catch (CapabilityUnavailable) {
+                    self::assertTrue(true);
+                }
+            }
+            self::assertSame([], $queries);
+            self::assertSame([], $this->foreign->calls);
+            self::assertSame([], $this->prescreen->calls);
+            self::assertSame(0, CntModulePrescreenRequest::query()->count());
+            self::assertSame(0, DB::table('carrier_outbox')->count());
+        });
+    }
+
+    public function test_final_manifest_requires_fresh_qa_then_actual_atomic_publication_keeps_exact_material(): void
+    {
+        $this->scope(function (): void {
+            $production = ServiceCatalog::read('capabilities.json');
+            $this->enableModulePublicationComponent();
+            $module = $this->moduleQaMaterial(self::ACTOR);
+            app(ModuleMaterialQa::class)->record($module->id, self::ACTOR, QaReviewVerdict::Rejected, true);
+            $source = $this->approve($module, self::REVIEWER);
+            $prepared = app(PrepareModulePublication::class)->execute($module->id);
+            $manifest = $module->fresh()->production_manifest;
+            self::assertSame($source->id, $prepared->source_qa_id);
+            self::assertSame(self::REVIEWER, collect($manifest['human_contributions'])->firstWhere('role', 'qa_reviewer')['user_id']);
+            self::assertNull(app(ModuleMaterialQa::class)->currentApproved($module->id));
+            $this->denied(fn () => $this->publish($module));
+            self::assertSame([], $this->prescreen->calls);
+            $final = $this->approve($module);
+            self::assertSame($prepared->id, app(PrepareModulePublication::class)->execute($module->id)->id);
+            $revision = $module->fresh()->material_revision;
+            $report = $this->publish($module);
+            $request = CntModulePrescreenRequest::query()->firstOrFail();
+            self::assertSame('content_runtime', DB::selectOne('SELECT session_user AS login')->login);
+            self::assertSame(ContentModuleStatus::Published, $module->fresh()->status);
+            self::assertSame($revision, $module->fresh()->material_revision);
+            self::assertSame($manifest, $module->fresh()->production_manifest);
+            self::assertSame($final->id, $request->qa_id);
+            self::assertSame($prepared->material_basis_id, $request->material_basis_id);
+            $body = json_decode($request->request['snapshot']['body'], true, flags: JSON_THROW_ON_ERROR);
+            self::assertSame($manifest, $body['material']['module']['production_manifest']);
+            self::assertSame($final->material_basis_id, $request->material_basis_id);
+            self::assertSame(hash('sha256', $request->request['snapshot']['body']), $request->request['content_hash']);
+            self::assertNotEmpty($body['material']['scripts']);
+            self::assertNotEmpty($body['material']['scenes']);
+            self::assertNotEmpty($body['material']['assets']);
+            self::assertArrayHasKey('source', $body['policy']);
+            self::assertNotNull($report->manifestCapturedAt);
+            self::assertSame(1, ModuleQaAuditRow::query()->where('action', 'content.module.publication_bound')->count());
+            self::assertGreaterThanOrEqual(2, DB::table('carrier_outbox')->count());
+            self::assertSame(1, CntModulePrescreenObservation::query()->where('kind', 'accepted')->count());
+            self::assertNull(app(ModulePublicationContext::class)->prepared);
+            $this->restoreModulePublicationComponent();
+            self::assertSame($production, ServiceCatalog::read('capabilities.json'));
+            $this->denied(fn () => $this->publish($module));
+        });
+    }
+
+    public static function negativeVerdicts(): array
+    {
+        return ['held' => [['verdict' => 'held', 'complete' => false]], 'incomplete' => [['complete' => false]],
+            'rejected' => [['verdict' => 'rejected']], 'stale' => [['current' => false]], 'revoked' => [['status' => 'revoked']],
+            'bad policy' => [['policy_version' => 0]], 'old revision' => [['object_revision' => 1]],
+            'edited' => [['content_out' => 'rewritten bytes']]];
+    }
+
+    #[DataProvider('negativeVerdicts')]
+    public function test_negative_response_is_retained_without_exposure(array $patch): void
+    {
+        $this->scope(function () use ($patch): void {
+            $module = $this->ready();
+            $this->prescreen->onRequest = static fn ($request, $operation, $result) => [...$result, ...$patch];
+            $this->denied(fn () => $this->publish($module));
+            $this->unpublished($module);
+            self::assertSame(1, CntModulePrescreenObservation::query()->where('kind', 'response')->count());
+            self::assertSame(0, CntModulePrescreenObservation::query()->where('kind', 'accepted')->count());
+        });
+    }
+
+    public function test_response_loss_replays_identical_immutable_request_and_operation_without_rebuilding_manifest(): void
+    {
+        $this->scope(function (): void {
+            $module = $this->ready();
+            $manifest = $module->fresh()->production_manifest;
+            $this->prescreen->onRequest = function ($request, $operation, $result): array {
+                $this->prescreen->onRequest = null;
+                throw new \RuntimeException('named owner committed response lost');
+            };
+            $this->denied(fn () => $this->publish($module));
+            self::assertSame(1, CntModulePrescreenRequest::query()->count());
+            self::assertSame(1, CntModulePrescreenObservation::query()->where('kind', 'error')->count());
+            $this->publish($module);
+            self::assertSame($this->prescreen->calls[0], $this->prescreen->calls[1]);
+            self::assertSame($manifest, $module->fresh()->production_manifest);
+            self::assertSame(1, CntModulePrescreenObservation::query()->where('kind', 'accepted')->count());
+        });
+    }
+
+    public function test_held_completion_confirmation_and_local_rollback_keep_observed_custody_and_exact_retry(): void
+    {
+        $this->scope(function (): void {
+            $module = $this->ready();
+            $this->prescreen->onRequest = static fn ($request, $operation, $result) => [...$result, 'verdict' => 'held', 'complete' => false];
+            $this->denied(fn () => $this->publish($module));
+            $original = $this->prescreen->calls[0][1];
+            $this->prescreen->onRequest = null;
+            $this->prescreen->results[$original] = [...$this->prescreen->results[$original], 'verdict' => 'allowed', 'complete' => true, 'revision' => 2];
+            $audit = app(AuditPort::class);
+            $this->app->instance(AuditPort::class, new ModulePublicationAuditFault($audit));
+            $this->denied(fn () => $this->publish($module));
+            $this->unpublished($module);
+            self::assertSame(0, CntModulePrescreenObservation::query()->where('kind', 'accepted')->count());
+            self::assertSame(2, CntModulePrescreenObservation::query()->where('kind', 'response')->count());
+            $this->app->instance(AuditPort::class, $audit);
+            $this->publish($module);
+            self::assertNotSame($original, $this->prescreen->calls[1][1]);
+            self::assertSame($this->prescreen->calls[1], $this->prescreen->calls[2]);
+            self::assertSame($this->prescreen->calls[0][0], $this->prescreen->calls[1][0]);
+            self::assertSame(1, ModuleQaAuditRow::query()->where('action', 'content.module.publication_bound')->count());
+        });
+    }
+
+    public static function changedDuringIo(): array
+    {
+        return ['material' => ['title'], 'policy' => ['source'], 'QA rejection' => ['qa'], 'scope' => ['scope']];
+    }
+
+    #[DataProvider('changedDuringIo')]
+    public function test_late_allow_cannot_publish_changed_material_policy_qa_or_scope(string $change): void
+    {
+        $this->scope(function () use ($change): void {
+            $module = $this->ready();
+            $this->prescreen->onRequest = function ($request, $operation, $result) use ($module, $change): array {
+                match ($change) {
+                    'title' => $module->update(['title' => 'changed during owner IO']),
+                    // SQL-only policy race probe, matching the owning material/QA invariant tests.
+                    'source' => DB::getPdo()->prepare('UPDATE kb_sources SET legal_review_notes = ?')->execute(['changed policy']),
+                    'qa' => app(ModuleMaterialQa::class)->record($module->id, self::REVIEWER, QaReviewVerdict::Rejected, true),
+                    'scope' => DB::table('kb_entries')->update(['scope_type' => 'org_schools', 'scope_id' => (string) Str::uuid7()]),
+                };
+
+                return $result;
+            };
+            $this->denied(fn () => $this->publish($module));
+            $this->unpublished($module);
+            self::assertSame(1, CntModulePrescreenObservation::query()->where('kind', 'response')->count());
+        });
+    }
+
+    public function test_revocation_and_metadata_body_or_policy_change_after_response_deny(): void
+    {
+        $this->scope(function (): void {
+            foreach ([['status' => 'revoked'], ['content_out' => 'metadata must never contain content'], ['policy_version' => 2]] as $patch) {
+                $module = $this->ready(enable: $this->publicationBasePath === null);
+                $this->prescreen->onStatus = static fn ($result) => [...$result, ...$patch];
+                $this->denied(fn () => $this->publish($module));
+                $this->unpublished($module);
+            }
+        });
+    }
+
+    public function test_observed_revoke_supersedes_prepared_allow_and_fences_the_local_operation(): void
+    {
+        $this->scope(function (): void {
+            $module = $this->ready();
+            $first = app(ModulePublicationBinding::class)->prepare($module->id);
+            $this->prescreen->onStatus = static fn ($result) => [...$result, 'status' => 'revoked', 'current' => false];
+            $this->denied(fn () => app(ModulePublicationBinding::class)->prepare($module->id));
+            $context = app(ModulePublicationContext::class);
+            $context->prepared = $first;
+            $context->scope = $first['scope'];
+            $this->denied(fn () => app(FireContentModuleEdge::class)->execute('module.publish', $module->id, self::ACTOR));
+            $this->unpublished($module);
+            $this->prescreen->onStatus = null;
+            $this->approve($module, self::REVIEWER);
+            $this->denied(fn () => $this->publish($module));
+            $this->unpublished($module);
+        });
+    }
+
+    public function test_confirmation_response_loss_keeps_exact_owner_commands(): void
+    {
+        $this->scope(function (): void {
+            $module = $this->ready();
+            $this->prescreen->onRequest = static fn ($request, $operation, $result) => [...$result, 'verdict' => 'held', 'complete' => false];
+            $this->denied(fn () => $this->publish($module));
+            $original = $this->prescreen->calls[0][1];
+            $this->prescreen->results[$original] = [...$this->prescreen->results[$original], 'verdict' => 'allowed', 'complete' => true, 'revision' => 2];
+            $this->prescreen->onRequest = function ($request, $operation, $result): array {
+                $this->prescreen->onRequest = null;
+                throw new \RuntimeException('named confirmation committed response lost');
+            };
+            $this->denied(fn () => $this->publish($module));
+            $this->publish($module);
+            self::assertNotSame($original, $this->prescreen->calls[1][1]);
+            self::assertSame($this->prescreen->calls[1], $this->prescreen->calls[2]);
+            self::assertSame(1, CntModulePrescreenObservation::query()->where('kind', 'error')->count());
+        });
+    }
+
+    public function test_new_qa_fences_old_prepared_operation_without_changing_the_hash_of_identical_material(): void
+    {
+        $this->scope(function (): void {
+            $module = $this->ready();
+            $first = app(ModulePublicationBinding::class)->prepare($module->id);
+            $latest = $this->approve($module, self::REVIEWER);
+            $context = app(ModulePublicationContext::class);
+            $context->prepared = $first;
+            $context->scope = $first['scope'];
+            $this->denied(fn () => app(FireContentModuleEdge::class)->execute('module.publish', $module->id, self::ACTOR));
+            $this->unpublished($module);
+            $this->publish($module);
+            self::assertSame($this->prescreen->calls[0][0], $this->prescreen->calls[1][0]);
+            self::assertNotSame($this->prescreen->calls[0][1], $this->prescreen->calls[1][1]);
+            self::assertSame($latest->id, CntModulePrescreenRequest::query()->findOrFail(CntModulePrescreenObservation::query()->where('kind', 'accepted')->firstOrFail()->request_id)->qa_id);
+        });
+    }
+
+    public function test_material_edit_requires_new_manifest_and_explicit_qa_and_never_reuses_old_allow(): void
+    {
+        $this->scope(function (): void {
+            $module = $this->ready();
+            $first = app(ModulePublicationBinding::class)->prepare($module->id);
+            $old = CntModulePrescreenRequest::query()->findOrFail($first['request_id']);
+            $oldRequest = $old->request;
+            $module->update(['title' => 'revision two material']);
+            $this->denied(fn () => $this->publish($module));
+            $this->unpublished($module);
+            $this->approve($module);
+            app(PrepareModulePublication::class)->execute($module->id);
+            $this->approve($module);
+            $this->publish($module);
+            $accepted = CntModulePrescreenRequest::query()->findOrFail(CntModulePrescreenObservation::query()->where('kind', 'accepted')->firstOrFail()->request_id);
+            self::assertGreaterThan($oldRequest['object_revision'], $accepted->request['object_revision']);
+            self::assertNotSame($oldRequest['content_hash'], $accepted->request['content_hash']);
+            self::assertSame($oldRequest, $old->fresh()->request);
+            self::assertSame(2, CntModulePublicationPreparation::query()->count());
+        });
+    }
+
+    public static function unpaidOrExpired(): array
+    {
+        return ['expired or missing' => [null], 'id alone has no expiry/capture authority' => ['01920000-0000-7000-8000-0000000000b2']];
+    }
+
+    #[DataProvider('unpaidOrExpired')]
+    public function test_school_publication_denies_unproved_current_entitlement_even_with_canonical_grant_id(?string $grant): void
+    {
+        $school = (string) Str::uuid7();
+        app(TenantContext::class)->runFor(new TenantKey('school', $school), function () use ($school, $grant): void {
+            $this->foreign->grant = $grant;
+            $module = $this->ready($school);
+            $this->denied(fn () => $this->publish($module));
+            $this->unpublished($module);
+            self::assertContains('creditGrant', $this->foreign->calls);
+            self::assertSame($school, CntModulePrescreenRequest::query()->firstOrFail()->request['school_id']);
+        });
+    }
+
+    public function test_class_preparation_uses_named_school_port_outside_sql_and_never_platform_fallback(): void
+    {
+        $school = (string) Str::uuid7();
+        $class = (string) Str::uuid7();
+        app(TenantContext::class)->runFor(new TenantKey('school', $school), function () use ($school, $class): void {
+            $this->enableModulePublicationComponent();
+            $this->app->instance(ClassDirectory::class, new KbClassDirectoryFixture([$class => $school]));
+            $module = $this->moduleQaMaterial(self::ACTOR, $school);
+            DB::table('kb_entries')->update(['scope_type' => 'org_classes', 'scope_id' => $class]);
+            $this->approve($module);
+            app(PrepareModulePublication::class)->execute($module->id);
+            $this->approve($module);
+            $prepared = app(ModulePublicationBinding::class)->prepare($module->id);
+            self::assertSame($school, $prepared['scope']['school_id']);
+            self::assertFalse($prepared['financial']);
+            $this->app->instance(ClassDirectory::class, new KbClassDirectoryFixture([]));
+            $this->denied(fn () => $this->publish($module));
+            $this->unpublished($module);
+        });
+    }
+
+    public function test_uncertain_ai_and_missing_provenance_cannot_become_publication(): void
+    {
+        $this->scope(function (): void {
+            $module = $this->ready();
+            foreach (['uncertain', 'running', 'failed'] as $status) {
+                $this->foreign->taskStatus = $status;
+                $this->denied(fn () => $this->publish($module));
+                $this->unpublished($module);
+            }
+            self::assertSame([], $this->prescreen->calls);
+            $other = $this->moduleQaMaterial(self::ACTOR);
+            $this->approve($other);
+            $this->foreign->missingProvenance = true;
+            $this->denied(fn () => app(PrepareModulePublication::class)->execute($other->id));
+            self::assertNull($other->fresh()->production_manifest);
+        });
+    }
+
+    public function test_final_manifest_preparation_fences_material_edits_during_foreign_provenance(): void
+    {
+        $this->scope(function (): void {
+            $this->enableModulePublicationComponent();
+            $module = $this->moduleQaMaterial(self::ACTOR);
+            $this->approve($module);
+            $this->foreign->onRead = function ($method) use ($module): void {
+                if ($method === 'taskSummaries') {
+                    $module->update(['title' => 'concurrent provenance edit']);
+                }
+            };
+            $this->denied(fn () => app(PrepareModulePublication::class)->execute($module->id));
+            self::assertNull($module->fresh()->production_manifest);
+            self::assertSame(0, CntModulePublicationPreparation::query()->count());
+        });
+    }
+
+    public function test_caller_transaction_cannot_run_owner_io_and_direct_fsm_cannot_skip_preparation(): void
+    {
+        $this->scope(function (): void {
+            $module = $this->ready();
+            $this->denied(fn () => DB::transaction(fn () => $this->publish($module)));
+            $this->denied(fn () => app(FireContentModuleEdge::class)->execute('module.publish', $module->id, self::ACTOR));
+            $this->unpublished($module);
+            self::assertSame([], $this->prescreen->calls);
+        });
+    }
+
+    public function test_actual_publisher_uses_unchanged_authenticated_http_request_and_metadata_protocol(): void
+    {
+        $this->scope(function (): void {
+            $module = $this->ready();
+            $contracts = dirname(__DIR__, 5).'/contracts';
+            $autoload = dirname((new \ReflectionClass(ClassLoader::class))->getFileName(), 2).'/autoload.php';
+            $server = (new DoubleServer($contracts, 'moderation', 'content', storage_path('module-wire'), $autoload))->start();
+            try {
+                $result = ['prescreen_id' => (string) Str::uuid7(), 'verdict' => 'allowed', 'status' => 'active',
+                    'complete' => true, 'current' => true, 'object_revision' => $module->material_revision,
+                    'policy_version' => 3, 'revision' => 1, 'held_id' => null, 'reasons' => []];
+                $server->plan(['moderation.prescreen.request' => ['scenario' => 'success', 'data' => ['result' => $result]],
+                    'moderation.prescreen.status' => ['scenario' => 'success', 'data' => ['result' => $result]]]);
+                $context = static fn ($purpose, $school) => new CallContext(CallContext::uuid(), CallContext::uuid(),
+                    ['type' => 'platform', 'owner' => 'moderation', 'id' => null, 'purpose' => $purpose]);
+                $this->app->instance(PublicationPrescreen::class, new HttpPublicationPrescreen(new WireClient(new ContractCatalog($contracts), $server->endpoint()), $context));
+                $this->publish($module);
+                self::assertSame(ContentModuleStatus::Published, $module->fresh()->status);
+                $accepted = CntModulePrescreenObservation::query()->where('kind', 'accepted')->firstOrFail();
+                self::assertSame(3, $accepted->result['verdict']['policy_version']);
+                self::assertSame('cnt_module', CntModulePrescreenRequest::query()->firstOrFail()->request['object_type']);
+            } finally {
+                $server->stop();
+            }
+        });
+    }
+
+    public function test_publication_lock_conflicts_with_independent_material_writer_then_freezes_published_bytes(): void
+    {
+        $this->scope(function (): void {
+            $module = $this->ready();
+            $config = DB::connection()->getConfig();
+            $pdo = new \PDO('pgsql:host='.$config['host'].';port='.$config['port'].';dbname='.$config['database'], $config['username'], $config['password'], [\PDO::ATTR_ERRMODE => \PDO::ERRMODE_EXCEPTION]);
+            $pdo->exec('SET search_path TO content');
+            $pdo->exec("SET lock_timeout = '100ms'");
+            $observed = false;
+            $audit = app(AuditPort::class);
+            $this->app->instance(AuditPort::class, new ModulePublicationAuditFault($audit, function () use ($module, $pdo, &$observed): void {
+                try {
+                    $pdo->prepare('UPDATE cnt_modules SET title = ? WHERE id = ?')->execute(['concurrent edit', $module->id]);
+                    self::fail('The module lock must fence the independent writer.');
+                } catch (\PDOException $error) {
+                    self::assertSame('55P03', $error->getCode());
+                    $observed = true;
+                }
+            }, false));
+            $this->publish($module);
+            self::assertTrue($observed);
+            self::assertSame(ContentModuleStatus::Published, $module->fresh()->status);
+            try {
+                $pdo->prepare('UPDATE cnt_modules SET title = ? WHERE id = ?')->execute(['post-publication edit', $module->id]);
+                self::fail('Published bytes must remain immutable.');
+            } catch (\PDOException $error) {
+                self::assertSame('23514', $error->getCode());
+            }
+        });
+    }
+
+    public function test_empty_migration_rollback_reinstall_does_not_fabricate_historical_approval(): void
+    {
+        $this->scope(function (): void {
+            $this->restoreModuleQa();
+            $this->migration()->down();
+            self::assertFalse(Schema::hasTable('cnt_module_prescreen_requests'));
+            $this->migration()->up();
+            self::assertTrue(Schema::hasTable('cnt_module_prescreen_requests'));
+            self::assertSame(0, CntModulePrescreenObservation::query()->count());
+            self::assertSame(0, CntQaReview::query()->count());
+        });
+    }
+
+    public static function usedPublicationCustody(): array
+    {
+        return ['manifest prepared' => ['preparation'], 'request before foreign failure' => ['request'], 'verdict observed' => ['observation']];
+    }
+
+    #[DataProvider('usedPublicationCustody')]
+    public function test_used_custody_is_append_only_and_survives_rollback(string $stage): void
+    {
+        $this->scope(function () use ($stage): void {
+            $module = $this->ready();
+            if ($stage === 'request') {
+                $this->foreign->taskStatus = 'uncertain';
+                $this->denied(fn () => app(ModulePublicationBinding::class)->prepare($module->id));
+            } elseif ($stage === 'observation') {
+                app(ModulePublicationBinding::class)->prepare($module->id);
+            }
+            $rows = [CntModulePublicationPreparation::query()->firstOrFail(),
+                CntModulePrescreenRequest::query()->first(), CntModulePrescreenObservation::query()->first()];
+            foreach (array_filter($rows) as $row) {
+                foreach ([fn () => DB::getPdo()->prepare('UPDATE '.$row->getTable().' SET school_id = ? WHERE id = ?')->execute([(string) Str::uuid7(), $row->id]), fn () => $row->delete()] as $attempt) {
+                    try {
+                        DB::transaction($attempt);
+                        self::fail('Used custody must be immutable.');
+                    } catch (\PDOException $error) {
+                        self::assertSame('23514', $error->getCode());
+                    }
+                }
+            }
+            $this->restoreModulePublicationComponent();
+            $this->restoreModuleQa();
+            try {
+                $this->migration()->down();
+                self::fail('Used rollback must preserve custody.');
+            } catch (\PDOException $error) {
+                self::assertSame('23514', $error->getCode());
+            }
+            foreach (array_filter($rows) as $row) {
+                self::assertNotNull($row->fresh());
+            }
+            self::assertTrue(Schema::hasTable('cnt_module_prescreen_observations'));
+        });
+    }
+
+    private function migration(): object
+    {
+        return require dirname(__DIR__, 2).'/database/migrations/2026_10_17_070000_create_module_publication_custody.php';
+    }
+
+    private function scope(callable $callback): void
+    {
+        app(TenantContext::class)->runFor(TenantKey::platform(), $callback);
+    }
+
+    private function ready(?string $school = null, bool $enable = true): CntModule
+    {
+        if ($enable) {
+            $this->enableModulePublicationComponent();
+        }
+        $module = $this->moduleQaMaterial(self::ACTOR, $school);
+        $this->approve($module);
+        app(PrepareModulePublication::class)->execute($module->id);
+        $this->approve($module);
+
+        return $module->refresh();
+    }
+
+    private function approve(CntModule $module, string $reviewer = self::ACTOR): CntQaReview
+    {
+        return app(ModuleMaterialQa::class)->record($module->id, $reviewer, QaReviewVerdict::Approved, true);
+    }
+
+    private function publish(CntModule $module): PublicationReport
+    {
+        return app(PublishModule::class)->execute($module->id, self::ACTOR);
+    }
+
+    private function unpublished(CntModule $module): void
+    {
+        self::assertSame(ContentModuleStatus::QaPending, $module->fresh()->status);
+        self::assertSame(0, ModuleQaAuditRow::query()->where('action', 'content.module.publication_bound')->count());
+        self::assertSame(0, DB::table('carrier_outbox')->count());
+    }
+
+    private function denied(callable $attempt): void
+    {
+        try {
+            $attempt();
+            self::fail('Publication must fail closed.');
+        } catch (CapabilityUnavailable|\LogicException|\RuntimeException $error) {
+            self::assertNotSame('', $error->getMessage());
+        }
+    }
+}
+
+final readonly class ModulePublicationAuditFault implements AuditPort
+{
+    public function __construct(private AuditPort $real, private ?\Closure $onBound = null, private bool $fail = true) {}
+
+    public function write(AuditRecord $record): AuditKey
+    {
+        if ($record->action === 'content.module.publication_bound') {
+            ($this->onBound ?? static fn () => null)();
+            if ($this->fail) {
+                throw new \RuntimeException('named local publication rollback');
+            }
+        }
+
+        return $this->real->write($record);
+    }
+
+    public function sensitiveRead(AuditRecord $record, callable $read): mixed
+    {
+        return $this->real->sensitiveRead($record, $read);
+    }
+
+    public function find(AuditKey $key): ?AuditRecord
+    {
+        return $this->real->find($key);
+    }
+}

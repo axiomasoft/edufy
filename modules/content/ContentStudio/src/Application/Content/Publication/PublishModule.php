@@ -18,14 +18,19 @@ final readonly class PublishModule
     public function execute(string $moduleId, ?string $actorId = null, array $payload = []): PublicationReport
     {
         OwnerAdmission::resolve($this->context, ModulePublicationContext::class)->reset();
+        $context = OwnerAdmission::resolve($this->context, ModulePublicationContext::class);
+        try {
+            $context->prepared = app(ModulePublicationBinding::class)->prepare($moduleId);
+            $context->scope = $context->prepared['scope'];
+            OwnerAdmission::resolve($this->edges, FireContentModuleEdge::class)->execute(
+                edge: 'module.publish', moduleId: $moduleId, actorId: $actorId, payload: $payload,
+            );
 
-        OwnerAdmission::resolve($this->edges, FireContentModuleEdge::class)->execute(
-            edge: 'module.publish',
-            moduleId: $moduleId,
-            actorId: $actorId,
-            payload: $payload,
-        );
-
-        return OwnerAdmission::resolve($this->context, ModulePublicationContext::class)->report;
+            return $context->report;
+        } finally {
+            $context->prepared = null;
+            $context->scope = null;
+            $context->manifestPayload = null;
+        }
     }
 }

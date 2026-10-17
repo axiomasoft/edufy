@@ -67,6 +67,13 @@
         "identity",
         "content"
       ]
+    },
+    {
+      "class": "ModulePrescreenPublicationTest",
+      "owners": [
+        "identity",
+        "content"
+      ]
     }
   ],
   "canonical_accounts": [

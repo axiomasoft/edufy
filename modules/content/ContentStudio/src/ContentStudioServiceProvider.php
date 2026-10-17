@@ -39,6 +39,7 @@ use ContentStudio\Application\Content\Providers\ResolveProvider;
 use ContentStudio\Application\Content\Publication\ArchiveModule;
 use ContentStudio\Application\Content\Publication\ModulePublicationActions;
 use ContentStudio\Application\Content\Publication\ModulePublicationContext;
+use ContentStudio\Application\Content\Publication\PrepareModulePublication;
 use ContentStudio\Application\Content\Publication\PublicationGuards;
 use ContentStudio\Application\Content\Publication\PublishModule;
 use ContentStudio\Application\Knowledge\IsPretrainingSatisfied;
@@ -248,6 +249,7 @@ final class ContentStudioServiceProvider extends ServiceProvider
         $statusBypass = $this->app->make(StateMachineRegistry::class);
         $statusBypass->registerStatusWriteBypass(class: ErasureHandler::class, method: 'erase');
         $statusBypass->registerStatusWriteBypass(class: ContentErasureHandler::class, method: 'erase');
+        $statusBypass->registerStatusWriteBypass(class: PrepareModulePublication::class, method: 'execute');
 
         $machines->register(
             subjectType: 'kb_entry',

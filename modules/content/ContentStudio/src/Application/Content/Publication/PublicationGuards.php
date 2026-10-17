@@ -106,14 +106,14 @@ final readonly class PublicationGuards
     {
         OwnerAdmission::require('content.application.content.publication.publicationguards.hasApprovedQaReview');
 
-        return app(ModuleMaterialQa::class)->currentApproved($moduleId) !== null;
+        return app(ModuleMaterialQa::class)->currentApproved($moduleId, OwnerAdmission::resolve($this->context, ModulePublicationContext::class)->scope) !== null;
     }
 
     private function entitlementAllowsPublication(KbEntry $entry, string $moduleId, PublicationReport $report): bool
     {
         OwnerAdmission::require('content.application.content.publication.publicationguards.entitlementAllowsPublication');
-        $schoolId = $this->resolveHolderSchoolId(entry: $entry);
-        if ($schoolId === null) {
+        if ($entry->scope_type === null && $entry->scope_id === null
+            && OwnerAdmission::resolve($this->tenant, TenantContext::class)->key()->isPlatform()) {
             $line = 'инв. 45 — n/a (platform-scope, держателя нет)';
             $report->entitlementOutcome = $line;
             OwnerAdmission::resolve($this->audit, AuditPort::class)->write(new AuditRecord(
@@ -127,23 +127,9 @@ final readonly class PublicationGuards
             return true;
         }
 
-        if (OwnerAdmission::resolve($this->entitlements, EntitlementPort::class)->creditGrant(schoolId: $schoolId) === null) {
-            $report->entitlementOutcome = 'blocked: entitlement_missing_for_holder';
+        // No foreign reads under the FSM lock. A legacy grant id proves neither expiry nor capture.
+        $report->entitlementOutcome = 'blocked: current_entitlement_and_capture_unproved';
 
-            return false;
-        }
-
-        $report->entitlementOutcome = 'cleared';
-
-        return true;
-    }
-
-    private function resolveHolderSchoolId(KbEntry $entry): ?string
-    {
-        if ($entry->scope_type === 'org_schools' && is_string($entry->scope_id) && $entry->scope_id !== '') {
-            return $entry->scope_id;
-        }
-
-        return null;
+        return false;
     }
 }
