@@ -61,7 +61,10 @@
     `'ClassTest($|::test_name)'`: ветка `ClassTest$` подключает fixtures при discovery,
     ветка `::test_name` выбирает PHPUnit-сценарий. Method-only и `ClassTest::method`
     не выбирают нужную owner grouping и дают ошибки transaction/runtime fixture.
-    Полный фильтр имени класса также безопасен. Подтверждено scoped runs F09/F10/F11;
+    Полный фильтр имени класса без `$` также безопасен. Один `ClassTest$` может
+    подключить fixtures, но не выбрать методы PHPUnit и дать `no-tests`, exit 3
+    (R02 owning correction, `l47404454ab/AiCore.json`); это не PASS.
+    Подтверждено scoped runs F09/F10/F11;
     не исправлять A01/A02 или общий harness ради неверного фильтра.
 
 Ни один пункт этой матрицы не разрешает подменить real-owner acceptance double,
