@@ -523,8 +523,8 @@
       "phase": "available_code_review_complete_original_acceptance_open"
     },
     "F07": {
-      "status": "pending",
-      "run_id": "cnd-20261017T050654Z-4e0b37",
+      "status": "in_progress",
+      "run_id": "cnd-20261017T055711Z-4c99b5",
       "head_sha": "1877b1b112757084a8f4b997d4ef6d7c1d52167c",
       "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F07--content-kb-producer-delivery.json",
       "children": [
@@ -552,9 +552,16 @@
           "head_sha": "1877b1b112757084a8f4b997d4ef6d7c1d52167c",
           "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F07--content-kb-producer-delivery.json",
           "limits": "Actual local owner producer/delivery only for newly pinned fresh catalog; current empty-v1-catalog condition, human authority/providers and other owners OPEN."
+        },
+        {
+          "id": "F07/content-module-revision-withdrawal",
+          "status": "in_progress",
+          "run_id": "cnd-20261017T055711Z-4c99b5",
+          "focus": "Existing module revision withdrawal/effect/read using accepted F15 custody and stable Content consumer. Original other owners, providers and Q13 target applicability OPEN.",
+          "execution_optimization": "Existing fixture/runner handoff and compact incremental evidence per orch/OPTIMIZATION.md"
         }
       ],
-      "phase": "remaining_module_other_owners_and_catalog_applicability",
+      "phase": "content_module_revision_withdrawal",
       "execution_directory": "/tmp/edufy-orch-execution",
       "blocker_kind": "resolved_for_KB_only",
       "reason": "KB owner mechanism/recovery verified on fresh catalog. Existing empty v1 catalog also leaves later v1 publications empty; target applicability unknown/Q13. Other owners and full original criteria OPEN.",
@@ -1125,7 +1132,7 @@
     "A02"
   ],
   "execution_worktree": "/tmp/edufy-orch-execution",
-  "current_run": null,
+  "current_run": "cnd-20261017T055711Z-4c99b5",
   "coordinator_role": {
     "owner_instruction_date": "2026-10-17",
     "mode": "observe_control_native_orch_only",
