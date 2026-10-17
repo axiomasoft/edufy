@@ -18593,6 +18593,28 @@
       }
     ]
   },
+  "c43_content_commerce_consumer": {
+    "date": "2026-10-17",
+    "scope": "Existing Content Commerce consumer contract; component transport only",
+    "new_or_changed": [
+      {
+        "file": "modules/content/ContentStudio/tests/Feature/HttpCommerceEntitlementPortTest.php",
+        "kind": "test",
+        "module": "ContentStudio",
+        "service": "content",
+        "status": "moved",
+        "note": "Canonical php tools/bin/test content HttpCommerceEntitlementPortTest: storage/hybrid/local/lcfc9eb74ff/ContentStudio.json, 7 passed / 67 assertions. Named Commerce DoubleServer and exact wire body, current boolean/nullable legacy string, error/pending/transport refusals, school/transaction guards, configured binding and production denials. No real Commerce settlement, Files byte authority, AI integration or publication acceptance.",
+        "result": {
+          "integration": {
+            "passed": 7,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      }
+    ]
+  },
   "f18_assertion_disposition_trace": {
     "date": "2026-10-17",
     "scope": "F18/assertion-disposition-trace; assertion preservation only, original C and F18 remain OPEN",

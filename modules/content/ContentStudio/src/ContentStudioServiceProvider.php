@@ -86,6 +86,7 @@ use ContentStudio\Domain\Content\Models\CntModuleRevisionWithdrawal;
 use ContentStudio\Domain\Knowledge\Enums\KbEntryStatus;
 use ContentStudio\Domain\Knowledge\Models\KbEntry;
 use ContentStudio\Domain\Knowledge\Models\KbSource;
+use ContentStudio\Infrastructure\Clients\Commerce\HttpEntitlementPort;
 use ContentStudio\Infrastructure\Clients\Moderation\HttpHeldPrescreenQueue;
 use ContentStudio\Infrastructure\Clients\Moderation\HttpPublicationPrescreen;
 use ContentStudio\Infrastructure\Composition\OwnerAdmission;
@@ -123,6 +124,7 @@ use Edufy\Kernel\Lifecycle\PersonalDataSubjectResolvers;
 use Edufy\Kernel\StateMachine\NamedStateCarrier;
 use Edufy\Kernel\StateMachine\StateMachineRegistrar;
 use Edufy\Kernel\StateMachine\StateMachineRegistry;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantSqlOwnerExemptions;
 use Edufy\Runtime\CapabilityUnavailable;
 use Edufy\Wire\Client\CallContext;
@@ -304,7 +306,19 @@ final class ContentStudioServiceProvider extends ServiceProvider
     {
         $this->app->bind(AgentTaskReader::class, AiAgentTaskReader::class);
         $this->app->bind(SettingsPort::class, PlatformSettingsPort::class);
-        $this->app->bind(EntitlementPort::class, CommerceEntitlementPort::class);
+        $this->app->bind(EntitlementPort::class, function (Application $app): EntitlementPort {
+            $url = getenv('CONTENT_COMMERCE_URL');
+            $secret = getenv('CONTENT_COMMERCE_CREDENTIAL');
+            if (! is_string($url) || $url === '' || ! is_string($secret) || strlen($secret) < 32) {
+                return new CommerceEntitlementPort;
+            }
+
+            return new HttpEntitlementPort(
+                new WireClient(new ContractCatalog($this->wireContractsDir()),
+                    new OwnerEndpoint('content', 'commerce', $url, $secret, ! $app->environment('production'))),
+                $app->make(TenantContext::class),
+            );
+        });
         $this->app->bind(ScopeLevelRegistry::class, PlatformScopeLevelRegistry::class);
         $this->app->bind(DataLifecycleRegistry::class, PlatformDataLifecycleRegistry::class);
         $this->app->bind(RetentionDays::class, PlatformRetentionDays::class);
@@ -335,7 +349,7 @@ final class ContentStudioServiceProvider extends ServiceProvider
         }
 
         return new WireClient(
-            new ContractCatalog($this->moderationContractsDir()),
+            new ContractCatalog($this->wireContractsDir()),
             new OwnerEndpoint('content', 'moderation', $url, $secret, $testing),
         );
     }
@@ -350,7 +364,7 @@ final class ContentStudioServiceProvider extends ServiceProvider
         );
     }
 
-    private function moderationContractsDir(): string
+    private function wireContractsDir(): string
     {
         $fromEnv = getenv('EDUFY_WIRE_CONTRACTS');
         if (is_string($fromEnv) && is_dir($fromEnv.'/_shared')) {
