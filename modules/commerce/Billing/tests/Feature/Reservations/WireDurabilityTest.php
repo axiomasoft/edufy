@@ -2,10 +2,19 @@
 
 declare(strict_types=1);
 
+use Billing\Application\Ports\Platform\SettingsPort;
+use Billing\Application\Reservations\ReservationRejected;
+use Billing\Application\Reservations\ReserveCredits;
+use Billing\Application\Reservations\SettleReservation;
+use Billing\Domain\Enums\InvoiceStatus;
 use Billing\Domain\Models\CreditAccount;
 use Billing\Domain\Models\CreditEntry;
+use Billing\Domain\Models\Invoice;
 use Billing\Domain\Models\Reservation;
+use Billing\Infrastructure\Gate\GateMetrics;
+use Billing\Infrastructure\Gate\OverdueInvoiceChecker;
 use Billing\Tests\Support\BillingPolicy;
+use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Testing\CommittedDatabase;
@@ -87,6 +96,99 @@ it('retains the command across a new kernel and connection and refuses a changed
     expect(DB::table('bil_wire_commands')->count())->toBe(1)->and(Reservation::query()->count())->toBe(1);
     $retention = DB::selectOne('SELECT extract(epoch FROM retain_until - created_at) AS seconds FROM bil_wire_commands');
     expect((float) $retention->seconds)->toBeGreaterThanOrEqual(7 * 86400);
+});
+
+it('applies overdue admission only to the exact Billing holder and overdue status at runtime', function (string $holderMatch, bool $blocked): void {
+    // An issued invoice is a committed owning fixture; only the named overdue edge changes its status.
+    $invoice = app(TenantContext::class)->runFor(TenantKey::platform(), fn () => Invoice::factory()->create([
+        'customer_type' => $holderMatch === 'other_type' ? 'other_holder_type' : $this->account->holder_type,
+        'customer_id' => $holderMatch === 'other_id' ? (string) Str::uuid7() : $this->account->holder_id,
+        'status' => InvoiceStatus::Issued, 'issued_at' => now()->subDays(2), 'due_at' => now()->subDay(),
+    ]));
+    durableRuntime();
+    app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($invoice, $blocked): void {
+        app(SettingsPort::class)->put('billing.overdue_policy', 'platform', null, 'block_new_ai');
+        $before = app(GateMetrics::class)->dailyDenials();
+        expect(app(OverdueInvoiceChecker::class)->blocksNewAi($this->account->id))->toBeFalse();
+        durableReserve($this->account->id)->assertOk();
+        app(StateMachinePort::class)->fire(edge: 'invoice.overdue', subjectType: 'invoice', subjectId: $invoice->id);
+        expect($invoice->fresh()->status)->toBe(InvoiceStatus::Overdue);
+        expect(app(OverdueInvoiceChecker::class)->blocksNewAi($this->account->id))->toBe($blocked);
+        $response = durableReserve($this->account->id);
+        if ($blocked) {
+            $response->assertStatus(409)->assertJsonPath('details.0.reason', 'commerce.overdue_invoice');
+        } else {
+            $response->assertOk();
+        }
+        expect(Reservation::query()->count())->toBe($blocked ? 1 : 2)
+            ->and(CreditEntry::query()->count())->toBe(0)
+            ->and($this->account->fresh()->balance)->toBe('10.0000')
+            ->and(app(GateMetrics::class)->dailyDenials() - $before)->toBe($blocked ? 1 : 0);
+    });
+})->with(['same holder' => ['same', true], 'other holder id' => ['other_id', false], 'same id other type' => ['other_type', false]]);
+
+it('replays the exact reserve after policy changes and expiry without another denial or financial effect', function (): void {
+    $invoice = app(TenantContext::class)->runFor(TenantKey::platform(), fn () => Invoice::factory()->create([
+        'customer_type' => $this->account->holder_type, 'customer_id' => $this->account->holder_id,
+        'status' => InvoiceStatus::Issued, 'issued_at' => now()->subDays(2), 'due_at' => now()->subDay(),
+    ]));
+    durableRuntime();
+    $operation = (string) Str::uuid7();
+    $first = durableReserve($this->account->id, $operation);
+    $first->assertOk();
+    $row = Reservation::query()->sole();
+    app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($invoice): void {
+        app(StateMachinePort::class)->fire(edge: 'invoice.overdue', subjectType: 'invoice', subjectId: $invoice->id);
+        app(SettingsPort::class)->put('billing.overdue_policy', 'platform', null, 'block_new_ai');
+    });
+    $before = app(GateMetrics::class)->dailyDenials();
+    $this->travel(301)->seconds();
+    DB::purge();
+    resetDurableKernel();
+    durableReserve($this->account->id, $operation)->assertOk()->assertHeader('Edufy-Idempotent-Replay', 'true')->assertExactJson($first->json());
+    app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($row, $operation): void {
+        // Also exercise the Application replay independent of the retained wire command response.
+        $replay = app(ReserveCredits::class)->reserve('ai', $operation, $row->request_hash, $this->account->id, 30000, 'ai.run', 300);
+        expect($replay['replayed'])->toBeTrue()->and($replay['reservation']->id)->toBe($row->id)
+            ->and(app(SettleReservation::class)->status('ai', $row->id)->state)->toBe('expired');
+        try {
+            app(ReserveCredits::class)->reserve('ai', $operation, str_repeat('f', 64), $this->account->id, 40000, 'ai.run', 300);
+            test()->fail('A changed request hash replayed the original reserve.');
+        } catch (ReservationRejected $error) {
+            expect($error->idempotency)->toBeTrue()->and($error->reason)->toBe('commerce.operation_id_reused_with_different_body');
+        }
+    });
+    durableReserve($this->account->id, $operation, 40000)->assertStatus(409);
+    expect(app(GateMetrics::class)->dailyDenials())->toBe($before);
+    $deniedOperation = (string) Str::uuid7();
+    durableReserve($this->account->id, $deniedOperation)->assertStatus(409)->assertJsonPath('details.0.reason', 'commerce.overdue_invoice');
+    app(TenantContext::class)->runFor(TenantKey::platform(), fn () => app(SettingsPort::class)->put('billing.overdue_policy', 'platform', null, 'block_topup'));
+    DB::purge();
+    resetDurableKernel();
+    durableReserve($this->account->id, $deniedOperation)->assertStatus(409)->assertHeader('Edufy-Idempotent-Replay', 'true');
+    expect(app(GateMetrics::class)->dailyDenials())->toBe($before + 1);
+    durableReserve($this->account->id, minor: 70000)->assertOk();
+    app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($row): void {
+        expect($this->account->fresh()->balance)->toBe('10.0000')->and($row->fresh()->state)->toBe('reserved');
+    });
+    expect((int) Reservation::query()->whereIn('state', ['reserved', 'expired'])->sum('amount_minor'))->toBe(100000)
+        ->and(CreditEntry::query()->count())->toBe(0);
+});
+
+it('counts missing-account and insufficient-credit refusals once per executed command without financial effects', function (): void {
+    durableRuntime();
+    $before = app(GateMetrics::class)->dailyDenials();
+    durableReserve((string) Str::uuid7())->assertStatus(404)->assertJsonPath('details.0.reason', 'commerce.account_not_found');
+    $operation = (string) Str::uuid7();
+    durableReserve($this->account->id, $operation, 100001)->assertStatus(409)->assertJsonPath('details.0.reason', 'commerce.insufficient_credits');
+    DB::purge();
+    resetDurableKernel();
+    durableReserve($this->account->id, $operation, 100001)->assertStatus(409)->assertHeader('Edufy-Idempotent-Replay', 'true');
+    expect(app(GateMetrics::class)->dailyDenials() - $before)->toBe(2)
+        ->and(Reservation::query()->count())->toBe(0)->and(CreditEntry::query()->count())->toBe(0);
+    app(TenantContext::class)->runFor(TenantKey::platform(), function (): void {
+        expect($this->account->fresh()->balance)->toBe('10.0000');
+    });
 });
 
 it('replays renewal after restart without extending its lease again', function (): void {

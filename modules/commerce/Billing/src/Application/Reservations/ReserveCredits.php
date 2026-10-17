@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Billing\Application\Reservations;
 
+use Billing\Application\Gate\CheckOverdueInvoices;
+use Billing\Application\Ports\AdmissionMetrics;
 use Billing\Domain\Models\CreditAccount;
 use Billing\Domain\Models\Reservation;
 use Carbon\CarbonImmutable;
@@ -19,6 +21,8 @@ use Illuminate\Support\Str;
 final readonly class ReserveCredits
 {
     public const string CURRENCY = 'XCR';
+
+    public function __construct(private CheckOverdueInvoices $overdue, private AdmissionMetrics $metrics) {}
 
     /** @return array{reservation: Reservation, replayed: bool} */
     public function reserve(string $caller, string $operationId, string $requestHash, string $accountRef, int $amountMinor, string $purpose, int $leaseSeconds): array
@@ -45,6 +49,15 @@ final readonly class ReserveCredits
                 if ($account === null) {
                     throw new ReservationRejected('commerce.account_not_found', notFound: true);
                 }
+                // A retry may have waited behind the original operation's account lock. Replay before checking
+                // today's policy or capacity, including when the original hold used the entire balance.
+                $existing = $this->existing($caller, $operationId, $requestHash);
+                if ($existing !== null) {
+                    return ['reservation' => $existing, 'replayed' => true];
+                }
+                if ($this->overdue->blocksNewAi(accountId: $account->id)) {
+                    throw new ReservationRejected('commerce.overdue_invoice');
+                }
                 $accountRef = $account->id;
                 $now = CarbonImmutable::now();
                 $live = (int) Reservation::query()->where('account_ref', $accountRef)->whereIn('state', ['reserved', 'expired'])
@@ -68,6 +81,14 @@ final readonly class ReserveCredits
             }
 
             return ['reservation' => $existing, 'replayed' => true];
+        } catch (ReservationRejected $error) {
+            // Count actual admission refusals, not conflicts or successful operation/command replays. The adopted
+            // daily cache counter is observational: it is neither a durable receipt nor rolled back with SQL.
+            if (in_array($error->reason, ['commerce.account_not_found', 'commerce.overdue_invoice', 'commerce.insufficient_credits'], true)) {
+                $this->metrics->recordDenial();
+            }
+
+            throw $error;
         }
     }
 

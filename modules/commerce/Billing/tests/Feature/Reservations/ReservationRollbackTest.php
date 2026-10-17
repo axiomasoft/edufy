@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Billing\Application\Reservations\ReserveCredits;
 use Billing\Domain\Models\CreditAccount;
 use Billing\Domain\Models\Reservation;
+use Billing\Tests\Support\BillingPolicy;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Testing\CommittedDatabase;
@@ -13,6 +14,8 @@ use Illuminate\Database\QueryException;
 use Illuminate\Support\Str;
 
 uses(ServiceTestCase::class, CommittedDatabase::class);
+
+beforeEach(fn () => BillingPolicy::forPlatform());
 
 afterEach(fn () => app(TenantContext::class)->clear());
 

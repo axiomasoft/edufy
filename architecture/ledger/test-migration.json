@@ -17537,7 +17537,7 @@
         "kind": "test",
         "service": "commerce",
         "status": "pending:C4.2",
-        "note": "C4.2 paid settlement invariant migration: original SHA256 1df9a3f43ee05ae51b816cd9e0e81431421992d5890cd1de117b97eb962e832c retained unchanged; per-original assertion mapping docs/05_AI/c42-paid-settlement-invariant-migration.md; native runs l9c9a8f8c35/l4405388f56 AI, le55e9d5af6 Commerce, l1e801a1853 Journal. Partial native proof only: old denial metric, expiry notification delivery and block_new_ai overdue admission remain OPEN; no parent closure."
+        "note": "C4.2 paid settlement invariant migration: original SHA256 1df9a3f43ee05ae51b816cd9e0e81431421992d5890cd1de117b97eb962e832c retained unchanged; per-original assertion mapping docs/05_AI/c42-paid-settlement-invariant-migration.md; native runs l9c9a8f8c35/l4405388f56 AI, le55e9d5af6 Commerce, l1e801a1853 Journal. Partial native proof only: old denial metric, expiry notification delivery and block_new_ai overdue admission remain OPEN; no parent closure. Subsequent native-paid-admission-policy-metrics child proves O5 dailyDenials in the 75/120 case and O13 block_new_ai through the shared owning policy; l6742c410f1 Commerce37 plus final l1942bb2386 Wire12 (not additive). Supplemental mapping docs/05_AI/c42-native-paid-admission-policy-metrics.md. O8 once-only expiry delivery stays OPEN: native pre-task reservations lack required task/agent/initiator/scope facts and the general Notifications route is unavailable. This file remains pending:C4.2; no parent or F03/Q10 authority closure."
       },
       {
         "file": "modules/commerce/Billing/tests/Feature/Invariants/Inv06_46_SingleConsumePerRunTest.php",

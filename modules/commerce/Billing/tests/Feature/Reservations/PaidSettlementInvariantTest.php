@@ -10,6 +10,7 @@ use Billing\Domain\Models\CreditAccount;
 use Billing\Domain\Models\CreditEntry;
 use Billing\Domain\Models\Reservation;
 use Billing\Infrastructure\Detectors\ConsumeWithoutReferenceDetector;
+use Billing\Infrastructure\Gate\GateMetrics;
 use Billing\Tests\Support\BillingPolicy;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
@@ -43,6 +44,7 @@ function paidInvariantReserve(string $account, int $minor = 30000): Reservation
 it('preserves canon A.7 with 75 funded reservations and 45 denials without AI slots', function (): void {
     app(TenantContext::class)->runFor(TenantKey::platform(), function (): void {
         $account = CreditAccount::factory()->create(['balance' => '75.0000']);
+        $denialsBefore = app(GateMetrics::class)->dailyDenials();
         $denied = 0;
         foreach (range(1, 120) as $attempt) {
             try {
@@ -54,7 +56,8 @@ it('preserves canon A.7 with 75 funded reservations and 45 denials without AI sl
         }
         expect(Reservation::query()->where('account_ref', $account->id)->count())->toBe(75)
             ->and((int) Reservation::query()->where('account_ref', $account->id)->sum('amount_minor'))->toBe(750000)
-            ->and($denied)->toBe(45)->and($account->fresh()->balance)->toBe('75.0000');
+            ->and($denied)->toBe(45)->and($account->fresh()->balance)->toBe('75.0000')
+            ->and(app(GateMetrics::class)->dailyDenials() - $denialsBefore)->toBe(45);
     });
 });
 

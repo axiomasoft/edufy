@@ -102,7 +102,7 @@ it('creates one reservation for parallel retries of one caller operation', funct
     OwnerRuntimeFixture::connect();
     expect(DB::selectOne('SELECT session_user AS login')->login)->toBe('commerce_runtime');
     $op = (string) Str::uuid7();
-    $outcomes = forkReserves(array_map(fn (): callable => reserveJob($account->id, $op, 10000), range(1, 5)));
+    $outcomes = forkReserves(array_map(fn (): callable => reserveJob($account->id, $op, 100000), range(1, 5)));
 
     expect(array_unique($outcomes))->toHaveCount(1)
         ->and(Str::isUuid($outcomes[0]))->toBeTrue($outcomes[0])

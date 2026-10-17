@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace Billing\Infrastructure\Gate;
 
+use Billing\Application\Ports\AdmissionMetrics;
 use Edufy\Kernel\Support\ModelSnapshot;
 use Illuminate\Support\Facades\Cache;
 
-final readonly class GateMetrics
+final readonly class GateMetrics implements AdmissionMetrics
 {
     public function recordDenial(): void
     {

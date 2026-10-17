@@ -26,6 +26,7 @@ use Billing\Application\Payments\ConfirmPayment;
 use Billing\Application\Payments\PaymentTransitionWriter;
 use Billing\Application\Payments\RefundPayment;
 use Billing\Application\Payments\RegisterPayment;
+use Billing\Application\Ports\AdmissionMetrics;
 use Billing\Application\Ports\EntitlementGrants;
 use Billing\Application\Ports\Notifications\CategoryRegistry;
 use Billing\Application\Ports\Platform\DataLifecycleRegistry;
@@ -115,6 +116,7 @@ final class BillingServiceProvider extends ServiceProvider
         $this->app->scoped(CreditAccountResolver::class, CreditAccountResolverImpl::class);
         $this->app->scoped(OverdueInvoiceChecker::class, OverdueInvoiceChecker::class);
         $this->app->scoped(GateMetrics::class, GateMetrics::class);
+        $this->app->scoped(AdmissionMetrics::class, GateMetrics::class);
         $this->app->scoped(BillingMetrics::class, BillingMetrics::class);
         $this->app->scoped(ChainBreakIncident::class, ChainBreakIncident::class);
         $this->app->scoped(ReconcileChain::class, ReconcileChain::class);
