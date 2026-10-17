@@ -1039,10 +1039,13 @@
       "phase": "existing_structure_verified_no_product_changes"
     },
     "C3.2-2": {
-      "status": "pending",
-      "run_id": null,
+      "status": "in_progress",
+      "run_id": "cnd-20261017T105149Z-644b93",
       "head_sha": null,
-      "report": null
+      "report": null,
+      "base_sha": "5744d4fa99c442c713586331c5d60b533dc19881",
+      "route": "codex/gpt-6.1-sol/xhigh",
+      "focus": "Existing four Learning foreign interfaces and unavailable adapters; reuse matched C3.2#1 proof, no new product."
     },
     "C3.2-3": {
       "status": "pending",
@@ -1469,7 +1472,7 @@
     "A02"
   ],
   "execution_worktree": "/tmp/edufy-orch-execution",
-  "current_run": null,
+  "current_run": "cnd-20261017T105149Z-644b93",
   "coordinator_role": {
     "owner_instruction_date": "2026-10-17",
     "mode": "observe_control_native_orch_only",
