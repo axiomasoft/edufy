@@ -146,7 +146,7 @@
     },
     "G05": {
       "base_sha": "660ad8a1a427828a60bf4894fcbc3f19077544df",
-      "head_sha": "8cb4d8328327e2225926c745690f9374b3813f1c",
+      "head_sha": "9aaf0d55af4beeb4fa76498b4621293f9e142370",
       "gate_run": null,
       "push_sha": null,
       "review_rounds": 0,
@@ -1081,14 +1081,14 @@
       "reason": "Coordinator dependency gate only; no review run or budget consumed. Original C4.2 remains blocked and seven reconcile items depend on blocked R03 F2/Q14. Per queue dependencies, R04 is not ready; available local receipts do not waive these."
     },
     "C4.3-1": {
-      "status": "in_progress",
+      "status": "blocked",
       "run_id": "cnd-20261017T111324Z-8fcdaf",
-      "head_sha": "8cb4d8328327e2225926c745690f9374b3813f1c",
+      "head_sha": "9aaf0d55af4beeb4fa76498b4621293f9e142370",
       "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/C4.3-1.json",
       "base_sha": "660ad8a1a427828a60bf4894fcbc3f19077544df",
       "route": "codex/gpt-6.1-sol/xhigh",
       "focus": "Independent local immutable revision/QA/legal/age/owner-client preservation; source prerequisite and R03F2 acceptance limits retained.",
-      "phase": "Commerce_consumer_component_verified_remaining_available_AI_scalar_next",
+      "phase": "available_Commerce_and_AIscalar_consumers_done_original_prerequisites_OPEN",
       "remaining": [
         "R03 confirmed Major F2/Q14 and exhausted review/correction budget unchanged; no relabelled fix or acceptance.",
         "Original C4.2/C5.1 and actual owner/real moderation authority acceptance remain OPEN. AI/Commerce unavailable adapters retained.",
@@ -1112,11 +1112,19 @@
         },
         {
           "id": "C4.3-1/ai-scalar-owner-client",
-          "status": "in_progress",
+          "status": "done",
           "run_id": "cnd-20261017T114945Z-c23986",
           "base_sha": "c0afcfc95507c4bf29858a5bd3da204d3beb8d30",
           "route": "codex/gpt-6.1-sol/xhigh",
-          "focus": "Existing compatible scalar AI reader consumer transport; incompatible output/provenance remains unavailable, no new producer/authority policy."
+          "focus": "Existing compatible scalar AI reader consumer transport; incompatible output/provenance remains unavailable, no new producer/authority policy.",
+          "head_sha": "9aaf0d55af4beeb4fa76498b4621293f9e142370",
+          "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/C4.3-1--ai-scalar-owner-client.json",
+          "phase": "bounded_scalar_consumer_verified_no_owner_acceptance",
+          "remaining": [
+            "AI owner wire handlers/admission and real current financial/consent authority unproved; scalar consumer component only.",
+            "Q19 output/provenance/run-input schema and Files artifact/actor mapping remain OPEN; output() refuses before IO.",
+            "R03F2/Q14 RED, original parentC4.3/C4.2/C5.1/C/D acceptance OPEN."
+          ]
         }
       ]
     },
@@ -1527,7 +1535,7 @@
     "A02"
   ],
   "execution_worktree": "/tmp/edufy-orch-execution",
-  "current_run": "cnd-20261017T114945Z-c23986",
+  "current_run": null,
   "coordinator_role": {
     "owner_instruction_date": "2026-10-17",
     "mode": "observe_control_native_orch_only",

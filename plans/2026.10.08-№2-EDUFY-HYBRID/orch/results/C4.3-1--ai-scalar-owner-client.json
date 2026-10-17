@@ -1,0 +1,58 @@
+{
+  "id": "C4.3-1/ai-scalar-owner-client",
+  "status": "done_bounded_scalar_component",
+  "native_status": "done_after_same_run_automatic_check_fix",
+  "run_id": "cnd-20261017T114945Z-c23986",
+  "route": "codex/gpt-6.1-sol/xhigh",
+  "base_sha": "c0afcfc95507c4bf29858a5bd3da204d3beb8d30",
+  "head_sha": "9aaf0d55af4beeb4fa76498b4621293f9e142370",
+  "changed_paths": [
+    "architecture/ledger/test-migration.json",
+    "modules/content/ContentStudio/src/ContentStudioServiceProvider.php",
+    "modules/content/ContentStudio/src/Infrastructure/Clients/Ai/HttpAgentTaskReader.php",
+    "modules/content/ContentStudio/tests/Feature/HttpAiAgentTaskReaderTest.php"
+  ],
+  "verification": {
+    "verified": true,
+    "inputs": 449,
+    "candidate_paths": [
+      "architecture/ledger/test-migration.json",
+      "modules/content/ContentStudio/src/ContentStudioServiceProvider.php",
+      "modules/content/ContentStudio/src/Infrastructure/Clients/Ai/HttpAgentTaskReader.php",
+      "modules/content/ContentStudio/tests/Feature/HttpAiAgentTaskReaderTest.php"
+    ],
+    "artifacts": 24,
+    "commands": 16,
+    "whole_vendor_packages": 7,
+    "canonical": [
+      {
+        "run": "l87c425ab4e",
+        "tests": 10,
+        "assertions": 423,
+        "input_files": 515,
+        "sha256": "ab85f31c71299da00ae474ce127c541255c92f26e94bd1a4f95c6a902b87efce"
+      },
+      {
+        "run": "lab3724976c",
+        "tests": 10,
+        "assertions": 423,
+        "input_files": 515,
+        "sha256": "ab85f31c71299da00ae474ce127c541255c92f26e94bd1a4f95c6a902b87efce"
+      }
+    ],
+    "unique_coverage": "10/423; repeated same10 not additive",
+    "history": "executor1done_with_deviations/V2FAIL retained; autoexecutor2 verified same candidate, repeated10/423, V2PASS only explicit bounded scalar component. No product change in executor2.",
+    "observed_automatic_second_call_s": 255.7,
+    "parent_acceptance": "OPEN; producer admission/authority, incompatibleoutput/provenance/Files mapping Q19, R03F2/Q14 untouched",
+    "not_run": "Libraryno-tests3,19deferred; no fullowner/schema/groupgate/review"
+  },
+  "evidence": "storage/hybrid/c43-ai-scalar-owner-client",
+  "coordinator_evidence": "storage/hybrid/c43-coordinator/C4.3-ai-scalar-verification.json",
+  "native_manual_V2": "Executor1FAIL/fullparent misunderstanding preserved; Executor2PASS explicit four-scalar child only. No parent waiver.",
+  "remaining": [
+    "AI owner wire handlers/admission and real current financial/consent authority unproved; scalar consumer component only.",
+    "Q19 output/provenance/run-input schema and Files artifact/actor mapping remain OPEN; output() refuses before IO.",
+    "R03F2/Q14 RED, original parentC4.3/C4.2/C5.1/C/D acceptance OPEN."
+  ],
+  "optimization_followup": "Prevent avoidable inconsistent bounded-scope V2/status reports; automatic executor2 spent actual recorded duration without product changes and repeated identical suite. Preserve history/checks, clarify future inputs via native optimization worker."
+}
