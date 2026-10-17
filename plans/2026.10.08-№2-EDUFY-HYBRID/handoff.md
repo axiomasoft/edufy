@@ -1,3 +1,30 @@
+# C4.2 retention: exact context исправлен, original integration OPEN; далее KnowledgeMap
+
+Native cnd-20261017T090001Z-74d2d2 blocked/V2fail; product41ff78e5.
+Exactschool_id вInteractiveErasureHandler иAiSessionRetentionPolicy устраняет
+повторныйучёт/обработкуplatformrowsвschooltraversal. Реальновоспроизведено5VLM
+updatesдля3rows; послеfixexact3. Schema/grants/policy/admissions unchanged.
+FullAI455/3224; finalclass заменяетsettingsmock наinstalledlocalAPI:5/106.
+Bridgefinal450unchanged+5=455/3223, scopeнеприбавлятьповторно. Allmandatory
+statics/defaultisolation0/CDA GREEN. Productionfixes входятвfull, послеfull
+изменилисьтолькоclass-localtestfixture иledgerresultrefs. Native5assertai_runtime,
+невыдаватьall455заэтотLOGIN. No schema/freshDB/groupgate/review.
+4715inputs/2docs/4methods/29expressions/1777artifacts/26logs/12wholepackages,
+2canonicaldigests иexactchangedinputbridge verified. Originalunchanged/pending;
+P1-P4 actualPlatformregistry/traversal/purge/erasureauthorityOPEN,12→12pending.
+Receipt/rawstage:orch/results/C4.2-remaining--native-interactive-retention-assertions*.
+Следующийindependent:KnowledgeMapMaterialBindingTest localpredicate migration.
+
+Coordinatorprogressпреждевременноназвалscopeбезproductionchange; фактические
+2fixes иproofзафиксированывыше. Retentiondoc closingphraseclosed-withdrawal stale:
+actualwithdrawalcapenabled/42P01/unboundHomeworkIntegrityScan, какpreviousreceipt.
+Следующийnativeworkerможетисправитьэтудокументальнуюнеточностьбезproductbehavior.
+R03F2/Q14RED,budgets2/1; no extra cycle/push/acceptance. Questionsfileonly.
+Staticnetwork edufy-pint reusedsuccessfully; avoidnewformatnetworks/no broadprune.
+Координатор не кодит; сохраняетnativehistories ипродолжаетreadyавтоматически.
+
+---
+
 # C4.2 homework: pending14→12; далее InteractiveRetention local audit
 
 Native cnd-20261017T084120Z-f3446d blocked/V2fail; product7c86f76c.

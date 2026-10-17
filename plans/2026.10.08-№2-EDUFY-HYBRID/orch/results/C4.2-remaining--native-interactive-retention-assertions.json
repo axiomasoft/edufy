@@ -1,0 +1,81 @@
+{
+  "id": "C4.2-remaining/native-interactive-retention-assertions",
+  "status": "partial_verified_original_acceptance_OPEN",
+  "native_status": "blocked",
+  "run_id": "cnd-20261017T090001Z-74d2d2",
+  "route": "codex/gpt-6.1-sol/xhigh",
+  "head_sha": "41ff78e575ae065277f86262d4c1878bc0c2c69c",
+  "base_sha": "6b7726e17d9acbec8362c955aaa16b654634ed4c",
+  "changed_paths": [
+    "architecture/ledger/test-migration.json",
+    "modules/ai/AiCore/src/Application/Lifecycle/InteractiveErasureHandler.php",
+    "modules/ai/AiCore/src/Infrastructure/Lifecycle/AiSessionRetentionPolicy.php",
+    "modules/ai/AiCore/tests/owner-boundaries.json",
+    "modules/ai/AiCore/tests/Feature/Lifecycle/NativeInteractiveRetentionTest.php",
+    "docs/05_AI/c42-native-interactive-retention-assertions.json",
+    "docs/05_AI/c42-native-interactive-retention-migration.md"
+  ],
+  "proof": {
+    "AI_full": "le2f6d21079:455/3224 including earlier5/107",
+    "AI_final_scope": "l2dcff88174:5/106 actualinstalledlocalsettingsAPI",
+    "unique_final": "450unchangedcases/3117assertions plusfinal5/106=455/3223. Do notaddscopeorfailedattempts tofull.",
+    "runtime": "Newlocaltest actually ai_runtime; canonicalIdentityfixture ownprocess. Full455notallthatLOGIN.",
+    "statics": "Pint/workspace/manifest/contractscompat/ledger/Deptrac/static33/defaultisolation0/CDA GREEN",
+    "schema_freshDB": "NOT RUN; no schema/grants/policyvalues changes",
+    "group_gate": "NOT RUN; checkpoint not reached"
+  },
+  "production_fixes": "Exact context school_id predicates prevent duplicate platform session/VLM traversal and custody counts; wholefullAI covers these two source fixes.",
+  "verification": {
+    "verified": true,
+    "input_hashes": 4715,
+    "document_hashes": 2,
+    "original_methods": 4,
+    "original_expressions": 29,
+    "native_successors": 5,
+    "perimeter_successor": 1,
+    "installed_source_pairs": 588,
+    "whole_vendor_packages": 12,
+    "command_log_hashes": 26,
+    "artifacts": 1777,
+    "canonical_runs": [
+      {
+        "report": "storage/hybrid/local/le2f6d21079/AiCore.json",
+        "files": 655,
+        "sha256": "1aae64256ef4412aeaed23cd8e8672212a1c9e1883aa3ed9e96b117deea4e62e",
+        "bridge": true
+      },
+      {
+        "report": "storage/hybrid/local/l2dcff88174/AiCore.json",
+        "files": 655,
+        "sha256": "aac0edbd20fab7fa528a819a3ebf74f74804fb0ddcfea2dd19dac87fe086c3f6",
+        "bridge": false
+      }
+    ],
+    "all_native_local_runs": [
+      "l2dcff88174",
+      "la733023d44",
+      "lb39cda3714",
+      "le2f6d21079",
+      "lf6d211e6ed",
+      "lf93336950a"
+    ],
+    "bridge": "Only final test-class-local settings fixture and ledger evidence differ; full450unaffected plus final5/106 gives455/3223. Production source/sharedfixture/grouping/dependencies unchanged after full.",
+    "production_fix": "Exact context school_id predicates prevent duplicate platform session/VLM traversal and custody counts; wholefullAI covers these two source fixes.",
+    "original_acceptance": "OPEN/pending12unchanged; actualPlatform integration P1-P4 not proved"
+  },
+  "pending_C4_2": {
+    "before": 12,
+    "after": 12,
+    "originals_closed": 0
+  },
+  "remaining": [
+    "P1–P4 remain OPEN: actual Platform registry lookup/traversal, RunRetentionPurge integration and production erasure authority are unavailable at the existing consumer boundary. Native settings snapshot/override APIs are implemented and exercised."
+  ],
+  "assertion_map": "docs/05_AI/c42-native-interactive-retention-assertions.json",
+  "native_manual_V2": "fail retained; no originalmethodfullyclosed",
+  "evidence": "storage/hybrid/c42-native-interactive-retention-assertions",
+  "coordinator_evidence": "storage/hybrid/c42-retention-coordinator",
+  "next": "Independent KnowledgeMapMaterialBindingTest exactsource/owner audit and nativeAIlocalpredicates.",
+  "qualification": "Earlier coordinator progress prematurely said productionbehaviorunchanged; finaldiff has twoowning exactcontext fixes, covered byfullAI. R03F2/Q14 unchanged; legacywithdrawal capabilityenabled/42P01/unbound, notclosed.",
+  "R03": "No extra review/correction/push/acceptance; budgets2/1 preserved"
+}

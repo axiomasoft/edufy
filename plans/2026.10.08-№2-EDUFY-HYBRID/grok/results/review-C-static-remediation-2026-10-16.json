@@ -1082,6 +1082,15 @@
       "pending_before": 14,
       "pending_after": 12,
       "negative_limit": "Coordinator initial closed-capability lead was false. Actual catalog enables legacy withdrawal detector; SQL42P01 absentforeignrelation and unboundHomeworkIntegrityScan are negative unavailable-boundary evidence only, not successful withdrawal or currentauthorization proof. User-facing correction made; catalogs/grants unchanged."
+    },
+    "C4.2_native_interactive_retention": {
+      "native_run": "cnd-20261017T090001Z-74d2d2",
+      "product_sha": "41ff78e575ae065277f86262d4c1878bc0c2c69c",
+      "report": "orch/results/C4.2-remaining--native-interactive-retention-assertions.json",
+      "status": "partial",
+      "pending_before": 12,
+      "pending_after": 12,
+      "originals_closed": 0
     }
   },
   "first_unit_implementation": "141b30c9f05a1a07a7b1e9d3f2215146f1d7eece",

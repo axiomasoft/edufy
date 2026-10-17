@@ -1,0 +1,86 @@
+{
+  "changed_paths": [
+    "architecture/ledger/test-migration.json",
+    "modules/ai/AiCore/src/Application/Lifecycle/InteractiveErasureHandler.php",
+    "modules/ai/AiCore/src/Infrastructure/Lifecycle/AiSessionRetentionPolicy.php",
+    "modules/ai/AiCore/tests/owner-boundaries.json",
+    "modules/ai/AiCore/tests/Feature/Lifecycle/NativeInteractiveRetentionTest.php",
+    "docs/05_AI/c42-native-interactive-retention-assertions.json",
+    "docs/05_AI/c42-native-interactive-retention-migration.md"
+  ],
+  "checks_run": [
+    {
+      "cmd": "git diff --check",
+      "exit": 0,
+      "id": "V1"
+    },
+    {
+      "id": "V2",
+      "procedure": "Prove all applicable original-point acceptance criteria with actual commands, exits and evidence; coordinator verifies these before recording done.",
+      "verdict": "fail"
+    }
+  ],
+  "evidence": [
+    "docs/05_AI/c42-native-interactive-retention-assertions.json",
+    "docs/05_AI/c42-native-interactive-retention-migration.md",
+    "storage/hybrid/c42-native-interactive-retention-assertions/commands.json",
+    "storage/hybrid/c42-native-interactive-retention-assertions/final-receipt.json",
+    "storage/hybrid/c42-native-interactive-retention-assertions/final-candidate-input.json",
+    "storage/hybrid/c42-native-interactive-retention-assertions/original-source-freeze-after.json",
+    "storage/hybrid/c42-native-interactive-retention-assertions/ai-owner-closure-bridge.json",
+    "storage/hybrid/c42-native-interactive-retention-assertions/vendor-correspondence.json",
+    "storage/hybrid/c42-native-interactive-retention-assertions/evidence-verification.json",
+    "storage/hybrid/c42-native-interactive-retention-assertions/target-native-settings.log",
+    "storage/hybrid/c42-native-interactive-retention-assertions/ai-owner-suite.log",
+    "storage/hybrid/c42-native-interactive-retention-assertions/V2.json"
+  ],
+  "open_issues": [
+    {
+      "evidence": [
+        "modules/ai/AiCore/src/Infrastructure/Unavailable/PlatformDataLifecycleRegistry.php:14",
+        "docs/05_AI/c42-native-interactive-retention-assertions.json",
+        "storage/hybrid/c42-native-interactive-retention-assertions/V2.json"
+      ],
+      "impact": "V2 is incomplete; no original method is fully closed. The original file remains pending:C4.2 and the pending inventory remains 12 paths.",
+      "kind": "escalation",
+      "next": "Resume the preserved integration predicates when the adopted Platform registry/traversal/purge and erasure authority are available.",
+      "text": "P1–P4 remain OPEN: actual Platform registry lookup/traversal, RunRetentionPurge integration and production erasure authority are unavailable at the existing consumer boundary. Native settings snapshot/override APIs are implemented and exercised."
+    },
+    {
+      "evidence": [
+        "storage/hybrid/c42-native-interactive-retention-assertions/target.log",
+        "storage/hybrid/c42-native-interactive-retention-assertions/target-corrected.log",
+        "storage/hybrid/c42-native-interactive-retention-assertions/target-final.log"
+      ],
+      "impact": "Failed attempts contribute no passing-case counts. Exact context predicates now prevent duplicate platform-row accounting.",
+      "kind": "difficulty",
+      "next": "Retain the commands and failed logs with the receipt.",
+      "text": "Three failed targeted attempts exposed a removed credit_entry_id fixture column, a task refresh outside tenant context, and repeated VLM updates across traversal contexts. All were repaired within scope; failures remain recorded."
+    },
+    {
+      "impact": "Final nonoverlapping evidence is 455 cases/3223 assertions; 588 installed-source file comparisons passed.",
+      "kind": "note",
+      "next": "Coordinator can verify the explicit bridge and receipts.",
+      "text": "Final tests use the installed local settings API. The closure bridge replaces five earlier test cases with five final cases; production sources, shared fixtures, dependencies, grouping and other tests remain identical to the full AI run."
+    },
+    {
+      "impact": "This child supplies local proof only and starts no successor.",
+      "kind": "note",
+      "next": "Closest independent candidate: AI-local predicates in KnowledgeMapMaterialBindingTest.php, subject to the coordinator's separate source/handler audit.",
+      "text": "No schema change, broad/full gate, review, plan mutation or commit occurred. Production admissions and R03F2/Q14 remain unchanged. Parent C4.2/C/D remain OPEN."
+    }
+  ],
+  "review_recommendation": {
+    "focus": [
+      "InteractiveErasureHandler exact school_id predicates",
+      "AiSessionRetentionPolicy disjoint traversal accounting"
+    ],
+    "reason_codes": [
+      "security_touched"
+    ],
+    "recommended": true,
+    "suggested_model_class": "implementation"
+  },
+  "status": "blocked",
+  "summary": "Completed the independent native retention/erasure batch and preserved all four original methods with an exact 29-expression successor map. Fixed overlapping platform/school traversal counts. Final `php tools/bin/test ai NativeInteractiveRetentionTest` passed 5 cases/106 assertions; `php tools/bin/test ai` passed 455/3224. The verified final-test bridge gives nonoverlapping evidence of 455 cases/3223 assertions. Required affected statics passed. Original Platform integration acceptance remains OPEN."
+}
