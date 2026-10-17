@@ -164,7 +164,7 @@
         "candidate_sha": "95e8fa01dd48cb03777164f71a592e59e709588f",
         "push_exit": 0,
         "remote_sha_verified": true,
-        "CI": "in_progress_with_failed_jobs",
+        "CI": "failure",
         "first_attempt_exit": 143,
         "retry_session": 57526,
         "ci_run_id": 39045614735,
@@ -173,7 +173,18 @@
           117433615417,
           117433703210,
           117433703264
-        ]
+        ],
+        "CI_status": "completed",
+        "success_jobs": 34,
+        "failed_jobs": 4,
+        "failed_job_ids": [
+          117433615417,
+          117433703210,
+          117433703264,
+          117437643386
+        ],
+        "final_observation": "storage/hybrid/ci-mirror-95e8fa01/run-final.json",
+        "triage_report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F18--ci-mirror-triage.json"
       }
     },
     "G04": {
@@ -1720,7 +1731,7 @@
       "blocker_kind": "original_acceptance_prerequisites_and_G03_internal_review"
     },
     "F18": {
-      "status": "blocked",
+      "status": "pending",
       "run_id": "cnd-20261017T062927Z-8d15d3",
       "head_sha": "b7867da5df1a3e5f37e712c48981cd6588955f95",
       "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F18--assertion-disposition-trace.json",
@@ -1759,7 +1770,7 @@
           "id": "F18/ci-mirror-triage",
           "parent": "F18",
           "kind": "read_only_exact_head_CI_triage",
-          "status": "in_progress",
+          "status": "done",
           "run_id": "cnd-20261017T164828Z-3130ed",
           "base_sha": "de31852a",
           "tested_ci_candidate": "95e8fa01dd48cb03777164f71a592e59e709588f",
@@ -1768,7 +1779,37 @@
           "execution_directory": "/tmp/edufy-orch-optimization",
           "config": "/tmp/edufy-orch-optimization/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F18--ci-mirror-triage-runtime.toml",
           "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F18-ci-mirror-triage-launch.json",
-          "focus": "Read raw CI failed logs at exact tested SHA; native diagnosis and bounded followup only, no source/runtime mutations or repeated review"
+          "focus": "Read raw CI failed logs at exact tested SHA; native diagnosis and bounded followup only, no source/runtime mutations or repeated review",
+          "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F18--ci-mirror-triage.json",
+          "original_acceptance": "OPEN; triage-only V2 PASS"
+        },
+        {
+          "id": "F18/ci-runtime-preconditions",
+          "parent": "F18",
+          "status": "pending",
+          "kind": "implementation_new_exact_CI_failures",
+          "proposal": "storage/hybrid/f18-ci-mirror-triage/correction-scope.json",
+          "write_set": [
+            {
+              "path": "tools/tests/module-independence.sh",
+              "change": "Add the existing JournalRunsAloneTest class filter to j1, j2 and ja dedicated independence runs, using Journal's existing isolated_tests declaration as the owning pattern. Keep two Journal runs physically parallel with Government, the full-versus-narrowed composition distinction, DB/schema/FK/cache/resource checks, all N1–N5 refusal checks and expected exits unchanged. Full Journal behavior still runs as the separate owner-boundary group through service-suites.sh; do not drop those scenarios or mark them moved/deferred.",
+              "why": "Avoid selecting companion Identity fixtures during a strict school-only proof. This also avoids that fixture path's ordinary artisan bootstrap cache writes in the dedicated independence runs. If another cache writer remains after the narrow correction, retain RED and capture its run traces; no broader helper edit is authorized by this proposed three-file scope."
+            },
+            {
+              "path": "modules/moderation/Moderation/tests/Feature/Boundary/ModerationCommandRuntimeTest.php",
+              "change": "Make the existing ignored evidence-directory prerequisite self-contained before its first append: idempotently create and validate storage/hybrid/f05-moderation-command-durability. Preserve runtime-<TEST_RUN_ID>.jsonl filename, JSONL structure, correlation-id normalization, error propagation, runtime LOGIN and all transaction_level=0 checks. Keep the directory creation safe when another process has just created it; do not suppress an actual write failure.",
+              "why": "Remove reliance on an ignored historical local evidence directory without changing the command or acceptance contract."
+            },
+            {
+              "path": "modules/school/Contingent/tests/Feature/Boundary/SchoolCommandRuntimeTest.php",
+              "change": "Idempotently create and validate storage/hybrid/f05-school-command-durability before its evidence append, retaining existing filename/JSONL contents, runtime LOGIN, transaction_level=0 and all six test scenarios. Use the same race-safe validation; do not hide failed writes.",
+              "why": "Fix the exact ENOENT in the owner test setup. Do not change School's four existing autonomous operations or their authorization."
+            }
+          ],
+          "original_criteria": "Original F18/evidence and actual exact-head CI preconditions; original remaining F18 criteria OPEN",
+          "depends_on": "Primary Q05 finished boundary; clean integrated execution tree",
+          "not_R03_F2_correction": true,
+          "route": "codex/gpt-6.1-sol/xhigh"
         }
       ],
       "remaining": [
@@ -1786,7 +1827,9 @@
       },
       "R03_literal_resolution": "Round1 independently confirmed equivalence; two coordinator leads resolved without code changes. Baseline/component and original-parent limits remain.",
       "G03_review_blocker": "R03/F2; review2/2 and formalcorrection1/1 exhausted. Full parent criteria remain OPEN per existing remaining list.",
-      "blocker_kind": "original_acceptance_prerequisites_and_G03_internal_review"
+      "blocker_kind": "original_acceptance_prerequisites_and_G03_internal_review",
+      "next_part": "ci-runtime-preconditions",
+      "reason": "Actual exact-head CI triage identified bounded internal precondition fixes; next after current primary boundary; original whole-wave evidence/acceptance remains OPEN"
     },
     "R03": {
       "status": "done",
@@ -3325,7 +3368,7 @@
       "id": "F18/ci-mirror-triage",
       "parent": "F18",
       "kind": "read_only_exact_head_CI_triage",
-      "status": "in_progress",
+      "status": "done",
       "run_id": "cnd-20261017T164828Z-3130ed",
       "base_sha": "de31852a",
       "tested_ci_candidate": "95e8fa01dd48cb03777164f71a592e59e709588f",
@@ -3334,7 +3377,8 @@
       "execution_directory": "/tmp/edufy-orch-optimization",
       "config": "/tmp/edufy-orch-optimization/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F18--ci-mirror-triage-runtime.toml",
       "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F18-ci-mirror-triage-launch.json",
-      "focus": "Read raw CI failed logs at exact tested SHA; native diagnosis and bounded followup only, no source/runtime mutations or repeated review"
+      "focus": "Read raw CI failed logs at exact tested SHA; native diagnosis and bounded followup only, no source/runtime mutations or repeated review",
+      "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F18--ci-mirror-triage.json"
     }
   ],
   "owner_decisions": [

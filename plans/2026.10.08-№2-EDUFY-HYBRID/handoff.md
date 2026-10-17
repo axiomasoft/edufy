@@ -1,3 +1,24 @@
+# CI triage complete; bounded internal fix next after primary boundary
+
+Native cnd-20261017T164828Z-3130ed done/V1/V2PASS triage-only.23exact95e8sourceblobs,15inputs,
+34artifacts verified;74native assertions. Three-path proposal stored in
+storage/hybrid/f18-ci-mirror-triage/correction-scope.json. F18/ci-runtime-preconditions
+pending: JournalRunsAloneTest filters in dedicated module-independence calls,
+two runtime evidence dirs self-contained. Preserve full Journal owner-boundary
+scenarios elsewhere,2xJournal+Governmentparallel,allnegativecontrols/exitcodes;
+83migrations was observation, never weaken schema/cache/role/resource checks.
+Actual CI terminalfailure:34success/4failure(aggregateincluded),run39045614735,
+exact95e8. Native earlier frozen37jobs snapshot differs only by later completion/
+aggregategate; no code re-audit required solely for final status. ParentF18OPEN.
+PrimaryQ05 cnd-20261017T161419Z-8c5013 stillrunning, realownerGov11/230PASS,
+scopedFiles10/128PASS; finalaffectedfullsuites+freshinstall/rollbackpending.
+Afterprimaryintegration finish this observedCI checkpoint via ordinary native
+F18bounded implementation, notanotherformalR03F2correction/review; caps3/2 unchanged.
+Inputs mustexplicitlypin edufy-pint/edufy-pint_tools+UID/GID. No newreadonlyloop
+neededwhileprimarychecksrun; prepare one next handoff thenobserve.
+
+---
+
 # Native CI triage registered; primary Q05 tests continue
 
 Native cnd-20261017T164828Z-3130ed Sol/xhigh read-only triage running inoptimizationworktree

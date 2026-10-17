@@ -19,7 +19,7 @@ Generated from STATE.json; coordinator records evidence there.
 | G02 | [x] R02 Групповое review: Commerce / durable commands / IO preparation | done | F12-other, F05, F02, F03, F16 |
 | G03 | [ ] F07 P1. Moderation revoke заканчивается событием без product consumer | blocked | F07 |
 | G03 | [ ] F15 P2. Content publication gates пока не привязаны к текущей revision/hash/policy | blocked | F15 |
-| G03 | [ ] F18 P2. Evidence и dispositions не дают замкнутой трассировки всей волны | blocked | F18 |
+| G03 | [ ] F18 P2. Evidence и dispositions не дают замкнутой трассировки всей волны | pending | F18 |
 | G03 | [x] R03 Групповое review: Revoke / publication / assertion evidence | done | F07, F15, F18 |
 | G04 | [ ] C4.2-remaining C4.2 — AiCore durable paid execution: remaining units | blocked | C4.2 / units.md remaining19 (recount at execution) |
 | G04 | [x] C3.2-1 Проверь independent bootstrap/owning migrations/runner/capability discovery. | done | C3.2#1 |
