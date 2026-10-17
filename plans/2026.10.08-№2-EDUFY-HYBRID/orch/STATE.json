@@ -85,7 +85,7 @@
       "gate_run": null,
       "push_sha": null,
       "review_rounds": 1,
-      "corrections": 0,
+      "corrections": 1,
       "pending_group_checks": [
         {
           "id": "G03-shared-Relay-ALL15",
@@ -99,7 +99,9 @@
       "review_scope": "Available implemented G03 code only; F07/F15/F18 original parents and fullC acceptance remainOPEN. See actual bounded receipts and F18/R03 leads.",
       "current_review_run": "cnd-20261017T065853Z-3c9b91",
       "last_review_verdict": "ATTENTION",
-      "last_review_report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/R03--round1.json"
+      "last_review_report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/R03--round1.json",
+      "correction_status": "in_progress",
+      "current_correction_run": "cnd-20261017T071435Z-db040a"
     },
     "G04": {
       "base_sha": null,
@@ -712,11 +714,11 @@
       "R03_literal_resolution": "Round1 independently confirmed equivalence; two coordinator leads resolved without code changes. Baseline/component and original-parent limits remain."
     },
     "R03": {
-      "status": "pending",
-      "run_id": "cnd-20261017T065853Z-3c9b91",
+      "status": "in_progress",
+      "run_id": "cnd-20261017T071435Z-db040a",
       "head_sha": null,
       "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/R03--round1.json",
-      "phase": "confirmed_Major_owning_correction_ready",
+      "phase": "single_owning_correction",
       "execution_directory": "/tmp/edufy-orch-execution",
       "candidate_sha": "a329ae17d57424849d577c205874f13435095150",
       "review_history": [
@@ -758,6 +760,19 @@
           "runtime_archive": "storage/hybrid/r03-coordinator/round1-runtime",
           "disk_preflight": "doctor disk19.1GiB free,15required; immutable completed history dedup preserved paths/content.",
           "broad_gate": "NOT RUN; ordinaryALL15G03 required after corrected review beforepush"
+        }
+      ],
+      "correction_base_sha": "31bc5834774b68c09fe1ebf049809ab276b7c1e6",
+      "correction_history": [
+        {
+          "run_id": "cnd-20261017T071435Z-db040a",
+          "status": "in_progress",
+          "model": "codex/gpt-6.1-sol/xhigh",
+          "base_sha": "31bc5834774b68c09fe1ebf049809ab276b7c1e6",
+          "confirmed_findings": [
+            "F1"
+          ],
+          "max_owning_corrections": 1
         }
       ]
     },
@@ -1204,7 +1219,7 @@
     "A02"
   ],
   "execution_worktree": "/tmp/edufy-orch-execution",
-  "current_run": null,
+  "current_run": "cnd-20261017T071435Z-db040a",
   "coordinator_role": {
     "owner_instruction_date": "2026-10-17",
     "mode": "observe_control_native_orch_only",
