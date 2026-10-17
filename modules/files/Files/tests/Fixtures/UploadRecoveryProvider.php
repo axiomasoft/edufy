@@ -6,7 +6,8 @@ namespace Files\Tests\Fixtures;
 
 use Carbon\Carbon;
 use Carbon\CarbonImmutable;
-use Files\Contracts\ScanScheduler;
+use Files\Domain\Models\File;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\ServiceProvider;
 use RuntimeException;
 
@@ -22,15 +23,13 @@ final class UploadRecoveryProvider extends ServiceProvider
             Carbon::setTestNow($clock);
             CarbonImmutable::setTestNow($clock);
         }
-        if (getenv('EDUFY_F11_KILL_BEFORE_ENQUEUE') === '1') {
-            $this->app->bind(ScanScheduler::class, fn () => new class implements ScanScheduler
-            {
-                public function schedule(string $fileVersionId, ?string $schoolId): void
-                {
-                    // AcceptBytes committed the immutable File, but no queue dispatch has happened yet.
+        if (getenv('EDUFY_F11_KILL_AFTER_FILE_COMMIT') === '1') {
+            File::created(function (): void {
+                DB::afterCommit(function (): void {
+                    // The immutable File committed, but the HTTP byte acceptance reply has not returned.
                     posix_kill(getmypid(), SIGKILL);
                     throw new RuntimeException('SIGKILL fixture failed.');
-                }
+                });
             });
         }
     }

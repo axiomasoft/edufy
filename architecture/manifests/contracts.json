@@ -332,7 +332,6 @@
       ],
       "dependencies": [
         "Files\\Contracts\\AttachmentKind",
-        "Files\\Contracts\\ScanStatus",
         "Files\\Contracts\\FileVisibility"
       ],
       "kind": "owner_local_compatibility_dto",
@@ -349,32 +348,6 @@
       "original_source": {
         "path": "Modules/Files/src/Contracts/AttachmentKind.php",
         "sha256": "9491bf9d40fbf235982a339a0f0baa62948548f42f89e4b3db5b8ce2391df5e9"
-      },
-      "owner": "files",
-      "version": 1,
-      "consumers": [
-        "academy",
-        "commerce",
-        "files",
-        "government",
-        "moderation",
-        "school"
-      ],
-      "dependencies": [],
-      "kind": "owner_local_compatibility_enum",
-      "wire_ready": false,
-      "execution_state": "B3_files_capability_protocol_pending",
-      "review": "plans/2026.10.08-№2-EDUFY-HYBRID/execution/A2-government-detail-recheck.md"
-    },
-    {
-      "class": "Files\\Contracts\\ScanStatus",
-      "source": {
-        "path": "packages/contracts/files/src/ScanStatus.php",
-        "sha256": "3c89e63261588c5d7f471c5747a1042ab7d7b1e51f2e17e1c3279eb5211f1582"
-      },
-      "original_source": {
-        "path": "Modules/Files/src/Contracts/ScanStatus.php",
-        "sha256": "3c89e63261588c5d7f471c5747a1042ab7d7b1e51f2e17e1c3279eb5211f1582"
       },
       "owner": "files",
       "version": 1,

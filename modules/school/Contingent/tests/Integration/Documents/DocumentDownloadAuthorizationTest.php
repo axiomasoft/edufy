@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Contingent\Tests\Integration\Documents;
 
 use Contingent\Application\Ports\Files\FileVisibility;
-use Contingent\Application\Ports\Files\ScanStatus;
 use Contingent\Contracts\StudentFileExport;
 use Contingent\Domain\Models\EducationDocument;
 use Contingent\Domain\Models\EnrollmentOrder;
@@ -51,7 +50,7 @@ final class DocumentDownloadAuthorizationTest extends TestCase
             $otherParent = User::factory()->create();
             SchoolEnrollment::factory()->create(['school_id' => $f['school']->id, 'student_id' => $otherStudent->id]);
             ParentLinks::link(parentId: $otherParent->id, studentId: $otherStudent->id);
-            $file = File::factory()->create(['school_id' => $f['school']->id, 'uploaded_by' => $admin->id, 'attachable_type' => $document::class, 'attachable_id' => $document->id, 'scan_status' => ScanStatus::Clean]);
+            $file = File::factory()->create(['school_id' => $f['school']->id, 'uploaded_by' => $admin->id, 'attachable_type' => $document::class, 'attachable_id' => $document->id]);
             foreach (FileVisibility::cases() as $visibility) {
                 $file->forceFill(['visibility' => $visibility])->save();
                 expect(app(ResolveDownload::class)->resolve(fileId: $file->id, actorId: $admin->id)?->id)->toBe($file->id);
@@ -81,14 +80,14 @@ final class DocumentDownloadAuthorizationTest extends TestCase
         $file = JournalFixture::run(fixture: $a, operation: function () use ($a, $staff): File {
             $document = EducationDocument::factory()->create(['school_id' => $a['school']->id, 'student_id' => $a['student']->id, 'academic_year_id' => $a['year']->id, 'issued_by' => $staff->id]);
 
-            return File::factory()->create(['school_id' => $a['school']->id, 'uploaded_by' => $staff->id, 'attachable_type' => EducationDocument::class, 'attachable_id' => $document->id, 'scan_status' => ScanStatus::Clean]);
+            return File::factory()->create(['school_id' => $a['school']->id, 'uploaded_by' => $staff->id, 'attachable_type' => EducationDocument::class, 'attachable_id' => $document->id]);
         });
         app(SchoolContextResolver::class)->runForSchool(userId: $staff->id, schoolId: $a['school']->id, operation: fn () => expect(app(ResolveDownload::class)->resolve(fileId: $file->id, actorId: $staff->id)?->id)->toBe($file->id));
         app()->forgetScopedInstances();
         app(SchoolContextResolver::class)->runForSchool(userId: $staff->id, schoolId: $b['school']->id, operation: function () use ($a, $b, $staff, $file): void {
             expect(app(ResolveDownload::class)->resolve(fileId: $file->id, actorId: $staff->id))->toBeNull();
             expect(fn () => app(StudentFileExport::class)->export(studentId: $a['student']->id, actorId: $staff->id))->toThrow(LogicException::class);
-            $mismatched = File::factory()->create(['school_id' => $b['school']->id, 'uploaded_by' => $staff->id, 'attachable_type' => EducationDocument::class, 'attachable_id' => $file->attachable_id, 'scan_status' => ScanStatus::Clean]);
+            $mismatched = File::factory()->create(['school_id' => $b['school']->id, 'uploaded_by' => $staff->id, 'attachable_type' => EducationDocument::class, 'attachable_id' => $file->attachable_id]);
             expect(app(ResolveDownload::class)->resolve(fileId: $mismatched->id, actorId: $staff->id))->toBeNull();
         });
         app()->forgetScopedInstances();
@@ -102,7 +101,7 @@ final class DocumentDownloadAuthorizationTest extends TestCase
         $membership = JournalFixture::run(fixture: $f, operation: fn () => SchoolStaff::factory()->create(['school_id' => $f['school']->id, 'user_id' => $staff->id, 'position' => 'admin']));
         app(SchoolContextResolver::class)->runForSchool(userId: $staff->id, schoolId: $f['school']->id, operation: function () use ($f, $staff, $membership): void {
             $order = EnrollmentOrder::factory()->create(['school_id' => $f['school']->id, 'signed_by' => $staff->id]);
-            $file = File::factory()->create(['school_id' => $f['school']->id, 'uploaded_by' => $staff->id, 'attachable_type' => EnrollmentOrder::class, 'attachable_id' => $order->id, 'scan_status' => ScanStatus::Clean, 'visibility' => FileVisibility::Private]);
+            $file = File::factory()->create(['school_id' => $f['school']->id, 'uploaded_by' => $staff->id, 'attachable_type' => EnrollmentOrder::class, 'attachable_id' => $order->id, 'visibility' => FileVisibility::Private]);
             expect(app(ResolveDownload::class)->resolve(fileId: $file->id, actorId: $staff->id)?->id)->toBe($file->id);
             $membership->update(['position' => 'teacher']);
             expect(app(ResolveDownload::class)->resolve(fileId: $file->id, actorId: $staff->id))->toBeNull();
@@ -120,7 +119,7 @@ final class DocumentDownloadAuthorizationTest extends TestCase
             $document = EducationDocument::factory()->create(['school_id' => $f['school']->id, 'student_id' => $f['student']->id, 'academic_year_id' => $f['year']->id, 'issued_by' => $f['teacher']->id]);
             Consent::factory()->create(['school_id' => $f['school']->id, 'student_id' => $f['student']->id, 'parent_id' => $f['parent']->id, 'type' => 'media_publication']);
             expect(app(ConsentService::class)->current(studentId: $f['student']->id, type: 'media_publication', scope: ConsentScope::School, schoolId: $f['school']->id)?->granted)->toBeTrue();
-            $file = File::factory()->create(['school_id' => $f['school']->id, 'uploaded_by' => $f['parent']->id, 'attachable_type' => EducationDocument::class, 'attachable_id' => $document->id, 'scan_status' => ScanStatus::Clean]);
+            $file = File::factory()->create(['school_id' => $f['school']->id, 'uploaded_by' => $f['parent']->id, 'attachable_type' => EducationDocument::class, 'attachable_id' => $document->id]);
             expect(app(ResolveDownload::class)->resolve(fileId: $file->id, actorId: $f['parent']->id)?->id)->toBe($file->id);
             expect(fn () => app(PublishFile::class)->publish(fileId: $file->id, actorId: $f['parent']->id))->toThrow(LogicException::class);
             expect($file->fresh()->visibility)->toBe(FileVisibility::Participants);

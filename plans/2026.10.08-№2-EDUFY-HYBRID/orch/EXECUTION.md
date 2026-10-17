@@ -60,7 +60,8 @@ F15 binding prerequisite и unavailable provider; не повторять invent
 или факт среды. Для (3) используй существующий blocker/QUESTIONS ref и точное условие
 возобновления, сохрани незакрытые критерии и продолжи независимую ready работу.
 Не спрашивай заново принятое решение и не подменяй его догадкой.
-F03/Q10 (financial holder authority), F16/Q02 (payout), Files/Q05 (scanner),
+Q05 исключён из scope решением владельца 2026-10-17.
+F03/Q10 (financial holder authority), F16/Q02 (payout),
 Q12 (exact-head CI), deferred principal и отсутствующие LLM/voice/SocKit остаются
 реальными ограничениями. Q13 — условный факт target catalog, не предположение,
 что production уже повреждён. Компонентные doubles не закрывают эти требования.

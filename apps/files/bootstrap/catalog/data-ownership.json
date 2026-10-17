@@ -139,43 +139,6 @@
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
-      "id": "constraint:att_files_scan_status_domain",
-      "name": "att_files_scan_status_domain",
-      "kind": "constraint",
-      "owner_module": "Files",
-      "owner_service": "files",
-      "schema": "files",
-      "current_schema": "connection search_path; no live DB inspected",
-      "creator": {
-        "migration_owner": "Files",
-        "target_role": "files_migrator"
-      },
-      "source": {
-        "path": "Modules/Files/database/migrations/2026_09_14_050100_create_att_files_table.php",
-        "line": 44,
-        "sha256": "75fb5931e85a081b78993b77a4cb9bae6512d2207e9dc0caee9c3a74e08cfed5"
-      },
-      "creation_sources": [
-        {
-          "path": "Modules/Files/database/migrations/2026_09_14_050100_create_att_files_table.php",
-          "line": 44,
-          "sha256": "75fb5931e85a081b78993b77a4cb9bae6512d2207e9dc0caee9c3a74e08cfed5"
-        }
-      ],
-      "altering_migrations": [],
-      "models": [],
-      "ownership_basis": "creating migration module; model corroboration, never prefix",
-      "owning_slice": "A3",
-      "verification": [
-        "owner fresh-install",
-        "real LOGIN CRUD/foreign denial"
-      ],
-      "status": "attributed_target_not_installed",
-      "constraint_kind": "check",
-      "parent_object": "table:att_files",
-      "availability": "source-declared object; existence/applied migration state not queried"
-    },
-    {
       "id": "constraint:att_files_visibility_domain",
       "name": "att_files_visibility_domain",
       "kind": "constraint",
@@ -240,16 +203,6 @@
       "owner_service": "files",
       "schema": "files",
       "ownership_basis": "B3.1 upload intent",
-      "status": "installed_B3.1"
-    },
-    {
-      "id": "table:att_scan_verdicts",
-      "name": "att_scan_verdicts",
-      "kind": "table",
-      "owner_module": "Files",
-      "owner_service": "files",
-      "schema": "files",
-      "ownership_basis": "B3.1 append-only scan verdicts",
       "status": "installed_B3.1"
     },
     {
@@ -564,7 +517,6 @@
       "creates": [
         "constraint:att_files_kind_domain",
         "constraint:att_files_retention_hold_sync",
-        "constraint:att_files_scan_status_domain",
         "constraint:att_files_visibility_domain",
         "table:att_files"
       ],

@@ -18,7 +18,6 @@ use Files\Application\Permissions\ObjectPermission;
 use Files\Application\Prepare\PrepareAttachments;
 use Files\Application\Prepare\PrepareRejected;
 use Files\Application\ReplaceAttachments;
-use Files\Application\Scans\ScanRecords;
 use Files\Application\ScopeTenant;
 use Files\Application\Uploads\CreateUpload;
 use Files\Application\Uploads\UploadRejected;
@@ -118,29 +117,6 @@ final readonly class FilesHandlers
         return new HandlerResult(['result' => [
             'upload_id' => $upload->id,
             'expires_at' => FileWireView::date($upload->expires_at),
-        ]]);
-    }
-
-    public function scanStatus(OperationRequest $request): HandlerResult
-    {
-        $id = (string) $request->payload['file_version_id'];
-        $file = $this->scopes->run($request->scope['type'], $request->scope['id'], fn () => File::query()->find($id));
-        if (! $file instanceof File || $file->sha256 === null) {
-            throw new WireException(ErrorCode::NotFound);
-        }
-        if ($request->caller->service === 'government') {
-            $upload = UploadIntent::query()->find($id);
-            if ($request->scope['purpose'] !== 'scans.status' || $request->scope['owner'] !== 'files'
-                || $upload === null || $upload->caller_service !== 'government' || $upload->purpose !== 'government.contingent_export'
-                || $upload->scope_type !== $request->scope['type'] || $upload->scope_id !== $request->scope['id']) {
-                throw new WireException(ErrorCode::Forbidden);
-            }
-        }
-
-        return new HandlerResult(['result' => [
-            'file_version_id' => $file->id,
-            'scan_status' => FileWireView::scanStatus($file->scan_status),
-            'sha256' => (string) $file->sha256,
         ]]);
     }
 
@@ -356,8 +332,7 @@ final readonly class FilesHandlers
         if ($upload === null || $file === null || $upload->caller_service !== 'government'
             || $upload->scope_type !== 'school' || $upload->scope_id !== $request->scope['id']
             || $upload->purpose !== 'government.contingent_export' || $file->school_id !== $upload->scope_id
-            || $file->sha256 !== $upload->sha256 || $file->size_bytes !== $upload->size_bytes
-            || ! app(ScanRecords::class)->isCurrentClean($id)) {
+            || $file->sha256 !== $upload->sha256 || $file->size_bytes !== $upload->size_bytes) {
             throw new WireException(ErrorCode::Forbidden);
         }
 

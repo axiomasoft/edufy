@@ -6,7 +6,6 @@ use Files\Domain\Models\DownloadReceipt;
 use Files\Domain\Models\File;
 use Files\Domain\Models\PreparedAttachment;
 use Files\Domain\Models\PreparedAttachmentFile;
-use Files\Domain\Models\ScanVerdict;
 use Files\Domain\Models\UploadIntent;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -14,7 +13,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * B3.1 upload intent, immutable version columns, scan verdicts, prepare set, download receipts.
+ * B3.1 upload intent, immutable version columns, prepare set, download receipts.
  * Account columns reuse k1_guard_canonical_reference. No new SQL capability.
  */
 return new class extends Migration
@@ -26,7 +25,6 @@ return new class extends Migration
         Schema::table($files, function (Blueprint $table): void {
             $table->char('sha256', 64)->nullable();
             $table->unsignedInteger('version_number')->default(1);
-            $table->unsignedInteger('scan_revision')->default(0);
             $table->string('owner_service', 40)->nullable();
             $table->string('owner_purpose', 80)->nullable();
             $table->unsignedInteger('expected_object_revision')->nullable();
@@ -69,16 +67,6 @@ SQL);
             $table->index('expires_at');
         });
 
-        Schema::create((new ScanVerdict)->getTable(), function (Blueprint $table) use ($files): void {
-            $table->uuid('id')->primary();
-            $table->foreignUuid('file_version_id')->constrained($files)->cascadeOnDelete();
-            $table->unsignedInteger('revision');
-            $table->string('verdict', 16);
-            $table->timestampTz('created_at');
-            $table->unique(['file_version_id', 'revision']);
-        });
-        DB::statement("ALTER TABLE att_scan_verdicts ADD CONSTRAINT att_scan_verdicts_domain CHECK (verdict IN ('clean', 'infected', 'skipped'))");
-
         Schema::create((new PreparedAttachment)->getTable(), function (Blueprint $table): void {
             $table->uuid('id')->primary();
             $table->uuid('operation_id')->unique();
@@ -104,7 +92,6 @@ SQL);
             $table->foreignUuid('prepared_id')->constrained('att_prepared_attachments')->cascadeOnDelete();
             $table->uuid('file_version_id');
             $table->unsignedInteger('expected_version_number');
-            $table->unsignedInteger('expected_scan_revision');
             $table->unsignedSmallInteger('position');
             $table->unique(['prepared_id', 'file_version_id']);
             $table->index('file_version_id');
@@ -116,7 +103,7 @@ SQL);
             $table->string('caller_service', 40);
             $table->string('owner_service', 40);
             $table->uuid('actor_account_id');
-            $table->unsignedInteger('scan_revision');
+            $table->unsignedInteger('version_number');
             $table->char('sha256', 64);
             $table->string('object_type');
             $table->uuid('object_id');
@@ -149,7 +136,6 @@ SQL);
         Schema::dropIfExists((new DownloadReceipt)->getTable());
         Schema::dropIfExists((new PreparedAttachmentFile)->getTable());
         Schema::dropIfExists((new PreparedAttachment)->getTable());
-        Schema::dropIfExists((new ScanVerdict)->getTable());
         Schema::dropIfExists((new UploadIntent)->getTable());
 
         DB::statement("ALTER TABLE {$files} DROP CONSTRAINT IF EXISTS att_files_sha256_hex");
@@ -160,7 +146,6 @@ SQL);
             $table->dropColumn([
                 'sha256',
                 'version_number',
-                'scan_revision',
                 'owner_service',
                 'owner_purpose',
                 'expected_object_revision',

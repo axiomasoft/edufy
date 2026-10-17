@@ -6,7 +6,7 @@ namespace Government\Tests\Fixtures;
 
 use Government\Application\Ports\Platform\SettingsPort;
 
-/** Explicit configuration fixture. It supplies no actor, grant, file, source facts or scan success. */
+/** Explicit configuration fixture. It supplies no actor, grant, file, source facts or byte acceptance. */
 final class ExportSettings implements SettingsPort
 {
     public function resolve(string $key, array $scopeIds = []): mixed

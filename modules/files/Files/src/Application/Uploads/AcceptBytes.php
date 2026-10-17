@@ -8,8 +8,6 @@ use Files\Application\ScopeTenant;
 use Files\Contracts\AttachmentKind;
 use Files\Contracts\FileBytes;
 use Files\Contracts\FileVisibility;
-use Files\Contracts\ScanScheduler;
-use Files\Contracts\ScanStatus;
 use Files\Domain\Models\File;
 use Files\Domain\Models\UploadIntent;
 use Illuminate\Support\Facades\DB;
@@ -21,7 +19,6 @@ final readonly class AcceptBytes
     public function __construct(
         private FileBytes $disk,
         private ScopeTenant $scopes,
-        private ScanScheduler $scans,
     ) {}
 
     public function execute(string $uploadId, string $bytes, string $callerService): File
@@ -46,10 +43,6 @@ final readonly class AcceptBytes
                 throw new UploadRejected($existing instanceof File ? 'immutable' : 'mismatch');
             }
             if ($existing instanceof File) {
-                if ($existing->scan_status === ScanStatus::Pending) {
-                    $this->scans->schedule($existing->id, $existing->school_id);
-                }
-
                 return $existing;
             }
             if ($upload->expires_at->isPast()) {
@@ -87,15 +80,12 @@ final readonly class AcceptBytes
                     'size_bytes' => $size,
                     'sha256' => $hash,
                     'version_number' => 1,
-                    'scan_revision' => 0,
                     'kind' => $this->kind($locked->content_type),
-                    'scan_status' => ScanStatus::Pending,
                     'visibility' => FileVisibility::Private,
                 ])->save();
 
                 return $file;
             });
-            $this->scans->schedule($file->id, $file->school_id);
 
             return $file;
         });

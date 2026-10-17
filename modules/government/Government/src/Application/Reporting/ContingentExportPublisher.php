@@ -46,7 +46,7 @@ final readonly class ContingentExportPublisher
         $key ??= $requestHash;
         $export = $this->inSchool($schoolId, function () use ($schoolId, $officialUserId, $ministryId, $package, $hash, $bytes, $key, $requestHash): GovContingentExport {
             $upload = CallContext::uuid();
-            $ids = ['upload' => $upload, 'bytes' => $upload, 'scan' => CallContext::uuid(), 'attach' => CallContext::uuid()];
+            $ids = ['upload' => $upload, 'bytes' => $upload, 'attach' => CallContext::uuid()];
             // INSERT ON CONFLICT is the admission fence for simultaneous/repeated publishes.
             $this->query($schoolId)->insertOrIgnore([
                 'id' => CallContext::uuid(), 'school_id' => $schoolId, 'ministry_id' => $ministryId, 'requested_by' => $officialUserId,
@@ -103,18 +103,6 @@ final readonly class ContingentExportPublisher
                             // Unlike a lost reply, Files' missing/expired byte resource is definitively not applied.
                             // Retain the original upload and frozen content; this intent has no renewal/replacement protocol.
                             $this->fenced($export, $lease, $phase, ['outcome' => 'rejected', 'lease_token' => null, 'lease_until' => null]);
-
-                            return $this->reload($export);
-                        }
-                        $next = 'scan';
-                        break;
-                    case 'scan':
-                        $scan = $this->files->scan($schoolId, $export->file_id, $export->operation_ids['scan']);
-                        if ($scan['file_version_id'] !== $export->file_id || ! hash_equals($export->sha256, $scan['sha256'])) {
-                            throw new LogicException('Files returned another content binding.');
-                        }
-                        if ($scan['scan_status'] !== 'clean') {
-                            $this->fenced($export, $lease, $phase, ['outcome' => $scan['scan_status'] === 'pending' ? 'pending' : 'rejected', 'lease_token' => null, 'lease_until' => null]);
 
                             return $this->reload($export);
                         }

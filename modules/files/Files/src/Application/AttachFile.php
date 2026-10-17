@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Files\Application;
 
 use Files\Application\Binding\BindingLocks;
-use Files\Application\Scans\ScanRecords;
 use Files\Contracts\ArchiveAttachments as ArchiveAttachmentsContract;
 use Files\Contracts\AttachFile as AttachFileContract;
 use Files\Contracts\FileData;
@@ -35,9 +34,6 @@ final readonly class AttachFile implements AttachFileContract, HasAttachmentCont
         return DB::transaction(function () use ($fileId, $attachableType, $attachableId, $ownerService, $purpose, $expectedRevision): FileData {
             if ($ownerService === 'government' && $attachableType === 'contingent_export') {
                 BindingLocks::acquire([$fileId]);
-                if (! app(ScanRecords::class)->isCurrentClean($fileId)) {
-                    throw new LogicException('Export binding requires a current clean verdict.');
-                }
             }
             if (LocalAttachable::is($attachableType)) {
                 $this->archives->archiveFileIfArchived(

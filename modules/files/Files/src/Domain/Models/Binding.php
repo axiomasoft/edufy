@@ -22,7 +22,6 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $purpose
  * @property int|null $object_revision
  * @property int $version_number
- * @property int $scan_revision
  * @property CarbonImmutable $bound_at
  * @property CarbonImmutable|null $revoked_at
  */
@@ -40,7 +39,6 @@ final class Binding extends Model
         return [
             'object_revision' => 'integer',
             'version_number' => 'integer',
-            'scan_revision' => 'integer',
             'bound_at' => 'immutable_datetime',
             'revoked_at' => 'immutable_datetime',
         ];

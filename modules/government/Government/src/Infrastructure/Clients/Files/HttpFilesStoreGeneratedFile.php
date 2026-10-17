@@ -42,18 +42,13 @@ final readonly class HttpFilesStoreGeneratedFile implements StoreGeneratedFile
         }
     }
 
-    public function scan(string $schoolId, string $fileId, string $operationId): array
-    {
-        return $this->call('files.scans.status', $schoolId, 'scans.status', ['file_version_id' => $fileId], $operationId);
-    }
-
     public function attach(string $schoolId, string $fileId, string $attachableType, string $attachableId, string $actorCredential, string $operationId): void
     {
         $result = $this->call('files.attach_file.attach', $schoolId, 'attach_file.attach', [
             'file_id' => $fileId, 'attachable_type' => $attachableType, 'attachable_id' => $attachableId,
         ], $operationId, $actorCredential);
         if ($result['id'] !== $fileId || $result['school_id'] !== $schoolId || $result['attachable_type'] !== $attachableType
-            || $result['attachable_id'] !== $attachableId || $result['scan_status'] !== 'clean') {
+            || $result['attachable_id'] !== $attachableId) {
             throw new CapabilityUnavailable(self::CAPABILITY, 'files', 'binding_mismatch');
         }
     }

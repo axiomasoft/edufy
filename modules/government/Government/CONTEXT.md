@@ -200,7 +200,7 @@ size, the returned file ID, phase operation IDs, outcome and a fenced lease. It 
 neither bytes nor credentials. Reconstruction uses only the captured snapshot
 set and rejects a changed body; new snapshots cannot silently enter a retry.
 
-Phases are `upload → bytes → scan → attach → ready`. Each external call starts
+Phases are `upload → bytes → attach → ready`. Each external call starts
 with a persisted unknown outcome. A kill or lost response reuses the same phase
 and operation ID after lease expiry. Files persists the (caller service, create
 operation UUID) receipt in its upload intent, including across owner process
@@ -208,25 +208,23 @@ restarts. Upload UUIDs remain independently allocated. Government binds the retu
 UUID once at the live, fenced upload-to-bytes transition; it cannot replace or reset
 that binding. Pre-repair raw-UUID receipts remain recoverable for their original
 caller, without adopting another caller's upload.
-Raw bytes use that upload resource as their idempotency key. Status is a current
-query under a stable ID, so pending never becomes a cached clean answer. Expired
+Raw bytes use that upload resource as their idempotency key. Expired
 unwritten uploads fail closed; they do not silently create a replacement. A byte
 intake 404 means missing/expired and not applied, so Government durably retains
 `phase=bytes,outcome=rejected` and clears the lease. Re-publishing that intent
 performs no further Files IO. The existing protocol cannot resume this terminal
 intent; a deliberately admitted new export request is separate work and retains
 the old custody. Transport loss remains unknown and retries the same resource.
-A same-byte retry of a committed pending File reschedules its scan before returning;
-this closes commit-before-enqueue without a second upload or a fabricated clean
-verdict.
+A same-byte retry of a committed File returns the same accepted immutable version,
+including after a process dies before its HTTP byte acceptance reply.
 
 For `contingent_export`, Files constructs the existing visibility scope purpose
 as `attach_file.attach.file_<32 lowercase UUID hex>.sha256_<64 lowercase hex>`
-or `downloads.authorize.file_<UUID hex>.sha256_<hash>`. Frozen envelope/payload
-schemas are unchanged. Government accepts these only from Files in the exact
+or `downloads.authorize.file_<UUID hex>.sha256_<hash>`. The existing envelope/payload
+authority schemas remain unchanged. Government accepts these only from Files in the exact
 school scope. Binding requires the captured file/hash, attach phase, canonical
 requesting account and current ministry authority. Download additionally requires
-ready; Files independently requires a current clean verdict. Existing legacy
+ready; Files independently requires accepted bytes and unchanged version/hash custody. Existing legacy
 releases retain download authorization; legacy pending rows lack recoverable
 operation IDs and are not promoted to ready.
 
@@ -238,17 +236,14 @@ lease token and expiry. Both owners refuse downgrade while pending or used expor
 custody exists. No service credential grants user authority.
 
 `ContingentExportRuntimeTest` runs real Government/Files/Identity apps and runtime
-LOGINs. Its snapshot/configuration, current-authority revocation fact and clean
-scanner are explicit fixtures. SIGKILL and lost-response transport fixtures cover
+LOGINs. Its snapshot/configuration and current-authority revocation fact are
+explicit fixtures. SIGKILL and lost-response transport fixtures cover
 every external phase; concurrent publish, stale takeover, body conflict and
 pending/used downgrade refusal are covered separately. Dedicated recovery fixtures
 exercise distinct authenticated upload callers in new kernels/processes, a clock
 advanced past the original 15-minute deadline, and SIGKILL between File commit and
-actual Files queue insertion/consumption with the default pending scanner. These fixtures do not
-certify production source/scanner availability. The production scanner binding
-is still `PendingByDefaultScanner` (pending/skipped); original F11 production
-completion remains blocked until an actual scanner/provider is configured and
-proven with the same Files-owned immutable content.
+the HTTP byte acceptance reply. These fixtures do not certify production source
+availability or supply the missing trusted admission.
 
 The existing `VettingOwnerTest::world()` doubles Identity facts, Files replacement
 and prescreen (`tests/Feature/Vetting/VettingOwnerTest.php:390`); the runtime

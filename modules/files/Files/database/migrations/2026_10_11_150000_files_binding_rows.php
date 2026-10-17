@@ -37,7 +37,6 @@ return new class extends Migration
             $table->string('purpose', 80);
             $table->unsignedInteger('object_revision')->nullable();
             $table->unsignedInteger('version_number');
-            $table->unsignedInteger('scan_revision');
             $table->timestampTz('bound_at');
             $table->timestampTz('revoked_at')->nullable();
             $table->unique(['prepared_id', 'file_version_id']);

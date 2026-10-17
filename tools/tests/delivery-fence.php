@@ -153,18 +153,18 @@ $admin->exec('CREATE TABLE files.b12_effect (id uuid PRIMARY KEY, event_id uuid 
 $admin->exec('GRANT SELECT, INSERT ON notifications.b12_effect TO notifications_runtime');
 $admin->exec('GRANT SELECT, INSERT ON files.b12_effect TO files_runtime');
 $notifications->exec("SELECT integration.regconsumer('notify.route_event')");
-$files->exec("SELECT integration.regconsumer('files.scan_ready')");
+$files->exec("SELECT integration.regconsumer('files.delivery_fixture')");
 
 $pair = $uuid();
-$publish($school, $pair, ['notify.route_event', 'files.scan_ready'], '{"n":1}', 'agg-pair', 1);
+$publish($school, $pair, ['notify.route_event', 'files.delivery_fixture'], '{"n":1}', 'agg-pair', 1);
 $notifyCalls = 0;
 $notifyOutcome = $notifyConsumer->consume('notify.route_event', $known, static function () use (&$notifyCalls): never {
     $notifyCalls++;
     throw new RuntimeException('notify failed');
 });
-$fileOutcome = $filesConsumer->consume('files.scan_ready', $known, $effect($files, 'b12_effect', 'files.scan_ready'));
+$fileOutcome = $filesConsumer->consume('files.delivery_fixture', $known, $effect($files, 'b12_effect', 'files.delivery_fixture'));
 $notifyState = $bind($admin, "SELECT state, attempts FROM integration.deliveries WHERE event_id = ?::uuid AND consumer_key = 'notify.route_event'", [$pair])[0];
-$fileState = $bind($admin, "SELECT state, attempts FROM integration.deliveries WHERE event_id = ?::uuid AND consumer_key = 'files.scan_ready'", [$pair])[0];
+$fileState = $bind($admin, "SELECT state, attempts FROM integration.deliveries WHERE event_id = ?::uuid AND consumer_key = 'files.delivery_fixture'", [$pair])[0];
 $delivered = $bind($admin, 'SELECT delivered_at IS NULL AS open FROM integration.publications WHERE event_id = ?::uuid', [$pair])[0];
 $check($notifyOutcome === 'retry' && $fileOutcome === 'applied', 'two consumers: one retry does not block the other apply');
 $check($notifyState->state === 'pending' && (int) $notifyState->attempts === 1 && $fileState->state === 'completed' && (int) $fileState->attempts === 1, 'retry state stays on the failed consumer');
@@ -203,26 +203,26 @@ $freshApply = $notifyConsumer->apply($staleEvent, (string) $second, 'notify.rout
 $check($first !== null && $first !== $second && $staleApply === 'fence' && $freshApply === 'applied' && $countOf($notifications, 'SELECT count(*) AS n FROM b12_effect WHERE event_id = ?::uuid', [$staleEvent]) === 1, 'expired lease rejects the stale worker and applies once');
 
 $held = $uuid();
-$publish($school, $held, ['files.scan_ready'], '{"n":4}', 'agg-held', 1);
-$ready($admin, $held, 'files.scan_ready');
-$heldClaim = $bind($files, "SELECT event_id::text AS event_id, lease_token::text AS lease_token FROM integration.claimdelivery('files.scan_ready')");
+$publish($school, $held, ['files.delivery_fixture'], '{"n":4}', 'agg-held', 1);
+$ready($admin, $held, 'files.delivery_fixture');
+$heldClaim = $bind($files, "SELECT event_id::text AS event_id, lease_token::text AS lease_token FROM integration.claimdelivery('files.delivery_fixture')");
 $holder = $pdo('files_runtime', $pass('files_runtime'));
 $other = $pdo('files_runtime', $pass('files_runtime'));
 $holder->beginTransaction();
-$bind($holder, "SELECT event_id::text AS event_id FROM integration.lockdelivery(?::uuid, 'files.scan_ready', ?::uuid)", [$held, $heldClaim[0]->lease_token ?? '']);
+$bind($holder, "SELECT event_id::text AS event_id FROM integration.lockdelivery(?::uuid, 'files.delivery_fixture', ?::uuid)", [$held, $heldClaim[0]->lease_token ?? '']);
 $blocked = false;
 $blockState = '';
 try {
     $other->exec("SET lock_timeout = '300ms'");
-    $bind($other, "SELECT lease_token::text AS lease_token FROM integration.reclaimdelivery(?::uuid, 'files.scan_ready')", [$held]);
+    $bind($other, "SELECT lease_token::text AS lease_token FROM integration.reclaimdelivery(?::uuid, 'files.delivery_fixture')", [$held]);
 } catch (PDOException $error) {
     $blocked = true;
     $blockState = $sqlState($error);
 }
-$holder->prepare('INSERT INTO b12_effect (id, event_id, consumer_key) VALUES (?::uuid, ?::uuid, ?)')->execute([$uuid(), $held, 'files.scan_ready']);
-$bind($holder, "SELECT integration.ackdelivery(?::uuid, 'files.scan_ready', ?::uuid, 'applied')", [$held, $heldClaim[0]->lease_token]);
+$holder->prepare('INSERT INTO b12_effect (id, event_id, consumer_key) VALUES (?::uuid, ?::uuid, ?)')->execute([$uuid(), $held, 'files.delivery_fixture']);
+$bind($holder, "SELECT integration.ackdelivery(?::uuid, 'files.delivery_fixture', ?::uuid, 'applied')", [$held, $heldClaim[0]->lease_token]);
 $holder->commit();
-$reclaim = $bind($other, "SELECT lease_token::text AS lease_token FROM integration.reclaimdelivery(?::uuid, 'files.scan_ready')", [$held]);
+$reclaim = $bind($other, "SELECT lease_token::text AS lease_token FROM integration.reclaimdelivery(?::uuid, 'files.delivery_fixture')", [$held]);
 $check($blocked && $blockState === '55P03' && $reclaim === [] && $countOf($files, 'SELECT count(*) AS n FROM b12_effect WHERE event_id = ?::uuid', [$held]) === 1, 'reclaim blocks on the effect lock and does not apply twice');
 
 $orderHigh = $uuid();
@@ -252,11 +252,11 @@ $admin->prepare("UPDATE integration.deliveries SET available_at = clock_timestam
 $check($unknownOutcome === 'quarantine' && $unknownRow->state === 'dead' && $unknownRow->last_error === 'unknown-version' && str_contains((string) $unknownRow->payload, 'kept') && ($replayed->ok === true || $replayed->ok === 't' || $replayed->ok === '1') && $afterReplay->state === 'pending' && str_contains((string) $afterReplay->payload, 'kept'), 'unknown version keeps the payload and can be replayed');
 
 $dead = $uuid();
-$publish($school, $dead, ['files.scan_ready'], '{"n":8}', 'agg-dead', 1);
+$publish($school, $dead, ['files.delivery_fixture'], '{"n":8}', 'agg-dead', 1);
 $failures = 0;
 for ($attempt = 0; $attempt < 8; $attempt++) {
-    $ready($admin, $dead, 'files.scan_ready');
-    $outcome = $filesConsumer->consume('files.scan_ready', $known, static function () use (&$failures): never {
+    $ready($admin, $dead, 'files.delivery_fixture');
+    $outcome = $filesConsumer->consume('files.delivery_fixture', $known, static function () use (&$failures): never {
         $failures++;
         throw new RuntimeException('again');
     });
@@ -264,10 +264,10 @@ for ($attempt = 0; $attempt < 8; $attempt++) {
         break;
     }
 }
-$deadRow = $bind($admin, "SELECT state, attempts, last_error FROM integration.deliveries WHERE event_id = ?::uuid AND consumer_key = 'files.scan_ready'", [$dead])[0];
+$deadRow = $bind($admin, "SELECT state, attempts, last_error FROM integration.deliveries WHERE event_id = ?::uuid AND consumer_key = 'files.delivery_fixture'", [$dead])[0];
 $deadPayload = $bind($admin, 'SELECT payload::text AS payload FROM integration.publications WHERE event_id = ?::uuid', [$dead])[0];
-$bind($files, "SELECT integration.replaydelivery(?::uuid, 'files.scan_ready')", [$dead]);
-$restored = $filesConsumer->consume('files.scan_ready', $known, $effect($files, 'b12_effect', 'files.scan_ready'));
+$bind($files, "SELECT integration.replaydelivery(?::uuid, 'files.delivery_fixture')", [$dead]);
+$restored = $filesConsumer->consume('files.delivery_fixture', $known, $effect($files, 'b12_effect', 'files.delivery_fixture'));
 $check($failures === 8 && $deadRow->state === 'dead' && (int) $deadRow->attempts === 8 && str_contains((string) $deadPayload->payload, '8') && $restored === 'applied' && $countOf($files, 'SELECT count(*) AS n FROM b12_effect WHERE event_id = ?::uuid', [$dead]) === 1, 'eight failures reach a recoverable dead letter and replay applies once');
 
 $intentEvent = $uuid();
@@ -280,8 +280,8 @@ $deferred = $notifyConsumer->consume('notify.route_event', $known, static functi
 $intentRow = $bind($notifications, 'SELECT state FROM carrier_intents WHERE event_id = ?::uuid', [$intentEvent])[0] ?? null;
 $stillOpen = $bind($admin, 'SELECT delivered_at IS NULL AS open FROM integration.publications WHERE event_id = ?::uuid', [$intentEvent])[0];
 $check($deferred === 'deferred' && $external === 0 && $intentRow !== null && $intentRow->state === 'pending' && ($stillOpen->open === true || $stillOpen->open === 't' || $stillOpen->open === '1'), 'local intent is saved before the external call, and one recipient is not global delivered');
-$ready($admin, $intentEvent, 'files.scan_ready');
-$filesConsumer->consume('files.scan_ready', $known, static fn (): null => null);
+$ready($admin, $intentEvent, 'files.delivery_fixture');
+$filesConsumer->consume('files.delivery_fixture', $known, static fn (): null => null);
 $intentDelivered = $bind($admin, 'SELECT delivered_at IS NOT NULL AS done FROM integration.publications WHERE event_id = ?::uuid', [$intentEvent])[0];
 $intentStill = $bind($notifications, 'SELECT state FROM carrier_intents WHERE event_id = ?::uuid', [$intentEvent])[0];
 $check($external === 0 && $intentStill->state === 'pending' && ($intentDelivered->done === true || $intentDelivered->done === 't' || $intentDelivered->done === '1'), 'global delivered does not wait for the external call');
@@ -317,7 +317,7 @@ $check($denied && $deniedState === '42501' && $payloadDenied && $payloadState ==
 
 $firstPublish = $uuid();
 $publish($school, $firstPublish, ['notify.route_event'], '{"body":"first"}', null, null, 1, 'journal.mark.repeated');
-$publish($school, $firstPublish, ['notify.route_event', 'files.scan_ready'], '{"body":"second"}', null, null, 1, 'journal.mark.repeated');
+$publish($school, $firstPublish, ['notify.route_event', 'files.delivery_fixture'], '{"body":"second"}', null, null, 1, 'journal.mark.repeated');
 $stored = $bind($admin, 'SELECT payload::text AS payload, (SELECT count(*) FROM integration.deliveries d WHERE d.event_id = p.event_id) AS n FROM integration.publications p WHERE event_id = ?::uuid', [$firstPublish])[0];
 $check(str_contains((string) $stored->payload, 'first') && ! str_contains((string) $stored->payload, 'second') && (int) $stored->n === 1, 'a repeated append keeps the first payload and delivery');
 

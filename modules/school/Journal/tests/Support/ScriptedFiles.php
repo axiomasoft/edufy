@@ -12,7 +12,6 @@ use Journal\Application\Ports\Files\AttachmentKind;
 use Journal\Application\Ports\Files\FileData;
 use Journal\Application\Ports\Files\FileVisibility;
 use Journal\Application\Ports\Files\HasAttachment;
-use Journal\Application\Ports\Files\ScanStatus;
 
 /**
  * C1.1: Files owns uploads, attachments and archival holds (B3/K2). Journal component tests script the Files owner at
@@ -75,7 +74,7 @@ final class ScriptedFiles implements ArchiveAttachments, AttachFile, HasAttachme
 
         return new FileData(id: $fileId, schoolId: $current['school'], uploadedBy: (string) Str::uuid7(), disk: 'testing',
             storageKey: 'scripted/'.$fileId, originalName: 'answer.pdf', mime: 'application/pdf', sizeBytes: 1, kind: AttachmentKind::Document,
-            scanStatus: ScanStatus::Clean, visibility: FileVisibility::Private, attachableType: $attachableType, attachableId: $attachableId,
+            visibility: FileVisibility::Private, attachableType: $attachableType, attachableId: $attachableId,
             expiresAt: null, retentionHoldUntil: null, retentionHoldReason: $current['hold']);
     }
 

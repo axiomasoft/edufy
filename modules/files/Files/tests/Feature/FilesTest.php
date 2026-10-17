@@ -6,16 +6,15 @@ use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Files\Application\AttachFile;
 use Files\Application\Downloads\DownloadAuthorization;
+use Files\Application\Downloads\DownloadDenied;
 use Files\Application\Permissions\CanonicalActor;
 use Files\Application\Permissions\ObjectPermission;
-use Files\Application\Scans\ScanRecords;
 use Files\Contracts\AttachableRegistry;
 use Files\Contracts\FileVisibility;
 use Files\Contracts\Hold;
 use Files\Contracts\PublishFile;
 use Files\Contracts\ReleaseHold;
 use Files\Contracts\ResolveDownload;
-use Files\Contracts\ScanStatus;
 use Files\Domain\Models\File;
 use Files\Infrastructure\Registry\FilesLocalVisibility;
 use Files\Tests\Support\AllowPermission;
@@ -37,7 +36,7 @@ SQL);
     return '01920000-0000-7000-8000-0000000000a1';
 }
 
-it('does not download pending, infected, or skipped bytes and does not let public visibility skip permission', function (): void {
+it('does not download unaccepted bytes and does not let public visibility skip permission', function (): void {
     $school = filesHoldSchool();
     $actor = (string) Str::uuid7();
     $object = (string) Str::uuid7();
@@ -48,12 +47,7 @@ it('does not download pending, infected, or skipped bytes and does not let publi
 
         expect($resolve->resolve($file->id, $actor))->toBeNull();
 
-        foreach ([ScanStatus::Infected, ScanStatus::Skipped] as $status) {
-            app(ScanRecords::class)->record($file->id, $status);
-            expect($resolve->resolve($file->id, $actor))->toBeNull();
-        }
-
-        app(ScanRecords::class)->record($file->id, ScanStatus::Clean);
+        $file->forceFill(['sha256' => hash('sha256', 'fixture')])->save();
         $file->forceFill(['visibility' => FileVisibility::Public])->save();
         expect($resolve->resolve($file->id, $actor)?->id)->toBe($file->id);
 
@@ -72,7 +66,7 @@ it('rejects publication without a files-local owner policy and isolates another 
         $file = File::factory()->create(['school_id' => $school, 'uploaded_by' => $actor]);
         app(AttachableRegistry::class)->register(attachableType: 'Files\\LocalCarrier', visibility: new FilesLocalVisibility);
         app(AttachFile::class)->attachFor($file->id, 'Files\\LocalCarrier', $object, 'school', 'downloads.authorize', null);
-        app(ScanRecords::class)->record($file->id, ScanStatus::Clean);
+        $file->forceFill(['sha256' => hash('sha256', 'fixture')])->save();
         expect(fn () => app(PublishFile::class)->publish($file->id, $actor))->toThrow(LogicException::class);
 
         return $file->id;
@@ -95,16 +89,22 @@ it('writes and releases retention holds only through the Files contracts', funct
     });
 });
 
-it('uses download authorization for a clean current verdict only', function (): void {
+it('uses download authorization for an accepted immutable version', function (): void {
     $school = filesHoldSchool();
     $actor = (string) Str::uuid7();
     $object = (string) Str::uuid7();
     app(TenantContext::class)->runFor(new TenantKey('school', $school), function () use ($school, $actor, $object): void {
         $file = File::factory()->create(['school_id' => $school, 'uploaded_by' => $actor, 'sha256' => hash('sha256', 'x')]);
         app(AttachFile::class)->attachFor($file->id, 'note', $object, 'school', 'downloads.authorize', 1);
-        app(ScanRecords::class)->record($file->id, ScanStatus::Clean);
         $file->refresh();
-        $receipt = app(DownloadAuthorization::class)->authorize($file, 'school', $actor, $actor, 'downloads.authorize', (int) $file->scan_revision, 'school', $school);
+        $receipt = app(DownloadAuthorization::class)->authorize($file, 'school', $actor, $actor, 'downloads.authorize', (int) $file->version_number, 'school', $school);
         expect($receipt->sha256)->toBe($file->sha256)->and($receipt->id)->not->toContain('/');
+        $authorization = app(DownloadAuthorization::class);
+        $authorization->receiptStillValid($receipt, $file, $actor);
+        foreach (['file_version_id' => (string) Str::uuid7(), 'version_number' => 2, 'sha256' => str_repeat('0', 64)] as $field => $wrong) {
+            $changed = clone $receipt;
+            $changed->setAttribute($field, $wrong);
+            expect(fn () => $authorization->receiptStillValid($changed, $file, $actor))->toThrow(DownloadDenied::class);
+        }
     });
 });

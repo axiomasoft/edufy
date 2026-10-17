@@ -824,7 +824,7 @@ DECLARE
     rec record;
     ids uuid[];
     locked bigint;
-    clean bigint;
+    accepted bigint;
     stale_files bigint;
     rebound bigint;
     event_id uuid;
@@ -869,7 +869,6 @@ BEGIN
     PERFORM pg_catalog.set_config('lock_timeout', '{$lockMs}ms', true);
     IF pg_catalog.cardinality(ids) > 0 THEN
         PERFORM id FROM files.att_files WHERE id = ANY (ids) ORDER BY id FOR UPDATE;
-        PERFORM id FROM files.att_scan_verdicts WHERE file_version_id = ANY (ids) ORDER BY file_version_id, id FOR UPDATE;
         PERFORM id FROM files.att_bindings WHERE file_version_id = ANY (ids) ORDER BY file_version_id, id FOR UPDATE;
         PERFORM p.id FROM files.att_prepared_attachments p
             WHERE p.id IN (SELECT prepared_id FROM files.att_prepared_attachment_files WHERE file_version_id = ANY (ids))
@@ -916,18 +915,16 @@ BEGIN
         FROM files.att_prepared_attachment_files f
         JOIN files.att_files a ON a.id = f.file_version_id
         WHERE f.prepared_id = rec.id
-          AND (a.version_number IS DISTINCT FROM f.expected_version_number
-            OR a.scan_revision IS DISTINCT FROM f.expected_scan_revision);
+          AND a.version_number IS DISTINCT FROM f.expected_version_number;
     IF stale_files > 0 THEN
         RAISE EXCEPTION 'stale revision' USING ERRCODE = '22023';
     END IF;
-    SELECT count(*) INTO clean
+    SELECT count(*) INTO accepted
         FROM files.att_prepared_attachment_files f
         JOIN files.att_files a ON a.id = f.file_version_id
-        JOIN files.att_scan_verdicts s ON s.file_version_id = a.id AND s.revision = a.scan_revision AND s.verdict = 'clean'
         WHERE f.prepared_id = rec.id
-          AND a.scan_status = 'clean';
-    IF clean IS DISTINCT FROM pg_catalog.cardinality(ids) THEN
+          AND a.sha256 IS NOT NULL;
+    IF accepted IS DISTINCT FROM pg_catalog.cardinality(ids) THEN
         RAISE EXCEPTION 'partial attachment set' USING ERRCODE = '22023';
     END IF;
     SELECT count(*) INTO rebound
@@ -944,11 +941,11 @@ BEGIN
         WHERE id = rec.id;
     INSERT INTO files.att_bindings (
         id, prepared_id, file_version_id, object_type, object_id, actor_account_id, caller_service,
-        scope_type, scope_id, purpose, object_revision, version_number, scan_revision, bound_at
+        scope_type, scope_id, purpose, object_revision, version_number, bound_at
     )
     SELECT pg_catalog.gen_random_uuid(), rec.id, f.file_version_id, rec.object_type, rec.object_id, rec.actor_account_id,
         rec.caller_service, rec.scope_type, rec.scope_id, rec.purpose, rec.expected_object_revision,
-        f.expected_version_number, f.expected_scan_revision, pg_catalog.now()
+        f.expected_version_number, pg_catalog.now()
         FROM files.att_prepared_attachment_files f
         WHERE f.prepared_id = rec.id
         ORDER BY f.file_version_id;
@@ -1136,17 +1133,16 @@ function grantsOn(\PDO $db, string $schema): void
         $ready = is_array($bindings) && ($bindings['ok'] === true || $bindings['ok'] === 't' || $bindings['ok'] === '1' || $bindings['ok'] === 1);
         if ($ready) {
             foreach ([
-                'files.att_files', 'files.att_scan_verdicts', 'files.att_prepared_attachments',
+                'files.att_files', 'files.att_prepared_attachments',
                 'files.att_prepared_attachment_files', 'files.att_bindings', 'files.carrier_audit', 'files.carrier_outbox',
             ] as $table) {
                 $db->exec('REVOKE ALL ON TABLE '.$table.' FROM files_k2');
             }
             $db->exec('REVOKE ALL ON ALL SEQUENCES IN SCHEMA files FROM files_k2');
-            $db->exec('GRANT SELECT (id, version_number, scan_revision, scan_status), UPDATE (id) ON TABLE files.att_files TO files_k2');
-            $db->exec('GRANT SELECT (id, file_version_id, revision, verdict), UPDATE (id) ON TABLE files.att_scan_verdicts TO files_k2');
+            $db->exec('GRANT SELECT (id, version_number, sha256), UPDATE (id) ON TABLE files.att_files TO files_k2');
             $db->exec('GRANT SELECT (id, operation_id, caller_service, object_type, object_id, actor_account_id, purpose, expected_object_revision, scope_type, scope_id, expires_at, consumed_at, consumed_request_hash), UPDATE (id, consumed_at, consumed_request_hash) ON TABLE files.att_prepared_attachments TO files_k2');
-            $db->exec('GRANT SELECT (id, prepared_id, file_version_id, expected_version_number, expected_scan_revision) ON TABLE files.att_prepared_attachment_files TO files_k2');
-            $db->exec('GRANT SELECT (id, prepared_id, file_version_id, revoked_at), UPDATE (id), INSERT (id, prepared_id, file_version_id, object_type, object_id, actor_account_id, caller_service, scope_type, scope_id, purpose, object_revision, version_number, scan_revision, bound_at) ON TABLE files.att_bindings TO files_k2');
+            $db->exec('GRANT SELECT (id, prepared_id, file_version_id, expected_version_number) ON TABLE files.att_prepared_attachment_files TO files_k2');
+            $db->exec('GRANT SELECT (id, prepared_id, file_version_id, revoked_at), UPDATE (id), INSERT (id, prepared_id, file_version_id, object_type, object_id, actor_account_id, caller_service, scope_type, scope_id, purpose, object_revision, version_number, bound_at) ON TABLE files.att_bindings TO files_k2');
             $db->exec('GRANT INSERT (actor_id, action, access_kind, object_type, object_id, scope_type, scope_id, school_id, payload, created_at) ON TABLE files.carrier_audit TO files_k2');
             $db->exec('GRANT USAGE, SELECT ON SEQUENCE files.carrier_audit_id_seq TO files_k2');
             $db->exec('GRANT INSERT (id, name, schema_version, owner_module, actor_type, actor_id, payload, occurred_at, status, attempts, next_attempt_at, created_at, updated_at, aggregate_id, aggregate_revision) ON TABLE files.carrier_outbox TO files_k2');
@@ -1636,7 +1632,7 @@ function matrix(): array
         $k2Row = $k2Identity[0] ?? [];
         $record('k2', 'files_k2 may execute only the canonical guard and cannot read identity.users', $truth($k2Row['exec'] ?? false) && ! $truth($k2Row['dml'] ?? true) && ! $truth($k2Row['create'] ?? true), json_encode($k2Row) ?: '');
         $source = $q('SELECT prosrc FROM pg_proc WHERE oid = ?', [$k2Proc[0]['oid']])[0]['prosrc'] ?? '';
-        $record('k2', 'binding locks are FOR UPDATE in file, scan, binding, prepared order and not FOR KEY SHARE', is_string($source) && str_contains($source, 'FOR UPDATE') && ! str_contains($source, 'KEY SHARE') && str_contains($source, 'att_files') && strpos($source, 'att_files') < strpos($source, 'att_scan_verdicts') && strpos($source, 'att_scan_verdicts') < strpos($source, 'att_bindings'), '');
+        $record('k2', 'binding locks are FOR UPDATE in file, binding, prepared order and not FOR KEY SHARE', is_string($source) && str_contains($source, 'FOR UPDATE') && ! str_contains($source, 'KEY SHARE') && str_contains($source, 'att_files') && strpos($source, 'att_files') < strpos($source, 'att_bindings'), '');
     }
 
     // Live statements under the real LOGINs.

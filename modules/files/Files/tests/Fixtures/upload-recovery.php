@@ -6,7 +6,6 @@ use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Tools\Testing\OwnerApplications;
 use Edufy\Wire\Server\WireKernel;
-use Files\Application\Scans\ScanRecords;
 use Files\Domain\Models\File;
 use Files\Domain\Models\UploadIntent;
 use Illuminate\Support\Facades\Artisan;
@@ -38,8 +37,7 @@ $result = app(TenantContext::class)->runFor(new TenantKey('school', $input['scho
             'sha256' => $u->sha256, 'expires_at' => $u->expires_at->toIso8601String(),
         ])->all(),
         'files' => File::query()->get()->map(fn (File $f): array => [
-            'id' => $f->id, 'sha256' => $f->sha256, 'scan' => $f->scan_status->value,
-            'verdict' => app(ScanRecords::class)->current($f->id)?->verdict,
+            'id' => $f->id, 'sha256' => $f->sha256, 'version_number' => $f->version_number,
         ])->all(),
         'jobs' => DB::table('jobs')->where('queue', 'files')->get(['id', 'queue', 'payload'])->map(fn ($job): array => [
             'id' => $job->id, 'queue' => $job->queue,

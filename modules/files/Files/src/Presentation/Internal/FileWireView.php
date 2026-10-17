@@ -6,7 +6,6 @@ namespace Files\Presentation\Internal;
 
 use DateTimeInterface;
 use Files\Contracts\FileData;
-use Files\Contracts\ScanStatus;
 
 /** Wire view of a file. storage_key is an opaque id, never a filesystem path. */
 final class FileWireView
@@ -24,7 +23,6 @@ final class FileWireView
             'mime' => $file->mime,
             'size_bytes' => $file->sizeBytes,
             'kind' => $file->kind->value,
-            'scan_status' => $file->scanStatus->value,
             'visibility' => $file->visibility->value,
             'attachable_type' => $file->attachableType,
             'attachable_id' => $file->attachableId,
@@ -32,16 +30,6 @@ final class FileWireView
             'retention_hold_until' => self::date($file->retentionHoldUntil),
             'retention_hold_reason' => $file->retentionHoldReason,
         ];
-    }
-
-    public static function scanStatus(ScanStatus $status): string
-    {
-        return match ($status) {
-            ScanStatus::Pending => 'pending',
-            ScanStatus::Clean => 'clean',
-            ScanStatus::Infected => 'infected',
-            ScanStatus::Skipped => 'failed',
-        };
     }
 
     public static function date(?DateTimeInterface $value): ?string

@@ -15,7 +15,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $caller_service
  * @property string $owner_service
  * @property string $actor_account_id
- * @property int $scan_revision
+ * @property int $version_number
  * @property string $sha256
  * @property string $object_type
  * @property string $object_id
@@ -36,7 +36,7 @@ final class DownloadReceipt extends Model
     protected function casts(): array
     {
         return [
-            'scan_revision' => 'integer',
+            'version_number' => 'integer',
             'expected_object_revision' => 'integer',
             'expires_at' => 'immutable_datetime',
             'revoked_at' => 'immutable_datetime',

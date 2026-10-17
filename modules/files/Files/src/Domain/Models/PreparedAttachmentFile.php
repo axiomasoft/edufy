@@ -13,7 +13,6 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $prepared_id
  * @property string $file_version_id
  * @property int $expected_version_number
- * @property int $expected_scan_revision
  * @property int $position
  */
 #[Table(name: 'att_prepared_attachment_files')]
@@ -29,7 +28,6 @@ final class PreparedAttachmentFile extends Model
     {
         return [
             'expected_version_number' => 'integer',
-            'expected_scan_revision' => 'integer',
             'position' => 'integer',
         ];
     }

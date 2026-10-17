@@ -44,7 +44,7 @@ CREATE TRIGGER gov_contingent_export_intent_guard BEFORE UPDATE OR DELETE ON gov
     FOR EACH ROW EXECUTE FUNCTION gov_contingent_export_intent_guard();
 CREATE TRIGGER k1_canonical_reference_export BEFORE INSERT OR UPDATE ON gov_contingent_exports
     FOR EACH ROW EXECUTE FUNCTION k1_guard_canonical_reference('requested_by');
-ALTER TABLE gov_contingent_exports ADD CONSTRAINT gov_export_phase CHECK (phase IN ('legacy','upload','bytes','scan','attach','ready'));
+ALTER TABLE gov_contingent_exports ADD CONSTRAINT gov_export_phase CHECK (phase IN ('legacy','upload','bytes','attach','ready'));
 ALTER TABLE gov_contingent_exports ADD CONSTRAINT gov_export_intent CHECK (request_key IS NULL OR
     (request_sha256 IS NOT NULL AND basis_ids IS NOT NULL AND operation_ids IS NOT NULL AND file_id IS NOT NULL));
 SQL);

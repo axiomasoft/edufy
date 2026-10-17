@@ -34,7 +34,6 @@
       "files.downloads.authorize",
       "files.has_attachment.has_attachment",
       "files.replace_attachments.replace",
-      "files.scans.status",
       "files.uploads.create"
     ],
     "events": [

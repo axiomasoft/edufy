@@ -7,10 +7,8 @@ use Edufy\Kernel\Tenancy\TenantKey;
 use Files\Application\AttachFile;
 use Files\Application\Permissions\ObjectPermission;
 use Files\Application\ReplaceAttachments;
-use Files\Application\Scans\ScanRecords;
 use Files\Contracts\FileVisibility;
 use Files\Contracts\ResolveDownload;
-use Files\Contracts\ScanStatus;
 use Files\Domain\Models\File;
 use Files\Tests\Support\AllowPermission;
 use Illuminate\Support\Facades\DB;
@@ -65,7 +63,7 @@ SQL);
     $fileId = app(TenantContext::class)->runFor(new TenantKey('school', $school), function () use ($school, $actor, $object): string {
         $file = File::factory()->create(['school_id' => $school, 'uploaded_by' => $actor]);
         app(AttachFile::class)->attachFor($file->id, 'note', $object, 'school', 'downloads.authorize', null);
-        app(ScanRecords::class)->record($file->id, ScanStatus::Clean);
+        $file->forceFill(['sha256' => hash('sha256', 'fixture')])->save();
         $file->forceFill(['visibility' => FileVisibility::Public])->save();
         expect(app(ResolveDownload::class)->resolve($file->id, $actor)?->id)->toBe($file->id);
 

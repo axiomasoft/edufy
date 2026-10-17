@@ -9,7 +9,6 @@ use Edufy\Kernel\Tenancy\TenantKey;
 use Files\Contracts\AttachmentKind;
 use Files\Contracts\FileData;
 use Files\Contracts\FileVisibility;
-use Files\Contracts\ScanStatus;
 use Files\Contracts\UploadFile as UploadFileContract;
 use Files\Domain\Models\File;
 use InvalidArgumentException;
@@ -37,7 +36,6 @@ final readonly class UploadFile implements UploadFileContract
             'mime' => $mime,
             'size_bytes' => $sizeBytes,
             'kind' => $kind,
-            'scan_status' => ScanStatus::Pending,
             'visibility' => FileVisibility::Participants,
         ])->save();
 

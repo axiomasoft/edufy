@@ -145,11 +145,6 @@ final class ContingentExportFilesTest extends ServiceTestCase
                 $this->test->assertSame($this->test->stored['sha256'], hash('sha256', $bytes));
             }
 
-            public function scan(string $schoolId, string $fileId, string $operationId): array
-            {
-                return ['file_version_id' => $fileId, 'sha256' => $this->test->stored['sha256'], 'scan_status' => 'clean'];
-            }
-
             public function attach(string $schoolId, string $fileId, string $attachableType, string $attachableId, string $actorCredential, string $operationId): void
             {
                 $this->test->stored = ['school' => $schoolId, 'type' => $attachableType, 'id' => $attachableId, 'credential' => $actorCredential,

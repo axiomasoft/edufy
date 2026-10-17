@@ -8,7 +8,6 @@ use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Files\Domain\Models\File;
 use Government\Application\Ports\Files\ResolveDownload;
-use Government\Application\Ports\Files\ScanStatus;
 use Government\Application\Ports\Platform\SettingsPort;
 use Government\Application\Ports\School\PrescreenPort;
 use Government\Authorization\MinistryContextualRoleGrantSource;
@@ -132,16 +131,13 @@ it('matches hold callback generation and supports changes resubmit reject and wi
     });
 });
 
-it('requires explicit reviewer documentary confirmation and a clean private owned scan', function (): void {
-    $file = ($this->platform)(fn () => File::factory()->create(['school_id' => null, 'uploaded_by' => $this->candidate->id, 'scan_status' => ScanStatus::Clean]));
+it('requires explicit reviewer documentary confirmation and a private owned document', function (): void {
+    $file = ($this->platform)(fn () => File::factory()->create(['school_id' => null, 'uploaded_by' => $this->candidate->id]));
     $this->basis['basis_file_id'] = $file->id;
     $id = ($this->ready)();
     ($this->platform)(function () use ($id, $file): void {
         expect(app(ResolveDownload::class)->resolve(fileId: $file->id, actorId: User::factory()->create()->id))->toBeNull();
         expect(fn () => $this->process->fire(edge: 'gov_vetting.approve', verificationId: $id, payload: [], actorId: $this->reviewer->id))->toThrow(LogicException::class);
-        $file->forceFill(['scan_status' => ScanStatus::Infected])->save();
-        expect(fn () => $this->process->fire(edge: 'gov_vetting.approve', verificationId: $id, payload: $this->approval, actorId: $this->reviewer->id))->toThrow(LogicException::class);
-        $file->forceFill(['scan_status' => ScanStatus::Clean])->save();
         expect($this->process->fire(edge: 'gov_vetting.approve', verificationId: $id, payload: ['basis_verified' => true], actorId: $this->reviewer->id))->toBe('approved');
         $event = DomainEventOutbox::query()->where('name', 'gov.staff.changed')->sole();
         expect(json_encode($event->payload))->not->toContain('Order 12')->not->toContain($file->id);

@@ -37,7 +37,6 @@ if (is_string($cut) && str_starts_with($cut, 'lost_')) {
             $matches = match ($phase) {
                 'upload' => str_ends_with($path, '/uploads/create'),
                 'bytes' => str_ends_with($path, '/bytes'),
-                'scan' => str_ends_with($path, '/scans/status'),
                 'attach' => str_ends_with($path, '/attach-file/attach'),
             };
             if ($matches) {
@@ -83,14 +82,6 @@ if ($cut !== null) {
         {
             $this->real->write($fileId, $bytes);
             $this->after('bytes');
-        }
-
-        public function scan(string $schoolId, string $fileId, string $operationId): array
-        {
-            $scan = $this->real->scan($schoolId, $fileId, $operationId);
-            $this->after('scan');
-
-            return $scan;
         }
 
         public function attach(string $schoolId, string $fileId, string $attachableType, string $attachableId, string $actorCredential, string $operationId): void

@@ -6,12 +6,11 @@ namespace Files\Application\Binding;
 
 use Files\Domain\Models\Binding;
 use Files\Domain\Models\File;
-use Files\Domain\Models\ScanVerdict;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Lock order shared with files.commit_binding_v1: file versions, scan rows, binding rows, prepared rows.
- * FOR UPDATE conflicts with a non-key verdict change. FOR KEY SHARE does not.
+ * Lock order shared with files.commit_binding_v1: file versions, binding rows, prepared rows.
+ * FOR UPDATE conflicts with a non-key file change. FOR KEY SHARE does not.
  * att_files goes through the model so the tenant predicate stays on the statement.
  */
 final class BindingLocks
@@ -25,7 +24,6 @@ final class BindingLocks
             return;
         }
         File::query()->whereIn('id', $ids)->orderBy('id')->lockForUpdate()->get(['id']);
-        ScanVerdict::query()->whereIn('file_version_id', $ids)->orderBy('file_version_id')->orderBy('id')->lockForUpdate()->get(['id']);
         Binding::query()->whereIn('file_version_id', $ids)->orderBy('file_version_id')->orderBy('id')->lockForUpdate()->get(['id']);
         $marks = implode(', ', array_fill(0, count($ids), '?'));
         DB::select(

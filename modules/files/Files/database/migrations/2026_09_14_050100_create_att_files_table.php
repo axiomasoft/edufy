@@ -24,7 +24,6 @@ return new class extends Migration
             $table->string('mime', 100);
             $table->unsignedBigInteger('size_bytes');
             $table->string('kind', 10);
-            $table->string('scan_status', 10)->default('pending');
             $table->string('visibility', 15)->default('participants');
             $table->timestampTz('expires_at')->nullable();
             $table->timestampTz('retention_hold_until')->nullable();
@@ -39,7 +38,6 @@ return new class extends Migration
 
         $name = (new File)->getTable();
         DB::statement("ALTER TABLE {$name} ADD CONSTRAINT att_files_kind_domain CHECK (kind IN ('image', 'video', 'audio', 'document', 'other'))");
-        DB::statement("ALTER TABLE {$name} ADD CONSTRAINT att_files_scan_status_domain CHECK (scan_status IN ('pending', 'clean', 'infected', 'skipped'))");
         DB::statement("ALTER TABLE {$name} ADD CONSTRAINT att_files_visibility_domain CHECK (visibility IN ('private', 'participants', 'school', 'public'))");
         DB::statement("ALTER TABLE {$name} ADD CONSTRAINT att_files_retention_hold_sync CHECK ((retention_hold_until IS NULL) = (retention_hold_reason IS NULL))");
     }

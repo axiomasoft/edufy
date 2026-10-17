@@ -15,7 +15,7 @@ use Illuminate\Support\Str;
 
 /**
  * Stores a bounded exact set. Does not consume or bind it (K2 is B3.2).
- * Expected scan revision is the current revision of each version at prepare time.
+ * Expected version number is captured from each immutable version at prepare time.
  */
 final readonly class PrepareAttachments
 {
@@ -95,7 +95,6 @@ final readonly class PrepareAttachments
                         'id' => (string) Str::uuid7(),
                         'file_version_id' => $file->id,
                         'expected_version_number' => (int) $file->version_number,
-                        'expected_scan_revision' => (int) $file->scan_revision,
                         'position' => $position,
                     ];
                 }

@@ -1914,7 +1914,7 @@ retention-логикой — исключительно потому, что в 
 | `is_archived`/`archived_at`/`expires_at` | `expires_at` + tombstone-паттерн §0 (единая retention-механика) |
 
 Единый контур даёт медиа уроков то, чего у отдельной таблицы не было вовсе:
-антивирусный `scan_status`, `visibility`, участие в каскадной матрице erasure и в
+`visibility`, участие в каскадной матрице erasure и в
 guard-условиях retention-purge.
 
 #### `lsn_screenshots`
@@ -3082,7 +3082,7 @@ host-проверка при записи `soc_post_meta`; 33 — host-гейт 
 ### 3.8 Файлы `att_` (общий для msg/soc/jrn/pub/tch)
 
 **att_files**
-`school_id? → org_schools · uploaded_by → users · uuidMorphs(attachable)? (привязка может появиться после аплоада) · disk str(30) · storage_key str(500) · original_name str · mime str(100) · size_bytes bigint · kind str(10) (image/video/audio/document/other) · scan_status str(10)=pending (pending/clean/infected/skipped) · visibility str(15)=participants (private/participants/school/public) · expires_at ts? · purge_guard_active bool=false (P0.4/F-13 — материализованный guard-признак) · ts`
+`school_id? → org_schools · uploaded_by → users · uuidMorphs(attachable)? (привязка может появиться после аплоада) · disk str(30) · storage_key str(500) · original_name str · mime str(100) · size_bytes bigint · kind str(10) (image/video/audio/document/other) · visibility str(15)=participants (private/participants/school/public) · expires_at ts? · purge_guard_active bool=false (P0.4/F-13 — материализованный guard-признак) · ts`
 `index(attachable_type, attachable_id) · index(expires_at) · index(created_at, kind)`
 **P0.4/F-13:** retention-purge (DP-08 §2.2) перебирал кандидатов по
 `created_at` без индекса и проверял три guard-условия (активная модерация/
@@ -3101,7 +3101,7 @@ DDL по §3 Routing).
 создаётся — второй контур с собственной retention-логикой обходил erasure и
 retention-purge, оставляя медиа несовершеннолетнего после отзыва согласия
 (§1 `lsn_media` — карта переноса полей). Всё, что попадает в файловый контур, обязано
-пройти `scan_status`, `visibility`, `expires_at` и каскадную матрицу erasure
+пройти `visibility`, `expires_at` и каскадную матрицу erasure
 (DP-08 §2.2/§2.3, инв. 56/57).
 
 ### 3.9 Уведомления `ntf_`

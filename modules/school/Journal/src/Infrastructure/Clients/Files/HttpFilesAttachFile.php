@@ -14,7 +14,6 @@ use Journal\Application\Ports\Files\AttachFile;
 use Journal\Application\Ports\Files\AttachmentKind;
 use Journal\Application\Ports\Files\FileData;
 use Journal\Application\Ports\Files\FileVisibility;
-use Journal\Application\Ports\Files\ScanStatus;
 
 final readonly class HttpFilesAttachFile implements AttachFile
 {
@@ -44,9 +43,8 @@ final readonly class HttpFilesAttachFile implements AttachFile
             throw new CapabilityUnavailable($capability, 'files', 'wire:contract_violation:unknown');
         }
         $kind = AttachmentKind::tryFrom((string) ($row['kind'] ?? ''));
-        $scan = ScanStatus::tryFrom((string) ($row['scan_status'] ?? ''));
         $visibility = FileVisibility::tryFrom((string) ($row['visibility'] ?? ''));
-        if ($kind === null || $scan === null || $visibility === null) {
+        if ($kind === null || $visibility === null) {
             throw new CapabilityUnavailable($capability, 'files', 'wire:contract_violation:unknown');
         }
 
@@ -60,7 +58,6 @@ final readonly class HttpFilesAttachFile implements AttachFile
             mime: (string) $row['mime'],
             sizeBytes: (int) $row['size_bytes'],
             kind: $kind,
-            scanStatus: $scan,
             visibility: $visibility,
             attachableType: is_string($row['attachable_type'] ?? null) ? $row['attachable_type'] : null,
             attachableId: is_string($row['attachable_id'] ?? null) ? $row['attachable_id'] : null,

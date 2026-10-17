@@ -18,7 +18,6 @@ use Files\Application\Permissions\CanonicalActor;
 use Files\Application\Permissions\ObjectPermission;
 use Files\Application\Ports\Platform\DataLifecycleRegistry;
 use Files\Application\Ports\Platform\RetentionDays;
-use Files\Contracts\AntivirusScanner;
 use Files\Contracts\ArchiveAttachments;
 use Files\Contracts\AttachableRegistry;
 use Files\Contracts\AttachFile;
@@ -37,7 +36,6 @@ use Files\Infrastructure\Erasure\FileErasureHandler;
 use Files\Infrastructure\Lifecycle\AttachmentRetentionHoldReader;
 use Files\Infrastructure\Lifecycle\FileRetentionPolicy;
 use Files\Infrastructure\Registry\AttachableRegistryImpl;
-use Files\Infrastructure\Scan\PendingByDefaultScanner;
 use Files\Infrastructure\Tenancy\FilesTenantSqlExemption;
 use Files\Infrastructure\Unavailable\PlatformDataLifecycleRegistry;
 use Files\Infrastructure\Unavailable\PlatformRetentionDays;
@@ -53,7 +51,6 @@ final class FilesServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(Contracts\FileBytes::class, Infrastructure\Storage\FilesDisk::class);
-        $this->app->bind(Contracts\ScanScheduler::class, Infrastructure\Scan\QueuedScanScheduler::class);
         $this->mergeConfigFrom(dirname(__DIR__).'/config/wire.php', 'files.wire');
         $this->registerUnavailableAdapters();
         $this->app->singleton(ContractCatalog::class, fn (): ContractCatalog => new ContractCatalog($this->contractsDir()));
@@ -75,7 +72,6 @@ final class FilesServiceProvider extends ServiceProvider
             // Authorization prepares current remote facts before the registry transaction. Each local handler gets a
             // savepoint: a terminal rejection rolls back its partial effects before WireKernel remembers that outcome.
             $handlers->bind('files.uploads.create', fn ($request) => DB::transaction(fn () => $handler->createUpload($request)), fn ($request): string => $handler->authorizeCommand($request));
-            $handlers->bind('files.scans.status', fn ($request) => $handler->scanStatus($request));
             $handlers->bind('files.attachments.prepare', fn ($request) => DB::transaction(fn () => $handler->prepare($request)), fn ($request): string => $handler->authorizeCommand($request));
             $handlers->bind('files.downloads.authorize', fn ($request) => $handler->authorizeDownload($request));
             $handlers->bind('files.attach_file.attach', fn ($request) => DB::transaction(fn () => $handler->attach($request)), fn ($request): string => $handler->authorizeCommand($request));
@@ -97,7 +93,6 @@ final class FilesServiceProvider extends ServiceProvider
         $this->app->bind(CanonicalActor::class, HttpCanonicalActor::class);
         $this->app->scoped(abstract: Contracts\ReplaceAttachments::class, concrete: Application\ReplaceAttachments::class);
         $this->app->singleton(abstract: AttachableRegistry::class, concrete: AttachableRegistryImpl::class);
-        $this->app->bind(abstract: AntivirusScanner::class, concrete: PendingByDefaultScanner::class);
         $this->app->bind(abstract: UploadFile::class, concrete: Application\UploadFile::class);
         $this->app->bind(abstract: AttachFile::class, concrete: Application\AttachFile::class);
         $this->app->bind(abstract: ArchiveAttachments::class, concrete: Application\ArchiveAttachments::class);

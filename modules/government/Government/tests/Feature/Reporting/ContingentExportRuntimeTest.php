@@ -34,12 +34,14 @@ use Symfony\Component\Process\Process;
 
 require_once dirname(__DIR__, 6).'/tools/testing/OwnerApplications.php';
 
-/** Real Government, Files and Identity HTTP apps. Explicit source/configuration and scanner fixtures are named below. */
+/** Real Government, Files and Identity HTTP apps. Explicit source/configuration fixtures are named below. */
 final class ContingentExportRuntimeTest extends ServiceTestCase
 {
     private ?OwnerApplications $owners = null;
 
     private array $environment = [];
+
+    private array $filesEnvironment = [];
 
     private string $school;
 
@@ -94,7 +96,7 @@ final class ContingentExportRuntimeTest extends ServiceTestCase
         $this->credential = $issued['actor_credential'];
         $this->filesSecret = bin2hex(random_bytes(24));
         $this->filesUrl = $this->owners->serve('files', [['caller' => 'government', 'sha256' => hash('sha256', $this->filesSecret),
-            'testing' => true, 'operations' => ['files.uploads.create', 'files.scans.status', 'files.attach_file.attach', 'files.downloads.authorize']]], [
+            'testing' => true, 'operations' => ['files.uploads.create', 'files.attach_file.attach', 'files.downloads.authorize']]], $this->filesEnvironment = [
                 'FILES_WIRE_GOVERNMENT_URL' => $government, 'FILES_WIRE_GOVERNMENT_CREDENTIAL' => $callbackSecret,
                 'FILES_WIRE_IDENTITY_URL' => $identity, 'FILES_WIRE_IDENTITY_CREDENTIAL' => $identitySecret,
             ]);
@@ -115,19 +117,14 @@ final class ContingentExportRuntimeTest extends ServiceTestCase
         parent::tearDown();
     }
 
-    public function test_real_pending_clean_callback_exact_binding_and_current_revocation(): void
+    public function test_real_byte_acceptance_callback_exact_binding_and_current_revocation(): void
     {
-        $pending = $this->publish('release');
-        $this->assertSame(['scan', 'pending'], [$pending->phase, $pending->outcome]);
-        $this->assertNull($this->download($pending));
-        $this->assertFalse($this->attach($pending, $pending->file_id)->ok(), 'pending scan cannot attach');
-        $this->scan($pending);
         $ready = $this->publish('release');
-        $this->assertSame([$pending->id, $pending->file_id, 'ready'], [$ready->id, $ready->file_id, $ready->phase]);
+        $this->assertSame('ready', $ready->phase);
         $this->assertNotSame($ready->operation_ids['upload'], $ready->file_id, 'Government persists the returned UUID, not an operation-ID assumption');
         $receipt = $this->download($ready);
         $this->assertIsArray($receipt);
-        $this->assertSame('clean', $receipt['scan_status']);
+        $this->assertArrayNotHasKey('scan_status', $receipt);
         $bytes = $this->getBytes($receipt['storage_key']);
         $this->assertSame(200, $bytes->getStatusCode());
         $this->assertSame($ready->sha256, hash('sha256', (string) $bytes->getBody()));
@@ -142,8 +139,7 @@ final class ContingentExportRuntimeTest extends ServiceTestCase
         $this->recordRecovery('binding', ['government' => ['id' => $ready->id, 'file_id' => $ready->file_id,
             'sha256' => $ready->sha256, 'phase' => $ready->phase, 'operation_ids' => $ready->operation_ids], 'files' => $inspection]);
         $other = $this->publish('another-request');
-        $this->scan($other);
-        $this->assertFalse($this->attach($ready, $other->file_id)->ok(), 'another clean file cannot adopt this export');
+        $this->assertFalse($this->attach($ready, $other->file_id)->ok(), 'another accepted file cannot adopt this export');
         $wrong = $this->owners->run('identity', 'modules/identity/Identity/tests/Fixtures/government-export-actor.php',
             ['account' => json_decode(getenv('EDUFY_TEST_CANONICAL_ACCOUNTS'), true)[1]]);
         $this->assertFalse($this->attach($ready, $ready->file_id, $wrong['actor_credential'])->ok(), 'same-account binding');
@@ -162,7 +158,6 @@ final class ContingentExportRuntimeTest extends ServiceTestCase
     public function test_jurisdiction_revoke_denies_existing_receipt_and_new_download(): void
     {
         $export = $this->publish('jurisdiction');
-        $this->scan($export);
         $export = $this->publish('jurisdiction');
         $receipt = $this->download($export);
         $this->assertIsArray($receipt);
@@ -174,12 +169,8 @@ final class ContingentExportRuntimeTest extends ServiceTestCase
 
     public function test_kill_after_each_external_stage_resumes_the_same_intent_and_operation_ids(): void
     {
-        foreach (['upload', 'bytes', 'scan', 'attach'] as $phase) {
+        foreach (['upload', 'bytes', 'attach'] as $phase) {
             $key = 'kill-'.$phase;
-            if (in_array($phase, ['scan', 'attach'], true)) {
-                $export = $this->publish($key);
-                $this->scan($export);
-            }
             $worker = $this->worker($key, $phase);
             try {
                 $worker->run();
@@ -199,10 +190,6 @@ final class ContingentExportRuntimeTest extends ServiceTestCase
             $this->inSchool(fn () => GovContingentExport::query()->where('gov_contingent_exports.school_id', $this->school)->whereKey($export->id)
                 ->update(['lease_until' => now()->subSecond()]));
             $resumed = $this->publish($key);
-            if ($resumed->phase === 'scan') {
-                $this->scan($resumed);
-                $resumed = $this->publish($key);
-            }
             $this->assertSame('ready', $resumed->phase);
             $this->assertSame([$export->id, $ids], [$resumed->id, $resumed->operation_ids]);
             if ($phase === 'upload') {
@@ -312,37 +299,37 @@ final class ContingentExportRuntimeTest extends ServiceTestCase
         $this->assertNull($this->download($rejected));
     }
 
-    public function test_pending_byte_retry_recovers_commit_before_enqueue_with_the_actual_files_queue(): void
+    public function test_byte_retry_recovers_file_commit_before_http_reply_without_a_queue_dependency(): void
     {
-        $this->filesUrl = $this->recoveryFiles(['TEST_QUEUE_MODE' => 'database', 'EDUFY_F11_KILL_BEFORE_ENQUEUE' => '1']);
-        $worker = $this->worker('enqueue', null);
+        $this->filesUrl = $this->recoveryFiles(['EDUFY_F11_KILL_AFTER_FILE_COMMIT' => '1']);
+        $worker = $this->worker('byte-commit', null);
         $worker->run();
-        $this->assertNotSame(0, $worker->getExitCode(), 'Files process died after File commit, before queue insertion');
-        $export = $this->row('enqueue');
+        $this->assertNotSame(0, $worker->getExitCode(), 'Files process died after File commit, before byte reply');
+        $export = $this->row('byte-commit');
         $this->assertSame(['bytes', 'unknown'], [$export->phase, $export->outcome]);
         $before = $this->recovery(['school' => $this->school]);
         $this->assertCount(1, $before['intents']);
         $this->assertCount(1, $before['files']);
-        $this->assertSame(['pending', null], [$before['files'][0]['scan'], $before['files'][0]['verdict']]);
+        $this->assertSame($export->sha256, $before['files'][0]['sha256']);
+        $this->assertSame(1, $before['files'][0]['version_number']);
         $this->assertSame([], $before['jobs']);
-        $this->filesUrl = $this->recoveryFiles(['TEST_QUEUE_MODE' => 'database']);
-        $resume = $this->worker('enqueue', null);
+        $this->assertNull($this->download($export));
+        $this->filesUrl = $this->recoveryFiles([]);
+        $resume = $this->worker('byte-commit', null);
         $resume->run();
         $this->assertSame(0, $resume->getExitCode(), $resume->getErrorOutput());
-        $queued = $this->recovery(['school' => $this->school]);
-        $this->assertSame($before['intents'], $queued['intents']);
-        $this->assertSame($before['files'], $queued['files']);
-        $this->assertCount(1, $queued['jobs']);
-        $this->assertSame('files', $queued['jobs'][0]['queue']);
-        $this->assertStringContainsString($export->file_id, $queued['jobs'][0]['command']);
-        $worked = $this->recovery(['school' => $this->school, 'work_queue' => true], ['TEST_QUEUE_MODE' => 'database']);
-        $this->recordRecovery('enqueue', ['before' => $before, 'queued' => $queued, 'worked' => $worked]);
-        $this->assertSame([], $worked['jobs']);
-        $this->assertSame($before['files'], $worked['files'], 'real PendingByDefaultScanner cannot invent a clean verdict');
-        $resumed = $this->row('enqueue');
-        $this->assertSame(['scan', 'pending', $export->operation_ids, $export->file_id], [$resumed->phase, $resumed->outcome, $resumed->operation_ids, $resumed->file_id]);
-        $this->assertNull($this->download($resumed));
-        $this->assertFalse($this->attach($resumed, $resumed->file_id)->ok());
+        $after = $this->recovery(['school' => $this->school]);
+        $this->recordRecovery('byte-commit', ['before' => $before, 'after' => $after]);
+        $this->assertSame($before['intents'], $after['intents']);
+        $this->assertSame($before['files'], $after['files']);
+        $this->assertSame([], $after['jobs']);
+        $resumed = $this->row('byte-commit');
+        $this->assertSame(['ready', $export->operation_ids, $export->file_id], [$resumed->phase, $resumed->operation_ids, $resumed->file_id]);
+        $receipt = $this->download($resumed);
+        $this->assertIsArray($receipt);
+        $response = $this->getBytes($receipt['storage_key']);
+        $this->assertSame(200, $response->getStatusCode());
+        $this->assertSame($resumed->sha256, hash('sha256', (string) $response->getBody()));
     }
 
     public function test_receipt_binding_requires_the_live_upload_transition_and_cannot_be_replaced(): void
@@ -383,7 +370,7 @@ final class ContingentExportRuntimeTest extends ServiceTestCase
             $this->assertStringContainsString('immutable export intent', $error->getMessage());
         }
         $bound = $this->publish('binding');
-        $this->assertSame('scan', $bound->phase);
+        $this->assertSame('ready', $bound->phase);
         $this->assertSame($this->recovery(['school' => $this->school])['intents'][0]['id'], $bound->file_id);
         foreach ([(string) Str::uuid7(), null] as $replacement) {
             try {
@@ -413,12 +400,19 @@ final class ContingentExportRuntimeTest extends ServiceTestCase
             $this->assertStringContainsString('ambient', $error->getMessage());
         }
         $this->assertSame(0, $this->inspect()['uploads']);
-        $export = $this->publish('custody');
-        $this->assertSame('scan', $export->phase);
+        $pendingWorker = $this->worker('custody', 'bytes');
+        try {
+            $pendingWorker->run();
+        } catch (ProcessSignaledException $error) {
+            $this->assertSame(SIGKILL, $error->getProcess()->getTermSignal());
+        }
+        $export = $this->row('custody');
+        $this->assertSame('bytes', $export->phase);
         foreach (['pending', 'used'] as $state) {
             if ($state === 'used') {
-                $this->scan($export);
+                $this->inSchool(fn () => GovContingentExport::query()->where('gov_contingent_exports.school_id', $this->school)->whereKey($export->id)->update(['lease_until' => now()->subSecond()]));
                 $export = $this->publish('custody');
+                $this->assertSame('ready', $export->phase);
             }
             try {
                 $receiptMigration->down();
@@ -449,12 +443,8 @@ final class ContingentExportRuntimeTest extends ServiceTestCase
 
     public function test_lost_response_after_each_real_external_stage_reuses_ids_without_another_upload(): void
     {
-        foreach (['upload', 'bytes', 'scan', 'attach'] as $phase) {
+        foreach (['upload', 'bytes', 'attach'] as $phase) {
             $key = 'lost-'.$phase;
-            if (in_array($phase, ['scan', 'attach'], true)) {
-                $export = $this->publish($key);
-                $this->scan($export);
-            }
             $worker = $this->worker($key, 'lost_'.$phase);
             $worker->run();
             $this->assertNotSame(0, $worker->getExitCode(), 'injected loss must fail the call');
@@ -462,10 +452,6 @@ final class ContingentExportRuntimeTest extends ServiceTestCase
             $this->assertSame([$phase, 'unknown', null], [$export->phase, $export->outcome, $export->lease_token]);
             $before = $this->inspect()['uploads'];
             $resumed = $this->publish($key);
-            if ($resumed->phase === 'scan') {
-                $this->scan($resumed);
-                $resumed = $this->publish($key);
-            }
             $this->assertSame(['ready', $export->id, $export->operation_ids], [$resumed->phase, $resumed->id, $resumed->operation_ids]);
             $this->assertSame($before, $this->inspect()['uploads']);
         }
@@ -492,12 +478,12 @@ final class ContingentExportRuntimeTest extends ServiceTestCase
             $this->inSchool(fn () => GovContingentExport::query()->where('gov_contingent_exports.school_id', $this->school)->whereKey($export->id)
                 ->update(['lease_until' => now()->subSecond()]));
             $taken = $this->publish('takeover');
-            $this->assertSame('scan', $taken->phase);
+            $this->assertSame('ready', $taken->phase);
             $stale->signal(SIGCONT);
             $stale->wait();
             $this->assertNotSame(0, $stale->getExitCode());
             $this->assertStringContainsString('Stale export lease or phase', $stale->getOutput().$stale->getErrorOutput());
-            $this->assertSame(['scan', $taken->operation_ids], [$this->row('takeover')->phase, $this->row('takeover')->operation_ids]);
+            $this->assertSame(['ready', $taken->operation_ids], [$this->row('takeover')->phase, $this->row('takeover')->operation_ids]);
         } finally {
             if ($stale->isRunning()) {
                 $stale->signal(SIGKILL);
@@ -535,13 +521,6 @@ final class ContingentExportRuntimeTest extends ServiceTestCase
             ->where('request_key', hash('sha256', $key))->firstOrFail());
     }
 
-    private function scan(GovContingentExport $export): void
-    {
-        $result = $this->owners->run('files', 'modules/files/Files/tests/Fixtures/government-export.php',
-            ['school' => $this->school, 'file' => $export->file_id, 'action' => 'scan_fixture']);
-        $this->assertSame('files_runtime', $result['login']);
-    }
-
     private function inspect(): array
     {
         return $this->owners->run('files', 'modules/files/Files/tests/Fixtures/government-export.php', ['school' => $this->school]);
@@ -555,7 +534,7 @@ final class ContingentExportRuntimeTest extends ServiceTestCase
     private function recoveryFiles(array $env): string
     {
         return $this->owners->serve('files', [['caller' => 'government', 'sha256' => hash('sha256', $this->filesSecret),
-            'testing' => true, 'operations' => ['files.uploads.create', 'files.scans.status']]], $env + [
+            'testing' => true, 'operations' => ['files.uploads.create', 'files.attach_file.attach', 'files.downloads.authorize']]], $env + $this->filesEnvironment + [
                 'EDUFY_TEST_PROVIDERS' => dirname(base_path(), 2).'/modules/files/Files/tests/Fixtures/UploadRecoveryProvider.php',
             ]);
     }

@@ -9,7 +9,6 @@ use Contingent\Application\Ports\Files\AttachmentKind;
 use Contingent\Application\Ports\Files\FileData;
 use Contingent\Application\Ports\Files\FileVisibility;
 use Contingent\Application\Ports\Files\ReplaceAttachments;
-use Contingent\Application\Ports\Files\ScanStatus;
 use Edufy\Runtime\CapabilityUnavailable;
 use Illuminate\Support\Str;
 
@@ -58,7 +57,7 @@ final class ScriptedFiles implements AttachFile, ReplaceAttachments
 
         return new FileData(id: $fileId, schoolId: $this->files[$fileId]['school'], uploadedBy: (string) Str::uuid7(), disk: 'testing',
             storageKey: 'scripted/'.$fileId, originalName: 'scan.pdf', mime: 'application/pdf', sizeBytes: 1, kind: AttachmentKind::Document,
-            scanStatus: ScanStatus::Clean, visibility: FileVisibility::Private, attachableType: $attachableType, attachableId: $attachableId,
+            visibility: FileVisibility::Private, attachableType: $attachableType, attachableId: $attachableId,
             expiresAt: null, retentionHoldUntil: null, retentionHoldReason: null);
     }
 

@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Carbon\CarbonImmutable;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Testing\ServiceTestCase;
@@ -12,30 +13,24 @@ use Files\Application\Downloads\RevokeReceipt;
 use Files\Application\Permissions\CanonicalActor;
 use Files\Application\Permissions\ObjectPermission;
 use Files\Application\Prepare\PrepareAttachments;
-use Files\Application\Scans\ScanRecords;
 use Files\Application\Uploads\AcceptBytes;
 use Files\Application\Uploads\CreateUpload;
 use Files\Application\Uploads\UploadRejected;
-use Files\Contracts\AntivirusScanner;
 use Files\Contracts\FileBytes;
 use Files\Contracts\FileVisibility;
-use Files\Contracts\ScanStatus;
 use Files\Domain\Models\DownloadReceipt;
 use Files\Domain\Models\File;
 use Files\Domain\Models\PreparedAttachment;
 use Files\Domain\Models\PreparedAttachmentFile;
-use Files\Domain\Models\ScanVerdict;
 use Files\Domain\Models\UploadIntent;
 use Files\Infrastructure\Clients\HttpObjectPermission;
-use Files\Infrastructure\Scan\ScanFileVersionJob;
+use Files\Infrastructure\Lifecycle\FileBytePurge;
 use Files\Infrastructure\Storage\FilesDisk;
 use Files\Tests\Support\AllowPermission;
 use Files\Tests\Support\FixedActor;
-use Files\Tests\Support\FixedScanner;
-use Files\Tests\Support\ThrowingScanner;
 use Illuminate\Database\QueryException;
-use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 
@@ -51,7 +46,7 @@ function filesBoot(): AllowPermission
         'caller' => 'school',
         'sha256' => hash('sha256', FILES_BEARER),
         'operations' => [
-            'files.uploads.create', 'files.scans.status', 'files.attachments.prepare', 'files.downloads.authorize',
+            'files.uploads.create', 'files.attachments.prepare', 'files.downloads.authorize',
             'files.attach_file.attach', 'files.replace_attachments.replace', 'files.archive_attachments.archive',
             'files.archive_attachments.archive_file_if_archived', 'files.archive_attachments.release_expired',
             'files.has_attachment.has_attachment',
@@ -99,6 +94,28 @@ beforeEach(function (): void {
     CanonicalReferenceDouble::accept();
     $this->permission = filesBoot();
 });
+
+it('installs without the retired scanner schema or endpoint', function (): void {
+    expect(Schema::hasColumn('att_files', 'scan_status'))->toBeFalse()
+        ->and(Schema::hasColumn('att_files', 'scan_revision'))->toBeFalse()
+        ->and(Schema::hasTable('att_scan_verdicts'))->toBeFalse()
+        ->and(Schema::hasColumn('att_prepared_attachment_files', 'expected_scan_revision'))->toBeFalse()
+        ->and(Schema::hasColumn('att_bindings', 'scan_revision'))->toBeFalse()
+        ->and(Schema::hasColumn('att_download_receipts', 'scan_revision'))->toBeFalse();
+    $this->withToken(FILES_BEARER)->postJson('/internal/v1/scans/status', [])->assertNotFound();
+});
+
+it('retains MIME length, size and hash validation before accepting any upload', function (array $invalid): void {
+    $payload = array_replace(['purpose' => 'document', 'content_type' => 'application/pdf', 'size_bytes' => 4, 'sha256' => hash('sha256', 'file')], $invalid);
+    $this->withToken(FILES_BEARER)->postJson('/internal/v1/uploads/create', filesEnvelope('uploads.create', $payload))->assertStatus(422);
+    expect(UploadIntent::query()->count())->toBe(0);
+    app(TenantContext::class)->runFor(new TenantKey('school', FILES_SCHOOL), fn () => expect(File::query()->count())->toBe(0));
+})->with([
+    'MIME column bound' => [['content_type' => str_repeat('a', 101)]],
+    'negative size' => [['size_bytes' => -1]],
+    'size ceiling' => [['size_bytes' => CreateUpload::MAX_BYTES + 1]],
+    'invalid hash' => [['sha256' => 'invalid']],
+]);
 
 it('retains a stable export upload receipt across new kernels and protects pending and used rollback custody', function (): void {
     $migration = require dirname(__DIR__, 2).'/database/migrations/2026_10_17_000100_preserve_export_upload_custody.php';
@@ -238,7 +255,6 @@ it('keeps no version when declared bytes do not match and rejects a second diffe
         ->and($file->id)->toBe($uploadId)
         ->and($file->sha256)->toBe($hash)
         ->and((int) $file->version_number)->toBe(1)
-        ->and($file->scan_status)->toBe(ScanStatus::Pending)
         ->and(app(FilesDisk::class)->get('versions/'.$uploadId))->toBe($bytes);
 
     $again = $this->call('POST', '/internal/v1/uploads/'.$uploadId.'/bytes', [], [], [], [
@@ -257,59 +273,29 @@ it('keeps no version when declared bytes do not match and rejects a second diffe
         ->and(app(TenantContext::class)->runFor(new TenantKey('school', FILES_SCHOOL), fn () => File::query()->whereKey($uploadId)->count()))->toBe(1);
 });
 
-it('queues a scan on files and leaves the version pending when the scanner throws', function (): void {
-    Bus::fake();
-    $bytes = 'scan';
-    $uploadId = uploadBytes($this, $bytes);
-    Bus::assertDispatched(ScanFileVersionJob::class, fn (ScanFileVersionJob $job): bool => $job->queue === 'files' && $job->fileVersionId === $uploadId);
-
-    app()->bind(AntivirusScanner::class, ThrowingScanner::class);
-    $job = new ScanFileVersionJob($uploadId, FILES_SCHOOL);
-    $job->handle(app(ScanRecords::class), app(TenantContext::class));
-    $file = app(TenantContext::class)->runFor(new TenantKey('school', FILES_SCHOOL), fn () => File::query()->findOrFail($uploadId));
-    expect($file->scan_status)->toBe(ScanStatus::Pending)
-        ->and(app(ScanRecords::class)->current($uploadId))->toBeNull();
-});
-
-it('does not treat skipped as clean and blocks pending, infected, expired, and public-without-permission downloads', function (): void {
+it('blocks unbound and expired bytes and does not let public visibility skip permission', function (): void {
     $uploadId = uploadBytes($this, 'file');
-    $status = $this->withToken(FILES_BEARER)->postJson('/internal/v1/scans/status', filesEnvelope('scans.status', [
-        'file_version_id' => $uploadId,
-    ]));
-    $status->assertOk();
-    expect($status->json('data.result.scan_status'))->toBe('pending')
-        ->and($status->json('data.result.sha256'))->toBe(hash('sha256', 'file'));
-
-    $download = authorize($this, $uploadId);
-    $download->assertOk();
-    expect($download->json('data.result'))->toBeNull();
-
-    app()->bind(AntivirusScanner::class, fn () => new FixedScanner(ScanStatus::Skipped));
-    (new ScanFileVersionJob($uploadId, FILES_SCHOOL))->handle(app(ScanRecords::class), app(TenantContext::class));
     expect(authorize($this, $uploadId)->json('data.result'))->toBeNull();
-    $skipped = app(TenantContext::class)->runFor(new TenantKey('school', FILES_SCHOOL), fn () => File::query()->findOrFail($uploadId));
-    expect($skipped->scan_status)->toBe(ScanStatus::Skipped);
-
-    app(TenantContext::class)->runFor(new TenantKey('school', FILES_SCHOOL), function () use ($uploadId): void {
-        File::query()->findOrFail($uploadId)->forceFill(['scan_status' => ScanStatus::Pending, 'scan_revision' => 0])->save();
-        ScanVerdict::query()->where('file_version_id', $uploadId)->delete();
-    });
-    (new ScanFileVersionJob($uploadId, FILES_SCHOOL))->handle(app(ScanRecords::class), app(TenantContext::class));
-    app()->bind(AntivirusScanner::class, fn () => new FixedScanner(ScanStatus::Infected));
-    (new ScanFileVersionJob($uploadId, FILES_SCHOOL))->handle(app(ScanRecords::class), app(TenantContext::class));
-    expect(authorize($this, $uploadId)->json('data.result'))->toBeNull();
-
+    $this->withToken(FILES_BEARER)->postJson('/internal/v1/attach-file/attach', filesEnvelope('attach_file.attach', [
+        'file_id' => $uploadId, 'attachable_type' => 'note', 'attachable_id' => (string) Str::uuid7(),
+    ]))->assertOk();
+    expect(authorize($this, $uploadId)->json('data.result'))->toBeArray();
     $this->permission->allow = false;
     app(TenantContext::class)->runFor(new TenantKey('school', FILES_SCHOOL), function () use ($uploadId): void {
-        app(ScanRecords::class)->record($uploadId, ScanStatus::Clean);
         File::query()->findOrFail($uploadId)->forceFill(['visibility' => FileVisibility::Public])->save();
     });
     expect(authorize($this, $uploadId)->json('data.result'))->toBeNull();
+    $this->permission->allow = true;
+    config()->set('filesystems.disks.files', ['driver' => 'local', 'root' => storage_path('app/files'), 'throw' => true]);
+    app(TenantContext::class)->runFor(new TenantKey('school', FILES_SCHOOL), function () use ($uploadId): void {
+        File::query()->whereKey($uploadId)->update(['created_at' => now()->subYears(3)]);
+        app(FileBytePurge::class)->purge(CarbonImmutable::now()->subSecond());
+    });
+    expect(authorize($this, $uploadId)->json('data.result'))->toBeNull();
 });
 
-it('authorizes only a current clean file, hides a foreign school, and denies a stale revision, revoked permission, and revoked receipt', function (): void {
+it('authorizes an accepted file, hides a foreign school, and denies a stale revision, revoked permission, and revoked receipt', function (): void {
     $uploadId = uploadBytes($this, 'clean');
-    app(TenantContext::class)->runFor(new TenantKey('school', FILES_SCHOOL), fn () => app(ScanRecords::class)->record($uploadId, ScanStatus::Clean));
     $object = '01920000-0000-7000-8000-0000000000b1';
     $attached = $this->withToken(FILES_BEARER)->postJson('/internal/v1/attach-file/attach', filesEnvelope('attach_file.attach', [
         'file_id' => $uploadId,
@@ -324,8 +310,8 @@ it('authorizes only a current clean file, hides a foreign school, and denies a s
     $ok->assertOk();
     $receipt = $ok->json('data.result.storage_key');
     expect($receipt)->toBeString()->and($receipt)->not->toContain('versions')
-        ->and($ok->json('data.result.scan_status'))->toBe('clean')
         ->and($ok->json('data.result.visibility'))->toBe('private');
+    $ok->assertJsonMissingPath('data.result.scan_status');
 
     $bytes = $this->call('GET', '/internal/v1/downloads/'.$receipt, [], [], [], [
         'HTTP_AUTHORIZATION' => 'Bearer '.FILES_BEARER,
@@ -449,7 +435,7 @@ it('prepares an exact set without binding it and denies an owner with no visibil
         expect($row)->not->toBeNull()
             ->and($row->actor_account_id)->toBe(FixedActor::ACCOUNT)
             ->and($row->caller_service)->toBe('school')
-            ->and(PreparedAttachmentFile::query()->where('prepared_id', $row->id)->value('expected_scan_revision'))->toBe(0);
+            ->and(PreparedAttachmentFile::query()->where('prepared_id', $row->id)->value('expected_version_number'))->toBe(1);
     });
 
     $permission = app(HttpObjectPermission::class);

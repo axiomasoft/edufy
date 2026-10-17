@@ -59,16 +59,6 @@
               ],
               "title": "AttachmentKind"
             },
-            "scan_status": {
-              "type": "string",
-              "enum": [
-                "pending",
-                "clean",
-                "infected",
-                "skipped"
-              ],
-              "title": "ScanStatus"
-            },
             "visibility": {
               "type": "string",
               "enum": [
@@ -122,7 +112,6 @@
             "mime",
             "size_bytes",
             "kind",
-            "scan_status",
             "visibility",
             "attachable_type",
             "attachable_id",

@@ -9,7 +9,6 @@ use Illuminate\Support\Facades\Route;
 
 $wire = [
     '/internal/v1/uploads/create',
-    '/internal/v1/scans/status',
     '/internal/v1/attachments/prepare',
     '/internal/v1/downloads/authorize',
     '/internal/v1/attach-file/attach',

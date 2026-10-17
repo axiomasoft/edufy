@@ -10,7 +10,6 @@ use Edufy\Kernel\Tenancy\BelongsToTenant;
 use Files\Contracts\AttachmentKind;
 use Files\Contracts\FileData;
 use Files\Contracts\FileVisibility;
-use Files\Contracts\ScanStatus;
 use Files\Database\Factories\FileFactory;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
@@ -31,12 +30,10 @@ use LogicException;
  * @property int $size_bytes
  * @property string|null $sha256
  * @property int $version_number
- * @property int $scan_revision
  * @property string|null $owner_service
  * @property string|null $owner_purpose
  * @property int|null $expected_object_revision
  * @property AttachmentKind $kind
- * @property ScanStatus $scan_status
  * @property FileVisibility $visibility
  * @property CarbonImmutable $created_at
  * @property CarbonImmutable $updated_at
@@ -52,7 +49,7 @@ final class File extends Model
     /** @use HasFactory<FileFactory> */
     use BelongsToTenant, HasFactory, HasUuids;
 
-    protected $guarded = ['expires_at', 'bytes_purged_at', 'retention_hold_until', 'retention_hold_reason', 'scan_status', 'visibility'];
+    protected $guarded = ['expires_at', 'bytes_purged_at', 'retention_hold_until', 'retention_hold_reason', 'visibility'];
 
     protected function casts(): array
     {
@@ -63,11 +60,9 @@ final class File extends Model
             'bytes_purged_at' => 'immutable_datetime',
             'retention_hold_until' => 'immutable_datetime',
             'kind' => AttachmentKind::class,
-            'scan_status' => ScanStatus::class,
             'visibility' => FileVisibility::class,
             'size_bytes' => 'integer',
             'version_number' => 'integer',
-            'scan_revision' => 'integer',
             'expected_object_revision' => 'integer',
         ];
     }
@@ -80,16 +75,14 @@ final class File extends Model
     public function toData(): FileData
     {
         $kind = $this->enumValue($this->kind, AttachmentKind::class);
-        $scanStatus = $this->enumValue($this->scan_status, ScanStatus::class);
         $visibility = $this->enumValue($this->visibility, FileVisibility::class);
-        if (($kind === null || $scanStatus === null || $visibility === null) && $this->exists) {
+        if (($kind === null || $visibility === null) && $this->exists) {
             $this->refresh();
             $kind = $this->enumValue($this->kind, AttachmentKind::class);
-            $scanStatus = $this->enumValue($this->scan_status, ScanStatus::class);
             $visibility = $this->enumValue($this->visibility, FileVisibility::class);
         }
-        if ($kind === null || $scanStatus === null || $visibility === null) {
-            throw new LogicException('Файл без публичных статусов сканирования и видимости.');
+        if ($kind === null || $visibility === null) {
+            throw new LogicException('Файл без типа вложения и видимости.');
         }
 
         return new FileData(
@@ -102,7 +95,6 @@ final class File extends Model
             mime: (string) $this->mime,
             sizeBytes: (int) $this->size_bytes,
             kind: $kind,
-            scanStatus: $scanStatus,
             visibility: $visibility,
             attachableType: $this->attachable_type,
             attachableId: $this->attachable_id,

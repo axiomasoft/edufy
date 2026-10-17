@@ -64,7 +64,7 @@ moved-from: plans/EDUFY-2/root/10_design/19_MODULE_MAP.md
 | `ContentStudio` | `studio` | контент-движок: база знаний с наследованием, batch-производство видео-курсов (D25/D26) | M12 | `kb_*`, `cnt_*`, `vid_*` | — | Platform, Library, AiCore, Files, Identity, Billing, Contingent |
 | `Analytics` | `analytics` | read-models: родительский дайджест (№21, инв. 79), директорская витрина, дашборды; граница ClickHouse-телеметрии (D15) | M9 | `jrn_parent_digest` (№21), `jrn_school_analytics_daily`, `parent_dashboards` (as-is) | — | Platform, Identity, SchoolOrg, Contingent, Journal, Clubs, Tutoring, AiCore, Moderation, Showcase, Billing |
 | `Notifications` | `notify` | уведомления по категориям/дайджест, crisis-floor (инв. 54 — недоотключаемо) | M12-сквозной (кап.-карта) / DP-08 | `ntf_*` | — | Platform + событийные контракты эмиттеров (leaf, §2) |
-| `Files` | `files` | файлы: антивирус-скан, visibility, investigation hold, retention | DP-08 (сквозной) | `att_*` (msg-ветка умирает — 17 §7) | — | Platform, Identity |
+| `Files` | `files` | файлы: visibility, investigation hold, retention | DP-08 (сквозной) | `att_*` (msg-ветка умирает — 17 §7) | — | Platform, Identity |
 
 ## 1.1 Машинно-читаемый реестр модулей (P0.9, F-55) — SSOT границ
 

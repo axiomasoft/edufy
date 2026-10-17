@@ -132,17 +132,15 @@ $identity->prepare('INSERT INTO users (id, name, email, password, created_at, up
 $admin->exec('CREATE TABLE school.k2_approval (id uuid PRIMARY KEY, note text)');
 $admin->exec('GRANT SELECT, INSERT, UPDATE, DELETE ON school.k2_approval TO school_runtime');
 
-$seed = static function (PDO $admin, string $fileId, string $preparedId, string $operationId, string $objectId, string $caller, string $actorId, string $scopeType, string $scopeId, int $revision, string $expires, string $verdict = 'clean', int $scanRevision = 1) use ($uuid): void {
+$seed = static function (PDO $admin, string $fileId, string $preparedId, string $operationId, string $objectId, string $caller, string $actorId, string $scopeType, string $scopeId, int $revision, string $expires) use ($uuid): void {
     $expiresAt = (new DateTimeImmutable($expires))->format('Y-m-d H:i:sP');
     $admin->exec('SET session_replication_role = replica');
-    $admin->prepare('INSERT INTO files.att_files (id, disk, storage_key, original_name, mime, size_bytes, kind, scan_status, visibility, sha256, version_number, scan_revision, created_at, updated_at) VALUES (?::uuid, ?, ?, ?, ?, 4, ?, ?, ?, ?, 1, ?, now(), now())')
-        ->execute([$fileId, 'files', 'k2/'.$fileId, 'doc.txt', 'text/plain', 'document', $verdict === 'clean' ? 'clean' : 'infected', 'private', str_repeat('ab', 32), $scanRevision]);
-    $admin->prepare('INSERT INTO files.att_scan_verdicts (id, file_version_id, revision, verdict, created_at) VALUES (?::uuid, ?::uuid, ?, ?, now())')
-        ->execute([$uuid(substr(md5($fileId.'scan'), 0, 12)), $fileId, $scanRevision, $verdict]);
+    $admin->prepare('INSERT INTO files.att_files (id, disk, storage_key, original_name, mime, size_bytes, kind, visibility, sha256, version_number, created_at, updated_at) VALUES (?::uuid, ?, ?, ?, ?, 4, ?, ?, ?, 1, now(), now())')
+        ->execute([$fileId, 'files', 'k2/'.$fileId, 'doc.txt', 'text/plain', 'document', 'private', str_repeat('ab', 32)]);
     $admin->prepare('INSERT INTO files.att_prepared_attachments (id, operation_id, caller_service, object_type, object_id, actor_account_id, purpose, expected_object_revision, scope_type, scope_id, expires_at, created_at, updated_at) VALUES (?::uuid, ?::uuid, ?, ?, ?::uuid, ?::uuid, ?, ?, ?, ?, ?::timestamptz, now(), now())')
         ->execute([$preparedId, $operationId, $caller, 'staff_verification', $objectId, $actorId, 'vetting', $revision, $scopeType, $scopeId, $expiresAt]);
-    $admin->prepare('INSERT INTO files.att_prepared_attachment_files (id, prepared_id, file_version_id, expected_version_number, expected_scan_revision, position) VALUES (?::uuid, ?::uuid, ?::uuid, 1, ?, 0)')
-        ->execute([$uuid(substr(md5($fileId.'line'), 0, 12)), $preparedId, $fileId, $scanRevision]);
+    $admin->prepare('INSERT INTO files.att_prepared_attachment_files (id, prepared_id, file_version_id, expected_version_number, position) VALUES (?::uuid, ?::uuid, ?::uuid, 1, 0)')
+        ->execute([$uuid(substr(md5($fileId.'line'), 0, 12)), $preparedId, $fileId]);
     $admin->exec('SET session_replication_role = origin');
 };
 $hash = static fn (string $label): string => hash('sha256', $label);
@@ -242,10 +240,9 @@ $partialOp = $uuid('000000000124');
 $partialObject = $uuid('000000000125');
 $seed($admin, $partialA, $partialPrepared, $partialOp, $partialObject, 'school', $actor, 'school', $uuid('000000000106'), 3, '+15 minutes');
 $admin->exec('SET session_replication_role = replica');
-$admin->prepare('INSERT INTO files.att_files (id, disk, storage_key, original_name, mime, size_bytes, kind, scan_status, visibility, sha256, version_number, scan_revision, created_at, updated_at) VALUES (?::uuid, ?, ?, ?, ?, 4, ?, ?, ?, ?, 1, 1, now(), now())')
-    ->execute([$partialB, 'files', 'k2/'.$partialB, 'doc.txt', 'text/plain', 'document', 'infected', 'private', str_repeat('cd', 32)]);
-$admin->prepare('INSERT INTO files.att_scan_verdicts (id, file_version_id, revision, verdict, created_at) VALUES (?::uuid, ?::uuid, 1, ?, now())')->execute([$uuid('000000000126'), $partialB, 'infected']);
-$admin->prepare('INSERT INTO files.att_prepared_attachment_files (id, prepared_id, file_version_id, expected_version_number, expected_scan_revision, position) VALUES (?::uuid, ?::uuid, ?::uuid, 1, 1, 1)')
+$admin->prepare('INSERT INTO files.att_files (id, disk, storage_key, original_name, mime, size_bytes, kind, visibility, sha256, version_number, created_at, updated_at) VALUES (?::uuid, ?, ?, ?, ?, 4, ?, ?, ?, 1, now(), now())')
+    ->execute([$partialB, 'files', 'k2/'.$partialB, 'doc.txt', 'text/plain', 'document', 'private', null]);
+$admin->prepare('INSERT INTO files.att_prepared_attachment_files (id, prepared_id, file_version_id, expected_version_number, position) VALUES (?::uuid, ?::uuid, ?::uuid, 1, 1)')
     ->execute([$uuid('000000000127'), $partialPrepared, $partialB]);
 $admin->exec('SET session_replication_role = origin');
 $partial = $call($school, fn () => $bind($school, $partialOp, 3, $actor, 'staff_verification', $partialObject, 'school', '00000000-0000-4000-8000-000000000106', $hash('partial')));
@@ -260,7 +257,7 @@ $rebindObject = $uuid('000000000133');
 $admin->exec('SET session_replication_role = replica');
 $admin->prepare('INSERT INTO files.att_prepared_attachments (id, operation_id, caller_service, object_type, object_id, actor_account_id, purpose, expected_object_revision, scope_type, scope_id, expires_at, created_at, updated_at) VALUES (?::uuid, ?::uuid, ?, ?, ?::uuid, ?::uuid, ?, 3, ?, ?, now() + interval \'15 minutes\', now(), now())')
     ->execute([$rebindPrepared, $rebindOp, 'school', 'staff_verification', $rebindObject, $actor, 'vetting', 'school', $uuid('000000000106')]);
-$admin->prepare('INSERT INTO files.att_prepared_attachment_files (id, prepared_id, file_version_id, expected_version_number, expected_scan_revision, position) VALUES (?::uuid, ?::uuid, ?::uuid, 1, 1, 0)')
+$admin->prepare('INSERT INTO files.att_prepared_attachment_files (id, prepared_id, file_version_id, expected_version_number, position) VALUES (?::uuid, ?::uuid, ?::uuid, 1, 0)')
     ->execute([$uuid('000000000134'), $rebindPrepared, $rebindFile]);
 $admin->exec('SET session_replication_role = origin');
 $rebind = $call($school, fn () => $bind($school, $rebindOp, 3, $actor, 'staff_verification', $rebindObject, 'school', '00000000-0000-4000-8000-000000000106', $hash('rebind')));
@@ -280,10 +277,10 @@ $staleOp = $uuid('000000000153');
 $staleObject = $uuid('000000000154');
 $seed($admin, $staleFile, $stalePrepared, $staleOp, $staleObject, 'school', $actor, 'school', $uuid('000000000106'), 3, '+15 minutes');
 $staleRevision = $call($school, fn () => $bind($school, $staleOp, 9, $actor, 'staff_verification', $staleObject, 'school', '00000000-0000-4000-8000-000000000106', $hash('stale-rev')));
-$admin->prepare('UPDATE files.att_files SET scan_revision = 2, scan_status = ? WHERE id = ?::uuid')->execute(['clean', $staleFile]);
-$staleScan = $call($school, fn () => $bind($school, $staleOp, 3, $actor, 'staff_verification', $staleObject, 'school', '00000000-0000-4000-8000-000000000106', $hash('stale-scan')));
+$admin->prepare('UPDATE files.att_prepared_attachment_files SET expected_version_number = 2 WHERE prepared_id = ?::uuid')->execute([$stalePrepared]);
+$staleVersion = $call($school, fn () => $bind($school, $staleOp, 3, $actor, 'staff_verification', $staleObject, 'school', '00000000-0000-4000-8000-000000000106', $hash('stale-version')));
 $check($staleRevision[0] === '22023' && str_contains($staleRevision[1], 'stale revision')
-    && $staleScan[0] === '22023' && str_contains($staleScan[1], 'stale revision'), 'stale object revision and stale scan revision are refused');
+    && $staleVersion[0] === '22023' && str_contains($staleVersion[1], 'stale revision'), 'stale object revision and stale immutable version are refused');
 
 $foreignFile = $uuid('000000000161');
 $foreignPrepared = $uuid('000000000162');
@@ -320,20 +317,19 @@ $check($temp[0] === '' && ! str_contains($temp[1], 'spoofed')
 
 $keyShare = $uuid('000000000171');
 $admin->exec('SET session_replication_role = replica');
-$admin->prepare('INSERT INTO files.att_files (id, disk, storage_key, original_name, mime, size_bytes, kind, scan_status, visibility, sha256, version_number, scan_revision, created_at, updated_at) VALUES (?::uuid, ?, ?, ?, ?, 4, ?, ?, ?, ?, 1, 1, now(), now())')
-    ->execute([$keyShare, 'files', 'k2/key', 'doc.txt', 'text/plain', 'document', 'clean', 'private', str_repeat('ef', 32)]);
-$admin->prepare('INSERT INTO files.att_scan_verdicts (id, file_version_id, revision, verdict, created_at) VALUES (?::uuid, ?::uuid, 1, ?, now())')->execute([$uuid('000000000172'), $keyShare, 'clean']);
+$admin->prepare('INSERT INTO files.att_files (id, disk, storage_key, original_name, mime, size_bytes, kind, visibility, sha256, version_number, created_at, updated_at) VALUES (?::uuid, ?, ?, ?, ?, 4, ?, ?, ?, 1, now(), now())')
+    ->execute([$keyShare, 'files', 'k2/key', 'doc.txt', 'text/plain', 'document', 'private', str_repeat('ef', 32)]);
 $admin->exec('SET session_replication_role = origin');
 $admin->beginTransaction();
-$admin->prepare('SELECT id FROM files.att_scan_verdicts WHERE file_version_id = ?::uuid FOR KEY SHARE')->execute([$keyShare]);
+$admin->prepare('SELECT id FROM files.att_files WHERE id = ?::uuid FOR KEY SHARE')->execute([$keyShare]);
 $keyShareState = '';
 try {
-    $files->prepare('UPDATE att_scan_verdicts SET verdict = ? WHERE file_version_id = ?::uuid')->execute(['infected', $keyShare]);
+    $files->prepare('UPDATE att_files SET visibility = ? WHERE id = ?::uuid')->execute(['public', $keyShare]);
 } catch (PDOException $error) {
     $keyShareState = $sqlState($error);
 }
 $admin->rollBack();
-$files->prepare('UPDATE att_scan_verdicts SET verdict = ? WHERE file_version_id = ?::uuid')->execute(['clean', $keyShare]);
+$files->prepare('UPDATE att_files SET visibility = ? WHERE id = ?::uuid')->execute(['private', $keyShare]);
 $holdFile = $uuid('000000000181');
 $holdPrepared = $uuid('000000000182');
 $holdOp = $uuid('000000000183');
@@ -344,18 +340,17 @@ $bind($school, $holdOp, 4, $actor, 'staff_verification', $holdObject, 'school', 
 $files->exec("SET lock_timeout = '200ms'");
 $blocked = '';
 try {
-    $files->prepare('UPDATE att_files SET scan_status = ? WHERE id = ?::uuid')->execute(['infected', $holdFile]);
+    $files->prepare('UPDATE att_files SET visibility = ? WHERE id = ?::uuid')->execute(['public', $holdFile]);
 } catch (PDOException $error) {
     $blocked = $sqlState($error);
 }
 $files->exec('RESET lock_timeout');
 $school->prepare('INSERT INTO k2_approval (id, note) VALUES (?::uuid, ?)')->execute([$uuid('000000000185'), 'held']);
 $school->commit();
-$check($keyShareState === '' && $blocked === '55P03', 'FOR KEY SHARE does not block a verdict change and the binding lock does');
+$check($keyShareState === '' && $blocked === '55P03', 'FOR KEY SHARE does not block a visibility change and the binding lock does');
 $beforeRevoke = (int) $one($school, 'SELECT count(*) FROM k2_approval');
 $files->beginTransaction();
 $files->prepare('SELECT id FROM att_files WHERE id = ?::uuid ORDER BY id FOR UPDATE')->execute([$holdFile]);
-$files->prepare('SELECT id FROM att_scan_verdicts WHERE file_version_id = ?::uuid ORDER BY file_version_id, id FOR UPDATE')->execute([$holdFile]);
 $files->prepare('SELECT id FROM att_bindings WHERE file_version_id = ?::uuid ORDER BY file_version_id, id FOR UPDATE')->execute([$holdFile]);
 $files->prepare('SELECT p.id FROM att_prepared_attachments p WHERE p.id IN (SELECT prepared_id FROM att_prepared_attachment_files WHERE file_version_id = ?::uuid) ORDER BY p.id FOR UPDATE')->execute([$holdFile]);
 $files->prepare('UPDATE att_bindings SET revoked_at = now() WHERE file_version_id = ?::uuid AND revoked_at IS NULL')->execute([$holdFile]);
