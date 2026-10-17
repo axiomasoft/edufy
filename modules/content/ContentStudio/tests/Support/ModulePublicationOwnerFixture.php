@@ -31,6 +31,11 @@ trait ModulePublicationOwnerFixture
             'content.application.content.manifest.collectmoduleproductionsnapshot.collect',
             'content.application.content.manifest.collectmoduleproductionsnapshot.promptHashesForTasks',
             'content.application.content.pipeline.contentevents.publish',
+            'content.application.content.pipeline.retrygenerationjob.execute',
+            'content.application.content.pipeline.resolvestyleprofile.forModule',
+            'content.infrastructure.pipeline.agentrunnergateway.dispatchVidJob',
+            'content.infrastructure.pipeline.agentrunnergateway.runAgent',
+            'content.application.content.providers.dispatchvidgenerationjob.execute',
             'content.infrastructure.knowledge.legalpublicationgateimpl.isCleared',
             'content.publication.state_changes'] as $id) {
             $catalog['capabilities'][$id]['available'] = true;
@@ -59,6 +64,12 @@ trait ModulePublicationOwnerFixture
 final class ModulePublicationForeignFixture implements AgentTaskReader, EntitlementPort, ProductionProvenance
 {
     public string $taskStatus = 'completed';
+
+    public array $taskStatuses = [];
+
+    public array $unattestedTasks = [];
+
+    public array $taskReads = [];
 
     public ?string $grant = null;
 
@@ -91,16 +102,18 @@ final class ModulePublicationForeignFixture implements AgentTaskReader, Entitlem
 
     public function status(string $taskId): string
     {
+        $this->taskReads[] = ['status', $taskId];
         $this->read('taskStatus');
 
-        return $this->taskStatus;
+        return $this->taskStatuses[$taskId] ?? $this->taskStatus;
     }
 
     public function isAttested(string $taskId): bool
     {
+        $this->taskReads[] = ['attested', $taskId];
         $this->read('attested');
 
-        return true;
+        return ! in_array($taskId, $this->unattestedTasks, true);
     }
 
     public function output(string $taskId): ?array

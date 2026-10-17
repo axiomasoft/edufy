@@ -74,8 +74,21 @@ final readonly class ModulePublicationBinding
             ])->refresh();
         });
         $this->assertNoObservedRevoke($request);
-        // The task port supplies current execution state, not a financial entitlement.
-        foreach ($request->materialBasis->material['jobs'] as $job) {
+        // Keep every attempt in immutable custody, but select current work like cnt_module_qa_current:
+        // created_at, then id, regardless of success or attempt counter. Snapshot order is only UUID order.
+        $material = $request->materialBasis->material;
+        $jobs = collect($material['jobs'])->sortBy([['created_at', 'desc'], ['id', 'desc']])
+            ->unique(fn ($job) => $job['job_type'].':'.$job['scene_id'])->keyBy('id');
+        // Approved material must use the exact output of its current producer. A successful replacement
+        // cannot attest bytes still bound to a superseded attempt, even if that old attempt succeeded.
+        foreach ($material['assets'] as $asset) {
+            $producer = $jobs->get($asset['generation_job_id']);
+            if ($producer === null || $producer['output_asset_id'] !== $asset['id'] || $producer['scene_id'] !== $asset['scene_id']) {
+                throw $this->unavailable('incomplete_or_uncertain_ai_output');
+            }
+        }
+        // The task port supplies current execution state, not a financial entitlement. No foreign IO under SQL/FSM locks.
+        foreach ($jobs as $job) {
             if ($job['status'] !== 'succeeded' || $this->tasks->status($job['ai_task_id']) !== 'completed'
                 || ! $this->tasks->isAttested($job['ai_task_id'])) {
                 throw $this->unavailable('incomplete_or_uncertain_ai_output');

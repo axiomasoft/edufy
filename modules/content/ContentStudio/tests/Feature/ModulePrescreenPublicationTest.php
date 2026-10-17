@@ -7,6 +7,9 @@ namespace ContentStudio\Tests\Feature;
 use Composer\Autoload\ClassLoader;
 use ContentStudio\Application\Content\Manifest\BuildProductionManifest;
 use ContentStudio\Application\Content\Pipeline\FireContentModuleEdge;
+use ContentStudio\Application\Content\Pipeline\ResolveStyleProfile;
+use ContentStudio\Application\Content\Pipeline\RetryGenerationJob;
+use ContentStudio\Application\Content\Providers\DispatchVidGenerationJob;
 use ContentStudio\Application\Content\Publication\ModuleMaterialQa;
 use ContentStudio\Application\Content\Publication\ModulePublicationBinding;
 use ContentStudio\Application\Content\Publication\ModulePublicationContext;
@@ -14,19 +17,29 @@ use ContentStudio\Application\Content\Publication\ModulePublicationScope;
 use ContentStudio\Application\Content\Publication\PrepareModulePublication;
 use ContentStudio\Application\Content\Publication\PublicationReport;
 use ContentStudio\Application\Content\Publication\PublishModule;
+use ContentStudio\Application\Ports\Ai\AgentRunHandle;
+use ContentStudio\Application\Ports\Ai\AgentRunner;
+use ContentStudio\Application\Ports\Ai\AgentRunRequest;
 use ContentStudio\Application\Ports\Ai\AgentTaskReader;
 use ContentStudio\Application\Ports\Ai\ProductionProvenance;
 use ContentStudio\Application\Ports\Commerce\EntitlementPort;
 use ContentStudio\Application\Ports\Moderation\PublicationPrescreen;
+use ContentStudio\Application\Ports\Platform\SettingsPort;
 use ContentStudio\Application\Ports\School\ClassDirectory;
 use ContentStudio\Domain\Content\Enums\ContentModuleStatus;
 use ContentStudio\Domain\Content\Enums\QaReviewVerdict;
+use ContentStudio\Domain\Content\Enums\VidJobStatus;
 use ContentStudio\Domain\Content\Models\CntModule;
+use ContentStudio\Domain\Content\Models\CntModuleMaterialBasis;
 use ContentStudio\Domain\Content\Models\CntModulePrescreenObservation;
 use ContentStudio\Domain\Content\Models\CntModulePrescreenRequest;
 use ContentStudio\Domain\Content\Models\CntModulePublicationPreparation;
 use ContentStudio\Domain\Content\Models\CntQaReview;
+use ContentStudio\Domain\Content\Models\VidAsset;
+use ContentStudio\Domain\Content\Models\VidGenerationJob;
+use ContentStudio\Domain\Content\Models\VidScene;
 use ContentStudio\Infrastructure\Clients\Moderation\HttpPublicationPrescreen;
+use ContentStudio\Infrastructure\Pipeline\AgentRunnerGateway;
 use ContentStudio\Tests\Support\KbClassDirectoryFixture;
 use ContentStudio\Tests\Support\KbPrescreenFixture;
 use ContentStudio\Tests\Support\ModulePublicationForeignFixture;
@@ -154,6 +167,241 @@ final class ModulePrescreenPublicationTest extends ServiceTestCase
             $this->restoreModulePublicationComponent();
             self::assertSame($production, ServiceCatalog::read('capabilities.json'));
             $this->denied(fn () => $this->publish($module));
+        });
+    }
+
+    public static function retriedProductionJobs(): array
+    {
+        return ['assembly' => ['assembly'], 'consistency' => ['consistency_check']];
+    }
+
+    #[DataProvider('retriedProductionJobs')]
+    public function test_actual_retry_publishes_successful_replacement_and_retains_failed_and_retrying_custody(string $type): void
+    {
+        $this->scope(function () use ($type): void {
+            $this->enableModulePublicationComponent();
+            $module = $this->moduleQaMaterial(self::ACTOR);
+            $previous = VidGenerationJob::query()->where('module_id', $module->id)->where('job_type', $type)->firstOrFail();
+            if ($previous->output_asset_id !== null) {
+                VidAsset::query()->whereKey($previous->output_asset_id)->delete();
+            }
+            $previous->update(['status' => 'failed', 'output_asset_id' => null, 'error' => 'named failed production attempt']);
+            $failedReview = app(ModuleMaterialQa::class)->record($module->id, self::ACTOR, QaReviewVerdict::Rejected, false);
+            $failedBasis = CntModuleMaterialBasis::query()->findOrFail($failedReview->material_basis_id);
+            $failedMaterial = $failedBasis->material;
+            $this->foreign->taskStatuses[$previous->ai_task_id] = 'failed';
+            $this->foreign->unattestedTasks[] = $previous->ai_task_id;
+
+            // Only the foreign AI/settings ports are doubles; retry, gateway and local dispatch are the owning code.
+            $task = (string) Str::uuid7();
+            $runner = $this->createMock(AgentRunner::class);
+            $runner->expects(self::once())->method('run')->with(self::callback(function (AgentRunRequest $request) use ($module, $previous): bool {
+                self::assertSame(0, DB::transactionLevel());
+                self::assertSame($module->id, $request->subjectId);
+                self::assertSame(['retry' => $previous->id], json_decode($request->input['prompt'], true, flags: JSON_THROW_ON_ERROR));
+
+                return true;
+            }))->willReturn(new AgentRunHandle($task, 'queued'));
+            $settings = $this->createMock(SettingsPort::class);
+            $settings->expects(self::once())->method('resolve')->with('content.max_job_attempts', [])->willReturn(3);
+            $replacement = (new RetryGenerationJob(
+                agentRunner: new AgentRunnerGateway(runner: $runner, styleProfiles: new ResolveStyleProfile, dispatchJob: new DispatchVidGenerationJob),
+                settings: $settings,
+            ))->execute($previous->id, (string) Str::uuid7(), [], self::ACTOR);
+            self::assertSame(VidJobStatus::Retrying, $previous->fresh()->status);
+            self::assertSame(2, $replacement->attempt);
+            self::assertSame($task, $replacement->ai_task_id);
+            self::assertNotSame($previous->id, $replacement->id);
+            self::assertSame(VidJobStatus::Queued, $replacement->status);
+            $replacement->update(['status' => 'succeeded']);
+            if ($type === 'assembly') {
+                $clip = VidAsset::factory()->create(['module_id' => $module->id, 'generation_job_id' => $replacement->id,
+                    'storage_ref' => 'component-only/retried-assembly.mp4']);
+                $replacement->update(['output_asset_id' => $clip->id]);
+            }
+            $retained = $previous->fresh()->getAttributes();
+            $production = $this->approve($module, self::REVIEWER);
+            $preparation = app(PrepareModulePublication::class)->execute($module->id);
+            self::assertSame($production->id, $preparation->source_qa_id);
+            self::assertNull(app(ModuleMaterialQa::class)->currentApproved($module->id));
+            $this->denied(fn () => $this->publish($module));
+            self::assertSame([], $this->prescreen->calls);
+            $final = $this->approve($module);
+            $manifest = $module->fresh()->production_manifest;
+            $this->publish($module);
+
+            $request = CntModulePrescreenRequest::query()->firstOrFail();
+            $basis = $request->materialBasis;
+            self::assertSame('content_runtime', DB::selectOne('SELECT session_user AS login')->login);
+            self::assertSame(ContentModuleStatus::Published, $module->fresh()->status);
+            self::assertSame($final->id, $request->qa_id);
+            self::assertSame($final->material_basis_id, $basis->id);
+            self::assertSame($preparation->material_basis_id, $basis->id);
+            self::assertSame($manifest, $basis->material['module']['production_manifest']);
+            self::assertSame($manifest, $module->fresh()->production_manifest);
+            self::assertSame($basis->material_revision, $request->request['object_revision']);
+            self::assertSame(hash('sha256', $request->request['snapshot']['body']), $request->request['content_hash']);
+            self::assertSame('retrying', collect($basis->material['jobs'])->firstWhere('id', $previous->id)['status']);
+            self::assertSame('succeeded', collect($basis->material['jobs'])->firstWhere('id', $replacement->id)['status']);
+            self::assertSame($failedMaterial, $failedBasis->fresh()->material);
+            self::assertSame('failed', collect($failedMaterial['jobs'])->firstWhere('id', $previous->id)['status']);
+            self::assertSame($retained, $previous->fresh()->getAttributes());
+            self::assertContains($previous->ai_task_id, array_column($manifest['ai_task_refs'], 'ai_task_id'));
+            self::assertContains($task, array_column($manifest['ai_task_refs'], 'ai_task_id'));
+            self::assertNotContains(['status', $previous->ai_task_id], $this->foreign->taskReads);
+            self::assertContains(['attested', $task], $this->foreign->taskReads);
+            self::assertSame(1, CntModulePrescreenObservation::query()->where('kind', 'accepted')->count());
+            self::assertSame(1, ModuleQaAuditRow::query()->where('action', 'content.module.publication_bound')->count());
+            self::assertGreaterThanOrEqual(2, DB::table('carrier_outbox')->count());
+        });
+    }
+
+    public static function retainedProductionHistories(): array
+    {
+        return ['failed' => ['failed'], 'retrying' => ['retrying']];
+    }
+
+    #[DataProvider('retainedProductionHistories')]
+    public function test_current_attempt_selection_uses_creation_then_id_and_keeps_other_scene_and_type_work(string $historyStatus): void
+    {
+        $this->scope(function () use ($historyStatus): void {
+            $this->enableModulePublicationComponent();
+            $module = $this->moduleQaMaterial(self::ACTOR);
+            $scene = VidScene::query()->firstOrFail();
+            // Insert the old attempt last; neither snapshot UUID order nor the attempt counter selects current work.
+            $current = VidGenerationJob::factory()->create(['id' => '01920000-0000-7000-8000-000000000010',
+                'module_id' => $module->id, 'scene_id' => $scene->id, 'job_type' => 'video_gen', 'status' => 'succeeded',
+                'created_at' => '2026-10-17 12:00:00']);
+            $older = VidGenerationJob::factory()->create(['id' => '01920000-0000-7000-8000-000000000020',
+                'module_id' => $module->id, 'scene_id' => $scene->id, 'job_type' => 'video_gen', 'status' => $historyStatus,
+                'attempt' => 9, 'created_at' => '2026-10-17 11:00:00']);
+            $sameTime = VidGenerationJob::factory()->create(['id' => '01920000-0000-7000-8000-000000000009',
+                'module_id' => $module->id, 'scene_id' => $scene->id, 'job_type' => 'video_gen', 'status' => $historyStatus,
+                'created_at' => '2026-10-17 12:00:00']);
+            $clip = VidAsset::factory()->create(['module_id' => $module->id, 'scene_id' => $scene->id, 'generation_job_id' => $current->id]);
+            $current->update(['output_asset_id' => $clip->id]);
+            $audio = VidGenerationJob::factory()->create(['module_id' => $module->id, 'scene_id' => $scene->id,
+                'job_type' => 'tts', 'status' => 'succeeded']);
+            $otherScene = VidScene::factory()->create(['storyboard_id' => $scene->storyboard_id, 'sequence' => 2]);
+            $other = VidGenerationJob::factory()->create(['module_id' => $module->id, 'scene_id' => $otherScene->id,
+                'job_type' => 'video_gen', 'status' => 'succeeded']);
+            foreach ([$older, $sameTime] as $old) {
+                $this->foreign->taskStatuses[$old->ai_task_id] = 'uncertain';
+                $this->foreign->unattestedTasks[] = $old->ai_task_id;
+            }
+            $this->approve($module);
+            app(PrepareModulePublication::class)->execute($module->id);
+            $this->approve($module);
+            $this->publish($module);
+            self::assertSame(ContentModuleStatus::Published, $module->fresh()->status);
+            $jobs = CntModulePrescreenRequest::query()->firstOrFail()->materialBasis->material['jobs'];
+            self::assertCount(7, $jobs);
+            foreach ([$older, $sameTime] as $old) {
+                self::assertSame($historyStatus, collect($jobs)->firstWhere('id', $old->id)['status']);
+                self::assertNotContains(['status', $old->ai_task_id], $this->foreign->taskReads);
+            }
+            foreach ([$current, $audio, $other] as $selected) {
+                self::assertContains(['status', $selected->ai_task_id], $this->foreign->taskReads);
+                self::assertContains(['attested', $selected->ai_task_id], $this->foreign->taskReads);
+            }
+        });
+    }
+
+    public static function currentProductionFailures(): array
+    {
+        $cases = [];
+        foreach (['assembly', 'consistency_check', 'video_gen', 'tts'] as $type) {
+            foreach (['queued', 'running', 'failed', 'retrying', 'uncertain', 'unattested'] as $failure) {
+                $cases[$type.' '.$failure] = [$type, $failure];
+            }
+        }
+
+        return $cases;
+    }
+
+    #[DataProvider('currentProductionFailures')]
+    public function test_latest_work_cannot_hide_behind_older_success_or_another_scene_or_type(string $type, string $failure): void
+    {
+        $this->scope(function () use ($type, $failure): void {
+            $this->enableModulePublicationComponent();
+            $module = $this->moduleQaMaterial(self::ACTOR);
+            $scene = in_array($type, ['video_gen', 'tts'], true) ? VidScene::query()->firstOrFail() : null;
+            VidGenerationJob::query()->where('module_id', $module->id)->update(['created_at' => '2026-10-17 10:00:00']);
+            $older = VidGenerationJob::factory()->create(['module_id' => $module->id, 'scene_id' => $scene?->id,
+                'job_type' => $type, 'status' => 'succeeded', 'created_at' => '2026-10-17 12:00:00']);
+            $selected = VidGenerationJob::factory()->create(['module_id' => $module->id, 'scene_id' => $scene?->id,
+                'job_type' => $type, 'status' => 'succeeded', 'created_at' => '2026-10-17 13:00:00']);
+            if ($type === 'assembly') {
+                $clip = VidAsset::factory()->create(['module_id' => $module->id, 'generation_job_id' => $selected->id]);
+                $selected->update(['output_asset_id' => $clip->id]);
+                // The original successful assembly is historical and has no selected material output.
+                $original = VidGenerationJob::query()->where('module_id', $module->id)->where('job_type', $type)->whereNotIn('id', [$older->id, $selected->id])->firstOrFail();
+                VidAsset::query()->whereKey($original->output_asset_id)->delete();
+                $original->update(['output_asset_id' => null]);
+            }
+            if ($scene !== null) {
+                $other = VidScene::factory()->create(['storyboard_id' => $scene->storyboard_id, 'sequence' => 2]);
+                VidGenerationJob::factory()->create(['module_id' => $module->id, 'scene_id' => $other->id,
+                    'job_type' => $type, 'status' => 'succeeded', 'created_at' => '2026-10-17 14:00:00']);
+                VidGenerationJob::factory()->create(['module_id' => $module->id, 'scene_id' => $scene->id,
+                    'job_type' => $type === 'tts' ? 'video_gen' : 'tts', 'status' => 'succeeded', 'created_at' => '2026-10-17 14:00:00']);
+            }
+            if (in_array($failure, ['queued', 'running', 'failed', 'retrying'], true)) {
+                $selected->update(['status' => $failure]);
+            } elseif ($failure === 'uncertain') {
+                $this->foreign->taskStatuses[$selected->ai_task_id] = 'uncertain';
+            } else {
+                $this->foreign->unattestedTasks[] = $selected->ai_task_id;
+            }
+            $this->approve($module);
+            if (in_array($type, ['assembly', 'consistency_check'], true) && ! in_array($failure, ['uncertain', 'unattested'], true)) {
+                self::assertNull(app(ModuleMaterialQa::class)->currentApproved($module->id));
+                $this->denied(fn () => app(PrepareModulePublication::class)->execute($module->id));
+            } else {
+                app(PrepareModulePublication::class)->execute($module->id);
+                $this->approve($module);
+                self::assertNotNull(app(ModuleMaterialQa::class)->currentApproved($module->id));
+            }
+            $this->denied(fn () => $this->publish($module));
+            $this->unpublished($module);
+            self::assertSame([], $this->prescreen->calls);
+            self::assertSame(0, CntModulePrescreenObservation::query()->count());
+        });
+    }
+
+    public static function materialOutputFailures(): array
+    {
+        return ['superseded output' => ['superseded'], 'different output' => ['different'], 'uncertain producer' => ['uncertain'], 'unattested producer' => ['unattested']];
+    }
+
+    #[DataProvider('materialOutputFailures')]
+    public function test_approved_material_cannot_publish_superseded_or_unattested_output_custody(string $failure): void
+    {
+        $this->scope(function () use ($failure): void {
+            $this->enableModulePublicationComponent();
+            $module = $this->moduleQaMaterial(self::ACTOR);
+            $scene = VidScene::query()->firstOrFail();
+            $producer = VidGenerationJob::factory()->create(['module_id' => $module->id, 'scene_id' => $scene->id,
+                'job_type' => 'video_gen', 'status' => 'succeeded', 'created_at' => '2026-10-17 12:00:00']);
+            $asset = VidAsset::factory()->create(['module_id' => $module->id, 'scene_id' => $scene->id, 'generation_job_id' => $producer->id]);
+            $producer->update(['output_asset_id' => $asset->id]);
+            if ($failure === 'superseded') {
+                VidGenerationJob::factory()->create(['module_id' => $module->id, 'scene_id' => $scene->id,
+                    'job_type' => 'video_gen', 'status' => 'succeeded', 'created_at' => '2026-10-17 13:00:00']);
+            } elseif ($failure === 'different') {
+                $producer->update(['output_asset_id' => null]);
+            } elseif ($failure === 'uncertain') {
+                $this->foreign->taskStatuses[$producer->ai_task_id] = 'uncertain';
+            } else {
+                $this->foreign->unattestedTasks[] = $producer->ai_task_id;
+            }
+            $this->approve($module);
+            app(PrepareModulePublication::class)->execute($module->id);
+            $this->approve($module);
+            self::assertNotNull(app(ModuleMaterialQa::class)->currentApproved($module->id));
+            $this->denied(fn () => $this->publish($module));
+            $this->unpublished($module);
+            self::assertSame([], $this->prescreen->calls);
         });
     }
 
