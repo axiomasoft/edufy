@@ -75,9 +75,13 @@ final readonly class ModulePublicationBinding
         });
         $this->assertNoObservedRevoke($request);
         // Keep every attempt in immutable custody, but select current work like cnt_module_qa_current:
-        // created_at, then id, regardless of success or attempt counter. Snapshot order is only UUID order.
+        // created_at DESC NULLS FIRST, then id DESC, regardless of success or attempt counter.
+        // Snapshot order is only UUID order; Collection's default descending sort puts NULL last.
         $material = $request->materialBasis->material;
-        $jobs = collect($material['jobs'])->sortBy([['created_at', 'desc'], ['id', 'desc']])
+        $jobs = collect($material['jobs'])->sortBy([
+            fn (array $left, array $right): int => ($right['created_at'] === null) <=> ($left['created_at'] === null),
+            ['created_at', 'desc'], ['id', 'desc'],
+        ])
             ->unique(fn ($job) => $job['job_type'].':'.$job['scene_id'])->keyBy('id');
         // Approved material must use the exact output of its current producer. A successful replacement
         // cannot attest bytes still bound to a superseded attempt, even if that old attempt succeeded.

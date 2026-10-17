@@ -487,6 +487,67 @@ final class ModulePrescreenPublicationTest extends ServiceTestCase
         });
     }
 
+    public static function undatedProductionFailures(): array
+    {
+        $cases = [];
+        foreach (['video_gen', 'tts'] as $type) {
+            foreach (['failed', 'running', 'uncertain', 'unattested'] as $failure) {
+                $cases[$type.' '.$failure] = [$type, $failure];
+            }
+        }
+
+        return $cases;
+    }
+
+    #[DataProvider('undatedProductionFailures')]
+    public function test_undated_current_work_cannot_publish_an_older_successful_output(string $type, string $failure): void
+    {
+        $this->scope(function () use ($type, $failure): void {
+            $this->enableModulePublicationComponent();
+            $module = $this->moduleQaMaterial(self::ACTOR);
+            $scene = VidScene::query()->firstOrFail();
+            $older = VidGenerationJob::factory()->create(['id' => '01920000-0000-7000-8000-000000000020',
+                'module_id' => $module->id, 'scene_id' => $scene->id, 'job_type' => $type,
+                'status' => 'succeeded', 'created_at' => '2026-10-17 12:00:00']);
+            $asset = VidAsset::factory()->create(['module_id' => $module->id, 'scene_id' => $scene->id, 'generation_job_id' => $older->id]);
+            $older->update(['output_asset_id' => $asset->id]);
+            // NULL sorts first in the owning SQL order, even when the dated attempt has a higher UUID.
+            $current = VidGenerationJob::factory()->create(['id' => '01920000-0000-7000-8000-000000000010',
+                'module_id' => $module->id, 'scene_id' => $scene->id, 'job_type' => $type,
+                'status' => in_array($failure, ['failed', 'running'], true) ? $failure : 'succeeded', 'created_at' => null]);
+            if ($failure === 'uncertain') {
+                $this->foreign->taskStatuses[$current->ai_task_id] = 'uncertain';
+            } elseif ($failure === 'unattested') {
+                $this->foreign->unattestedTasks[] = $current->ai_task_id;
+            }
+            self::assertSame($current->id, VidGenerationJob::query()->where('module_id', $module->id)
+                ->where('scene_id', $scene->id)->where('job_type', $type)->orderByDesc('created_at')->orderByDesc('id')->value('id'));
+            $retained = $current->fresh()->getAttributes();
+            $this->approve($module);
+            app(PrepareModulePublication::class)->execute($module->id);
+            $final = $this->approve($module);
+            self::assertSame($final->id, app(ModuleMaterialQa::class)->currentApproved($module->id)?->id);
+
+            try {
+                $this->publish($module);
+                self::fail('Undated current work must not select a stale successful output.');
+            } catch (CapabilityUnavailable $error) {
+                self::assertSame('incomplete_or_uncertain_ai_output', $error->reason);
+            }
+
+            self::assertSame('content_runtime', DB::selectOne('SELECT session_user AS login')->login);
+            $jobs = CntModulePrescreenRequest::query()->firstOrFail()->materialBasis->material['jobs'];
+            self::assertNull(collect($jobs)->firstWhere('id', $current->id)['created_at']);
+            self::assertSame($retained, $current->fresh()->getAttributes());
+            self::assertSame('succeeded', collect($jobs)->firstWhere('id', $older->id)['status']);
+            self::assertSame($older->id, $asset->fresh()->generation_job_id);
+            self::assertSame($asset->id, $older->fresh()->output_asset_id);
+            self::assertSame([], $this->prescreen->calls);
+            self::assertSame(0, CntModulePrescreenObservation::query()->count());
+            $this->unpublished($module);
+        });
+    }
+
     public static function materialOutputFailures(): array
     {
         return ['superseded output' => ['superseded'], 'different output' => ['different'], 'uncertain producer' => ['uncertain'], 'unattested producer' => ['unattested']];
