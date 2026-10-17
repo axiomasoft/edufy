@@ -63,76 +63,53 @@ Commerce/durability и faults/concurrency. В остальных случаях 
 
 ## Порядок работы координатора
 
-1. Зафиксируй HEAD и чужие dirty paths. Подготовку orchestration можно оформить
-   отдельным scoped commit; не добавляй исходный untracked review и удаление
-   `.composer-opt/chatom/packages/core`. На подготовке продукт не исполняется.
-2. `python3 plans/2026.10.08-№2-EDUFY-HYBRID/orch/prepare.py next` показывает
-   ready IDs. Бери первый; перед переходом к другой группе выполни ready review
-   законченной группы. `depends_on` — обязательная граница, особенно C → D.
-3. Прочитай исходный пункт. Перед реализацией проверь его prerequisites,
-   consumers/dependencies/fixtures. Большой пункт раздели в STATE на дочерние
-   законченные runs (`prepare <ID> --part <slug> --focus "точный прежний sub-scope"`),
-   сохрани исходный ID, критерии и parent/child связь в `STATE.items.<ID>.children`.
-   Новая строка child не подменяет исходный пункт. Parent
-   done только после всех частей. Не переосмысливай бизнес-задачу при разбиении.
-4. `prepare.py prepare <ID>` создаёт ignored runtime input/config и печатает
-   **argv нативного conductor**. Проверь `argv + ["--dry-run"]`, затем выполни
-   тот же argv без dry-run. Скрипт подготовки не запускает агентов. Не добавляй
-   `--commit`: file-source регистрирует evidence, а commit делает координатор.
-5. Сразу сохрани run_id в STATE. Наблюдай `orch conduct status --run <run_id>`
-   через project launcher; resume — `orch conduct resume --run <run_id>`,
-   а не новый запуск той же работы. Не повторяй завершённые calls. Отмена или
-   ошибка транспорта — не результат и не завершённый review-раунд.
-   Сохраняй invocation prefix исходного argv: для resume требуется тот же
-   `orch --config <runtime.toml> conduct resume ...`, иначе локальный policy pack
-   `controlled-audit` не находится. Перед review скопируй в execution worktree
-   также supplementary coordinator evidence, созданную в основном checkout.
-6. Прочитай настоящий stage-report и check evidence из native run. Убедись,
-   что обязательные проверки исходного пункта действительно выполнены; одного
-   `git diff --check` недостаточно. Короткий report/receipt/check refs сохраняй
-   в `orch/results/<ID>.json`, длинные логи — ignored `storage/hybrid/`.
-7. Координатор обновляет STATE и прежние status/result/handoff в том же
-   объёме. Запиши status, run_id, base/head SHA, commands/exits/logs и остаток.
-   Только после доказанного результата ставь done; partial/NOT RUN не GREEN.
-   Затем scoped local commit своего результата. Не использовать `git add -A`,
-   amend, force-push, merge main или deploy.
-8. Для Rxx зафиксируй base **до первого изменения группы**, сохрани его в STATE,
-   выполни `prepare.py prepare Rxx --base <sha>`. R06 проверяет всю C от её
-   реального baseline, R09 — программу/итоговые contracts и evidence, а не только
-   последний admin/docs diff. В source pack этих checkpoints входят исходные
-   полные критерии приёмки; приложи reports предыдущих групп. Генератор закрепляет
-   оба конца диапазона полными SHA: после correction новый head даёт новый input digest.
-9. Findings сначала воспроизвести. `prepare.py prepare Rxx --fix --findings <путь>` готовит
-   owning correction на модели reviewer. После affected checks — один повторный
-   независимый review с прежним group base и новым head. Старый verdict не
-   переписывай; счётчики и SHA обоих раундов остаются в STATE/results.
-10. После GREEN группы — checkpoint по CHECKS.md, обычный fast-forward push в
-    mirror и проверка SHA. Продолжай следующую разрешённую группу автоматически,
-    не заканчивай всю сессию после worker commit или одного green review.
+Подробные команды и recovery — [операционный порядок](EXECUTION.md#coordinator).
+
+1. Зафиксируй HEAD и чужие dirty paths. Подготовку можно оформить отдельным scoped
+   commit без исходного untracked review и удаления `.composer-opt/chatom/packages/core`;
+   на подготовке продукт не исполняется.
+2. Бери первый ready ID из `prepare.py next`; перед другой группой — ready review
+   законченной группы. Соблюдай `depends_on`, особенно C → D.
+3. Прочитай исходный пункт, prerequisites, consumers/dependencies/fixtures. Большой
+   пункт дели только на законченные children в STATE с прежними ID/criteria и
+   parent/child связью; parent done только после всех частей, без переосмысления задачи.
+4. `prepare.py prepare <ID>` готовит input/config и native argv, не запускает агентов.
+   Проверь этот argv с `--dry-run`, затем запускай без него; `--commit` не добавляй.
+5. Сразу запиши run_id в STATE. Наблюдай native status; resume — тот же run и config
+   prefix. Завершённые calls не повторяй; отмена/transport error не результат и не review.
+   До review перенеси supplementary coordinator evidence в execution worktree.
+6. Проверь настоящий stage-report и выполнение исходных checks; одного diff check
+   недостаточно. Короткий report/receipt/check refs — `orch/results/<ID>.json`,
+   длинные logs — ignored `storage/hybrid/`.
+7. Только coordinator обновляет STATE и прежние status/result/handoff: status, run_id,
+   base/head SHA, commands/exits/logs, остаток. Только доказанный результат — done;
+   partial/NOT RUN не GREEN. Затем scoped local commit; без `git add -A`, amend,
+   force-push, merge main и deploy.
+8. Для Rxx сохрани base до первого изменения группы и готовь review с `--base <sha>`.
+   R06 — вся C от реального baseline; R09 — программа, итоговые contracts/evidence,
+   а не последний docs diff. Полные исходные criteria и предыдущие group reports
+   обязательны. Оба endpoint — полные SHA; correction head меняет input digest.
+9. Findings сначала воспроизведи; `--fix --findings <путь>` — отдельная owning
+   correction на модели reviewer. После affected checks — один независимый повторный
+   review с прежним base/новым head; прежний verdict, счётчики и SHA сохраняются.
+10. После GREEN группы — CHECKS checkpoint, обычный fast-forward push в mirror,
+    проверка SHA и следующая разрешённая группа. Не заканчивай сессию после одного
+    worker commit/review.
 
 `STATE.md` — удобная таблица для человека; регенерируется `prepare.py render`
 из STATE.json. Источник статусов — JSON, а не галочки. Канонический статус
 предметной программы остаётся в прежнем `status.json` и owner results; очередь
 не может своим done закрыть невыполненный original acceptance.
 
-Native conductor требует чистое дерево до claim, в том числе для file-input;
-`--adopt` с `--input` несовместим. При сохранённых посторонних dirty paths
-используй один отдельный worktree исполнения. Команда
-`prepare.py prepare <ID> --execution-root <worktree>` читает исходники и STATE
-из основного checkout, а input/config/argv готовит для этого worktree. Допускается
-только worktree того же Git-репозитория. Launcher/config и копия .private нужны
-внутри него; документацию-источник не коммитить ради чистоты. Coordinator
-коммитит product diff и переносит его fast-forward в рабочую ветку; обновления
-STATE/results/handoff коммитит отдельно и синхронизирует до следующего claim.
-Остановленный до claim run можно сохранить целиком в новом worktree и выполнить
-native resume того же ID; relocation receipt фиксирует обе директории, исходный
-run.json и журнал не переписываются. Исходный checkout сохраняет чужие changes.
-
-Ignored native histories и evidence копируй в основной checkout через
-`rsync -a --update`, без `--delete`: более новые coordinator receipts сохраняются.
-Для coordinator maintenance используй отдельные имена файлов; общий старый log
-из worktree не должен стирать дописанную в основном checkout историю. После
-копирования проверь наличие отчёта, актуальных checks и соответствие hashes.
+Native claim требует чистое дерево; `--adopt` несовместим с `--input`. При чужих
+changes используй отдельный worktree того же Git repo с launcher/config/.private;
+источники и STATE остаются в основном checkout. Product commit переносит coordinator
+fast-forward; STATE/results/handoff коммитит отдельно и синхронизирует до claim.
+Не коммить source docs ради чистоты. При relocation остановленного до claim run
+сохрани тот же ID, receipt обеих директорий и исходные run.json/journal без переписи.
+Evidence копируй `rsync -a --update` без `--delete`, с отдельными maintenance filenames;
+проверь report/checks/hashes, сохрани чужие changes и более новые receipts.
+Команды и пояснения — [worktree/recovery](EXECUTION.md#worktree).
 
 Если исходный пункт заблокирован внешним входом, запиши доказательство и не
 выдавай за done. Зависимые пункты не запускаются. Можно закончить независимые
@@ -152,46 +129,29 @@ V2 по-прежнему требует всех применимых исход
 
 ## Среда и переносимость
 
-Исходный untracked static review остаётся неизменным в основном checkout.
-Его точная копия хранится в `sources/review-C-static-2026-10-16.original.md`;
-`QUEUE.source_archives` связывает её с прежним source path. `prepare.py` использует
-копию только при отсутствии оригинала и проверяет прежний SHA-256 при каждом
-чтении. Изменённый оригинал не маскируется fallback. Это подготовка durable source
-package, а не fresh-clone или C6.2 acceptance; остальная трассировка F18 остаётся OPEN.
-
-Используется существующий marketplace channel, новый набор skills не подключается.
-`orch` — установленный CLI unit того же SwissKnifeMan hub, не отсутствующий
-marketplace plugin `orch@…`. `prepare.py` вызывает только project launcher и
-создаёт engine-native exec/v1 input. Runtime config с абсолютными путями остаётся
-ignored и создаётся заново на каждой машине. Codex executor получает доступ к
-Docker по trusted host profile текущего проекта; review остаётся read-only.
-
-Проверка доступности — native dry-run, launcher verify, orch doctor, model route
-и CLI auth status. Это не платный end-to-end model run и не гарантия будущей квоты.
-Нельзя сообщать, что worker уже исполнялся, по одному dry-run. Отчёт подготовки —
-`ENVIRONMENT.json`.
+Static review — read-only оригинал; `sources/review-C-static-2026-10-16.original.md`
+через `QUEUE.source_archives` используется только при его отсутствии с проверкой
+прежнего SHA-256 на каждом чтении. Changed original не маскировать. Это durable
+source package preparation; fresh-clone/C6.2 acceptance не заявлять, F18 OPEN.
+Используй существующие marketplace channel, skills и project launcher, engine-native
+exec/v1 и ignored machine-local runtime config. Docker доступен Codex executor по
+trusted host profile; review read-only. Проверка среды — native dry-run, launcher
+verify, orch doctor, route/auth status; это не paid run, исполнение worker или гарантия
+квоты. Отчёт — `ENVIRONMENT.json`; детали — [среда](EXECUTION.md#portability).
 
 ## OPT01: применение на следующей границе
 
-Дополнительная оптимизация исполнения описана в [OPTIMIZATION.md](OPTIMIZATION.md),
-операционные шаблоны — в [EXECUTION.md](EXECUTION.md). Это не Rxx, не закрытие
-finding и не новая очередь. Прежние источники, критерии, маршруты, review budgets,
-CHECKS cadence и C6.2 → D остаются обязательными.
+[OPTIMIZATION.md](OPTIMIZATION.md) — supplementary support, не Rxx/finding/очередь.
+Источники, criteria, routes, review budgets, CHECKS cadence и C6.2 → D обязательны.
+Coordinator интегрирует guidance после проверки на boundary завершённого native run;
+live input/config/tested source не меняет, работу не останавливает, docs в тестируемое
+дерево не синхронизирует. Новых разрешений, review или gates нет.
 
-Координатор включает guidance только после проверки и интеграции на границе
-завершённого native run. Уже запущенный worker продолжает по своему frozen input;
-его input/config и проверяемый source нельзя менять ради этой оптимизации.
-Не останавливать текущую работу и не синхронизировать docs в тестируемое дерево.
-
-На следующем claim координатор добавляет в существующий native input короткий
-handoff по [шаблону](EXECUTION.md#handoff): точный sub-scope исходного ID,
-проверенные prerequisites/fixture refs, closure прежнего GREEN, обязательные
-проверки и остаток parent. Worker читает обязательные `reads` полностью; дополнительные
-источники — по нужным символам и owning paths. Не копировать туда всю историю.
-Сам playbook читать по роли/нужному разделу, не добавлять целиком в каждый input.
-
-Во время worker координатор наблюдает native status/progress, проверяет доступность
-evidence и готовит только ближайший конкретный scope. Product/helper code остаётся
-за native workers. Независимые read-only/docs задачи допустимы по
-[матрице ресурсов](EXECUTION.md#parallelism); DB/suites/gate и изменения их closure
-остаются последовательными. Новых разрешений, review или gates OPT01 не добавляет.
+Следующий input получает короткий [handoff](EXECUTION.md#handoff): точный original
+sub-scope, проверенные prerequisites/fixtures, прежняя GREEN closure, required checks
+и остаток parent. Worker читает все mandatory reads; дополнительные sources — по
+нужным символам/owning paths, без всей истории. EXECUTION читать по роли/разделу,
+не добавлять целиком в каждый input. Coordinator наблюдает status/progress/evidence,
+готовит только ближайший scope; product/helper code — native worker. Независимые
+read-only/docs допустимы по [ресурсам](EXECUTION.md#parallelism); DB/suites/gate и
+изменения их closure последовательны.

@@ -62,9 +62,8 @@
     ветка `::test_name` выбирает PHPUnit-сценарий. Method-only и `ClassTest::method`
     не выбирают нужную owner grouping и дают ошибки transaction/runtime fixture.
     Полный фильтр имени класса без `$` также безопасен. Один `ClassTest$` может
-    подключить fixtures, но не выбрать методы PHPUnit и дать `no-tests`, exit 3
-    (R02 owning correction, `l47404454ab/AiCore.json`); это не PASS.
-    Подтверждено scoped runs F09/F10/F11;
+    подключить fixtures, но не выбрать методы PHPUnit и дать `no-tests`, exit 3;
+    это не PASS;
     не исправлять A01/A02 или общий harness ради неверного фильтра.
 
 Ни один пункт этой матрицы не разрешает подменить real-owner acceptance double,
@@ -73,24 +72,17 @@
 
 ## Применение матрицы без повторного setup
 
-Эти процедуры уточняют исполнение прежней матрицы, не меняют её частоту или критерии.
-Перед первым затронутым owner используй [runner/fixture checklist](EXECUTION.md#runner).
-Compose tools требует **обе** переменные `EDUFY_TOOLS_UID` и `EDUFY_TOOLS_GID`;
-канонический host runner остаётся `php tools/bin/test <owner> [filter]`.
-Сначала проверь выбранный класс в `tests/owner-boundaries.json`, named FSM edges,
-tenant context и committed rows для другого connection/process. Успешный старый
-setup переиспользуется лишь с неизменённой closure; отдельный новый smoke-suite
-на каждый child не вводится. Неверный filter/fixture исправляется в owning scope,
-не ослаблением guard, grants или переходом на root/vendor runner.
-
-Форматирование, generated catalog/manifest и необходимые fixture изменения заверши
-**до** final проверок. Capture command/exit/run/input/source freeze по ходу;
-[receipt](EXECUTION.md#receipt) ссылается на native artifacts и существующие логи.
-Старый GREEN используй по [правилу closure](EXECUTION.md#reuse), с явной причиной
-каждого NOT RUN; новый changed-behavior check обязателен. Formatting-only различие
-не считать автоматически безопасным: нужен точный проверяемый bridge, иначе
-затронутая проверка повторяется. При source drift останови использование evidence
-и пересчитай affected closure; обязательный конечный group diff должен быть покрыт.
+Процедуры и примеры — [runner/fixtures](EXECUTION.md#runner),
+[receipt](EXECUTION.md#receipt), [reuse](EXECUTION.md#reuse); прежняя матрица обязательна.
+Compose tools требует обе `EDUFY_TOOLS_UID`/`EDUFY_TOOLS_GID`; используй host runner,
+owner-boundaries grouping, named FSM, tenant context и committed cross-connection rows.
+Setup переиспользуется лишь с unchanged closure; нового smoke-suite на child нет.
+Неверный setup/filter исправляй в owning scope, без ослабления guards/grants.
+Formatting/catalog/manifest/fixtures заверши до final checks; command/exit/run/input/
+source freeze фиксируй по ходу. Native logs/artifacts — по refs. Changed behavior check
+обязателен; каждый NOT RUN объясни. Formatting-only bridge требует точного proof,
+иначе affected check повторяется; source drift прекращает reuse, конечный group diff
+должен быть покрыт.
 
 В G03 изменение `packages/outbox/src/Relay.php` в
 `cnd-20261017T050654Z-4e0b37` требует ALL15 ordinary group gate до push:

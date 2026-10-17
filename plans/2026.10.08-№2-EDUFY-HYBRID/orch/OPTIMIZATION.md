@@ -101,3 +101,55 @@ Cached/input/output показывать раздельно по provider, overl
 Итог support run и дешёвые validation refs хранятся в
 `storage/hybrid/orchestration-optimization/report.md`. Этот результат не закрывает
 ни одного исходного product criterion/finding и не меняет завершённые статусы.
+
+## OPT02 — сокращение обязательного control context
+
+Основание: owner-requested supplementary execution, frozen
+`fd5162f24847612182f0cbdb979951e709023bbc`. Срез —
+`storage/hybrid/orchestration-optimization-2/telemetry-snapshot.json`; измерения и
+validation — `storage/hybrid/orchestration-optimization-2/opt02-3edb8c08c4ae/`.
+Это не Rxx и не закрытие product criteria.
+
+В completed executor streams проверены `cnd-20261017T104108Z-4a8cbd` (C3.2#1),
+`cnd-20261017T110636Z-8cd2e6` (C3.2#4) и
+`cnd-20261017T113450Z-c6de08` (C4.3#1, завершился blocked). В каждом начальный
+read вывел точные прежние README/CHECKS. Дополнительное чтение этих путей для
+manifest видно в C3.2#4 `item_12` и C4.3#1 `item_77`; повторное полное context
+чтение не доказано. Exact stream refs/hashes и метод подсчёта —
+`telemetry-observations.json`, `control-read-observations.json` в каталоге evidence.
+Executor durations 555.8 / 289.9 / 587.9 s относятся ко всей работе; длительность
+чтений/bookkeeping отдельно не измерена. Cached input не является новым spend.
+
+| Обязательный документ | До: bytes / lines | После: bytes / lines |
+|---|---|---|
+| README | 19220 / 197 | 14777 / 157 |
+| CHECKS | 11573 / 100 | 10565 / 92 |
+| Вместе | 30793 / 297 | 25342 / 249 |
+
+Применено сокращение на 5451 bytes / 48 lines в уже обязательных reads. Полные
+операционные команды/recovery, worktree и portability перенесены дословно в
+существующий on-demand EXECUTION; README сохраняет правила и точные ссылки.
+Повтор runner/receipt guidance в CHECKS сокращён; матрица cadence, правила 1–10,
+filter/no-tests semantics и G03 ALL15 trigger сохранены. EXECUTION вырос с 14839
+до 25114 bytes: это перенос нагрузки по роли, не сокращение общего объёма docs.
+
+Receipt guidance теперь прямо разрешает ссылку на один достаточный frozen manifest
+с path+SHA-256 и точным changed/added/deleted delta вместо перекрывающей копии.
+Before/after freeze, exact command/exit/run/log/source/vendor/fixture/config/target
+proof и failed attempts сохраняются; неполная closure запрещает reuse. Нового
+формата, helper, snapshot stage или cache GREEN по SHA нет.
+
+`prepare.py` не изменён. Его check, compile-only syntax, temp-only deterministic
+render и native solo dry-run прошли; native input JSON до/после побайтно одинаков,
+так как содержит read pointers. Уменьшен payload обязательного чтения; token/time/
+cost savings не измерены. Baseline hashes 176 файлов (sources/QUEUE/state/options/
+policies/results/runtime/status/handoff/prepare) совпали; mappings/routes/caps и
+required reads неизменны. Proof — `baseline.json`, `deterministic-validation.json`,
+`final-verification.json` и logs в каталоге evidence.
+
+Coordinator проверяет и интегрирует только эти четыре Markdown-файла после окончания
+и проверки другого run. Не переносить STATE/runtime/options/results или product
+diff из этого дерева; не менять чужой frozen input/source. Следующий claim использует
+прежние prepare/dry-run/routes. R03F2/Q14RED, отсутствующие providers, C6.2 перед D,
+review ownership и два completed reviews/одна correction остаются обязательными.
+Проверки product behavior здесь не запускались; successor/model calls отсутствуют.
