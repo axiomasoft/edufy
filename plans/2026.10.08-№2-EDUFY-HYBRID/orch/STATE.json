@@ -1128,5 +1128,19 @@
     "child": "content-kb-revision-withdrawal",
     "run_id": "cnd-20261017T042014Z-bd30b2",
     "execution_directory": "/tmp/edufy-orch-execution"
+  },
+  "coordinator_role": {
+    "owner_instruction_date": "2026-10-17",
+    "mode": "observe_control_native_orch_only",
+    "implementation": "All product and orchestration/helper code changes are delegated through native SwissKnifeMan orch workers on the prescribed routes. No built-in collaboration subagents.",
+    "coordinator_scope": [
+      "prepare and launch native calls",
+      "monitor routes and progress",
+      "verify evidence without automatically repeating unchanged checks",
+      "control grouped review and correction budgets",
+      "save scoped commits, receipts, statuses and run history",
+      "record owner questions and continue independent ready work"
+    ],
+    "resource_policy": "No parallel coordinator implementation or speculative detailed design; prepare only the next concrete worker scope."
   }
 }
