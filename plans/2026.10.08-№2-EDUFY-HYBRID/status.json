@@ -632,7 +632,7 @@
       "F05",
       "F02"
     ],
-    "last_unit": "C4.3#1 active: bounded local Content gates. G05 base captured before first change. R03F2/Q14 RED must not be repaired/relabelled; C4.2/C5.1 prerequisites and real moderation acceptance OPEN.",
+    "last_unit": "C4.3#1 local135/947 verified; original R03/owner integration criteria blocked. C5.2#1 blocked by existing explicit owner decision: SocKit absent, no install attempt. Next independent C6.1#1.",
     "additional_followup": "grok/review-C-static-additional-2026-10-16.md",
     "group_review": {
       "R01": "GREEN available implemented scope only",
@@ -679,8 +679,8 @@
     ],
     "execution_started": true,
     "execution_worktree": "/tmp/edufy-orch-execution",
-    "current_run": "cnd-20261017T111324Z-8fcdaf",
-    "last_result": "orch/results/C3.2-4.json",
+    "current_run": null,
+    "last_result": "orch/results/C4.3-1.json",
     "last_push": {
       "remote": "mirror",
       "sha": "1ebe392ca5acf7499dacf14c6e4913209122954e",
@@ -694,5 +694,5 @@
       "actual_fresh_clone_acceptance": false
     }
   },
-  "current_run": "cnd-20261017T111324Z-8fcdaf"
+  "current_run": null
 }

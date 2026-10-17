@@ -1,3 +1,31 @@
+# C4.3#1 partial сохранён; SocKit unavailable; далее Showcase
+
+Native cnd-20261017T111324Z-8fcdaf blocked/V2FAIL retained. Изменён только
+ModulePrescreenPublicationTest: 12 owner-runtime legal/age cases. Final selected
+lf336fa7968 135/947 включает12, subset le035a8acb2 12/137 не суммировать.
+Первый l5c198e0268 RED сохранён: blank-age fixture отвергает уже существующий SQL
+constraint; исправленный test доказывает writer/SQL denial без изменения custody.
+1492 inputs+exact test delta, 1025 artifacts, 2 canonical511 digests, 20 целых vendor
+packages и15 dependency metadata hashes verified. Statics/isolation0/CDA GREEN.
+19 legacy files deferred, Libraryno-tests3, fullowner/DB/gates/review NOT RUN.
+Receipt orch/results/C4.3-1.json. R03F2/Q14 RED, budgets2/1; C4.2/C5.1 and actual
+owner integration acceptance OPEN. Files consumer absent = unfinished implementation,
+не автоматически внешний blocker. После ready-веток проверить принятую existing
+contract/authority seam для bounded client work; не придумывать protocol/principal.
+
+C5.2#1 blocked coordinator preflight, run_id=null, native call/install/tests не
+выполнялись. Owner 2026-10-16 прямо подтвердил SocKit пока нет; manifest и current
+Community composer/lock/absence driver проверены. Не access blocker и не новая
+задача создания пакета. Receipt orch/results/C5.2-1.json; не спрашивать owner заново.
+
+Next independent C6.1#1: explicit permitted public publish facts/minimum fields,
+private ORM forbidden; source allows independent completed producer cases even
+when optional producer unavailable. Read exact original source and existing code;
+G05 base660ad8a1a427828a60bf4894fcbc3f19077544df preserved. R04 blocked by deps,
+no review budget consumed. Coordinator native orch only, continue automatically.
+
+---
+
 # C3.2#4 сохранён; переход к независимой ветке G05
 
 Native cnd-20261017T110636Z-8cd2e6 PASS; owning docs commit 9c8364ad.

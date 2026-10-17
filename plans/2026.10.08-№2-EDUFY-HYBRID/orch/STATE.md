@@ -34,12 +34,12 @@ Generated from STATE.json; coordinator records evidence there.
 | G04 | [ ] C3.1-reconcile C3.1 — сверка текущих results с исходными критериями | pending | C3.1 original criteria + existing grok/results/C3.1.json |
 | G04 | [ ] C4.1-reconcile C4.1 — сверка текущих results с исходными критериями | pending | C4.1 original criteria + existing grok/results/C4.1.json |
 | G04 | [ ] R04 Групповое review: Current C4.2 remainder / Learning skeleton truth | blocked | C4.2-remaining, C3.2-1, C3.2-2, C3.2-3, C3.2-4 |
-| G05 | [ ] C4.3-1 Preserve immutable versions, QA/legal/age gates. Files/AI/commerce через | in_progress | C4.3#1 |
+| G05 | [ ] C4.3-1 Preserve immutable versions, QA/legal/age gates. Files/AI/commerce через | blocked | C4.3#1 |
 | G05 | [ ] C4.3-2 Moderation request привязан к hash/revision/policy; changed revision | pending | C4.3#2 |
 | G05 | [ ] C4.3-3 Публикация local transaction + audit/outbox; платная выдача после current | pending | C4.3#3 |
 | G05 | [ ] C4.3-4 Library сохраняет настоящий имеющийся code/skeleton status; embeddings | pending | C4.3#4 |
 | G05 | [ ] C4.3-5 Сквозной AI→commerce→content case: uncertain capture не publication; | pending | C4.3#5 |
-| G05 | [ ] C5.2-1 Получи настоящий `axioma-studio/sockit` (доступ у Grok есть) и реализуй | pending | C5.2#1 |
+| G05 | [ ] C5.2-1 Получи настоящий `axioma-studio/sockit` (доступ у Grok есть) и реализуй | blocked | C5.2#1 |
 | G05 | [ ] C5.2-2 SocKitSocialDriver/Chatom adapters implement actual installed package API; | pending | C5.2#2 |
 | G05 | [ ] C5.2-3 Identity/membership/consent/Files/AI/commerce — declared contracts, no | pending | C5.2#3 |
 | G05 | [ ] C5.2-4 Report/cascade/crisis проходят реальные packages; optional AI outage не | pending | C5.2#4 |

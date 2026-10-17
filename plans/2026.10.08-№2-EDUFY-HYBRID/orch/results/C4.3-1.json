@@ -1,0 +1,56 @@
+{
+  "id": "C4.3-1",
+  "status": "blocked_partial_local_gates_verified",
+  "run_id": "cnd-20261017T111324Z-8fcdaf",
+  "route": "codex/gpt-6.1-sol/xhigh",
+  "base_sha": "660ad8a1a427828a60bf4894fcbc3f19077544df",
+  "head_sha": "3d54b6165e9b56ae6e2e1ecd830040a9096ec32c",
+  "changed_paths": [
+    "modules/content/ContentStudio/tests/Feature/ModulePrescreenPublicationTest.php"
+  ],
+  "summary": "Added12 owner-runtime legal/age regressions; final selected135/947 passed. No production code changed.",
+  "verification": {
+    "verified": true,
+    "source_input_files": 1492,
+    "input_delta": [
+      {
+        "path": "modules/content/ContentStudio/tests/Feature/ModulePrescreenPublicationTest.php",
+        "before": "3aa6e325c9c3e1882d663d1cc6b8c7db3f9fc1fb0359014ba1bd7653327095ec",
+        "after": "c44e3362e4518b0612d7158271e9a221e57b14e6cc0b814bdad609a3d6da642b"
+      }
+    ],
+    "artifact_hashes": 1025,
+    "commands": 12,
+    "canonical": [
+      {
+        "run": "le035a8acb2",
+        "tests": 12,
+        "assertions": 137,
+        "input_files": 511,
+        "sha256": "02b1ce5046b1c4f1d3601a48a4f1a4284feace438994344f22c1cc1926be7916"
+      },
+      {
+        "run": "lf336fa7968",
+        "tests": 135,
+        "assertions": 947,
+        "input_files": 511,
+        "sha256": "02b1ce5046b1c4f1d3601a48a4f1a4284feace438994344f22c1cc1926be7916"
+      }
+    ],
+    "fresh_unique": "135/947 final selected includes12new; do not add12/137 subset",
+    "whole_vendor_packages": 20,
+    "dependency_metadata_hashes": 15,
+    "source_scope": "Only existing publisher test changed; no production/schema/grants/dependency/helper/grouping changes",
+    "first_failure": "Unchanged owner SQL constraint rejected blank age basis fixture; corrected test exercises writer and SQL negative while preserving custody. Failed report retained.",
+    "not_run": "Libraryno-tests3 and19deferred legacy files; no freshDB/fullowner/groupgate/review",
+    "remaining": "R03F2/Q14 RED and original C4.2/C5.1/real moderation prerequisite acceptance. AI/Commerce unavailable; Files consumer absent is unfinished implementation, not automatically an external blocker."
+  },
+  "evidence": "storage/hybrid/c43-immutable-owner-gates/c43-20261017T111412Z",
+  "coordinator_evidence": "storage/hybrid/c43-coordinator/C4.3-1-verification.json",
+  "native_manual_V2": "fail retained",
+  "remaining": [
+    "R03 confirmed Major F2/Q14 and exhausted review/correction budget unchanged; no relabelled fix or acceptance.",
+    "Original C4.2/C5.1 and actual owner/real moderation authority acceptance remain OPEN. AI/Commerce unavailable adapters retained.",
+    "Missing Files consumer is an unfinished implementation obligation, not automatically an external blocker. After independent ready work, verify any adopted existing contract/authority seam before deciding whether bounded implementation is possible; no new protocol or deferred-principal workaround."
+  ]
+}

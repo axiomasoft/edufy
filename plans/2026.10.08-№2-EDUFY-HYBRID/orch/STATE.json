@@ -146,7 +146,7 @@
     },
     "G05": {
       "base_sha": "660ad8a1a427828a60bf4894fcbc3f19077544df",
-      "head_sha": null,
+      "head_sha": "3d54b6165e9b56ae6e2e1ecd830040a9096ec32c",
       "gate_run": null,
       "push_sha": null,
       "review_rounds": 0,
@@ -1080,13 +1080,19 @@
       "reason": "Coordinator dependency gate only; no review run or budget consumed. Original C4.2 remains blocked and seven reconcile items depend on blocked R03 F2/Q14. Per queue dependencies, R04 is not ready; available local receipts do not waive these."
     },
     "C4.3-1": {
-      "status": "in_progress",
+      "status": "blocked",
       "run_id": "cnd-20261017T111324Z-8fcdaf",
-      "head_sha": null,
-      "report": null,
+      "head_sha": "3d54b6165e9b56ae6e2e1ecd830040a9096ec32c",
+      "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/C4.3-1.json",
       "base_sha": "660ad8a1a427828a60bf4894fcbc3f19077544df",
       "route": "codex/gpt-6.1-sol/xhigh",
-      "focus": "Independent local immutable revision/QA/legal/age/owner-client preservation; source prerequisite and R03F2 acceptance limits retained."
+      "focus": "Independent local immutable revision/QA/legal/age/owner-client preservation; source prerequisite and R03F2 acceptance limits retained.",
+      "phase": "local_gates_verified_original_R03_owner_integration_OPEN",
+      "remaining": [
+        "R03 confirmed Major F2/Q14 and exhausted review/correction budget unchanged; no relabelled fix or acceptance.",
+        "Original C4.2/C5.1 and actual owner/real moderation authority acceptance remain OPEN. AI/Commerce unavailable adapters retained.",
+        "Missing Files consumer is an unfinished implementation obligation, not automatically an external blocker. After independent ready work, verify any adopted existing contract/authority seam before deciding whether bounded implementation is possible; no new protocol or deferred-principal workaround."
+      ]
     },
     "C4.3-2": {
       "status": "pending",
@@ -1113,10 +1119,11 @@
       "report": null
     },
     "C5.2-1": {
-      "status": "pending",
+      "status": "blocked",
       "run_id": null,
-      "head_sha": null,
-      "report": null
+      "head_sha": "3d54b6165e9b56ae6e2e1ecd830040a9096ec32c",
+      "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/C5.2-1.json",
+      "reason": "SocKit does not exist yet, per explicit owner decisions; this is missing product scope, not access or transient network failure. Creation/substitution excluded. Cannot install/pin real package or implement actual package API driver without it."
     },
     "C5.2-2": {
       "status": "pending",
@@ -1489,7 +1496,7 @@
     "A02"
   ],
   "execution_worktree": "/tmp/edufy-orch-execution",
-  "current_run": "cnd-20261017T111324Z-8fcdaf",
+  "current_run": null,
   "coordinator_role": {
     "owner_instruction_date": "2026-10-17",
     "mode": "observe_control_native_orch_only",
