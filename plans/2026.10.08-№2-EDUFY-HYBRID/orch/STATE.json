@@ -1049,10 +1049,13 @@
       "phase": "four_existing_interfaces_verified_exact_unavailable_before_IO"
     },
     "C3.2-3": {
-      "status": "pending",
-      "run_id": null,
+      "status": "in_progress",
+      "run_id": "cnd-20261017T110012Z-0e4154",
       "head_sha": null,
-      "report": null
+      "report": null,
+      "base_sha": "4af6562ca9d803e3d396430c669af686e0fdc0f3",
+      "route": "codex/gpt-6.1-sol/xhigh",
+      "focus": "Existing Marketplace course guard must refuse absent Learning course capability; no course product."
     },
     "C3.2-4": {
       "status": "pending",
@@ -1473,7 +1476,7 @@
     "A02"
   ],
   "execution_worktree": "/tmp/edufy-orch-execution",
-  "current_run": null,
+  "current_run": "cnd-20261017T110012Z-0e4154",
   "coordinator_role": {
     "owner_instruction_date": "2026-10-17",
     "mode": "observe_control_native_orch_only",
