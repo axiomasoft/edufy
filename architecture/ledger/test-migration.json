@@ -18625,5 +18625,27 @@
         "note": "Map/deptrac and all original Journal-model/Timetable/foreign-SQL negatives live in static-arch; the actual scoped StudentLessonReader implementation is asserted at its School owner. ADR-006 moves Clubs reads to local School ports over wire, not executable Journal imports. Adapter doubles establish component mapping/outage only; this disposition does not establish actual cross-owner acceptance or close C1.2/C3.1."
       }
     ]
+  },
+  "c43_content_ai_scalar_consumer": {
+    "date": "2026-10-17",
+    "scope": "Existing Content AI scalar consumer contract; component transport only",
+    "new_or_changed": [
+      {
+        "file": "modules/content/ContentStudio/tests/Feature/HttpAiAgentTaskReaderTest.php",
+        "kind": "test",
+        "module": "ContentStudio",
+        "service": "content",
+        "status": "moved",
+        "note": "Canonical php tools/bin/test content HttpAiAgentTaskReaderTest: storage/hybrid/local/l87c425ab4e/ContentStudio.json, 10 passed / 423 assertions. Named AI/content DoubleServer, exact current-school query body and fresh IDs, independent scalar answers without caching, owner/transport/pending/malformed refusals without retry, caller transaction guard, unsupported output refusal before IO, configured/default provider binding and production denials. No AI producer admission, capture/consent, output/provenance/run-input mapping or parent publication acceptance.",
+        "result": {
+          "integration": {
+            "passed": 10,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      }
+    ]
   }
 }

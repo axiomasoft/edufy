@@ -86,6 +86,7 @@ use ContentStudio\Domain\Content\Models\CntModuleRevisionWithdrawal;
 use ContentStudio\Domain\Knowledge\Enums\KbEntryStatus;
 use ContentStudio\Domain\Knowledge\Models\KbEntry;
 use ContentStudio\Domain\Knowledge\Models\KbSource;
+use ContentStudio\Infrastructure\Clients\Ai\HttpAgentTaskReader;
 use ContentStudio\Infrastructure\Clients\Commerce\HttpEntitlementPort;
 use ContentStudio\Infrastructure\Clients\Moderation\HttpHeldPrescreenQueue;
 use ContentStudio\Infrastructure\Clients\Moderation\HttpPublicationPrescreen;
@@ -304,7 +305,19 @@ final class ContentStudioServiceProvider extends ServiceProvider
     /** A2.5: consumer ports of foreign capabilities -> named CapabilityUnavailable adapters (owner implementation pending). */
     private function registerUnavailableAdapters(): void
     {
-        $this->app->bind(AgentTaskReader::class, AiAgentTaskReader::class);
+        $this->app->bind(AgentTaskReader::class, function (Application $app): AgentTaskReader {
+            $url = getenv('CONTENT_AI_URL');
+            $secret = getenv('CONTENT_AI_CREDENTIAL');
+            if (! is_string($url) || $url === '' || ! is_string($secret) || strlen($secret) < 32) {
+                return new AiAgentTaskReader;
+            }
+
+            return new HttpAgentTaskReader(
+                new WireClient(new ContractCatalog($this->wireContractsDir()),
+                    new OwnerEndpoint('content', 'ai', $url, $secret, ! $app->environment('production'))),
+                $app->make(TenantContext::class),
+            );
+        });
         $this->app->bind(SettingsPort::class, PlatformSettingsPort::class);
         $this->app->bind(EntitlementPort::class, function (Application $app): EntitlementPort {
             $url = getenv('CONTENT_COMMERCE_URL');
