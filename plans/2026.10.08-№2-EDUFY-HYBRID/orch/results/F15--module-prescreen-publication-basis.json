@@ -1,0 +1,73 @@
+{
+  "id": "F15/module-prescreen-publication-basis",
+  "status": "done_bounded_scope_parent_open",
+  "run_id": "cnd-20261017T052746Z-3ec5a6",
+  "native_status": "finished",
+  "model": "codex/gpt-6.1-sol/xhigh",
+  "interval": {
+    "start": "2026-10-17T05:27:47Z",
+    "end": "2026-10-17T05:54:36Z"
+  },
+  "worker_base_sha": "c2163a4dc830eaa980cb4000df909b4766785d00",
+  "product_sha": "c271d973902d3b2143395042ace00e97604220e4",
+  "candidate_digest": "9445c6f382207dd97367a8d447b561f4ef52d14203411f1387d3ffa193cfd3e8",
+  "stage_report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F15--module-prescreen-publication-basis.stage-report.json",
+  "implemented": "Completed only F15/module-prescreen-publication-basis. Added immutable manifest preparation, explicit final-material QA, append-only prescreen custody, exact replay/confirmation, stale/revoke fencing and atomic publication/audit/outbox. Foreign reads precede SQL/FSM locks. Scoped command `php tools/bin/test content ModulePrescreenPublicationTest` passed 33 tests/241 assertions; final `php tools/bin/test content` passed 150 tests/2204 assertions, including all 33 final protocol cases. Fresh DB passed 44 checks and 868 privilege checks; final architecture, CDA, workspace, contracts and ledger checks passed. Production admissions remain closed; parent F15/C4.3 remains OPEN.",
+  "checks": {
+    "scoped": {
+      "run_id": "l95bdaa0ba3",
+      "tests": 33,
+      "assertions": 241
+    },
+    "full_content": {
+      "run_id": "l00dff9164c",
+      "tests": 150,
+      "assertions": 2204,
+      "inputs": {
+        "sha256": "175364c824889973937f3ebdfc31eb2fe6adcadca2fb47d17a7741bb3b90fdb6",
+        "files": 503,
+        "dirs": [
+          "modules/content/ContentStudio",
+          "modules/content/Library",
+          "apps/content",
+          "packages"
+        ]
+      }
+    },
+    "fresh_database": {
+      "fresh": true,
+      "run_id": "f15modulepub_test",
+      "checks": 44,
+      "privilege_checks": 868,
+      "owner_registry_catalog": true,
+      "content_empty_rollback_reinstall": true,
+      "used_custody_roundtrips": true
+    },
+    "library": "no-tests/exit3, not PASS"
+  },
+  "verification": {
+    "input_hashes": 785,
+    "artifact_hashes": 158,
+    "required_sources": 9,
+    "changed_paths": 21,
+    "vendor_file_pairs": 18,
+    "whole_vendor_packages": 7,
+    "mismatches": 0,
+    "formatting_bridge": "Only owner-boundaries.json changed canonical bytes after full; JSON equals tested vendor copy, substituted observed full input hash reconstructs exact175364c8 digest. Registry formatting bridge and ledger new result-only section preserve semantics and all previous dispositions.",
+    "current_canonical_digest": "4d3f7b55ed4cb6bb7a5d0ef1ea3ee0da72a034de22c10c680b457fe81ba2c049"
+  },
+  "commands": "storage/hybrid/f15-module-prescreen-publication-basis/commands.json",
+  "failed_attempts": "storage/hybrid/f15-module-prescreen-publication-basis/failed-attempts.json",
+  "fixture_limits": "storage/hybrid/f15-module-prescreen-publication-basis/fixture-limits.json",
+  "parent_remaining": [
+    "Actual module withdrawal, reader/Library/cache enforcement, late/reordered publish-withdraw facts and recovery",
+    "Live financial current entitlement/expiry and capture authority",
+    "Actual LLM/provider, Files owner bytes/binding and trusted interactive publisher/reviewer principal",
+    "Versioned Showcase publication/withdrawal and actual N/N+1 original acceptance",
+    "Library missing catalog/embedding product, other F07 owners and full parent F15/C4.3 acceptance"
+  ],
+  "production_admissions": "remain closed",
+  "formal_review": "NOT RUN; R03 grouped",
+  "group_gate": "NOT RUN; ALL15 required at G03 checkpoint after shared Relay change",
+  "original_acceptance": "OPEN; no waiver"
+}

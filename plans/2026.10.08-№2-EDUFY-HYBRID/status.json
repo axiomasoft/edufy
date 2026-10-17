@@ -632,7 +632,7 @@
       "F05",
       "F02"
     ],
-    "last_unit": "F07 actual local KB owner producer/delivery/recovery verified at1877b1b1, Content117/1963+Moderation95/640; empty-v1-catalog conditional Q13 and parent F07 OPEN",
+    "last_unit": "F15 bounded module publication verified c271d973: Content150/2204, freshDB44/matrix868. Parent F15/C4.3 OPEN; next F07 module withdrawal.",
     "additional_followup": "grok/review-C-static-additional-2026-10-16.md",
     "group_review": {
       "R01": "GREEN available implemented scope only",
@@ -665,8 +665,8 @@
     ],
     "execution_started": true,
     "execution_worktree": "/tmp/edufy-orch-execution",
-    "current_run": "cnd-20261017T052746Z-3ec5a6",
-    "last_result": "orch/results/F07--content-kb-producer-delivery.json",
+    "current_run": null,
+    "last_result": "orch/results/F15--module-prescreen-publication-basis.json",
     "last_push": {
       "remote": "mirror",
       "sha": "1ebe392ca5acf7499dacf14c6e4913209122954e",
@@ -680,10 +680,5 @@
       "actual_fresh_clone_acceptance": false
     }
   },
-  "current_run": {
-    "item": "F15",
-    "child": "module-prescreen-publication-basis",
-    "run_id": "cnd-20261017T052746Z-3ec5a6",
-    "execution_directory": "/tmp/edufy-orch-execution"
-  }
+  "current_run": null
 }

@@ -126,10 +126,11 @@
     },
     "F15": {
       "status": "implemented_partial_verified",
-      "evidence_or_remaining": "KB binding/productionclosure and supported module material/exact-current QA verified. FullContent111/605, freshDB44/matrix868; unchanged closed catalogs. Class scope, module prescreen/publication/withdrawal/currententitlement/uncertaincapture and original acceptance OPEN.",
+      "evidence_or_remaining": "KB binding, supported module material/QA and exact module prescreen/publication custody verified; Content150/2204, freshDB44/matrix868. Production closed. Module withdrawal, live financial expiry/capture, provider/principal/Files/Showcase/N±1 and original acceptance OPEN.",
       "kb_binding_report": "orch/results/F15--kb-immutable-prescreen-binding.json",
       "kb_closure_report": "orch/results/F15--kb-production-exposure-closure.json",
-      "module_qa_report": "orch/results/F15--module-material-qa-basis.json"
+      "module_qa_report": "orch/results/F15--module-material-qa-basis.json",
+      "module_publication_report": "orch/results/F15--module-prescreen-publication-basis.json"
     },
     "F16": {
       "status": "blocked_missing_protocol",
@@ -537,7 +538,7 @@
     }
   ],
   "scope_instruction": "Owner 2026-10-16: stay within the review; record any independent additional findings for a new session.",
-  "next_unit": "Independent remaining module prescreen/publication/withdrawal and F18 trace; grouped R03 plus ordinary ALL15 gate before push.",
+  "next_unit": "F07/content-module-revision-withdrawal",
   "followups": {
     "F04": {
       "base": "141b30c9f05a1a07a7b1e9d3f2215146f1d7eece",

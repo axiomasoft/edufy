@@ -1,0 +1,100 @@
+{
+  "changed_paths": [
+    "apps/content/bootstrap/catalog/data-ownership.json",
+    "architecture/ledger/test-migration.json",
+    "architecture/manifests/data-ownership.json",
+    "modules/content/ContentStudio/database/migrations/2026_10_17_070000_create_module_publication_custody.php",
+    "modules/content/ContentStudio/src/Application/Content/Manifest/CollectModuleProductionSnapshot.php",
+    "modules/content/ContentStudio/src/Application/Content/Publication/ModuleMaterialQa.php",
+    "modules/content/ContentStudio/src/Application/Content/Publication/ModulePublicationActions.php",
+    "modules/content/ContentStudio/src/Application/Content/Publication/ModulePublicationBinding.php",
+    "modules/content/ContentStudio/src/Application/Content/Publication/ModulePublicationContext.php",
+    "modules/content/ContentStudio/src/Application/Content/Publication/ModulePublicationScope.php",
+    "modules/content/ContentStudio/src/Application/Content/Publication/PrepareModulePublication.php",
+    "modules/content/ContentStudio/src/Application/Content/Publication/PublicationGuards.php",
+    "modules/content/ContentStudio/src/Application/Content/Publication/PublishModule.php",
+    "modules/content/ContentStudio/src/ContentStudioServiceProvider.php",
+    "modules/content/ContentStudio/src/Domain/Content/Models/CntModulePrescreenObservation.php",
+    "modules/content/ContentStudio/src/Domain/Content/Models/CntModulePrescreenRequest.php",
+    "modules/content/ContentStudio/src/Domain/Content/Models/CntModulePublicationPreparation.php",
+    "modules/content/ContentStudio/tests/Feature/ModuleMaterialQaMigrationTest.php",
+    "modules/content/ContentStudio/tests/Feature/ModulePrescreenPublicationTest.php",
+    "modules/content/ContentStudio/tests/Support/ModulePublicationOwnerFixture.php",
+    "modules/content/ContentStudio/tests/owner-boundaries.json"
+  ],
+  "checks_run": [
+    {
+      "cmd": "git diff --check",
+      "exit": 0,
+      "id": "V1"
+    },
+    {
+      "id": "V2",
+      "procedure": "Prove all applicable original-point acceptance criteria with actual commands, exits and evidence; coordinator verifies these before recording done.",
+      "verdict": "pass"
+    }
+  ],
+  "evidence": [
+    "storage/hybrid/f15-module-prescreen-publication-basis/V2.json",
+    "storage/hybrid/f15-module-prescreen-publication-basis/commands.json",
+    "storage/hybrid/f15-module-prescreen-publication-basis/candidate.json",
+    "storage/hybrid/f15-module-prescreen-publication-basis/artifact-hashes.json",
+    "storage/hybrid/f15-module-prescreen-publication-basis/fixture-limits.json",
+    "storage/hybrid/f15-module-prescreen-publication-basis/failed-attempts.json",
+    "storage/hybrid/f15-module-prescreen-publication-basis/kb-evidence-reuse.json",
+    "storage/hybrid/f15-module-prescreen-publication-basis/vendor-closure.json",
+    "storage/hybrid/f15-module-prescreen-publication-basis/db-clean.log",
+    "storage/hybrid/f15-module-prescreen-publication-basis/runs/l00dff9164c/ContentStudio.json",
+    "storage/hybrid/f15-module-prescreen-publication-basis/next-F07-owner-scope.json"
+  ],
+  "open_issues": [
+    {
+      "impact": "Callers must prepare the manifest, review its exact final material, then publish. No approval is copied or generated automatically.",
+      "kind": "note",
+      "next": "Preserve this ordering in subsequent integrations.",
+      "text": "Manifest preparation changes material and therefore requires a separate explicit final QA. Publication reuses the frozen manifest; final QA custody is stored separately from its earlier production-review attribution."
+    },
+    {
+      "evidence": [
+        "storage/hybrid/f15-module-prescreen-publication-basis/fixture-limits.json"
+      ],
+      "impact": "School paid publication stays denied even for a canonical grant UUID. Bounded V2 does not close original F15/C4.3 or actual AI→Commerce→Content acceptance.",
+      "kind": "pending",
+      "next": "Complete the existing owning integrations with real authority facts and execute the remaining original acceptance criteria.",
+      "text": "Live AI/provider, Files binding, financial entitlement/expiry/capture authority and interactive publisher/reviewer object rights remain unproved. Positive components use explicitly named ports or an authenticated HTTP contract double."
+    },
+    {
+      "evidence": [
+        "storage/hybrid/f15-module-prescreen-publication-basis/next-F07-owner-scope.json",
+        "storage/hybrid/f15-module-prescreen-publication-basis/kb-evidence-reuse.json"
+      ],
+      "impact": "Production publication/read/helper admissions remain closed. Module withdrawal was not implemented by this child.",
+      "kind": "pending",
+      "next": "Follow next-F07-owner-scope.json. Preserve KB routing, frozen v1 fields and pinned recipients. Q13 environment inventory/cutover remains unproved; adding routing never automatically enrolls an existing empty SQL catalog.",
+      "text": "Exact next F07 scope: route cnt_module withdrawal through the stable content.kb_revision_withdrawal consumer key using accepted request/verdict/revision/policy/school custody; add durable tombstones and actual module/clip/read/Library/cache enforcement, with duplicate, reorder, replay and recovery proofs."
+    },
+    {
+      "impact": "The 150 passing Content tests certify the executed owner contour only.",
+      "kind": "note",
+      "next": "Coordinator retains remaining parent criteria and grouped R03 review/gate ownership.",
+      "text": "Library remains no-tests/exit 3; Content retains 19 previously deferred files. Full original acceptance, versioned Showcase publish/withdraw facts and N/N+1 scenarios remain OPEN."
+    },
+    {
+      "evidence": [
+        "storage/hybrid/f15-module-prescreen-publication-basis/failed-attempts.json"
+      ],
+      "impact": "No remaining failing required check. First two runtime input manifests were reconstructed against saved matching hashes; subsequent runtime manifests were captured directly.",
+      "kind": "difficulty",
+      "next": "Use commands.json and failed-attempts.json for exact commands, exits, run IDs, input hashes and log hashes.",
+      "text": "Eight unsuccessful command attempts were corrected and retained, including six scoped runtime attempts, initial Compose UID interpolation and the initial static tenancy check. The informational initial CDA shadow dependency was also corrected."
+    },
+    {
+      "impact": "No behavior or schema change followed the successful full owner and fresh DB checks.",
+      "kind": "note",
+      "next": "Use the candidate bridges and artifact hashes when recording this result.",
+      "text": "Post-suite changes preserve unrelated registry/fixture bytes and record actual test dispositions. Explicit semantic bridges retain the tested source/schema closure; unchanged accepted KB evidence was verified against each owner's correct final input manifest."
+    }
+  ],
+  "status": "done",
+  "summary": "Completed only F15/module-prescreen-publication-basis. Added immutable manifest preparation, explicit final-material QA, append-only prescreen custody, exact replay/confirmation, stale/revoke fencing and atomic publication/audit/outbox. Foreign reads precede SQL/FSM locks. Scoped command `php tools/bin/test content ModulePrescreenPublicationTest` passed 33 tests/241 assertions; final `php tools/bin/test content` passed 150 tests/2204 assertions, including all 33 final protocol cases. Fresh DB passed 44 checks and 868 privilege checks; final architecture, CDA, workspace, contracts and ledger checks passed. Production admissions remain closed; parent F15/C4.3 remains OPEN."
+}

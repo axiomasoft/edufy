@@ -573,11 +573,11 @@
       }
     },
     "F15": {
-      "status": "in_progress",
+      "status": "pending",
       "run_id": "cnd-20261017T052746Z-3ec5a6",
-      "head_sha": "3ddbc34c985148e9dd159ba2f40da90d3f744e61",
-      "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F15--module-material-qa-basis.json",
-      "phase": "module_prescreen_publication_basis",
+      "head_sha": "c271d973",
+      "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F15--module-prescreen-publication-basis.json",
+      "phase": "partial_implemented_verified",
       "execution_directory": "/tmp/edufy-orch-execution",
       "children": [
         {
@@ -609,9 +609,12 @@
         },
         {
           "id": "F15/module-prescreen-publication-basis",
-          "status": "in_progress",
+          "status": "done",
           "run_id": "cnd-20261017T052746Z-3ec5a6",
-          "focus": "Existing module prescreen/current material-QA/final manifest/publication protocol; production admissions closed; later module withdrawal and full original criteria OPEN."
+          "focus": "Existing module prescreen/current material-QA/final manifest/publication protocol; production admissions closed; later module withdrawal and full original criteria OPEN.",
+          "head_sha": "c271d973",
+          "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F15--module-prescreen-publication-basis.json",
+          "limits": "Bounded module protocol with named foreign fixtures; paid expiry/capture and actual principal/provider original acceptance OPEN."
         }
       ],
       "attempts": [
@@ -653,14 +656,13 @@
         }
       ],
       "remaining": [
-        "Next module prescreen scope: durable exact module revision/hash/school snapshot, existing request/current external policy/verdict custody, timeout/incomplete/reject/stale/revoke denial and late-response fencing; no fabricated protocol or authority.",
-        "Next module publication scope: prepare final manifest/provenance outside SQL/FSM locks, carry the selected exact-current QA and immutable material basis into final publication (the existing collector still selects an arbitrary QA row), revalidate after preparation, atomic publication/audit/outbox and rollback/retry. Filling the final manifest changes material and must not silently reuse this prepublication basis.",
-        "Next module withdrawal scope: matched accepted revision/policy custody, tombstone and actual publication/read/Library/cache enforcement, late/reordered/duplicate publish-withdraw facts, durable replay/rebuild and authorized recipient cutover/recovery.",
-        "Deferred interactive publisher and reviewer principal/object permissions remain OPEN; canonical attribution or service authentication is not user authorization.",
-        "Original C4.3.1-5/F15 remain OPEN: real moderation and AI/provider/Files/Commerce owner-client integration, current paid entitlement and expiry, uncertain capture denial, versioned Showcase publish/withdraw facts and N/N+1 contracts.",
-        "Library catalog/embedding product remains missing/skeleton; no-tests is not PASS. F07 KB actual producer/delivery cutover/recovery and parent scope remain OPEN."
+        "Actual module withdrawal, reader/Library/cache enforcement, late/reordered publish-withdraw facts and recovery",
+        "Live financial current entitlement/expiry and capture authority",
+        "Actual LLM/provider, Files owner bytes/binding and trusted interactive publisher/reviewer principal",
+        "Versioned Showcase publication/withdrawal and actual N/N+1 original acceptance",
+        "Library missing catalog/embedding product, other F07 owners and full parent F15/C4.3 acceptance"
       ],
-      "class_scope_remaining": "Fail-closed; existing class-to-school preparation/current binding remains an internal module followup, no new delegation protocol chosen."
+      "class_scope_remaining": "Existing named ClassDirectory preparation outside SQL supported; live School adapter/current external authority remains unavailable and original acceptance OPEN."
     },
     "F18": {
       "status": "pending",
@@ -1123,12 +1125,7 @@
     "A02"
   ],
   "execution_worktree": "/tmp/edufy-orch-execution",
-  "current_run": {
-    "item": "F07",
-    "child": "content-kb-revision-withdrawal",
-    "run_id": "cnd-20261017T042014Z-bd30b2",
-    "execution_directory": "/tmp/edufy-orch-execution"
-  },
+  "current_run": null,
   "coordinator_role": {
     "owner_instruction_date": "2026-10-17",
     "mode": "observe_control_native_orch_only",

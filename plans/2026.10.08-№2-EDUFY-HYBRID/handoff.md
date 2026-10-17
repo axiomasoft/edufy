@@ -1,3 +1,18 @@
+# F15: bounded module publication сохранён
+
+Native `cnd-20261017T052746Z-3ec5a6`, product `c271d973`: точные final material/QA,
+immutable manifest, prescreen custody/replay/confirmation и atomic publication.
+Content150/2204, scoped33/241 включены в150; freshDB44/0, matrix868/868.
+Координатор проверил785inputs,158artifacts,9reads,21paths и7package mirrors.
+Единственное canonical byte difference после full — formatting owner grouping;
+JSON равен tested vendor copy и исходный digest восстановлен точно. Ledger
+добавляет результаты без изменения прежних dispositions. История red сохранена.
+Production admissions закрыты; реальные authority/provider и весь parent OPEN.
+Далее F07 module withdrawal по сохранённому scope; затем F18 и R03/groupgate.
+Receipt: `orch/results/F15--module-prescreen-publication-basis.json`.
+
+---
+
 # Роль координатора — уточнение владельца 2026-10-17
 
 Координатор наблюдает и контролирует native SwissKnifeMan orch; весь продуктовый
