@@ -878,11 +878,11 @@
       "remaining": "F2 unresolved; Q14 owner exception required for another correction/review. No original acceptance or push."
     },
     "C4.2-remaining": {
-      "status": "pending",
-      "run_id": "cnd-20261017T091749Z-e4960c",
+      "status": "in_progress",
+      "run_id": "cnd-20261017T093213Z-d25851",
       "head_sha": "1bb0501343eca8ee51e083b23bf40e1ea8c6c70e",
       "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/C4.2-remaining--native-knowledge-map-material-binding.json",
-      "phase": "partial_verified_12_pending_independent_work_ready",
+      "phase": "native_interactive_acceptance_predicates",
       "execution_directory": "/tmp/edufy-orch-execution",
       "children": [
         {
@@ -962,6 +962,15 @@
             "Actual Content-owned known/unknown topic resolution and delivery to AI remain OPEN. Five original consumer predicates have executed counterparts; named facts establish consumer behavior only.",
             "O4's exact post-Content-delete NULL predicate remains OPEN. The adopted boundary has no deletion/authority protocol implementing it."
           ]
+        },
+        {
+          "id": "C4.2-remaining/native-interactive-acceptance-predicates",
+          "status": "in_progress",
+          "run_id": "cnd-20261017T093213Z-d25851",
+          "base_sha": "fdbadd6ac1f202610ee93abc38c27d7322425d37",
+          "focus": "One original fake-driver interactive acceptance chain, native AI session/context/media/Socratic/crisis/closure semantics; production owner/provider acceptance separate.",
+          "route": "codex/gpt-6.1-sol/xhigh",
+          "preflight": "Actual frozen base and predecessor receipt presence/hash verified before registration."
         }
       ],
       "remaining_pending_count": 12,
@@ -1404,7 +1413,7 @@
     "A02"
   ],
   "execution_worktree": "/tmp/edufy-orch-execution",
-  "current_run": null,
+  "current_run": "cnd-20261017T093213Z-d25851",
   "coordinator_role": {
     "owner_instruction_date": "2026-10-17",
     "mode": "observe_control_native_orch_only",
