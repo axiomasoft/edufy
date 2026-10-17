@@ -1,0 +1,52 @@
+{
+  "changed_paths": [],
+  "checks_run": [
+    {
+      "cmd": "git diff --check",
+      "exit": 0,
+      "id": "V1"
+    },
+    {
+      "id": "V2",
+      "procedure": "Prove all applicable original-point acceptance criteria with actual commands, exits and evidence; coordinator verifies these before recording done.",
+      "verdict": "pass"
+    }
+  ],
+  "evidence": [
+    "storage/hybrid/c32-marketplace-course-capability/20261017T110200Z-adhoc92e1f165d4e6/commands.json",
+    "storage/hybrid/c32-marketplace-course-capability/20261017T110200Z-adhoc92e1f165d4e6/course-denial.log",
+    "storage/hybrid/c32-marketplace-course-capability/20261017T110200Z-adhoc92e1f165d4e6/V2-acceptance.json",
+    "storage/hybrid/c32-marketplace-course-capability/20261017T110200Z-adhoc92e1f165d4e6/course-boundary-proof.json",
+    "storage/hybrid/c32-marketplace-course-capability/20261017T110200Z-adhoc92e1f165d4e6/predecessor-reuse.json",
+    "storage/hybrid/c32-marketplace-course-capability/20261017T110200Z-adhoc92e1f165d4e6/evidence-manifest.json",
+    "storage/hybrid/c32-marketplace-course-capability/20261017T110200Z-adhoc92e1f165d4e6/stage-report.json"
+  ],
+  "open_issues": [
+    {
+      "impact": "No actual course/product publication is delivered or claimed.",
+      "kind": "note",
+      "next": "Course implementation requires a separate adopted owner use case/protocol. C3.2#4 remains a separate successor.",
+      "text": "Learning course capability remains skeleton_not_implemented and explicitly blocked. Positive named CourseReader cases prove guard-consumer behavior only."
+    },
+    {
+      "impact": "Unexecuted checks and existing gaps are not counted as GREEN.",
+      "kind": "note",
+      "next": "Coordinator retains existing gaps and verification cadence.",
+      "text": "Billing reported no-tests, exit 3, despite host exit 0. TutorSessionEconomyTest remains deferred pending:D2.1. Broader gates were not repeated; R03F2/Q14 RED and C4.2 gaps remain unchanged."
+    },
+    {
+      "impact": "No current or deployed physical-database absence is inferred.",
+      "kind": "note",
+      "next": "Preserve these evidence limits.",
+      "text": "The absent_table_reference catalog entry is a source declaration. Historical Learning database observations apply only to their named disposable database."
+    },
+    {
+      "impact": "No runtime or dependency drift was found.",
+      "kind": "difficulty",
+      "next": "See learning-vendor-comparison.json and learning-vendor-normalized.json.",
+      "text": "Initial vendor enumeration included ten cache/storage paths outside the predecessor closure. Matching predecessor exclusions verified all 10,377 files exactly; the initial comparison is preserved."
+    }
+  ],
+  "summary": "Verified C3.2#3 without product changes. The unavailable Learning CourseReader keeps course listing completeness denied and the capability explicitly blocked. Fresh `php tools/bin/test commerce CourseListingGateTest` exited 0: Marketplace 3 tests, 7 assertions. Reused Learning evidence after exact source, configuration, fixture, dependency and vendor closure verification.",
+  "status": "done"
+}

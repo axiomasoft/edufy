@@ -632,7 +632,7 @@
       "F05",
       "F02"
     ],
-    "last_unit": "C3.2#3 active: Marketplace missing course capability remains blocked. C3.2#1/#2 verified; C4.2 partial with 11 pending paths; R03 F2/Q14 RED.",
+    "last_unit": "C3.2#3 native PASS with unchanged code, fresh Marketplace3/7. Next #4 skeleton status declaration; R04 and required full original-closing checks remain NOT RUN, no new iteration acceptance.",
     "additional_followup": "grok/review-C-static-additional-2026-10-16.md",
     "group_review": {
       "R01": "GREEN available implemented scope only",
@@ -679,8 +679,8 @@
     ],
     "execution_started": true,
     "execution_worktree": "/tmp/edufy-orch-execution",
-    "current_run": "cnd-20261017T110012Z-0e4154",
-    "last_result": "orch/results/C3.2-2.json",
+    "current_run": null,
+    "last_result": "orch/results/C3.2-3.json",
     "last_push": {
       "remote": "mirror",
       "sha": "1ebe392ca5acf7499dacf14c6e4913209122954e",
@@ -694,5 +694,5 @@
       "actual_fresh_clone_acceptance": false
     }
   },
-  "current_run": "cnd-20261017T110012Z-0e4154"
+  "current_run": null
 }

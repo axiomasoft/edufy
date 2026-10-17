@@ -1,3 +1,25 @@
+# C3.2#3 проверен; далее #4 skeleton status
+
+Native cnd-20261017T110012Z-0e4154 PASS, продуктовых changes нет. Marketplace
+CourseReader unavailable → completeness guard отказывает; blocked declaration
+сохранена. Fresh l819d6725e0: Marketplace 3/7, Billing no-tests/exit3 NOT RUN.
+Проверены 1283 source files, canonical Commerce618 и Learning209 inputs,
+26 artifacts, 45 reused artifact hashes, 7 целых Commerce vendor packages.
+Learning vendor 10377 runtime files совпадают с #2; отличие расширенного listing
+только в ранее исключённых generated storage/cache paths. Focused443 aggregate
+кодирует список иначе, все path/hash pairs совпадают. Исходники не менялись.
+
+Receipt orch/results/C3.2-3.json. Next C3.2#4: record structure_ready и
+skeleton_not_implemented, поправить stale owning testing docs при необходимости;
+prepared focus orch/runtime/C3.2-4-focus.txt. Никакого продукта обучения.
+Original iteration acceptance не выдана: grouped R04 и обязательный closing --full
+остаются нужны на фактической границе приёмки. Индивидуальные receipts не заменяют
+эти checkpoints. До claim ff latest metadata и проверить refs в W.
+Coordinator только native orch. R03 F2/Q14 RED, budgets 2/1; 11 C4.2 paths OPEN.
+Questions в файл, ready work продолжать автоматически.
+
+---
+
 # C3.2#2 сохранён; далее C3.2#3
 
 Native cnd-20261017T105149Z-644b93 PASS; commit a1672e17. Четыре существующих

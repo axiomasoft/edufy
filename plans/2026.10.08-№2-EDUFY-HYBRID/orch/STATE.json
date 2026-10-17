@@ -138,7 +138,10 @@
       "gate_run": null,
       "push_sha": null,
       "review_rounds": 0,
-      "corrections": 0
+      "corrections": 0,
+      "original_iteration_acceptance": {
+        "C3.2": "not_granted; queued #4 declaration next, grouped R04 and mandatory closing --full remain required. No per-child proof substitutes for these."
+      }
     },
     "G05": {
       "base_sha": null,
@@ -1049,13 +1052,14 @@
       "phase": "four_existing_interfaces_verified_exact_unavailable_before_IO"
     },
     "C3.2-3": {
-      "status": "in_progress",
+      "status": "done",
       "run_id": "cnd-20261017T110012Z-0e4154",
-      "head_sha": null,
-      "report": null,
+      "head_sha": "4af6562ca9d803e3d396430c669af686e0fdc0f3",
+      "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/C3.2-3.json",
       "base_sha": "4af6562ca9d803e3d396430c669af686e0fdc0f3",
       "route": "codex/gpt-6.1-sol/xhigh",
-      "focus": "Existing Marketplace course guard must refuse absent Learning course capability; no course product."
+      "focus": "Existing Marketplace course guard must refuse absent Learning course capability; no course product.",
+      "phase": "existing_missing_course_capability_denial_verified"
     },
     "C3.2-4": {
       "status": "pending",
@@ -1476,7 +1480,7 @@
     "A02"
   ],
   "execution_worktree": "/tmp/edufy-orch-execution",
-  "current_run": "cnd-20261017T110012Z-0e4154",
+  "current_run": null,
   "coordinator_role": {
     "owner_instruction_date": "2026-10-17",
     "mode": "observe_control_native_orch_only",
