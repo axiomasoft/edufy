@@ -118,7 +118,7 @@
       "current_implementation_completion_run": "cnd-20261017T073132Z-669557",
       "available_scope_review": "GREEN_owner_exception_F2_delta_only",
       "review_status": "completed_owner_exception_Q14",
-      "gate_status": "NOT_RUN",
+      "gate_status": "RUNNING",
       "push_status": "blocked_by_R03",
       "review_round_reports": [
         "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/R03--round1.json",
@@ -153,7 +153,9 @@
           "completed_reviews_total": 3,
           "owning_corrections_total": 2
         }
-      ]
+      ],
+      "gate_native_run": "cnd-20261017T151051Z-c98f37",
+      "gate_candidate_sha": "5de82cfc2f5270d457bad4f32d259dea717c54d5"
     },
     "G04": {
       "base_sha": "d2e48f5df62cc3e02b6deb9b42fe148c67ef10d5",
@@ -1255,7 +1257,7 @@
       "children": [
         {
           "id": "C6.1-1/public-contract-design",
-          "status": "in_progress",
+          "status": "done",
           "kind": "design_only_owner_requested_Q18",
           "run_id": "cnd-20261017T150346Z-5a6fdc",
           "route": "codex/gpt-6.1-sol/xhigh",
@@ -1263,7 +1265,9 @@
           "base_sha": "2e8d172c",
           "input_id": "adhoc@ca119e360a30",
           "config": "/tmp/edufy-orch-optimization/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/C6.1-1--public-contract-design-runtime.toml",
-          "original_acceptance": "OPEN; proposed contract/design only"
+          "original_acceptance": "OPEN; owner decisionsO1-O4 before contract implementation",
+          "head_sha": "0d93cffe",
+          "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/C6.1-1--public-contract-design.json"
         }
       ]
     },
@@ -1609,7 +1613,16 @@
     "A02"
   ],
   "execution_worktree": "/tmp/edufy-orch-execution",
-  "current_run": null,
+  "current_run": {
+    "item": "G03-ALL15",
+    "role": "ordinary_group_gate",
+    "run_id": "cnd-20261017T151051Z-c98f37",
+    "execution_directory": "/tmp/edufy-orch-execution",
+    "config": "/tmp/edufy-orch-execution/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/G03-all15-runtime.toml",
+    "route": "codex/gpt-6.1-sol/xhigh",
+    "candidate_sha": "5de82cfc2f5270d457bad4f32d259dea717c54d5",
+    "input_id": "adhoc@4cd353752671"
+  },
   "coordinator_role": {
     "owner_instruction_date": "2026-10-17",
     "mode": "observe_control_native_orch_only",
@@ -1682,6 +1695,17 @@
       "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/OPT03.json",
       "closed_product_criteria": [],
       "verification": "187 protected hashes,101 artifact hashes; six generated cases, both reviewer inputs byte-identical; final V1/V2 PASS; no product/DB/suite/gate/review run."
+    },
+    {
+      "id": "G03-ALL15",
+      "status": "in_progress",
+      "run_id": "cnd-20261017T151051Z-c98f37",
+      "route": "codex/gpt-6.1-sol/xhigh",
+      "execution_directory": "/tmp/edufy-orch-execution",
+      "base_sha": "176c29e6adaf8e4f4718ae2d0dcbf1dbd4d6e546",
+      "candidate_sha": "5de82cfc2f5270d457bad4f32d259dea717c54d5",
+      "formal_review": false,
+      "purpose": "Mandatory ordinary G03 ALL15 gate after GREEN Q14 delta, before push."
     }
   ],
   "owner_decisions": [

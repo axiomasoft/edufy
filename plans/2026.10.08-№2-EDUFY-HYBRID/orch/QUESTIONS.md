@@ -20,8 +20,9 @@
   историю, HWM и roster не выдумывать. Выбор source protocol ещё не сделан.
 - **Q01/Q10/Q16: запрошено подробное объяснение**, новый principal/financial/recovery
   contract пока не утверждён.
-- **Q18: проверить документацию, затем проектировать недостающее**. Конкретные
-  public поля/authority/publish-withdraw protocol ещё не утверждены.
+- **Q18: docs проверены, проект готов**: `docs/03_Dev/Showcase_Public_Facts_Design.md`,
+  native cnd-20261017T150346Z-5a6fdc, doc0d93cffe. Предложен минимальный SchoolOrg
+  producer; решения O1–O4 ещё не утверждены, runtime acceptance OPEN.
 - **Q12: зеркало для CI — `https://github.com/codle/edufy`**. Проверить доступ и
   точный candidate после обязательного ordinary group gate; CI GREEN не заявлен.
 

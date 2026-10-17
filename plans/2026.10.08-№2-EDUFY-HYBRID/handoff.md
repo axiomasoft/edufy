@@ -1,3 +1,18 @@
+# Q18 public design сохранён; ALL15 gate running
+
+Native cnd-20261017T150346Z-5a6fdc done/V1/V2PASS design-only, doc0d93cffe,
+docs/03_Dev/Showcase_Public_Facts_Design.md. Existing DP05/SocKit productpolicy
+отделена от отсутствующего servicecontract; proposed minimalSchoolOrg producer.
+OwnerdecisionsO1-O4 до implementation; no newpublicauthority/contractadoption.
+40 sourcehashes unchanged,9artifacts verified; один missingpriorartifacts ref
+честно сохранён в receipt C6.1-1--public-contract-design.json, runtime не заявлен.
+ALL15 cnd-20261017T151051Z-c98f37 running на frozen5de82cfc вexecution tree;
+не синхронизировать туда новыеdocs/metadata до gateboundary. Послеgate native Q05
+removal и7ready originalreconciles, согласно sourcecriteria/dependencies. Next separate
+docs support — owner-requested detailed Q01/Q10/Q16 explanation, no authimplementation.
+
+---
+
 # R03 Q14 delta GREEN; обязательный ALL15 G03 gate далее
 
 Native cnd-20261017T145950Z-222cf8 finished, independent reviewer Sol/xhigh GREEN,

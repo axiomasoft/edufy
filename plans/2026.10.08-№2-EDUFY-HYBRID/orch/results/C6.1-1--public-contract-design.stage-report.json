@@ -1,0 +1,59 @@
+{
+  "changed_paths": [
+    "docs/03_Dev/Showcase_Public_Facts_Design.md",
+    "storage/hybrid/showcase-public-facts-design/adhoc-ca119e360a30/inputs.json",
+    "storage/hybrid/showcase-public-facts-design/adhoc-ca119e360a30/commands.json",
+    "storage/hybrid/showcase-public-facts-design/adhoc-ca119e360a30/documentation-check.initial.log",
+    "storage/hybrid/showcase-public-facts-design/adhoc-ca119e360a30/documentation-check.log",
+    "storage/hybrid/showcase-public-facts-design/adhoc-ca119e360a30/coverage.md",
+    "storage/hybrid/showcase-public-facts-design/adhoc-ca119e360a30/preservation.log",
+    "storage/hybrid/showcase-public-facts-design/adhoc-ca119e360a30/V1-diff-check.log",
+    "storage/hybrid/showcase-public-facts-design/adhoc-ca119e360a30/verification.json",
+    "storage/hybrid/showcase-public-facts-design/adhoc-ca119e360a30/SHA256SUMS"
+  ],
+  "checks_run": [
+    {
+      "cmd": "git diff --check",
+      "exit": 0,
+      "id": "V1"
+    },
+    {
+      "id": "V2",
+      "procedure": "Prove all applicable original-point acceptance criteria with actual commands, exits and evidence; coordinator verifies these before recording done.",
+      "verdict": "pass"
+    }
+  ],
+  "evidence": [
+    "storage/hybrid/showcase-public-facts-design/adhoc-ca119e360a30/verification.json",
+    "storage/hybrid/showcase-public-facts-design/adhoc-ca119e360a30/coverage.md",
+    "storage/hybrid/showcase-public-facts-design/adhoc-ca119e360a30/commands.json",
+    "storage/hybrid/showcase-public-facts-design/adhoc-ca119e360a30/documentation-check.initial.log",
+    "storage/hybrid/showcase-public-facts-design/adhoc-ca119e360a30/documentation-check.log",
+    "storage/hybrid/showcase-public-facts-design/adhoc-ca119e360a30/preservation.log",
+    "storage/hybrid/showcase-public-facts-design/adhoc-ca119e360a30/V1-diff-check.log",
+    "storage/hybrid/showcase-public-facts-design/adhoc-ca119e360a30/inputs.json",
+    "storage/hybrid/showcase-public-facts-design/adhoc-ca119e360a30/SHA256SUMS"
+  ],
+  "open_issues": [
+    {
+      "impact": "Child завершён только как дизайн. Runtime C6.1, R05, C и D остаются OPEN; прежний parent blocked/V2 fail сохранён.",
+      "kind": "pending",
+      "next": "До реализации принять конкретные решения O1–O4, затем доказать реальный producer/delivery и применимые runtime criteria.",
+      "text": "O1–O4 являются предложениями: producer/fields, trusted authority, новые wire/schema/registration/cutover и current-read/recovery policy ещё не приняты."
+    },
+    {
+      "impact": "Эта verification не переиспользовалась. Доступные receipt, assessment и семь прежних evidence-файлов сохранены без изменений.",
+      "kind": "note",
+      "next": "Предоставить исходный artifact при необходимости проверки прежней coordinator verification.",
+      "text": "Указанный в прежнем receipt storage/hybrid/c61-coordinator/C6.1-1-verification.json отсутствует в checkout."
+    },
+    {
+      "impact": "Зависимости и product files не менялись; финальные обязательные проверки пройдены.",
+      "kind": "difficulty",
+      "next": "Точные обе команды и результаты сохранены в commands.json и documentation-check logs.",
+      "text": "Первая документационная проверка завершилась exit 1 из-за отсутствующего Python referencing; исправлена использованием установленного jsonschema.RefResolver, итоговый exit 0."
+    }
+  ],
+  "status": "done",
+  "summary": "Создан русский design-only документ с независимой оценкой School/Content, предложением минимального SchoolOrg producer, whitelist, envelopes, authority, publish/withdraw/recovery и критериями будущей реализации. V1 и документационная V2 пройдены. Точные inline Python-команды, exits и logs сохранены в commands.json. Product/tests/schema/contracts implementation, DB/gates/review и commits не выполнялись."
+}
