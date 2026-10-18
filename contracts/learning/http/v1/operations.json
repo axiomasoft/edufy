@@ -18,7 +18,7 @@
       },
       "source": "catalog",
       "status": "draft",
-      "implemented_in": "C3.2",
+      "implemented_in": "contract:learning.capabilities.discover",
       "ports": [],
       "examples": {
         "request": {

@@ -18,7 +18,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "B2.1",
+      "implemented_in": "contract:identity.account_facts.birth_date",
       "ports": [
         {
           "consumer_service": "community",
@@ -70,7 +70,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "B2.1",
+      "implemented_in": "contract:identity.account_facts.exists",
       "ports": [
         {
           "consumer_service": "community",
@@ -122,7 +122,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "B2.1",
+      "implemented_in": "contract:identity.account_grants.grants",
       "ports": [
         {
           "consumer_service": "school",
@@ -177,7 +177,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "B2.1",
+      "implemented_in": "contract:identity.account_grants.is_merged",
       "ports": [
         {
           "consumer_service": "school",
@@ -229,7 +229,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "B2.1",
+      "implemented_in": "contract:identity.account_reader.exists",
       "ports": [
         {
           "consumer_service": "commerce",
@@ -309,7 +309,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "B2.1",
+      "implemented_in": "contract:identity.account_reader.is_platform_administrator",
       "ports": [
         {
           "consumer_service": "commerce",
@@ -389,7 +389,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "B2.1",
+      "implemented_in": "contract:identity.account_reader.notification_recipient_ids",
       "ports": [
         {
           "consumer_service": "commerce",
@@ -469,7 +469,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "B2.1",
+      "implemented_in": "contract:identity.anonymized_actors.first_or_create_by_email",
       "ports": [
         {
           "consumer_service": "content",
@@ -523,7 +523,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "B2.2",
+      "implemented_in": "contract:identity.canonical_account_resolver.assert_writable",
       "ports": [
         {
           "consumer_service": "commerce",
@@ -587,7 +587,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "B2.2",
+      "implemented_in": "contract:identity.canonical_account_resolver.effective_id",
       "ports": [
         {
           "consumer_service": "commerce",
@@ -653,7 +653,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "B2.2",
+      "implemented_in": "contract:identity.canonical_account_resolver.history_ids",
       "ports": [
         {
           "consumer_service": "commerce",
@@ -719,7 +719,7 @@
       },
       "source": "consumer_port",
       "status": "active",
-      "implemented_in": "C4.2",
+      "implemented_in": "contract:identity.consent_history.revocations",
       "ports": [
         {
           "consumer_service": "ai",
@@ -780,7 +780,7 @@
       },
       "source": "consumer_port",
       "status": "active",
-      "implemented_in": "C4.2",
+      "implemented_in": "contract:identity.consent_service.current",
       "ports": [
         {
           "consumer_service": "ai",
@@ -858,7 +858,7 @@
       },
       "source": "consumer_port",
       "status": "active",
-      "implemented_in": "C4.2",
+      "implemented_in": "contract:identity.consent_service.current_scoped",
       "ports": [
         {
           "consumer_service": "ai",
@@ -936,7 +936,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "B2.1",
+      "implemented_in": "contract:identity.consent_service.grant",
       "ports": [
         {
           "consumer_service": "commerce",
@@ -1012,7 +1012,7 @@
       },
       "source": "consumer_port",
       "status": "active",
-      "implemented_in": "C4.2",
+      "implemented_in": "contract:identity.consent_service.is_granted",
       "ports": [
         {
           "consumer_service": "ai",
@@ -1079,7 +1079,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "B2.1",
+      "implemented_in": "contract:identity.consent_service.revoke",
       "ports": [
         {
           "consumer_service": "commerce",
@@ -1155,7 +1155,7 @@
       },
       "source": "catalog",
       "status": "draft",
-      "implemented_in": "B5.1",
+      "implemented_in": "contract:identity.contacts.resolve",
       "ports": [],
       "examples": {
         "request": {
@@ -1213,7 +1213,7 @@
       },
       "source": "consumer_port",
       "status": "active",
-      "implemented_in": "C4.2",
+      "implemented_in": "contract:identity.crisis_stakeholder_reader.recipient_user_ids",
       "ports": [
         {
           "consumer_service": "ai",
@@ -1273,7 +1273,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "B2.1",
+      "implemented_in": "contract:identity.erasure_tombstones.ensure_erasure_tombstone",
       "ports": [
         {
           "consumer_service": "commerce",
@@ -1324,7 +1324,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "B2.1",
+      "implemented_in": "contract:identity.ministry_authorization.grants",
       "ports": [
         {
           "consumer_service": "government",
@@ -1379,7 +1379,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "B2.1",
+      "implemented_in": "contract:identity.ministry_authorization.is_platform_admin",
       "ports": [
         {
           "consumer_service": "government",
@@ -1431,7 +1431,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "B2.1",
+      "implemented_in": "contract:identity.parent_relationship_reader.children_among",
       "ports": [
         {
           "consumer_service": "academy",
@@ -1540,7 +1540,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "B2.1",
+      "implemented_in": "contract:identity.parent_relationship_reader.links_parent_to_student",
       "ports": [
         {
           "consumer_service": "academy",
@@ -1649,7 +1649,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "B2.1",
+      "implemented_in": "contract:identity.parent_relationship_reader.parents_for_students",
       "ports": [
         {
           "consumer_service": "academy",
@@ -1757,7 +1757,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "B2.1",
+      "implemented_in": "contract:identity.parent_relationship_reader.student_ids_for_parent",
       "ports": [
         {
           "consumer_service": "academy",
@@ -1865,7 +1865,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "B2.1",
+      "implemented_in": "contract:identity.platform_administrator_directory.administrator_ids",
       "ports": [
         {
           "consumer_service": "government",
@@ -1915,7 +1915,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "B2.1",
+      "implemented_in": "contract:identity.platform_moderation_reader.actor_ids_for_club_vetting",
       "ports": [
         {
           "consumer_service": "academy",
@@ -1979,7 +1979,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "B2.1",
+      "implemented_in": "contract:identity.platform_moderation_reader.can_review_club_vetting",
       "ports": [
         {
           "consumer_service": "academy",
@@ -2045,7 +2045,7 @@
       },
       "source": "catalog",
       "status": "draft",
-      "implemented_in": "B2.1",
+      "implemented_in": "contract:identity.principals.exchange",
       "ports": [],
       "examples": {
         "request": {
@@ -2092,7 +2092,7 @@
       },
       "source": "catalog",
       "status": "draft",
-      "implemented_in": "B2.1",
+      "implemented_in": "contract:identity.principals.validate",
       "ports": [],
       "examples": {
         "request": {
@@ -2141,7 +2141,7 @@
       },
       "source": "consumer_port",
       "status": "active",
-      "implemented_in": "C4.2",
+      "implemented_in": "contract:identity.privacy_review_authority.authorize",
       "ports": [
         {
           "consumer_service": "ai",
@@ -2207,7 +2207,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "B2.1",
+      "implemented_in": "contract:identity.school_creation_authorizer.assert_allowed",
       "ports": [
         {
           "consumer_service": "school",
@@ -2258,7 +2258,7 @@
       },
       "source": "consumer_port",
       "status": "active",
-      "implemented_in": "C4.2",
+      "implemented_in": "contract:identity.school_membership_reader.active_staff_user_ids",
       "ports": [
         {
           "consumer_service": "academy",
@@ -2357,7 +2357,7 @@
       },
       "source": "consumer_port",
       "status": "active",
-      "implemented_in": "C4.2",
+      "implemented_in": "contract:identity.school_membership_reader.admin_director_staff_user_ids",
       "ports": [
         {
           "consumer_service": "academy",
@@ -2456,7 +2456,7 @@
       },
       "source": "consumer_port",
       "status": "active",
-      "implemented_in": "C4.2",
+      "implemented_in": "contract:identity.school_membership_reader.in_school",
       "ports": [
         {
           "consumer_service": "academy",
@@ -2570,7 +2570,7 @@
       },
       "source": "consumer_port",
       "status": "active",
-      "implemented_in": "C4.2",
+      "implemented_in": "contract:identity.school_membership_reader.school_ids",
       "ports": [
         {
           "consumer_service": "academy",
@@ -2678,7 +2678,7 @@
       },
       "source": "consumer_port",
       "status": "active",
-      "implemented_in": "C4.2",
+      "implemented_in": "contract:identity.school_permission_reader.actor_ids_for",
       "ports": [
         {
           "consumer_service": "academy",
@@ -2744,7 +2744,7 @@
       },
       "source": "consumer_port",
       "status": "active",
-      "implemented_in": "C4.2",
+      "implemented_in": "contract:identity.school_permission_reader.role_for",
       "ports": [
         {
           "consumer_service": "academy",
@@ -2811,7 +2811,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "B2.1",
+      "implemented_in": "contract:identity.student_age_reader.age_band",
       "ports": [
         {
           "consumer_service": "academy",
@@ -2891,7 +2891,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "B2.1",
+      "implemented_in": "contract:identity.student_age_reader.age_years",
       "ports": [
         {
           "consumer_service": "academy",
@@ -2971,7 +2971,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "B2.1",
+      "implemented_in": "contract:identity.student_age_reader.is_minor",
       "ports": [
         {
           "consumer_service": "academy",

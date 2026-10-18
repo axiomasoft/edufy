@@ -34,6 +34,20 @@ HP=architecture/ledger/hybrid-progress.json
 
 d=$(copy); expect "baseline copy passes" 0 '"errors":0' "$d"
 
+d=$(copy); expect "domain metadata accepted" 0 '"operations":223,.*"errors":0' "$d"
+
+d=$(copy); jq_edit "$d/contracts/government/http/v1/operations.json" '$i=array_search("government.territories.read", array_column($j["operations"], "id"), true); if($i===false)exit(1); unset($j["operations"][$i]["implemented_in"]);'
+expect "missing implementation reference" 1 "government.territories.read: implemented_in must equal contract:government.territories.read" "$d"
+
+d=$(copy); jq_edit "$d/contracts/government/http/v1/operations.json" '$i=array_search("government.territories.read", array_column($j["operations"], "id"), true); if($i===false)exit(1); $j["operations"][$i]["implemented_in"]="C2.1";'
+expect "legacy schedule on current input" 1 "government.territories.read: implemented_in must equal contract:government.territories.read" "$d"
+
+d=$(copy); jq_edit "$d/contracts/government/http/v1/operations.json" '$i=array_search("government.territories.read", array_column($j["operations"], "id"), true); if($i===false)exit(1); $j["operations"][$i]["implemented_in"]="contract:government.unknown.read";'
+expect "unknown contract reference" 1 "government.territories.read: implemented_in must equal contract:government.territories.read" "$d"
+
+d=$(copy); jq_edit "$d/contracts/government/http/v1/operations.json" '$i=array_search("government.territories.read", array_column($j["operations"], "id"), true); if($i===false)exit(1); $j["operations"][$i]["implemented_in"]="contract:identity.account_reader.exists";'
+expect "foreign operation reference" 1 "government.territories.read: implemented_in must equal contract:government.territories.read" "$d"
+
 d=$(copy); jq_edit "$d/$HP" 'array_shift($j["runtime_links"]["a5_1"]["links"]);'
 expect "cross-service ledger link not marked" 1 "ledger link .* is not marked in a5_1" "$d"
 

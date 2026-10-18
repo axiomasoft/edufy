@@ -18,7 +18,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C6.1",
+      "implemented_in": "contract:public.enrollment_funnel_reader.pending_request_count",
       "ports": [
         {
           "consumer_service": "school",
@@ -70,7 +70,7 @@
       },
       "source": "catalog",
       "status": "draft",
-      "implemented_in": "C6.1",
+      "implemented_in": "contract:public.projections.read",
       "ports": [],
       "examples": {
         "request": {

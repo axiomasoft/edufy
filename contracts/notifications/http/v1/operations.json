@@ -18,7 +18,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "B5.1",
+      "implemented_in": "contract:notifications.category_registry.assert_emitter",
       "ports": [
         {
           "consumer_service": "academy",
@@ -139,7 +139,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "B5.1",
+      "implemented_in": "contract:notifications.category_registry.definition",
       "ports": [
         {
           "consumer_service": "academy",
@@ -267,7 +267,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "B5.1",
+      "implemented_in": "contract:notifications.category_registry.register",
       "ports": [
         {
           "consumer_service": "academy",
@@ -394,7 +394,7 @@
       },
       "source": "catalog",
       "status": "draft",
-      "implemented_in": "B5.1",
+      "implemented_in": "contract:notifications.intents.status",
       "ports": [],
       "examples": {
         "request": {
@@ -441,7 +441,7 @@
       },
       "source": "catalog+consumer_port",
       "status": "draft",
-      "implemented_in": "B5.1",
+      "implemented_in": "contract:notifications.intents.submit",
       "ports": [
         {
           "consumer_service": "school",

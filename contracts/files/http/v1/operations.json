@@ -18,7 +18,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "B3.1",
+      "implemented_in": "contract:files.archive_attachments.archive",
       "ports": [
         {
           "consumer_service": "school",
@@ -70,7 +70,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "B3.1",
+      "implemented_in": "contract:files.archive_attachments.archive_file_if_archived",
       "ports": [
         {
           "consumer_service": "school",
@@ -125,7 +125,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "B3.1",
+      "implemented_in": "contract:files.archive_attachments.release_expired",
       "ports": [
         {
           "consumer_service": "school",
@@ -179,7 +179,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "B3.1",
+      "implemented_in": "contract:files.attach_file.attach",
       "ports": [
         {
           "consumer_service": "school",
@@ -264,7 +264,7 @@
       },
       "source": "catalog",
       "status": "draft",
-      "implemented_in": "B3.1",
+      "implemented_in": "contract:files.attachments.prepare",
       "ports": [],
       "examples": {
         "request": {
@@ -314,7 +314,7 @@
       },
       "source": "catalog",
       "status": "draft",
-      "implemented_in": "B3.1",
+      "implemented_in": "contract:files.attachments.status",
       "ports": [],
       "examples": {
         "request": {
@@ -366,7 +366,7 @@
       },
       "source": "catalog+consumer_port",
       "status": "draft",
-      "implemented_in": "B3.1",
+      "implemented_in": "contract:files.downloads.authorize",
       "ports": [
         {
           "consumer_service": "government",
@@ -435,7 +435,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "B3.1",
+      "implemented_in": "contract:files.has_attachment.has_attachment",
       "ports": [
         {
           "consumer_service": "school",
@@ -488,7 +488,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "B3.1",
+      "implemented_in": "contract:files.replace_attachments.replace",
       "ports": [
         {
           "consumer_service": "academy",
@@ -555,7 +555,7 @@
       },
       "source": "catalog+consumer_port",
       "status": "draft",
-      "implemented_in": "B3.1",
+      "implemented_in": "contract:files.uploads.create",
       "ports": [
         {
           "consumer_service": "government",

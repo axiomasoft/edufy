@@ -18,7 +18,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C3.1",
+      "implemented_in": "contract:academy.club_leadership.can_lead",
       "ports": [
         {
           "consumer_service": "community",
@@ -71,7 +71,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C3.1",
+      "implemented_in": "contract:academy.club_membership_reader.belongs_to_school",
       "ports": [
         {
           "consumer_service": "community",
@@ -124,7 +124,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C3.1",
+      "implemented_in": "contract:academy.club_membership_reader.is_active_member",
       "ports": [
         {
           "consumer_service": "community",
@@ -177,7 +177,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C3.1",
+      "implemented_in": "contract:academy.club_vetting_audience_reader.recipient_ids",
       "ports": [
         {
           "consumer_service": "notifications",
@@ -230,7 +230,7 @@
       },
       "source": "catalog",
       "status": "draft",
-      "implemented_in": "C3.1",
+      "implemented_in": "contract:academy.memberships.change",
       "ports": [],
       "examples": {
         "request": {
@@ -279,7 +279,7 @@
       },
       "source": "catalog",
       "status": "draft",
-      "implemented_in": "C3.1",
+      "implemented_in": "contract:academy.memberships.read",
       "ports": [],
       "examples": {
         "request": {
@@ -327,7 +327,7 @@
       },
       "source": "catalog",
       "status": "draft",
-      "implemented_in": "C3.1",
+      "implemented_in": "contract:academy.visibility.check",
       "ports": [],
       "examples": {
         "request": {

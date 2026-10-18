@@ -18,7 +18,7 @@
       },
       "source": "catalog",
       "status": "draft",
-      "implemented_in": "C1.2",
+      "implemented_in": "contract:school.aggregates.read",
       "ports": [],
       "examples": {
         "request": {
@@ -70,7 +70,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C1.1",
+      "implemented_in": "contract:school.approved_staff_verification_reader.for_user_in_school",
       "ports": [
         {
           "consumer_service": "academy",
@@ -127,7 +127,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C1.1",
+      "implemented_in": "contract:school.class_directory.school_id_of_class",
       "ports": [
         {
           "consumer_service": "content",
@@ -179,7 +179,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C1.1",
+      "implemented_in": "contract:school.class_teaching_reader.teaches",
       "ports": [
         {
           "consumer_service": "community",
@@ -232,7 +232,7 @@
       },
       "source": "owner_protocol",
       "status": "active",
-      "implemented_in": "C4.2",
+      "implemented_in": "contract:school.crisis_stakeholder_reader.recipient_user_ids",
       "ports": [
         {
           "consumer_service": "identity",
@@ -289,7 +289,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C1.1",
+      "implemented_in": "contract:school.enrollment_service.activate",
       "ports": [
         {
           "consumer_service": "public",
@@ -353,7 +353,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C1.1",
+      "implemented_in": "contract:school.enrollment_service.change_education_form",
       "ports": [
         {
           "consumer_service": "public",
@@ -405,7 +405,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C1.1",
+      "implemented_in": "contract:school.enrollment_service.close_class_enrollment",
       "ports": [
         {
           "consumer_service": "public",
@@ -458,7 +458,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C1.1",
+      "implemented_in": "contract:school.enrollment_service.close_leave_episode",
       "ports": [
         {
           "consumer_service": "public",
@@ -510,7 +510,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C1.1",
+      "implemented_in": "contract:school.enrollment_service.close_school_episode",
       "ports": [
         {
           "consumer_service": "public",
@@ -563,7 +563,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C1.1",
+      "implemented_in": "contract:school.enrollment_service.extend_leave_episode",
       "ports": [
         {
           "consumer_service": "public",
@@ -615,7 +615,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C1.1",
+      "implemented_in": "contract:school.enrollment_service.mark_school_status",
       "ports": [
         {
           "consumer_service": "public",
@@ -667,7 +667,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C1.1",
+      "implemented_in": "contract:school.enrollment_service.open_class_enrollment",
       "ports": [
         {
           "consumer_service": "public",
@@ -723,7 +723,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C1.1",
+      "implemented_in": "contract:school.enrollment_service.open_leave_episode",
       "ports": [
         {
           "consumer_service": "public",
@@ -779,7 +779,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C1.1",
+      "implemented_in": "contract:school.enrollment_service.open_school_episode",
       "ports": [
         {
           "consumer_service": "public",
@@ -836,7 +836,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C1.2",
+      "implemented_in": "contract:school.government_school_facts.academic_year_on",
       "ports": [
         {
           "consumer_service": "government",
@@ -913,7 +913,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C1.2",
+      "implemented_in": "contract:school.government_school_facts.contingent_counts",
       "ports": [
         {
           "consumer_service": "government",
@@ -996,7 +996,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C1.2",
+      "implemented_in": "contract:school.government_school_facts.daily_facts",
       "ports": [
         {
           "consumer_service": "government",
@@ -1079,7 +1079,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C1.2",
+      "implemented_in": "contract:school.government_school_facts.report_counts",
       "ports": [
         {
           "consumer_service": "government",
@@ -1166,7 +1166,7 @@
       },
       "source": "catalog+consumer_port",
       "status": "draft",
-      "implemented_in": "C3.1",
+      "implemented_in": "contract:school.intervals.check",
       "ports": [
         {
           "consumer_service": "academy",
@@ -1220,7 +1220,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C1.1",
+      "implemented_in": "contract:school.journal_student_reader.class_ids_overlapping",
       "ports": [
         {
           "consumer_service": "community",
@@ -1274,7 +1274,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C1.1",
+      "implemented_in": "contract:school.journal_student_reader.enrolled",
       "ports": [
         {
           "consumer_service": "community",
@@ -1327,7 +1327,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C1.1",
+      "implemented_in": "contract:school.journal_student_reader.enrolled_among",
       "ports": [
         {
           "consumer_service": "community",
@@ -1380,7 +1380,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C1.1",
+      "implemented_in": "contract:school.parent_visibility.behavior",
       "ports": [
         {
           "consumer_service": "notifications",
@@ -1434,7 +1434,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C1.1",
+      "implemented_in": "contract:school.parent_visibility.marks",
       "ports": [
         {
           "consumer_service": "notifications",
@@ -1489,7 +1489,7 @@
       },
       "source": "catalog+consumer_port",
       "status": "draft",
-      "implemented_in": "C3.1",
+      "implemented_in": "contract:school.participants.read",
       "ports": [
         {
           "consumer_service": "academy",
@@ -1545,7 +1545,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C1.1",
+      "implemented_in": "contract:school.platform_ban_staff_membership.deactivate_all_for_user",
       "ports": [
         {
           "consumer_service": "moderation",
@@ -1596,7 +1596,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C1.1",
+      "implemented_in": "contract:school.platform_ban_staff_membership.deactivate_for_school",
       "ports": [
         {
           "consumer_service": "moderation",
@@ -1648,7 +1648,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C1.1",
+      "implemented_in": "contract:school.platform_ban_staff_membership.restore_all_for_user",
       "ports": [
         {
           "consumer_service": "moderation",
@@ -1699,7 +1699,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C1.1",
+      "implemented_in": "contract:school.platform_ban_staff_membership.restore_for_school",
       "ports": [
         {
           "consumer_service": "moderation",
@@ -1751,7 +1751,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C1.1",
+      "implemented_in": "contract:school.prescreen_port.start",
       "ports": [
         {
           "consumer_service": "academy",
@@ -1818,7 +1818,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C1.1",
+      "implemented_in": "contract:school.sanction_gate.permits_fast_track",
       "ports": [
         {
           "consumer_service": "academy",
@@ -1870,7 +1870,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C1.1",
+      "implemented_in": "contract:school.schedule_source.active_school_ids",
       "ports": [
         {
           "consumer_service": "academy",
@@ -1920,7 +1920,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C1.1",
+      "implemented_in": "contract:school.schedule_source.assert_rooms",
       "ports": [
         {
           "consumer_service": "academy",
@@ -1970,7 +1970,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C1.1",
+      "implemented_in": "contract:school.schedule_source.audiences",
       "ports": [
         {
           "consumer_service": "academy",
@@ -2022,7 +2022,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C1.1",
+      "implemented_in": "contract:school.schedule_source.calendar",
       "ports": [
         {
           "consumer_service": "academy",
@@ -2074,7 +2074,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C1.1",
+      "implemented_in": "contract:school.schedule_source.term_starts_on",
       "ports": [
         {
           "consumer_service": "academy",
@@ -2135,7 +2135,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C1.1",
+      "implemented_in": "contract:school.school_attestation_counts_reader.counts",
       "ports": [
         {
           "consumer_service": "government",
@@ -2193,7 +2193,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C1.2",
+      "implemented_in": "contract:school.school_audience.class_archive_facts",
       "ports": [
         {
           "consumer_service": "community",
@@ -2249,7 +2249,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C1.2",
+      "implemented_in": "contract:school.school_audience.class_student_ids",
       "ports": [
         {
           "consumer_service": "community",
@@ -2302,7 +2302,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C1.2",
+      "implemented_in": "contract:school.school_audience.class_teacher_user_ids",
       "ports": [
         {
           "consumer_service": "community",
@@ -2354,7 +2354,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C1.2",
+      "implemented_in": "contract:school.school_audience.is_student_enrolled",
       "ports": [
         {
           "consumer_service": "community",
@@ -2407,7 +2407,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C1.2",
+      "implemented_in": "contract:school.school_audience.school_staff_user_ids",
       "ports": [
         {
           "consumer_service": "community",
@@ -2459,7 +2459,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C1.2",
+      "implemented_in": "contract:school.school_audience.school_student_ids",
       "ports": [
         {
           "consumer_service": "community",
@@ -2511,7 +2511,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C1.1",
+      "implemented_in": "contract:school.school_class_reader.get",
       "ports": [
         {
           "consumer_service": "community",
@@ -2569,7 +2569,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C1.1",
+      "implemented_in": "contract:school.school_class_reader.max_active_grade",
       "ports": [
         {
           "consumer_service": "community",
@@ -2621,7 +2621,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C1.1",
+      "implemented_in": "contract:school.school_class_reader.next_academic_year_id",
       "ports": [
         {
           "consumer_service": "community",
@@ -2673,7 +2673,7 @@
       },
       "source": "owner_protocol",
       "status": "active",
-      "implemented_in": "C4.2",
+      "implemented_in": "contract:school.school_membership_reader.active_staff_user_ids",
       "ports": [],
       "examples": {
         "request": {
@@ -2715,7 +2715,7 @@
       },
       "source": "owner_protocol",
       "status": "active",
-      "implemented_in": "C4.2",
+      "implemented_in": "contract:school.school_membership_reader.admin_director_staff_user_ids",
       "ports": [],
       "examples": {
         "request": {
@@ -2757,7 +2757,7 @@
       },
       "source": "owner_protocol",
       "status": "active",
-      "implemented_in": "C4.2",
+      "implemented_in": "contract:school.school_membership_reader.in_school",
       "ports": [],
       "examples": {
         "request": {
@@ -2807,7 +2807,7 @@
       },
       "source": "owner_protocol",
       "status": "active",
-      "implemented_in": "C4.2",
+      "implemented_in": "contract:school.school_membership_reader.school_ids",
       "ports": [],
       "examples": {
         "request": {
@@ -2851,7 +2851,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C1.1",
+      "implemented_in": "contract:school.school_ministry_denorm_writer.update_ministry",
       "ports": [
         {
           "consumer_service": "government",
@@ -2903,7 +2903,7 @@
       },
       "source": "owner_protocol",
       "status": "active",
-      "implemented_in": "C4.2",
+      "implemented_in": "contract:school.school_permission_reader.actor_ids_for",
       "ports": [],
       "examples": {
         "request": {
@@ -2947,7 +2947,7 @@
       },
       "source": "owner_protocol",
       "status": "active",
-      "implemented_in": "C4.2",
+      "implemented_in": "contract:school.school_permission_reader.role_for",
       "ports": [],
       "examples": {
         "request": {
@@ -2992,7 +2992,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C1.1",
+      "implemented_in": "contract:school.school_reader.get",
       "ports": [
         {
           "consumer_service": "academy",
@@ -3048,7 +3048,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C1.1",
+      "implemented_in": "contract:school.school_staff_directory.is_staff",
       "ports": [
         {
           "consumer_service": "moderation",
@@ -3100,7 +3100,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C1.1",
+      "implemented_in": "contract:school.student_lesson_reader.for_interval",
       "ports": [
         {
           "consumer_service": "academy",
@@ -3164,7 +3164,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C1.1",
+      "implemented_in": "contract:school.teaching_sanction_reader.has_no_active_teaching_sanction",
       "ports": [
         {
           "consumer_service": "academy",
@@ -3216,7 +3216,7 @@
       },
       "source": "catalog",
       "status": "draft",
-      "implemented_in": "C1.2",
+      "implemented_in": "contract:school.visibility.check",
       "ports": [],
       "examples": {
         "request": {

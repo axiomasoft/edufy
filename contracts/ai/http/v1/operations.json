@@ -18,7 +18,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C4.2",
+      "implemented_in": "contract:ai.agent_run_cancellation.cancel",
       "ports": [
         {
           "consumer_service": "school",
@@ -69,7 +69,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C4.2",
+      "implemented_in": "contract:ai.agent_task_reader.is_attested",
       "ports": [
         {
           "consumer_service": "content",
@@ -135,7 +135,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C4.2",
+      "implemented_in": "contract:ai.agent_task_reader.is_awaiting_confirmation",
       "ports": [
         {
           "consumer_service": "content",
@@ -201,7 +201,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C4.2",
+      "implemented_in": "contract:ai.agent_task_reader.is_cancellable",
       "ports": [
         {
           "consumer_service": "content",
@@ -267,7 +267,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C4.2",
+      "implemented_in": "contract:ai.agent_task_reader.output",
       "ports": [
         {
           "consumer_service": "content",
@@ -333,7 +333,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C4.2",
+      "implemented_in": "contract:ai.at_risk_students_reader.count_below_threshold",
       "ports": [
         {
           "consumer_service": "school",
@@ -386,7 +386,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C4.2",
+      "implemented_in": "contract:ai.crisis_detection_parser.parse",
       "ports": [
         {
           "consumer_service": "moderation",
@@ -443,7 +443,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C4.2",
+      "implemented_in": "contract:ai.crisis_reporter.report",
       "ports": [
         {
           "consumer_service": "moderation",
@@ -502,7 +502,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C4.2",
+      "implemented_in": "contract:ai.parent_digest_artifact_reader.for_task",
       "ports": [
         {
           "consumer_service": "school",
@@ -559,7 +559,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C4.2",
+      "implemented_in": "contract:ai.production_provenance.agent_credit_price",
       "ports": [
         {
           "consumer_service": "content",
@@ -611,7 +611,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C4.2",
+      "implemented_in": "contract:ai.production_provenance.prompt_hashes",
       "ports": [
         {
           "consumer_service": "content",
@@ -663,7 +663,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C4.2",
+      "implemented_in": "contract:ai.production_provenance.task_summaries",
       "ports": [
         {
           "consumer_service": "content",
@@ -715,7 +715,7 @@
       },
       "source": "catalog+consumer_port",
       "status": "draft",
-      "implemented_in": "C4.2",
+      "implemented_in": "contract:ai.runs.request",
       "ports": [
         {
           "consumer_service": "content",
@@ -789,7 +789,7 @@
       },
       "source": "catalog+consumer_port",
       "status": "draft",
-      "implemented_in": "C4.2",
+      "implemented_in": "contract:ai.runs.status",
       "ports": [
         {
           "consumer_service": "content",
@@ -855,7 +855,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C4.2",
+      "implemented_in": "contract:ai.task_confirmation.confirm",
       "ports": [
         {
           "consumer_service": "school",
@@ -907,7 +907,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C4.2",
+      "implemented_in": "contract:ai.task_confirmation.reject",
       "ports": [
         {
           "consumer_service": "school",

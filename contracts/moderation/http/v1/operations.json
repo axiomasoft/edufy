@@ -18,7 +18,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C5.1",
+      "implemented_in": "contract:moderation.active_complaint_reader.is_active",
       "ports": [
         {
           "consumer_service": "community",
@@ -70,7 +70,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C5.1",
+      "implemented_in": "contract:moderation.held_message_reports.open",
       "ports": [
         {
           "consumer_service": "community",
@@ -125,7 +125,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C5.1",
+      "implemented_in": "contract:moderation.held_prescreen_queue.enqueue",
       "ports": [
         {
           "consumer_service": "content",
@@ -189,7 +189,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C5.1",
+      "implemented_in": "contract:moderation.listing_report_status.has_confirmed_violation",
       "ports": [
         {
           "consumer_service": "commerce",
@@ -241,7 +241,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C5.1",
+      "implemented_in": "contract:moderation.listing_report_status.has_open_report",
       "ports": [
         {
           "consumer_service": "commerce",
@@ -293,7 +293,7 @@
       },
       "source": "catalog+consumer_port",
       "status": "draft",
-      "implemented_in": "C5.1",
+      "implemented_in": "contract:moderation.prescreen.request",
       "ports": [
         {
           "consumer_service": "community",
@@ -382,7 +382,7 @@
       },
       "source": "catalog+consumer_port",
       "status": "draft",
-      "implemented_in": "C5.1",
+      "implemented_in": "contract:moderation.prescreen.status",
       "ports": [
         {
           "consumer_service": "government",
@@ -445,7 +445,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C5.1",
+      "implemented_in": "contract:moderation.prescreen_gate.resolve_held",
       "ports": [
         {
           "consumer_service": "community",
@@ -507,7 +507,7 @@
       },
       "source": "catalog",
       "status": "draft",
-      "implemented_in": "C5.1",
+      "implemented_in": "contract:moderation.reports.submit",
       "ports": [],
       "examples": {
         "request": {
@@ -557,7 +557,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C5.1",
+      "implemented_in": "contract:moderation.school_moderation_analytics_reader.open_report_count",
       "ports": [
         {
           "consumer_service": "school",
@@ -610,7 +610,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C5.1",
+      "implemented_in": "contract:moderation.teaching_sanction_lookup.has_blocking_sanction",
       "ports": [
         {
           "consumer_service": "commerce",
@@ -676,7 +676,7 @@
       },
       "source": "catalog",
       "status": "draft",
-      "implemented_in": "C5.1",
+      "implemented_in": "contract:moderation.verdicts.revoke",
       "ports": [],
       "examples": {
         "request": {

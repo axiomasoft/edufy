@@ -18,7 +18,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "B4.1",
+      "implemented_in": "contract:platform.audit_read_feed.for_action",
       "ports": [
         {
           "consumer_service": "moderation",
@@ -70,7 +70,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "B4.2",
+      "implemented_in": "contract:platform.data_lifecycle_registry.erasure_handlers",
       "ports": [
         {
           "consumer_service": "ai",
@@ -169,7 +169,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "B4.2",
+      "implemented_in": "contract:platform.data_lifecycle_registry.policies",
       "ports": [
         {
           "consumer_service": "ai",
@@ -268,7 +268,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "B4.2",
+      "implemented_in": "contract:platform.data_lifecycle_registry.register",
       "ports": [
         {
           "consumer_service": "ai",
@@ -369,7 +369,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "B4.2",
+      "implemented_in": "contract:platform.data_lifecycle_registry.register_erasure",
       "ports": [
         {
           "consumer_service": "ai",
@@ -471,7 +471,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "B4.2",
+      "implemented_in": "contract:platform.erasure_review_source.requests",
       "ports": [
         {
           "consumer_service": "ai",
@@ -524,7 +524,7 @@
       },
       "source": "catalog",
       "status": "draft",
-      "implemented_in": "B4.2",
+      "implemented_in": "contract:platform.lifecycle.ack",
       "ports": [],
       "examples": {
         "request": {
@@ -577,7 +577,7 @@
       },
       "source": "catalog",
       "status": "draft",
-      "implemented_in": "B4.2",
+      "implemented_in": "contract:platform.lifecycle.status",
       "ports": [],
       "examples": {
         "request": {
@@ -625,7 +625,7 @@
       },
       "source": "catalog",
       "status": "draft",
-      "implemented_in": "B4.2",
+      "implemented_in": "contract:platform.lifecycle.submit",
       "ports": [],
       "examples": {
         "request": {
@@ -673,7 +673,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "B4.2",
+      "implemented_in": "contract:platform.lifecycle_school_directory.school_ids",
       "ports": [
         {
           "consumer_service": "academy",
@@ -758,7 +758,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "B4.1",
+      "implemented_in": "contract:platform.module_catalog.modules",
       "ports": [
         {
           "consumer_service": "notifications",
@@ -808,7 +808,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "B4.2",
+      "implemented_in": "contract:platform.partition_retention_port.account_groups",
       "ports": [
         {
           "consumer_service": "ai",
@@ -867,7 +867,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "B4.2",
+      "implemented_in": "contract:platform.partition_retention_port.groups",
       "ports": [
         {
           "consumer_service": "ai",
@@ -926,7 +926,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "B4.2",
+      "implemented_in": "contract:platform.retention_days.days",
       "ports": [
         {
           "consumer_service": "ai",
@@ -1013,7 +1013,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "B4.2",
+      "implemented_in": "contract:platform.retention_hold_facts.skip_reason",
       "ports": [
         {
           "consumer_service": "ai",
@@ -1066,7 +1066,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "B4.1",
+      "implemented_in": "contract:platform.scope_level_registry.active_levels_for",
       "ports": [
         {
           "consumer_service": "content",
@@ -1118,7 +1118,7 @@
       },
       "source": "catalog",
       "status": "draft",
-      "implemented_in": "B4.1",
+      "implemented_in": "contract:platform.settings.snapshot",
       "ports": [],
       "examples": {
         "request": {
@@ -1167,7 +1167,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "B4.1",
+      "implemented_in": "contract:platform.settings_catalog_sync.synchronize",
       "ports": [
         {
           "consumer_service": "ai",
@@ -1230,7 +1230,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "B4.1",
+      "implemented_in": "contract:platform.settings_port.explain",
       "ports": [
         {
           "consumer_service": "academy",
@@ -1380,7 +1380,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "B4.1",
+      "implemented_in": "contract:platform.settings_port.forget",
       "ports": [
         {
           "consumer_service": "academy",
@@ -1531,7 +1531,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "B4.1",
+      "implemented_in": "contract:platform.settings_port.put",
       "ports": [
         {
           "consumer_service": "academy",
@@ -1683,7 +1683,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "B4.1",
+      "implemented_in": "contract:platform.settings_port.resolve",
       "ports": [
         {
           "consumer_service": "academy",
@@ -1833,7 +1833,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "B4.1",
+      "implemented_in": "contract:platform.settings_port.resolve_many",
       "ports": [
         {
           "consumer_service": "academy",

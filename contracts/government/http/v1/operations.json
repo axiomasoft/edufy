@@ -18,7 +18,7 @@
       },
       "source": "catalog",
       "status": "draft",
-      "implemented_in": "C2.1",
+      "implemented_in": "contract:government.jurisdictions.change",
       "ports": [],
       "examples": {
         "request": {
@@ -66,7 +66,7 @@
       },
       "source": "catalog",
       "status": "draft",
-      "implemented_in": "C2.1",
+      "implemented_in": "contract:government.jurisdictions.read",
       "ports": [],
       "examples": {
         "request": {
@@ -113,7 +113,7 @@
       },
       "source": "catalog",
       "status": "draft",
-      "implemented_in": "C2.2",
+      "implemented_in": "contract:government.reports.request",
       "ports": [],
       "examples": {
         "request": {
@@ -162,7 +162,7 @@
       },
       "source": "catalog",
       "status": "draft",
-      "implemented_in": "C2.2",
+      "implemented_in": "contract:government.reports.status",
       "ports": [],
       "examples": {
         "request": {
@@ -210,7 +210,7 @@
       },
       "source": "catalog+consumer_port",
       "status": "draft",
-      "implemented_in": "C2.1",
+      "implemented_in": "contract:government.territories.read",
       "ports": [
         {
           "consumer_service": "school",
@@ -268,7 +268,7 @@
       },
       "source": "catalog",
       "status": "draft",
-      "implemented_in": "C2.2",
+      "implemented_in": "contract:government.visibility.check",
       "ports": [],
       "examples": {
         "request": {
@@ -317,7 +317,7 @@
       },
       "source": "accepted_reviewer_admission_design",
       "status": "draft",
-      "implemented_in": "C2.1",
+      "implemented_in": "contract:government.vetting.approve",
       "ports": [],
       "examples": {
         "request": {
@@ -368,7 +368,7 @@
       },
       "source": "accepted_reviewer_admission_design",
       "status": "draft",
-      "implemented_in": "C2.1",
+      "implemented_in": "contract:government.vetting.approval_status",
       "ports": [],
       "examples": {
         "request": {

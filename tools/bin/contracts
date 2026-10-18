@@ -94,7 +94,7 @@ if ($cmd === 'check') {
             in_array($op->kind, ['query', 'command'], true) || $err("{$id}: kind");
             in_array($op->timeoutClass, ['default', 'sensitive'], true) || $err("{$id}: timeout_class");
             in_array($op->retentionDays, [7, 30], true) || $err("{$id}: idempotency_retention_days must be 7 or 30");
-            preg_match('/^[BC]\d\.\d$/D', $op->implementedIn) === 1 || $err("{$id}: implemented_in must name a B/C iteration");
+            $op->implementedIn === 'contract:'.$id || $err("{$id}: implemented_in must equal contract:{$id}");
             ($o['idempotent'] ?? null) === true || $err("{$id}: idempotent must be true");
             foreach ([$o['request'], ...array_values(array_filter($o['responses'], static fn ($k): bool => $k !== 'error', ARRAY_FILTER_USE_KEY))] as $f) {
                 $path = "{$contracts}/{$owner}/http/v1/{$f}";

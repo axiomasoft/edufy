@@ -18,7 +18,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C5.2",
+      "implemented_in": "contract:community.news_feed.news_post_refs",
       "ports": [
         {
           "consumer_service": "public",
@@ -70,7 +70,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C5.2",
+      "implemented_in": "contract:community.social_port.erase",
       "ports": [
         {
           "consumer_service": "public",
@@ -126,7 +126,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C5.2",
+      "implemented_in": "contract:community.social_port.hide",
       "ports": [
         {
           "consumer_service": "public",
@@ -179,7 +179,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C5.2",
+      "implemented_in": "contract:community.social_port.hydrate",
       "ports": [
         {
           "consumer_service": "public",
@@ -232,7 +232,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C5.2",
+      "implemented_in": "contract:community.social_port.join_group",
       "ports": [
         {
           "consumer_service": "public",
@@ -286,7 +286,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C5.2",
+      "implemented_in": "contract:community.social_port.leave_group",
       "ports": [
         {
           "consumer_service": "public",
@@ -340,7 +340,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C5.2",
+      "implemented_in": "contract:community.social_port.public_post_refs",
       "ports": [
         {
           "consumer_service": "public",
@@ -392,7 +392,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C5.2",
+      "implemented_in": "contract:community.social_port.publish",
       "ports": [
         {
           "consumer_service": "public",
@@ -457,7 +457,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C5.2",
+      "implemented_in": "contract:community.social_port.restore",
       "ports": [
         {
           "consumer_service": "public",

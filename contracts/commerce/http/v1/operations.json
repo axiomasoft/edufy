@@ -18,7 +18,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C4.2",
+      "implemented_in": "contract:commerce.billing_metrics.record_bijection_repair",
       "ports": [
         {
           "consumer_service": "ai",
@@ -67,7 +67,7 @@
       },
       "source": "consumer_port",
       "status": "active",
-      "implemented_in": "C4.2",
+      "implemented_in": "contract:commerce.credit_account_resolver.resolve",
       "ports": [
         {
           "consumer_service": "school",
@@ -121,7 +121,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C4.1",
+      "implemented_in": "contract:commerce.credit_gate.release",
       "ports": [
         {
           "consumer_service": "ai",
@@ -172,7 +172,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C4.1",
+      "implemented_in": "contract:commerce.credit_gate.reserve",
       "ports": [
         {
           "consumer_service": "ai",
@@ -229,7 +229,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C4.1",
+      "implemented_in": "contract:commerce.credit_ledger.adjustment",
       "ports": [
         {
           "consumer_service": "ai",
@@ -293,7 +293,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C4.1",
+      "implemented_in": "contract:commerce.credit_ledger.append",
       "ports": [],
       "examples": {
         "request": {
@@ -351,7 +351,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C4.1",
+      "implemented_in": "contract:commerce.credit_ledger.consume",
       "ports": [
         {
           "consumer_service": "ai",
@@ -416,7 +416,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C4.1",
+      "implemented_in": "contract:commerce.credit_ledger.expiry",
       "ports": [],
       "examples": {
         "request": {
@@ -471,7 +471,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C4.1",
+      "implemented_in": "contract:commerce.credit_ledger.grant",
       "ports": [],
       "examples": {
         "request": {
@@ -526,7 +526,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C4.1",
+      "implemented_in": "contract:commerce.credit_ledger.purchase",
       "ports": [],
       "examples": {
         "request": {
@@ -583,7 +583,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C4.1",
+      "implemented_in": "contract:commerce.credit_ledger.refund",
       "ports": [],
       "examples": {
         "request": {
@@ -640,7 +640,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C4.1",
+      "implemented_in": "contract:commerce.credit_ledger_query.balance_at",
       "ports": [],
       "examples": {
         "request": {
@@ -685,7 +685,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C4.1",
+      "implemented_in": "contract:commerce.credit_ledger_query.consume_entry_id",
       "ports": [
         {
           "consumer_service": "ai",
@@ -739,7 +739,7 @@
       },
       "source": "owner_protocol",
       "status": "active",
-      "implemented_in": "C4.2",
+      "implemented_in": "contract:commerce.credit_ledger_query.entries_for",
       "ports": [
         {
           "consumer_service": "school",
@@ -807,7 +807,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C4.1",
+      "implemented_in": "contract:commerce.credit_ledger_query.last_checkpoint",
       "ports": [],
       "examples": {
         "request": {
@@ -858,7 +858,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C4.1",
+      "implemented_in": "contract:commerce.credit_ledger_query.school_holder_id",
       "ports": [
         {
           "consumer_service": "ai",
@@ -910,7 +910,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C4.1",
+      "implemented_in": "contract:commerce.credit_ledger_query.tail_entry_count",
       "ports": [],
       "examples": {
         "request": {
@@ -954,7 +954,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C4.2",
+      "implemented_in": "contract:commerce.credit_reservations.release",
       "ports": [
         {
           "consumer_service": "ai",
@@ -1005,7 +1005,7 @@
       },
       "source": "consumer_port",
       "status": "draft",
-      "implemented_in": "C4.2",
+      "implemented_in": "contract:commerce.credit_reservations.reserve",
       "ports": [
         {
           "consumer_service": "ai",
@@ -1069,7 +1069,7 @@
      },
      "source": "consumer_port",
      "status": "draft",
-     "implemented_in": "C4.1",
+     "implemented_in": "contract:commerce.entitlement_port.credit_grant",
      "ports": [
       {
        "consumer_service": "content",
@@ -1128,7 +1128,7 @@
      },
      "source": "catalog+consumer_port",
      "status": "draft",
-     "implemented_in": "C4.1",
+     "implemented_in": "contract:commerce.entitlements.check",
      "ports": [
       {
        "consumer_service": "ai",
@@ -1194,7 +1194,7 @@
       },
       "source": "catalog",
       "status": "draft",
-      "implemented_in": "C4.1",
+      "implemented_in": "contract:commerce.reservations.capture",
       "ports": [],
       "examples": {
         "request": {
@@ -1246,7 +1246,7 @@
       },
       "source": "catalog",
       "status": "draft",
-      "implemented_in": "C4.1",
+      "implemented_in": "contract:commerce.reservations.release",
       "ports": [],
       "examples": {
         "request": {
@@ -1294,7 +1294,7 @@
       },
       "source": "catalog",
       "status": "draft",
-      "implemented_in": "C4.1",
+      "implemented_in": "contract:commerce.reservations.renew",
       "ports": [],
       "examples": {
         "request": {
@@ -1343,7 +1343,7 @@
       },
       "source": "catalog",
       "status": "draft",
-      "implemented_in": "C4.1",
+      "implemented_in": "contract:commerce.reservations.reserve",
       "ports": [],
       "examples": {
         "request": {
@@ -1397,7 +1397,7 @@
       },
       "source": "catalog",
       "status": "draft",
-      "implemented_in": "C4.1",
+      "implemented_in": "contract:commerce.reservations.status",
       "ports": [],
       "examples": {
         "request": {
