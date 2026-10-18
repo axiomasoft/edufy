@@ -123,7 +123,7 @@ it('closes a sensitive command when the local snapshot is missing, stale or an u
 });
 
 it('rolls back the effect, the audit and the outbox together and keeps a committed audit while the projector is down', function (): void {
-    Schema::create('b41_effect', function (Blueprint $table): void {
+    Schema::create('policy_snapshot_effect', function (Blueprint $table): void {
         $table->uuid('id')->primary();
     });
     $registry = new class implements EventRegistry
@@ -136,7 +136,7 @@ it('rolls back the effect, the audit and the outbox together and keeps a committ
         public function definition(string $name, int $version): array
         {
             return [
-                'name' => $name, 'schema_version' => $version, 'owner_module' => 'platform', 'class' => B41ProbeEvent::class,
+                'name' => $name, 'schema_version' => $version, 'owner_module' => 'platform', 'class' => PolicySnapshotProbeEvent::class,
                 'payload_fields' => [], 'emitters' => [], 'subscribers' => [], 'cancellable' => false,
                 'status' => 'active', 'deprecated_since' => null, 'replaced_by' => null,
             ];
@@ -157,27 +157,27 @@ it('rolls back the effect, the audit and the outbox together and keeps a committ
     $effect = (string) Str::uuid();
     $tenant->runFor(TenantKey::platform(), function () use ($tenant, $registry, $writer, $effect): void {
         DB::beginTransaction();
-        DB::table('b41_effect')->insert(['id' => $effect]);
-        app(AuditPort::class)->write(new AuditRecord(action: 'b41.effect', schoolId: null));
-        $event = new B41ProbeEvent($tenant, $registry, []);
+        DB::table('policy_snapshot_effect')->insert(['id' => $effect]);
+        app(AuditPort::class)->write(new AuditRecord(action: 'policy_snapshot.effect', schoolId: null));
+        $event = new PolicySnapshotProbeEvent($tenant, $registry, []);
         $writer->append($event);
-        expect(DB::table('b41_effect')->where('id', $effect)->count())->toBe(1)
-            ->and(AuditLog::query()->where('action', 'b41.effect')->count())->toBe(1)
+        expect(DB::table('policy_snapshot_effect')->where('id', $effect)->count())->toBe(1)
+            ->and(AuditLog::query()->where('action', 'policy_snapshot.effect')->count())->toBe(1)
             ->and(DomainEventOutbox::query()->whereKey($event->eventId)->count())->toBe(1)
             ->and(DB::table('audit_projection')->count())->toBe(0);
         DB::rollBack();
-        expect(DB::table('b41_effect')->count())->toBe(0)
-            ->and(AuditLog::query()->where('action', 'b41.effect')->count())->toBe(0)
+        expect(DB::table('policy_snapshot_effect')->count())->toBe(0)
+            ->and(AuditLog::query()->where('action', 'policy_snapshot.effect')->count())->toBe(0)
             ->and(DomainEventOutbox::query()->count())->toBe(0);
 
         DB::beginTransaction();
-        DB::table('b41_effect')->insert(['id' => $effect]);
-        app(AuditPort::class)->write(new AuditRecord(action: 'b41.effect', schoolId: null));
-        $kept = new B41ProbeEvent($tenant, $registry, []);
+        DB::table('policy_snapshot_effect')->insert(['id' => $effect]);
+        app(AuditPort::class)->write(new AuditRecord(action: 'policy_snapshot.effect', schoolId: null));
+        $kept = new PolicySnapshotProbeEvent($tenant, $registry, []);
         $writer->append($kept);
         DB::commit();
         expect(DB::table('audit_projection')->count())->toBe(0)
-            ->and(AuditLog::query()->where('action', 'b41.effect')->count())->toBe(1)
+            ->and(AuditLog::query()->where('action', 'policy_snapshot.effect')->count())->toBe(1)
             ->and(DomainEventOutbox::query()->whereKey($kept->eventId)->count())->toBe(1);
     });
 });
@@ -190,11 +190,11 @@ it('projects one audit event once and leaves the owner row when the projector is
         ->and(DB::table('audit_projection')->where('event_id', $event)->count())->toBe(1);
 });
 
-final class B41ProbeEvent extends DomainEvent
+final class PolicySnapshotProbeEvent extends DomainEvent
 {
     public static function name(): string
     {
-        return 'platform.b41.probe';
+        return 'platform.policy_snapshot.probe';
     }
 }
 

@@ -41,7 +41,7 @@ final class SettingsConcurrencyTest extends TestCase
         $process = proc_open([PHP_BINARY, '-d', 'output_buffering=0', '-d', 'implicit_flush=1', __DIR__.'/Fixtures/settings-worker.php', $key, $level, $id, (string) $value,
             $revision === null ? '-' : (string) $revision, $token], [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes);
         fclose($pipes[0]);
-        $path = TestResourceGuard::storageRoot().'/b41-worker-'.$token.'.txt';
+        $path = TestResourceGuard::storageRoot().'/policy-snapshot-worker-'.$token.'.txt';
         $deadline = microtime(true) + 20;
         do {
             if (is_file($path) && str_contains((string) file_get_contents($path), 'ready')) {
@@ -55,7 +55,7 @@ final class SettingsConcurrencyTest extends TestCase
     private function workerResult(array $worker): string
     {
         [$process, $pipes, $token] = $worker;
-        $path = TestResourceGuard::storageRoot().'/b41-worker-'.$token.'.txt';
+        $path = TestResourceGuard::storageRoot().'/policy-snapshot-worker-'.$token.'.txt';
         $deadline = microtime(true) + 20;
         $state = '';
         do {
@@ -77,7 +77,7 @@ final class SettingsConcurrencyTest extends TestCase
 
     private function assertWaiting(array $worker): void
     {
-        $path = TestResourceGuard::storageRoot().'/b41-worker-'.$worker[2].'.txt';
+        $path = TestResourceGuard::storageRoot().'/policy-snapshot-worker-'.$worker[2].'.txt';
         $deadline = microtime(true) + 5;
         do {
             $state = is_file($path) ? (string) file_get_contents($path) : '';

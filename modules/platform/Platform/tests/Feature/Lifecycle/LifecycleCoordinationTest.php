@@ -206,12 +206,12 @@ final class LifecycleCoordinationTest extends TestCase
         DB::unprepared(<<<'SQL'
 DO $$ BEGIN
     IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'platform_owner') THEN CREATE ROLE platform_owner NOLOGIN; END IF;
-    IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'platform_maintenance') THEN CREATE ROLE platform_maintenance LOGIN PASSWORD 'b42-plat-secret'; END IF;
-    IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'platform_runtime') THEN CREATE ROLE platform_runtime LOGIN PASSWORD 'b42-plat-secret'; END IF;
+    IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'platform_maintenance') THEN CREATE ROLE platform_maintenance LOGIN PASSWORD 'lifecycle-test-secret'; END IF;
+    IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'platform_runtime') THEN CREATE ROLE platform_runtime LOGIN PASSWORD 'lifecycle-test-secret'; END IF;
 END $$;
 SQL);
-        DB::unprepared("ALTER ROLE platform_runtime PASSWORD 'b42-plat-secret'");
-        DB::unprepared("ALTER ROLE platform_maintenance PASSWORD 'b42-plat-secret'");
+        DB::unprepared("ALTER ROLE platform_runtime PASSWORD 'lifecycle-test-secret'");
+        DB::unprepared("ALTER ROLE platform_maintenance PASSWORD 'lifecycle-test-secret'");
         $database = (string) config('database.connections.pgsql.database');
         DB::unprepared('GRANT CONNECT ON DATABASE "'.$database.'" TO platform_maintenance, platform_runtime');
         DB::unprepared('GRANT platform_owner TO platform_maintenance WITH INHERIT FALSE, SET TRUE');
@@ -233,7 +233,7 @@ SQL);
     {
         $connection = config('database.connections.pgsql');
         $username = $role ?? (string) env('DB_USERNAME', $connection['username']);
-        $password = $role === null ? (string) env('DB_PASSWORD', $connection['password']) : 'b42-plat-secret';
+        $password = $role === null ? (string) env('DB_PASSWORD', $connection['password']) : 'lifecycle-test-secret';
         if ($role === null && ! isset($this->originalUser)) {
             return;
         }

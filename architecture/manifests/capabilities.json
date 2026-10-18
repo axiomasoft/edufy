@@ -134,7 +134,7 @@
     "platform.queue.delivery": {
       "available": false,
       "owner": "platform",
-      "reason": "B1_JSON_dispatcher_pending"
+      "reason": "json_dispatcher_pending"
     },
     "platform.view.render": {
       "available": false,
@@ -384,7 +384,7 @@
     "government.lifecycle.staff_retention": {
       "available": false,
       "owner": "platform",
-      "reason": "B4_retention_protocol_pending"
+      "reason": "retention_protocol_pending"
     },
     "government.lifecycle.staff_erasure": {
       "available": false,
@@ -3459,27 +3459,27 @@
     "notifications.settings.resolve": {
       "available": false,
       "owner": "platform",
-      "reason": "B4 settings/catalog/lifecycle or B1 event-registry execution protocol pending."
+      "reason": "Settings/catalog/lifecycle or event-registry execution protocol pending."
     },
     "notifications.settings.recipient": {
       "available": false,
       "owner": "platform",
-      "reason": "B4 settings/catalog/lifecycle or B1 event-registry execution protocol pending."
+      "reason": "Settings/catalog/lifecycle or event-registry execution protocol pending."
     },
     "notifications.settings.crisis": {
       "available": false,
       "owner": "platform",
-      "reason": "B4 settings/catalog/lifecycle or B1 event-registry execution protocol pending."
+      "reason": "Settings/catalog/lifecycle or event-registry execution protocol pending."
     },
     "notifications.settings.channel": {
       "available": false,
       "owner": "platform",
-      "reason": "B4 settings/catalog/lifecycle or B1 event-registry execution protocol pending."
+      "reason": "Settings/catalog/lifecycle or event-registry execution protocol pending."
     },
     "notifications.categories.producer_identity": {
       "available": false,
       "owner": "platform",
-      "reason": "B4 settings/catalog/lifecycle or B1 event-registry execution protocol pending."
+      "reason": "Settings/catalog/lifecycle or event-registry execution protocol pending."
     },
     "notifications.events.attest": {
       "available": true,
@@ -3489,22 +3489,22 @@
     "notifications.lifecycle.contexts": {
       "available": false,
       "owner": "platform",
-      "reason": "B4 settings/catalog/lifecycle or B1 event-registry execution protocol pending."
+      "reason": "Settings/catalog/lifecycle or event-registry execution protocol pending."
     },
     "notifications.lifecycle.purge": {
       "available": false,
       "owner": "platform",
-      "reason": "B4 settings/catalog/lifecycle or B1 event-registry execution protocol pending."
+      "reason": "Settings/catalog/lifecycle or event-registry execution protocol pending."
     },
     "notifications.lifecycle.erase": {
       "available": false,
       "owner": "platform",
-      "reason": "B4 settings/catalog/lifecycle or B1 event-registry execution protocol pending."
+      "reason": "Settings/catalog/lifecycle or event-registry execution protocol pending."
     },
     "notifications.lifecycle.retention": {
       "available": false,
       "owner": "platform",
-      "reason": "B4 settings/catalog/lifecycle or B1 event-registry execution protocol pending."
+      "reason": "Settings/catalog/lifecycle or event-registry execution protocol pending."
     },
     "notifications.channels.push": {
       "available": false,
@@ -3579,27 +3579,27 @@
     "platform.console.makemodulecommand": {
       "available": false,
       "owner": "platform",
-      "reason": "A2 console operation unavailable until owner schema and business protocol integration."
+      "reason": "Console operation unavailable until owner schema and business protocol integration."
     },
     "platform.console.relaysweepcommand": {
       "available": true,
       "owner": "platform",
-      "reason": "B4.2: relay sweep is open; a replica without the owner lease reports blocked and does not sweep."
+      "reason": "Relay sweep is open; a replica without the owner lease reports blocked and does not sweep."
     },
     "platform.console.runerasurecommand": {
       "available": true,
       "owner": "platform",
-      "reason": "B4.2: erasure run dispatches durable owner commands and does not delete foreign rows."
+      "reason": "Erasure run dispatches durable owner commands and does not delete foreign rows."
     },
     "platform.console.retentionpurgecommand": {
       "available": true,
       "owner": "platform",
-      "reason": "B4.2: retention purge detaches platform audit partitions only as platform_maintenance."
+      "reason": "Retention purge detaches platform audit partitions only as platform_maintenance."
     },
     "platform.migrations.execute": {
       "available": true,
       "owner": "platform",
-      "reason": "A3.1: owner schema installed by tools/bin/db migrate as <service>_migrator (search_path = own schema)"
+      "reason": "Owner schema installed by tools/bin/db migrate as <service>_migrator (search_path = own schema)"
     },
     "platform.isolation.source_audit": {
       "available": false,

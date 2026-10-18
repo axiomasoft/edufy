@@ -9,9 +9,9 @@ use Platform\Infrastructure\Composition\OwnerAdmission;
 return new class extends Migration
 {
     /**
-     * A3.1 (ADR-006): platform rows keep identity user IDs and school IDs as owner IDs; the former foreign keys to
+     * ADR-006: platform rows keep identity user IDs and school IDs as owner IDs; the former foreign keys to
      * identity.users / school.org_schools are cross-service and are not created. Kept as a no-op so installations
-     * that already ran it keep a consistent migrations table; ON DELETE SET NULL semantics move to owner events (B/C).
+     * that already ran it keep a consistent migrations table; ON DELETE SET NULL semantics move to owner events.
      */
     public function up(): void
     {

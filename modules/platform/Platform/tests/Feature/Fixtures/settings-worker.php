@@ -24,7 +24,7 @@ $app = ServiceWorker::boot();
 [$script, $key, $level, $id, $value, $revision, $token] = $argv;
 DB::select("SELECT set_config('application_name', ?, false)", ['settings-worker-'.$token]);
 DB::statement("SET statement_timeout TO '60s'");
-$trace = TestResourceGuard::storageRoot().'/b41-worker-'.$token.'.txt';
+$trace = TestResourceGuard::storageRoot().'/policy-snapshot-worker-'.$token.'.txt';
 file_put_contents($trace, "ready\n");
 echo "READY\n";
 flush();

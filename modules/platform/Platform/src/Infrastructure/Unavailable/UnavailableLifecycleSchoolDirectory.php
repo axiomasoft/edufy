@@ -7,7 +7,7 @@ namespace Platform\Infrastructure\Unavailable;
 use Platform\Contracts\LifecycleSchoolDirectory;
 use Platform\Infrastructure\Lifecycle\LocalLifecycleSchoolDirectory;
 
-/** @deprecated B4.2 binds LocalLifecycleSchoolDirectory. Kept so older references resolve to the local list. */
+/** @deprecated The provider binds LocalLifecycleSchoolDirectory. Kept so older references resolve to the local list. */
 final class UnavailableLifecycleSchoolDirectory implements LifecycleSchoolDirectory
 {
     public function schoolIds(): iterable

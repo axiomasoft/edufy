@@ -8,7 +8,7 @@ use Carbon\CarbonImmutable;
 use Platform\Contracts\AccountRetentionClock;
 use Platform\Infrastructure\Lifecycle\LocalAccountRetentionClock;
 
-/** @deprecated B4.2 binds LocalAccountRetentionClock. Kept so older references resolve to the local row. */
+/** @deprecated The provider binds LocalAccountRetentionClock. Kept so older references resolve to the local row. */
 final class UnavailableAccountRetentionClock implements AccountRetentionClock
 {
     public function deletedAt(string $accountId): ?CarbonImmutable
