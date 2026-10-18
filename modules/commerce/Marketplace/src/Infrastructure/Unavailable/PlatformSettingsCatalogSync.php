@@ -12,7 +12,7 @@ use Illuminate\Support\Str;
 use LogicException;
 use Marketplace\Application\Ports\Platform\SettingsCatalogSync;
 
-/** B4.1: catalog sync is an owner command. A failed call does not invent definitions. */
+/** catalog sync is an owner command. A failed call does not invent definitions. */
 final class PlatformSettingsCatalogSync implements SettingsCatalogSync
 {
     public function synchronize(): void

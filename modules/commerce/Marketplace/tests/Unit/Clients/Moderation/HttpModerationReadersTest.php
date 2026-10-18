@@ -11,7 +11,7 @@ use Edufy\Wire\Testing\DoubleServer;
 use Marketplace\Infrastructure\Clients\Moderation\HttpListingReportStatus;
 use Marketplace\Infrastructure\Clients\Moderation\HttpTeachingSanctionLookup;
 
-/** C5.1 consumer adapters against the moderation contract double (component result, not integration). */
+/** Consumer adapters against the moderation contract double (component result, not integration). */
 function marketplaceModerationContracts(): string
 {
     for ($dir = __DIR__; $dir !== dirname($dir); $dir = dirname($dir)) {

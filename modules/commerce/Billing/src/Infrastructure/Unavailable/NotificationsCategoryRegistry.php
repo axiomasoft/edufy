@@ -10,7 +10,7 @@ use Billing\Application\Ports\Notifications\CategoryRegistry;
 use Billing\Application\Ports\Notifications\NotificationCategory;
 use Edufy\Runtime\CapabilityUnavailable;
 
-/** A2.4: notifications capability is not available in the commerce service until pending:B5.1; every call throws before any SQL/IO. */
+/** Foreign capability adapter: calls refuse before IO until the owning protocol is configured. */
 final class NotificationsCategoryRegistry implements CategoryRegistry
 {
     public function register(CategoryDefinition $definition): void

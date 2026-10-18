@@ -139,7 +139,7 @@ describe('BillingWebhooks receive action', function (): void {
     });
 });
 
-describe('BillingWebhooks F03 atomicity and recovery', function (): void {
+describe('BillingWebhooks atomicity and recovery', function (): void {
     it('recovers a succeeded payment with an unfinished invoice', function (): void {
         $fixture = webhooksPrepaidPurchase();
 

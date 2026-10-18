@@ -9,7 +9,7 @@ use PhpParser\NodeTraverser;
 use PhpParser\NodeVisitor\NameResolver;
 use PhpParser\ParserFactory;
 
-// C4.1 (relocated from tests/Arch/LedgerWritePathTest.php): bil_credit_entries is commerce-owned; other services
+// Relocated from tests/Arch/LedgerWritePathTest.php: bil_credit_entries is commerce-owned; other services
 // cannot reach it (owner schema, isolation + db roles), so the scan covers every commerce module source.
 it('permits credit entry writes only through AppendEntry', function (): void {
     $repo = dirname(__DIR__, 6);

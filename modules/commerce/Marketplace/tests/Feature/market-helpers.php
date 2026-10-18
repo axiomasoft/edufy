@@ -57,7 +57,7 @@ function marketActors(): array
 }
 
 /**
- * C4.1: identity is another service; Marketplace only keeps user ids (no FK, no Identity model). A test actor is an id.
+ * identity is another service; Marketplace only keeps user ids (no FK, no Identity model). A test actor is an id.
  *
  * @return object{id: string}
  */
@@ -229,7 +229,7 @@ function marketPaidPurchase(string $listingId, string $buyerId, string $studentI
     return MktPurchase::query()->findOrFail($purchaseId);
 }
 
-/** C3.2: learning owner double for the course facts of a listing (learning itself is skeleton_not_implemented). */
+/** learning owner double for the course facts of a listing (learning itself is skeleton_not_implemented). */
 function bindMarketCourse(bool $publishable): void
 {
     app()->instance(CourseReader::class, new class($publishable) implements CourseReader

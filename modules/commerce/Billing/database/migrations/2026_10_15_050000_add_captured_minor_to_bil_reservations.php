@@ -9,7 +9,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
-/** C4.1: the captured amount of a reservation (≤ reserved); set only by the single winning capture. */
+/** the captured amount of a reservation (≤ reserved); set only by the single winning capture. */
 return new class extends Migration
 {
     public function up(): void

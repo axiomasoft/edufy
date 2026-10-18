@@ -184,7 +184,7 @@ it('(ж) hides and removes a listing only from the complaint contour', function 
     ))->toThrow(LogicException::class);
 
     app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($moderator, $listing, $reports): void {
-        // C4.1: the complaint lives in moderation (another service); Marketplace asks its ListingReportStatus port.
+        // the complaint lives in moderation (another service); Marketplace asks its ListingReportStatus port.
         $reports->reported = $listing->id;
         $reports->confirmed = $listing->id;
         app(RemoveListing::class)->hide(listingId: $listing->id, actorId: $moderator->id);
@@ -194,7 +194,7 @@ it('(ж) hides and removes a listing only from the complaint contour', function 
     expect($listing->refresh()->status)->toBe(MktListingStatus::Removed);
 });
 
-it('(C3.2) keeps a course listing out of moderation while learning has no course capability', function (): void {
+it('keeps a course listing out of moderation while learning has no course capability', function (): void {
     [$author, $moderator, $profile, $listing] = marketActors();
     bindMarketModerator($moderator->id);
     app()->forgetInstance(CourseReader::class);

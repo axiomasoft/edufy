@@ -150,7 +150,7 @@ final class MarketplaceServiceProvider extends ServiceProvider
         }
     }
 
-    /** A2.4: consumer ports of foreign capabilities -> named CapabilityUnavailable adapters (owner implementation pending). */
+    /** Foreign consumer ports default to named CapabilityUnavailable adapters until their owning protocol is configured. */
     private function registerUnavailableAdapters(): void
     {
         $this->app->bind(DataLifecycleRegistry::class, PlatformDataLifecycleRegistry::class);
@@ -172,7 +172,7 @@ final class MarketplaceServiceProvider extends ServiceProvider
         $this->app->bind(SettingsCatalogSync::class, PlatformSettingsCatalogSync::class);
     }
 
-    /** C5.1: wire client of the moderation owner (COMMERCE_MODERATION_URL/_CREDENTIAL); an unset endpoint fails closed. */
+    /** wire client of the moderation owner (COMMERCE_MODERATION_URL/_CREDENTIAL); an unset endpoint fails closed. */
     private function moderationClient(): WireClient
     {
         $secret = getenv('COMMERCE_MODERATION_CREDENTIAL');

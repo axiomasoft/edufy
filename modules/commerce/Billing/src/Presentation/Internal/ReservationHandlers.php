@@ -15,12 +15,12 @@ use Edufy\Wire\Server\HandlerResult;
 use Edufy\Wire\Server\OperationRequest;
 use Edufy\Wire\WireException;
 
-/** C4.1: commerce.reservations.* — platform scope; the caller service and its operation id key the reservation. */
+/** commerce.reservations.* — platform scope; the caller service and its operation id key the reservation. */
 final readonly class ReservationHandlers
 {
     public function __construct(private TenantContext $tenant, private ReserveCredits $reserve, private SettleReservation $settle) {}
 
-    /** Retained reservation settlement is bound to its authenticated service, separately from F03 admission. */
+    /** Retained reservation settlement is bound to its authenticated service, separately from holder admission. */
     public function authorizeCommand(OperationRequest $request): string
     {
         if ($request->scope['type'] !== 'platform') {

@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\DB;
 use LogicException;
 
 /**
- * C4.1: the audit log is platform-owned (AuditPort is unavailable in apps/commerce). Owner double that keeps the
+ * the audit log is platform-owned (AuditPort is unavailable in apps/commerce). Owner double that keeps the
  * transactional promise of the real port: a record becomes visible only when the caller's transaction commits
  * (DB::afterCommit), so a rolled-back payout leaves no audit. Records go to a run-storage file, so worker processes
  * (concurrency fixtures) and the test read one trail.

@@ -9,7 +9,7 @@ use Edufy\Kernel\Lifecycle\LocalLifecycleRegistry;
 use LogicException;
 
 /**
- * C4.1: the platform DataLifecycleRegistry and its UncoveredPersonalDataDetector are platform-owned (wire pending).
+ * the platform DataLifecycleRegistry and its UncoveredPersonalDataDetector are platform-owned (wire pending).
  * What a commerce module owns is its declaration: its service provider registers policies and erasure contours in the
  * service-local LocalLifecycleRegistry (edufy/kernel), which the platform later reads. registry() reads that
  * declaration directly; "uncovered" = a model without an erasure contour (retain contours carry the retention basis).

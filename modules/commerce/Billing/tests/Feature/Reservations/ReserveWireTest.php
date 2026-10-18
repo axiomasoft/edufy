@@ -17,7 +17,7 @@ use Illuminate\Testing\TestResponse;
 
 uses(RefreshDatabase::class);
 
-/** C4.1 U1b: commerce.reservations.reserve — idempotent per caller operation, conflicting body refused, no overspend. */
+/** commerce.reservations.reserve — idempotent per caller operation, conflicting body refused, no overspend. */
 const RESERVE_BEARER = 'commerce-reserve-bearer-00000000001';
 
 beforeEach(function (): void {

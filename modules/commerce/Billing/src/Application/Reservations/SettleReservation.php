@@ -10,7 +10,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
 /**
- * C4.1: capture/release of a reservation. The reservation row is locked: exactly one terminal transition wins.
+ * capture/release of a reservation. The reservation row is locked: exactly one terminal transition wins.
  * Repeating the winning transition is a replay (same answer); the opposite one is a conflict. Capture debits the
  * ledger (consume, reference bil_reservation:<id>) in the same transaction; expiry blocks new dispatch, while a known outcome can settle its retained hold.
  */

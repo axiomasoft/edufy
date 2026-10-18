@@ -21,7 +21,7 @@ require_once __DIR__.'/../market-helpers.php';
 uses()->group('MarketplaceInvariants');
 
 /*
- * C4.1: asserts Marketplace's own lifecycle declaration (service-local LocalLifecycleRegistry) instead of the
+ * asserts Marketplace's own lifecycle declaration (service-local LocalLifecycleRegistry) instead of the
  * platform-owned registry/detector; see Billing\Tests\Support\LocalLifecycle.
  */
 describe('MarketplaceInvariants D53 lifecycle registry', function (): void {
@@ -63,7 +63,7 @@ describe('MarketplaceInvariants D53 lifecycle registry', function (): void {
         $ledgerBefore = MktAuthorLedgerEntry::query()->where('purchase_id', $purchase->id)->count();
 
         $session = app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($listing): MktLiveSession {
-            $fileId = (string) Str::uuid(); // Files-owned id: opaque reference only (C4.1)
+            $fileId = (string) Str::uuid(); // Files-owned id: opaque reference only
 
             return MktLiveSession::factory()->forListing($listing)->create([
                 'recording_file_id' => $fileId,
@@ -103,7 +103,7 @@ describe('MarketplaceInvariants D53 lifecycle registry', function (): void {
         marketPaidPurchase(listingId: $listing->id, buyerId: $parent->id, studentId: $other->id);
 
         $session = app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($listing): MktLiveSession {
-            $fileId = (string) Str::uuid(); // Files-owned id: opaque reference only (C4.1)
+            $fileId = (string) Str::uuid(); // Files-owned id: opaque reference only
 
             return MktLiveSession::factory()->forListing($listing)->create([
                 'recording_file_id' => $fileId,

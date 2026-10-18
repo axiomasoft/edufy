@@ -10,7 +10,7 @@ use Marketplace\Application\Ports\Identity\ConsentRequest;
 use Marketplace\Application\Ports\Identity\ConsentScope;
 use Marketplace\Application\Ports\Identity\ConsentService;
 
-/** A2.4: identity capability is not available in the commerce service until pending:B2.1; every call throws before any SQL/IO. */
+/** Foreign capability adapter: calls refuse before IO until the owning protocol is configured. */
 final class IdentityConsentService implements ConsentService
 {
     public function grant(ConsentRequest $request): ConsentRecord

@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\File as FileFacade;
 use Marketplace\Contracts\LiveRecordingBoundary;
 use Marketplace\Infrastructure\Live\LiveRecordingBoundaryManifest;
 
-// C4.1: relocated from tests/Architecture/MarketplaceBiometricBoundaryTest.php (module-relative paths).
+// relocated from tests/Architecture/MarketplaceBiometricBoundaryTest.php (module-relative paths).
 it('forbids marketplace live code from referencing biometric consumer contracts by name', function (): void {
     $forbidden = LiveRecordingBoundaryManifest::forbiddenBiometricConsumers();
     expect($forbidden)->not->toBeEmpty();

@@ -8,7 +8,7 @@ use Billing\Contracts\AgentDefaultState;
 use Billing\Contracts\AgentDefaultStateReader;
 
 /**
- * C4.1: the agent catalog (ai_agents, AiAgentsSeeder) is ai/AiCore-owned. Billing reads it only through
+ * the agent catalog (ai_agents, AiAgentsSeeder) is ai/AiCore-owned. Billing reads it only through
  * AgentDefaultStateReader, so tests bind this owner double instead of seeding a foreign table: every agent code is
  * known and enabled by default (as AiCore's definitions), disable() models an agent the AI owner switched off.
  */

@@ -12,7 +12,7 @@ use Marketplace\Domain\Market\Models\MktPurchase;
 use Marketplace\Domain\Market\Services\AuthorLedger;
 use Marketplace\Tests\Support\IdentityWorld;
 
-// C4.1: boots apps/commerce exactly as ServiceTestCase does for this run (EDUFY_TEST_* from tools/bin/test).
+// boots apps/commerce exactly as ServiceTestCase does for this run (EDUFY_TEST_* from tools/bin/test).
 $appRoot = getenv('EDUFY_TEST_APP');
 if (! is_string($appRoot) || $appRoot === '') {
     fwrite(STDERR, "EDUFY_TEST_APP is required\n");

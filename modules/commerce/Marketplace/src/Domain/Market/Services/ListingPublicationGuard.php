@@ -98,7 +98,7 @@ final readonly class ListingPublicationGuard
 
             return app(CourseCompleteness::class)->hasPublishableCourse($courseId);
         } catch (CapabilityUnavailable) {
-            // C3.2: no learning course capability -> the course listing is blocked, never complete.
+            // no learning course capability -> the course listing is blocked, never complete.
             return false;
         }
     }

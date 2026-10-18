@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Marketplace\Application\Ports\School;
 
-/** Local consumer copy of Contingent/Contracts/PrescreenPort (owner: school); disposition pending:C1.1 (A2.4). */
+/** Local consumer copy of Contingent/Contracts/PrescreenPort (owner: school); owner protocol integration pending. */
 interface PrescreenPort
 {
     /**

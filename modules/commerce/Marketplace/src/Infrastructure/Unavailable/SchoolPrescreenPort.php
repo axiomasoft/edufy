@@ -7,7 +7,7 @@ namespace Marketplace\Infrastructure\Unavailable;
 use Edufy\Runtime\CapabilityUnavailable;
 use Marketplace\Application\Ports\School\PrescreenPort;
 
-/** A2.4: school capability is not available in the commerce service until pending:C1.1; every call throws before any SQL/IO. */
+/** Foreign capability adapter: calls refuse before IO until the owning protocol is configured. */
 final class SchoolPrescreenPort implements PrescreenPort
 {
     public function start(array $verification): array

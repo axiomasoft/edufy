@@ -6,7 +6,7 @@ use Marketplace\Application\Ports\Learning\CourseReader;
 use Marketplace\Domain\Market\Services\ListingPublicationGuard;
 use Marketplace\Infrastructure\Unavailable\LearningCourseReader;
 
-/** C3.2: a course listing is complete only on learning's course facts; without the learning capability it stays blocked. */
+/** a course listing is complete only on learning's course facts; without the learning capability it stays blocked. */
 function courseListingComplete(array $listing): bool
 {
     return (fn (array $l): bool => $this->listingIsComplete($l))->call(app(ListingPublicationGuard::class), $listing);

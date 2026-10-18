@@ -10,7 +10,7 @@ use Edufy\Wire\Client\CallContext;
 use Edufy\Wire\Client\WireClient;
 use Marketplace\Application\Ports\Moderation\TeachingSanctionLookup;
 
-/** C5.1: blocking teaching sanction of an author from the moderation owner (platform scope); an outage is never "no sanction". */
+/** blocking teaching sanction of an author from the moderation owner (platform scope); an outage is never "no sanction". */
 final readonly class HttpTeachingSanctionLookup implements TeachingSanctionLookup
 {
     public const string OPERATION = 'moderation.teaching_sanction_lookup.has_blocking_sanction';

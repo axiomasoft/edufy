@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
- * C4.1 U2: real concurrent reserves (forked processes, own DB connections, committed rows): the locked credit account
+ * Real concurrent reserves (forked processes, own DB connections, committed rows): the locked credit account
  * never lets live reservations exceed the balance, and parallel retries of one caller operation create one row.
  */
 beforeEach(function (): void {

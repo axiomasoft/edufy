@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * C4.1: one credit reservation of a caller service operation (commerce.reservations.*). UNIQUE(caller, operation_id):
+ * one credit reservation of a caller service operation (commerce.reservations.*). UNIQUE(caller, operation_id):
  * a retry with the same request_hash returns the same reservation; a different body is a conflict. State is durable and
  * explicit (reserved → captured | released | expired); capture/release have exactly one winner.
  */

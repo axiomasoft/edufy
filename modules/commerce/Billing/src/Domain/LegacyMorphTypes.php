@@ -6,7 +6,7 @@ namespace Billing\Domain;
 
 /**
  * Persisted customer/holder morph values written by the legacy monolith (owner model FQCNs, no morph map).
- * A2.4: kept as stable strings so Billing does not load foreign School/User models; owner IDs are verified via ports.
+ * kept as stable strings so Billing does not load foreign School/User models; owner IDs are verified via ports.
  */
 final class LegacyMorphTypes
 {

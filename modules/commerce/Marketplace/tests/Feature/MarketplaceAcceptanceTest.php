@@ -45,7 +45,7 @@ it('accepts B-MKT: verify → publish → parent purchase → live with recordin
     app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($session): void {
         app(StartLiveSession::class)->handle(sessionId: $session->id);
 
-        // C4.1: Files-owned recording id, opaque reference only.
+        // Files-owned recording id, opaque reference only.
         $session->forceFill(['recording_file_id' => (string) Str::uuid()])->save();
 
         app(CompleteLiveSession::class)->handle(sessionId: $session->id);

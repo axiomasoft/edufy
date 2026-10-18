@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
- * C4.1: commerce.reservations.reserve. One reservation per (caller, operation_id): the same request hash returns the
+ * commerce.reservations.reserve. One reservation per (caller, operation_id): the same request hash returns the
  * stored reservation, a different hash is a conflict. Amounts are credits in minor units (1/10000, currency XCR). The
  * credit account row is locked, so concurrent reserves never exceed balance minus all unsettled reservations, including expired busy operations.
  */

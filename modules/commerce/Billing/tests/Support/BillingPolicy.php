@@ -9,7 +9,7 @@ use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Outbox\PolicySnapshot;
 
 /**
- * C4.1: Platform owns the settings; the ledger consume path (capture) reads the platform-scope policy snapshot from the
+ * Platform owns the settings; the ledger consume path (capture) reads the platform-scope policy snapshot from the
  * local carrier_policy_snapshot. Reservation tests seed it with the platform catalog defaults of the billing keys
  * (modules/platform/Platform/config/settings.php) instead of the platform seeders; Marketplace (same service) reuses it.
  */

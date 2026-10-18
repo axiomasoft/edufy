@@ -8,7 +8,7 @@ use Edufy\Runtime\CapabilityUnavailable;
 use Marketplace\Application\Ports\Identity\AgeBand;
 use Marketplace\Application\Ports\Identity\StudentAgeReader;
 
-/** A2.4: identity capability is not available in the commerce service until pending:B2.1; every call throws before any SQL/IO. */
+/** Foreign capability adapter: calls refuse before IO until the owning protocol is configured. */
 final class IdentityStudentAgeReader implements StudentAgeReader
 {
     public function isMinor(string $studentId): ?bool

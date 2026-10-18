@@ -7,7 +7,7 @@ namespace Marketplace\Infrastructure\Unavailable;
 use Edufy\Runtime\CapabilityUnavailable;
 use Marketplace\Application\Ports\Learning\CourseReader;
 
-/** C3.2: learning has no course capability (behavior_status=skeleton_not_implemented); every call throws before any SQL/IO. */
+/** learning has no course capability (behavior_status=skeleton_not_implemented); every call throws before any SQL/IO. */
 final class LearningCourseReader implements CourseReader
 {
     public function hasPublishableCourse(string $courseId): bool

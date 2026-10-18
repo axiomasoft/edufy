@@ -9,7 +9,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 
-/** C4.1: binds the commerce owner contract (contracts/commerce/http/v1) onto WireKernel. The service bearer is not an actor credential. */
+/** binds the commerce owner contract (contracts/commerce/http/v1) onto WireKernel. The service bearer is not an actor credential. */
 final class CommerceWireController extends Controller
 {
     public function __construct(private readonly WireKernel $kernel) {}

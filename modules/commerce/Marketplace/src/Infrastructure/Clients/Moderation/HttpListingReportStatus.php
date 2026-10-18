@@ -10,7 +10,7 @@ use Edufy\Wire\Client\CallContext;
 use Edufy\Wire\Client\WireClient;
 use Marketplace\Application\Ports\Moderation\ListingReportStatus;
 
-/** C5.1: open/confirmed moderation reports of a listing from the moderation owner (platform scope); fails closed. */
+/** open/confirmed moderation reports of a listing from the moderation owner (platform scope); fails closed. */
 final readonly class HttpListingReportStatus implements ListingReportStatus
 {
     /** @param Closure(string, ?string): CallContext $context */

@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * C4.1: durable credit reservations of caller operations. UNIQUE(caller, operation_id) makes reserve idempotent per
+ * durable credit reservations of caller operations. UNIQUE(caller, operation_id) makes reserve idempotent per
  * caller operation; request_hash detects a different body under the same id. States are explicit and checked.
  */
 return new class extends Migration

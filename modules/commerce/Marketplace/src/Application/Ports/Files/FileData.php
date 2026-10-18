@@ -6,7 +6,7 @@ namespace Marketplace\Application\Ports\Files;
 
 use DateTimeImmutable;
 
-/** Local consumer copy of Files/Contracts/FileData (owner: files); disposition pending:B3.2 (A2.4). */
+/** Local consumer copy of Files/Contracts/FileData (owner: files); owner protocol integration pending. */
 final readonly class FileData
 {
     public function __construct(

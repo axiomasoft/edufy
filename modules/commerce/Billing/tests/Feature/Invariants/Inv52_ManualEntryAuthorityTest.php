@@ -64,7 +64,7 @@ describe('BillingInvariants inv 52', function (): void {
     });
 
     it('denies school-role actors and writes an audit record', function (): void {
-        // C4.1: the actor is an opaque Identity user id; Billing never reads the users table.
+        // the actor is an opaque Identity user id; Billing never reads the users table.
         $actorId = (string) Str::uuid7();
 
         expect(fn () => billingRunDetector(fn () => app(ManualLedgerAuthority::class)->assertPlatformActor(

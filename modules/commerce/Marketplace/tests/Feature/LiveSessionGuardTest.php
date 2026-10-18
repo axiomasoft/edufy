@@ -39,7 +39,7 @@ it('rejects start when author has an active teaching sanction (F-85)', function 
     marketGrantLiveConsent(parentId: $parent->id, studentId: $student->id, listingId: $listing->id);
     marketPaidPurchase(listingId: $listing->id, buyerId: $parent->id, studentId: $student->id);
 
-    // C4.1: the sanction is moderation's fact; Marketplace reads it through TeachingSanctionLookup.
+    // the sanction is moderation's fact; Marketplace reads it through TeachingSanctionLookup.
     IdentityWorld::bind()->sanctioned[$author->id] = true;
 
     $session = marketScheduleLiveSession(listing: $listing);

@@ -7,7 +7,7 @@ namespace Marketplace\Infrastructure\Unavailable;
 use Edufy\Runtime\CapabilityUnavailable;
 use Marketplace\Application\Ports\Identity\AccountReader;
 
-/** A2.4: identity capability is not available in the commerce service until pending:B2.1; every call throws before any SQL/IO. */
+/** Foreign capability adapter: calls refuse before IO until the owning protocol is configured. */
 final class IdentityAccountReader implements AccountReader
 {
     public function notificationRecipientIds(array $userIds): array

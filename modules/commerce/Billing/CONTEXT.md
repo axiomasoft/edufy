@@ -41,7 +41,7 @@ and reconciliation jobs.
 
 Run `TEST_RUN_ID=<id> make test-module MODULE=Billing`.
 
-## School credit activity wire reads (C4.2)
+## School credit activity wire reads
 
 `credit_account_resolver.resolve` serves an explicit school subject matching its
 envelope. `credit_ledger_query.entries_for` returns bounded pages (1..500) of
@@ -65,7 +65,7 @@ rollback so their operation references and money history survive.
 
 Actual runtime concurrency and AI-to-Commerce HTTP tests cover these invariants.
 Worker renew/reconciliation integration and holder-specific admission authority
-remain open findings F02/F03. A service bearer alone is not evidence of holder
+remain open. A service bearer alone is not evidence of holder
 permission; the account-reference repair does not certify that separate boundary.
 
 
@@ -76,5 +76,5 @@ SQL flows through guarded DB callbacks. Restart, renewal replay, write rollback,
 lost ACK, actual post-commit process kill and concurrent runtime workers are
 proved. A used command store refuses downgrade. Retention is a minimum; unresolved
 records are not automatically deleted. This guarantee requires SQL-enabled handlers;
-old process-memory workers must be drained for rollout/rollback. F03 authority and
-F02 worker renewal remain open; other owners' registries are separate F05 work.
+old process-memory workers must be drained for rollout/rollback. Holder admission authority and
+worker renewal remain open; other owners’ durable command registries are separate pending work.

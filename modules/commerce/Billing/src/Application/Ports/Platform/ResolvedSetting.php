@@ -6,7 +6,7 @@ namespace Billing\Application\Ports\Platform;
 
 use LogicException;
 
-/** A2.4: local copy of the pure Platform/Support/ResolvedSetting value helper (no IO); disposition local. */
+/** local copy of the pure Platform/Support/ResolvedSetting value helper (no IO); disposition local. */
 final class ResolvedSetting
 {
     public static function string(mixed $value, string $key): string

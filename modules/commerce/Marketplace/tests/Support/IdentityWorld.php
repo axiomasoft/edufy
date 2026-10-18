@@ -19,7 +19,7 @@ use Marketplace\Application\Ports\Identity\StudentAgeReader;
 use Marketplace\Application\Ports\Moderation\TeachingSanctionLookup;
 
 /**
- * C4.1: identity and moderation are other services. Marketplace tests keep one in-memory owner double of the facts
+ * identity and moderation are other services. Marketplace tests keep one in-memory owner double of the facts
  * they read through ports (accounts with birth dates, parent links, teaching sanctions) instead of Identity models.
  */
 final class IdentityWorld implements AccountReader, CanonicalAccountResolver, ConsentService, ErasureTombstones, ParentRelationshipReader, StudentAgeReader, TeachingSanctionLookup

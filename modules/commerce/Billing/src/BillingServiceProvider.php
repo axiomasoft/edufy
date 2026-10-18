@@ -225,7 +225,7 @@ final class BillingServiceProvider extends ServiceProvider
         }
     }
 
-    /** A2.4: consumer ports of foreign capabilities -> named CapabilityUnavailable adapters (owner implementation pending). */
+    /** Foreign consumer ports default to named CapabilityUnavailable adapters until their owning protocol is configured. */
     private function registerUnavailableAdapters(): void
     {
         $this->app->bind(SettingsPort::class, PlatformSettingsPort::class);
@@ -233,7 +233,7 @@ final class BillingServiceProvider extends ServiceProvider
         $this->app->bind(CategoryRegistry::class, NotificationsCategoryRegistry::class);
     }
 
-    /** C4.1: the commerce owner boundary (contracts/commerce/http/v1). Operations are bound as they are served. */
+    /** the commerce owner boundary (contracts/commerce/http/v1). Operations are bound as they are served. */
     private function registerWire(): void
     {
         $this->mergeConfigFrom(dirname(__DIR__).'/config/wire.php', 'commerce.wire');

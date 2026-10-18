@@ -12,7 +12,7 @@ use Edufy\Wire\Server\HandlerResult;
 use Edufy\Wire\Server\OperationRequest;
 use Edufy\Wire\WireException;
 
-/** C4.1: commerce.entitlements.check — school scope; the scope school must be the asked school. */
+/** commerce.entitlements.check — school scope; the scope school must be the asked school. */
 final readonly class EntitlementHandlers
 {
     public function __construct(private TenantContext $tenant, private CheckAgentEntitlement $check) {}

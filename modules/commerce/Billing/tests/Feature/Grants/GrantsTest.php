@@ -202,7 +202,7 @@ describe('BillingGrants EntitlementPort', function (): void {
         ));
 
         $schoolDefaultFalse = SchoolRef::create();
-        // C4.1: AiCore's catalog default for recommendations is off (was AiAgentsSeeder); the owner double models it.
+        // AiCore's catalog default for recommendations is off (was AiAgentsSeeder); the owner double models it.
         app(AgentCatalog::class)->disable('recommendations');
         grantsSchoolAccount(school: $schoolDefaultFalse);
         $defaultFalse = app(TenantContext::class)->runFor(new TenantKey('school', $schoolDefaultFalse->id), fn (): bool => $port->isAgentEnabled(

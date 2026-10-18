@@ -12,7 +12,7 @@ use Edufy\Kernel\Tenancy\TenantKey;
 
 function seedBillingLedger(): void
 {
-    // C4.1: platform is another service — seed the local platform-scope policy snapshot, not the platform seeders.
+    // platform is another service — seed the local platform-scope policy snapshot, not the platform seeders.
     BillingPolicy::forPlatform();
 }
 

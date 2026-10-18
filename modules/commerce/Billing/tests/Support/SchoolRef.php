@@ -7,7 +7,7 @@ namespace Billing\Tests\Support;
 use Illuminate\Support\Str;
 
 /**
- * C4.1: a school is school/SchoolOrg-owned (another service); Billing keeps only its id and the holder morph value it
+ * a school is school/SchoolOrg-owned (another service); Billing keeps only its id and the holder morph value it
  * always stored for school accounts. Test stand-in for SchoolOrg\Domain\Models\School: no foreign model, no table.
  */
 final readonly class SchoolRef

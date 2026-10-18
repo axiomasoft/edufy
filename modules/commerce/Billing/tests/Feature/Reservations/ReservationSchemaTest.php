@@ -11,7 +11,7 @@ use Illuminate\Support\Str;
 
 uses(RefreshDatabase::class);
 
-/** C4.1 U1a: bil_reservations is idempotent per caller operation and keeps explicit states; commerce has a wire kernel. */
+/** bil_reservations is idempotent per caller operation and keeps explicit states; commerce has a wire kernel. */
 function reservationRow(array $overrides = []): array
 {
     return $overrides + [

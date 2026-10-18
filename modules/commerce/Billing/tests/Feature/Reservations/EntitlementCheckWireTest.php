@@ -13,7 +13,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 
-/** C4.1-U4: commerce.entitlements.check answers from commerce rows at call time; unset → not_found (consumer default). */
+/** commerce.entitlements.check answers from commerce rows at call time; unset → not_found (consumer default). */
 uses(RefreshDatabase::class);
 
 const ENTITLEMENT_BEARER = 'commerce-entitlement-bearer-0000001';

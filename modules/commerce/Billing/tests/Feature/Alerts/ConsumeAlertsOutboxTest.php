@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
- * C4.1: the consume path (reservation capture) publishes the low-balance and burn-rate alerts through the local EventBus,
+ * the consume path (reservation capture) publishes the low-balance and burn-rate alerts through the local EventBus,
  * i.e. into the owner outbox (carrier_outbox) in the same transaction; no foreign table or synchronous call.
  */
 uses(RefreshDatabase::class);

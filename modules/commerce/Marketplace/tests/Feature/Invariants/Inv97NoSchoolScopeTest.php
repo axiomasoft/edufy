@@ -19,8 +19,8 @@ describe('MarketplaceInvariants inv 97', function (): void {
             ->and($models)->toContain(MktPurchase::class);
     });
 
-    // C4.1-U8c: "marketplace models are in the government inv 80 list" asserts a government-owned list; moved to
-    // modules/government/Government/tests/Feature/Invariants/Inv80PerimeterTest.php (pending:D2.1).
+    // "marketplace models are in the government inv 80 list" asserts a government-owned list; moved to
+    // modules/government/Government/tests/Feature/Invariants/Inv80PerimeterTest.php (government acceptance pending).
 
     it('negative ritual: deliberate perimeter reference is caught by scan', function (): void {
         $sample = '<?php namespace Bad; use Marketplace\Domain\Market\Models\MktPurchase; class X { public function run() { return MktPurchase::query()->count(); } }';

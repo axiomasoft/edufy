@@ -15,9 +15,9 @@ return new class extends Migration
             return;
         }
 
-        // A3.1 (ADR-006): an owner migration changes only its own schema. Publishing this service's setting
+        // ADR-006: an owner migration changes only its own schema. Publishing this service's setting
         // definitions and the platform-level value marketplace.adult_age_years = 18 into the platform settings store
-        // is the settings protocol (pending:B4.1), not a migration step.
+        // is the pending settings protocol, not a migration step.
     }
 
     public function down(): void
