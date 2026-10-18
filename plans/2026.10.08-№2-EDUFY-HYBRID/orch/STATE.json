@@ -4379,7 +4379,20 @@
     "A02"
   ],
   "execution_worktree": "/tmp/edufy-orch-execution",
-  "current_run": null,
+  "current_run": {
+    "item": "PERMANENT-ARCHITECTURE-INPUTS",
+    "part": "wire-operation-metadata",
+    "status": "running",
+    "run_id": "cnd-20261018T110559Z-5089d4",
+    "input_id": "adhoc@eb27816f7410",
+    "input_digest": "eb27816f7410305d0163eae0886b92224180590b126fda066387dc8cb971b276",
+    "base_sha": "ace16bf5e23004e5a99f8622b7c98274bae8a91b",
+    "execution_directory": "/tmp/edufy-orch-execution",
+    "config": "/tmp/edufy-orch-execution/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/Wire-Operation-Metadata-runtime.toml",
+    "route": "codex/gpt-6.1-sol/xhigh",
+    "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/wire-operation-metadata-launch.json",
+    "formal_review_budget_use": 0
+  },
   "coordinator_role": {
     "owner_instruction_date": "2026-10-17",
     "mode": "observe_control_native_orch_only",
@@ -4729,6 +4742,20 @@
       "formal_review_budget_use": 0,
       "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/authority-reference-resolution-launch.json",
       "scope": "Exactly7residualrefs, local approved sources/history/actual checker invocation only; no source/tests/DB/plan edits"
+    },
+    {
+      "item": "PERMANENT-ARCHITECTURE-INPUTS",
+      "part": "wire-operation-metadata",
+      "status": "running",
+      "run_id": "cnd-20261018T110559Z-5089d4",
+      "input_id": "adhoc@eb27816f7410",
+      "input_digest": "eb27816f7410305d0163eae0886b92224180590b126fda066387dc8cb971b276",
+      "base_sha": "ace16bf5e23004e5a99f8622b7c98274bae8a91b",
+      "execution_directory": "/tmp/edufy-orch-execution",
+      "config": "/tmp/edufy-orch-execution/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/Wire-Operation-Metadata-runtime.toml",
+      "route": "codex/gpt-6.1-sol/xhigh",
+      "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/wire-operation-metadata-launch.json",
+      "formal_review_budget_use": 0
     }
   ],
   "owner_decisions": [

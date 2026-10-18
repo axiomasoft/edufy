@@ -1,3 +1,17 @@
+# Native permanent operation metadata запущен
+
+cnd-20261018T110559Z-5089d4 / adhoc@eb27816f7410, codex/gpt-6.1-sol/xhigh, base ace16bf5e23004e5a99f8622b7c98274bae8a91b.
+Existing native call3 first coupled part, exact17paths/223operationrefs together
+with validator+negativefixture+Wiretests. Factory/dryrunPASS/sameargv/no--commit.
+All17paths unchanged since confirmed historicalcompatbasee72bafba; full net group
+gate baseline176c29e6... retained before push, no per-childALL15/full. Preserve
+wire/availability/debt/waivers/guards; other input parts and owner cleanup OPEN.
+Only coordinator metadata changes during frozen W worker. Independent7refresolver
+cnd-20261018T105053Z-6a043c finishing in bootstrap; no source/DB edits.
+Messenger producta81451ff/metadataace16bf5 saved component35/103, parentOPEN.
+
+---
+
 # Messenger bounded child сохранён; следующий wire-operation-metadata
 
 Product a81451ff818bc0a076eda8e022854dac7ff5944e exact2PHPpaths90+/7-, native cnd-20261018T104941Z-813eff done V1/V2scopedPASS.
