@@ -1,3 +1,19 @@
+# Independent separation/isolation review ACTIVE
+
+Native cnd-20261018T190156Z-054b94; input adhoc@d3bf4cae9b1e; actual fixed codex/gpt-6.1-sol/xhigh.
+Immutable fullnet range 176c29e6adaf8e4f4718ae2d0dcbf1dbd4d6e546..c82df911e70883cb6e829515faf1d7b5d2185a33.
+Read-only preparation V2 is readiness only; separate reviewer supplies actual verdict.
+17/17 semantic packets and existing brief saved; source frozen, no commit/push.
+Maximum2 completed reviews/1owning correction for this narrowed owner scope;
+all old Rxx counters/limits remain unchanged. Known managed CLAUDE suffix deletion
+is explicitly included for independent assessment, not assumed harmless.
+Next after actual review: necessary native owning correction/delta review if any,
+then ordinary fullnet group gate176c... --suites, real planabsence proof and mirror CI.
+Original unproved C/C6.2/D/product/production remain OPEN/transferred; no new plan.
+Canonical launch/resume argv: plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/separation-isolation-review-launch.json.
+
+---
+
 # permanent-navigation semantic boundary DONE; next final separation/isolation acceptance
 
 Product 03ab929d42c221f1be90e66ca768a92ac5dda058; native cnd-20261018T183352Z-341ccd / adhoc@2aa98e59f1f6.

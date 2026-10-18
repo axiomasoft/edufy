@@ -4379,7 +4379,22 @@
     "A02"
   ],
   "execution_worktree": "/tmp/edufy-orch-execution",
-  "current_run": null,
+  "current_run": {
+    "item": "SEPARATION-ISOLATION-ACCEPTANCE",
+    "part": "independent-review",
+    "status": "running",
+    "run_id": "cnd-20261018T190156Z-054b94",
+    "input_id": "adhoc@d3bf4cae9b1e",
+    "input_digest": "d3bf4cae9b1e7c6841f03300e648e8db339610d4a17a3c834dda7d7460704355",
+    "base_sha": "176c29e6adaf8e4f4718ae2d0dcbf1dbd4d6e546",
+    "candidate_sha": "c82df911e70883cb6e829515faf1d7b5d2185a33",
+    "config": "/tmp/edufy-orch-execution/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/Separation-Isolation-Review-runtime.toml",
+    "execution_directory": "/tmp/edufy-orch-execution",
+    "route": "codex/gpt-6.1-sol/xhigh",
+    "formal_original_Rxx_budget_use": 0,
+    "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/separation-isolation-review-launch.json",
+    "kind": "independent_read_only_narrowed_separation_isolation_review"
+  },
   "coordinator_role": {
     "owner_instruction_date": "2026-10-17",
     "mode": "observe_control_native_orch_only",
@@ -6574,6 +6589,22 @@
           "Final all15 fullnet gate/planabsence/independent isolation acceptance pending; original unproved C/D/product/production OPEN."
         ]
       }
+    },
+    {
+      "item": "SEPARATION-ISOLATION-ACCEPTANCE",
+      "part": "independent-review",
+      "status": "running",
+      "run_id": "cnd-20261018T190156Z-054b94",
+      "input_id": "adhoc@d3bf4cae9b1e",
+      "input_digest": "d3bf4cae9b1e7c6841f03300e648e8db339610d4a17a3c834dda7d7460704355",
+      "base_sha": "176c29e6adaf8e4f4718ae2d0dcbf1dbd4d6e546",
+      "candidate_sha": "c82df911e70883cb6e829515faf1d7b5d2185a33",
+      "config": "/tmp/edufy-orch-execution/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/Separation-Isolation-Review-runtime.toml",
+      "execution_directory": "/tmp/edufy-orch-execution",
+      "route": "codex/gpt-6.1-sol/xhigh",
+      "formal_original_Rxx_budget_use": 0,
+      "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/separation-isolation-review-launch.json",
+      "kind": "independent_read_only_narrowed_separation_isolation_review"
     }
   ],
   "owner_decisions": [
@@ -6781,7 +6812,7 @@
       "report": "orch/results/APPLICATION-LAYER-BOUNDARY-CORRECTION.json"
     },
     "remaining_cleanup_preparation": "orch/results/REMAINING-DOMAIN-CLEANUP--preparation.json",
-    "next_code_scope": "independent separation/isolation review",
+    "next_code_scope": "independent separation/isolation review active; final group gate follows",
     "residual_classification": "orch/results/CLEANUP-RESIDUAL-CLASSIFICATION.json",
     "messenger_consumer_child": "orch/results/C5.1-reconcile--consumer-verdict-validity.json",
     "seven_residual_reference_resolution": "orch/results/AUTHORITY-REFERENCE-RESOLUTION.json",
@@ -7375,7 +7406,7 @@
       "quality": "Independent verdict, affected/full required checks, real plan-absence proof, exact candidate/hash evidence, no-tests/deferred truth and original OPEN criteria preserved; owner target is not acceptance waiver."
     },
     "separation_isolation_review": {
-      "status": "prepared_only",
+      "status": "running",
       "completed_reviews": 0,
       "owning_corrections": 0,
       "max_completed_reviews": 2,
@@ -7385,7 +7416,13 @@
       "old_Rxx_counters": "unchanged",
       "known_delta_for_independent_assessment": [
         "Generated CLAUDE.md loses pre-existing managed SwissKnifeMan/mAInd suffixes; native diagnostic retained, explicitly supplied to independent reviewer. Generator exit0 not blanket acceptance."
-      ]
+      ],
+      "run_id": "cnd-20261018T190156Z-054b94",
+      "input_id": "adhoc@d3bf4cae9b1e",
+      "input_digest": "d3bf4cae9b1e7c6841f03300e648e8db339610d4a17a3c834dda7d7460704355",
+      "base_sha": "176c29e6adaf8e4f4718ae2d0dcbf1dbd4d6e546",
+      "candidate_sha": "c82df911e70883cb6e829515faf1d7b5d2185a33",
+      "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/separation-isolation-review-launch.json"
     }
   }
 }
