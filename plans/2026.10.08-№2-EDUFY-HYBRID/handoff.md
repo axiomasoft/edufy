@@ -1,3 +1,19 @@
+# Existing cleanup coverage grouped by owner/service boundaries
+
+Coordinator record orch/results/DOMAIN-CLEANUP--owner-boundary-dispatch.json preserves
+65/65verbatim preparedsemantic scopes in14owner-service+3actualsharedboundary inputs,
+plus existingGovernment report-worker scope. Inputs only, not newplan/implementation.
+Government native cnd-20261018T122715Z-39f544 remains ACTIVE on frozenW87563626.
+503vs404 scopedfailure retained; exact unchanged repro1/27PASS; finalfullGovernment
+serialverification running. No input/config/WHEAD changes, no budget resets.
+Next Files4scopes/18paths inclnamed atomic export producer/waiter, then School7scopes/
+251paths/fiveownmodules, others byexistingboundary dispatch. Rootignored runtime
+drafts preserve exactselecteddefinitions and sourcehashes, no newaudit/preploop.
+Finalnetgroupgate176c.../independent separation-isolation/existingbrief remainpending.
+WholeoriginalunprovedC/D/product/productionOPEN; no newpush/CI. Foreignrootchanges preserved.
+
+---
+
 # Government semantic owner batch ACTIVE; all4inputparts DONE
 
 cnd-20261018T122715Z-39f544 / adhoc@fd7124a83382, fixedSol/xhigh, base 875636265a8c1e07acba74df3df8752e82b5d325.

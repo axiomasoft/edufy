@@ -1,0 +1,249 @@
+{
+  "status": "coordinator_inputs_only_not_implementation_or_new_plan",
+  "owner_source": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/sources/2026-10-18-separation-isolation-owner-clarification.md",
+  "original_scope_count": 65,
+  "coverage": "all65exactexistingsemantic scopes accounted, plus existing Government report-worker scope; no original producttasks combined",
+  "boundaries": [
+    {
+      "boundary": "government",
+      "input_sidecar_draft": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/government-domain-cleanup-batch-scope.draft.json",
+      "covered_scope_ids": [
+        "government-capability-explanations",
+        "owner-government-semantic-labels",
+        "government-report-worker-domain-labels"
+      ],
+      "status": "native_running",
+      "depends_on": "previous terminal+verified+saved; one mutable worktree, serialDB/suites/gate",
+      "formal_review_budget_use": 0
+    },
+    {
+      "boundary": "files",
+      "input_sidecar_draft": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/files-domain-cleanup-batch-scope.draft.json",
+      "covered_scope_ids": [
+        "files-capability-explanations",
+        "files-durable-command-evidence",
+        "contingent-export-recovery-fixture",
+        "owner-files-semantic-labels"
+      ],
+      "status": "prepared_only",
+      "depends_on": "previous terminal+verified+saved; one mutable worktree, serialDB/suites/gate",
+      "formal_review_budget_use": 0
+    },
+    {
+      "boundary": "school",
+      "input_sidecar_draft": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/school-domain-cleanup-batch-scope.draft.json",
+      "covered_scope_ids": [
+        "school-capability-explanations",
+        "school-durable-command-evidence",
+        "owner-schoolorg-semantic-labels",
+        "owner-contingent-semantic-labels",
+        "owner-timetable-semantic-labels",
+        "owner-journal-semantic-labels",
+        "owner-analytics-semantic-labels"
+      ],
+      "status": "prepared_only",
+      "depends_on": "previous terminal+verified+saved; one mutable worktree, serialDB/suites/gate",
+      "formal_review_budget_use": 0
+    },
+    {
+      "boundary": "moderation",
+      "input_sidecar_draft": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/moderation-domain-cleanup-batch-scope.draft.json",
+      "covered_scope_ids": [
+        "moderation-capability-explanations",
+        "moderation-durable-command-evidence",
+        "owner-moderation-semantic-labels"
+      ],
+      "status": "prepared_only",
+      "depends_on": "previous terminal+verified+saved; one mutable worktree, serialDB/suites/gate",
+      "formal_review_budget_use": 0
+    },
+    {
+      "boundary": "community",
+      "input_sidecar_draft": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/community-domain-cleanup-batch-scope.draft.json",
+      "covered_scope_ids": [
+        "community-capability-explanations",
+        "owner-messenger-semantic-labels",
+        "owner-social-semantic-labels"
+      ],
+      "status": "prepared_only",
+      "depends_on": "previous terminal+verified+saved; one mutable worktree, serialDB/suites/gate",
+      "formal_review_budget_use": 0
+    },
+    {
+      "boundary": "content",
+      "input_sidecar_draft": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/content-domain-cleanup-batch-scope.draft.json",
+      "covered_scope_ids": [
+        "content-capability-explanations",
+        "owner-contentstudio-semantic-labels",
+        "content-ai-output-refusal-explanation",
+        "content-custody-document-explanations"
+      ],
+      "status": "prepared_only",
+      "depends_on": "previous terminal+verified+saved; one mutable worktree, serialDB/suites/gate",
+      "formal_review_budget_use": 0
+    },
+    {
+      "boundary": "ai",
+      "input_sidecar_draft": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/ai-domain-cleanup-batch-scope.draft.json",
+      "covered_scope_ids": [
+        "ai-capability-explanations",
+        "owner-aicore-semantic-labels",
+        "ai-custody-document-explanations"
+      ],
+      "status": "prepared_only",
+      "depends_on": "previous terminal+verified+saved; one mutable worktree, serialDB/suites/gate",
+      "formal_review_budget_use": 0
+    },
+    {
+      "boundary": "commerce",
+      "input_sidecar_draft": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/commerce-domain-cleanup-batch-scope.draft.json",
+      "covered_scope_ids": [
+        "commerce-capability-explanations",
+        "owner-billing-semantic-labels",
+        "owner-marketplace-semantic-labels"
+      ],
+      "status": "prepared_only",
+      "depends_on": "previous terminal+verified+saved; one mutable worktree, serialDB/suites/gate",
+      "formal_review_budget_use": 0
+    },
+    {
+      "boundary": "academy",
+      "input_sidecar_draft": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/academy-domain-cleanup-batch-scope.draft.json",
+      "covered_scope_ids": [
+        "academy-capability-explanations",
+        "owner-clubs-semantic-labels"
+      ],
+      "status": "prepared_only",
+      "depends_on": "previous terminal+verified+saved; one mutable worktree, serialDB/suites/gate",
+      "formal_review_budget_use": 0
+    },
+    {
+      "boundary": "identity",
+      "input_sidecar_draft": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/identity-domain-cleanup-batch-scope.draft.json",
+      "covered_scope_ids": [
+        "identity-capability-explanations",
+        "owner-identity-semantic-labels"
+      ],
+      "status": "prepared_only",
+      "depends_on": "previous terminal+verified+saved; one mutable worktree, serialDB/suites/gate",
+      "formal_review_budget_use": 0
+    },
+    {
+      "boundary": "learning",
+      "input_sidecar_draft": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/learning-domain-cleanup-batch-scope.draft.json",
+      "covered_scope_ids": [
+        "learning-capability-explanations",
+        "owner-tutoring-semantic-labels"
+      ],
+      "status": "prepared_only",
+      "depends_on": "previous terminal+verified+saved; one mutable worktree, serialDB/suites/gate",
+      "formal_review_budget_use": 0
+    },
+    {
+      "boundary": "notifications",
+      "input_sidecar_draft": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/notifications-domain-cleanup-batch-scope.draft.json",
+      "covered_scope_ids": [
+        "notifications-capability-explanations",
+        "owner-notifications-semantic-labels"
+      ],
+      "status": "prepared_only",
+      "depends_on": "previous terminal+verified+saved; one mutable worktree, serialDB/suites/gate",
+      "formal_review_budget_use": 0
+    },
+    {
+      "boundary": "platform",
+      "input_sidecar_draft": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/platform-domain-cleanup-batch-scope.draft.json",
+      "covered_scope_ids": [
+        "platform-capability-explanations",
+        "owner-platform-semantic-labels"
+      ],
+      "status": "prepared_only",
+      "depends_on": "previous terminal+verified+saved; one mutable worktree, serialDB/suites/gate",
+      "formal_review_budget_use": 0
+    },
+    {
+      "boundary": "public",
+      "input_sidecar_draft": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/public-domain-cleanup-batch-scope.draft.json",
+      "covered_scope_ids": [
+        "public-capability-explanations",
+        "owner-showcase-semantic-labels",
+        "public-fact-design-domain-explanations"
+      ],
+      "status": "prepared_only",
+      "depends_on": "previous terminal+verified+saved; one mutable worktree, serialDB/suites/gate",
+      "formal_review_budget_use": 0
+    },
+    {
+      "boundary": "chassis-fixtures",
+      "input_sidecar_draft": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/chassis-fixtures-cleanup-batch-scope.draft.json",
+      "covered_scope_ids": [
+        "runtime-kernel-unavailability",
+        "outbox-package-description",
+        "wire-package-description",
+        "delivery-fence-fixture-labels",
+        "outbox-transport-fixture-labels",
+        "database-proof-fixture-labels",
+        "ci-negative-fixture-labels",
+        "module-independence-fixture-label"
+      ],
+      "status": "prepared_only",
+      "depends_on": "previous terminal+verified+saved; one mutable worktree, serialDB/suites/gate",
+      "formal_review_budget_use": 0
+    },
+    {
+      "boundary": "architecture-tooling",
+      "input_sidecar_draft": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/architecture-tooling-cleanup-batch-scope.draft.json",
+      "covered_scope_ids": [
+        "domain-assertion-maps",
+        "service-catalog-provenance",
+        "data-ownership-installation-metadata",
+        "contract-compatibility-waiver-identity",
+        "private-package-availability-explanations",
+        "runtime-resource-budget-explanations",
+        "architecture-obligation-explanations",
+        "dependency-version-exception-explanation",
+        "service-validation-explanations"
+      ],
+      "status": "prepared_only",
+      "depends_on": "previous terminal+verified+saved; one mutable worktree, serialDB/suites/gate",
+      "formal_review_budget_use": 0
+    },
+    {
+      "boundary": "permanent-navigation",
+      "input_sidecar_draft": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/permanent-navigation-cleanup-batch-scope.draft.json",
+      "covered_scope_ids": [
+        "service-agent-entrypoints",
+        "wire-contract-protocol-navigation",
+        "permanent-architecture-navigation",
+        "government-design-domain-explanations",
+        "owner-authority-question-navigation",
+        "canonical-design-source-navigation"
+      ],
+      "status": "prepared_only",
+      "depends_on": "previous terminal+verified+saved; one mutable worktree, serialDB/suites/gate",
+      "formal_review_budget_use": 0
+    }
+  ],
+  "serial_source_freeze": true,
+  "final_required": [
+    "fullnetgroupgate176c29e6adaf8e4f4718ae2d0dcbf1dbd4d6e546 on finalcandidate",
+    "fresh independent separation/isolation acceptance with originalunprovedC/D explicitOPEN",
+    "existing Product_Followup_Brief finalsource-link verification/update by native worker"
+  ],
+  "not_authorized": [
+    "newmasterplan",
+    "newproduct/authority/provider program",
+    "mainmerge/productiondeploy"
+  ],
+  "at": "2026-10-18T12:47:20.809527+00:00",
+  "source_maps": [
+    {
+      "path": "storage/hybrid/remaining-domain-cleanup-preparation/scopes.json",
+      "sha256": "c5443d1a9c6acb30df9ecf6253d37e0b8d77436ddf577b2b79019ae1a9275771"
+    },
+    {
+      "path": "storage/hybrid/cleanup-residual-classification/additional-scopes.json",
+      "sha256": "0944a96cf97dac89dd158ca0ae1a5a83bb02c283676766e2d76797f083b4d03f"
+    }
+  ]
+}
