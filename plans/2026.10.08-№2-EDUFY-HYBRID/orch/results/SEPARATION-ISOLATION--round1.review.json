@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "basis": "project rule",
+      "confidence": "high",
+      "failure_scenario": "Required regeneration for the entrypoint label cleanup deletes the pre-existing SwissKnifeMan and mAInd managed suffixes. Subsequent Claude sessions lose the always-loaded project-private memory scope, cross-project authorization restriction, retention limits and connection-recovery guidance. Those rules remain applicable in the ecosystem skills. scripts/build-agent-docs.sh:23 overwrites the entire file, while its exact-output check rejects a file containing the restored managed suffix. Correct the generator/native integration boundary to preserve and validate the managed sections; do not repair the generated file manually.",
+      "id": "F1",
+      "location": "CLAUDE.md:16",
+      "reproduction": "Read-only: compared CLAUDE.md at 176c29e6adaf8e4f4718ae2d0dcbf1dbd4d6e546 with the candidate and the generator output. Both managed blocks are absent. bash scripts/build-agent-docs.sh --check returned 0 despite their removal; inspection of its cmp confirms restored suffixes would fail that check.",
+      "severity": "Major"
+    }
+  ],
+  "questions": [],
+  "residual_risk": "Reviewed 176c29e6adaf8e4f4718ae2d0dcbf1dbd4d6e546..c82df911e70883cb6e829515faf1d7b5d2185a33 using current topology and verified scoped evidence. The full net group gate and actual plan-free execution proof remain pending after review and any correction, before mirror push. Original unproved C/C6.2/D/product/production criteria remain OPEN; scoped passes, doubles and no-tests results do not complete that acceptance. No files were changed.",
+  "verdict": "ATTENTION"
+}

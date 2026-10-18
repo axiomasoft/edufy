@@ -1,3 +1,18 @@
+# Separation/isolation round1 ATTENTION; owning correction next
+
+Native cnd-20261018T190156Z-054b94 terminal stopped/blocked as designed with inline corrections0.
+Independent review completed1/2; owning corrections0/1. One Major F1 confirmed by triage.
+Correct generator/native integration and regenerate existing managed privacy/integration guidance.
+Never hand-edit generated CLAUDE.md. Canonical reports: orch/results/SEPARATION-ISOLATION--round1
+{,.review,.triage,.findings,.stage-report}.json.4656source hashes unchanged, W clean.
+All actual routes fixed Sol/xhigh; native triage format repair retained, no verdict repair.
+Next prepared owning correction: orch/runtime/separation-isolation-owning-correction-focus.draft.txt;
+then one independent delta review preserving history/caps, fullnet gate176c... --suites,
+actual planabsence proof and mirror CI. No push/new plan. Old Rxx counters unchanged;
+original unproved C/C6.2/D/product/production OPEN/transferred.
+
+---
+
 # Independent separation/isolation review ACTIVE
 
 Native cnd-20261018T190156Z-054b94; input adhoc@d3bf4cae9b1e; actual fixed codex/gpt-6.1-sol/xhigh.

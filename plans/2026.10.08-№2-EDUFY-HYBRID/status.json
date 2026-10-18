@@ -9,7 +9,7 @@
   "baseline_push_verified": true,
   "implementation_checkpoint": "b85ac8792630722b77bd2a278389c7222d7413b7",
   "execution_mode": "swissknifeman_orch_grouped_execution_and_independent_review",
-  "current_instruction": "17/17 scoped cleanup packets saved; independent separation/isolation native review ACTIVE cnd-20261018T190156Z-054b94, candidate c82df911e70883cb6e829515faf1d7b5d2185a33, fullnet base 176c29e6adaf8e4f4718ae2d0dcbf1dbd4d6e546. Fixed codex/gpt-6.1-sol/xhigh, reviewer read-only, original Rxx counters unchanged. All scoped architecture acceptance remains OPEN pending verdict, group ALL15 gate/plan-absence and mirror CI; original unproved C/D/product/production remain OPEN. No new plan or parallel DB/product workers.",
+  "current_instruction": "17/17 semantic packets saved. Independent separation/isolation round1 ATTENTION: one Major F1 confirmed by native triage, CLAUDE generator erases existing managed privacy/integration guidance. One completed review/0 corrections; next separate native owning correction then independent delta review, final fullnet gate/plan-free execution and mirror CI. No old Rxx reset; original unproved C/D/product/production OPEN.",
   "slices": {
     "A1": "done",
     "A2": "done",

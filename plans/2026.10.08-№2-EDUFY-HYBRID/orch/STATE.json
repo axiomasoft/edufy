@@ -4379,22 +4379,7 @@
     "A02"
   ],
   "execution_worktree": "/tmp/edufy-orch-execution",
-  "current_run": {
-    "item": "SEPARATION-ISOLATION-ACCEPTANCE",
-    "part": "independent-review",
-    "status": "running",
-    "run_id": "cnd-20261018T190156Z-054b94",
-    "input_id": "adhoc@d3bf4cae9b1e",
-    "input_digest": "d3bf4cae9b1e7c6841f03300e648e8db339610d4a17a3c834dda7d7460704355",
-    "base_sha": "176c29e6adaf8e4f4718ae2d0dcbf1dbd4d6e546",
-    "candidate_sha": "c82df911e70883cb6e829515faf1d7b5d2185a33",
-    "config": "/tmp/edufy-orch-execution/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/Separation-Isolation-Review-runtime.toml",
-    "execution_directory": "/tmp/edufy-orch-execution",
-    "route": "codex/gpt-6.1-sol/xhigh",
-    "formal_original_Rxx_budget_use": 0,
-    "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/separation-isolation-review-launch.json",
-    "kind": "independent_read_only_narrowed_separation_isolation_review"
-  },
+  "current_run": null,
   "coordinator_role": {
     "owner_instruction_date": "2026-10-17",
     "mode": "observe_control_native_orch_only",
@@ -6593,7 +6578,7 @@
     {
       "item": "SEPARATION-ISOLATION-ACCEPTANCE",
       "part": "independent-review",
-      "status": "running",
+      "status": "attention",
       "run_id": "cnd-20261018T190156Z-054b94",
       "input_id": "adhoc@d3bf4cae9b1e",
       "input_digest": "d3bf4cae9b1e7c6841f03300e648e8db339610d4a17a3c834dda7d7460704355",
@@ -6604,7 +6589,11 @@
       "route": "codex/gpt-6.1-sol/xhigh",
       "formal_original_Rxx_budget_use": 0,
       "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/separation-isolation-review-launch.json",
-      "kind": "independent_read_only_narrowed_separation_isolation_review"
+      "kind": "independent_read_only_narrowed_separation_isolation_review",
+      "native_outcome": "blocked",
+      "report": "orch/results/SEPARATION-ISOLATION--round1.json",
+      "completed_reviews": 1,
+      "owning_corrections": 0
     }
   ],
   "owner_decisions": [
@@ -6812,7 +6801,7 @@
       "report": "orch/results/APPLICATION-LAYER-BOUNDARY-CORRECTION.json"
     },
     "remaining_cleanup_preparation": "orch/results/REMAINING-DOMAIN-CLEANUP--preparation.json",
-    "next_code_scope": "independent separation/isolation review active; final group gate follows",
+    "next_code_scope": "separate native owning correction of confirmed F1, then independent delta review",
     "residual_classification": "orch/results/CLEANUP-RESIDUAL-CLASSIFICATION.json",
     "messenger_consumer_child": "orch/results/C5.1-reconcile--consumer-verdict-validity.json",
     "seven_residual_reference_resolution": "orch/results/AUTHORITY-REFERENCE-RESOLUTION.json",
@@ -7381,7 +7370,7 @@
       "observed_at_utc": "2026-10-18T18:41:53+00:00",
       "requested_target_utc": "2026-10-19T02:41:53+00:00",
       "kind": "owner_requested_finish_target_not_guaranteed_acceptance",
-      "remaining_main_native_runs_including_active": 2,
+      "remaining_main_native_runs_including_active": 3,
       "sequence": [
         "active permanent-navigation incl existingbrief",
         "independent separation/isolation review",
@@ -7406,8 +7395,8 @@
       "quality": "Independent verdict, affected/full required checks, real plan-absence proof, exact candidate/hash evidence, no-tests/deferred truth and original OPEN criteria preserved; owner target is not acceptance waiver."
     },
     "separation_isolation_review": {
-      "status": "running",
-      "completed_reviews": 0,
+      "status": "attention",
+      "completed_reviews": 1,
       "owning_corrections": 0,
       "max_completed_reviews": 2,
       "max_owning_corrections": 1,
@@ -7422,7 +7411,10 @@
       "input_digest": "d3bf4cae9b1e7c6841f03300e648e8db339610d4a17a3c834dda7d7460704355",
       "base_sha": "176c29e6adaf8e4f4718ae2d0dcbf1dbd4d6e546",
       "candidate_sha": "c82df911e70883cb6e829515faf1d7b5d2185a33",
-      "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/separation-isolation-review-launch.json"
+      "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/separation-isolation-review-launch.json",
+      "report": "orch/results/SEPARATION-ISOLATION--round1.json",
+      "confirmed_findings": "orch/results/SEPARATION-ISOLATION--round1.findings.json",
+      "finding": "F1 Major: preserve existing generated managed instructions"
     }
   }
 }
