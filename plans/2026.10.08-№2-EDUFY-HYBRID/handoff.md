@@ -1,3 +1,21 @@
+# LATEST OWNER: закончить разделение, главное изоляция/границы
+
+Exact newquotes: orch/sources/2026-10-18-separation-isolation-owner-clarification.md.
+Priority existing apps/packages/schema-role/API isolation and refusal of foreign
+code/SQL. Complete actual plan detachment/domaincleanup, aggregategate+independent
+separationacceptance, update existingfuturebrief. No expanded fullproductionprogram
+fromold12rowproposal; originalDproductload/rolloutrestore futureOPEN, no falsePASS.
+Batch existing22+43coverage by owningservice or true sharedtool boundary, not65paid
+cycles. Exactcriteria/assertions/fixtures/guard/checkcadence/routes/caps preserved.
+No newresearchloops/processengine/newproductplan. Unsupported2-4dayestimateWITHDRAWN.
+Active ledger cnd-20261018T113829Z-747004 continues essential8pathdetachment; Wsource/
+HEAD/config/inputfrozen. Next3pathruntime-links draft updated withlatestsource below.
+Readonly cnd-20261018T114755Z-0a458d finishes existing source reconciliation; its
+oldscope findings do not override laterownerclarification or authorize newwork.
+Coordinator metadata only; preserveforeign changes.
+
+---
+
 # Ledger owning + узкий read-only acceptance-boundary support
 
 Current owning cnd-20261018T113829Z-747004 after native predecessoradmission
