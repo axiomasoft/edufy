@@ -4382,7 +4382,7 @@
   "current_run": {
     "item": "DOMAIN-CLEANUP",
     "part": "chassis-fixtures-owner-batch",
-    "status": "stopped_coordinator_clarification_resolved",
+    "status": "running",
     "run_id": "cnd-20261018T172310Z-5a8241",
     "input_id": "adhoc@4773fb211fa3",
     "input_digest": "4773fb211fa36e6c6258c01d2c021aec9039f0e9230553da57a9312ceb6ee5c4",
@@ -4417,7 +4417,10 @@
       "formal_review_budget_use": 0,
       "original_plan_criteria_changed": false,
       "product_paths_before_resume": 0
-    }
+    },
+    "resume_count": 1,
+    "execution_head_sha": "72fd8a5034a75e565d5741ac52844171e13e78d1",
+    "native_question_resolution": "Q1/a by coordinator, exact 27 derived reference config hashes; Q23. No owner budget/criterion exception."
   },
   "coordinator_role": {
     "owner_instruction_date": "2026-10-17",
@@ -5999,6 +6002,49 @@
         "module-independence-fixture-label"
       ],
       "base_paths": 31
+    },
+    {
+      "item": "DOMAIN-CLEANUP",
+      "part": "chassis-fixtures-owner-batch",
+      "status": "running",
+      "run_id": "cnd-20261018T172310Z-5a8241",
+      "input_id": "adhoc@4773fb211fa3",
+      "input_digest": "4773fb211fa36e6c6258c01d2c021aec9039f0e9230553da57a9312ceb6ee5c4",
+      "base_sha": "4e0b4729b2440f3026e6e54ab36a828da61f1404",
+      "config": "/tmp/edufy-orch-execution/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/Chassis-fixtures-Domain-Cleanup-runtime.toml",
+      "execution_directory": "/tmp/edufy-orch-execution",
+      "route": "codex/gpt-6.1-sol/xhigh",
+      "formal_review_budget_use": 0,
+      "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/chassis-fixtures-cleanup-launch.json",
+      "covered_scope_ids": [
+        "runtime-kernel-unavailability",
+        "outbox-package-description",
+        "wire-package-description",
+        "delivery-fence-fixture-labels",
+        "outbox-transport-fixture-labels",
+        "database-proof-fixture-labels",
+        "ci-negative-fixture-labels",
+        "module-independence-fixture-label"
+      ],
+      "base_paths": 31,
+      "blocked_stage_report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/DOMAIN-CLEANUP--chassis-fixtures-owner-batch.blocked-derived-references.stage-report.json",
+      "resume_condition": "Same run, unchanged original input/config; Q1 option a, exact derived reference clarification in Q23/top handoff",
+      "coordinator_clarification": {
+        "kind": "coordinator_routine_preparation_constraint_clarification",
+        "owner_authorization": "Latest owner asks optimal completion of separation/plan-free domain cleanup; routine choices within authorized scope are coordinator responsibility. This is not a new owner answer, protocol exception, review-budget exception, dependency upgrade or original-criteria waiver.",
+        "native_question": "Q1",
+        "option": "a",
+        "allowed_exact_delta": "Only selected outbox/wire package descriptions and matching lock descriptions, plus exactly the 27 local path-package dist.reference configuration hashes required by unchanged W6; all write paths already declared. Preserve package versions, dependency graph, every content hash, source refs and source/dist URLs. Recompute through existing package workspace workflow, no dependency update/install drift. All other eight verbatim prepared scope criteria remain; original definitions retained unchanged with this explicit supplementary clarification.",
+        "evidence": "storage/hybrid/chassis-fixtures-cleanup-history/blocked-before-derived-reference-clarification/evidence/metadata-reference-proof.json",
+        "old_orch_run": "run-e5467adf28da63466d8b8517",
+        "blocked_stage_report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/DOMAIN-CLEANUP--chassis-fixtures-owner-batch.blocked-derived-references.stage-report.json",
+        "formal_review_budget_use": 0,
+        "original_plan_criteria_changed": false,
+        "product_paths_before_resume": 0
+      },
+      "resume_count": 1,
+      "execution_head_sha": "72fd8a5034a75e565d5741ac52844171e13e78d1",
+      "native_question_resolution": "Q1/a by coordinator, exact 27 derived reference config hashes; Q23. No owner budget/criterion exception."
     }
   ],
   "owner_decisions": [
@@ -6649,7 +6695,7 @@
       "chassis-fixtures": {
         "item": "DOMAIN-CLEANUP",
         "part": "chassis-fixtures-owner-batch",
-        "status": "stopped_coordinator_clarification_resolved",
+        "status": "running",
         "run_id": "cnd-20261018T172310Z-5a8241",
         "input_id": "adhoc@4773fb211fa3",
         "input_digest": "4773fb211fa36e6c6258c01d2c021aec9039f0e9230553da57a9312ceb6ee5c4",
@@ -6684,7 +6730,10 @@
           "formal_review_budget_use": 0,
           "original_plan_criteria_changed": false,
           "product_paths_before_resume": 0
-        }
+        },
+        "resume_count": 1,
+        "execution_head_sha": "72fd8a5034a75e565d5741ac52844171e13e78d1",
+        "native_question_resolution": "Q1/a by coordinator, exact 27 derived reference config hashes; Q23. No owner budget/criterion exception."
       }
     },
     "domain_cleanup_dispatch": "orch/results/DOMAIN-CLEANUP--owner-boundary-dispatch.json",
