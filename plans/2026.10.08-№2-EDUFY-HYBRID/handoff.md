@@ -1,3 +1,22 @@
+# permanent-navigation: native semantic owner batch ACTIVE
+
+Run cnd-20261018T183352Z-341ccd, input adhoc@2aa98e59f1f6, base 4099fdbfca13ac46cd9fbb6656bdccc4e4060b5e.
+Fixed codex/gpt-6.1-sol/xhigh; factory/dry-run PASS, same argv, no --commit.
+7 exact existing scopes, 110 starting paths: service-agent-entrypoints, wire-contract-protocol-navigation, permanent-architecture-navigation, government-design-domain-explanations, owner-authority-question-navigation, canonical-design-source-navigation, archived-build-source-portability.
+Necessary shared-boundary rename targets/callers declared before edits; exact original
+guards/assertions/pending/availability/owner/operation/refusal semantics preserved.
+No new producer, authority, product or generic process. No built-in subagents.
+Latest predecessor receipts and coordinator evidence present in W before claim.
+Use current final source/vendor overlays; sha/link/absent generated-pointer states
+are explicit lifecycle evidence. Do not restore pointers or re-audit unchanged history.
+W source/head/input/config frozen; DB/suites/gate serial, root metadata only.
+Next: final independent separation/isolation and group gate, then remaining declared owner/shared boundaries.
+Final full net group gate176c... / independent separation-isolation acceptance /
+existing future brief update pending. Original unproved C/D/product/production OPEN.
+No new push/CI. Foreign root changes preserved.
+
+---
+
 # architecture-tooling semantic boundary DONE; next permanent-navigation
 
 Product a645bde1779a5ba6cb8b3ee345ed94716cddd99e; native cnd-20261018T175708Z-cc312a / adhoc@0465efa028aa.

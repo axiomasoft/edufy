@@ -298,7 +298,7 @@
         "canonical-design-source-navigation",
         "archived-build-source-portability"
       ],
-      "status": "prepared_only",
+      "status": "native_running",
       "depends_on": "previous terminal+verified+saved; one mutable worktree, serialDB/suites/gate",
       "formal_review_budget_use": 0,
       "additional_existing_handoff": "archived-build-source-portability:7source-resolvedrefs, same permanentnavigation boundary",
@@ -309,7 +309,10 @@
         "existing_target_sha256": "e891df24b6f0a6464c2f98d3b566800973f96fdabfc46faacbe25d83f7887d5f",
         "scope": "Finalize the existing standalone future-work brief in this same permanent-document/source-navigation boundary; use accepted current implementation and saved predecessor receipts. Remove stale TODOs already actually implemented, retain exact remaining producer/authority/provider/deferred/test limits and necessary domain problem/acceptance inputs. Preserve accepted owner decisions without promoting proposed authority. Another model/session creates the new plan; no new plan, research inventory or product implementation. Brief and links must work after removal of the current temporary plan; final separation/isolation/group gate still OPEN until actual independent/check evidence."
       },
-      "prepared_write_paths": 110
+      "prepared_write_paths": 110,
+      "run_id": "cnd-20261018T183352Z-341ccd",
+      "input_id": "adhoc@2aa98e59f1f6",
+      "base_sha": "4099fdbfca13ac46cd9fbb6656bdccc4e4060b5e"
     }
   ],
   "serial_source_freeze": true,
