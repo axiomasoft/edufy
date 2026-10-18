@@ -1,3 +1,22 @@
+# Native сверка архитектурной приёмки и plan-coupling запущена
+
+cnd-20261018T052817Z-432aed / adhoc@4f97501a967f, base fc149a818c5d066ab822cf54135208a8033efc22.
+Ordinary Sol/xhigh W, native adhoc factory/dry-run PASS; это отдельная support
+задача по новому поручению владельца, не child F08 и не новый план/optimizerloop.
+Источником служит orch/sources/2026-10-18-architecture-closure-owner-request.md.
+Worker read-only относительно code/tests/docs/plan/config/DB/runtime; пишет только
+storage/hybrid/hybrid-architecture-closure-scope/. Состав: фактический минимальный
+остаток independent architecture acceptance, inventory временных planrefs во всех
+permanent paths, самостоятельная future-work выжимка и первый bounded native task.
+Новый план/фазы для другой модели в этой сессии НЕ создавать. Старые criteria и
+review caps не менять, недоказанное не GREEN. Exact CI triage/F09/F03/C51 evidence
+скопированы named rsync до claim, не начинать повторный аудит из-за отсутствия refs.
+Source/input/config/W HEAD frozen. Current_run — этот support id вне старой QUEUE;
+старую product ready очередь автоматически не запускать. После результата только
+архитектурная приёмка + предметная очистка кода/тестов + финальная выжимка.
+
+---
+
 # Новая цель владельца: завершить только архитектуру, очистку и выжимку
 
 Последний завершённый product c46c677a39044cc2718be1c88ac0e5cbd2c070e2 сохранён:
