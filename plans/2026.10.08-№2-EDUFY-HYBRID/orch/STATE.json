@@ -4382,7 +4382,7 @@
   "current_run": {
     "item": "SEPARATION-ISOLATION-ACCEPTANCE",
     "part": "owning-correction",
-    "status": "stopped_pending_same_run_resume",
+    "status": "running",
     "run_id": "cnd-20261018T192059Z-5ccd39",
     "input_id": "adhoc@8fee5c58615f",
     "input_digest": "8fee5c58615f5fba637b389bb5be90062f1c20fe541cfcae8b127687bc2bbbb8",
@@ -4432,7 +4432,23 @@
       "final_unrun_test_revision": "scripts/tests/test_build_agent_docs.py has two added assertions since last GREEN; rerun this actual final revision and affected script checks on frozen source. Reuse prior unchanged passing proofs; no reimplementation or broad suites/gate.",
       "resume_instruction": "Same run_id and original config/input. Read this current top handoff and STATE owning_correction.route_admission; verify request.json provenance and final7file hashes. Finish real final checks/report with truthful V2. Do not report routing blocked solely from deterministic launch-plan projection. No second correction/review, original counters remain1/1; no code/source/config/input changes authorized by this metadata-only clarification.",
       "original_Rxx_budget_use": 0
-    }
+    },
+    "execution_head_sha": "b2ece51f82de1696da3a90104b0f92769cadf518",
+    "resume_count": 1,
+    "resume_argv": [
+      "python3",
+      "-I",
+      "/tmp/edufy-orch-execution/.swissknifeman/launcher.py",
+      "orch",
+      "--config",
+      "/tmp/edufy-orch-execution/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/Separation-Isolation-Owning-Correction-runtime.toml",
+      "conduct",
+      "resume",
+      "--run",
+      "cnd-20261018T192059Z-5ccd39",
+      "--retry",
+      "adhoc@8fee5c58615f"
+    ]
   },
   "coordinator_role": {
     "owner_instruction_date": "2026-10-17",
@@ -7489,7 +7505,7 @@
       "owning_correction": {
         "item": "SEPARATION-ISOLATION-ACCEPTANCE",
         "part": "owning-correction",
-        "status": "stopped_pending_same_run_resume",
+        "status": "running",
         "run_id": "cnd-20261018T192059Z-5ccd39",
         "input_id": "adhoc@8fee5c58615f",
         "input_digest": "8fee5c58615f5fba637b389bb5be90062f1c20fe541cfcae8b127687bc2bbbb8",
@@ -7539,7 +7555,9 @@
           "final_unrun_test_revision": "scripts/tests/test_build_agent_docs.py has two added assertions since last GREEN; rerun this actual final revision and affected script checks on frozen source. Reuse prior unchanged passing proofs; no reimplementation or broad suites/gate.",
           "resume_instruction": "Same run_id and original config/input. Read this current top handoff and STATE owning_correction.route_admission; verify request.json provenance and final7file hashes. Finish real final checks/report with truthful V2. Do not report routing blocked solely from deterministic launch-plan projection. No second correction/review, original counters remain1/1; no code/source/config/input changes authorized by this metadata-only clarification.",
           "original_Rxx_budget_use": 0
-        }
+        },
+        "execution_head_sha": "b2ece51f82de1696da3a90104b0f92769cadf518",
+        "resume_count": 1
       }
     }
   }
