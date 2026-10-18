@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-10-18T04:24:21.027649+00:00",
+  "updated_at": "2026-10-18T04:45:26.943749+00:00",
   "status": "wave_C_authorized",
   "phase": "C",
   "step": "C4.2",
@@ -695,21 +695,7 @@
     },
     "last_optimization": "orch/results/OPT03.json"
   },
-  "current_run": {
-    "item": "F08-rest",
-    "part": "fileless-submit-resubmit",
-    "run_id": "cnd-20261018T042406Z-21fdde",
-    "base_sha": "345045eae5bf7cb8be78d0b4b3e509c1137d9273",
-    "input_id": "adhoc@17d8a0224ed2",
-    "input_digest": "17d8a0224ed2dacf5e76676d2724292cb834bba5d4002a7dba69f6ca59714edf",
-    "route": "codex/gpt-6.1-sol/xhigh",
-    "execution_directory": "/tmp/edufy-orch-execution",
-    "config": "/tmp/edufy-orch-execution/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F08-rest--fileless-submit-resubmit-runtime.toml",
-    "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F08-rest-fileless-submit-resubmit-launch.json",
-    "kind": "bounded_original_scope_implementation",
-    "status": "in_progress",
-    "parent_original_acceptance": "OPEN"
-  },
+  "current_run": null,
   "owner_responses_2026_10_17": {
     "at": "2026-10-17T14:47:23.707297+00:00",
     "source": "Owner reply in current Codex session, 2026-10-17",
@@ -766,7 +752,7 @@
     "review": "GREEN_F2_delta_only",
     "original_acceptance": "OPEN",
     "external_CI": "FAILURE completed38jobs:34success/4failure, exact95e8fa01; native internal precondition fixes ready after Q05",
-    "next_product_work": "prepare.py next after original F08c2 implementation saved; whole F08/G01 independent acceptance OPEN",
+    "next_product_work": "F08-rest/current-moderation-observation from native prepared followup; Q20/Q21 do not block status-negative cases",
     "Q05_child": "done",
     "Q05_parent": "OPEN"
   },
@@ -914,44 +900,74 @@
   },
   "last_completed_native_child": {
     "status": "done",
-    "kind": "bounded_native_preparation",
+    "kind": "bounded_original_scope_implementation",
     "parent": "F08-rest",
     "parent_acceptance": "OPEN",
-    "run_id": "cnd-20261018T041235Z-001314",
-    "input_id": "adhoc@6c763807ff32",
-    "input_digest": "6c763807ff32d10c37ff80c4b949a818c06b959586810c814395e90ed70938fa",
+    "run_id": "cnd-20261018T042406Z-21fdde",
+    "input_id": "adhoc@17d8a0224ed2",
+    "input_digest": "17d8a0224ed2dacf5e76676d2724292cb834bba5d4002a7dba69f6ca59714edf",
     "route": "codex/gpt-6.1-sol/xhigh",
-    "base_sha": "84e36d6cb93696bdf34646a102d2bf177754aec9",
-    "evidence": "storage/hybrid/f08-rest-remaining-scope-preparation/index.json",
-    "assessment": "storage/hybrid/f08-rest-remaining-scope-preparation/assessment.json",
-    "stage_report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F08-rest--remaining-scope-preparation.stage-report.json",
+    "native_base": "345045eae5bf7cb8be78d0b4b3e509c1137d9273",
+    "product_commit": "e4b0b409f46c3a84f5cc1c73d13c45eb29ca0f5d",
+    "metadata_ff_bridge": "383d838fbe75299ca5341477e75df3492fd5d7c9",
+    "source_digest": "07d1371c615e8afb4a62f413297eb70657acbe2ca5478e9a1463591261a9adf2",
+    "candidate_digest": "d57c7f814e00bcba92b92d6e874ac6f7247f843ef11e58a085391f6e680dfd19",
+    "evidence": "storage/hybrid/f08-rest-fileless-submit-resubmit/raw-report.json",
+    "coverage": "storage/hybrid/f08-rest-fileless-submit-resubmit/coverage.json",
+    "checks": "storage/hybrid/f08-rest-fileless-submit-resubmit/checks.json",
+    "integration_receipt": "storage/hybrid/f08-rest-fileless-submit-resubmit/coordinator-integration.json",
+    "stage_report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F08-rest--fileless-submit-resubmit.stage-report.json",
     "verified": {
       "V1": "PASS",
-      "V2": "PASS_preparation_only",
-      "source_files": 98,
-      "hash_references_verified": 140,
-      "tracked_diff": "empty"
+      "V2": "PASS_explicit_F1_F3_child_scope",
+      "source_files": 1516,
+      "vendor_files": 60677,
+      "input_files": 7,
+      "candidate_paths": 5,
+      "artifacts": 1276,
+      "external_runtime_artifacts": 46,
+      "runner_receipts": 12,
+      "commands": 24,
+      "source_unchanged_across_metadata_bridge_and_root_ff": true
     },
-    "next_child": "F08-rest/fileless-submit-resubmit",
-    "next_scope_ref": "storage/hybrid/f08-rest-remaining-scope-preparation/assessment.json#first_child",
-    "parent_contract_inputs": [
-      {
-        "question": "Q20",
-        "native": "D-STAGING"
-      },
-      {
-        "question": "Q21",
-        "native": "D-HUMAN"
-      }
+    "scoped_results": {
+      "direct": "PASS 43 assertions",
+      "fileless_class": "PASS 6/212",
+      "VettingOwnerTest": "PASS 20/684",
+      "ReviewerPreparationOwnerTest": "PASS 16/844"
+    },
+    "final_owner": {
+      "owner": "government",
+      "run_id": "lc36d06869a",
+      "status": "PASS",
+      "tests": 165,
+      "assertions": 3965,
+      "main": "162/3930",
+      "isolated": "3/35",
+      "deferred_NOT_RUN": 9
+    },
+    "static": "Pint, level0+CDA/ratchet, workspace, manifest, ledger PASS",
+    "necessary_extra_path": {
+      "path": "architecture/ledger/test-migration.json",
+      "basis": "Necessary test registration explicitly authorized in factory focus; no extra product/authority scope"
+    },
+    "historical_nonzero": 4,
+    "limits": [
+      "Existing trusted local actorId component seam only, no applicant browser admission",
+      "Selected fileless submit and old=null/new=null resubmit only",
+      "Documentary transitions fail closed; Q20 staging/Q21 human authority, current Moderation and custody recovery remain OPEN",
+      "No whole F08/finding/group/iteration or independent acceptance"
     ],
     "not_run": [
-      "product implementation",
-      "tests/DB/service suites",
-      "group review/gate",
+      "group gate/ALL15",
       "closing --full",
-      "new CI/push"
+      "new CI",
+      "build/load",
+      "formal Rxx review",
+      "push/deploy"
     ],
-    "recorded_at": "2026-10-18T04:23:34.504364+00:00"
+    "next_native_child": "F08-rest/current-moderation-observation",
+    "recorded_at": "2026-10-18T04:45:26.943749+00:00"
   },
   "Q01_concrete_contract_design": {
     "status": "done",
@@ -1694,5 +1710,76 @@
       "new CI/push"
     ],
     "recorded_at": "2026-10-18T04:23:34.504364+00:00"
+  },
+  "F08_fileless_submit_resubmit": {
+    "status": "done",
+    "kind": "bounded_original_scope_implementation",
+    "parent": "F08-rest",
+    "parent_acceptance": "OPEN",
+    "run_id": "cnd-20261018T042406Z-21fdde",
+    "input_id": "adhoc@17d8a0224ed2",
+    "input_digest": "17d8a0224ed2dacf5e76676d2724292cb834bba5d4002a7dba69f6ca59714edf",
+    "route": "codex/gpt-6.1-sol/xhigh",
+    "native_base": "345045eae5bf7cb8be78d0b4b3e509c1137d9273",
+    "product_commit": "e4b0b409f46c3a84f5cc1c73d13c45eb29ca0f5d",
+    "metadata_ff_bridge": "383d838fbe75299ca5341477e75df3492fd5d7c9",
+    "source_digest": "07d1371c615e8afb4a62f413297eb70657acbe2ca5478e9a1463591261a9adf2",
+    "candidate_digest": "d57c7f814e00bcba92b92d6e874ac6f7247f843ef11e58a085391f6e680dfd19",
+    "evidence": "storage/hybrid/f08-rest-fileless-submit-resubmit/raw-report.json",
+    "coverage": "storage/hybrid/f08-rest-fileless-submit-resubmit/coverage.json",
+    "checks": "storage/hybrid/f08-rest-fileless-submit-resubmit/checks.json",
+    "integration_receipt": "storage/hybrid/f08-rest-fileless-submit-resubmit/coordinator-integration.json",
+    "stage_report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F08-rest--fileless-submit-resubmit.stage-report.json",
+    "verified": {
+      "V1": "PASS",
+      "V2": "PASS_explicit_F1_F3_child_scope",
+      "source_files": 1516,
+      "vendor_files": 60677,
+      "input_files": 7,
+      "candidate_paths": 5,
+      "artifacts": 1276,
+      "external_runtime_artifacts": 46,
+      "runner_receipts": 12,
+      "commands": 24,
+      "source_unchanged_across_metadata_bridge_and_root_ff": true
+    },
+    "scoped_results": {
+      "direct": "PASS 43 assertions",
+      "fileless_class": "PASS 6/212",
+      "VettingOwnerTest": "PASS 20/684",
+      "ReviewerPreparationOwnerTest": "PASS 16/844"
+    },
+    "final_owner": {
+      "owner": "government",
+      "run_id": "lc36d06869a",
+      "status": "PASS",
+      "tests": 165,
+      "assertions": 3965,
+      "main": "162/3930",
+      "isolated": "3/35",
+      "deferred_NOT_RUN": 9
+    },
+    "static": "Pint, level0+CDA/ratchet, workspace, manifest, ledger PASS",
+    "necessary_extra_path": {
+      "path": "architecture/ledger/test-migration.json",
+      "basis": "Necessary test registration explicitly authorized in factory focus; no extra product/authority scope"
+    },
+    "historical_nonzero": 4,
+    "limits": [
+      "Existing trusted local actorId component seam only, no applicant browser admission",
+      "Selected fileless submit and old=null/new=null resubmit only",
+      "Documentary transitions fail closed; Q20 staging/Q21 human authority, current Moderation and custody recovery remain OPEN",
+      "No whole F08/finding/group/iteration or independent acceptance"
+    ],
+    "not_run": [
+      "group gate/ALL15",
+      "closing --full",
+      "new CI",
+      "build/load",
+      "formal Rxx review",
+      "push/deploy"
+    ],
+    "next_native_child": "F08-rest/current-moderation-observation",
+    "recorded_at": "2026-10-18T04:45:26.943749+00:00"
   }
 }

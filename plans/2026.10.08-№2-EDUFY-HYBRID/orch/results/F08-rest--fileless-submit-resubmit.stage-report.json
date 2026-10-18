@@ -1,0 +1,66 @@
+{
+  "changed_paths": [
+    "architecture/ledger/test-migration.json",
+    "modules/government/Government/src/Application/Vetting/MinistryVettingProcessHandler.php",
+    "modules/government/Government/tests/Feature/Vetting/FilelessVettingStagingOwnerTest.php",
+    "modules/government/Government/tests/Feature/Vetting/VettingOwnerTest.php",
+    "modules/government/Government/tests/owner-boundaries.json"
+  ],
+  "checks_run": [
+    {
+      "cmd": "git diff --check",
+      "exit": 0,
+      "id": "V1"
+    },
+    {
+      "id": "V2",
+      "procedure": "Prove all applicable original-point acceptance criteria with actual commands, exits and evidence; coordinator verifies these before recording done.",
+      "verdict": "pass"
+    }
+  ],
+  "evidence": [
+    "storage/hybrid/f08-rest-fileless-submit-resubmit/raw-report.json",
+    "storage/hybrid/f08-rest-fileless-submit-resubmit/coverage.json",
+    "storage/hybrid/f08-rest-fileless-submit-resubmit/checks.json",
+    "storage/hybrid/f08-rest-fileless-submit-resubmit/freeze.json",
+    "storage/hybrid/f08-rest-fileless-submit-resubmit/closure.json",
+    "storage/hybrid/f08-rest-fileless-submit-resubmit/runner-receipts-index.json",
+    "storage/hybrid/f08-rest-fileless-submit-resubmit/artifacts.sha256.json"
+  ],
+  "open_issues": [
+    {
+      "class": "write_set",
+      "evidence": [
+        "architecture/ledger/test-migration.json:18727",
+        "storage/hybrid/f08-rest-fileless-submit-resubmit/ledger.log"
+      ],
+      "impact": "One additional registry path required for the new owner test; ledger validation passes.",
+      "kind": "deviation",
+      "outcome": "accepted",
+      "text": "Added the necessary test-migration ledger registration beyond the four proposed owning paths."
+    },
+    {
+      "evidence": [
+        "storage/hybrid/f08-rest-fileless-submit-resubmit/direct.log",
+        "storage/hybrid/f08-rest-fileless-submit-resubmit/scoped-fileless.log",
+        "storage/hybrid/f08-rest-fileless-submit-resubmit/scoped-fileless-02.log",
+        "storage/hybrid/f08-rest-fileless-submit-resubmit/scoped-fileless-03.log"
+      ],
+      "impact": "No remaining child failure; final frozen checks pass.",
+      "kind": "difficulty",
+      "next": "None for this child.",
+      "text": "Four historical diagnostic failures exposed owning test setup and effect-count errors. All were repaired; failed logs remain preserved."
+    },
+    {
+      "evidence": [
+        "storage/hybrid/f08-rest-fileless-submit-resubmit/coverage.json"
+      ],
+      "impact": "Child completion does not close parent criteria or Q20/D-STAGING/Q21/D-HUMAN.",
+      "kind": "pending",
+      "next": "Coordinator owns subsequent scope, plan recording and commit.",
+      "text": "Parent OPEN: documentary staging, current Moderation/human authority, approved custody/expiry/hold/recovery, and whole F08/group acceptance. Nine D2.1 files remain NOT RUN. This child proves the trusted local actorId component seam only."
+    }
+  ],
+  "summary": "Implemented F1-F3: fileless submit and null-to-null resubmit skip Files replacement; documentary paths remain fail-closed. Passed php tools/bin/test government FilelessVettingStagingOwnerTest (6 tests/212 assertions), php tools/bin/test government VettingOwnerTest (20/684), php tools/bin/test government ReviewerPreparationOwnerTest (16/844), and php tools/bin/test government (165/3965). Direct and required static checks passed. Frozen source/vendor/input hashes remained unchanged. Parent F08 remains OPEN.",
+  "status": "done_with_deviations"
+}
