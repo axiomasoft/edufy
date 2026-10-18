@@ -1,3 +1,22 @@
+# content: native semantic owner batch ACTIVE
+
+Run cnd-20261018T144747Z-a394bf, input adhoc@f44eb96757fe, base ec853ad048de8bd2639c39f18cc0894c8812e6c7.
+Fixed codex/gpt-6.1-sol/xhigh; factory/dry-run PASS, same argv, no --commit.
+4 exact existing scopes, 64 starting paths: content-capability-explanations, owner-contentstudio-semantic-labels, content-ai-output-refusal-explanation, content-custody-document-explanations.
+Necessary own-service rename targets/callers declared before edits; exact original
+guards/assertions/pending/availability/owner/operation/refusal semantics preserved.
+No new producer, authority, product or generic process. No built-in subagents.
+Latest predecessor receipts and coordinator evidence present in W before claim.
+Use current final source/vendor overlays; sha/link/absent generated-pointer states
+are explicit lifecycle evidence. Do not restore pointers or re-audit unchanged history.
+W source/head/input/config frozen; DB/suites/gate serial, root metadata only.
+Next: ai, then remaining declared owner/shared boundaries.
+Final full net group gate176c... / independent separation-isolation acceptance /
+existing future brief update pending. Original unproved C/D/product/production OPEN.
+No new push/CI. Foreign root changes preserved.
+
+---
+
 # community semantic boundary DONE; next content
 
 Product 6aa9c35fb4c4f44329d9e2f36dc7a24346af10fa; native cnd-20261018T140716Z-3a2aa4 / adhoc@a39efd8684af.
