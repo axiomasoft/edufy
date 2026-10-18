@@ -566,3 +566,31 @@ capabilities closed. Wire DoubleServer — component proof, не real grant/sett
   команды владельца. Отсутствующие внешние продукты не подменяются doubles.
 - Выполненные части, runs, проверки и commits ведутся в STATE/results/handoff;
   этот файл хранит вопросы и решения владельца.
+
+## Q20 — F08-rest: applicant admission и documentary staging
+
+Статус: native подготовка выявила contract delta; требуется отдельный конкретный
+проект перед запросом принятия. Fileless child/current-status/custody не заблокированы.
+Доказательства: results/F08-rest--remaining-scope-preparation.json и
+storage/hybrid/f08-rest-remaining-scope-preparation/assessment.json,
+parent_contract_inputs D-STAGING. Q01 принят для reviewer approval; applicant
+submit/resubmit authority им не выдана. Native описал две возможные границы:
+trusted same-account applicant carrier с committed owner staging либо pending exact
+reference до reviewer prepare/K2 с отдельно принятыми custody/retention semantics.
+Координатор не выбирает новый authority contract и не расширяет callback сам.
+Условие продолжения документного child: native конкретизирует минимальный delta
+и существующие варианты; владелец принимает точные authority/purpose/custody rules
+либо указывает существующий доверенный producer. Оригинальные критерии OPEN.
+
+## Q21 — F08-rest: trusted persistent human resolution
+
+Статус: native подготовка выявила отсутствие production human admission/policy;
+требуется конкретный native проект перед принятием. Остальные готовые части идут.
+Доказательства: тот же assessment.json, parent_contract_inputs D-HUMAN.
+resolve_held wire query преобразует verdict, но не сохраняет human decision;
+существующий ResolveHeldContent локальный. Platform-admin не объявлен moderator
+для Government documents автоматически; installed moderation reader unavailable.
+Условие продолжения human-positive: существующий trusted producer/policy либо
+принятый узкий actor-bound persistent resolution command с current policy, exact
+held/prescreen/revision и online credential. Новые grants/роли координатор не выдаёт.
+Current-status consumer/negative checks остаются независимой доступной работой.

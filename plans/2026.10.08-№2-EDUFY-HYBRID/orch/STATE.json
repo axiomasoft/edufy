@@ -919,16 +919,16 @@
       "original_acceptance_reconciliation": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F08c2--original-acceptance-reconciliation.json"
     },
     "F08-rest": {
-      "status": "in_progress",
+      "status": "pending",
       "run_id": "cnd-20261018T041235Z-001314",
       "head_sha": null,
-      "report": null,
-      "next_part": "remaining-scope-preparation",
+      "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F08-rest--remaining-scope-preparation.json",
+      "next_part": "fileless-submit-resubmit",
       "children": [
         {
           "id": "F08-rest/remaining-scope-preparation",
           "parent": "F08-rest",
-          "status": "in_progress",
+          "status": "done",
           "kind": "bounded_native_preparation",
           "scope": "Inspect only original residual F08 criteria and current predecessor receipts; identify first implementable bounded child and exact prerequisites/authority/fixtures/checks, without product edits or formal group review.",
           "original_acceptance": "OPEN",
@@ -942,10 +942,380 @@
           "execution_directory": "/tmp/edufy-orch-execution",
           "config": "/tmp/edufy-orch-execution/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F08-rest--remaining-scope-preparation-runtime.toml",
           "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F08-rest-remaining-scope-preparation-launch.json",
-          "parent_original_acceptance": "OPEN"
+          "parent_original_acceptance": "OPEN",
+          "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F08-rest--remaining-scope-preparation.json",
+          "verified": {
+            "V1": "PASS",
+            "V2": "PASS_preparation_only",
+            "source_files": 98,
+            "hash_references_verified": 140,
+            "tracked_diff": "empty"
+          }
+        },
+        {
+          "id": "F08-rest/fileless-submit-resubmit",
+          "parent": "F08-rest",
+          "status": "pending",
+          "kind": "bounded_original_scope_implementation",
+          "depends_on": [
+            "F08-rest/remaining-scope-preparation"
+          ],
+          "proposal_source": "storage/hybrid/f08-rest-remaining-scope-preparation/assessment.json#first_child",
+          "native_scope": {
+            "id": "F08-rest/fileless-submit-resubmit",
+            "parent": "F08-rest",
+            "status": "ready_for_coordinator_assignment_only",
+            "launched": false,
+            "source_clause": {
+              "exact": "Submit/approve вызывают `replaceBasis()`, включая пустой набор файлов.",
+              "source": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F08-rest--remaining-scope-preparation-source.md:18"
+            },
+            "why_first": "Concrete independent residual: the real replacement adapter refuses all calls inside SQL, including empty sets. A fileless submit or fileless-to-fileless resubmit needs no Files mutation and no applicant credential/visibility expansion. Existing documentary paths remain fail-closed.",
+            "goal": "Skip legacy attachment replacement on submit with basis_file_id=null and on resubmit only when both observed old and accepted new basis_file_id are null. Preserve existing named FSM, policy, revision reset, audit/outbox and rollback behavior.",
+            "paths": [
+              {
+                "path": "modules/government/Government/src/Application/Vetting/MinistryVettingProcessHandler.php",
+                "operation": "modify",
+                "purpose": "Gate the existing replaceBasis calls at submitAction:258 and resubmit transitionAction:320 using both the old and new documentary basis. No network move or new protocol."
+              },
+              {
+                "path": "modules/government/Government/tests/Feature/Vetting/VettingOwnerTest.php",
+                "operation": "modify",
+                "purpose": "Add/retain fileless behavioral cases; move replacement-failure expectations at :235 and :466 to a genuinely documentary basis. Preserve rollback, no-IO-under-lock and used-revision downgrade assertions."
+              },
+              {
+                "path": "modules/government/Government/tests/Feature/Vetting/FilelessVettingStagingOwnerTest.php",
+                "operation": "create",
+                "purpose": "Actual government_runtime/identity_runtime proof with production Government bindings, real Identity account/directory HTTP reads and committed canonical fixtures. No accepting Files adapter or prescreen completion is needed for submit/resubmit."
+              },
+              {
+                "path": "modules/government/Government/tests/owner-boundaries.json",
+                "operation": "modify",
+                "purpose": "Register FilelessVettingStagingOwnerTest with owners identity/government and runtime_apps identity; retain all existing class registrations/canonical accounts."
+              }
+            ],
+            "read_only_dependencies": [
+              "modules/government/Government/src/Domain/Fsm/MinistryVettingMachine.php",
+              "modules/government/Government/src/Domain/Fsm/Guards/MinistryVettingGuard.php",
+              "modules/government/Government/src/Domain/Fsm/Policies/MinistryVettingPolicy.php",
+              "modules/government/Government/src/Application/Vetting/VettingOwnerReads.php",
+              "modules/government/Government/src/Infrastructure/Clients/Files/HttpFilesReplaceAttachments.php",
+              "modules/government/Government/src/GovernmentServiceProvider.php",
+              "modules/identity/Identity/tests/Fixtures/government-reviewer-admission.php",
+              "tools/testing/OwnerApplications.php",
+              "tools/bin/test",
+              "apps/government/service.json",
+              "apps/identity/service.json"
+            ],
+            "allowed_metadata": {
+              "existing_input": [
+                "user_id",
+                "ministry_id",
+                "basis_kind",
+                "basis_reference",
+                "basis_file_id=null",
+                "requested_until",
+                "position"
+              ],
+              "existing_owner_fields": [
+                "id",
+                "submitted_by",
+                "submitted_at",
+                "status",
+                "basis_revision",
+                "request_id",
+                "case_id",
+                "prescreen_completed",
+                "basis_verified_at",
+                "basis_verified_offline",
+                "reviewed_by",
+                "review_notes"
+              ],
+              "reset": "Resubmit increments basis_revision once atomically and clears request_id/case_id/completion/reviewer/basis verification as currently implemented.",
+              "secrets": "No new credentials, credential hashes, headers, sessions or actors in payload, model, audit, outbox, receipt, jobs, command hash or logs.",
+              "new_fields": [],
+              "schema_changes": [],
+              "public_contract_changes": [],
+              "grants": [],
+              "forbidden": "Do not remove a prior documentary attachment by treating new null as no-op; any old/new nonnull file stays in the documentary residual."
+            },
+            "dependencies": {
+              "implemented_predecessor": "F08c2 at 4a7ad3bf0addad5196846f6ecef97d52b62ea85c",
+              "owner_decision_needed": false,
+              "external_resource_needed_for_preparation": false,
+              "new_product_needed": false
+            },
+            "registrations": {
+              "production": "No new HTTP operation, event, service consumer, package, schema or permission. Government already consumes identity.account_reader.exists, identity.account_reader.is_platform_administrator and identity.platform_administrator_directory.administrator_ids. GovernmentServiceProvider keeps all bindings.",
+              "tests": "Only the owning class manifest gains the named actual-owner class. Use its full class filter so canonical runner provisions identity/government and separate identity_runtime.",
+              "files": "Do not mint an empty Files prepare/K2, credential or object callback. Keep production replacement binding installed and prove it is not invoked for the selected subset."
+            },
+            "actual_runtime_fixtures": {
+              "harness": "host php tools/bin/test government; OwnerRuntimeFixture::connect; assert government_runtime; OwnerApplications::serve identity with only the actual three consumed account/directory operations, ephemeral test pair bearer and testing HTTP exception.",
+              "identity": "Reuse runner canonical_accounts and owner-local identity fixture setup only to make canonical records/current administrator facts. Never treat its setup/issue shortcut as applicant HTTP admission. This child exercises the existing trusted local actorId command seam only.",
+              "creation": "Production MinistryVettingProcess/StateMachinePort in TenantKey::platform; no outer DB transaction. Create only a Government ministry and fileless basis with current dates, commit before independent read. Keep production Files adapter and absent Files endpoint; verify success and zero Files transport/context calls.",
+              "resubmit": "From the actual submitted record, use named start_prescreen then prescreen_reject with its current generation/revision as an explicit local FSM setup fixture to reach changes_requested. This fixture is not current Moderation acceptance. Resubmit with changed reference and null file; prove revision/reset on an independent connection.",
+              "concurrency": "Two independent government_runtime invocations for the same candidate/ministry cannot create two nonterminal verifications; competing resubmit snapshots cannot both commit. Use existing advisory-pair/FSM locks and committed rows.",
+              "negatives": [
+                "invalid basis and forbidden applicant/school tenant leave no effects",
+                "Identity failure/unknown account refuses before local writes",
+                "doc->null, null->doc and doc->doc still take the existing documentary replacement path and fail closed; no false new staging claim",
+                "ambient transaction refuses before any owner IO",
+                "inject failure in existing local audit/outbox path and verify basis/revision/status/audit/outbox remain atomic"
+              ],
+              "cleanup": "OwnerApplications::stop in finally/tearDown, disconnect independent probe, restore OwnerRuntimeFixture/environment. Let host runner own disposable edufy-local/edufy-sync DB/resources; cleanup only self-owned resources. No baseline DB or test environment overrides."
+            },
+            "acceptance_subset": [
+              {
+                "id": "F1",
+                "criterion": "Fileless submit commits without an empty Files replace using the production binding.",
+                "proof": "Actual owner positive, persisted row/state and zero Files call; no membership or approval."
+              },
+              {
+                "id": "F2",
+                "criterion": "Fileless-to-fileless resubmit commits changed metadata with exactly one new basis_revision and clears previous prescreen/reviewer facts.",
+                "proof": "Actual owning connection plus independent committed read; named FSM setup clearly labeled."
+              },
+              {
+                "id": "F3",
+                "criterion": "Policy, module boundaries, document custody and local atomicity remain enforced.",
+                "proof": "Negative authorization, documentary transition controls, concurrent pair/resubmit, local effect rollback; existing VettingOwnerTest and ReviewerPreparationOwnerTest affected regressions."
+              }
+            ],
+            "required_scoped_then_owner_checks": [
+              {
+                "order": 1,
+                "cmd": "php tools/bin/test government 'FilelessVettingStagingOwnerTest($|::test_fileless_submit_and_resubmit_commit_without_files_replacement)'",
+                "planned_log": "storage/hybrid/f08-rest-fileless-submit-resubmit/direct.log",
+                "state": "FUTURE_NOT_RUN",
+                "note": "Proposed test method must be implemented exactly or coordinator updates the child input before execution; class alternative below is canonical."
+              },
+              {
+                "order": 2,
+                "cmd": "php tools/bin/test government FilelessVettingStagingOwnerTest",
+                "planned_log": "storage/hybrid/f08-rest-fileless-submit-resubmit/scoped-fileless.log",
+                "state": "FUTURE_NOT_RUN"
+              },
+              {
+                "order": 3,
+                "cmd": "php tools/bin/test government VettingOwnerTest",
+                "planned_log": "storage/hybrid/f08-rest-fileless-submit-resubmit/scoped-vetting.log",
+                "state": "FUTURE_NOT_RUN"
+              },
+              {
+                "order": 4,
+                "cmd": "php tools/bin/test government ReviewerPreparationOwnerTest",
+                "planned_log": "storage/hybrid/f08-rest-fileless-submit-resubmit/scoped-prepare.log",
+                "state": "FUTURE_NOT_RUN"
+              },
+              {
+                "order": 5,
+                "cmd": "docker exec --user 1000:1000 -w /app edufy-pint_tools tools/vendor/bin/pint modules/government/Government/src/Application/Vetting/MinistryVettingProcessHandler.php modules/government/Government/tests/Feature/Vetting/VettingOwnerTest.php modules/government/Government/tests/Feature/Vetting/FilelessVettingStagingOwnerTest.php",
+                "planned_log": "storage/hybrid/f08-rest-fileless-submit-resubmit/pint.log",
+                "state": "FUTURE_NOT_RUN"
+              },
+              {
+                "order": 6,
+                "cmd": "docker exec --user 1000:1000 -w /app edufy-pint_tools php tools/bin/isolation government --level=0 --out=storage/hybrid/f08-rest-fileless-submit-resubmit/isolation",
+                "planned_log": "storage/hybrid/f08-rest-fileless-submit-resubmit/isolation-government.log",
+                "state": "FUTURE_NOT_RUN",
+                "note": "Includes CDA; informational command exit alone is insufficient; ratchet next."
+              },
+              {
+                "order": 7,
+                "cmd": "docker exec --user 1000:1000 -w /app edufy-pint_tools php tools/tests/isolation-gate.php storage/hybrid/f08-rest-fileless-submit-resubmit/isolation/government.json",
+                "planned_log": "storage/hybrid/f08-rest-fileless-submit-resubmit/isolation-ratchet.log",
+                "state": "FUTURE_NOT_RUN"
+              },
+              {
+                "order": 8,
+                "cmd": "docker exec --user 1000:1000 -w /app edufy-pint_tools php tools/bin/workspace check",
+                "planned_log": "storage/hybrid/f08-rest-fileless-submit-resubmit/workspace.log",
+                "state": "FUTURE_NOT_RUN"
+              },
+              {
+                "order": 9,
+                "cmd": "docker exec --user 1000:1000 -w /app edufy-pint_tools php tools/bin/workspace manifest --check",
+                "planned_log": "storage/hybrid/f08-rest-fileless-submit-resubmit/manifest.log",
+                "state": "FUTURE_NOT_RUN"
+              },
+              {
+                "order": 10,
+                "cmd": "docker exec --user 1000:1000 -w /app edufy-pint_tools php tools/bin/test ledger --out=storage/hybrid/f08-rest-fileless-submit-resubmit/ledger.json",
+                "planned_log": "storage/hybrid/f08-rest-fileless-submit-resubmit/ledger.log",
+                "state": "FUTURE_NOT_RUN"
+              },
+              {
+                "order": 11,
+                "cmd": "php tools/bin/test government",
+                "planned_log": "storage/hybrid/f08-rest-fileless-submit-resubmit/government-owner.log",
+                "state": "FUTURE_NOT_RUN",
+                "note": "Required by CHECKS row14 because owning test grouping changes; serial, after scoped/static checks. Preserve nine deferred D2.1 files as NOT RUN."
+              },
+              {
+                "order": 12,
+                "cmd": "git diff --check",
+                "planned_log": "storage/hybrid/f08-rest-fileless-submit-resubmit/diff-check.log",
+                "state": "FUTURE_NOT_RUN"
+              }
+            ],
+            "check_cadence": "Freeze source during checks. Do direct/scoped behavior first; finish formatting/manifest before final affected runs. No contracts check/compat or catalog/schema migration trigger if no relevant inputs change. No new Identity/Files/Moderation suite solely for this fileless local fix; rerun affected owner if its source/shared fixture/dependency changes. Group gate once at coordinator checkpoint, closing --full only at original iteration closure. No per-child gate, build/load/CI or reviewer.",
+            "parent_open": [
+              "documentary submit/resubmit including doc->null",
+              "current Moderation observation and genuine human authority/delivery",
+              "full approved custody/expiry/hold/recovery lifecycle",
+              "whole original F08 and G01/R01/iteration acceptance"
+            ],
+            "tools_preflight": "Use only existing edufy-pint_tools in edufy-pint after checking /app mounts this candidate and discovering EDUFY_TOOLS_UID/GID; 1000:1000 commands mirror recorded successful predecessor commands, not a claim that mount/config was checked in this no-service preparation. If mount differs, authorized runner setup must establish the correct owning mount before checks; do not run checks against another checkout.",
+            "first_run_source_context": "Current source input digests, committed cross-process fixtures, and runner run IDs/exits/logs must be captured by implementation child. Existing fixture files are repository-owned; new test class is a proposed path, not an existing discovered test."
+          },
+          "original_acceptance": "OPEN"
         }
       ],
-      "reason": "Native residual scope/prerequisite preparation; original F08 remains OPEN"
+      "reason": "Native first child ready; documentary staging and trusted human resolution need separately adopted deltas, independent current-status/custody work remains available",
+      "planned_followups": [
+        {
+          "id": "F08-rest/current-moderation-observation",
+          "depends_on": [
+            "existing F08a/F08b/F08c1",
+            "F08c2"
+          ],
+          "readiness": "implementation candidate using existing status query; not dependent on new human authority for hold/outage/stale/deny cases",
+          "scope": "Government consumes moderation.prescreen.status for persisted current request/case/basis, validates exact prescreen_id/object_revision/held_id, complete/current/active/allowed, polls outside SQL and rechecks captured facts under FSM/approval locks. Preserve retained approved-result semantics and bounded post-response race. Untrusted resolution payload cannot become verdict authority.",
+          "paths": [
+            "modules/government/Government/src/Infrastructure/Clients/Moderation/HttpPrescreenPort.php",
+            "modules/government/Government/src/Application/Vetting/MinistryVettingProcessHandler.php",
+            "modules/government/Government/src/Application/Vetting/ReviewerPreparation.php",
+            "modules/government/Government/src/GovernmentServiceProvider.php",
+            "apps/government/service.json",
+            "contracts/moderation/http/v1/operations.json",
+            "modules/government/Government/tests/owner-boundaries.json"
+          ],
+          "registrations": "Add existing moderation.prescreen.status consume/port metadata and exact testing pair operation allowlist; producer catalog/route/schema already exist. No resolve authority, fake event or new status schema required.",
+          "fixtures": "Add moderation owner/runtime_apps to the owning Government runtime class; actual platform request produces held row without AI. Reuse kb-producer.php only as explicitly attributed owner-local completion fixture, never human authorization acceptance.",
+          "required_checks": [
+            "php tools/bin/test government <owning-current-observation-class>",
+            "php tools/bin/test moderation ModerationWireBoundaryTest",
+            "php tools/bin/test moderation PrescreenIoBoundaryTest",
+            "php tools/bin/test government ReviewerPreparationOwnerTest",
+            "Pint changed paths; isolation level0+CDA government/moderation; workspace/manifest/contracts check+compat/ledger if registration changes",
+            "serial full government; full moderation if producer/shared fixture changes"
+          ],
+          "coverage": "Original current-verdict, hold recovery consumer, stale/outage checks. Trusted human producer remains separate OPEN."
+        },
+        {
+          "id": "F08-rest/documentary-submit-resubmit-staging",
+          "depends_on": [
+            "F08c2",
+            "D-STAGING"
+          ],
+          "readiness": "needs smallest applicant authority/custody contract decision before documentary IO implementation",
+          "scope": "Persist committed owner verification/revision and stable nonsecret operation/version snapshot before remote upload/prepare callback. Retain old prescreen invalidation/revision rules. IO outside locks, recheck basis/applicant under lock, custody remains pending or historical on failure. No unknown-object or expanded reviewer callback shortcut.",
+          "paths": [
+            "modules/government/Government/src/Application/Vetting/MinistryVettingProcessHandler.php",
+            "modules/government/Government/src/Presentation/Internal/VisibilityWireHandlers.php",
+            "modules/government/Government/src/Infrastructure/Files/MinistryVerificationAttachable.php",
+            "modules/files/Files/src/Application/Uploads/CreateUpload.php",
+            "modules/files/Files/src/Application/Prepare/PrepareAttachments.php"
+          ],
+          "registrations": "Reuse files.uploads.create + byte intake and exact prepare/K2 only after chosen admission/purpose is adopted; do not reuse contingent_export or reviewer-only scope to authorize applicant.",
+          "required_checks": [
+            "scoped actual Government+Identity+Files staging class under host runner",
+            "VettingOwnerTest",
+            "ReviewerPreparationOwnerTest",
+            "Files owning upload/prepare negatives",
+            "level0+CDA affected owners; contracts/manifest/ledger; owning migrations/custody/catalog only if changed",
+            "serial full owners when shared fixture/schema changes"
+          ],
+          "coverage": "Original Files submit, actor/object protocol, resubmit new hash with real immutable bytes and committed callback visibility."
+        },
+        {
+          "id": "F08-rest/approved-custody-recovery",
+          "depends_on": [
+            "F08c2"
+          ],
+          "readiness": "independent bounded owner-lifecycle implementation/proof candidate using existing interactive reauthorization/status, no saved actor credential",
+          "scope": "Extend existing prepared/used custody and retained approved-result recovery proof across expiry/retention/legal hold/process restart and missing/mismatched local result. Reuse same S/P and local terminal command; remote consumed with no local atomic outcome stays conflict/operator reconciliation. Never auto-approve or mint new P after unknown.",
+          "paths": [
+            "modules/government/Government/src/Application/Vetting/ReviewerPreparation.php",
+            "modules/government/Government/src/Application/Vetting/ReviewerAdmission.php",
+            "modules/government/Government/src/Infrastructure/Files/K2Binding.php",
+            "modules/files/Files/src/Application/Prepare/PreparedStatus.php",
+            "modules/files/Files/src/Infrastructure/Lifecycle/FileRetentionLock.php",
+            "modules/files/Files/tests/Fixtures/reviewer-prepare.php",
+            "modules/government/Government/tests/Feature/Vetting/ReviewerPreparationOwnerTest.php"
+          ],
+          "registrations": "Existing Identity relay/status -> Government approve/status -> Files prepare/status + narrow government_runtime K2. No worker human authority or new grant.",
+          "fixtures": "Reuse actual three owner LOGINs, immutable accepted-byte fixture, real crash worker, existing T09/T10/T15 receipts. Add only missing lifecycle cases and inspect current custody before changing code; a test-only closure is valid if the existing protocol already satisfies it.",
+          "required_checks": [
+            "php tools/bin/test government ReviewerPreparationOwnerTest",
+            "php tools/bin/test files FilesCommandRuntimeTest",
+            "php tools/bin/test files FileLifecycleTest",
+            "level0+CDA affected owners; serial affected owner suites when fixture changes; used-custody/migration/catalog if SQL changes"
+          ],
+          "coverage": "Original documentary approval/K2 rollback plus explicitly residual full custody lifecycle. Does not redo Q01 entry work."
+        },
+        {
+          "id": "F08-rest/trusted-human-resolution",
+          "depends_on": [
+            "D-HUMAN",
+            "F08-rest/current-moderation-observation"
+          ],
+          "readiness": "owner adoption required only for missing authority/persistent command surface",
+          "scope": "Adopt the narrow authenticated human command and policy; invoke existing ResolveHeldContent atomically with exact held/prescreen/object revision, then deliver via existing status consumer. No new provider/AI/scanner product and no assumed platform-admin=moderator grant.",
+          "paths": [
+            "modules/moderation/Moderation/src/Application/Queue/ResolveHeldContent.php",
+            "modules/moderation/Moderation/src/Presentation/Internal/ModerationHandlers.php",
+            "modules/moderation/Moderation/src/ModerationServiceProvider.php",
+            "modules/identity/Identity/src/Infrastructure/Composition/UnavailablePlatformModerationReader.php",
+            "contracts/moderation/http/v1/operations.json"
+          ],
+          "registrations": "Exact new command/request/response/current authority/producer allowlist and Identity audience need owner adoption; existing mapping query is not the command. Prefer pull status over inventing a new event.",
+          "required_checks": [
+            "actual Identity-login/human command -> real Moderation held completion -> Government status -> documentary Files approval",
+            "wrong/missing/revoked/current actor and object revision/case negatives",
+            "stale/resubmit/concurrent human/revoke/outage delivery checks",
+            "affected owner suites serial; contracts+compat, level0+CDA and manifests"
+          ],
+          "coverage": "Exact original hold→human allow and real authority criterion. Fixtures do not close this row."
+        }
+      ],
+      "parent_contract_inputs": [
+        {
+          "id": "D-STAGING",
+          "status": "parent_OPEN_owner_input_needed_for_documentary_staging_only",
+          "evidence": [
+            "modules/government/Government/src/Application/Vetting/MinistryVettingProcessHandler.php:247",
+            "modules/government/Government/src/Application/Vetting/MinistryVettingProcessHandler.php:320",
+            "modules/government/Government/src/Presentation/Internal/VisibilityWireHandlers.php:58",
+            "modules/government/Government/src/Infrastructure/Files/MinistryVerificationAttachable.php:32",
+            "docs/03_Dev/Government_Reviewer_Admission_Design.md:480"
+          ],
+          "missing": "Applicant submit/fire supplies actorId only. Existing wire callback is reviewer-only in_review/complete/attachments.prepare; it denies applicant replacement. Upload creates immutable bytes but does not establish applicant ownership of a verification/basis.",
+          "smallest_proposed_delta": "Choose/adopt a narrow same-account interactive applicant submission/resubmission carrier (or identify an existing trusted producer) with exact ephemeral Files audience and committed Government basis/version staging. Define applicant authorization/purpose before allowing a Files operation for submitted/changes_requested; document only precise request/response/metadata/allowlist changes. Keep reviewer prepare unchanged.",
+          "alternative": "Government records a pending exact file-version reference without binding until existing reviewer prepare/K2, but only if owner accepts explicit pre-approval ownership, retention and rejection semantics. No automatic choice is made here.",
+          "owner_input": "Identify trusted existing applicant producer and its authority, or adopt one of these precise admission/staging contracts. Q01 adopted reviewer approval only, not applicant admission.",
+          "resumption": "Coordinator supplies the adopted applicant actor/object/purpose/custody delta in a documentary child; then actual committed-row cross-owner tests can prove it. Independent fileless/current-status/custody work can proceed."
+        },
+        {
+          "id": "D-HUMAN",
+          "status": "parent_OPEN_owner_input_needed_for_trusted_human_positive_only",
+          "evidence": [
+            "modules/moderation/Moderation/src/Application/Queue/ResolveHeldContent.php:25",
+            "modules/moderation/Moderation/src/Application/Prescreen/PrescreenAdapter.php:131",
+            "modules/moderation/Moderation/src/Presentation/Internal/ModerationHandlers.php:157",
+            "modules/moderation/Moderation/src/Domain/Fsm/Policies/SanctionsPolicy.php:38",
+            "modules/identity/Identity/src/IdentityServiceProvider.php:178",
+            "modules/identity/Identity/src/Infrastructure/Composition/UnavailablePlatformModerationReader.php:10",
+            "modules/moderation/Moderation/tests/Fixtures/kb-producer.php:34"
+          ],
+          "missing": "No authenticated production human admission calls persistent ResolveHeldContent in inspected owning modules. Existing resolve_held wire query only maps caller-supplied resolution. Sanctions uses club-vetting moderation authority whose installed Identity provider throws unavailable; neither canonical fixture attribution nor Government platform-admin is a government-document human moderation grant.",
+          "smallest_proposed_delta": "Adopt a narrow persistent human-resolution command accepting held/prescreen id, expected object/verdict revision and allow/reject with reasons; derive actor from an online Identity moderation-audience credential and verify an explicitly chosen current platform document-moderator policy. Reuse ResolveHeldContent and existing status query; no new resolution event needed.",
+          "alternative": "Owner identifies an already deployed trusted human producer/policy and its concrete actor-bound contract; adapt that existing authority rather than create a new moderation role or silently reuse canReviewClubVetting.",
+          "owner_input": "Which existing principal/policy may resolve platform Government documentary holds, and which trusted entry provides it? Concrete command/carrier/policy adoption is required; no new grant is inferred.",
+          "resumption": "Adopt producer/consumer/policy schema/operation allowlist delta in a dedicated child, then run actual positive and negative human authority proof. Current status held/stale/deny/outage tests remain independently implementable."
+        }
+      ]
     },
     "F09": {
       "status": "pending",
@@ -3897,21 +4267,7 @@
     "A02"
   ],
   "execution_worktree": "/tmp/edufy-orch-execution",
-  "current_run": {
-    "item": "F08-rest",
-    "part": "remaining-scope-preparation",
-    "run_id": "cnd-20261018T041235Z-001314",
-    "base_sha": "84e36d6cb93696bdf34646a102d2bf177754aec9",
-    "input_id": "adhoc@6c763807ff32",
-    "input_digest": "6c763807ff32d10c37ff80c4b949a818c06b959586810c814395e90ed70938fa",
-    "route": "codex/gpt-6.1-sol/xhigh",
-    "execution_directory": "/tmp/edufy-orch-execution",
-    "config": "/tmp/edufy-orch-execution/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F08-rest--remaining-scope-preparation-runtime.toml",
-    "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F08-rest-remaining-scope-preparation-launch.json",
-    "kind": "bounded_native_preparation",
-    "status": "in_progress",
-    "parent_original_acceptance": "OPEN"
-  },
+  "current_run": null,
   "coordinator_role": {
     "owner_instruction_date": "2026-10-17",
     "mode": "observe_control_native_orch_only",

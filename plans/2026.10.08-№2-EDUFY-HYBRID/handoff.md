@@ -1,3 +1,20 @@
+# Остаток F08 подготовлен native; первый implementation child готов
+
+cnd-20261018T041235Z-001314 / adhoc@6c763807ff32 завершён, scoped preparation
+V1/V2 PASS, diff пустой. Проверены 98 source files и все связанные hash refs;
+пять named evidence файлов и native histories перенесены в canonical checkout.
+Receipt orch/results/F08-rest--remaining-scope-preparation.json; exact scope:
+storage/hybrid/f08-rest-remaining-scope-preparation/assessment.json#first_child.
+Следующий child fileless-submit-resubmit: исходный F08 empty Files replacement,
+только old=null/new=null; четыре owning paths и прямые/полные Government checks
+названы native. Не расширять на documentary transitions или applicant authority.
+Q20/D-STAGING и Q21/D-HUMAN записаны как отдельные contract inputs, без нового
+разрешения/выдуманного producer. Independent current-status/custody части доступны.
+Это preparation, не исправление/приёмка F08. Current_run null, далее native owning
+implementation по first_child; все original/group/iteration acceptance OPEN.
+
+---
+
 # Native подготовка оставшегося F08 запущена
 
 cnd-20261018T041235Z-001314 / adhoc@6c763807ff32, base 84e36d6cb93696bdf34646a102d2bf177754aec9.
