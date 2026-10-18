@@ -1,3 +1,23 @@
+# content semantic boundary DONE; next ai
+
+Product 12f8662eb38288252359427bde54bcd2efd2cab4; native cnd-20261018T144747Z-a394bf / adhoc@f44eb96757fe.
+4 verbatim scopes, 64 actual product paths.
+V1/V2 PASS for this mechanical scope only. Actual source/vendor/input/log/runner
+proof: orch/results/DOMAIN-CLEANUP--content-owner-batch.json; raw stage report and diagnostics retained.
+Native summary: Completed all four verbatim ContentStudio cleanup scopes in 64 supplied paths: domain explanations, 76 capability reasons with generated catalog, paired AI refusal labels, exact catalog-bound production assertions, fixture labels and evidence destinations. Ran php tools/bin/test content with HttpAiAgentTaskReaderTest, KbProductionClosureTest, KbProducerDeliveryTest and ModuleRevisionWithdrawalTest filters, full content integration, and canonical ContentStudio unit: 266 test executions, 13180 assertions, zero failures/errors/skips. Applicable isolation/CDA, static, contracts, ledger, Pint, refusal and source/vendor checks passed. Exact commands, exits and log hashes are recorded in commands.json.
+Coordinator hashes/route/runner verification and FF integration: named evidence prefix
+coordinator-verification.json and coordinator-integration.json; no duplicate full proof here.
+No original parent/product/authority acceptance inferred. All foreign root changes preserved.
+Current null; next ai; input draft: plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/ai-domain-cleanup-batch-scope.draft.json.
+Copy latest coordinator evidence to W and fast-forward metadata at the clean boundary
+before native factory/dry-run/same-argv claim. Use latest final overlays, not intermediate
+frames; generated Testbench pointer sha/link/absent lifecycle states are explicit.
+Remaining full net group gate176c... / independent separation-isolation / existing
+future brief update. Original unproved C/D/product/production remain OPEN.
+No new push/CI, no new research/optimizer/process engine or next plan.
+
+---
+
 # content: native semantic owner batch ACTIVE
 
 Run cnd-20261018T144747Z-a394bf, input adhoc@f44eb96757fe, base ec853ad048de8bd2639c39f18cc0894c8812e6c7.

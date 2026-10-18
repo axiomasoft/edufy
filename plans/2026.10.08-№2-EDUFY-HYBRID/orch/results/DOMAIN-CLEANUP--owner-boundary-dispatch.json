@@ -101,12 +101,14 @@
         "content-ai-output-refusal-explanation",
         "content-custody-document-explanations"
       ],
-      "status": "native_running",
+      "status": "done",
       "depends_on": "previous terminal+verified+saved; one mutable worktree, serialDB/suites/gate",
       "formal_review_budget_use": 0,
       "run_id": "cnd-20261018T144747Z-a394bf",
       "input_id": "adhoc@f44eb96757fe",
-      "base_sha": "ec853ad048de8bd2639c39f18cc0894c8812e6c7"
+      "base_sha": "ec853ad048de8bd2639c39f18cc0894c8812e6c7",
+      "candidate_commit": "12f8662eb38288252359427bde54bcd2efd2cab4",
+      "receipt": "orch/results/DOMAIN-CLEANUP--content-owner-batch.json"
     },
     {
       "boundary": "ai",

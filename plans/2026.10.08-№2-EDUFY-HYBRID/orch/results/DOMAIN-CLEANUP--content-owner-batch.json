@@ -1,0 +1,178 @@
+{
+  "item": "DOMAIN-CLEANUP",
+  "part": "content-owner-batch",
+  "status": "done",
+  "native_outcome": "done",
+  "run_id": "cnd-20261018T144747Z-a394bf",
+  "input_id": "adhoc@f44eb96757fe",
+  "input_digest": "f44eb96757fe23933ee5e4c1cd62dc8a262159ab52c55f2d32856983c9902849",
+  "base_sha": "ec853ad048de8bd2639c39f18cc0894c8812e6c7",
+  "candidate_commit": "12f8662eb38288252359427bde54bcd2efd2cab4",
+  "route": "codex/gpt-6.1-sol/xhigh",
+  "formal_review_budget_use": 0,
+  "covered_scope_ids": [
+    "content-capability-explanations",
+    "owner-contentstudio-semantic-labels",
+    "content-ai-output-refusal-explanation",
+    "content-custody-document-explanations"
+  ],
+  "prepared_base_paths": 64,
+  "product_paths": 64,
+  "delta_and_native_checks": "Completed all four verbatim ContentStudio cleanup scopes in 64 supplied paths: domain explanations, 76 capability reasons with generated catalog, paired AI refusal labels, exact catalog-bound production assertions, fixture labels and evidence destinations. Ran php tools/bin/test content with HttpAiAgentTaskReaderTest, KbProductionClosureTest, KbProducerDeliveryTest and ModuleRevisionWithdrawalTest filters, full content integration, and canonical ContentStudio unit: 266 test executions, 13180 assertions, zero failures/errors/skips. Applicable isolation/CDA, static, contracts, ledger, Pint, refusal and source/vendor checks passed. Exact commands, exits and log hashes are recorded in commands.json.",
+  "V1": "PASS",
+  "V2": "PASS_CHILD_APPLICABLE_CRITERIA_ONLY",
+  "verified": {
+    "run_id": "cnd-20261018T144747Z-a394bf",
+    "input_id": "adhoc@f44eb96757fe",
+    "base_sha": "ec853ad048de8bd2639c39f18cc0894c8812e6c7",
+    "orch_run": "run-9cec786115e55576191cf89e",
+    "raw_stage_report": ".swissknifeman/orch-artifacts/run-9cec786115e55576191cf89e/adhoc@f44eb96757fe/stage-report.json",
+    "execution_head_sha": "ec853ad048de8bd2639c39f18cc0894c8812e6c7",
+    "source_entries": 4595,
+    "source_overlay_order": [
+      "government",
+      "files",
+      "school",
+      "moderation",
+      "community",
+      "content"
+    ],
+    "inherited_inputs": 6314,
+    "protected_inputs": 23,
+    "vendor_scoped_baseline_records": 49865,
+    "actual_changed_package_mirrors": 60,
+    "artifact_hashes": 109,
+    "command_logs": 26,
+    "runner_result_hashes": 11,
+    "actual_runner_execution_totals": {
+      "test_executions": 266,
+      "assertion_executions": 13180,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "no_tests_exit3_NOT_RUN": 5,
+    "runtime_artifacts": 42,
+    "runtime_record_counts": [
+      7,
+      10,
+      26,
+      4,
+      13,
+      14,
+      7,
+      10,
+      26,
+      4,
+      13,
+      14,
+      5,
+      5,
+      5,
+      1,
+      0,
+      5,
+      4,
+      11,
+      1,
+      5,
+      20,
+      11,
+      13,
+      5,
+      5,
+      5,
+      5,
+      5,
+      1,
+      0,
+      5,
+      4,
+      11,
+      1,
+      5,
+      20,
+      11,
+      13,
+      5,
+      5
+    ],
+    "product_paths": 64,
+    "capability_reason_only_selectors": 76,
+    "actual_routes": [
+      {
+        "effort": "xhigh",
+        "model": "gpt-6.1-sol",
+        "provider": "codex"
+      }
+    ],
+    "verbatim_scope_definitions": 4,
+    "V1": "PASS",
+    "V2": "PASS_CHILD_APPLICABLE_ONLY",
+    "no_execution_replay_by_coordinator": true,
+    "runtime_evidence_role_counts": {
+      "content_runtime": 38,
+      "edufy_baseline": 4
+    }
+  },
+  "integration": {
+    "run_id": "cnd-20261018T144747Z-a394bf",
+    "base_sha": "ec853ad048de8bd2639c39f18cc0894c8812e6c7",
+    "metadata_bridge_sha": "4c4ac8e6e0d61bda62050d80b776b61408d072a6",
+    "candidate_commit": "12f8662eb38288252359427bde54bcd2efd2cab4",
+    "product_paths": 64,
+    "tested_source_after_bridge_and_root_fastforward": "all4595hashesmatch",
+    "source_frame": "coordinator-source-frame.json",
+    "raw_host_dirs": [
+      "storage/hybrid/local/l6a83f07ad1",
+      "storage/hybrid/local/l7983f6dfd5",
+      "storage/hybrid/local/l808fa3a998",
+      "storage/hybrid/local/lad5bf7856e",
+      "storage/hybrid/local/laeb11733c5"
+    ],
+    "named_external_artifacts": 53,
+    "copied": "three nativehistorydirs, namedownerevidenceprefix/runtime/runner artifacts;rsync-a--update no-delete",
+    "unrelated_root_changes": "preserved,notstaged"
+  },
+  "evidence": "storage/hybrid/content-domain-cleanup/",
+  "stage_report": "orch/results/DOMAIN-CLEANUP--content-owner-batch.stage-report.json",
+  "diagnostics": {
+    "resolved": [
+      {
+        "cmd": "docker compose -f docker/compose.tools.yaml -p edufy-pint ps --format json",
+        "exit": 1,
+        "reason": "Read-only status probe omitted required EDUFY_TOOLS_UID/GID; retry with explicit 1000/1000 succeeded and PostgreSQL was healthy.",
+        "affected_acceptance_checks": false
+      },
+      {
+        "tool": "apply_patch",
+        "result": "Initial multi-hunk patch failed to match overlapping context; git status confirmed no partial edits. Reapplied exact atomic file hunks successfully.",
+        "affected_acceptance_checks": false
+      },
+      {
+        "kind": "context_output",
+        "reason": "Initial full handoff/scope output was truncated; subsequent reads used selected fields and exact selectors. All four definitions were parsed and compared verbatim with original hash-bound maps.",
+        "affected_acceptance_checks": false
+      },
+      {
+        "kind": "evidence_assembly",
+        "text": "Blanket all-42-record content_runtime assumption rejected 4 existing migration records after explicit OwnerRuntimeFixture::restore(); preserved actual 38 runtime / 4 migration-role records after verifying unchanged source.",
+        "log": "storage/hybrid/content-domain-cleanup/evidence-assembly-diagnostic.log",
+        "product_or_acceptance_change": false
+      }
+    ],
+    "checks_failed": [],
+    "no_tests_is_not_pass": true,
+    "db_schema_installation_scope": "No schema/migration token changes; no broad DB setup or all-owner DB audit. Existing host runner provisioned disposable owner fixtures for required behavior checks."
+  },
+  "remaining": [
+    "Remaining declared owner/shared semantic boundaries",
+    "Full net group gate176c... on final candidate before push",
+    "Independent separation/isolation acceptance",
+    "Existing Product_Followup_Brief final source update"
+  ],
+  "not_claimed": [
+    "wholeoriginalC/D/product/productionacceptance",
+    "newpush/CI"
+  ]
+}
