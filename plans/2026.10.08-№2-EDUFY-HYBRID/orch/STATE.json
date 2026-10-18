@@ -4379,7 +4379,25 @@
     "A02"
   ],
   "execution_worktree": "/tmp/edufy-orch-execution",
-  "current_run": null,
+  "current_run": {
+    "item": "SEPARATION-ISOLATION-ACCEPTANCE",
+    "part": "independent-delta-review",
+    "kind": "independent_read_only_delta_review",
+    "status": "running",
+    "run_id": "cnd-20261018T194116Z-e0e805",
+    "input_id": "adhoc@88f2e42bbe74",
+    "input_digest": "88f2e42bbe741b22fff015b9d63ad6d2e82c7829f9f94bdb11cc108b94e9ae25",
+    "base_sha": "176c29e6adaf8e4f4718ae2d0dcbf1dbd4d6e546",
+    "candidate_sha": "8cbba3d5ad00cc843f6835f13271784c08f793ff",
+    "delta_base_sha": "c82df911e70883cb6e829515faf1d7b5d2185a33",
+    "execution_directory": "/tmp/edufy-orch-execution",
+    "config": "/tmp/edufy-orch-execution/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/Separation-Isolation-Delta-Review-runtime.toml",
+    "route": "codex/gpt-6.1-sol/xhigh",
+    "remaining_reviews_for_this_call": 1,
+    "remaining_corrections": 0,
+    "formal_original_Rxx_budget_use": 0,
+    "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/separation-isolation-delta-review-launch.json"
+  },
   "coordinator_role": {
     "owner_instruction_date": "2026-10-17",
     "mode": "observe_control_native_orch_only",
@@ -6614,6 +6632,25 @@
       "candidate_commit": "46ad62d1b5a1ecf5f06168daf62147ba9c680f76",
       "native_outcome": "done_with_deviations",
       "report": "orch/results/SEPARATION-ISOLATION--owning-correction.json"
+    },
+    {
+      "item": "SEPARATION-ISOLATION-ACCEPTANCE",
+      "part": "independent-delta-review",
+      "kind": "independent_read_only_delta_review",
+      "status": "running",
+      "run_id": "cnd-20261018T194116Z-e0e805",
+      "input_id": "adhoc@88f2e42bbe74",
+      "input_digest": "88f2e42bbe741b22fff015b9d63ad6d2e82c7829f9f94bdb11cc108b94e9ae25",
+      "base_sha": "176c29e6adaf8e4f4718ae2d0dcbf1dbd4d6e546",
+      "candidate_sha": "8cbba3d5ad00cc843f6835f13271784c08f793ff",
+      "delta_base_sha": "c82df911e70883cb6e829515faf1d7b5d2185a33",
+      "execution_directory": "/tmp/edufy-orch-execution",
+      "config": "/tmp/edufy-orch-execution/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/Separation-Isolation-Delta-Review-runtime.toml",
+      "route": "codex/gpt-6.1-sol/xhigh",
+      "remaining_reviews_for_this_call": 1,
+      "remaining_corrections": 0,
+      "formal_original_Rxx_budget_use": 0,
+      "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/separation-isolation-delta-review-launch.json"
     }
   ],
   "owner_decisions": [
@@ -6821,7 +6858,7 @@
       "report": "orch/results/APPLICATION-LAYER-BOUNDARY-CORRECTION.json"
     },
     "remaining_cleanup_preparation": "orch/results/REMAINING-DOMAIN-CLEANUP--preparation.json",
-    "next_code_scope": "final independent delta review of corrected managed guidance boundary",
+    "next_code_scope": "final independent delta review active; fullnet group gate next after actual GREEN",
     "residual_classification": "orch/results/CLEANUP-RESIDUAL-CLASSIFICATION.json",
     "messenger_consumer_child": "orch/results/C5.1-reconcile--consumer-verdict-validity.json",
     "seven_residual_reference_resolution": "orch/results/AUTHORITY-REFERENCE-RESOLUTION.json",
@@ -7415,7 +7452,7 @@
       "quality": "Independent verdict, affected/full required checks, real plan-absence proof, exact candidate/hash evidence, no-tests/deferred truth and original OPEN criteria preserved; owner target is not acceptance waiver."
     },
     "separation_isolation_review": {
-      "status": "delta_review_pending",
+      "status": "delta_review_running",
       "completed_reviews": 1,
       "owning_corrections": 1,
       "max_completed_reviews": 2,
@@ -7494,6 +7531,25 @@
         "candidate_commit": "46ad62d1b5a1ecf5f06168daf62147ba9c680f76",
         "report": "orch/results/SEPARATION-ISOLATION--owning-correction.json",
         "native_outcome": "done_with_deviations"
+      },
+      "delta_review": {
+        "item": "SEPARATION-ISOLATION-ACCEPTANCE",
+        "part": "independent-delta-review",
+        "kind": "independent_read_only_delta_review",
+        "status": "running",
+        "run_id": "cnd-20261018T194116Z-e0e805",
+        "input_id": "adhoc@88f2e42bbe74",
+        "input_digest": "88f2e42bbe741b22fff015b9d63ad6d2e82c7829f9f94bdb11cc108b94e9ae25",
+        "base_sha": "176c29e6adaf8e4f4718ae2d0dcbf1dbd4d6e546",
+        "candidate_sha": "8cbba3d5ad00cc843f6835f13271784c08f793ff",
+        "delta_base_sha": "c82df911e70883cb6e829515faf1d7b5d2185a33",
+        "execution_directory": "/tmp/edufy-orch-execution",
+        "config": "/tmp/edufy-orch-execution/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/Separation-Isolation-Delta-Review-runtime.toml",
+        "route": "codex/gpt-6.1-sol/xhigh",
+        "remaining_reviews_for_this_call": 1,
+        "remaining_corrections": 0,
+        "formal_original_Rxx_budget_use": 0,
+        "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/separation-isolation-delta-review-launch.json"
       }
     }
   }

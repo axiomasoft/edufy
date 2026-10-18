@@ -9,7 +9,7 @@
   "baseline_push_verified": true,
   "implementation_checkpoint": "b85ac8792630722b77bd2a278389c7222d7413b7",
   "execution_mode": "swissknifeman_orch_grouped_execution_and_independent_review",
-  "current_instruction": "Formal owning correction saved 46ad62d1b5a1ecf5f06168daf62147ba9c680f76; native cnd-20261018T192059Z-5ccd39 same-ID resumed, actual fixed Sol/xhigh verified, blocked projection confusion history retained. Seven owning paths,9 final regression tests PASS, original negative reproduced; V1/V2 child PASS. Original ATTENTION unchanged; next independent delta review (completed1/2, correction1/1), then fullnet gate/planabsence/CI. Old unproved C/D/product/production OPEN.",
+  "current_instruction": "Final independent native delta review ACTIVE cnd-20261018T194116Z-e0e805, candidate 8cbba3d5ad00cc843f6835f13271784c08f793ff; preserve fullnet base176c... and prior ATTENTION/F1 history. Audit only correction delta/F1 closure and directly affected integration, not all17packets again. Fixed Sol/xhigh, read-only, remaining1review/0correction enforced. Fullnet gate/planabsence/CI and old original unproved C/D/product/production remain OPEN.",
   "slices": {
     "A1": "done",
     "A2": "done",
