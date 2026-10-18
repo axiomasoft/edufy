@@ -1,3 +1,22 @@
+# learning: native semantic owner batch ACTIVE
+
+Run cnd-20261018T161506Z-791883, input adhoc@1b64414d52a1, base e83828dd0dbcd597fa4f75c8cbaaf26bd54e3b91.
+Fixed codex/gpt-6.1-sol/xhigh; factory/dry-run PASS, same argv, no --commit.
+2 exact existing scopes, 18 starting paths: learning-capability-explanations, owner-tutoring-semantic-labels.
+Necessary own-service rename targets/callers declared before edits; exact original
+guards/assertions/pending/availability/owner/operation/refusal semantics preserved.
+No new producer, authority, product or generic process. No built-in subagents.
+Latest predecessor receipts and coordinator evidence present in W before claim.
+Use current final source/vendor overlays; sha/link/absent generated-pointer states
+are explicit lifecycle evidence. Do not restore pointers or re-audit unchanged history.
+W source/head/input/config frozen; DB/suites/gate serial, root metadata only.
+Next: notifications, then remaining declared owner/shared boundaries.
+Final full net group gate176c... / independent separation-isolation acceptance /
+existing future brief update pending. Original unproved C/D/product/production OPEN.
+No new push/CI. Foreign root changes preserved.
+
+---
+
 # identity semantic boundary DONE; next learning
 
 Product 5ebb8420a20c47fcbc7d6bdf954e01c434d495d1; native cnd-20261018T160324Z-3deb64 / adhoc@8037d3f3276e.
