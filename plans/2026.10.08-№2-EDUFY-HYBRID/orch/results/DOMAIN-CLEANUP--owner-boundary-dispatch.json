@@ -83,12 +83,14 @@
         "owner-messenger-semantic-labels",
         "owner-social-semantic-labels"
       ],
-      "status": "native_running",
+      "status": "done",
       "depends_on": "previous terminal+verified+saved; one mutable worktree, serialDB/suites/gate",
       "formal_review_budget_use": 0,
       "run_id": "cnd-20261018T140716Z-3a2aa4",
       "input_id": "adhoc@a39efd8684af",
-      "base_sha": "431ba2a2a6e82df6b2067707d1345f08cb78ad5c"
+      "base_sha": "431ba2a2a6e82df6b2067707d1345f08cb78ad5c",
+      "candidate_commit": "6aa9c35fb4c4f44329d9e2f36dc7a24346af10fa",
+      "receipt": "orch/results/DOMAIN-CLEANUP--community-owner-batch.json"
     },
     {
       "boundary": "content",

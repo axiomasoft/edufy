@@ -1,0 +1,148 @@
+{
+  "item": "DOMAIN-CLEANUP",
+  "part": "community-owner-batch",
+  "status": "done",
+  "native_outcome": "done_with_deviations",
+  "run_id": "cnd-20261018T140716Z-3a2aa4",
+  "input_id": "adhoc@a39efd8684af",
+  "input_digest": "a39efd8684afe2790e541760101b417d29f39c16cc33f57438a3da0a447393a6",
+  "base_sha": "431ba2a2a6e82df6b2067707d1345f08cb78ad5c",
+  "candidate_commit": "6aa9c35fb4c4f44329d9e2f36dc7a24346af10fa",
+  "route": "codex/gpt-6.1-sol/xhigh",
+  "formal_review_budget_use": 0,
+  "covered_scope_ids": [
+    "community-capability-explanations",
+    "owner-messenger-semantic-labels",
+    "owner-social-semantic-labels"
+  ],
+  "prepared_base_paths": 90,
+  "product_paths": 91,
+  "delta_and_native_checks": "Completed all three community cleanup scopes, preserving the prior 90 edits. Moved the Chatom refusal/erasure checks into registered ProductionFakeDriverTest, preserving its original test and every moved assertion. Ran canonical tools/bin/test module Messenger --suite unit, tools/bin/test module Social --suite unit, the ProductionFakeDriverTest filter, and php tools/bin/test community serially: 57 test executions, 227 assertions, zero failures/errors/skips. Applicable isolation, static, contracts, ledger, capability and binding checks passed. Ledger bytes and protected obligations remain unchanged. Exact commands, exits, logs and reuse proofs are recorded.",
+  "V1": "PASS",
+  "V2": "PASS_CHILD_APPLICABLE_CRITERIA_ONLY",
+  "verified": {
+    "run_id": "cnd-20261018T140716Z-3a2aa4",
+    "input_id": "adhoc@a39efd8684af",
+    "base_sha": "431ba2a2a6e82df6b2067707d1345f08cb78ad5c",
+    "orch_run": "run-0e3bbaa1e4996b9122636c78",
+    "raw_stage_report": ".swissknifeman/orch-artifacts/run-0e3bbaa1e4996b9122636c78/adhoc@a39efd8684af/stage-report.json",
+    "execution_head_sha": "02be7f2f18daee97e58f549bd2a40e893419a5a2",
+    "source_entries": 4593,
+    "source_overlay_order": [
+      "government",
+      "files",
+      "school",
+      "moderation",
+      "community"
+    ],
+    "inherited_inputs": 7542,
+    "protected_inputs": 23,
+    "vendor_scoped_baseline_records": 26528,
+    "actual_changed_package_mirrors": 89,
+    "artifact_hashes": 28,
+    "command_logs": 20,
+    "runner_result_hashes": 5,
+    "actual_runner_execution_totals": {
+      "test_executions": 57,
+      "assertion_executions": 227,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "no_tests_exit3_NOT_RUN": 1,
+    "runtime_artifacts": 0,
+    "runtime_record_counts": [],
+    "product_paths": 91,
+    "capability_reason_only_selectors": 73,
+    "actual_routes": [
+      {
+        "effort": "xhigh",
+        "model": "gpt-6.1-sol",
+        "provider": "codex"
+      },
+      {
+        "effort": "xhigh",
+        "model": "gpt-6.1-sol",
+        "provider": "codex"
+      }
+    ],
+    "verbatim_scope_definitions": 3,
+    "V1": "PASS",
+    "V2": "PASS_CHILD_APPLICABLE_ONLY",
+    "no_execution_replay_by_coordinator": true
+  },
+  "integration": {
+    "run_id": "cnd-20261018T140716Z-3a2aa4",
+    "base_sha": "431ba2a2a6e82df6b2067707d1345f08cb78ad5c",
+    "metadata_bridge_sha": "26b94d715019870d5da09267a8f29514a1d9d8fa",
+    "candidate_commit": "6aa9c35fb4c4f44329d9e2f36dc7a24346af10fa",
+    "product_paths": 91,
+    "tested_source_after_bridge_and_root_fastforward": "all4593hashesmatch",
+    "source_frame": "coordinator-source-frame.json",
+    "raw_host_dirs": [
+      "storage/hybrid/local/lc79201f1a8",
+      "storage/hybrid/local/lc8a1afe014"
+    ],
+    "named_external_artifacts": 5,
+    "copied": "three nativehistorydirs, namedownerevidenceprefix/runtime/runner artifacts;rsync-a--update no-delete",
+    "unrelated_root_changes": "preserved,notstaged"
+  },
+  "evidence": "storage/hybrid/community-domain-cleanup/",
+  "stage_report": "orch/results/DOMAIN-CLEANUP--community-owner-batch.stage-report.json",
+  "diagnostics": {
+    "prior_attempt": "stage-report.json; immutable copy storage/hybrid/community-domain-cleanup-history/blocked-before-registered-test-placement",
+    "answer": "Q1 b via coordinator; no ledger relaxation",
+    "recovered_diagnostics": [
+      {
+        "id": "structural-vendor-sync",
+        "exit": 1,
+        "log": "correction-vendor-sync.log",
+        "resolution": "Removing orphan triggers canonical Composer autoload regeneration. dump-autoload and final vendor sync passed; no install."
+      },
+      {
+        "id": "unit-run-id",
+        "exit": 2,
+        "log": "registered-driver-safety.log",
+        "resolution": "Supplied required unique TEST_RUN_ID; canonical registered-driver-safety-final passed."
+      },
+      {
+        "id": "capability-probe-method",
+        "exit": 0,
+        "verdict": "FAIL: no proof produced",
+        "log": "community-capability-probe.log",
+        "resolution": "Use Social AccountFacts::exists; explicit uncaught-exception handler forces exit1; corrected probe produced all required proof, exit0."
+      },
+      {
+        "id": "orphan-proof-format",
+        "verdict": "FAIL: assertion in inline proof",
+        "resolution": "Historical untracked-test.patch uses a NEW FILE header followed by raw source, not unified plus lines; parsed actual format and verified original hash, both moved method bodies and prior method unchanged."
+      },
+      {
+        "id": "oversized-context-read",
+        "resolution": "Initial mandatory source inspection printed nested historical fields/maps; later reads selected explicit fields and bounded summaries. No source/proof change."
+      }
+    ],
+    "NOT_RUN": [
+      {
+        "path": "storage/hybrid/local/lc8a1afe014/Messenger.json",
+        "target": "Messenger",
+        "suite": "integration",
+        "status": "no-tests",
+        "exit": 3,
+        "tests": 0,
+        "verdict": "NOT RUN"
+      }
+    ],
+    "no_subagents_reviews_commits_plan_mutation": true
+  },
+  "remaining": [
+    "Remaining declared owner/shared semantic boundaries",
+    "Full net group gate176c... on final candidate before push",
+    "Independent separation/isolation acceptance",
+    "Existing Product_Followup_Brief final source update"
+  ],
+  "not_claimed": [
+    "wholeoriginalC/D/product/productionacceptance",
+    "newpush/CI"
+  ]
+}

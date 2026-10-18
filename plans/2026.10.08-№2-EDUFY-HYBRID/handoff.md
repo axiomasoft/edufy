@@ -1,3 +1,23 @@
+# community semantic boundary DONE; next content
+
+Product 6aa9c35fb4c4f44329d9e2f36dc7a24346af10fa; native cnd-20261018T140716Z-3a2aa4 / adhoc@a39efd8684af.
+3 verbatim scopes, 91 actual product paths.
+V1/V2 PASS for this mechanical scope only. Actual source/vendor/input/log/runner
+proof: orch/results/DOMAIN-CLEANUP--community-owner-batch.json; raw stage report and diagnostics retained.
+Native summary: Completed all three community cleanup scopes, preserving the prior 90 edits. Moved the Chatom refusal/erasure checks into registered ProductionFakeDriverTest, preserving its original test and every moved assertion. Ran canonical tools/bin/test module Messenger --suite unit, tools/bin/test module Social --suite unit, the ProductionFakeDriverTest filter, and php tools/bin/test community serially: 57 test executions, 227 assertions, zero failures/errors/skips. Applicable isolation, static, contracts, ledger, capability and binding checks passed. Ledger bytes and protected obligations remain unchanged. Exact commands, exits, logs and reuse proofs are recorded.
+Coordinator hashes/route/runner verification and FF integration: named evidence prefix
+coordinator-verification.json and coordinator-integration.json; no duplicate full proof here.
+No original parent/product/authority acceptance inferred. All foreign root changes preserved.
+Current null; next content; input draft: plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/content-domain-cleanup-batch-scope.draft.json.
+Copy latest coordinator evidence to W and fast-forward metadata at the clean boundary
+before native factory/dry-run/same-argv claim. Use latest final overlays, not intermediate
+frames; generated Testbench pointer sha/link/absent lifecycle states are explicit.
+Remaining full net group gate176c... / independent separation-isolation / existing
+future brief update. Original unproved C/D/product/production remain OPEN.
+No new push/CI, no new research/optimizer/process engine or next plan.
+
+---
+
 # Community Q1: routine validation route; resume SAME native run
 
 Native cnd-20261018T140716Z-3a2aa4 / adhoc@a39efd8684af stopped; V1 PASS, V2 FAIL because a new
