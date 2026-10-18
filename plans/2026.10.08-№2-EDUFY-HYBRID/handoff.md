@@ -1,3 +1,21 @@
+# Native application layer correction запущен
+
+cnd-20261018T094950Z-91e730 / adhoc@4e89ecf0a112, base db50b9f9a6d6f11e682e0519e7b2f33b5d5baedc,
+ordinary Codex6.1Sol/xhigh. Existing adhoc factory/dry-runPASS, no--commit.
+Real6deptrac violations4Files/Gov/Identity Application sourcefiles; necessary
+owning private ports/DI/tests allowed, no guard/baseline/frozencontract/grant/product
+expansion. Separate owning implementation for static prerequisite, NOT formalreview
+correction/R03F2, caps untouched. Mandatory fullaffectedownervalidation by realrisk,
+serial DB/suites, l0+CDA+ratchet/static/frozen source+vendor proof. W HEAD/source/
+input/config frozen duringchecks. Actual prior3path checkpoint4d4c55b3 remainsBLOCKED
+until honest mandatory V2 closure proof; no wholeF18/architecture GREEN inferred.
+Predecessor canonical receipts/evidence present before claim; old coverage/index
+archivednamespace warning included. No paidloops/reviews/newplan/successors here.
+Observe/resume same run/config, inspect rawstage/checks/hashes/diff, scopedcommit/FF
+only with truthfulstatus; then continue migration/cleanup accepted scopes.
+
+---
+
 # Read-only cleanup подготовка завершена; next native layer boundary correction
 
 cnd-20261018T092700Z-867933 done_with_deviations, V1/V2supportPASS.22scopes +4reused

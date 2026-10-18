@@ -4364,7 +4364,21 @@
     "A02"
   ],
   "execution_worktree": "/tmp/edufy-orch-execution",
-  "current_run": null,
+  "current_run": {
+    "item": "APPLICATION-LAYER-BOUNDARY-CORRECTION",
+    "status": "running",
+    "run_id": "cnd-20261018T094950Z-91e730",
+    "input_id": "adhoc@4e89ecf0a112",
+    "input_digest": "4e89ecf0a11276f6278f4e75ca9b62e2b03c02ac6a48a1492d382d3b4f1b9412",
+    "base_sha": "db50b9f9a6d6f11e682e0519e7b2f33b5d5baedc",
+    "config": "/tmp/edufy-orch-execution/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/Application-Layer-Boundary-Correction-runtime.toml",
+    "execution_directory": "/tmp/edufy-orch-execution",
+    "route": "codex/gpt-6.1-sol/xhigh",
+    "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/application-layer-boundary-correction-launch.json",
+    "kind": "bounded_owning_implementation_for_new_static_prerequisite",
+    "formal_review_budget_use": 0,
+    "scope": "Only6actualApplication-to-Infrastructure/Presentation violations in Files/Government/Identity and necessary owning DI/tests; no guard/baseline/contract/grant weakening. Not R03F2 or formalreview correction."
+  },
   "coordinator_role": {
     "owner_instruction_date": "2026-10-17",
     "mode": "observe_control_native_orch_only",
@@ -4666,6 +4680,21 @@
       "formal_review_budget_use": 0,
       "scope": "Exact checklist call5 only; existing inventory reuse, exact owning cleanup handoffs, no source/DB/test/HEAD/runtime changes or new plan",
       "report": "orch/results/REMAINING-DOMAIN-CLEANUP--preparation.json"
+    },
+    {
+      "item": "APPLICATION-LAYER-BOUNDARY-CORRECTION",
+      "status": "running",
+      "run_id": "cnd-20261018T094950Z-91e730",
+      "input_id": "adhoc@4e89ecf0a112",
+      "input_digest": "4e89ecf0a11276f6278f4e75ca9b62e2b03c02ac6a48a1492d382d3b4f1b9412",
+      "base_sha": "db50b9f9a6d6f11e682e0519e7b2f33b5d5baedc",
+      "config": "/tmp/edufy-orch-execution/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/Application-Layer-Boundary-Correction-runtime.toml",
+      "execution_directory": "/tmp/edufy-orch-execution",
+      "route": "codex/gpt-6.1-sol/xhigh",
+      "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/application-layer-boundary-correction-launch.json",
+      "kind": "bounded_owning_implementation_for_new_static_prerequisite",
+      "formal_review_budget_use": 0,
+      "scope": "Only6actualApplication-to-Infrastructure/Presentation violations in Files/Government/Identity and necessary owning DI/tests; no guard/baseline/contract/grant weakening. Not R03F2 or formalreview correction."
     }
   ],
   "owner_decisions": [
@@ -4860,12 +4889,15 @@
     "architecture_acceptance": "OPEN",
     "next_internal_precondition": {
       "topic": "application-layer-boundary-correction",
-      "status": "prepared_draft_only",
+      "status": "running",
       "failed_native_run": "cnd-20261018T082011Z-00d55b",
       "candidate_checkpoint": "4d4c55b3b224ebb2ac52672b83d67e73402cd07b",
       "source": "orch/results/F18--ci-runtime-preconditions.layer-blocked.json",
       "focus_draft": "orch/runtime/application-layer-boundary-correction-focus.draft.txt",
-      "meaning": "Ordinary new static prerequisite correction, not old R03F2/formal review or budget reset; preserve6real failures. No owner question required."
+      "meaning": "Ordinary new static prerequisite correction, not old R03F2/formal review or budget reset; preserve6real failures. No owner question required.",
+      "run_id": "cnd-20261018T094950Z-91e730",
+      "input_id": "adhoc@4e89ecf0a112",
+      "base_sha": "db50b9f9a6d6f11e682e0519e7b2f33b5d5baedc"
     },
     "remaining_cleanup_preparation": "orch/results/REMAINING-DOMAIN-CLEANUP--preparation.json"
   }
