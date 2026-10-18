@@ -1,0 +1,152 @@
+{
+  "item": "DOMAIN-CLEANUP",
+  "part": "learning-owner-batch",
+  "status": "done",
+  "native_outcome": "done_with_deviations",
+  "run_id": "cnd-20261018T161506Z-791883",
+  "input_id": "adhoc@1b64414d52a1",
+  "input_digest": "1b64414d52a1ff165fa32998fd87d0e0588fd63fe773ab9e725783e165a62634",
+  "base_sha": "e83828dd0dbcd597fa4f75c8cbaaf26bd54e3b91",
+  "candidate_commit": "cf0dbdd909ef9c86edb542fc5fe654f0bd0662be",
+  "route": "codex/gpt-6.1-sol/xhigh",
+  "formal_review_budget_use": 0,
+  "covered_scope_ids": [
+    "learning-capability-explanations",
+    "owner-tutoring-semantic-labels"
+  ],
+  "prepared_base_paths": 18,
+  "product_paths": 18,
+  "delta_and_native_checks": "Completed both verbatim learning scopes across 18 paths: domain comments/docs, one capability reason and its generated catalog. Executable tokens, guards, assertions, bindings and availability flags are unchanged. Ran php tools/bin/test learning: 6 passed, 35 assertions, 1 existing deferred scenario. Final Pint, syntax, workspace/manifest, ledger/contracts, isolation/CDA, static architecture, Deptrac and typed HTTP503 checks passed.",
+  "V1": "PASS",
+  "V2": "PASS_CHILD_APPLICABLE_CRITERIA_ONLY",
+  "verified": {
+    "run_id": "cnd-20261018T161506Z-791883",
+    "input_id": "adhoc@1b64414d52a1",
+    "base_sha": "e83828dd0dbcd597fa4f75c8cbaaf26bd54e3b91",
+    "orch_run": "run-9c529d43179464a33bdaaa05",
+    "raw_stage_report": ".swissknifeman/orch-artifacts/run-9c529d43179464a33bdaaa05/adhoc@1b64414d52a1/stage-report.json",
+    "execution_head_sha": "e83828dd0dbcd597fa4f75c8cbaaf26bd54e3b91",
+    "source_entries": 4596,
+    "source_overlay_order": [
+      "government",
+      "files",
+      "school",
+      "moderation",
+      "community",
+      "content",
+      "ai",
+      "commerce",
+      "academy",
+      "identity",
+      "learning"
+    ],
+    "inherited_inputs": 13860,
+    "protected_inputs": 386,
+    "vendor_scoped_baseline_records": 36250,
+    "native_vendor_record_count": 36250,
+    "new_canonical_vendor_paths_count": 8188,
+    "new_canonical_vendor_paths_ref": "storage/hybrid/learning-domain-cleanup/vendor-proof.json",
+    "actual_changed_package_mirrors": 16,
+    "artifact_hashes": 51,
+    "command_logs": 19,
+    "runner_result_hashes": 1,
+    "actual_runner_execution_totals": {
+      "test_executions": 6,
+      "assertion_executions": 35,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "no_tests_exit3_NOT_RUN": 0,
+    "runtime_artifacts": 0,
+    "runtime_record_counts": [],
+    "product_paths": 18,
+    "capability_reason_only_selectors": 1,
+    "actual_routes": [
+      {
+        "effort": "xhigh",
+        "model": "gpt-6.1-sol",
+        "provider": "codex"
+      }
+    ],
+    "verbatim_scope_definitions": 2,
+    "V1": "PASS",
+    "V2": "PASS_CHILD_APPLICABLE_ONLY",
+    "no_execution_replay_by_coordinator": true,
+    "pinned_installed_json_unchanged": "cbb3ca535605a298d156ca30c8f9b3e3e5b73735a3887293f6fe28fbbc026df9",
+    "plugin_set_proof": {
+      "unchanged_before_registry": "apps/public/vendor/pest-plugins.json",
+      "before_sha256": "d6aec549d4fe4eec7e762e3564895074fdf01cdee267ef510e91064570fe36dd",
+      "after_sha256": "bb49378149784a6c0cc317c570e7a62c4c6294596feeeabea14eccf063a8206f",
+      "same_plugin_set": true,
+      "plugins": 22,
+      "limitation": "Native sibling field named before points to an already updated sibling; coordinator used an actually unchanged baseline registry instead."
+    }
+  },
+  "integration": {
+    "run_id": "cnd-20261018T161506Z-791883",
+    "base_sha": "e83828dd0dbcd597fa4f75c8cbaaf26bd54e3b91",
+    "metadata_bridge_sha": "d3f1eaa421e7245a193093fdb3fb704ee5528501",
+    "candidate_commit": "cf0dbdd909ef9c86edb542fc5fe654f0bd0662be",
+    "product_paths": 18,
+    "tested_source_after_bridge_and_root_fastforward": "all4596hashesmatch",
+    "source_frame": "coordinator-source-frame.json",
+    "raw_host_dirs": [
+      "storage/hybrid/local/l1910659026"
+    ],
+    "named_external_artifacts": 1,
+    "copied": "three nativehistorydirs, namedownerevidenceprefix/runtime/runner artifacts;rsync-a--update no-delete",
+    "unrelated_root_changes": "preserved,notstaged"
+  },
+  "evidence": "storage/hybrid/learning-domain-cleanup/",
+  "stage_report": "orch/results/DOMAIN-CLEANUP--learning-owner-batch.stage-report.json",
+  "diagnostics": [
+    {
+      "kind": "read_output_boundary",
+      "text": "Initial mandatory-context extraction twice emitted oversized inherited provenance; subsequent reads used bounded fields/selectors. No product or acceptance changes.",
+      "outcome": "accepted"
+    },
+    {
+      "kind": "environment",
+      "text": "Native Read/Grep/Glob/Edit/Write tools were unavailable; used bounded Python and rg reads plus apply_patch edits. No filesystem scope expansion.",
+      "outcome": "accepted"
+    },
+    {
+      "kind": "patch_context",
+      "text": "First atomic patch was rejected because the actual capability object orders available before owner; no files changed by that attempt. Corrected exact context.",
+      "resolved": true
+    },
+    {
+      "kind": "vendor_initial_diagnostic",
+      "evidence": "vendor-initial-diagnostic.json",
+      "text": "One inherited generated wire PHPUnit cache mirror was outside the old baseline. It matches canonical source and accepted AI predecessor proof exactly.",
+      "resolved": true
+    },
+    {
+      "kind": "pint",
+      "commands": [
+        "pint",
+        "pint-diagnostic",
+        "pint-final"
+      ],
+      "text": "Initial edit introduced indentation on a provider comment. Both initial Pint diagnostics exited 1. Removed that indentation; final Pint on all 15 changed PHP files exited 0.",
+      "resolved": true
+    },
+    {
+      "kind": "canonical_runner_install",
+      "evidence": "vendor-suite-correspondence.json",
+      "text": "The canonical host runner observed an absent vendor lock marker, executed its prescribed pinned Composer install and generated 8186 byte-identical packages/testing mirrors plus the lock marker. Installed dependency metadata, lock bytes and the 22-plugin set are unchanged.",
+      "resolved": true
+    }
+  ],
+  "remaining": [
+    "Remaining declared owner/shared semantic boundaries",
+    "Full net group gate176c... on final candidate before push",
+    "Independent separation/isolation acceptance",
+    "Existing Product_Followup_Brief final source update"
+  ],
+  "not_claimed": [
+    "wholeoriginalC/D/product/productionacceptance",
+    "newpush/CI"
+  ]
+}

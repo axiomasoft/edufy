@@ -183,12 +183,14 @@
         "learning-capability-explanations",
         "owner-tutoring-semantic-labels"
       ],
-      "status": "native_running",
+      "status": "done",
       "depends_on": "previous terminal+verified+saved; one mutable worktree, serialDB/suites/gate",
       "formal_review_budget_use": 0,
       "run_id": "cnd-20261018T161506Z-791883",
       "input_id": "adhoc@1b64414d52a1",
-      "base_sha": "e83828dd0dbcd597fa4f75c8cbaaf26bd54e3b91"
+      "base_sha": "e83828dd0dbcd597fa4f75c8cbaaf26bd54e3b91",
+      "candidate_commit": "cf0dbdd909ef9c86edb542fc5fe654f0bd0662be",
+      "receipt": "orch/results/DOMAIN-CLEANUP--learning-owner-batch.json"
     },
     {
       "boundary": "notifications",

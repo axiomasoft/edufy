@@ -1,3 +1,23 @@
+# learning semantic boundary DONE; next notifications
+
+Product cf0dbdd909ef9c86edb542fc5fe654f0bd0662be; native cnd-20261018T161506Z-791883 / adhoc@1b64414d52a1.
+2 verbatim scopes, 18 actual product paths.
+V1/V2 PASS for this mechanical scope only. Actual source/vendor/input/log/runner
+proof: orch/results/DOMAIN-CLEANUP--learning-owner-batch.json; raw stage report and diagnostics retained.
+Native summary: Completed both verbatim learning scopes across 18 paths: domain comments/docs, one capability reason and its generated catalog. Executable tokens, guards, assertions, bindings and availability flags are unchanged. Ran php tools/bin/test learning: 6 passed, 35 assertions, 1 existing deferred scenario. Final Pint, syntax, workspace/manifest, ledger/contracts, isolation/CDA, static architecture, Deptrac and typed HTTP503 checks passed.
+Coordinator hashes/route/runner verification and FF integration: named evidence prefix
+coordinator-verification.json and coordinator-integration.json; no duplicate full proof here.
+No original parent/product/authority acceptance inferred. All foreign root changes preserved.
+Current null; next notifications; input draft: plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/notifications-domain-cleanup-batch-scope.draft.json.
+Copy latest coordinator evidence to W and fast-forward metadata at the clean boundary
+before native factory/dry-run/same-argv claim. Use latest final overlays, not intermediate
+frames; generated Testbench pointer sha/link/absent lifecycle states are explicit.
+Remaining full net group gate176c... / independent separation-isolation / existing
+future brief update. Original unproved C/D/product/production remain OPEN.
+No new push/CI, no new research/optimizer/process engine or next plan.
+
+---
+
 # learning: native semantic owner batch ACTIVE
 
 Run cnd-20261018T161506Z-791883, input adhoc@1b64414d52a1, base e83828dd0dbcd597fa4f75c8cbaaf26bd54e3b91.
