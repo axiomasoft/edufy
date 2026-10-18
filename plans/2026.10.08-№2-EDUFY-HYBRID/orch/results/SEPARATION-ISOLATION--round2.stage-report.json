@@ -1,0 +1,66 @@
+{
+  "changed_paths": [],
+  "checks_run": [
+    {
+      "cmd": "git diff --check",
+      "exit": 0,
+      "id": "V1"
+    },
+    {
+      "id": "V2",
+      "procedure": "Read-only preparation readiness only for final allowed independent delta review: endpoints, terminal correction/current source/receipt/hash availability and actual remaining1review/0corrections; no independent verdict in executor. Fullnet gate/planabsence/CI remain pending.",
+      "verdict": "pass"
+    }
+  ],
+  "evidence": [],
+  "open_issues": [
+    {
+      "impact": "Readiness does not approve the correction or close F1. A remaining Major blocks acceptance.",
+      "kind": "pending",
+      "next": "Separate reviewer assesses the exact c82df911e70883cb6e829515faf1d7b5d2185a33..8cbba3d5ad00cc843f6835f13271784c08f793ff correction delta and directly affected integration, retaining the prior review for unchanged scope and all original caps.",
+      "text": "The prior ATTENTION verdict remains unchanged. F1 closure requires the second and final independent review."
+    },
+    {
+      "impact": "No whole-product, production or publication readiness is established.",
+      "kind": "pending",
+      "next": "After GREEN, coordinator runs bash tools/bin/gate 176c29e6adaf8e4f4718ae2d0dcbf1dbd4d6e546 --suites on the final candidate and completes the remaining required proofs.",
+      "text": "Ordinary ALL15 full-net gate, actual plan-absence proof and mirror CI remain pending. Original unproved C/C6.2/D/product/production obligations remain OPEN."
+    },
+    {
+      "impact": "Prior scoped evidence retains its declared limits.",
+      "kind": "note",
+      "next": "Preserve this limitation during review and evidence reuse.",
+      "text": "The previously overwritten ignored navigation-proof log remains an evidence limitation; no raw history was restored."
+    },
+    {
+      "impact": "Provenance verification used the preserved native records; no routing blocker was inferred from the frontier projection.",
+      "kind": "note",
+      "next": "Retain those exact native provenance references for the reviewer.",
+      "text": "The two historical launch-record paths referenced by STATE/handoff are absent in this checkout. Actual native requests, saved options, input/config records and the route-admission receipt are available."
+    },
+    {
+      "class": "environment",
+      "impact": "Read mechanism differed from the requested file-tool workflow; no files changed.",
+      "kind": "difficulty",
+      "outcome": "accepted",
+      "severity": "low",
+      "text": "deviation: Dedicated Read/Grep/Glob tools were unavailable. Initial AGENTS.md and ecosystem guidance reads used Python through the shell; subsequent reads used the filesystem API."
+    },
+    {
+      "class": "other",
+      "impact": "Excess inspection output only; no state changes or additional audit occurred.",
+      "kind": "difficulty",
+      "next": "Keep subsequent inspections restricted to exact selected fields.",
+      "outcome": "accepted",
+      "severity": "low",
+      "text": "deviation: One native-state inspection printed nested step/report history beyond the requested bounded fields."
+    },
+    {
+      "kind": "escalation",
+      "next": "the owner decides how to go on",
+      "text": "REVIEW_LIMIT: confirmed review findings F2 remain after 1 review round(s) and 0 correction(s): the ceiling of 1 for review_rounds (target 1 × 1) is reached"
+    }
+  ],
+  "summary": "Read-only readiness complete. Verified immutable nonempty group range 176c29e6adaf8e4f4718ae2d0dcbf1dbd4d6e546..8cbba3d5ad00cc843f6835f13271784c08f793ff and prior candidate c82df911e70883cb6e829515faf1d7b5d2185a33. HEAD matches; worktree remains clean. Prior review, confirmed F1, terminal correction/raw report, seven current product hashes, input/config and saved evidence/log hashes are available and verified. Actual requests use codex/gpt-6.1-sol/xhigh; saved options disable fallback/dynamic review. Canonical remaining budget is 1 review/0 corrections. No files changed, tests rerun or independent verdict issued.",
+  "status": "blocked"
+}

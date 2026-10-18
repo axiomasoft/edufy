@@ -4379,25 +4379,7 @@
     "A02"
   ],
   "execution_worktree": "/tmp/edufy-orch-execution",
-  "current_run": {
-    "item": "SEPARATION-ISOLATION-ACCEPTANCE",
-    "part": "independent-delta-review",
-    "kind": "independent_read_only_delta_review",
-    "status": "running",
-    "run_id": "cnd-20261018T194116Z-e0e805",
-    "input_id": "adhoc@88f2e42bbe74",
-    "input_digest": "88f2e42bbe741b22fff015b9d63ad6d2e82c7829f9f94bdb11cc108b94e9ae25",
-    "base_sha": "176c29e6adaf8e4f4718ae2d0dcbf1dbd4d6e546",
-    "candidate_sha": "8cbba3d5ad00cc843f6835f13271784c08f793ff",
-    "delta_base_sha": "c82df911e70883cb6e829515faf1d7b5d2185a33",
-    "execution_directory": "/tmp/edufy-orch-execution",
-    "config": "/tmp/edufy-orch-execution/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/Separation-Isolation-Delta-Review-runtime.toml",
-    "route": "codex/gpt-6.1-sol/xhigh",
-    "remaining_reviews_for_this_call": 1,
-    "remaining_corrections": 0,
-    "formal_original_Rxx_budget_use": 0,
-    "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/separation-isolation-delta-review-launch.json"
-  },
+  "current_run": null,
   "coordinator_role": {
     "owner_instruction_date": "2026-10-17",
     "mode": "observe_control_native_orch_only",
@@ -6637,7 +6619,7 @@
       "item": "SEPARATION-ISOLATION-ACCEPTANCE",
       "part": "independent-delta-review",
       "kind": "independent_read_only_delta_review",
-      "status": "running",
+      "status": "attention_budget_exhausted",
       "run_id": "cnd-20261018T194116Z-e0e805",
       "input_id": "adhoc@88f2e42bbe74",
       "input_digest": "88f2e42bbe741b22fff015b9d63ad6d2e82c7829f9f94bdb11cc108b94e9ae25",
@@ -6650,7 +6632,9 @@
       "remaining_reviews_for_this_call": 1,
       "remaining_corrections": 0,
       "formal_original_Rxx_budget_use": 0,
-      "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/separation-isolation-delta-review-launch.json"
+      "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/separation-isolation-delta-review-launch.json",
+      "native_outcome": "blocked",
+      "report": "orch/results/SEPARATION-ISOLATION--round2.json"
     }
   ],
   "owner_decisions": [
@@ -6842,7 +6826,7 @@
       "fresh-current-architecture-proof-dispatch-preparation",
       "independent-architecture-acceptance"
     ],
-    "architecture_acceptance": "OPEN",
+    "architecture_acceptance": "BLOCKED_INTERNAL_MAJOR_F2_AND_EXHAUSTED_REVIEW_BUDGET",
     "next_internal_precondition": {
       "topic": "application-layer-boundary-correction",
       "status": "done",
@@ -6858,7 +6842,7 @@
       "report": "orch/results/APPLICATION-LAYER-BOUNDARY-CORRECTION.json"
     },
     "remaining_cleanup_preparation": "orch/results/REMAINING-DOMAIN-CLEANUP--preparation.json",
-    "next_code_scope": "final independent delta review active; fullnet group gate next after actual GREEN",
+    "next_code_scope": "Q24 explicit owner exception required, no extra execution until answer",
     "residual_classification": "orch/results/CLEANUP-RESIDUAL-CLASSIFICATION.json",
     "messenger_consumer_child": "orch/results/C5.1-reconcile--consumer-verdict-validity.json",
     "seven_residual_reference_resolution": "orch/results/AUTHORITY-REFERENCE-RESOLUTION.json",
@@ -7427,7 +7411,7 @@
       "observed_at_utc": "2026-10-18T18:41:53+00:00",
       "requested_target_utc": "2026-10-19T02:41:53+00:00",
       "kind": "owner_requested_finish_target_not_guaranteed_acceptance",
-      "remaining_main_native_runs_including_active": 2,
+      "remaining_main_native_runs_including_active": 3,
       "sequence": [
         "active permanent-navigation incl existingbrief",
         "independent separation/isolation review",
@@ -7436,7 +7420,9 @@
       "after_gate": "CI mirror verification, final canonical state/results/handoff and saved histories; finish this session.",
       "conditional_corrections": "Only real confirmed findings, native same-route owning correction/delta review with preserved caps.",
       "scope_unchanged": "Only narrowed migration/separation isolation, domain cleanup and standalone future brief; original unproved C/D/product/production OPEN; another model makes next plan.",
-      "acceleration": "Existing grouped boundaries, named snapshots/evidence already present, bounded context reads, exact unchanged evidence reuse; no new prep/research/optimizer/process loop or weaker checks."
+      "acceleration": "Existing grouped boundaries, named snapshots/evidence already present, bounded context reads, exact unchanged evidence reuse; no new prep/research/optimizer/process loop or weaker checks.",
+      "remaining_extra_calls_require_Q24": true,
+      "remaining_work_blocked": "One extra correction and independent delta review need explicit Q24 exception; then original fullnet gate/planabsence/CI. Target does not override caps."
     },
     "remaining_execution_order": {
       "source": "Latest owner: consider multiple native conductors only where worthwhile; quality remains required. Coordinator dependency/resource assessment at final cleanup boundary.",
@@ -7452,8 +7438,8 @@
       "quality": "Independent verdict, affected/full required checks, real plan-absence proof, exact candidate/hash evidence, no-tests/deferred truth and original OPEN criteria preserved; owner target is not acceptance waiver."
     },
     "separation_isolation_review": {
-      "status": "delta_review_running",
-      "completed_reviews": 1,
+      "status": "blocked_owner_exception_Q24",
+      "completed_reviews": 2,
       "owning_corrections": 1,
       "max_completed_reviews": 2,
       "max_owning_corrections": 1,
@@ -7469,9 +7455,9 @@
       "base_sha": "176c29e6adaf8e4f4718ae2d0dcbf1dbd4d6e546",
       "candidate_sha": "c82df911e70883cb6e829515faf1d7b5d2185a33",
       "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/separation-isolation-review-launch.json",
-      "report": "orch/results/SEPARATION-ISOLATION--round1.json",
-      "confirmed_findings": "orch/results/SEPARATION-ISOLATION--round1.findings.json",
-      "finding": "F1 Major: preserve existing generated managed instructions",
+      "report": "orch/results/SEPARATION-ISOLATION--round2.json",
+      "confirmed_findings": "orch/results/SEPARATION-ISOLATION--round2.findings.json",
+      "finding": "F2 Major native hash/newline compatibility",
       "owning_correction": {
         "item": "SEPARATION-ISOLATION-ACCEPTANCE",
         "part": "owning-correction",
@@ -7536,7 +7522,7 @@
         "item": "SEPARATION-ISOLATION-ACCEPTANCE",
         "part": "independent-delta-review",
         "kind": "independent_read_only_delta_review",
-        "status": "running",
+        "status": "attention_budget_exhausted",
         "run_id": "cnd-20261018T194116Z-e0e805",
         "input_id": "adhoc@88f2e42bbe74",
         "input_digest": "88f2e42bbe741b22fff015b9d63ad6d2e82c7829f9f94bdb11cc108b94e9ae25",
@@ -7549,8 +7535,11 @@
         "remaining_reviews_for_this_call": 1,
         "remaining_corrections": 0,
         "formal_original_Rxx_budget_use": 0,
-        "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/separation-isolation-delta-review-launch.json"
-      }
+        "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/separation-isolation-delta-review-launch.json",
+        "report": "orch/results/SEPARATION-ISOLATION--round2.json"
+      },
+      "round1_report": "orch/results/SEPARATION-ISOLATION--round1.json",
+      "exception_authorization": "NOT_RECEIVED"
     }
   }
 }

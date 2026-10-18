@@ -656,3 +656,36 @@ dependency graph, content hashes, source references, source/dist URLs и все 
 тот же native run с прежними input/config, сохранив blocked evidence и историю.
 
 Q23 execution update: same native run finished, product 35bd2a3d4e721e74f12d0d4c2a02485f330104c7; V2 PASS with exact explicit27 reference clarification. Eight prepared definitions still verbatim, whole original C/D/product/production OPEN. Blocked report/archive and setup failures retained in final owner receipt.
+
+
+## Q24 — separation/isolation: exception for managed-block compatibility
+
+OPEN: explicit owner exception NOT_RECEIVED. Internal Major F2 of narrowed
+separation/isolation acceptance, NOT old R03/F2 and not external provider.
+Completed2independent reviews/1formal owning correction; original limits2/1
+and all old Rxx history/counters remain unchanged. Original suffix deletion F1 fixed.
+
+Round2 review and native triage confirmed F2: installed native writer emits and
+recognizes fresh a block from a template without final newline; candidate checker
+rejects it in generation and --check. Read-only reproduction/owning package:
+orch/results/SEPARATION-ISOLATION--round2{,.review,.triage,.findings,.stage-report}.json.
+Native cnd-20261018T194116Z-e0e805; candidate8cbba3d5ad00cc843f6835f13271784c08f793ff.
+4660 source hashes unchanged, W clean, actual fixed Sol/xhigh route verified.
+
+Requested owner exception: exactly1additional bounded native owning correction
+of F2 and1independent delta review, same codex/gpt-6.1-sol/xhigh, read-only reviewer,
+no fallback/dynamic review. Total allowed caps become3review/2correction, retaining
+all completed2/1, findings and original Rxx counters. No automatic reset/renaming.
+Scope scripts/build-agent-docs.sh and scripts/tests/test_build_agent_docs.py;
+generated views via canonical generator only if an observable output change is required.
+Honor actual native input/hash ownership contract without arbitrary final-newline
+assumption; preserve meaningful validation, native-owned updates and domain regressions,
+original RED/fixed GREEN, byte-preserved sections and idempotence. No new product,
+framework, setup/settings/plugin/memory policy changes.
+
+After actual GREEN: original ordinary full group gate remains required:
+bash tools/bin/gate 176c29e6adaf8e4f4718ae2d0dcbf1dbd4d6e546 --suites
+plus actual planabsence proof and mirror CI. None is completed or replaces Major.
+No extra correction/review until explicit answer; no independent ready work in
+current narrowed scope. Original unproved C/C6.2/D/product/production OPEN/transferred.
+Another model/session creates the next plan from the already saved standalone brief.

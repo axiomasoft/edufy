@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "basis": "input contract",
+      "confidence": "high",
+      "failure_scenario": "A native owner saves the mAInd template without a final newline. The installed native writer hashes that exact input and emits a valid managed block, which it subsequently recognizes as fresh. This checker instead hashes the rendered body plus an assumed newline and rejects the block. Both generation and --check therefore fail after a supported native update, violating the required independent ownership of managed content. Preserve the native hash semantics without imposing an additional trailing-newline convention.",
+      "id": "F2",
+      "location": "scripts/build-agent-docs.sh:78",
+      "reproduction": "Read-only Python -B reproduction: passed claude-memory.md content with its final newline removed to installed aicore.util.block.upsert_block; a second call reported fresh and unchanged. Passed that output to managed_sections extracted by AST from the exact candidate: ValueError 'invalid mAInd health content hash'. The identical content with one final newline passed. No files changed.",
+      "severity": "Major"
+    }
+  ],
+  "questions": [],
+  "residual_risk": "F1's original suffix deletion is corrected: both managed blocks and applicable guidance are present, and the original preservation assertion now passes. Final integration acceptance remains blocked by F2 despite the exhausted correction budget. Reviewed only c82df911e70883cb6e829515faf1d7b5d2185a33..8cbba3d5ad00cc843f6835f13271784c08f793ff and affected integration; reused the prior independent review for unchanged scope from groupbase 176c29e6adaf8e4f4718ae2d0dcbf1dbd4d6e546. Verified seven candidate source hashes, 15 bound input/dependency hashes, 46 correction artifact hashes, recorded expected RED and nine-test GREEN evidence, and actual codex/gpt-6.1-sol/xhigh requests/options with no fallback. Current --check and diff checks pass; the tree remains clean. This is the final allowed independent review; original Rxx history remains unchanged. Fullnet ALL15 gate, actual planabsence proof and mirror CI remain pending. Original unproved C/C6.2/D/product/production obligations remain OPEN. The overwritten earlier navigation-proof log remains an evidence limitation.",
+  "verdict": "ATTENTION"
+}

@@ -9,7 +9,7 @@
   "baseline_push_verified": true,
   "implementation_checkpoint": "b85ac8792630722b77bd2a278389c7222d7413b7",
   "execution_mode": "swissknifeman_orch_grouped_execution_and_independent_review",
-  "current_instruction": "Final independent native delta review ACTIVE cnd-20261018T194116Z-e0e805, candidate 8cbba3d5ad00cc843f6835f13271784c08f793ff; preserve fullnet base176c... and prior ATTENTION/F1 history. Audit only correction delta/F1 closure and directly affected integration, not all17packets again. Fixed Sol/xhigh, read-only, remaining1review/0correction enforced. Fullnet gate/planabsence/CI and old original unproved C/D/product/production remain OPEN.",
+  "current_instruction": "17/17 semantic packets and standalone brief saved. Independent round2 ATTENTION, triage confirmed internal Major F2: checker rejects native-fresh block without final newline. Review/correction budget exhausted2/1; explicit Q24 exception NOT_RECEIVED. No active native runs or independent ready current scope. Fullnet gate/planabsence/CI pending; original unproved C/D/product/production OPEN; no push or new plan.",
   "slices": {
     "A1": "done",
     "A2": "done",

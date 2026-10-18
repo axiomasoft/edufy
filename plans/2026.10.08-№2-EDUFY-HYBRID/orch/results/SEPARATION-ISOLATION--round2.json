@@ -1,0 +1,60 @@
+{
+  "run_id": "cnd-20261018T194116Z-e0e805",
+  "input_id": "adhoc@88f2e42bbe74",
+  "input_digest": "88f2e42bbe741b22fff015b9d63ad6d2e82c7829f9f94bdb11cc108b94e9ae25",
+  "base_sha": "176c29e6adaf8e4f4718ae2d0dcbf1dbd4d6e546",
+  "candidate_sha": "8cbba3d5ad00cc843f6835f13271784c08f793ff",
+  "delta_base_sha": "c82df911e70883cb6e829515faf1d7b5d2185a33",
+  "orch_run": "run-e8ce875de5b67d0538f79000",
+  "native_status": "stopped",
+  "native_outcome": "blocked",
+  "review_verdict": "ATTENTION",
+  "completed_reviews": 2,
+  "owning_corrections": 1,
+  "max_completed_reviews": 2,
+  "max_owning_corrections": 1,
+  "actual_routes": [
+    {
+      "effort": "xhigh",
+      "model": "gpt-6.1-sol",
+      "provider": "codex"
+    },
+    {
+      "effort": "xhigh",
+      "model": "gpt-6.1-sol",
+      "provider": "codex"
+    },
+    {
+      "effort": "xhigh",
+      "model": "gpt-6.1-sol",
+      "provider": "codex"
+    }
+  ],
+  "source_frame_count_unchanged": 4660,
+  "worktree_clean": true,
+  "finding": "F2 Major confirmed: native-fresh block without final newline rejected by generator/check",
+  "prior_F1": "Original section deletion corrected, original review history retained",
+  "raw_stage_report_sha256": "f69f150283508d9a5024447dff67c998f13ee73147f357ce947ab8ffe999923d",
+  "raw_review_verdict_sha256": "c955084ae3451d376aa214d5c2af5258b5e22814d7807e371330dd266c89eb8f",
+  "exception_authorization": "NOT_RECEIVED",
+  "original_Rxx_budget_use": 0,
+  "item": "SEPARATION-ISOLATION-ACCEPTANCE",
+  "status": "attention_budget_exhausted",
+  "route": "codex/gpt-6.1-sol/xhigh",
+  "review_report": "orch/results/SEPARATION-ISOLATION--round2.review.json",
+  "triage_report": "orch/results/SEPARATION-ISOLATION--round2.triage.json",
+  "confirmed_findings": "orch/results/SEPARATION-ISOLATION--round2.findings.json",
+  "raw_stage_report": "orch/results/SEPARATION-ISOLATION--round2.stage-report.json",
+  "evidence": "storage/hybrid/separation-isolation-delta-review/",
+  "remaining": [
+    "explicit owner Q24 exception",
+    "one bounded correction and independent delta review",
+    "fullnet gate/planabsence",
+    "mirror CI"
+  ],
+  "original_unproved_C_D_product_production": "OPEN",
+  "deviations": [
+    "Dedicated Read/Grep/Glob tools were unavailable. Initial AGENTS.md and ecosystem guidance reads used Python through the shell; subsequent reads used the filesystem API.",
+    "One native-state inspection printed nested step/report history beyond the requested bounded fields."
+  ]
+}
