@@ -1,3 +1,30 @@
+# Scope/inventory проверены; следующий native шаг — CI prerequisites
+
+cnd-20261018T052817Z-432aed / adhoc@4f97501a967f завершён, V1/V2 support PASS.
+Проверены 5102 tracked permanent file SHA,2108 hash citations (52 повторных чтения
+точного frozen archive вместо отсутствующего оригинала),84 exact source excerpts,
+10 artifact SHA и169 support assertions.84queue/202criterion dispositions,12
+architecture acceptance rows,13 future-domain cards. Regex22461 matches/1290files
+— кандидаты классификации, не приказ слепо переименовать всё. Product diff пустой.
+Новый план НЕ создан; выжимка пока draft. Architecture/oldC/D acceptance OPEN.
+Два refs реально были забыты координатором при переносе в W: C11 assessment и
+currentModeration coordinator-integration. Теперь named dirs восстановлены из
+canonical checkout, hashes проверены; native missing-at-base records не переписаны.
+Recovery proof storage/hybrid/hybrid-architecture-closure-scope/coordinator-recovery-verification.json.
+
+Receipt orch/results/HYBRID-ARCHITECTURE-CLOSURE--scope.json; task checklist и
+inventory/futurework draft в named evidence dir. Следующий original F18 child
+ci-runtime-preconditions: только existing3paths из f18-ci-mirror-triage/correction-scope.json;
+это первая готовая архитектурная работа из нового owner scope, не широкий product
+план. Черновик orch/runtime/hybrid-ci-runtime-prerequisites-focus.draft.txt готов.
+Перед claim source F18 через prepare.py; sync final scope/recovery named evidence;
+factory/dry-run/launch/register same Codex6.1Sol/xhigh. Старые R01/R02/R03 caps
+сохранены; новый formalreview budget не расходовался. Старую другую ready product
+очередь автоматически не продолжать. Цель: actual hybrid acceptance + domain
+cleanup permanent code/tests + standalone extract другой модели, не новый план.
+
+---
+
 # Native сверка архитектурной приёмки и plan-coupling запущена
 
 cnd-20261018T052817Z-432aed / adhoc@4f97501a967f, base fc149a818c5d066ab822cf54135208a8033efc22.

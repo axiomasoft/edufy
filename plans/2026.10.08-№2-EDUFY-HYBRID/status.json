@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-10-18T05:28:42.304923+00:00",
+  "updated_at": "2026-10-18T05:51:39.601244+00:00",
   "status": "wave_C_authorized",
   "phase": "C",
   "step": "C4.2",
@@ -695,23 +695,7 @@
     },
     "last_optimization": "orch/results/OPT03.json"
   },
-  "current_run": {
-    "item": "HYBRID-ARCHITECTURE-CLOSURE",
-    "part": "scope-and-permanent-reference-inventory",
-    "kind": "owner_directed_supplementary_read_only_assessment",
-    "run_id": "cnd-20261018T052817Z-432aed",
-    "input_id": "adhoc@4f97501a967f",
-    "input_digest": "4f97501a967f877445083225b258365276f186294d0e60750c05323a72df741a",
-    "base_sha": "fc149a818c5d066ab822cf54135208a8033efc22",
-    "route": "codex/gpt-6.1-sol/xhigh",
-    "execution_directory": "/tmp/edufy-orch-execution",
-    "config": "/tmp/edufy-orch-execution/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/hybrid-architecture-closure-scope-runtime.toml",
-    "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/hybrid-architecture-closure-scope-launch.json",
-    "status": "in_progress",
-    "source": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/sources/2026-10-18-architecture-closure-owner-request.md",
-    "formal_review_budget_use": 0,
-    "new_plan_creation": false
-  },
+  "current_run": null,
   "owner_responses_2026_10_17": {
     "at": "2026-10-17T14:47:23.707297+00:00",
     "source": "Owner reply in current Codex session, 2026-10-17",
@@ -916,71 +900,57 @@
   },
   "last_completed_native_child": {
     "status": "done",
-    "kind": "bounded_original_scope_implementation",
-    "parent": "F08-rest",
-    "parent_acceptance": "OPEN",
-    "run_id": "cnd-20261018T044636Z-60c2af",
-    "input_id": "adhoc@733c8ca08f50",
-    "input_digest": "733c8ca08f50d7660f685c9757cff570155e449191833acd7fbc211703d3674c",
+    "kind": "owner_directed_read_only_scope_and_permanent_reference_inventory",
+    "run_id": "cnd-20261018T052817Z-432aed",
+    "input_id": "adhoc@4f97501a967f",
+    "input_digest": "4f97501a967f877445083225b258365276f186294d0e60750c05323a72df741a",
+    "base_sha": "fc149a818c5d066ab822cf54135208a8033efc22",
     "route": "codex/gpt-6.1-sol/xhigh",
-    "native_base": "17b1d980c9f7a7a71980fa558a664cfb35ee71d7",
-    "product_commit": "c46c677a39044cc2718be1c88ac0e5cbd2c070e2",
-    "metadata_ff_bridge": "d5e135ddc2a7e4099029f9eff818791b82363e1a",
-    "source_digest": "f33cd2f402070f83148cbe68bc63bca0d7956cdb71b310e5a5045deed8d2ff11",
-    "candidate_digest": "5e2f8dd849ad5aa23d069f7dadab02f96983652d0fc2da453a86de9e181c6574",
-    "stage_report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F08-rest--current-moderation-observation.stage-report.json",
-    "evidence": "storage/hybrid/f08-rest-current-moderation-observation/coverage.json",
-    "checks": "storage/hybrid/f08-rest-current-moderation-observation/checks.json",
-    "integration_receipt": "storage/hybrid/f08-rest-current-moderation-observation/coordinator-integration.json",
+    "stage_report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/HYBRID-ARCHITECTURE-CLOSURE--scope.stage-report.json",
+    "evidence": "storage/hybrid/hybrid-architecture-closure-scope/artifacts.json",
+    "assessment": "storage/hybrid/hybrid-architecture-closure-scope/assessment.json",
+    "architecture_acceptance_checklist": "storage/hybrid/hybrid-architecture-closure-scope/remaining-architecture-acceptance.json",
+    "permanent_reference_inventory": "storage/hybrid/hybrid-architecture-closure-scope/permanent-plan-reference-inventory.json",
+    "future_work_draft": "storage/hybrid/hybrid-architecture-closure-scope/future-work-extract.json",
     "verified": {
       "V1": "PASS",
-      "V2": "PASS_explicit_child_scope",
-      "unique_frozen_paths": 107221,
-      "unique_source_paths": 3100,
-      "artifacts": 2492,
-      "external_runtime_artifacts": 74,
-      "runner_receipts": 20,
-      "commands": 39,
-      "historical_nonzero": 4,
-      "changed_paths": 15,
-      "source_unchanged_across_metadata_and_product_FF": true
+      "V2": "PASS_support_scope_only",
+      "validation_assertions": 169,
+      "scanned_tracked_file_hashes": 5102,
+      "citation_hash_reads": 2108,
+      "source_archive_fallback_hash_reads": 52,
+      "exact_source_rows": 84,
+      "artifacts_hashed": 10,
+      "tracked_product_diff": "empty"
     },
-    "owner_suites": {
-      "government": {
-        "run_id": "l7e23e498a1",
-        "tests": 174,
-        "assertions": 4277,
-        "status": "PASS"
+    "counts": {
+      "queue_rows": 84,
+      "queue_dispositions": {
+        "already_proved_with_boundary": 12,
+        "needed_for_architecture": 62,
+        "ambiguous_owner_choice": 1,
+        "blocked_external": 5,
+        "future_product": 4
       },
-      "moderation": {
-        "run_id": "l2e0cc43ac0",
-        "tests": 105,
-        "assertions": 774,
-        "status": "PASS"
-      },
-      "content": {
-        "run_id": "l5723685c0b",
-        "ContentStudio": "PASS 233/8522",
-        "Library": "NOT_RUN no-tests/exit3; one deferred legacy file"
-      },
-      "content_fixture_consumers": "PASS 20/6606"
+      "numbered_original_criteria": 202,
+      "global_architecture_criteria": 10,
+      "mandatory_corrections": 7,
+      "static_findings": 18,
+      "tracked_permanent_files_scanned": 5102,
+      "inventory_match_entries": 22461,
+      "inventory_files_with_matches": 1290,
+      "future_domain_cards": 13,
+      "independent_acceptance_rows": 12,
+      "proposed_bounded_calls": 7
     },
-    "static": "Gov+Moderation level0+CDA/ratchet, workspace, manifest, contracts check/compat, ledger and frozen Pint PASS",
-    "limits": [
-      "Q20 applicant documentary staging/Q21 trusted production human resolution OPEN",
-      "Completion fixtures prove consumer mechanics only",
-      "Adopted post-final-owner-response revocation race retained",
-      "Nine Government D2.1 files and Library deferred/no-tests explicit",
-      "Full original F08/R01/iteration/whole plan acceptance OPEN"
-    ],
-    "not_run": [
-      "group gate/ALL15",
-      "closing --full",
-      "new CI",
-      "independent Rxx review",
-      "push/deploy"
-    ],
-    "recorded_at": "2026-10-18T05:25:58.418200+00:00"
+    "recovered_artifacts": "storage/hybrid/hybrid-architecture-closure-scope/coordinator-recovery-verification.json",
+    "recovery_note": "Two files were present in canonical checkout but omitted by coordinator before claim; recovered and hash checked at boundary. Native historical missing records preserved; no repeated broad audit or refreshed runtime claim.",
+    "architecture_acceptance": "OPEN",
+    "old_original_C_D_acceptance": "OPEN",
+    "new_plan_created": false,
+    "first_actionable_task": "ci-module-selection-and-runtime-evidence-prerequisites",
+    "formal_review_budget_use": 0,
+    "recorded_at": "2026-10-18T05:51:39.601244+00:00"
   },
   "Q01_concrete_contract_design": {
     "status": "done",
@@ -1876,5 +1846,59 @@
     "original_incomplete_criteria": "Remain OPEN or explicitly transferred/deferred; never marked passed by scope change",
     "implementation_review_and_execution": "Native SwissKnifeMan orch workers only; coordinator reads/prepares/observes/verifies/scoped commits/state",
     "next": "Native bounded migration-acceptance scope and plan-coupling inventory assessment; then execute only necessary closure/cleanup and independent acceptance"
+  },
+  "architecture_closure_scope_assessment": {
+    "status": "done",
+    "kind": "owner_directed_read_only_scope_and_permanent_reference_inventory",
+    "run_id": "cnd-20261018T052817Z-432aed",
+    "input_id": "adhoc@4f97501a967f",
+    "input_digest": "4f97501a967f877445083225b258365276f186294d0e60750c05323a72df741a",
+    "base_sha": "fc149a818c5d066ab822cf54135208a8033efc22",
+    "route": "codex/gpt-6.1-sol/xhigh",
+    "stage_report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/HYBRID-ARCHITECTURE-CLOSURE--scope.stage-report.json",
+    "evidence": "storage/hybrid/hybrid-architecture-closure-scope/artifacts.json",
+    "assessment": "storage/hybrid/hybrid-architecture-closure-scope/assessment.json",
+    "architecture_acceptance_checklist": "storage/hybrid/hybrid-architecture-closure-scope/remaining-architecture-acceptance.json",
+    "permanent_reference_inventory": "storage/hybrid/hybrid-architecture-closure-scope/permanent-plan-reference-inventory.json",
+    "future_work_draft": "storage/hybrid/hybrid-architecture-closure-scope/future-work-extract.json",
+    "verified": {
+      "V1": "PASS",
+      "V2": "PASS_support_scope_only",
+      "validation_assertions": 169,
+      "scanned_tracked_file_hashes": 5102,
+      "citation_hash_reads": 2108,
+      "source_archive_fallback_hash_reads": 52,
+      "exact_source_rows": 84,
+      "artifacts_hashed": 10,
+      "tracked_product_diff": "empty"
+    },
+    "counts": {
+      "queue_rows": 84,
+      "queue_dispositions": {
+        "already_proved_with_boundary": 12,
+        "needed_for_architecture": 62,
+        "ambiguous_owner_choice": 1,
+        "blocked_external": 5,
+        "future_product": 4
+      },
+      "numbered_original_criteria": 202,
+      "global_architecture_criteria": 10,
+      "mandatory_corrections": 7,
+      "static_findings": 18,
+      "tracked_permanent_files_scanned": 5102,
+      "inventory_match_entries": 22461,
+      "inventory_files_with_matches": 1290,
+      "future_domain_cards": 13,
+      "independent_acceptance_rows": 12,
+      "proposed_bounded_calls": 7
+    },
+    "recovered_artifacts": "storage/hybrid/hybrid-architecture-closure-scope/coordinator-recovery-verification.json",
+    "recovery_note": "Two files were present in canonical checkout but omitted by coordinator before claim; recovered and hash checked at boundary. Native historical missing records preserved; no repeated broad audit or refreshed runtime claim.",
+    "architecture_acceptance": "OPEN",
+    "old_original_C_D_acceptance": "OPEN",
+    "new_plan_created": false,
+    "first_actionable_task": "ci-module-selection-and-runtime-evidence-prerequisites",
+    "formal_review_budget_use": 0,
+    "recorded_at": "2026-10-18T05:51:39.601244+00:00"
   }
 }

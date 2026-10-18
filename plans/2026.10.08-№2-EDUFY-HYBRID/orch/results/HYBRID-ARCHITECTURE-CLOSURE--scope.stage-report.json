@@ -1,0 +1,54 @@
+{
+  "changed_paths": [],
+  "checks_run": [
+    {
+      "cmd": "git diff --check",
+      "exit": 0,
+      "id": "V1"
+    },
+    {
+      "id": "V2",
+      "procedure": "Verify completeness and factual source/evidence grounding of the owner-directed scope classification, permanent reference inventory, future-work extract and next bounded execution handoff; not product or independent acceptance.",
+      "verdict": "pass"
+    }
+  ],
+  "evidence": [
+    "storage/hybrid/hybrid-architecture-closure-scope/artifacts.json",
+    "storage/hybrid/hybrid-architecture-closure-scope/support-validation.json",
+    "storage/hybrid/hybrid-architecture-closure-scope/commands.json"
+  ],
+  "open_issues": [
+    {
+      "impact": "No architecture, original C/D, release or deployment GREEN.",
+      "kind": "pending",
+      "next": "Dispatch the first bounded task in remaining-architecture-acceptance.json.",
+      "text": "Architecture acceptance remains OPEN. Saved exact CI failed; the three-path correction is unapplied. Actual-owner, fresh-install/full, image/runtime, load and restore obligations remain explicit."
+    },
+    {
+      "impact": "Deleting the current plan would break active checks.",
+      "kind": "pending",
+      "next": "Concretize coupled registry/validator/fixture changes while preserving assertions and historical evidence.",
+      "text": "Permanent tooling still depends on dated plan status, iteration metadata and discovery dispositions; cleanup was inventoried only."
+    },
+    {
+      "impact": "Their detailed evidence cannot be reused from this checkout.",
+      "kind": "difficulty",
+      "next": "Recover and validate them before dependent execution; current artifacts explicitly record their absence.",
+      "text": "Two referenced ignored artifacts are absent: c11-original-acceptance-assessment/assessment.json and f08-rest-current-moderation-observation/coordinator-integration.json."
+    },
+    {
+      "impact": "Known findings cannot acquire a fresh budget through renamed scope.",
+      "kind": "note",
+      "next": "Obtain an explicit exception if another exhausted-group review is required.",
+      "text": "R01/R02 retain two reviews each; R03 retains three reviews/two corrections with its approved exception consumed."
+    },
+    {
+      "impact": "No product impact; final V2 passed 169 assertions and 858 cited references were checked.",
+      "kind": "difficulty",
+      "next": "None.",
+      "text": "One support assembly command failed on a missing criterion mapping; corrected within the allowed artifacts."
+    }
+  ],
+  "summary": "Produced all seven requested JSON outputs plus four supporting evidence files. Classified 84 queue points and 202 original criteria; inventoried 5,102 tracked permanent files; prepared 13 future-work cards and 12 independent acceptance rows. First actionable task: the existing three-path CI correction. No product or plan changes.",
+  "status": "done"
+}
