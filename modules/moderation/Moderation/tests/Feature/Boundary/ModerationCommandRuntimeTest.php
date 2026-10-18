@@ -347,7 +347,11 @@ final class ModerationCommandRuntimeTest extends ServiceTestCase
         }
         $record = $result;
         unset($record['body']['correlation_id']);
-        file_put_contents(dirname(base_path(), 2).'/storage/hybrid/f05-moderation-command-durability/runtime-'.getenv('TEST_RUN_ID').'.jsonl',
+        $evidenceDirectory = dirname(base_path(), 2).'/storage/hybrid/f05-moderation-command-durability';
+        if (! is_dir($evidenceDirectory) && ! @mkdir($evidenceDirectory, 0775, true) && ! is_dir($evidenceDirectory)) {
+            self::fail('Cannot create command runtime evidence directory: '.$evidenceDirectory);
+        }
+        file_put_contents($evidenceDirectory.'/runtime-'.getenv('TEST_RUN_ID').'.jsonl',
             json_encode(['path' => $input['path'], 'result' => $record], JSON_THROW_ON_ERROR)."\n", FILE_APPEND);
 
         return $result;
