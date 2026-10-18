@@ -4382,7 +4382,7 @@
   "current_run": {
     "item": "DOMAIN-CLEANUP",
     "part": "community-owner-batch",
-    "status": "stopped",
+    "status": "running",
     "run_id": "cnd-20261018T140716Z-3a2aa4",
     "input_id": "adhoc@a39efd8684af",
     "input_digest": "a39efd8684afe2790e541760101b417d29f39c16cc33f57438a3da0a447393a6",
@@ -4399,7 +4399,7 @@
     ],
     "base_paths": 90,
     "recovery": {
-      "status": "native_answered_pending_same_run_resume",
+      "status": "same_native_run_resumed",
       "question": "Q1",
       "option": "b",
       "by": "coordinator",
@@ -4407,8 +4407,24 @@
       "immutable_blocked_receipt": "orch/results/DOMAIN-CLEANUP--community-owner-batch.blocked-test-placement.json",
       "ledger_relaxation": false,
       "original_input_config_unchanged": true,
-      "formal_review_budget_use": 0
-    }
+      "formal_review_budget_use": 0,
+      "metadata_bridge_sha": "02be7f2f18daee97e58f549bd2a40e893419a5a2"
+    },
+    "resume_count": 1,
+    "resume_argv": [
+      "python3",
+      "-I",
+      "/tmp/edufy-orch-execution/.swissknifeman/launcher.py",
+      "orch",
+      "--config",
+      "/tmp/edufy-orch-execution/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/Community-Domain-Cleanup-runtime.toml",
+      "conduct",
+      "resume",
+      "--run",
+      "cnd-20261018T140716Z-3a2aa4",
+      "--retry",
+      "adhoc@a39efd8684af"
+    ]
   },
   "coordinator_role": {
     "owner_instruction_date": "2026-10-17",
@@ -5110,7 +5126,7 @@
     {
       "item": "DOMAIN-CLEANUP",
       "part": "community-owner-batch",
-      "status": "stopped",
+      "status": "running",
       "run_id": "cnd-20261018T140716Z-3a2aa4",
       "input_id": "adhoc@a39efd8684af",
       "input_digest": "a39efd8684afe2790e541760101b417d29f39c16cc33f57438a3da0a447393a6",
@@ -5127,7 +5143,7 @@
       ],
       "base_paths": 90,
       "recovery": {
-        "status": "native_answered_pending_same_run_resume",
+        "status": "same_native_run_resumed",
         "question": "Q1",
         "option": "b",
         "by": "coordinator",
@@ -5135,8 +5151,10 @@
         "immutable_blocked_receipt": "orch/results/DOMAIN-CLEANUP--community-owner-batch.blocked-test-placement.json",
         "ledger_relaxation": false,
         "original_input_config_unchanged": true,
-        "formal_review_budget_use": 0
-      }
+        "formal_review_budget_use": 0,
+        "metadata_bridge_sha": "02be7f2f18daee97e58f549bd2a40e893419a5a2"
+      },
+      "resume_count": 1
     }
   ],
   "owner_decisions": [
@@ -5558,7 +5576,7 @@
       "community": {
         "item": "DOMAIN-CLEANUP",
         "part": "community-owner-batch",
-        "status": "blocked",
+        "status": "running",
         "run_id": "cnd-20261018T140716Z-3a2aa4",
         "input_id": "adhoc@a39efd8684af",
         "input_digest": "a39efd8684afe2790e541760101b417d29f39c16cc33f57438a3da0a447393a6",
@@ -5575,7 +5593,7 @@
         ],
         "base_paths": 90,
         "recovery": {
-          "status": "native_answered_pending_same_run_resume",
+          "status": "same_native_run_resumed",
           "question": "Q1",
           "option": "b",
           "by": "coordinator",
@@ -5583,8 +5601,10 @@
           "immutable_blocked_receipt": "orch/results/DOMAIN-CLEANUP--community-owner-batch.blocked-test-placement.json",
           "ledger_relaxation": false,
           "original_input_config_unchanged": true,
-          "formal_review_budget_use": 0
-        }
+          "formal_review_budget_use": 0,
+          "metadata_bridge_sha": "02be7f2f18daee97e58f549bd2a40e893419a5a2"
+        },
+        "resume_count": 1
       }
     },
     "domain_cleanup_dispatch": "orch/results/DOMAIN-CLEANUP--owner-boundary-dispatch.json"
