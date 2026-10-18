@@ -1,0 +1,63 @@
+{
+  "item": "PERMANENT-ARCHITECTURE-INPUTS",
+  "part": "consumer-capability-debt",
+  "status": "blocked",
+  "implementation_status": "scoped_local_checkpoint_saved",
+  "acceptance_blocker": "mandatory_rule_path_admission",
+  "native_outcome": "done_with_deviations",
+  "run_id": "cnd-20261018T112248Z-96e472",
+  "input_id": "adhoc@09f703006b2b",
+  "input_digest": "09f703006b2bfd2c3019d9f0f64cec25302d1a648586159041a5ec0a0768a02c",
+  "base_sha": "b4341945d29bbd50864d634a832e8720554cb19c",
+  "candidate_commit": "8e54d9fba9bd28270cb9ea6a97619caedd32ebe4",
+  "route": "codex/gpt-6.1-sol/xhigh",
+  "formal_review_budget_use": 0,
+  "native_V1": "PASS",
+  "native_behavioral_V2": "PASS_CHILD_APPLICABLE_CRITERIA_ONLY as reported; canonical rules were not loaded",
+  "coordinator_acceptance": "BLOCKED until native qualified-rule prerequisite reconciliation; no false retrospective read claim",
+  "scope": {
+    "paths": 123,
+    "producer_files": 119,
+    "literal_uses": 309,
+    "obligations": 271,
+    "frozen_debt": 175,
+    "other_refusals_unchanged": 33
+  },
+  "checks": {
+    "contracts_negatives": "48/48 PASS",
+    "runtime_refusals": "309/309 expected op/owner/reason PASS",
+    "Content": "10tests423assertions PASS;19deferred explicit",
+    "Library": "no-tests/exit3 NOT RUN",
+    "Level0_CDA": "12changedowners PASS",
+    "Pint_compat_workspace_manifest_Deptrac_static": "PASS,33staticrules"
+  },
+  "verified_artifacts": {
+    "run_id": "cnd-20261018T112248Z-96e472",
+    "input_id": "adhoc@09f703006b2b",
+    "base_sha": "b4341945d29bbd50864d634a832e8720554cb19c",
+    "orch": "run-55bbdef2a82905f120bc67f0",
+    "current_manifest_entries": {
+      "source": 4592,
+      "vendor": 192517,
+      "inputs": 4
+    },
+    "artifact_hashes": 199,
+    "command_log_hashes": 52,
+    "raw_host_directories": [
+      "l54aedb7115"
+    ],
+    "product_paths": 123,
+    "status": "verified_artifacts_and_diff; acceptance_pending_mandatory_rule_read_admission",
+    "mandatory_gap": "Worker explicitly reports root orch/README.md+CHECKS.md missing and no plan state/source read. Canonical plan-qualified files exist. Behavioral native V2 PASS does not waive this. Next native proper-rule prerequisite proof required.",
+    "expected_vendor_delta": "Generated Testbench symlink removed; no regular dependency changes beyond canonical changed-source mirrors, as native receipts record."
+  },
+  "evidence": "storage/hybrid/permanent-consumer-capability-debt/",
+  "stage_report": "orch/results/PERMANENT-ARCHITECTURE-INPUTS--consumer-capability-debt.stage-report.json",
+  "required_native_next": "Next8path test-ledger native call first reads exact plan-qualified README/CHECKS/STATE/owner source, reconciles this precursor command/exits/fixtures/freeze proof against actual required rules, executes only any actually missing applicable check before touching8paths, emits predecessor-execution-admission.json. Actual extra source fix requires separate bounded owning task. No whole audit, no review cap reset.",
+  "remaining": [
+    "Fullnetgroup--suites beforepush at176c29e6adaf8e4f4718ae2d0dcbf1dbd4d6e546",
+    "Other existing input/domain cleanup parts",
+    "Independent actual architecture acceptance",
+    "Original product criteria and11AIpending stayOPEN"
+  ]
+}

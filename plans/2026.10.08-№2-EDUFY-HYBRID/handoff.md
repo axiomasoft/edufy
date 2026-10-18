@@ -1,3 +1,23 @@
+# Consumer debt checkpoint сохранён BLOCKED на mandatory-rule admission
+
+Product 8e54d9fba9bd28270cb9ea6a97619caedd32ebe4 exact123paths2527+/521-,309literals119producers/
+271obligations/175frozendebt. Native cnd-20261018T112248Z-96e472 terminaldone_with_deviations.
+Behavioral V1/V2selfPASS;48negatives/309refusals/Content10tests423assertions/12owners
+l0+CDA/compat/workspace/manifest/Deptrac/static33PASS. Content19deferred,Libraryexit3
+NOT RUN explicit. Source4592/vendor192517/4inputs/199artifacts/52logs/1rawhostdir
+verified, testedbytes retained metadataFFbridge/rootFF; no push or acceptance.
+Worker explicitly did not read canonical README/CHECKS/planSTATE/source: it looked
+at absent root orch/. Therefore canonical result BLOCKED, not done; immutable
+mandatory-read-blocked receipt/rawreport preserved. No external owner question.
+Next existing8path test-ledger call MUST FIRST read exact canonical plan-qualified
+rules and reconcile this predecessor applicable command/exits/fixture/freeze proof,
+run only actually missing check under unchangedclosure; emit predecessor-execution-
+admission.json before8path edits. Extra actualsourcefix => separate scope, no8edits.
+Corrected fullpaths/prerequisite in runtime/test-obligation-dispositions-focus.draft.txt.
+No active native runs/current null. Fullnetgroupgate and independentarchitectureOPEN.
+
+---
+
 # Внутренний mandatory-rules admission gap отслеживается, не owner blocker
 
 Current cnd-20261018T112248Z-96e472 active W source/config/head frozen. Executor
