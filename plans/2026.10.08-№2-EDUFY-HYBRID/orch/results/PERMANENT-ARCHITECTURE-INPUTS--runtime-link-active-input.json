@@ -1,0 +1,61 @@
+{
+  "item": "PERMANENT-ARCHITECTURE-INPUTS",
+  "part": "runtime-link-active-input",
+  "status": "done",
+  "run_id": "cnd-20261018T121136Z-1dce91",
+  "input_id": "adhoc@60746b7b906a",
+  "input_digest": "60746b7b906a6b25871c5ec0d2500eafe450e12c6fe62a65f28810ffe0c65ac7",
+  "base_sha": "e9b928efbc0afe738aafbc007db1c57455c03120",
+  "candidate_commit": "77615fdec7b30fcec32df38ca1aeb1c6b03dea09",
+  "route": "codex/gpt-6.1-sol/xhigh",
+  "formal_review_budget_use": 0,
+  "V1": "PASS",
+  "V2": "PASS_CHILD_APPLICABLE_CRITERIA_ONLY",
+  "scope": {
+    "paths": 3,
+    "links": 5764,
+    "ports": 473,
+    "topology_kinds_contracts": "unchanged",
+    "legacy_history": "unchanged",
+    "active": "exact prepared current domain obligations"
+  },
+  "checks": {
+    "contract_negatives": 84,
+    "prior_contract_cases_preserved": 48,
+    "CI_negatives": 56,
+    "static_rules": 44,
+    "syntax_Pint_workspace_manifest_ledger": "PASS",
+    "original_compatibility": "breaking0waived0",
+    "owner_checks": "unchanged closures reused with explicit proof"
+  },
+  "verified": {
+    "run_id": "cnd-20261018T121136Z-1dce91",
+    "input_id": "adhoc@60746b7b906a",
+    "base_sha": "e9b928efbc0afe738aafbc007db1c57455c03120",
+    "orch": "run-712817a4567625356f0a1e4c",
+    "source": {
+      "source": 4592,
+      "vendor": 200703,
+      "inputs": 13860
+    },
+    "artifact_hashes": 70,
+    "command_logs": 19,
+    "paths": 3,
+    "active_exact_prepared_data": true,
+    "all_old_sections_unchanged": true
+  },
+  "evidence": "storage/hybrid/permanent-runtime-link-input/",
+  "stage_report": "orch/results/PERMANENT-ARCHITECTURE-INPUTS--runtime-link-active-input.stage-report.json",
+  "diagnostics": "Initial evidence-only AI pending count omitted root sources; corrected using exact prepared11list. Product scope unchanged; failed diagnostics retained.",
+  "remaining": [
+    "Mechanical owner/sharedtool cleanup batches",
+    "Aggregate fullnetgroupgate176c29e6adaf8e4f4718ae2d0dcbf1dbd4d6e546 beforepush",
+    "Independent codebase separation/isolation acceptance",
+    "Update existingfuturebrief with finalsource links and originalOPENcriteria"
+  ],
+  "not_claimed": [
+    "wholeoldC/D/programacceptance",
+    "fullproductionreadiness",
+    "newCI/push"
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "changed_paths": [
+    "architecture/ledger/hybrid-progress.json",
+    "tools/bin/contracts",
+    "tools/tests/contracts-negatives.sh"
+  ],
+  "checks_run": [
+    {
+      "cmd": "git diff --check",
+      "exit": 0,
+      "id": "V1"
+    },
+    {
+      "id": "V2",
+      "procedure": "Exact3path current-boundary input migration preserves5764link473port topology/kinds/contracts/guards and immutablehistory; all child-applicable equivalence/negative/checks pass and original unproved acceptance staysOPEN.",
+      "verdict": "pass"
+    }
+  ],
+  "evidence": [
+    "storage/hybrid/permanent-runtime-link-input/receipt-seal.json",
+    "storage/hybrid/permanent-runtime-link-input/evidence-index.json",
+    "storage/hybrid/permanent-runtime-link-input/commands.jsonl",
+    "storage/hybrid/permanent-runtime-link-input/acceptance.json",
+    "storage/hybrid/permanent-runtime-link-input/verification.json",
+    "storage/hybrid/permanent-runtime-link-input/predecessor-admission.json",
+    "storage/hybrid/permanent-runtime-link-input/all-link-equivalence.json",
+    "storage/hybrid/permanent-runtime-link-input/all-port-equivalence.json",
+    "storage/hybrid/permanent-runtime-link-input/immutable-history-hashes.json",
+    "storage/hybrid/permanent-runtime-link-input/current-vendor-mirrors.json",
+    "storage/hybrid/permanent-runtime-link-input/freeze-proof.json",
+    "storage/hybrid/permanent-runtime-link-input/unchanged-check-reuse.json"
+  ],
+  "open_issues": [
+    {
+      "impact": "This result proves only the three-path child scope.",
+      "kind": "pending",
+      "next": "Coordinator retains the final group checkpoint at base 176c29e6adaf8e4f4718ae2d0dcbf1dbd4d6e546.",
+      "text": "Full group gate, CI, independent separation/isolation acceptance and original incomplete criteria remain OPEN. No commit, push or review performed."
+    },
+    {
+      "impact": "This part removes active history/schedule selection without claiming complete repository detachment.",
+      "kind": "pending",
+      "next": "Coordinator handles remaining authorized cleanup.",
+      "text": "Separate waiver-iteration and owner cleanup remain outstanding. Prepared data retains 81 informational forward_iteration values verbatim; current validation does not read them."
+    },
+    {
+      "impact": "Reuse is supported by source, fixture, configuration, dependency and target equivalence; no unrun suite is credited as passed.",
+      "kind": "note",
+      "next": "Use unchanged-check-reuse.json and freeze-proof.json.",
+      "text": "Reused unchanged evidence for 15 isolation/CDA closures, Deptrac, 21 runner cases and Content 10 tests/423 assertions. Library remains no-tests/exit3; deferred counts remain explicit. DB installation and service suites were not rerun."
+    },
+    {
+      "impact": "No product repair or scope expansion was required. Diagnostic evidence is retained.",
+      "kind": "difficulty",
+      "next": "See append-diagnostic.json and logs/007-equivalence.log.",
+      "text": "An evidence-only append assertion stopped before writing; the first equivalence script also incorrectly counted the eleven AI obligations by module directory. Both were corrected; final equivalence passed against the exact prepared list."
+    },
+    {
+      "impact": "The transient link delta is recorded separately from dependency equivalence.",
+      "kind": "note",
+      "next": "See freeze-proof.json.",
+      "text": "CI negatives changed the known generated Testbench vendor symlink to their disposable school workspace. All regular vendor bytes remained unchanged."
+    }
+  ],
+  "summary": "Migrated active boundary validation to runtime_links.current with identity-bound implementation obligations. Preserved all 5764 links, 473 ports and historical bytes. Fresh checks passed: 84 contract cases, 56 CI negatives, 44 static rules, syntax/Pint, workspace, manifest, ledger and original compatibility (breaking=0, waived=0). Exact commands, exits and log hashes are recorded in commands.jsonl.",
+  "status": "done"
+}

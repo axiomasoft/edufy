@@ -1,3 +1,21 @@
+# Four permanent-input parts done; next Government owner batch
+
+Product 77615fdec7b30fcec32df38ca1aeb1c6b03dea09 exact3paths53217+/17-, native cnd-20261018T121136Z-1dce91
+terminaldone,V1/V2childPASS.5764links473ports exactpreparedcurrent; oldJSONsections
+unchanged, rawhistorypreserved.84contractnegatives(prev48)/56CI/44static/Pint/syntax/
+workspace/manifest/ledger/compatbreaking0waived0PASS. Unchangedownerclosures reused
+withproof. Source4592/vendor200703/input13860/70artifacts/19logsverified; testedbytes
+retainedmetadataFFbridge/rootFF. All4inputparts done, currentnull,noactiveruns.
+Next rootignoredruntime/government-domain-cleanup-batch-{scope,focus}.draft.*:
+3verbatimexistingGovscopes/79pathunion, sourcecriteria/callers/fixtures/checks retained.
+Batchsameowner underlatestexplicitpriority, no65paidcycles/research/newproduct.
+Preparefactoryatcleanboundary, copy namedpredecessor evidence/coordinator receipts,
+correctfullmandatorypaths/latestownersource. Rootmetadata onlywhileWfrozen.
+OriginalunfinishedcriteriaOPEN; fullnetgroupgate176c... and independentseparation/
+isolation verdict pending. No fullproductionreadiness/newpush/CI claimed.
+
+---
+
 # Runtime-link active boundary input запущен; separation/isolation priority
 
 cnd-20261018T121136Z-1dce91 / adhoc@60746b7b906a, fixedSol/xhigh, base e9b928efbc0afe738aafbc007db1c57455c03120.

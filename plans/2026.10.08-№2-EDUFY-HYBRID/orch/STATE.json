@@ -4379,20 +4379,7 @@
     "A02"
   ],
   "execution_worktree": "/tmp/edufy-orch-execution",
-  "current_run": {
-    "item": "PERMANENT-ARCHITECTURE-INPUTS",
-    "part": "runtime-link-active-input",
-    "status": "running",
-    "run_id": "cnd-20261018T121136Z-1dce91",
-    "input_id": "adhoc@60746b7b906a",
-    "input_digest": "60746b7b906a6b25871c5ec0d2500eafe450e12c6fe62a65f28810ffe0c65ac7",
-    "base_sha": "e9b928efbc0afe738aafbc007db1c57455c03120",
-    "config": "/tmp/edufy-orch-execution/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/Runtime-Link-Active-Input-runtime.toml",
-    "execution_directory": "/tmp/edufy-orch-execution",
-    "route": "codex/gpt-6.1-sol/xhigh",
-    "formal_review_budget_use": 0,
-    "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/runtime-link-active-input-launch.json"
-  },
+  "current_run": null,
   "coordinator_role": {
     "owner_instruction_date": "2026-10-17",
     "mode": "observe_control_native_orch_only",
@@ -4826,7 +4813,7 @@
     {
       "item": "PERMANENT-ARCHITECTURE-INPUTS",
       "part": "runtime-link-active-input",
-      "status": "running",
+      "status": "done",
       "run_id": "cnd-20261018T121136Z-1dce91",
       "input_id": "adhoc@60746b7b906a",
       "input_digest": "60746b7b906a6b25871c5ec0d2500eafe450e12c6fe62a65f28810ffe0c65ac7",
@@ -4835,7 +4822,9 @@
       "execution_directory": "/tmp/edufy-orch-execution",
       "route": "codex/gpt-6.1-sol/xhigh",
       "formal_review_budget_use": 0,
-      "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/runtime-link-active-input-launch.json"
+      "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/runtime-link-active-input-launch.json",
+      "candidate_commit": "77615fdec7b30fcec32df38ca1aeb1c6b03dea09",
+      "report": "orch/results/PERMANENT-ARCHITECTURE-INPUTS--runtime-link-active-input.json"
     }
   ],
   "owner_decisions": [
@@ -5013,7 +5002,7 @@
     "old_queue_automatic_product_launch": false,
     "original_incomplete_criteria": "Remain OPEN or explicitly transferred/deferred; never marked passed by scope change",
     "implementation_review_and_execution": "Native SwissKnifeMan orch workers only; coordinator reads/prepares/observes/verifies/scoped commits/state",
-    "next": "Finish prepared3path boundaryinput; owner/sharedtool semantic batches; aggregate proof and independent separation/isolation acceptance; updatebrief",
+    "next": "Owner/sharedtool semantic batches, then fullnetgroupgate and independent separation/isolation proof, updateexistingbrief",
     "assessment": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/HYBRID-ARCHITECTURE-CLOSURE--scope.json",
     "checklist": "storage/hybrid/hybrid-architecture-closure-scope/remaining-architecture-acceptance.json",
     "inventory": "storage/hybrid/hybrid-architecture-closure-scope/permanent-plan-reference-inventory.json",
@@ -5043,7 +5032,7 @@
       "report": "orch/results/APPLICATION-LAYER-BOUNDARY-CORRECTION.json"
     },
     "remaining_cleanup_preparation": "orch/results/REMAINING-DOMAIN-CLEANUP--preparation.json",
-    "next_code_scope": "runtime-link-active-input exact3paths",
+    "next_code_scope": "Government owner semantic batch:3existing coverage scopes/79paths, no productimplementation",
     "residual_classification": "orch/results/CLEANUP-RESIDUAL-CLASSIFICATION.json",
     "messenger_consumer_child": "orch/results/C5.1-reconcile--consumer-verdict-validity.json",
     "seven_residual_reference_resolution": "orch/results/AUTHORITY-REFERENCE-RESOLUTION.json",
@@ -5109,7 +5098,7 @@
       "runtime-link-active-input": {
         "item": "PERMANENT-ARCHITECTURE-INPUTS",
         "part": "runtime-link-active-input",
-        "status": "running",
+        "status": "done",
         "run_id": "cnd-20261018T121136Z-1dce91",
         "input_id": "adhoc@60746b7b906a",
         "input_digest": "60746b7b906a6b25871c5ec0d2500eafe450e12c6fe62a65f28810ffe0c65ac7",
@@ -5118,7 +5107,9 @@
         "execution_directory": "/tmp/edufy-orch-execution",
         "route": "codex/gpt-6.1-sol/xhigh",
         "formal_review_budget_use": 0,
-        "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/runtime-link-active-input-launch.json"
+        "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/runtime-link-active-input-launch.json",
+        "candidate_commit": "77615fdec7b30fcec32df38ca1aeb1c6b03dea09",
+        "report": "orch/results/PERMANENT-ARCHITECTURE-INPUTS--runtime-link-active-input.json"
       }
     },
     "acceptance_boundary_reconciliation": {
