@@ -4379,7 +4379,25 @@
     "A02"
   ],
   "execution_worktree": "/tmp/edufy-orch-execution",
-  "current_run": null,
+  "current_run": {
+    "item": "DOMAIN-CLEANUP",
+    "part": "academy-owner-batch",
+    "status": "running",
+    "run_id": "cnd-20261018T154814Z-dda84c",
+    "input_id": "adhoc@45514816b3a2",
+    "input_digest": "45514816b3a2e0f996fe3e115224370d30a9a8c87d7e659b35e86c76440ee149",
+    "base_sha": "bbab851da3a30360b549c6cfc446e08d2f01c32c",
+    "config": "/tmp/edufy-orch-execution/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/Academy-Domain-Cleanup-runtime.toml",
+    "execution_directory": "/tmp/edufy-orch-execution",
+    "route": "codex/gpt-6.1-sol/xhigh",
+    "formal_review_budget_use": 0,
+    "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/academy-domain-cleanup-launch.json",
+    "covered_scope_ids": [
+      "academy-capability-explanations",
+      "owner-clubs-semantic-labels"
+    ],
+    "base_paths": 73
+  },
   "coordinator_role": {
     "owner_instruction_date": "2026-10-17",
     "mode": "observe_control_native_orch_only",
@@ -5451,6 +5469,25 @@
         "V2": "PASS_CHILD_APPLICABLE_ONLY",
         "no_execution_replay_by_coordinator": true
       }
+    },
+    {
+      "item": "DOMAIN-CLEANUP",
+      "part": "academy-owner-batch",
+      "status": "running",
+      "run_id": "cnd-20261018T154814Z-dda84c",
+      "input_id": "adhoc@45514816b3a2",
+      "input_digest": "45514816b3a2e0f996fe3e115224370d30a9a8c87d7e659b35e86c76440ee149",
+      "base_sha": "bbab851da3a30360b549c6cfc446e08d2f01c32c",
+      "config": "/tmp/edufy-orch-execution/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/Academy-Domain-Cleanup-runtime.toml",
+      "execution_directory": "/tmp/edufy-orch-execution",
+      "route": "codex/gpt-6.1-sol/xhigh",
+      "formal_review_budget_use": 0,
+      "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/academy-domain-cleanup-launch.json",
+      "covered_scope_ids": [
+        "academy-capability-explanations",
+        "owner-clubs-semantic-labels"
+      ],
+      "base_paths": 73
     }
   ],
   "owner_decisions": [
@@ -5658,7 +5695,7 @@
       "report": "orch/results/APPLICATION-LAYER-BOUNDARY-CORRECTION.json"
     },
     "remaining_cleanup_preparation": "orch/results/REMAINING-DOMAIN-CLEANUP--preparation.json",
-    "next_code_scope": "academy",
+    "next_code_scope": "academy active; next identity",
     "residual_classification": "orch/results/CLEANUP-RESIDUAL-CLASSIFICATION.json",
     "messenger_consumer_child": "orch/results/C5.1-reconcile--consumer-verdict-validity.json",
     "seven_residual_reference_resolution": "orch/results/AUTHORITY-REFERENCE-RESOLUTION.json",
@@ -5970,6 +6007,25 @@
         "base_paths": 109,
         "candidate_commit": "affc1507565fc5aa3cb36db16e87607403b9b789",
         "report": "orch/results/DOMAIN-CLEANUP--commerce-owner-batch.json"
+      },
+      "academy": {
+        "item": "DOMAIN-CLEANUP",
+        "part": "academy-owner-batch",
+        "status": "running",
+        "run_id": "cnd-20261018T154814Z-dda84c",
+        "input_id": "adhoc@45514816b3a2",
+        "input_digest": "45514816b3a2e0f996fe3e115224370d30a9a8c87d7e659b35e86c76440ee149",
+        "base_sha": "bbab851da3a30360b549c6cfc446e08d2f01c32c",
+        "config": "/tmp/edufy-orch-execution/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/Academy-Domain-Cleanup-runtime.toml",
+        "execution_directory": "/tmp/edufy-orch-execution",
+        "route": "codex/gpt-6.1-sol/xhigh",
+        "formal_review_budget_use": 0,
+        "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/academy-domain-cleanup-launch.json",
+        "covered_scope_ids": [
+          "academy-capability-explanations",
+          "owner-clubs-semantic-labels"
+        ],
+        "base_paths": 73
       }
     },
     "domain_cleanup_dispatch": "orch/results/DOMAIN-CLEANUP--owner-boundary-dispatch.json"

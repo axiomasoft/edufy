@@ -151,9 +151,12 @@
         "academy-capability-explanations",
         "owner-clubs-semantic-labels"
       ],
-      "status": "prepared_only",
+      "status": "native_running",
       "depends_on": "previous terminal+verified+saved; one mutable worktree, serialDB/suites/gate",
-      "formal_review_budget_use": 0
+      "formal_review_budget_use": 0,
+      "run_id": "cnd-20261018T154814Z-dda84c",
+      "input_id": "adhoc@45514816b3a2",
+      "base_sha": "bbab851da3a30360b549c6cfc446e08d2f01c32c"
     },
     {
       "boundary": "identity",
