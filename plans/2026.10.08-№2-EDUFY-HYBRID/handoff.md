@@ -1,3 +1,29 @@
+# School semantic service batch DONE; next Moderation boundary
+
+Product d9fb9b68b5a0477c115fe91cf8d72834e6313083, nativecnd-20261018T131550Z-b45050/
+adhoc@03e4669763d9,7verbatimscopes/251paths401+/401-.44Schoolreasonselectors+catalog,
+comments/headings/link,JSONLpath+4testdoublepending:<sameop>.245PHPtokensequivalent
+except5declaredtestliterals; no symbol/file/protocol/migrationID orauthority changes.
+SchoolCommandRuntime6/498;JournalDetectors+AiAttestationInvariant7/28PASS;8no-tests/
+innerexit3NOTRUN preserved. Schoollevel0(610PHP)+CDA5modules/static/Deptrac/Pint/syntax/
+workspace/manifest/ledger/contracts/defaultbindings32typed503PASS. PHPStanparallel
+workerfailureauto serialretry retained; generatedTestbenchvendor symlink expectedABSENT
+by canonical lifecycle, not lostdependency. Nextcomparator must handle sha/link/absent.
+4593source(includesnamedShowcasePublicFactsDesign),13860inputs/29protected/59292vendor
+baselinerecords/248actualmirrors/40artifacts/17logs/10runnerhashes verified.74JSONLrecords
+under school_runtime,alltransactionlevel0. All3nativehistories/2rawhostdirs/11named
+externalfiles copiedrsync-a--update; all4593sourcehashes retainedmetadataFF/rootFF.
+Receipt orch/results/DOMAIN-CLEANUP--school-owner-batch.json +rawstage. Currentnull.
+Nextrootruntime/moderation-domain-cleanup-batch-{scope,focus}.draft.*:3existing scopes/
+88paths; copySchoolcoordreceiptsW thenFFrootmetadata clean beforefactory/dryrun/claim.
+Source overlays original4592+Gov80+Files18+School251=>4593. Vendorbase200703+GovFINAL
+overlay+Filesmirrors/link+Schoolmirrors/linkABSENT, no oldintermediatevendorframe.
+Futureinput18original_files_pinned differsfrom11AIpending; completeledger unchanged.
+Finalnetgroupgate176c.../independentseparation-isolation/existingbriefupdatepending;
+wholeoldC/D/product/productionOPEN;no newpush/CI;foreignrootchangespreserved.
+
+---
+
 # School service semantic cleanup ACTIVE; Files and Government DONE
 
 cnd-20261018T131550Z-b45050 / adhoc@03e4669763d9, fixedSol/xhigh, base 3edb0b57cad2c84f49af1e38d046cce9f648fa72.

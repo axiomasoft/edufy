@@ -49,12 +49,14 @@
         "owner-journal-semantic-labels",
         "owner-analytics-semantic-labels"
       ],
-      "status": "native_running",
+      "status": "done",
       "depends_on": "previous terminal+verified+saved; one mutable worktree, serialDB/suites/gate",
       "formal_review_budget_use": 0,
       "run_id": "cnd-20261018T131550Z-b45050",
       "input_id": "adhoc@03e4669763d9",
-      "base_sha": "3edb0b57cad2c84f49af1e38d046cce9f648fa72"
+      "base_sha": "3edb0b57cad2c84f49af1e38d046cce9f648fa72",
+      "candidate_commit": "d9fb9b68b5a0477c115fe91cf8d72834e6313083",
+      "receipt": "orch/results/DOMAIN-CLEANUP--school-owner-batch.json"
     },
     {
       "boundary": "moderation",
