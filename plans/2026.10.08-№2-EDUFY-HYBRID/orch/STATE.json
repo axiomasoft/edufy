@@ -4379,7 +4379,32 @@
     "A02"
   ],
   "execution_worktree": "/tmp/edufy-orch-execution",
-  "current_run": null,
+  "current_run": {
+    "item": "DOMAIN-CLEANUP",
+    "part": "architecture-tooling-owner-batch",
+    "status": "running",
+    "run_id": "cnd-20261018T175708Z-cc312a",
+    "input_id": "adhoc@0465efa028aa",
+    "input_digest": "0465efa028aa3decf992f4eb21d42f03d0fc826b75b0b6984ea045644c7379ff",
+    "base_sha": "4f0a0ab33948ab3bcc1b34ea6b540ea952825752",
+    "config": "/tmp/edufy-orch-execution/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/Architecture-tooling-Domain-Cleanup-runtime.toml",
+    "execution_directory": "/tmp/edufy-orch-execution",
+    "route": "codex/gpt-6.1-sol/xhigh",
+    "formal_review_budget_use": 0,
+    "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/architecture-tooling-cleanup-launch.json",
+    "covered_scope_ids": [
+      "domain-assertion-maps",
+      "service-catalog-provenance",
+      "data-ownership-installation-metadata",
+      "contract-compatibility-waiver-identity",
+      "private-package-availability-explanations",
+      "runtime-resource-budget-explanations",
+      "architecture-obligation-explanations",
+      "dependency-version-exception-explanation",
+      "service-validation-explanations"
+    ],
+    "base_paths": 156
+  },
   "coordinator_role": {
     "owner_instruction_date": "2026-10-17",
     "mode": "observe_control_native_orch_only",
@@ -6271,6 +6296,32 @@
         ],
         "no_execution_replay_by_coordinator": true
       }
+    },
+    {
+      "item": "DOMAIN-CLEANUP",
+      "part": "architecture-tooling-owner-batch",
+      "status": "running",
+      "run_id": "cnd-20261018T175708Z-cc312a",
+      "input_id": "adhoc@0465efa028aa",
+      "input_digest": "0465efa028aa3decf992f4eb21d42f03d0fc826b75b0b6984ea045644c7379ff",
+      "base_sha": "4f0a0ab33948ab3bcc1b34ea6b540ea952825752",
+      "config": "/tmp/edufy-orch-execution/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/Architecture-tooling-Domain-Cleanup-runtime.toml",
+      "execution_directory": "/tmp/edufy-orch-execution",
+      "route": "codex/gpt-6.1-sol/xhigh",
+      "formal_review_budget_use": 0,
+      "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/architecture-tooling-cleanup-launch.json",
+      "covered_scope_ids": [
+        "domain-assertion-maps",
+        "service-catalog-provenance",
+        "data-ownership-installation-metadata",
+        "contract-compatibility-waiver-identity",
+        "private-package-availability-explanations",
+        "runtime-resource-budget-explanations",
+        "architecture-obligation-explanations",
+        "dependency-version-exception-explanation",
+        "service-validation-explanations"
+      ],
+      "base_paths": 156
     }
   ],
   "owner_decisions": [
@@ -6478,7 +6529,7 @@
       "report": "orch/results/APPLICATION-LAYER-BOUNDARY-CORRECTION.json"
     },
     "remaining_cleanup_preparation": "orch/results/REMAINING-DOMAIN-CLEANUP--preparation.json",
-    "next_code_scope": "architecture-tooling",
+    "next_code_scope": "architecture-tooling active; next permanent-navigation",
     "residual_classification": "orch/results/CLEANUP-RESIDUAL-CLASSIFICATION.json",
     "messenger_consumer_child": "orch/results/C5.1-reconcile--consumer-verdict-validity.json",
     "seven_residual_reference_resolution": "orch/results/AUTHORITY-REFERENCE-RESOLUTION.json",
@@ -6962,6 +7013,32 @@
         "native_question_resolution": "Q1/a by coordinator, exact 27 derived reference config hashes; Q23. No owner budget/criterion exception.",
         "candidate_commit": "35bd2a3d4e721e74f12d0d4c2a02485f330104c7",
         "report": "orch/results/DOMAIN-CLEANUP--chassis-fixtures-owner-batch.json"
+      },
+      "architecture-tooling": {
+        "item": "DOMAIN-CLEANUP",
+        "part": "architecture-tooling-owner-batch",
+        "status": "running",
+        "run_id": "cnd-20261018T175708Z-cc312a",
+        "input_id": "adhoc@0465efa028aa",
+        "input_digest": "0465efa028aa3decf992f4eb21d42f03d0fc826b75b0b6984ea045644c7379ff",
+        "base_sha": "4f0a0ab33948ab3bcc1b34ea6b540ea952825752",
+        "config": "/tmp/edufy-orch-execution/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/Architecture-tooling-Domain-Cleanup-runtime.toml",
+        "execution_directory": "/tmp/edufy-orch-execution",
+        "route": "codex/gpt-6.1-sol/xhigh",
+        "formal_review_budget_use": 0,
+        "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/architecture-tooling-cleanup-launch.json",
+        "covered_scope_ids": [
+          "domain-assertion-maps",
+          "service-catalog-provenance",
+          "data-ownership-installation-metadata",
+          "contract-compatibility-waiver-identity",
+          "private-package-availability-explanations",
+          "runtime-resource-budget-explanations",
+          "architecture-obligation-explanations",
+          "dependency-version-exception-explanation",
+          "service-validation-explanations"
+        ],
+        "base_paths": 156
       }
     },
     "domain_cleanup_dispatch": "orch/results/DOMAIN-CLEANUP--owner-boundary-dispatch.json",

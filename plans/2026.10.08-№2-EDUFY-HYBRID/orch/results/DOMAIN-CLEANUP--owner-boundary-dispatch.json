@@ -277,9 +277,12 @@
         "dependency-version-exception-explanation",
         "service-validation-explanations"
       ],
-      "status": "prepared_only",
+      "status": "native_running",
       "depends_on": "previous terminal+verified+saved; one mutable worktree, serialDB/suites/gate",
-      "formal_review_budget_use": 0
+      "formal_review_budget_use": 0,
+      "run_id": "cnd-20261018T175708Z-cc312a",
+      "input_id": "adhoc@0465efa028aa",
+      "base_sha": "4f0a0ab33948ab3bcc1b34ea6b540ea952825752"
     },
     {
       "boundary": "permanent-navigation",
