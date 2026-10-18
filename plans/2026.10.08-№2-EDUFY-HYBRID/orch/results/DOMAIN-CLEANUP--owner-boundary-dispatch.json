@@ -298,7 +298,7 @@
         "canonical-design-source-navigation",
         "archived-build-source-portability"
       ],
-      "status": "native_running",
+      "status": "done",
       "depends_on": "previous terminal+verified+saved; one mutable worktree, serialDB/suites/gate",
       "formal_review_budget_use": 0,
       "additional_existing_handoff": "archived-build-source-portability:7source-resolvedrefs, same permanentnavigation boundary",
@@ -312,7 +312,9 @@
       "prepared_write_paths": 110,
       "run_id": "cnd-20261018T183352Z-341ccd",
       "input_id": "adhoc@2aa98e59f1f6",
-      "base_sha": "4099fdbfca13ac46cd9fbb6656bdccc4e4060b5e"
+      "base_sha": "4099fdbfca13ac46cd9fbb6656bdccc4e4060b5e",
+      "candidate_commit": "03ab929d42c221f1be90e66ca768a92ac5dda058",
+      "receipt": "orch/results/DOMAIN-CLEANUP--permanent-navigation-owner-batch.json"
     }
   ],
   "serial_source_freeze": true,

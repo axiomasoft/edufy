@@ -1,3 +1,24 @@
+# permanent-navigation semantic boundary DONE; next final separation/isolation acceptance
+
+Product 03ab929d42c221f1be90e66ca768a92ac5dda058; native cnd-20261018T183352Z-341ccd / adhoc@2aa98e59f1f6.
+7 verbatim scopes, 109 actual product paths.
+V1/V2 PASS for this mechanical scope only. Actual source/vendor/input/log/runner
+proof: orch/results/DOMAIN-CLEANUP--permanent-navigation-owner-batch.json; raw stage report and diagnostics retained.
+Native summary: Completed all seven scopes and the existing brief update across 109 paths within the 110-path union. Preserved accepted decisions, proposed legal decisions, runtime assertions and OPEN limitations. python3 scripts/tests/test_legacy_source_checks.py passed 24 tests; generation, schema/token/predicate equivalence, contracts compilation/compatibility, Pint and all 92 brief links passed. No plan mutation, commit or push.
+Coordinator hashes/route/runner verification and FF integration: named evidence prefix
+coordinator-verification.json and coordinator-integration.json; no duplicate full proof here.
+No original parent/product/authority acceptance inferred. All foreign root changes preserved.
+Current null; next final separation/isolation acceptance; input draft: final acceptance/gate focus.
+Copy latest coordinator evidence to W and fast-forward metadata at the clean boundary
+before native factory/dry-run/same-argv claim. Use latest final overlays, not intermediate
+frames; generated Testbench pointer sha/link/absent lifecycle states are explicit.
+All17 semantic packets and existing future brief update complete at scoped implementation level.
+Independent separation/isolation review, full net group gate176c..., plan-absence execution and mirror CI remain pending.
+Generated CLAUDE.md managed suffix removal is an explicit independent assessment topic; no blanket generator-exit acceptance. Original unproved C/D/product/production remain OPEN.
+No new push/CI, no new research/optimizer/process engine or next plan.
+
+---
+
 # permanent-navigation: native semantic owner batch ACTIVE
 
 Run cnd-20261018T183352Z-341ccd, input adhoc@2aa98e59f1f6, base 4099fdbfca13ac46cd9fbb6656bdccc4e4060b5e.
