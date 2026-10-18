@@ -284,7 +284,15 @@
       "status": "prepared_only",
       "depends_on": "previous terminal+verified+saved; one mutable worktree, serialDB/suites/gate",
       "formal_review_budget_use": 0,
-      "additional_existing_handoff": "archived-build-source-portability:7source-resolvedrefs, same permanentnavigation boundary"
+      "additional_existing_handoff": "archived-build-source-portability:7source-resolvedrefs, same permanentnavigation boundary",
+      "additional_owner_requested_brief_final_update": {
+        "source": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/sources/2026-10-18-separation-isolation-owner-clarification.md",
+        "owner_request": "От тебя потребуется только завершение гибридной архитектуры и дать выжимку для нового плана. Новый план будет делать другая модель не в рамках этой сессии.",
+        "existing_target": "docs/03_Dev/Product_Followup_Brief.md",
+        "existing_target_sha256": "e891df24b6f0a6464c2f98d3b566800973f96fdabfc46faacbe25d83f7887d5f",
+        "scope": "Finalize the existing standalone future-work brief in this same permanent-document/source-navigation boundary; use accepted current implementation and saved predecessor receipts. Remove stale TODOs already actually implemented, retain exact remaining producer/authority/provider/deferred/test limits and necessary domain problem/acceptance inputs. Preserve accepted owner decisions without promoting proposed authority. Another model/session creates the new plan; no new plan, research inventory or product implementation. Brief and links must work after removal of the current temporary plan; final separation/isolation/group gate still OPEN until actual independent/check evidence."
+      },
+      "prepared_write_paths": 110
     }
   ],
   "serial_source_freeze": true,
