@@ -1,0 +1,81 @@
+{
+  "parent": "F18",
+  "part": "ci-runtime-preconditions",
+  "status": "blocked",
+  "reason": "Mandatory layer ratchet has6violations in4unchanged Files/Government/Identity application files",
+  "run_id": "cnd-20261018T082011Z-00d55b",
+  "input_id": "adhoc@aae4eba5dbb8",
+  "route": "codex/gpt-6.1-sol/xhigh",
+  "original_base_sha": "e72bafbaed27b6b27ef8893a87cea18e8fc05815",
+  "metadata_and_doc_bridge": "423df137f55027720ee64145417ecca361e5b0b1",
+  "candidate_commit": "4d4c55b3b224ebb2ac52672b83d67e73402cd07b",
+  "patch_sha256": "c010bfd2a19a4ff90d361a6a8a116edb07abcdeb1b0f8f679ac3c9e0c5fd8d86",
+  "V1": "pass",
+  "V2": "fail/blocked",
+  "counts": {
+    "moderation_runtime_tests": 9,
+    "moderation_assertions": 239,
+    "school_runtime_tests": 6,
+    "school_assertions": 500,
+    "module_independence_checks_passed": 42,
+    "full_owner_suites": 34,
+    "full_owner_suites_passed": 32,
+    "no_tests": 2,
+    "skeleton": 0,
+    "owner_suite_failures": 0,
+    "static_rules": 33,
+    "layer_violations": 6,
+    "layer_owning_files": 4,
+    "applicable_coverage_groups_passed": 5,
+    "applicable_coverage_groups_failed": 1,
+    "path_package_source_mirrors": 49,
+    "jsonl_files": 8,
+    "jsonl_records": 351
+  },
+  "verified": {
+    "kind": "coordinator_blocked_candidate_verification",
+    "at": "2026-10-18T09:40:34.100120+00:00",
+    "run_id": "cnd-20261018T082011Z-00d55b",
+    "source_files_verified": 4756,
+    "vendor_entries_verified": 109970,
+    "artifact_files_verified": 2977,
+    "command_logs_verified": 27,
+    "nonzero_command_exits": [
+      [
+        "006-red-moderation",
+        1
+      ],
+      [
+        "007-red-school",
+        1
+      ],
+      [
+        "008-red-independence",
+        1
+      ],
+      [
+        "025-layer-ratchet",
+        1
+      ]
+    ],
+    "runtime_evidence_files_verified": 8,
+    "raw_host_runner_directories": [
+      "l3191dd5bd8",
+      "ladd308face",
+      "lde924e988e",
+      "le8a73075f0",
+      "lf7a87e2185",
+      "lf974660aeb"
+    ],
+    "source_digest": "6536c83aa4bcdf6b2251574244565770c999aee991b33553770cdfb93de40185",
+    "status": "blocked",
+    "blocking_guard": "6 layer dependencies in4unchanged owning files; no whole acceptance",
+    "old_index_warning": "artifact-index.json/coverage.json are historical from first pre-Docker-restart attempt. Fresh raw stage references artifact-manifest.json/verification-coverage.json. Original matching historical evidence archived in ci-runtime-prerequisites-history/blocked-before-owner-docker-restart; do not use old index against overwritten current prefix."
+  },
+  "evidence": "storage/hybrid/ci-runtime-prerequisites/",
+  "fresh_coverage": "storage/hybrid/ci-runtime-prerequisites/verification-coverage.json",
+  "fresh_manifest": "storage/hybrid/ci-runtime-prerequisites/artifact-manifest.json",
+  "previous_blocked_environment_archive": "storage/hybrid/ci-runtime-prerequisites-history/blocked-before-owner-docker-restart/",
+  "checkpoint_meaning": "Scoped native patch safely saved and fast-forwarded, NOT accepted/done/push-ready. Next bounded native layer boundary correction must resolve real mandatory guard failures.",
+  "formal_review_budget_use": 0
+}

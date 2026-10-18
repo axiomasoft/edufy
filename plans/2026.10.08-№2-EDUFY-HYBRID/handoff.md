@@ -1,3 +1,44 @@
+# BLOCKED CI checkpoint сохранён; следующим нужен native layer correction
+
+4d4c55b3b224ebb2ac52672b83d67e73402cd07b — ровно3native CI fixes,13+/5-,
+source4756/vendor109970/artifacts2977/27logs/8runtimefiles/6rawrunnerdirs verified.
+W metadata+doc bridge423df137 сохранил patch/sourcebytes; scoped commit иrootFF
+выполнены, source4756root совпадает. Это BLOCKEDcheckpoint, не done/push-ready.
+32suitesPASS2no-tests0fail; Mod9/239 School6/500 independence42/42; l0+CDA/staticPASS.
+Mandatory deptrac exit1:6violations4unchangedFiles/Gov/Identity Application files.
+Result orch/results/F18--ci-runtime-preconditions.layer-blocked.json + rawstage.
+Fresh evidence verification-coverage.json/artifact-manifest.json; old coverage/index
+исторические, matching archive ci-runtime-prerequisites-history/blocked-before-owner-docker-restart.
+OnegeneratedTestbenchsymlink — единственная vendor delta,49source mirrors match.
+Actual request/live executorargv6.1Sol/xhigh proven; deterministic projection Astra
+not executed, discrepancy preserved. Formal review counters untouched.
+Next draft orch/runtime/application-layer-boundary-correction-focus.draft.txt:
+separate native owning implementation real6layer violations without guard/baseline
+weakening or newproduct/authority. Factory only at completed source boundary with
+canonical predecessor result/evidence present; then dryrun/launch/register. No new
+owner approval needed for internal migration defect; original full acceptanceOPEN.
+Current only active read-only cnd-20261018T092700Z-867933 cleanup preparation;
+wait its terminal/source consistency before next overlapping implementation.
+
+---
+
+# F18 проверки + native remaining cleanup preparation
+
+F18 SAME cnd-20261018T082011Z-00d55b checks running, W source/head/config frozen.
+RED34/42 -> GREEN42/42 independence; runtime classes Mod9/239 School6/500PASS;
+School full19PASS1no-tests, Gov application owner-boundary171/171PASS, integration
+ongoing, then Mod/static. Original assertions/cross-owner boundary retained.
+Parallel read-only cnd-20261018T092700Z-867933 / adhoc@3b168a42c6eb in recovery bootstrap
+prepares exact remaining domain cleanup scopes from accepted inventory/call5; no
+new broadscan/source/test/DB changes/new plan. Existing registry preparation reused,
+not redesigned. STATE supplementary records actualroute/model/runid.
+Coordinator actual executor route receipt proves request+liveargv gpt-6.1-sol/xhigh;
+internal deterministic launch-plan projection gpt-6-astra is not executed route.
+Proof ci-runtime-prerequisites/coordinator-actual-route.json preserved, nofallback.
+Next code boundary: finish/save F18, Messenger consumer draft, registry17path child.
+
+---
+
 # SAME F18 run resumed после owner Docker restart
 
 cnd-20261018T082011Z-00d55b / adhoc@aae4eba5dbb8, original config/input/base e72bafba.

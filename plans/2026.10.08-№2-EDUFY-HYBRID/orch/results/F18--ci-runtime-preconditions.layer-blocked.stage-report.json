@@ -1,0 +1,98 @@
+{
+  "changed_paths": [
+    "modules/moderation/Moderation/tests/Feature/Boundary/ModerationCommandRuntimeTest.php",
+    "modules/school/Contingent/tests/Feature/Boundary/SchoolCommandRuntimeTest.php",
+    "tools/tests/module-independence.sh"
+  ],
+  "checks_run": [
+    {
+      "cmd": "git diff --check",
+      "exit": 0,
+      "id": "V1"
+    },
+    {
+      "id": "V2",
+      "procedure": "Prove all applicable original-point acceptance criteria with actual commands, exits and evidence; coordinator verifies these before recording done.",
+      "verdict": "fail"
+    }
+  ],
+  "evidence": [
+    "storage/hybrid/ci-runtime-prerequisites/assessment.json",
+    "storage/hybrid/ci-runtime-prerequisites/commands.json",
+    "storage/hybrid/ci-runtime-prerequisites/red-reproduction.json",
+    "storage/hybrid/ci-runtime-prerequisites/verification-coverage.json",
+    "storage/hybrid/ci-runtime-prerequisites/layer-ratchet-blocker.json",
+    "storage/hybrid/ci-runtime-prerequisites/logs/025-layer-ratchet.log",
+    "storage/hybrid/ci-runtime-prerequisites/freeze-verification.json",
+    "storage/hybrid/ci-runtime-prerequisites/artifact-manifest.json"
+  ],
+  "open_issues": [
+    {
+      "evidence": [
+        "modules/files/Files/src/Application/Prepare/PreparedStatus.php:73",
+        "modules/government/Government/src/Application/Vetting/ReviewerAdmission.php:23",
+        "modules/government/Government/src/Application/Vetting/ReviewerPreparation.php:24",
+        "modules/government/Government/src/Application/Vetting/ReviewerPreparation.php:79",
+        "modules/government/Government/src/Application/Vetting/ReviewerPreparation.php:150",
+        "modules/identity/Identity/src/Application/ReviewerRelay/RelayReviewerApproval.php:94"
+      ],
+      "impact": "V2 заблокирован; исправление внутри трёх разрешённых файлов невозможно без ослабления guard.",
+      "kind": "escalation",
+      "next": "Подготовить отдельную owning correction либо явно уточнить write_set; затем заморозить исправленный closure и повторить ratchet и затронутые проверки.",
+      "severity": "high",
+      "text": "Обязательный layer ratchet обнаружил шесть запрещённых зависимостей в четырёх неизменённых owning-файлах. Input запрещает четвёртый tracked path без конкретного structured native clarification."
+    },
+    {
+      "impact": "Полные vendor-tree hashes различаются; точная граница повторного использования evidence сохранена.",
+      "kind": "note",
+      "next": "Использовать freeze-verification.json и vendor-manifest-differences.json.",
+      "text": "Исходники и 49 owning-app source mirrors совпали с freeze. Единственная разница vendor manifests — runtime symlink Testbench; dependency-файлы неизменны. Legacy root vendor не входит в текущий runtime proof."
+    },
+    {
+      "impact": "Локальное воспроизведение не объявляется идентичным историческому CI.",
+      "kind": "note",
+      "next": "Сохранить prerequisite-clarifications.json и raw RED evidence.",
+      "text": "Текущие vendor-каталоги уже существовали вопреки историческому recovery-report. Локальный independence RED был 34/8 против исторического 33/9; оба ENOENT воспроизведены. Исходная диагностика сохранена."
+    },
+    {
+      "impact": "Фактический execution route локально не аттестован.",
+      "kind": "note",
+      "next": "Координатору проверить provenance и обеспечить фиксированный маршрут при возобновлении.",
+      "text": "Локальный dry-run launch-plan указывает gpt-6-astra вместо требуемого gpt-6.1-sol/xhigh; execution receipt модель не подтверждает. Executor маршруты не менял."
+    },
+    {
+      "impact": "Этот child не закрывает parent acceptance; ALL15/full/remote CI не запускались.",
+      "kind": "pending",
+      "next": "Продолжать только через координатора в отдельно определённых scopes.",
+      "text": "Parent F18, исходные C/D и независимая архитектурная приёмка остаются OPEN."
+    },
+    {
+      "kind": "escalation",
+      "next": "the owner decides how to go on",
+      "text": "QUESTION: Q1 Можно ли организовать восстановление штатной Docker firewall/bridge integration на хосте, необходимой обязательному canonical host runner?"
+    }
+  ],
+  "questions": [
+    {
+      "blocking": true,
+      "default": "a",
+      "id": "Q1",
+      "kind": "decision",
+      "options": [
+        {
+          "id": "a",
+          "label": "Подготовить отдельную native owning correction для четырёх указанных файлов и связанных ports/clients/tests."
+        },
+        {
+          "id": "b",
+          "label": "Явно расширить этот child конкретным write_set и affected checks."
+        }
+      ],
+      "revision": 1,
+      "risk": "medium",
+      "text": "Как снять layer-ratchet blocker, учитывая запрет выхода за точный трёхфайловый scope без structured clarification?"
+    }
+  ],
+  "status": "blocked",
+  "summary": "Исправлены только три разрешённых файла: фильтр Journal и подготовка evidence-каталогов. Runtime-классы: Moderation 9/9, School 6/6; independence 42/42; полные owner suites: 32 PASS, 2 no-tests, 0 failures. Pint, level0+CDA и static architecture прошли. Обязательный layer ratchet: exit 1, шесть нарушений вне разрешённого scope. Команды, exits, logs и hashes сохранены; коммитов нет."
+}

@@ -2875,7 +2875,7 @@
       "blocker_kind": "original_acceptance_prerequisites_and_G03_internal_review"
     },
     "F18": {
-      "status": "in_progress",
+      "status": "blocked",
       "run_id": "cnd-20261017T062927Z-8d15d3",
       "head_sha": "b7867da5df1a3e5f37e712c48981cd6588955f95",
       "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F18--assertion-disposition-trace.json",
@@ -2930,7 +2930,7 @@
         {
           "id": "F18/ci-runtime-preconditions",
           "parent": "F18",
-          "status": "in_progress",
+          "status": "blocked",
           "kind": "implementation_new_exact_CI_failures",
           "proposal": "storage/hybrid/f18-ci-mirror-triage/correction-scope.json",
           "write_set": [
@@ -2957,8 +2957,11 @@
           "run_id": "cnd-20261018T082011Z-00d55b",
           "input_id": "adhoc@aae4eba5dbb8",
           "base_sha": "e72bafbaed27b6b27ef8893a87cea18e8fc05815",
-          "result": "orch/results/F18--ci-runtime-preconditions.blocked-environment.json",
-          "resume_run_id": "cnd-20261018T082011Z-00d55b"
+          "result": "orch/results/F18--ci-runtime-preconditions.layer-blocked.json",
+          "resume_run_id": "cnd-20261018T082011Z-00d55b",
+          "candidate_commit": "4d4c55b3b224ebb2ac52672b83d67e73402cd07b",
+          "blocker": "Layer guard6violations, no GREEN/done claim",
+          "runtime_checks": "32suitesPASS2no-tests0fail; moderation9/239,school6/500,independence42/42"
         }
       ],
       "remaining": [
@@ -2977,8 +2980,9 @@
       "R03_literal_resolution": "Round1 independently confirmed equivalence; two coordinator leads resolved without code changes. Baseline/component and original-parent limits remain.",
       "G03_review_blocker": "R03/F2; review2/2 and formalcorrection1/1 exhausted. Full parent criteria remain OPEN per existing remaining list.",
       "blocker_kind": "original_acceptance_prerequisites_and_G03_internal_review",
-      "next_part": "ci-runtime-preconditions",
-      "reason": "Native owner-directed architecture scope assessment selects existing three-path CI correction first; original F18 and architecture independent acceptance OPEN"
+      "next_part": "application-layer-boundary-correction",
+      "reason": "Native owner-directed architecture scope assessment selects existing three-path CI correction first; original F18 and architecture independent acceptance OPEN",
+      "blocker": "Mandatory deptrac layer guard:6 dependencies in4Files/Government/Identity application files; native separate owning correction ready, no owner input needed."
     },
     "R03": {
       "status": "done",
@@ -4361,19 +4365,17 @@
   ],
   "execution_worktree": "/tmp/edufy-orch-execution",
   "current_run": {
-    "item": "F18",
-    "part": "ci-runtime-preconditions",
-    "run_id": "cnd-20261018T082011Z-00d55b",
-    "input_id": "adhoc@aae4eba5dbb8",
-    "input_digest": "aae4eba5dbb880e9e878635829a4ae05d9a1adda3356d8f96387127046f496d8",
-    "base_sha": "e72bafbaed27b6b27ef8893a87cea18e8fc05815",
+    "item": "REMAINING-DOMAIN-CLEANUP",
+    "part": "preparation",
+    "run_id": "cnd-20261018T092700Z-867933",
+    "input_id": "adhoc@3b168a42c6eb",
+    "input_digest": "3b168a42c6eb92e681e1091f4a64cab09d97f6ceb5ce7ea8ed8494e4ee5dcb24",
+    "base_sha": "28aea2f256c817c9166e81551a79ea834d55fc05",
+    "config": "/home/vostrikov/projects/edufy-native-recovery/runtime/recovery.toml",
+    "execution_directory": "/home/vostrikov/projects/edufy-native-recovery",
     "route": "codex/gpt-6.1-sol/xhigh",
-    "execution_directory": "/tmp/edufy-orch-execution",
-    "config": "/tmp/edufy-orch-execution/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F18--ci-runtime-preconditions-runtime.toml",
-    "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/hybrid-ci-runtime-prerequisites-launch.json",
     "status": "running",
-    "resume_reason": "Owner external Docker restart; ordinary canonical test-network/DB preflight retry, no host firewall repair",
-    "resume_record": "orch/runtime/hybrid-ci-runtime-prerequisites-resume-argv.json"
+    "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/remaining-domain-cleanup-preparation-launch.json"
   },
   "coordinator_role": {
     "owner_instruction_date": "2026-10-17",
@@ -4659,6 +4661,22 @@
         "DB/test/CI GREEN"
       ],
       "deliverable_commit": "16b265ef"
+    },
+    {
+      "item": "REMAINING-DOMAIN-CLEANUP",
+      "part": "preparation",
+      "status": "running",
+      "run_id": "cnd-20261018T092700Z-867933",
+      "input_id": "adhoc@3b168a42c6eb",
+      "input_digest": "3b168a42c6eb92e681e1091f4a64cab09d97f6ceb5ce7ea8ed8494e4ee5dcb24",
+      "base_sha": "28aea2f256c817c9166e81551a79ea834d55fc05",
+      "config": "/home/vostrikov/projects/edufy-native-recovery/runtime/recovery.toml",
+      "execution_directory": "/home/vostrikov/projects/edufy-native-recovery",
+      "route": "codex/gpt-6.1-sol/xhigh",
+      "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/remaining-domain-cleanup-preparation-launch.json",
+      "kind": "independent_read_only_support",
+      "formal_review_budget_use": 0,
+      "scope": "Exact checklist call5 only; existing inventory reuse, exact owning cleanup handoffs, no source/DB/test/HEAD/runtime changes or new plan"
     }
   ],
   "owner_decisions": [
@@ -4793,6 +4811,13 @@
       "at": "2026-10-18T09:01:51.640809+00:00",
       "status": "native_verification_required",
       "evidence": "storage/hybrid/docker-test-network-recovery/coordinator-owner-input.json"
+    },
+    {
+      "decision": "Native normal test runtime startup works after owner Docker restart",
+      "at": "2026-10-18T09:11:23.357367+00:00",
+      "scope": "Canonical host runner reached actual Moderation RED test; PostgreSQL preflight completed. This resolves Q22 for ordinary test-network/DB creation only, no whole host/VPN/firewall acceptance.",
+      "evidence": "storage/hybrid/ci-runtime-prerequisites/logs/006-red-moderation.log",
+      "run_id": "cnd-20261018T082011Z-00d55b"
     }
   ],
   "owner_authority_questions_pending": {
@@ -4843,6 +4868,15 @@
       "fresh-current-architecture-proof-dispatch-preparation",
       "independent-architecture-acceptance"
     ],
-    "architecture_acceptance": "OPEN"
+    "architecture_acceptance": "OPEN",
+    "next_internal_precondition": {
+      "topic": "application-layer-boundary-correction",
+      "status": "prepared_draft_only",
+      "failed_native_run": "cnd-20261018T082011Z-00d55b",
+      "candidate_checkpoint": "4d4c55b3b224ebb2ac52672b83d67e73402cd07b",
+      "source": "orch/results/F18--ci-runtime-preconditions.layer-blocked.json",
+      "focus_draft": "orch/runtime/application-layer-boundary-correction-focus.draft.txt",
+      "meaning": "Ordinary new static prerequisite correction, not old R03F2/formal review or budget reset; preserve6real failures. No owner question required."
+    }
   }
 }

@@ -627,3 +627,11 @@ No new snapshot demand is required to retry the already-authorized ordinary host
 runner. SAME F18 cnd-20261018T082011Z-00d55b resumed with original config/input to
 check actual canonical test network/DB startup; Q22 remains verification_pending,
 not automatically resolved or CI GREEN. No worker daemon/firewall changes allowed.
+
+Q22 resolution for normal test runtime: after owner Docker restart, SAME F18 native
+resume verified PostgreSQL target/admin-only/no other clients and canonical host
+runner reached the real Moderation RED test (1failed/3assertions, original missing
+evidence directory), instead of network setup failure. Normal disposable test
+network/DB startup is unblocked; no additional owner snapshots requested. This
+does not accept host/VPN/firewall safety globally. Native host repair support
+remains its truthful blocked historical result; no worker host mutation occurred.

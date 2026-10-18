@@ -9,7 +9,7 @@
   "baseline_push_verified": true,
   "implementation_checkpoint": "b85ac8792630722b77bd2a278389c7222d7413b7",
   "execution_mode": "swissknifeman_orch_grouped_execution_and_independent_review",
-  "current_instruction": "Only hybrid architecture acceptance, permanent domain-based code/test cleanup, and self-contained future-work extract. Another model creates the next plan. Native brief saved as docs/03_Dev/Product_Followup_Brief.md (16b265ef); architecture acceptance/cleanup OPEN. Owner reports Docker restart; native verification required before resuming existing CI prerequisite run.",
+  "current_instruction": "Only hybrid architecture acceptance, domain-based permanent code/test cleanup and self-contained future-work extract; another model creates next plan. Brief saved16b265ef. CI3path checkpoint4d4c55b3 saved BLOCKED on6mandatory layer violations; next native owning layer-boundary correction. Normal test runtime works after owner Docker restart. Architecture and cleanup remain OPEN.",
   "slices": {
     "A1": "done",
     "A2": "done",

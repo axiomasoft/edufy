@@ -15,5 +15,7 @@
   "blocker": "Docker DOCKER-FORWARD chain absent; canonical disposable DB network cannot start",
   "evidence": "storage/hybrid/ci-runtime-prerequisites/",
   "resume": "Same run and original runtime config after native host-network recovery; do not redo completed stages or reset counters.",
-  "formal_review_budget_use": 0
+  "formal_review_budget_use": 0,
+  "archived_evidence_root": "storage/hybrid/ci-runtime-prerequisites-history/blocked-before-owner-docker-restart/",
+  "historical_prefix_resolution": "Original prefix now has newer attempt; historical artifact-index/coverage refs resolve against archived_evidence_root, never presented as fresh proof."
 }
