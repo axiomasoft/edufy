@@ -1,3 +1,17 @@
+# Native consumer-capability-debt coupled part запущен
+
+cnd-20261018T112248Z-96e472 / adhoc@09f703006b2b, base b4341945d29bbd50864d634a832e8720554cb19c, fixedSol/xhigh.
+Exact123preparedpaths/309literaluses119files/175frozenexceptions/271pendingops;
+no newproduct/authority or baselinegrowth. Factory/dryrunPASS,sameargv,no--commit.
+Preserve predecessor c8669e66 operation metadata+validator+negatives and allother
+required refusal/fixtures/capsmeaning. W source/head/config/input frozen.
+Next prepared input parts: test-obligation-dispositions, runtime-link-active-input;
+separate waiver/owner/domain cleanup then freshindependentarchitectureacceptance.
+No per-childfull/ALL15groupgate; finalfullnetgate176c...beforepush remains due.
+All support runs terminal; current owning worker only. Original criteria/architectureOPEN.
+
+---
+
 # Permanent operation metadata сохранены; следующий coupled consumer debt
 
 Product c8669e6685131a90ec81f533781ce88881de8ef2 exact17paths292+/224-,223metadatarefs14catalogs,

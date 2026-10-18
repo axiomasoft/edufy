@@ -4379,7 +4379,20 @@
     "A02"
   ],
   "execution_worktree": "/tmp/edufy-orch-execution",
-  "current_run": null,
+  "current_run": {
+    "item": "PERMANENT-ARCHITECTURE-INPUTS",
+    "part": "consumer-capability-debt",
+    "status": "running",
+    "run_id": "cnd-20261018T112248Z-96e472",
+    "input_id": "adhoc@09f703006b2b",
+    "input_digest": "09f703006b2bfd2c3019d9f0f64cec25302d1a648586159041a5ec0a0768a02c",
+    "base_sha": "b4341945d29bbd50864d634a832e8720554cb19c",
+    "config": "/tmp/edufy-orch-execution/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/Consumer-Capability-Debt-runtime.toml",
+    "execution_directory": "/tmp/edufy-orch-execution",
+    "route": "codex/gpt-6.1-sol/xhigh",
+    "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/consumer-capability-debt-launch.json",
+    "formal_review_budget_use": 0
+  },
   "coordinator_role": {
     "owner_instruction_date": "2026-10-17",
     "mode": "observe_control_native_orch_only",
@@ -4746,6 +4759,20 @@
       "formal_review_budget_use": 0,
       "candidate_commit": "c8669e6685131a90ec81f533781ce88881de8ef2",
       "report": "orch/results/PERMANENT-ARCHITECTURE-INPUTS--wire-operation-metadata.json"
+    },
+    {
+      "item": "PERMANENT-ARCHITECTURE-INPUTS",
+      "part": "consumer-capability-debt",
+      "status": "running",
+      "run_id": "cnd-20261018T112248Z-96e472",
+      "input_id": "adhoc@09f703006b2b",
+      "input_digest": "09f703006b2bfd2c3019d9f0f64cec25302d1a648586159041a5ec0a0768a02c",
+      "base_sha": "b4341945d29bbd50864d634a832e8720554cb19c",
+      "config": "/tmp/edufy-orch-execution/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/Consumer-Capability-Debt-runtime.toml",
+      "execution_directory": "/tmp/edufy-orch-execution",
+      "route": "codex/gpt-6.1-sol/xhigh",
+      "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/consumer-capability-debt-launch.json",
+      "formal_review_budget_use": 0
     }
   ],
   "owner_decisions": [
@@ -4962,6 +4989,20 @@
         "status": "done",
         "candidate_commit": "c8669e6685131a90ec81f533781ce88881de8ef2",
         "report": "orch/results/PERMANENT-ARCHITECTURE-INPUTS--wire-operation-metadata.json"
+      },
+      "consumer-capability-debt": {
+        "item": "PERMANENT-ARCHITECTURE-INPUTS",
+        "part": "consumer-capability-debt",
+        "status": "running",
+        "run_id": "cnd-20261018T112248Z-96e472",
+        "input_id": "adhoc@09f703006b2b",
+        "input_digest": "09f703006b2bfd2c3019d9f0f64cec25302d1a648586159041a5ec0a0768a02c",
+        "base_sha": "b4341945d29bbd50864d634a832e8720554cb19c",
+        "config": "/tmp/edufy-orch-execution/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/Consumer-Capability-Debt-runtime.toml",
+        "execution_directory": "/tmp/edufy-orch-execution",
+        "route": "codex/gpt-6.1-sol/xhigh",
+        "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/consumer-capability-debt-launch.json",
+        "formal_review_budget_use": 0
       }
     }
   }
