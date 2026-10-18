@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Government\Application\Ports\Files;
 
 /**
- * C2.2: hands bytes Government generated (an export) to Files and binds them to a Government object. Files accepts and stores
+ * Hands bytes Government generated (an export) to Files and binds them to a Government object. Files accepts and stores
  * immutable bytes; every download asks Government again (government.visibility.check), so the binding grants nothing.
  */
 interface StoreGeneratedFile

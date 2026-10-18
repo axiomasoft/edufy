@@ -83,7 +83,7 @@ final class DirectorySnapshotOwnerTest extends ServiceTestCase
     {
         $result = $this->owners->run('platform', 'modules/platform/Platform/tests/Fixtures/government-directory.php', ['schools' => $schools]);
         $this->assertSame('platform_runtime', $result['login']);
-        fwrite(STDOUT, 'F09 directory '.json_encode($result, JSON_THROW_ON_ERROR)."\n");
+        fwrite(STDOUT, 'Government directory snapshot '.json_encode($result, JSON_THROW_ON_ERROR)."\n");
     }
 
     private function unavailable(): void

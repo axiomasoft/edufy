@@ -64,5 +64,5 @@ lineage compaction is not implemented here.
 
 This worker does not implement source HWM/catch-up/reconciliation,
 annual durable work or full real-source acceptance. Those
-remain separate F09 obligations. Console process tests use explicit directory,
+remain separate reporting obligations. Console process tests use explicit directory,
 facts and settings fixtures; they prove owner SQL/runtime behavior only.

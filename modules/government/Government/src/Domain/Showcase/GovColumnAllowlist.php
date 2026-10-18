@@ -25,7 +25,7 @@ final class GovColumnAllowlist
         'classes_count',
         'staff_active_count',
         'source_provenance', // School-owned completeness/freshness/revision; null means unknown.
-        'generation_id', // C2.2: projection generation reference
+        'generation_id', // Projection generation reference
         'created_at',
         'updated_at',
     ];

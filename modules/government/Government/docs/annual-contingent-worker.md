@@ -53,7 +53,7 @@ Production uses the separate dispatch and polling commands.
 
 Process tests use actual production artisan entrypoints and `government_runtime`
 SQL with explicit source IO fixtures. They do not certify real School historical
-completeness. Source HWM/catch-up/reconcile, full real-source acceptance and F10
+completeness. Source HWM/catch-up/reconcile, full real-source acceptance and report
 truthfulness/completeness remain open parent obligations. The stored
 `high_water_mark` is admission metadata, not a claimed source cutoff.
 

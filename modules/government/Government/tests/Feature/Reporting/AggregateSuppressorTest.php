@@ -11,7 +11,7 @@ use Government\Application\Ports\Platform\SettingsPort;
 use Government\Domain\Showcase\Services\AggregateSuppressor;
 
 /**
- * C2.2: replaces the legacy AggregateSuppressionTest. k comes from the platform setting gov.aggregate_suppression_k;
+ * Replaces the legacy AggregateSuppressionTest. k comes from the platform setting gov.aggregate_suppression_k;
  * a cell below k is hidden with its rates, and secondary suppression hides a second segment so the hidden one cannot
  * be recovered by differencing (disabled, exactly the small cell is recoverable — the negative ritual).
  */

@@ -8,7 +8,7 @@ use InvalidArgumentException;
 
 /**
  * Single read path for gov vitrine construction (inv. 80a).
- * A2.5: sources are logical school read-model ids (the school-owned GovernmentSchoolFacts capability), not school model classes.
+ * Sources are logical school read-model ids (the school-owned GovernmentSchoolFacts capability), not school model classes.
  *
  * @phpstan-type SourceDefinition array{columns: list<string>, kind: 'daily_row'|'aggregate'}
  */

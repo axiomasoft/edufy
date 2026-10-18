@@ -25,7 +25,7 @@ final readonly class SchoolJurisdictionService
         GovernmentAdmission::require('government.jurisdiction.change');
         $effectiveFrom ??= Carbon::now()->toDateString();
 
-        // C2.1: Government is the only authority; the open row is locked so two transfers serialize.
+        // Government is the only authority; the open row is locked so two transfers serialize.
         $open = SchoolMinistryHistory::query()
             ->where(column: 'school_id', operator: '=', value: $schoolId)
             ->whereNull('valid_to')

@@ -351,7 +351,7 @@ final class CurrentModerationObservationOwnerTest extends ServiceTestCase
 
     private function record(string $name, array $data): void
     {
-        $dir = dirname(base_path(), 2).'/storage/hybrid/f08-rest-current-moderation-observation/runtime';
+        $dir = dirname(base_path(), 2).'/storage/hybrid/government-current-moderation-observation/runtime';
         if (! is_dir($dir)) {
             mkdir($dir, 0775, true);
         }

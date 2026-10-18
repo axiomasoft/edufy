@@ -17,7 +17,7 @@ describe('GovernmentInvariants inv 80', function (): void {
             ->and(GovernmentPerimeterModelList::tableTokens())->toContain('idt_student_profiles');
     });
 
-    // Moved from commerce Marketplace Inv97 (C4.1-U8c): the government list is government-owned, so the cross-service
+    // Government perimeter (INV-97): the government list is government-owned, so the cross-service
     // "marketplace carriers are inside the inv 80 perimeter" check lives here; names are strings (no commerce import).
     it('includes marketplace perimeter models in government inv 80 list', function (): void {
         $gov = GovernmentPerimeterModelList::models();

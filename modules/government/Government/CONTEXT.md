@@ -51,21 +51,21 @@ Run `TEST_RUN_ID=<id> make test-module MODULE=Government`.
 K2 approval replay checks current reviewer authority before receipt lookup.
 Government derives the command hash from the object, operation, actor and
 approval body; a supplied `request_hash` grants no identity. Receipt lookup is
-bound to the specific operation. Generic wire replay remains separate (F04/F05).
+bound to the specific operation. Generic wire replay remains separate.
 
 Daily projections retain School's source metadata in `source_provenance` and
 expose it through the ministry reader. Legacy rows without it remain missing;
 a finished local generation never upgrades partial source history to complete.
 The new provenance column refuses destructive downgrade once used. Government
 worker fencing/pointers, real vetting boundaries and resumable Files export
-remain open F08/F09/F11; this repair does not certify those protocols.
+remain open in the vetting, projection and export protocols; this repair does not certify those protocols.
 
 Vetting basis has an owner-local `basis_revision` (legacy/default zero). Each
 resubmission advances it atomically with the documentary basis and resets the
 prescreen. SQL rejects unversioned basis edits. Moderation receives that revision
 with the existing snapshot/hash format; the adapter and local FSM reject results
 for a different revision. A used revision refuses destructive schema downgrade.
-Human-resolution delivery and Files actor/object prepare/K2 remain separate F08 work.
+Human-resolution delivery and Files actor/object prepare/K2 remain separate documentary-vetting work.
 
 Files prepare authority for `ministry_staff_verification` is an authenticated
 Files-only `government.visibility.check` callback. Its Government scope ID is
@@ -73,7 +73,7 @@ the verification's ministry ID; purpose is exactly `attachments.prepare`.
 Only the current non-candidate platform reviewer of an in-review documentary
 basis with stored completed prescreen is allowed; the response carries
 `basis_revision`. This grants no download, replace, approval or membership.
-Actor-bound input/prepare before locks and complete K2 integration remain F08 work.
+Actor-bound input/prepare before locks and complete K2 integration remain documentary-vetting work.
 
 ## Historical reviewer admission audit (F08c2)
 
@@ -150,7 +150,7 @@ command body/hash and logs. Owning consumer registration and deployment caller
 permissions must cover the agreed operations before real distributed acceptance.
 Full K2 commit/recovery and submit/resubmit staging remain separate work.
 
-## Vetting owner reads outside FSM locks (F12, partial)
+## Vetting owner reads outside FSM locks (partial)
 
 `MinistryVettingProcessHandler` prepares Identity account/reviewer facts, administrator
 recipients and appointment settings before its FSM transaction. `VettingOwnerReads`
@@ -186,14 +186,14 @@ The actual HTTP replacement adapter refuses any active transaction before buildi
 its call context or invoking transport; outside SQL its existing wire behavior is
 preserved. This precondition prevents forbidden IO and rolls back an attempted
 FSM replacement; it supplies no Files prepare, staging or approval authority.
-The actor-ID-only entry supplies no same-account opaque Files credential; the Q01 /
-F08c2 admission prerequisite above also blocks the documentary part of F12. Moving
+The actor-ID-only entry supplies no same-account opaque Files credential; the
+documentary reviewer admission prerequisite above also blocks locked Files replacement. Moving
 that mutation outside SQL without its accepted prepare/staging and recovery inputs
 would retain remote-success/local-rollback risk. Existing fixtures do not establish
 real Files preparation, exact-set K2 pending/used custody or distributed acceptance.
-F12 Government remains open until those original criteria are proved.
+Government owner-IO separation remains open until those original criteria are proved.
 
-## Contingent export intent and Files callback (F11)
+## Contingent export intent and Files callback
 
 The existing trusted `ContingentExportPublisher::publish` admission receives the
 official account and its ephemeral Files credential. An optional request key
@@ -252,10 +252,10 @@ The existing `VettingOwnerTest::world()` doubles Identity facts, Files replaceme
 and prescreen (`tests/Feature/Vetting/VettingOwnerTest.php:390`); the runtime
 fixture checks an actual owner LOGIN and rejects a surrounding transaction
 (`packages/testing/src/OwnerRuntimeFixture.php:16`). These tests do not supply
-the missing admission. F08c1's visibility callback remains implemented, but its
-prior green evidence does not establish F08c2 or distributed prepare/K2.
+the missing admission. The documentary visibility callback remains implemented, but its
+prior green evidence does not establish reviewer admission or distributed prepare/K2.
 
-## Documentary prepare intent and status (F08c2 predecessor)
+## Documentary prepare intent and status
 
 The adopted interactive Identity relay supplies distinct ephemeral Government and Files
 credentials for the same canonical reviewer. `ReviewerAdmission` validates both online,
@@ -300,7 +300,7 @@ after the final owner response; the next admission/status rechecks it online.
 At that predecessor boundary, approval deliberately remained unavailable. The following
 section supersedes its 501/effect limits; the wider parent remains OPEN.
 
-## Locked documentary approval (F08c2 bounded child)
+## Locked documentary approval
 
 After durable S/P preparation/status, Government refreshes both credentials, current
 reviewer/candidate and appointment policy outside SQL. Invocation-local facts expire
@@ -329,6 +329,6 @@ remain fixtures; the named resubmit no-op exists only in the owning test fixture
 Revocation after the final owner response retains the adopted observation race.
 
 Parent OPEN: broader approved-result/custody recovery, applicant staging, current
-Moderation producer/resolution, remaining F08/F11/Government F12 and independent/iteration
+Moderation producer/resolution, remaining documentary vetting/export/owner-IO and independent
 acceptance. Deployment still requires real scoped pair credentials/allowlists, HTTPS,
 current policy and ingress/APM redaction. Q05's no-antivirus baseline is preserved.

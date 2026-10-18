@@ -151,7 +151,7 @@ final class DailyDurableWorkerTest extends ServiceTestCase
         $old->signal(9);
         $old->wait();
         $this->assertSame(9, $old->getTermSignal());
-        fwrite(STDOUT, "F09 production worker SIGKILL: signal=9, committed checkpoint retained.\n");
+        fwrite(STDOUT, "Daily stats production worker SIGKILL: signal=9, committed checkpoint retained.\n");
         $this->finished($this->console('busy', ['government:daily-stats:work', '--once']), 0, 'idle');
         $token = $generation->lease_token;
         // This kill/restart case waits for the real production 60s lease. Other stale-token cases advance stored expiry.
@@ -162,7 +162,7 @@ final class DailyDurableWorkerTest extends ServiceTestCase
             }
             usleep(100_000);
         }
-        fwrite(STDOUT, "F09 production worker lease expired naturally (60 seconds); no expiry mutation.\n");
+        fwrite(STDOUT, "Daily stats production worker lease expired naturally (60 seconds); no expiry mutation.\n");
         for ($i = 0; $i < 3; $i++) {
             $this->finished($this->console('restart-'.$i, ['government:daily-stats:work', '--once'], ['schools' => []]), 0, '1 row(s) committed');
         }
@@ -189,7 +189,7 @@ final class DailyDurableWorkerTest extends ServiceTestCase
         $worker->wait();
         $this->assertSame(9, $worker->getTermSignal());
         $this->assertSame(4, substr_count($worker->getOutput(), '1 row(s) committed'));
-        fwrite(STDOUT, "F09 continuous production worker drained two distinct intents in four bounded steps; signal=9 on stop.\n");
+        fwrite(STDOUT, "Daily stats continuous production worker drained two distinct intents in four bounded steps; signal=9 on stop.\n");
     }
 
     public function test_nightly_console_admission_is_idempotent_and_zero_row_steps_are_still_bounded(): void
@@ -220,7 +220,7 @@ final class DailyDurableWorkerTest extends ServiceTestCase
         $admitter->signal(9);
         $admitter->wait();
         $this->assertSame(9, $admitter->getTermSignal());
-        fwrite(STDOUT, "F09 production dispatcher SIGKILL: signal=9, committed intent retained.\n");
+        fwrite(STDOUT, "Daily stats production dispatcher SIGKILL: signal=9, committed intent retained.\n");
         $this->finished($this->console('admitted-retry', ['government:daily-stats:dispatch', 'admitted', '--from=2026-10-10', '--to=2026-10-10']), 0, $generation->id);
         $this->finished($this->console('admitted-worker', ['government:daily-stats:work', '--once']), 0, '1 row(s) committed');
         $this->assertSame(1, GovProjectionGeneration::query()->count());
@@ -406,7 +406,7 @@ final class DailyDurableWorkerTest extends ServiceTestCase
             $this->assertSame('government_runtime', $event['login']);
             $this->assertSame(0, $event['transaction_level']);
         }
-        fwrite(STDOUT, 'F09 production artisan '.json_encode(['command' => $process->getCommandLine(), 'exit' => $actual,
+        fwrite(STDOUT, 'Daily stats production artisan '.json_encode(['command' => $process->getCommandLine(), 'exit' => $actual,
             'output' => trim($process->getOutput()), 'events' => $events], JSON_THROW_ON_ERROR)."\n");
     }
 

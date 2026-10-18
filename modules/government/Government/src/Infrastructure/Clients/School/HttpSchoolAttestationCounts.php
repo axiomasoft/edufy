@@ -10,7 +10,7 @@ use Edufy\Wire\Client\CallContext;
 use Edufy\Wire\Client\WireClient;
 use Government\Application\Ports\School\SchoolAttestationCountsReader;
 
-/** C2.2: aggregate GIA counts from the school owner (school.school_attestation_counts_reader.counts); fails closed. */
+/** Aggregate GIA counts from the school owner (school.school_attestation_counts_reader.counts); fails closed. */
 final readonly class HttpSchoolAttestationCounts implements SchoolAttestationCountsReader
 {
     /** @param Closure(string, string): CallContext $context */

@@ -7,7 +7,7 @@ namespace Government\Domain\Showcase;
 use DateTimeImmutable;
 use InvalidArgumentException;
 
-/** A2.5: local copy of the stateless school Analytics value (D-1 / backfill date window); disposition local. */
+/** Local copy of the stateless school Analytics value (D-1 / backfill date window); disposition local. */
 final readonly class IncrementalWindow
 {
     private function __construct(

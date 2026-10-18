@@ -17,7 +17,7 @@ use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 
 /**
- * C2.1 item 5: government.territories.read and government.jurisdictions.read served by the owner over its own
+ * government.territories.read and government.jurisdictions.read served by the owner over its own
  * tables (no school provider, no PII). Jurisdiction answers come from Government history, scoped to that school.
  */
 final class ReferenceWireTest extends ServiceTestCase

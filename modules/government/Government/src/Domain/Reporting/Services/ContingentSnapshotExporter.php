@@ -101,7 +101,7 @@ final readonly class ContingentSnapshotExporter
             unset($row['_snapshot_id']);
         }
         unset($row);
-        // C2.2: the statutory form is closed while any period is incomplete or of unknown completeness.
+        // The statutory form is closed while any period is incomplete or of unknown completeness.
         foreach ($rows as $row) {
             if (($row['completeness'] ?? null) !== 'complete'
                 || ($row['source_provenance']['contingent_counts']['completeness'] ?? null) !== 'complete'
@@ -114,21 +114,21 @@ final readonly class ContingentSnapshotExporter
             'csv' => $this->toCsv(rows: $rows),
             default => json_encode($rows, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE),
         };
-        // C2.1: a long export is authorized again right before release; a transfer or a revoked grant that happened
+        // A long export is authorized again right before release; a transfer or a revoked grant that happened
         // while it was being built yields nothing (the authority is Government history, never the school projection).
         $this->assertStillAuthorized(schoolId: $schoolId, officialUserId: $officialUserId, ministryId: $ministryId);
 
         return ['bytes' => $document, 'format' => $format, 'basis_ids' => $ids];
     }
 
-    /** C2.2: the export format setting ('csv' or 'json'). */
+    /** The export format setting ('csv' or 'json'). */
     public function format(): string
     {
         return $this->platformString(key: 'gov.contingent_export_format') === 'csv' ? 'csv' : 'json';
     }
 
     /**
-     * C2.2: whether the account may receive this school's export now (jurisdiction now, ministry permission now).
+     * Whether the account may receive this school's export now (jurisdiction now, ministry permission now).
      * Used by Files on every download through government.visibility.check.
      */
     public function isAuthorized(string $schoolId, string $officialUserId, string $ministryId): bool

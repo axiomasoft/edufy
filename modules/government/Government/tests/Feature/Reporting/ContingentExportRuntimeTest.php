@@ -147,7 +147,7 @@ final class ContingentExportRuntimeTest extends ServiceTestCase
         $this->assertSame(403, $this->getBytes($receipt['storage_key'], $wrong['actor_credential'])->getStatusCode());
         $this->assertSame(403, $this->getBytes($receipt['storage_key'], 'forged')->getStatusCode());
 
-        // Explicit current-authority fact fixture under government_runtime; F08 vetting admission is separate.
+        // Explicit current-authority fact fixture under government_runtime; documentary vetting admission is separate.
         // Both HTTP callback and LocalMinistryAuthorization read the real revoked owner row afterwards.
         $revoke = DB::connection()->getPdo()->prepare('UPDATE idt_ministry_staff SET is_active = false, revoked_at = ? WHERE user_id = ?');
         $revoke->execute([now('UTC')->toDateString(), $this->account]);

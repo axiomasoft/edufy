@@ -6,7 +6,7 @@ namespace Government\Application\Ports\Files;
 
 use DateTimeImmutable;
 
-/** Local consumer copy of Files/Contracts/FileData (owner: files); disposition pending:B3.2 (A2.5). */
+/** Local consumer copy of Files/Contracts/FileData (owner: files); calls stay within the files owner boundary. */
 final readonly class FileData
 {
     public function __construct(

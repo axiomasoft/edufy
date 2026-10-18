@@ -40,7 +40,7 @@ final readonly class RebuildMinistryStatsDailyJob
     private const int LEASE_SECONDS = 60;
 
     /**
-     * C2.2: one durable generation per run. A killed run resumes its own building generation (its window, its
+     * One durable generation per run. A killed run resumes its own building generation (its window, its
      * checkpoint) instead of starting over. Each school/day commits its rows and checkpoint under its current lease;
      * directory and facts reads happen outside SQL transactions. Busy claims do no work; expired claims can be taken
      * over, and the old token cannot write rows, checkpoint, errors or completion. Snapshot publication is separate.

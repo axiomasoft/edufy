@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * C2.2: durable rebuild intents with checkpoints. Daily stats rows belong to a generation and become visible only when
+ * Durable rebuild intents with checkpoints. Daily stats rows belong to a generation and become visible only when
  * their generation is marked complete in one statement (the switch); for each school/date readers take the row of the
  * newest complete generation. Legacy rows have a null generation and rank below every generation.
  */

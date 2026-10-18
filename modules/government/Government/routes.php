@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Route;
 Route::post('/internal/v1/vetting/approve', ReviewerAdmissionController::class);
 Route::post('/internal/v1/vetting/approval-status', ReviewerAdmissionController::class);
 
-// C2.1/C2.2: government wire operations served so far (contracts/government/http/v1/operations.json); one POST path each.
+// Government wire operations served so far (contracts/government/http/v1/operations.json); one POST path each.
 foreach (['/internal/v1/territories/read', '/internal/v1/jurisdictions/read', '/internal/v1/visibility/check'] as $path) {
     Route::post($path, GovernmentWireController::class);
 }

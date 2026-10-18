@@ -153,7 +153,7 @@ final class AnnualDurableWorkerTest extends ServiceTestCase
         $old->signal(9);
         $old->wait();
         $this->assertSame(9, $old->getTermSignal());
-        fwrite(STDOUT, "F09 annual dispatcher SIGKILL signal=9; pending intent retained.\n");
+        fwrite(STDOUT, "Annual contingent dispatcher SIGKILL signal=9; pending intent retained.\n");
         $this->finished($this->console('retry', ['government:annual-contingent:dispatch', 'kill', '2026-06-30']), 0, $a->id);
         $this->finished($this->console('work', ['government:annual-contingent:work', '--once']), 0, '1 school(s) committed');
         $this->assertSame(1, GovProjectionGeneration::query()->count());
@@ -184,7 +184,7 @@ final class AnnualDurableWorkerTest extends ServiceTestCase
             }
             usleep(100_000);
         }
-        fwrite(STDOUT, "F09 annual worker SIGKILL signal=9; real 60s lease expired naturally.\n");
+        fwrite(STDOUT, "Annual contingent worker SIGKILL signal=9; real 60s lease expired naturally.\n");
         $this->finished($this->console('restart', ['government:annual-contingent:work', '--once']), 0, '1 school(s) committed');
         $this->assertSame(['complete', 2, ['last_school' => $this->schools[1]]], [$a->refresh()->status, $a->attempts, $a->checkpoint]);
         $this->assertSame($this->schools, $a->school_ids_snapshot);
@@ -423,7 +423,7 @@ final class AnnualDurableWorkerTest extends ServiceTestCase
         $worker->signal(9);
         $worker->wait();
         $this->assertSame(9, $worker->getTermSignal());
-        fwrite(STDOUT, "F09 annual continuous worker drained two intents in four bounded steps; stopped with signal=9.\n");
+        fwrite(STDOUT, "Annual contingent continuous worker drained two intents in four bounded steps; stopped with signal=9.\n");
     }
 
     public function test_membership_read_exemption_cannot_grant_other_tables_frames_or_writes(): void
@@ -519,7 +519,7 @@ final class AnnualDurableWorkerTest extends ServiceTestCase
             $this->assertSame('government_runtime', $event['login']);
             $this->assertSame(0, $event['transaction_level']);
         }
-        fwrite(STDOUT, 'F09 annual production artisan '.json_encode(['command' => $process->getCommandLine(), 'exit' => $actual,
+        fwrite(STDOUT, 'Annual contingent production artisan '.json_encode(['command' => $process->getCommandLine(), 'exit' => $actual,
             'output' => trim($process->getOutput()), 'events' => $events], JSON_THROW_ON_ERROR)."\n");
     }
 

@@ -11,7 +11,7 @@ use Edufy\Wire\Client\WireClient;
 use Government\Application\Ports\School\GovernmentSchoolFacts;
 
 /**
- * C1.2: school facts arrive already suppressed by the school (daily min_cell = the platform aggregate threshold) with
+ * School facts arrive already suppressed by the school (daily min_cell = the platform aggregate threshold) with
  * provenance meta. The adapter accepts an answer only when its meta names the requested school, period and form;
  * anything else (or no answer) fails closed with CapabilityUnavailable naming the owner.
  */

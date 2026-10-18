@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * C2.2: one run of a Government projection (the persisted intent). `building` resumes from its checkpoint after a kill
+ * One run of a Government projection (the persisted intent). `building` resumes from its checkpoint after a kill
  * and is invisible to readers; completion and the publication head advance together. At most one daily generation builds.
  *
  * @property string $id

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Government\Application\Ports\Files;
 
-/** Local consumer copy of Files/Contracts/AttachmentKind (owner: files); disposition pending:B3.1 (A2.5). */
+/** Local consumer copy of Files/Contracts/AttachmentKind (owner: files); calls stay within the files owner boundary. */
 enum AttachmentKind: string
 {
     case Image = 'image';

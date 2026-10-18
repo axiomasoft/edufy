@@ -14,8 +14,8 @@ use Government\Application\Vetting\VettingOwnerReads;
 use Illuminate\Support\Str;
 
 /**
- * C2.1: the ministry-vetting prescreen is requested from the moderation owner (moderation.prescreen.request, served
- * since C5.1) with the verification snapshot and its hash. Current active human holds retain their request/case IDs
+ * The ministry-vetting prescreen is requested from the moderation owner (moderation.prescreen.request, served
+ * by Moderation) with the verification snapshot and its hash. Current active human holds retain their request/case IDs
  * even while incomplete. Other verdicts must be complete; malformed or stale replies fail closed. A hold never
  * completes the vetting prescreen or authorizes approval.
  */

@@ -10,7 +10,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
 
 /**
- * A4.2: Government runs in its own service on its own run resources, without any school module.
+ * Government runs in its own service on its own run resources, without any school module.
  * Run: TEST_RUN_ID=<id> tools/bin/test module Government --suite application|integration
  */
 final class GovernmentRunsAloneTest extends ServiceTestCase

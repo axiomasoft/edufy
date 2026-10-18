@@ -16,7 +16,7 @@ use Government\Domain\Models\GovContingentExport;
 use Government\Domain\Models\MinistryStaffVerification;
 
 /**
- * C2.2: government.visibility.check (consumer: files). Files asks before every attach and download of a Government
+ * government.visibility.check (consumer: files). Files asks before every attach and download of a Government
  * object's file; the answer is decided now. contingent_export: the school is still under the export's ministry and
  * the account holds the ministry export permission. Vetting prepare uses a ministry id instead: only the current
  * non-candidate platform reviewer may prepare a documentary basis that is ready for review. No other file action

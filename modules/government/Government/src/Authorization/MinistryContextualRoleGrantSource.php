@@ -9,8 +9,8 @@ use Government\Domain\Models\MinistryStaffVerification;
 
 /**
  * Ministry-owned rule "an active, unexpired, verified membership grants the ministry official role".
- * A2.5: the AzGuard 0.5 GrantSource integration (permissionsFor/priority via Context + ClassRoleGrantSource) was removed —
- * AzGuard 0.6 (pinned HEAD) has no such API; the gov panel grant wiring is rebuilt in B2.1 (MinistryAuthorization port, fail-closed now).
+ * The AzGuard 0.5 GrantSource integration (permissionsFor/priority via Context + ClassRoleGrantSource) was removed —
+ * AzGuard 0.6 (pinned HEAD) has no such API; gov panel grants use the MinistryAuthorization port with a fail-closed fallback.
  */
 final readonly class MinistryContextualRoleGrantSource
 {

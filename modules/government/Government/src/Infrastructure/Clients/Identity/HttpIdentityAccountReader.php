@@ -12,7 +12,7 @@ use Government\Application\Ports\Identity\AccountReader;
 use Government\Application\Ports\Identity\PlatformAdministratorDirectory;
 
 /**
- * C2.1: online Identity facts for ministry vetting (identity.account_reader.*, identity.platform_administrator_directory.*).
+ * Online Identity facts for ministry vetting (identity.account_reader.*, identity.platform_administrator_directory.*).
  * Ids and booleans only; an unanswered or malformed read fails closed with CapabilityUnavailable, so vetting never
  * creates or approves a verification on doubt.
  */

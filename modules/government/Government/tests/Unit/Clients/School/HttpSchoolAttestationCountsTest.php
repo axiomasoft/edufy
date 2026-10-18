@@ -10,7 +10,7 @@ use Edufy\Wire\Contracts\ContractCatalog;
 use Edufy\Wire\Testing\DoubleServer;
 use Government\Infrastructure\Clients\School\HttpSchoolAttestationCounts;
 
-/** C2.2 consumer adapter against the school contract double. */
+/** School attestation consumer adapter against the school contract double. */
 const GOV_ATT_SCHOOL = '01920000-0000-7000-8000-0000000006a1';
 
 beforeEach(function (): void {

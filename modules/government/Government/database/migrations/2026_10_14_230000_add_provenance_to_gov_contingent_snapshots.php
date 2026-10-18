@@ -7,7 +7,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-/** C2.2: school provenance of each snapshot; legacy rows keep a null completeness (unknown → treated as incomplete). */
+/** School provenance of each snapshot; legacy rows keep a null completeness (unknown → treated as incomplete). */
 return new class extends Migration
 {
     public function up(): void

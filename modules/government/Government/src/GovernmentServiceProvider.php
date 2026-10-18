@@ -188,7 +188,7 @@ final class GovernmentServiceProvider extends ServiceProvider
         GovShowcaseLifecycleVerdict::register(registry: $registry);
     }
 
-    /** A2.5: consumer ports of foreign capabilities -> named CapabilityUnavailable adapters (owner implementation pending). */
+    /** Foreign consumer ports default to named CapabilityUnavailable adapters until their owning protocol is configured. */
     private function registerUnavailableAdapters(): void
     {
         $this->app->bind(PrescreenPort::class, fn (): PrescreenPort => new HttpPrescreenPort($this->ownerClient('moderation'),
@@ -235,13 +235,13 @@ final class GovernmentServiceProvider extends ServiceProvider
         return fn (string $purpose): CallContext => new CallContext(CallContext::uuid(), CallContext::uuid(), ['type' => 'government', 'owner' => 'files', 'id' => null, 'purpose' => $purpose]);
     }
 
-    /** C1.2: wire client of the school owner (GOVERNMENT_SCHOOL_URL/_CREDENTIAL); an unset endpoint fails closed in production. */
+    /** wire client of the school owner (GOVERNMENT_SCHOOL_URL/_CREDENTIAL); an unset endpoint fails closed in production. */
     private function schoolClient(): WireClient
     {
         return $this->ownerClient('school');
     }
 
-    /** C2.1: online Identity facts for vetting (GOVERNMENT_IDENTITY_URL/_CREDENTIAL); platform-scoped, ids only. */
+    /** online Identity facts for vetting (GOVERNMENT_IDENTITY_URL/_CREDENTIAL); platform-scoped, ids only. */
     private function identityReader(): HttpIdentityAccountReader
     {
         return new HttpIdentityAccountReader($this->ownerClient('identity'),
@@ -266,7 +266,7 @@ final class GovernmentServiceProvider extends ServiceProvider
         return new WireClient(new ContractCatalog($this->contractsDir()), new OwnerEndpoint('government', $owner, $url, $secret, $testing));
     }
 
-    /** C2.1: government owner wire boundary (reference reads); credentials come from government.wire.credentials. */
+    /** government owner wire boundary (reference reads); credentials come from government.wire.credentials. */
     private function registerWire(): void
     {
         $this->mergeConfigFrom(dirname(__DIR__).'/config/wire.php', 'government.wire');

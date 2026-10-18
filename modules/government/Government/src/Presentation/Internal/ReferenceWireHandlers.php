@@ -17,7 +17,7 @@ use Government\Domain\Models\SchoolMinistryHistory;
 use Illuminate\Support\Str;
 
 /**
- * C2.1: Government reference answers over its own tables only (no school provider, no PII, no JOIN with school data).
+ * Government reference answers over its own tables only (no school provider, no PII, no JOIN with school data).
  * territories.read resolves an active country/region pair by code; jurisdictions.read returns the current authority
  * and its revision from Government history (the authority source; the school projection is never consulted).
  */

@@ -20,7 +20,7 @@ use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 
 /**
- * C2.2 item 5: export bytes are handed to Files and bound to a gov_contingent_exports row; Government keeps no bytes.
+ * Export bytes are handed to Files and bound to a gov_contingent_exports row; Government keeps no bytes.
  * Files asks government.visibility.check on every download and the answer is the authorization at that moment:
  * a revoked permission or a school transferred to another ministry denies an export released earlier.
  */

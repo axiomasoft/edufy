@@ -33,7 +33,7 @@ use Illuminate\Support\Str;
 use Symfony\Component\Process\Process;
 
 /**
- * C2.2 items 2 and 4: the daily rebuild is a durable generation. A run killed mid-way leaves an invisible building
+ * The daily rebuild is a durable generation. A run killed mid-way leaves an invisible building
  * generation; the next run resumes it from the checkpoint (finished schools are not fetched again) and the rows become
  * visible only when the generation completes. A newer rebuild never shows half its rows.
  */
@@ -112,7 +112,7 @@ final class DailyGenerationTest extends ServiceTestCase
         $this->assertSame([$a => 9, $b => 9], $this->visible($ministry));
     }
 
-    /** C2.2: government.dashboard.read — the ministry reader sees only complete generations and asks authorization now. */
+    /** government.dashboard.read — the ministry reader sees only complete generations and asks authorization now. */
     public function test_dashboard_reader_shows_complete_generations_to_an_authorized_official_only(): void
     {
         [$a, $b, $ministry] = $this->world();
@@ -353,7 +353,7 @@ final class DailyGenerationTest extends ServiceTestCase
         foreach ($triggers as $trigger) {
             $this->assertContains('trigger:'.$trigger->table_name.'.'.$trigger->name, $ids);
         }
-        fwrite(STDOUT, 'F09 owner catalog '.json_encode(['functions' => $functions, 'triggers' => $triggers], JSON_THROW_ON_ERROR)."\n");
+        fwrite(STDOUT, 'Daily projection owner catalog '.json_encode(['functions' => $functions, 'triggers' => $triggers], JSON_THROW_ON_ERROR)."\n");
     }
 
     public function test_expiry_during_chunk_rolls_back_rows_and_checkpoint_together(): void
@@ -1049,7 +1049,7 @@ final class DailyGenerationTest extends ServiceTestCase
         $this->assertSame(0, $worker->wait(), $worker->getErrorOutput().$worker->getOutput());
         $result = json_decode($worker->getOutput(), true, flags: JSON_THROW_ON_ERROR);
         $this->assertSame('government_runtime', $result['login']);
-        fwrite(STDOUT, 'F09 worker '.json_encode($result, JSON_THROW_ON_ERROR)."\n");
+        fwrite(STDOUT, 'Daily projection worker '.json_encode($result, JSON_THROW_ON_ERROR)."\n");
 
         return $result;
     }

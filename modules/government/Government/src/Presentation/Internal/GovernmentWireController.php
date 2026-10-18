@@ -9,7 +9,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 
-/** C2.1: binds the government owner contract onto WireKernel. The service bearer is not an actor credential. */
+/** Binds the government owner contract onto WireKernel. The service bearer is not an actor credential. */
 final class GovernmentWireController extends Controller
 {
     public function __construct(private readonly WireKernel $kernel) {}

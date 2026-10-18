@@ -10,7 +10,7 @@ use Edufy\Wire\Contracts\ContractCatalog;
 use Edufy\Wire\Testing\DoubleServer;
 use Government\Infrastructure\Clients\Identity\HttpIdentityAccountReader;
 
-/** C2.1 consumer adapter against the identity contract double: online account facts for vetting, fail closed. */
+/** Identity consumer adapter against the identity contract double: online account facts for vetting, fail closed. */
 const GOV_IDENTITY_USER = '01920000-0000-7000-8000-0000000009a1';
 
 function governmentIdentityContracts(): string

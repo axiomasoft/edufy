@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Government\Application\Ports\Platform;
 
-/** Local consumer copy of Platform/Contracts/RetentionDays (owner: platform); disposition pending:B4.2 (A2.5). */
+/** Local consumer copy of Platform/Contracts/RetentionDays (owner: platform); calls stay within the platform owner boundary. */
 interface RetentionDays
 {
     public function days(string $key): int;

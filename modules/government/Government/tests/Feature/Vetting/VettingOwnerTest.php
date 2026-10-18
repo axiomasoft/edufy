@@ -46,7 +46,7 @@ use LogicException;
 use RuntimeException;
 
 /**
- * C2.1 item 4: vetting reads online Identity facts and the current moderation verdict only. An unanswered Identity
+ * Vetting reads online Identity facts and the current moderation verdict only. An unanswered Identity
  * read creates nothing; an unavailable/incomplete prescreen and a verdict for an older request are never an approval.
  */
 final class VettingOwnerTest extends ServiceTestCase
@@ -73,7 +73,7 @@ final class VettingOwnerTest extends ServiceTestCase
     public function test_unavailable_prescreen_is_never_an_approval(): void
     {
         [$candidate, $reviewer, $basis] = $this->world();
-        $this->prescreen = fn (array $v): array => throw new CapabilityUnavailable('government.school.prescreen_port.start', 'moderation', 'pending:C5.1');
+        $this->prescreen = fn (array $v): array => throw new CapabilityUnavailable('government.school.prescreen_port.start', 'moderation', 'pending:government.school.prescreen_port.start');
         $this->platform(function () use ($candidate, $reviewer, $basis): void {
             $id = $this->process()->submit(payload: $basis, actorId: $candidate);
             $this->process()->startPrescreen(verificationId: $id);

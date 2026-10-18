@@ -17,7 +17,7 @@ use Illuminate\Support\Str;
 use RuntimeException;
 
 /**
- * INV-83 (C2.1): Government current/history/outbox are atomic locally; the school projection is eventual and never
+ * INV-83: Government current/history/outbox are atomic locally; the school projection is eventual and never
  * an authorization source, so Government writes nothing outside its schema.
  */
 final class Inv83JurisdictionHistoryTest extends ServiceTestCase

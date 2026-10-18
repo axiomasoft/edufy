@@ -7,7 +7,7 @@ namespace Government\Infrastructure\Unavailable;
 use Edufy\Runtime\CapabilityUnavailable;
 use Government\Application\Ports\Identity\MinistryAuthorization;
 
-/** A2.5: identity capability is not available in the government service until pending:B2.1; every call throws before any SQL/IO. */
+/** Foreign capability adapter: calls refuse before IO until the owning protocol is configured. */
 final class IdentityMinistryAuthorization implements MinistryAuthorization
 {
     public function grants(string $userId, string $panelId, string $permission): bool

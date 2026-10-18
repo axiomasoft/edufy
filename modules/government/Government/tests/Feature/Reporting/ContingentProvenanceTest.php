@@ -29,7 +29,7 @@ use InvalidArgumentException;
 use Opis\JsonSchema\Validator;
 
 /**
- * C2.2 items 1 and 3: the annual snapshot is built from school aggregates only and keeps the school provenance; its
+ * The annual snapshot is built from school aggregates only and keeps the school provenance; its
  * completeness is the weakest source, never reconstructed. No school table is read.
  */
 final class ContingentProvenanceTest extends ServiceTestCase
@@ -165,7 +165,7 @@ final class ContingentProvenanceTest extends ServiceTestCase
         $exporter->exportDocument(schoolId: $school, officialUserId: $official, ministryId: $ministry);
     }
 
-    /** Replaces legacy Inv82NoPiiTest (columns): every column of both vitrine tables, C2.2 columns included, is allowlisted. */
+    /** Replaces legacy Inv82NoPiiTest (columns): every column of both vitrine tables, source provenance columns included, is allowlisted. */
     public function test_vitrine_tables_expose_only_allowlisted_columns(): void
     {
         $this->world();

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Government\Application\Ports\Notifications;
 
-/** Local consumer copy of Notifications/Contracts/CategoryDefinition (owner: notifications); disposition pending:B5.1 (A2.5). */
+/** Local consumer copy of Notifications/Contracts/CategoryDefinition (owner: notifications); calls stay within the notifications owner boundary. */
 final readonly class CategoryDefinition
 {
     /** @param list<NotificationChannel> $allowedChannels */

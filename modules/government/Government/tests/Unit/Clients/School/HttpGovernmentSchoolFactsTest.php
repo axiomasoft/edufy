@@ -10,7 +10,7 @@ use Edufy\Wire\Contracts\ContractCatalog;
 use Edufy\Wire\Testing\DoubleServer;
 use Government\Infrastructure\Clients\School\HttpGovernmentSchoolFacts;
 
-/** C1.2 consumer adapter against the school contract double (component result, not integration). */
+/** School facts consumer adapter against the school contract double (component result, not integration). */
 const GOV_SCHOOL = '01920000-0000-7000-8000-0000000008a1';
 
 function governmentSchoolContracts(): string

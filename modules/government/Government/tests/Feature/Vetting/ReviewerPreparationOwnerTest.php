@@ -999,7 +999,7 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
 
     private function record(string $name, array $data): void
     {
-        $dir = dirname(base_path(), 2).'/storage/hybrid/f08c2-locked-documentary-approval/runtime';
+        $dir = dirname(base_path(), 2).'/storage/hybrid/government-locked-documentary-approval/runtime';
         if (! is_dir($dir)) {
             mkdir($dir, 0775, true);
         }

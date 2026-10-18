@@ -87,7 +87,7 @@ final readonly class ContingentSnapshotBuilder
             $counts = $contingent['facts'];
             $reportCounts = [...$this->attestation()->counts(schoolId: $schoolId, academicYearId: $academicYear['id'], yearStart: $yearStart, snapshotDate: $snapshotDate),
                 ...$report['facts']];
-            // C2.2: the snapshot is only as complete as its weakest school source; nothing is reconstructed by assumption.
+            // The snapshot is only as complete as its weakest school source; nothing is reconstructed by assumption.
             $rank = ['complete' => 2, 'partial' => 1, 'missing' => 0];
             foreach ([$contingent, $report] as $source) {
                 if (! isset($rank[$source['meta']['completeness'] ?? ''])) {

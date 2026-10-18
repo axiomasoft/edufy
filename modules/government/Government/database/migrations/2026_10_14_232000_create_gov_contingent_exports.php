@@ -8,7 +8,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * C2.2: a released contingent export. The bytes live in Files (file_id); this row is the Government object Files asks
+ * A released contingent export. The bytes live in Files (file_id); this row is the Government object Files asks
  * about on every download (government.visibility.check re-runs jurisdiction and ministry permission at that moment).
  */
 return new class extends Migration
