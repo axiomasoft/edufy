@@ -118,12 +118,14 @@
         "owner-aicore-semantic-labels",
         "ai-custody-document-explanations"
       ],
-      "status": "native_running",
+      "status": "done",
       "depends_on": "previous terminal+verified+saved; one mutable worktree, serialDB/suites/gate",
       "formal_review_budget_use": 0,
       "run_id": "cnd-20261018T150852Z-c530ec",
       "input_id": "adhoc@2bbe093e7aa5",
-      "base_sha": "d245c9acb63c2700f05fd4a0d47eb4e5ef53bbec"
+      "base_sha": "d245c9acb63c2700f05fd4a0d47eb4e5ef53bbec",
+      "candidate_commit": "52d6a4ffd5b76a12fefecd6890b0570afc06829c",
+      "receipt": "orch/results/DOMAIN-CLEANUP--ai-owner-batch.json"
     },
     {
       "boundary": "commerce",

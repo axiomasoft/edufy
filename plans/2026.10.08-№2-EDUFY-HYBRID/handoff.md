@@ -1,3 +1,23 @@
+# ai semantic boundary DONE; next commerce
+
+Product 52d6a4ffd5b76a12fefecd6890b0570afc06829c; native cnd-20261018T150852Z-c530ec / adhoc@2bbe093e7aa5.
+3 verbatim scopes, 76 actual product paths.
+V1/V2 PASS for this mechanical scope only. Actual source/vendor/input/log/runner
+proof: orch/results/DOMAIN-CLEANUP--ai-owner-batch.json; raw stage report and diagnostics retained.
+Native summary: Completed all three AI cleanup scopes across 76 supplied paths: domain comments/docs, 112 capability reasons with regenerated catalog, one test description and one trace destination. Preserved executable tokens, guards, assertions, flags and pending obligations. Ran php tools/bin/test ai ContentPortsUnavailableTest, php tools/bin/test ai RunLeaseRuntimeTest and php tools/bin/test ai: 493 test executions, 4481 assertions, zero failures/errors/skips; six deferred files remain deferred. Pint, isolation/CDA, static architecture, Deptrac, contracts, workspace, manifest, ledger, refusal and final correspondence checks passed.
+Coordinator hashes/route/runner verification and FF integration: named evidence prefix
+coordinator-verification.json and coordinator-integration.json; no duplicate full proof here.
+No original parent/product/authority acceptance inferred. All foreign root changes preserved.
+Current null; next commerce; input draft: plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/commerce-domain-cleanup-batch-scope.draft.json.
+Copy latest coordinator evidence to W and fast-forward metadata at the clean boundary
+before native factory/dry-run/same-argv claim. Use latest final overlays, not intermediate
+frames; generated Testbench pointer sha/link/absent lifecycle states are explicit.
+Remaining full net group gate176c... / independent separation-isolation / existing
+future brief update. Original unproved C/D/product/production remain OPEN.
+No new push/CI, no new research/optimizer/process engine or next plan.
+
+---
+
 # ai: native semantic owner batch ACTIVE
 
 Run cnd-20261018T150852Z-c530ec, input adhoc@2bbe093e7aa5, base d245c9acb63c2700f05fd4a0d47eb4e5ef53bbec.

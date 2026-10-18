@@ -4379,26 +4379,7 @@
     "A02"
   ],
   "execution_worktree": "/tmp/edufy-orch-execution",
-  "current_run": {
-    "item": "DOMAIN-CLEANUP",
-    "part": "ai-owner-batch",
-    "status": "running",
-    "run_id": "cnd-20261018T150852Z-c530ec",
-    "input_id": "adhoc@2bbe093e7aa5",
-    "input_digest": "2bbe093e7aa59966e0689d07ad44cdc9b87a9e93fb2b0aad0810bd3bb9e6cb7d",
-    "base_sha": "d245c9acb63c2700f05fd4a0d47eb4e5ef53bbec",
-    "config": "/tmp/edufy-orch-execution/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/Ai-Domain-Cleanup-runtime.toml",
-    "execution_directory": "/tmp/edufy-orch-execution",
-    "route": "codex/gpt-6.1-sol/xhigh",
-    "formal_review_budget_use": 0,
-    "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/ai-domain-cleanup-launch.json",
-    "covered_scope_ids": [
-      "ai-capability-explanations",
-      "owner-aicore-semantic-labels",
-      "ai-custody-document-explanations"
-    ],
-    "base_paths": 76
-  },
+  "current_run": null,
   "coordinator_role": {
     "owner_instruction_date": "2026-10-17",
     "mode": "observe_control_native_orch_only",
@@ -5304,7 +5285,7 @@
     {
       "item": "DOMAIN-CLEANUP",
       "part": "ai-owner-batch",
-      "status": "running",
+      "status": "done",
       "run_id": "cnd-20261018T150852Z-c530ec",
       "input_id": "adhoc@2bbe093e7aa5",
       "input_digest": "2bbe093e7aa59966e0689d07ad44cdc9b87a9e93fb2b0aad0810bd3bb9e6cb7d",
@@ -5319,7 +5300,85 @@
         "owner-aicore-semantic-labels",
         "ai-custody-document-explanations"
       ],
-      "base_paths": 76
+      "base_paths": 76,
+      "native_outcome": "done_with_deviations",
+      "candidate_commit": "52d6a4ffd5b76a12fefecd6890b0570afc06829c",
+      "report": "orch/results/DOMAIN-CLEANUP--ai-owner-batch.json",
+      "verified": {
+        "run_id": "cnd-20261018T150852Z-c530ec",
+        "input_id": "adhoc@2bbe093e7aa5",
+        "base_sha": "d245c9acb63c2700f05fd4a0d47eb4e5ef53bbec",
+        "orch_run": "run-d46ca83a0d7b41a8210b5ba9",
+        "raw_stage_report": ".swissknifeman/orch-artifacts/run-d46ca83a0d7b41a8210b5ba9/adhoc@2bbe093e7aa5/stage-report.json",
+        "execution_head_sha": "d245c9acb63c2700f05fd4a0d47eb4e5ef53bbec",
+        "source_entries": 4596,
+        "source_overlay_order": [
+          "government",
+          "files",
+          "school",
+          "moderation",
+          "community",
+          "content",
+          "ai"
+        ],
+        "inherited_inputs": 13860,
+        "protected_inputs": 23,
+        "vendor_scoped_baseline_records": 88093,
+        "actual_changed_package_mirrors": 73,
+        "artifact_hashes": 64,
+        "command_logs": 27,
+        "runner_result_hashes": 3,
+        "actual_runner_execution_totals": {
+          "test_executions": 493,
+          "assertion_executions": 4481,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "no_tests_exit3_NOT_RUN": 0,
+        "runtime_artifacts": 26,
+        "runtime_record_counts": [
+          3,
+          4,
+          1,
+          12,
+          1,
+          3,
+          3,
+          5,
+          5,
+          4,
+          7,
+          12,
+          4,
+          3,
+          2,
+          6,
+          1,
+          1,
+          6,
+          2,
+          4,
+          1,
+          1,
+          4,
+          4,
+          7
+        ],
+        "product_paths": 76,
+        "capability_reason_only_selectors": 112,
+        "actual_routes": [
+          {
+            "effort": "xhigh",
+            "model": "gpt-6.1-sol",
+            "provider": "codex"
+          }
+        ],
+        "verbatim_scope_definitions": 3,
+        "V1": "PASS",
+        "V2": "PASS_CHILD_APPLICABLE_ONLY",
+        "no_execution_replay_by_coordinator": true
+      }
     }
   ],
   "owner_decisions": [
@@ -5527,7 +5586,7 @@
       "report": "orch/results/APPLICATION-LAYER-BOUNDARY-CORRECTION.json"
     },
     "remaining_cleanup_preparation": "orch/results/REMAINING-DOMAIN-CLEANUP--preparation.json",
-    "next_code_scope": "ai active; next commerce",
+    "next_code_scope": "commerce",
     "residual_classification": "orch/results/CLEANUP-RESIDUAL-CLASSIFICATION.json",
     "messenger_consumer_child": "orch/results/C5.1-reconcile--consumer-verdict-validity.json",
     "seven_residual_reference_resolution": "orch/results/AUTHORITY-REFERENCE-RESOLUTION.json",
@@ -5633,7 +5692,7 @@
       "owner_service_batches": 14,
       "shared_boundary_batches": 3,
       "dispatch": "orch/results/DOMAIN-CLEANUP--owner-boundary-dispatch.json",
-      "implementation_claim": "Native DONE: government, files, school, moderation, community, content; remaining inputs prepared only",
+      "implementation_claim": "Native DONE: government, files, school, moderation, community, content, ai; remaining inputs prepared only",
       "no_new_research_or_process_engine": true,
       "additional_existing_maintenance_handoff": "archived-build-source-portability:7resolvedrefs/12exactpaths included in same permanent-navigation boundary input, no newpaidprep"
     },
@@ -5799,7 +5858,7 @@
       "ai": {
         "item": "DOMAIN-CLEANUP",
         "part": "ai-owner-batch",
-        "status": "running",
+        "status": "done",
         "run_id": "cnd-20261018T150852Z-c530ec",
         "input_id": "adhoc@2bbe093e7aa5",
         "input_digest": "2bbe093e7aa59966e0689d07ad44cdc9b87a9e93fb2b0aad0810bd3bb9e6cb7d",
@@ -5814,7 +5873,9 @@
           "owner-aicore-semantic-labels",
           "ai-custody-document-explanations"
         ],
-        "base_paths": 76
+        "base_paths": 76,
+        "candidate_commit": "52d6a4ffd5b76a12fefecd6890b0570afc06829c",
+        "report": "orch/results/DOMAIN-CLEANUP--ai-owner-batch.json"
       }
     },
     "domain_cleanup_dispatch": "orch/results/DOMAIN-CLEANUP--owner-boundary-dispatch.json"

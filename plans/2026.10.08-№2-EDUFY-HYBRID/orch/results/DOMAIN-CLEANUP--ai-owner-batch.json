@@ -1,0 +1,184 @@
+{
+  "item": "DOMAIN-CLEANUP",
+  "part": "ai-owner-batch",
+  "status": "done",
+  "native_outcome": "done_with_deviations",
+  "run_id": "cnd-20261018T150852Z-c530ec",
+  "input_id": "adhoc@2bbe093e7aa5",
+  "input_digest": "2bbe093e7aa59966e0689d07ad44cdc9b87a9e93fb2b0aad0810bd3bb9e6cb7d",
+  "base_sha": "d245c9acb63c2700f05fd4a0d47eb4e5ef53bbec",
+  "candidate_commit": "52d6a4ffd5b76a12fefecd6890b0570afc06829c",
+  "route": "codex/gpt-6.1-sol/xhigh",
+  "formal_review_budget_use": 0,
+  "covered_scope_ids": [
+    "ai-capability-explanations",
+    "owner-aicore-semantic-labels",
+    "ai-custody-document-explanations"
+  ],
+  "prepared_base_paths": 76,
+  "product_paths": 76,
+  "delta_and_native_checks": "Completed all three AI cleanup scopes across 76 supplied paths: domain comments/docs, 112 capability reasons with regenerated catalog, one test description and one trace destination. Preserved executable tokens, guards, assertions, flags and pending obligations. Ran php tools/bin/test ai ContentPortsUnavailableTest, php tools/bin/test ai RunLeaseRuntimeTest and php tools/bin/test ai: 493 test executions, 4481 assertions, zero failures/errors/skips; six deferred files remain deferred. Pint, isolation/CDA, static architecture, Deptrac, contracts, workspace, manifest, ledger, refusal and final correspondence checks passed.",
+  "V1": "PASS",
+  "V2": "PASS_CHILD_APPLICABLE_CRITERIA_ONLY",
+  "verified": {
+    "run_id": "cnd-20261018T150852Z-c530ec",
+    "input_id": "adhoc@2bbe093e7aa5",
+    "base_sha": "d245c9acb63c2700f05fd4a0d47eb4e5ef53bbec",
+    "orch_run": "run-d46ca83a0d7b41a8210b5ba9",
+    "raw_stage_report": ".swissknifeman/orch-artifacts/run-d46ca83a0d7b41a8210b5ba9/adhoc@2bbe093e7aa5/stage-report.json",
+    "execution_head_sha": "d245c9acb63c2700f05fd4a0d47eb4e5ef53bbec",
+    "source_entries": 4596,
+    "source_overlay_order": [
+      "government",
+      "files",
+      "school",
+      "moderation",
+      "community",
+      "content",
+      "ai"
+    ],
+    "inherited_inputs": 13860,
+    "protected_inputs": 23,
+    "vendor_scoped_baseline_records": 88093,
+    "actual_changed_package_mirrors": 73,
+    "artifact_hashes": 64,
+    "command_logs": 27,
+    "runner_result_hashes": 3,
+    "actual_runner_execution_totals": {
+      "test_executions": 493,
+      "assertion_executions": 4481,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "no_tests_exit3_NOT_RUN": 0,
+    "runtime_artifacts": 26,
+    "runtime_record_counts": [
+      3,
+      4,
+      1,
+      12,
+      1,
+      3,
+      3,
+      5,
+      5,
+      4,
+      7,
+      12,
+      4,
+      3,
+      2,
+      6,
+      1,
+      1,
+      6,
+      2,
+      4,
+      1,
+      1,
+      4,
+      4,
+      7
+    ],
+    "product_paths": 76,
+    "capability_reason_only_selectors": 112,
+    "actual_routes": [
+      {
+        "effort": "xhigh",
+        "model": "gpt-6.1-sol",
+        "provider": "codex"
+      }
+    ],
+    "verbatim_scope_definitions": 3,
+    "V1": "PASS",
+    "V2": "PASS_CHILD_APPLICABLE_ONLY",
+    "no_execution_replay_by_coordinator": true
+  },
+  "integration": {
+    "run_id": "cnd-20261018T150852Z-c530ec",
+    "base_sha": "d245c9acb63c2700f05fd4a0d47eb4e5ef53bbec",
+    "metadata_bridge_sha": "d128973f604b7139d5f98c253cb80f1ac20cbd5d",
+    "candidate_commit": "52d6a4ffd5b76a12fefecd6890b0570afc06829c",
+    "product_paths": 76,
+    "tested_source_after_bridge_and_root_fastforward": "all4596hashesmatch",
+    "source_frame": "coordinator-source-frame.json",
+    "raw_host_dirs": [
+      "storage/hybrid/local/l4338fe9dd8",
+      "storage/hybrid/local/l532a908146",
+      "storage/hybrid/local/la40715884a"
+    ],
+    "named_external_artifacts": 29,
+    "copied": "three nativehistorydirs, namedownerevidenceprefix/runtime/runner artifacts;rsync-a--update no-delete",
+    "unrelated_root_changes": "preserved,notstaged"
+  },
+  "evidence": "storage/hybrid/ai-domain-cleanup/",
+  "stage_report": "orch/results/DOMAIN-CLEANUP--ai-owner-batch.stage-report.json",
+  "diagnostics": {
+    "resolved": [
+      {
+        "kind": "context_output",
+        "text": "Initial combined source reads exceeded the output limit. Required current rules, selected state fields/counters and handoff were read in bounded follow-ups; all three definitions were parsed and compared verbatim with their hash-bound source maps.",
+        "product_or_acceptance_change": false
+      },
+      {
+        "kind": "evidence_preparation",
+        "text": "The first definition lookup included lightweight contract references sharing an id with the selected scope. Restricted matching to complete definitions; all three supplied definitions match the originals exactly.",
+        "product_or_acceptance_change": false
+      },
+      {
+        "kind": "patch_transport",
+        "text": "A full-file patch exceeded command output limits and failed JSON decoding before apply_patch was called. A bounded context patch then applied all 75 source edits, followed by the existing factory for the 76th generated path.",
+        "partial_product_edits_from_failed_transport": false,
+        "product_or_acceptance_change": false
+      },
+      {
+        "kind": "runner_navigation",
+        "text": "A read probe for modules/ai/AiCore/phpunit.xml found no static file. The canonical runner generates its isolated harness; its DB, storage and migration guards were read directly. No harness or environment was changed.",
+        "product_or_acceptance_change": false
+      },
+      {
+        "kind": "evidence_command",
+        "text": "A trailing space on the Python heredoc terminator caused source-freeze evidence assembly to exit 1 after writing its snapshots. Reran the same source-freeze procedure with a correctly delimited shell wrapper; exit 0, before any test ran.",
+        "log": "storage/hybrid/ai-domain-cleanup/source-freeze-failed.log",
+        "product_or_acceptance_change": false
+      },
+      {
+        "kind": "vendor_correspondence",
+        "text": "The initial final-vendor comparison reported two pest-plugins.json hashes after the canonical host runner refreshed autoload metadata. Both registries retain the exact plugin set and match the already accepted Community generated-cache ordering delta. A complete actual-path comparison also found twelve PHPUnit history-cache mirrors and one nested wire composer.lock; all thirteen match canonical package bytes, and the nested lock matches a baseline-pinned sibling. Exact generated deltas were added to the correspondence proof; no dependency reinstall, source repair, restoration or acceptance weakening occurred.",
+        "failed_log": "storage/hybrid/ai-domain-cleanup/vendor-final-initial-diagnostic.log",
+        "failed_data": "storage/hybrid/ai-domain-cleanup/vendor-final-initial-diagnostic.json",
+        "resolved_log": "storage/hybrid/ai-domain-cleanup/vendor-final-confirmed.log",
+        "product_or_acceptance_change": false
+      },
+      {
+        "kind": "evidence_assembly",
+        "text": "The optional prepared-hash delta summary initially treated current_source_hashes as a map; its declared representation is a list. Used the actual row schema and saved all eleven accepted prepared-to-current deltas. No source or scope changed.",
+        "product_or_acceptance_change": false
+      },
+      {
+        "kind": "runtime_evidence_assembly",
+        "text": "An initial evidence assembly expected one trace per test execution and found 26 rather than 28. Both missing traces are the passing pre-dispatch-expiry negative, which asserts no provider call. Retained the actual 13 traces per lease run, 26 total; no product assertion or check changed.",
+        "evidence": [
+          "modules/ai/AiCore/tests/Feature/Run/RunLeaseRuntimeTest.php:289",
+          "storage/hybrid/ai-domain-cleanup/runner-results.json"
+        ],
+        "product_or_acceptance_change": false
+      }
+    ],
+    "no_new_unregistered_tests": true,
+    "no_tests_exit3_is_not_pass": true,
+    "db_installation": "No SQL/schema executable token changes. No all-owner schema audit or reinstall; canonical runner owns disposable per-run databases, marker checks, migrations and cleanup.",
+    "file_tools": "No Read/Grep/Glob tools were callable in this session; bounded Python/rg reads and apply_patch edits were used."
+  },
+  "remaining": [
+    "Remaining declared owner/shared semantic boundaries",
+    "Full net group gate176c... on final candidate before push",
+    "Independent separation/isolation acceptance",
+    "Existing Product_Followup_Brief final source update"
+  ],
+  "not_claimed": [
+    "wholeoriginalC/D/product/productionacceptance",
+    "newpush/CI"
+  ]
+}
