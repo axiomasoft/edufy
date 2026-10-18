@@ -1,3 +1,16 @@
+# Native подготовка оставшегося F08 запущена
+
+cnd-20261018T041235Z-001314 / adhoc@6c763807ff32, base 84e36d6cb93696bdf34646a102d2bf177754aec9.
+Sol/xhigh, same reusable W, dry-run PASS; actual argv сохранён. Worker read-only
+готовит первый ограниченный implementation scope из исходного F08-rest: staging,
+recovery и current Moderation; без кода/тестов/DB/design-doc или formal R01 review.
+Все predecessor receipts/evidence присутствуют до claim; F08c2 implementation done,
+whole F08/group independent acceptance OPEN. Coordinator наблюдает; W HEAD/source/
+input/config заморожены до завершения. Следующий шаг — проверить receipt и продолжить
+готовую реализацию или независимый ready пункт, не заканчивать ход после отчёта.
+
+---
+
 # F08c2 implementation покрыта; следующий исходный пункт — через next
 
 Native cnd-20261017T211011Z-ead72a / adhoc@36406d380204 завершился 17 октября

@@ -5,7 +5,7 @@ Generated from STATE.json; coordinator records evidence there.
 | Group | Item | State | Source |
 |---|---|---|---|
 | G01 | [x] F08c2 F08c2 — trusted reviewer actor context и Files prepare до SQL locks | done | F08c2 |
-| G01 | [ ] F08-rest P1. Government vetting несовместим с реальными Moderation и Files | pending | F08 remaining |
+| G01 | [ ] F08-rest P1. Government vetting несовместим с реальными Moderation и Files | in_progress | F08 remaining |
 | G01 | [ ] F09 P1. Government report rebuild не реализует принятый durable generation protocol | pending | F09 |
 | G01 | [x] F10 P1. Government получает недостоверную completeness и теряет provenance daily facts | done | F10 |
 | G01 | [ ] F11 P1. Government export имеет циклическую Files authorization и не сохраняет стадии внешнего IO | blocked | F11 |
