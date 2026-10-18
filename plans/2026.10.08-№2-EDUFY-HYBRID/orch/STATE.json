@@ -7301,6 +7301,19 @@
       "conditional_corrections": "Only real confirmed findings, native same-route owning correction/delta review with preserved caps.",
       "scope_unchanged": "Only narrowed migration/separation isolation, domain cleanup and standalone future brief; original unproved C/D/product/production OPEN; another model makes next plan.",
       "acceleration": "Existing grouped boundaries, named snapshots/evidence already present, bounded context reads, exact unchanged evidence reuse; no new prep/research/optimizer/process loop or weaker checks."
+    },
+    "remaining_execution_order": {
+      "source": "Latest owner: consider multiple native conductors only where worthwhile; quality remains required. Coordinator dependency/resource assessment at final cleanup boundary.",
+      "sequence": [
+        "Finish active permanent-navigation incl final existing brief",
+        "Independent native read-only separation/isolation review of frozen final full net diff",
+        "If confirmed finding: separate owning native correction and independent delta review within preserved caps",
+        "One ordinary full-net ALL15 group gate on reviewed candidate",
+        "Mirror CI verification and final canonical receipts/handoff"
+      ],
+      "parallelism": "Independent immutable history/hash/input preparation may overlap active worker. No parallel product workers or DB/suites/gates. Keep final review before gate so review can reproduce concrete risks and confirmed repairs are included in final tested candidate. No extra paid conductor solely to create concurrency.",
+      "reason": "All remaining product changes share final docs/tooling/fixture closure. Restricting review reproduction to overlap a gate or testing an earlier candidate risks weaker evidence or redundant expensive execution.",
+      "quality": "Independent verdict, affected/full required checks, real plan-absence proof, exact candidate/hash evidence, no-tests/deferred truth and original OPEN criteria preserved; owner target is not acceptance waiver."
     }
   }
 }
