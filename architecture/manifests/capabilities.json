@@ -94,7 +94,7 @@
     "identity.queue.delivery": {
       "available": false,
       "owner": "identity",
-      "reason": "B1_JSON_dispatcher_pending"
+      "reason": "json_dispatcher_pending"
     },
     "identity.view.render": {
       "available": false,
@@ -3214,12 +3214,12 @@
     "identity.school_context": {
       "available": false,
       "owner": "identity",
-      "reason": "B2_owner_protocol_pending"
+      "reason": "owner_protocol_pending"
     },
     "identity.school_onboarding": {
       "available": false,
       "owner": "identity",
-      "reason": "B2_owner_protocol_pending"
+      "reason": "owner_protocol_pending"
     },
     "identity.platform_moderation": {
       "available": false,
@@ -3229,22 +3229,22 @@
     "identity.privacy_review": {
       "available": true,
       "owner": "identity",
-      "reason": "C4.2: native privacy authorizer reads current School permission facts over wire; platform provider remains explicitly unavailable."
+      "reason": "Native privacy authorizer reads current School permission facts over wire; platform provider remains explicitly unavailable."
     },
     "identity.school_creation": {
       "available": false,
       "owner": "identity",
-      "reason": "B2_owner_protocol_pending"
+      "reason": "owner_protocol_pending"
     },
     "identity.account_merge": {
       "available": true,
       "owner": "identity",
-      "reason": "B2.1: merge checks the admin panel through AzGuard 0.6 (account.merge) and revokes the login session."
+      "reason": "Merge checks the admin panel through AzGuard 0.6 (account.merge) and revokes the login session."
     },
     "identity.audited_school_read": {
       "available": false,
       "owner": "identity",
-      "reason": "B2_owner_protocol_pending"
+      "reason": "owner_protocol_pending"
     },
     "identity.school_memberships": {
       "available": false,
@@ -3259,107 +3259,107 @@
     "identity.consent_audit": {
       "available": true,
       "owner": "identity",
-      "reason": "B2.1: consent grant/revoke writes the owner-local audit carrier in the same transaction. Platform projection stays B4."
+      "reason": "Consent grant/revoke writes the owner-local audit carrier in the same transaction. Platform projection remains a separate owner capability."
     },
     "identity.authorization.guard.install": {
       "available": false,
       "owner": "identity",
-      "reason": "B2_owner_tooling_scope_pending"
+      "reason": "owner_tooling_scope_pending"
     },
     "identity.authorization.guard.role_permissions": {
       "available": false,
       "owner": "identity",
-      "reason": "B2_owner_grant_scope_pending"
+      "reason": "owner_grant_scope_pending"
     },
     "identity.authorization.guard.role": {
       "available": false,
       "owner": "identity",
-      "reason": "B2_owner_grant_scope_pending"
+      "reason": "owner_grant_scope_pending"
     },
     "identity.authorization.make.guard_panel": {
       "available": false,
       "owner": "identity",
-      "reason": "B2_owner_tooling_scope_pending"
+      "reason": "owner_tooling_scope_pending"
     },
     "identity.authorization.make.guard_permission": {
       "available": false,
       "owner": "identity",
-      "reason": "B2_owner_tooling_scope_pending"
+      "reason": "owner_tooling_scope_pending"
     },
     "identity.authorization.make.guard_policy": {
       "available": false,
       "owner": "identity",
-      "reason": "B2_owner_tooling_scope_pending"
+      "reason": "owner_tooling_scope_pending"
     },
     "identity.authorization.make.guard_abilities": {
       "available": false,
       "owner": "identity",
-      "reason": "B2_owner_tooling_scope_pending"
+      "reason": "owner_tooling_scope_pending"
     },
     "identity.authorization.make.guard_role": {
       "available": false,
       "owner": "identity",
-      "reason": "B2_owner_tooling_scope_pending"
+      "reason": "owner_tooling_scope_pending"
     },
     "identity.authorization.guard.list_scoped_roles": {
       "available": false,
       "owner": "identity",
-      "reason": "B2_owner_grant_scope_pending"
+      "reason": "owner_grant_scope_pending"
     },
     "identity.authorization.guard.grants": {
       "available": false,
       "owner": "identity",
-      "reason": "B2_owner_grant_scope_pending"
+      "reason": "owner_grant_scope_pending"
     },
     "identity.authorization.guard.sync_roles": {
       "available": false,
       "owner": "identity",
-      "reason": "B2_owner_grant_scope_pending"
+      "reason": "owner_grant_scope_pending"
     },
     "identity.authorization.guard.cache_reset": {
       "available": false,
       "owner": "identity",
-      "reason": "B2_owner_grant_scope_pending"
+      "reason": "owner_grant_scope_pending"
     },
     "identity.authorization.guard.grant": {
       "available": false,
       "owner": "identity",
-      "reason": "B2_owner_grant_scope_pending"
+      "reason": "owner_grant_scope_pending"
     },
     "identity.authorization.guard.revoke_grant": {
       "available": false,
       "owner": "identity",
-      "reason": "B2_owner_grant_scope_pending"
+      "reason": "owner_grant_scope_pending"
     },
     "identity.authorization.guard.prune_grants": {
       "available": false,
       "owner": "identity",
-      "reason": "B2_owner_grant_scope_pending"
+      "reason": "owner_grant_scope_pending"
     },
     "identity.authorization.guard.super_admin": {
       "available": false,
       "owner": "identity",
-      "reason": "B2_owner_grant_scope_pending"
+      "reason": "owner_grant_scope_pending"
     },
     "identity.authorization.guard.explain": {
       "available": false,
       "owner": "identity",
-      "reason": "B2_owner_grant_scope_pending"
+      "reason": "owner_grant_scope_pending"
     },
     "identity.authorization.guard.abilities": {
       "available": false,
       "owner": "identity",
-      "reason": "B2_owner_grant_scope_pending"
+      "reason": "owner_grant_scope_pending"
     },
     "identity.authorization.guard.context.grant": {
       "available": false,
       "owner": "identity",
-      "reason": "B2_owner_grant_scope_pending"
+      "reason": "owner_grant_scope_pending"
     },
     "identity.authorization.guard.context.revoke": {
       "available": false,
       "owner": "identity",
-      "reason": "B2_owner_grant_scope_pending"
+      "reason": "owner_grant_scope_pending"
     },
     "files.business": {
       "available": false,
@@ -3434,7 +3434,7 @@
     "notifications.recipients.identity": {
       "available": false,
       "owner": "identity",
-      "reason": "B2 canonical contacts, recipients and parent/crisis facts pending."
+      "reason": "Canonical contacts, recipients and parent/crisis facts pending."
     },
     "notifications.recipients.school_audience": {
       "available": false,

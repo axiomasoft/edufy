@@ -13,7 +13,7 @@ use RuntimeException;
 use Throwable;
 
 /**
- * A2.5: identity-owned half of the former root `edufy:bootstrap`. Creates (or confirms) the first platform
+ * Identity-owned half of the former root `edufy:bootstrap`. Creates (or confirms) the first platform
  * administrator; idempotent — a re-run with the same email returns the same account and never changes its
  * credential. Prints a machine-readable `admin_id=<uuid>` line for tools/bin/install.
  */

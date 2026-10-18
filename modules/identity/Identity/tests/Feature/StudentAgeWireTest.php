@@ -11,7 +11,7 @@ use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 
-/** C3.1: identity.student_age_reader.* served by the owner (age facts only; the birth date never leaves identity). */
+/** identity.student_age_reader.* served by the owner (age facts only; the birth date never leaves identity). */
 final class StudentAgeWireTest extends TestCase
 {
     use RefreshDatabase;

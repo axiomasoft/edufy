@@ -9,9 +9,9 @@ use Identity\Domain\Models\User;
 /**
  * Identity-owned seam over the authorization engine (AzGuard).
  *
- * A2.4: the pinned AzGuard HEAD (0.6 rewrite) removed the 0.5 API that Identity used
+ * The pinned AzGuard 0.6 rewrite removed the 0.5 API that Identity used
  * (PermissionResolverInterface, PermissionLayer, Context\AuthorizationContextManager, HasPermissions).
- * Until B2.1 ports Identity to the 0.6 panels/sources model, the bound adapter fails closed.
+ * The unavailable adapter fails closed; the active adapter uses the 0.6 panels/sources model.
  */
 interface AuthorizationEngine
 {

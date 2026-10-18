@@ -11,8 +11,8 @@ use Identity\Contracts\PlatformAdministratorDirectory;
 use Illuminate\Support\Str;
 
 /**
- * C2.1: owner handlers for identity.account_reader.* and identity.platform_administrator_directory.administrator_ids
- * (contract since B2.1, first consumer Government vetting). Ids and booleans only, no profile fields.
+ * Owner handlers for identity.account_reader.* and identity.platform_administrator_directory.administrator_ids
+ * (used by Government vetting). Ids and booleans only, no profile fields.
  */
 final readonly class AccountReaderHandlers
 {

@@ -11,7 +11,7 @@ use Edufy\Wire\WireException;
 use Identity\Contracts\StudentAgeReader;
 use Illuminate\Support\Str;
 
-/** C3.1: identity.student_age_reader.* over the identity-owned StudentAgeReader (age facts only, no birth date). */
+/** identity.student_age_reader.* over the identity-owned StudentAgeReader (age facts only, no birth date). */
 final readonly class StudentAgeHandlers
 {
     public function __construct(private StudentAgeReader $ages) {}

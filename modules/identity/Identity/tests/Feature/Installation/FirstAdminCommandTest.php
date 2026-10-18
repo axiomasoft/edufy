@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// A2.5: identity half of the former root tests/Feature/Installation/CleanInstallTest.php (SC-ONBOARD-001 and the
+// Identity half of the former root tests/Feature/Installation/CleanInstallTest.php (SC-ONBOARD-001 and the
 // credential/promotion rules) against the owner command identity:first-admin. The cross-step re-run contract lives
 // in tools/tests/install-rerun.sh.
 

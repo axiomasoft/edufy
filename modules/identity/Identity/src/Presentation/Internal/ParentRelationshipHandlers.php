@@ -9,7 +9,7 @@ use Edufy\Wire\Server\OperationRequest;
 use Identity\Contracts\ParentRelationshipReader;
 
 /**
- * C1.2: owner handlers for identity.parent_relationship_reader.* (bound for the first time; the contract existed since B2.1).
+ * Owner handlers for identity.parent_relationship_reader.* over the existing parent relationship contract.
  * Read-only answers over identity parent links; ids only, no profile fields.
  */
 final readonly class ParentRelationshipHandlers

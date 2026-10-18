@@ -1,5 +1,5 @@
 {
-  "phase": "C4.2",
+  "phase": "identity-consent-events",
   "handlers": {},
   "events": [
     {

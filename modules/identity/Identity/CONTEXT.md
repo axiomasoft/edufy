@@ -52,13 +52,13 @@ onboarding services and account/consent readers.
 Run `TEST_RUN_ID=<id> make test-module MODULE=Identity`; architecture ownership
 adds the append-only consent and parent-consent gates once.
 
-## Consent read boundary (C4.2 B2a)
+## Consent read boundary
 
 `consent_service.current/current_scoped/is_granted` and `consent_history.revocations` are owner HTTP reads. Credential allowlists admit the caller; the payload cannot select a different school from the envelope. Responses omit IP/user-agent/evidence fields. Consent writes and cross-service revocation delivery remain separate work.
 
-A platform `ai_video_biometric` revoke writes `identity.biometric_consent.revoked` to the local outbox in the consent/audit transaction (C4.2 B2b2). Its payload is only the consent and student IDs. AI owns the consumer and the session mode changes; Identity loads no AI code. Other consent types do not produce this purpose-specific event.
+A platform `ai_video_biometric` revoke writes `identity.biometric_consent.revoked` to the local outbox in the consent/audit transaction. Its payload is only the consent and student IDs. AI owns the consumer and the session mode changes; Identity loads no AI code. Other consent types do not produce this purpose-specific event.
 
-## Membership read boundary (C4.2)
+## Membership read boundary
 
 `identity.school_membership_reader.*` preserves the existing reader as a facade.
 Its consumer adapter reads authoritative `school.school_membership_reader.*` via
@@ -67,7 +67,7 @@ owner read raises CapabilityUnavailable. A directory is only a selector; fact
 and staff reads require an explicit school context. Parent links stay Identity
 facts and are never inferred from profile fields.
 
-## Permission and privacy facts (C4.2)
+## Permission and privacy facts
 
 The configured School connection also supplies current roleFor/actorIdsFor
 permission facts. Identity serves these and its existing native

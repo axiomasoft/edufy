@@ -12,7 +12,7 @@ use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 
-/** C1.2: identity.parent_relationship_reader.* served by the owner over its contract (ids only, read-only). */
+/** identity.parent_relationship_reader.* served by the owner over its contract (ids only, read-only). */
 final class ParentRelationshipWireTest extends TestCase
 {
     use RefreshDatabase;

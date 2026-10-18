@@ -296,7 +296,7 @@ final class IdentityServiceProvider extends ServiceProvider
         return dirname(__DIR__, 4).'/contracts';
     }
 
-    /** A2.4: consumer ports of foreign capabilities -> named CapabilityUnavailable adapters (owner implementation pending). */
+    /** Foreign consumer ports default to named CapabilityUnavailable adapters until their owning protocol is configured. */
     private function registerUnavailableAdapters(): void
     {
         $this->app->bind(SettingsPort::class, PlatformSettingsPort::class);

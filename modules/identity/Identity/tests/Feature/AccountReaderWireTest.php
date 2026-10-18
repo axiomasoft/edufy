@@ -11,7 +11,7 @@ use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 
-/** C2.1: identity.account_reader.* and platform_administrator_directory served by the owner (ids and booleans only). */
+/** identity.account_reader.* and platform_administrator_directory served by the owner (ids and booleans only). */
 final class AccountReaderWireTest extends TestCase
 {
     use RefreshDatabase;
