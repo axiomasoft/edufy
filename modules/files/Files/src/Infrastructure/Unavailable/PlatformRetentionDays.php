@@ -7,7 +7,7 @@ namespace Files\Infrastructure\Unavailable;
 use Edufy\Runtime\CapabilityUnavailable;
 use Files\Application\Ports\Platform\RetentionDays;
 
-/** A2.4: platform capability is not available in the files service until pending:B4.2; every call throws before any SQL/IO. */
+/** Foreign capability adapter: calls refuse before IO until the owning protocol is configured. */
 final class PlatformRetentionDays implements RetentionDays
 {
     public function days(string $key): int

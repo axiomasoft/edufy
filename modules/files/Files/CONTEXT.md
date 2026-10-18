@@ -47,7 +47,7 @@ Wire command replay rechecks current Identity actor and owner object visibility.
 
 `att_wire_commands` retains immutable caller/operation/input/actor-bound terminal outcomes with the local mutation in one commit. Thirty days is a minimum; there is no automatic pruning while reconciliation or prepared/upload custody may remain. Downgrade refuses issued outcomes and pending or consumed prepares. Prepared operation IDs are unique within a caller namespace; K2 resolves that namespace from its existing runtime LOGIN. Authorization refusal never replaces the original stored outcome. Named object fixtures do not prove an unavailable production provider or delegation protocol.
 
-## Government prepared-status observation (F08c2)
+## Government prepared-status observation
 
 The additive files.attachments.status query is limited to authenticated government,
 current Files actor validation and the existing Government object callback for

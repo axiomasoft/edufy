@@ -40,7 +40,7 @@ if (is_string($cut) && str_starts_with($cut, 'lost_')) {
                 'attach' => str_ends_with($path, '/attach-file/attach'),
             };
             if ($matches) {
-                throw new TransferException('Explicit F11 lost-response transport fixture.');
+                throw new TransferException('Explicit contingent export lost-response transport fixture.');
             }
 
             return $response;
@@ -61,7 +61,7 @@ if ($cut !== null) {
         private function after(string $phase): void
         {
             if ($this->cut === 'pause_'.$phase) {
-                echo "F11 paused\n";
+                echo "contingent export recovery paused\n";
                 flush();
                 posix_kill(getmypid(), SIGSTOP);
             }

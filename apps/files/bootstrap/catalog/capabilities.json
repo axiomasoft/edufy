@@ -5,7 +5,7 @@
     "files.attachments.owner-contract": {
       "available": true,
       "owner": "files",
-      "reason": "B3.1 owner authorization API is available. B3.2 binds approval with files.commit_binding_v1."
+      "reason": "Owner authorization API is available. Approval binds with files.commit_binding_v1."
     },
     "files.business": {
       "available": false,
@@ -15,17 +15,17 @@
     "files.erasure.coordinator": {
       "available": false,
       "owner": "files",
-      "reason": "B4 lifecycle context coordinator owner contract pending."
+      "reason": "Lifecycle context coordinator owner contract pending."
     },
     "files.queue.delivery": {
       "available": false,
       "owner": "files",
-      "reason": "B1_JSON_dispatcher_pending"
+      "reason": "json_dispatcher_pending"
     },
     "files.retention.settings": {
       "available": false,
       "owner": "files",
-      "reason": "B4 retention settings owner contract pending."
+      "reason": "Retention settings owner contract pending."
     },
     "files.view.render": {
       "available": false,
@@ -35,12 +35,12 @@
     "government.files.verification_visibility": {
       "available": false,
       "owner": "files",
-      "reason": "B3_files_capability_protocol_pending"
+      "reason": "files_capability_protocol_pending"
     },
     "notifications.files": {
       "available": false,
       "owner": "files",
-      "reason": "B3 owner file protocol pending; readiness metadata only, no current executable Files seam."
+      "reason": "Owner file protocol pending; readiness metadata only, no current executable Files seam."
     }
   }
 }

@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * B3.2 binding rows. commit_binding_v1 itself is installed by tools/bin/db (owner files_k2).
+ * Immutable binding rows. commit_binding_v1 itself is installed by tools/bin/db (owner files_k2).
  */
 return new class extends Migration
 {

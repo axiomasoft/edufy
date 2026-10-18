@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * B3.1 upload intent, immutable version columns, prepare set, download receipts.
+ * Upload intent, immutable version columns, prepare set, download receipts.
  * Account columns reuse k1_guard_canonical_reference. No new SQL capability.
  */
 return new class extends Migration

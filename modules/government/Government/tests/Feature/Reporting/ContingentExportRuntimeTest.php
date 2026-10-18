@@ -263,7 +263,7 @@ final class ContingentExportRuntimeTest extends ServiceTestCase
         $this->assertCount(1, $before['intents']);
         $this->assertSame([], $before['files']);
         $expiredAt = (new \DateTimeImmutable($before['intents'][0]['expires_at']))->modify('+1 second')->format(DATE_ATOM);
-        $this->filesUrl = $this->recoveryFiles(['EDUFY_F11_CLOCK' => $expiredAt]);
+        $this->filesUrl = $this->recoveryFiles(['EDUFY_CONTINGENT_EXPORT_TEST_CLOCK' => $expiredAt]);
         $this->inSchool(fn () => GovContingentExport::query()->where('gov_contingent_exports.school_id', $this->school)->whereKey($export->id)
             ->update(['lease_until' => now()->subSecond()]));
         $resume = $this->worker('expired', null);
@@ -301,7 +301,7 @@ final class ContingentExportRuntimeTest extends ServiceTestCase
 
     public function test_byte_retry_recovers_file_commit_before_http_reply_without_a_queue_dependency(): void
     {
-        $this->filesUrl = $this->recoveryFiles(['EDUFY_F11_KILL_AFTER_FILE_COMMIT' => '1']);
+        $this->filesUrl = $this->recoveryFiles(['EDUFY_CONTINGENT_EXPORT_TEST_KILL_AFTER_FILE_COMMIT' => '1']);
         $worker = $this->worker('byte-commit', null);
         $worker->run();
         $this->assertNotSame(0, $worker->getExitCode(), 'Files process died after File commit, before byte reply');
@@ -473,7 +473,7 @@ final class ContingentExportRuntimeTest extends ServiceTestCase
         $stale = $this->worker('takeover', 'pause_upload');
         $stale->start();
         try {
-            $stale->waitUntil(fn ($type, $output): bool => str_contains($output, 'F11 paused'));
+            $stale->waitUntil(fn ($type, $output): bool => str_contains($output, 'contingent export recovery paused'));
             $export = $this->row('takeover');
             $this->inSchool(fn () => GovContingentExport::query()->where('gov_contingent_exports.school_id', $this->school)->whereKey($export->id)
                 ->update(['lease_until' => now()->subSecond()]));
@@ -541,7 +541,7 @@ final class ContingentExportRuntimeTest extends ServiceTestCase
 
     private function recordRecovery(string $name, array $evidence): void
     {
-        $path = dirname(base_path(), 2).'/storage/hybrid/f11-upload-recovery';
+        $path = dirname(base_path(), 2).'/storage/hybrid/contingent-export-recovery';
         if (! is_dir($path)) {
             mkdir($path, 0775, true);
         }

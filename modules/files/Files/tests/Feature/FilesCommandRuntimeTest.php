@@ -375,7 +375,7 @@ final class FilesCommandRuntimeTest extends ServiceTestCase
 
     private function record(string $scenario, array $data): void
     {
-        $dir = dirname(base_path(), 2).'/storage/hybrid/f05-files-command-durability';
+        $dir = dirname(base_path(), 2).'/storage/hybrid/files-durable-command-runtime';
         if (! is_dir($dir)) {
             mkdir($dir, 0775, true);
         }

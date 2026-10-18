@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
- * Stores a bounded exact set. Does not consume or bind it (K2 is B3.2).
+ * Stores a bounded exact set. Does not consume or bind it (K2 commits the binding).
  * Expected version number is captured from each immutable version at prepare time.
  */
 final readonly class PrepareAttachments

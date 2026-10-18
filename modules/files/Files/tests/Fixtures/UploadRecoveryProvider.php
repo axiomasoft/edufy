@@ -17,13 +17,13 @@ final class UploadRecoveryProvider extends ServiceProvider
     public function boot(): void
     {
         if (getenv('APP_ENV') !== 'testing') {
-            throw new RuntimeException('F11 recovery fixture requires testing.');
+            throw new RuntimeException('Contingent export recovery fixture requires testing.');
         }
-        if ($clock = getenv('EDUFY_F11_CLOCK')) {
+        if ($clock = getenv('EDUFY_CONTINGENT_EXPORT_TEST_CLOCK')) {
             Carbon::setTestNow($clock);
             CarbonImmutable::setTestNow($clock);
         }
-        if (getenv('EDUFY_F11_KILL_AFTER_FILE_COMMIT') === '1') {
+        if (getenv('EDUFY_CONTINGENT_EXPORT_TEST_KILL_AFTER_FILE_COMMIT') === '1') {
             File::created(function (): void {
                 DB::afterCommit(function (): void {
                     // The immutable File committed, but the HTTP byte acceptance reply has not returned.

@@ -10,8 +10,8 @@ use Illuminate\Support\Facades\DB;
 use Throwable;
 
 /**
- * Object permission is an existing visibility.check. C1.2: Files resolves the account itself (CanonicalActor) and sends
- * account_id plus the owner scope id (school, and since C2.2 government: the file's school); no credential is forwarded to the owner. visible=false, a revision mismatch, an unbound owner,
+ * Object permission is an existing visibility.check. Files resolves the account itself (CanonicalActor) and sends
+ * account_id plus the owner scope id (school, and for government: the file's school); no credential is forwarded to the owner. visible=false, a revision mismatch, an unbound owner,
  * or any wire error denies. visibility.check is a query, so the expected revision is compared to the returned revision.
  */
 final readonly class HttpObjectPermission implements ObjectPermission
