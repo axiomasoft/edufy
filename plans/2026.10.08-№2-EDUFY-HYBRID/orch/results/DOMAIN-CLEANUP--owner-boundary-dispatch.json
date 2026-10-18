@@ -83,9 +83,12 @@
         "owner-messenger-semantic-labels",
         "owner-social-semantic-labels"
       ],
-      "status": "prepared_only",
+      "status": "native_running",
       "depends_on": "previous terminal+verified+saved; one mutable worktree, serialDB/suites/gate",
-      "formal_review_budget_use": 0
+      "formal_review_budget_use": 0,
+      "run_id": "cnd-20261018T140716Z-3a2aa4",
+      "input_id": "adhoc@a39efd8684af",
+      "base_sha": "431ba2a2a6e82df6b2067707d1345f08cb78ad5c"
     },
     {
       "boundary": "content",

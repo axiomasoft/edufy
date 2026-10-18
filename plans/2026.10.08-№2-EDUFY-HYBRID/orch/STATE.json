@@ -4379,7 +4379,26 @@
     "A02"
   ],
   "execution_worktree": "/tmp/edufy-orch-execution",
-  "current_run": null,
+  "current_run": {
+    "item": "DOMAIN-CLEANUP",
+    "part": "community-owner-batch",
+    "status": "running",
+    "run_id": "cnd-20261018T140716Z-3a2aa4",
+    "input_id": "adhoc@a39efd8684af",
+    "input_digest": "a39efd8684afe2790e541760101b417d29f39c16cc33f57438a3da0a447393a6",
+    "base_sha": "431ba2a2a6e82df6b2067707d1345f08cb78ad5c",
+    "config": "/tmp/edufy-orch-execution/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/Community-Domain-Cleanup-runtime.toml",
+    "execution_directory": "/tmp/edufy-orch-execution",
+    "route": "codex/gpt-6.1-sol/xhigh",
+    "formal_review_budget_use": 0,
+    "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/community-domain-cleanup-launch.json",
+    "covered_scope_ids": [
+      "community-capability-explanations",
+      "owner-messenger-semantic-labels",
+      "owner-social-semantic-labels"
+    ],
+    "base_paths": 90
+  },
   "coordinator_role": {
     "owner_instruction_date": "2026-10-17",
     "mode": "observe_control_native_orch_only",
@@ -5076,6 +5095,26 @@
         "V2": "PASS_CHILD_APPLICABLE_ONLY",
         "no_execution_replay_by_coordinator": true
       }
+    },
+    {
+      "item": "DOMAIN-CLEANUP",
+      "part": "community-owner-batch",
+      "status": "running",
+      "run_id": "cnd-20261018T140716Z-3a2aa4",
+      "input_id": "adhoc@a39efd8684af",
+      "input_digest": "a39efd8684afe2790e541760101b417d29f39c16cc33f57438a3da0a447393a6",
+      "base_sha": "431ba2a2a6e82df6b2067707d1345f08cb78ad5c",
+      "config": "/tmp/edufy-orch-execution/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/Community-Domain-Cleanup-runtime.toml",
+      "execution_directory": "/tmp/edufy-orch-execution",
+      "route": "codex/gpt-6.1-sol/xhigh",
+      "formal_review_budget_use": 0,
+      "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/community-domain-cleanup-launch.json",
+      "covered_scope_ids": [
+        "community-capability-explanations",
+        "owner-messenger-semantic-labels",
+        "owner-social-semantic-labels"
+      ],
+      "base_paths": 90
     }
   ],
   "owner_decisions": [
@@ -5283,7 +5322,7 @@
       "report": "orch/results/APPLICATION-LAYER-BOUNDARY-CORRECTION.json"
     },
     "remaining_cleanup_preparation": "orch/results/REMAINING-DOMAIN-CLEANUP--preparation.json",
-    "next_code_scope": "community",
+    "next_code_scope": "community active; next content",
     "residual_classification": "orch/results/CLEANUP-RESIDUAL-CLASSIFICATION.json",
     "messenger_consumer_child": "orch/results/C5.1-reconcile--consumer-verdict-validity.json",
     "seven_residual_reference_resolution": "orch/results/AUTHORITY-REFERENCE-RESOLUTION.json",
@@ -5493,6 +5532,26 @@
         "base_paths": 88,
         "candidate_commit": "a69d6f985e986bc963a3930f4c1db601020daa17",
         "report": "orch/results/DOMAIN-CLEANUP--moderation-owner-batch.json"
+      },
+      "community": {
+        "item": "DOMAIN-CLEANUP",
+        "part": "community-owner-batch",
+        "status": "running",
+        "run_id": "cnd-20261018T140716Z-3a2aa4",
+        "input_id": "adhoc@a39efd8684af",
+        "input_digest": "a39efd8684afe2790e541760101b417d29f39c16cc33f57438a3da0a447393a6",
+        "base_sha": "431ba2a2a6e82df6b2067707d1345f08cb78ad5c",
+        "config": "/tmp/edufy-orch-execution/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/Community-Domain-Cleanup-runtime.toml",
+        "execution_directory": "/tmp/edufy-orch-execution",
+        "route": "codex/gpt-6.1-sol/xhigh",
+        "formal_review_budget_use": 0,
+        "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/community-domain-cleanup-launch.json",
+        "covered_scope_ids": [
+          "community-capability-explanations",
+          "owner-messenger-semantic-labels",
+          "owner-social-semantic-labels"
+        ],
+        "base_paths": 90
       }
     },
     "domain_cleanup_dispatch": "orch/results/DOMAIN-CLEANUP--owner-boundary-dispatch.json"

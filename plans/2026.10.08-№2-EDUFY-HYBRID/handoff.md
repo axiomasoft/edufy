@@ -1,3 +1,22 @@
+# community: native semantic owner batch ACTIVE
+
+Run cnd-20261018T140716Z-3a2aa4, input adhoc@a39efd8684af, base 431ba2a2a6e82df6b2067707d1345f08cb78ad5c.
+Fixed codex/gpt-6.1-sol/xhigh; factory/dry-run PASS, same argv, no --commit.
+3 exact existing scopes, 90 starting paths: community-capability-explanations, owner-messenger-semantic-labels, owner-social-semantic-labels.
+Necessary own-service rename targets/callers declared before edits; exact original
+guards/assertions/pending/availability/owner/operation/refusal semantics preserved.
+No new producer, authority, product or generic process. No built-in subagents.
+Latest predecessor receipts and coordinator evidence present in W before claim.
+Use current final source/vendor overlays; sha/link/absent generated-pointer states
+are explicit lifecycle evidence. Do not restore pointers or re-audit unchanged history.
+W source/head/input/config frozen; DB/suites/gate serial, root metadata only.
+Next: content, then remaining declared owner/shared boundaries.
+Final full net group gate176c... / independent separation-isolation acceptance /
+existing future brief update pending. Original unproved C/D/product/production OPEN.
+No new push/CI. Foreign root changes preserved.
+
+---
+
 # moderation semantic boundary DONE; next community
 
 Product a69d6f985e986bc963a3930f4c1db601020daa17; native cnd-20261018T134548Z-36e478 / adhoc@29b702df5400.
