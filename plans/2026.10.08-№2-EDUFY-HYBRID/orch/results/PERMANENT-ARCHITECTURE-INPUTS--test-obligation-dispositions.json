@@ -1,0 +1,77 @@
+{
+  "item": "PERMANENT-ARCHITECTURE-INPUTS",
+  "part": "test-obligation-dispositions",
+  "status": "done",
+  "native_outcome": "done_with_deviations",
+  "run_id": "cnd-20261018T113829Z-747004",
+  "input_id": "adhoc@be0ab19366d8",
+  "input_digest": "be0ab19366d8340284ea12d3e85b59270a3fad182763e0caf76b3081988f7a12",
+  "base_sha": "f63b76e9b53694b7a39b0534013356eded83ba71",
+  "candidate_commit": "a4e89a1240bc51a521930df32b01b24eb915de43",
+  "route": "codex/gpt-6.1-sol/xhigh",
+  "formal_review_budget_use": 0,
+  "V1": "PASS",
+  "V2": "PASS_CHILD_APPLICABLE_CRITERIA_ONLY",
+  "scope": {
+    "paths": 8,
+    "active_effective_records": 708,
+    "discovered_files": 615,
+    "pending": 157,
+    "pending_AI": 11,
+    "absent_sources": 31,
+    "dependency_scan_exemptions": 309,
+    "exempt_not_pending": 152,
+    "original_source_pins": 18,
+    "assertion_maps": 6,
+    "legacy_sections": "unchanged parsedvalues;exactprepared active appended"
+  },
+  "checks": {
+    "static_rules": 44,
+    "CI_negatives": 56,
+    "runner_scenarios": 21,
+    "Content": "10tests423assertions PASS after finalPestbytes",
+    "Library": "no-tests/exit3 NOT RUN",
+    "ledger_equivalence_Pint_workspace_manifest_contracts": "PASS",
+    "isolation_CDA": "freshContent PASS;14unchangedownerclosures reused with exact proof"
+  },
+  "evidence": "storage/hybrid/permanent-test-obligation-dispositions/",
+  "verification": "confirmed-final-* frames, coordinator-verification.json/integration.json",
+  "predecessor_admission": "predecessor-execution-admission.at-admission.json; exactcanonicalrules read BEFORE8paths, prior123gap resolved without retroactive history or newtestreplay",
+  "raw_stage_report": "orch/results/PERMANENT-ARCHITECTURE-INPUTS--test-obligation-dispositions.stage-report.json",
+  "coordinator_verified": {
+    "run_id": "cnd-20261018T113829Z-747004",
+    "input_id": "adhoc@be0ab19366d8",
+    "base_sha": "f63b76e9b53694b7a39b0534013356eded83ba71",
+    "orch": "run-13826d8122ea8723243d8732",
+    "source": {
+      "source": 4592,
+      "vendor": 200703,
+      "inputs": 13860
+    },
+    "artifact_hashes": 87,
+    "command_log_hashes": 30,
+    "raw_host_directories": [
+      "l7471ad7d1e",
+      "lbc6f3cde68"
+    ],
+    "paths": 8,
+    "legacy_sections_unchanged": true,
+    "active_matches_exact_prepared_data": true,
+    "prior_native_admission_unchanged": true,
+    "freeze_frame": "confirmed-final-*; earlier final/tested frames retained as diagnostic before Pest metadata regeneration",
+    "limit": "Scoped child only; fullgroup and independent separation/isolation acceptance pending; latest owner source governs no expanded production program."
+  },
+  "diagnostics": "Earlier overbroad absent-closed-deferral check fixed within exactprepared scope; CI expected Identity consumer corrected; packageTesting dependencysetup recorded, temporarylock originalabsence restored; Pest plugin orderchanged then finalruntime frozen and Content+isolation rerun. All failures retained.",
+  "remaining": [
+    "3path current runtime-link boundary input",
+    "Owner/sharedtool semantic cleanup batches from existingcoverage",
+    "Aggregatefullnetgroupgate beforepush at176c29e6adaf8e4f4718ae2d0dcbf1dbd4d6e546",
+    "Independent separation/isolation verdict and futurebrief linkupdate"
+  ],
+  "latest_owner_scope": "orch/sources/2026-10-18-separation-isolation-owner-clarification.md",
+  "not_claimed": [
+    "wholeoriginalC/D/programacceptance",
+    "productionreadiness",
+    "newCI/push/fullgroupgate"
+  ]
+}

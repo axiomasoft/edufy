@@ -1,3 +1,22 @@
+# Ledger scoped part сохранён; next3path boundary registry
+
+Product a4e89a1240bc51a521930df32b01b24eb915de43 exact8paths12767+/126-, native cnd-20261018T113829Z-747004
+terminaldone_with_deviations,V1/V2childPASS.44static/56CInegative/21runner/Content
+10tests423assertions(finalPestbytes)PASS;Libraryexit3NOTRUN. FreshContentl0+CDA,
+14unchangedownerclosures reused withproof.708active615discovered157pending11AI
+31absent309exemptions(152notpending)18sourcepins6assertionmaps preserved; oldsections
+unchanged, exactpreparedactive. Source4592/vendor200703/input13860/87artifact/30logs/
+2rawhostdirs verified; confirmed-finalframes used, earlymetadataregeneration retained.
+MetadataFFbridge/rootFF retained4592testedsourcefiles. Predecessoradmission snapshot
+unchanged; originalmissingreadgap resolvednative before8edits, oldtruth preserved.
+No activeruns/currentnull. Next runtime-link-active-input exact3paths draft
+orch/runtime/runtime-link-active-input-focus.draft.txt, includeslatestownerclarification.
+Priority finishseparation/isolation, owner/sharedtoolbatches (not65paidcycles),
+no newresearch/productionprogram/nextplan. Aggregatefullnetgate176c...+independent
+separationacceptance pending; oldoriginalunprovedcriteriaOPEN/futurebrief.
+
+---
+
 # Existing boundary support сохранён; latestowner isolation scope governs
 
 Native cnd-20261018T114755Z-0a458d terminaldone_with_deviations,V1/V2supportPASS.
