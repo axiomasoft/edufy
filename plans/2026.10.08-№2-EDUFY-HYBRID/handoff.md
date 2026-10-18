@@ -1,3 +1,17 @@
+# Separate native owning correction ACTIVE
+
+Run cnd-20261018T192059Z-5ccd39 / adhoc@8fee5c58615f; cleanbase b99f12e428bbfd112bc83fd620fe9ec6c797dda9.
+Fixed same reviewer route codex/gpt-6.1-sol/xhigh; factory/dry-run PASS, exact argv, no --commit.
+Sole confirmed Major: restore/preserve existing generated managed privacy/integration guidance
+through owning generator/native boundary, no direct generated edit. Scope source/generator/regression
+only; W source/head/input/config frozen. Completed reviews1/2, owning correction1/1 allocated.
+Previous ATTENTION verdict remains unchanged; independent delta review required after fix/checks.
+Final fullnet gate176c... --suites/actual planabsence/mirror CI pending.
+Original unproved C/D/product/production OPEN; no original Rxx budget reset.
+Launch/resume record plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/separation-isolation-owning-correction-launch.json.
+
+---
+
 # Separation/isolation round1 ATTENTION; owning correction next
 
 Native cnd-20261018T190156Z-054b94 terminal stopped/blocked as designed with inline corrections0.
