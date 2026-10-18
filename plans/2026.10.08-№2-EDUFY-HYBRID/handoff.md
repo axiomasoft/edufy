@@ -1,3 +1,13 @@
+# Native Messenger consumer correction запущен
+
+cnd-20261018T104941Z-813eff / adhoc@4924b5245eb8, fixed codex/gpt-6.1-sol/xhigh.
+Base 77bae3900c0ff4dad10fd3d1d5eca024731be3b0; same saved factory argv passed dry-run, no--commit.
+Exact2paths HttpPrescreenGate + HttpModerationAdaptersTest; current complete active
+allowed only, frozen protocol/request binding; no newproducer/SocKit/authority.
+Component-only child; C5.1 whole acceptance OPEN. Root metadata only while W source frozen.
+
+---
+
 # Residual classification сохранена; следующий native Messenger child
 
 Native cnd-20261018T101320Z-7ff4f1 terminal done_with_deviations, V1/V2support PASS.
