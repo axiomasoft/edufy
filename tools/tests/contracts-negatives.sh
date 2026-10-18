@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Negatives for tools/bin/contracts check (A5.1): each mutation of a disposable copy of contracts/, service.json,
+# Negatives for tools/bin/contracts check: each mutation of a disposable copy of contracts/, service.json,
 # ledgers and consumer adapter sources must fail with a precise message; the unmodified copy must pass.
 # Never mutates the repository. Needs tools/vendor (composer -d tools install); run in the tools container or CI.
 set -uo pipefail
@@ -47,14 +47,55 @@ expect "unknown contract reference" 1 "government.territories.read: implemented_
 d=$(copy); jq_edit "$d/contracts/government/http/v1/operations.json" '$i=array_search("government.territories.read", array_column($j["operations"], "id"), true); if($i===false)exit(1); $j["operations"][$i]["implemented_in"]="contract:identity.account_reader.exists";'
 expect "foreign operation reference" 1 "government.territories.read: implemented_in must equal contract:government.territories.read" "$d"
 
-d=$(copy); jq_edit "$d/$HP" 'array_shift($j["runtime_links"]["a5_1"]["links"]);'
-expect "cross-service ledger link not marked" 1 "ledger link .* is not marked in a5_1" "$d"
+d=$(copy); jq_edit "$d/$HP" 'unset($j["runtime_links"]["current"]);'
+expect "current boundary input missing" 1 "hybrid-progress runtime_links.current missing" "$d"
 
-d=$(copy); jq_edit "$d/$HP" '$j["runtime_links"]["a5_1"]["links"][0]["kind"]="later";'
+d=$(copy); jq_edit "$d/$HP" '$j["runtime_links"]["current"]["schema_version"]="unknown";'
+expect "unsupported current boundary schema" 1 "runtime_links.current invalid schema_version" "$d"
+
+d=$(copy); jq_edit "$d/$HP" 'array_shift($j["runtime_links"]["current"]["links"]);'
+expect "cross-service ledger link not marked" 1 "ledger link .* is not marked in current" "$d"
+
+d=$(copy); jq_edit "$d/$HP" '$j["runtime_links"]["current"]["links"][0]["kind"]="later";'
 expect "unknown link kind" 1 "kind later" "$d"
 
-d=$(copy); jq_edit "$d/$HP" 'foreach($j["runtime_links"]["a5_1"]["links"] as $i=>$l){ if($l["kind"]==="api"){ $j["runtime_links"]["a5_1"]["links"][$i]["contract"]=["school.anything.goes"]; break; } }'
+d=$(copy); jq_edit "$d/$HP" 'foreach($j["runtime_links"]["current"]["links"] as $i=>$l){ if($l["kind"]==="api"){ $j["runtime_links"]["current"]["links"][$i]["contract"]=["school.anything.goes"]; break; } }'
 expect "api link with an undeclared contract op" 1 "unknown contract op school.anything.goes" "$d"
+
+d=$(copy); jq_edit "$d/$HP" 'foreach($j["runtime_links"]["current"]["links"] as $i=>$l){ if($l["kind"]==="api"){ unset($j["runtime_links"]["current"]["links"][$i]["contract"]); break; } }'
+expect "api link without a contract" 1 "api without contract" "$d"
+
+d=$(copy); jq_edit "$d/$HP" 'foreach($j["runtime_links"]["current"]["links"] as $i=>$l){ if($l["kind"]==="event"){ $j["runtime_links"]["current"]["links"][$i]["contract"]=["contracts/school/events/unknown/v1.schema.json"]; break; } }'
+expect "event link with a missing contract" 1 "missing event contract contracts/school/events/unknown/v1.schema.json" "$d"
+
+for kind in api event K1 K2 removed blocked; do
+  for mutation in missing empty wrong; do
+    d=$(copy); jq_edit "$d/$HP" 'foreach($j["runtime_links"]["current"]["links"] as $i=>$l){ if($l["kind"]==="'"$kind"'"){ if("'"$mutation"'"==="missing"){unset($j["runtime_links"]["current"]["links"][$i]["implementation_obligation"]);}else{$j["runtime_links"]["current"]["links"][$i]["implementation_obligation"]="'"$mutation"'"==="empty"?" ":"link:another-edge";} break; } }'
+    expect "$kind link $mutation obligation" 1 "implementation_obligation must equal link:" "$d"
+  done
+done
+
+for kind in contract blocked removed; do
+  for mutation in missing empty wrong; do
+    d=$(copy); jq_edit "$d/$HP" 'foreach($j["runtime_links"]["current"]["ports"]["by_operation"] as $op=>$p){ if(($p["kind"]??"contract")==="'"$kind"'"){ if("'"$mutation"'"==="missing"){unset($j["runtime_links"]["current"]["ports"]["by_operation"][$op]["implementation_obligation"]);}else{$j["runtime_links"]["current"]["ports"]["by_operation"][$op]["implementation_obligation"]="'"$mutation"'"==="empty"?" ":"port:another-operation";} break; } }'
+    expect "$kind port $mutation obligation" 1 "implementation_obligation must equal port:" "$d"
+  done
+done
+
+d=$(copy); jq_edit "$d/$HP" 'unset($j["runtime_links"]["current"]["ports"]["by_operation"]["learning.ai.tutor_sessions.start"]);'
+expect "required consumer port marking missing" 1 "unmarked consumer port learning.ai.tutor_sessions.start" "$d"
+
+d=$(copy); jq_edit "$d/$HP" '$j["runtime_links"]["current"]["ports"]["by_operation"]["learning.ai.tutor_sessions.start"]["kind"]="later";'
+expect "unknown port kind" 1 "port learning.ai.tutor_sessions.start: kind later" "$d"
+
+d=$(copy); jq_edit "$d/$HP" '$j["runtime_links"]["current"]["ports"]["by_operation"]["school.government.territory_reader.activePair"]["contract"]="school.anything.goes";'
+expect "port with an undeclared contract op" 1 "unknown contract op school.anything.goes" "$d"
+
+d=$(copy); jq_edit "$d/$HP" '$j["runtime_links"]=array_reverse($j["runtime_links"],true); $j["runtime_links"]["historical_appendix"]=["links"=>[["id"=>"historical-only","kind"=>"later"]],"ports"=>["by_operation"=>[]]];'
+expect "history ordering and additions cannot override current" 0 '"errors":0' "$d"
+
+d=$(copy); jq_edit "$d/$HP" '$j["runtime_links"]=["current"=>$j["runtime_links"]["current"]];'
+expect "current boundary input is independent of history" 0 '"errors":0' "$d"
 
 d=$(copy); jq_edit "$d/apps/school/service.json" '$j["consumes"]["http"][]="government.jurisdictions.purge";'
 expect "consumes an op the owner does not provide" 1 "consumes government.jurisdictions.purge which government does not provide" "$d"
@@ -137,7 +178,7 @@ expect "client calls an op not declared in consumes" 1 "calls government.jurisdi
 d=$(copy); jq_edit "$d/contracts/_shared/errors.json" 'array_pop($j["errors"]);'
 expect "error catalogue drift" 1 "errors.json codes differ" "$d"
 
-# ---- A5.2: N/N-1 compatibility (tools/bin/contracts compat --base-dir=<N-1> --dir=<N>) ------------------------------
+# ---- N/N-1 compatibility (tools/bin/contracts compat --base-dir=<N-1> --dir=<N>) ----------------------------------
 compat() { # name, expected exit, regex, workspace dir
   local name="$1" want="$2" re="$3" d="$4" out code
   out="$(php "$d/tools/bin/contracts" compat --base-dir="$BASE/contracts" --dir="$d/contracts" 2>&1)"; code=$?

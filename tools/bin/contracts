@@ -7,11 +7,12 @@ declare(strict_types=1);
  * tools/bin/contracts check [--out=<file>]
  * tools/bin/contracts doubles [--owner=<s>] [--out=<file>]
  *
- * A5.1 wire-contract gate (grok/wire.md, 01-A.md A5.1):
+ * Wire-contract and service-boundary gate:
  *  check   — contracts/_shared + every contracts/<owner>/http/v1/operations.json and events schema compile (JSON Schema 2020-12,
  *            opis), ids/paths/files/examples are consistent; apps/<s>/service.json provides == owner contract, consumes ⊆ owners'
- *            provides; EVERY cross-service ledger link (code-links without test_fixture, data-links, A3.2 synthetic) is marked in
- *            hybrid-progress runtime_links.a5_1 with kind api|event|K1|K2|removed|blocked and existing contract ids; every
+ *            provides; EVERY cross-service ledger link (code-links without test_fixture, data-links, synthetic boundaries) is marked in
+ *            hybrid-progress runtime_links.current with kind api|event|K1|K2|removed|blocked, its own implementation obligation
+ *            and existing contract ids; every
  *            consumer CapabilityUnavailable operation and every Infrastructure/Clients call names a declared contract op.
  *            An unknown/unmarked link is an error.
  *  doubles — every owner operation × 6 scenarios (success, reject, unavailable, timeout, stale, duplicate) through the real
@@ -162,15 +163,18 @@ if ($cmd === 'check') {
         }
     }
     // 4. ledger
-    $hp = readJson($root.'/architecture/ledger/hybrid-progress.json')['runtime_links']['a5_1'] ?? null;
+    $hp = readJson($root.'/architecture/ledger/hybrid-progress.json')['runtime_links']['current'] ?? null;
     if ($hp === null) {
-        $err('hybrid-progress runtime_links.a5_1 missing');
+        $err('hybrid-progress runtime_links.current missing');
         $hp = ['links' => [], 'ports' => ['by_operation' => []]];
+    } elseif (($hp['schema_version'] ?? null) !== '1') {
+        $err('hybrid-progress runtime_links.current invalid schema_version');
     }
     $marked = [];
     foreach ($hp['links'] as $l) {
         $marked[$l['id']] = $l;
         in_array($l['kind'], KINDS, true) || $err("ledger {$l['id']}: kind {$l['kind']}");
+        ($l['implementation_obligation'] ?? null) === 'link:'.$l['id'] || $err("ledger {$l['id']}: implementation_obligation must equal link:{$l['id']}");
         if ($l['kind'] === 'api') {
             $caller = ($l['direction'] ?? null) === 'producer_calls_notifications' ? $l['owner_service'] : $l['consumer_service'];
             foreach ($l['contract'] ?? [] as $c) {
@@ -179,15 +183,11 @@ if ($cmd === 'check') {
                 isset($services[$caller]) && ! in_array($c, $services[$caller]['consumes']['http'] ?? [], true) && $err("ledger {$l['id']}: {$c} not in apps/{$caller} consumes");
             }
             ($l['contract'] ?? []) !== [] || $err("ledger {$l['id']}: api without contract");
-            preg_match('/^[BC]\d\.\d$/D', (string) $l['iteration']) === 1 || $err("ledger {$l['id']}: api without B/C iteration");
         }
         if ($l['kind'] === 'event') {
             foreach ($l['contract'] ?? [] as $c) {
                 is_file($root.'/'.$c) || $err("ledger {$l['id']}: missing event contract {$c}");
             }
-        }
-        if (in_array($l['kind'], ['blocked', 'K1', 'K2'], true) && ($l['iteration'] ?? null) === null && $l['kind'] !== 'blocked') {
-            $err("ledger {$l['id']}: {$l['kind']} without iteration");
         }
     }
     $expected = [];
@@ -204,11 +204,21 @@ if ($cmd === 'check') {
     }
     $unmarked = array_diff_key($expected, $marked);
     foreach (array_slice(array_keys($unmarked), 0, 20) as $id) {
-        $err("ledger link {$id} is not marked in a5_1");
+        $err("ledger link {$id} is not marked in current");
     }
     count($unmarked) > 20 && $err('... '.(count($unmarked) - 20).' more unmarked ledger links');
     // 5. ports: every consumer Unavailable op is marked, client calls are declared
     $ports = $hp['ports']['by_operation'] ?? [];
+    foreach ($ports as $op => $p) {
+        ($p['implementation_obligation'] ?? null) === 'port:'.$op || $err("port {$op}: implementation_obligation must equal port:{$op}");
+        if (isset($p['kind'])) {
+            in_array($p['kind'], KINDS, true) || $err("port {$op}: kind {$p['kind']}");
+        }
+        if (isset($p['contract'])) {
+            $owner = explode('.', $p['contract'])[0];
+            in_array($p['contract'], $opsByOwner[$owner] ?? [], true) || $err("port {$op}: unknown contract op {$p['contract']}");
+        }
+    }
     $portCount = 0;
     foreach (glob($root.'/modules/*/*/src/Infrastructure/Unavailable/*.php') ?: [] as $file) {
         $svc = explode('/', substr($file, strlen($root) + 1))[1];
@@ -226,7 +236,7 @@ if ($cmd === 'check') {
             }
         }
     }
-    // 5b. no consumer port may stay unavailable on a closed iteration beyond the frozen debt (tools/bin/lib/closed-refs.php)
+    // 5b. required consumer obligations may stay unavailable only within frozen debt (tools/bin/lib/closed-refs.php)
     require_once __DIR__.'/lib/closed-refs.php';
     foreach (closedIterationRefErrors($root) as $e) {
         $err($e);
