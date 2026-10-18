@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace ContentStudio\Application\Ports\School;
 
-/** Local consumer copy of Contingent/Contracts/PrescreenPort (owner: school); disposition pending:C1.1 (A2.5). */
+/** Local consumer copy of Contingent/Contracts/PrescreenPort (owner: school); requires the owning protocol configuration. */
 interface PrescreenPort
 {
     /**

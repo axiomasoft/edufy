@@ -40,7 +40,7 @@ additional required closed module-reader admission checked before any SQL. Named
 exercise the positive components. Existing catalogs keep their pinned recipients:
 this change does not enroll an empty historical v1 catalog or select any cutover,
 backfill or new version protocol. See [KB withdrawal](KB_Withdrawal.md) and the
-accepted F07 producer evidence for that negative applicability proof.
+accepted revision-withdrawal producer evidence for that negative applicability proof.
 
 The real producer tests use separate Moderation HTTP/process/SQL and Content
 LOGINs. Canonical human attribution does not establish trusted interactive
@@ -52,7 +52,7 @@ is introduced. Separate cases prove withdrawal of an actually published revision
 
 The existing Library clip selection is covered here; the separate Library
 catalog/embedding product is still absent. Showcase, other exposure owners,
-providers, historical catalog applicability and full F07/C4.3 acceptance remain
+providers, historical catalog applicability and full revision-withdrawal/publication acceptance remain
 open. This bounded child does not close them.
 
-Canonical evidence: `storage/hybrid/f07-content-module-revision-withdrawal/index.json`.
+Historical canonical evidence: `storage/hybrid/f07-content-module-revision-withdrawal/index.json`.

@@ -7,7 +7,7 @@ namespace ContentStudio\Infrastructure\Unavailable;
 use ContentStudio\Application\Ports\Ai\ProductionProvenance;
 use Edufy\Runtime\CapabilityUnavailable;
 
-/** A2.5: ai capability is not available in the content service until pending:C4.2; every call throws before any SQL/IO. */
+/** Foreign capability adapter: calls refuse before IO until the owning protocol is configured. */
 final class AiProductionProvenance implements ProductionProvenance
 {
     public function agentCreditPrice(string $agentCode): ?string

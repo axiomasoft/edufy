@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace ContentStudio\Application\Ports\Ai;
 
-/** Local consumer copy of AiCore/Domain/Enums/AgentCode (owner: ai); disposition pending:C4.2 (A2.5). */
+/** Local consumer copy of AiCore/Domain/Enums/AgentCode (owner: ai); requires the owning protocol configuration. */
 enum AgentCode: string
 {
     case HomeworkCheck = 'homework_check';

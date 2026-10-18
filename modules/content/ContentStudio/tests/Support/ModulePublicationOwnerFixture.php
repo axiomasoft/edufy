@@ -39,7 +39,7 @@ trait ModulePublicationOwnerFixture
             'content.infrastructure.knowledge.legalpublicationgateimpl.isCleared',
             'content.publication.state_changes'] as $id) {
             $catalog['capabilities'][$id]['available'] = true;
-            $catalog['capabilities'][$id]['reason'] = 'Named module publication component only; no F07, principal, LLM or financial acceptance.';
+            $catalog['capabilities'][$id]['reason'] = 'Named module publication component only; no revision-withdrawal, principal, LLM or financial acceptance.';
         }
         $path = TestResourceGuard::storageRoot().'/module-publication-'.Str::uuid7();
         mkdir($path.'/bootstrap/catalog', 0700, true);

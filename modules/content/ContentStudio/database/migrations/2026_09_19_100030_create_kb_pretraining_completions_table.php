@@ -18,7 +18,7 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->foreignUuid('student_id');
             $table->foreignUuid('topic_id')->constrained(table: (new KbTopic)->getTable())->restrictOnDelete();
-            // Deferred FK to vid_* — obligation P12 (D25).
+            // Deferred FK to vid_* — video reference ownership remains unresolved (D25).
             $table->uuid('video_ref')->nullable();
             $table->timestampTz('completed_at');
             $table->timestampsTz();

@@ -11,7 +11,7 @@ use Edufy\Wire\Client\CallContext;
 use Edufy\Wire\Client\WireClient;
 
 /**
- * C5.1: hands a held-without-case prescreen request to the moderation human queue. The owner request id makes the
+ * Hands a held-without-case prescreen request to the moderation human queue. The owner request id makes the
  * command idempotent on the moderation side; the scope is the school of the request (platform when it has none).
  */
 final readonly class HttpHeldPrescreenQueue implements HeldPrescreenQueue

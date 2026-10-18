@@ -63,7 +63,7 @@ final readonly class KbPublicationBinding
                 ],
             ])->refresh();
         });
-        // Status is metadata only (R02). It selects a confirmation intent, never authorizes exposure.
+        // Status is metadata only. It selects a confirmation intent, never authorizes exposure.
         // The original operation remains exactly replayable while its verdict revision is unchanged.
         // A human completion changes Moderation's authorization binding: confirm the identical material
         // with a separate stable operation instead of replaying the now-forbidden old command.
@@ -155,7 +155,7 @@ final readonly class KbPublicationBinding
         return $basis->id;
     }
 
-    /** Owner-local exact lookup for the later F07 consumer; does not authorize a withdrawal itself. */
+    /** Owner-local exact lookup for the revision-withdrawal consumer; does not authorize a withdrawal itself. */
     public function accepted(string $owner, string $verdictId, int $objectRevision, ?string $schoolId): ?KbPublicationBasis
     {
         $this->assertScope($schoolId);

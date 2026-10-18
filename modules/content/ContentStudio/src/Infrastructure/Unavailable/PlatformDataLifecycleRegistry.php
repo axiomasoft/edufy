@@ -9,7 +9,7 @@ use Edufy\Kernel\Lifecycle\ErasureHandler;
 use Edufy\Kernel\Lifecycle\RetentionPolicy;
 use Edufy\Runtime\CapabilityUnavailable;
 
-/** A2.5: platform capability is not available in the content service until pending:B4.2; every call throws before any SQL/IO. */
+/** Foreign capability adapter: calls refuse before IO until the owning protocol is configured. */
 final class PlatformDataLifecycleRegistry implements DataLifecycleRegistry
 {
     public function register(string $model, string $policy): void

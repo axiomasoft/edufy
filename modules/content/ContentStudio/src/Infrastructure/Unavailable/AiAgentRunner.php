@@ -9,7 +9,7 @@ use ContentStudio\Application\Ports\Ai\AgentRunner;
 use ContentStudio\Application\Ports\Ai\AgentRunRequest;
 use Edufy\Runtime\CapabilityUnavailable;
 
-/** A2.5: ai capability is not available in the content service until pending:C4.2; every call throws before any SQL/IO. */
+/** Foreign capability adapter: calls refuse before IO until the owning protocol is configured. */
 final class AiAgentRunner implements AgentRunner
 {
     public function run(AgentRunRequest $request): AgentRunHandle

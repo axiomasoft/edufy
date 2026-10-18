@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace ContentStudio\Application\Ports\Commerce;
 
-/** Local consumer copy of Billing/Contracts/GateDecision (owner: commerce); disposition pending:C4.1 (A2.5). */
+/** Local consumer copy of Billing/Contracts/GateDecision (owner: commerce); requires the owning protocol configuration. */
 final readonly class GateDecision
 {
     public function __construct(

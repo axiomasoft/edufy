@@ -9,8 +9,8 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * P12 (owner decision 2026-10-11, as on mirror main 9dc18af4): ModuleStatusChanged is ContentStudio's own event, so the
- * invariant-66 detector reads the content service's own owner-local outbox carrier (edufy/outbox, B1.1). No Platform
- * capability is involved; replaces the A2.5 Unavailable adapter.
+ * invariant-66 detector reads the content service's own owner-local outbox carrier (edufy/outbox). No Platform
+ * capability is involved; the detector uses its local outbox instead of an unavailable foreign adapter.
  */
 final readonly class OwnEventOutboxReader implements EventOutboxReader
 {

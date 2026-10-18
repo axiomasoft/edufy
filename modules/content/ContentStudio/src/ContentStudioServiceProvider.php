@@ -302,7 +302,7 @@ final class ContentStudioServiceProvider extends ServiceProvider
         return $status;
     }
 
-    /** A2.5: consumer ports of foreign capabilities -> named CapabilityUnavailable adapters (owner implementation pending). */
+    /** Foreign consumer ports default to named CapabilityUnavailable adapters until their owning protocol is configured. */
     private function registerUnavailableAdapters(): void
     {
         $this->app->bind(AgentTaskReader::class, function (Application $app): AgentTaskReader {
@@ -347,7 +347,7 @@ final class ContentStudioServiceProvider extends ServiceProvider
         $this->app->bind(SettingsCatalogSync::class, PlatformSettingsCatalogSync::class);
     }
 
-    /** C5.1: wire client of the moderation owner (CONTENT_MODERATION_URL/_CREDENTIAL); an unset endpoint fails closed. */
+    /** wire client of the moderation owner (CONTENT_MODERATION_URL/_CREDENTIAL); an unset endpoint fails closed. */
     private function moderationClient(): WireClient
     {
         $secret = getenv('CONTENT_MODERATION_CREDENTIAL');

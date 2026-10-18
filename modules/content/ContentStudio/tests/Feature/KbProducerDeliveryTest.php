@@ -376,7 +376,7 @@ final class KbProducerDeliveryTest extends ServiceTestCase
             $this->prescreen->request($basis->request, $basis->id);
             self::fail('The original held operation cannot replay an allow after human completion.');
         } catch (CapabilityUnavailable) {
-            // F15 uses its stable confirmation operation against the identical material below.
+            // Publication uses its stable confirmation operation against the identical material below.
         }
         app(PublishEntry::class)->execute($entry->id, self::ACTOR, ['moderated_by' => self::ACTOR, 'moderated_at' => now()->toIso8601String()]);
         $entry->refresh();
@@ -491,7 +491,7 @@ final class KbProducerDeliveryTest extends ServiceTestCase
 
     private function record(string $case): void
     {
-        $directory = dirname(__DIR__, 5).'/storage/hybrid/f07-content-kb-producer-delivery/runs/'.getenv('TEST_RUN_ID');
+        $directory = dirname(__DIR__, 5).'/storage/hybrid/content-knowledge-producer-delivery/runs/'.getenv('TEST_RUN_ID');
         if (! is_dir($directory)) {
             mkdir($directory, 0700, true);
         }

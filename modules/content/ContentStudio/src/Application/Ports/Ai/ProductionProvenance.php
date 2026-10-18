@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace ContentStudio\Application\Ports\Ai;
 
-/** A2.5 consumer port (ai capability, pending:C4.2): agent credit prices and AI task provenance (agent/model, prompt hash) for production manifests (replaces direct reads of AiCore AiAgent/AiTask/AiTaskPayload) */
+/** AI consumer port: agent credit prices and AI task provenance (agent/model, prompt hash) for production manifests; owning protocol configuration is required instead of direct AiCore AiAgent/AiTask/AiTaskPayload reads. */
 interface ProductionProvenance
 {
     public function agentCreditPrice(string $agentCode): ?string;

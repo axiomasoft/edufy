@@ -54,7 +54,7 @@ trait KbOwnerFixture
         $catalog = ServiceCatalog::read('capabilities.json');
         foreach (KbComponentCapabilities::IDS as $id) {
             $catalog['capabilities'][$id]['available'] = true;
-            $catalog['capabilities'][$id]['reason'] = 'Named KB component fixture only; F07 and production authority remain open.';
+            $catalog['capabilities'][$id]['reason'] = 'Named KB component fixture only; revision-withdrawal acceptance and production authority remain open.';
         }
         $temporary = TestResourceGuard::storageRoot().'/kb-component-'.Str::uuid7();
         mkdir($temporary.'/bootstrap/catalog', 0700, true);

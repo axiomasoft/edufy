@@ -48,7 +48,7 @@ administrator-created `TransportPublicationFixture` rows. Their limits remain.
 adapter and a separate Moderation app under `moderation_runtime`. Platform
 requests follow the existing mandatory held path; the real queue/completion
 action uses explicitly named canonical human attribution, then Content confirms
-the identical material through the existing F15 confirmation operation. This
+the identical material through the existing publication confirmation operation. This
 does not prove trusted moderator authority or live LLM evaluation. The owner
 revoke action commits its verdict, audit and outbox. Actual Relay/SQL append pins
 the current recipient set in a fresh local test catalog; no administrator creates
@@ -84,5 +84,5 @@ need an explicitly adopted owner cutover input; this proof chooses neither.
 
 Real provider and human authority, historical uncertainty, unresolved module/clip
 custody/readers, Marketplace, Community/SocKit/Chatom, Showcase and the remaining
-original F07/C4.3/C5.1 acceptance stay open. The bounded producer/delivery/recovery
+full revision-aware withdrawal, publication and moderation acceptance stay open. The bounded producer/delivery/recovery
 proof does not close them or enable any production admission.

@@ -155,7 +155,8 @@ final class KbProductionClosureTest extends ServiceTestCase
         } catch (CapabilityUnavailable $error) {
             self::assertSame($operation, $error->operation);
             self::assertSame('content', $error->owner);
-            self::assertStringContainsString('F07', $error->reason);
+            self::assertSame(ServiceCatalog::read('capabilities.json')['capabilities'][$operation]['reason'], $error->reason);
+            self::assertStringContainsString('production publisher authority', $error->reason);
         }
     }
 }

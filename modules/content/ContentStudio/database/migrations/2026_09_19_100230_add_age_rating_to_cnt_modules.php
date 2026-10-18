@@ -34,7 +34,7 @@ return new class extends Migration
         DB::statement("ALTER TABLE {$this->table()} DROP CONSTRAINT IF EXISTS cnt_modules_age_rating_domain");
 
         Schema::table($this->table(), function (Blueprint $table): void {
-            $table->dropColumn('age_rated_by'); // A3.1 removed the FK; up() adds a plain column
+            $table->dropColumn('age_rated_by'); // up() adds a plain column without a foreign key
             $table->dropColumn(['age_rating', 'age_rating_basis', 'age_rated_at']);
         });
     }

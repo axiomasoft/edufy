@@ -30,7 +30,7 @@ final readonly class HttpAgentTaskReader implements AgentTaskReader
     public function output(string $taskId): ?array
     {
         // Frozen wire result is array|null; Content needs an associative output. No mapping is adopted (Q19).
-        throw new CapabilityUnavailable('content.ai.agent_task_reader.output', 'ai', 'pending:C4.2:incompatible_output_contract');
+        throw new CapabilityUnavailable('content.ai.agent_task_reader.output', 'ai', 'pending:content.ai.agent_task_reader.output:incompatible_output_contract');
     }
 
     public function isAwaitingConfirmation(string $taskId): bool

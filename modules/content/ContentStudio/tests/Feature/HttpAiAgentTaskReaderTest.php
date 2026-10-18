@@ -259,10 +259,10 @@ final class HttpAiAgentTaskReaderTest extends ServiceTestCase
     public function test_unsupported_output_refuses_before_io_even_when_configured_and_in_school_scope(): void
     {
         $reader = $this->mockReader([]);
-        $this->unavailable(fn () => $reader->output(self::TASK), 'content.ai.agent_task_reader.output', 'pending:C4.2:incompatible_output_contract');
+        $this->unavailable(fn () => $reader->output(self::TASK), 'content.ai.agent_task_reader.output', 'pending:content.ai.agent_task_reader.output:incompatible_output_contract');
         $this->tenant->runFor(new TenantKey('school', self::SCHOOL), function () use ($reader): void {
-            $this->unavailable(fn () => $reader->output(self::TASK), 'content.ai.agent_task_reader.output', 'pending:C4.2:incompatible_output_contract');
-            DB::transaction(fn () => $this->unavailable(fn () => $reader->output(self::TASK), 'content.ai.agent_task_reader.output', 'pending:C4.2:incompatible_output_contract'));
+            $this->unavailable(fn () => $reader->output(self::TASK), 'content.ai.agent_task_reader.output', 'pending:content.ai.agent_task_reader.output:incompatible_output_contract');
+            DB::transaction(fn () => $this->unavailable(fn () => $reader->output(self::TASK), 'content.ai.agent_task_reader.output', 'pending:content.ai.agent_task_reader.output:incompatible_output_contract'));
         });
     }
 
@@ -282,7 +282,7 @@ final class HttpAiAgentTaskReaderTest extends ServiceTestCase
         self::assertInstanceOf(HttpAgentTaskReader::class, app(AgentTaskReader::class));
         $this->double->plan(['ai.runs.status' => ['scenario' => 'success', 'data' => ['result' => 'running']]]);
         $this->tenant->runFor(new TenantKey('school', self::SCHOOL), fn () => self::assertSame('running', app(AgentTaskReader::class)->status(self::TASK)));
-        $this->unavailable(fn () => app(AgentTaskReader::class)->output(self::TASK), 'content.ai.agent_task_reader.output', 'pending:C4.2:incompatible_output_contract');
+        $this->unavailable(fn () => app(AgentTaskReader::class)->output(self::TASK), 'content.ai.agent_task_reader.output', 'pending:content.ai.agent_task_reader.output:incompatible_output_contract');
         self::assertInstanceOf(AiAgentRunner::class, app(AgentRunner::class));
         self::assertInstanceOf(AiProductionProvenance::class, app(ProductionProvenance::class));
     }

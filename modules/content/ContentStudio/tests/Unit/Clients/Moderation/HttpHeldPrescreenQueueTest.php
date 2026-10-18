@@ -10,7 +10,7 @@ use Edufy\Wire\Client\WireClient;
 use Edufy\Wire\Contracts\ContractCatalog;
 use Edufy\Wire\Testing\DoubleServer;
 
-/** C5.1 consumer adapter against the moderation contract double (component result, not integration). */
+/** Consumer adapter against the moderation contract double (component result, not integration). */
 function contentModerationContracts(): string
 {
     for ($dir = __DIR__; $dir !== dirname($dir); $dir = dirname($dir)) {

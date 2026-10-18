@@ -44,4 +44,4 @@ path packages and uses a run-owned disposable database.
 
 `LibrarySegmentSelectionTest` verifies the existing owner query on published input
 rows, with deterministic module sequence. Publication, entitlement and provider
-acceptance remain separate C4.3 work.
+acceptance remain separate, open obligations.

@@ -12,7 +12,7 @@ use Edufy\Wire\Contracts\ContractCatalog;
 use Illuminate\Support\Str;
 use LogicException;
 
-/** B4.1: catalog sync is an owner command. A failed call does not invent definitions. */
+/** Catalog sync is an owner command. A failed call does not invent definitions. */
 final class PlatformSettingsCatalogSync implements SettingsCatalogSync
 {
     public function synchronize(): void

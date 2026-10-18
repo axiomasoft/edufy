@@ -7,7 +7,7 @@ namespace ContentStudio\Infrastructure\Unavailable;
 use ContentStudio\Application\Ports\Platform\RetentionDays;
 use Edufy\Runtime\CapabilityUnavailable;
 
-/** A2.5: platform capability is not available in the content service until pending:B4.2; every call throws before any SQL/IO. */
+/** Foreign capability adapter: calls refuse before IO until the owning protocol is configured. */
 final class PlatformRetentionDays implements RetentionDays
 {
     public function days(string $key): int

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace ContentStudio\Application\Ports\Platform;
 
-/** Local consumer copy of Platform/Contracts/ScopeLevelDescriptor (owner: platform); disposition pending:B4.1 (A2.5). */
+/** Local consumer copy of Platform/Contracts/ScopeLevelDescriptor (owner: platform); requires the owning protocol configuration. */
 final readonly class ScopeLevelDescriptor
 {
     public function __construct(

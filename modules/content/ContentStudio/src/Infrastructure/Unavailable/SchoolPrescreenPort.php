@@ -7,7 +7,7 @@ namespace ContentStudio\Infrastructure\Unavailable;
 use ContentStudio\Application\Ports\School\PrescreenPort;
 use Edufy\Runtime\CapabilityUnavailable;
 
-/** A2.5: school capability is not available in the content service until pending:C1.1; every call throws before any SQL/IO. */
+/** Foreign capability adapter: calls refuse before IO until the owning protocol is configured. */
 final class SchoolPrescreenPort implements PrescreenPort
 {
     public function start(array $verification): array

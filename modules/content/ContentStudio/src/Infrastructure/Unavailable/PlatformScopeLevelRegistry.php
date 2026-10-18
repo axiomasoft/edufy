@@ -13,7 +13,7 @@ use Edufy\Wire\Contracts\ContractCatalog;
 use Illuminate\Support\Str;
 use LogicException;
 
-/** B4.1: scope levels are read from platform. A failed call does not invent a level. */
+/** Scope levels are read from platform. A failed call does not invent a level. */
 final class PlatformScopeLevelRegistry implements ScopeLevelRegistry
 {
     public function activeLevelsFor(string $resolver): array
