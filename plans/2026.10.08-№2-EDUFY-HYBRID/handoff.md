@@ -1,3 +1,23 @@
+# identity semantic boundary DONE; next learning
+
+Product 5ebb8420a20c47fcbc7d6bdf954e01c434d495d1; native cnd-20261018T160324Z-3deb64 / adhoc@8037d3f3276e.
+2 verbatim scopes, 18 actual product paths.
+V1/V2 PASS for this mechanical scope only. Actual source/vendor/input/log/runner
+proof: orch/results/DOMAIN-CLEANUP--identity-owner-batch.json; raw stage report and diagnostics retained.
+Native summary: Completed both verbatim identity scopes across 18 supplied paths: domain comments/docs, event metadata and 29 capability reasons with regenerated catalog. Executable tokens, guards, assertions, flags, bindings and pending obligations remain unchanged. Ran php tools/bin/test identity BiometricConsentEventTest and php tools/bin/test identity: 92 test executions, 809 assertions, zero failures/errors/skips/deferred. Syntax, Pint, isolation/CDA, static architecture, Deptrac, manifests, contracts, ledger and refusal checks passed. Exact commands, exits and log hashes are in commands.json.
+Coordinator hashes/route/runner verification and FF integration: named evidence prefix
+coordinator-verification.json and coordinator-integration.json; no duplicate full proof here.
+No original parent/product/authority acceptance inferred. All foreign root changes preserved.
+Current null; next learning; input draft: plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/learning-domain-cleanup-batch-scope.draft.json.
+Copy latest coordinator evidence to W and fast-forward metadata at the clean boundary
+before native factory/dry-run/same-argv claim. Use latest final overlays, not intermediate
+frames; generated Testbench pointer sha/link/absent lifecycle states are explicit.
+Remaining full net group gate176c... / independent separation-isolation / existing
+future brief update. Original unproved C/D/product/production remain OPEN.
+No new push/CI, no new research/optimizer/process engine or next plan.
+
+---
+
 # identity: native semantic owner batch ACTIVE
 
 Run cnd-20261018T160324Z-3deb64, input adhoc@8037d3f3276e, base bf502c15bff53d797ff2d16f6195b71364beb1b8.

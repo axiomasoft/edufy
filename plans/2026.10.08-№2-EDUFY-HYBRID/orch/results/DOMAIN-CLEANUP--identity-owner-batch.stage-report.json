@@ -1,0 +1,84 @@
+{
+  "changed_paths": [
+    "apps/identity/bootstrap/catalog/capabilities.json",
+    "architecture/manifests/capabilities.json",
+    "modules/identity/Identity/CONTEXT.md",
+    "modules/identity/Identity/database/migrations/2026_09_13_020102_create_idt_consents_table.php",
+    "modules/identity/Identity/resources/events-registry.json",
+    "modules/identity/Identity/src/Application/Ports/Authorization/AuthorizationEngine.php",
+    "modules/identity/Identity/src/Application/Ports/Platform/SettingsPort.php",
+    "modules/identity/Identity/src/IdentityServiceProvider.php",
+    "modules/identity/Identity/src/Infrastructure/Unavailable/AzGuardAuthorizationEngine.php",
+    "modules/identity/Identity/src/Infrastructure/Unavailable/PlatformSettingsPort.php",
+    "modules/identity/Identity/src/Presentation/Console/FirstAdminCommand.php",
+    "modules/identity/Identity/src/Presentation/Internal/AccountReaderHandlers.php",
+    "modules/identity/Identity/src/Presentation/Internal/ParentRelationshipHandlers.php",
+    "modules/identity/Identity/src/Presentation/Internal/StudentAgeHandlers.php",
+    "modules/identity/Identity/tests/Feature/AccountReaderWireTest.php",
+    "modules/identity/Identity/tests/Feature/Installation/FirstAdminCommandTest.php",
+    "modules/identity/Identity/tests/Feature/ParentRelationshipWireTest.php",
+    "modules/identity/Identity/tests/Feature/StudentAgeWireTest.php"
+  ],
+  "checks_run": [
+    {
+      "cmd": "git diff --check",
+      "exit": 0,
+      "id": "V1"
+    },
+    {
+      "id": "V2",
+      "procedure": "All2verbatim identity semantic scopes accounted, exact caller/fixture/name/link bridges and originalguard/assertion/pending/capflag/refusal/authority equivalence preserved; all applicablechildchecksPASS, no newproducer/product/authority or originalwholeacceptance claim.",
+      "verdict": "pass"
+    }
+  ],
+  "evidence": [
+    "storage/hybrid/identity-domain-cleanup/final-freeze.json",
+    "storage/hybrid/identity-domain-cleanup/commands.json",
+    "storage/hybrid/identity-domain-cleanup/evidence-index.json",
+    "storage/hybrid/identity-domain-cleanup/scope-coverage.json",
+    "storage/hybrid/identity-domain-cleanup/path-name-marker-bridge.json",
+    "storage/hybrid/identity-domain-cleanup/equivalence-proof.json",
+    "storage/hybrid/identity-domain-cleanup/runner-results.json",
+    "storage/hybrid/identity-domain-cleanup/vendor-proof.json",
+    "storage/hybrid/identity-domain-cleanup/V2.json",
+    "storage/hybrid/identity-domain-cleanup/diagnostics.json"
+  ],
+  "open_issues": [
+    {
+      "class": "other",
+      "evidence": [
+        "storage/hybrid/identity-domain-cleanup/diagnostics.json"
+      ],
+      "impact": "Read-output boundary only; product scope and acceptance unchanged.",
+      "kind": "deviation",
+      "outcome": "accepted",
+      "text": "Initial context extraction emitted oversized inherited provenance; subsequent reads used bounded selected fields and proof references."
+    },
+    {
+      "impact": "Resolved; no product or test command failed.",
+      "kind": "difficulty",
+      "next": "None.",
+      "text": "Read-only evidence construction encountered a scope-map container mismatch and a snippet syntax error; both were corrected before dependent work."
+    },
+    {
+      "impact": "Neither contour is claimed as newly executed.",
+      "kind": "note",
+      "next": "Retain the applicability record in scope-coverage.json.",
+      "text": "Identity:unit is explicitly absent and was not invoked. Fresh schema installation/rollback was not repeated because migration executable tokens are unchanged."
+    },
+    {
+      "impact": "No dependency loss or restoration; actual vendor correspondence passed.",
+      "kind": "note",
+      "next": "Reuse the final vendor proof.",
+      "text": "Canonical isolation changed the generated Testbench vendor pointer; its exact lifecycle is recorded."
+    },
+    {
+      "impact": "V2 proves this mechanical child only.",
+      "kind": "pending",
+      "next": "Coordinator owns recording, committing and subsequent work.",
+      "text": "Full net group gate176c..., independent separation/isolation proof and existing brief update remain pending. Original whole C/D/product/production acceptance remains OPEN."
+    }
+  ],
+  "summary": "Completed both verbatim identity scopes across 18 supplied paths: domain comments/docs, event metadata and 29 capability reasons with regenerated catalog. Executable tokens, guards, assertions, flags, bindings and pending obligations remain unchanged. Ran php tools/bin/test identity BiometricConsentEventTest and php tools/bin/test identity: 92 test executions, 809 assertions, zero failures/errors/skips/deferred. Syntax, Pint, isolation/CDA, static architecture, Deptrac, manifests, contracts, ledger and refusal checks passed. Exact commands, exits and log hashes are in commands.json.",
+  "status": "done_with_deviations"
+}

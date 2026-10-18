@@ -167,12 +167,14 @@
         "identity-capability-explanations",
         "owner-identity-semantic-labels"
       ],
-      "status": "native_running",
+      "status": "done",
       "depends_on": "previous terminal+verified+saved; one mutable worktree, serialDB/suites/gate",
       "formal_review_budget_use": 0,
       "run_id": "cnd-20261018T160324Z-3deb64",
       "input_id": "adhoc@8037d3f3276e",
-      "base_sha": "bf502c15bff53d797ff2d16f6195b71364beb1b8"
+      "base_sha": "bf502c15bff53d797ff2d16f6195b71364beb1b8",
+      "candidate_commit": "5ebb8420a20c47fcbc7d6bdf954e01c434d495d1",
+      "receipt": "orch/results/DOMAIN-CLEANUP--identity-owner-batch.json"
     },
     {
       "boundary": "learning",
