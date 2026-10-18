@@ -66,12 +66,14 @@
         "moderation-durable-command-evidence",
         "owner-moderation-semantic-labels"
       ],
-      "status": "native_running",
+      "status": "done",
       "depends_on": "previous terminal+verified+saved; one mutable worktree, serialDB/suites/gate",
       "formal_review_budget_use": 0,
       "run_id": "cnd-20261018T134548Z-36e478",
       "input_id": "adhoc@29b702df5400",
-      "base_sha": "94213b8c527bde2dc2dd374dd2738e7f05692ee2"
+      "base_sha": "94213b8c527bde2dc2dd374dd2738e7f05692ee2",
+      "candidate_commit": "a69d6f985e986bc963a3930f4c1db601020daa17",
+      "receipt": "orch/results/DOMAIN-CLEANUP--moderation-owner-batch.json"
     },
     {
       "boundary": "community",

@@ -1,3 +1,23 @@
+# moderation semantic boundary DONE; next community
+
+Product a69d6f985e986bc963a3930f4c1db601020daa17; native cnd-20261018T134548Z-36e478 / adhoc@29b702df5400.
+3 verbatim scopes, 88 actual product paths.
+V1/V2 PASS for this mechanical scope only. Actual source/vendor/input/log/runner
+proof: orch/results/DOMAIN-CLEANUP--moderation-owner-batch.json; raw stage report and diagnostics retained.
+Native summary: Implemented all three Moderation scopes in 88 authorized paths: domain comments, 55 capability reasons with generated catalog, semantic JSONL destination and paired test constraint rename. Assertions, guards and production tokens preserved. CommandRuntime: 9 tests/239 assertions PASS; full Moderation: 105 tests/774 assertions PASS, no skipped/deferred. All applicable checks passed; exact commands, exits and hashes are recorded. Final comment correction has a verified source/vendor equivalence bridge. No commit or plan mutation.
+Coordinator hashes/route/runner verification and FF integration: named evidence prefix
+coordinator-verification.json and coordinator-integration.json; no duplicate full proof here.
+No original parent/product/authority acceptance inferred. All foreign root changes preserved.
+Current null; next community; input draft: plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/community-domain-cleanup-batch-scope.draft.json.
+Copy latest coordinator evidence to W and fast-forward metadata at the clean boundary
+before native factory/dry-run/same-argv claim. Use latest final overlays, not intermediate
+frames; generated Testbench pointer sha/link/absent lifecycle states are explicit.
+Remaining full net group gate176c... / independent separation-isolation / existing
+future brief update. Original unproved C/D/product/production remain OPEN.
+No new push/CI, no new research/optimizer/process engine or next plan.
+
+---
+
 # Moderation semantic owner cleanup ACTIVE; three owner batches saved
 
 cnd-20261018T134548Z-36e478 / adhoc@29b702df5400, fixedSol/xhigh, base 94213b8c527bde2dc2dd374dd2738e7f05692ee2.

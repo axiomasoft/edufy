@@ -1,0 +1,132 @@
+{
+  "item": "DOMAIN-CLEANUP",
+  "part": "moderation-owner-batch",
+  "status": "done",
+  "native_outcome": "done",
+  "run_id": "cnd-20261018T134548Z-36e478",
+  "input_id": "adhoc@29b702df5400",
+  "input_digest": "29b702df5400b1b9026503b782ab3032f30bc058baeef2d88fcdf24b80b8b545",
+  "base_sha": "94213b8c527bde2dc2dd374dd2738e7f05692ee2",
+  "candidate_commit": "a69d6f985e986bc963a3930f4c1db601020daa17",
+  "route": "codex/gpt-6.1-sol/xhigh",
+  "formal_review_budget_use": 0,
+  "covered_scope_ids": [
+    "moderation-capability-explanations",
+    "moderation-durable-command-evidence",
+    "owner-moderation-semantic-labels"
+  ],
+  "prepared_base_paths": 88,
+  "product_paths": 88,
+  "delta_and_native_checks": "Implemented all three Moderation scopes in 88 authorized paths: domain comments, 55 capability reasons with generated catalog, semantic JSONL destination and paired test constraint rename. Assertions, guards and production tokens preserved. CommandRuntime: 9 tests/239 assertions PASS; full Moderation: 105 tests/774 assertions PASS, no skipped/deferred. All applicable checks passed; exact commands, exits and hashes are recorded. Final comment correction has a verified source/vendor equivalence bridge. No commit or plan mutation.",
+  "V1": "PASS",
+  "V2": "PASS_CHILD_APPLICABLE_CRITERIA_ONLY",
+  "verified": {
+    "run_id": "cnd-20261018T134548Z-36e478",
+    "input_id": "adhoc@29b702df5400",
+    "base_sha": "94213b8c527bde2dc2dd374dd2738e7f05692ee2",
+    "orch_run": "run-d15ce0b2e8e96b8913e8f61c",
+    "raw_stage_report": ".swissknifeman/orch-artifacts/run-d15ce0b2e8e96b8913e8f61c/adhoc@29b702df5400/stage-report.json",
+    "source_entries": 4593,
+    "source_overlay_order": [
+      "government",
+      "files",
+      "school",
+      "moderation"
+    ],
+    "inherited_inputs": 13860,
+    "protected_inputs": 23,
+    "vendor_scoped_baseline_records": 61367,
+    "actual_changed_package_mirrors": 86,
+    "artifact_hashes": 63,
+    "command_logs": 22,
+    "runner_result_hashes": 2,
+    "actual_runner_execution_totals": {
+      "test_executions": 114,
+      "assertion_executions": 1013,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "no_tests_exit3_NOT_RUN": 0,
+    "runtime_artifacts": 2,
+    "runtime_record_counts": [
+      41,
+      41
+    ],
+    "product_paths": 88,
+    "capability_reason_only_selectors": 55,
+    "actual_routes": [
+      {
+        "effort": "xhigh",
+        "model": "gpt-6.1-sol",
+        "provider": "codex"
+      }
+    ],
+    "verbatim_scope_definitions": 3,
+    "V1": "PASS",
+    "V2": "PASS_CHILD_APPLICABLE_ONLY",
+    "no_execution_replay_by_coordinator": true
+  },
+  "integration": {
+    "run_id": "cnd-20261018T134548Z-36e478",
+    "base_sha": "94213b8c527bde2dc2dd374dd2738e7f05692ee2",
+    "metadata_bridge_sha": "a34ed2ddef48355810037a3fad677f51af55036f",
+    "candidate_commit": "a69d6f985e986bc963a3930f4c1db601020daa17",
+    "product_paths": 88,
+    "tested_source_after_bridge_and_root_fastforward": "all4593hashesmatch",
+    "source_frame": "coordinator-source-frame.json",
+    "raw_host_dirs": [
+      "storage/hybrid/local/l859ef2be3c",
+      "storage/hybrid/local/lfc6116cf35"
+    ],
+    "named_external_artifacts": 8,
+    "copied": "three nativehistorydirs, namedownerevidenceprefix/runtime/runner artifacts;rsync-a--update no-delete",
+    "unrelated_root_changes": "preserved,notstaged"
+  },
+  "evidence": "storage/hybrid/moderation-domain-cleanup/",
+  "stage_report": "orch/results/DOMAIN-CLEANUP--moderation-owner-batch.stage-report.json",
+  "diagnostics": {
+    "diagnostics": [
+      {
+        "id": "oversized-context-diagnostic",
+        "text": "An initial diagnostic formatted full source/vendor hash maps instead of only their counts; tool output was truncated. Corrected to explicit bounded field selection. No source or proof truth changed."
+      },
+      {
+        "id": "scope-array-selection",
+        "text": "Residual scope definitions use new_bounded_scopes; the first structural probe did not select the third definition. Corrected selector and verified all three definitions byte-equivalent before edits."
+      },
+      {
+        "id": "generated-testbench-pointer",
+        "text": "Initial final-correspondence comparison recorded one generated pointer change (absent to the exact Moderation isolation working-directory link). Reconciled the canonical lifecycle delta without changing any dependency or product file; all other 61366 relevant vendor records plus 86 current source mirrors match.",
+        "evidence": [
+          "final-correspondence-initial-diagnostic.json",
+          "vendor-proof.json#/generated_pointer_delta"
+        ]
+      },
+      {
+        "id": "remaining-selected-comment-label",
+        "text": "Final selected-line check found pending:C4.2 remaining in the CrisisWithoutAiTest comment after removing its C5.1 prefix. Corrected inside the declared path before report; initial acceptance draft retained. Executable-token equivalence, canonical vendor sync, syntax/Pint and V1 passed; the full suite is reused only through the exact comment-only bridge.",
+        "evidence": [
+          "comment-bridge-intent.json",
+          "comment-bridge-proof.json",
+          "acceptance-before-comment-bridge.json"
+        ]
+      }
+    ],
+    "limits": [
+      "No plan files/state modified, no commits/push/review/successor",
+      "Generated Testbench vendor pointer absent is an accepted lifecycle artifact, not dependency loss",
+      "Full group gate and independent acceptance remain pending"
+    ]
+  },
+  "remaining": [
+    "Remaining declared owner/shared semantic boundaries",
+    "Full net group gate176c... on final candidate before push",
+    "Independent separation/isolation acceptance",
+    "Existing Product_Followup_Brief final source update"
+  ],
+  "not_claimed": [
+    "wholeoriginalC/D/product/productionacceptance",
+    "newpush/CI"
+  ]
+}
