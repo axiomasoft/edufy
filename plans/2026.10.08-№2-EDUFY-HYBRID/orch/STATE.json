@@ -919,11 +919,10 @@
       "original_acceptance_reconciliation": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F08c2--original-acceptance-reconciliation.json"
     },
     "F08-rest": {
-      "status": "in_progress",
+      "status": "pending",
       "run_id": "cnd-20261018T044636Z-60c2af",
-      "head_sha": "e4b0b409f46c3a84f5cc1c73d13c45eb29ca0f5d",
+      "head_sha": "c46c677a39044cc2718be1c88ac0e5cbd2c070e2",
       "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F08-rest.json",
-      "next_part": "current-moderation-observation",
       "children": [
         {
           "id": "F08-rest/remaining-scope-preparation",
@@ -1200,7 +1199,7 @@
         {
           "id": "F08-rest/current-moderation-observation",
           "parent": "F08-rest",
-          "status": "in_progress",
+          "status": "done",
           "kind": "bounded_original_scope_implementation",
           "proposal_source": "storage/hybrid/f08-rest-remaining-scope-preparation/assessment.json#subsequent_children",
           "native_scope": {
@@ -1242,10 +1241,25 @@
           "route": "codex/gpt-6.1-sol/xhigh",
           "execution_directory": "/tmp/edufy-orch-execution",
           "config": "/tmp/edufy-orch-execution/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F08-rest--current-moderation-observation-runtime.toml",
-          "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F08-rest-current-moderation-observation-launch.json"
+          "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F08-rest-current-moderation-observation-launch.json",
+          "head_sha": "c46c677a39044cc2718be1c88ac0e5cbd2c070e2",
+          "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F08-rest--current-moderation-observation.json",
+          "verified": {
+            "V1": "PASS",
+            "V2": "PASS_explicit_child_scope",
+            "unique_frozen_paths": 107221,
+            "unique_source_paths": 3100,
+            "artifacts": 2492,
+            "external_runtime_artifacts": 74,
+            "runner_receipts": 20,
+            "commands": 39,
+            "historical_nonzero": 4,
+            "changed_paths": 15,
+            "source_unchanged_across_metadata_and_product_FF": true
+          }
         }
       ],
-      "reason": "Native current Moderation observation consumer implementation running",
+      "reason": "Current-status subset saved; owner now limits session to architecture acceptance, domain naming cleanup and future-work extract. Original residuals remain OPEN pending native scope classification",
       "planned_followups": [
         {
           "id": "F08-rest/current-moderation-observation",
@@ -1388,7 +1402,8 @@
           "owner_input": "Which existing principal/policy may resolve platform Government documentary holds, and which trusted entry provides it? Concrete command/carrier/policy adoption is required; no new grant is inferred.",
           "resumption": "Adopt producer/consumer/policy schema/operation allowlist delta in a dedicated child, then run actual positive and negative human authority proof. Current status held/stale/deny/outage tests remain independently implementable."
         }
-      ]
+      ],
+      "unlaunched_proposed_followup": "F08-rest/approved-custody-recovery; no launch before scope classification"
     },
     "F09": {
       "status": "pending",
@@ -4340,21 +4355,7 @@
     "A02"
   ],
   "execution_worktree": "/tmp/edufy-orch-execution",
-  "current_run": {
-    "item": "F08-rest",
-    "part": "current-moderation-observation",
-    "run_id": "cnd-20261018T044636Z-60c2af",
-    "base_sha": "17b1d980c9f7a7a71980fa558a664cfb35ee71d7",
-    "input_id": "adhoc@733c8ca08f50",
-    "input_digest": "733c8ca08f50d7660f685c9757cff570155e449191833acd7fbc211703d3674c",
-    "route": "codex/gpt-6.1-sol/xhigh",
-    "execution_directory": "/tmp/edufy-orch-execution",
-    "config": "/tmp/edufy-orch-execution/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F08-rest--current-moderation-observation-runtime.toml",
-    "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F08-rest-current-moderation-observation-launch.json",
-    "kind": "bounded_original_scope_implementation",
-    "status": "in_progress",
-    "parent_original_acceptance": "OPEN"
-  },
+  "current_run": null,
   "coordinator_role": {
     "owner_instruction_date": "2026-10-17",
     "mode": "observe_control_native_orch_only",
@@ -4656,5 +4657,19 @@
       "parent_F11": "OPEN",
       "antivirus_provider_not_required": true
     }
+  },
+  "owner_scope_reorientation_2026_10_18": {
+    "at": "2026-10-18T05:25:58.418200+00:00",
+    "source": "Latest explicit owner messages in current session",
+    "objective": [
+      "Finish independent acceptance of hybrid architecture",
+      "Remove temporary current-plan coupling from permanent code/tests/fixtures/docs/tooling, replacing it with domain/project semantics",
+      "Provide self-contained future-work/problem extract for another model/session"
+    ],
+    "new_plan_in_this_session": false,
+    "old_queue_automatic_product_launch": false,
+    "original_incomplete_criteria": "Remain OPEN or explicitly transferred/deferred; never marked passed by scope change",
+    "implementation_review_and_execution": "Native SwissKnifeMan orch workers only; coordinator reads/prepares/observes/verifies/scoped commits/state",
+    "next": "Native bounded migration-acceptance scope and plan-coupling inventory assessment; then execute only necessary closure/cleanup and independent acceptance"
   }
 }

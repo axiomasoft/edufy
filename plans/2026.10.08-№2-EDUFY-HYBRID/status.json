@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-10-18T04:46:51.725769+00:00",
+  "updated_at": "2026-10-18T05:25:58.418200+00:00",
   "status": "wave_C_authorized",
   "phase": "C",
   "step": "C4.2",
@@ -9,7 +9,7 @@
   "baseline_push_verified": true,
   "implementation_checkpoint": "b85ac8792630722b77bd2a278389c7222d7413b7",
   "execution_mode": "swissknifeman_orch_grouped_execution_and_independent_review",
-  "current_instruction": "orch/README.md",
+  "current_instruction": "Only hybrid architecture acceptance, domain-based permanent code/test cleanup, and self-contained future-work extract. Another model creates the new plan in another session; old broad product queue is not automatically continued.",
   "slices": {
     "A1": "done",
     "A2": "done",
@@ -695,21 +695,7 @@
     },
     "last_optimization": "orch/results/OPT03.json"
   },
-  "current_run": {
-    "item": "F08-rest",
-    "part": "current-moderation-observation",
-    "run_id": "cnd-20261018T044636Z-60c2af",
-    "base_sha": "17b1d980c9f7a7a71980fa558a664cfb35ee71d7",
-    "input_id": "adhoc@733c8ca08f50",
-    "input_digest": "733c8ca08f50d7660f685c9757cff570155e449191833acd7fbc211703d3674c",
-    "route": "codex/gpt-6.1-sol/xhigh",
-    "execution_directory": "/tmp/edufy-orch-execution",
-    "config": "/tmp/edufy-orch-execution/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F08-rest--current-moderation-observation-runtime.toml",
-    "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F08-rest-current-moderation-observation-launch.json",
-    "kind": "bounded_original_scope_implementation",
-    "status": "in_progress",
-    "parent_original_acceptance": "OPEN"
-  },
+  "current_run": null,
   "owner_responses_2026_10_17": {
     "at": "2026-10-17T14:47:23.707297+00:00",
     "source": "Owner reply in current Codex session, 2026-10-17",
@@ -917,71 +903,68 @@
     "kind": "bounded_original_scope_implementation",
     "parent": "F08-rest",
     "parent_acceptance": "OPEN",
-    "run_id": "cnd-20261018T042406Z-21fdde",
-    "input_id": "adhoc@17d8a0224ed2",
-    "input_digest": "17d8a0224ed2dacf5e76676d2724292cb834bba5d4002a7dba69f6ca59714edf",
+    "run_id": "cnd-20261018T044636Z-60c2af",
+    "input_id": "adhoc@733c8ca08f50",
+    "input_digest": "733c8ca08f50d7660f685c9757cff570155e449191833acd7fbc211703d3674c",
     "route": "codex/gpt-6.1-sol/xhigh",
-    "native_base": "345045eae5bf7cb8be78d0b4b3e509c1137d9273",
-    "product_commit": "e4b0b409f46c3a84f5cc1c73d13c45eb29ca0f5d",
-    "metadata_ff_bridge": "383d838fbe75299ca5341477e75df3492fd5d7c9",
-    "source_digest": "07d1371c615e8afb4a62f413297eb70657acbe2ca5478e9a1463591261a9adf2",
-    "candidate_digest": "d57c7f814e00bcba92b92d6e874ac6f7247f843ef11e58a085391f6e680dfd19",
-    "evidence": "storage/hybrid/f08-rest-fileless-submit-resubmit/raw-report.json",
-    "coverage": "storage/hybrid/f08-rest-fileless-submit-resubmit/coverage.json",
-    "checks": "storage/hybrid/f08-rest-fileless-submit-resubmit/checks.json",
-    "integration_receipt": "storage/hybrid/f08-rest-fileless-submit-resubmit/coordinator-integration.json",
-    "stage_report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F08-rest--fileless-submit-resubmit.stage-report.json",
+    "native_base": "17b1d980c9f7a7a71980fa558a664cfb35ee71d7",
+    "product_commit": "c46c677a39044cc2718be1c88ac0e5cbd2c070e2",
+    "metadata_ff_bridge": "d5e135ddc2a7e4099029f9eff818791b82363e1a",
+    "source_digest": "f33cd2f402070f83148cbe68bc63bca0d7956cdb71b310e5a5045deed8d2ff11",
+    "candidate_digest": "5e2f8dd849ad5aa23d069f7dadab02f96983652d0fc2da453a86de9e181c6574",
+    "stage_report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F08-rest--current-moderation-observation.stage-report.json",
+    "evidence": "storage/hybrid/f08-rest-current-moderation-observation/coverage.json",
+    "checks": "storage/hybrid/f08-rest-current-moderation-observation/checks.json",
+    "integration_receipt": "storage/hybrid/f08-rest-current-moderation-observation/coordinator-integration.json",
     "verified": {
       "V1": "PASS",
-      "V2": "PASS_explicit_F1_F3_child_scope",
-      "source_files": 1516,
-      "vendor_files": 60677,
-      "input_files": 7,
-      "candidate_paths": 5,
-      "artifacts": 1276,
-      "external_runtime_artifacts": 46,
-      "runner_receipts": 12,
-      "commands": 24,
-      "source_unchanged_across_metadata_bridge_and_root_ff": true
+      "V2": "PASS_explicit_child_scope",
+      "unique_frozen_paths": 107221,
+      "unique_source_paths": 3100,
+      "artifacts": 2492,
+      "external_runtime_artifacts": 74,
+      "runner_receipts": 20,
+      "commands": 39,
+      "historical_nonzero": 4,
+      "changed_paths": 15,
+      "source_unchanged_across_metadata_and_product_FF": true
     },
-    "scoped_results": {
-      "direct": "PASS 43 assertions",
-      "fileless_class": "PASS 6/212",
-      "VettingOwnerTest": "PASS 20/684",
-      "ReviewerPreparationOwnerTest": "PASS 16/844"
+    "owner_suites": {
+      "government": {
+        "run_id": "l7e23e498a1",
+        "tests": 174,
+        "assertions": 4277,
+        "status": "PASS"
+      },
+      "moderation": {
+        "run_id": "l2e0cc43ac0",
+        "tests": 105,
+        "assertions": 774,
+        "status": "PASS"
+      },
+      "content": {
+        "run_id": "l5723685c0b",
+        "ContentStudio": "PASS 233/8522",
+        "Library": "NOT_RUN no-tests/exit3; one deferred legacy file"
+      },
+      "content_fixture_consumers": "PASS 20/6606"
     },
-    "final_owner": {
-      "owner": "government",
-      "run_id": "lc36d06869a",
-      "status": "PASS",
-      "tests": 165,
-      "assertions": 3965,
-      "main": "162/3930",
-      "isolated": "3/35",
-      "deferred_NOT_RUN": 9
-    },
-    "static": "Pint, level0+CDA/ratchet, workspace, manifest, ledger PASS",
-    "necessary_extra_path": {
-      "path": "architecture/ledger/test-migration.json",
-      "basis": "Necessary test registration explicitly authorized in factory focus; no extra product/authority scope"
-    },
-    "historical_nonzero": 4,
+    "static": "Gov+Moderation level0+CDA/ratchet, workspace, manifest, contracts check/compat, ledger and frozen Pint PASS",
     "limits": [
-      "Existing trusted local actorId component seam only, no applicant browser admission",
-      "Selected fileless submit and old=null/new=null resubmit only",
-      "Documentary transitions fail closed; Q20 staging/Q21 human authority, current Moderation and custody recovery remain OPEN",
-      "No whole F08/finding/group/iteration or independent acceptance"
+      "Q20 applicant documentary staging/Q21 trusted production human resolution OPEN",
+      "Completion fixtures prove consumer mechanics only",
+      "Adopted post-final-owner-response revocation race retained",
+      "Nine Government D2.1 files and Library deferred/no-tests explicit",
+      "Full original F08/R01/iteration/whole plan acceptance OPEN"
     ],
     "not_run": [
       "group gate/ALL15",
       "closing --full",
       "new CI",
-      "build/load",
-      "formal Rxx review",
+      "independent Rxx review",
       "push/deploy"
     ],
-    "next_native_child": "F08-rest/current-moderation-observation",
-    "recorded_at": "2026-10-18T04:45:26.943749+00:00"
+    "recorded_at": "2026-10-18T05:25:58.418200+00:00"
   },
   "Q01_concrete_contract_design": {
     "status": "done",
@@ -1795,5 +1778,87 @@
     ],
     "next_native_child": "F08-rest/current-moderation-observation",
     "recorded_at": "2026-10-18T04:45:26.943749+00:00"
+  },
+  "F08_current_moderation_observation": {
+    "status": "done",
+    "kind": "bounded_original_scope_implementation",
+    "parent": "F08-rest",
+    "parent_acceptance": "OPEN",
+    "run_id": "cnd-20261018T044636Z-60c2af",
+    "input_id": "adhoc@733c8ca08f50",
+    "input_digest": "733c8ca08f50d7660f685c9757cff570155e449191833acd7fbc211703d3674c",
+    "route": "codex/gpt-6.1-sol/xhigh",
+    "native_base": "17b1d980c9f7a7a71980fa558a664cfb35ee71d7",
+    "product_commit": "c46c677a39044cc2718be1c88ac0e5cbd2c070e2",
+    "metadata_ff_bridge": "d5e135ddc2a7e4099029f9eff818791b82363e1a",
+    "source_digest": "f33cd2f402070f83148cbe68bc63bca0d7956cdb71b310e5a5045deed8d2ff11",
+    "candidate_digest": "5e2f8dd849ad5aa23d069f7dadab02f96983652d0fc2da453a86de9e181c6574",
+    "stage_report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F08-rest--current-moderation-observation.stage-report.json",
+    "evidence": "storage/hybrid/f08-rest-current-moderation-observation/coverage.json",
+    "checks": "storage/hybrid/f08-rest-current-moderation-observation/checks.json",
+    "integration_receipt": "storage/hybrid/f08-rest-current-moderation-observation/coordinator-integration.json",
+    "verified": {
+      "V1": "PASS",
+      "V2": "PASS_explicit_child_scope",
+      "unique_frozen_paths": 107221,
+      "unique_source_paths": 3100,
+      "artifacts": 2492,
+      "external_runtime_artifacts": 74,
+      "runner_receipts": 20,
+      "commands": 39,
+      "historical_nonzero": 4,
+      "changed_paths": 15,
+      "source_unchanged_across_metadata_and_product_FF": true
+    },
+    "owner_suites": {
+      "government": {
+        "run_id": "l7e23e498a1",
+        "tests": 174,
+        "assertions": 4277,
+        "status": "PASS"
+      },
+      "moderation": {
+        "run_id": "l2e0cc43ac0",
+        "tests": 105,
+        "assertions": 774,
+        "status": "PASS"
+      },
+      "content": {
+        "run_id": "l5723685c0b",
+        "ContentStudio": "PASS 233/8522",
+        "Library": "NOT_RUN no-tests/exit3; one deferred legacy file"
+      },
+      "content_fixture_consumers": "PASS 20/6606"
+    },
+    "static": "Gov+Moderation level0+CDA/ratchet, workspace, manifest, contracts check/compat, ledger and frozen Pint PASS",
+    "limits": [
+      "Q20 applicant documentary staging/Q21 trusted production human resolution OPEN",
+      "Completion fixtures prove consumer mechanics only",
+      "Adopted post-final-owner-response revocation race retained",
+      "Nine Government D2.1 files and Library deferred/no-tests explicit",
+      "Full original F08/R01/iteration/whole plan acceptance OPEN"
+    ],
+    "not_run": [
+      "group gate/ALL15",
+      "closing --full",
+      "new CI",
+      "independent Rxx review",
+      "push/deploy"
+    ],
+    "recorded_at": "2026-10-18T05:25:58.418200+00:00"
+  },
+  "owner_scope_reorientation_2026_10_18": {
+    "at": "2026-10-18T05:25:58.418200+00:00",
+    "source": "Latest explicit owner messages in current session",
+    "objective": [
+      "Finish independent acceptance of hybrid architecture",
+      "Remove temporary current-plan coupling from permanent code/tests/fixtures/docs/tooling, replacing it with domain/project semantics",
+      "Provide self-contained future-work/problem extract for another model/session"
+    ],
+    "new_plan_in_this_session": false,
+    "old_queue_automatic_product_launch": false,
+    "original_incomplete_criteria": "Remain OPEN or explicitly transferred/deferred; never marked passed by scope change",
+    "implementation_review_and_execution": "Native SwissKnifeMan orch workers only; coordinator reads/prepares/observes/verifies/scoped commits/state",
+    "next": "Native bounded migration-acceptance scope and plan-coupling inventory assessment; then execute only necessary closure/cleanup and independent acceptance"
   }
 }

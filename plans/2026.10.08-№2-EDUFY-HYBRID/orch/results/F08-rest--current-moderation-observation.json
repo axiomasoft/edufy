@@ -1,0 +1,68 @@
+{
+  "status": "done",
+  "kind": "bounded_original_scope_implementation",
+  "parent": "F08-rest",
+  "parent_acceptance": "OPEN",
+  "run_id": "cnd-20261018T044636Z-60c2af",
+  "input_id": "adhoc@733c8ca08f50",
+  "input_digest": "733c8ca08f50d7660f685c9757cff570155e449191833acd7fbc211703d3674c",
+  "route": "codex/gpt-6.1-sol/xhigh",
+  "native_base": "17b1d980c9f7a7a71980fa558a664cfb35ee71d7",
+  "product_commit": "c46c677a39044cc2718be1c88ac0e5cbd2c070e2",
+  "metadata_ff_bridge": "d5e135ddc2a7e4099029f9eff818791b82363e1a",
+  "source_digest": "f33cd2f402070f83148cbe68bc63bca0d7956cdb71b310e5a5045deed8d2ff11",
+  "candidate_digest": "5e2f8dd849ad5aa23d069f7dadab02f96983652d0fc2da453a86de9e181c6574",
+  "stage_report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F08-rest--current-moderation-observation.stage-report.json",
+  "evidence": "storage/hybrid/f08-rest-current-moderation-observation/coverage.json",
+  "checks": "storage/hybrid/f08-rest-current-moderation-observation/checks.json",
+  "integration_receipt": "storage/hybrid/f08-rest-current-moderation-observation/coordinator-integration.json",
+  "verified": {
+    "V1": "PASS",
+    "V2": "PASS_explicit_child_scope",
+    "unique_frozen_paths": 107221,
+    "unique_source_paths": 3100,
+    "artifacts": 2492,
+    "external_runtime_artifacts": 74,
+    "runner_receipts": 20,
+    "commands": 39,
+    "historical_nonzero": 4,
+    "changed_paths": 15,
+    "source_unchanged_across_metadata_and_product_FF": true
+  },
+  "owner_suites": {
+    "government": {
+      "run_id": "l7e23e498a1",
+      "tests": 174,
+      "assertions": 4277,
+      "status": "PASS"
+    },
+    "moderation": {
+      "run_id": "l2e0cc43ac0",
+      "tests": 105,
+      "assertions": 774,
+      "status": "PASS"
+    },
+    "content": {
+      "run_id": "l5723685c0b",
+      "ContentStudio": "PASS 233/8522",
+      "Library": "NOT_RUN no-tests/exit3; one deferred legacy file"
+    },
+    "content_fixture_consumers": "PASS 20/6606"
+  },
+  "static": "Gov+Moderation level0+CDA/ratchet, workspace, manifest, contracts check/compat, ledger and frozen Pint PASS",
+  "limits": [
+    "Q20 applicant documentary staging/Q21 trusted production human resolution OPEN",
+    "Completion fixtures prove consumer mechanics only",
+    "Adopted post-final-owner-response revocation race retained",
+    "Nine Government D2.1 files and Library deferred/no-tests explicit",
+    "Full original F08/R01/iteration/whole plan acceptance OPEN"
+  ],
+  "not_run": [
+    "group gate/ALL15",
+    "closing --full",
+    "new CI",
+    "independent Rxx review",
+    "push/deploy"
+  ],
+  "recorded_at": "2026-10-18T05:25:58.418200+00:00"
+}

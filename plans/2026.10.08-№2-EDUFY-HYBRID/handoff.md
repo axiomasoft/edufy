@@ -1,3 +1,27 @@
+# Новая цель владельца: завершить только архитектуру, очистку и выжимку
+
+Последний завершённый product c46c677a39044cc2718be1c88ac0e5cbd2c070e2 сохранён:
+current Moderation consumer, 15 paths633+/47-. Native cnd-20261018T044636Z-60c2af,
+adhoc@733c8ca08f50, scopedV2PASS. Gov174/4277, Mod105/774, ContentStudio233/8522,
+Content fixture consumers20/6606; Library no-tests/exit3 и Gov9 deferred NOTRUN.
+107221 unique frozen paths/3100 source,2492 artifacts/74external/20receipts/39commands
+проверены и перенесены. Четыре failed diagnostics сохранены. Source bytes неизменны
+через metadata d5e135dd FF и product rootFF; receipt/results и integration proof есть.
+F08 whole/R01/original criteria остаются OPEN. Никаких новых gate/full/CI/push.
+
+CURRENT_RUN null. Не запускать старый следующий approved-custody child автоматически.
+Новое явное поручение: 1) завершить independent acceptance гибридной архитектуры;
+2) убрать временные plan refs из постоянного code/tests/fixtures/tooling/docs,
+заменить предметными названиями без ослабления assertions; 3) дать самодостаточную
+выжимку реальных проблем/доработок для ДРУГОЙ модели/сессии. Новый план НЕ создавать.
+Owner source: orch/sources/2026-10-18-architecture-closure-owner-request.md.
+Старый план/evidence не удалять, незавершённые критерии не закрывать переименованием.
+Следующий шаг — отдельный native support scope assessment/inventory с сохранением
+review history/caps и классификацией migration acceptance vs future product work.
+Применять существующую native factory/conductor, не новый engine и не built-ins.
+
+---
+
 # Native current Moderation observation implementation запущен
 
 cnd-20261018T044636Z-60c2af / adhoc@733c8ca08f50, base 17b1d980c9f7a7a71980fa558a664cfb35ee71d7.
