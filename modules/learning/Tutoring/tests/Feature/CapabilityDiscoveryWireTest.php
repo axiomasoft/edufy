@@ -9,7 +9,7 @@ use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use Tutoring\Application\Capabilities\LearningCapabilities;
 
-/** C3.2: learning skeleton — discovery over the wire, honest not_implemented, fake production denial. */
+/** Learning skeleton — discovery over the wire, honest not_implemented, fake production denial. */
 const LEARNING_BEARER = 'learning-discovery-bearer-000000001';
 
 function learningWireKernel(bool $testing): void

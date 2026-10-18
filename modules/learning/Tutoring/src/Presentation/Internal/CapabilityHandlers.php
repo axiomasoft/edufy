@@ -8,7 +8,7 @@ use Edufy\Wire\Server\HandlerResult;
 use Edufy\Wire\Server\OperationRequest;
 use Tutoring\Application\Capabilities\LearningCapabilities;
 
-/** C3.2: learning.capabilities.discover — reads no data, any scope. */
+/** learning.capabilities.discover — reads no data, any scope. */
 final readonly class CapabilityHandlers
 {
     public function __construct(private LearningCapabilities $capabilities) {}

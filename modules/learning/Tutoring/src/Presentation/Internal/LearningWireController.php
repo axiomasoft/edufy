@@ -9,7 +9,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 
-/** C3.2: binds the learning owner contract (contracts/learning/http/v1) onto WireKernel. The service bearer is not an actor credential. */
+/** Binds the learning owner contract (contracts/learning/http/v1) onto WireKernel. The service bearer is not an actor credential. */
 final class LearningWireController extends Controller
 {
     public function __construct(private readonly WireKernel $kernel) {}

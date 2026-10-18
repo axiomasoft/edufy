@@ -17,7 +17,7 @@ knowledge state remain owned by AiCore.
 
 Owns `tut_*`, `crs_*` and `lsn_*` except `lsn_assignments`; does not own AiCore session/map tables.
 
-## Статус (C3.2)
+## Статус
 
 `structure_ready`; `behavior_status=skeleton_not_implemented`. Served: `learning.capabilities.discover` only (product operations not_implemented). Foreign ports (Identity/Commerce/Content/Ai) bound to unavailable adapters.
 
@@ -58,8 +58,8 @@ Verified native C3.2 receipts establish the following skeleton scope:
   (3 / 7). Missing Learning course capability remains explicitly blocked;
   positive named CourseReader fixtures do not establish actual course publication.
 
-`TutorSessionEconomyTest` remains deferred (`pending:D2.1`). Filtered Billing
+`TutorSessionEconomyTest` remains deferred (`pending:cross-owner.runtime-scenario-acceptance`). Filtered Billing
 `no-tests` / exit 3 remains NOT RUN. No tutoring/university product is implemented.
 These receipts support `structure_ready` and `behavior_status=skeleton_not_implemented`
-only; the grouped R04 checkpoint and mandatory original-closing `--full` remain
+only; independent review and mandatory original-closing `--full` remain
 required. Original iteration and full C/D acceptance are not claimed here.

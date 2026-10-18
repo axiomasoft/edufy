@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tutoring\Application\Capabilities;
 
 /**
- * C3.2: honest capability list of the learning skeleton (structure_ready, behavior_status=skeleton_not_implemented).
+ * Honest capability list of the learning skeleton (structure_ready, behavior_status=skeleton_not_implemented).
  * Only discovery itself is available; every product operation answers not_implemented until its use case exists.
  */
 final class LearningCapabilities

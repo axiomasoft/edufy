@@ -10,7 +10,7 @@
     "learning.queue.delivery": {
       "available": false,
       "owner": "learning",
-      "reason": "B1_JSON_dispatcher_pending"
+      "reason": "json_dispatcher_pending"
     },
     "learning.view.render": {
       "available": false,

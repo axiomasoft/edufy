@@ -7,7 +7,7 @@ namespace Tutoring\Infrastructure\Unavailable;
 use Edufy\Runtime\CapabilityUnavailable;
 use Tutoring\Application\Ports\Content\LibraryReader;
 
-/** C3.2: learning is skeleton_not_implemented; no use case calls content yet. Every call throws before any SQL/IO. */
+/** Learning is skeleton_not_implemented; no use case calls content yet. Every call throws before any SQL/IO. */
 final class ContentLibraryReader implements LibraryReader
 {
     public function materialExists(string $materialId): bool

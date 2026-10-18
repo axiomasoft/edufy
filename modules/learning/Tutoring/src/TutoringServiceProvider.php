@@ -22,7 +22,7 @@ use Tutoring\Presentation\Internal\CapabilityHandlers;
 
 // Contracts is the only public module surface. Neighbor modules depend on Contracts,
 // not this module's Application. Operations are verb+object without an Action suffix; Services stay internal.
-// C3.2: honest skeleton — capability discovery served, product operations not_implemented, foreign ports bound to unavailable adapters.
+// honest skeleton — capability discovery served, product operations not_implemented, foreign ports bound to unavailable adapters.
 final class TutoringServiceProvider extends ServiceProvider
 {
     public function register(): void

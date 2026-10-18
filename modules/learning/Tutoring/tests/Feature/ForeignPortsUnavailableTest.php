@@ -15,7 +15,7 @@ use Tutoring\Infrastructure\Unavailable\CommerceEntitlementReader;
 use Tutoring\Infrastructure\Unavailable\ContentLibraryReader;
 use Tutoring\Infrastructure\Unavailable\IdentityAccountReader;
 
-/** C3.2: learning skeleton — every foreign port refuses with its declared reason before SQL or HTTP. */
+/** Learning skeleton — every foreign port refuses with its declared reason before SQL or HTTP. */
 it('binds every foreign port to an adapter that refuses before any IO', function (string $port, string $adapter, string $method, string $operation, string $owner): void {
     $queries = [];
     DB::connection()->beforeExecuting(function (string $sql) use (&$queries): never {
