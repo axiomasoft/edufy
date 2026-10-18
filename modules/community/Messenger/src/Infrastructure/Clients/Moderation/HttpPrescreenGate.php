@@ -27,21 +27,29 @@ final readonly class HttpPrescreenGate implements PrescreenGate
         $body = (string) ($request['body'] ?? '');
         $school = is_string($request['school_id'] ?? null) ? $request['school_id'] : null;
         $type = strtolower((string) preg_replace('/[^a-z0-9_]/i', '_', (string) ($request['subject_type'] ?? 'message')));
-        $result = $this->client->call(self::OPERATION, [
+        $payload = [
             'owner' => 'community',
             'object_type' => preg_match('/^[a-z]/', $type) === 1 ? substr($type, 0, 60) : 'message',
             'object_id' => substr((string) ($request['request_id'] ?? $request['content_ref'] ?? ''), 0, 64),
             'object_revision' => 1,
+            'policy_version' => 1,
             'content_hash' => hash('sha256', $body),
             'snapshot' => ['body' => $body],
             'age_band' => (string) ($request['age_band'] ?? 'unknown'),
             'surface' => (string) ($request['surface'] ?? 'unknown'),
             'minor_surface' => (bool) ($request['minor_surface'] ?? true),
             'school_id' => $school,
-        ], ($this->context)('prescreen.request', $school));
+        ];
+        $result = $this->client->call(self::OPERATION, $payload, ($this->context)('prescreen.request', $school));
         $view = $result->ok() ? ($result->data['result'] ?? null) : null;
         if (! is_array($view) || ! is_string($view['verdict'] ?? null)) {
             throw new CapabilityUnavailable('community.'.self::OPERATION, 'moderation', 'wire:'.($result->error->value ?? 'contract_violation').':'.$result->outcome->value);
+        }
+        if (($view['status'] ?? null) !== 'active' || ($view['current'] ?? null) !== true
+            || ($view['object_revision'] ?? null) !== $payload['object_revision']
+            || ($view['policy_version'] ?? null) !== $payload['policy_version']
+            || ($view['complete'] ?? null) !== ($view['verdict'] !== 'held')) {
+            throw new CapabilityUnavailable('community.'.self::OPERATION, 'moderation', 'wire:invalid_verdict');
         }
 
         return array_filter([
