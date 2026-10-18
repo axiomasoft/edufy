@@ -9,11 +9,12 @@ use Edufy\Wire\Client\CallContext;
 use Edufy\Wire\Client\WireClient;
 use Edufy\Wire\ErrorCode;
 use Edufy\Wire\WireException;
+use Government\Application\Ports\Identity\ReviewerPrincipalValidator as ReviewerPrincipal;
 use Government\Application\Vetting\ReviewerActorContext;
 use Government\Application\Vetting\VettingOwnerReads;
 use SensitiveParameter;
 
-final readonly class ReviewerPrincipalValidator
+final readonly class ReviewerPrincipalValidator implements ReviewerPrincipal
 {
     public function __construct(private WireClient $identity) {}
 

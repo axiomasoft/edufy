@@ -8,43 +8,31 @@ use Edufy\Wire\Client\CallContext;
 use Edufy\Wire\Client\WireClient;
 use Edufy\Wire\ErrorCode;
 use Edufy\Wire\WireException;
+use Government\Application\Ports\Files\PreparedAttachments;
+use Government\Application\Vetting\PreparedAttachmentInput;
 use Government\Application\Vetting\ReviewerActorContext;
 use Government\Application\Vetting\VettingOwnerReads;
 use Government\Domain\Models\VettingApprovalIntent;
 use SensitiveParameter;
 
-final readonly class ReviewerPrepareClient
+final readonly class ReviewerPrepareClient implements PreparedAttachments
 {
     public function __construct(private WireClient $files) {}
 
     public static function scope(string $ministry): array
     {
-        return ['type' => 'ministry', 'owner' => 'files', 'id' => $ministry, 'purpose' => 'attachments.prepare'];
+        return PreparedAttachmentInput::scope($ministry);
     }
 
     public static function payload(array $versions, string $verification): array
     {
-        return ['file_version_ids' => $versions, 'target_type' => 'ministry_staff_verification', 'target_id' => $verification];
+        return PreparedAttachmentInput::payload($versions, $verification);
     }
 
     /** The existing wire input hash, with sorted object keys; tracing and credentials are excluded. */
     public static function inputHash(array $versions, string $verification, string $ministry, int $revision): string
     {
-        $canonical = static function (mixed $value) use (&$canonical): mixed {
-            if (is_array($value)) {
-                if (! array_is_list($value)) {
-                    ksort($value);
-                }
-
-                return array_map($canonical, $value);
-            }
-
-            return $value;
-        };
-
-        return hash('sha256', json_encode($canonical(['operation' => 'files.attachments.prepare',
-            'scope' => self::scope($ministry), 'payload' => self::payload($versions, $verification),
-            'expected_revision' => $revision]), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));
+        return PreparedAttachmentInput::hash($versions, $verification, $ministry, $revision);
     }
 
     public function prepare(VettingApprovalIntent $intent, #[SensitiveParameter] ReviewerActorContext $actor, string $correlation): array

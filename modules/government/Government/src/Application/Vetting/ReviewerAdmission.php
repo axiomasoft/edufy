@@ -9,12 +9,12 @@ use Edufy\Wire\ErrorCode;
 use Edufy\Wire\Server\OperationRequest;
 use Edufy\Wire\WireException;
 use Government\Application\Ports\Identity\AccountReader;
+use Government\Application\Ports\Identity\ReviewerPrincipalValidator;
 use Government\Domain\Fsm\Policies\MinistryVettingPolicy;
 use Government\Domain\Models\Ministry;
 use Government\Domain\Models\MinistryStaffVerification;
 use Government\Domain\Models\VettingApprovalIntent;
 use Government\Domain\Models\VettingCommand;
-use Government\Infrastructure\Clients\Identity\ReviewerPrincipalValidator;
 use Illuminate\Support\Facades\DB;
 use SensitiveParameter;
 

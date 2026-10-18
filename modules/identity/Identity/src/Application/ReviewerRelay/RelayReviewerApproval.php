@@ -8,10 +8,10 @@ use Edufy\Wire\Client\CallContext;
 use Edufy\Wire\Client\WireResult;
 use Edufy\Wire\ErrorCode;
 use Edufy\Wire\WireException;
+use Identity\Application\Ports\Government\ReviewerAdmission;
 use Identity\Application\Principals\ExchangeActorCredential;
 use Identity\Application\Sessions\IdentitySessionGate;
 use Identity\Domain\Models\LoginSession;
-use Identity\Infrastructure\Clients\Government\ReviewerAdmissionClient;
 use Illuminate\Contracts\Session\Session;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -21,6 +21,7 @@ final readonly class RelayReviewerApproval
 {
     public const string REFERENCES = 'government_reviewer_references';
 
+    /** @param \Closure(): ReviewerAdmission $government */
     public function __construct(private IdentitySessionGate $sessions, private ExchangeActorCredential $exchange,
         private \Closure $government) {}
 
@@ -91,7 +92,7 @@ final readonly class RelayReviewerApproval
                 $payload += ['basis_verified' => true, 'review_notes' => $input['review_notes']];
             }
 
-            /** @var ReviewerAdmissionClient $government */
+            /** @var ReviewerAdmission $government */
             $government = ($this->government)();
 
             return $government->call('government.vetting.'.$operation, $payload,

@@ -274,6 +274,10 @@ final class GovernmentServiceProvider extends ServiceProvider
             fn () => new Infrastructure\Clients\Identity\ReviewerPrincipalValidator($this->ownerClient('identity')));
         $this->app->bind(Infrastructure\Clients\Files\ReviewerPrepareClient::class,
             fn () => new Infrastructure\Clients\Files\ReviewerPrepareClient($this->filesClient()));
+        $this->app->bind(Application\Ports\Identity\ReviewerPrincipalValidator::class,
+            fn () => $this->app->make(Infrastructure\Clients\Identity\ReviewerPrincipalValidator::class));
+        $this->app->bind(Application\Ports\Files\PreparedAttachments::class,
+            fn () => $this->app->make(Infrastructure\Clients\Files\ReviewerPrepareClient::class));
         $this->app->bind(Presentation\Internal\ReviewerAdmissionHandlers::class, function () {
             $entries = config('government.wire.credentials');
 

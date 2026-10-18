@@ -9,19 +9,19 @@ use Edufy\Wire\ErrorCode;
 use Edufy\Wire\Server\HandlerResult;
 use Edufy\Wire\Server\OperationRequest;
 use Edufy\Wire\WireException;
+use Government\Application\Ports\Files\PreparedAttachments;
 use Government\Application\Ports\Moderation\CurrentPrescreen;
 use Government\Domain\Fsm\Guards\MinistryVettingGuard;
 use Government\Domain\Fsm\Policies\MinistryVettingPolicy;
 use Government\Domain\Models\MinistryStaffVerification;
 use Government\Domain\Models\VettingApprovalIntent;
-use Government\Infrastructure\Clients\Files\ReviewerPrepareClient;
 use Illuminate\Support\Facades\DB;
 use SensitiveParameter;
 
 /** Immutable preparation outside locks, followed by current-facts local approval. */
 final readonly class ReviewerPreparation
 {
-    public function __construct(private ReviewerAdmission $admission, private ReviewerPrepareClient $files,
+    public function __construct(private ReviewerAdmission $admission, private PreparedAttachments $files,
         private MinistryVettingGuard $guard, private MinistryVettingPolicy $policy, private CurrentPrescreen $prescreen) {}
 
     public static function fence(string $operation, bool $try = false): bool
@@ -76,7 +76,7 @@ final readonly class ReviewerPreparation
                 'basis_revision' => $v->basis_revision, 'snapshot' => $snapshot, 'approval' => $request->payload,
                 'file_version_ids' => $versions, 'input_hash' => $this->actorHash($initial, $hash),
                 'prepared_operation_id' => CallContext::uuid(),
-                'prepare_input_hash' => ReviewerPrepareClient::inputHash($versions, $v->id, $v->ministry_id, $v->basis_revision),
+                'prepare_input_hash' => PreparedAttachmentInput::hash($versions, $v->id, $v->ministry_id, $v->basis_revision),
                 'state' => 'prepare_unknown', 'retain_until' => now()->addDays(30),
             ]);
 
@@ -147,7 +147,7 @@ final readonly class ReviewerPreparation
         $this->binding($intent, $request, $final);
         if ($intent->basis_revision !== $request->expectedRevision || $intent->file_version_ids !== [$v->basis_file_id]
             || ! $this->same($intent->approval, $request->payload)
-            || $intent->prepare_input_hash !== ReviewerPrepareClient::inputHash($intent->file_version_ids, $v->id, $v->ministry_id, $v->basis_revision)
+            || $intent->prepare_input_hash !== PreparedAttachmentInput::hash($intent->file_version_ids, $v->id, $v->ministry_id, $v->basis_revision)
             || ! $this->policy->reviewer($final['actor']['account_id'], $v->attributesToArray())) {
             throw new WireException(ErrorCode::Forbidden);
         }

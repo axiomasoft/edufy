@@ -12,7 +12,6 @@ use Files\Application\Permissions\CanonicalActor;
 use Files\Application\Permissions\ObjectPermission;
 use Files\Domain\Models\PreparedAttachment;
 use Files\Domain\Models\WireCommand;
-use Files\Presentation\Internal\FileWireView;
 use Illuminate\Support\Facades\DB;
 
 /** Authorized observation, serialized with the existing prepare execution fence. Never prepares or consumes. */
@@ -70,7 +69,7 @@ final readonly class PreparedStatus
             }
             $result['state'] = $receipt->consumed_at !== null ? 'consumed' : ($receipt->expires_at->isPast() ? 'expired' : 'prepared');
             $result['prepare_input_hash'] = $command->input_hash;
-            $result['expires_at'] = FileWireView::date($receipt->expires_at);
+            $result['expires_at'] = gmdate('Y-m-d\TH:i:s\Z', $receipt->expires_at->getTimestamp());
 
             return new HandlerResult(['result' => $result]);
         });

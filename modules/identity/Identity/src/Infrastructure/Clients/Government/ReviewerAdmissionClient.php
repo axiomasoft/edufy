@@ -16,11 +16,12 @@ use GuzzleHttp\Client;
 use GuzzleHttp\ClientInterface;
 use GuzzleHttp\Exception\ConnectException;
 use GuzzleHttp\Exception\GuzzleException;
+use Identity\Application\Ports\Government\ReviewerAdmission;
 use LogicException;
 use SensitiveParameter;
 
 /** Identity-local fixed sensitive header transport. Never forward browser headers, retry, or report transport exceptions. */
-final readonly class ReviewerAdmissionClient
+final readonly class ReviewerAdmissionClient implements ReviewerAdmission
 {
     private ClientInterface $http;
 

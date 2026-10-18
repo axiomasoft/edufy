@@ -7,7 +7,12 @@ use Edufy\Runtime\CapabilityUnavailable;
 use Edufy\Wire\Client\CallContext;
 use Edufy\Wire\Client\WireClient;
 use Edufy\Wire\Contracts\ContractCatalog;
+use Edufy\Wire\Server\CredentialStore;
+use Edufy\Wire\Server\HandlerRegistry;
+use Edufy\Wire\Server\InMemoryIdempotencyRegistry;
+use Edufy\Wire\Server\WireKernel;
 use Edufy\Wire\Testing\DoubleServer;
+use Government\Application\Vetting\PreparedAttachmentInput;
 use Government\Infrastructure\Clients\Files\HttpFilesReplaceAttachments;
 use Government\Infrastructure\Clients\Files\HttpFilesResolveDownload;
 
@@ -55,4 +60,36 @@ it('fails closed on replace and download when the wire call is not ok', function
         ->toThrow(CapabilityUnavailable::class);
     expect(fn () => (new HttpFilesResolveDownload($this->client, $this->context))->resolve('01920000-0000-7000-8000-000000000001', '01920000-0000-7000-8000-000000000002'))
         ->toThrow(CapabilityUnavailable::class);
+});
+
+it('binds the preparation intent to the Files command hash without tracing or credentials', function (): void {
+    $kernel = new WireKernel($this->catalog, 'files', new CredentialStore('files', [], false),
+        new HandlerRegistry($this->catalog, 'files'), new InMemoryIdempotencyRegistry);
+    $versions = [CallContext::uuid(), CallContext::uuid()];
+    $verification = CallContext::uuid();
+    $ministry = CallContext::uuid();
+    $expected = PreparedAttachmentInput::hash($versions, $verification, $ministry, 7);
+
+    foreach ([null, 'short-lived-reviewer-credential'] as $credential) {
+        $envelope = (new CallContext(CallContext::uuid(), CallContext::uuid(),
+            ['purpose' => 'attachments.prepare', 'id' => $ministry, 'owner' => 'files', 'type' => 'ministry'],
+            $credential, expectedRevision: 7))->envelope([
+                'target_id' => $verification, 'target_type' => 'ministry_staff_verification', 'file_version_ids' => $versions,
+            ], true);
+        $decoded = json_decode(json_encode($envelope, JSON_THROW_ON_ERROR), true, flags: JSON_THROW_ON_ERROR);
+        $this->assertSame($expected, $kernel->inputHash($this->catalog->operation('files.attachments.prepare'), $decoded));
+    }
+});
+
+it('binds the preparation hash to exact versions verification ministry and revision', function (): void {
+    $versions = [CallContext::uuid(), CallContext::uuid()];
+    $verification = CallContext::uuid();
+    $ministry = CallContext::uuid();
+    $expected = PreparedAttachmentInput::hash($versions, $verification, $ministry, 7);
+
+    $this->assertNotSame($expected, PreparedAttachmentInput::hash(array_reverse($versions), $verification, $ministry, 7));
+    $this->assertNotSame($expected, PreparedAttachmentInput::hash([$versions[0]], $verification, $ministry, 7));
+    $this->assertNotSame($expected, PreparedAttachmentInput::hash($versions, CallContext::uuid(), $ministry, 7));
+    $this->assertNotSame($expected, PreparedAttachmentInput::hash($versions, $verification, CallContext::uuid(), 7));
+    $this->assertNotSame($expected, PreparedAttachmentInput::hash($versions, $verification, $ministry, 8));
 });

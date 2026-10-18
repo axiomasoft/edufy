@@ -80,8 +80,10 @@ final class IdentityServiceProvider extends ServiceProvider
         $this->app->bind(Application\ReviewerRelay\RelayReviewerApproval::class, fn () => new Application\ReviewerRelay\RelayReviewerApproval(
             $this->app->make(Application\Sessions\IdentitySessionGate::class),
             $this->app->make(Application\Principals\ExchangeActorCredential::class),
-            fn () => $this->app->make(Infrastructure\Clients\Government\ReviewerAdmissionClient::class),
+            fn () => $this->app->make(Application\Ports\Government\ReviewerAdmission::class),
         ));
+        $this->app->bind(Application\Ports\Government\ReviewerAdmission::class,
+            fn () => $this->app->make(Infrastructure\Clients\Government\ReviewerAdmissionClient::class));
         $this->app->bind(Infrastructure\Clients\Government\ReviewerAdmissionClient::class, function () {
             $url = getenv('IDENTITY_GOVERNMENT_URL');
             $secret = getenv('IDENTITY_GOVERNMENT_CREDENTIAL');
