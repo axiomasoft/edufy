@@ -1,3 +1,23 @@
+# public semantic boundary DONE; next chassis-fixtures
+
+Product 46cabb71c24d97c1f324e12b70c1cf01036c3ab3; native cnd-20261018T170938Z-d20958 / adhoc@52434dfb4ed1.
+3 verbatim scopes, 35 actual product paths.
+V1/V2 PASS for this mechanical scope only. Actual source/vendor/input/log/runner
+proof: orch/results/DOMAIN-CLEANUP--public-owner-batch.json; raw stage report and diagnostics retained.
+Native summary: Completed all three public scopes across 35 product paths: domain comments/documentation and one capability reason with regenerated catalog. All 32 PHP files retain identical executable tokens. Seventeen commands returned 0, including Pint, workspace/manifest, ledger/contracts, isolation/CDA, static architecture and Deptrac. Eight HTTP503 refusal checks passed. Ran php tools/bin/test public: host exit 0, inner no-tests/exit 3 with three existing deferred files.
+Coordinator hashes/route/runner verification and FF integration: named evidence prefix
+coordinator-verification.json and coordinator-integration.json; no duplicate full proof here.
+No original parent/product/authority acceptance inferred. All foreign root changes preserved.
+Current null; next chassis-fixtures; input draft: plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/chassis-fixtures-cleanup-batch-scope.draft.json.
+Copy latest coordinator evidence to W and fast-forward metadata at the clean boundary
+before native factory/dry-run/same-argv claim. Use latest final overlays, not intermediate
+frames; generated Testbench pointer sha/link/absent lifecycle states are explicit.
+Remaining full net group gate176c... / independent separation-isolation / existing
+future brief update. Original unproved C/D/product/production remain OPEN.
+No new push/CI, no new research/optimizer/process engine or next plan.
+
+---
+
 # public: native semantic owner batch ACTIVE
 
 Run cnd-20261018T170938Z-d20958, input adhoc@52434dfb4ed1, base 02057eaa24a4c4c4cb54db098963d048b1571aad.

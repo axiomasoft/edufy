@@ -232,12 +232,14 @@
         "owner-showcase-semantic-labels",
         "public-fact-design-domain-explanations"
       ],
-      "status": "native_running",
+      "status": "done",
       "depends_on": "previous terminal+verified+saved; one mutable worktree, serialDB/suites/gate",
       "formal_review_budget_use": 0,
       "run_id": "cnd-20261018T170938Z-d20958",
       "input_id": "adhoc@52434dfb4ed1",
-      "base_sha": "02057eaa24a4c4c4cb54db098963d048b1571aad"
+      "base_sha": "02057eaa24a4c4c4cb54db098963d048b1571aad",
+      "candidate_commit": "46cabb71c24d97c1f324e12b70c1cf01036c3ab3",
+      "receipt": "orch/results/DOMAIN-CLEANUP--public-owner-batch.json"
     },
     {
       "boundary": "chassis-fixtures",

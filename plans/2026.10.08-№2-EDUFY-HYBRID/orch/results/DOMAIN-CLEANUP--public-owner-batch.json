@@ -1,0 +1,129 @@
+{
+  "item": "DOMAIN-CLEANUP",
+  "part": "public-owner-batch",
+  "status": "done",
+  "native_outcome": "done",
+  "run_id": "cnd-20261018T170938Z-d20958",
+  "input_id": "adhoc@52434dfb4ed1",
+  "input_digest": "52434dfb4ed159edd16b315feabaf5a6c0cd4530a5fcce8e0ee6023c07ff5600",
+  "base_sha": "02057eaa24a4c4c4cb54db098963d048b1571aad",
+  "candidate_commit": "46cabb71c24d97c1f324e12b70c1cf01036c3ab3",
+  "route": "codex/gpt-6.1-sol/xhigh",
+  "formal_review_budget_use": 0,
+  "covered_scope_ids": [
+    "public-capability-explanations",
+    "owner-showcase-semantic-labels",
+    "public-fact-design-domain-explanations"
+  ],
+  "prepared_base_paths": 35,
+  "product_paths": 35,
+  "delta_and_native_checks": "Completed all three public scopes across 35 product paths: domain comments/documentation and one capability reason with regenerated catalog. All 32 PHP files retain identical executable tokens. Seventeen commands returned 0, including Pint, workspace/manifest, ledger/contracts, isolation/CDA, static architecture and Deptrac. Eight HTTP503 refusal checks passed. Ran php tools/bin/test public: host exit 0, inner no-tests/exit 3 with three existing deferred files.",
+  "V1": "PASS",
+  "V2": "PASS_CHILD_APPLICABLE_CRITERIA_ONLY",
+  "verified": {
+    "run_id": "cnd-20261018T170938Z-d20958",
+    "input_id": "adhoc@52434dfb4ed1",
+    "base_sha": "02057eaa24a4c4c4cb54db098963d048b1571aad",
+    "orch_run": "run-b2c238cc52930c23b188ad78",
+    "raw_stage_report": ".swissknifeman/orch-artifacts/run-b2c238cc52930c23b188ad78/adhoc@52434dfb4ed1/stage-report.json",
+    "execution_head_sha": "02057eaa24a4c4c4cb54db098963d048b1571aad",
+    "source_entries": 4596,
+    "source_overlay_order": [
+      "government",
+      "files",
+      "school",
+      "moderation",
+      "community",
+      "content",
+      "ai",
+      "commerce",
+      "academy",
+      "identity",
+      "learning",
+      "notifications",
+      "platform",
+      "public"
+    ],
+    "inherited_inputs": 13860,
+    "protected_inputs": 0,
+    "vendor_scoped_baseline_records": 25320,
+    "native_vendor_record_count": 25319,
+    "new_canonical_vendor_paths_count": 1,
+    "new_canonical_vendor_paths_ref": "storage/hybrid/public-domain-cleanup/vendor-proof.json",
+    "actual_changed_package_mirrors": 32,
+    "artifact_hashes": 48,
+    "command_logs": 17,
+    "runner_result_hashes": 1,
+    "actual_runner_execution_totals": {
+      "test_executions": 0,
+      "assertion_executions": 0,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "no_tests_exit3_NOT_RUN": 1,
+    "runtime_artifacts": 0,
+    "runtime_record_counts": [],
+    "product_paths": 35,
+    "capability_reason_only_selectors": 1,
+    "actual_routes": [
+      {
+        "effort": "xhigh",
+        "model": "gpt-6.1-sol",
+        "provider": "codex"
+      }
+    ],
+    "verbatim_scope_definitions": 3,
+    "V1": "PASS",
+    "V2": "PASS_CHILD_APPLICABLE_ONLY",
+    "no_execution_replay_by_coordinator": true,
+    "plugin_set_proof": {
+      "reused_verified_exact_byte_pair": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/DOMAIN-CLEANUP--learning-owner-batch.json#/verified/plugin_set_proof",
+      "before_sha256": "d6aec549d4fe4eec7e762e3564895074fdf01cdee267ef510e91064570fe36dd",
+      "after_sha256": "bb49378149784a6c0cc317c570e7a62c4c6294596feeeabea14eccf063a8206f",
+      "same_plugin_set": true,
+      "plugins": 22,
+      "limit": "Exact same old/new registry hashes as previously independently checked; current old sibling has since legitimately regenerated. This is hash-bound equivalence reuse, no new execution."
+    }
+  },
+  "integration": {
+    "run_id": "cnd-20261018T170938Z-d20958",
+    "base_sha": "02057eaa24a4c4c4cb54db098963d048b1571aad",
+    "metadata_bridge_sha": "721b21e49adca8c4b6dfeecd79fe109b7905c284",
+    "candidate_commit": "46cabb71c24d97c1f324e12b70c1cf01036c3ab3",
+    "product_paths": 35,
+    "tested_source_after_bridge_and_root_fastforward": "all4596hashesmatch",
+    "source_frame": "coordinator-source-frame.json",
+    "raw_host_dirs": [
+      "storage/hybrid/local/l56e6c149f6"
+    ],
+    "named_external_artifacts": 1,
+    "copied": "three nativehistorydirs, namedownerevidenceprefix/runtime/runner artifacts;rsync-a--update no-delete",
+    "unrelated_root_changes": "preserved,notstaged"
+  },
+  "evidence": "storage/hybrid/public-domain-cleanup/",
+  "stage_report": "orch/results/DOMAIN-CLEANUP--public-owner-batch.stage-report.json",
+  "diagnostics": {
+    "file_tool_fallback": "Read/Grep/Glob unavailable; used Node filesystem API and apply_patch.",
+    "read_diagnostics": [
+      "Initial python command unavailable (exit127); used file API thereafter.",
+      "Early oversized context outputs truncated; remaining reads selected required fields only.",
+      "Showcase owner-boundaries.json absent; owner-fixture-apps public returns no fixtures."
+    ],
+    "scope_comparison": "Initial comparison removed current_source_hashes from only one side; full canonical definitions are identical.",
+    "exact_edit_diagnostics": [
+      "An unscoped reason-string selector detected two occurrences and was rejected before edits; patch uses the exact public.queue.delivery object with available=false and owner=public.",
+      "A read-only Node patch assembly variable retry preceded successful apply_patch; no partial product edits."
+    ]
+  },
+  "remaining": [
+    "Remaining declared owner/shared semantic boundaries",
+    "Full net group gate176c... on final candidate before push",
+    "Independent separation/isolation acceptance",
+    "Existing Product_Followup_Brief final source update"
+  ],
+  "not_claimed": [
+    "wholeoriginalC/D/product/productionacceptance",
+    "newpush/CI"
+  ]
+}
