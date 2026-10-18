@@ -1,3 +1,23 @@
+# academy semantic boundary DONE; next identity
+
+Product 8e2d295ef2063b1b655133dfe395bc627c87ceff; native cnd-20261018T154814Z-dda84c / adhoc@45514816b3a2.
+2 verbatim scopes, 73 actual product paths.
+V1/V2 PASS for this mechanical scope only. Actual source/vendor/input/log/runner
+proof: orch/results/DOMAIN-CLEANUP--academy-owner-batch.json; raw stage report and diagnostics retained.
+Native summary: Completed both academy scopes: 76 comment edits and 23 capability reasons with regenerated catalog. Guards, assertions, flags, bindings and executable PHP tokens are unchanged. Ran php tools/bin/test academy ClubReaderWireTest, php tools/bin/test academy, and canonical tools/bin/test module Clubs --suite unit with explicit TEST_RUN_ID: 127 test executions, 983 assertions, zero failures/errors/skips. Applicable static, isolation/CDA and refusal checks passed. Exact commands, exits and log hashes are in commands.json.
+Coordinator hashes/route/runner verification and FF integration: named evidence prefix
+coordinator-verification.json and coordinator-integration.json; no duplicate full proof here.
+No original parent/product/authority acceptance inferred. All foreign root changes preserved.
+Current null; next identity; input draft: plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/identity-domain-cleanup-batch-scope.draft.json.
+Copy latest coordinator evidence to W and fast-forward metadata at the clean boundary
+before native factory/dry-run/same-argv claim. Use latest final overlays, not intermediate
+frames; generated Testbench pointer sha/link/absent lifecycle states are explicit.
+Remaining full net group gate176c... / independent separation-isolation / existing
+future brief update. Original unproved C/D/product/production remain OPEN.
+No new push/CI, no new research/optimizer/process engine or next plan.
+
+---
+
 # academy: native semantic owner batch ACTIVE
 
 Run cnd-20261018T154814Z-dda84c, input adhoc@45514816b3a2, base bbab851da3a30360b549c6cfc446e08d2f01c32c.
