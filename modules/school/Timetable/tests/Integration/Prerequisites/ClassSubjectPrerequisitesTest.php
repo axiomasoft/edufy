@@ -19,7 +19,7 @@ use SchoolOrg\Domain\Models\School;
 use SchoolOrg\Domain\Models\SchoolClass;
 use SchoolOrg\Tests\Support\CanonicalAccount as User;
 
-// C1.1: Timetable materializes through the Journal session writer of the same school service, so this file runs
+// Timetable materializes through the Journal session writer of the same school service, so this file runs
 // in the whole-app integration suite (tests/Integration), not in the Timetable-only application closure.
 uses(RefreshDatabase::class);
 

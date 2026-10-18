@@ -13,7 +13,7 @@ use Journal\Contracts\StudentLessonReader;
 use SchoolOrg\Presentation\Internal\SchoolWireScope;
 
 /**
- * C1.2: school.student_lesson_reader.for_interval (consumer: academy Clubs). One batch answer per student: complete with
+ * school.student_lesson_reader.for_interval (consumer: academy Clubs). One batch answer per student: complete with
  * the protected lessons in the interval, or unavailable/not_applicable with a reason (no lessons). School scope only.
  */
 final readonly class StudentLessonWireHandlers

@@ -9,7 +9,7 @@ use SchoolOrg\Domain\Models\School;
 
 uses(RefreshDatabase::class);
 
-/** INV-83 (C2.1): the school ministry is a revisioned eventual projection; duplicates and stale revisions are ignored. */
+/** INV-83: the school ministry is a revisioned eventual projection; duplicates and stale revisions are ignored. */
 it('applies only a newer jurisdiction revision', function (): void {
     $school = School::factory()->create()->id;
     [$a, $b] = [(string) Str::uuid7(), (string) Str::uuid7()];

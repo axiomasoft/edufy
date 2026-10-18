@@ -76,7 +76,7 @@ use SchoolOrg\Presentation\Internal\SchoolReaderHandlers;
 // not this module's Application. Operations are verb+object without an Action suffix; Services stay internal.
 final class SchoolOrgServiceProvider extends ServiceProvider
 {
-    /** C1.1: container key of the school HandlerRegistry; each school module adds its served operations to it. */
+    /** container key of the school HandlerRegistry; each school module adds its served operations to it. */
     public const string WIRE_HANDLERS = 'school.wire.handlers';
 
     public function register(): void
@@ -112,7 +112,7 @@ final class SchoolOrgServiceProvider extends ServiceProvider
         if ($this->app->runningInConsole()) {
             $this->commands([Presentation\Console\OnboardSchoolCommand::class, Presentation\Console\ReconcileOrphansCommand::class]);
         }
-        // C1.1 (A3.1-5): daily report-only reconcile of K1 orphans (no CASCADE).
+        // daily report-only reconcile of K1 orphans (no CASCADE).
         $this->callAfterResolving(Schedule::class, static function (Schedule $schedule): void {
             $schedule->command('school:reconcile-orphans')->dailyAt('03:40')->withoutOverlapping();
         });
@@ -170,7 +170,7 @@ final class SchoolOrgServiceProvider extends ServiceProvider
         }
     }
 
-    /** C1.1: the school owner boundary (contracts/school/http/v1); one handler per served operation. */
+    /** the school owner boundary (contracts/school/http/v1); one handler per served operation. */
     private function registerWire(): void
     {
         $this->mergeConfigFrom(dirname(__DIR__).'/config/wire.php', 'school.wire');
@@ -210,7 +210,7 @@ final class SchoolOrgServiceProvider extends ServiceProvider
         });
     }
 
-    /** C2.1: wire client of the government owner (SCHOOL_GOVERNMENT_URL/_CREDENTIAL); an unset endpoint fails closed in production. */
+    /** wire client of the government owner (SCHOOL_GOVERNMENT_URL/_CREDENTIAL); an unset endpoint fails closed in production. */
     private function governmentClient(): WireClient
     {
         $secret = getenv('SCHOOL_GOVERNMENT_CREDENTIAL');
@@ -238,7 +238,7 @@ final class SchoolOrgServiceProvider extends ServiceProvider
         return is_dir($candidate.'/_shared') ? $candidate : dirname(__DIR__, 4).'/contracts';
     }
 
-    /** A2.5: consumer ports of foreign capabilities -> named CapabilityUnavailable adapters (owner implementation pending). */
+    /** Foreign consumer ports default to named CapabilityUnavailable adapters until their owning protocol is configured. */
     private function registerUnavailableAdapters(): void
     {
         $this->app->bind(SchoolCreationAuthorizer::class, IdentitySchoolCreationAuthorizer::class);

@@ -199,7 +199,7 @@ it('SC-TRANSFER-013 preserves marks attendance and submissions in A without copy
 
 function p52EnableTransferNotifications(TransferWorld $world): void
 {
-    // C1.1: the notifications owner is scripted at notifications.intents.submit (preferences are its own concern).
+    // the notifications owner is scripted at notifications.intents.submit (preferences are its own concern).
     ScriptedTransferNotifications::bind();
 }
 

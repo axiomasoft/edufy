@@ -44,7 +44,7 @@ application services, detectors and event publication.
 Run `TEST_RUN_ID=<id> make test-module MODULE=Contingent`. For contract impact use
 `INCLUDE_CONSUMERS=1`; it includes the documented Notifications transfer contract once.
 
-## C4.2 crisis fact boundary
+## Crisis fact boundary
 
 The existing native recipient reader is `Contracts/CrisisStakeholderReader`.
 `school.crisis_stakeholder_reader.recipient_user_ids` confines its subject to
@@ -53,7 +53,7 @@ It returns opaque IDs only. Legal relationships use the existing Identity
 parent client; an unanswered lookup stays unavailable. No peer availability
 flag substitutes for that read, and optional AI is not a dependency.
 
-## F05 autonomous membership command durability
+## Autonomous membership command durability
 
 The four bound platform-ban membership commands accept the authenticated
 Moderation service and their existing platform/per-school scope. They do not
@@ -64,7 +64,7 @@ inside the SchoolOrg outcome transaction, including terminal-error rollback.
 No foreign-owner IO is part of these writers; ambient commands are refused.
 
 The existing restore-all writer retains its platform tenant predicate, so it
-does not restore school rows. F05 retains that behavior, including its outcome;
+does not restore school rows. Command durability retains that behavior, including its outcome;
 a change to restoration policy is outside this durability repair. Per-school
 restoration, activation flags, fired dates and unrelated users remain unchanged.
 No new membership audit/outbox event or unbound enrollment endpoint is introduced.

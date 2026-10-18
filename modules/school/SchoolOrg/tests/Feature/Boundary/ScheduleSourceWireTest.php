@@ -16,7 +16,7 @@ use SchoolOrg\Tests\Support\SchoolPolicy;
 
 uses(RefreshDatabase::class);
 
-/** C3.1 producer boundary: school.schedule_source.* for the Clubs materializer — school-scoped reads, platform sweep. */
+/** Producer boundary: school.schedule_source.* for the Clubs materializer — school-scoped reads, platform sweep. */
 const SCHEDULE_BEARER = 'school-schedule-source-bearer-00001';
 
 beforeEach(function (): void {

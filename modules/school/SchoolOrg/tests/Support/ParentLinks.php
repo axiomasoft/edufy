@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace SchoolOrg\Tests\Support;
 
 /**
- * C1.1: Identity owns parent-student links (B2.1). Its parent_relationship_reader handlers are not implemented yet, so
+ * Identity owns parent-student links. Its parent_relationship_reader handlers are not implemented yet, so
  * the school binds explicit CapabilityUnavailable adapters in production; school module tests script the owner here
  * and bind the scripted reader to every school module port in the app under test (component result).
  */

@@ -84,7 +84,7 @@ it('Inv20 and Inv22 detectors return explicitly corrupted mark rows', function (
 
     JournalFixture::run(fixture: $fixture, operation: function () use ($fixture): void {
         $otherScale = GradeScale::factory()->create(['school_id' => $fixture['school']->id]);
-        // C1.1: the task lives in the ai service; its attestation comes through ai.agent_task_reader.is_attested.
+        // the task lives in the ai service; its attestation comes through ai.agent_task_reader.is_attested.
         $task = (object) ['id' => (string) Str::uuid7()];
         $attested = (object) ['id' => (string) Str::uuid7()];
         $mark = Mark::withoutEvents(fn () => Mark::factory()->create([

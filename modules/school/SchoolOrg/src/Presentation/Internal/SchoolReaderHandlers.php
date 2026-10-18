@@ -8,7 +8,7 @@ use Edufy\Wire\Server\HandlerResult;
 use Edufy\Wire\Server\OperationRequest;
 use SchoolOrg\Contracts\SchoolReader;
 
-/** C1.1: school.school_reader.get over the existing SchoolReader use case. */
+/** school.school_reader.get over the existing SchoolReader use case. */
 final readonly class SchoolReaderHandlers
 {
     public function __construct(private SchoolWireScope $scope, private SchoolReader $schools) {}

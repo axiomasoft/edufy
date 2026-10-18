@@ -97,9 +97,9 @@ it('issues one assigned submission per active study-group member', function (): 
     });
 });
 
-// C1.1: the ai owner serves no agent run yet (school.ai.agent_runner.run is CapabilityUnavailable until C4.2), so
+// The ai owner serves no agent run yet (school.ai.agent_runner.run is CapabilityUnavailable until its protocol exists), so
 // every mode degrades explicitly: the submission is kept as submitted and the unavailable check is audited. The
-// ai_checked path with a running agent moves with the ai owner (C4.2).
+// ai_checked path with a running agent moves with the ai owner.
 it('uses the explicit degradation behaviour for all AI modes without losing a submission', function (string $mode, bool $requestAiAfterSubmit, int $unavailableAudits): void {
     $f = JournalFixture::make();
     $assignmentId = issueHomework(fixture: $f);

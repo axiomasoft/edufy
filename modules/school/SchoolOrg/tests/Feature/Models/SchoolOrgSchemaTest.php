@@ -106,7 +106,7 @@ it('uses the canonical delete policies for the org core foreign keys', function 
 });
 
 it('provides the SchoolOrg carriers that activate the platform scope levels', function (): void {
-    // C1.1: Platform owns set_scope_levels and activates a level only when its carrier table exists (D235, tested in
+    // Platform owns set_scope_levels and activates a level only when its carrier table exists (D235, tested in
     // the platform module). The school half is the carrier set itself: these levels are active because these exist.
     $carriers = ['class' => 'org_classes', 'school' => 'org_schools', 'network' => 'org_school_networks', 'school_type' => 'org_school_types'];
 

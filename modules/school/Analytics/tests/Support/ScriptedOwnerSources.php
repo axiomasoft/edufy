@@ -11,8 +11,8 @@ use Analytics\Application\Ports\Moderation\SchoolModerationAnalyticsReader;
 use Analytics\Application\Ports\Public\EnrollmentFunnelReader;
 
 /**
- * C1.1: scripted answers of the foreign owners the nightly school analytics reads: ai (at-risk count, C4.2),
- * moderation (open reports, wire client), commerce (credit account, C4.1) and public (enrollment funnel). Production
+ * Scripted answers of the foreign owners the nightly school analytics reads: ai (at-risk count),
+ * moderation (open reports, wire client), commerce (credit account) and public (enrollment funnel). Production
  * keeps the owner adapters, which fail closed until each owner serves its operation.
  */
 final class ScriptedOwnerSources implements AtRiskStudentsReader, CreditAccountResolver, EnrollmentFunnelReader, SchoolModerationAnalyticsReader

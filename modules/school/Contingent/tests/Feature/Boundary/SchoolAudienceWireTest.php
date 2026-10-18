@@ -21,7 +21,7 @@ use SchoolOrg\Domain\Models\SchoolClass;
 uses(RefreshDatabase::class);
 
 /**
- * C1.2 producer boundary: school.school_audience.* for community audiences over the real HTTP kernel and PostgreSQL.
+ * Producer boundary: school.school_audience.* for community audiences over the real HTTP kernel and PostgreSQL.
  * Ids only, always in the caller's school scope; another school's class or roster is never visible.
  */
 const SCHOOL_AUDIENCE_BEARER = 'school-audience-test-bearer-secret-01';

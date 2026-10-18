@@ -10,7 +10,7 @@ use Contingent\Domain\Detectors\IncompleteTransferDetector;
 use ReflectionMethod;
 use Tests\TestCase;
 
-/** C1.1: moved from tests/Arch. */
+/** moved from tests/Arch. */
 final class CompletedTransferDetectorQueryTest extends TestCase
 {
     public function test_both_transfer_detectors_delegate_to_shared_query_without_duplicated_sql(): void

@@ -11,7 +11,7 @@ use Edufy\Wire\Client\CallContext;
 use Edufy\Wire\Client\WireClient;
 
 /**
- * C1.1: the staff-vetting prescreen is requested from the moderation owner (moderation.prescreen.request, C5.1). The
+ * The staff-vetting prescreen is requested from the moderation owner (moderation.prescreen.request). The
  * request carries the verification snapshot and its hash; moderation never reads school tables. A failed or malformed
  * call fails closed (CapabilityUnavailable) before the vetting machine moves: no verdict, no transition.
  */

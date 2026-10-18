@@ -12,7 +12,7 @@ use SchoolOrg\Application\Ports\Government\TerritorySelection;
 use SchoolOrg\Infrastructure\Clients\Government\HttpTerritoryReader;
 
 /*
- * A5.1 consumer contract test: the real HTTP adapter → Edufy\Wire client → php -S ContractDouble of the government owner
+ * Consumer contract test: the real HTTP adapter → Edufy\Wire client → php -S ContractDouble of the government owner
  * contract (owner request/response schemas enforced by the double). Six scenarios: success, reject, unavailable,
  * timeout, stale, duplicate.
  */

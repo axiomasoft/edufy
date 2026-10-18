@@ -21,7 +21,7 @@ use SchoolOrg\Tests\Support\CanonicalAccount as User;
 use SchoolOrg\Tests\Support\SchoolContextResolver;
 use Tests\TestCase;
 
-// C1.1: the scenario sets up through the Journal module of the same school service, so this file runs in the
+// the scenario sets up through the Journal module of the same school service, so this file runs in the
 // whole-app integration suite (tests/Integration), not in the Contingent-only application closure.
 uses(RefreshDatabase::class);
 
@@ -75,7 +75,7 @@ final class DocumentAuthorizationTest extends TestCase
     }
 
     /**
-     * C1.1: the explicit authorization context of the school service is the school tenant, entered only through the
+     * the explicit authorization context of the school service is the school tenant, entered only through the
      * membership-checked school context (B2 principal + school membership, SchoolContextResolver in tests). A staff
      * role without that context (platform scope) grants nothing.
      */

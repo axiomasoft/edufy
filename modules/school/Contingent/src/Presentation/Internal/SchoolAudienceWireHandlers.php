@@ -12,7 +12,7 @@ use Edufy\Wire\WireException;
 use SchoolOrg\Presentation\Internal\SchoolWireScope;
 
 /**
- * C1.2: school.school_audience.* (consumer: community). Every read runs in the caller's school scope; a payload school
+ * school.school_audience.* (consumer: community). Every read runs in the caller's school scope; a payload school
  * must be the scope school and a class of another school is not found. Ids only, no profile fields.
  */
 final readonly class SchoolAudienceWireHandlers

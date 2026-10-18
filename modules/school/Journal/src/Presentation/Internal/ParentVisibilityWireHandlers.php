@@ -13,7 +13,7 @@ use Journal\Contracts\ParentVisibility;
 use SchoolOrg\Presentation\Internal\SchoolWireScope;
 
 /**
- * C1.2: school.parent_visibility.* — the authoritative answer whether a parent may see a mark or behavior note at a
+ * school.parent_visibility.* — the authoritative answer whether a parent may see a mark or behavior note at a
  * moment (link to the child, current mark version, open disputes, school delays). School scope only; an id of
  * another school is simply not visible.
  */

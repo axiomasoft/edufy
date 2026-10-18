@@ -23,9 +23,9 @@ use Throwable;
 require_once dirname(__DIR__).'/Enrollment/bootstrap.php';
 
 /**
- * C1.1: moved from tests/Integration/Contingent (commit visibility and late-failure rollback seen from a second
+ * moved from tests/Integration/Contingent (commit visibility and late-failure rollback seen from a second
  * connection). The cross-service delivery case (database queue into notifications/clubs consumers) stays with
- * C1.2/the consumer owners in the root file.
+ * the consumer owners in the root file.
  *
  * @phpstan-type TransferFixture array{a: array{school: \SchoolOrg\Domain\Models\School, class: \SchoolOrg\Domain\Models\SchoolClass, student: User, actor: User}, b: array{school: \SchoolOrg\Domain\Models\School, class: \SchoolOrg\Domain\Models\SchoolClass, student: User, actor: User}, enrollment: \Contingent\Contracts\EnrollmentData, id: string}
  */
@@ -176,7 +176,7 @@ final class TransferBoundaryTest extends TestCase
             password: $connection['password'],
             options: [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_PERSISTENT => false],
         );
-        // C1.1: the observer reads the school service schema like the runtime connection.
+        // the observer reads the school service schema like the runtime connection.
         /** @var object{search_path:string} $path */
         $path = DB::selectOne('SHOW search_path');
         $observer->exec('SET search_path TO '.$path->search_path);

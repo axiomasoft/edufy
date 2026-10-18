@@ -7,7 +7,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /*
- * A4.2 (A4.1-3): the foreign key from SchoolOrg's idt_class_subjects.scale_id to Journal's jrn_grade_scales is
+ * the foreign key from SchoolOrg's idt_class_subjects.scale_id to Journal's jrn_grade_scales is
  * installed by Journal (owner of the referenced table, depends on SchoolOrg). Same service, same schema; name kept.
  */
 return new class extends Migration

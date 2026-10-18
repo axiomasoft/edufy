@@ -23,7 +23,7 @@ use Timetable\Domain\Models\BellSchedule;
 use Timetable\Domain\Models\Period;
 use Timetable\Domain\Models\TimetableEntry;
 
-// C1.1: Timetable materializes through the Journal session writer of the same school service, so this file runs
+// Timetable materializes through the Journal session writer of the same school service, so this file runs
 // in the whole-app integration suite (tests/Integration), not in the Timetable-only application closure.
 uses(RefreshDatabase::class);
 

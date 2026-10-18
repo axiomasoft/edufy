@@ -267,7 +267,7 @@ final readonly class TransferProcessHandler implements TransferProcess
         try {
             return $operation();
         } catch (LogicException $error) {
-            // C1.1: the chassis state machine already audits its own policy denial (R2); record each denial once.
+            // the chassis state machine already audits its own policy denial (R2); record each denial once.
             if ($error->getPrevious() instanceof StateMachinePolicyDenied) {
                 throw $error;
             }

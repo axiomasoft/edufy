@@ -39,7 +39,7 @@ Consumes the registry-declared source Contracts; it does not write producer tabl
 
 Run `TEST_RUN_ID=<id> make test-module MODULE=Analytics`.
 
-## Commerce credit activity (C4.2)
+## Commerce credit activity
 
 SCHOOL_COMMERCE_URL/_CREDENTIAL selects consumer-owned account and ledger
 readers. BillingSource keeps its existing calculation and streams typed owner

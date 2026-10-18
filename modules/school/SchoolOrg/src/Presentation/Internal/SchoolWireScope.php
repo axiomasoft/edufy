@@ -15,7 +15,7 @@ use Illuminate\Support\Str;
 use LogicException;
 
 /**
- * C1.1: shared scope handling of every school wire handler. A school scope runs in that tenant, a platform scope in
+ * shared scope handling of every school wire handler. A school scope runs in that tenant, a platform scope in
  * the platform context; a payload school must equal the scope school (no cross-tenant call).
  */
 final readonly class SchoolWireScope

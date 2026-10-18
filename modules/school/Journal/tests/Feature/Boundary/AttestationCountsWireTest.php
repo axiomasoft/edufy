@@ -9,7 +9,7 @@ use Illuminate\Testing\TestResponse;
 use Journal\Contracts\SchoolAttestationCountsReader;
 use Journal\Tests\Feature\Marks\JournalFixture;
 
-/** C2.2 producer boundary: school.school_attestation_counts_reader.counts (consumer: government), aggregates only. */
+/** Producer boundary: school.school_attestation_counts_reader.counts (consumer: government), aggregates only. */
 const ATTESTATION_BEARER = 'school-attestation-counts-bearer-0001';
 
 beforeEach(function (): void {

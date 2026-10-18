@@ -21,7 +21,7 @@ use SchoolOrg\Tests\Support\SchoolContextResolver;
 use Throwable;
 
 /**
- * C1.1: moved from the root tests/Support into the owning Contingent module. The school stores country/region as
+ * moved from the root tests/Support into the owning Contingent module. The school stores country/region as
  * Government reference ids (no cross-service rows), so the world carries GeoReference values instead of Government
  * models, and accounts are canonical Identity references (CanonicalAccount).
  */
@@ -293,7 +293,7 @@ final class TransferSchoolContext
     }
 }
 
-/** C1.1: a Government country/region reference as the school stores it (id plus display data). */
+/** a Government country/region reference as the school stores it (id plus display data). */
 final class GeoReference
 {
     public function __construct(

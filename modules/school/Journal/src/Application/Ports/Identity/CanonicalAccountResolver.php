@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Journal\Application\Ports\Identity;
 
-/** Local consumer copy of Identity/Contracts/CanonicalAccountResolver (owner: identity). assertWritable is K1 (B2.2); effectiveId and historyIds stay fail-closed. */
+/** Local consumer copy of Identity/Contracts/CanonicalAccountResolver (owner: identity). assertWritable is K1; effectiveId and historyIds stay fail-closed. */
 interface CanonicalAccountResolver
 {
     public function effectiveId(string $userId): string;

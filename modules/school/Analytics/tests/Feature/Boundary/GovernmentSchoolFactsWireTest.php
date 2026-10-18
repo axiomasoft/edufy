@@ -17,7 +17,7 @@ use SchoolOrg\Domain\Models\School;
 uses(RefreshDatabase::class);
 
 /**
- * C1.2 producer boundary: school.government_school_facts.* over the real HTTP kernel. The raw A2.5 counts are a
+ * Producer boundary: school.government_school_facts.* over the real HTTP kernel. The raw school-local counts are a
  * scripted GovernmentSchoolFacts (their SQL is unchanged); here: suppression before the wire, provenance meta,
  * stale/incomplete period and the school scope.
  */

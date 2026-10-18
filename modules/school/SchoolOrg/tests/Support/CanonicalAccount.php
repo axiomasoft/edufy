@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 
 /**
- * C1.1: a canonical Identity account in school module tests. Only the account id crosses the boundary (K1); Identity is
+ * a canonical Identity account in school module tests. Only the account id crosses the boundary (K1); Identity is
  * not part of the school app, so nothing is stored here and the accepting stub stands in for
  * identity.assert_canonical_reference_v1 (the school triggers call it). Attributes such as is_platform_admin are kept
  * for the scripted Identity ports of a test. It is a transient model so the fixture helpers keep their Model keys.

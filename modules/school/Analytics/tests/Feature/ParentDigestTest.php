@@ -132,8 +132,8 @@ it('keeps functional unique across two schools and B2C context', function (): vo
 it('updates parent digest when aicore.task.completed carries a lesson summary artifact', function (): void {
     $f = JournalFixture::make();
     JournalFixture::run(fixture: $f, operation: function () use ($f): void {
-        // C1.1: the task and its lesson summary live in the ai service; the artifact comes through
-        // ai.parent_digest_artifact_reader.for_task (scripted here; production is CapabilityUnavailable until C4.2).
+        // the task and its lesson summary live in the ai service; the artifact comes through
+        // ai.parent_digest_artifact_reader.for_task (scripted here; production is CapabilityUnavailable until its protocol exists).
         $taskId = (string) Str::uuid7();
         $summaryId = (string) Str::uuid7();
         app()->instance(ParentDigestArtifactReader::class, new class($taskId, $f['student']->id, $summaryId) implements ParentDigestArtifactReader

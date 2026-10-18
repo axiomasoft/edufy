@@ -5,7 +5,7 @@ declare(strict_types=1);
 use Illuminate\Support\Facades\Route;
 use SchoolOrg\Presentation\Internal\SchoolWireController;
 
-// C1.1/C1.2: the school wire operations served so far (contracts/school/http/v1/operations.json); one POST
+// The school wire operations served so far (contracts/school/http/v1/operations.json); one POST
 // path each. Operations not listed here are not served yet and answer 404 like any unknown route.
 foreach ([
     '/internal/v1/school-reader/get',

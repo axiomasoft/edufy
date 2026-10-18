@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Contingent\Application\Ports\Files;
 
-/** Local consumer copy of Files/Contracts/FileVisibility (owner: files); disposition pending:B3.1 (A2.5). */
+/** Local consumer copy of Files/Contracts/FileVisibility (owner: files); owning Files protocol pending. */
 enum FileVisibility: string
 {
     case Private = 'private';

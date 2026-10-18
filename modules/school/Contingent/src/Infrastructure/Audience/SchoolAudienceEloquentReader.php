@@ -14,8 +14,8 @@ use SchoolOrg\Domain\Models\ClassSubject;
 use SchoolOrg\Domain\Models\SchoolClass;
 
 /**
- * C1.2: school-local roster reads behind school.school_audience.* (the queries community ran against school tables
- * before A2.5). Tenant-scoped models only: the caller's school scope decides what is visible.
+ * school-local roster reads behind school.school_audience.* (the queries community ran against school tables
+ * before service separation). Tenant-scoped models only: the caller's school scope decides what is visible.
  */
 final readonly class SchoolAudienceEloquentReader implements SchoolAudienceReader
 {

@@ -6,7 +6,7 @@ use Edufy\Runtime\CapabilityUnavailable;
 use Journal\Application\Ports\Identity\CanonicalAccountResolver;
 use Journal\Infrastructure\Unavailable\IdentityCanonicalAccountResolver;
 
-// C1.1: blocked case with a concrete missing owner. Until identity serves
+// blocked case with a concrete missing owner. Until identity serves
 // identity.canonical_account_resolver.{effective_id,history_ids}, the school service fails closed instead of
 // guessing an account history locally.
 it('fails closed on account history while the identity owner has no handler', function (): void {

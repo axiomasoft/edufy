@@ -11,7 +11,7 @@ use Journal\Tests\Support\ScriptedFiles;
 
 $root = dirname(__DIR__, 6);
 $app = require $root.'/modules/school/SchoolOrg/tests/Support/worker-bootstrap.php';
-// C1.1: the Files owner is scripted in this process too (session/statement archival holds).
+// the Files owner is scripted in this process too (session/statement archival holds).
 ScriptedFiles::current();
 CarbonImmutable::setTestNow(CarbonImmutable::parse('2026-09-14 10:00:00', 'UTC'));
 /** @var list<string> $argv */

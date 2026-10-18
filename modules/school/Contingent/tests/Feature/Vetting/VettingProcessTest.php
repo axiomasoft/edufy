@@ -67,7 +67,7 @@ it('SC-VETTING-002 denies fast track while the moderation sanction owner does no
     $school = School::factory()->create()->id;
     $applicant = User::factory()->create()->id;
 
-    // C1.1: sanctions are moderation facts behind a wire client; an unreachable owner fails closed, nothing is created.
+    // sanctions are moderation facts behind a wire client; an unreachable owner fails closed, nothing is created.
     app(TenantContext::class)->runFor(new TenantKey('school', $school), function () use ($school, $applicant): void {
         expect(fn () => app(VettingProcess::class)->fastTrack(payload: ['school_id' => $school, 'user_id' => $applicant], actorId: $applicant))
             ->toThrow(CapabilityUnavailable::class, 'moderation.teaching_sanction_lookup.has_blocking_sanction');
@@ -93,7 +93,7 @@ it('sends an unconfigured prescreen to human review with an explicit incomplete 
     $applicant = User::factory()->create()->id;
 
     app(TenantContext::class)->runFor(new TenantKey('school', $school), function () use ($school, $applicant): void {
-        // C1.1: the school binds the moderation wire client; the unconfigured provider result is scripted here.
+        // the school binds the moderation wire client; the unconfigured provider result is scripted here.
         app()->instance(PrescreenPort::class, new UnconfiguredPrescreenPort);
         $vetting = app(VettingProcess::class);
         $id = $vetting->submit(payload: ['school_id' => $school, 'user_id' => $applicant], actorId: $applicant);

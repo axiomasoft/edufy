@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * C1.1: read model of the school's own transactional outbox (carrier_outbox, edufy/outbox) for assertions. The school
+ * read model of the school's own transactional outbox (carrier_outbox, edufy/outbox) for assertions. The school
  * no longer writes Platform's domain_event_outbox; its events leave through its own carrier (B1).
  *
  * @property string $name

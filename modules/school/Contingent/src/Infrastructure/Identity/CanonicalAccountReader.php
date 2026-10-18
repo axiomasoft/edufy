@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
- * C1.1: account existence through the Identity-owned K1 function identity.assert_canonical_reference_v1 (B2.2; granted
+ * Account existence through the Identity-owned K1 function identity.assert_canonical_reference_v1 (granted
  * to school_runtime): an absent or merged account is not canonical. No identity table is read. The platform
  * administrator fact stays an Identity API whose owner handler is not implemented yet, so it fails closed.
  */

@@ -15,7 +15,7 @@ use Edufy\Wire\Contracts\ContractCatalog;
 use Edufy\Wire\Testing\DoubleServer;
 
 /*
- * C1.1 consumer contract tests: the Contingent HTTP adapters → Edufy\Wire client → php -S double of the owner contract
+ * Consumer contract tests: the Contingent HTTP adapters → Edufy\Wire client → php -S double of the owner contract
  * (moderation, notifications; owner request/response schemas enforced by the double). Success maps into the port
  * shape; reject, unavailable and timeout fail closed with CapabilityUnavailable naming the owner.
  */

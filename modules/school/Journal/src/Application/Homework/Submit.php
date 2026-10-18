@@ -45,7 +45,7 @@ final readonly class Submit implements SubmissionWriter
                 try {
                     $this->ai->request(submissionId: $submissionId, actorId: $studentId);
                 } catch (JournalException|CapabilityUnavailable $exception) {
-                    // C1.1: an unavailable ai owner (CapabilityUnavailable, before any SQL/IO) degrades like a refused check.
+                    // an unavailable ai owner (CapabilityUnavailable, before any SQL/IO) degrades like a refused check.
                     $this->auditUnavailable(submission: $submission, actorId: $studentId, mode: $mode, reason: $exception->getMessage());
                 }
             }

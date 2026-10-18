@@ -12,8 +12,8 @@ use Edufy\Wire\Client\CallContext;
 use Edufy\Wire\Client\WireClient;
 
 /**
- * C1.1: teaching sanctions are moderation-owned facts (moderation.teaching_sanction_lookup.has_blocking_sanction,
- * C5.1). Fast-track vetting and teaching admission ask the owner; an unanswered lookup fails closed.
+ * Teaching sanctions are moderation-owned facts (moderation.teaching_sanction_lookup.has_blocking_sanction).
+ * Fast-track vetting and teaching admission ask the owner; an unanswered lookup fails closed.
  */
 final readonly class HttpTeachingSanctionLookup implements SanctionGate, TeachingSanctionReader
 {

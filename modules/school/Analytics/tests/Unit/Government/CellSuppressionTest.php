@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use Analytics\Domain\Government\CellSuppression;
 
-/** C1.2: school-side suppression boundary (min_cell) before facts leave for Government. */
+/** school-side suppression boundary (min_cell) before facts leave for Government. */
 it('hides a non-zero cell below min_cell and keeps one at min_cell', function (): void {
     $r = CellSuppression::apply(14, ['a' => 4, 'b' => 5, 'c' => 5], 5);
 

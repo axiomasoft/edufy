@@ -14,7 +14,7 @@ use Journal\Application\Ports\Files\FileVisibility;
 use Journal\Application\Ports\Files\HasAttachment;
 
 /**
- * C1.1: Files owns uploads, attachments and archival holds (B3/K2). Journal component tests script the Files owner at
+ * Files owns uploads, attachments and archival holds (K2). Journal component tests script the Files owner at
  * its commands (attach_file.attach, has_attachment, archive_attachments.*) and read back what the school asked for; the
  * wire adapters are covered by tests/Unit/Clients/Files against the contract double.
  */

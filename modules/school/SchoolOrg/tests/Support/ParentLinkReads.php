@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace SchoolOrg\Tests\Support;
 
-/** C1.1: the four reads of the Identity parent_relationship_reader contract over the scripted ParentLinks store. */
+/** the four reads of the Identity parent_relationship_reader contract over the scripted ParentLinks store. */
 trait ParentLinkReads
 {
     public function __construct(private readonly ParentLinks $links) {}

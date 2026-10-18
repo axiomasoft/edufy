@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\DB;
 use SchoolOrg\Domain\Models\AcademicYear;
 use SchoolOrg\Domain\Models\SchoolClass;
 
-/** A2.5: school-side implementation of the Government read capability (queries moved verbatim from Government). */
+/** school-side implementation of the Government read capability (queries moved verbatim from Government). */
 final readonly class GovernmentSchoolFactsReader implements GovernmentSchoolFacts
 {
     public function dailyFacts(string $schoolId, string $day): array

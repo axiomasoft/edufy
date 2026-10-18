@@ -11,8 +11,8 @@ use Journal\Contracts\JournalException;
 use Journal\Domain\Models\Mark;
 
 /**
- * C1.1: the AI task attestation belongs to the ai service. The detector asks it through the AgentTaskReader port
- * (ai.agent_task_reader.is_attested) instead of reading ai_tasks; until the ai owner serves it (C4.2) the port
+ * the AI task attestation belongs to the ai service. The detector asks it through the AgentTaskReader port
+ * (ai.agent_task_reader.is_attested) instead of reading ai_tasks; until the ai owner serves it the port
  * fails closed with CapabilityUnavailable for every AI-origin mark that names a task.
  */
 final readonly class AiConfirmedMarkDetector

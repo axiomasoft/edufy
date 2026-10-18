@@ -22,7 +22,7 @@ return new class extends Migration
             $table->string('exit_basis', 30)->nullable();
             $table->date('left_at')->nullable();
             $table->timestampsTz();
-            // A3.1: no cross-service FK to identity.users (owner ID only, ADR-006)
+            // no cross-service FK to identity.users (owner ID only, ADR-006)
             $table->foreign('school_id')->references('id')->on('org_schools')->restrictOnDelete();
         });
         DB::statement("CREATE UNIQUE INDEX idt_school_enrollments_active_uniq ON idt_school_enrollments (student_id, school_id) WHERE status IN ('active','academic_leave')");

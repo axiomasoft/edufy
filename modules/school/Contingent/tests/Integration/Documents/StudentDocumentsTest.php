@@ -29,7 +29,7 @@ use SchoolOrg\Tests\Support\CanonicalAccount as User;
 use SchoolOrg\Tests\Support\SchoolContextResolver;
 use Tests\TestCase;
 
-// C1.1: the export reads StudentAcademicRecordReader from the Journal module of the same school service, so this
+// the export reads StudentAcademicRecordReader from the Journal module of the same school service, so this
 // file runs in the whole-app integration suite (tests/Integration), not in the Contingent-only application closure.
 final class ContingentDocumentsTest extends TestCase
 {
@@ -38,7 +38,7 @@ final class ContingentDocumentsTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        // C1.1: identity serves no canonical_account_resolver.history_ids yet (production fails closed); script the owner.
+        // identity serves no canonical_account_resolver.history_ids yet (production fails closed); script the owner.
         ScriptedAccountHistory::current();
     }
 
@@ -77,7 +77,7 @@ final class ContingentDocumentsTest extends TestCase
 
     public function test_registers_both_document_carriers_for_files_and_lifecycle_retention(): void
     {
-        // C1.1: the school declares its attachables and erasure contours locally; Files/Platform read the declarations
+        // the school declares its attachables and erasure contours locally; Files/Platform read the declarations
         // through their owner protocols (B3/B4), not through the school's container.
         $attachments = app(AttachmentRegistrar::class)->snapshot();
         $lifecycle = app(LifecycleRegistrar::class);
@@ -117,7 +117,7 @@ final class ContingentDocumentsTest extends TestCase
             $file = $files->upload($school->id);
             app(AttachFile::class)->attach(fileId: $file, attachableType: EnrollmentOrder::class, attachableId: $attachedOrder->id);
 
-            // C1.1: the Files owner refuses a file bound to another carrier; the wire adapter surfaces it fail-closed.
+            // the Files owner refuses a file bound to another carrier; the wire adapter surfaces it fail-closed.
             $this->expectException(CapabilityUnavailable::class);
             $this->expectExceptionMessage('school.files.attach_file.attach');
 

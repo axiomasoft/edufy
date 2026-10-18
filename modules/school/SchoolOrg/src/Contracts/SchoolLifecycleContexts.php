@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace SchoolOrg\Contracts;
 
 /**
- * C1.1: the school service walks its own tenant contexts for owner-local retention and erasure (B4.2: each owner
+ * The school service walks its own tenant contexts for owner-local retention and erasure (each owner
  * removes or retains its own rows). The platform context runs first, then every school of org_schools.
  */
 interface SchoolLifecycleContexts

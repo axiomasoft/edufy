@@ -8,8 +8,8 @@ use Edufy\Runtime\CapabilityUnavailable;
 use Journal\Application\Ports\Ai\AgentTaskReader;
 
 /**
- * C1.1: scripted answer of the ai owner (ai.agent_task_reader.*) for Journal tests; the production adapter stays
- * CapabilityUnavailable until C4.2. Only isAttested is scripted; every other read fails closed like the owner gap.
+ * scripted answer of the ai owner (ai.agent_task_reader.*) for Journal tests; the production adapter stays
+ * CapabilityUnavailable until its protocol exists. Only isAttested is scripted; every other read fails closed like the owner gap.
  */
 final class ScriptedAgentTasks implements AgentTaskReader
 {
@@ -26,17 +26,17 @@ final class ScriptedAgentTasks implements AgentTaskReader
 
     public function status(string $taskId): string
     {
-        throw new CapabilityUnavailable('school.ai.agent_task_reader.status', 'ai', 'pending:C4.2');
+        throw new CapabilityUnavailable('school.ai.agent_task_reader.status', 'ai', 'pending:school.ai.agent_task_reader.status');
     }
 
     public function output(string $taskId): ?array
     {
-        throw new CapabilityUnavailable('school.ai.agent_task_reader.output', 'ai', 'pending:C4.2');
+        throw new CapabilityUnavailable('school.ai.agent_task_reader.output', 'ai', 'pending:school.ai.agent_task_reader.output');
     }
 
     public function isAwaitingConfirmation(string $taskId): bool
     {
-        throw new CapabilityUnavailable('school.ai.agent_task_reader.isAwaitingConfirmation', 'ai', 'pending:C4.2');
+        throw new CapabilityUnavailable('school.ai.agent_task_reader.isAwaitingConfirmation', 'ai', 'pending:school.ai.agent_task_reader.isAwaitingConfirmation');
     }
 
     public function isAttested(string $taskId): bool
@@ -46,6 +46,6 @@ final class ScriptedAgentTasks implements AgentTaskReader
 
     public function isCancellable(string $taskId): bool
     {
-        throw new CapabilityUnavailable('school.ai.agent_task_reader.isCancellable', 'ai', 'pending:C4.2');
+        throw new CapabilityUnavailable('school.ai.agent_task_reader.isCancellable', 'ai', 'pending:school.ai.agent_task_reader.isCancellable');
     }
 }

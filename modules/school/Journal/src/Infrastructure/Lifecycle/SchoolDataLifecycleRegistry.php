@@ -13,7 +13,7 @@ use LogicException;
 use SchoolOrg\Contracts\SchoolLifecycleContexts;
 
 /**
- * C1.1 (after B4.2): the school service's own lifecycle registry. Declarations live in the service-local
+ * the school service's own lifecycle registry. Declarations live in the service-local
  * LocalLifecycleRegistry; contexts are the school's own tenants (SchoolOrg). The platform only sends erasure
  * commands and never reads or deletes school tables.
  */

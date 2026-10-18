@@ -10,7 +10,7 @@ use Edufy\Wire\Server\OperationRequest;
 use SchoolOrg\Presentation\Internal\SchoolWireScope;
 
 /**
- * C3.1: school.participants.read (consumer: academy Clubs). Students with an active or academic-leave enrollment in the
+ * school.participants.read (consumer: academy Clubs). Students with an active or academic-leave enrollment in the
  * school, keyset-paged by student id (100 per page; the cursor is the last id). School scope of the payload school.
  */
 final readonly class ParticipantsWireHandlers

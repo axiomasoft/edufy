@@ -6,7 +6,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
 
 /*
- * A3.2: a transaction-local setting (`edufy.statement_purge_id`) is not an actor — any runtime session can set it.
+ * a transaction-local setting (`edufy.statement_purge_id`) is not an actor — any runtime session can set it.
  * The purge exemption of the immutability trigger additionally requires the session LOGIN to be the schema's
  * maintenance role (`<schema>_maintenance`, tools/bin/db). Where that role does not exist (a database without the
  * role model, e.g. a guarded test database) only a superuser session may purge. Otherwise the function is unchanged.

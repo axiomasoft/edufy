@@ -13,7 +13,7 @@ use SchoolOrg\Domain\Models\School;
 uses(RefreshDatabase::class);
 
 /**
- * C1.2 producer boundary: school.parent_visibility.* over the real HTTP kernel. The decision itself is
+ * Producer boundary: school.parent_visibility.* over the real HTTP kernel. The decision itself is
  * ParentVisibilityPolicy (Journal marks/behavior tests); here: wire mapping, school scope and fail-closed defaults.
  */
 const PARENT_VISIBILITY_BEARER = 'school-parent-visibility-bearer-0001';

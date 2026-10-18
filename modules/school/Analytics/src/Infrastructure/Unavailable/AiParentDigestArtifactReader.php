@@ -8,7 +8,7 @@ use Analytics\Application\Ports\Ai\ParentDigestArtifactData;
 use Analytics\Application\Ports\Ai\ParentDigestArtifactReader;
 use Edufy\Runtime\CapabilityUnavailable;
 
-/** A2.5: ai capability is not available in the school service until pending:C4.2; every call throws before any SQL/IO. */
+/** Foreign capability adapter: calls refuse before IO until the owning protocol is configured. */
 final class AiParentDigestArtifactReader implements ParentDigestArtifactReader
 {
     public function forTask(string $taskId, string $agentCode): ParentDigestArtifactData

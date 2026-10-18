@@ -7,7 +7,7 @@ namespace Analytics\Infrastructure\Unavailable;
 use Analytics\Application\Ports\Ai\AtRiskStudentsReader;
 use Edufy\Runtime\CapabilityUnavailable;
 
-/** A2.5: ai capability is not available in the school service until pending:C4.2; every call throws before any SQL/IO. */
+/** Foreign capability adapter: calls refuse before IO until the owning protocol is configured. */
 final class AiAtRiskStudentsReader implements AtRiskStudentsReader
 {
     public function countBelowThreshold(array $studentIds, float $threshold): int

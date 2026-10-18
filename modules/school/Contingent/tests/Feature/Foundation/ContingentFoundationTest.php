@@ -295,7 +295,7 @@ it('ContingentFoundation declares eight processes and ten validated event envelo
             expect($envelope->schemaVersion)->toBe(1);
             expect(fn () => new $event['class'](tenant: app(TenantContext::class), registry: app(EventRegistry::class), payload: [...$payload, 'reason' => 'private narrative']))->toThrow(LogicException::class);
         }
-        // C1.1: notifications (B5.1) routes the school events to its own categories.
+        // Notifications routes the school events to its own categories.
         expect(array_values(array_unique($categories)))->toEqualCanonicalizing(['enrollment', 'contingent_schedule', 'contingent_vetting']);
     });
 });
@@ -388,7 +388,7 @@ it('ContingentFoundation backfills legacy leave rows reversibly and preserves or
     if (! method_exists($migration, 'up') || ! method_exists($migration, 'down')) {
         throw new LogicException('Expected reversible migration.');
     }
-    // C1.1: the runtime SQL guards are suspended only inside a migration window (packages/runtime), so the
+    // the runtime SQL guards are suspended only inside a migration window (packages/runtime), so the
     // reversible migration runs between the framework's migration events, as the school migrator would run it.
     event(new MigrationsStarted('down'));
     try {

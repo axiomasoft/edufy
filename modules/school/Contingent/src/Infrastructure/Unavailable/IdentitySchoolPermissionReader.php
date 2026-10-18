@@ -7,7 +7,7 @@ namespace Contingent\Infrastructure\Unavailable;
 use Contingent\Application\Ports\Identity\SchoolPermissionReader;
 use Edufy\Runtime\CapabilityUnavailable;
 
-/** A2.5: identity capability is not available in the school service until pending:B2.1; every call throws before any SQL/IO. */
+/** Foreign capability adapter: calls refuse before IO until the owning protocol is configured. */
 final class IdentitySchoolPermissionReader implements SchoolPermissionReader
 {
     public function roleFor(string $actorId, string $permission): ?string

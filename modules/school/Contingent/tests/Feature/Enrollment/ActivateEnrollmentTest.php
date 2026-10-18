@@ -33,8 +33,8 @@ it('activate creates matching school and class grains with atomic audit and regi
             ->and($school->status->value)->toBe('active')->and($class->is_active)->toBeTrue();
         $audit = AuditLog::query()->where('action', 'enrollment.activate')->firstOrFail();
         expect($audit->object_id)->toBe($school->id)->and($audit->actor_id)->toBe($f['actor']->id);
-        // C1.1: the school's carrier_outbox has no school_id column (B1 carrier); the school of the transaction is
-        // asserted on the school-scoped audit row written atomically with it (wave-C proposal: tenant on the envelope).
+        // the school's carrier_outbox has no school_id column (local carrier); the school of the transaction is
+        // asserted on the school-scoped audit row written atomically with it (tenant on the envelope remains pending).
         $outbox = DomainEventOutbox::query()->where('name', 'contingent.enrollment.activated')->firstOrFail();
         $envelope = $outbox->payload;
         expect($audit->school_id)->toBe($f['school']->id)

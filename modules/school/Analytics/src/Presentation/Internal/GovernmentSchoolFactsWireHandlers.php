@@ -10,7 +10,7 @@ use Edufy\Wire\Server\OperationRequest;
 use SchoolOrg\Presentation\Internal\SchoolWireScope;
 
 /**
- * C1.2: school.government_school_facts.* (consumer: government). Answered only in the scope of the school the facts
+ * school.government_school_facts.* (consumer: government). Answered only in the scope of the school the facts
  * are about; the result is {facts, meta} with suppression and provenance applied by the school.
  */
 final readonly class GovernmentSchoolFactsWireHandlers

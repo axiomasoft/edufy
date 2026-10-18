@@ -6,7 +6,7 @@ namespace Contingent\Application\Ports\Files;
 
 use InvalidArgumentException;
 
-/** Local consumer copy of Files/Contracts/NamedFileReference (owner: files); disposition pending:B3.1 (A2.5). */
+/** Local consumer copy of Files/Contracts/NamedFileReference (owner: files); owning Files protocol pending. */
 final readonly class NamedFileReference
 {
     public function __construct(

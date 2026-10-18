@@ -9,7 +9,7 @@ use Contingent\Infrastructure\Clients\Notifications\HttpTransferNotifier;
 use Edufy\Runtime\CapabilityUnavailable;
 
 /**
- * C1.1: the notifications owner at notifications.intents.submit, scripted under the real HttpTransferNotifier (so the
+ * the notifications owner at notifications.intents.submit, scripted under the real HttpTransferNotifier (so the
  * after-commit deferral, batching and delivery keys are the production ones). The wire adapter is covered against the
  * contract double in tests/Unit/Clients/Notifications.
  */

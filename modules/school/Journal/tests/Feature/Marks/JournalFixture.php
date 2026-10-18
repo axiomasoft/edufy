@@ -33,9 +33,9 @@ final class JournalFixture
     public static function make(bool $conduct = true): array
     {
         SchoolPolicy::forEverySchool();
-        // C1.1: the Files owner (session/attestation archival holds) is scripted for every Journal scenario.
+        // the Files owner (session/attestation archival holds) is scripted for every Journal scenario.
         ScriptedFiles::current();
-        // C1.1: account history (identity.canonical_account_resolver.history_ids) is scripted; the owner has no handler.
+        // account history (identity.canonical_account_resolver.history_ids) is scripted; the owner has no handler.
         ScriptedAccountHistory::current();
         $school = School::factory()->create();
 

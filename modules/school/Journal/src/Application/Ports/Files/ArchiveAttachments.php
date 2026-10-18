@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Journal\Application\Ports\Files;
 
-/** Local consumer copy of Files/Contracts/ArchiveAttachments (owner: files); disposition pending:B3.1 (A2.5). */
+/** Local consumer copy of Files/Contracts/ArchiveAttachments (owner: files); owning Files protocol pending. */
 interface ArchiveAttachments
 {
     public function archive(string $attachableType, string $attachableId): void;

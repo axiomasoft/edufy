@@ -10,7 +10,7 @@ use Edufy\Kernel\Tenancy\TenantKey;
 use LogicException;
 
 /**
- * C1.1: the explicit school context of a school actor in module tests. Identity's resolver (B2) authenticates the
+ * The explicit school context of a school actor in module tests. Identity's resolver authenticates the
  * account; inside the school service the actor's school comes from the school-owned membership facts, then the
  * operation runs in that school's tenant. A school the actor is not a member of is refused, as before.
  */

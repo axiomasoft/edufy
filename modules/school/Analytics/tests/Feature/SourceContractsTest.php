@@ -26,7 +26,7 @@ beforeEach(function (): void {
 });
 
 it('derives ai_credits_burn_rate_pct via CreditLedgerQuery without direct bil access in Analytics', function (): void {
-    // C1.1: the credit account and its ledger belong to commerce (C4.1); both answers are scripted here.
+    // The credit account and its ledger belong to commerce; both answers are scripted here.
     School::factory()->create();
     ScriptedOwnerSources::bind();
     app()->instance(CreditAccountResolver::class, new class implements CreditAccountResolver

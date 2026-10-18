@@ -112,7 +112,7 @@ final class ContingentServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        // C1.1: operations of the school wire boundary served by Contingent (registry owned by SchoolOrg).
+        // operations of the school wire boundary served by Contingent (registry owned by SchoolOrg).
         $this->callAfterResolving(SchoolOrgServiceProvider::WIRE_HANDLERS, function (HandlerRegistry $handlers): void {
             $staff = fn (): StaffMembershipWireHandlers => $this->app->make(StaffMembershipWireHandlers::class);
             $handlers->bind('school.platform_ban_staff_membership.deactivate_all_for_user', fn (OperationRequest $r): HandlerResult => $staff()->deactivateAllForUser($r), fn (OperationRequest $r): string => $staff()->authorizeCommand($r), revalidate: fn (OperationRequest $r): string => $staff()->revalidateCommand($r));
@@ -244,7 +244,7 @@ final class ContingentServiceProvider extends ServiceProvider
         });
         $modulePath = dirname(__DIR__);
 
-        // C1.1: the module's console commands and schedules belong to the school service (as Platform's do in its own).
+        // the module's console commands and schedules belong to the school service (as Platform's do in its own).
         if (is_file($modulePath.'/routes/console.php')) {
             require $modulePath.'/routes/console.php';
         }
@@ -262,7 +262,7 @@ final class ContingentServiceProvider extends ServiceProvider
         $connection->beforeExecuting(fn (string $sql) => $this->app->make(EnrollmentWriteGuard::class)->check($sql));
     }
 
-    /** A2.5: consumer ports of foreign capabilities -> named CapabilityUnavailable adapters (owner implementation pending). */
+    /** Foreign consumer ports default to named CapabilityUnavailable adapters until their owning protocol is configured. */
     private function registerUnavailableAdapters(): void
     {
         $this->app->bind(AccountReader::class, CanonicalAccountReader::class);
@@ -299,7 +299,7 @@ final class ContingentServiceProvider extends ServiceProvider
         return new WireClient(new ContractCatalog($this->contractsDir()), new OwnerEndpoint('school', 'files', $url, $secret, $testing));
     }
 
-    /** C1.1: wire client of the notifications owner (SCHOOL_NOTIFICATIONS_URL/_CREDENTIAL); an unset endpoint fails closed. */
+    /** wire client of the notifications owner (SCHOOL_NOTIFICATIONS_URL/_CREDENTIAL); an unset endpoint fails closed. */
     private function notificationsClient(): WireClient
     {
         $secret = getenv('SCHOOL_NOTIFICATIONS_CREDENTIAL');
@@ -316,7 +316,7 @@ final class ContingentServiceProvider extends ServiceProvider
         return new WireClient(new ContractCatalog($this->contractsDir()), new OwnerEndpoint('school', 'notifications', $url, $secret, $testing));
     }
 
-    /** C1.1: wire client of the moderation owner (SCHOOL_MODERATION_URL/_CREDENTIAL); an unset endpoint fails closed. */
+    /** wire client of the moderation owner (SCHOOL_MODERATION_URL/_CREDENTIAL); an unset endpoint fails closed. */
     private function moderationClient(): WireClient
     {
         $secret = getenv('SCHOOL_MODERATION_CREDENTIAL');
@@ -345,7 +345,7 @@ final class ContingentServiceProvider extends ServiceProvider
         return fn (string $purpose): CallContext => new CallContext(CallContext::uuid(), CallContext::uuid(), ['type' => 'school', 'owner' => 'files', 'id' => null, 'purpose' => $purpose]);
     }
 
-    /** C1.2: wire client of the identity owner (SCHOOL_IDENTITY_URL/_CREDENTIAL); an unset endpoint fails closed in production. */
+    /** wire client of the identity owner (SCHOOL_IDENTITY_URL/_CREDENTIAL); an unset endpoint fails closed in production. */
     private function identityParentClient(): WireClient
     {
         $secret = getenv('SCHOOL_IDENTITY_CREDENTIAL');

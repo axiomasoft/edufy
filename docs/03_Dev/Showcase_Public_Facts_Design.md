@@ -18,7 +18,7 @@ child `C6.1-1/public-contract-design`, ответ на Q18. Решения O1–
 | [DP-05 §2.2, §4.1](design/domains/DP-05_social-showcase.md#22-sequence-переток-закрытое--публичное-promotion-сценарий-6) | Для promotion проверяются все depicted и about_student; отсутствие активного `media_publication` блокирует выход в public. Создаётся отдельная публичная копия, исходная аудитория не расширяется. |
 | [16_SOCKIT_CONSUMPTION §1.2, §3.2, §7–8](design/16_SOCKIT_CONSUMPTION.md#8-инварианты-dp-05-3138--новые-носители) | Семантика DP-05 перенесена: consent + человек в host-staging **до** создания публичного поста SocKit; prescreen публичной копии через штатный hook. AI не получает публикационного пути; official-контент — через школьного сервис-актора с host permission-гейтом. |
 | [Showcase CONTEXT](../../modules/public/Showcase/CONTEXT.md#инварианты) | Только явно promoted и permitted контент; enrollment имеет собственную авторизацию. |
-| [SchoolOrg CONTEXT](../../modules/school/SchoolOrg/CONTEXT.md#c42-membership-boundary) | Организация принадлежит SchoolOrg. Membership/role query сама не аутентифицирует человека и не разрешает новый защищённый эффект. |
+| [SchoolOrg CONTEXT](../../modules/school/SchoolOrg/CONTEXT.md#membership-boundary) | Организация принадлежит SchoolOrg. Membership/role query сама не аутентифицирует человека и не разрешает новый защищённый эффект. |
 | [ContentStudio CONTEXT](../../modules/content/ContentStudio/CONTEXT.md#инварианты) | Публикация требует legal, age, moderation и entitlement gates; внутренний `published` не означает public. |
 
 Это продуктовые основания, а не доказательство готового межсервисного контракта.

@@ -15,7 +15,7 @@ use SchoolOrg\Domain\Models\School;
 
 uses(RefreshDatabase::class);
 
-/** C3.1 producer boundary: school.intervals.check — overlap per interval; an unanswerable student is never "no overlap". */
+/** Producer boundary: school.intervals.check — overlap per interval; an unanswerable student is never "no overlap". */
 const INTERVALS_BEARER = 'school-intervals-check-bearer-00001';
 
 beforeEach(function (): void {

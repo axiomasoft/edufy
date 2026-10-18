@@ -7,7 +7,7 @@ namespace Journal\Infrastructure\Unavailable;
 use Edufy\Runtime\CapabilityUnavailable;
 use Journal\Application\Ports\Files\ArchiveAttachments;
 
-/** A2.5: files capability is not available in the school service until pending:B3.1; every call throws before any SQL/IO. */
+/** Foreign capability adapter: calls refuse before IO until the owning protocol is configured. */
 final class FilesArchiveAttachments implements ArchiveAttachments
 {
     public function archive(string $attachableType, string $attachableId): void

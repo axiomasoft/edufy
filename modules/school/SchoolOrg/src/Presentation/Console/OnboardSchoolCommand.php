@@ -13,7 +13,7 @@ use SchoolOrg\Contracts\SchoolOnboarder;
 use Throwable;
 
 /**
- * A2.5: school-owned half of the former root `edufy:bootstrap`. Onboards a school by its stable key on behalf of
+ * school-owned half of the former root `edufy:bootstrap`. Onboards a school by its stable key on behalf of
  * an actor (the account id printed by `identity:first-admin`); idempotent by school key, never rewrites an existing
  * school. Territory and creation authority come from SchoolOnboarder's own ports (Government territory reader,
  * Identity creation authorizer). Prints `school_id=<uuid>` for tools/bin/install.

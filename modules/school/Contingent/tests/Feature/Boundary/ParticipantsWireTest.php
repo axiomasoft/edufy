@@ -14,7 +14,7 @@ use SchoolOrg\Domain\Models\School;
 
 uses(RefreshDatabase::class);
 
-/** C3.1 producer boundary: school.participants.read — enrolled students (active, academic leave) keyset-paged by id. */
+/** Producer boundary: school.participants.read — enrolled students (active, academic leave) keyset-paged by id. */
 const PARTICIPANTS_BEARER = 'school-participants-read-bearer-0001';
 
 beforeEach(function (): void {

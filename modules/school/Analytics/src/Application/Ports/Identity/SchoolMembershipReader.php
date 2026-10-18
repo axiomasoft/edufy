@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Analytics\Application\Ports\Identity;
 
-/** Local consumer copy of Identity/Contracts/SchoolMembershipReader (owner: identity); disposition pending:B2.1 (A2.5). */
+/** Local consumer copy of Identity/Contracts/SchoolMembershipReader (owner: identity); owning Identity protocol pending. */
 interface SchoolMembershipReader
 {
     /** @return list<string> Список для переключателя; не выбирает школу. */

@@ -14,7 +14,7 @@ use Journal\Contracts\StudentLessonReadState;
 use SchoolOrg\Presentation\Internal\SchoolWireScope;
 
 /**
- * C3.1: school.intervals.check (consumer: academy Clubs, bulk materialization). For each interval: does the student
+ * school.intervals.check (consumer: academy Clubs, bulk materialization). For each interval: does the student
  * have a protected lesson overlapping it in the scope school. A student this school cannot answer for makes the
  * whole answer unavailable (never "no overlap"); a student outside the school has no lessons here (false).
  */

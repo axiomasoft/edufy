@@ -7,7 +7,7 @@ namespace Analytics\Infrastructure\Unavailable;
 use Analytics\Application\Ports\Public\EnrollmentFunnelReader;
 use Edufy\Runtime\CapabilityUnavailable;
 
-/** A2.5: public capability is not available in the school service until pending:C6.1; every call throws before any SQL/IO. */
+/** Foreign capability adapter: calls refuse before IO until the owning protocol is configured. */
 final class PublicEnrollmentFunnelReader implements EnrollmentFunnelReader
 {
     public function pendingRequestCount(string $schoolId): int

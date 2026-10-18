@@ -38,7 +38,7 @@ final class EnrollmentWriteGuard
                 $class = $frame['class'] ?? '';
                 if (is_subclass_of($class, Migration::class)
                     && ($frame['function']) === 'up'
-                    // A3.1: the module is installed under the app's vendor/ (path package), so match the module-relative path.
+                    // the module is installed under the app's vendor/ (path package), so match the module-relative path.
                     && str_ends_with((string) (new \ReflectionClass($class))->getFileName(), '/database/migrations/2026_09_14_060103_add_school_id_and_open_episode_unique_to_idt_enrollment_leaves.php')) {
                     return;
                 }
@@ -67,7 +67,7 @@ final class EnrollmentWriteGuard
             $class = $frame['class'] ?? '';
             $method = $frame['function'];
             // Historical/intentionally broken rows exist only in an isolated *_test database: factory inserts, and the
-            // module test fixture runner (C1.1: matched by its test namespace suffix; production never references it).
+            // module test fixture runner (matched by its test namespace suffix; production never references it).
             if ($fixtures && getenv('APP_ENV') === 'testing' && str_ends_with(DB::connection()->getDatabaseName(), '_test')
                 && (($insert && is_a($class, Factory::class, true)) || (str_ends_with($class, '\\Tests\\Support\\EnrollmentFixture') && $method === 'run'))) {
                 return;

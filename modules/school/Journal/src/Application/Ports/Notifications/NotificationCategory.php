@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Journal\Application\Ports\Notifications;
 
-/** Local consumer copy of Notifications/Contracts/NotificationCategory (owner: notifications); disposition pending:B5.1 (A2.5). */
+/** Local consumer copy of Notifications/Contracts/NotificationCategory (owner: notifications); owning Notifications protocol pending. */
 enum NotificationCategory: string
 {
     case Grades = 'grades';

@@ -31,7 +31,7 @@ return new class extends Migration
             $table->foreign('academic_year_id')->references('id')->on('org_academic_years')->restrictOnDelete();
             $table->foreign('room_id')->references('id')->on('org_rooms')->restrictOnDelete();
             $table->foreign('scope_class_id')->references('id')->on('org_classes')->restrictOnDelete();
-            // A3.1: no cross-service FK to identity.users (owner ID only, ADR-006)
+            // no cross-service FK to identity.users (owner ID only, ADR-006)
         });
         DB::statement("ALTER TABLE org_school_events ADD CONSTRAINT org_school_events_kind_domain CHECK (event_kind IN ('parent_meeting','assembly','excursion','olympiad','open_day','other'))");
         DB::statement("ALTER TABLE org_school_events ADD CONSTRAINT org_school_events_status_domain CHECK (status IN ('planned','held','cancelled'))");

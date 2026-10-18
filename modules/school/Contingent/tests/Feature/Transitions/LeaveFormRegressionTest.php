@@ -86,7 +86,7 @@ it('preserves inv93 for form then leave then return without touching the other s
         $before = leaveFormEffects();
         expect(fn () => $leaves->fire('leave.return', $active->enrollmentId, EnrollmentOrderFixture::payload(['returned_at' => '2026-09-16', 'class_id' => $f['class']->id], edge: 'leave.return', subjectId: $active->enrollmentId), $f['actor']->id))->toThrow(LogicException::class)->and(leaveFormEffects())->toBe($before);
     });
-    // C1.1: carrier_outbox has no school_id column yet (wave-C proposal), so the other school's untouched effects are
+    // carrier_outbox has no school_id column yet (envelope tenant remains pending), so the other school's untouched effects are
     // its tenant carriers and audit; the outbox count is shared across schools.
     app(TenantContext::class)->runFor(new TenantKey('school', $b['school']->id), fn () => expect(array_slice(leaveFormEffects(), 0, 4))->toBe(array_slice($bBefore, 0, 4)));
 });

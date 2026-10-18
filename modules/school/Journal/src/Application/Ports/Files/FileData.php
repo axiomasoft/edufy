@@ -6,7 +6,7 @@ namespace Journal\Application\Ports\Files;
 
 use DateTimeImmutable;
 
-/** Local consumer copy of Files/Contracts/FileData (owner: files); disposition pending:B3.2 (A2.5). */
+/** Local consumer copy of Files/Contracts/FileData (owner: files); owning Files protocol pending. */
 final readonly class FileData
 {
     public function __construct(

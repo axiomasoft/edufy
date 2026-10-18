@@ -12,7 +12,7 @@ use Carbon\CarbonImmutable;
 use DateTimeInterface;
 
 /**
- * C1.2: wraps the A2.5 reader with suppression and provenance.
+ * Wraps the school-local reader with suppression and provenance.
  * A calendar boundary or projection timestamp does not prove source coverage. Until the owner has an attested
  * history-coverage mechanism, existing source rows are partial and absent daily projections are missing.
  * Statutory cells retain their explicit no-PII suppression policy; unknown history never authorizes a complete export.

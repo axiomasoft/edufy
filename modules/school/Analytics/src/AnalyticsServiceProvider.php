@@ -70,7 +70,7 @@ final class AnalyticsServiceProvider extends ServiceProvider
         $this->app->scoped(ParentDigestProjector::class, ParentDigestProjector::class);
         $this->app->bind(GovernmentSchoolFacts::class, GovernmentSchoolFactsReader::class);
         $this->app->bind(GovernmentSchoolFactsFeed::class, GovernmentSchoolFactsFeedReader::class);
-        // C1.2: school.government_school_facts.* served by Analytics on the school wire boundary (registry owned by SchoolOrg).
+        // school.government_school_facts.* served by Analytics on the school wire boundary (registry owned by SchoolOrg).
         $this->callAfterResolving(SchoolOrgServiceProvider::WIRE_HANDLERS, function (HandlerRegistry $handlers): void {
             $facts = fn (): GovernmentSchoolFactsWireHandlers => $this->app->make(GovernmentSchoolFactsWireHandlers::class);
             $handlers->bind('school.government_school_facts.daily_facts', fn (OperationRequest $r): HandlerResult => $facts()->dailyFacts($r));
@@ -97,7 +97,7 @@ final class AnalyticsServiceProvider extends ServiceProvider
 
         $this->commands([BackfillCommand::class]);
 
-        // C1.1: the module's console commands and schedules belong to the school service (as Platform's do in its own).
+        // the module's console commands and schedules belong to the school service (as Platform's do in its own).
         if (is_file($modulePath.'/routes/console.php')) {
             require $modulePath.'/routes/console.php';
         }
@@ -118,7 +118,7 @@ final class AnalyticsServiceProvider extends ServiceProvider
         );
     }
 
-    /** A2.5: consumer ports of foreign capabilities -> named CapabilityUnavailable adapters (owner implementation pending). */
+    /** Foreign consumer ports default to named CapabilityUnavailable adapters until their owning protocol is configured. */
     private function registerUnavailableAdapters(): void
     {
         $this->app->bind(LifecycleSchoolDirectory::class, SchoolOrgLifecycleDirectory::class); // C1.1: SchoolOrg directory after B4.2
@@ -148,7 +148,7 @@ final class AnalyticsServiceProvider extends ServiceProvider
         )), $this->app->make(TenantContext::class));
     }
 
-    /** C5.1: wire client of the moderation owner (SCHOOL_MODERATION_URL/_CREDENTIAL); an unset endpoint fails closed. */
+    /** wire client of the moderation owner (SCHOOL_MODERATION_URL/_CREDENTIAL); an unset endpoint fails closed. */
     private function moderationClient(): WireClient
     {
         $secret = getenv('SCHOOL_MODERATION_CREDENTIAL');
@@ -178,7 +178,7 @@ final class AnalyticsServiceProvider extends ServiceProvider
         );
     }
 
-    /** C1.2: wire client of the identity owner (SCHOOL_IDENTITY_URL/_CREDENTIAL); an unset endpoint fails closed in production. */
+    /** wire client of the identity owner (SCHOOL_IDENTITY_URL/_CREDENTIAL); an unset endpoint fails closed in production. */
     private function identityParentClient(): WireClient
     {
         $secret = getenv('SCHOOL_IDENTITY_CREDENTIAL');

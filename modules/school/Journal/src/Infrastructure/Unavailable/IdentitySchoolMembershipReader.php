@@ -8,7 +8,7 @@ use Edufy\Runtime\CapabilityUnavailable;
 use Journal\Application\Ports\Identity\SchoolMembershipData;
 use Journal\Application\Ports\Identity\SchoolMembershipReader;
 
-/** A2.5: identity capability is not available in the school service until pending:B2.1; every call throws before any SQL/IO. */
+/** Foreign capability adapter: calls refuse before IO until the owning protocol is configured. */
 final class IdentitySchoolMembershipReader implements SchoolMembershipReader
 {
     public function schoolIds(string $userId): array

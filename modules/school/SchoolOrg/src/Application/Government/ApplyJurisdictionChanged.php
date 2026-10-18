@@ -9,7 +9,7 @@ use Edufy\Kernel\Tenancy\TenantKey;
 use SchoolOrg\Contracts\SchoolMinistryDenormWriter;
 
 /**
- * C2.1: consumer of gov.school.jurisdiction_changed (payload validated by the event contract). Applies the revisioned
+ * consumer of gov.school.jurisdiction_changed (payload validated by the event contract). Applies the revisioned
  * projection inside the school tenant; returns false for a duplicate or out-of-order delivery.
  */
 final readonly class ApplyJurisdictionChanged

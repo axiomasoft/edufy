@@ -65,7 +65,7 @@ final class TimetableServiceProvider extends ServiceProvider
         }
         $modulePath = dirname(__DIR__);
 
-        // C1.1: the module's console commands and schedules belong to the school service (as Platform's do in its own).
+        // the module's console commands and schedules belong to the school service (as Platform's do in its own).
         if (is_file($modulePath.'/routes/console.php')) {
             require $modulePath.'/routes/console.php';
         }
@@ -78,7 +78,7 @@ final class TimetableServiceProvider extends ServiceProvider
         }
     }
 
-    /** A2.5: consumer ports of foreign capabilities -> named CapabilityUnavailable adapters (owner implementation pending). */
+    /** Foreign consumer ports default to named CapabilityUnavailable adapters until their owning protocol is configured. */
     private function registerUnavailableAdapters(): void
     {
         $this->app->bind(SettingsPort::class, PlatformSettingsPort::class);

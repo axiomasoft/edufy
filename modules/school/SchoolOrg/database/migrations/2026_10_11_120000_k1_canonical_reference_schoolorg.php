@@ -6,7 +6,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
 
 /**
- * B2.2 explicit registry of new canonical account columns. NULL and unchanged
+ * Explicit registry of new canonical account columns. NULL and unchanged
  * values are skipped. The guard call is schema-qualified; this migration does not insert rows.
  */
 return new class extends Migration

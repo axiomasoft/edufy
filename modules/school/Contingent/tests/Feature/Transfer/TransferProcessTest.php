@@ -34,7 +34,7 @@ require_once dirname(__DIR__, 6).'/modules/school/Contingent/tests/Feature/Enrol
 beforeEach(function (): void {
     /** @var TestCase $this */
     SchoolPolicy::forEverySchool();
-    // C1.1: the notifications owner is scripted at its intent command; preferences/channels are its own concern.
+    // the notifications owner is scripted at its intent command; preferences/channels are its own concern.
     ScriptedTransferNotifications::bind();
 });
 
@@ -321,7 +321,7 @@ it('Transfer refuses outbound initiation without a declared external recipient',
 });
 
 it('Transfer commits the donor release and reports an intent the notifications owner refuses after commit', function (): void {
-    // C1.1: notification delivery left the school transaction (notifications.intents.submit after commit); the owner's
+    // notification delivery left the school transaction (notifications.intents.submit after commit); the owner's
     // refusal cannot undo the school fact, it is reported instead (formerly: missing channel driver rolled back).
     Exceptions::fake();
     ['a' => $a, 'b' => $b, 'id' => $oldId] = transferFixture();

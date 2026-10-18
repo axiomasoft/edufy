@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace SchoolOrg\Application\Ports\Government;
 
-/** Local consumer copy of Government/Contracts/TerritorySelection (owner: government); disposition pending:C2.1 (A2.5). */
+/** Local consumer copy of Government/Contracts/TerritorySelection (owner: government); owning Government territory protocol pending. */
 final readonly class TerritorySelection
 {
     public function __construct(

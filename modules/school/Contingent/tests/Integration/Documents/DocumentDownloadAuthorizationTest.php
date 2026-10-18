@@ -26,8 +26,8 @@ use SchoolOrg\Tests\Support\ParentLinks;
 use SchoolOrg\Tests\Support\SchoolContextResolver;
 use Tests\TestCase;
 
-// C1.1 → pending:C1.2: download/publication of school documents is decided by the files service (ResolveDownload,
-// PublishFile) over the school authoritative visibility endpoint and identity consents (C1.2 item 3). The school
+// Download/publication of school documents awaits the files service (ResolveDownload,
+// PublishFile) over the school authoritative visibility endpoint and identity consents. The school
 // service has neither the Files nor the Identity models; this scenario returns when that endpoint is served.
 uses(RefreshDatabase::class);
 

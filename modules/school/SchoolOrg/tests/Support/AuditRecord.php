@@ -8,7 +8,7 @@ use Edufy\Kernel\Tenancy\BelongsToTenant;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * C1.1: read model of the school's own audit carrier (carrier_audit, AuditPort B4.1) for assertions. The school no
+ * read model of the school's own audit carrier (carrier_audit, AuditPort) for assertions. The school no
  * longer writes Platform's audit_log.
  *
  * @property string $action

@@ -15,7 +15,7 @@ use SchoolOrg\Tests\Support\CanonicalAccount;
 
 uses(RefreshDatabase::class);
 
-// C1.1 Done: reconcile job of orphan K1 references without CASCADE (A3.1-5). School rows are educational history:
+// Reconcile job of orphan K1 references without CASCADE. School rows are educational history:
 // the job reports rows whose account is no longer canonical, records one audit finding and deletes nothing.
 it('reports and audits orphan account references without deleting school rows', function (): void {
     $kept = (string) Str::uuid7();

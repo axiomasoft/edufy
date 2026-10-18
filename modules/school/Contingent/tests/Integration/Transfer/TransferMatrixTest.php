@@ -24,7 +24,7 @@ use SchoolOrg\Tests\Support\OutboxEvent as DomainEventOutbox;
 use SchoolOrg\Tests\Support\SchoolPolicy;
 use Tests\TestCase;
 
-// C1.1: the scenario sets up through the Journal module of the same school service, so this file runs in the
+// the scenario sets up through the Journal module of the same school service, so this file runs in the
 // whole-app integration suite (tests/Integration), not in the Contingent-only application closure.
 uses(RefreshDatabase::class);
 
@@ -32,7 +32,7 @@ beforeEach(function (): void {
     /** @var TestCase $this */
     SchoolPolicy::forEverySchool();
 
-    // C1.1: notification preferences and deliveries belong to the notifications service; the school side ends at
+    // notification preferences and deliveries belong to the notifications service; the school side ends at
     // notifications.intents.submit (scripted owner under the real HttpTransferNotifier).
     ScriptedTransferNotifications::bind();
 });
@@ -117,9 +117,9 @@ it('SC-ENROLL-001 activates a real B enrollment while preserving parallel A and 
     });
 });
 
-// C1.1: the B2C/person rows of SC-TRANSFER-001 (consents, knowledge map, credits, invoices) live in identity, ai and
+// the B2C/person rows of SC-TRANSFER-001 (consents, knowledge map, credits, invoices) live in identity, ai and
 // commerce; the school service cannot reach them (no foreign model/SQL, static-arch S-rules), so their preservation is
-// a service-separation property and stays with those owners (B2, C4.2, C4.1). This scenario keeps the school rows.
+// a service-separation property and stays with those owners (identity, ai, commerce). This scenario keeps the school rows.
 it('SC-TRANSFER-001 002 003 and 013 preserve C, A history and school data through completion', function (): void {
     $world = TransferWorld::withSchools('A', 'B', 'C');
     $discipline = Discipline::factory()->create(['code' => 'PILOT-HISTORY']);

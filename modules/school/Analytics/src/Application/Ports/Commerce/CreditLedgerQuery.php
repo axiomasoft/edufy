@@ -6,7 +6,7 @@ namespace Analytics\Application\Ports\Commerce;
 
 use DateTimeInterface;
 
-/** Local consumer copy of Billing/Contracts/CreditLedgerQuery (owner: commerce); current owner read at C4.2. */
+/** Local consumer copy of Billing/Contracts/CreditLedgerQuery (owner: commerce); current owner read. */
 interface CreditLedgerQuery
 {
     /** @return iterable<CreditEntryData> */

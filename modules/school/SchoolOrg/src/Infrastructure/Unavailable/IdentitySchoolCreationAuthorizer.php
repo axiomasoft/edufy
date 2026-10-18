@@ -7,7 +7,7 @@ namespace SchoolOrg\Infrastructure\Unavailable;
 use Edufy\Runtime\CapabilityUnavailable;
 use SchoolOrg\Application\Ports\Identity\SchoolCreationAuthorizer;
 
-/** A2.5: identity capability is not available in the school service until pending:B2.1; every call throws before any SQL/IO. */
+/** Foreign capability adapter: calls refuse before IO until the owning protocol is configured. */
 final class IdentitySchoolCreationAuthorizer implements SchoolCreationAuthorizer
 {
     public function assertAllowed(string $actorId, string $countryId): void

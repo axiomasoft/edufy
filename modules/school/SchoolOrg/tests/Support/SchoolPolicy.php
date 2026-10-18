@@ -10,7 +10,7 @@ use Edufy\Outbox\PolicySnapshot;
 use SchoolOrg\Domain\Models\School;
 
 /**
- * C1.1: Platform owns the settings (B4.1); the school reads the required policy snapshot of its scope from the local
+ * Platform owns the settings; the school reads the required policy snapshot of its scope from the local
  * carrier_policy_snapshot (Edufy\Outbox\ReadsPolicySnapshot). School module tests seed that snapshot with the platform
  * catalog defaults of the school keys (modules/platform/Platform/config/settings.php) instead of the platform seeders
  * (SetScopeLevelsSeeder/SetDefinitionsSeeder); a test override still goes through SettingsPort::put.

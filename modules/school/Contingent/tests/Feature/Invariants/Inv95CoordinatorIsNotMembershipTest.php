@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\File;
 
 uses(RefreshDatabase::class);
 
-/** Full enforcement — P2.5 EnrollmentService. C1.1: moved from tests/Arch into the Contingent owner suite. */
+/** Full enforcement — EnrollmentService. Moved from tests/Arch into the Contingent owner suite. */
 it('inv95 keeps enrollment writes in Contingent Application and transfers reference enrollments only by their endpoints', function (): void {
     $violations = [];
 

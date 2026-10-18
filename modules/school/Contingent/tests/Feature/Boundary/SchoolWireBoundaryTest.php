@@ -16,7 +16,7 @@ use Illuminate\Testing\TestResponse;
 use SchoolOrg\Domain\Models\School;
 
 /**
- * C1.1 producer boundary of the school service over the real HTTP kernel: the selected endpoints for existing use
+ * Producer boundary of the school service over the real HTTP kernel: the selected endpoints for existing use
  * cases (school.school_reader.get for academy, school.platform_ban_staff_membership.* for moderation). Component
  * result only; the consumers switch their adapters in their own iterations.
  */

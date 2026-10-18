@@ -15,7 +15,7 @@ use SchoolOrg\Domain\Models\School;
 
 uses(RefreshDatabase::class);
 
-/** C1.2 producer boundary: school.student_lesson_reader.for_interval (reader logic: Journal StudentLessonReader tests). */
+/** Producer boundary: school.student_lesson_reader.for_interval (reader logic: Journal StudentLessonReader tests). */
 const LESSON_BEARER = 'school-student-lesson-bearer-000001';
 
 beforeEach(function (): void {

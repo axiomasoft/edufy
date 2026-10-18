@@ -16,7 +16,7 @@ use Journal\Policies\JournalPolicy;
 use SchoolOrg\Presentation\Internal\SchoolWireScope;
 
 /**
- * C1.2: school.visibility.check (consumer: files) — the authoritative answer whether an account may see a school object
+ * school.visibility.check (consumer: files) — the authoritative answer whether an account may see a school object
  * (its attachments). Files resolves the account itself and sends account_id with the file's school as scope.
  * submission: visible to its student, a linked parent, the subject teacher or a school admin/director.
  * Any other object type, a missing object or an object of another school is not visible (fail closed).

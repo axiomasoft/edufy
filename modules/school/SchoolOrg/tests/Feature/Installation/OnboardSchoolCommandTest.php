@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-// A2.5: school half of the former root tests/Feature/Installation/CleanInstallTest.php (SC-ONBOARD-001/002,
+// school half of the former root tests/Feature/Installation/CleanInstallTest.php (SC-ONBOARD-001/002,
 // SC-GOV-004) against the owner command school:onboard. Territory and creation authority are this module's own
-// consumer ports (Government territory reader, Identity creation authorizer; owners pending C2.1/B2.1), so the test
+// consumer ports (Government territory reader, Identity creation authorizer; owning protocols pending), so the test
 // binds them to in-test doubles instead of other services' classes.
 
 use Illuminate\Auth\Access\AuthorizationException;

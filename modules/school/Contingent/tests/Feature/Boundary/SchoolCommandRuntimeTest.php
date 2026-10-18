@@ -276,7 +276,7 @@ final class SchoolCommandRuntimeTest extends ServiceTestCase
         $result = json_decode($worker->getOutput(), true, flags: JSON_THROW_ON_ERROR);
         self::assertSame('school_runtime', $result['login']);
         self::assertSame(0, $result['transaction_level']);
-        $evidenceDirectory = dirname(base_path(), 2).'/storage/hybrid/f05-school-command-durability';
+        $evidenceDirectory = dirname(base_path(), 2).'/storage/hybrid/school-durable-command-runtime';
         if (! is_dir($evidenceDirectory) && ! @mkdir($evidenceDirectory, 0775, true) && ! is_dir($evidenceDirectory)) {
             self::fail('Cannot create command runtime evidence directory: '.$evidenceDirectory);
         }

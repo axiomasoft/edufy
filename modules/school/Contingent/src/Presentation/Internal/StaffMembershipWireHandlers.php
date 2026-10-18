@@ -14,7 +14,7 @@ use LogicException;
 use SchoolOrg\Presentation\Internal\SchoolWireScope;
 
 /**
- * C1.1: school.platform_ban_staff_membership.* over the existing PlatformBanStaffMembership use case (consumer:
+ * school.platform_ban_staff_membership.* over the existing PlatformBanStaffMembership use case (consumer:
  * moderation). Per-school calls run in that school's scope; all-schools calls only in the platform scope.
  */
 final readonly class StaffMembershipWireHandlers

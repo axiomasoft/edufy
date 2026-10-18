@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Analytics\Application\Ports\Commerce;
 
-/** Local consumer copy of Billing/Contracts/CreditEntryType (owner: commerce); current owner read at C4.2. */
+/** Local consumer copy of Billing/Contracts/CreditEntryType (owner: commerce); current owner read. */
 enum CreditEntryType: string
 {
     case Purchase = 'purchase';

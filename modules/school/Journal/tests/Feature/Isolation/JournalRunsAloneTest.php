@@ -10,7 +10,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
 
 /**
- * A4.2: Journal runs in its own service (school) on its own run resources, without government, commerce or ai code.
+ * Journal runs in its own service (school) on its own run resources, without government, commerce or ai code.
  *   application — chassis + Journal + its declared closure (SchoolOrg, Contingent, Timetable) only; Analytics absent;
  *   integration — the whole school service on the real school schema with the local foreign keys installed (V3).
  * Run: TEST_RUN_ID=<id> tools/bin/test module Journal --suite application|integration

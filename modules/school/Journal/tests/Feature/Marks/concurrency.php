@@ -16,7 +16,7 @@ use SchoolOrg\Tests\Support\OutboxEvent as DomainEventOutbox;
 // Standalone proof: two committed-fixture connections wait at one real PostgreSQL barrier.
 $root = dirname(__DIR__, 6);
 $app = require $root.'/modules/school/SchoolOrg/tests/Support/worker-bootstrap.php';
-// C1.1: the Files owner is scripted in this process too (session/statement archival holds).
+// the Files owner is scripted in this process too (session/statement archival holds).
 ScriptedFiles::current();
 $db = $app['db']->connection();
 $database = $db->selectOne('SELECT current_database() AS name')->name;

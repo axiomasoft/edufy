@@ -21,7 +21,7 @@ return new class extends Migration
             $table->boolean('is_active')->default(true);
             $table->timestampsTz();
             $table->unique(['user_id', 'school_id']);
-            // A3.1: no cross-service FK to identity.users (owner ID only, ADR-006)
+            // no cross-service FK to identity.users (owner ID only, ADR-006)
             $table->foreign('school_id')->references('id')->on('org_schools')->restrictOnDelete();
         });
         DB::statement('ALTER TABLE idt_school_staff ADD CONSTRAINT idt_school_staff_state_sync CHECK (is_active = (fired_at IS NULL))');

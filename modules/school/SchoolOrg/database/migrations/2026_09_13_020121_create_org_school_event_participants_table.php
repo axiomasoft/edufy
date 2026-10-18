@@ -23,9 +23,9 @@ return new class extends Migration
             $table->uuid('marked_by')->nullable();
             $table->timestampsTz();
             $table->foreign('event_id')->references('id')->on('org_school_events')->restrictOnDelete();
-            // A3.1: no cross-service FK to identity.users (owner ID only, ADR-006)
-            // A3.1: no cross-service FK to identity.users (owner ID only, ADR-006)
-            // A3.1: no cross-service FK to identity.users (owner ID only, ADR-006)
+            // no cross-service FK to identity.users (owner ID only, ADR-006)
+            // no cross-service FK to identity.users (owner ID only, ADR-006)
+            // no cross-service FK to identity.users (owner ID only, ADR-006)
         });
         DB::statement('ALTER TABLE org_school_event_participants ADD CONSTRAINT org_sep_uniq UNIQUE NULLS NOT DISTINCT (event_id, user_id, about_student_id)');
         DB::statement("ALTER TABLE org_school_event_participants ADD CONSTRAINT org_sep_role_domain CHECK (participant_role IN ('student','parent','staff','guest'))");

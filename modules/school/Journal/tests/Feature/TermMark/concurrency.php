@@ -13,7 +13,7 @@ use SchoolOrg\Tests\Support\SchoolPolicy;
 
 $root = dirname(__DIR__, 6);
 $app = require $root.'/modules/school/SchoolOrg/tests/Support/worker-bootstrap.php';
-// C1.1: the Files owner is scripted in this process too (session/statement archival holds).
+// the Files owner is scripted in this process too (session/statement archival holds).
 ScriptedFiles::current();
 $database = $app['db']->connection()->selectOne('SELECT current_database() AS name')->name;
 CarbonImmutable::setTestNow(CarbonImmutable::parse('2026-09-14 10:00:00', 'UTC'));
@@ -31,7 +31,7 @@ if (($argv[1] ?? '') === 'worker') {
     exit(0);
 }
 
-// C1.1: the school's policy snapshot replaces Platform's set definitions (JournalFixture::make() seeds every new school).
+// the school's policy snapshot replaces Platform's set definitions (JournalFixture::make() seeds every new school).
 $termMarkPolicy = [
     'jrn.term_mark_finalization_mode' => 'teacher_confirm',
     'jrn.retake_counting_rule' => 'latest_attempt',

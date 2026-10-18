@@ -10,7 +10,7 @@ use Edufy\Runtime\CapabilityUnavailable;
 use Edufy\Wire\Client\CallContext;
 use Edufy\Wire\Client\WireClient;
 
-/** C5.1: open moderation report count of one school from the moderation owner (school scope); no moderation SQL. */
+/** open moderation report count of one school from the moderation owner (school scope); no moderation SQL. */
 final readonly class HttpSchoolModerationAnalyticsReader implements SchoolModerationAnalyticsReader
 {
     public const string OPERATION = 'moderation.school_moderation_analytics_reader.open_report_count';

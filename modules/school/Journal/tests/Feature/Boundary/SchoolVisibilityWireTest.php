@@ -12,7 +12,7 @@ use Journal\Domain\Models\Submission;
 use Journal\Tests\Feature\Marks\JournalFixture;
 use SchoolOrg\Tests\Support\CanonicalAccount as User;
 
-/** C1.2 producer boundary: school.visibility.check for submission attachments (consumer: files). */
+/** Producer boundary: school.visibility.check for submission attachments (consumer: files). */
 const VISIBILITY_BEARER = 'school-visibility-check-bearer-0001';
 
 beforeEach(function (): void {

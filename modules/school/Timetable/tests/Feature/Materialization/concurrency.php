@@ -26,7 +26,7 @@ use Timetable\Domain\Models\TimetableEntry;
 // Standalone proof: two committed-fixture connections wait at one real PostgreSQL barrier.
 $root = dirname(__DIR__, 6);
 $app = require $root.'/modules/school/SchoolOrg/tests/Support/worker-bootstrap.php';
-// C1.1: the Files owner is scripted in this process too (session/statement archival holds).
+// the Files owner is scripted in this process too (session/statement archival holds).
 ScriptedFiles::current();
 $db = $app['db']->connection();
 $database = $db->selectOne('SELECT current_database() AS name')->name;
@@ -41,7 +41,7 @@ if (($argv[1] ?? '') === 'worker') {
     exit(0);
 }
 
-// C1.1: the school's policy snapshot replaces Platform's set definitions; the school is created without events.
+// the school's policy snapshot replaces Platform's set definitions; the school is created without events.
 $materializationPolicy = [
     'sch.materialization_horizon_days' => 14,
     'sch.week_parity_rule' => 'iso_calendar_week',

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Analytics\Contracts;
 
 /**
- * C1.2: what the school hands to Government (school.government_school_facts.*): aggregate facts only, suppressed by the
+ * what the school hands to Government (school.government_school_facts.*): aggregate facts only, suppressed by the
  * school, each with provenance meta {school_id, period, form, source_version, as_of, computed_at, completeness,
  * revision, generation, suppression}. No person-level field ever leaves.
  *

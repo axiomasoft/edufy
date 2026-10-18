@@ -21,7 +21,7 @@ return new class extends Migration
             $table->uuid('created_by');
             $table->timestampsTz();
             $table->foreign('enrollment_id')->references('id')->on('idt_school_enrollments')->restrictOnDelete();
-            // A3.1: no cross-service FK to identity.users (owner ID only, ADR-006)
+            // no cross-service FK to identity.users (owner ID only, ADR-006)
         });
         DB::statement('ALTER TABLE idt_enrollment_leaves ADD CONSTRAINT idt_enrollment_leaves_range CHECK (ended_at IS NULL OR ended_at > starts_at)');
         DB::statement('ALTER TABLE idt_enrollment_leaves ADD CONSTRAINT idt_enrollment_leaves_no_overlap EXCLUDE USING gist (enrollment_id WITH =, daterange(starts_at, ended_at, \'[)\') WITH &&)');

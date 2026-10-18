@@ -13,7 +13,7 @@ use Journal\Contracts\SchoolAttestationCountsReader;
 use SchoolOrg\Presentation\Internal\SchoolWireScope;
 
 /**
- * C2.2: school.school_attestation_counts_reader.counts — aggregate GIA counts for one school and academic year
+ * school.school_attestation_counts_reader.counts — aggregate GIA counts for one school and academic year
  * (no student ids leave the school). The caller must be scoped to that school.
  */
 final readonly class AttestationCountsWireHandlers

@@ -8,7 +8,7 @@ use Contingent\Application\Ports\Identity\AccountReader;
 use Contingent\Infrastructure\Identity\CanonicalAccountReader;
 
 /**
- * C1.1: the Identity owner has no identity.account_reader.is_platform_administrator handler yet, so production fails
+ * the Identity owner has no identity.account_reader.is_platform_administrator handler yet, so production fails
  * closed (CanonicalAccountReader). Tests of the platform fallback script that owner answer; account existence stays
  * the real K1 path.
  */

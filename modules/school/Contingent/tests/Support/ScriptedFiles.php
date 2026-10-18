@@ -13,7 +13,7 @@ use Edufy\Runtime\CapabilityUnavailable;
 use Illuminate\Support\Str;
 
 /**
- * C1.1: Files owns uploads and attachments (B3/K2). Contingent component tests script the Files owner at its two
+ * Files owns uploads and attachments (K2). Contingent component tests script the Files owner at its two
  * commands (files.attach_file.attach, files.replace_attachments.replace) and read back what the school asked for;
  * the wire adapters themselves are covered by tests/Unit/Clients/Files against the contract double.
  */

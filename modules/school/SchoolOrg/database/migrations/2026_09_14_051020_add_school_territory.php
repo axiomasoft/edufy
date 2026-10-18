@@ -15,7 +15,7 @@ return new class extends Migration
         Schema::table((new School)->getTable(), function (Blueprint $table): void {
             $table->foreignUuid('country_id')->nullable()->index();
             $table->uuid('region_id')->nullable()->index();
-            // A3.1: no cross-service FK to government.org_regions (owner ID only, ADR-006)
+            // no cross-service FK to government.org_regions (owner ID only, ADR-006)
         });
         DB::statement('ALTER TABLE org_schools ADD CONSTRAINT org_school_territory CHECK (region_id IS NULL OR country_id IS NOT NULL)');
     }

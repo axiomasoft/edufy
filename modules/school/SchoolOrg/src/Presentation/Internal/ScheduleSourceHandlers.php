@@ -12,7 +12,7 @@ use SchoolOrg\Contracts\ScheduleAudience;
 use SchoolOrg\Contracts\ScheduleSource;
 
 /**
- * C3.1: school.schedule_source.* over the existing ScheduleSource use case for the Clubs materializer.
+ * school.schedule_source.* over the existing ScheduleSource use case for the Clubs materializer.
  * active_school_ids is a platform sweep; every other read runs in the caller's school scope (tenant-scoped SQL).
  */
 final readonly class ScheduleSourceHandlers

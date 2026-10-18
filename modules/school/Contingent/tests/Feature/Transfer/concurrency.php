@@ -52,7 +52,7 @@ if (($argv[1] ?? '') === 'worker') {
     exit(0);
 }
 
-// C1.1: notification preferences belong to the notifications owner; transfer intents go out after commit.
+// notification preferences belong to the notifications owner; transfer intents go out after commit.
 $student = User::factory()->create();
 $schools = [];
 $actors = [];

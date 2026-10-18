@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Contingent\Contracts;
 
 /**
- * C1.2: roster facts the school publishes for audiences of other services (school.school_audience.*). Ids only,
+ * roster facts the school publishes for audiences of other services (school.school_audience.*). Ids only,
  * always inside the current school tenant; a class of another school is invisible.
  */
 interface SchoolAudienceReader

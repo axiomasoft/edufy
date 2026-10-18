@@ -7,7 +7,7 @@ namespace SchoolOrg\Presentation\Console;
 use Illuminate\Console\Command;
 use SchoolOrg\Infrastructure\Reconcile\OrphanReferences;
 
-/** C1.1 (A3.1-5): daily owner-local reconcile of school rows that point at non-canonical accounts. */
+/** daily owner-local reconcile of school rows that point at non-canonical accounts. */
 final class ReconcileOrphansCommand extends Command
 {
     protected $signature = 'school:reconcile-orphans {--no-record : report only, do not write the audit finding}';

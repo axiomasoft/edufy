@@ -9,7 +9,7 @@ use Edufy\Testing\TestResourceGuard;
 use Symfony\Component\Process\Process;
 use Tests\TestCase;
 
-/** C1.1: moved from tests/Integration/Contingent; two real workers race on the committed school schema. */
+/** moved from tests/Integration/Contingent; two real workers race on the committed school schema. */
 final class TransferRaceTest extends TestCase
 {
     use CommittedDatabase;

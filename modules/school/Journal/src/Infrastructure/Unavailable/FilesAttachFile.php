@@ -8,7 +8,7 @@ use Edufy\Runtime\CapabilityUnavailable;
 use Journal\Application\Ports\Files\AttachFile;
 use Journal\Application\Ports\Files\FileData;
 
-/** A2.5: files capability is not available in the school service until pending:B3.1; every call throws before any SQL/IO. */
+/** Foreign capability adapter: calls refuse before IO until the owning protocol is configured. */
 final class FilesAttachFile implements AttachFile
 {
     public function attach(string $fileId, string $attachableType, string $attachableId): FileData

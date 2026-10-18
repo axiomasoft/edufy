@@ -120,7 +120,7 @@ final class JournalServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        // C1.2: school.parent_visibility.* served by Journal on the school wire boundary (registry owned by SchoolOrg).
+        // school.parent_visibility.* served by Journal on the school wire boundary (registry owned by SchoolOrg).
         $this->callAfterResolving(SchoolOrgServiceProvider::WIRE_HANDLERS, function (HandlerRegistry $handlers): void {
             $visibility = fn (): ParentVisibilityWireHandlers => $this->app->make(ParentVisibilityWireHandlers::class);
             $handlers->bind('school.parent_visibility.marks', fn (OperationRequest $r): HandlerResult => $visibility()->marks($r));
@@ -197,7 +197,7 @@ final class JournalServiceProvider extends ServiceProvider
         );
         $modulePath = dirname(__DIR__);
 
-        // C1.1: the module's console commands and schedules belong to the school service (as Platform's do in its own).
+        // the module's console commands and schedules belong to the school service (as Platform's do in its own).
         if (is_file($modulePath.'/routes/console.php')) {
             require $modulePath.'/routes/console.php';
         }
@@ -210,7 +210,7 @@ final class JournalServiceProvider extends ServiceProvider
         }
     }
 
-    /** A2.5: consumer ports of foreign capabilities -> named CapabilityUnavailable adapters (owner implementation pending). */
+    /** Foreign consumer ports default to named CapabilityUnavailable adapters until their owning protocol is configured. */
     private function registerUnavailableAdapters(): void
     {
         $this->app->bind(AttachFile::class, fn (): AttachFile => new HttpFilesAttachFile($this->filesClient(), $this->filesContext()));
@@ -255,7 +255,7 @@ final class JournalServiceProvider extends ServiceProvider
         );
     }
 
-    /** C1.2: wire client of the identity owner (SCHOOL_IDENTITY_URL/_CREDENTIAL); an unset endpoint fails closed in production. */
+    /** wire client of the identity owner (SCHOOL_IDENTITY_URL/_CREDENTIAL); an unset endpoint fails closed in production. */
     private function identityParentClient(): WireClient
     {
         $secret = getenv('SCHOOL_IDENTITY_CREDENTIAL');

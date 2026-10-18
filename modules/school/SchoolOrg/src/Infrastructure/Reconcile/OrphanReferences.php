@@ -15,7 +15,7 @@ use SchoolOrg\Contracts\SchoolLifecycleContexts;
 use Throwable;
 
 /**
- * C1.1 reconcile job for orphans without CASCADE (A3.1-5, as C5.1 for moderation): the cross-service FKs from school
+ * Reconcile job for orphans without CASCADE, as for moderation: the cross-service FKs from school
  * rows to identity accounts are K1 insert/update triggers, so an account that later stops being canonical leaves
  * school rows behind. The job discovers every K1-guarded column of the school schema from the installed triggers,
  * checks each referenced account through the same K1 function and records one finding. It never deletes school

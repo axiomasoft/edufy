@@ -7,8 +7,8 @@ namespace Analytics\Contracts;
 /**
  * School-owned read capability for Government projections (dashboard rows and the annual contingent snapshot).
  *
- * A2.5: extracted from Government (which queried school tables directly) so school owns the SQL over its tables;
- * Government consumes a local copy of this contract (fail-closed until the school producer is exposed in C1.2).
+ * extracted from Government (which queried school tables directly) so school owns the SQL over its tables;
+ * Government consumes a local copy of this contract (fail-closed until the school producer is exposed).
  */
 interface GovernmentSchoolFacts
 {

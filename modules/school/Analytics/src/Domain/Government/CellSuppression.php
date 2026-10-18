@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Analytics\Domain\Government;
 
 /**
- * C1.2: small-cell suppression applied by the school BEFORE facts leave for Government (the published ministry vitrine).
+ * small-cell suppression applied by the school BEFORE facts leave for Government (the published ministry vitrine).
  * Primary: a non-zero count below min_cell becomes null. Secondary: while exactly one hidden segment is deducible from
  * the total minus the visible segments (and below min_cell), also hide the visible segment with the smallest key.
  * Rates over a suppressed or empty cohort are null (a rate over one or two students identifies them).

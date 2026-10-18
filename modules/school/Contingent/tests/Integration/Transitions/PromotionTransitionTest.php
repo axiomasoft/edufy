@@ -20,11 +20,11 @@ use SchoolOrg\Domain\Models\SchoolClass;
 use SchoolOrg\Tests\Support\AuditRecord as AuditLog;
 use SchoolOrg\Tests\Support\EnrollmentOrderFixture;
 
-// C1.1: the scenario sets up through the Journal module of the same school service, so this file runs in the
+// the scenario sets up through the Journal module of the same school service, so this file runs in the
 // whole-app integration suite (tests/Integration), not in the Contingent-only application closure.
 uses(RefreshDatabase::class);
 
-// C1.1: identity serves no canonical_account_resolver.history_ids yet (production fails closed); script the owner.
+// identity serves no canonical_account_resolver.history_ids yet (production fails closed); script the owner.
 beforeEach(fn () => ScriptedAccountHistory::current());
 
 require_once dirname(__DIR__, 6).'/modules/school/Contingent/tests/Feature/Enrollment/bootstrap.php';

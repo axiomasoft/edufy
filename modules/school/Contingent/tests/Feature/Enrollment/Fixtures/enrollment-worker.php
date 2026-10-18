@@ -7,7 +7,7 @@ use Contingent\Contracts\EnrollmentService;
 use Illuminate\Support\Facades\DB;
 use SchoolOrg\Tests\Support\SchoolContextResolver;
 
-// C1.1: moved from the removed root tests/Support; boots the school app under test like every school worker.
+// moved from the removed root tests/Support; boots the school app under test like every school worker.
 $app = require dirname(__DIR__, 5).'/SchoolOrg/tests/Support/worker-bootstrap.php';
 /** @var list<string> $argv */
 /** @var array{actor:string,school:string,student:string,class:string,order:string,barrier:string} $input */

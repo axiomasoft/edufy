@@ -10,10 +10,10 @@ use Edufy\Runtime\CapabilityUnavailable;
 use Illuminate\Support\Facades\DB;
 
 /**
- * C1.1: transfer notifications are owner intents of the notifications service (notifications.intents.submit, B5.1).
+ * Transfer notifications are owner intents of the notifications service (notifications.intents.submit).
  * The recipients are the school's own decision (local permission layer); the intent leaves only after the transfer
  * transaction commits, so a rolled-back transfer never notifies. Each intent is idempotent by its delivery key; an owner
- * refusal after commit does not undo the school fact and is reported (durable redelivery: wave-C proposal).
+ * refusal after commit does not undo the school fact and is reported (durable redelivery remains pending).
  */
 final readonly class HttpTransferNotifier implements TransferNotifier
 {
