@@ -28,9 +28,12 @@
         "contingent-export-recovery-fixture",
         "owner-files-semantic-labels"
       ],
-      "status": "prepared_only",
+      "status": "native_running",
       "depends_on": "previous terminal+verified+saved; one mutable worktree, serialDB/suites/gate",
-      "formal_review_budget_use": 0
+      "formal_review_budget_use": 0,
+      "run_id": "cnd-20261018T125659Z-4f8773",
+      "input_id": "adhoc@ad58a048c9a3",
+      "base_sha": "833f70a80f7752615754d1a36b019049d09d40c2"
     },
     {
       "boundary": "school",

@@ -4379,7 +4379,27 @@
     "A02"
   ],
   "execution_worktree": "/tmp/edufy-orch-execution",
-  "current_run": null,
+  "current_run": {
+    "item": "DOMAIN-CLEANUP",
+    "part": "files-owner-batch",
+    "status": "running",
+    "run_id": "cnd-20261018T125659Z-4f8773",
+    "input_id": "adhoc@ad58a048c9a3",
+    "input_digest": "ad58a048c9a3f9ea4c1b973016b32caeea8d76a71014162d4ec3fa4bcfda2f0e",
+    "base_sha": "833f70a80f7752615754d1a36b019049d09d40c2",
+    "config": "/tmp/edufy-orch-execution/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/Files-Domain-Cleanup-runtime.toml",
+    "execution_directory": "/tmp/edufy-orch-execution",
+    "route": "codex/gpt-6.1-sol/xhigh",
+    "formal_review_budget_use": 0,
+    "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/files-domain-cleanup-launch.json",
+    "covered_scope_ids": [
+      "files-capability-explanations",
+      "files-durable-command-evidence",
+      "contingent-export-recovery-fixture",
+      "owner-files-semantic-labels"
+    ],
+    "base_paths": 18
+  },
   "coordinator_role": {
     "owner_instruction_date": "2026-10-17",
     "mode": "observe_control_native_orch_only",
@@ -4881,6 +4901,27 @@
         "unexplained_initial503": "retained; unchanged1/27repro and final174/4277PASS; no weakenedassertions",
         "verification": "All declared currentfinal hashes/actualscopedvendor/canonicalinputs/commands/artifacts matched at terminal; no execution replay by coordinator"
       }
+    },
+    {
+      "item": "DOMAIN-CLEANUP",
+      "part": "files-owner-batch",
+      "status": "running",
+      "run_id": "cnd-20261018T125659Z-4f8773",
+      "input_id": "adhoc@ad58a048c9a3",
+      "input_digest": "ad58a048c9a3f9ea4c1b973016b32caeea8d76a71014162d4ec3fa4bcfda2f0e",
+      "base_sha": "833f70a80f7752615754d1a36b019049d09d40c2",
+      "config": "/tmp/edufy-orch-execution/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/Files-Domain-Cleanup-runtime.toml",
+      "execution_directory": "/tmp/edufy-orch-execution",
+      "route": "codex/gpt-6.1-sol/xhigh",
+      "formal_review_budget_use": 0,
+      "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/files-domain-cleanup-launch.json",
+      "covered_scope_ids": [
+        "files-capability-explanations",
+        "files-durable-command-evidence",
+        "contingent-export-recovery-fixture",
+        "owner-files-semantic-labels"
+      ],
+      "base_paths": 18
     }
   ],
   "owner_decisions": [
@@ -5088,7 +5129,7 @@
       "report": "orch/results/APPLICATION-LAYER-BOUNDARY-CORRECTION.json"
     },
     "remaining_cleanup_preparation": "orch/results/REMAINING-DOMAIN-CLEANUP--preparation.json",
-    "next_code_scope": "Filesowner4existingsemantic scopes/18paths; atomically sharedexportmarkerproducer/waiter",
+    "next_code_scope": "Files active; nextSchool7scopes/251paths",
     "residual_classification": "orch/results/CLEANUP-RESIDUAL-CLASSIFICATION.json",
     "messenger_consumer_child": "orch/results/C5.1-reconcile--consumer-verdict-validity.json",
     "seven_residual_reference_resolution": "orch/results/AUTHORITY-REFERENCE-RESOLUTION.json",
@@ -5226,6 +5267,27 @@
         "base_paths": 79,
         "candidate_commit": "c343bde91f540cada0da89b5b81e4ba28b4eb8b9",
         "report": "orch/results/DOMAIN-CLEANUP--government-owner-batch.json"
+      },
+      "files": {
+        "item": "DOMAIN-CLEANUP",
+        "part": "files-owner-batch",
+        "status": "running",
+        "run_id": "cnd-20261018T125659Z-4f8773",
+        "input_id": "adhoc@ad58a048c9a3",
+        "input_digest": "ad58a048c9a3f9ea4c1b973016b32caeea8d76a71014162d4ec3fa4bcfda2f0e",
+        "base_sha": "833f70a80f7752615754d1a36b019049d09d40c2",
+        "config": "/tmp/edufy-orch-execution/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/Files-Domain-Cleanup-runtime.toml",
+        "execution_directory": "/tmp/edufy-orch-execution",
+        "route": "codex/gpt-6.1-sol/xhigh",
+        "formal_review_budget_use": 0,
+        "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/files-domain-cleanup-launch.json",
+        "covered_scope_ids": [
+          "files-capability-explanations",
+          "files-durable-command-evidence",
+          "contingent-export-recovery-fixture",
+          "owner-files-semantic-labels"
+        ],
+        "base_paths": 18
       }
     },
     "domain_cleanup_dispatch": "orch/results/DOMAIN-CLEANUP--owner-boundary-dispatch.json"
