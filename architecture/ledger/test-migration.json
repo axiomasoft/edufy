@@ -18724,6 +18724,26 @@
       }
     ]
   },
+  "f08_rest_current_moderation_observation": {
+    "new_or_changed": [
+      {
+        "file": "modules/government/Government/tests/Feature/Vetting/CurrentModerationObservationOwnerTest.php",
+        "kind": "test",
+        "module": "Government",
+        "service": "government",
+        "status": "moved",
+        "note": "Owning real Moderation status/held consumer checks: storage/hybrid/f08-rest-current-moderation-observation/scoped-current-02.log, 7 tests/138 assertions. Owner-local completion fixtures do not certify production human authorization.",
+        "result": {
+          "integration": {
+            "passed": 7,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      }
+    ]
+  },
   "f08_rest_fileless_submit_resubmit": {
     "new_or_changed": [
       {

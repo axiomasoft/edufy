@@ -54,6 +54,7 @@
       "identity.platform_administrator_directory.administrator_ids",
       "identity.principals.validate",
       "moderation.prescreen.request",
+      "moderation.prescreen.status",
       "notifications.category_registry.assert_emitter",
       "notifications.category_registry.definition",
       "notifications.category_registry.register",

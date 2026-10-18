@@ -32,8 +32,12 @@ $result = app(TenantContext::class)->runFor(
             $verdict = PrescreenVerdict::query()->findOrFail($id);
             $held = HeldContent::query()->findOrFail($verdict->held_id);
             // Actual owner queue + verdict completion. Canonical attribution is not trusted human authority proof.
+            $resolution = $input['resolved_verdict'] ?? 'allow';
+            if (! in_array($resolution, ['allow', 'reject'], true)) {
+                throw new RuntimeException('Unknown owner-local completion fixture verdict.');
+            }
             $value = app(ResolveHeldContent::class)->execute($held->id,
-                ['verdict' => 'allow', 'original_body' => $held->original_body], $input['actor']);
+                ['verdict' => $resolution, 'original_body' => $held->original_body, 'reasons' => ['Owner-local completion fixture.']], $input['actor']);
         } elseif ($input['action'] === 'revoke') {
             if ($input['fail_outbox'] ?? false) {
                 DB::listen(function ($query): void {

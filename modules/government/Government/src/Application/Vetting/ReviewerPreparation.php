@@ -9,6 +9,7 @@ use Edufy\Wire\ErrorCode;
 use Edufy\Wire\Server\HandlerResult;
 use Edufy\Wire\Server\OperationRequest;
 use Edufy\Wire\WireException;
+use Government\Application\Ports\Moderation\CurrentPrescreen;
 use Government\Domain\Fsm\Guards\MinistryVettingGuard;
 use Government\Domain\Fsm\Policies\MinistryVettingPolicy;
 use Government\Domain\Models\MinistryStaffVerification;
@@ -21,7 +22,7 @@ use SensitiveParameter;
 final readonly class ReviewerPreparation
 {
     public function __construct(private ReviewerAdmission $admission, private ReviewerPrepareClient $files,
-        private MinistryVettingGuard $guard, private MinistryVettingPolicy $policy) {}
+        private MinistryVettingGuard $guard, private MinistryVettingPolicy $policy, private CurrentPrescreen $prescreen) {}
 
     public static function fence(string $operation, bool $try = false): bool
     {
@@ -46,6 +47,7 @@ final readonly class ReviewerPreparation
     public function prepare(OperationRequest $request, #[SensitiveParameter] ReviewerActorContext $context, array $initial, string $hash): array
     {
         VettingOwnerReads::outsideTransaction();
+        $this->currentPrescreen($initial);
         [$intent, $created] = self::bounded(function () use ($request, $initial, $hash): array {
             self::fence($request->operationId);
             ReviewerAdmission::fresh($initial);
@@ -250,9 +252,20 @@ final readonly class ReviewerPreparation
             $this->approvalGuard($final['snapshot'], $request->payload);
             $final['prepared_expires_at'] = $intent?->expires_at?->getTimestamp();
         }
+        $this->currentPrescreen($final);
         ReviewerAdmission::fresh($final);
 
         return $final;
+    }
+
+    private function currentPrescreen(array $observation): void
+    {
+        // Retained approved results are historical receipts, admitted by current reviewer authority.
+        if ($observation['snapshot']['status'] !== 'approved'
+            && $this->prescreen->current($observation['snapshot'])['verdict'] !== 'allow') {
+            throw new WireException(ErrorCode::Forbidden);
+        }
+        ReviewerAdmission::fresh($observation);
     }
 
     private function approvalGuard(array $snapshot, array $payload): void

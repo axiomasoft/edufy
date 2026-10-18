@@ -93,10 +93,12 @@
       "class": "ReviewerAdmissionOwnerTest",
       "owners": [
         "identity",
-        "government"
+        "government",
+        "moderation"
       ],
       "runtime_apps": [
-        "identity"
+        "identity",
+        "moderation"
       ]
     },
     {
@@ -104,11 +106,13 @@
       "owners": [
         "identity",
         "government",
-        "files"
+        "files",
+        "moderation"
       ],
       "runtime_apps": [
         "identity",
-        "files"
+        "files",
+        "moderation"
       ]
     },
     {
@@ -120,6 +124,11 @@
       "runtime_apps": [
         "identity"
       ]
+    },
+    {
+      "class": "CurrentModerationObservationOwnerTest",
+      "owners": ["identity", "government", "moderation"],
+      "runtime_apps": ["identity", "moderation"]
     }
   ],
   "canonical_accounts": [

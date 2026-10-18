@@ -8,7 +8,9 @@ use Closure;
 use Edufy\Runtime\CapabilityUnavailable;
 use Edufy\Wire\Client\CallContext;
 use Edufy\Wire\Client\WireClient;
+use Government\Application\Ports\Moderation\CurrentPrescreen;
 use Government\Application\Ports\School\PrescreenPort;
+use Government\Application\Vetting\VettingOwnerReads;
 use Illuminate\Support\Str;
 
 /**
@@ -17,7 +19,7 @@ use Illuminate\Support\Str;
  * even while incomplete. Other verdicts must be complete; malformed or stale replies fail closed. A hold never
  * completes the vetting prescreen or authorizes approval.
  */
-final readonly class HttpPrescreenPort implements PrescreenPort
+final readonly class HttpPrescreenPort implements CurrentPrescreen, PrescreenPort
 {
     public const string OPERATION = 'moderation.prescreen.request';
 
@@ -28,6 +30,7 @@ final readonly class HttpPrescreenPort implements PrescreenPort
 
     public function start(array $verification): array
     {
+        VettingOwnerReads::outsideTransaction();
         $id = $verification['id'] ?? null;
         if (! is_string($id)) {
             throw $this->unavailable('contract_violation:missing_subject');
@@ -76,6 +79,31 @@ final readonly class HttpPrescreenPort implements PrescreenPort
         }
 
         return $out;
+    }
+
+    public function current(array $verification): array
+    {
+        VettingOwnerReads::outsideTransaction();
+        $request = $verification['request_id'] ?? null;
+        $revision = $verification['basis_revision'] ?? null;
+        $case = $verification['case_id'] ?? null;
+        if (! is_string($request) || ! Str::isUuid($request) || ! is_int($revision) || $revision < 0
+            || ($case !== null && (! is_string($case) || ! Str::isUuid($case)))) {
+            throw $this->unavailable('missing_current_binding');
+        }
+        $result = $this->client->call('moderation.prescreen.status', ['prescreen_id' => $request], ($this->context)('prescreen.status'));
+        $data = $result->ok() ? ($result->data['result'] ?? null) : null;
+        $verdict = is_array($data) ? (self::VERDICTS[$data['verdict'] ?? ''] ?? null) : null;
+        if ($verdict === null || ($data['prescreen_id'] ?? null) !== $request
+            || ($data['object_revision'] ?? null) !== $revision || ($data['held_id'] ?? null) !== $case
+            || ($data['current'] ?? false) !== true || ($data['status'] ?? null) !== 'active'
+            || ($verdict !== 'hold' && ($data['complete'] ?? false) !== true)
+            || ($verdict === 'hold' && $case === null)) {
+            throw new CapabilityUnavailable('government.moderation.prescreen.status', 'moderation', 'wire:incomplete_or_stale_verdict');
+        }
+
+        return ['verdict' => $verdict, 'request_id' => $request, 'reasons' => $data['reasons']]
+            + ($case === null ? [] : ['case_id' => $case]);
     }
 
     private function unavailable(string $reason): CapabilityUnavailable

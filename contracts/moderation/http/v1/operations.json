@@ -380,10 +380,18 @@
         "200": "prescreen.status.response.schema.json",
         "error": "../../../_shared/error.schema.json"
       },
-      "source": "catalog",
+      "source": "catalog+consumer_port",
       "status": "draft",
       "implemented_in": "C5.1",
-      "ports": [],
+      "ports": [
+        {
+          "consumer_service": "government",
+          "consumer_module": "Government",
+          "port": "Government\\Application\\Ports\\Moderation\\CurrentPrescreen",
+          "method": "current",
+          "adapter": "Government\\Infrastructure\\Clients\\Moderation\\HttpPrescreenPort"
+        }
+      ],
       "examples": {
         "request": {
           "operation_id": "01920000-0000-7000-8000-00000000a001",

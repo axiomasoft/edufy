@@ -13,6 +13,7 @@ use Edufy\Kernel\Tenancy\TenantContext;
 use Government\Application\Ports\Files\ReplaceAttachments;
 use Government\Application\Ports\Files\ResolveDownload;
 use Government\Application\Ports\Identity\PlatformAdministratorDirectory;
+use Government\Application\Ports\Moderation\CurrentPrescreen;
 use Government\Application\Ports\School\PrescreenPort;
 use Government\Authorization\MinistryContextualRoleGrantSource;
 use Government\Contracts\MinistryVettingProcess;
@@ -71,6 +72,7 @@ final readonly class MinistryVettingProcessHandler implements MinistryVettingPro
         }
 
         $observed = MinistryStaffVerification::query()->findOrFail($verificationId)->attributesToArray();
+        $started = hrtime(true);
 
         return $this->reads()->run(function () use ($edge, $observed, $payload, $actorId): void {
             if ($edge === 'gov_vetting.resubmit') {
@@ -86,9 +88,14 @@ final readonly class MinistryVettingProcessHandler implements MinistryVettingPro
             if (! ($reviewer ? $this->policy()->reviewer($actorId, $observed) : $this->policy()->applicant($actorId, $observed))) {
                 throw new LogicException('Policy rejected vetting command.');
             }
+            if ($edge === 'gov_vetting.approve' && $observed['status'] !== 'approved'
+                && app(CurrentPrescreen::class)->current($observed)['verdict'] !== 'allow') {
+                throw new LogicException('Current moderation verdict does not allow approval.');
+            }
         }, fn (): string => $edge === 'gov_vetting.approve'
             ? $this->approveWithBinding($verificationId, $payload, $actorId, $observed)
-            : $this->fireLocked($edge, $verificationId, $payload, $actorId, $observed));
+            : $this->fireLocked($edge, $verificationId, $payload, $actorId, $observed),
+            $edge === 'gov_vetting.approve' ? fn () => self::freshPrescreen($started) : null);
     }
 
     /**
@@ -153,8 +160,11 @@ final readonly class MinistryVettingProcessHandler implements MinistryVettingPro
                 $this->guard()->expiry($this->requiredString($v->attributesToArray(), 'requested_until'));
             }
 
-            return $this->machines()->fire(edge: $edge, subjectType: 'gov_vetting', subjectId: $verificationId,
+            $status = $this->machines()->fire(edge: $edge, subjectType: 'gov_vetting', subjectId: $verificationId,
                 actorId: $actorId, payload: [...$payload, '_actor_id' => $actorId]);
+            $this->reads()->checkpoint();
+
+            return $status;
         });
     }
 
@@ -212,14 +222,19 @@ final readonly class MinistryVettingProcessHandler implements MinistryVettingPro
         if (! $this->policy()->system(actorId: null)) {
             throw new LogicException('Prescreen resolution requires the platform system context.');
         }
-        $verb = match ($resolution['verdict'] ?? null) {
+        $observed = MinistryStaffVerification::query()->findOrFail($verificationId)->attributesToArray();
+        if ($observed['status'] !== 'prescreen_hold' || ! $this->guard()->heldCase($observed, $resolution)) {
+            throw new LogicException('Resolution does not identify the current held request.');
+        }
+        $started = hrtime(true);
+        // A resolution is only a wake-up hint. Its supplied verdict/reasons never confer authority.
+        $current = app(CurrentPrescreen::class)->current($observed);
+        $verb = match ($current['verdict']) {
             'allow' => 'prescreen_resolved_allow', 'reject' => 'prescreen_resolved_reject',
-            default => throw new LogicException('Unrecognized moderation resolution.'),
+            default => throw new LogicException('Current moderation verdict remains held.'),
         };
 
-        $observed = MinistryStaffVerification::query()->findOrFail($verificationId)->attributesToArray();
-
-        return $this->systemTransition('gov_vetting.'.$verb, $verificationId, $resolution, $observed);
+        return $this->systemTransition('gov_vetting.'.$verb, $verificationId, $current, $observed, $started);
     }
 
     public function expire(string $membershipId): string
@@ -278,6 +293,10 @@ final readonly class MinistryVettingProcessHandler implements MinistryVettingPro
             $incomplete = ($payload['_incomplete'] ?? false) === true;
             $updates = ['prescreen_completed' => ! $incomplete && ($payload['verdict'] ?? null) === 'allow',
                 'review_notes' => $incomplete ? 'Prescreen incomplete; approval is blocked.' : implode("\n", array_filter(is_array($payload['reasons'] ?? null) ? $payload['reasons'] : [], 'is_string'))];
+            if (! $incomplete && is_string($payload['request_id'] ?? null)) {
+                $updates['request_id'] = $payload['request_id'];
+                $updates['case_id'] = $payload['case_id'] ?? null;
+            }
             if ($verb === 'prescreen_hold') {
                 $updates['case_id'] = $payload['case_id'];
                 $updates['request_id'] = $payload['request_id'] ?? $subject['request_id'];
@@ -399,7 +418,7 @@ final readonly class MinistryVettingProcessHandler implements MinistryVettingPro
      * @param  array<string, mixed>  $payload
      * @param  array<string, mixed>  $observed
      */
-    private function systemTransition(string $edge, string $verificationId, array $payload, array $observed): string
+    private function systemTransition(string $edge, string $verificationId, array $payload, array $observed, ?int $started = null): string
     {
         return $this->reads()->run(function () use ($edge): void {
             if (in_array($edge, ['gov_vetting.prescreen_allow', 'gov_vetting.prescreen_resolved_allow'], true)) {
@@ -407,13 +426,25 @@ final readonly class MinistryVettingProcessHandler implements MinistryVettingPro
             }
         }, fn (): string => DB::transaction(function () use ($edge, $verificationId, $payload, $observed): string {
             $current = MinistryStaffVerification::query()->lockForUpdate()->findOrFail($verificationId)->attributesToArray();
+            $this->reads()->checkpoint();
             $this->assertObservation($observed, $current);
             if ($current['status'] !== $observed['status']) {
                 throw new LogicException('Prescreen state changed after observation.');
             }
 
-            return $this->machines()->fire(edge: $edge, subjectType: 'gov_vetting', subjectId: $verificationId, payload: $payload);
-        }));
+            $status = $this->machines()->fire(edge: $edge, subjectType: 'gov_vetting', subjectId: $verificationId, payload: $payload);
+            $this->reads()->checkpoint();
+
+            return $status;
+        }), $started === null ? null : fn () => self::freshPrescreen($started));
+    }
+
+    private static function freshPrescreen(int $started): void
+    {
+        $elapsed = (hrtime(true) - $started) / 1e9;
+        if ($elapsed < 0 || $elapsed > 2) {
+            throw new LogicException('Current moderation observation expired before the local commit.');
+        }
     }
 
     /**

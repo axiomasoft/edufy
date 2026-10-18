@@ -19,6 +19,7 @@ use Edufy\Wire\WireException;
 use Government\Application\Ports\Identity\AccountReader;
 use Government\Application\Vetting\ReviewerActorContext;
 use Government\Application\Vetting\ReviewerAdmission;
+use Government\Contracts\MinistryVettingProcess;
 use Government\Domain\Models\MinistryStaff;
 use Government\Domain\Models\MinistryStaffVerification;
 use Government\Infrastructure\Clients\Identity\HttpIdentityAccountReader;
@@ -70,11 +71,10 @@ final class ReviewerAdmissionOwnerTest extends ServiceTestCase
         OwnerRuntimeFixture::connect();
         $this->assertSame('government_runtime', DB::selectOne('SELECT session_user AS login')->login);
         [$this->reviewer, $this->candidate] = json_decode(getenv('EDUFY_TEST_CANONICAL_ACCOUNTS'), true, flags: JSON_THROW_ON_ERROR);
-        // Explicit already-completed Government prescreen fixture; current Moderation delivery is outside this child.
+        // File version is an admission fixture; actual Moderation completion below is owner-local only.
         $this->verification = MinistryStaffVerification::factory()->create(['user_id' => $this->candidate,
-            'submitted_by' => $this->candidate, 'basis_file_id' => CallContext::uuid(), 'status' => 'in_review',
-            'basis_revision' => 0, 'prescreen_completed' => true]);
-        $this->before = $this->counts();
+            'submitted_by' => $this->candidate, 'basis_file_id' => CallContext::uuid(), 'status' => 'submitted',
+            'basis_revision' => 0, 'prescreen_completed' => false]);
         $this->owners = new OwnerApplications;
         $runtimes = json_decode(getenv('EDUFY_TEST_RUNTIME_APPS'), true, flags: JSON_THROW_ON_ERROR);
         $runtimes['government'] = ['username' => getenv('EDUFY_TEST_OWNER_RUNTIME'), 'password' => getenv('EDUFY_TEST_OWNER_PASSWORD'), 'database_owner' => getenv('DB_USERNAME')];
@@ -94,15 +94,33 @@ final class ReviewerAdmissionOwnerTest extends ServiceTestCase
             $credentials[] = ['caller' => $caller, 'sha256' => hash('sha256', $caller === 'identity' ? $this->serviceBearer : str_repeat('n', 48)),
                 'testing' => true, 'operations' => ['government.vetting.approve', 'government.vetting.approval_status']];
         }
+        $moderationBearer = bin2hex(random_bytes(24));
+        $moderationUrl = $this->owners->serve('moderation', [['caller' => 'government', 'sha256' => hash('sha256', $moderationBearer),
+            'testing' => true, 'operations' => ['moderation.prescreen.request', 'moderation.prescreen.status']]]);
         $this->governmentUrl = $this->owners->serve('government', $credentials, [
             'GOVERNMENT_IDENTITY_URL' => $this->identityUrl, 'GOVERNMENT_IDENTITY_CREDENTIAL' => $this->identityBearer,
             'GOVERNMENT_FILES_URL' => 'http://files-must-never-be-contacted.invalid',
+            'GOVERNMENT_MODERATION_URL' => $moderationUrl, 'GOVERNMENT_MODERATION_CREDENTIAL' => $moderationBearer,
         ], $governmentAddress);
         config()->set('government.wire.credentials', $credentials);
         $this->env('GOVERNMENT_IDENTITY_URL', $this->identityUrl);
         $this->env('GOVERNMENT_IDENTITY_CREDENTIAL', $this->identityBearer);
+        $this->env('GOVERNMENT_MODERATION_URL', $moderationUrl);
+        $this->env('GOVERNMENT_MODERATION_CREDENTIAL', $moderationBearer);
         $this->login = $this->fixture('setup');
         $this->assertSame('identity_runtime', $this->login['login']);
+        app(TenantContext::class)->runFor(TenantKey::platform(), function (): void {
+            $process = app(MinistryVettingProcess::class);
+            $this->assertSame('prescreen_hold', $process->startPrescreen($this->verification->id));
+            $this->verification->refresh();
+            $result = $this->owners->run('moderation', 'modules/moderation/Moderation/tests/Fixtures/kb-producer.php',
+                ['action' => 'resolve', 'verdict' => $this->verification->request_id, 'actor' => $this->reviewer]);
+            $this->assertSame('moderation_runtime', $result['login']);
+            $this->assertSame('in_review', $process->applyModerationResolution($this->verification->id,
+                ['request_id' => $this->verification->request_id, 'case_id' => $this->verification->case_id]));
+            $this->verification->refresh();
+        });
+        $this->before = $this->counts();
         $this->sentinels = [$this->serviceBearer, $this->identityBearer, $this->login['password']];
         $this->assertFalse(class_exists('Identity\\Domain\\Models\\User'));
     }

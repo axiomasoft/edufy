@@ -2,17 +2,13 @@
 
 declare(strict_types=1);
 
-use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Tools\Testing\OwnerApplications;
-use Edufy\Wire\Client\CallContext;
 use Edufy\Wire\Client\OwnerEndpoint;
 use Edufy\Wire\Client\WireClient;
 use Edufy\Wire\Contracts\ContractCatalog;
 use Government\Application\Ports\Files\ReplaceAttachments;
-use Government\Application\Ports\Identity\PlatformAdministratorDirectory;
-use Government\Application\Vetting\VettingOwnerReads;
 use Government\Contracts\MinistryVettingProcess;
 use Government\Domain\Models\MinistryStaffVerification;
 use Government\Infrastructure\Clients\Files\ReviewerPrepareClient;
@@ -35,16 +31,12 @@ if (($input['action'] ?? null) === 'resubmit') {
         $process = app(MinistryVettingProcess::class);
         $process->fire('gov_vetting.request_changes', $input['verification'], ['review_notes' => 'concurrent review'], $input['reviewer']);
         $process->fire('gov_vetting.resubmit', $input['verification'], $input['basis'], $input['candidate']);
-        // Stored completed prescreen fixture through named FSM edges, never a current Moderation producer claim.
-        app(VettingOwnerReads::class)->run(function (): void {
-            app(VettingOwnerReads::class)->administratorIds(fn () => app(PlatformAdministratorDirectory::class)->administratorIds());
-        }, function () use ($input): void {
-            $request = CallContext::uuid();
-            $fsm = app(StateMachinePort::class);
-            $fsm->fire('gov_vetting.start_prescreen', 'gov_vetting', $input['verification'], payload: ['request_id' => $request]);
-            $fsm->fire('gov_vetting.prescreen_allow', 'gov_vetting', $input['verification'], payload: [
-                'verdict' => 'allow', '_expected_request_id' => $request, '_expected_basis_revision' => 1]);
-        });
+        // Actual request/status, with owner-local completion only; no production human authority claim.
+        $process->startPrescreen($input['verification']);
+        $v = MinistryStaffVerification::query()->findOrFail($input['verification']);
+        (new OwnerApplications)->run('moderation', 'modules/moderation/Moderation/tests/Fixtures/kb-producer.php',
+            ['action' => 'resolve', 'verdict' => $v->request_id, 'actor' => $input['reviewer']]);
+        $process->applyModerationResolution($v->id, ['request_id' => $v->request_id, 'case_id' => $v->case_id]);
     });
     echo json_encode(['login' => DB::selectOne('SELECT session_user AS login')->login,
         'subject' => MinistryStaffVerification::query()->findOrFail($input['verification'])->attributesToArray()], JSON_THROW_ON_ERROR);

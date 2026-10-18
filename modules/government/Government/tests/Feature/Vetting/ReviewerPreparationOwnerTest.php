@@ -15,6 +15,7 @@ use Edufy\Wire\Client\OwnerEndpoint;
 use Edufy\Wire\Client\WireClient;
 use Edufy\Wire\Contracts\ContractCatalog;
 use Government\Application\Ports\Identity\AccountReader;
+use Government\Contracts\MinistryVettingProcess;
 use Government\Domain\Models\Ministry;
 use Government\Domain\Models\MinistryStaff;
 use Government\Domain\Models\MinistryStaffVerification;
@@ -37,7 +38,7 @@ use Symfony\Component\Process\Process;
 
 require_once dirname(__DIR__, 6).'/tools/testing/OwnerApplications.php';
 
-/** Real three-owner SQL LOGINs/HTTP/current Identity and callback. Prescreen/staging are explicit committed fixtures. */
+/** Actual owners/HTTP; immutable file staging and owner-local completion are explicit component fixtures. */
 final class ReviewerPreparationOwnerTest extends ServiceTestCase
 {
     private OwnerApplications $owners;
@@ -104,8 +105,12 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
         $this->filesCredentials = [['caller' => 'government', 'sha256' => hash('sha256', $this->filesBearer), 'testing' => true,
             'operations' => ['files.attachments.prepare', 'files.attachments.status']]];
         $this->filesUrl = $this->owners->serve('files', $this->filesCredentials, $this->filesEnv);
+        $moderationBearer = bin2hex(random_bytes(24));
+        $moderationUrl = $this->owners->serve('moderation', [['caller' => 'government', 'sha256' => hash('sha256', $moderationBearer),
+            'testing' => true, 'operations' => ['moderation.prescreen.request', 'moderation.prescreen.status']]]);
         $this->governmentEnv = ['GOVERNMENT_IDENTITY_URL' => $this->identityUrl, 'GOVERNMENT_IDENTITY_CREDENTIAL' => $this->identityBearer,
-            'GOVERNMENT_FILES_URL' => $this->filesUrl, 'GOVERNMENT_FILES_CREDENTIAL' => $this->filesBearer];
+            'GOVERNMENT_FILES_URL' => $this->filesUrl, 'GOVERNMENT_FILES_CREDENTIAL' => $this->filesBearer,
+            'GOVERNMENT_MODERATION_URL' => $moderationUrl, 'GOVERNMENT_MODERATION_CREDENTIAL' => $moderationBearer];
         $this->governmentCredentials = [
             ['caller' => 'identity', 'sha256' => hash('sha256', $this->governmentBearer), 'testing' => true,
                 'operations' => ['government.vetting.approve', 'government.vetting.approval_status']],
@@ -123,7 +128,8 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
         $this->assertSame($file['sha256'], $file['bytes_sha256']);
         $this->v = MinistryStaffVerification::factory()->create(['user_id' => $this->candidate, 'submitted_by' => $this->candidate,
             'ministry_id' => $ministry->id, 'basis_file_id' => $file['file'],
-            'status' => 'in_review', 'basis_revision' => 0, 'prescreen_completed' => true]);
+            'status' => 'submitted', 'basis_revision' => 0, 'prescreen_completed' => false]);
+        $this->completedPrescreenFixture();
         app(PolicySnapshot::class)->remember('platform', null, 1, ['gov.appointment_max_months' => 12], []);
         $this->before = $this->counts();
         config()->set('database.connections.prepare_probe', config('database.connections.pgsql'));
@@ -227,6 +233,55 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
         $this->assertSame(1, $this->files('inspect')['bindings']);
     }
 
+    public function test_moderation_revocation_during_prepare_blocks_approval_and_preserves_prepared_custody(): void
+    {
+        $pair = $this->identity('issue');
+        $s = CallContext::uuid();
+        $revoked = false;
+        $this->filesTransport(function () use (&$revoked): void {
+            if (! $revoked) {
+                $revoked = true;
+                $result = $this->owners->run('moderation', 'modules/moderation/Moderation/tests/Fixtures/kb-producer.php',
+                    ['action' => 'revoke', 'verdict' => $this->v->request_id, 'actor' => $this->reviewer]);
+                $this->assertSame('moderation_runtime', $result['login']);
+                $this->assertSame('revoked', $result['verdict']['status']);
+            }
+        });
+        $this->assertSame(503, $this->local($pair, $s)['status']);
+        $this->assertTrue($revoked);
+        $this->assertSame('in_review', $this->v->fresh()->status);
+        $this->assertSame($this->before, $this->counts());
+        $intent = VettingApprovalIntent::query()->firstOrFail();
+        $this->assertSame('prepared', $intent->state);
+        $files = $this->files('inspect');
+        $this->assertCount(1, $files['receipts']);
+        $this->assertNull($files['receipts'][0]['consumed_at']);
+        $this->assertSame(503, $this->send($pair, $s)['status']);
+        $this->assertSame(503, $this->send($pair, $s, true)['status']);
+        $this->assertSame($this->before, $this->counts());
+    }
+
+    public function test_retained_approved_result_keeps_current_reviewer_admission_after_moderation_revoke_and_outage(): void
+    {
+        $pair = $this->identity('issue');
+        $s = CallContext::uuid();
+        $this->assertSame(200, $this->send($pair, $s)['status']);
+        $before = $this->counts();
+        $result = $this->owners->run('moderation', 'modules/moderation/Moderation/tests/Fixtures/kb-producer.php',
+            ['action' => 'revoke', 'verdict' => $this->v->request_id, 'actor' => $this->reviewer]);
+        $this->assertSame('revoked', $result['verdict']['status']);
+        $this->assertSame(200, $this->send($pair, $s)['status']);
+        $this->assertSame('approved', $this->send($pair, $s, true)['body']['data']['result']['state']);
+        $this->env('GOVERNMENT_MODERATION_URL', 'http://127.0.0.1:9');
+        $this->assertSame(200, $this->local($pair, $s)['status']);
+        $this->assertSame('approved', $this->local($pair, $s, true)['body']['data']['result']['state']);
+        $this->assertSame($before, $this->counts());
+        // Historical replay still requires current Identity/reviewer authority.
+        $this->identity('admin_loss');
+        $this->assertSame(403, $this->send($pair, $s)['status']);
+        $this->assertSame($before, $this->counts());
+    }
+
     public function test_lost_real_prepare_reply_requires_status_and_exact_p_retry_and_crash_preserves_unknown_custody(): void
     {
         $pair = $this->identity('issue');
@@ -250,7 +305,8 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
         // A second committed documentary request exercises crash recovery independently of the first terminal approval.
         $this->v = MinistryStaffVerification::factory()->create(['user_id' => $this->candidate, 'submitted_by' => $this->candidate,
             'ministry_id' => $this->v->ministry_id, 'basis_file_id' => $this->files('accept', ['ministry' => $this->v->ministry_id])['file'],
-            'status' => 'in_review', 'basis_revision' => 0, 'prescreen_completed' => true]);
+            'status' => 'submitted', 'basis_revision' => 0, 'prescreen_completed' => false]);
+        $this->completedPrescreenFixture();
         $crashS = CallContext::uuid();
         $worker = $this->worker('government', 'modules/government/Government/tests/Fixtures/reviewer-prepare-worker.php', [
             'envelope' => $this->envelope($pair, $crashS), 'bearer' => $this->governmentBearer, 'f' => $pair['f'],
@@ -336,10 +392,12 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
             $this->assertSame($this->candidate, $this->v->fresh()->user_id);
         }
         $this->v = MinistryStaffVerification::factory()->create(['user_id' => $this->candidate, 'submitted_by' => $this->candidate,
-            'status' => 'in_review', 'basis_revision' => 0, 'prescreen_completed' => true, 'basis_file_id' => $missing['file']]);
+            'status' => 'submitted', 'basis_revision' => 0, 'prescreen_completed' => false, 'basis_file_id' => $missing['file']]);
+        $this->completedPrescreenFixture();
+        $beforeMissing = $this->counts();
         $this->files('missing', ['file' => $missing['file']]);
         $this->assertSame(404, $this->send($pair, CallContext::uuid())['status']);
-        $this->assertSame($this->before, $this->counts());
+        $this->assertSame($beforeMissing, $this->counts());
     }
 
     public function test_all_outbound_government_io_releases_row_locks_and_ambient_transaction_is_denied_before_io(): void
@@ -458,7 +516,7 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
         $this->assertSame('conflict', $this->send($pair, $s, true)['body']['data']['result']['state']);
         $this->assertSame(0, MinistryStaff::query()->count());
         $this->record('T11-resubmit', ['independent_login' => 'government_runtime', 'named_fsm' => true, 'stale_revision_denied' => true,
-            'limits' => 'Legacy resubmit attachment replacement is an explicit no-op fixture; stored prescreen uses named FSM fixtures. Staging/current Moderation remain parent OPEN.']);
+            'limits' => 'Legacy resubmit attachment replacement is an explicit no-op fixture; Moderation completion is an owner-local fixture, not production human authority. Documentary staging/human admission remain parent OPEN.']);
     }
 
     public function test_late_final_owner_response_expires_observation_and_post_response_revocation_has_the_adopted_boundary(): void
@@ -582,7 +640,8 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
         $otherCandidate = $this->identity('new')['account'];
         $other = MinistryStaffVerification::factory()->create(['user_id' => $otherCandidate, 'submitted_by' => $otherCandidate,
             'ministry_id' => $this->v->ministry_id, 'basis_file_id' => $this->v->basis_file_id,
-            'status' => 'in_review', 'basis_revision' => 0, 'prescreen_completed' => true]);
+            'status' => 'submitted', 'basis_revision' => 0, 'prescreen_completed' => false]);
+        $this->completedPrescreenFixture($other);
         $competing = null;
         $competingReply = null;
         $prepareStatus = null;
@@ -896,6 +955,23 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
             $input + ['account' => $this->reviewer, 'action' => $action]);
     }
 
+    private function completedPrescreenFixture(?MinistryStaffVerification $verification = null): void
+    {
+        $v = $verification ?? $this->v;
+        app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($v): void {
+            $process = app(MinistryVettingProcess::class);
+            $this->assertSame('prescreen_hold', $process->startPrescreen($v->id));
+            $v->refresh();
+            $fixture = $this->owners->run('moderation', 'modules/moderation/Moderation/tests/Fixtures/kb-producer.php',
+                ['action' => 'resolve', 'verdict' => $v->request_id, 'actor' => $this->reviewer]);
+            $this->assertSame('moderation_runtime', $fixture['login']);
+            $this->assertSame('allowed', $fixture['verdict']['verdict']);
+            $this->assertSame('in_review', $process->applyModerationResolution($v->id,
+                ['request_id' => $v->request_id, 'case_id' => $v->case_id]));
+            $v->refresh();
+        });
+    }
+
     private function files(string $action, array $input = []): array
     {
         return $this->owners->run('files', 'modules/files/Files/tests/Fixtures/reviewer-prepare.php',
@@ -932,7 +1008,9 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
 
     private function env(string $key, string $value): void
     {
-        $this->environment[$key] = getenv($key);
+        if (! array_key_exists($key, $this->environment)) {
+            $this->environment[$key] = getenv($key);
+        }
         putenv($key.'='.$value);
     }
 }

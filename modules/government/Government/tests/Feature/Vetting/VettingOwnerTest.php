@@ -23,6 +23,7 @@ use Edufy\Wire\Testing\DoubleServer;
 use Government\Application\Ports\Files\ReplaceAttachments;
 use Government\Application\Ports\Identity\AccountReader;
 use Government\Application\Ports\Identity\PlatformAdministratorDirectory;
+use Government\Application\Ports\Moderation\CurrentPrescreen;
 use Government\Application\Ports\Platform\SettingsPort;
 use Government\Application\Ports\School\PrescreenPort;
 use Government\Application\Vetting\VettingOwnerReads;
@@ -585,7 +586,9 @@ final class VettingOwnerTest extends ServiceTestCase
                     'data' => ['result' => [...$result, 'verdict' => 'rejected']]]]);
                 // A fresh operation would receive rejected; the saved operation replays the original allowed result.
                 $this->assertSame('in_review', $this->process()->startPrescreen($id));
-                $this->assertSame($pending->request_id, $pending->fresh()->request_id);
+                // The pending operation is retained until the reply commits; later status uses the owner's verdict ID.
+                $this->assertNotSame($pending->request_id, $result['prescreen_id']);
+                $this->assertSame($result['prescreen_id'], $pending->fresh()->request_id);
                 $this->assertTrue($pending->fresh()->prescreen_completed);
                 $this->assertSame(1, $this->carrier('carrier_audit')->where('action', 'gov_vetting.start_prescreen')->count());
                 $this->assertSame(1, $this->carrier('carrier_audit')->where('action', 'gov_vetting.prescreen_allow')->count());
@@ -856,6 +859,14 @@ final class VettingOwnerTest extends ServiceTestCase
         $settings = $this->createMock(SettingsPort::class);
         $settings->method('resolve')->willReturnCallback(fn (string $key): ?int => $this->setting($key));
         $this->app->instance(SettingsPort::class, $settings);
+        // Explicit current-verdict component fixture; actual owner status is covered separately.
+        $current = $this->createMock(CurrentPrescreen::class);
+        $current->method('current')->willReturnCallback(function (array $verification): array {
+            $this->ownerIO('moderation.status');
+
+            return ['verdict' => 'allow', 'request_id' => $verification['request_id'], 'case_id' => $verification['case_id'], 'reasons' => []];
+        });
+        $this->app->instance(CurrentPrescreen::class, $current);
         $this->app->instance(PrescreenPort::class, new class($test) implements PrescreenPort
         {
             public function __construct(private VettingOwnerTest $test) {}

@@ -193,6 +193,7 @@ final class GovernmentServiceProvider extends ServiceProvider
     {
         $this->app->bind(PrescreenPort::class, fn (): PrescreenPort => new HttpPrescreenPort($this->ownerClient('moderation'),
             fn (string $purpose): CallContext => new CallContext(CallContext::uuid(), CallContext::uuid(), ['type' => 'platform', 'owner' => 'moderation', 'id' => null, 'purpose' => $purpose])));
+        $this->app->bind(Application\Ports\Moderation\CurrentPrescreen::class, fn () => $this->app->make(PrescreenPort::class));
         $this->app->bind(ReplaceAttachments::class, fn (): ReplaceAttachments => new HttpFilesReplaceAttachments($this->filesClient(), $this->filesContext()));
         $this->app->bind(ResolveDownload::class, fn (): ResolveDownload => new HttpFilesResolveDownload($this->filesClient(), $this->filesContext()));
         $this->app->bind(StoreGeneratedFile::class, fn (): StoreGeneratedFile => new HttpFilesStoreGeneratedFile($this->filesClient(),
