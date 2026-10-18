@@ -1,3 +1,18 @@
+# Внутренний mandatory-rules admission gap отслеживается, не owner blocker
+
+Current cnd-20261018T112248Z-96e472 active W source/config/head frozen. Executor
+looked for root orch/README.md and orch/CHECKS.md; correct canonical paths are
+plans/2026.10.08-№2-EDUFY-HYBRID/orch/{README,CHECKS}.md. Do not waive mandatory
+reads or call this external missinginput. Before acceptance verify actual final
+read proof; if absent, next native owning preflight must read exact rules and
+reconcile applicable proof/missing checks under unchanged predecessor closure,
+then only proceed to8path test-ledger part. No retrospective fake reads, no code
+re-audit/implementation replay, review/cap resets, unsafe liveinput/config/source edits.
+Root next draft corrected to fully qualified mandatorypaths. Current authorized
+123path implementation/checks continues; acceptance pending this native proof.
+
+---
+
 # Native consumer-capability-debt coupled part запущен
 
 cnd-20261018T112248Z-96e472 / adhoc@09f703006b2b, base b4341945d29bbd50864d634a832e8720554cb19c, fixedSol/xhigh.

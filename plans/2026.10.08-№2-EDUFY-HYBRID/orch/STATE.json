@@ -4391,7 +4391,16 @@
     "execution_directory": "/tmp/edufy-orch-execution",
     "route": "codex/gpt-6.1-sol/xhigh",
     "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/consumer-capability-debt-launch.json",
-    "formal_review_budget_use": 0
+    "formal_review_budget_use": 0,
+    "mandatory_rule_path_admission": {
+      "status": "pending_native_confirmation_before_acceptance",
+      "observed": "Current executor reported root orch/README.md and orch/CHECKS.md absent instead of using canonical plan-qualified paths. Original implementation remains authorized; no acceptance until actual mandatory rules and required checks are proven.",
+      "mandatory_paths": [
+        "plans/2026.10.08-№2-EDUFY-HYBRID/orch/README.md",
+        "plans/2026.10.08-№2-EDUFY-HYBRID/orch/CHECKS.md"
+      ],
+      "resolution": "Check final native read evidence; if not self-resolved, next native test-ledger worker must resolve this exact prerequisite under correct rules before any dependent implementation, preserving prior reports and scope. No owner question, source reset or review-budget change."
+    }
   },
   "coordinator_role": {
     "owner_instruction_date": "2026-10-17",
@@ -4772,7 +4781,16 @@
       "execution_directory": "/tmp/edufy-orch-execution",
       "route": "codex/gpt-6.1-sol/xhigh",
       "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/consumer-capability-debt-launch.json",
-      "formal_review_budget_use": 0
+      "formal_review_budget_use": 0,
+      "mandatory_rule_path_admission": {
+        "status": "pending_native_confirmation_before_acceptance",
+        "observed": "Current executor reported root orch/README.md and orch/CHECKS.md absent instead of using canonical plan-qualified paths. Original implementation remains authorized; no acceptance until actual mandatory rules and required checks are proven.",
+        "mandatory_paths": [
+          "plans/2026.10.08-№2-EDUFY-HYBRID/orch/README.md",
+          "plans/2026.10.08-№2-EDUFY-HYBRID/orch/CHECKS.md"
+        ],
+        "resolution": "Check final native read evidence; if not self-resolved, next native test-ledger worker must resolve this exact prerequisite under correct rules before any dependent implementation, preserving prior reports and scope. No owner question, source reset or review-budget change."
+      }
     }
   ],
   "owner_decisions": [
@@ -5002,7 +5020,16 @@
         "execution_directory": "/tmp/edufy-orch-execution",
         "route": "codex/gpt-6.1-sol/xhigh",
         "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/consumer-capability-debt-launch.json",
-        "formal_review_budget_use": 0
+        "formal_review_budget_use": 0,
+        "mandatory_rule_path_admission": {
+          "status": "pending_native_confirmation_before_acceptance",
+          "observed": "Current executor reported root orch/README.md and orch/CHECKS.md absent instead of using canonical plan-qualified paths. Original implementation remains authorized; no acceptance until actual mandatory rules and required checks are proven.",
+          "mandatory_paths": [
+            "plans/2026.10.08-№2-EDUFY-HYBRID/orch/README.md",
+            "plans/2026.10.08-№2-EDUFY-HYBRID/orch/CHECKS.md"
+          ],
+          "resolution": "Check final native read evidence; if not self-resolved, next native test-ledger worker must resolve this exact prerequisite under correct rules before any dependent implementation, preserving prior reports and scope. No owner question, source reset or review-budget change."
+        }
       }
     }
   }
