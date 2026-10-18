@@ -277,12 +277,14 @@
         "dependency-version-exception-explanation",
         "service-validation-explanations"
       ],
-      "status": "native_running",
+      "status": "done",
       "depends_on": "previous terminal+verified+saved; one mutable worktree, serialDB/suites/gate",
       "formal_review_budget_use": 0,
       "run_id": "cnd-20261018T175708Z-cc312a",
       "input_id": "adhoc@0465efa028aa",
-      "base_sha": "4f0a0ab33948ab3bcc1b34ea6b540ea952825752"
+      "base_sha": "4f0a0ab33948ab3bcc1b34ea6b540ea952825752",
+      "candidate_commit": "a645bde1779a5ba6cb8b3ee345ed94716cddd99e",
+      "receipt": "orch/results/DOMAIN-CLEANUP--architecture-tooling-owner-batch.json"
     },
     {
       "boundary": "permanent-navigation",

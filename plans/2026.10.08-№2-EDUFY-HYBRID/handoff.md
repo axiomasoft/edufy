@@ -1,3 +1,23 @@
+# architecture-tooling semantic boundary DONE; next permanent-navigation
+
+Product a645bde1779a5ba6cb8b3ee345ed94716cddd99e; native cnd-20261018T175708Z-cc312a / adhoc@0465efa028aa.
+9 verbatim scopes, 141 actual product paths.
+V1/V2 PASS for this mechanical scope only. Actual source/vendor/input/log/runner
+proof: orch/results/DOMAIN-CLEANUP--architecture-tooling-owner-batch.json; raw stage report and diagnostics retained.
+Native summary: Implemented all nine semantic scopes across 141 product paths: domain map names/links, exact prepared provenance, equivalent installation selectors, operation-bound waiver identity and permanent explanations. Preserved 18 pins, six frozen JSON payloads, 46 waiver tuples and existing ownership/pending/authority/availability invariants. Scoped checks passed: workspace, manifest, ledger, contracts check/compat, contracts-negatives (93), workspace-negatives (18), ci-negatives (56), Pint, static architecture (44), Deptrac and all 15 L0+CDA gates. Exact commands, exits and log hashes are in commands.json.
+Coordinator hashes/route/runner verification and FF integration: named evidence prefix
+coordinator-verification.json and coordinator-integration.json; no duplicate full proof here.
+No original parent/product/authority acceptance inferred. All foreign root changes preserved.
+Current null; next permanent-navigation; input draft: plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/permanent-navigation-cleanup-batch-scope.draft.json.
+Copy latest coordinator evidence to W and fast-forward metadata at the clean boundary
+before native factory/dry-run/same-argv claim. Use latest final overlays, not intermediate
+frames; generated Testbench pointer sha/link/absent lifecycle states are explicit.
+Remaining full net group gate176c... / independent separation-isolation / existing
+future brief update. Original unproved C/D/product/production remain OPEN.
+No new push/CI, no new research/optimizer/process engine or next plan.
+
+---
+
 # architecture-tooling: native semantic owner batch ACTIVE
 
 Run cnd-20261018T175708Z-cc312a, input adhoc@0465efa028aa, base 4f0a0ab33948ab3bcc1b34ea6b540ea952825752.

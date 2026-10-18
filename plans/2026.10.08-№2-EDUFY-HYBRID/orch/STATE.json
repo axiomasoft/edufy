@@ -4379,32 +4379,7 @@
     "A02"
   ],
   "execution_worktree": "/tmp/edufy-orch-execution",
-  "current_run": {
-    "item": "DOMAIN-CLEANUP",
-    "part": "architecture-tooling-owner-batch",
-    "status": "running",
-    "run_id": "cnd-20261018T175708Z-cc312a",
-    "input_id": "adhoc@0465efa028aa",
-    "input_digest": "0465efa028aa3decf992f4eb21d42f03d0fc826b75b0b6984ea045644c7379ff",
-    "base_sha": "4f0a0ab33948ab3bcc1b34ea6b540ea952825752",
-    "config": "/tmp/edufy-orch-execution/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/Architecture-tooling-Domain-Cleanup-runtime.toml",
-    "execution_directory": "/tmp/edufy-orch-execution",
-    "route": "codex/gpt-6.1-sol/xhigh",
-    "formal_review_budget_use": 0,
-    "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/architecture-tooling-cleanup-launch.json",
-    "covered_scope_ids": [
-      "domain-assertion-maps",
-      "service-catalog-provenance",
-      "data-ownership-installation-metadata",
-      "contract-compatibility-waiver-identity",
-      "private-package-availability-explanations",
-      "runtime-resource-budget-explanations",
-      "architecture-obligation-explanations",
-      "dependency-version-exception-explanation",
-      "service-validation-explanations"
-    ],
-    "base_paths": 156
-  },
+  "current_run": null,
   "coordinator_role": {
     "owner_instruction_date": "2026-10-17",
     "mode": "observe_control_native_orch_only",
@@ -6300,7 +6275,7 @@
     {
       "item": "DOMAIN-CLEANUP",
       "part": "architecture-tooling-owner-batch",
-      "status": "running",
+      "status": "done",
       "run_id": "cnd-20261018T175708Z-cc312a",
       "input_id": "adhoc@0465efa028aa",
       "input_digest": "0465efa028aa3decf992f4eb21d42f03d0fc826b75b0b6984ea045644c7379ff",
@@ -6321,7 +6296,183 @@
         "dependency-version-exception-explanation",
         "service-validation-explanations"
       ],
-      "base_paths": 156
+      "base_paths": 156,
+      "native_outcome": "done_with_deviations",
+      "candidate_commit": "a645bde1779a5ba6cb8b3ee345ed94716cddd99e",
+      "report": "orch/results/DOMAIN-CLEANUP--architecture-tooling-owner-batch.json",
+      "verified": {
+        "run_id": "cnd-20261018T175708Z-cc312a",
+        "input_id": "adhoc@0465efa028aa",
+        "base_sha": "4f0a0ab33948ab3bcc1b34ea6b540ea952825752",
+        "execution_head_sha": "4f0a0ab33948ab3bcc1b34ea6b540ea952825752",
+        "orch_run": "run-a9e69528780d36a0909615fa",
+        "raw_stage_report": ".swissknifeman/orch-artifacts/run-a9e69528780d36a0909615fa/adhoc@0465efa028aa/stage-report.json",
+        "source_entries": 4622,
+        "source_frame": "coordinator-source-frame.json",
+        "source_overlay_order": [
+          "verified chassis cumulative source cache",
+          "exact141 architecture delta incl15 absences/15 domain targets",
+          "229 relevant final sources"
+        ],
+        "inherited_inputs": 66,
+        "protected_inputs": 7,
+        "vendor_scoped_baseline_records": 827,
+        "actual_changed_package_mirrors": 117,
+        "actual_cumulative_source_mirrors_checked": 749,
+        "dependency_metadata_records": 78,
+        "vendor_verification_limit": "Relevant actual shared source mirrors plus unchanged exact all15 installed metadata/lock hashes; no full vendor baseline byte equality claim.",
+        "artifact_hashes": 120,
+        "command_logs": 30,
+        "runner_result_hashes": 0,
+        "actual_runner_execution_totals": {
+          "test_executions": 0,
+          "assertion_executions": 0,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "no_tests_exit3_NOT_RUN": 0,
+        "runtime_artifacts": 0,
+        "product_paths": 141,
+        "new_domain_targets": [
+          "docs/05_AI/crisis-delivery-predicates.json",
+          "docs/05_AI/crisis-delivery-predicates.md",
+          "docs/05_AI/homework-acceptance-predicates.json",
+          "docs/05_AI/homework-acceptance-predicates.md",
+          "docs/05_AI/homework-owner-boundary-assertion-map.md",
+          "docs/05_AI/homework-owner-boundary-assertions.json",
+          "docs/05_AI/interactive-acceptance-predicates.md",
+          "docs/05_AI/interactive-retention-assertion-map.md",
+          "docs/05_AI/interactive-retention-assertions.json",
+          "docs/05_AI/knowledge-map-material-binding-assertion-map.md",
+          "docs/05_AI/knowledge-map-material-binding-assertions.json",
+          "docs/05_AI/paid-admission-policy-metrics.md",
+          "docs/05_AI/paid-settlement-invariant-assertion-map.md",
+          "docs/05_AI/personal-data-review-assertion-map.md",
+          "docs/05_AI/personal-data-review-assertions.json"
+        ],
+        "expected_absent_paths": [
+          "docs/05_AI/c42-homework-owner-boundary-assertions.json",
+          "docs/05_AI/c42-homework-owner-boundary-migration.md",
+          "docs/05_AI/c42-native-homework-acceptance-predicates.json",
+          "docs/05_AI/c42-native-homework-acceptance-predicates.md",
+          "docs/05_AI/c42-native-interactive-acceptance-predicates.md",
+          "docs/05_AI/c42-native-interactive-retention-assertions.json",
+          "docs/05_AI/c42-native-interactive-retention-migration.md",
+          "docs/05_AI/c42-native-knowledge-map-material-binding-assertions.json",
+          "docs/05_AI/c42-native-knowledge-map-material-binding-migration.md",
+          "docs/05_AI/c42-native-paid-admission-policy-metrics.md",
+          "docs/05_AI/c42-native-personal-data-review-assertions.json",
+          "docs/05_AI/c42-native-personal-data-review-migration.md",
+          "docs/05_AI/c42-native-root-crisis-predicates.json",
+          "docs/05_AI/c42-native-root-crisis-predicates.md",
+          "docs/05_AI/c42-paid-settlement-invariant-migration.md"
+        ],
+        "capability_reason_only_selectors": 0,
+        "actual_routes": [
+          {
+            "effort": "xhigh",
+            "model": "gpt-6.1-sol",
+            "provider": "codex"
+          }
+        ],
+        "verbatim_scope_definitions": 9,
+        "V1": "PASS",
+        "V2": "PASS_CHILD_APPLICABLE_ONLY",
+        "counts": {
+          "scope_definitions": 9,
+          "selected_union_paths": 156,
+          "changed_product_paths": 141,
+          "generated_outputs_checked": 45,
+          "unchanged_capability_catalogs": 14,
+          "pins_preserved": 18,
+          "frozen_json_payloads_preserved": 6,
+          "related_ai_pending_preserved": 11,
+          "effective_records_preserved": 708,
+          "discovered_files_preserved": 615,
+          "pending_obligations_preserved": 157,
+          "frozen_debt_exceptions_preserved": 175,
+          "pending_operation_obligations_preserved": 271,
+          "static_exemptions_preserved": 309,
+          "runtime_links_preserved": 5764,
+          "runtime_ports_preserved": 473,
+          "ownership_objects": 765,
+          "ownership_db_included": 742,
+          "ownership_db_excluded": 23,
+          "testing_installed_selection": 218,
+          "waiver_tuples": 46,
+          "contracts_operations": 223,
+          "contracts_events": 49,
+          "contracts_compat_breaking": 0,
+          "contracts_negatives_pass": 93,
+          "workspace_negatives_pass": 18,
+          "ci_negatives_pass": 56,
+          "static_arch_rules": 44,
+          "isolation_l0_cda_services": 15,
+          "syntax_php": 33,
+          "syntax_yaml": 6,
+          "syntax_shell": 18,
+          "syntax_xml": 1,
+          "instruction_files": 3,
+          "required_brief_links": 92,
+          "owner_service_suites_executed": 0,
+          "library_suite_executions": 0,
+          "inner_no_tests_results": [],
+          "deferred_runner_results": [],
+          "deferred_suite_duty": "Full affected owner suites at final group checkpoint; no new DB/suite execution is claimed"
+        },
+        "recorded_local_proof_failures": [
+          {
+            "id": "syntax-structure",
+            "exit": 255,
+            "log": "storage/hybrid/architecture-tooling-cleanup/syntax-structure-proof.log"
+          }
+        ],
+        "late_provenance_and_absence_snapshot_bridge": "storage/hybrid/architecture-tooling-cleanup/final-check-reuse-bridge.json",
+        "native_open_issues": [
+          {
+            "evidence": [
+              "storage/hybrid/architecture-tooling-cleanup/check-counts.json",
+              "storage/hybrid/architecture-tooling-cleanup/fixture-config-proof.json"
+            ],
+            "impact": "Final group checkpoint obligations remain unchanged.",
+            "kind": "pending",
+            "next": "Coordinator performs the existing final checkpoint duties before push.",
+            "text": "Full affected owner suites, net group gate 176c29e6adaf8e4f4718ae2d0dcbf1dbd4d6e546 --suites, independent separation/isolation acceptance and the existing future brief update remain pending. No new DB/service/library suite execution or original whole C/D/product/provider/production acceptance is claimed."
+          },
+          {
+            "evidence": [
+              "storage/hybrid/architecture-tooling-cleanup/link-proof.json"
+            ],
+            "impact": "Optional historical provenance only; no required current link is missing and this sidecar was not reused as proof.",
+            "kind": "note",
+            "next": "Retain this classification for the documentation maintenance boundary.",
+            "text": "The unchanged Owner_Actor_Authority_Questions.md link to storage/hybrid/owner-actor-authority-explanation/ points to an absent optional historical sidecar. All required renamed-map/index links and all 92 permanent brief links resolve."
+          },
+          {
+            "evidence": [
+              "storage/hybrid/architecture-tooling-cleanup/syntax-structure-proof.log",
+              "storage/hybrid/architecture-tooling-cleanup/syntax-structure-final.log",
+              "storage/hybrid/architecture-tooling-cleanup/candidate-freeze.json",
+              "storage/hybrid/architecture-tooling-cleanup/final-check-reuse-bridge.json"
+            ],
+            "impact": "No residual product mismatch. The final freeze and verification supersede the initial snapshot.",
+            "kind": "difficulty",
+            "next": "Use the final named overlays and retained command history.",
+            "text": "Corrected the initial provenance serialization to the exact prepared compact sorted record format and reran affected checks. Repaired local verifier string escaping (initial exit 255) and deleted-path snapshot capture; prior attempts are retained as history."
+          },
+          {
+            "class": "other",
+            "impact": "Exceeded the requested context-output bound; no criterion, read, source-map equality check or proof was skipped, and product scope stayed inside the selected union.",
+            "kind": "deviation",
+            "next": "Continue using parsed selected fields, counts and evidence references.",
+            "outcome": "accepted",
+            "severity": "low",
+            "text": "Initial mandatory context delivery emitted oversized historical handoff/scope/source-frame excerpts before subsequent reads were bounded."
+          }
+        ],
+        "no_execution_replay_by_coordinator": true
+      }
     }
   ],
   "owner_decisions": [
@@ -6529,7 +6680,7 @@
       "report": "orch/results/APPLICATION-LAYER-BOUNDARY-CORRECTION.json"
     },
     "remaining_cleanup_preparation": "orch/results/REMAINING-DOMAIN-CLEANUP--preparation.json",
-    "next_code_scope": "architecture-tooling active; next permanent-navigation",
+    "next_code_scope": "permanent-navigation",
     "residual_classification": "orch/results/CLEANUP-RESIDUAL-CLASSIFICATION.json",
     "messenger_consumer_child": "orch/results/C5.1-reconcile--consumer-verdict-validity.json",
     "seven_residual_reference_resolution": "orch/results/AUTHORITY-REFERENCE-RESOLUTION.json",
@@ -6635,7 +6786,7 @@
       "owner_service_batches": 14,
       "shared_boundary_batches": 3,
       "dispatch": "orch/results/DOMAIN-CLEANUP--owner-boundary-dispatch.json",
-      "implementation_claim": "Native DONE: government, files, school, moderation, community, content, ai, commerce, academy, identity, learning, notifications, platform, public, chassis-fixtures; remaining inputs prepared only",
+      "implementation_claim": "Native DONE: government, files, school, moderation, community, content, ai, commerce, academy, identity, learning, notifications, platform, public, chassis-fixtures, architecture-tooling; remaining inputs prepared only",
       "no_new_research_or_process_engine": true,
       "additional_existing_maintenance_handoff": "archived-build-source-portability:7resolvedrefs/12exactpaths included in same permanent-navigation boundary input, no newpaidprep"
     },
@@ -7017,7 +7168,7 @@
       "architecture-tooling": {
         "item": "DOMAIN-CLEANUP",
         "part": "architecture-tooling-owner-batch",
-        "status": "running",
+        "status": "done",
         "run_id": "cnd-20261018T175708Z-cc312a",
         "input_id": "adhoc@0465efa028aa",
         "input_digest": "0465efa028aa3decf992f4eb21d42f03d0fc826b75b0b6984ea045644c7379ff",
@@ -7038,7 +7189,9 @@
           "dependency-version-exception-explanation",
           "service-validation-explanations"
         ],
-        "base_paths": 156
+        "base_paths": 156,
+        "candidate_commit": "a645bde1779a5ba6cb8b3ee345ed94716cddd99e",
+        "report": "orch/results/DOMAIN-CLEANUP--architecture-tooling-owner-batch.json"
       }
     },
     "domain_cleanup_dispatch": "orch/results/DOMAIN-CLEANUP--owner-boundary-dispatch.json",
