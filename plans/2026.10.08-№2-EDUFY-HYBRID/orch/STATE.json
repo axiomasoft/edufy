@@ -4529,6 +4529,27 @@
       "formal_review_budget_use": 0,
       "new_plan_creation": false,
       "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/HYBRID-ARCHITECTURE-CLOSURE--scope.json"
+    },
+    {
+      "item": "HYBRID-NATIVE-GIT-RECOVERY",
+      "kind": "bounded_exact_content_environment_recovery",
+      "status": "done_with_deviations",
+      "run_id": "cnd-20261018T080629Z-9286b4",
+      "input_id": "adhoc@dffaf6c466d3",
+      "route": "codex/gpt-6.1-sol/xhigh",
+      "main_head_unchanged": "7796355f5823cd05aea2ecc4f024033b04faeeac",
+      "artifact_files_verified": 155,
+      "objects_exact_sha_verified": 11,
+      "evidence": "storage/hybrid/native-git-recovery/",
+      "native_history_mirror": "storage/hybrid/native-git-recovery/native-history/",
+      "strict_integrity_worker_evidence": "original-history-proof.json",
+      "commands": 69,
+      "restored_execution_worktree": "/tmp/edufy-orch-execution",
+      "remaining": "Native next preflight must hydrate approved vendors and edufy-pint runtime; no test/DB/CI/architecture acceptance claim",
+      "stage_report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/HYBRID-NATIVE-GIT-RECOVERY.stage-report.json",
+      "formal_review_budget_use": 0,
+      "config": "/home/vostrikov/projects/edufy-native-recovery/runtime/recovery.toml",
+      "execution_directory": "/home/vostrikov/projects/edufy-native-recovery"
     }
   ],
   "owner_decisions": [

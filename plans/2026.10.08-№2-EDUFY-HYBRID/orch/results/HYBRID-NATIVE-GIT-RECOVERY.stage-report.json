@@ -1,0 +1,59 @@
+{
+  "changed_paths": [],
+  "checks_run": [
+    {
+      "cmd": "git diff --check",
+      "exit": 0,
+      "id": "V1"
+    },
+    {
+      "id": "V2",
+      "procedure": "Verify exact-content non-destructive repository recovery and documented remaining prerequisites; blocked if original HEAD or required history remains unprovable.",
+      "verdict": "pass"
+    }
+  ],
+  "evidence": [
+    "evidence/assessment.json",
+    "evidence/commands.json",
+    "evidence/artifacts.json",
+    "evidence/recovery-manifest.json",
+    "evidence/changed-paths.json",
+    "evidence/preservation-verification.json",
+    "evidence/original-history-proof.json",
+    "evidence/prerequisites.json",
+    "../edufy/storage/hybrid/native-git-recovery/"
+  ],
+  "open_issues": [
+    {
+      "class": "write_set",
+      "evidence": [
+        "evidence/changed-paths.json",
+        "evidence/recovery-manifest.json"
+      ],
+      "impact": "Eleven original objects restored; inactive execution registration archived intact; detached checkout recreated.",
+      "kind": "deviation",
+      "outcome": "accepted",
+      "text": "Goal-authorized recovery changed main Git metadata, ignored evidence and the recreated execution checkout outside evidence/. Exhaustive file paths are recorded in changed-paths.json."
+    },
+    {
+      "impact": "The checkout is clean, but product checks are not ready to run.",
+      "kind": "pending",
+      "next": "Coordinator supplies the approved dependency/runtime closure and prepares the existing bounded CI prerequisite through the same native engine.",
+      "text": "Execution vendor dependencies remain absent; no running edufy-pint containers were observed. Credential and DB readiness were not tested."
+    },
+    {
+      "impact": "Coordinator retains lifecycle bookkeeping; architecture acceptance remains OPEN.",
+      "kind": "note",
+      "next": "Preserve terminal native histories and record the recovery result without automatically launching the old product queue.",
+      "text": "Preexisting coordinator handoff/STATE changes, foreign deletion and untracked review remain unchanged. Missing optimization/p1616 paths and their registrations were left untouched."
+    },
+    {
+      "impact": "Initial observations and complete recorded command streams are distinguished in the evidence.",
+      "kind": "difficulty",
+      "next": "Use commands.json and its referenced logs.",
+      "text": "Dedicated file tools were unavailable; Node filesystem APIs handled file operations. Initial process console output was truncated; a complete later invocation is retained."
+    }
+  ],
+  "summary": "Recovered 11 damaged Git objects with independently verified original SHAs. HEAD remains 7796355f5823cd05aea2ecc4f024033b04faeeac. Strict fsck passes across refs and reflogs covering 929 commits. Root refs, index, tracked files and foreign changes are preserved. Recreated clean detached execution worktree at exact HEAD; verified 16,514 transferred launcher/config/private/evidence entries. No product/plan edits, tests, DB operations, reviews, commits or push.",
+  "status": "done_with_deviations"
+}

@@ -1,3 +1,41 @@
+# Git восстановлен точно; следующий native CI prerequisite
+
+Recovery cnd-20261018T080629Z-9286b4 завершён done_with_deviations, V1/V2 PASS.
+11 исходных объектов восстановлены по точным SHA без refs/index/source изменений;
+HEAD7796355f сохранён. Strict integrity refs/reflogs929commits PASS; roottracked5786
+сохранены, foreign deletion/review сохранены. Execution detached clean,16514 named
+launcher/config/private/evidence entries восстановлены. Coordinator проверил155
+artifact SHA и11 compressed/decompressed Git SHA; native histories mirrored.
+Receipt orch/results/HYBRID-NATIVE-GIT-RECOVERY.json. Dependency vendors в W и
+запущенный edufy-pint runtime отсутствуют: штатный native preflight следующего call
+обязан восстановить/проверить их до тестов; без build/prune/широкой cleanup.
+Никаких product/DB/test/gate/CI/push/review в recovery; architecture OPEN.
+Следующий approved scope — F18/ci-runtime-preconditions, существующий3path
+correction-scope плюс новый owner architecture-only scope. Нового плана не создавать.
+
+---
+
+# Native environment recovery перед дальнейшей архитектурной работой
+
+2026-10-18T08:07:01.346188+00:00: оба /tmp execution/optimization worktree отсутствуют.
+Root HEAD ref остаётся 7796355f5823cd05aea2ecc4f024033b04faeeac, loose объект
+этого коммита имеет 0 bytes; git status завершился fatal bad object HEAD и указал
+ещё пять пустых объектов. prepare.py check PASS84; next resume_first=[]; старая
+ready product очередь не разрешена новым owner scope автоматически.
+Native recovery cnd-20261018T080629Z-9286b4 / adhoc@dffaf6c466d3, Codex6.1Sol/xhigh,
+/home/vostrikov/projects/edufy-native-recovery, config/runtime argv сохранены в orch/runtime/native-git-recovery-launch.json.
+Изолированный sibling bootstrap нужен только для clean native claim при испорченном
+root Git, не новый движок. Предыдущий zero-work stopped cnd-20261018T080555Z-9ad5fb
+не запускал executor: OPTIONS_UNSAFE_PATH у вложенного bootstrap; его history сохранена.
+Нельзя reset/restore/переписывать историю/трогать foreign changes. Native проверяет
+точные Git SHA и восстанавливает только доказанные исходные bytes с backup/manifest;
+непроверяемые данные — blocker. Source/tests/DB/gates/CI не исполнялись. Root STATE
+содержит реальный current run; metadata commit невозможен до восстановления Git.
+После recovery приоритет — прежний bounded CI3paths prerequisite, затем architecture
+acceptance/domain cleanup/standalone future-work extract. Новый план не создаём.
+
+---
+
 # Scope/inventory проверены; следующий native шаг — CI prerequisites
 
 cnd-20261018T052817Z-432aed / adhoc@4f97501a967f завершён, V1/V2 support PASS.
