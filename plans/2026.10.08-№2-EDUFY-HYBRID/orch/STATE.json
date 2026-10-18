@@ -4379,7 +4379,25 @@
     "A02"
   ],
   "execution_worktree": "/tmp/edufy-orch-execution",
-  "current_run": null,
+  "current_run": {
+    "item": "DOMAIN-CLEANUP",
+    "part": "notifications-owner-batch",
+    "status": "running",
+    "run_id": "cnd-20261018T163828Z-a2b497",
+    "input_id": "adhoc@d774a258d060",
+    "input_digest": "d774a258d060bbeb16e875845539c72921de4a1b63f0ce653a734c93d1a611b4",
+    "base_sha": "1b1a8b232d2b6990162454e28bcc50981ace996d",
+    "config": "/tmp/edufy-orch-execution/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/Notifications-Domain-Cleanup-runtime.toml",
+    "execution_directory": "/tmp/edufy-orch-execution",
+    "route": "codex/gpt-6.1-sol/xhigh",
+    "formal_review_budget_use": 0,
+    "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/notifications-domain-cleanup-launch.json",
+    "covered_scope_ids": [
+      "notifications-capability-explanations",
+      "owner-notifications-semantic-labels"
+    ],
+    "base_paths": 35
+  },
   "coordinator_role": {
     "owner_instruction_date": "2026-10-17",
     "mode": "observe_control_native_orch_only",
@@ -5689,6 +5707,25 @@
           "limitation": "Native sibling field named before points to an already updated sibling; coordinator used an actually unchanged baseline registry instead."
         }
       }
+    },
+    {
+      "item": "DOMAIN-CLEANUP",
+      "part": "notifications-owner-batch",
+      "status": "running",
+      "run_id": "cnd-20261018T163828Z-a2b497",
+      "input_id": "adhoc@d774a258d060",
+      "input_digest": "d774a258d060bbeb16e875845539c72921de4a1b63f0ce653a734c93d1a611b4",
+      "base_sha": "1b1a8b232d2b6990162454e28bcc50981ace996d",
+      "config": "/tmp/edufy-orch-execution/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/Notifications-Domain-Cleanup-runtime.toml",
+      "execution_directory": "/tmp/edufy-orch-execution",
+      "route": "codex/gpt-6.1-sol/xhigh",
+      "formal_review_budget_use": 0,
+      "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/notifications-domain-cleanup-launch.json",
+      "covered_scope_ids": [
+        "notifications-capability-explanations",
+        "owner-notifications-semantic-labels"
+      ],
+      "base_paths": 35
     }
   ],
   "owner_decisions": [
@@ -5896,7 +5933,7 @@
       "report": "orch/results/APPLICATION-LAYER-BOUNDARY-CORRECTION.json"
     },
     "remaining_cleanup_preparation": "orch/results/REMAINING-DOMAIN-CLEANUP--preparation.json",
-    "next_code_scope": "notifications",
+    "next_code_scope": "notifications active; next platform",
     "residual_classification": "orch/results/CLEANUP-RESIDUAL-CLASSIFICATION.json",
     "messenger_consumer_child": "orch/results/C5.1-reconcile--consumer-verdict-validity.json",
     "seven_residual_reference_resolution": "orch/results/AUTHORITY-REFERENCE-RESOLUTION.json",
@@ -6271,6 +6308,25 @@
         "base_paths": 18,
         "candidate_commit": "cf0dbdd909ef9c86edb542fc5fe654f0bd0662be",
         "report": "orch/results/DOMAIN-CLEANUP--learning-owner-batch.json"
+      },
+      "notifications": {
+        "item": "DOMAIN-CLEANUP",
+        "part": "notifications-owner-batch",
+        "status": "running",
+        "run_id": "cnd-20261018T163828Z-a2b497",
+        "input_id": "adhoc@d774a258d060",
+        "input_digest": "d774a258d060bbeb16e875845539c72921de4a1b63f0ce653a734c93d1a611b4",
+        "base_sha": "1b1a8b232d2b6990162454e28bcc50981ace996d",
+        "config": "/tmp/edufy-orch-execution/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/Notifications-Domain-Cleanup-runtime.toml",
+        "execution_directory": "/tmp/edufy-orch-execution",
+        "route": "codex/gpt-6.1-sol/xhigh",
+        "formal_review_budget_use": 0,
+        "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/notifications-domain-cleanup-launch.json",
+        "covered_scope_ids": [
+          "notifications-capability-explanations",
+          "owner-notifications-semantic-labels"
+        ],
+        "base_paths": 35
       }
     },
     "domain_cleanup_dispatch": "orch/results/DOMAIN-CLEANUP--owner-boundary-dispatch.json"

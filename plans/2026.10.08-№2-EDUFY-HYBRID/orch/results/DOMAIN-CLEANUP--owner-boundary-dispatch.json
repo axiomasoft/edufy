@@ -199,9 +199,12 @@
         "notifications-capability-explanations",
         "owner-notifications-semantic-labels"
       ],
-      "status": "prepared_only",
+      "status": "native_running",
       "depends_on": "previous terminal+verified+saved; one mutable worktree, serialDB/suites/gate",
-      "formal_review_budget_use": 0
+      "formal_review_budget_use": 0,
+      "run_id": "cnd-20261018T163828Z-a2b497",
+      "input_id": "adhoc@d774a258d060",
+      "base_sha": "1b1a8b232d2b6990162454e28bcc50981ace996d"
     },
     {
       "boundary": "platform",
