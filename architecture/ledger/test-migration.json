@@ -18723,5 +18723,25 @@
         }
       }
     ]
+  },
+  "f08_rest_fileless_submit_resubmit": {
+    "new_or_changed": [
+      {
+        "file": "modules/government/Government/tests/Feature/Vetting/FilelessVettingStagingOwnerTest.php",
+        "kind": "test",
+        "module": "Government",
+        "service": "government",
+        "status": "moved",
+        "note": "F08-rest/fileless-submit-resubmit F1-F3 only: production bindings, actual Identity HTTP and owner LOGINs; policy/documentary negatives, independent command races and local rollback. Verified by storage/hybrid/f08-rest-fileless-submit-resubmit/scoped-fileless-04.log (6 passed, 212 assertions); parent documentary staging, current Moderation/human authority and approval/recovery remain OPEN.",
+        "result": {
+          "integration": {
+            "passed": 6,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      }
+    ]
   }
 }

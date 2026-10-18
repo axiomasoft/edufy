@@ -255,7 +255,9 @@ final readonly class MinistryVettingProcessHandler implements MinistryVettingPro
             ...$this->basis($payload), 'user_id' => $this->requiredString($payload, 'user_id'), 'ministry_id' => $this->requiredString($payload, 'ministry_id'),
             'submitted_by' => $actorId, 'submitted_at' => now(), 'status' => 'submitted',
         ]);
-        $this->replaceBasis(verification: $v);
+        if ($v->basis_file_id !== null) {
+            $this->replaceBasis(verification: $v);
+        }
         $this->emit(subject: $v->attributesToArray(), status: 'submitted', actorId: $actorId);
 
         return $v->id;
@@ -316,7 +318,7 @@ final readonly class MinistryVettingProcessHandler implements MinistryVettingPro
             $this->record(membership: $m->attributesToArray(), actorId: $actor, kind: 'appointed');
         } else {
             $v->update($updates);
-            if ($verb === 'resubmit') {
+            if ($verb === 'resubmit' && ($subject['basis_file_id'] !== null || $v->basis_file_id !== null)) {
                 $this->replaceBasis(verification: $v);
             }
             if ($verb === 'revoke') {

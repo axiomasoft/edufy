@@ -246,7 +246,7 @@ final class VettingOwnerTest extends ServiceTestCase
             $files = $this->createMock(ReplaceAttachments::class);
             $files->method('replace')->willThrowException(new RuntimeException('fixture Files failure'));
             $this->app->instance(ReplaceAttachments::class, $files);
-            $changed = [...$basis, 'basis_reference' => 'Replacement order'];
+            $changed = [...$basis, 'basis_reference' => 'Replacement order', 'basis_file_id' => CallContext::uuid()];
             $this->assertDenied(fn () => $this->process()->fire('gov_vetting.resubmit', $id, $changed, $candidate));
             $stored = MinistryStaffVerification::query()->findOrFail($id);
             $this->assertSame(0, $stored->basis_revision);
@@ -487,7 +487,7 @@ final class VettingOwnerTest extends ServiceTestCase
             foreach ([
                 fn () => DB::transaction($replace),
                 fn () => DB::transaction(fn () => DB::transaction($replace)),
-                fn () => $this->process()->submit($basis, $candidate),
+                fn () => $this->process()->submit([...$basis, 'basis_file_id' => CallContext::uuid()], $candidate),
             ] as $command) {
                 try {
                     $command();

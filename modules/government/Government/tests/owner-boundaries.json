@@ -110,6 +110,16 @@
         "identity",
         "files"
       ]
+    },
+    {
+      "class": "FilelessVettingStagingOwnerTest",
+      "owners": [
+        "identity",
+        "government"
+      ],
+      "runtime_apps": [
+        "identity"
+      ]
     }
   ],
   "canonical_accounts": [
