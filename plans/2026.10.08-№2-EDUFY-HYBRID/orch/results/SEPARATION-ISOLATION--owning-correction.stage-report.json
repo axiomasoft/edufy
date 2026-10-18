@@ -1,0 +1,76 @@
+{
+  "changed_paths": [
+    ".ai/guidelines/agent-entrypoint.md",
+    ".ai/guidelines/claude-hub.md",
+    ".ai/guidelines/claude-memory.md",
+    "AGENTS.md",
+    "CLAUDE.md",
+    "scripts/build-agent-docs.sh",
+    "scripts/tests/test_build_agent_docs.py"
+  ],
+  "checks_run": [
+    {
+      "cmd": "git diff --check",
+      "exit": 0,
+      "id": "V1"
+    },
+    {
+      "id": "V2",
+      "procedure": "Reproduce and correct only confirmed generated managed-block loss; meaningful regression, preserved privacy/integration semantics, native management ownership and original generator/check/size/error behavior, idempotent generated views via canonical inputs, exact commands/exits/source hashes. No applicable failure may be reported done. Separate delta review and fullnet gate remain pending.",
+      "verdict": "pass"
+    }
+  ],
+  "evidence": [
+    "storage/hybrid/separation-isolation-owning-correction/resume-inputs.json",
+    "storage/hybrid/separation-isolation-owning-correction/resume-commands.json",
+    "storage/hybrid/separation-isolation-owning-correction/resume-verification.json",
+    "storage/hybrid/separation-isolation-owning-correction/resume-evidence-sha256.json",
+    "storage/hybrid/separation-isolation-owning-correction/resume-original-regression.log",
+    "storage/hybrid/separation-isolation-owning-correction/resume-scoped-regression.log",
+    "storage/hybrid/separation-isolation-owning-correction/resume-preserved-original-generator-boundary.log",
+    "storage/hybrid/separation-isolation-owning-correction/resume-preserved-original-regression-process.log",
+    "storage/hybrid/separation-isolation-owning-correction/resume-preserved-original-commands.json",
+    "storage/hybrid/separation-isolation-owning-correction/resume-preserved-native-and-original-commands.json",
+    "storage/hybrid/separation-isolation-owning-correction/resume-canonical-generation.log",
+    "storage/hybrid/separation-isolation-owning-correction/resume-canonical-generation-repeat.log",
+    "storage/hybrid/separation-isolation-owning-correction/resume-canonical-check-before.log",
+    "storage/hybrid/separation-isolation-owning-correction/resume-canonical-check.log",
+    "storage/hybrid/separation-isolation-owning-correction/resume-canonical-check-repeat.log",
+    "storage/hybrid/separation-isolation-owning-correction/resume-shell-syntax.log",
+    "storage/hybrid/separation-isolation-owning-correction/resume-diff-check.log"
+  ],
+  "open_issues": [
+    {
+      "class": "other",
+      "impact": "Exceeded the requested inspection bound; no repository state changed.",
+      "kind": "deviation",
+      "outcome": "accepted",
+      "severity": "low",
+      "text": "One initial filtered STATE inspection included unrelated group/item fields before the targeted owning-correction selection."
+    },
+    {
+      "evidence": [
+        "storage/hybrid/separation-isolation-owning-correction/resume-inputs.json"
+      ],
+      "impact": "No additional correction or review budget consumed.",
+      "kind": "note",
+      "text": "Actual request provenance confirms codex/gpt-6.1-sol/xhigh. This resumed the existing correction; the previous projection-based blocker remains preserved as historical evidence. Original Rxx counters were untouched."
+    },
+    {
+      "evidence": [
+        "storage/hybrid/separation-isolation-owning-correction/resume-verification.json"
+      ],
+      "impact": "Preserves privacy/integration guidance without making stale registry metadata authoritative.",
+      "kind": "note",
+      "text": "Health guidance matches the original block byte-for-byte. Restored hub guidance is semantically identical; its bootstrap omits historical registry metadata. Existing native owner updates remain preserved."
+    },
+    {
+      "impact": "This report completes owning-correction verification only; it does not approve the candidate.",
+      "kind": "pending",
+      "next": "Coordinator records the result and proceeds through the required independent checkpoints on the authorized route.",
+      "text": "Independent verdict remains ATTENTION. Separate independent delta review, fullnet gate, actual planabsence proof and mirror CI remain pending. DB, service suites, ALL15, build and load were not run as prescribed."
+    }
+  ],
+  "summary": "Completed verification of the same formal F1 owning correction. The generator preserves native sections and suffix content, restores missing guidance from canonical inputs, and rejects malformed managed content. No additional product edits during resume. python3 scripts/tests/test_build_agent_docs.py: exit 0, nine tests passed. Final regression against the original generator: expected exit 1 reproducing section loss. Canonical generation and --check passed twice with identical output hashes. bash -n: exit 0.",
+  "status": "done_with_deviations"
+}

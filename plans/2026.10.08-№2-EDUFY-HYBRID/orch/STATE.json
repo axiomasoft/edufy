@@ -4379,77 +4379,7 @@
     "A02"
   ],
   "execution_worktree": "/tmp/edufy-orch-execution",
-  "current_run": {
-    "item": "SEPARATION-ISOLATION-ACCEPTANCE",
-    "part": "owning-correction",
-    "status": "running",
-    "run_id": "cnd-20261018T192059Z-5ccd39",
-    "input_id": "adhoc@8fee5c58615f",
-    "input_digest": "8fee5c58615f5fba637b389bb5be90062f1c20fe541cfcae8b127687bc2bbbb8",
-    "base_sha": "b99f12e428bbfd112bc83fd620fe9ec6c797dda9",
-    "group_base_sha": "176c29e6adaf8e4f4718ae2d0dcbf1dbd4d6e546",
-    "execution_directory": "/tmp/edufy-orch-execution",
-    "config": "/tmp/edufy-orch-execution/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/Separation-Isolation-Owning-Correction-runtime.toml",
-    "route": "codex/gpt-6.1-sol/xhigh",
-    "kind": "separate_formal_owning_correction",
-    "owning_correction_budget_use": 1,
-    "original_Rxx_budget_use": 0,
-    "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/separation-isolation-owning-correction-launch.json",
-    "route_admission": {
-      "kind": "coordinator_actual_route_admission_not_new_owner_exception",
-      "run_id": "cnd-20261018T192059Z-5ccd39",
-      "input_id": "adhoc@8fee5c58615f",
-      "original_base_sha": "b99f12e428bbfd112bc83fd620fe9ec6c797dda9",
-      "original_orch_run": "run-cef5cb48563e219476c60c9b",
-      "actual_requests": [
-        {
-          "path": ".swissknifeman/state/orch/conductor/cnd-20261018T192059Z-5ccd39/adhoc-8fee5c58615f/agents/agent-20261018T192059Z-5ccd39-1/request.json",
-          "sha256": "324cbfcfde01c8d0f3120c23d86e67dbb553111077db0ad8fd85273926aa3d75",
-          "role": "executor",
-          "route": {
-            "effort": "xhigh",
-            "model": "gpt-6.1-sol",
-            "provider": "codex"
-          }
-        }
-      ],
-      "dry_run_route": "codex/gpt-6.1-sol/xhigh",
-      "actual_route_verified": "codex/gpt-6.1-sol/xhigh",
-      "non_authoritative_projection": ".swissknifeman/state/orch/runs/run-cef5cb48563e219476c60c9b/launch-plan.json",
-      "explanation": "launch-plan.json is deterministic class frontier projection (dry-<input>); its gpt-6-astra stage is overridden by invocation options. Actual executor agent request.json resolves to fixed authorized gpt-6.1-sol/xhigh. No actual model/provider substitution or fallback occurred. Same known distinction preserved in prior owning proofs. Verify actual request plus saved fixed options/native dry-run, not the projection alone.",
-      "immutable_blocked_evidence": "storage/hybrid/separation-isolation-owning-correction-history/blocked-projection-route-confusion",
-      "original_input_sha256": "8fa2556fb505ab7ccbbf6f3e1767dd0842c0bab905736ce954852c8a085099fd",
-      "original_config_sha256": "3c95fcce3cfc6f4686cc0a7ac2880e88a54b04e64396238de3e280904511901c",
-      "product_source_hashes": {
-        "scripts/build-agent-docs.sh": "1ccf83c0342ae82c25ccebf782698d3ba98e3f4cd5f9e8cb5c43096cd69acad5",
-        "scripts/tests/test_build_agent_docs.py": "89d3160e07c514ddaa92f352887b93ee7dd1c91659ed8e2ad60591c88ba1491b",
-        ".ai/guidelines/agent-entrypoint.md": "f9b0ab2d69bc900132c9f750607fc74deb7f0f02f5b353621c566cff212ed82f",
-        ".ai/guidelines/claude-hub.md": "2aedebedda1c40b258d2f099cba3d83a723ce8db2cec6b293218b528616563b7",
-        ".ai/guidelines/claude-memory.md": "bef748bec91a83314518fab32dd8b740a74a6ffd03f26b391c311f294795d89e",
-        "AGENTS.md": "29b0808d80ddbfd9b8786085bc42b268114f7408b5b4cb7af33d6344303a75e6",
-        "CLAUDE.md": "eec1b6a7c133142099a4569c919b539dfde610eaaa8c18c30ddad7c68f38d49b"
-      },
-      "final_unrun_test_revision": "scripts/tests/test_build_agent_docs.py has two added assertions since last GREEN; rerun this actual final revision and affected script checks on frozen source. Reuse prior unchanged passing proofs; no reimplementation or broad suites/gate.",
-      "resume_instruction": "Same run_id and original config/input. Read this current top handoff and STATE owning_correction.route_admission; verify request.json provenance and final7file hashes. Finish real final checks/report with truthful V2. Do not report routing blocked solely from deterministic launch-plan projection. No second correction/review, original counters remain1/1; no code/source/config/input changes authorized by this metadata-only clarification.",
-      "original_Rxx_budget_use": 0
-    },
-    "execution_head_sha": "b2ece51f82de1696da3a90104b0f92769cadf518",
-    "resume_count": 1,
-    "resume_argv": [
-      "python3",
-      "-I",
-      "/tmp/edufy-orch-execution/.swissknifeman/launcher.py",
-      "orch",
-      "--config",
-      "/tmp/edufy-orch-execution/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/Separation-Isolation-Owning-Correction-runtime.toml",
-      "conduct",
-      "resume",
-      "--run",
-      "cnd-20261018T192059Z-5ccd39",
-      "--retry",
-      "adhoc@8fee5c58615f"
-    ]
-  },
+  "current_run": null,
   "coordinator_role": {
     "owner_instruction_date": "2026-10-17",
     "mode": "observe_control_native_orch_only",
@@ -6668,7 +6598,7 @@
     {
       "item": "SEPARATION-ISOLATION-ACCEPTANCE",
       "part": "owning-correction",
-      "status": "running",
+      "status": "done",
       "run_id": "cnd-20261018T192059Z-5ccd39",
       "input_id": "adhoc@8fee5c58615f",
       "input_digest": "8fee5c58615f5fba637b389bb5be90062f1c20fe541cfcae8b127687bc2bbbb8",
@@ -6680,7 +6610,10 @@
       "kind": "separate_formal_owning_correction",
       "owning_correction_budget_use": 1,
       "original_Rxx_budget_use": 0,
-      "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/separation-isolation-owning-correction-launch.json"
+      "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/separation-isolation-owning-correction-launch.json",
+      "candidate_commit": "46ad62d1b5a1ecf5f06168daf62147ba9c680f76",
+      "native_outcome": "done_with_deviations",
+      "report": "orch/results/SEPARATION-ISOLATION--owning-correction.json"
     }
   ],
   "owner_decisions": [
@@ -6888,7 +6821,7 @@
       "report": "orch/results/APPLICATION-LAYER-BOUNDARY-CORRECTION.json"
     },
     "remaining_cleanup_preparation": "orch/results/REMAINING-DOMAIN-CLEANUP--preparation.json",
-    "next_code_scope": "one native formal owning correction active; independent delta review next",
+    "next_code_scope": "final independent delta review of corrected managed guidance boundary",
     "residual_classification": "orch/results/CLEANUP-RESIDUAL-CLASSIFICATION.json",
     "messenger_consumer_child": "orch/results/C5.1-reconcile--consumer-verdict-validity.json",
     "seven_residual_reference_resolution": "orch/results/AUTHORITY-REFERENCE-RESOLUTION.json",
@@ -7457,7 +7390,7 @@
       "observed_at_utc": "2026-10-18T18:41:53+00:00",
       "requested_target_utc": "2026-10-19T02:41:53+00:00",
       "kind": "owner_requested_finish_target_not_guaranteed_acceptance",
-      "remaining_main_native_runs_including_active": 3,
+      "remaining_main_native_runs_including_active": 2,
       "sequence": [
         "active permanent-navigation incl existingbrief",
         "independent separation/isolation review",
@@ -7482,7 +7415,7 @@
       "quality": "Independent verdict, affected/full required checks, real plan-absence proof, exact candidate/hash evidence, no-tests/deferred truth and original OPEN criteria preserved; owner target is not acceptance waiver."
     },
     "separation_isolation_review": {
-      "status": "correction_running",
+      "status": "delta_review_pending",
       "completed_reviews": 1,
       "owning_corrections": 1,
       "max_completed_reviews": 2,
@@ -7505,7 +7438,7 @@
       "owning_correction": {
         "item": "SEPARATION-ISOLATION-ACCEPTANCE",
         "part": "owning-correction",
-        "status": "running",
+        "status": "done",
         "run_id": "cnd-20261018T192059Z-5ccd39",
         "input_id": "adhoc@8fee5c58615f",
         "input_digest": "8fee5c58615f5fba637b389bb5be90062f1c20fe541cfcae8b127687bc2bbbb8",
@@ -7557,7 +7490,10 @@
           "original_Rxx_budget_use": 0
         },
         "execution_head_sha": "b2ece51f82de1696da3a90104b0f92769cadf518",
-        "resume_count": 1
+        "resume_count": 1,
+        "candidate_commit": "46ad62d1b5a1ecf5f06168daf62147ba9c680f76",
+        "report": "orch/results/SEPARATION-ISOLATION--owning-correction.json",
+        "native_outcome": "done_with_deviations"
       }
     }
   }

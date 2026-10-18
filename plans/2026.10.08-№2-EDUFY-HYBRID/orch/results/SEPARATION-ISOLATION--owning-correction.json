@@ -1,0 +1,225 @@
+{
+  "item": "SEPARATION-ISOLATION-ACCEPTANCE",
+  "part": "owning-correction",
+  "status": "done",
+  "native_outcome": "done_with_deviations",
+  "run_id": "cnd-20261018T192059Z-5ccd39",
+  "input_id": "adhoc@8fee5c58615f",
+  "input_digest": "8fee5c58615f5fba637b389bb5be90062f1c20fe541cfcae8b127687bc2bbbb8",
+  "base_sha": "b99f12e428bbfd112bc83fd620fe9ec6c797dda9",
+  "candidate_commit": "46ad62d1b5a1ecf5f06168daf62147ba9c680f76",
+  "route": "codex/gpt-6.1-sol/xhigh",
+  "verified": {
+    "run_id": "cnd-20261018T192059Z-5ccd39",
+    "input_id": "adhoc@8fee5c58615f",
+    "base_sha": "b99f12e428bbfd112bc83fd620fe9ec6c797dda9",
+    "execution_head_sha": "b2ece51f82de1696da3a90104b0f92769cadf518",
+    "orch_run": "run-cef5cb48563e219476c60c9b",
+    "source_entries": 4660,
+    "source_frame": "coordinator-source-frame.json",
+    "product_paths": 7,
+    "new_product_paths": [
+      ".ai/guidelines/claude-hub.md",
+      ".ai/guidelines/claude-memory.md",
+      "scripts/tests/test_build_agent_docs.py"
+    ],
+    "source_delta": {
+      "scripts/build-agent-docs.sh": {
+        "before": "a7e74e73649a3c136aa132680baabdce911cb1b2d3912e1d626582120fd17f9d",
+        "after": "1ccf83c0342ae82c25ccebf782698d3ba98e3f4cd5f9e8cb5c43096cd69acad5"
+      },
+      "scripts/tests/test_build_agent_docs.py": {
+        "before": "absent",
+        "after": "89d3160e07c514ddaa92f352887b93ee7dd1c91659ed8e2ad60591c88ba1491b"
+      },
+      ".ai/guidelines/agent-entrypoint.md": {
+        "before": "538e77117287d088b8946bd05eecc753d1b1c61b15f92793ff3c13d7875b3055",
+        "after": "f9b0ab2d69bc900132c9f750607fc74deb7f0f02f5b353621c566cff212ed82f"
+      },
+      ".ai/guidelines/claude-hub.md": {
+        "before": "absent",
+        "after": "2aedebedda1c40b258d2f099cba3d83a723ce8db2cec6b293218b528616563b7"
+      },
+      ".ai/guidelines/claude-memory.md": {
+        "before": "absent",
+        "after": "bef748bec91a83314518fab32dd8b740a74a6ffd03f26b391c311f294795d89e"
+      },
+      "AGENTS.md": {
+        "before": "44e5b4baac3805626a92e3e938b5e7055598ebf4c71fff38e9bbad1f83d9b484",
+        "after": "29b0808d80ddbfd9b8786085bc42b268114f7408b5b4cb7af33d6344303a75e6"
+      },
+      "CLAUDE.md": {
+        "before": "44e5b4baac3805626a92e3e938b5e7055598ebf4c71fff38e9bbad1f83d9b484",
+        "after": "eec1b6a7c133142099a4569c919b539dfde610eaaa8c18c30ddad7c68f38d49b"
+      }
+    },
+    "artifacts_verified": 46,
+    "final_command_logs_verified": 9,
+    "expected_old_generator_negative_exits": 1,
+    "current_generator_regressions_pass": 9,
+    "inherited_legacy_regressions": "24 earlier PASS, unchanged closure retained in regressions-final.json; not a new run on resume",
+    "actual_routes": [
+      {
+        "effort": "xhigh",
+        "model": "gpt-6.1-sol",
+        "provider": "codex"
+      },
+      {
+        "effort": "xhigh",
+        "model": "gpt-6.1-sol",
+        "provider": "codex"
+      }
+    ],
+    "actual_cumulative_source_mirrors_checked": 822,
+    "dependency_metadata_records": 78,
+    "old_full_vendor_byte_equality_not_claimed": true,
+    "source_expected_absences": 15,
+    "V1": "PASS",
+    "V2": "PASS_CHILD_APPLICABLE_ONLY",
+    "native_outcome": "done_with_deviations",
+    "formal_owning_corrections": 1,
+    "completed_reviews": 1,
+    "blocked_history": "storage/hybrid/separation-isolation-owning-correction-history/blocked-projection-route-confusion",
+    "route_admission": "orch/results/SEPARATION-ISOLATION--owning-correction.blocked-projection-route.json",
+    "original_input_config_sha256_unchanged": true,
+    "remaining": [
+      "independent delta review",
+      "fullnet gate/actual planabsence",
+      "mirror CI"
+    ],
+    "original_unproved_C_D_product_production": "OPEN"
+  },
+  "integration": {
+    "run_id": "cnd-20261018T192059Z-5ccd39",
+    "candidate_commit": "46ad62d1b5a1ecf5f06168daf62147ba9c680f76",
+    "metadata_bridge_sha": "cf944cc517103aad5671e18807840172bce58f6b",
+    "product_paths": 7,
+    "all_source_hashes_after_FF": 4660,
+    "source_frame": "coordinator-source-frame.json",
+    "foreign_root_changes": "preserved not staged"
+  },
+  "V1": "PASS",
+  "V2": "PASS_CHILD_APPLICABLE_ONLY",
+  "stage_report": "orch/results/SEPARATION-ISOLATION--owning-correction.stage-report.json",
+  "evidence": "storage/hybrid/separation-isolation-owning-correction/",
+  "prior_ATTENTION_verdict": "Unchanged; separate independent delta review required",
+  "actual_native_verification": {
+    "status": "done_with_deviations",
+    "original_base_sha": "b99f12e428bbfd112bc83fd620fe9ec6c797dda9",
+    "current_head": "b2ece51f82de1696da3a90104b0f92769cadf518",
+    "original_baseline_commit": "4099fdbfca13ac46cd9fbb6656bdccc4e4060b5e",
+    "original_claude_sha256": "782dd21c41a7ae4e665f4d8ecc0e1872f360e806416145ac0bcf582b2f55f1a1",
+    "original_generator_sha256": "a7e74e73649a3c136aa132680baabdce911cb1b2d3912e1d626582120fd17f9d",
+    "actual_route": {
+      "effort": "xhigh",
+      "model": "gpt-6.1-sol",
+      "provider": "codex"
+    },
+    "original_run_id": "cnd-20261018T192059Z-5ccd39",
+    "resumed_same_correction": true,
+    "completed_reviews": 1,
+    "owning_corrections": 1,
+    "max_completed_reviews": 2,
+    "max_owning_corrections": 1,
+    "original_Rxx_budget_use": 0,
+    "resumed_product_edits": [],
+    "scope_paths": [
+      "scripts/build-agent-docs.sh",
+      "scripts/tests/test_build_agent_docs.py",
+      ".ai/guidelines/agent-entrypoint.md",
+      ".ai/guidelines/claude-hub.md",
+      ".ai/guidelines/claude-memory.md",
+      "AGENTS.md",
+      "CLAUDE.md"
+    ],
+    "frozen_product_files": {
+      "scripts/build-agent-docs.sh": "1ccf83c0342ae82c25ccebf782698d3ba98e3f4cd5f9e8cb5c43096cd69acad5",
+      "scripts/tests/test_build_agent_docs.py": "89d3160e07c514ddaa92f352887b93ee7dd1c91659ed8e2ad60591c88ba1491b",
+      ".ai/guidelines/agent-entrypoint.md": "f9b0ab2d69bc900132c9f750607fc74deb7f0f02f5b353621c566cff212ed82f",
+      ".ai/guidelines/claude-hub.md": "2aedebedda1c40b258d2f099cba3d83a723ce8db2cec6b293218b528616563b7",
+      ".ai/guidelines/claude-memory.md": "bef748bec91a83314518fab32dd8b740a74a6ffd03f26b391c311f294795d89e",
+      "AGENTS.md": "29b0808d80ddbfd9b8786085bc42b268114f7408b5b4cb7af33d6344303a75e6",
+      "CLAUDE.md": "eec1b6a7c133142099a4569c919b539dfde610eaaa8c18c30ddad7c68f38d49b"
+    },
+    "dirty_content_sha256": "7ff079f13ae335afe3106f1d5c6b03fbcb759c614318dd097a64eb73848105d7",
+    "source_bytes": 1052,
+    "source_max_bytes": 2048,
+    "semantic_managed_section_identities": {
+      "hub": {
+        "original_sha256": "629688423b107b4443a4e188be5462413700c49c74942a646e64cca2495f1284",
+        "current_sha256": "ed602434fd0e6cadb4f5cf791b789a082eef32bfbbc9f1d0189f7b81e14032d1",
+        "semantic_original_sha256": "ed602434fd0e6cadb4f5cf791b789a082eef32bfbbc9f1d0189f7b81e14032d1",
+        "semantic_current_sha256": "ed602434fd0e6cadb4f5cf791b789a082eef32bfbbc9f1d0189f7b81e14032d1",
+        "raw_equal": false,
+        "semantic_equal": true
+      },
+      "health": {
+        "original_sha256": "8c9b065257ce035e75fd7fe348323971ab45ed238124b79a9d9aedbc9e70e0d3",
+        "current_sha256": "8c9b065257ce035e75fd7fe348323971ab45ed238124b79a9d9aedbc9e70e0d3",
+        "semantic_original_sha256": "8c9b065257ce035e75fd7fe348323971ab45ed238124b79a9d9aedbc9e70e0d3",
+        "semantic_current_sha256": "8c9b065257ce035e75fd7fe348323971ab45ed238124b79a9d9aedbc9e70e0d3",
+        "raw_equal": true,
+        "semantic_equal": true
+      }
+    },
+    "native_bootstrap_identity": {
+      "native_template_sha256": "2bcf4b22c37f321f89bae4c732a5c9e2230d8f9b5e31bedc6d187140e8086230",
+      "rendered_native_memory_sha256": "bef748bec91a83314518fab32dd8b740a74a6ffd03f26b391c311f294795d89e",
+      "bootstrap_memory_sha256": "bef748bec91a83314518fab32dd8b740a74a6ffd03f26b391c311f294795d89e",
+      "native_and_bootstrap_memory_equal": true,
+      "hub_bootstrap_excludes_stale_registry_metadata": true
+    },
+    "read_only_inputs_and_native_dependencies_unchanged": true,
+    "product_sources_unchanged_during_tests_and_generation": true,
+    "check_coverage": [
+      "Final test version detects original generator loss: expected exit 1 on explicit native hub preservation assertion",
+      "Corrected generator: all nine disposable-fixture tests pass, including final two preservation assertions",
+      "Legacy label cleanup preserves complete native sections and arbitrary suffix bytes including CRLF",
+      "Native metadata and health content updates stay authoritative over bootstrap sources",
+      "Missing required sections are stale and restored individually",
+      "Malformed, truncated, duplicate, overlapping and hash-tampered managed content fails without writing either generated view",
+      "Stale or missing generated views fail read-only --check",
+      "2048-byte source cap, multibyte byte counting, missing source exit 1 and unknown CLI mode exit 2 preserved",
+      "Missing, empty and malformed canonical bootstrap sources fail without writes",
+      "Canonical generation/check repeated twice with identical generated hashes",
+      "git diff --check exit 0"
+    ],
+    "reused_native_writer_proof": {
+      "cmd": "python3 storage/hybrid/separation-isolation-owning-correction/verify-native-boundary.py",
+      "exit": 0,
+      "log": "storage/hybrid/separation-isolation-owning-correction/native-boundary.log",
+      "log_sha256": "cae45dba97cd15d21b356a1b83156447c6fcdc7cbac9e1f7ead1e042e311a3c5",
+      "closure": "Generator hash unchanged from original native-boundary proof; all five native source/template dependencies match inputs-before.json; original source hashes match immutable Git originals. Final revision changes only two unittest preservation assertions.",
+      "verifies": "Exact original 4099 managed blocks survive regeneration byte-for-byte in disposable root, then installed native skiller/aicore updates survive --check and repeated generation; no plan directory or native source mutation.",
+      "helper_sha256": "e4a38727b3463565a9d6646f518bbe63c99a56cc55aab8637fe0a348db37c632"
+    },
+    "V1": {
+      "cmd": "git diff --check",
+      "exit": 0
+    },
+    "V2": {
+      "procedure": "Reproduce and correct only confirmed generated managed-block loss; meaningful regression, preserved privacy/integration semantics, native management ownership and original generator/check/size/error behavior, idempotent generated views via canonical inputs, exact commands/exits/source hashes. No applicable failure may be reported done. Separate delta review and fullnet gate remain pending.",
+      "verdict": "pass"
+    },
+    "expected_original_red_is_not_candidate_failure": true,
+    "independent_verdict": "ATTENTION remains unchanged; no self approval",
+    "remaining": [
+      "Separate independent delta review",
+      "Fullnet group gate",
+      "Actual planabsence proof",
+      "Mirror CI"
+    ],
+    "not_run_by_design": [
+      "Owner DB",
+      "Service suites",
+      "ALL15",
+      "Build",
+      "Load",
+      "Fullnet gate",
+      "Planabsence acceptance",
+      "CI"
+    ],
+    "inspection_deviation": "One initial filtered STATE inspection included unrelated group/item fields; subsequent inspection used only the exact separation_isolation_review owning_correction fields. No state was changed.",
+    "no_plan_state_or_commit_changes": true
+  }
+}

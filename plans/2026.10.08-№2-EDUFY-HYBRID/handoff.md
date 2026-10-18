@@ -1,3 +1,19 @@
+# Managed guidance owning correction saved; final independent delta review next
+
+Product 46ad62d1b5a1ecf5f06168daf62147ba9c680f76; native cnd-20261018T192059Z-5ccd39 / adhoc@8fee5c58615f same-ID resume.
+Actual fixed reviewing route; preliminary projection false blocker retained with admission proof.
+Seven scoped files;9 final regressions PASS, exact original regression expected RED reproduced.
+Canonical generation/check twice byte-identical; native writer compatibility reused exact unchanged
+closure. Native stage done_with_deviations preserved; no self acceptance of F1.
+Receipt orch/results/SEPARATION-ISOLATION--owning-correction.json; raw stage report and all failure history retained.
+4660 current source hashes after FF;822 actual relevant mirrors/78 dependency metadata verified.
+Reviews1/2, formal owning corrections1/1 unchanged; no new permission/old Rxx reset.
+Next final independent delta review on correction delta and F1 closure using prior fullnet groupbase.
+Then fullnet gate176c... --suites/actual planabsence/mirror CI. No new plan or product scope.
+Original unproved C/C6.2/D/product/production OPEN/transferred; foreign root changes preserved.
+
+---
+
 # Owning correction: same-run resume; actual route verified
 
 launch-plan.json is deterministic class frontier projection (dry-<input>); its gpt-6-astra stage is overridden by invocation options. Actual executor agent request.json resolves to fixed authorized gpt-6.1-sol/xhigh. No actual model/provider substitution or fallback occurred. Same known distinction preserved in prior owning proofs. Verify actual request plus saved fixed options/native dry-run, not the projection alone.
