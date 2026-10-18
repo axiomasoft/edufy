@@ -1,0 +1,63 @@
+{
+  "item": "PERMANENT-ARCHITECTURE-INPUTS",
+  "part": "wire-operation-metadata",
+  "status": "done",
+  "run_id": "cnd-20261018T110559Z-5089d4",
+  "input_id": "adhoc@eb27816f7410",
+  "input_digest": "eb27816f7410305d0163eae0886b92224180590b126fda066387dc8cb971b276",
+  "base_sha": "ace16bf5e23004e5a99f8622b7c98274bae8a91b",
+  "candidate_commit": "c8669e6685131a90ec81f533781ce88881de8ef2",
+  "route": "codex/gpt-6.1-sol/xhigh",
+  "formal_review_budget_use": 0,
+  "scope": {
+    "paths": 17,
+    "catalogs": 14,
+    "changed_informational_values": 223,
+    "all_other_operation_fields": "unchanged",
+    "frozen_flags_debt_and_pending": "unchanged"
+  },
+  "V1": "PASS",
+  "V2": "PASS_CHILD_APPLICABLE_CRITERIA_ONLY",
+  "checks": {
+    "Wire_ContractsTest": "5tests/1717assertions PASS",
+    "contracts_negatives": "27/27 PASS",
+    "original_compatibility": "223operations/49events/breaking0/waived0",
+    "isolation_gates": "15PASS; admin0modules explicitly",
+    "Deptrac": "0violations",
+    "static_architecture": "33PASS",
+    "Pint_workspace_manifest_ledger": "PASS"
+  },
+  "verified": {
+    "source": {
+      "source": 4592,
+      "vendor": 192506,
+      "inputs": 4
+    },
+    "metadata_only_operations": 223,
+    "indexed_artifacts": 748,
+    "sealed_artifacts": 752,
+    "command_logs": 68,
+    "native_run": "cnd-20261018T110559Z-5089d4",
+    "orch": "run-a12f0df7bf28ed05296570da",
+    "source_diff_sha256": "75d555ced17e3fd651659ab8bac3a995321ed06b040849e47fb756e7abc8be40"
+  },
+  "evidence": "storage/hybrid/permanent-operation-metadata/",
+  "stage_report": "orch/results/PERMANENT-ARCHITECTURE-INPUTS--wire-operation-metadata.stage-report.json",
+  "diagnostics": "Native verification.json and all68commandlogs preserve offline install/cache, fournewfixturewrongindex, evidence-checker list.values failures and actual final corrected0 exits. No failed obligation relabeled PASS.",
+  "preserved_legacy_fixture": "Meaningful old scheduling format test data proves unchanged N-1 opaque reader, never current plan authority. Old plan/audits untouched.",
+  "remaining": [
+    "consumer-capability-debt coupled part123paths",
+    "test-obligation-dispositions coupled part",
+    "runtime-link-active-input coupled part",
+    "breaking waiver iteration and remaining prepared owner/domain cleanups",
+    "Full net ordinary group --suites at176c29e6adaf8e4f4718ae2d0dcbf1dbd4d6e546 beforepush",
+    "Actual independent architecture acceptance",
+    "All originally incomplete product criteria OPEN/transferred, not closed by cleanup"
+  ],
+  "not_run": [
+    "Full group service suites",
+    "NewCI",
+    "Push",
+    "Originaliteration--full"
+  ]
+}

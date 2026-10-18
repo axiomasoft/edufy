@@ -1,3 +1,21 @@
+# Permanent operation metadata сохранены; следующий coupled consumer debt
+
+Product c8669e6685131a90ec81f533781ce88881de8ef2 exact17paths292+/224-,223metadatarefs14catalogs,
+validator+Wiretest+negatives. Native cnd-20261018T110559Z-5089d4 terminaldone,V1/V2childPASS.
+Wire5/1717,negatives27/27,compat223ops49eventsbreaking0waived0,Pint/workspace/
+manifest/ledger,15blockingisolation(admin0modules),Deptrac0,static33PASS.
+Source4592/vendor192506/4inputs,748indexed752sealedartifacts/68logs verified;
+93productionmirrors match;503othercontracts/732caps/175debt/271pendingunchanged.
+ExpectedTestbenchsymlinkonly,87knewvendorentries recorded; packageignoredlock
+backup namedruntime-inputs. Failures/diagnostics preserved, actualfinalchecks0.
+MetadataFFbridge retained4592sources, rootFF verified. Current owningrun null.
+No active native runs; next existing call3 consumer-capability-debt123paths,
+focus orch/runtime/consumer-capability-debt-focus.draft.txt. Preserve new17path
+predecessor (especiallysharedvalidator/negatives) while re-grounding exactdelta.
+Formalbudgetsunchanged; fullnetgroupgate176c...beforepush pending, architectureOPEN.
+
+---
+
 # Семь спорных ссылок разрешены по native source/history evidence
 
 Native cnd-20261018T105053Z-6a043c / adhoc@d3f4bdfa3101 terminal done_with_deviations,V1/V2supportPASS.
