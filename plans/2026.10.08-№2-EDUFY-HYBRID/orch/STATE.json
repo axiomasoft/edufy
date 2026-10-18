@@ -4372,7 +4372,8 @@
     "config": "/tmp/edufy-orch-execution/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/Product-Followup-Brief-runtime.toml",
     "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/product-followup-brief-launch.json",
     "status": "running",
-    "independent_of": "Q22 host Docker firewall; stopped F18 run/input/config/source/vendors retained unchanged"
+    "independent_of": "Q22 host Docker firewall; stopped F18 run/input/config/source/vendors retained unchanged",
+    "parallel_read_only_run": "cnd-20261018T084510Z-4706dd"
   },
   "coordinator_role": {
     "owner_instruction_date": "2026-10-17",
@@ -4585,6 +4586,22 @@
       "required_input": "Privileged read-only firewall snapshots requested from owner; exact repair command not yet proven. Do not restart shared Docker.",
       "resume_same_config": "/home/vostrikov/projects/edufy-native-recovery/runtime/recovery.toml",
       "formal_review_budget_use": 0
+    },
+    {
+      "item": "PERMANENT-ARCHITECTURE-INPUTS",
+      "part": "preparation",
+      "run_id": "cnd-20261018T084510Z-4706dd",
+      "input_id": "adhoc@b1bbeeec76a5",
+      "input_digest": "b1bbeeec76a57ba662dedb3bac63aa67c490effeb284f02dd582f9af225f1624",
+      "base_sha": "28aea2f256c817c9166e81551a79ea834d55fc05",
+      "route": "codex/gpt-6.1-sol/xhigh",
+      "execution_directory": "/home/vostrikov/projects/edufy-native-recovery",
+      "config": "/home/vostrikov/projects/edufy-native-recovery/runtime/recovery.toml",
+      "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/permanent-architecture-inputs-preparation-launch.json",
+      "status": "running",
+      "kind": "read_only_independent_support",
+      "formal_review_budget_use": 0,
+      "scope": "Exact native checklist call3; no implementation/source/DB edits. Concrete permanent registry input/equivalence proposal, no new plan."
     }
   ],
   "owner_decisions": [

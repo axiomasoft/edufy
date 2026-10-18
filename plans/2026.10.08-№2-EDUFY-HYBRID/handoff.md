@@ -1,3 +1,17 @@
+# Два независимых native calls; DB заблокирована Q22
+
+PRODUCT-FOLLOWUP-BRIEF cnd-20261018T084237Z-a41654 в W: ровно один permanent
+brief doc main/docs/03_Dev/Product_Followup_Brief.md + ignored support, без code/DB.
+Параллельно cnd-20261018T084510Z-4706dd / adhoc@b1bbeeec76a5 в recovery project: read-only call3
+из принятого native checklist — permanent capability/test-obligation inputs proposal,
+точная equivalence всех obligations/refusals и следующий bounded implementation.
+Это разрешённые независимые docs/read-only, не параллельные suites/source/vendor edits.
+STATE.current_run=brief, supplementary_runs содержит реальный parallel run/route.
+Root source/W source/native configs frozen; registry call пишет только named ignored
+support. No new plan/review/optimizer loop. Host privileged snapshots ещё ожидаются.
+
+---
+
 # Native standalone future-work brief; host snapshots ожидаются
 
 cnd-20261018T084237Z-a41654 / adhoc@e08a6e08e6f7, Sol/xhigh, existing native factory/dry-run PASS.
