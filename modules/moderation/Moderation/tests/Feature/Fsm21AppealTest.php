@@ -16,7 +16,7 @@ use Moderation\Domain\Models\Sanction;
 use Moderation\Tests\Support\ModerationTestSupport;
 use Tests\TestCase;
 
-/** C5.1: staff and moderator facts come from scripted School/Identity owners; settings from the policy snapshot. */
+/** staff and moderator facts come from scripted School/Identity owners; settings from the policy snapshot. */
 final class Fsm21AppealTest extends TestCase
 {
     use ModerationTestSupport, RefreshDatabase;

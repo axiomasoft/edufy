@@ -64,7 +64,7 @@
     "moderation.queue.delivery": {
       "available": false,
       "owner": "moderation",
-      "reason": "B1_JSON_dispatcher_pending"
+      "reason": "json_dispatcher_pending"
     },
     "moderation.view.render": {
       "available": false,
@@ -1429,267 +1429,267 @@
     "moderation.infrastructure.lifecycle.moderationretentionholdreader.skipReason": {
       "available": true,
       "owner": "moderation",
-      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.infrastructure.lifecycle.moderationretentionholdreader.isActive": {
       "available": true,
       "owner": "moderation",
-      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.infrastructure.erasure.moderationerasurehandler.erase": {
       "available": true,
       "owner": "moderation",
-      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.application.processes.appealprocess.submit": {
       "available": true,
       "owner": "moderation",
-      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.application.processes.appealprocess.fire": {
       "available": true,
       "owner": "moderation",
-      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.application.processes.complaintprocess.report": {
       "available": true,
       "owner": "moderation",
-      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.application.processes.complaintprocess.fire": {
       "available": true,
       "owner": "moderation",
-      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.application.processes.sanctionsprocesshandler.reportAction": {
       "available": true,
       "owner": "moderation",
-      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.application.processes.sanctionsprocesshandler.resolveWithSanctionAction": {
       "available": true,
       "owner": "moderation",
-      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.application.processes.sanctionsprocesshandler.issueAction": {
       "available": true,
       "owner": "moderation",
-      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.application.processes.sanctionsprocesshandler.appealResolveAction": {
       "available": true,
       "owner": "moderation",
-      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.application.processes.sanctionsprocesshandler.appealOverturnAction": {
       "available": true,
       "owner": "moderation",
-      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.application.processes.sanctionsprocesshandler.restoreMembershipIfAllowed": {
       "available": true,
       "owner": "moderation",
-      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.application.processes.sanctionprocess.issue": {
       "available": true,
       "owner": "moderation",
-      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.application.processes.sanctionprocess.fire": {
       "available": true,
       "owner": "moderation",
-      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.application.prescreen.heldwithoutcase.enqueue": {
       "available": true,
       "owner": "moderation",
-      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.application.prescreen.prescreenadapter.screen": {
       "available": true,
       "owner": "moderation",
-      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.application.queue.pendingsnapshotreaddetector.violations": {
       "available": true,
       "owner": "moderation",
-      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.application.queue.queueslametric.snapshot": {
       "available": true,
       "owner": "moderation",
-      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.application.queue.readpendingsnapshot.execute": {
       "available": true,
       "owner": "moderation",
-      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.application.queue.readpendingsnapshot.ttlHours": {
       "available": true,
       "owner": "moderation",
-      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.application.crisis.crisissourceresolver.resolve": {
       "available": true,
       "owner": "moderation",
-      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.application.crisis.manualcrisisescalation.fromDangerReport": {
       "available": true,
       "owner": "moderation",
-      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.application.crisis.manualcrisisescalation.fromModeratorCrisisDecision": {
       "available": true,
       "owner": "moderation",
-      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.application.crisis.manualcrisisescalation.report": {
       "available": true,
       "owner": "moderation",
-      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.application.crisis.crisisfork.maybeForkFromPrescreen": {
       "available": true,
       "owner": "moderation",
-      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.application.crisis.crisisfork.forkFromPrescreen": {
       "available": true,
       "owner": "moderation",
-      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.application.ports.prescreenportadapter.start": {
       "available": true,
       "owner": "moderation",
-      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.application.ports.platformmoderationreaderadapter.canReviewClubVetting": {
       "available": true,
       "owner": "moderation",
-      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.application.ports.platformmoderationreaderadapter.actorIdsForClubVetting": {
       "available": true,
       "owner": "moderation",
-      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.domain.fsm.guards.sanctionsguard.reportTargetIsTeacher": {
       "available": true,
       "owner": "moderation",
-      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.domain.fsm.guards.sanctionsguard.canSubmitAppeal": {
       "available": true,
       "owner": "moderation",
-      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.domain.fsm.policies.sanctionspolicy.platformModerator": {
       "available": true,
       "owner": "moderation",
-      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.domain.fsm.policies.sanctionspolicy.permissions": {
       "available": true,
       "owner": "moderation",
-      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.migrations.execute": {
       "available": true,
       "owner": "moderation",
-      "reason": "A3.1: owner schema installed by tools/bin/db migrate as <service>_migrator (search_path = own schema)"
+      "reason": "Owner schema installed by tools/bin/db migrate as <service>_migrator (search_path = own schema)"
     },
     "moderation.infrastructure.lifecycle.moderationretentionholdreader.hasActiveSanctionForRow": {
       "available": true,
       "owner": "moderation",
-      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.infrastructure.ports.activeteachingsanctionlookup.hasBlockingSanction": {
       "available": true,
       "owner": "moderation",
-      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.infrastructure.schoolmoderationanalyticseloquentreader.openReportCount": {
       "available": true,
       "owner": "moderation",
-      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.application.processes.sanctionsprocesshandler.dismissAction": {
       "available": true,
       "owner": "moderation",
-      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.application.processes.sanctionsprocesshandler.resolveNoSanctionAction": {
       "available": true,
       "owner": "moderation",
-      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.application.processes.sanctionsprocesshandler.revokeAction": {
       "available": true,
       "owner": "moderation",
-      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.application.processes.sanctionsprocesshandler.appealSubmit": {
       "available": true,
       "owner": "moderation",
-      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.application.processes.sanctionsprocesshandler.requireSanction": {
       "available": true,
       "owner": "moderation",
-      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.application.processes.sanctionsprocesshandler.requireReport": {
       "available": true,
       "owner": "moderation",
-      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.application.reports.heldmessagereportwriter.open": {
       "available": true,
       "owner": "moderation",
-      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.application.queue.rescreenheldjob.handle": {
       "available": true,
       "owner": "moderation",
-      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.application.queue.moderationqueueservice.enqueueHeldWithoutCase": {
       "available": true,
       "owner": "moderation",
-      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.application.queue.moderationqueueservice.resolve": {
       "available": true,
       "owner": "moderation",
-      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.application.queue.moderationqueueservice.overdueHeldIds": {
       "available": true,
       "owner": "moderation",
-      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.application.queue.readpendingsnapshot.validate": {
       "available": true,
       "owner": "moderation",
-      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.domain.fsm.guards.sanctionsguard.linkedReportHasSanctionResolution": {
       "available": true,
       "owner": "moderation",
-      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.domain.fsm.policies.sanctionspolicy.teacherSubject": {
       "available": true,
       "owner": "moderation",
-      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.domain.fsm.policies.sanctionspolicy.appealReviewer": {
       "available": true,
       "owner": "moderation",
-      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
+      "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "commerce.package.tariffler": {
       "available": false,
@@ -3644,7 +3644,7 @@
     "moderation.crisis.manual_signal.record": {
       "available": true,
       "owner": "moderation",
-      "reason": "F06: retained mandatory school/report signal independent of AI"
+      "reason": "Retained mandatory school/report signal independent of AI"
     },
     "notifications.moderation_crisis.inbox.record": {
       "available": true,

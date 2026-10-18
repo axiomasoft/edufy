@@ -30,7 +30,7 @@ final readonly class HeldWithoutCase
     {
         OwnerAdmission::require('moderation.application.prescreen.heldwithoutcase.enqueue');
 
-        // C5.1: the held row and its outbox alert commit together (the outbox writer requires the domain transaction).
+        // the held row and its outbox alert commit together (the outbox writer requires the domain transaction).
         return DB::transaction(fn (): array => $this->enqueueInTransaction($request));
     }
 

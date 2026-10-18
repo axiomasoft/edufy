@@ -13,10 +13,10 @@ use Moderation\Tests\Support\ModerationTestSupport;
 use Tests\TestCase;
 
 /**
- * C5.1 (B5 split): moderation is the producer. It publishes each complaint, sanction and appeal fact exactly once in
+ * moderation is the producer. It publishes each complaint, sanction and appeal fact exactly once in
  * its owner-local outbox, scoped to the school of the case, with the payload Notifications routes on (the authorized
  * audience is resolved by Notifications from the owner payload: modules/notifications/.../Routing/EventRoutingRegistryTest
- * and B5.1 intent tests). Legacy assertions on Notification/DomainEventInbox rows of the monolith moved to that owner.
+ * and notification intent tests). Legacy assertions on Notification/DomainEventInbox rows of the monolith moved to that owner.
  */
 final class NotificationRoutingTest extends TestCase
 {

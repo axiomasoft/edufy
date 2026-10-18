@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\DB;
 use Moderation\Application\Ports\Platform\AuditReadFeed;
 
 /**
- * C5.1: moderation read events are written by the owner-local AuditPort into its own carrier_audit (B4.1), so the
+ * moderation read events are written by the owner-local AuditPort into its own carrier_audit, so the
  * detector of invalid pending-snapshot reads inspects that local feed, not the Platform audit table. Rows are limited
  * to the current school (or to rows without school in the platform scope).
  */

@@ -5,7 +5,7 @@ declare(strict_types=1);
 use Illuminate\Support\Facades\Route;
 use Moderation\Presentation\Internal\ModerationWireController;
 
-// C5.1: every moderation wire operation (contracts/moderation/http/v1/operations.json) is one POST path.
+// every moderation wire operation (contracts/moderation/http/v1/operations.json) is one POST path.
 foreach ([
     '/internal/v1/active-complaint-reader/is-active',
     '/internal/v1/held-message-reports/open',

@@ -89,7 +89,7 @@ final class ModerationServiceProvider extends ServiceProvider
         $this->registerUnavailableAdapters();
         $this->registerWire();
         $this->app->bind(ActorPrincipals::class, fn (): ActorPrincipals => new HttpActorPrincipals($this->identityClient()));
-        // C5.1: owner-local adapters (B4.1 carriers) replace the former Platform consumer adapters.
+        // owner-local adapters (carriers) replace the former Platform consumer adapters.
         $this->app->bind(SettingsPort::class, PolicySnapshotSettings::class);
         $this->app->bind(AuditReadFeed::class, LocalAuditReadFeed::class);
         $this->app->scoped(abstract: PrescreenGate::class, concrete: PrescreenAdapter::class);
@@ -150,7 +150,7 @@ final class ModerationServiceProvider extends ServiceProvider
         );
     }
 
-    /** A2.4: consumer ports of foreign capabilities -> named CapabilityUnavailable adapters (owner implementation pending). */
+    /** Foreign consumer ports default to named CapabilityUnavailable adapters until their owning protocol is configured. */
     private function registerUnavailableAdapters(): void
     {
         $this->app->bind(AgentRunner::class, AiAgentRunner::class);
@@ -167,7 +167,7 @@ final class ModerationServiceProvider extends ServiceProvider
         $this->app->bind(PlatformModerationReader::class, IdentityPlatformModerationReader::class);
     }
 
-    /** C5.1: the moderation owner boundary (contracts/moderation/http/v1); one handler per operation. */
+    /** the moderation owner boundary (contracts/moderation/http/v1); one handler per operation. */
     private function registerWire(): void
     {
         $this->app->singleton(ModerationHandlers::class);
@@ -208,7 +208,7 @@ final class ModerationServiceProvider extends ServiceProvider
         });
     }
 
-    /** C5.1: Identity resolves actor credentials (identity.principals.validate); an unset endpoint fails closed. */
+    /** Identity resolves actor credentials (identity.principals.validate); an unset endpoint fails closed. */
     private function identityClient(): WireClient
     {
         $secret = getenv('MODERATION_IDENTITY_CREDENTIAL');

@@ -22,7 +22,7 @@ use Moderation\Domain\Models\HeldContent;
 use Moderation\Domain\Models\PrescreenVerdict;
 
 /**
- * C5.1 moderation boundary for product owners. Moderation owns request, verdict, revision, policy and evidence; the
+ * moderation boundary for product owners. Moderation owns request, verdict, revision, policy and evidence; the
  * product owner owns exposure. A request carries the owner, object id/revision, content hash and a content snapshot
  * (or a Files reference), so moderation never reads product tables. The required prescreen is synchronous: the
  * caller gets a verdict (allowed, held or rejected) in the same call. A held verdict is incomplete: exposure waits for

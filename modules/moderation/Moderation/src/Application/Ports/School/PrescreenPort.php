@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Moderation\Application\Ports\School;
 
-/** Local consumer copy of Contingent/Contracts/PrescreenPort (owner: school); disposition pending:C1.1 (A2.4). */
+/** Local consumer copy of Contingent/Contracts/PrescreenPort (owner: school); owner integration pending. */
 interface PrescreenPort
 {
     /**

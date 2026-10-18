@@ -9,7 +9,7 @@ use Moderation\Domain\Models\Report;
 use Moderation\Infrastructure\Composition\OwnerAdmission;
 
 /**
- * C5.1: named, idempotent report commands (reports.submit, held_message_reports.open). A repeated cascade of the same
+ * named, idempotent report commands (reports.submit, held_message_reports.open). A repeated cascade of the same
  * caller fact finds its report by source_key instead of opening a duplicate.
  */
 return new class extends Migration

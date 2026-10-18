@@ -8,7 +8,7 @@ use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
-/** A2.4: local copy of the stateless platform helper (kernel TenantContext only); disposition local. */
+/** local copy of the stateless platform helper (kernel TenantContext only); disposition local. */
 final readonly class ErasureSchoolQuery
 {
     /**

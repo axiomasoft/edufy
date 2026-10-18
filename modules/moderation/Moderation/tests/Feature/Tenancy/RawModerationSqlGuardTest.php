@@ -15,7 +15,7 @@ use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 /**
- * C5.1 Done (b): the runtime tenant SQL guard is active in the moderation service on its own school carriers
+ * the runtime tenant SQL guard is active in the moderation service on its own school carriers
  * (mod_reports, mod_prescreen_verdicts). Raw SQL and query builder outside the owner exemption allowlist are denied,
  * scoped Eloquent never reads another school. Component counterpart: ServiceComponentTestCase
  * test_tenant_sql_guard_denies_raw_and_foreign_school_sql (apps/moderation).

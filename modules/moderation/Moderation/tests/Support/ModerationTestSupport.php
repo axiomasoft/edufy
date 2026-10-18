@@ -17,7 +17,7 @@ use Moderation\Application\Ports\School\PlatformBanStaffMembership;
 use Moderation\Application\Ports\School\SchoolStaffDirectory;
 
 /**
- * C5.1 helpers for moderation module tests: the K1 accepting stub (Identity owns the real function), scripted owner
+ * helpers for moderation module tests: the K1 accepting stub (Identity owns the real function), scripted owner
  * doubles, Platform policy snapshot values and outbox assertions on the owner-local carrier_outbox.
  */
 trait ModerationTestSupport

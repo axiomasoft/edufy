@@ -7,7 +7,7 @@ namespace Moderation\Infrastructure\Unavailable;
 use Edufy\Runtime\CapabilityUnavailable;
 use Moderation\Application\Ports\Commerce\EntitlementPort;
 
-/** A2.4: commerce capability is not available in the moderation service until pending:C4.1; every call throws before any SQL/IO. */
+/** Foreign capability adapter: calls refuse before IO until the owning protocol is configured. */
 final class CommerceEntitlementPort implements EntitlementPort
 {
     public function isAgentEnabled(string $schoolId, string $agentCode): bool

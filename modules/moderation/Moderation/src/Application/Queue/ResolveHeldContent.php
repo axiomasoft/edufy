@@ -28,7 +28,7 @@ final readonly class ResolveHeldContent
             resolution: $resolution,
             originalBody: is_string($resolution['original_body'] ?? null) ? $resolution['original_body'] : '',
         );
-        // C5.1: the held row and the verdict of the product object revision complete in one transaction.
+        // the held row and the verdict of the product object revision complete in one transaction.
         DB::transaction(function () use ($heldId, $mapped, $actorId): void {
             OwnerAdmission::resolve($this->queue, ModerationQueue::class)->resolve(heldId: $heldId, verdict: $mapped['state'], actorId: $actorId, payload: $mapped);
             OwnerAdmission::resolve($this->decisions, PrescreenDecisions::class)->completeHeld(heldId: $heldId, allowed: $mapped['state'] === 'published', actorId: $actorId);

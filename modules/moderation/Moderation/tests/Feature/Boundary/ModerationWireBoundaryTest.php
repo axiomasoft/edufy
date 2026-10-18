@@ -19,7 +19,7 @@ use Moderation\Tests\Support\ModerationTestSupport;
 use Tests\TestCase;
 
 /**
- * C5.1 producer boundary (contracts/moderation/http/v1) over the real HTTP kernel of the moderation service with
+ * producer boundary (contracts/moderation/http/v1) over the real HTTP kernel of the moderation service with
  * PostgreSQL, scripted Identity/School owner doubles and the accepting K1 stub. This is a component result: product
  * owners are represented by the wire caller only; their integration runs in their own iterations.
  */
@@ -180,12 +180,12 @@ final class ModerationWireBoundaryTest extends TestCase
     public function test_revoke_rolls_back_the_local_effect_when_the_outbox_write_fails(): void
     {
         $id = $this->allowedVerdict();
-        DB::statement("ALTER TABLE carrier_outbox ADD CONSTRAINT c51_outbox_failure CHECK (name <> 'moderation.verdict.revoked')");
+        DB::statement("ALTER TABLE carrier_outbox ADD CONSTRAINT prescreen_outbox_failure CHECK (name <> 'moderation.verdict.revoked')");
         try {
             $failed = $this->wire('verdicts/revoke', ['prescreen_id' => $id, 'reason' => 'policy breach'], actor: 'moderator-token', expectedRevision: 2);
             self::assertSame(503, $failed->status());
         } finally {
-            DB::statement('ALTER TABLE carrier_outbox DROP CONSTRAINT c51_outbox_failure');
+            DB::statement('ALTER TABLE carrier_outbox DROP CONSTRAINT prescreen_outbox_failure');
         }
         $verdict = $this->inSchool($this->schoolA, fn (): PrescreenVerdict => PrescreenVerdict::query()->findOrFail($id));
         self::assertSame(['allowed', 'active', 2], [$verdict->verdict, $verdict->status, $verdict->revision]);

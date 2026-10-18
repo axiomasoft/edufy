@@ -9,7 +9,7 @@ use Edufy\Kernel\Lifecycle\RetentionPolicy;
 use Edufy\Runtime\CapabilityUnavailable;
 use Moderation\Application\Ports\Platform\DataLifecycleRegistry;
 
-/** A2.4: platform capability is not available in the moderation service until pending:B4.2; every call throws before any SQL/IO. */
+/** Foreign capability adapter: calls refuse before IO until the owning protocol is configured. */
 final class PlatformDataLifecycleRegistry implements DataLifecycleRegistry
 {
     public function register(string $model, string $policy): void

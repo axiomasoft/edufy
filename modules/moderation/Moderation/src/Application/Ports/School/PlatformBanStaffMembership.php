@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Moderation\Application\Ports\School;
 
-/** A2.4 consumer port (school capability, pending:C1.1): deactivate/restore school staff memberships on platform ban (legacy referenced a Contingent contract that never existed) */
+/** School consumer port: deactivate/restore school staff memberships on platform ban; owner integration pending (the legacy code referenced a Contingent contract that never existed). */
 interface PlatformBanStaffMembership
 {
     public function deactivateForSchool(string $userId, string $schoolId): void;

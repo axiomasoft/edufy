@@ -24,8 +24,8 @@ use Moderation\Tests\Support\ModerationTestSupport;
 use Tests\TestCase;
 
 /**
- * C5.1: the Identity privacy-review authority is a scripted owner double (platform moderator vs school admin); read
- * events are asserted in the owner-local carrier_audit written by AuditPort (B4.1) instead of Platform audit_log; the
+ * the Identity privacy-review authority is a scripted owner double (platform moderator vs school admin); read
+ * events are asserted in the owner-local carrier_audit written by AuditPort instead of Platform audit_log; the
  * detector reads the same local feed. Settings come from the local policy snapshot. Assertions kept.
  */
 final class PendingSnapshotAccessTest extends TestCase

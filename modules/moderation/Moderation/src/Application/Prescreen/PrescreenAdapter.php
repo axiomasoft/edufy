@@ -116,7 +116,7 @@ final readonly class PrescreenAdapter implements PrescreenGate
     }
 
     /**
-     * C5.1: the AI agent is optional (commerce entitlement). An unavailable commerce owner is "not enabled", so the
+     * the AI agent is optional (commerce entitlement). An unavailable commerce owner is "not enabled", so the
      * mandatory gate still answers: the content is held for the human queue instead of failing the request.
      */
     private function agentEnabled(string $schoolId): bool

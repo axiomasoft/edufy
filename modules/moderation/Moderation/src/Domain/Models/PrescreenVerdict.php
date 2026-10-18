@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * C5.1 verdict of one product object revision (owner, object, revision, content hash, policy version).
+ * verdict of one product object revision (owner, object, revision, content hash, policy version).
  *
  * @property string $id
  * @property string|null $school_id

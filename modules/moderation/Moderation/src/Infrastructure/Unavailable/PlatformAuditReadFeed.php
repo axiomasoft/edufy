@@ -14,7 +14,7 @@ use Illuminate\Support\Str;
 use LogicException;
 use Moderation\Application\Ports\Platform\AuditReadFeed;
 
-/** B4.1: moderation reads the platform projection. A failed call does not invent a row. */
+/** moderation reads the platform projection. A failed call does not invent a row. */
 final class PlatformAuditReadFeed implements AuditReadFeed
 {
     public function forAction(string $action): array

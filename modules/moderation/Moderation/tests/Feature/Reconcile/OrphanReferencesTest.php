@@ -11,7 +11,7 @@ use Moderation\Tests\Support\ModerationTestSupport;
 use Tests\TestCase;
 
 /**
- * C5.1 Done: reconcile job of orphan K1 references without CASCADE (A3.1-5). Moderation keeps evidence (retention,
+ * reconcile job of orphan K1 references without CASCADE. Moderation keeps evidence (retention,
  * DP-08): the job reports rows whose account is no longer canonical, records one audit finding and deletes nothing.
  */
 final class OrphanReferencesTest extends TestCase

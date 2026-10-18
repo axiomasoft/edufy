@@ -10,7 +10,7 @@ use Moderation\Domain\Models\Sanction;
 use Moderation\Tests\Support\ModerationTestSupport;
 use Tests\TestCase;
 
-/** C5.1: schools are plain ids (no SchoolOrg rows); assertions unchanged. */
+/** schools are plain ids (no SchoolOrg rows); assertions unchanged. */
 final class NoAutoEscalationTest extends TestCase
 {
     use ModerationTestSupport, RefreshDatabase;

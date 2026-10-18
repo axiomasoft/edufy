@@ -14,7 +14,7 @@ use Moderation\Tests\Support\ModerationTestSupport;
 use Tests\TestCase;
 
 /**
- * C5.1: staff membership effects are asserted on the scripted School owner (PlatformBanStaffMembership port) instead
+ * staff membership effects are asserted on the scripted School owner (PlatformBanStaffMembership port) instead
  * of SchoolStaff rows; school admins / platform moderators come from the scripted Identity owner. Assertions kept.
  */
 final class Fsm21SanctionTest extends TestCase

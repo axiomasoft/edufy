@@ -11,7 +11,7 @@ use Edufy\Wire\ErrorCode;
 use Moderation\Application\Ports\Identity\ActorPrincipals;
 use Throwable;
 
-/** C5.1: resolves an actor credential through identity.principals.validate; outage fails closed as unavailable. */
+/** resolves an actor credential through identity.principals.validate; outage fails closed as unavailable. */
 final readonly class HttpActorPrincipals implements ActorPrincipals
 {
     public const OPERATION = 'identity.principals.validate';

@@ -9,7 +9,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 
-/** C5.1: binds the moderation owner contract onto WireKernel. The service bearer is not an actor credential. */
+/** binds the moderation owner contract onto WireKernel. The service bearer is not an actor credential. */
 final class ModerationWireController extends Controller
 {
     public function __construct(private readonly WireKernel $kernel) {}

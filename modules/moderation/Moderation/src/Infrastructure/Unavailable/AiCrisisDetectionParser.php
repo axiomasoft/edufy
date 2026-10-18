@@ -8,7 +8,7 @@ use Edufy\Runtime\CapabilityUnavailable;
 use Moderation\Application\Ports\Ai\CrisisDetectionParser;
 use Moderation\Application\Ports\Ai\CrisisDetectionResult;
 
-/** A2.4: ai capability is not available in the moderation service until pending:C4.2; every call throws before any SQL/IO. */
+/** Foreign capability adapter: calls refuse before IO until the owning protocol is configured. */
 final class AiCrisisDetectionParser implements CrisisDetectionParser
 {
     public function parse(array $output): CrisisDetectionResult

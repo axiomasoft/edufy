@@ -17,7 +17,7 @@ use Moderation\Tests\Support\ModerationTestSupport;
 use Tests\TestCase;
 
 /**
- * C5.1 §4: the mandatory crisis path works with the optional AI owner unavailable (AiCrisisReporter, pending:C4.2) and
+ * the mandatory crisis path works with the optional AI owner unavailable (AiCrisisReporter; AI owner integration pending) and
  * commerce entitlement off. A danger report is accepted, stays in the human FSM queue, its complaint fact reaches the
  * outbox for the Notifications audience and the missed AI hand-off is audited.
  */

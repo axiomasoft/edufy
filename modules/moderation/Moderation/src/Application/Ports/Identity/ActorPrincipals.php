@@ -6,7 +6,7 @@ namespace Moderation\Application\Ports\Identity;
 
 use Edufy\Runtime\CapabilityUnavailable;
 
-/** C5.1: the canonical account behind an opaque actor credential (identity.principals.validate, audience moderation). */
+/** the canonical account behind an opaque actor credential (identity.principals.validate, audience moderation). */
 interface ActorPrincipals
 {
     /**

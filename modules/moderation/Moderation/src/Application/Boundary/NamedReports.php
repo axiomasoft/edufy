@@ -17,7 +17,7 @@ use Moderation\Domain\Models\ReportableType;
 use Moderation\Domain\Models\ReportPreparation;
 
 /**
- * C5.1 named, idempotent report commands and owner readers. A cascade that repeats the same caller fact (same
+ * named, idempotent report commands and owner readers. A cascade that repeats the same caller fact (same
  * source key) gets the report it already opened; the local report, its outbox event and the source key commit in
  * one transaction.
  */

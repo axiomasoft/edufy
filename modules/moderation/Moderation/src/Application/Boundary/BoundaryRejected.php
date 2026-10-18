@@ -7,7 +7,7 @@ namespace Moderation\Application\Boundary;
 use RuntimeException;
 
 /**
- * C5.1: a named refusal of the moderation boundary. The presentation layer maps the reason onto the wire error code;
+ * a named refusal of the moderation boundary. The presentation layer maps the reason onto the wire error code;
  * the application layer stays free of transport types.
  */
 final class BoundaryRejected extends RuntimeException

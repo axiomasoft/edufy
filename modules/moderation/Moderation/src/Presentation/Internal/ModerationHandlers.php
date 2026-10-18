@@ -30,7 +30,7 @@ use Moderation\Infrastructure\Ports\ActiveTeachingSanctionLookup;
 use WeakMap;
 
 /**
- * C5.1 handlers of the moderation wire boundary (contracts/moderation/http/v1). Every handler runs in the tenant of
+ * handlers of the moderation wire boundary (contracts/moderation/http/v1). Every handler runs in the tenant of
  * the typed scope: a school scope reads and writes only that school's moderation rows, a platform scope only rows
  * without a school. The caller service comes from the bearer credential, the actor from Identity.
  */

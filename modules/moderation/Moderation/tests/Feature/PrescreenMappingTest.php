@@ -12,7 +12,7 @@ use Moderation\Tests\Support\ModerationTestSupport;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
-/** C5.1: legacy mapping assertions kept; the commerce entitlement is a scripted owner double (disabled). */
+/** legacy mapping assertions kept; the commerce entitlement is a scripted owner double (disabled). */
 final class PrescreenMappingTest extends TestCase
 {
     use ModerationTestSupport, RefreshDatabase;

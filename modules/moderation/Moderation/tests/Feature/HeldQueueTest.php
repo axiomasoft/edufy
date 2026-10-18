@@ -17,9 +17,9 @@ use Moderation\Tests\Support\ModerationTestSupport;
 use Tests\TestCase;
 
 /**
- * C5.1: the held queue on moderation's own carriers. The provider alert is asserted in the owner-local outbox
+ * the held queue on moderation's own carriers. The provider alert is asserted in the owner-local outbox
  * (carrier_outbox) instead of a scripted bus; schools are plain ids (no SchoolOrg rows), settings come from the local
- * Platform policy snapshot (B4.1) instead of Platform seeders.
+ * Platform policy snapshot instead of Platform seeders.
  */
 final class HeldQueueTest extends TestCase
 {

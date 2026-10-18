@@ -9,7 +9,7 @@ use Moderation\Application\Ports\Ai\AgentRunHandle;
 use Moderation\Application\Ports\Ai\AgentRunner;
 use Moderation\Application\Ports\Ai\AgentRunRequest;
 
-/** A2.4: ai capability is not available in the moderation service until pending:C4.2; every call throws before any SQL/IO. */
+/** Foreign capability adapter: calls refuse before IO until the owning protocol is configured. */
 final class AiAgentRunner implements AgentRunner
 {
     public function run(AgentRunRequest $request): AgentRunHandle

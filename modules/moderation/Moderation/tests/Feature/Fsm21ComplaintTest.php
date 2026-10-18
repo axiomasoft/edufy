@@ -12,7 +12,7 @@ use Moderation\Domain\Models\Report;
 use Moderation\Tests\Support\ModerationTestSupport;
 use Tests\TestCase;
 
-/** C5.1: SchoolStaff rows are the scripted School owner (staff directory); assertions unchanged. */
+/** SchoolStaff rows are the scripted School owner (staff directory); assertions unchanged. */
 final class Fsm21ComplaintTest extends TestCase
 {
     use ModerationTestSupport, RefreshDatabase;

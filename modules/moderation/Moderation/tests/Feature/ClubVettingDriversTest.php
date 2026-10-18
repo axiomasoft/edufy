@@ -14,7 +14,7 @@ use Moderation\Domain\Models\Sanction;
 use Moderation\Tests\Support\ModerationTestSupport;
 use Tests\TestCase;
 
-/** C5.1: accounts and schools are canonical ids (K1 stub), platform moderators the scripted Identity owner. */
+/** accounts and schools are canonical ids (K1 stub), platform moderators the scripted Identity owner. */
 final class ClubVettingDriversTest extends TestCase
 {
     use ModerationTestSupport, RefreshDatabase;

@@ -9,7 +9,7 @@ use Moderation\Domain\Models\PrescreenVerdict;
 use Moderation\Infrastructure\Composition\OwnerAdmission;
 
 /**
- * C5.1: the moderation verdict of one product object revision. Moderation keeps request/verdict/revision/policy; the
+ * the moderation verdict of one product object revision. Moderation keeps request/verdict/revision/policy; the
  * product owner keeps exposure. The unique key makes prescreen.request idempotent per (owner, object, revision, hash,
  * policy); a newer revision or policy is a new row.
  */

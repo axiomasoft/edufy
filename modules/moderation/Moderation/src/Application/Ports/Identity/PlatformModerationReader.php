@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Moderation\Application\Ports\Identity;
 
-/** A2.4 consumer port (identity capability, pending:B2.1): who may review club vetting (legacy moderation-side adapter read identity users + AzGuard grants directly; removed, owner implements it in B2.1) */
+/** Identity consumer port: who may review club vetting; owner integration pending (the legacy moderation-side adapter read identity users and AzGuard grants directly and was removed). */
 interface PlatformModerationReader
 {
     public function canReviewClubVetting(string $userId): bool;

@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\DB;
 use Throwable;
 
 /**
- * C5.1 reconcile job for orphans without CASCADE (A3.1-5): the cross-service FKs from moderation rows to Identity
+ * reconcile job for orphans without CASCADE: the cross-service FKs from moderation rows to Identity
  * accounts were replaced by K1 insert/update triggers, so an account that later stops being canonical leaves moderation
  * rows behind. The job finds them through the same K1 function and records the finding; it never deletes moderation
  * evidence (DP-08 §2.2 retention) — the disposition of orphans is an owner decision (decisions_needed).
