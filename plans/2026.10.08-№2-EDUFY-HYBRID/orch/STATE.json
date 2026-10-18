@@ -4377,7 +4377,8 @@
     "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/application-layer-boundary-correction-launch.json",
     "kind": "bounded_owning_implementation_for_new_static_prerequisite",
     "formal_review_budget_use": 0,
-    "scope": "Only6actualApplication-to-Infrastructure/Presentation violations in Files/Government/Identity and necessary owning DI/tests; no guard/baseline/contract/grant weakening. Not R03F2 or formalreview correction."
+    "scope": "Only6actualApplication-to-Infrastructure/Presentation violations in Files/Government/Identity and necessary owning DI/tests; no guard/baseline/contract/grant weakening. Not R03F2 or formalreview correction.",
+    "parallel_read_only_run": "cnd-20261018T101320Z-7ff4f1"
   },
   "coordinator_role": {
     "owner_instruction_date": "2026-10-17",
@@ -4695,6 +4696,21 @@
       "kind": "bounded_owning_implementation_for_new_static_prerequisite",
       "formal_review_budget_use": 0,
       "scope": "Only6actualApplication-to-Infrastructure/Presentation violations in Files/Government/Identity and necessary owning DI/tests; no guard/baseline/contract/grant weakening. Not R03F2 or formalreview correction."
+    },
+    {
+      "item": "CLEANUP-RESIDUAL-CLASSIFICATION",
+      "status": "running",
+      "run_id": "cnd-20261018T101320Z-7ff4f1",
+      "input_id": "adhoc@2fa6ab7acb6b",
+      "input_digest": "2fa6ab7acb6bf460ef0cdf4f30400a90bdce4941c4f521b3b7df3f2d109b563c",
+      "base_sha": "28aea2f256c817c9166e81551a79ea834d55fc05",
+      "config": "/home/vostrikov/projects/edufy-native-recovery/runtime/recovery.toml",
+      "execution_directory": "/home/vostrikov/projects/edufy-native-recovery",
+      "route": "codex/gpt-6.1-sol/xhigh",
+      "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/cleanup-residual-classification-launch.json",
+      "kind": "independent_read_only_remaining_classification",
+      "formal_review_budget_use": 0,
+      "scope": "Only3761explicit residual refs/1085files from finished cleanup preparation. Reuse22scopes+4coupledparts+Govcall4. No code/DB/HEAD/config changes or newplan."
     }
   ],
   "owner_decisions": [

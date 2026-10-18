@@ -1,3 +1,18 @@
+# Layer runtime checks + native residual classification
+
+Layer cnd-20261018T094950Z-91e730 running at Wbase db50b9f9,14ownedpaths no
+guard/config changes. Direct Gov26/Identity7/Files5/Mod9/School6 +independence42PASS;
+Files full7PASS1no-tests; Gov application171/171PASS, integration ongoing.
+Serial owner checks include fresh School/Mod replay for changed Identity provider.
+Parallel READ-ONLY cnd-20261018T101320Z-7ff4f1 / adhoc@2fa6ab7acb6b in recovery bootstrap
+classifies ONLY3761residual refs/1085files from completed22scope preparation, with
+exactsource contexts/preserve reasons/existing-scope attachments/true new scopes.
+No repeat5102fileaudit/source/DB/HEAD/vendor changes/newplan/optimizerloop.
+Root actual model request+liveargv6.1Sol/xhigh proof saved for layer. current_run
+=layer and supplementary tracksparallel native id. No parent/full acceptance yet.
+
+---
+
 # Native application layer correction запущен
 
 cnd-20261018T094950Z-91e730 / adhoc@4e89ecf0a112, base db50b9f9a6d6f11e682e0519e7b2f33b5d5baedc,
