@@ -1,3 +1,23 @@
+# Community Q1: routine validation route; resume SAME native run
+
+Native cnd-20261018T140716Z-3a2aa4 / adhoc@a39efd8684af stopped; V1 PASS, V2 FAIL because a new
+unregistered test did not execute. Immutable blocked rawreport/evidence/history: storage/hybrid/community-domain-cleanup-history/blocked-before-registered-test-placement.
+Actual native Q1 revision1 answered with option b by coordinator through conduct answer.
+Ledger stays byte-identical; no owner exception or review-budget change.
+
+Approved validation route for r535.3, within already supplied modules/community/**:
+Keep ledger byte-identical. The deferred Feature/ChatomDriverTest.php remains pending:community.communication-acceptance. Approved existing registered moved contour: modules/community/Messenger/tests/Unit/ProductionFakeDriverTest.php. Append bounded Chatom refusal/erasure checks to its existing driver-safety class, preserving all existing tests/assertions/class and ledger/discovery/pins. Remove only this run orphan Feature/ChatomMessengerDriverTest.php or own new Unit variant. This same-owner necessary validation path is approved within existing modules/community/**; no scope/criterion/authority exception. Host php tools/bin/test community ProductionFakeDriverTest may select integration only and give no-tests/exit3: record NOT RUN. Use the existing canonical tools runner tools/bin/test module Messenger --suite unit --filter=ProductionFakeDriverTest (edufy-pint UID/GID) as in accepted C5.1 consumer-verdict-validity receipt/native cnd-20261018T104941Z-813eff. No new harness or ledger row. Resume same run/input/config, preserve implementation/history/counters; complete the missing verification, do not redo mechanical edits. Recheck failed route first, then applicable original3scope checks, vendor/source/capability equivalence. Do not promote deferred Chatom/SocKit/product acceptance.
+
+Root metadata-only handoff bridge at this stopped boundary must preserve every dirty
+product byte, original input/config and native run id. This is a canonical coordinator
+clarification for resume, not a new product plan or fresh launch. Failed stage/history
+retained; native resume --retry archives previous attempt itself. All earlier completed
+implementation is retained; child remains blocked until applicable V2 genuinely passes.
+No owner question is needed for this routine choice. Original whole C/D/product/
+production OPEN; fullnetgroupgate176c.../independentseparation/existingbrief remainpending.
+
+---
+
 # community: native semantic owner batch ACTIVE
 
 Run cnd-20261018T140716Z-3a2aa4, input adhoc@a39efd8684af, base 431ba2a2a6e82df6b2067707d1345f08cb78ad5c.

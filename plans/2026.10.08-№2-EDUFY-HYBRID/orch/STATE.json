@@ -4382,7 +4382,7 @@
   "current_run": {
     "item": "DOMAIN-CLEANUP",
     "part": "community-owner-batch",
-    "status": "running",
+    "status": "stopped",
     "run_id": "cnd-20261018T140716Z-3a2aa4",
     "input_id": "adhoc@a39efd8684af",
     "input_digest": "a39efd8684afe2790e541760101b417d29f39c16cc33f57438a3da0a447393a6",
@@ -4397,7 +4397,18 @@
       "owner-messenger-semantic-labels",
       "owner-social-semantic-labels"
     ],
-    "base_paths": 90
+    "base_paths": 90,
+    "recovery": {
+      "status": "native_answered_pending_same_run_resume",
+      "question": "Q1",
+      "option": "b",
+      "by": "coordinator",
+      "route": "existingmovedUnit/ProductionFakeDriverTest",
+      "immutable_blocked_receipt": "orch/results/DOMAIN-CLEANUP--community-owner-batch.blocked-test-placement.json",
+      "ledger_relaxation": false,
+      "original_input_config_unchanged": true,
+      "formal_review_budget_use": 0
+    }
   },
   "coordinator_role": {
     "owner_instruction_date": "2026-10-17",
@@ -5099,7 +5110,7 @@
     {
       "item": "DOMAIN-CLEANUP",
       "part": "community-owner-batch",
-      "status": "running",
+      "status": "stopped",
       "run_id": "cnd-20261018T140716Z-3a2aa4",
       "input_id": "adhoc@a39efd8684af",
       "input_digest": "a39efd8684afe2790e541760101b417d29f39c16cc33f57438a3da0a447393a6",
@@ -5114,7 +5125,18 @@
         "owner-messenger-semantic-labels",
         "owner-social-semantic-labels"
       ],
-      "base_paths": 90
+      "base_paths": 90,
+      "recovery": {
+        "status": "native_answered_pending_same_run_resume",
+        "question": "Q1",
+        "option": "b",
+        "by": "coordinator",
+        "route": "existingmovedUnit/ProductionFakeDriverTest",
+        "immutable_blocked_receipt": "orch/results/DOMAIN-CLEANUP--community-owner-batch.blocked-test-placement.json",
+        "ledger_relaxation": false,
+        "original_input_config_unchanged": true,
+        "formal_review_budget_use": 0
+      }
     }
   ],
   "owner_decisions": [
@@ -5536,7 +5558,7 @@
       "community": {
         "item": "DOMAIN-CLEANUP",
         "part": "community-owner-batch",
-        "status": "running",
+        "status": "blocked",
         "run_id": "cnd-20261018T140716Z-3a2aa4",
         "input_id": "adhoc@a39efd8684af",
         "input_digest": "a39efd8684afe2790e541760101b417d29f39c16cc33f57438a3da0a447393a6",
@@ -5551,7 +5573,18 @@
           "owner-messenger-semantic-labels",
           "owner-social-semantic-labels"
         ],
-        "base_paths": 90
+        "base_paths": 90,
+        "recovery": {
+          "status": "native_answered_pending_same_run_resume",
+          "question": "Q1",
+          "option": "b",
+          "by": "coordinator",
+          "route": "existingmovedUnit/ProductionFakeDriverTest",
+          "immutable_blocked_receipt": "orch/results/DOMAIN-CLEANUP--community-owner-batch.blocked-test-placement.json",
+          "ledger_relaxation": false,
+          "original_input_config_unchanged": true,
+          "formal_review_budget_use": 0
+        }
       }
     },
     "domain_cleanup_dispatch": "orch/results/DOMAIN-CLEANUP--owner-boundary-dispatch.json"
