@@ -1,3 +1,24 @@
+# Chassis/fixtures: resume same native run after routine Q23 clarification
+
+Native run `cnd-20261018T172310Z-5a8241`, original input `adhoc@4773fb211fa3`, original base `4e0b4729b2440f3026e6e54ab36a828da61f1404`.
+Stopped before any product edits; original blocked V2 and full history archived
+under `storage/hybrid/chassis-fixtures-cleanup-history/blocked-before-derived-reference-clarification/`.
+Native Q1 option a is coordinator routine clarification, not a fresh owner answer:
+for the two outbox/wire descriptions allow exactly 27 derived local path-package
+dist.reference config hashes computed by unchanged W6, in the already declared
+locks. Also update matching descriptions. Versions, dependency graph, content
+hashes, source refs and source/dist URLs remain byte/structurally unchanged;
+no dependency updates, weaker validator, grants, protocol or product scope.
+Eight original scope definitions remain verbatim; this explicit supplemental
+clarification corrects the prepared dist-reference contradiction only.
+Use existing package workflow; direct fixture checks, final ALL15 duty unchanged.
+Resume original config/input/run, preserve previous attempt and review counters.
+Architecture tooling → permanent docs + existing brief → independent separation/
+isolation review → full net group gate176c... before mirror push remain pending.
+All original unproved C/D/product/production criteria remain OPEN.
+
+---
+
 # chassis-fixtures: native semantic owner batch ACTIVE
 
 Run cnd-20261018T172310Z-5a8241, input adhoc@4773fb211fa3, base 4e0b4729b2440f3026e6e54ab36a828da61f1404.

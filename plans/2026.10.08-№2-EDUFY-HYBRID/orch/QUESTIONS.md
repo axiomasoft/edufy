@@ -635,3 +635,22 @@ evidence directory), instead of network setup failure. Normal disposable test
 network/DB startup is unblocked; no additional owner snapshots requested. This
 does not accept host/VPN/firewall safety globally. Native host repair support
 remains its truthful blocked historical result; no worker host mutation occurred.
+
+
+## Q23 — подготовка package description: derived path-package references
+
+Внутреннее уточнение координатора, не вопрос о новом продукте и не новое
+разрешение владельца. Native run `cnd-20261018T172310Z-5a8241` остановился до продуктовых
+правок: два classification handoff требовали неизменных dist references, хотя
+штатный W6 считает SHA по всему composer.json, включая description.
+Read-only proof: `storage/hybrid/chassis-fixtures-cleanup-history/blocked-before-derived-reference-clarification/evidence/metadata-reference-proof.json`, 27 точных mirrors.
+
+В существующем разрешении на завершение разделения и доменную очистку координатор
+выбирает native Q1/a: пересчитать только 27 derived configuration references
+локальных edufy/outbox и edufy/wire через существующий workflow. Сохранить версии,
+dependency graph, content hashes, source references, source/dist URLs и все прочие
+поля. W6 не ослаблять, зависимости не обновлять. Исходные восемь определений
+сохранены дословно; это явное уточнение противоречия подготовительного handoff,
+не изменение критериев исходного плана/протокола или review budget.
+Статус: clarification RESOLVED; implementation и V2 ещё не выполнены. Продолжить
+тот же native run с прежними input/config, сохранив blocked evidence и историю.

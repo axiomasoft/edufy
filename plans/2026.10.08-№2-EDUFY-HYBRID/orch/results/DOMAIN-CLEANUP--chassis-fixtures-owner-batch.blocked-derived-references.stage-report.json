@@ -1,0 +1,52 @@
+{
+  "changed_paths": [],
+  "checks_run": [
+    {
+      "cmd": "git diff --check",
+      "exit": 0,
+      "id": "V1"
+    },
+    {
+      "id": "V2",
+      "procedure": "All8verbatim chassis-fixtures semantic scopes accounted, exact caller/fixture/name/link bridges and originalguard/assertion/pending/capflag/refusal/authority equivalence preserved; all applicablechildchecksPASS, no newproducer/product/authority or originalwholeacceptance claim.",
+      "verdict": "fail"
+    }
+  ],
+  "evidence": [
+    "storage/hybrid/chassis-fixtures-cleanup/preflight.json",
+    "storage/hybrid/chassis-fixtures-cleanup/metadata-reference-proof.php",
+    "storage/hybrid/chassis-fixtures-cleanup/metadata-reference-proof.json",
+    "storage/hybrid/chassis-fixtures-cleanup/metadata-reference-proof.log",
+    "storage/hybrid/chassis-fixtures-cleanup/workspace-baseline.log",
+    "storage/hybrid/chassis-fixtures-cleanup/V1.log",
+    "storage/hybrid/chassis-fixtures-cleanup/commands.json",
+    "storage/hybrid/chassis-fixtures-cleanup/acceptance.json",
+    "storage/hybrid/chassis-fixtures-cleanup/no-product-change.json",
+    "storage/hybrid/chassis-fixtures-cleanup/evidence-index.json"
+  ],
+  "open_issues": [
+    {
+      "evidence": [
+        "tools/bin/workspace:327",
+        "storage/hybrid/chassis-fixtures-cleanup/metadata-reference-proof.json"
+      ],
+      "impact": "The complete eight-scope batch cannot satisfy V2 under the supplied constraints.",
+      "kind": "escalation",
+      "next": "Coordinator clarification must resolve the reference-preservation requirement before implementation resumes.",
+      "text": "outbox-package-description and wire-package-description require unchanged dist references, but tools/bin/workspace W6 requires new references after their description changes. All 27 affected fields are enumerated in metadata-reference-proof.json."
+    },
+    {
+      "impact": "No implementation acceptance is claimed; full affected-owner suites and the final group gate remain required.",
+      "kind": "pending",
+      "next": "Resume this batch after clarification.",
+      "text": "No product implementation or behavior tests ran after the required stop. The other six scopes remain unstarted."
+    },
+    {
+      "kind": "escalation",
+      "next": "the owner decides how to go on",
+      "text": "QUESTION: Q1 May the two package-description scopes permit the 27 generated dist.reference updates required by W6, while preserving versions, dependency graphs, content hashes and source/dist URLs?"
+    }
+  ],
+  "summary": "Stopped before product edits because the two package-description scopes contain conflicting requirements. W6 hashes complete package composer.json files, so description changes require updating 27 dist.reference fields that the scopes explicitly require preserving. Verified all eight verbatim definitions and 31 current source hashes. Baseline workspace check and the read-only hash reproduction both exited 0.",
+  "status": "blocked"
+}
