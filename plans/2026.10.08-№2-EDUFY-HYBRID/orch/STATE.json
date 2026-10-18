@@ -919,8 +919,8 @@
       "original_acceptance_reconciliation": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F08c2--original-acceptance-reconciliation.json"
     },
     "F08-rest": {
-      "status": "pending",
-      "run_id": "cnd-20261018T042406Z-21fdde",
+      "status": "in_progress",
+      "run_id": "cnd-20261018T044636Z-60c2af",
       "head_sha": "e4b0b409f46c3a84f5cc1c73d13c45eb29ca0f5d",
       "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F08-rest.json",
       "next_part": "current-moderation-observation",
@@ -1200,7 +1200,7 @@
         {
           "id": "F08-rest/current-moderation-observation",
           "parent": "F08-rest",
-          "status": "pending",
+          "status": "in_progress",
           "kind": "bounded_original_scope_implementation",
           "proposal_source": "storage/hybrid/f08-rest-remaining-scope-preparation/assessment.json#subsequent_children",
           "native_scope": {
@@ -1232,10 +1232,20 @@
             ],
             "coverage": "Original current-verdict, hold recovery consumer, stale/outage checks. Trusted human producer remains separate OPEN."
           },
-          "parent_original_acceptance": "OPEN"
+          "parent_original_acceptance": "OPEN",
+          "item": "F08-rest",
+          "part": "current-moderation-observation",
+          "run_id": "cnd-20261018T044636Z-60c2af",
+          "base_sha": "17b1d980c9f7a7a71980fa558a664cfb35ee71d7",
+          "input_id": "adhoc@733c8ca08f50",
+          "input_digest": "733c8ca08f50d7660f685c9757cff570155e449191833acd7fbc211703d3674c",
+          "route": "codex/gpt-6.1-sol/xhigh",
+          "execution_directory": "/tmp/edufy-orch-execution",
+          "config": "/tmp/edufy-orch-execution/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F08-rest--current-moderation-observation-runtime.toml",
+          "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F08-rest-current-moderation-observation-launch.json"
         }
       ],
-      "reason": "Fileless subset implemented and proven; native current-status consumer followup ready using existing protocol, Q20/Q21 apply only to separate residuals",
+      "reason": "Native current Moderation observation consumer implementation running",
       "planned_followups": [
         {
           "id": "F08-rest/current-moderation-observation",
@@ -4330,7 +4340,21 @@
     "A02"
   ],
   "execution_worktree": "/tmp/edufy-orch-execution",
-  "current_run": null,
+  "current_run": {
+    "item": "F08-rest",
+    "part": "current-moderation-observation",
+    "run_id": "cnd-20261018T044636Z-60c2af",
+    "base_sha": "17b1d980c9f7a7a71980fa558a664cfb35ee71d7",
+    "input_id": "adhoc@733c8ca08f50",
+    "input_digest": "733c8ca08f50d7660f685c9757cff570155e449191833acd7fbc211703d3674c",
+    "route": "codex/gpt-6.1-sol/xhigh",
+    "execution_directory": "/tmp/edufy-orch-execution",
+    "config": "/tmp/edufy-orch-execution/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F08-rest--current-moderation-observation-runtime.toml",
+    "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F08-rest-current-moderation-observation-launch.json",
+    "kind": "bounded_original_scope_implementation",
+    "status": "in_progress",
+    "parent_original_acceptance": "OPEN"
+  },
   "coordinator_role": {
     "owner_instruction_date": "2026-10-17",
     "mode": "observe_control_native_orch_only",

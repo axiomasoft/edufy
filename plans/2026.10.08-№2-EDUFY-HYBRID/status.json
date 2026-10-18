@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-10-18T04:45:26.943749+00:00",
+  "updated_at": "2026-10-18T04:46:51.725769+00:00",
   "status": "wave_C_authorized",
   "phase": "C",
   "step": "C4.2",
@@ -695,7 +695,21 @@
     },
     "last_optimization": "orch/results/OPT03.json"
   },
-  "current_run": null,
+  "current_run": {
+    "item": "F08-rest",
+    "part": "current-moderation-observation",
+    "run_id": "cnd-20261018T044636Z-60c2af",
+    "base_sha": "17b1d980c9f7a7a71980fa558a664cfb35ee71d7",
+    "input_id": "adhoc@733c8ca08f50",
+    "input_digest": "733c8ca08f50d7660f685c9757cff570155e449191833acd7fbc211703d3674c",
+    "route": "codex/gpt-6.1-sol/xhigh",
+    "execution_directory": "/tmp/edufy-orch-execution",
+    "config": "/tmp/edufy-orch-execution/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F08-rest--current-moderation-observation-runtime.toml",
+    "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F08-rest-current-moderation-observation-launch.json",
+    "kind": "bounded_original_scope_implementation",
+    "status": "in_progress",
+    "parent_original_acceptance": "OPEN"
+  },
   "owner_responses_2026_10_17": {
     "at": "2026-10-17T14:47:23.707297+00:00",
     "source": "Owner reply in current Codex session, 2026-10-17",
