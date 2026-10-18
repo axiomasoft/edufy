@@ -215,9 +215,12 @@
         "platform-capability-explanations",
         "owner-platform-semantic-labels"
       ],
-      "status": "prepared_only",
+      "status": "native_running",
       "depends_on": "previous terminal+verified+saved; one mutable worktree, serialDB/suites/gate",
-      "formal_review_budget_use": 0
+      "formal_review_budget_use": 0,
+      "run_id": "cnd-20261018T165705Z-b34c80",
+      "input_id": "adhoc@49d09a8c8337",
+      "base_sha": "7779110d048021b37edd6f2aaf5a392b3465a691"
     },
     {
       "boundary": "public",
