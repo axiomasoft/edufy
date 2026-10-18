@@ -12,9 +12,12 @@
         "owner-government-semantic-labels",
         "government-report-worker-domain-labels"
       ],
-      "status": "native_running",
+      "status": "done",
       "depends_on": "previous terminal+verified+saved; one mutable worktree, serialDB/suites/gate",
-      "formal_review_budget_use": 0
+      "formal_review_budget_use": 0,
+      "run_id": "cnd-20261018T122715Z-39f544",
+      "candidate_commit": "c343bde91f540cada0da89b5b81e4ba28b4eb8b9",
+      "receipt": "orch/results/DOMAIN-CLEANUP--government-owner-batch.json"
     },
     {
       "boundary": "files",

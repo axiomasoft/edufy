@@ -1,3 +1,23 @@
+# Government semantic owner batch DONE; next Files boundary
+
+Product c343bde91f540cada0da89b5b81e4ba28b4eb8b9, nativecnd-20261018T122715Z-39f544/
+adhoc@fd7124a83382,3verbatimscopes/80paths,91semanticselectors+32Govreasonfields.
+No executableproduction/assertion/guard/available/op/owner/refusal change; no symbol/file
+rename. FullGovernment174tests4277assertionsPASS,9deferred explicit. Syntax/Pint/static/
+Deptrac0/workspace/manifest/ledger/contracts/l0+CDA PASS. Initial503vs404 failure retained,
+exactunchanged1/27reproPASS; interruptedbroadercheckNOTPASS, finalfullPASS.
+4592source/13860inputs/68672scopedvendor/1120artifacts/23logs verified; finalvendorframe
+final-freeze.json, earlierdelta historical. All3nativehistories+54namedexternalfiles+
+8rawhostdirs copiedrsync-a--update. SourcehashesretainedmetadataFF/rootFF.
+Canonicalreceipt orch/results/DOMAIN-CLEANUP--government-owner-batch.json.
+Currentnull; nextrootruntime/files-domain-cleanup-batch-{scope,focus}.draft.*:4verbatim
+scopes/18paths, namedFilesprovider+2Govexportfixtures markeratomic, Govpreservedmarker.
+Copy namedfreshGovreceipts/evidence beforeclaim, WFFrootmetadata thenfactory/dryrun/sameargv.
+OriginalGov/C/D/product/productioncriteriaOPEN; finalnetgroupgate176c.../independent
+separation-isolation/existingbrief pending. No newpush/CI, foreignrootchangespreserved.
+
+---
+
 # Existing cleanup coverage grouped by owner/service boundaries
 
 Coordinator record orch/results/DOMAIN-CLEANUP--owner-boundary-dispatch.json preserves
