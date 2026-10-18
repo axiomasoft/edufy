@@ -4379,7 +4379,26 @@
     "A02"
   ],
   "execution_worktree": "/tmp/edufy-orch-execution",
-  "current_run": null,
+  "current_run": {
+    "item": "DOMAIN-CLEANUP",
+    "part": "government-owner-batch",
+    "status": "running",
+    "run_id": "cnd-20261018T122715Z-39f544",
+    "input_id": "adhoc@fd7124a83382",
+    "input_digest": "fd7124a83382f8d90414ab1262d420eb814508e60bc4cca7d1852ca40f3818b5",
+    "base_sha": "875636265a8c1e07acba74df3df8752e82b5d325",
+    "config": "/tmp/edufy-orch-execution/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/Government-Domain-Cleanup-runtime.toml",
+    "execution_directory": "/tmp/edufy-orch-execution",
+    "route": "codex/gpt-6.1-sol/xhigh",
+    "formal_review_budget_use": 0,
+    "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/government-domain-cleanup-launch.json",
+    "covered_scope_ids": [
+      "government-capability-explanations",
+      "owner-government-semantic-labels",
+      "government-report-worker-domain-labels"
+    ],
+    "base_paths": 79
+  },
   "coordinator_role": {
     "owner_instruction_date": "2026-10-17",
     "mode": "observe_control_native_orch_only",
@@ -4825,6 +4844,26 @@
       "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/runtime-link-active-input-launch.json",
       "candidate_commit": "77615fdec7b30fcec32df38ca1aeb1c6b03dea09",
       "report": "orch/results/PERMANENT-ARCHITECTURE-INPUTS--runtime-link-active-input.json"
+    },
+    {
+      "item": "DOMAIN-CLEANUP",
+      "part": "government-owner-batch",
+      "status": "running",
+      "run_id": "cnd-20261018T122715Z-39f544",
+      "input_id": "adhoc@fd7124a83382",
+      "input_digest": "fd7124a83382f8d90414ab1262d420eb814508e60bc4cca7d1852ca40f3818b5",
+      "base_sha": "875636265a8c1e07acba74df3df8752e82b5d325",
+      "config": "/tmp/edufy-orch-execution/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/Government-Domain-Cleanup-runtime.toml",
+      "execution_directory": "/tmp/edufy-orch-execution",
+      "route": "codex/gpt-6.1-sol/xhigh",
+      "formal_review_budget_use": 0,
+      "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/government-domain-cleanup-launch.json",
+      "covered_scope_ids": [
+        "government-capability-explanations",
+        "owner-government-semantic-labels",
+        "government-report-worker-domain-labels"
+      ],
+      "base_paths": 79
     }
   ],
   "owner_decisions": [
@@ -5147,6 +5186,28 @@
       "New product/provider/financial authority",
       "Nextproductplan or newprocess/orchestrationengine"
     ],
-    "estimate_2_4_days": "WITHDRAWN: not measured or supported; owner clarified finish separation/isolation only"
+    "estimate_2_4_days": "WITHDRAWN: not measured or supported; owner clarified finish separation/isolation only",
+    "domain_owner_batches": {
+      "government": {
+        "item": "DOMAIN-CLEANUP",
+        "part": "government-owner-batch",
+        "status": "running",
+        "run_id": "cnd-20261018T122715Z-39f544",
+        "input_id": "adhoc@fd7124a83382",
+        "input_digest": "fd7124a83382f8d90414ab1262d420eb814508e60bc4cca7d1852ca40f3818b5",
+        "base_sha": "875636265a8c1e07acba74df3df8752e82b5d325",
+        "config": "/tmp/edufy-orch-execution/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/Government-Domain-Cleanup-runtime.toml",
+        "execution_directory": "/tmp/edufy-orch-execution",
+        "route": "codex/gpt-6.1-sol/xhigh",
+        "formal_review_budget_use": 0,
+        "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/government-domain-cleanup-launch.json",
+        "covered_scope_ids": [
+          "government-capability-explanations",
+          "owner-government-semantic-labels",
+          "government-report-worker-domain-labels"
+        ],
+        "base_paths": 79
+      }
+    }
   }
 }

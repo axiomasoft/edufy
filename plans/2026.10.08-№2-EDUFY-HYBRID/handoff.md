@@ -1,3 +1,22 @@
+# Government semantic owner batch ACTIVE; all4inputparts DONE
+
+cnd-20261018T122715Z-39f544 / adhoc@fd7124a83382, fixedSol/xhigh, base 875636265a8c1e07acba74df3df8752e82b5d325.
+3existingverbatimscopeIDs: government-capability-explanations,owner-government-
+semantic-labels,government-report-worker-domain-labels.79basepathunion plus explicitly
+allowed ownpackage domainrename targets/callers, declaredbeforeedits. No otherowner
+changes; rootcapabilities selectorsGovernmentonly, pairedgeneratedcatalogexistingfactory.
+Canonicalsidecar W/orch/runtime/government-domain-cleanup-batch-scope.json contains
+originalcriteria/pins/fixture/selector mappings. Goal uses correctfullmandatorypaths/
+latestowner source; factory/dryrunPASS/sameargv/no--commit. No newresearch/preploop,
+product/source/authority orscope creep; originalF09/Governmentcriteria remainOPEN.
+Wsource/head/input/config frozen, DB/suites/gates serial, rootmetadataonly.
+All4permanentinputparts done c8669e66/8e54d9fb/a4e89a12/77615fde.
+Next: one nextowner/sharedtoolbatch fromexistingmaps, no65paidcycles. Fullnetgroup
+gate176c... and independentseparation/isolation pending; fulloldprogram/production
+notclaimed. Mirrorlast95e8fa01, no newpush/CI. Foreignrootchanges preserved.
+
+---
+
 # Four permanent-input parts done; next Government owner batch
 
 Product 77615fdec7b30fcec32df38ca1aeb1c6b03dea09 exact3paths53217+/17-, native cnd-20261018T121136Z-1dce91
