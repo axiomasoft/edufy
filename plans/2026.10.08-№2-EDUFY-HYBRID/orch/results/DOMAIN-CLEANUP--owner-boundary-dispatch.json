@@ -232,9 +232,12 @@
         "owner-showcase-semantic-labels",
         "public-fact-design-domain-explanations"
       ],
-      "status": "prepared_only",
+      "status": "native_running",
       "depends_on": "previous terminal+verified+saved; one mutable worktree, serialDB/suites/gate",
-      "formal_review_budget_use": 0
+      "formal_review_budget_use": 0,
+      "run_id": "cnd-20261018T170938Z-d20958",
+      "input_id": "adhoc@52434dfb4ed1",
+      "base_sha": "02057eaa24a4c4c4cb54db098963d048b1571aad"
     },
     {
       "boundary": "chassis-fixtures",

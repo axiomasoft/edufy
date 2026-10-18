@@ -4379,7 +4379,26 @@
     "A02"
   ],
   "execution_worktree": "/tmp/edufy-orch-execution",
-  "current_run": null,
+  "current_run": {
+    "item": "DOMAIN-CLEANUP",
+    "part": "public-owner-batch",
+    "status": "running",
+    "run_id": "cnd-20261018T170938Z-d20958",
+    "input_id": "adhoc@52434dfb4ed1",
+    "input_digest": "52434dfb4ed159edd16b315feabaf5a6c0cd4530a5fcce8e0ee6023c07ff5600",
+    "base_sha": "02057eaa24a4c4c4cb54db098963d048b1571aad",
+    "config": "/tmp/edufy-orch-execution/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/Public-Domain-Cleanup-runtime.toml",
+    "execution_directory": "/tmp/edufy-orch-execution",
+    "route": "codex/gpt-6.1-sol/xhigh",
+    "formal_review_budget_use": 0,
+    "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/public-domain-cleanup-launch.json",
+    "covered_scope_ids": [
+      "public-capability-explanations",
+      "owner-showcase-semantic-labels",
+      "public-fact-design-domain-explanations"
+    ],
+    "base_paths": 35
+  },
   "coordinator_role": {
     "owner_instruction_date": "2026-10-17",
     "mode": "observe_control_native_orch_only",
@@ -5846,6 +5865,26 @@
         "V2": "PASS_CHILD_APPLICABLE_ONLY",
         "no_execution_replay_by_coordinator": true
       }
+    },
+    {
+      "item": "DOMAIN-CLEANUP",
+      "part": "public-owner-batch",
+      "status": "running",
+      "run_id": "cnd-20261018T170938Z-d20958",
+      "input_id": "adhoc@52434dfb4ed1",
+      "input_digest": "52434dfb4ed159edd16b315feabaf5a6c0cd4530a5fcce8e0ee6023c07ff5600",
+      "base_sha": "02057eaa24a4c4c4cb54db098963d048b1571aad",
+      "config": "/tmp/edufy-orch-execution/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/Public-Domain-Cleanup-runtime.toml",
+      "execution_directory": "/tmp/edufy-orch-execution",
+      "route": "codex/gpt-6.1-sol/xhigh",
+      "formal_review_budget_use": 0,
+      "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/public-domain-cleanup-launch.json",
+      "covered_scope_ids": [
+        "public-capability-explanations",
+        "owner-showcase-semantic-labels",
+        "public-fact-design-domain-explanations"
+      ],
+      "base_paths": 35
     }
   ],
   "owner_decisions": [
@@ -6053,7 +6092,7 @@
       "report": "orch/results/APPLICATION-LAYER-BOUNDARY-CORRECTION.json"
     },
     "remaining_cleanup_preparation": "orch/results/REMAINING-DOMAIN-CLEANUP--preparation.json",
-    "next_code_scope": "public",
+    "next_code_scope": "public active; next chassis-fixtures",
     "residual_classification": "orch/results/CLEANUP-RESIDUAL-CLASSIFICATION.json",
     "messenger_consumer_child": "orch/results/C5.1-reconcile--consumer-verdict-validity.json",
     "seven_residual_reference_resolution": "orch/results/AUTHORITY-REFERENCE-RESOLUTION.json",
@@ -6470,6 +6509,26 @@
         "base_paths": 13,
         "candidate_commit": "9fb2c45d163224aa7d5f35ee7c2f3b8ec0439e31",
         "report": "orch/results/DOMAIN-CLEANUP--platform-owner-batch.json"
+      },
+      "public": {
+        "item": "DOMAIN-CLEANUP",
+        "part": "public-owner-batch",
+        "status": "running",
+        "run_id": "cnd-20261018T170938Z-d20958",
+        "input_id": "adhoc@52434dfb4ed1",
+        "input_digest": "52434dfb4ed159edd16b315feabaf5a6c0cd4530a5fcce8e0ee6023c07ff5600",
+        "base_sha": "02057eaa24a4c4c4cb54db098963d048b1571aad",
+        "config": "/tmp/edufy-orch-execution/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/Public-Domain-Cleanup-runtime.toml",
+        "execution_directory": "/tmp/edufy-orch-execution",
+        "route": "codex/gpt-6.1-sol/xhigh",
+        "formal_review_budget_use": 0,
+        "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/public-domain-cleanup-launch.json",
+        "covered_scope_ids": [
+          "public-capability-explanations",
+          "owner-showcase-semantic-labels",
+          "public-fact-design-domain-explanations"
+        ],
+        "base_paths": 35
       }
     },
     "domain_cleanup_dispatch": "orch/results/DOMAIN-CLEANUP--owner-boundary-dispatch.json",
