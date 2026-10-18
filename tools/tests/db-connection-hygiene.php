@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /*
- * A3.2 connection hygiene under a real runtime LOGIN: boots apps/<service> (env DB_* = <schema>_runtime, set by
+ * Connection hygiene under a real runtime LOGIN: boots apps/<service> (env DB_* = <schema>_runtime, set by
  * tools/tests/db-clean-install.sh), leaves session state behind like a job would (session-level edufy.* marker,
  * lock_timeout, search_path, a session advisory lock), fires the queue's JobProcessing event and asserts the next job
  * starts clean. Usage: php tools/tests/db-connection-hygiene.php <service>   Exit 0 = all assertions hold.

@@ -2,7 +2,7 @@
 # tools/bin/install --admin-email=E --credential-file=F --country=CC --region=CC-RRR --school-key=K [--school-name=N]
 #                   [--state=FILE] [--restart] [--fail-after=admin|school]
 #
-# A2.5 replacement of the root `edufy:bootstrap`: calls the owner commands in order
+# Owner-service replacement of the root `edufy:bootstrap`: calls the owner commands in order
 #   1. identity:first-admin  (apps/identity)  -> admin_id
 #   2. school:onboard        (apps/school)    -> school_id
 # Idempotent and resumable: each completed step is recorded in the state file (default

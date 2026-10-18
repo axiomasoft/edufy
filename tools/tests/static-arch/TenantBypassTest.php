@@ -11,7 +11,7 @@ it('allows tenancy bypass and raw settings access only at named Platform write s
     $allowlist = [
         'packages/kernel/src/Tenancy/BelongsToTenantScope.php' => ['getQuery'],
         'packages/runtime/src/StateMachine/NamedStateMachine.php' => ['toBase'],
-        // A3.2 session hygiene of a pooled PostgreSQL connection (RESET ALL / unlock / search_path); no tenant rows
+        // Session hygiene of a pooled PostgreSQL connection (RESET ALL / unlock / search_path); no tenant rows
         'packages/runtime/src/Database/ConnectionHygiene.php' => ['getRawPdo', 'unprepared', 'getPdo'],
     ];
     $settingsWriter = 'modules/platform/Platform/src/Infrastructure/Settings/CachedSettingsRepository.php';
@@ -53,10 +53,10 @@ it('allows tenancy bypass and raw settings access only at named Platform write s
         }
     }
 
-    // A5.2 port: findings that already existed when the rule was ported (the root test had stopped scanning when Modules/
+    // Static-rule migration: findings that already existed when the rule was ported (the root test had stopped scanning when Modules/
     // moved to modules/). Exact "path: method" pins — the list may only shrink; owners remove them in the named iteration.
     $baseline = [
-        // own-table whereExists(selectRaw('1')) in a detector — C5.2
+        // own-table whereExists(selectRaw('1')) in a detector
         'modules/community/Social/src/Infrastructure/Detectors/PromotedWithoutPendingDetector.php: selectRaw outside tenancy allowlist',
     ];
     expect(array_values(array_diff($violations, $baseline)))->toBe([]);

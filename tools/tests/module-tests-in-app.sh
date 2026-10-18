@@ -1,5 +1,5 @@
 #!/bin/bash
-# Run the module tests of modules/<service>/* in the context of apps/<service> (A2.4; temporary until A4.1 gives
+# Run the module tests of modules/<service>/* in the context of apps/<service> (legacy compatibility for the owner runner, which gives
 # every app its own test layout). Generated config lives in storage/hybrid/module-tests/<service>/ (ignored):
 # phpunit.xml (one suite per module), tests/Pest.php binding every module test to AppTestCase, which boots
 # apps/<service>/bootstrap/app.php through Edufy\Testing\TestResourceGuard (run-owned PostgreSQL only).
@@ -43,7 +43,7 @@ abstract class AppTestCase extends TestCase
     {
         TestResourceGuard::configure('$root/apps/$s', ['MESSENGER_DRIVER' => 'fake', 'SOCIAL_DRIVER' => 'fake',
             'BILLING_PAYMENT_DRIVER' => 'fake', 'AICORE_LLM_DRIVER' => 'fake', 'AICORE_VOICE_DRIVER' => 'fake',
-            // schema per service (A3.1 provisions it for real); extensions such as vector live in public.
+            // schema per service (tools/bin/db provisions it for real); extensions such as vector live in public.
             'DB_SCHEMA' => '$s,public']);
         \$app = require '$root/apps/$s/bootstrap/app.php';
         \$app->make(\Illuminate\Contracts\Console\Kernel::class)->bootstrap();
@@ -60,8 +60,8 @@ abstract class AppTestCase extends TestCase
     }
 }
 
-// Legacy class-based module tests still extend the root harness Tests\\TestCase (removed in A2.5); in the app
-// context it is this app-booting case. Rewriting them is test migration (A4.1).
+// Legacy class-based module tests still extend the root harness Tests\\TestCase (removed); in the app
+// context it is this app-booting case. Rewriting them is test migration.
 if (! class_exists('Tests\\TestCase', false)) {
     class_alias(AppTestCase::class, 'Tests\\TestCase');
 }

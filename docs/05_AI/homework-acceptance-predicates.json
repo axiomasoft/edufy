@@ -1,6 +1,6 @@
 {
-  "schema": "c42-native-homework-predicates/v1",
-  "child": "C4.2-remaining/native-homework-acceptance-predicates",
+  "schema": "homework-acceptance-predicates/v1",
+  "child": "homework-acceptance-predicates",
   "original": {
     "path": "modules/ai/AiCore/tests/Feature/HomeworkCheck/HomeworkCheckE2eTest.php",
     "sha256": "1feacc4f5e6fe6e0cd1766e410876f8aaf53364b3a2de10bcda41b6ba0d17a12",

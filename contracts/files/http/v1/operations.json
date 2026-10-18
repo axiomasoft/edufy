@@ -603,17 +603,17 @@
   "breaking_changes": [
     {
       "operation": "files.attach_file.attach",
-      "iteration": "C2.2",
+      "change_id": "draft-compatibility:files.attach_file.attach",
       "reason": "Owner Q05 (2026-10-17) explicitly retires antivirus end-to-end: remove only scan_status from file responses and files.scans.status; current callers migrate together. Q13 requires fresh installation; no production cutover."
     },
     {
       "operation": "files.downloads.authorize",
-      "iteration": "C2.2",
+      "change_id": "draft-compatibility:files.downloads.authorize",
       "reason": "Owner Q05 (2026-10-17) explicitly retires antivirus end-to-end: remove only scan_status from file responses and files.scans.status; current callers migrate together. Q13 requires fresh installation; no production cutover."
     },
     {
       "operation": "files.scans.status",
-      "iteration": "C2.2",
+      "change_id": "draft-compatibility:files.scans.status",
       "reason": "Owner Q05 (2026-10-17) explicitly retires antivirus end-to-end: remove only scan_status from file responses and files.scans.status; current callers migrate together. Q13 requires fresh installation; no production cutover."
     }
   ]

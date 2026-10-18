@@ -13,7 +13,7 @@ permissions:
   contents: read
 
 jobs:
-  # A5.2: impact selection (Service_Monorepo_Standard §10, tools/bin/impact). Pull request -> base sha of the target,
+  # Impact selection (Service_Monorepo_Standard §10, tools/bin/impact). Pull request -> base sha of the target,
   # push -> the previous head, schedule / new branch / unusable base -> every service. Unknown paths select everything;
   # an unresolvable base fails the job (never "nothing changed"). Scoped jobs below consume its outputs.
   impact:
@@ -66,7 +66,7 @@ jobs:
           name: impact
           path: impact.json
 
-  # A2.3: apps-per-service workspace rules (Service_Monorepo_Standard §3/§4/§10). Blocking.
+  # Apps-per-service workspace rules (Service_Monorepo_Standard §3/§4/§10). Blocking.
   workspace:
     runs-on: ubuntu-latest
     name: Workspace rules
@@ -109,10 +109,10 @@ jobs:
           bash tools/tests/lock-branch-independence.sh government
           bash tools/tests/lock-branch-independence.sh admin
 
-  # Per-service isolation (A2.3 report, blocking since A2.5): tools/bin/isolation writes the JSON report,
+  # Per-service isolation (blocking report gate): tools/bin/isolation writes the JSON report,
   # tools/tests/isolation-gate.php fails the job on any unknown class reference, other PHPStan error or
   # composer-dependency-analyser finding. No continue-on-error.
-  # A5.2: scoped by impact (all 15 on schedule / global or unknown paths).
+  # Scoped by impact (all 15 on schedule / global or unknown paths).
   isolation:
     needs: impact
     if: needs.impact.outputs.any == 'true'
@@ -165,7 +165,7 @@ jobs:
           name: isolation-${{ matrix.service }}
           path: isolation-report/
 
-  # A3.1/A3.2: clean install of every owner schema on a fresh PostgreSQL 16 + pgvector (tools/bin/db) with the LOGIN
+  # Clean install of every owner schema on a fresh PostgreSQL 16 + pgvector (tools/bin/db) with the LOGIN
   # role model (<schema>_owner NOLOGIN, _migrator, _maintenance, _runtime): each app migrates only its own schema as its
   # migrator; catalog vs data-ownership (V1-V6), 0 cross-schema FKs, school-local FKs kept, re-migrating one service
   # leaves the other schemas byte-identical, privilege matrix under the real LOGINs, maintenance-only DDL, worker
@@ -227,7 +227,7 @@ jobs:
           LOG_CHANNEL: stderr
         run: bash tools/tests/db-clean-install.sh
 
-      - name: B1.1 transport proof (carriers, publication append, pinned recipients, claim grants, after-commit job)
+      - name: Owner transport proof (carriers, publication append, pinned recipients, claim grants, after-commit job)
         env:
           EDUFY_DB_HOST: 127.0.0.1
           EDUFY_DB_PORT: '5432'
@@ -243,15 +243,15 @@ jobs:
           name: db-clean-install
           path: db-clean-install/
 
-  # A2.5: the legacy root-harness job (php artisan test on the all-module root app, deptrac/phpstan/pint with
+  # Retired root app: the legacy root-harness job (php artisan test on the all-module root app, deptrac/phpstan/pint with
   # continue-on-error) was removed together with the root Laravel app. Module tests run per service in app context
-  # (tools/tests/module-tests-in-app.sh; CI job per service in A4.1, test-migration ledger).
+  # (tools/tests/module-tests-in-app.sh; CI job per service, test-migration ledger).
 
   test-contours:
     runs-on: ubuntu-latest
     name: Test contours (resource guard / runner negatives, ledger, module independence)
-    # A4.1/A4.2. Always runs (guards every service). Service boot/component and module suites moved to the
-    # impact-scoped `service-suites` job in A5.2.
+    # Module independence. Always runs (guards every service). Service boot/component and module suites moved to the
+    # impact-scoped `service-suites` job.
     steps:
       - name: Checkout code
         uses: actions/checkout@v6
@@ -294,7 +294,7 @@ jobs:
       - name: Resource guard (dev DSN, foreign run DB/storage, empty discovery is no-tests) and runner positives
         run: docker compose -f docker/compose.tools.yaml -p edufy-ci-test --profile db run --rm --no-deps -T -e TEST_RUN_ID=ci_runner --entrypoint bash test tools/tests/test-runner.sh
 
-      - name: Independent work of modules (A4.2 — Journal/Government in parallel, 2x Journal, negatives)
+      - name: Independent work of modules (Journal/Government in parallel, 2x Journal, negatives)
         run: docker compose -f docker/compose.tools.yaml -p edufy-ci-test --profile db run --rm --no-deps -T -e TEST_RUN_ID=ci_indep --entrypoint bash test tools/tests/module-independence.sh
 
 
@@ -351,7 +351,7 @@ jobs:
       - name: Pilot consumer adapter (SchoolOrg → government.territories.read) over HTTP
         run: docker compose -f docker/compose.tools.yaml -p edufy-ci-contracts --profile db run --rm --no-deps -T -e TEST_RUN_ID=ci_pilot test module SchoolOrg --suite unit
 
-  # A5.2: every test contour of each impacted service (service boot/component, module unit/application/integration).
+  # Every test contour of each impacted service (service boot/component, module unit/application/integration).
   # no-tests (all files deferred in the test-migration ledger) is reported and never counted as passed; failures block.
   service-suites:
     needs: impact
@@ -402,7 +402,7 @@ jobs:
           name: suites-${{ matrix.service }}
           path: storage/hybrid/ci/
 
-  # A5.2: layer direction inside modules (deptrac ratchet: tools/deptrac/baseline.yaml). Owner 2026-10-09: after the
+  # Module layer direction inside modules (deptrac ratchet: tools/deptrac/baseline.yaml). Owner 2026-10-09: after the
   # one-time mass reformat, pint checks the whole codebase (root pint.json). PHPStan runs per app in the isolation job.
   quality:
     needs: impact
@@ -431,7 +431,7 @@ jobs:
         run: |
           docker compose -f docker/compose.tools.yaml run --rm -T --entrypoint bash tools -c 'tools/vendor/bin/pint --test && tools/vendor/bin/pint --test $(grep -l "^<?php" tools/bin/* 2>/dev/null)'
 
-  # A5.2 step 4: intentional breakages stop the right gate (foreign import, response schema, impact attribution, lock,
+  # Intentional breakages stop the right gate (foreign import, response schema, impact attribution, lock,
   # formatting). Independent of the impact selection.
   ci-negatives:
     runs-on: ubuntu-latest

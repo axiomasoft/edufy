@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# A2.5 re-run check for tools/bin/install (replaces the --fail-after fault points of the root edufy:bootstrap test
+# Owner install re-run check for tools/bin/install (replaces the --fail-after fault points of the root edufy:bootstrap test
 # SC-ONBOARD-001, which asserted a single cross-service rollback). Each owner step now commits on its own, so the
 # contract is: a fault in a step leaves that step's data unchanged (owner transaction), keeps earlier steps,
 # and a re-run resumes from the failed step and converges to exactly one admin + one school, never re-running
 # completed steps and never storing the credential.
 # The owner commands are replaced by stub "artisans" (EDUFY_IDENTITY_ARTISAN / EDUFY_SCHOOL_ARTISAN) that keep their
 # idempotent state in files and honour --fail-after like the real commands; the DB-level rollback of each owner
-# command is covered by the owner module tests once owner schemas exist (A3.1, test-migration ledger).
+# command is covered by the owner module tests once owner schemas exist (test-migration ledger).
 # Usage: bash tools/tests/install-rerun.sh   (no Docker, no DB). Exit 0 = all assertions hold.
 set -uo pipefail
 root=$(cd "$(dirname "$0")/../.." && pwd)

@@ -59,13 +59,13 @@ pgvector. Расширение включается автоматически:
 
 ## Прод
 
-A2.5 (ADR-006): каждый сервис собирается отдельно из `apps/<service>` —
+ADR-006: каждый сервис собирается отдельно из `apps/<service>` —
 `php tools/bin/image build <service>` (`docker/app.Dockerfile`), затем
 `php tools/bin/image inventory <service>`. Прежний builder owner-artifact
-(`scripts/hybrid`, `docker/build-application.py`) удалён в A2.5.
+(`scripts/hybrid`, `docker/build-application.py`) удалён.
 
 Текущий `compose.prod.yaml` сохраняет прежний single-image deployment layout
-(решение A2.5: переписать на per-service образы — D3). Инструменты (QA, isolation)
+(переход на per-service образы остаётся невыполненным). Инструменты (QA, isolation)
 запускаются через `docker/compose.tools.yaml`.
 
 ## Офлайн-оговорка

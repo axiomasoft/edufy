@@ -107,7 +107,7 @@ abstract class ServiceTestCase extends TestCase
     {
         // DatabaseMigrations rolls the schema back after its test (a failing down() can leave it half-dropped); the next
         // RefreshDatabase test must rebuild it instead of trusting the process-wide "already migrated" flag. In finally:
-        // when the rollback itself throws, the flag must still be reset (C4.2-X1: carrier tables vanished for later tests).
+        // when the rollback itself throws, the flag must still be reset (carrier tables vanished for later tests).
         try {
             parent::tearDown();
         } finally {

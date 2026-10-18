@@ -42,8 +42,8 @@ services:
       - /tmp:mode=1777
     networks: [tools]
 
-  # Legacy root suite (until A2.5): root composer.lock records path-dist /opt/<repo>; until A2.3
-  # regenerates locks the pinned .private checkouts are mounted read-only at those paths.
+  # Retired root suite compatibility: historical locks record path-dist /opt/<repo>;
+  # the pinned .private checkouts are mounted read-only at those paths.
   legacy:
     <<: *tools
     profiles: [baseline]
@@ -79,7 +79,7 @@ services:
         read_only: true
         bind: { create_host_path: false }
 
-  # Test runner (A4.1): tools/bin/test module|service|ledger against the disposable PostgreSQL of the same project;
+  # Test runner: tools/bin/test module|service|ledger against the disposable PostgreSQL of the same project;
   # the login is the cluster's disposable admin (owner of each run database edufy_<TEST_RUN_ID>_test).
   #   TEST_RUN_ID=<id> docker compose -f docker/compose.tools.yaml -p edufy-test-<id> --profile db run --rm test module Journal --suite application
   test:
@@ -97,8 +97,8 @@ services:
       DB_USERNAME: edufy_baseline
       DB_PASSWORD: disposable-baseline-only
 
-  # Profile "db" (A3.1): the same disposable PostgreSQL for tools/bin/db (owner schemas) with a per-run project
-  # name (-p edufy-a31-<run>); data on tmpfs, no published ports, removed with `down -v`.
+  # Profile "db": the same disposable PostgreSQL for tools/bin/db (owner schemas) with a per-run project
+  # name; data on tmpfs, no published ports, removed with `down -v`.
   pgsql:
     profiles: [baseline, db]
     image: pgvector/pgvector:pg16@sha256:7b822b0aac60967beb1ea5e576b8602c94c300a157d187f385ae3e0da199b90a

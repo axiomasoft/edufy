@@ -20,12 +20,12 @@ declare(strict_types=1);
  *      sha1(composer.json . serialize(options + relative)) of the current package (Composer reference=config).
  *   W7 third-party versions aligned across app locks unless listed in architecture/manifests/version-exceptions.json.
  *   W8 architecture/manifests/{profiles,modules}.json (+ 19_MODULE_MAP view) equal `manifest --write` output.
- *   W9 module migrations reference only tables created by the module itself or by modules it requires (A4.2).
+ *   W9 module migrations reference only tables created by the module itself or by modules it requires.
  *   W10 apps/<s> generated files (composer.json, bootstrap, config, …) and the compose profiles equal
  *      `tools/bin/new-service --check` output (P13; needs the pinned private checkouts like W4).
  * manifest — generates architecture/manifests/{profiles,modules}.json from apps/<s>/service.json and the module
  *   composer.json files (+ the fenced view in docs/03_Dev/design/19_MODULE_MAP.md). Hand-maintained fields are kept:
- *   profile plan/status fields, module data-ownership fields (owns_prefixes, owns_tables, not_owned; see data-ownership.json).
+ *   profile descriptive status fields, module data-ownership fields (owns_prefixes, owns_tables, not_owned; see data-ownership.json).
  * Exit: 0 ok, 1 violations/drift, 64 usage.
  */
 
@@ -351,7 +351,7 @@ function check(string $root): array
     }
 
     // W9 migrations of a module touch/reference only tables created by its own migrations or by modules it requires
-    // (same service, W2); a foreign key to a neighbour's table lives in the module that may see both (A4.1-3).
+    // (same service, W2); a foreign key to a neighbour's table lives in the module that may see both.
     $creators = [];
     $migrationFiles = [];
     foreach ($modules as $m) {
@@ -408,7 +408,42 @@ function manifests(string $root): array
     $profilesDoc = readJson($root.'/architecture/manifests/profiles.json');
     $modulesDoc = readJson($root.'/architecture/manifests/modules.json');
 
-    // profiles.json: generated fields from service.json; plan/status fields kept.
+    // Current boundary provenance is derived from the same source manifests as the generated records.
+    $serviceSources = [];
+    foreach (array_keys($services) as $id) {
+        $path = 'apps/'.$id.'/service.json';
+        $serviceSources[$path] = hash_file('sha256', $root.'/'.$path);
+    }
+    ksort($serviceSources);
+    $moduleSources = $serviceSources;
+    foreach ($modules as $module) {
+        $path = $module['dir'].'/composer.json';
+        $moduleSources[$path] = hash_file('sha256', $root.'/'.$path);
+    }
+    ksort($moduleSources);
+    $serviceSourceRecords = [];
+    foreach ($serviceSources as $path => $sha256) {
+        $serviceSourceRecords[] = ['path' => $path, 'sha256' => $sha256];
+    }
+    $moduleSourceRecords = [];
+    foreach ($moduleSources as $path => $sha256) {
+        $moduleSourceRecords[] = ['path' => $path, 'sha256' => $sha256];
+    }
+    $profilesDoc['boundary_input'] = [
+        'path' => 'apps/*/service.json',
+        'revision' => 2,
+        'sha256' => hash('sha256', json_encode($serviceSourceRecords, JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)),
+        'purpose' => 'permanent_service_manifest_source_set; sha256 covers sorted path/sha256 JSON, not one file',
+    ];
+    $modulesDoc['boundary_input'] = [
+        'path' => 'apps/*/service.json + modules/*/*/composer.json',
+        'revision' => 2,
+        'sha256' => hash('sha256', json_encode($moduleSourceRecords, JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)),
+        'purpose' => 'permanent_service_and_module_manifest_source_set; sha256 covers sorted path/sha256 JSON',
+    ];
+    $profilesDoc['composition_status'] = 'service_manifest_boundaries_current';
+
+    // profiles.json: generated fields from service.json; descriptive status fields kept.
     $existing = [];
     foreach ($profilesDoc['profiles'] as $profile) {
         $existing[$profile['id']] = $profile;
@@ -444,7 +479,7 @@ function manifests(string $root): array
     $profilesDoc['module_count'] = count($modules);
     $profilesDoc['profile_count'] = count($profiles);
     $profilesDoc['runtime_process_pair_count'] = $pairs;
-    $profilesDoc['generated_by'] = 'tools/bin/workspace manifest --write (from apps/*/service.json; plan/status fields kept)';
+    $profilesDoc['generated_by'] = 'tools/bin/workspace manifest --write (from apps/*/service.json; descriptive status fields kept)';
     $profilesDoc['profiles'] = $profiles;
 
     // modules.json: generated from module composer.json + owner service.json; data-ownership fields kept.
@@ -495,7 +530,7 @@ function manifests(string $root): array
         'architecture/manifests/profiles.json' => pyJson($profilesDoc),
         'architecture/manifests/modules.json' => pyJson($modulesDoc),
     ];
-    // Per-app module catalog (A2.4): the service's own slice of modules.json + data-ownership.json, shipped with
+    // Per-app module catalog: the service's own slice of modules.json + data-ownership.json, shipped with
     // apps/<s> (and its image) so runtime readers never need the workspace-wide architecture/ directory.
     $capabilities = json_decode((string) file_get_contents($root.'/architecture/manifests/capabilities.json'), true, 512, JSON_THROW_ON_ERROR);
     $ownership = json_decode((string) file_get_contents($root.'/architecture/manifests/data-ownership.json'), true, 512, JSON_THROW_ON_ERROR);

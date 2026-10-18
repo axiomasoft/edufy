@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * B1.1 transport proof on a disposable database provisioned by tools/bin/db.
+ * Owner-local transport proof on a disposable database provisioned by tools/bin/db.
  * Run only via tools/tests/outbox-transport.sh (TEST_RUN_ID, EDUFY_DB_*, no dev DSN).
  */
 $database = getenv('EDUFY_DB_DATABASE') ?: '';

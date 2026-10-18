@@ -1,7 +1,7 @@
-# A5.2: layer direction inside every module (Service_Monorepo_Standard §10 "Deptrac — направление слоёв внутри модуля").
+# Module layer direction inside every module (Service_Monorepo_Standard §10 "Deptrac — направление слоёв внутри модуля").
 # Cross-module and cross-service references are the job of tools/bin/workspace (W3/W9) and tools/bin/isolation (PHPStan per app).
 # Run from the repository root: tools/vendor/bin/deptrac analyse --config-file=tools/deptrac/layers.yaml
-# Ratchet (A5.2-x): baseline.yaml lists the 1673 violations (459 class pairs) that existed at A5.2; any new pair fails.
+# Ratchet: baseline.yaml lists the original 1673 violations (459 class pairs); any new pair fails.
 # Remove entries when the owning B/C iteration fixes them; never add entries to make a change pass.
 imports:
   - baseline.yaml

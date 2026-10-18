@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# B3.2 K2 binding proof. Disposable database only. Never a dev DSN.
+# K2 binding proof. Disposable database only. Never a dev DSN.
 set -uo pipefail
 cd "$(dirname "$0")/../.."
 : "${TEST_RUN_ID:?TEST_RUN_ID required}"

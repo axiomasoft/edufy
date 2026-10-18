@@ -566,7 +566,7 @@
   ],
   "hybrid_state_values": {
     "pending": "no hybrid slice of this obligation done",
-    "partial": "wave-A slices delivered (ready_for_review at the A5.2 gate), later slices pending",
+    "partial": "partial: some adopted architectural obligations are delivered; remaining obligations and independent acceptance are open",
     "ready_for_review": "every target slice delivered, awaiting Codex acceptance",
     "done": "accepted"
   },

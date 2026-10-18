@@ -1,10 +1,12 @@
-# C4.2 homework owner boundary assertion migration
+# Homework owner boundary assertion map
+
+Current domain criteria, source pins and unresolved obligations are recorded below. Component evidence retains its original limits. Execution labels and dated receipts in the historical correspondence describe provenance; they are not inputs to current validation or evidence of whole-program acceptance.
 
 This bounded C4.2#5 batch moves the independent Journal integrity predicates to their owning service. It preserves all four historical files byte for byte. Two files are replaced; `Inv44_SubjectWithdrawalTest.php` and `HomeworkAiCheckConcurrencyTest.php` remain **pending:C4.2**. Local component results do not establish cross-owner delivery, current user authority or a shared transaction. This child does not close C4.2.
 
 ## Frozen assertions and correspondence
 
-[The assertion mapping](c42-homework-owner-boundary-assertions.json) retains the exact four source hashes, nine original block names and excerpt hashes, all **21 original assertion expressions** with individual hashes, and the executed successor declarations, source hashes and canonical result paths. An expression containing chained expectations retains the whole chain. Source expressions are not runtime testcase counts. Full frozen copies and the initial inventory are also retained under `storage/hybrid/c42-homework-owner-boundary-assertions/`.
+[The assertion mapping](homework-owner-boundary-assertions.json) retains the exact four source hashes, nine original block names and excerpt hashes, all **21 original assertion expressions** with individual hashes, and the executed successor declarations, source hashes and canonical result paths. An expression containing chained expectations retains the whole chain. Source expressions are not runtime testcase counts. Full frozen copies and the initial inventory are also retained under `storage/hybrid/c42-homework-owner-boundary-assertions/`.
 
 | Original block | Successors | Disposition |
 |---|---|---|

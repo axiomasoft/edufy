@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# Service image per Service_Monorepo_Standard §7 (A2.3). Build with tools/bin/image build <service>:
+# Service image per Service_Monorepo_Standard §7. Build with tools/bin/image build <service>:
 # the build context is a staged copy that contains ONLY packages/ (chassis), contracts/{_shared,<service>,<consumed owners>}/,
 # modules/<service>/, apps/<service>/ and the .private/ checkouts pinned for <service>.
 # BASE_IMAGE must be pinned by digest (registry digest or local image id); there is no default on purpose.
@@ -8,13 +8,13 @@ ARG BASE_IMAGE
 FROM ${BASE_IMAGE} AS build
 ARG SERVICE
 # strict (default): artisan package:discover must succeed. record: failure is written to
-# /repo/build-report/package-discover.txt instead (A2.3 only; boot of most services is known-broken
-# until A2.4/A2.5 and is recorded by tools/bin/image, never treated as a pass).
+# /repo/build-report/package-discover.txt instead; each discovery failure is recorded
+# by tools/bin/image and never treated as a pass.
 ARG BOOT_PROBE=strict
 USER root
 WORKDIR /repo
 COPY packages/ packages/
-# contracts subset staged by tools/bin/image: _shared + own + owners named in service.json consumes (A5.1)
+# contracts subset staged by tools/bin/image: _shared + own + owners named in service.json consumes
 COPY contracts/ contracts/
 COPY modules/${SERVICE}/ modules/${SERVICE}/
 COPY apps/${SERVICE}/ apps/${SERVICE}/

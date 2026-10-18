@@ -1,10 +1,12 @@
-# C4.2 native knowledge-map material binding assertion migration
+# Knowledge-map material binding assertion map
+
+Current domain criteria, source pins and unresolved obligations are recorded below. Component evidence retains its original limits. Execution labels and dated receipts in the historical correspondence describe provenance; they are not inputs to current validation or evidence of whole-program acceptance.
 
 This bounded child proves AI-local handling of named catalog-topic and current consent facts on committed AI records. The four historical methods remain unchanged and **pending:C4.2**. Actual Content lookup/delivery and the original foreign deletion predicate remain OPEN. C4.2, C and D remain OPEN.
 
 ## Original correspondence
 
-`modules/ai/AiCore/tests/Feature/KnowledgeMapMaterialBindingTest.php` has SHA-256 `6b010f6e5d4370f14970e55c33d54f7cc273eff71d4617d0bb589a883b8a6e1b`. The [predicate map](c42-native-knowledge-map-material-binding-assertions.json) preserves all four full method blocks, their hashes, four assertion chains and six exact predicate expressions/hashes. It identifies the executed successor expression, location and hash for each supported consumer predicate. Byte-for-byte source, method excerpts and required source/input copies are retained in `storage/hybrid/c42-native-knowledge-map-material-binding/`.
+`modules/ai/AiCore/tests/Feature/KnowledgeMapMaterialBindingTest.php` has SHA-256 `6b010f6e5d4370f14970e55c33d54f7cc273eff71d4617d0bb589a883b8a6e1b`. The [predicate map](knowledge-map-material-binding-assertions.json) preserves all four full method blocks, their hashes, four assertion chains and six exact predicate expressions/hashes. It identifies the executed successor expression, location and hash for each supported consumer predicate. Byte-for-byte source, method excerpts and required source/input copies are retained in `storage/hybrid/c42-native-knowledge-map-material-binding/`.
 
 | Original method | Successor | Proven consumer behavior | Remaining original criterion |
 |---|---|---|---|

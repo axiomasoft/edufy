@@ -3254,92 +3254,92 @@
   "breaking_changes": [
     {
       "operation": "school.school_audience.is_student_enrolled",
-      "iteration": "C1.2",
+      "change_id": "draft-compatibility:school.school_audience.is_student_enrolled",
       "reason": "C1.2 binds the school handler (draft, unbound before). Ids are uuid strings; results are typed (id lists; class_archive_facts is an object, not an untyped array). Class reads require a school scope."
     },
     {
       "operation": "school.school_audience.class_student_ids",
-      "iteration": "C1.2",
+      "change_id": "draft-compatibility:school.school_audience.class_student_ids",
       "reason": "C1.2 binds the school handler (draft, unbound before). Ids are uuid strings; results are typed (id lists; class_archive_facts is an object, not an untyped array). Class reads require a school scope."
     },
     {
       "operation": "school.school_audience.class_teacher_user_ids",
-      "iteration": "C1.2",
+      "change_id": "draft-compatibility:school.school_audience.class_teacher_user_ids",
       "reason": "C1.2 binds the school handler (draft, unbound before). Ids are uuid strings; results are typed (id lists; class_archive_facts is an object, not an untyped array). Class reads require a school scope."
     },
     {
       "operation": "school.school_audience.school_student_ids",
-      "iteration": "C1.2",
+      "change_id": "draft-compatibility:school.school_audience.school_student_ids",
       "reason": "C1.2 binds the school handler (draft, unbound before). Ids are uuid strings; results are typed (id lists; class_archive_facts is an object, not an untyped array). Class reads require a school scope."
     },
     {
       "operation": "school.school_audience.school_staff_user_ids",
-      "iteration": "C1.2",
+      "change_id": "draft-compatibility:school.school_audience.school_staff_user_ids",
       "reason": "C1.2 binds the school handler (draft, unbound before). Ids are uuid strings; results are typed (id lists; class_archive_facts is an object, not an untyped array). Class reads require a school scope."
     },
     {
       "operation": "school.school_audience.class_archive_facts",
-      "iteration": "C1.2",
+      "change_id": "draft-compatibility:school.school_audience.class_archive_facts",
       "reason": "C1.2 binds the school handler (draft, unbound before). Ids are uuid strings; results are typed (id lists; class_archive_facts is an object, not an untyped array). Class reads require a school scope."
     },
     {
       "operation": "school.notification_audience_reader.parent_visibility_due_at",
-      "iteration": "C1.2",
+      "change_id": "draft-compatibility:school.notification_audience_reader.parent_visibility_due_at",
       "reason": "C1.2 removed (draft, never bound, no caller): Notifications does not read Journal audiences; school producers submit owner audience intents with resolved recipients (notifications.intents.submit, B5.1). Parent visibility stays the authoritative school.parent_visibility.* read."
     },
     {
       "operation": "school.notification_audience_reader.students_for_assignment",
-      "iteration": "C1.2",
+      "change_id": "draft-compatibility:school.notification_audience_reader.students_for_assignment",
       "reason": "C1.2 removed (draft, never bound, no caller): Notifications does not read Journal audiences; school producers submit owner audience intents with resolved recipients (notifications.intents.submit, B5.1). Parent visibility stays the authoritative school.parent_visibility.* read."
     },
     {
       "operation": "school.notification_audience_reader.students_for_lesson",
-      "iteration": "C1.2",
+      "change_id": "draft-compatibility:school.notification_audience_reader.students_for_lesson",
       "reason": "C1.2 removed (draft, never bound, no caller): Notifications does not read Journal audiences; school producers submit owner audience intents with resolved recipients (notifications.intents.submit, B5.1). Parent visibility stays the authoritative school.parent_visibility.* read."
     },
     {
       "operation": "school.parent_visibility.behavior",
-      "iteration": "C1.2",
+      "change_id": "draft-compatibility:school.parent_visibility.behavior",
       "reason": "C1.2 binds the Journal handler (draft, unbound before). Ids and parent are uuid; the answer is a list of {id, visible} instead of an untyped array. School scope only."
     },
     {
       "operation": "school.parent_visibility.marks",
-      "iteration": "C1.2",
+      "change_id": "draft-compatibility:school.parent_visibility.marks",
       "reason": "C1.2 binds the Journal handler (draft, unbound before). Ids and parent are uuid; the answer is a list of {id, visible} instead of an untyped array. School scope only. Kind command → query: it is a read without effects."
     },
     {
       "operation": "school.government_school_facts.academic_year_on",
-      "iteration": "C1.2",
+      "change_id": "draft-compatibility:school.government_school_facts.academic_year_on",
       "reason": "C1.2 binds the Analytics handler (draft, unbound before). Typed uuid/date payload; the answer is {facts, meta} with provenance (school/period/form, source_version, as_of, computed_at, completeness, revision, generation) and school-side suppression. School scope of the school the facts are about."
     },
     {
       "operation": "school.government_school_facts.contingent_counts",
-      "iteration": "C1.2",
+      "change_id": "draft-compatibility:school.government_school_facts.contingent_counts",
       "reason": "C1.2 binds the Analytics handler (draft, unbound before). Typed uuid/date payload; the answer is {facts, meta} with provenance (school/period/form, source_version, as_of, computed_at, completeness, revision, generation) and school-side suppression. School scope of the school the facts are about."
     },
     {
       "operation": "school.government_school_facts.daily_facts",
-      "iteration": "C1.2",
+      "change_id": "draft-compatibility:school.government_school_facts.daily_facts",
       "reason": "C1.2 binds the Analytics handler (draft, unbound before). Typed uuid/date payload; the answer is {facts, meta} with provenance (school/period/form, source_version, as_of, computed_at, completeness, revision, generation) and school-side suppression (min_cell from the caller). School scope of the school the facts are about."
     },
     {
       "operation": "school.government_school_facts.report_counts",
-      "iteration": "C1.2",
+      "change_id": "draft-compatibility:school.government_school_facts.report_counts",
       "reason": "C1.2 binds the Analytics handler (draft, unbound before). Typed uuid/date payload; the answer is {facts, meta} with provenance (school/period/form, source_version, as_of, computed_at, completeness, revision, generation) and school-side suppression. School scope of the school the facts are about. Kind command → query: it is a read without effects."
     },
     {
       "operation": "school.student_lesson_reader.for_interval",
-      "iteration": "C1.2",
+      "change_id": "draft-compatibility:school.student_lesson_reader.for_interval",
       "reason": "C1.2 binds the Journal handler (draft, unbound before). Uuid school/students (1..200); the answer is a typed list of {student_id, state complete|unavailable|not_applicable, reason, lessons}. School scope of the payload school."
     },
     {
       "operation": "school.visibility.check",
-      "iteration": "C1.2",
+      "change_id": "draft-compatibility:school.visibility.check",
       "reason": "C1.2: Files resolves the account itself and sends account_id (uuid, required); the owner scope id carries the object's tenant (school: the file's school). No credential is forwarded to the owner (the files-audience token is not valid for the owner)."
     },
     {
       "operation": "school.school_attestation_counts_reader.counts",
-      "iteration": "C2.2",
+      "change_id": "draft-compatibility:school.school_attestation_counts_reader.counts",
       "reason": "C2.2 binds the school handler (draft, unbound before). Ids are uuid, dates are dates; the result is a typed object of two counts, not an untyped array."
     }
   ]

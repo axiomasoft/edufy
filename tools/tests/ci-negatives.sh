@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# A5.2 intentional breakages (01-A.md A5.2 step 4): each breakage must (1) be attributed by tools/bin/impact to the
+# Intentional validation breakages: each breakage must (1) be attributed by tools/bin/impact to the
 # service whose blocking job runs the gate and (2) make exactly that gate fail with a precise message.
 #   B1 foreign class import  -> impact: school;            gate: isolation school (PHPStan unknown class) + deptrac layers
 #   B2 response schema break -> impact: government+school; gate: contracts compat (N/N-1)

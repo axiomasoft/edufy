@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# A3.1/A3.2 clean install of every owner schema with the LOGIN role model on a NEW disposable PostgreSQL 16 database
+# Owner-schema clean install of every owner schema with the LOGIN role model on a NEW disposable PostgreSQL 16 database
 # (run inside the tools container next to a disposable pgsql: docker/compose.tools.yaml profile "db", or the CI service).
 # Never point it at a dev/prod database.
 # Env: EDUFY_DB_HOST/PORT/ADMIN_USER/ADMIN_PASSWORD, TEST_RUN_ID; apps/*/vendor installed. LOGIN passwords
@@ -8,7 +8,7 @@
 # C4 re-migrating one service leaves every other schema byte-identical, C5 migrator isolation, C6 verify negatives,
 # C7 privilege matrix under the real LOGINs (+ negatives: a broad grant / a membership make it fail),
 # C8 maintenance DDL only with the maintenance credential, C9 worker connection hygiene under the runtime LOGIN,
-# C10 (C4.2) every down() works: migrate:reset of DB_ROLLBACK_SERVICES (default all) empties the schema and re-migrating
+# C10 (rollback custody) every down() works: migrate:reset of DB_ROLLBACK_SERVICES (default all) empties the schema and re-migrating
 # reproduces the same catalog.
 set -uo pipefail
 cd "$(dirname "$0")/../.."

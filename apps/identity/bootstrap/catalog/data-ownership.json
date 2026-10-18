@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "authority": "A1 static ownership target, reconciled with the A3.1 clean-install catalog (tools/bin/db catalog/verify on disposable PostgreSQL 16)",
-  "catalog_source": "plans/2026.10.08-№2-EDUFY-HYBRID/service-catalog.json",
+  "authority": "Static ownership target reconciled with the recorded disposable clean-install catalog (tools/bin/db catalog/verify on PostgreSQL 16); source declarations do not assert current runtime installation",
+  "catalog_source": "apps/*/service.json + modules/*/*/composer.json",
   "discovery": {
     "module_migrations": 207,
     "root_migrations": 2,
@@ -145,7 +145,7 @@
       "owner_module": "Identity",
       "owner_service": "identity",
       "schema": "identity",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "Identity",
         "target_role": "identity_migrator"
@@ -170,7 +170,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -180,7 +180,7 @@
       "owner_module": "Identity",
       "owner_service": "identity",
       "schema": "identity",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "Identity",
         "target_role": "identity_migrator"
@@ -205,7 +205,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -215,8 +215,8 @@
       "owner_module": "Identity",
       "owner_service": "identity",
       "schema": "identity",
-      "ownership_basis": "B2.1 audience login sessions; identity-local canonical guard",
-      "status": "installed_B2.1"
+      "ownership_basis": "audience login sessions; identity-local canonical guard",
+      "status": "installed"
     },
     {
       "id": "table:idt_actor_credentials",
@@ -225,8 +225,8 @@
       "owner_module": "Identity",
       "owner_service": "identity",
       "schema": "identity",
-      "ownership_basis": "B2.1 actor credentials; identity-local canonical guard",
-      "status": "installed_B2.1"
+      "ownership_basis": "actor credentials; identity-local canonical guard",
+      "status": "installed"
     },
     {
       "id": "function:assert_canonical_reference_v1",
@@ -235,8 +235,8 @@
       "owner_module": "Identity",
       "owner_service": "identity",
       "schema": "identity",
-      "ownership_basis": "B2.2 K1 canonical reference guard; owned by identity_k1",
-      "status": "installed_B2.2"
+      "ownership_basis": "K1 canonical reference guard; owned by identity_k1",
+      "status": "installed"
     },
     {
       "id": "table:idt_consents",
@@ -245,7 +245,7 @@
       "owner_module": "Identity",
       "owner_service": "identity",
       "schema": "identity",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "Identity",
         "target_role": "identity_migrator"
@@ -282,7 +282,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -292,7 +292,7 @@
       "owner_module": "Identity",
       "owner_service": "identity",
       "schema": "identity",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "Identity",
         "target_role": "identity_migrator"
@@ -324,7 +324,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -334,7 +334,7 @@
       "owner_module": "Identity",
       "owner_service": "identity",
       "schema": "identity",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "Identity",
         "target_role": "identity_migrator"
@@ -366,7 +366,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -376,7 +376,7 @@
       "owner_module": "Identity",
       "owner_service": "identity",
       "schema": "identity",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "Identity",
         "target_role": "identity_migrator"
@@ -408,7 +408,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -418,7 +418,7 @@
       "owner_module": "Identity",
       "owner_service": "identity",
       "schema": "identity",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "Identity",
         "target_role": "identity_migrator"
@@ -459,7 +459,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {

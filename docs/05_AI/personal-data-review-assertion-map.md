@@ -1,4 +1,6 @@
-# C4.2 native personal-data review assertion migration
+# Personal-data review assertion map
+
+Current domain criteria, source pins and unresolved obligations are recorded below. Component evidence retains its original limits. Execution labels and dated receipts in the historical correspondence describe provenance; they are not inputs to current validation or evidence of whole-program acceptance.
 
 This bounded batch proves the existing AI-local review, exclusion, tombstone, erasure and serialization mechanics without loading another owner's executable fixtures. It also moves the original zero-retention assertion to the existing Platform settings owner. Both historical files remain frozen and **pending:C4.2** because their real-owner execution criteria are incomplete. This child does not close C4.2, change consent/retention policy, or forward an obligation to D.
 
@@ -7,7 +9,7 @@ This bounded batch proves the existing AI-local review, exclusion, tombstone, er
 - `modules/ai/AiCore/tests/Feature/PersonalData/AiPersonalDataLifecycleTest.php`: SHA-256 `c936b84e1deaf69cee9ce97b29c5ab285c28d2a95fc0053db0c35782de367a14`.
 - `modules/ai/AiCore/tests/Feature/PersonalData/ConsentExclusionReviewTest.php`: SHA-256 `a6078dd43f385183e7b60e4868b9bd66a246812c779414175b6351ed1e4ed76f`.
 
-[The assertion mapping](c42-native-personal-data-review-assertions.json) preserves all 60 original assertion expressions and their SHA-256 hashes, the nine original test method hashes, the rejection helper hash, and exact successor declarations, source hashes and canonical executed result references. The full original method excerpts and byte-for-byte source copies are also retained in `storage/hybrid/c42-native-personal-data-review-migration/originals/` and `original-assertions.json`. Loops remain loops: 60 source expressions are not 60 runtime testcases.
+[The assertion mapping](personal-data-review-assertions.json) preserves all 60 original assertion expressions and their SHA-256 hashes, the nine original test method hashes, the rejection helper hash, and exact successor declarations, source hashes and canonical executed result references. The full original method excerpts and byte-for-byte source copies are also retained in `storage/hybrid/c42-native-personal-data-review-migration/originals/` and `original-assertions.json`. Loops remain loops: 60 source expressions are not 60 runtime testcases.
 
 | Original method | Successor | Proven behavior and remaining boundary |
 |---|---|---|

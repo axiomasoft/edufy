@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /*
- * A5.2: blocking workspace static architecture rules (home of the root tests/Arch scans, A4.1-7). The *Test.php files
+ * Blocking workspace static architecture rules (home of the retired root tests/Arch scans). The *Test.php files
  * next to this runner are the legacy Pest rules ported 1:1 (assertions unchanged; `Modules/` -> `modules/`, which also
  * fixes a vacuous scan: the root tests still pointed at the removed `Modules/` directory). This runner provides the
  * small Pest surface they use (it, expect()->toBe/toBeEmpty/toContain/not/and), base_path() and a File facade over the

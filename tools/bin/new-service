@@ -10,11 +10,11 @@ declare(strict_types=1);
  * ../../packages/* and ../../modules/<id>/* only (+ pinned private checkouts the service's modules need),
  * explicit internal versions (options.versions, reference=config: independent of the Git branch),
  * dont-discover ["*"], artisan, bootstrap/app.php via edufy/runtime, bootstrap/providers.php (explicit),
- * service.json, public/index.php (http role), phpunit.xml, tests/Boot, tests/Component (A4.1: tools/bin/test service <id>
+ * service.json, public/index.php (http role), phpunit.xml, tests/Boot, tests/Component (tools/bin/test service <id>
  * --suite boot|component).
  *
  * Source of the service metadata: an existing apps/<id>/service.json (the only manual manifest);
- * otherwise the A1 entry in architecture/manifests/profiles.json (bootstrap, A2.3); otherwise defaults.
+ * otherwise the boundary entry in architecture/manifests/profiles.json (bootstrap); otherwise defaults.
  * Without --force existing generated files are left untouched; service.json is never overwritten.
  * --check (P13): generates every service in memory and compares with the tree (generated files and the compose.yaml
  * block); writes nothing, exit 1 on drift. Run by tools/bin/workspace check, hence by gate and CI.
@@ -169,7 +169,7 @@ function generate(string $id, ?array $profile, ?string $kind, bool $force, array
 
     // composer.json
     $require = ['php' => '~8.5.0'];
-    // A4.1: module tests run in the app (tools/bin/test) and use factories (fake()) and Laravel's mock helpers.
+    // Module tests run in the app (tools/bin/test) and use factories (fake()) and Laravel's mock helpers.
     $requireDev = ['edufy/testing' => INTERNAL_VERSION, 'fakerphp/faker' => '^1.24', 'mockery/mockery' => '^1.6', 'phpunit/phpunit' => '^13.2.6'];
     $privateUsed = [];
     $thirdParty = ['laravel/framework' => '^13.8'];
@@ -193,12 +193,12 @@ function generate(string $id, ?array $profile, ?string $kind, bool $force, array
     $require += $thirdParty;
     $require['edufy/kernel'] = INTERNAL_VERSION;
     $require['edufy/runtime'] = INTERNAL_VERSION;
-    // B1.1: every owner service with its own schema owns its carriers (edufy/outbox; ported from mirror main 9dc18af4).
+    // Every owner service with its own schema owns its carriers (edufy/outbox; ported from mirror main 9dc18af4).
     $ownsSchema = $service['kind'] === 'owner' && is_string($service['db']['schema'] ?? null);
     if ($ownsSchema) {
         $require['edufy/outbox'] = INTERNAL_VERSION;
     }
-    // Chassis packages (packages/*) a module requires are required by the app too (A5.1: edufy/wire for SchoolOrg).
+    // Chassis packages (packages/*) a module requires are required by the app too (edufy/wire for SchoolOrg).
     foreach ($declared as $module) {
         foreach (array_keys($modules[$module]['composer']['require'] ?? []) as $package) {
             if (isset($chassis[$package])) {
@@ -249,7 +249,7 @@ function generate(string $id, ?array $profile, ?string $kind, bool $force, array
         'prefer-stable' => true,
     ];
 
-    // Providers: chassis kernel (owner services) and outbox (owner services with a schema, B1.1), third-party providers of pinned private packages, modules in service.json order.
+    // Providers: chassis kernel (owner services) and outbox (owner services with a schema), third-party providers of pinned private packages, modules in service.json order.
     $providers = [];
     if ($service['kind'] === 'owner') {
         $providers[] = 'Edufy\\Kernel\\KernelServiceProvider';

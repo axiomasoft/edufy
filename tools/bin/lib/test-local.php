@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /*
- * tools/bin/test <service> [filter] — the only local way to run a service's module tests (C4.1 stability, stale vendor
+ * tools/bin/test <service> [filter] — the only local way to run a service's module tests (guarded isolation, stale vendor
  * copies). Host side: (1) sync every path package of apps/<service> (vendor/composer/installed.json, dist type path)
  * into its vendor copy with rsync (only changed files move; a changed package composer.json re-runs composer install
  * in the tools container, like the gate), (2) run `tools/bin/test module <Module> --suite integration [--filter]` for

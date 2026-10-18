@@ -16,7 +16,7 @@
       "connections_per_process": 1,
       "connection_cap": 2,
       "php_memory_mb": 128,
-      "status": "hypothesis_pending_D3"
+      "status": "hypothesis_unmeasured"
     },
     {
       "runtime": "school",
@@ -26,7 +26,7 @@
       "connections_per_process": 1,
       "connection_cap": 1,
       "php_memory_mb": 256,
-      "status": "hypothesis_pending_D3"
+      "status": "hypothesis_unmeasured"
     },
     {
       "runtime": "school",
@@ -36,7 +36,7 @@
       "connections_per_process": 1,
       "connection_cap": 1,
       "php_memory_mb": 256,
-      "status": "hypothesis_pending_D3"
+      "status": "hypothesis_unmeasured"
     },
     {
       "runtime": "school",
@@ -46,7 +46,7 @@
       "connections_per_process": 1,
       "connection_cap": 1,
       "php_memory_mb": 256,
-      "status": "hypothesis_pending_D3"
+      "status": "hypothesis_unmeasured"
     },
     {
       "runtime": "government",
@@ -56,7 +56,7 @@
       "connections_per_process": 1,
       "connection_cap": 2,
       "php_memory_mb": 128,
-      "status": "hypothesis_pending_D3"
+      "status": "hypothesis_unmeasured"
     },
     {
       "runtime": "government",
@@ -66,7 +66,7 @@
       "connections_per_process": 1,
       "connection_cap": 1,
       "php_memory_mb": 256,
-      "status": "hypothesis_pending_D3"
+      "status": "hypothesis_unmeasured"
     },
     {
       "runtime": "government",
@@ -76,7 +76,7 @@
       "connections_per_process": 1,
       "connection_cap": 1,
       "php_memory_mb": 256,
-      "status": "hypothesis_pending_D3"
+      "status": "hypothesis_unmeasured"
     },
     {
       "runtime": "government",
@@ -86,7 +86,7 @@
       "connections_per_process": 1,
       "connection_cap": 1,
       "php_memory_mb": 256,
-      "status": "hypothesis_pending_D3"
+      "status": "hypothesis_unmeasured"
     },
     {
       "runtime": "academy",
@@ -96,7 +96,7 @@
       "connections_per_process": 1,
       "connection_cap": 2,
       "php_memory_mb": 128,
-      "status": "hypothesis_pending_D3"
+      "status": "hypothesis_unmeasured"
     },
     {
       "runtime": "academy",
@@ -106,7 +106,7 @@
       "connections_per_process": 1,
       "connection_cap": 1,
       "php_memory_mb": 256,
-      "status": "hypothesis_pending_D3"
+      "status": "hypothesis_unmeasured"
     },
     {
       "runtime": "academy",
@@ -116,7 +116,7 @@
       "connections_per_process": 1,
       "connection_cap": 1,
       "php_memory_mb": 256,
-      "status": "hypothesis_pending_D3"
+      "status": "hypothesis_unmeasured"
     },
     {
       "runtime": "academy",
@@ -126,7 +126,7 @@
       "connections_per_process": 1,
       "connection_cap": 1,
       "php_memory_mb": 256,
-      "status": "hypothesis_pending_D3"
+      "status": "hypothesis_unmeasured"
     },
     {
       "runtime": "learning",
@@ -136,7 +136,7 @@
       "connections_per_process": 1,
       "connection_cap": 2,
       "php_memory_mb": 128,
-      "status": "hypothesis_pending_D3"
+      "status": "hypothesis_unmeasured"
     },
     {
       "runtime": "learning",
@@ -146,7 +146,7 @@
       "connections_per_process": 1,
       "connection_cap": 1,
       "php_memory_mb": 256,
-      "status": "hypothesis_pending_D3"
+      "status": "hypothesis_unmeasured"
     },
     {
       "runtime": "content",
@@ -156,7 +156,7 @@
       "connections_per_process": 1,
       "connection_cap": 2,
       "php_memory_mb": 128,
-      "status": "hypothesis_pending_D3"
+      "status": "hypothesis_unmeasured"
     },
     {
       "runtime": "content",
@@ -166,7 +166,7 @@
       "connections_per_process": 1,
       "connection_cap": 1,
       "php_memory_mb": 256,
-      "status": "hypothesis_pending_D3"
+      "status": "hypothesis_unmeasured"
     },
     {
       "runtime": "content",
@@ -176,7 +176,7 @@
       "connections_per_process": 1,
       "connection_cap": 1,
       "php_memory_mb": 256,
-      "status": "hypothesis_pending_D3"
+      "status": "hypothesis_unmeasured"
     },
     {
       "runtime": "content",
@@ -186,7 +186,7 @@
       "connections_per_process": 1,
       "connection_cap": 1,
       "php_memory_mb": 256,
-      "status": "hypothesis_pending_D3"
+      "status": "hypothesis_unmeasured"
     },
     {
       "runtime": "community",
@@ -196,7 +196,7 @@
       "connections_per_process": 1,
       "connection_cap": 2,
       "php_memory_mb": 128,
-      "status": "hypothesis_pending_D3"
+      "status": "hypothesis_unmeasured"
     },
     {
       "runtime": "community",
@@ -206,7 +206,7 @@
       "connections_per_process": 1,
       "connection_cap": 1,
       "php_memory_mb": 256,
-      "status": "hypothesis_pending_D3"
+      "status": "hypothesis_unmeasured"
     },
     {
       "runtime": "community",
@@ -216,7 +216,7 @@
       "connections_per_process": 1,
       "connection_cap": 1,
       "php_memory_mb": 256,
-      "status": "hypothesis_pending_D3"
+      "status": "hypothesis_unmeasured"
     },
     {
       "runtime": "community",
@@ -226,7 +226,7 @@
       "connections_per_process": 1,
       "connection_cap": 1,
       "php_memory_mb": 256,
-      "status": "hypothesis_pending_D3"
+      "status": "hypothesis_unmeasured"
     },
     {
       "runtime": "community",
@@ -236,7 +236,7 @@
       "connections_per_process": 1,
       "connection_cap": 1,
       "php_memory_mb": 256,
-      "status": "hypothesis_pending_D3"
+      "status": "hypothesis_unmeasured"
     },
     {
       "runtime": "moderation",
@@ -246,7 +246,7 @@
       "connections_per_process": 1,
       "connection_cap": 2,
       "php_memory_mb": 128,
-      "status": "hypothesis_pending_D3"
+      "status": "hypothesis_unmeasured"
     },
     {
       "runtime": "moderation",
@@ -256,7 +256,7 @@
       "connections_per_process": 1,
       "connection_cap": 1,
       "php_memory_mb": 256,
-      "status": "hypothesis_pending_D3"
+      "status": "hypothesis_unmeasured"
     },
     {
       "runtime": "moderation",
@@ -266,7 +266,7 @@
       "connections_per_process": 1,
       "connection_cap": 1,
       "php_memory_mb": 256,
-      "status": "hypothesis_pending_D3"
+      "status": "hypothesis_unmeasured"
     },
     {
       "runtime": "moderation",
@@ -276,7 +276,7 @@
       "connections_per_process": 1,
       "connection_cap": 1,
       "php_memory_mb": 256,
-      "status": "hypothesis_pending_D3"
+      "status": "hypothesis_unmeasured"
     },
     {
       "runtime": "commerce",
@@ -286,7 +286,7 @@
       "connections_per_process": 1,
       "connection_cap": 2,
       "php_memory_mb": 128,
-      "status": "hypothesis_pending_D3"
+      "status": "hypothesis_unmeasured"
     },
     {
       "runtime": "commerce",
@@ -296,7 +296,7 @@
       "connections_per_process": 1,
       "connection_cap": 1,
       "php_memory_mb": 256,
-      "status": "hypothesis_pending_D3"
+      "status": "hypothesis_unmeasured"
     },
     {
       "runtime": "commerce",
@@ -306,7 +306,7 @@
       "connections_per_process": 1,
       "connection_cap": 1,
       "php_memory_mb": 256,
-      "status": "hypothesis_pending_D3"
+      "status": "hypothesis_unmeasured"
     },
     {
       "runtime": "commerce",
@@ -316,7 +316,7 @@
       "connections_per_process": 1,
       "connection_cap": 1,
       "php_memory_mb": 256,
-      "status": "hypothesis_pending_D3"
+      "status": "hypothesis_unmeasured"
     },
     {
       "runtime": "ai",
@@ -326,7 +326,7 @@
       "connections_per_process": 1,
       "connection_cap": 2,
       "php_memory_mb": 128,
-      "status": "hypothesis_pending_D3"
+      "status": "hypothesis_unmeasured"
     },
     {
       "runtime": "ai",
@@ -336,7 +336,7 @@
       "connections_per_process": 1,
       "connection_cap": 1,
       "php_memory_mb": 256,
-      "status": "hypothesis_pending_D3"
+      "status": "hypothesis_unmeasured"
     },
     {
       "runtime": "ai",
@@ -346,7 +346,7 @@
       "connections_per_process": 1,
       "connection_cap": 1,
       "php_memory_mb": 256,
-      "status": "hypothesis_pending_D3"
+      "status": "hypothesis_unmeasured"
     },
     {
       "runtime": "ai",
@@ -356,7 +356,7 @@
       "connections_per_process": 1,
       "connection_cap": 1,
       "php_memory_mb": 256,
-      "status": "hypothesis_pending_D3"
+      "status": "hypothesis_unmeasured"
     },
     {
       "runtime": "identity",
@@ -366,7 +366,7 @@
       "connections_per_process": 1,
       "connection_cap": 2,
       "php_memory_mb": 128,
-      "status": "hypothesis_pending_D3"
+      "status": "hypothesis_unmeasured"
     },
     {
       "runtime": "identity",
@@ -376,7 +376,7 @@
       "connections_per_process": 1,
       "connection_cap": 1,
       "php_memory_mb": 256,
-      "status": "hypothesis_pending_D3"
+      "status": "hypothesis_unmeasured"
     },
     {
       "runtime": "identity",
@@ -386,7 +386,7 @@
       "connections_per_process": 1,
       "connection_cap": 1,
       "php_memory_mb": 256,
-      "status": "hypothesis_pending_D3"
+      "status": "hypothesis_unmeasured"
     },
     {
       "runtime": "identity",
@@ -396,7 +396,7 @@
       "connections_per_process": 1,
       "connection_cap": 1,
       "php_memory_mb": 256,
-      "status": "hypothesis_pending_D3"
+      "status": "hypothesis_unmeasured"
     },
     {
       "runtime": "files",
@@ -406,7 +406,7 @@
       "connections_per_process": 1,
       "connection_cap": 2,
       "php_memory_mb": 128,
-      "status": "hypothesis_pending_D3"
+      "status": "hypothesis_unmeasured"
     },
     {
       "runtime": "files",
@@ -416,7 +416,7 @@
       "connections_per_process": 1,
       "connection_cap": 1,
       "php_memory_mb": 256,
-      "status": "hypothesis_pending_D3"
+      "status": "hypothesis_unmeasured"
     },
     {
       "runtime": "files",
@@ -426,7 +426,7 @@
       "connections_per_process": 1,
       "connection_cap": 1,
       "php_memory_mb": 256,
-      "status": "hypothesis_pending_D3"
+      "status": "hypothesis_unmeasured"
     },
     {
       "runtime": "files",
@@ -436,7 +436,7 @@
       "connections_per_process": 1,
       "connection_cap": 1,
       "php_memory_mb": 256,
-      "status": "hypothesis_pending_D3"
+      "status": "hypothesis_unmeasured"
     },
     {
       "runtime": "notifications",
@@ -446,7 +446,7 @@
       "connections_per_process": 1,
       "connection_cap": 2,
       "php_memory_mb": 128,
-      "status": "hypothesis_pending_D3"
+      "status": "hypothesis_unmeasured"
     },
     {
       "runtime": "notifications",
@@ -456,7 +456,7 @@
       "connections_per_process": 1,
       "connection_cap": 1,
       "php_memory_mb": 256,
-      "status": "hypothesis_pending_D3"
+      "status": "hypothesis_unmeasured"
     },
     {
       "runtime": "notifications",
@@ -466,7 +466,7 @@
       "connections_per_process": 1,
       "connection_cap": 1,
       "php_memory_mb": 256,
-      "status": "hypothesis_pending_D3"
+      "status": "hypothesis_unmeasured"
     },
     {
       "runtime": "notifications",
@@ -476,7 +476,7 @@
       "connections_per_process": 1,
       "connection_cap": 1,
       "php_memory_mb": 256,
-      "status": "hypothesis_pending_D3"
+      "status": "hypothesis_unmeasured"
     },
     {
       "runtime": "public",
@@ -486,7 +486,7 @@
       "connections_per_process": 1,
       "connection_cap": 2,
       "php_memory_mb": 128,
-      "status": "hypothesis_pending_D3"
+      "status": "hypothesis_unmeasured"
     },
     {
       "runtime": "public",
@@ -496,7 +496,7 @@
       "connections_per_process": 1,
       "connection_cap": 1,
       "php_memory_mb": 256,
-      "status": "hypothesis_pending_D3"
+      "status": "hypothesis_unmeasured"
     },
     {
       "runtime": "public",
@@ -506,7 +506,7 @@
       "connections_per_process": 1,
       "connection_cap": 1,
       "php_memory_mb": 256,
-      "status": "hypothesis_pending_D3"
+      "status": "hypothesis_unmeasured"
     },
     {
       "runtime": "platform",
@@ -516,7 +516,7 @@
       "connections_per_process": 1,
       "connection_cap": 2,
       "php_memory_mb": 128,
-      "status": "hypothesis_pending_D3"
+      "status": "hypothesis_unmeasured"
     },
     {
       "runtime": "platform",
@@ -526,7 +526,7 @@
       "connections_per_process": 1,
       "connection_cap": 1,
       "php_memory_mb": 256,
-      "status": "hypothesis_pending_D3"
+      "status": "hypothesis_unmeasured"
     },
     {
       "runtime": "platform",
@@ -536,7 +536,7 @@
       "connections_per_process": 1,
       "connection_cap": 1,
       "php_memory_mb": 256,
-      "status": "hypothesis_pending_D3"
+      "status": "hypothesis_unmeasured"
     },
     {
       "runtime": "platform",
@@ -546,7 +546,7 @@
       "connections_per_process": 1,
       "connection_cap": 1,
       "php_memory_mb": 256,
-      "status": "hypothesis_pending_D3"
+      "status": "hypothesis_unmeasured"
     },
     {
       "runtime": "admin",
@@ -556,7 +556,7 @@
       "connections_per_process": 0,
       "connection_cap": 0,
       "php_memory_mb": 128,
-      "status": "hypothesis_pending_D3"
+      "status": "hypothesis_unmeasured"
     },
     {
       "runtime": "admin",
@@ -566,7 +566,7 @@
       "connections_per_process": 0,
       "connection_cap": 0,
       "php_memory_mb": 256,
-      "status": "hypothesis_pending_D3"
+      "status": "hypothesis_unmeasured"
     }
   ],
   "additional_allocations": [
@@ -610,7 +610,7 @@
   "dataset": {
     "id": "hybrid_validation_v1",
     "seed": 20261008,
-    "status": "generator_pending_D2",
+    "status": "fixture_generator_unimplemented",
     "schools": 20,
     "students_per_school": 300,
     "teachers_per_school": 20,

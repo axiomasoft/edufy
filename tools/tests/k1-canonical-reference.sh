@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# B2.2 K1 canonical-reference proof. Disposable database only. Never a dev DSN.
+# K1 canonical-reference proof. Disposable database only. Never a dev DSN.
 set -uo pipefail
 cd "$(dirname "$0")/../.."
 : "${TEST_RUN_ID:?TEST_RUN_ID required}"

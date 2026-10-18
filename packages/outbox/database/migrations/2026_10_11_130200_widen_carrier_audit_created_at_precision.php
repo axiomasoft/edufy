@@ -6,7 +6,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
 
 /**
- * C5.1: carrier_audit.created_at was created with the framework default time precision 0, so a sensitive read audited at
+ * Sensitive-read audit: carrier_audit.created_at was created with the framework default time precision 0, so a sensitive read audited at
  * 12:00:00.123456 was stored rounded and its historical evidence (payload read_at == created_at) could no longer be
  * verified. Widening to microseconds is lossless for existing rows; nothing already applied is rewritten.
  */

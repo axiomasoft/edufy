@@ -6,7 +6,7 @@ declare(strict_types=1);
 /**
  * tools/bin/impact <base> [<head>] [--files=<file>|--files=-] [--full] [--out=<file>] [--github-output=<file>]
  *
- * Impact selection of a change (Service_Monorepo_Standard §10, plan A5.2). Paths changed between <base> and <head>
+ * Impact selection of a change (Service_Monorepo_Standard §10). Paths changed between <base> and <head>
  * (git diff --name-only --no-renames, deletions included; default head HEAD) — or the list in --files (one path per
  * line, '-' = stdin; no git needed) — are attributed to services:
  *   modules/<s>/<Module>/**  → s (and the module itself for module suites)
@@ -51,7 +51,7 @@ function changedPaths(array $args, array $opts, string $root): array
         $src = $opts['files'] === '-' || $opts['files'] === true ? 'php://stdin' : (string) $opts['files'];
         $raw = @file_get_contents($src);
         $raw === false && impactFail("cannot read --files {$src}");
-        // git C-quotes non-ASCII paths unless core.quotepath=off ("plans/2026.10.08-\342\204\2262-…"): unquote them
+        // git C-quotes non-ASCII paths unless core.quotepath=off (for example a Cyrillic directory name): unquote them
         $unquote = static fn (string $p): string => strlen($p) > 1 && $p[0] === '"' && str_ends_with($p, '"') ? stripcslashes(substr($p, 1, -1)) : $p;
         $paths = array_values(array_filter(array_map(static fn (string $p): string => $unquote(trim($p)), explode("\n", $raw)), static fn (string $p): bool => $p !== ''));
         $paths === [] && impactFail('--files is empty (an empty change list is never assumed)');

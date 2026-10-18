@@ -34,7 +34,7 @@ trait ReadsPolicySnapshot
         }
 
         $picked = $this->overridden($type, $id, $picked);
-        // C1.1: owner-local finer levels below the contour (e.g. a school's class_subject) override last, in order.
+        // Owner-local finer levels below the contour (e.g. a school's class_subject) override last, in order.
         foreach ($scopeIds as $level => $scopeId) {
             if (is_string($level) && ! $this->isContour($level) && is_string($scopeId)) {
                 $picked = $this->overridden($this->localLevel($level), $scopeId, $picked);
@@ -60,7 +60,7 @@ trait ReadsPolicySnapshot
     }
 
     /**
-     * C1.1: an owner-local override written by put() (above the floor, assertOverride) wins over the snapshot value of
+     * An owner-local override written by put() (above the floor, assertOverride) wins over the snapshot value of
      * the same scope; without it put() had no effect on resolve().
      *
      * @param  array<string, mixed>  $picked
@@ -84,7 +84,7 @@ trait ReadsPolicySnapshot
 
             return;
         }
-        // C1.1: a finer owner-local level (class_subject, ...) inside the current tenant; the tenant contour's floor
+        // A finer owner-local level (class_subject, ...) inside the current tenant; the tenant contour's floor
         // still applies, so a local override cannot weaken a mandatory minimum.
         $level = $this->localLevel($level);
         if ($scopeId === null) {

@@ -1,5 +1,5 @@
 #!/bin/bash
-# tools/bin/test negatives and positives (A4.1). Runs in the `test` compose service (profile db) next to a disposable
+# tools/bin/test negatives and positives. Runs in the `test` compose service (profile db) next to a disposable
 # PostgreSQL: DB_HOST=pgsql, DB_USERNAME/DB_PASSWORD = the cluster's disposable admin, TEST_RUN_ID = a base id.
 #   TEST_RUN_ID=<id> docker compose -f docker/compose.tools.yaml -p edufy-test-<id> --profile db run --rm --entrypoint bash test tools/tests/test-runner.sh
 # Needs apps/{school,identity}/vendor and packages/testing/vendor. Prints one line per check; exit 1 when any check fails.

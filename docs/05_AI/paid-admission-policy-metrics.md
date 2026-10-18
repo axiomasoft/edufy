@@ -1,6 +1,8 @@
-# C4.2 native paid admission policy and metrics
+# Paid admission policy and metrics
 
-This bounded child supplements [the paid settlement assertion mapping](c42-paid-settlement-invariant-migration.md).
+Current domain criteria, source pins and unresolved obligations are recorded below. Component evidence retains its original limits. Execution labels and dated receipts in the historical correspondence describe provenance; they are not inputs to current validation or evidence of whole-program acceptance.
+
+This bounded child supplements [the paid settlement assertion mapping](paid-settlement-invariant-assertion-map.md).
 It proves the two available CreditGate predicates (O5 metric and O13 overdue refusal).
 O8 once-only expiry notification delivery remains **OPEN**. CreditGateTest stays
 `pending:C4.2`; the latest ledger inventory remains 11 pending paths. C4.2/C/D,

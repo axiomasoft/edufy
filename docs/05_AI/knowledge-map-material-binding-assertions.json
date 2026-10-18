@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "scope": "C4.2-remaining/native-knowledge-map-material-binding; AI-local consumer predicates only",
+  "scope": "knowledge-map-material-binding-assertions; AI-local consumer predicates only",
   "original": {
     "file": "modules/ai/AiCore/tests/Feature/KnowledgeMapMaterialBindingTest.php",
     "sha256": "6b010f6e5d4370f14970e55c33d54f7cc273eff71d4617d0bb589a883b8a6e1b",

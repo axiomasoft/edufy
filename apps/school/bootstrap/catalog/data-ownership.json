@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "authority": "A1 static ownership target, reconciled with the A3.1 clean-install catalog (tools/bin/db catalog/verify on disposable PostgreSQL 16)",
-  "catalog_source": "plans/2026.10.08-№2-EDUFY-HYBRID/service-catalog.json",
+  "authority": "Static ownership target reconciled with the recorded disposable clean-install catalog (tools/bin/db catalog/verify on PostgreSQL 16); source declarations do not assert current runtime installation",
+  "catalog_source": "apps/*/service.json + modules/*/*/composer.json",
   "discovery": {
     "module_migrations": 207,
     "root_migrations": 2,
@@ -4479,8 +4479,8 @@
       "owner_module": "Journal",
       "owner_service": "school",
       "schema": "school",
-      "ownership_basis": "B2.2 local trigger function for new canonical account references",
-      "status": "installed_B2.2"
+      "ownership_basis": "local trigger function for new canonical account references",
+      "status": "installed"
     },
     {
       "id": "function:jrn_statement_complete",
@@ -4489,7 +4489,7 @@
       "owner_module": "Journal",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "Journal",
         "target_role": "school_migrator"
@@ -4514,7 +4514,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -4524,7 +4524,7 @@
       "owner_module": "Journal",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "Journal",
         "target_role": "school_migrator"
@@ -4549,7 +4549,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -4559,7 +4559,7 @@
       "owner_module": "Journal",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "Journal",
         "target_role": "school_migrator"
@@ -4584,7 +4584,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -4594,7 +4594,7 @@
       "owner_module": "SchoolOrg",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "SchoolOrg",
         "target_role": "school_migrator"
@@ -4631,7 +4631,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -4641,7 +4641,7 @@
       "owner_module": "SchoolOrg",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "SchoolOrg",
         "target_role": "school_migrator"
@@ -4682,7 +4682,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -4692,7 +4692,7 @@
       "owner_module": "Contingent",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "Contingent",
         "target_role": "school_migrator"
@@ -4729,7 +4729,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -4739,7 +4739,7 @@
       "owner_module": "Contingent",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "Contingent",
         "target_role": "school_migrator"
@@ -4780,7 +4780,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -4790,7 +4790,7 @@
       "owner_module": "Contingent",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "Contingent",
         "target_role": "school_migrator"
@@ -4827,7 +4827,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -4837,7 +4837,7 @@
       "owner_module": "Contingent",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "Contingent",
         "target_role": "school_migrator"
@@ -4874,7 +4874,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -4884,7 +4884,7 @@
       "owner_module": "Contingent",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "Contingent",
         "target_role": "school_migrator"
@@ -4925,7 +4925,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -4935,7 +4935,7 @@
       "owner_module": "Contingent",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "Contingent",
         "target_role": "school_migrator"
@@ -4976,7 +4976,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -4986,7 +4986,7 @@
       "owner_module": "Contingent",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "Contingent",
         "target_role": "school_migrator"
@@ -5027,7 +5027,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -5037,7 +5037,7 @@
       "owner_module": "Contingent",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "Contingent",
         "target_role": "school_migrator"
@@ -5082,7 +5082,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -5092,7 +5092,7 @@
       "owner_module": "Contingent",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "Contingent",
         "target_role": "school_migrator"
@@ -5129,7 +5129,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -5139,7 +5139,7 @@
       "owner_module": "Contingent",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "Contingent",
         "target_role": "school_migrator"
@@ -5184,7 +5184,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -5194,7 +5194,7 @@
       "owner_module": "Journal",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "Journal",
         "target_role": "school_migrator"
@@ -5231,7 +5231,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -5241,7 +5241,7 @@
       "owner_module": "Journal",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "Journal",
         "target_role": "school_migrator"
@@ -5278,7 +5278,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -5288,7 +5288,7 @@
       "owner_module": "Journal",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "Journal",
         "target_role": "school_migrator"
@@ -5325,7 +5325,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -5335,7 +5335,7 @@
       "owner_module": "Journal",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "Journal",
         "target_role": "school_migrator"
@@ -5376,7 +5376,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -5386,7 +5386,7 @@
       "owner_module": "Journal",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "Journal",
         "target_role": "school_migrator"
@@ -5418,7 +5418,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -5428,7 +5428,7 @@
       "owner_module": "Journal",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "Journal",
         "target_role": "school_migrator"
@@ -5469,7 +5469,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -5479,7 +5479,7 @@
       "owner_module": "Journal",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "Journal",
         "target_role": "school_migrator"
@@ -5516,7 +5516,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -5526,7 +5526,7 @@
       "owner_module": "Journal",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "Journal",
         "target_role": "school_migrator"
@@ -5558,7 +5558,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -5568,7 +5568,7 @@
       "owner_module": "Journal",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "Journal",
         "target_role": "school_migrator"
@@ -5605,7 +5605,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -5615,7 +5615,7 @@
       "owner_module": "Journal",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "Journal",
         "target_role": "school_migrator"
@@ -5652,7 +5652,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -5662,7 +5662,7 @@
       "owner_module": "Journal",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "Journal",
         "target_role": "school_migrator"
@@ -5699,7 +5699,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -5709,7 +5709,7 @@
       "owner_module": "Journal",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "Journal",
         "target_role": "school_migrator"
@@ -5741,7 +5741,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -5751,7 +5751,7 @@
       "owner_module": "Journal",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "Journal",
         "target_role": "school_migrator"
@@ -5788,7 +5788,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -5798,7 +5798,7 @@
       "owner_module": "Journal",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "Journal",
         "target_role": "school_migrator"
@@ -5835,7 +5835,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -5845,7 +5845,7 @@
       "owner_module": "Journal",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "Journal",
         "target_role": "school_migrator"
@@ -5898,7 +5898,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -5908,7 +5908,7 @@
       "owner_module": "Analytics",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "Analytics",
         "target_role": "school_migrator"
@@ -5945,7 +5945,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -5955,7 +5955,7 @@
       "owner_module": "Analytics",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "Analytics",
         "target_role": "school_migrator"
@@ -5987,7 +5987,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -5997,7 +5997,7 @@
       "owner_module": "Journal",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "Journal",
         "target_role": "school_migrator"
@@ -6046,7 +6046,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -6056,7 +6056,7 @@
       "owner_module": "Journal",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "Journal",
         "target_role": "school_migrator"
@@ -6101,7 +6101,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -6111,7 +6111,7 @@
       "owner_module": "SchoolOrg",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "SchoolOrg",
         "target_role": "school_migrator"
@@ -6148,7 +6148,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -6158,7 +6158,7 @@
       "owner_module": "SchoolOrg",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "SchoolOrg",
         "target_role": "school_migrator"
@@ -6190,7 +6190,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -6200,7 +6200,7 @@
       "owner_module": "SchoolOrg",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "SchoolOrg",
         "target_role": "school_migrator"
@@ -6237,7 +6237,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -6247,7 +6247,7 @@
       "owner_module": "SchoolOrg",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "SchoolOrg",
         "target_role": "school_migrator"
@@ -6288,7 +6288,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -6298,7 +6298,7 @@
       "owner_module": "SchoolOrg",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "SchoolOrg",
         "target_role": "school_migrator"
@@ -6335,7 +6335,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -6345,7 +6345,7 @@
       "owner_module": "Contingent",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "Contingent",
         "target_role": "school_migrator"
@@ -6382,7 +6382,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -6392,7 +6392,7 @@
       "owner_module": "SchoolOrg",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "SchoolOrg",
         "target_role": "school_migrator"
@@ -6433,7 +6433,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -6443,7 +6443,7 @@
       "owner_module": "SchoolOrg",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "SchoolOrg",
         "target_role": "school_migrator"
@@ -6475,7 +6475,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -6485,7 +6485,7 @@
       "owner_module": "SchoolOrg",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "SchoolOrg",
         "target_role": "school_migrator"
@@ -6522,7 +6522,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -6532,7 +6532,7 @@
       "owner_module": "SchoolOrg",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "SchoolOrg",
         "target_role": "school_migrator"
@@ -6569,7 +6569,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -6579,7 +6579,7 @@
       "owner_module": "SchoolOrg",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "SchoolOrg",
         "target_role": "school_migrator"
@@ -6611,7 +6611,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -6621,7 +6621,7 @@
       "owner_module": "SchoolOrg",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "SchoolOrg",
         "target_role": "school_migrator"
@@ -6653,7 +6653,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -6663,7 +6663,7 @@
       "owner_module": "SchoolOrg",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "SchoolOrg",
         "target_role": "school_migrator"
@@ -6704,7 +6704,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -6714,7 +6714,7 @@
       "owner_module": "SchoolOrg",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "SchoolOrg",
         "target_role": "school_migrator"
@@ -6751,7 +6751,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -6761,7 +6761,7 @@
       "owner_module": "Timetable",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "Timetable",
         "target_role": "school_migrator"
@@ -6793,7 +6793,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -6803,7 +6803,7 @@
       "owner_module": "Timetable",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "Timetable",
         "target_role": "school_migrator"
@@ -6840,7 +6840,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -6850,7 +6850,7 @@
       "owner_module": "Timetable",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "Timetable",
         "target_role": "school_migrator"
@@ -6882,7 +6882,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -6892,7 +6892,7 @@
       "owner_module": "Timetable",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "Timetable",
         "target_role": "school_migrator"
@@ -6929,7 +6929,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -8288,8 +8288,8 @@
         "path": "modules/school/SchoolOrg/database/migrations/2026_10_17_020000_create_org_wire_commands.php",
         "target_role": "school_migrator"
       },
-      "ownership_basis": "F05 School: four existing local membership commands, atomic outcomes, immutable minimum seven-day retention and pending/used rollback custody",
-      "status": "installed_C5.1",
+      "ownership_basis": "School: four existing local membership commands, atomic outcomes, immutable minimum seven-day retention and pending/used rollback custody",
+      "status": "installed",
       "owning_slice": "C5",
       "verification": [
         "SchoolCommandRuntimeTest",
@@ -8309,8 +8309,8 @@
         "path": "modules/school/SchoolOrg/database/migrations/2026_10_17_020000_create_org_wire_commands.php",
         "target_role": "school_migrator"
       },
-      "ownership_basis": "F05 School: four existing local membership commands, atomic outcomes, immutable minimum seven-day retention and pending/used rollback custody",
-      "status": "installed_C5.1",
+      "ownership_basis": "School: four existing local membership commands, atomic outcomes, immutable minimum seven-day retention and pending/used rollback custody",
+      "status": "installed",
       "owning_slice": "C5",
       "verification": [
         "SchoolCommandRuntimeTest",
@@ -8330,8 +8330,8 @@
         "path": "modules/school/SchoolOrg/database/migrations/2026_10_17_020000_create_org_wire_commands.php",
         "target_role": "school_migrator"
       },
-      "ownership_basis": "F05 School: four existing local membership commands, atomic outcomes, immutable minimum seven-day retention and pending/used rollback custody",
-      "status": "installed_C5.1",
+      "ownership_basis": "School: four existing local membership commands, atomic outcomes, immutable minimum seven-day retention and pending/used rollback custody",
+      "status": "installed",
       "owning_slice": "C5",
       "verification": [
         "SchoolCommandRuntimeTest",
@@ -8351,8 +8351,8 @@
         "path": "modules/school/SchoolOrg/database/migrations/2026_10_17_020000_create_org_wire_commands.php",
         "target_role": "school_migrator"
       },
-      "ownership_basis": "F05 School: four existing local membership commands, atomic outcomes, immutable minimum seven-day retention and pending/used rollback custody",
-      "status": "installed_C5.1",
+      "ownership_basis": "School: four existing local membership commands, atomic outcomes, immutable minimum seven-day retention and pending/used rollback custody",
+      "status": "installed",
       "owning_slice": "C5",
       "verification": [
         "SchoolCommandRuntimeTest",

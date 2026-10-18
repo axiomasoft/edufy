@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# B1.2 per-consumer fence proof. Disposable database only. Never a dev DSN.
+# Per-consumer fence proof. Disposable database only. Never a dev DSN.
 set -uo pipefail
 cd "$(dirname "$0")/../.."
 : "${TEST_RUN_ID:?TEST_RUN_ID required}"

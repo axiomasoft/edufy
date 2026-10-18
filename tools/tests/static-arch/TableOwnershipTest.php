@@ -12,7 +12,7 @@ use PhpParser\Parser;
 use PhpParser\ParserFactory;
 
 /*
- * B1.1 TableOwnership (A5.2-7). A table in architecture/manifests/data-ownership.json whose owner_service is neither
+ * Owner TableOwnership. A table in architecture/manifests/data-ownership.json whose owner_service is neither
  * runtime nor null, named from modules/<service>/<Module> PHP by a SQL relation or by DB::table() / query-builder
  * table|from|join, is a finding when that service is not an owner. Ledger rows disposition blocked / blocked:<reason>
  * (a5_1 stores the same mark as kind=blocked + blocked_by=residual_foreign_sql) exclude only their pinned literal (file, line, AST offset, table and SHA-256), not other SQL in that file. The baseline is the exact finding set and is shrink-only: more than 19 entries fails, and so does a

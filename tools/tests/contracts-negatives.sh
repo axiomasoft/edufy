@@ -179,9 +179,9 @@ d=$(copy); jq_edit "$d/contracts/_shared/errors.json" 'array_pop($j["errors"]);'
 expect "error catalogue drift" 1 "errors.json codes differ" "$d"
 
 # ---- N/N-1 compatibility (tools/bin/contracts compat --base-dir=<N-1> --dir=<N>) ----------------------------------
-compat() { # name, expected exit, regex, workspace dir
+compat() { # name, expected exit, regex, workspace dir, optional baseline contracts dir
   local name="$1" want="$2" re="$3" d="$4" out code
-  out="$(php "$d/tools/bin/contracts" compat --base-dir="$BASE/contracts" --dir="$d/contracts" 2>&1)"; code=$?
+  out="$(php "$d/tools/bin/contracts" compat --base-dir="${5:-$BASE/contracts}" --dir="$d/contracts" 2>&1)"; code=$?
   if [ "$code" = "$want" ] && grep -Eq -- "$re" <<<"$out"; then
     pass=$((pass+1)); echo "PASS compat: $name (exit $code)"
   else
@@ -200,8 +200,26 @@ d=$(copy); jq_edit "$d/$GV/territories.read.request.schema.json" '$j["properties
 compat "request widening (field becomes optional) is compatible" 0 '"breaking":0' "$d"
 d=$(copy); jq_edit "$d/$GV/operations.json" '$j["operations"]=array_values(array_filter($j["operations"], fn($o)=>$o["id"]!=="government.territories.read"));'
 compat "operation removed" 1 "government.territories.read: operation removed" "$d"
-d=$(copy); jq_edit "$d/$GV/operations.json" '$j["operations"]=array_values(array_filter($j["operations"], fn($o)=>$o["id"]!=="government.territories.read")); $j["breaking_changes"]=[["operation"=>"government.territories.read","reason"=>"negative probe","iteration"=>"C2.1"]];'
+d=$(copy); jq_edit "$d/$GV/operations.json" '$j["operations"]=array_values(array_filter($j["operations"], fn($o)=>$o["id"]!=="government.territories.read")); $j["breaking_changes"]=[["operation"=>"government.territories.read","reason"=>"negative probe","change_id"=>"draft-compatibility:government.territories.read"]];'
 compat "draft operation removed with an owner waiver" 0 '"waived":1' "$d"
+WAIVER="$TMP/waiver"; cp -a "$d" "$WAIVER"
+for identity in missing empty malformed foreign legacy; do
+  d=$(copy); cp "$WAIVER/$GV/operations.json" "$d/$GV/operations.json"
+  jq_edit "$d/$GV/operations.json" 'if ("'"$identity"'"==="missing") { unset($j["breaking_changes"][0]["change_id"]); } elseif ("'"$identity"'"==="legacy") { unset($j["breaking_changes"][0]["change_id"]); $j["breaking_changes"][0]["iteration"]="C2.1"; } else { $j["breaking_changes"][0]["change_id"]=match("'"$identity"'") { "empty"=>"", "malformed"=>"draft-compatibility:", default=>"draft-compatibility:government.jurisdictions.purge" }; }'
+  compat "waiver rejects $identity change identity" 1 "government.territories.read: operation removed" "$d"
+done
+for reason in missing empty; do
+  d=$(copy); cp "$WAIVER/$GV/operations.json" "$d/$GV/operations.json"
+  jq_edit "$d/$GV/operations.json" 'if ("'"$reason"'"==="missing") { unset($j["breaking_changes"][0]["reason"]); } else { $j["breaking_changes"][0]["reason"]=""; }'
+  compat "waiver rejects $reason reason" 1 "government.territories.read: operation removed" "$d"
+done
+d=$(copy); cp "$WAIVER/$GV/operations.json" "$d/$GV/operations.json"
+jq_edit "$d/$GV/operations.json" '$j["breaking_changes"][0]["operation"]="government.jurisdictions.purge";'
+compat "waiver cannot authorize another operation" 1 "government.territories.read: operation removed" "$d"
+NON_DRAFT="$TMP/non-draft"; cp -a "$BASE/contracts" "$NON_DRAFT"
+jq_edit "$NON_DRAFT/government/http/v1/operations.json" 'foreach ($j["operations"] as &$op) { if ($op["id"]==="government.territories.read") { $op["status"]="implemented"; } }'
+d=$(copy); cp "$WAIVER/$GV/operations.json" "$d/$GV/operations.json"
+compat "waiver cannot retire a non-draft operation" 1 "government.territories.read: operation removed" "$d" "$NON_DRAFT"
 d=$(copy); jq_edit "$d/contracts/school/events/contingent.class_enrollment.reassigned/v1.schema.json" '$j["properties"]["payload"]["properties"]["student_id"]["format"]="date";'
 compat "event payload format changed" 1 "event school/events/contingent.class_enrollment.reassigned/v1.schema.json .*format changed" "$d"
 d=$(copy); jq_edit "$d/contracts/_shared/command.schema.json" '$j["required"][]="tenant";'

@@ -7,7 +7,7 @@ namespace Edufy\Testing;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Isolation evidence for tests booted by ServiceTestCase (A4.2): which module providers this run registered, that the
+ * Isolation evidence for tests booted by ServiceTestCase: which module providers this run registered, that the
  * modules of named other services are not even loadable, that the connection is this run's database on the service
  * schema, and which installed tables / foreign keys exist. Ownership facts come from the workspace (module
  * composer.json, apps/<s>/service.json, the app's bootstrap/catalog/data-ownership.json); the test names the
@@ -141,7 +141,7 @@ trait AssertsRunIsolation
         foreach ($catalog['objects'] as $object) {
             if ($object['kind'] === 'table' && ($object['owner_service'] ?? null) === $this->serviceId()) {
                 $out[$object['name']] = ['module' => $object['owner_module'],
-                    'installed' => in_array($object['status'] ?? '', ['installed_A3.1', 'installed_per_service_schema'], true)];
+                    'installed' => ($object['status'] ?? '') === 'installed_per_service_schema'];
             }
         }
 

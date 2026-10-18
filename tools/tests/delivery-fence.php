@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * B1.2 delivery fence on a disposable database from tools/tests/delivery-fence.sh.
+ * Per-consumer delivery fence on a disposable database from tools/tests/delivery-fence.sh.
  * Mutations stay on edufy_<TEST_RUN_ID>_test (TestResourceGuard::databaseName).
  */
 

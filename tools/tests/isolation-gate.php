@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// A2.5/A-review-fix: blocking gate over a tools/bin/isolation JSON report. The module list comes from the service
+// Blocking gate over a tools/bin/isolation JSON report. The module list comes from the service
 // manifest (apps/<service>/service.json), never from the report: the report is only evidence to check against it.
 // Fails unless the report is named after its service, covers exactly the manifest modules, analysed at least one
 // PHP file, has 0 unknown class references and 0 other PHPStan errors, and composer-dependency-analyser exits 0 for

@@ -9,7 +9,7 @@ declare(strict_types=1);
  *   every "Capability unavailable: <id>" owned by <service> in a test log -> its Class::method -> `path --enable`
  *   (same foreign-table refusal); prints one line per id. Run `workspace manifest --write` afterwards.
  *
- * C4.1: lists every capability a use-case reaches, so a unit enables the whole needed set once instead of discovering
+ * Lists every capability a use-case reaches, so a unit enables the whole needed set once instead of discovering
  * an "unavailable capability chain" one test run at a time. Static call graph over modules/<service>/<Module>/src:
  *   - OwnerAdmission::require('<id>') and ServiceCatalog::requireCapability('<id>') in each visited method,
  *   - edges: OwnerAdmission::resolve($x, T::class)->m(, app(T::class)->m(, $this->prop->m( (constructor-typed),
@@ -87,7 +87,7 @@ foreach (glob("{$root}/modules/{$service}/*/src", GLOB_ONLYDIR) ?: [] as $src) {
             continue;
         }
         $source = (string) file_get_contents($file->getPathname());
-        // C4.1-U8c: a file may declare several classes (e.g. LiveRecordingLifecycleHandler.php); index each one on
+        // A file may declare several classes (e.g. LiveRecordingLifecycleHandler.php); index each one on
         // its own slice of the file, sharing the namespace and imports.
         if (preg_match('/^namespace\s+([^;]+);/m', $source, $ns) !== 1
             || preg_match_all('/^(?:final\s+|abstract\s+|readonly\s+)*(class|interface|trait|enum)\s+(\w+)([^{]*)\{/m', $source, $all, PREG_SET_ORDER | PREG_OFFSET_CAPTURE) < 1) {

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# B1.1 disposable proof. Run inside the tools container next to profile "db".
+# Owner transport disposable proof. Run inside the tools container next to profile "db".
 # Never points at a dev database.
 set -uo pipefail
 cd "$(dirname "$0")/../.."

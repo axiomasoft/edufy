@@ -9,7 +9,7 @@ declare(strict_types=1);
  *
  * disk: free space of the repository filesystem against EDUFY_MIN_FREE_GB (default 15). Exit 0 enough, 75 not enough.
  *   On the shared box the repository and the Docker root share one overlay and Docker uses the vfs driver (every image
- *   layer is a full copy, ≈6 GiB per service image): waves A/B lost runs to "No space left on device" (A2.5, B1.1).
+ *   layer is a full copy, ≈6 GiB per service image): image and transport runs have failed with "No space left on device".
  * prune: removes only regenerable Docker objects that carry Edufy labels (README §7: no global prune, no foreign objects):
  *   - stopped containers labelled net.edufy.purpose;
  *   - dangling images labelled net.edufy.purpose (superseded rebuilds);

@@ -23,7 +23,7 @@
         "duplicate/out-of-order projection does not resurrect old jurisdiction",
         "generation rebuild/catch-up and access recheck at export"
       ],
-      "status": "implemented_C2.1_partial",
+      "status": "implemented_territory_graph_partial",
       "evidence": ["modules/government/Government/tests/Feature/Invariants/Inv83JurisdictionHistoryTest.php", "modules/school/SchoolOrg/tests/Feature/Government/JurisdictionProjectionTest.php"]
     },
     {
@@ -50,11 +50,11 @@
         "new subscriber backfill and retired drain",
         "unknown external payment/email/LLM effect recovery"
       ],
-      "status": "delivery_protocol_B1.2",
+      "status": "delivery_fence_protocol",
       "evidence": [
         "tools/tests/delivery-fence.sh"
       ],
-      "note": "B1.2 proves per-consumer lease, fence-before-effect, independent retry, quarantine and deferred intent. INV-120 historical PASS is not rewritten. Backfill/retire remains the B1.1 proof. External provider reconciliation remains B5."
+      "note": "The per-consumer delivery protocol proves lease, fence-before-effect, independent retry, quarantine and deferred intent. INV-120 historical PASS is not rewritten. Backfill/retire remains the recorded transport proof. External provider reconciliation remains separate and open."
     },
     {
       "id": "IDENTITY-AUTH",
@@ -138,11 +138,11 @@
       "evidence": [
         {
           "slice": "A4",
-          "fact": "tools/bin/test module/service contours on the owner service schema (71a1ab00); module independence 42/42 (e9de9952); A5.2 service-suites per impacted service in CI"
+          "fact": "tools/bin/test module/service contours on the owner service schema (71a1ab00); module independence 42/42 (e9de9952); service-suites per impacted service in CI"
         },
         {
           "slice": "A5",
-          "fact": "contract doubles 215 ops × 6 scenarios (144bf02e); N/N-1 compat gate (A5.2)"
+          "fact": "contract doubles 215 ops × 6 scenarios (144bf02e); N/N-1 compat gate"
         }
       ],
       "slice_progress": {
@@ -176,7 +176,7 @@
         },
         {
           "slice": "A5",
-          "fact": "images stage only own + consumed contracts (144bf02e); image rebuild after A5.1 not run"
+          "fact": "images stage only own + consumed contracts (144bf02e); image rebuild after contract staging not run"
         }
       ],
       "slice_progress": {

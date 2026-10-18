@@ -12,7 +12,7 @@ declare(strict_types=1);
  *    loadable there, so every reference to it is reported; unknown classes are attributed to the owner service.
  *  - composer-dependency-analyser per module (autoload section, app vendor): shadow / unused / unknown symbols.
  * Requires: composer -d apps/<s> install (vendor present) and composer -d tools install. Run in the tools container.
- * Writes <out>/<s>.json (counts + top entries) and prints a one-line summary. Informational until A2.5:
+ * Writes <out>/<s>.json (counts + top entries) and prints a one-line summary. Findings are enforced by tools/tests/isolation-gate.php:
  * exit 0 when the probe ran (whatever it found), 1 when it could not run, 64 usage.
  */
 
@@ -75,7 +75,7 @@ foreach ($service['modules'] as $module) {
     if (is_dir($src)) {
         $paths[] = $src;
     }
-    // A2.5: every other production autoload root of the module (database/factories, database/seeders) is part of
+    // Every other production autoload root of the module (database/factories, database/seeders) is part of
     // what the app loads, so it is analysed too (classes outside src/ were invisible before).
     $manifest = json_decode((string) @file_get_contents($app.'/vendor/'.$modules[$module]['name'].'/composer.json'), true);
     foreach ((array) ($manifest['autoload']['psr-4'] ?? []) as $dirs) {
@@ -123,7 +123,7 @@ if ($paths !== []) {
     }
     // Larastan boots Orchestra Testbench in the work directory, which may link <work>/vendor to the working path's own
     // vendor (a self-referencing link). The report directory carries reports only: drop that link so a CI artifact
-    // upload never fails with ELOOP (ported from mirror main 78cf0f19, B1.1 run 38041230521).
+    // upload never fails with ELOOP (ported from mirror main 78cf0f19, transport run 38041230521).
     if (is_link($work.'/vendor')) {
         unlink($work.'/vendor');
     }
@@ -191,7 +191,7 @@ foreach ($service['modules'] as $module) {
     writeJson($tmp.'/composer.json', $relocated);
     // The module's own classes are scanned from its app-vendor copy, which the analyser attributes to the
     // installed package of the same name; a package can never depend on itself, so self "shadow" findings are ignored.
-    // A2.5: the self ignore is dropped (and the module re-analysed) only when the analyser reports it as never
+    // The self ignore is dropped (and the module re-analysed) only when the analyser reports it as never
     // applied, i.e. a skeleton module whose classes never reference each other; every real finding still fails.
     $cfg = static fn (bool $self): string => "<?php\n\nuse ShipMonk\\ComposerDependencyAnalyser\\Config\\Configuration;\nuse ShipMonk\\ComposerDependencyAnalyser\\Config\\ErrorType;\n\nreturn (new Configuration())"
         .($self ? '->ignoreErrorsOnPackage('.var_export($m['name'], true).', [ErrorType::SHADOW_DEPENDENCY])' : '').";\n";

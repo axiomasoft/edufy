@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "authority": "A1 static ownership target, reconciled with the A3.1 clean-install catalog (tools/bin/db catalog/verify on disposable PostgreSQL 16)",
-  "catalog_source": "plans/2026.10.08-№2-EDUFY-HYBRID/service-catalog.json",
+  "authority": "Static ownership target reconciled with the recorded disposable clean-install catalog (tools/bin/db catalog/verify on PostgreSQL 16); source declarations do not assert current runtime installation",
+  "catalog_source": "apps/*/service.json + modules/*/*/composer.json",
   "discovery": {
     "module_migrations": 207,
     "root_migrations": 2,
@@ -182,8 +182,8 @@
       "owner_module": "Files",
       "owner_service": "files",
       "schema": "files",
-      "ownership_basis": "B3.2 K2 binding capability; owned by files_k2",
-      "status": "installed_B3.2"
+      "ownership_basis": "K2 binding capability; owned by files_k2",
+      "status": "installed"
     },
     {
       "id": "function:att_files_immutable_bytes",
@@ -192,8 +192,8 @@
       "owner_module": "Files",
       "owner_service": "files",
       "schema": "files",
-      "ownership_basis": "B3.1 immutable version bytes trigger function",
-      "status": "installed_B3.1"
+      "ownership_basis": "immutable version bytes trigger function",
+      "status": "installed"
     },
     {
       "id": "table:att_uploads",
@@ -202,8 +202,8 @@
       "owner_module": "Files",
       "owner_service": "files",
       "schema": "files",
-      "ownership_basis": "B3.1 upload intent",
-      "status": "installed_B3.1"
+      "ownership_basis": "upload intent",
+      "status": "installed"
     },
     {
       "id": "table:att_prepared_attachments",
@@ -212,8 +212,8 @@
       "owner_module": "Files",
       "owner_service": "files",
       "schema": "files",
-      "ownership_basis": "B3.1 prepared attachment set; consumed by K2",
-      "status": "installed_B3.1"
+      "ownership_basis": "prepared attachment set; consumed by K2",
+      "status": "installed"
     },
     {
       "id": "table:att_prepared_attachment_files",
@@ -222,8 +222,8 @@
       "owner_module": "Files",
       "owner_service": "files",
       "schema": "files",
-      "ownership_basis": "B3.1 prepared file versions",
-      "status": "installed_B3.1"
+      "ownership_basis": "prepared file versions",
+      "status": "installed"
     },
     {
       "id": "table:att_download_receipts",
@@ -232,8 +232,8 @@
       "owner_module": "Files",
       "owner_service": "files",
       "schema": "files",
-      "ownership_basis": "B3.1 download receipts",
-      "status": "installed_B3.1"
+      "ownership_basis": "download receipts",
+      "status": "installed"
     },
     {
       "id": "table:att_bindings",
@@ -242,8 +242,8 @@
       "owner_module": "Files",
       "owner_service": "files",
       "schema": "files",
-      "ownership_basis": "B3.2 committed file bindings",
-      "status": "installed_B3.2"
+      "ownership_basis": "committed file bindings",
+      "status": "installed"
     },
     {
       "id": "function:k1_guard_canonical_reference:files",
@@ -252,8 +252,8 @@
       "owner_module": "Files",
       "owner_service": "files",
       "schema": "files",
-      "ownership_basis": "B2.2 local trigger function for new canonical account references",
-      "status": "installed_B2.2"
+      "ownership_basis": "local trigger function for new canonical account references",
+      "status": "installed"
     },
     {
       "id": "table:att_files",
@@ -262,7 +262,7 @@
       "owner_module": "Files",
       "owner_service": "files",
       "schema": "files",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "Files",
         "target_role": "files_migrator"
@@ -303,7 +303,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -358,7 +358,7 @@
         "path": "modules/files/Files/database/migrations/2026_10_17_000100_preserve_export_upload_custody.php",
         "target_role": "files_migrator"
       },
-      "ownership_basis": "F11: Files retains immutable Government export upload intent across retries, pending or used",
+      "ownership_basis": "Files retains immutable Government export upload intent across retries, pending or used",
       "status": "source_declared",
       "owning_slice": "C2",
       "verification": [
@@ -383,7 +383,7 @@
         "path": "modules/files/Files/database/migrations/2026_10_17_000200_scope_upload_operation_receipts.php",
         "target_role": "files_migrator"
       },
-      "ownership_basis": "F11: caller-scoped durable upload create receipts in the owning Files intent table",
+      "ownership_basis": "caller-scoped durable upload create receipts in the owning Files intent table",
       "status": "source_declared",
       "owning_slice": "C2",
       "verification": [
@@ -410,8 +410,8 @@
         "path": "modules/files/Files/database/migrations/2026_10_17_003000_create_att_wire_commands.php",
         "target_role": "files_migrator"
       },
-      "ownership_basis": "F05 Files: atomic owner-local command outcomes, minimum 30-day retention and immutable unresolved custody; current authority prepared before locks",
-      "status": "installed_B3.1",
+      "ownership_basis": "Files: atomic owner-local command outcomes, minimum 30-day retention and immutable unresolved custody; current authority prepared before locks",
+      "status": "installed",
       "owning_slice": "B3",
       "verification": [
         "FilesCommandRuntimeTest",
@@ -431,8 +431,8 @@
         "path": "modules/files/Files/database/migrations/2026_10_17_003000_create_att_wire_commands.php",
         "target_role": "files_migrator"
       },
-      "ownership_basis": "F05 Files: atomic owner-local command outcomes, minimum 30-day retention and immutable unresolved custody; current authority prepared before locks",
-      "status": "installed_B3.1",
+      "ownership_basis": "Files: atomic owner-local command outcomes, minimum 30-day retention and immutable unresolved custody; current authority prepared before locks",
+      "status": "installed",
       "owning_slice": "B3",
       "verification": [
         "FilesCommandRuntimeTest",
@@ -452,8 +452,8 @@
         "path": "modules/files/Files/database/migrations/2026_10_17_003000_create_att_wire_commands.php",
         "target_role": "files_migrator"
       },
-      "ownership_basis": "F05 Files: atomic owner-local command outcomes, minimum 30-day retention and immutable unresolved custody; current authority prepared before locks",
-      "status": "installed_B3.1",
+      "ownership_basis": "Files: atomic owner-local command outcomes, minimum 30-day retention and immutable unresolved custody; current authority prepared before locks",
+      "status": "installed",
       "owning_slice": "B3",
       "verification": [
         "FilesCommandRuntimeTest",
@@ -473,8 +473,8 @@
         "path": "modules/files/Files/database/migrations/2026_10_17_003000_create_att_wire_commands.php",
         "target_role": "files_migrator"
       },
-      "ownership_basis": "F05 Files: atomic owner-local command outcomes, minimum 30-day retention and immutable unresolved custody; current authority prepared before locks",
-      "status": "installed_B3.1",
+      "ownership_basis": "Files: atomic owner-local command outcomes, minimum 30-day retention and immutable unresolved custody; current authority prepared before locks",
+      "status": "installed",
       "owning_slice": "B3",
       "verification": [
         "FilesCommandRuntimeTest",
@@ -495,8 +495,8 @@
         "path": "modules/files/Files/database/migrations/2026_10_17_003000_create_att_wire_commands.php",
         "target_role": "files_migrator"
       },
-      "ownership_basis": "F05 Files: atomic owner-local command outcomes, minimum 30-day retention and immutable unresolved custody; current authority prepared before locks",
-      "status": "installed_B3.1",
+      "ownership_basis": "Files: atomic owner-local command outcomes, minimum 30-day retention and immutable unresolved custody; current authority prepared before locks",
+      "status": "installed",
       "owning_slice": "B3",
       "verification": [
         "FilesCommandRuntimeTest",

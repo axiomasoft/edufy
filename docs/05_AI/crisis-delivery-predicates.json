@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "scope": "C4.2-remaining/native-root-crisis-predicates; bounded original root migration/trace; parent C4.2/C/D remains OPEN",
+  "scope": "crisis-delivery-predicates; bounded original root migration/trace; parent C4.2/C/D remains OPEN",
   "base_head": "78aa2538369d52a3c977595f337a83ca276207e2",
   "counts": {
     "original_files": 3,

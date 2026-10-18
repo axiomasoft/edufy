@@ -1,5 +1,5 @@
 # shellcheck shell=bash
-# Per-case watchdog for the negatives suites (C4.1): a case that runs longer than NEG_CASE_TIMEOUT seconds (default
+# Per-case watchdog for the negatives suites: a case that runs longer than NEG_CASE_TIMEOUT seconds (default
 # 120) without reaching its PASS/FAIL line ends the suite with "TIMEOUT" naming the last finished case, so a hang is
 # located instead of eating the gate's 1800 s step limit. Call case_beat "<name>" after every case result.
 NEG_CASE_TIMEOUT="${NEG_CASE_TIMEOUT:-120}"

@@ -15,7 +15,7 @@ use RuntimeException;
  * (services/packages/config/routes/events) live in the run storage too, so parallel runs never share a manifest.
  * Fails closed before any DDL when one of these does not hold.
  *
- * Modes (A4.1): `configure(..., database: false)` points DB_HOST at an unresolvable host (unit suites, schema-less
+ * Modes: `configure(..., database: false)` points DB_HOST at an unresolvable host (unit suites, schema-less
  * services: any SQL fails); `assertSafe(..., databaseOwner: <role>)` accepts a non-superuser service LOGIN that is NOT
  * the database owner (component suites run as <schema>_runtime on a database owned by the run's admin login) while
  * the run marker, host, port and database name stay mandatory.

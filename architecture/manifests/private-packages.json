@@ -1,6 +1,5 @@
 {
   "schema_version": 1,
-  "iteration": "A2.1",
   "verified_at": "2026-10-09",
   "checkout_root": ".private",
   "policy": "Exact commit per repository, tracking the default-branch HEAD (AzGuard and Chatom are under active development): re-pin with php tools/bin/fetch-private --bump, which fetches and verifies before rewriting the pin. Floating branches are never an input. Tokens only from env; public repositories are fetched anonymously when the token is unset.",
@@ -37,7 +36,7 @@
       ],
       "public": true,
       "track": "default_branch",
-      "api_changes": "Package renamed axioma-studio/azguard-core -> axiomasoft/azguard; azguard-context removed (AzGuard\\Context\\* no longer exists, used by 8 edufy files). The identity-owning service adapts when its app lock is generated (A2.3/B2.x)."
+      "api_changes": "Package renamed axioma-studio/azguard-core -> axiomasoft/azguard; azguard-context removed (AzGuard\\Context\\* no longer exists, used by 8 edufy files). The identity-owning service adapts when its app lock is generated."
     },
     {
       "id": "chatom",
@@ -58,7 +57,7 @@
           "subdir": "packages/core",
           "branch_alias": null,
           "providers_deferred": {
-            "community": "C5.2: the Chatom provider is not registered until the community realtime role (SocKit) exists; removed from apps/community in A2.5 (f280a3ed)"
+            "community": "The Chatom provider is not registered while the community realtime role (SocKit) is unavailable; historical removal commit f280a3ed."
           }
         }
       ],
@@ -71,9 +70,9 @@
     {
       "id": "sockit",
       "package": "axioma-studio/sockit",
-      "needed_by": "C5.2 (community)",
+      "needed_by": "community realtime role",
       "status": "not_yet_implemented",
-      "evidence": "Per the product owner (2026-10-09) SocKit does not exist yet; no repository to pin. C5.2 records it as decisions_needed (implement/scope), not as an access blocker."
+      "evidence": "Per the product owner (2026-10-09) SocKit does not exist yet; no repository to pin. Implementation/scope requires a product decision, rather than an access credential."
     }
   ],
   "superseded_pins": [
@@ -113,5 +112,6 @@
       "used_by": "P0 legacy baseline (root composer.lock at 94bae3c5)",
       "commit_note": "newest chatom commit before edufy 69e8ef5e (2026-09-19T09:21, wrote the chatom lock entry) whose packages/core/composer.json equals the lock entry; newer metadata-identical commits from 1281b975 (2026-09-24) add the ConfigurationCompiler check 'Panel [school_messenger] shares storage with [default]' that rejects edufy's current panel config (P0 baseline preflight at 5975bf4d)"
     }
-  ]
+  ],
+  "provenance": "verified_private_package_pins"
 }

@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * B3.2 K2 on a disposable database from tools/tests/k2-binding.sh.
+ * K2 binding proof on a disposable database from tools/tests/k2-binding.sh.
  * Real LOGIN connections. Skip, empty discovery and fake are not a pass.
  */
 

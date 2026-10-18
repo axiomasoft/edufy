@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "authority": "A1 static ownership target, reconciled with the A3.1 clean-install catalog (tools/bin/db catalog/verify on disposable PostgreSQL 16)",
-  "catalog_source": "plans/2026.10.08-№2-EDUFY-HYBRID/service-catalog.json",
+  "authority": "Static ownership target reconciled with the recorded disposable clean-install catalog (tools/bin/db catalog/verify on PostgreSQL 16); source declarations do not assert current runtime installation",
+  "catalog_source": "apps/*/service.json + modules/*/*/composer.json",
   "discovery": {
     "module_migrations": 207,
     "root_migrations": 2,
@@ -922,8 +922,8 @@
       "owner_module": "Platform",
       "owner_service": "platform",
       "schema": "platform",
-      "ownership_basis": "B2.2 local trigger function for new canonical account references",
-      "status": "installed_B2.2"
+      "ownership_basis": "local trigger function for new canonical account references",
+      "status": "installed"
     },
     {
       "id": "partition_family:audit_log_y{YEAR}_m{MONTH}",
@@ -932,7 +932,7 @@
       "owner_module": "Platform",
       "owner_service": "platform",
       "schema": "platform",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "Platform",
         "target_role": "platform_migrator"
@@ -957,7 +957,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "parent_object": "table:audit_log",
       "name_pattern": "^audit_log_y[0-9]{4}_m[0-9]{2}$",
       "availability": "source-declared object; existence/applied migration state not queried",
@@ -973,7 +973,7 @@
       "owner_module": "Platform",
       "owner_service": "platform",
       "schema": "platform",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "Platform",
         "target_role": "platform_migrator"
@@ -998,7 +998,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "parent_object": "table:audit_log",
       "derivation": "PostgreSQL identity column implicit sequence; A3 verifies catalog name",
       "availability": "source-declared object; existence/applied migration state not queried"
@@ -1124,7 +1124,7 @@
       "owner_module": "Platform",
       "owner_service": "platform",
       "schema": "platform",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "Platform",
         "target_role": "platform_migrator"
@@ -1149,7 +1149,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "parent_object": "table:failed_jobs",
       "derivation": "PostgreSQL implicit identity/serial name; verify actual name in A3 catalog",
       "availability": "source-declared object; existence/applied migration state not queried"
@@ -1161,7 +1161,7 @@
       "owner_module": "Platform",
       "owner_service": "platform",
       "schema": "platform",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "Platform",
         "target_role": "platform_migrator"
@@ -1186,7 +1186,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "parent_object": "table:jobs",
       "derivation": "PostgreSQL implicit identity/serial name; verify actual name in A3 catalog",
       "availability": "source-declared object; existence/applied migration state not queried"
@@ -1198,7 +1198,7 @@
       "owner_module": "Platform",
       "owner_service": "platform",
       "schema": "platform",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "Platform",
         "target_role": "platform_migrator"
@@ -1223,7 +1223,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "parent_object": "table:migrations",
       "derivation": "Laravel increments(id), PostgreSQL inferred name; A3 catalog verification",
       "availability": "source-declared object; existence/applied migration state not queried"
@@ -1273,7 +1273,7 @@
       "owner_module": "Platform",
       "owner_service": "platform",
       "schema": "platform",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "Platform",
         "target_role": "platform_migrator"
@@ -1298,7 +1298,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "parent_object": "table:retention_partition_steps",
       "derivation": "PostgreSQL implicit identity/serial name; verify actual name in A3 catalog",
       "availability": "source-declared object; existence/applied migration state not queried"
@@ -1348,7 +1348,7 @@
       "owner_module": "Platform",
       "owner_service": "platform",
       "schema": "platform",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "Platform",
         "target_role": "platform_migrator"
@@ -1373,7 +1373,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -1383,7 +1383,7 @@
       "owner_module": "Platform",
       "owner_service": "platform",
       "schema": "platform",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "Platform",
         "target_role": "platform_migrator"
@@ -1420,7 +1420,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "technical_carrier": true,
       "target_instances": [
         {
@@ -1841,7 +1841,7 @@
       "owner_module": "Platform",
       "owner_service": "platform",
       "schema": "platform",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "Platform",
         "target_role": "platform_migrator"
@@ -1873,7 +1873,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "technical_carrier": true,
       "target_instances": [
         {
@@ -2040,7 +2040,7 @@
       "owner_module": "Platform",
       "owner_service": "platform",
       "schema": "platform",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "Platform",
         "target_role": "platform_migrator"
@@ -2081,7 +2081,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "technical_carrier": true,
       "target_instances": [
         {
@@ -2248,7 +2248,7 @@
       "owner_module": "Platform",
       "owner_service": "platform",
       "schema": "platform",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "Platform",
         "target_role": "platform_migrator"
@@ -2285,7 +2285,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -2472,7 +2472,7 @@
       "owner_module": "Platform",
       "owner_service": "platform",
       "schema": "platform",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "Platform",
         "target_role": "platform_migrator"
@@ -2509,7 +2509,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -2602,7 +2602,7 @@
       "owner_module": "Platform",
       "owner_service": "platform",
       "schema": "platform",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "Platform",
         "target_role": "platform_migrator"
@@ -2643,7 +2643,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -2653,7 +2653,7 @@
       "owner_module": "Platform",
       "owner_service": "platform",
       "schema": "platform",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "Platform",
         "target_role": "platform_migrator"
@@ -2690,7 +2690,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -2700,7 +2700,7 @@
       "owner_module": "Platform",
       "owner_service": "platform",
       "schema": "platform",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "Platform",
         "target_role": "platform_migrator"
@@ -2745,7 +2745,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -2920,8 +2920,8 @@
         "path": "modules/platform/Platform/database/migrations/2026_10_11_160000_lifecycle_coordination.php",
         "target_role": "platform_migrator"
       },
-      "ownership_basis": "B4.2: platform stores one durable command per required owner and does not delete foreign tables",
-      "status": "installed_B4.2",
+      "ownership_basis": "platform stores one durable command per required owner and does not delete foreign tables",
+      "status": "installed",
       "owning_slice": "B4",
       "verification": [
         "tools/bin/db verify V1"
@@ -2939,8 +2939,8 @@
         "path": "modules/platform/Platform/database/migrations/2026_10_11_160000_lifecycle_coordination.php",
         "target_role": "platform_migrator"
       },
-      "ownership_basis": "B4.2: owner acknowledgements of the current command version",
-      "status": "installed_B4.2",
+      "ownership_basis": "owner acknowledgements of the current command version",
+      "status": "installed",
       "owning_slice": "B4",
       "verification": [
         "tools/bin/db verify V1"
@@ -2958,8 +2958,8 @@
         "path": "modules/platform/Platform/database/migrations/2026_10_11_160000_lifecycle_coordination.php",
         "target_role": "platform_migrator"
       },
-      "ownership_basis": "B4.2: idempotency registry for lifecycle submit and ack",
-      "status": "installed_B4.2",
+      "ownership_basis": "idempotency registry for lifecycle submit and ack",
+      "status": "installed",
       "owning_slice": "B4",
       "verification": [
         "tools/bin/db verify V1"
@@ -2977,8 +2977,8 @@
         "path": "modules/platform/Platform/database/migrations/2026_10_11_160000_lifecycle_coordination.php",
         "target_role": "platform_migrator"
       },
-      "ownership_basis": "B4.2: local copy of an identity deletion acknowledgement; platform does not read identity.users",
-      "status": "installed_B4.2",
+      "ownership_basis": "local copy of an identity deletion acknowledgement; platform does not read identity.users",
+      "status": "installed",
       "owning_slice": "B4",
       "verification": [
         "tools/bin/db verify V1"
@@ -2996,8 +2996,8 @@
         "path": "modules/platform/Platform/database/migrations/2026_10_16_210000_create_platform_wire_commands.php",
         "target_role": "platform_migrator"
       },
-      "ownership_basis": "Review F05: local SQL command effect and retained outcome in one guarded owner transaction; no provider or directory IO in handlers",
-      "status": "installed_B1.1",
+      "ownership_basis": "local SQL command effect and retained outcome in one guarded owner transaction; no provider or directory IO in handlers",
+      "status": "installed",
       "owning_slice": "B1",
       "verification": [
         "tools/bin/db verify V1"
@@ -3015,8 +3015,8 @@
         "path": "modules/platform/Platform/database/migrations/2026_10_11_160000_lifecycle_coordination.php",
         "target_role": "platform_migrator"
       },
-      "ownership_basis": "B4.2: local copy of a school directory acknowledgement; platform does not read org_schools",
-      "status": "installed_B4.2",
+      "ownership_basis": "local copy of a school directory acknowledgement; platform does not read org_schools",
+      "status": "installed",
       "owning_slice": "B4",
       "verification": [
         "tools/bin/db verify V1"
@@ -3035,7 +3035,7 @@
         "target_role": "platform_migrator"
       },
       "ownership_basis": "Wave B creating migration; local owner relation",
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "technical_carrier": true
     },
     {
@@ -3051,7 +3051,7 @@
         "target_role": "platform_migrator"
       },
       "ownership_basis": "Wave B creating migration; local owner relation",
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "technical_carrier": true
     },
     {
@@ -3067,7 +3067,7 @@
         "target_role": "platform_migrator"
       },
       "ownership_basis": "Wave B creating migration; local owner relation",
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "technical_carrier": true
     }
   ],

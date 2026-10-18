@@ -100,10 +100,10 @@ tests» ADR §Обязательства п. 6 было адресовано «W
   "catalog_version": 1,
   "authority": "canonical_module_metadata",
   "boundary_input": {
-    "path": "plans/2026.10.08-№2-EDUFY-HYBRID/service-catalog.json",
+    "path": "apps/*/service.json + modules/*/*/composer.json",
     "revision": 2,
-    "sha256": "a9bea857dda9730d2451142569ba65796baba7f86c3ef0ec89ddead8b1923cec",
-    "purpose": "boundary_selection_input_only_not_runtime_registry"
+    "sha256": "1ad304893ad6571dff986707df2688033cc2cf0c2666ab812b99d998518d7109",
+    "purpose": "permanent_service_and_module_manifest_source_set; sha256 covers sorted path/sha256 JSON"
   },
   "version": 1,
   "frozen_by": "P0.9",

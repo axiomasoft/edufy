@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /*
- * C4.2 (owner decision 2026-10-15): module test fixtures that seed the local policy snapshot copy platform catalog
+ * Owner-local fixture policy (owner decision 2026-10-15): module test fixtures that seed the local policy snapshot copy platform catalog
  * defaults (modules/*\/*\/tests/Support/*Policy.php `DEFAULTS`). Until platform publishes a settings-defaults contract,
  * every copied key must exist in modules/platform/Platform/config/settings.php with the identical default_value.
  */

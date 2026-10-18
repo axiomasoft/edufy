@@ -6,7 +6,7 @@ use PhpParser\NodeFinder;
 use PhpParser\ParserFactory;
 
 it('keeps module queries conjunctive so TenantSqlGuard can verify the school scope', function (): void {
-    // C4.2 (units.md rule 26): TenantSqlGuard rejects school-carrier SQL with or/union/with (and literals; raw SQL is
+    // Owner SQL policy: TenantSqlGuard rejects school-carrier SQL with or/union/with (and literals; raw SQL is
     // already pinned by TenantBypassTest). A query builder call that emits one of them is a runtime red only on the
     // path that executes it, so the builder methods are flagged statically. Select with conjunctive WHEREs and filter
     // the rest in PHP; a non-carrier table that needs OR goes into the allowlist with its reason.

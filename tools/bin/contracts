@@ -379,7 +379,8 @@ function compat(string $baseDir, string $headDir, callable $err): array
         $draft = array_column(array_map(static fn (array $o): array => ['id' => $o['id'], 'draft' => ($o['status'] ?? null) === 'draft'], $bRaw['operations']), 'draft', 'id');
         foreach ($bOps as $id => $old) {
             $stats['base_operations']++;
-            $w = isset($waivers[$id]) && ($draft[$id] ?? false) && ($waivers[$id]['reason'] ?? '') !== '' && preg_match('/^[BCD]\d\.\d$/D', (string) ($waivers[$id]['iteration'] ?? '')) === 1;
+            $w = isset($waivers[$id]) && ($draft[$id] ?? false) && ($waivers[$id]['reason'] ?? '') !== ''
+                && ($waivers[$id]['change_id'] ?? null) === 'draft-compatibility:'.$id;
             $new = $hOps[$id] ?? null;
             if ($new === null) {
                 $finding("{$id}: operation removed (N-1 consumers still call it)", $w);

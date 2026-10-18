@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * B2.2 K1 on a disposable database from tools/tests/k1-canonical-reference.sh.
+ * K1 canonical-reference proof on a disposable database from tools/tests/k1-canonical-reference.sh.
  * Two real LOGIN connections. Skip, empty discovery and fake are not a pass.
  *
  * Worker mode: php k1-canonical-reference.php worker <first-uuid> <second-uuid>

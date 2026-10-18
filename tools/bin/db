@@ -4,7 +4,7 @@
 declare(strict_types=1);
 
 /*
- * tools/bin/db — owner schemas and LOGIN roles on one PostgreSQL 16 (ADR-006, plan A3.1/A3.2). Runs where pdo_pgsql
+ * tools/bin/db — owner schemas and LOGIN roles on one PostgreSQL 16 (ADR-006, owner role isolation). Runs where pdo_pgsql
  * exists (tools container). Never point it at the dev database: the target comes only from the EDUFY_DB_* env.
  *
  * Roles per schema <s> (schema of service.json db.schema; public -> public_portal):
@@ -17,10 +17,10 @@ declare(strict_types=1);
  *                    role; USAGE on its schema, SELECT/INSERT/UPDATE/DELETE on its tables (not `migrations`),
  *                    USAGE/SELECT/UPDATE on its sequences, EXECUTE on its functions — via default privileges of
  *                    <s>_owner plus `db grants` for objects that already exist
- *   integration_owner NOLOGIN; owns schema `integration` (B1.1 catalog/deliveries; B1.2 lease/fence functions; runtime EXECUTE on the narrow functions only)
- *   identity_k1       NOLOGIN; owns only identity.assert_canonical_reference_v1 (B2.2). No membership, no password,
+ *   integration_owner NOLOGIN; owns schema `integration` (publication catalog/deliveries; lease/fence functions; runtime EXECUTE on the narrow functions only)
+ *   identity_k1       NOLOGIN; owns only identity.assert_canonical_reference_v1. No membership, no password,
  *                    no connection cap. SELECT (id, merged_into_id) and UPDATE (id) on identity.users so FOR SHARE is legal.
- *   files_k2          NOLOGIN; owns only files.commit_binding_v1 (B3.2). No membership, no password, no connection cap.
+ *   files_k2          NOLOGIN; owns only files.commit_binding_v1. No membership, no password, no connection cap.
  *                    Column locks and inserts for the binding only. EXECUTE for academy_runtime, school_runtime and
  *                    government_runtime. files_runtime and learning_runtime are not on that list.
  * PUBLIC: no CONNECT/TEMPORARY on the database, no USAGE/CREATE on public or any service schema, no EXECUTE on
@@ -56,7 +56,7 @@ namespace EdufyTools;
 require __DIR__.'/lib/workspace.php';
 
 /** Object statuses in data-ownership.json that are deliberately NOT installed (V5 does not expect them). */
-const NOT_INSTALLED = ['superseded_package_version_not_installed', 'not_installed_pending_C5.2', 'blocked_missing_implementation'];
+const NOT_INSTALLED = ['superseded_package_version_not_installed', 'not_installed_provider_unavailable', 'blocked_missing_implementation'];
 
 const LOGIN_KINDS = ['migrator', 'maintenance', 'runtime'];
 
@@ -736,7 +736,7 @@ SQL);
 }
 
 /**
- * B2.2 K1. One SECURITY DEFINER function. Created before identity.users exists (plpgsql).
+ * K1 canonical reference. One SECURITY DEFINER function. Created before identity.users exists (plpgsql).
  * Column grants wait for identity grantsOn. PUBLIC EXECUTE is revoked in this same step.
  */
 function installCanonicalReference(\PDO $db): void
@@ -791,7 +791,7 @@ SQL);
 }
 
 /**
- * B3.2 K2. One SECURITY DEFINER function. plpgsql, so it can be created before the files tables exist.
+ * K2 file binding. One SECURITY DEFINER function. plpgsql, so it can be created before the files tables exist.
  * Table grants wait for grantsOn. PUBLIC EXECUTE is revoked in this same transaction.
  */
 function installBinding(\PDO $db): void
@@ -1067,7 +1067,7 @@ function provision(): void
         $db->exec("{$in} GRANT USAGE, SELECT, UPDATE ON SEQUENCES TO {$runtime}");
         $db->exec("{$in} GRANT EXECUTE ON FUNCTIONS TO {$runtime}");
         $db->exec("{$in} GRANT USAGE ON TYPES TO {$runtime}");
-        // Upgrade path from the A3.1 layout (schema and objects owned by the migrator).
+        // Upgrade path from the legacy migrator-owned layout (schema and objects owned by the migrator).
         $db->exec('REASSIGN OWNED BY '.ident(role($schema, 'migrator')).' TO '.ident($owner));
         grantsOn($db, $schema);
         echo "db: schema {$schema} (owner {$owner}; runtime cap ".connectionLimit($plan, role($schema, 'runtime')).")\n";
@@ -1282,7 +1282,7 @@ function verify(array $catalog): array
         if ($schema !== 'public' && ! isset($serviceOf[$schema]) && ! in_array($schema, TECHNICAL_SCHEMAS, true)) {
             $add('V2', "schema {$schema}", 'schema without an owning service');
         }
-        // V6 (A3.2): the schema belongs to <schema>_owner (public stays with the bootstrap superuser).
+        // V6 (owner role isolation): the schema belongs to <schema>_owner (public stays with the bootstrap superuser).
         if ($schema !== 'public' && (isset($serviceOf[$schema]) || in_array($schema, TECHNICAL_SCHEMAS, true)) && $catalog['schemas'][$schema] !== role($schema, 'owner')) {
             $add('V6', "schema {$schema}", "owned by {$catalog['schemas'][$schema]}, expected ".role($schema, 'owner'));
         }
@@ -1443,7 +1443,7 @@ function verify(array $catalog): array
 }
 
 /**
- * Privilege matrix under the real LOGIN roles (A3.2). Denials must fail with the expected SQLSTATE (42501
+ * Privilege matrix under the real LOGIN roles. Denials must fail with the expected SQLSTATE (42501
  * insufficient_privilege unless stated) — any other error is a miss, so a typo can never pass as "denied".
  *
  * @return array{ok: bool, counts: array<string, int>, misses: list<array<string, string>>, checks: list<array<string, string>>}

@@ -1,4 +1,4 @@
-# LEGACY: root app removed in A2.5, see tools/bin/* (this file describes the removed root app; workspace tooling lives in tools/ and docker/compose.tools.yaml).
+# LEGACY: root app removed, see tools/bin/* (this file describes the removed root app; workspace tooling lives in tools/ and docker/compose.tools.yaml).
 includes:
     - vendor/larastan/larastan/extension.neon
 
@@ -7,7 +7,7 @@ parameters:
     paths:
         - app
         - modules
-    # Tests are not analysed at root (as before for tests/); module tests moved in A2.2.
+    # Tests are not analysed at root (as before for tests/); module tests live in their owning packages.
     excludePaths:
         analyse:
             - modules/*/*/tests/*

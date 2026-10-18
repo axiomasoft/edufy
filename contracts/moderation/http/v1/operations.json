@@ -722,62 +722,62 @@
   "breaking_changes": [
     {
       "operation": "moderation.active_complaint_reader.is_active",
-      "iteration": "C5.1",
+      "change_id": "draft-compatibility:moderation.active_complaint_reader.is_active",
       "reason": "C5.1 requires uuid report ids (moderation ids are uuid). The Messenger adapter is bound in C5.1."
     },
     {
       "operation": "moderation.held_message_reports.open",
-      "iteration": "C5.1",
+      "change_id": "draft-compatibility:moderation.held_message_reports.open",
       "reason": "C5.1 adds the required held_message_key (durable idempotency of the report cascade) and uuid formats. The Messenger adapter is bound in C5.1."
     },
     {
       "operation": "moderation.held_prescreen_queue.enqueue",
-      "iteration": "C5.1",
+      "change_id": "draft-compatibility:moderation.held_prescreen_queue.enqueue",
       "reason": "Draft request/result were untyped arrays. C5.1 types the ContentStudio held request and the held result. The ContentStudio adapter is bound in C5.1."
     },
     {
       "operation": "moderation.listing_report_status.has_confirmed_violation",
-      "iteration": "C5.1",
+      "change_id": "draft-compatibility:moderation.listing_report_status.has_confirmed_violation",
       "reason": "C5.1 requires uuid listing ids (mod_reports.reportable_id is uuid). The Marketplace adapter is bound in C5.1."
     },
     {
       "operation": "moderation.listing_report_status.has_open_report",
-      "iteration": "C5.1",
+      "change_id": "draft-compatibility:moderation.listing_report_status.has_open_report",
       "reason": "C5.1 requires uuid listing ids (mod_reports.reportable_id is uuid). The Marketplace adapter is bound in C5.1."
     },
     {
       "operation": "moderation.prescreen.request",
-      "iteration": "C5.1",
+      "change_id": "draft-compatibility:moderation.prescreen.request",
       "reason": "Draft request had an untyped `request: []` array. C5.1 binds the producer: owner, object id/revision, sha256 content hash, snapshot or Files ref, age band, surface, school; the verdict is synchronous (200 done) instead of 202 pending. No consumer was bound before C5.1 (Contingent port is pending:C1.1)."
     },
     {
       "operation": "moderation.prescreen.status",
-      "iteration": "C5.1",
+      "change_id": "draft-compatibility:moderation.prescreen.status",
       "reason": "Draft status returned pending/allowed/held/rejected with policy_revision. C5.1 returns the full verdict view (status, complete, current, object/policy revision, held id). The operation had no consumer."
     },
     {
       "operation": "moderation.prescreen_gate.resolve_held",
-      "iteration": "C5.1",
+      "change_id": "draft-compatibility:moderation.prescreen_gate.resolve_held",
       "reason": "Draft resolution/result were untyped arrays. C5.1 types the resolution object and the mapped state. The Messenger adapter is bound in C5.1."
     },
     {
       "operation": "moderation.reports.submit",
-      "iteration": "C5.1",
+      "change_id": "draft-compatibility:moderation.reports.submit",
       "reason": "C5.1 restricts reason_code to the moderation reasons, subject_type to a type name, and adds an optional comment. The operation had no consumer."
     },
     {
       "operation": "moderation.school_moderation_analytics_reader.open_report_count",
-      "iteration": "C5.1",
+      "change_id": "draft-compatibility:moderation.school_moderation_analytics_reader.open_report_count",
       "reason": "C5.1 requires a uuid school id equal to the school scope and a non-negative count. The Analytics adapter is bound in C5.1."
     },
     {
       "operation": "moderation.teaching_sanction_lookup.has_blocking_sanction",
-      "iteration": "C5.1",
+      "change_id": "draft-compatibility:moderation.teaching_sanction_lookup.has_blocking_sanction",
       "reason": "C5.1 requires uuid user ids (canonical account ids). The Marketplace adapter is bound in C5.1."
     },
     {
       "operation": "moderation.verdicts.revoke",
-      "iteration": "C5.1",
+      "change_id": "draft-compatibility:moderation.verdicts.revoke",
       "reason": "Draft revoke took verdict_id. C5.1 names it prescreen_id (the id returned by prescreen.request), requires a reason and an actor credential and returns the verdict view. The operation had no consumer."
     }
   ]

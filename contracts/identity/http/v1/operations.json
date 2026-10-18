@@ -3040,32 +3040,32 @@
   "breaking_changes": [
     {
       "operation": "identity.contacts.resolve",
-      "iteration": "B5.1",
+      "change_id": "draft-compatibility:identity.contacts.resolve",
       "reason": "Draft contact result now distinguishes active, merged, missing and revoked accounts and returns a principal revision. No address, name or other profile field is added. The operation was not bound before B5.1."
     },
     {
       "operation": "identity.parent_relationship_reader.children_among",
-      "iteration": "C1.2",
+      "change_id": "draft-compatibility:identity.parent_relationship_reader.children_among",
       "reason": "C1.2 binds the owner handler (unbound since B2.1). Ids are uuid strings; parents_for_students returns a list of {student_id, parent_ids} instead of an untyped array."
     },
     {
       "operation": "identity.parent_relationship_reader.links_parent_to_student",
-      "iteration": "C1.2",
+      "change_id": "draft-compatibility:identity.parent_relationship_reader.links_parent_to_student",
       "reason": "C1.2 binds the owner handler (unbound since B2.1). Ids are uuid strings; parents_for_students returns a list of {student_id, parent_ids} instead of an untyped array."
     },
     {
       "operation": "identity.parent_relationship_reader.parents_for_students",
-      "iteration": "C1.2",
+      "change_id": "draft-compatibility:identity.parent_relationship_reader.parents_for_students",
       "reason": "C1.2 binds the owner handler (unbound since B2.1). Ids are uuid strings; parents_for_students returns a list of {student_id, parent_ids} instead of an untyped array."
     },
     {
       "operation": "identity.parent_relationship_reader.student_ids_for_parent",
-      "iteration": "C1.2",
+      "change_id": "draft-compatibility:identity.parent_relationship_reader.student_ids_for_parent",
       "reason": "C1.2 binds the owner handler (unbound since B2.1). Ids are uuid strings; parents_for_students returns a list of {student_id, parent_ids} instead of an untyped array."
     },
     {
       "operation": "identity.crisis_stakeholder_reader.recipient_user_ids",
-      "iteration": "C4.2",
+      "change_id": "draft-compatibility:identity.crisis_stakeholder_reader.recipient_user_ids",
       "reason": "First implementation of the previously unserved draft. Subject is a UUID and roles are a list of strings; School checks current subject enrollment. Response is a typed UUID list, not an untyped draft array."
     }
   ]

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "authority": "A1 static ownership target, reconciled with the A3.1 clean-install catalog (tools/bin/db catalog/verify on disposable PostgreSQL 16)",
-  "catalog_source": "plans/2026.10.08-№2-EDUFY-HYBRID/service-catalog.json",
+  "authority": "Static ownership target reconciled with the recorded disposable clean-install catalog (tools/bin/db catalog/verify on PostgreSQL 16); source declarations do not assert current runtime installation",
+  "catalog_source": "apps/*/service.json + modules/*/*/composer.json",
   "discovery": {
     "module_migrations": 207,
     "root_migrations": 2,
@@ -441,8 +441,8 @@
       "owner_module": "Moderation",
       "owner_service": "moderation",
       "schema": "moderation",
-      "ownership_basis": "B2.2 local trigger function for new canonical account references",
-      "status": "installed_B2.2"
+      "ownership_basis": "local trigger function for new canonical account references",
+      "status": "installed"
     },
     {
       "id": "table:mod_appeals",
@@ -451,7 +451,7 @@
       "owner_module": "Moderation",
       "owner_service": "moderation",
       "schema": "moderation",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "Moderation",
         "target_role": "moderation_migrator"
@@ -488,7 +488,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -498,7 +498,7 @@
       "owner_module": "Moderation",
       "owner_service": "moderation",
       "schema": "moderation",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "Moderation",
         "target_role": "moderation_migrator"
@@ -535,7 +535,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -545,7 +545,7 @@
       "owner_module": "Moderation",
       "owner_service": "moderation",
       "schema": "moderation",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "Moderation",
         "target_role": "moderation_migrator"
@@ -582,7 +582,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -592,7 +592,7 @@
       "owner_module": "Moderation",
       "owner_service": "moderation",
       "schema": "moderation",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "Moderation",
         "target_role": "moderation_migrator"
@@ -629,7 +629,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -639,7 +639,7 @@
       "owner_module": "Moderation",
       "owner_service": "moderation",
       "schema": "moderation",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "Moderation",
         "target_role": "moderation_migrator"
@@ -676,7 +676,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -851,8 +851,8 @@
         "path": "modules/moderation/Moderation/database/migrations/2026_10_16_200000_create_manual_crisis_signals.php",
         "target_role": "moderation_migrator"
       },
-      "ownership_basis": "Review F06: one retained school/report human delivery signal and authenticated outbox independently of optional AI",
-      "status": "installed_C5.1",
+      "ownership_basis": "one retained school/report human delivery signal and authenticated outbox independently of optional AI",
+      "status": "installed",
       "owning_slice": "C5",
       "verification": [
         "tools/bin/db verify V1"
@@ -870,8 +870,8 @@
         "path": "modules/moderation/Moderation/database/migrations/2026_10_11_130000_create_mod_prescreen_verdicts_table.php",
         "target_role": "moderation_migrator"
       },
-      "ownership_basis": "C5.1: moderation owns the verdict of one product object revision (owner/object/revision/hash/policy); the product owner keeps exposure",
-      "status": "installed_C5.1",
+      "ownership_basis": "moderation owns the verdict of one product object revision (owner/object/revision/hash/policy); the product owner keeps exposure",
+      "status": "installed",
       "owning_slice": "C5",
       "verification": [
         "tools/bin/db verify V1"
@@ -889,8 +889,8 @@
         "path": "modules/moderation/Moderation/database/migrations/2026_10_17_010000_create_mod_wire_commands.php",
         "target_role": "moderation_migrator"
       },
-      "ownership_basis": "F05 Moderation: exact command admission before IO, atomic local outcome, minimum seven-day terminal retention and immutable unresolved preparation custody",
-      "status": "installed_C5.1",
+      "ownership_basis": "Moderation: exact command admission before IO, atomic local outcome, minimum seven-day terminal retention and immutable unresolved preparation custody",
+      "status": "installed",
       "owning_slice": "C5",
       "verification": [
         "ModerationCommandRuntimeTest",
@@ -910,8 +910,8 @@
         "path": "modules/moderation/Moderation/database/migrations/2026_10_17_010000_create_mod_wire_commands.php",
         "target_role": "moderation_migrator"
       },
-      "ownership_basis": "F05 Moderation: exact command admission before IO, atomic local outcome, minimum seven-day terminal retention and immutable unresolved preparation custody",
-      "status": "installed_C5.1",
+      "ownership_basis": "Moderation: exact command admission before IO, atomic local outcome, minimum seven-day terminal retention and immutable unresolved preparation custody",
+      "status": "installed",
       "owning_slice": "C5",
       "verification": [
         "ModerationCommandRuntimeTest",
@@ -931,8 +931,8 @@
         "path": "modules/moderation/Moderation/database/migrations/2026_10_17_010000_create_mod_wire_commands.php",
         "target_role": "moderation_migrator"
       },
-      "ownership_basis": "F05 Moderation: exact command admission before IO, atomic local outcome, minimum seven-day terminal retention and immutable unresolved preparation custody",
-      "status": "installed_C5.1",
+      "ownership_basis": "Moderation: exact command admission before IO, atomic local outcome, minimum seven-day terminal retention and immutable unresolved preparation custody",
+      "status": "installed",
       "owning_slice": "C5",
       "verification": [
         "ModerationCommandRuntimeTest",
@@ -952,8 +952,8 @@
         "path": "modules/moderation/Moderation/database/migrations/2026_10_17_010000_create_mod_wire_commands.php",
         "target_role": "moderation_migrator"
       },
-      "ownership_basis": "F05 Moderation: exact command admission before IO, atomic local outcome, minimum seven-day terminal retention and immutable unresolved preparation custody",
-      "status": "installed_C5.1",
+      "ownership_basis": "Moderation: exact command admission before IO, atomic local outcome, minimum seven-day terminal retention and immutable unresolved preparation custody",
+      "status": "installed",
       "owning_slice": "C5",
       "verification": [
         "ModerationCommandRuntimeTest",
@@ -973,8 +973,8 @@
         "path": "modules/moderation/Moderation/database/migrations/2026_10_17_010000_create_mod_wire_commands.php",
         "target_role": "moderation_migrator"
       },
-      "ownership_basis": "F05 Moderation: exact command admission before IO, atomic local outcome, minimum seven-day terminal retention and immutable unresolved preparation custody",
-      "status": "installed_C5.1",
+      "ownership_basis": "Moderation: exact command admission before IO, atomic local outcome, minimum seven-day terminal retention and immutable unresolved preparation custody",
+      "status": "installed",
       "owning_slice": "C5",
       "verification": [
         "ModerationCommandRuntimeTest",
@@ -994,8 +994,8 @@
         "path": "modules/moderation/Moderation/database/migrations/2026_10_17_010000_create_mod_wire_commands.php",
         "target_role": "moderation_migrator"
       },
-      "ownership_basis": "F05 Moderation: exact command admission before IO, atomic local outcome, minimum seven-day terminal retention and immutable unresolved preparation custody",
-      "status": "installed_C5.1",
+      "ownership_basis": "Moderation: exact command admission before IO, atomic local outcome, minimum seven-day terminal retention and immutable unresolved preparation custody",
+      "status": "installed",
       "owning_slice": "C5",
       "verification": [
         "ModerationCommandRuntimeTest",
@@ -1015,8 +1015,8 @@
         "path": "modules/moderation/Moderation/database/migrations/2026_10_17_010000_create_mod_wire_commands.php",
         "target_role": "moderation_migrator"
       },
-      "ownership_basis": "F05 Moderation: exact command admission before IO, atomic local outcome, minimum seven-day terminal retention and immutable unresolved preparation custody",
-      "status": "installed_C5.1",
+      "ownership_basis": "Moderation: exact command admission before IO, atomic local outcome, minimum seven-day terminal retention and immutable unresolved preparation custody",
+      "status": "installed",
       "owning_slice": "C5",
       "verification": [
         "ModerationCommandRuntimeTest",
@@ -1036,8 +1036,8 @@
         "path": "modules/moderation/Moderation/database/migrations/2026_10_17_010000_create_mod_wire_commands.php",
         "target_role": "moderation_migrator"
       },
-      "ownership_basis": "F05 Moderation: exact command admission before IO, atomic local outcome, minimum seven-day terminal retention and immutable unresolved preparation custody",
-      "status": "installed_C5.1",
+      "ownership_basis": "Moderation: exact command admission before IO, atomic local outcome, minimum seven-day terminal retention and immutable unresolved preparation custody",
+      "status": "installed",
       "owning_slice": "C5",
       "verification": [
         "ModerationCommandRuntimeTest",
@@ -1057,8 +1057,8 @@
         "path": "modules/moderation/Moderation/database/migrations/2026_10_17_010000_create_mod_wire_commands.php",
         "target_role": "moderation_migrator"
       },
-      "ownership_basis": "F05 Moderation: exact command admission before IO, atomic local outcome, minimum seven-day terminal retention and immutable unresolved preparation custody",
-      "status": "installed_C5.1",
+      "ownership_basis": "Moderation: exact command admission before IO, atomic local outcome, minimum seven-day terminal retention and immutable unresolved preparation custody",
+      "status": "installed",
       "owning_slice": "C5",
       "verification": [
         "ModerationCommandRuntimeTest",
@@ -1078,8 +1078,8 @@
         "path": "modules/moderation/Moderation/database/migrations/2026_10_17_010000_create_mod_wire_commands.php",
         "target_role": "moderation_migrator"
       },
-      "ownership_basis": "F05 Moderation: exact command admission before IO, atomic local outcome, minimum seven-day terminal retention and immutable unresolved preparation custody",
-      "status": "installed_C5.1",
+      "ownership_basis": "Moderation: exact command admission before IO, atomic local outcome, minimum seven-day terminal retention and immutable unresolved preparation custody",
+      "status": "installed",
       "owning_slice": "C5",
       "verification": [
         "ModerationCommandRuntimeTest",

@@ -92,7 +92,7 @@ function build(string $service, string $tag, array $opts): int
     foreach (chassis() as $package) {
         $copy($package['dir']);
     }
-    // A5.1: the wire client validates against the OWNER schemas, so the image carries _shared, its own contract and the
+    // The wire client validates against the OWNER schemas, so the image carries _shared, its own contract and the
     // contracts of every owner named in service.json consumes — never the whole contracts/ tree.
     $svcJson = readJson("{$root}/apps/{$service}/service.json");
     $owners = [$service];

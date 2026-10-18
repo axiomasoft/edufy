@@ -1972,7 +1972,7 @@
   "breaking_changes": [
     {
       "operation": "platform.event_outbox_reader.payloads_by_name",
-      "iteration": "C1.1",
+      "change_id": "draft-compatibility:platform.event_outbox_reader.payloads_by_name",
       "reason": "P12 (owner decision 2026-10-11, landed before C1.1): ContentStudio reads its own carrier_outbox for the invariant-66 detector, as on main. The draft operation never had a producer endpoint and no consumer calls it."
     }
   ]

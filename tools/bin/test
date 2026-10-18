@@ -23,7 +23,7 @@ declare(strict_types=1);
  *   boot         apps/<service>/tests/Boot (app phpunit.xml), no database.
  *   component    apps/<service>/tests/Component: the whole app on the real schema and roles of the service — `tools/bin/db
  *                provision` + `db migrate <service>` (as <schema>_migrator) into the run database, tests connect as
- *                <schema>_runtime. Other services exist only as doubles (A5.1). Schema-less services: no database.
+ *                <schema>_runtime. Other services exist only as doubles. Schema-less services: no database.
  *
  * Resources (TestResourceGuard): TEST_RUN_ID ^[a-z][a-z0-9_]{0,31}$; database pgsql:5432/edufy_<id>_test owned by the
  * DB_USERNAME login and COMMENTed edufy-test-run:<id>; storage apps/<s>/storage/framework/testing/runs/<id> with the
@@ -31,7 +31,7 @@ declare(strict_types=1);
  * caches inside the run storage. Refused: DB_URL, a DB_HOST other than pgsql, DB_DATABASE other than the run's, an
  * existing database without this run's marker (dev or another run), storage of another run or of a live run. Component
  * suites additionally require a test-only cluster (every non-template database is a marked test database) because
- * LOGIN roles are cluster-global (A3.2-1), and serialize on a cluster advisory lock. Cleanup removes only this run's
+ * LOGIN roles are cluster-global, and serialize on a cluster advisory lock. Cleanup removes only this run's
  * database and storage (marker re-checked); --keep leaves them for inspection.
  *
  * Deferred tests: active pending:<domain obligation> files in architecture/ledger/test-migration.json are not
@@ -535,7 +535,7 @@ function junit(string $file, array $classMap = []): ?array
             $file = $classMap[(string) $case['class']];
         }
         $kind = isset($case->failure) ? 'failed' : (isset($case->error) ? 'errors' : (isset($case->skipped) ? 'skipped' : 'passed'));
-        // Risky (zero assertions) is red, never a vacuous pass (C4.1-U8b-4); failOnRisky makes the runner exit non-zero too.
+        // Risky (zero assertions) is red, never a vacuous pass; failOnRisky makes the runner exit non-zero too.
         $vacuous = $kind === 'passed' && isset($case['assertions']) && (int) $case['assertions'] === 0;
         if ($vacuous) {
             $kind = 'failed';
@@ -863,7 +863,7 @@ function inputDigest(array $dirs): array
 function collectTrace(array $storage, ?array $db, ?string $schema, string $login, array $inputs): array
 {
     $trace = ['window' => ['started' => $GLOBALS['runStarted'] ?? null, 'finished' => microtime(true)], 'revision' => revision(), 'inputs' => inputDigest($inputs), 'storage' => substr($storage['root'], strlen(root()) + 1),
-        'fake_drivers' => FAKE_DRIVERS, 'contracts' => 'none: contract doubles arrive in A5.1'];
+        'fake_drivers' => FAKE_DRIVERS, 'contracts' => 'none: explicit fake drivers in this module contour'];
     $app = $storage['root'].'/trace/application.json';
     $trace['application'] = is_file($app) ? json_decode((string) file_get_contents($app), true) : null;
     if ($db !== null) {

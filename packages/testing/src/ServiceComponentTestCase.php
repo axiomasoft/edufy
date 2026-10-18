@@ -22,7 +22,7 @@ use Throwable;
  * apps/<s>/bootstrap/app.php on the real schema and LOGIN roles of the service — the runner provisions the roles
  * (`tools/bin/db provision`), migrates the service as <schema>_migrator and connects these tests as <schema>_runtime.
  * Chassis-level assertions only (composition, role, schema, privileges, health); business behaviour belongs to the
- * module suites. Other services are reachable only through doubles (A5.1), never as code.
+ * module suites. Other services are reachable only through doubles, never as code.
  */
 abstract class ServiceComponentTestCase extends ServiceTestCase
 {
@@ -105,7 +105,7 @@ abstract class ServiceComponentTestCase extends ServiceTestCase
         foreach ($tables as $table) {
             self::assertContains($table, $installed, "owned table {$schema}.{$table} is not installed");
         }
-        // Every installed table (owned and framework) is readable by runtime, except migrations (revoked, A3.2).
+        // Every installed table (owned and framework) is readable by runtime, except migrations (revoked).
         // A grant probe on the raw PDO: application query guards (tenant SQL guard) are not what is tested here.
         $pdo = DB::connection()->getPdo();
         foreach ($installed as $table) {
@@ -218,7 +218,7 @@ abstract class ServiceComponentTestCase extends ServiceTestCase
             // Framework tables (owner "runtime") are installed into every service schema by edufy/runtime.
             $owned = $object['owner_service'] === $id || ($object['owner_service'] === 'runtime' && $this->schema() !== null);
             if ($object['kind'] === 'table' && $owned
-                && in_array($object['status'] ?? '', ['installed_A3.1', 'installed_per_service_schema'], true)) {
+                && ($object['status'] ?? '') === 'installed_per_service_schema') {
                 $out[] = $object['name'];
             }
         }

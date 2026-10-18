@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# PSR-4 prefix uniqueness across the workspace (A2.2): every prefix declared by a module
+# PSR-4 prefix uniqueness across the workspace: every prefix declared by a module
 # (modules/<service>/<Module>/composer.json) or chassis package (packages/*/composer.json),
 # autoload and autoload-dev, is declared exactly once and by no third-party vendor package.
 set -euo pipefail

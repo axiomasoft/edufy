@@ -1,5 +1,5 @@
 #!/bin/bash
-# A5.2 impact-selected blocking job body: every test contour of ONE service through tools/bin/test —
+# Impact-selected blocking job body: every test contour of ONE service through tools/bin/test —
 #   service boot + component + container sweep (tools/tests/container-sweep.php), and unit/application/integration of
 #   each module in apps/<s>/service.json.
 # Runs in the `test` compose service (profile db) next to a disposable PostgreSQL 16; TEST_RUN_ID = base id.

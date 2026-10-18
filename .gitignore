@@ -65,14 +65,14 @@ Thumbs.db
 !/apps/*/storage/**/.gitignore
 /modules/*/*/vendor/
 
-# Chassis packages (A2.1): per-package dev installs and run-owned test storage are local only
+# Chassis packages: per-package dev installs and run-owned test storage are local only
 /packages/*/vendor/
 /packages/*/composer.lock
 /packages/*/.phpunit.cache/
 /packages/*/storage/
 /tools/deptrac/.deptrac.cache
 
-# Leftovers of the removed legacy root app (A2.5): never part of the repository
+# Leftovers of the removed legacy root app: never part of the repository
 /bootstrap/
 /scripts/hybrid/
 __pycache__/

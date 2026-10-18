@@ -365,7 +365,7 @@
   "breaking_changes": [
     {
       "operation": "academy.visibility.check",
-      "iteration": "C1.2",
+      "change_id": "draft-compatibility:academy.visibility.check",
       "reason": "C1.2: Files resolves the account itself and sends account_id (uuid, required); the owner scope id carries the object's tenant (school: the file's school). No credential is forwarded to the owner (the files-audience token is not valid for the owner)."
     }
   ]

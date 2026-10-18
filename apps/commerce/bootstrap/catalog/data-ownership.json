@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "authority": "A1 static ownership target, reconciled with the A3.1 clean-install catalog (tools/bin/db catalog/verify on disposable PostgreSQL 16)",
-  "catalog_source": "plans/2026.10.08-№2-EDUFY-HYBRID/service-catalog.json",
+  "authority": "Static ownership target reconciled with the recorded disposable clean-install catalog (tools/bin/db catalog/verify on PostgreSQL 16); source declarations do not assert current runtime installation",
+  "catalog_source": "apps/*/service.json + modules/*/*/composer.json",
   "discovery": {
     "module_migrations": 207,
     "root_migrations": 2,
@@ -1038,7 +1038,7 @@
       "owner_module": "Billing",
       "owner_service": "commerce",
       "schema": "commerce",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "Billing",
         "target_role": "commerce_migrator"
@@ -1063,7 +1063,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -1073,7 +1073,7 @@
       "owner_module": "Billing",
       "owner_service": "commerce",
       "schema": "commerce",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "Billing",
         "target_role": "commerce_migrator"
@@ -1098,7 +1098,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -1108,8 +1108,8 @@
       "owner_module": "Marketplace",
       "owner_service": "commerce",
       "schema": "commerce",
-      "ownership_basis": "B2.2 local trigger function for new canonical account references",
-      "status": "installed_B2.2"
+      "ownership_basis": "local trigger function for new canonical account references",
+      "status": "installed"
     },
     {
       "id": "function:mkt_author_ledger_append_only",
@@ -1118,7 +1118,7 @@
       "owner_module": "Marketplace",
       "owner_service": "commerce",
       "schema": "commerce",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "Marketplace",
         "target_role": "commerce_migrator"
@@ -1143,7 +1143,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -1153,7 +1153,7 @@
       "owner_module": "Billing",
       "owner_service": "commerce",
       "schema": "commerce",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "Billing",
         "target_role": "commerce_migrator"
@@ -1178,7 +1178,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -1188,7 +1188,7 @@
       "owner_module": "Billing",
       "owner_service": "commerce",
       "schema": "commerce",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "Billing",
         "target_role": "commerce_migrator"
@@ -1225,7 +1225,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -1235,7 +1235,7 @@
       "owner_module": "Billing",
       "owner_service": "commerce",
       "schema": "commerce",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "Billing",
         "target_role": "commerce_migrator"
@@ -1267,7 +1267,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -1277,7 +1277,7 @@
       "owner_module": "Billing",
       "owner_service": "commerce",
       "schema": "commerce",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "Billing",
         "target_role": "commerce_migrator"
@@ -1318,7 +1318,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -1328,7 +1328,7 @@
       "owner_module": "Billing",
       "owner_service": "commerce",
       "schema": "commerce",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "Billing",
         "target_role": "commerce_migrator"
@@ -1360,7 +1360,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -1370,7 +1370,7 @@
       "owner_module": "Billing",
       "owner_service": "commerce",
       "schema": "commerce",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "Billing",
         "target_role": "commerce_migrator"
@@ -1407,7 +1407,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -1417,7 +1417,7 @@
       "owner_module": "Billing",
       "owner_service": "commerce",
       "schema": "commerce",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "Billing",
         "target_role": "commerce_migrator"
@@ -1458,7 +1458,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -1468,7 +1468,7 @@
       "owner_module": "Billing",
       "owner_service": "commerce",
       "schema": "commerce",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "Billing",
         "target_role": "commerce_migrator"
@@ -1505,7 +1505,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -1515,7 +1515,7 @@
       "owner_module": "Marketplace",
       "owner_service": "commerce",
       "schema": "commerce",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "Marketplace",
         "target_role": "commerce_migrator"
@@ -1552,7 +1552,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -1562,7 +1562,7 @@
       "owner_module": "Marketplace",
       "owner_service": "commerce",
       "schema": "commerce",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "Marketplace",
         "target_role": "commerce_migrator"
@@ -1603,7 +1603,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -1613,7 +1613,7 @@
       "owner_module": "Marketplace",
       "owner_service": "commerce",
       "schema": "commerce",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "Marketplace",
         "target_role": "commerce_migrator"
@@ -1650,7 +1650,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -1660,7 +1660,7 @@
       "owner_module": "Marketplace",
       "owner_service": "commerce",
       "schema": "commerce",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "Marketplace",
         "target_role": "commerce_migrator"
@@ -1701,7 +1701,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -1711,7 +1711,7 @@
       "owner_module": "Marketplace",
       "owner_service": "commerce",
       "schema": "commerce",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "Marketplace",
         "target_role": "commerce_migrator"
@@ -1748,7 +1748,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -1758,7 +1758,7 @@
       "owner_module": "Marketplace",
       "owner_service": "commerce",
       "schema": "commerce",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "Marketplace",
         "target_role": "commerce_migrator"
@@ -1795,7 +1795,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -1805,7 +1805,7 @@
       "owner_module": "Marketplace",
       "owner_service": "commerce",
       "schema": "commerce",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "Marketplace",
         "target_role": "commerce_migrator"
@@ -1846,7 +1846,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -1856,7 +1856,7 @@
       "owner_module": "Marketplace",
       "owner_service": "commerce",
       "schema": "commerce",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "Marketplace",
         "target_role": "commerce_migrator"
@@ -1888,7 +1888,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -1898,7 +1898,7 @@
       "owner_module": "Marketplace",
       "owner_service": "commerce",
       "schema": "commerce",
-      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "Marketplace",
         "target_role": "commerce_migrator"
@@ -1935,7 +1935,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -2218,8 +2218,8 @@
         "path": "modules/commerce/Billing/database/migrations/2026_10_16_190000_create_bil_wire_commands.php",
         "target_role": "commerce_migrator"
       },
-      "ownership_basis": "Review F05: owner-local command outcome and financial mutation commit atomically; canonical binding and minimum retention remain with Commerce",
-      "status": "installed_C4.1",
+      "ownership_basis": "owner-local command outcome and financial mutation commit atomically; canonical binding and minimum retention remain with Commerce",
+      "status": "installed",
       "owning_slice": "C4",
       "verification": [
         "tools/bin/db verify V1"
@@ -2237,8 +2237,8 @@
         "path": "modules/commerce/Billing/database/migrations/2026_10_15_040000_create_bil_reservations_table.php",
         "target_role": "commerce_migrator"
       },
-      "ownership_basis": "C4.1: commerce owns credit reservations of caller operations (UNIQUE caller+operation_id, request_hash, explicit state); callers keep only the reservation id",
-      "status": "installed_C4.1",
+      "ownership_basis": "commerce owns credit reservations of caller operations (UNIQUE caller+operation_id, request_hash, explicit state); callers keep only the reservation id",
+      "status": "installed",
       "owning_slice": "C4",
       "verification": [
         "tools/bin/db verify V1"

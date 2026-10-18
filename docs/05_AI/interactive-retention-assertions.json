@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "scope": "C4.2-remaining/native-interactive-retention-assertions; independent AI-local predicates only",
+  "scope": "interactive-retention-assertions; independent AI-local predicates only",
   "original": {
     "file": "modules/ai/AiCore/tests/Feature/Lifecycle/InteractiveRetentionTest.php",
     "sha256": "eede7ec73592bf0f269647c16b1e45e81f35319b8bc9ed9b5be4b004a6768894",

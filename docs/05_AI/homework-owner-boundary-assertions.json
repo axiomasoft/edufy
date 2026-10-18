@@ -1,5 +1,5 @@
 {
-  "scope": "C4.2-remaining/homework-owner-boundary-assertions",
+  "scope": "homework-owner-boundary-assertions",
   "originals": {
     "modules/ai/AiCore/tests/Feature/Invariants/Inv01_05_AiCannotWriteMarksTest.php": {
       "sha256": "811d2b3cfa91ae537b8fd82871f6112103b3eba183472d26519dd7f7ee40ab17"

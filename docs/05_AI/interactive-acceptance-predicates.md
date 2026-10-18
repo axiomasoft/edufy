@@ -1,4 +1,6 @@
-# C4.2 native interactive fake-driver acceptance predicates
+# Interactive fake-driver acceptance predicates
+
+Current domain criteria, source pins and unresolved obligations are recorded below. Component evidence retains its original limits. Execution labels and dated receipts in the historical correspondence describe provenance; they are not inputs to current validation or evidence of whole-program acceptance.
 
 Bounded child: `C4.2-remaining/native-interactive-acceptance-predicates`.
 Original: `modules/ai/AiCore/tests/Feature/Acceptance/InteractiveEndToEndTest.php`,

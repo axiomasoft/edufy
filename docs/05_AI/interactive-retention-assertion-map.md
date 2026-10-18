@@ -1,10 +1,12 @@
-# C4.2 native interactive retention assertion migration
+# Interactive retention assertion map
+
+Current domain criteria, source pins and unresolved obligations are recorded below. Component evidence retains its original limits. Execution labels and dated receipts in the historical correspondence describe provenance; they are not inputs to current validation or evidence of whole-program acceptance.
 
 This bounded child executes the independent AI-local predicates of the four historical interactive retention methods. The original file remains unchanged and **pending:C4.2**. The real Platform upstream policy delivery, registry/traversal, purge driver and production erasure authority remain OPEN. This result does not close C4.2, C, D or any unavailable owner protocol.
 
 ## Original correspondence
 
-`modules/ai/AiCore/tests/Feature/Lifecycle/InteractiveRetentionTest.php` has SHA-256 `eede7ec73592bf0f269647c16b1e45e81f35319b8bc9ed9b5be4b004a6768894`. The [expression map](c42-native-interactive-retention-assertions.json) records all four original method hashes, all 29 assertion expressions and hashes, and exact successor expressions, locations and hashes. A byte-for-byte original copy and full original method excerpts are retained under `storage/hybrid/c42-native-interactive-retention-assertions/`.
+`modules/ai/AiCore/tests/Feature/Lifecycle/InteractiveRetentionTest.php` has SHA-256 `eede7ec73592bf0f269647c16b1e45e81f35319b8bc9ed9b5be4b004a6768894`. The [expression map](interactive-retention-assertions.json) records all four original method hashes, all 29 assertion expressions and hashes, and exact successor expressions, locations and hashes. A byte-for-byte original copy and full original method excerpts are retained under `storage/hybrid/c42-native-interactive-retention-assertions/`.
 
 | Original method | Successor | Independent proof | Remaining original execution |
 |---|---|---|---|

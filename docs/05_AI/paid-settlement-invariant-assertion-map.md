@@ -1,4 +1,6 @@
-# C4.2 paid settlement assertion migration
+# Paid settlement invariant assertion map
+
+Current domain criteria, source pins and unresolved obligations are recorded below. Component evidence retains its original limits. Execution labels and dated receipts in the historical correspondence describe provenance; they are not inputs to current validation or evidence of whole-program acceptance.
 
 Bounded U7b child; original C4.2 remains OPEN. Five historical files are replaced by executed owner-native assertions. CreditGateTest stays pending:C4.2: its denial metric, expiry notification delivery and overdue financial admission predicates remain OPEN. No original is deleted.
 

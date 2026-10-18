@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /*
- * Fast vendor sync for intermediate runs (C4.1 perf). The path packages of apps/<service> (installed.json, dist type
+ * Fast vendor sync for intermediate runs (incremental mirror sync). The path packages of apps/<service> (installed.json, dist type
  * path) are rsynced into their vendor copies — byte-identical to composer's path mirror. A real `composer install` is
  * still required (exit code 2) when: no vendor, the app composer.lock changed since the last install/sync (sha marker),
  * or a package composer.json changed. Added/removed files → `composer dump-autoload -o` (classmap). --full keeps the

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Tools-side autoload for packages/wire (A5.1): tools/vendor (opis/json-schema, guzzle) + Edufy\Wire PSR-4 from the source tree.
+// Tools-side autoload for packages/wire: tools/vendor (opis/json-schema, guzzle) + Edufy\Wire PSR-4 from the source tree.
 require dirname(__DIR__, 2).'/vendor/autoload.php';
 
 spl_autoload_register(static function (string $class): void {

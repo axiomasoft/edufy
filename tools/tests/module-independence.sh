@@ -1,5 +1,5 @@
 #!/bin/bash
-# A4.2 — independent work of modules, reproducible proof (01-A.md A4.2 1–4). Runs in the `test` compose service
+# Independent work of modules, reproducible isolation proof. Runs in the `test` compose service
 # (profile db) next to a disposable PostgreSQL, like tools/tests/test-runner.sh:
 #   TEST_RUN_ID=<id> docker compose -f docker/compose.tools.yaml -p edufy-test-<id> --profile db run --rm --no-deps -T \
 #     -e TEST_RUN_ID -e OUT_DIR --entrypoint bash test tools/tests/module-independence.sh
@@ -89,7 +89,7 @@ left=$(sql "SELECT count(*) FROM pg_database WHERE datname LIKE 'edufy_${base}_%
 written=$(find apps modules packages tools architecture docker -newer "$marker" -type f -not -path '*/vendor/*' -not -path 'apps/*/storage/*' 2>/dev/null | head -5)
 [ -z "$written" ] && ok "P3 no file written in the work tree outside run storage (bootstrap caches included)" || bad "work tree written: $written"
 
-# Negatives (01-A.md A4.2 4).
+# Module-boundary negatives.
 check "N1 dev DSN refused" 2 "$(DB_HOST=db TEST_RUN_ID=${base}_n1 php tools/bin/test module Journal --suite integration >/dev/null 2>&1; echo $?)"
 sql "CREATE DATABASE edufy_${base}_n2_test" >/dev/null; sql "COMMENT ON DATABASE edufy_${base}_n2_test IS 'edufy-test-run:${base}_j1'" >/dev/null
 rc=$(TEST_RUN_ID=${base}_n2 php tools/bin/test module Journal --suite integration >/dev/null 2>&1; echo $?)

@@ -491,7 +491,7 @@
   "breaking_changes": [
     {
       "operation": "notifications.intents.submit",
-      "iteration": "B5.1",
+      "change_id": "draft-compatibility:notifications.intents.submit",
       "reason": "Draft submit now requires the owner authorization reference fields plus recipient ids, purpose version and delivery key. The operation was not bound before B5.1."
     }
   ]

@@ -1,6 +1,8 @@
-# C4.2 native homework acceptance predicates
+# Homework acceptance predicates
 
-This bounded U7b child preserves `HomeworkCheckE2eTest.php` unchanged and **pending:C4.2**. The original inventory is **13 declarations / 17 dataset cases**, not 17 declarations. Its **22 assertion expressions / 53 predicate parts**, complete blocks, source hashes and successor references are retained in [the predicate map](c42-native-homework-acceptance-predicates.json). Full original/helper copies and the required input excerpts are frozen under `storage/hybrid/c42-native-homework-acceptance-predicates/source/`.
+Current domain criteria, source pins and unresolved obligations are recorded below. Component evidence retains its original limits. Execution labels and dated receipts in the historical correspondence describe provenance; they are not inputs to current validation or evidence of whole-program acceptance.
+
+This bounded U7b child preserves `HomeworkCheckE2eTest.php` unchanged and **pending:C4.2**. The original inventory is **13 declarations / 17 dataset cases**, not 17 declarations. Its **22 assertion expressions / 53 predicate parts**, complete blocks, source hashes and successor references are retained in [the predicate map](homework-acceptance-predicates.json). Full original/helper copies and the required input excerpts are frozen under `storage/hybrid/c42-native-homework-acceptance-predicates/source/`.
 
 No production implementation, schema, SQL, grant, provider, transport or principal contract changes. The new School cases run actual Journal handlers, policies, named state transitions, MarkWriter and owning records. `HomeworkOwnerFacts` accepts an optional explicit output fact; its previous default is unchanged. Strict runner expectations return named admission handles, including a reused handle; they contain no AI admission or deduplication algorithm.
 

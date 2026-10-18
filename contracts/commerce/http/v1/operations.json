@@ -1434,17 +1434,17 @@
   "breaking_changes": [
     {
       "operation": "commerce.reservations.reserve",
-      "iteration": "C4.1",
+      "change_id": "draft-compatibility:commerce.reservations.reserve",
       "reason": "C4.1: commerce reserves credits, not money: amount is {minor_units, unit: XCR} (1 credit = 10000 minor units), owner commerce. Draft op, no bound consumer (ai/content adapters are unavailable)."
     },
     {
       "operation": "commerce.reservations.capture",
-      "iteration": "C4.1",
+      "change_id": "draft-compatibility:commerce.reservations.capture",
       "reason": "C4.1: commerce reserves credits, not money: amount is {minor_units, unit: XCR} (1 credit = 10000 minor units), owner commerce. Draft op, no bound consumer (ai/content adapters are unavailable)."
     },
     {
       "operation": "commerce.credit_account_resolver.resolve",
-      "iteration": "C4.2",
+      "change_id": "draft-compatibility:commerce.credit_account_resolver.resolve",
       "reason": "First implementation of the unserved draft for the existing School Analytics consumer. Explicit school subject required; UUID references, school envelope match. Other contours remain unavailable rather than granting access through a null school."
     }
   ]

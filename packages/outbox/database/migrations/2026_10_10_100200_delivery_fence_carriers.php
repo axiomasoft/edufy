@@ -7,7 +7,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
-/** Additive carrier columns for B1.2. Old rows stay; nothing already applied is rewritten. */
+/** Additive carrier columns for per-consumer delivery fencing. Old rows stay; nothing already applied is rewritten. */
 return new class extends Migration
 {
     public function up(): void

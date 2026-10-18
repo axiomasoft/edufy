@@ -33,12 +33,12 @@ help:
 	@echo "  make db-create-test                           — создать edufy_test + pgvector"
 	@echo "  make test-env-create TEST_RUN_ID=<id>         — выделить test DB и storage"
 	@echo "  TEST_RUN_ID=<id> make test | test-preflight   — PHP-тесты / preflight"
-	@echo "  TEST_RUN_ID=<id> make test-module MODULE=<name> [SUITE=application]  — tools/bin/test (A4.1)"
+	@echo "  TEST_RUN_ID=<id> make test-module MODULE=<name> [SUITE=application]  — tools/bin/test"
 	@echo "  make test-env-destroy TEST_RUN_ID=<id>        — удалить только ресурсы запуска"
 	@echo "  make clear-cache                              — artisan optimize:clear"
 	@echo "  make perms                                    — ACL на storage/ и bootstrap/cache/ для uid 33"
 	@echo "  make workers-up | workers-down                — queue+scheduler (профиль workers, после миграций)"
-	@echo "  make image EDUFY_SERVICE=<service>              — образ сервиса (tools/bin/image, A2.5)"
+	@echo "  make image EDUFY_SERVICE=<service>              — образ сервиса (tools/bin/image)"
 	@echo "PROD (compose.prod.yaml):"
 	@echo "  make prod-up | prod-down | prod-restart"
 	@echo "  make prod-artisan ARGS=\"...\" | prod-db-migrate | prod-deploy-code | prod-doctor"
@@ -127,7 +127,7 @@ test-preflight:
 test:
 	@bash scripts/test-resource-run.sh test $(ARGS)
 
-# A4.1: scripts/test-module.php is replaced by tools/bin/test (apps/<service> vendor, disposable PostgreSQL, guarded run).
+# Owner runner: scripts/test-module.php is replaced by tools/bin/test (apps/<service> vendor, disposable PostgreSQL, guarded run).
 test-module:
 	@TEST_RUN_ID=$(TEST_RUN_ID) docker compose -f docker/compose.tools.yaml -p edufy-test-$(TEST_RUN_ID) --profile db run --rm test module $(MODULE) --suite $(or $(SUITE),application) $(ARGS)
 
@@ -151,7 +151,7 @@ queue-restart:
 scheduler-restart:
 	$(DOCKER_COMPOSE_DEV) --profile workers restart scheduler
 
-# A2.5: per-service images are built by tools/bin/image (docker/app.Dockerfile); the legacy artifact builder was removed.
+# Per-service images are built by tools/bin/image (docker/app.Dockerfile); the legacy artifact builder was removed.
 image:
 	php tools/bin/image build $(EDUFY_SERVICE)
 

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use EdufyTools\StaticArch\File;
 
-/** F18: preserve the removed root ClubJournalContractsTest negatives without loading another owner's code. */
+/** Preserve the removed root ClubJournalContractsTest negatives without loading another owner's code. */
 function clubJournalForbiddenPatterns(string $source): array
 {
     $violations = [];

@@ -1,4 +1,4 @@
-# Shared by tools/tests/workspace-negatives.sh and tools/tests/ci-negatives.sh (A5.2): a disposable copy of the
+# Shared by tools/tests/workspace-negatives.sh and tools/tests/ci-negatives.sh: a disposable copy of the
 # workspace metadata tools/bin/workspace check reads (never the repository itself). Needs ROOT and TMP.
 # P13: W10 (new-service --check) compares the generated app files and compose.yaml profiles, so the copy carries
 # every app file except vendor/node_modules and runtime storage (their .gitignore placeholders kept) plus

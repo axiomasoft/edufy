@@ -9,7 +9,7 @@ use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Outbox\PolicySnapshot;
 
 /**
- * Test infrastructure (C4.2-X1): the platform owns the settings; a service reads them from its local policy snapshot
+ * Test infrastructure: the platform owns the settings; a service reads them from its local policy snapshot
  * (Edufy\Outbox\ReadsPolicySnapshot). Tests seed that snapshot with the owner's catalog defaults of the keys the service
  * reads, instead of running the platform seeders (SetScopeLevelsSeeder/SetDefinitionsSeeder/DatabaseSeeder).
  */

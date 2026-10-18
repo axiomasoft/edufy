@@ -1,11 +1,13 @@
-# C4.2 native root crisis predicates
+# Crisis delivery predicates
+
+Current domain criteria, source pins and unresolved obligations are recorded below. Component evidence retains its original limits. Execution labels and dated receipts in the historical correspondence describe provenance; they are not inputs to current validation or evidence of whole-program acceptance.
 
 This bounded migration preserves the original root crisis sources and maps their
 assertions to current owner-native execution. The prescreen-origin chain remains
 OPEN. None of the three root ledger paths is promoted; effective `pending:C4.2`
 stays **11 → 11**. C4.2/C/D remain OPEN.
 
-The [machine-readable trace](c42-native-root-crisis-predicates.json) contains the
+The [machine-readable trace](crisis-delivery-predicates.json) contains the
 full declaration/helper bodies, source and expression hashes, dataset arguments,
 successor bodies, exact canonical reports and unresolved criteria. Full source
 copies, commands, input hashes and installed-package correspondence are under
