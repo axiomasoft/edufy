@@ -7,7 +7,7 @@
 #                               a consumer call missing from consumes is refused by contracts check
 #   B4 stale lock            -> impact: school;            gate: workspace check W6
 #   B5 formatting            -> pint --test on the changed file fails
-#   B7 test ledger           -> tools/bin/test ledger refuses a pending:<iteration> that already ran
+#   B7 test ledger           -> tools/bin/test ledger refuses invalid active domain dispositions
 #   B6 static architecture   -> tools/tests/static-arch/run.php fails on a forbidden import or a foreign table (TableOwnership); a missing ownership manifest is an error, not a pass
 #   B8 container sweep       -> tools/tests/container-sweep.php fails on a class whose port has no binding
 #   B9 ci-gate               -> tools/tests/ci-gate.php (the one required check) fails on failed/cancelled/wrongly skipped jobs
@@ -101,7 +101,7 @@ check "B1 deptrac baseline copy passes" 0 $rc 'Violations +0' "$out"
 
 # ---- B2 response schema break ------------------------------------------------------------------------------------
 sel=$(impact contracts/government/http/v1/territories.read.response.schema.json | services_of)
-check "B2 impact selects owner government and its consumers" 0 0 '^files,government,notifications,school$' "$sel"
+check "B2 impact selects owner government and its consumers" 0 0 '^files,government,identity,notifications,school$' "$sel"
 cp -r contracts "$TMP/c-new"
 php -r '$f=$argv[1]; $j=json_decode(file_get_contents($f),true); unset($j["properties"]["data"]["properties"]["result"]["properties"]["region_code"]); $j["properties"]["data"]["properties"]["result"]["required"]=["country_id","region_id","country_code"]; file_put_contents($f, json_encode($j, JSON_PRETTY_PRINT|JSON_UNESCAPED_SLASHES)."\n");' "$TMP/c-new/government/http/v1/territories.read.response.schema.json"
 out=$(php tools/bin/contracts compat --base-dir=contracts --dir="$TMP/c-new" 2>&1); rc=$?
@@ -126,7 +126,7 @@ check "B3 empty change list fails closed" 2 $rc 'never assumed' "$out"
 mkdir -p "$TMP/cc/tools" "$TMP/cc/architecture/ledger"
 cp -r --parents contracts packages/wire/src tools/bin "$TMP/cc"/
 find apps -maxdepth 2 -name service.json -exec cp --parents {} "$TMP/cc"/ \;
-cp architecture/ledger/code-links.json architecture/ledger/data-links.json architecture/ledger/hybrid-progress.json "$TMP/cc/architecture/ledger/"
+cp architecture/ledger/code-links.json architecture/ledger/data-links.json architecture/ledger/hybrid-progress.json architecture/ledger/closed-iteration-debt.json "$TMP/cc/architecture/ledger/"
 find modules -path 'modules/*/*/src/Infrastructure/Unavailable/*.php' -exec cp --parents {} "$TMP/cc"/ \;
 find modules -path 'modules/*/*/src/Infrastructure/Clients/*/*.php' -exec cp --parents {} "$TMP/cc"/ \;
 ln -s "$ROOT/tools/vendor" "$TMP/cc/tools/vendor"
@@ -172,16 +172,30 @@ cp -r --parents packages/kernel/src packages/runtime/src "$TMP/sa-empty"/
 out=$(STATIC_ARCH_ROOT="$TMP/sa-empty" php tools/tests/static-arch/run.php 2>&1); rc=$?
 check "B6 TableOwnership refuses a scan with no ownership manifest" 2 $rc 'data-ownership.json does not exist' "$out"
 
-# ---- B7 test-migration ledger: a deferral must not outlive its iteration ---------------------------------------
+# ---- B7 test dispositions: current domain obligations and fail-closed discovery -----------------------------------
 mkdir -p "$TMP/tl/architecture/ledger"
 cp -r --parents tools/bin tests "$TMP/tl"/
 find modules -mindepth 3 -maxdepth 3 -type d -name tests -exec cp -r --parents {} "$TMP/tl"/ \;
-cp architecture/ledger/test-migration.json "$TMP/tl/architecture/ledger/"
-out=$(TEST_RUN_ID=ci_neg_ledger php "$TMP/tl/tools/bin/test" ledger 2>&1); rc=$?
-check "B7 ledger copy is complete" 0 $rc 'violations 0' "$out"
-php -r '$f=$argv[1]; $j=json_decode(file_get_contents($f),true); $j["a5_2"]["files"][0]["status"]="pending:A5.2"; file_put_contents($f, json_encode($j, JSON_PRETTY_PRINT|JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE)."\n");' "$TMP/tl/architecture/ledger/test-migration.json"
-out=$(TEST_RUN_ID=ci_neg_ledger php "$TMP/tl/tools/bin/test" ledger 2>&1); rc=$?
-check "B7 pending on an iteration that already ran is a violation" 1 $rc "pending on 'A5.2' \(not an iteration after [A-D][0-9]+\.[0-9]+\)" "$out"
+cp architecture/ledger/test-migration.json "$TMP/tl-baseline.json"
+ledger_case() { # name, expected exit, diagnostic, mutation of $j (disposable active snapshot only)
+  cp "$TMP/tl-baseline.json" "$TMP/tl/architecture/ledger/test-migration.json"
+  php -r '$f=$argv[1]; $j=json_decode(file_get_contents($f),true,flags:JSON_THROW_ON_ERROR); $root=dirname($f,3); $pending=null; $moved=null; foreach ($j["active"]["files"] as $i=>$r) { if (str_starts_with($r["status"],"pending:") && is_file($root."/".$r["file"])) $pending ??= $i; if ($r["status"]==="moved" && str_starts_with($r["file"],"modules/") && is_file($root."/".$r["file"])) $moved ??= $i; } eval($argv[2]); file_put_contents($f,json_encode($j,JSON_PRETTY_PRINT|JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE)."\n");' "$TMP/tl/architecture/ledger/test-migration.json" "$4"
+  out=$(php "$TMP/tl/tools/bin/test" ledger 2>&1); rc=$?
+  check "$1" "$2" "$rc" "$3" "$out"
+}
+ledger_case "B7 active ledger copy is complete" 0 'violations 0' ''
+ledger_case "B7 expired deferral is refused" 1 'pending on closed obligation' '$id=substr($j["active"]["files"][$pending]["status"],8); $j["active"]["obligations"][$id]["deferral_allowed"]=false;'
+ledger_case "B7 unknown deferral is refused" 1 'unknown obligation' '$j["active"]["files"][$pending]["status"]="pending:unknown.owner-acceptance";'
+ledger_case "B7 missing active input is refused" 1 'active test dispositions missing' 'unset($j["active"]);'
+ledger_case "B7 duplicate active path is refused" 1 'duplicate test disposition' '$j["active"]["files"][]=$j["active"]["files"][0];'
+ledger_case "B7 moved module needs its recorded runner result" 1 'moved module test without a runner result' '$j["active"]["files"][$moved]["runner_results"]=[];'
+ledger_case "B7 empty replacement cannot discard assertions" 1 'requires a target or requirement' '$j["active"]["files"][$pending]["status"]="replaced_by: ";'
+ledger_case "B7 empty requirement cannot discard assertions" 1 'requires a target or requirement' '$j["active"]["files"][$pending]["status"]="obsolete: ";'
+ledger_case "B7 appended history cannot override active" 0 'violations 0' '$j["contradictory_history"]=["files"=>[["file"=>$j["active"]["files"][$pending]["file"],"status"=>"moved"]]];'
+ledger_case "B7 historical and active row order is irrelevant" 0 'violations 0' '$j=array_reverse($j,true); $j["active"]["files"]=array_reverse($j["active"]["files"]);'
+printf '<?php\n' > "$TMP/tl/tests/UnregisteredTest.php"
+ledger_case "B7 unregistered discovered file is refused" 1 'UnregisteredTest.php: no ledger status' ''
+rm "$TMP/tl/tests/UnregisteredTest.php"
 
 # ---- B8 container sweep: a use case whose port has no binding must fail the sweep, not surface at run time ----------
 out=$(php tools/tests/container-sweep.php school 2>&1); rc=$?

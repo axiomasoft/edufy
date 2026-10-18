@@ -3,11 +3,12 @@
 declare(strict_types=1);
 
 /*
- * C4.1 --full #3 (g1047423905532): Billing tests used Marketplace\Tests\Support while Billing does not require
- * Marketplace; the narrowed application suite (own require closure only) could not load it, but per-unit gates ran
- * without suites. A module's tests may use test namespaces only of itself and of modules in its composer require closure.
- * Files the test-migration ledger still marks pending:* are tracked there with their own cause and are not counted here.
+ * A module's tests may use test namespaces only of itself and modules in its composer require closure.
+ * The active ledger retains the exact historical dependency exemption union, including formerly pending files.
+ * Changing that union is a separate owning policy change, not a consequence of a file's current disposition.
  */
+require_once dirname(__DIR__, 2).'/bin/lib/test-ledger.php';
+
 it('keeps module tests within their composer require closure', function (): void {
     $modules = [];
     foreach (glob(base_path('modules/*/*/composer.json')) ?: [] as $file) {
@@ -28,16 +29,8 @@ it('keeps module tests within their composer require closure', function (): void
         return $seen;
     };
 
-    $pending = [];
-    $file = null;
     $ledger = json_decode((string) file_get_contents(base_path('architecture/ledger/test-migration.json')), true, flags: JSON_THROW_ON_ERROR);
-    array_walk_recursive($ledger, function (mixed $value, string|int $key) use (&$pending, &$file): void {
-        if ($key === 'file') {
-            $file = $value;
-        } elseif ($key === 'status' && is_string($value) && str_starts_with($value, 'pending:') && is_string($file)) {
-            $pending[$file] = true;
-        }
-    });
+    $exempt = array_fill_keys(EdufyTools\decodeTestLedger($ledger)['dependency_scan_exempt_files'], true);
 
     $violations = [];
     foreach ($modules as $name => $module) {
@@ -48,7 +41,7 @@ it('keeps module tests within their composer require closure', function (): void
                 continue;
             }
             $relative = substr($file->getPathname(), strlen(base_path()) + 1);
-            if (isset($pending[$relative])) {
+            if (isset($exempt[$relative])) {
                 continue;
             }
             preg_match_all('/^use\s+([A-Za-z]\w*\\\\Tests\\\\)/m', (string) file_get_contents($file->getPathname()), $m);

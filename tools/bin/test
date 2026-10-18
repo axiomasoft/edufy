@@ -4,7 +4,7 @@
 declare(strict_types=1);
 
 /*
- * tools/bin/test — module and service test contours (ADR-006, plan A4.1). Replaces scripts/test-module.php and
+ * tools/bin/test — module and service test contours (ADR-006). Replaces scripts/test-module.php and
  * `make test-module`. Runs where the app vendors and pdo_pgsql exist (tools container, PHP 8.5).
  *
  *   tools/bin/test module <Module> --suite unit|application|integration [--allow-empty] [--keep] [--out=<file>] [--filter=<re>]
@@ -34,8 +34,8 @@ declare(strict_types=1);
  * LOGIN roles are cluster-global (A3.2-1), and serialize on a cluster advisory lock. Cleanup removes only this run's
  * database and storage (marker re-checked); --keep leaves them for inspection.
  *
- * Deferred tests: a test file whose latest status in architecture/ledger/test-migration.json is pending:<iteration>
- * is not executed and is reported as deferred (never as passed).
+ * Deferred tests: active pending:<domain obligation> files in architecture/ledger/test-migration.json are not
+ * executed and are reported as deferred (never as passed). Historical sections do not select current tests.
  *
  * Summary (stdout, and JSON with --out): status passed|failed|skipped|no-tests|skeleton plus counts.
  * Exit: 0 passed or skeleton (empty discovery of a skeleton module/service with --allow-empty); 1 failed or skipped;
@@ -293,36 +293,18 @@ function testFiles(string $dir, array $excludeTop = []): array
 }
 
 /**
- * Latest ledger status per current test path: sections in file order, later sections override earlier ones.
+ * Current per-file facts from the active ledger snapshot; historical order has no runtime authority.
  *
- * @return array<string, array{status: string, section: string, note: string}>
+ * @return array<string, array{file: string, status: string, runner_results: array}>
  */
-function ledgerStatuses(): array
+function ledgerStatuses(array $discovered): array
 {
-    $ledger = readJson(root().'/'.LEDGER);
-    $out = [];
-    $take = static function (array $entry, string $section) use (&$out): void {
-        $path = $entry['target'] ?? null;
-        if (! is_string($path) || ! str_ends_with($path, '.php')) {
-            $path = $entry['file'] ?? null;
-        }
-        if (is_string($path) && isset($entry['status'])) {
-            $out[$path] = ['status' => (string) $entry['status'], 'section' => $section, 'note' => (string) ($entry['note'] ?? '')];
-        }
-    };
-    foreach ($ledger as $section => $value) {
-        if (! is_array($value)) {
-            continue;
-        }
-        $entries = array_is_list($value) ? $value : ($value['files'] ?? $value['new_or_changed'] ?? []);
-        foreach ($entries as $entry) {
-            if (is_array($entry)) {
-                $take($entry, (string) $section);
-            }
-        }
+    require_once __DIR__.'/lib/test-ledger.php';
+    try {
+        return decodeTestLedger(readJson(root().'/'.LEDGER), $discovered)['files'];
+    } catch (\RuntimeException $error) {
+        refuse($error->getMessage());
     }
-
-    return $out;
 }
 
 /** Composer name => module name for modules of $service. */
@@ -673,7 +655,11 @@ function moduleCommand(string $module, string $suite, array $opts): never
         'integration' => testFiles($testsDir, ['Unit']),
     };
     require_once __DIR__.'/lib/test-ledger.php';
-    $selection = partitionModuleTests($discovered, ledgerStatuses());
+    try {
+        $selection = partitionModuleTests($discovered, ledgerStatuses($discovered));
+    } catch (\RuntimeException $error) {
+        refuse($error->getMessage());
+    }
     $files = $selection['files'];
     $deferred = $selection['deferred'];
     $summary = ['kind' => 'module', 'target' => $module, 'service' => $service, 'suite' => $suite, 'run_id' => runId(),

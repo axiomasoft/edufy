@@ -3,23 +3,130 @@
 declare(strict_types=1);
 
 /*
- * `tools/bin/test ledger` (A4.1): completeness of architecture/ledger/test-migration.json.
- * Every legacy test file — everything under the root tests/ and every modules/<s>/<M>/tests/**\/*Test.php — has a latest
- * status (sections in file order, later sections override) that is one of:
- *   moved                       the file exists; module tests additionally carry a runner result (a4_1.files or a later
- *                               section's new_or_changed, e.g. tests added in A4.2)
- *   pending:<iteration>         a known iteration after the newest ledger section (A5.2: after A5.2)
- *   replaced_by:<test>          non-empty
- *   obsolete:<requirement>      non-empty
- * Exit 0 complete, 1 violations.
+ * Current test dispositions live only in the versioned active snapshot. Historical sections are immutable trace.
+ * Pending files reference domain obligations with explicit deferral permission; a recorded runner result is an
+ * accounting fact, never proof of current acceptance. `tools/bin/test ledger` exits 0 complete, 1 violations.
  */
 
 namespace EdufyTools;
 
-const ITERATIONS = ['P0', 'A2.1', 'A2.2', 'A2.3', 'A2.4', 'A2.5', 'A3.1', 'A3.2', 'A4.1', 'A4.2', 'A5.1', 'A5.2',
-    'B1.1', 'B1.2', 'B2.1', 'B2.2', 'B3.1', 'B3.2', 'B4.1', 'B4.2', 'B5.1',
-    'C5.1', 'C1.1', 'C1.2', 'C2.1', 'C2.2', 'C3.1', 'C3.2', 'C4.1', 'C4.2', 'C4.3', 'C5.2', 'C6.1', 'C6.2',
-    'D1.1', 'D2.1', 'D2.2', 'D3.1', 'D3.2', 'D4.1'];
+/** Pure current-input decoder. Closed deferrals are refused for discovered files, including before owner execution. */
+function decodeTestLedger(array $ledger, array $discovered = []): array
+{
+    $discovered = array_fill_keys($discovered, true);
+    if (($ledger['schema_version'] ?? null) !== 2) {
+        throw new \RuntimeException('test ledger: expected schema_version 2');
+    }
+    $active = $ledger['active'] ?? null;
+    if (! is_array($active) || ! in_array($active['schema_version'] ?? null, [1, '1'], true)) {
+        throw new \RuntimeException('test ledger: active test dispositions missing or invalid');
+    }
+    $obligations = $active['obligations'] ?? null;
+    if (! is_array($obligations)) {
+        throw new \RuntimeException('test ledger: invalid obligations');
+    }
+    foreach ($obligations as $id => $obligation) {
+        if (! is_string($id) || trim($id) === '' || ! is_array($obligation) || ! is_bool($obligation['deferral_allowed'] ?? null)) {
+            throw new \RuntimeException('test ledger: invalid obligation');
+        }
+    }
+    if (! is_array($active['files'] ?? null) || ! array_is_list($active['files'])
+        || ! is_array($active['dependency_scan_exempt_files'] ?? null) || ! array_is_list($active['dependency_scan_exempt_files'])) {
+        throw new \RuntimeException('test ledger: invalid active file lists');
+    }
+    $files = [];
+    foreach ($active['files'] as $row) {
+        $file = is_array($row) ? ($row['file'] ?? null) : null;
+        if (! is_string($file) || $file === '' || str_starts_with($file, '/')
+            || preg_match('#(?:^|/)\.{1,2}(?:/|$)|//|\x00#', $file) === 1) {
+            throw new \RuntimeException('test ledger: invalid test disposition path');
+        }
+        if (isset($files[$file])) {
+            throw new \RuntimeException('test ledger: duplicate test disposition '.$file);
+        }
+        $status = $row['status'] ?? null;
+        if (! is_string($status)) {
+            throw new \RuntimeException($file.': no ledger status');
+        }
+        if (str_starts_with($status, 'pending:')) {
+            $id = substr($status, 8);
+            if (! isset($obligations[$id])) {
+                throw new \RuntimeException($file.': unknown obligation '.$id);
+            }
+            if (isset($discovered[$file]) && ! $obligations[$id]['deferral_allowed']) {
+                throw new \RuntimeException($file.': pending on closed obligation '.$id);
+            }
+        } elseif (str_starts_with($status, 'replaced_by:') || str_starts_with($status, 'obsolete:')) {
+            if (trim(explode(':', $status, 2)[1]) === '') {
+                throw new \RuntimeException('Historical test disposition requires a target or requirement: '.$file);
+            }
+        } elseif (! in_array($status, ['moved', 'removed', 'passed'], true)) {
+            throw new \RuntimeException($file.": unknown status '{$status}'");
+        }
+        if (! is_array($row['runner_results'] ?? null) || ! array_is_list($row['runner_results'])
+            || count(array_filter($row['runner_results'], 'is_array')) !== count($row['runner_results'])
+            || ! is_bool($row['dependency_scan_exempt'] ?? null)
+            || ! array_key_exists('original_sha256', $row)
+            || ($row['original_sha256'] !== null && (! is_string($row['original_sha256']) || preg_match('/^[a-f0-9]{64}$/D', $row['original_sha256']) !== 1))) {
+            throw new \RuntimeException($file.': invalid test disposition facts');
+        }
+        $files[$file] = $row;
+    }
+    $exempt = [];
+    foreach ($active['dependency_scan_exempt_files'] as $file) {
+        if (! is_string($file) || ! isset($files[$file]) || isset($exempt[$file])) {
+            throw new \RuntimeException('test ledger: invalid dependency exemption');
+        }
+        $exempt[$file] = true;
+    }
+    foreach ($files as $file => $row) {
+        if ($row['dependency_scan_exempt'] !== isset($exempt[$file])) {
+            throw new \RuntimeException($file.': inconsistent dependency exemption');
+        }
+    }
+    foreach ($discovered as $file => $_) {
+        if (! isset($files[$file])) {
+            throw new \RuntimeException($file.': no ledger status');
+        }
+        if (in_array($files[$file]['status'], ['removed', 'passed'], true)) {
+            throw new \RuntimeException($file.": unknown status '{$files[$file]['status']}'");
+        }
+    }
+    ksort($files);
+    ksort($obligations);
+    ksort($exempt);
+
+    return ['files' => $files, 'obligations' => $obligations, 'dependency_scan_exempt_files' => array_keys($exempt)];
+}
+
+/** Explicit migration-fixture decoder only. Production callers must use decodeTestLedger(). */
+function decodeLegacyTestLedger(array $ledger): array
+{
+    if (($ledger['schema_version'] ?? null) !== 1) {
+        throw new \RuntimeException('test ledger: migration fixture must have schema_version 1');
+    }
+    $out = [];
+    foreach ($ledger as $section => $value) {
+        if (! is_array($value)) {
+            continue;
+        }
+        foreach (array_is_list($value) ? $value : ($value['files'] ?? $value['new_or_changed'] ?? []) as $entry) {
+            if (! is_array($entry)) {
+                continue;
+            }
+            $file = $entry['target'] ?? null;
+            if (! is_string($file) || ! str_ends_with($file, '.php')) {
+                $file = $entry['file'] ?? null;
+            }
+            if (is_string($file) && isset($entry['status'])) {
+                $out[$file] = ['status' => (string) $entry['status'], 'section' => (string) $section, 'note' => (string) ($entry['note'] ?? '')];
+            }
+        }
+    }
+    ksort($out);
+
+    return $out;
+}
 
 /**
  * Historical source stays in the ledger and on disk, but its replacement runs at its actual owner.
@@ -34,15 +141,20 @@ function partitionModuleTests(array $discovered, array $ledger): array
     $files = $deferred = $excluded = [];
     foreach ($discovered as $file) {
         $status = $ledger[$file]['status'] ?? null;
-        if ($status !== null && (str_starts_with($status, 'pending:') || $status === 'blocked')) {
+        if ($status === null) {
+            throw new \RuntimeException($file.': no ledger status');
+        }
+        if (str_starts_with($status, 'pending:') || $status === 'blocked') {
             $deferred[$file] = $status;
         } elseif ($status !== null && (str_starts_with($status, 'replaced_by:') || str_starts_with($status, 'obsolete:'))) {
             if (trim(explode(':', $status, 2)[1]) === '') {
                 throw new \RuntimeException('Historical test disposition requires a target or requirement: '.$file);
             }
             $excluded[$file] = $status;
-        } else {
+        } elseif ($status === 'moved') {
             $files[] = $file;
+        } else {
+            throw new \RuntimeException($file.": unknown status '{$status}'");
         }
     }
 
@@ -75,43 +187,22 @@ function legacyTestFiles(): array
 
 function ledgerCheck(array $opts): int
 {
-    $statuses = ledgerStatuses();
-    $ledger = readJson(root().'/'.LEDGER);
-    // A module test is verified by a recorded runner result in a4_1 or any later section (new tests, A4.2+).
-    $verified = [];
-    foreach ($ledger as $section => $value) {
-        if (! is_array($value) || array_is_list($value)) {
-            continue;
-        }
-        foreach ($value['files'] ?? $value['new_or_changed'] ?? [] as $entry) {
-            if (is_array($entry) && isset($entry['result'], $entry['file'])) {
-                $verified[$entry['file']] = true;
-            }
-        }
-    }
-    // pending:<iteration> must name an iteration after the newest ledger section (a4_1, …, a5_2): a pending status on
-    // an iteration that already ran is a violation (A5.2), so deferrals cannot outlive their iteration silently.
-    $newest = 'A4.1';
-    foreach (array_keys($ledger) as $section) {
-        if (preg_match('/^([a-d])(\d)_(\d)$/D', (string) $section, $m) === 1) {
-            $id = strtoupper($m[1]).$m[2].'.'.$m[3];
-            if (in_array($id, ITERATIONS, true) && array_search($id, ITERATIONS, true) > array_search($newest, ITERATIONS, true)) {
-                $newest = $id;
-            }
-        }
-    }
-    $after = array_slice(ITERATIONS, array_search($newest, ITERATIONS, true) + 1);
     $violations = [];
     $counts = [];
+    try {
+        $statuses = decodeTestLedger(readJson(root().'/'.LEDGER), legacyTestFiles())['files'];
+    } catch (\RuntimeException $error) {
+        $statuses = [];
+        $violations[] = $error->getMessage();
+    }
     foreach (legacyTestFiles() as $file) {
         $status = $statuses[$file]['status'] ?? null;
         $kind = $status === null ? 'missing' : explode(':', $status, 2)[0];
         $counts[$kind] = ($counts[$kind] ?? 0) + 1;
         $problem = match (true) {
             $status === null => 'no ledger status',
-            $status === 'moved' => str_starts_with($file, 'modules/') && ! isset($verified[$file]) ? 'moved module test without a runner result' : null,
-            str_starts_with($status, 'pending:') => in_array(substr($status, 8), $after, true) ? null : "pending on '".substr($status, 8)."' (not an iteration after {$newest})",
-            str_starts_with($status, 'replaced_by:'), str_starts_with($status, 'obsolete:') => trim(explode(':', $status, 2)[1]) === '' ? 'empty target/requirement' : null,
+            $status === 'moved' => str_starts_with($file, 'modules/') && $statuses[$file]['runner_results'] === [] ? 'moved module test without a runner result' : null,
+            str_starts_with($status, 'pending:'), str_starts_with($status, 'replaced_by:'), str_starts_with($status, 'obsolete:') => null,
             default => "unknown status '{$status}'",
         };
         if ($problem !== null) {
