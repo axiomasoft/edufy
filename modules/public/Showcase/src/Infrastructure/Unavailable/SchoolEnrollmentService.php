@@ -8,7 +8,7 @@ use Edufy\Runtime\CapabilityUnavailable;
 use Showcase\Application\Ports\School\EnrollmentData;
 use Showcase\Application\Ports\School\EnrollmentService;
 
-/** A2.5: school capability is not available in the public service until pending:C1.1; every call throws before any SQL/IO. */
+/** Foreign capability adapter: calls refuse before IO until the owning protocol is configured. */
 final class SchoolEnrollmentService implements EnrollmentService
 {
     public function activate(

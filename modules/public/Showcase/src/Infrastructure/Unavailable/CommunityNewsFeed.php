@@ -7,7 +7,7 @@ namespace Showcase\Infrastructure\Unavailable;
 use Edufy\Runtime\CapabilityUnavailable;
 use Showcase\Application\Ports\Community\NewsFeed;
 
-/** A2.5: community capability is not available in the public service until pending:C5.2; every call throws before any SQL/IO. */
+/** Foreign capability adapter: calls refuse before IO until the owning protocol is configured. */
 final class CommunityNewsFeed implements NewsFeed
 {
     public function newsPostRefs(string $schoolId): array

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Showcase\Application\Ports\School;
 
-/** Local consumer copy of Contingent/Contracts/EnrollmentData (owner: school); disposition pending:C1.1 (A2.5). */
+/** Local consumer copy of Contingent/Contracts/EnrollmentData (owner: school); owning protocol not configured. */
 final readonly class EnrollmentData
 {
     public function __construct(

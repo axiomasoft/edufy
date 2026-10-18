@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Showcase\Application\Ports\Community;
 
-/** Local consumer copy of Social/Contracts/PrivacyDescriptor (owner: community); disposition pending:C5.2 (A2.5). */
+/** Local consumer copy of Social/Contracts/PrivacyDescriptor (owner: community); owning protocol not configured. */
 final readonly class PrivacyDescriptor
 {
     /**

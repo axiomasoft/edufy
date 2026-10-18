@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Showcase\Application\Ports\School;
 
-/** Local consumer copy of Contingent/Contracts/EnrollmentService (owner: school); disposition pending:C1.1 (A2.5). */
+/** Local consumer copy of Contingent/Contracts/EnrollmentService (owner: school); owning protocol not configured. */
 interface EnrollmentService
 {
     public function activate(

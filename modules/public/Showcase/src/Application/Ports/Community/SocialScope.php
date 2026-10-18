@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Showcase\Application\Ports\Community;
 
-/** Local consumer copy of Social/Contracts/SocialScope (owner: community); disposition pending:C5.2 (A2.5). */
+/** Local consumer copy of Social/Contracts/SocialScope (owner: community); owning protocol not configured. */
 enum SocialScope: string
 {
     case Direct = 'direct';

@@ -6,7 +6,7 @@ namespace Showcase\Application\Ports\Community;
 
 use Showcase\Application\Ports\Platform\ErasurePortResult;
 
-/** Local consumer copy of Social/Contracts/SocialPort (owner: community); disposition pending:C5.2 (A2.5). */
+/** Local consumer copy of Social/Contracts/SocialPort (owner: community); owning protocol not configured. */
 interface SocialPort
 {
     public function publish(

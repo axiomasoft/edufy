@@ -13,7 +13,7 @@ use Showcase\Application\Ports\Community\SocialPostRef;
 use Showcase\Application\Ports\Community\SocialSurface;
 use Showcase\Application\Ports\Platform\ErasurePortResult;
 
-/** A2.5: community capability is not available in the public service until pending:C5.2; every call throws before any SQL/IO. */
+/** Foreign capability adapter: calls refuse before IO until the owning protocol is configured. */
 final class CommunitySocialPort implements SocialPort
 {
     public function publish(

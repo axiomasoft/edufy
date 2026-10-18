@@ -1,11 +1,11 @@
 # Публичные факты Showcase: проект первого контракта
 
-**Статус: предложение для рассмотрения, 2026-10-17.** Ограниченный design-only
-child `C6.1-1/public-contract-design`, ответ на Q18. Решения O1–O4 ниже требуют
-принятия до реализации. Этот документ не принимает wire/schema, не разрешает
-публичную выдачу и не закрывает C6.1, R05, C или D.
+**Статус: предложение для рассмотрения, 2026-10-17.** Проект контракта публичных
+фактов. Решения O1–O4 ниже требуют принятия до реализации. Этот документ не
+принимает wire/schema, не разрешает публичную выдачу и не подтверждает
+реализацию, независимую приёмку или готовность к production.
 
-Исходный C6.1#1 сохранён дословно:
+Исходное требование к публичным фактам (исторический источник C6.1#1) сохранено дословно:
 
 > Принимай только explicit разрешённые publish facts, minimum public fields;
 > никогда private rows/ORM. Revisions/tombstones защищают withdraw.
@@ -265,7 +265,7 @@ checkpoint; предыдущая совместимая generation может о
 тот же current-read/expiry barrier. Потеря/отставание journal не считается успешным
 rebuild. Rollback image не откатывает deny barrier, tombstones и inbox custody;
 несовместимый образ не включается в выдачу. Это проект recovery, не существующий
-API и не доказательство C6.1#2.
+API и не доказательство работоспособного rebuild после сбоев.
 
 ## 7. Решения до реализации и граница handoff
 
@@ -311,20 +311,20 @@ double или unavailable adapter не доказывает permitted public pro
 | Требования owner followup к design | §1–8: consent/prescreen/human/current entitlement, envelope examples, O1–O4 и observable acceptance. |
 | Сохранность источников и точное доказательство | Source hashes, documentation syntax/example/link checks, unchanged source/receipt/evidence proof и точные команды/exits/logs — в ignored evidence ниже. V1 отдельно `git diff --check`. |
 
-**Parent OPEN вне этого child:** runtime permitted-fact/minimum-field/private-field
+**Реализация остаётся OPEN:** runtime permitted-fact/minimum-field/private-field
 schema rejection, реальные reorder publish/withdraw/tombstone и delivery;
 rebuild/freshness/expiry, producer-down/current-authority, foreign SQL/provider
 denial, independent public HTTP/storage/grants и совместимый rollback. Эти
-критерии исходного excerpt не переименованы в child failures и не помечены PASS.
-Прежний receipt C6.1-1 сохраняет `blocked`, прежний runtime V2 — `fail`.
+критерии исходного требования не помечены PASS по результатам документационной
+проверки. Исторический receipt C6.1-1 сохраняет `blocked`, прежний runtime V2 — `fail`.
 
 Evidence этого design: `storage/hybrid/showcase-public-facts-design/adhoc-ca119e360a30/`.
 `inputs.json` фиксирует HEAD, hashes всех прочитанных repository sources и семи
 прежних evidence-файлов; `coverage.md`, `verification.json` и logs фиксируют только
 документационную V2. Тесты/DB/gate/review не запускались, старый GREEN не переносится.
-Прежний [assessment](../../storage/hybrid/c61-explicit-public-facts/adhoc-1e00dc1183d0/assessment.md)
-сохранён; указанный в receipt coordinator verification JSON в этом checkout
-отсутствует. Это ограничение доступности evidence, не новый verdict runtime.
+Исторический [assessment](../../storage/hybrid/c61-explicit-public-facts/adhoc-1e00dc1183d0/assessment.md)
+сохранён; указанный в историческом receipt coordinator verification JSON в этом
+checkout отсутствует. Это ограничение доступности evidence, не новый verdict runtime.
 
 Ключевые source SHA-256 (полные дополнительные refs — `inputs.json`):
 

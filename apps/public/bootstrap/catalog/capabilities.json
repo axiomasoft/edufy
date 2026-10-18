@@ -10,7 +10,7 @@
     "public.queue.delivery": {
       "available": false,
       "owner": "public",
-      "reason": "B1_JSON_dispatcher_pending"
+      "reason": "json_dispatcher_pending"
     },
     "public.showcase.enrollment_authorization": {
       "available": false,

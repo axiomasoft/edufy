@@ -97,7 +97,7 @@ final class ShowcaseServiceProvider extends ServiceProvider
         );
     }
 
-    /** A2.5: consumer ports of foreign capabilities -> named CapabilityUnavailable adapters (owner implementation pending). */
+    /** Foreign consumer ports default to named CapabilityUnavailable adapters until their owning protocol is configured. */
     private function registerUnavailableAdapters(): void
     {
         $this->app->bind(EnrollmentService::class, SchoolEnrollmentService::class);

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Showcase\Application\Ports\Notifications;
 
-/** Local consumer copy of Notifications/Contracts/NotificationCategory (owner: notifications); disposition pending:B5.1 (A2.5). */
+/** Local consumer copy of Notifications/Contracts/NotificationCategory (owner: notifications); owning protocol not configured. */
 enum NotificationCategory: string
 {
     case Grades = 'grades';
