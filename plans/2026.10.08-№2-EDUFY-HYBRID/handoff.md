@@ -1,3 +1,13 @@
+# Native Messenger + независимый read-only resolver
+
+Messenger cnd-20261018T104941Z-813eff remains owning current run, W frozen.
+Parallel native cnd-20261018T105053Z-6a043c / adhoc@d3f4bdfa3101 in recovery bootstrap reads only
+7authority/checker references and exact local archived sources/Git history. No code/DB/
+permanent docs edits, no broad audit/new plan. SamefixedSol/xhigh, reviewbudget0.
+Source-only proof separate from dynamic main metadata. Receipts/evidence after terminal.
+
+---
+
 # Native Messenger consumer correction запущен
 
 cnd-20261018T104941Z-813eff / adhoc@4924b5245eb8, fixed codex/gpt-6.1-sol/xhigh.
