@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * C4.2 U1: durable intent of a paid AI run (pending_reserve → reserved | rejected | reserve_unknown → …).
+ * Durable intent of a paid AI run (pending_reserve → reserved | rejected | reserve_unknown → …).
  *
  * @property string $id
  * @property string $operation_id

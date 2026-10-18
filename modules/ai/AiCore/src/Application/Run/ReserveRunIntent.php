@@ -14,7 +14,7 @@ use LogicException;
 use Throwable;
 
 /**
- * C4.2 U1/U2: step 2 — ask commerce to reserve with the intent's operation id, outside any local transaction, then
+ * Step 2 — ask commerce to reserve with the intent's operation id, outside any local transaction, then
  * persist the answer. An unknown answer (timeout, lost reply) is persisted as reserve_unknown and retried with the SAME
  * operation id, so commerce returns the reservation it may already hold instead of reserving twice.
  */

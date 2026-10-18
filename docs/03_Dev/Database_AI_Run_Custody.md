@@ -1,4 +1,4 @@
-# AI run custody — C4.2
+# AI run custody
 
 Existing run admission gains an optional durable identity. Legacy runs keep empty
 identity fields. The same identity and body return the existing task, including a
@@ -48,4 +48,4 @@ identity blocks schema rollback. Bounded failures retain operator work; unknown
 provider outcomes never cause blind provider retries or money compensation.
 Automatic expiry emits a system close event and retains the original initiator
 only as run correlation. Native tests use explicit foreign owner facts; live
-owner/provider acceptance and remaining C4.2 work are separate.
+owner/provider acceptance and remaining AI owner work are separate.

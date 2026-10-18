@@ -12,8 +12,8 @@ return [
     // Interactive adapters declare residency explicitly. An unknown name is not foreign-by-default.
     'interactive_adapters' => [],
 
-    // A2.4: API capability slugs of AI agents (was root config az-guard.api_capabilities, read across services).
-    // Identity publishes the api panel catalog via contract in B2.1; until then AiCore validates against its own list.
+    // API capability slugs of AI agents (formerly read across services from root config az-guard.api_capabilities).
+    // Identity owns the API panel catalog contract; AiCore validates against its own list pending that integration.
     'api_capabilities' => [
         'api.journal.submissions.ai_review',
         'api.lessons.summaries.ai_generate',

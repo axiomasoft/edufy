@@ -101,7 +101,7 @@ describe('AiSessionLifecycle', function (): void {
         });
 
         $fixture = interactiveFixture();
-        // Consumer admission uses the owning Content fact; actual draft/publish storage belongs to C4.3.
+        // Consumer admission uses the owning Content fact; actual draft/publish storage belongs to Content.
         $draftId = (string) Str::uuid7();
         $modules = Mockery::mock(PublishedModuleReader::class);
         $modules->shouldReceive('isPublished')->once()->with($draftId)->andReturnFalse();

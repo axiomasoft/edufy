@@ -24,8 +24,8 @@ return new class extends Migration
             });
         }
 
-        // A3.1 (ADR-006): credit_account_id / credit_entry_id are commerce owner IDs; no cross-service FK to
-        // commerce.{$accounts} / commerce.{$entries}. Existence is checked by the commerce contract (pending:B/C).
+        // ADR-006: credit_account_id / credit_entry_id are commerce owner IDs; no cross-service FK to
+        // commerce.{$accounts} / commerce.{$entries}. Existence is checked by the pending commerce contract.
     }
 
     public function down(): void

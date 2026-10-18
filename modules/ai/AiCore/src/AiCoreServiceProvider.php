@@ -385,7 +385,7 @@ final class AiCoreServiceProvider extends ServiceProvider
         );
     }
 
-    /** A2.4: consumer ports of foreign capabilities -> named CapabilityUnavailable adapters (owner implementation pending). */
+    /** Foreign consumer ports default to named CapabilityUnavailable adapters until their owning protocol is configured. */
     private function registerUnavailableAdapters(): void
     {
         $this->app->bind(ConsentService::class, function (Application $app): ConsentService {
@@ -459,7 +459,7 @@ final class AiCoreServiceProvider extends ServiceProvider
 
             return $client === null ? new IdentityCrisisStakeholderReader : new HttpCrisisStakeholderReader($client, $app->make(TenantContext::class));
         });
-        // C4.2 U2: commerce.reservations.* over the wire when AI_COMMERCE_URL/_CREDENTIAL are set; otherwise the named
+        // commerce.reservations.* over the wire when AI_COMMERCE_URL/_CREDENTIAL are set; otherwise the named
         // Unavailable adapter (fails closed before any IO).
         $this->app->bind(CommerceReservations::class, function (Application $app): CommerceReservations {
             [$url, $secret] = $this->commerceWire();
@@ -472,7 +472,7 @@ final class AiCoreServiceProvider extends ServiceProvider
         // Paid runs always use intents; an unconfigured Commerce client refuses admission.
         $this->app->bind(RunIntentGate::class, fn (Application $app): RunIntentGate => new RunIntentGate(
             $app->make(RecordRunIntent::class), $app->make(ReserveRunIntent::class)));
-        // Content-owned reads: the content app binds its own adapters first; the ai app refuses by name until C4.3.
+        // Content-owned reads use named unavailable adapters when no owning Content binding is configured.
         $this->app->bindIf(TopicResolutionPort::class, ContentTopicResolutionUnavailable::class);
         $this->app->bindIf(SessionKnowledgePort::class, ContentSessionKnowledgeUnavailable::class);
         $this->app->bindIf(LibrarySegmentPort::class, ContentLibrarySegmentUnavailable::class);

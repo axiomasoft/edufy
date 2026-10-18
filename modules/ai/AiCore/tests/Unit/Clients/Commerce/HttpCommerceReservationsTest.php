@@ -8,7 +8,7 @@ use Edufy\Wire\Client\WireClient;
 use Edufy\Wire\Contracts\ContractCatalog;
 use Edufy\Wire\Testing\DoubleServer;
 
-/** C4.2 U2: the ai consumer of commerce.reservations.reserve against the owner contract double (real wire kernel). */
+/** The ai consumer of commerce.reservations.reserve against the owner contract double (real wire kernel). */
 function aiCommerceContracts(): string
 {
     for ($dir = __DIR__; $dir !== dirname($dir); $dir = dirname($dir)) {

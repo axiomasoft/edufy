@@ -12,7 +12,7 @@ use InvalidArgumentException;
 use LogicException;
 
 /**
- * C4.2 U1: step 1 of a paid run — the intent is committed in the ai schema before commerce is asked for anything, so a
+ * Step 1 of a paid run — the intent is committed in the ai schema before commerce is asked for anything, so a
  * crash after this point leaves a durable row to reserve or reconcile, never an untracked commerce reservation.
  */
 final readonly class RecordRunIntent

@@ -7,8 +7,8 @@ use AiCore\Contracts\SessionKnowledgePort;
 use AiCore\Contracts\TopicResolutionPort;
 use Edufy\Runtime\CapabilityUnavailable;
 
-// C4.2: content-owned reads resolve in the ai app and refuse by capability name (pending:C4.3), never "not instantiable".
-it('refuses content-owned reads by name until the C4.3 client lands', function (callable $call, string $capability): void {
+// Content-owned reads resolve in the ai app and refuse by capability name without a configured owner client.
+it('refuses content-owned reads by name without a configured owner client', function (callable $call, string $capability): void {
     expect($call)->toThrow(CapabilityUnavailable::class, $capability);
 })->with([
     'topic by key' => [fn () => app(TopicResolutionPort::class)->resolveByKey('math.fractions'), 'ai.content.topic_resolution.resolve_by_key'],

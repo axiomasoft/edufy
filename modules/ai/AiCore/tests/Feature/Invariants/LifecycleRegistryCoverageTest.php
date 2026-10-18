@@ -14,7 +14,7 @@ use Edufy\Kernel\Lifecycle\ErasureHandler;
 use Edufy\Kernel\Lifecycle\LocalLifecycleRegistry;
 use Edufy\Kernel\Lifecycle\RetentionPolicy;
 
-// C4.2: verifies actual owning declarations. Platform traversal/purge/erasure delivery remains D2.1.
+// Verifies actual owning declarations. Platform traversal/purge/erasure delivery remains pending.
 uses()->group('AiCoreInvariants');
 
 describe('AiCoreInvariants D53 native lifecycle declarations', function (): void {

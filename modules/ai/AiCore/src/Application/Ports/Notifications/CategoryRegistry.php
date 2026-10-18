@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace AiCore\Application\Ports\Notifications;
 
-/** Local consumer copy of Notifications/Contracts/CategoryRegistry (owner: notifications); disposition pending:D2.1 (A2.4). */
+/** Local consumer copy of Notifications/Contracts/CategoryRegistry (owner: notifications); owner protocol integration pending. */
 interface CategoryRegistry
 {
     /** Owner is derived from the registered module's calling class, never request data. */

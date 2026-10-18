@@ -7,7 +7,7 @@ namespace AiCore\Tests\Support;
 use Illuminate\Support\Str;
 
 /**
- * C4.2-X2: users are identity-owned (another service); AiCore stores only opaque user ids. Test stand-in for
+ * Users are identity-owned (another service); AiCore stores only opaque user ids. Test stand-in for
  * Identity\Domain\Models\User: an id plus the attributes a test set (read back as properties), no foreign table.
  */
 final class UserRef

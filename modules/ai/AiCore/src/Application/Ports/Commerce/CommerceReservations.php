@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace AiCore\Application\Ports\Commerce;
 
 /**
- * C4.2: consumer port of commerce.reservations.* (owner: commerce). The operation id is the idempotency key: a retry
+ * Consumer port of commerce.reservations.* (owner: commerce). The operation id is the idempotency key: a retry
  * with the same id and body returns the same reservation.
  */
 interface CommerceReservations

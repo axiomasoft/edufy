@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * C4.2 U1: durable intent of a paid AI run, committed locally before any commerce call. operation_id is the
+ * Durable intent of a paid AI run, committed locally before any commerce call. operation_id is the
  * idempotency key of commerce.reservations.reserve (one per intent, never reused); consent_ref/data_ref record what
  * the run was admitted on. State is explicit and checked; the reservation id is the only commerce fact kept.
  */

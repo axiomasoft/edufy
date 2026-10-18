@@ -64,7 +64,7 @@ it('creates the seven AiCore wave tables with their database constraints', funct
 });
 
 it('rolls back and reapplies the AiCore migration path', function (): void {
-    // C4.2-X1: module-relative path (the app under test is apps/ai). The former school jrn_* FK migrations are gone:
+    // Module-relative path (the app under test is apps/ai). The former school jrn_* FK migrations are gone:
     // services own separate schemas (0 cross-schema foreign keys), so nothing outside AiCore references ai_tasks here.
     $path = dirname(__DIR__, 3).'/database/migrations';
 

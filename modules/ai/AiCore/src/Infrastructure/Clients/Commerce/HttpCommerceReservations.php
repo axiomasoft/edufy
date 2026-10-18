@@ -14,7 +14,7 @@ use Edufy\Wire\Outcome;
 use Illuminate\Support\Str;
 
 /**
- * C4.2 U2: commerce.reservations.reserve over the wire. The intent's operation id is the wire operation id (the owner's
+ * commerce.reservations.reserve over the wire. The intent's operation id is the wire operation id (the owner's
  * idempotency key). A decided refusal (not applied, not retryable) is a rejection; anything the owner may or may not
  * have applied (timeout, lost reply, retryable unavailability) is unknown and is retried with the same id. A malformed
  * success is a contract violation and fails closed.

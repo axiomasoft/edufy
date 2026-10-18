@@ -17,9 +17,9 @@ use AiCore\Contracts\TopicResolutionPort;
 use Illuminate\Support\Str;
 
 /**
- * C4.2-X3: owner doubles for the facts an interactive AI session reads from other services: school membership and
- * consent (identity) and knowledge topics (content). AiCore binds Unavailable adapters for them until their wiring
- * iterations; tests bind this world instead of creating identity/contingent/content rows. No foreign model, no table.
+ * Owner doubles for the facts an interactive AI session reads from other services: school membership and
+ * consent (identity) and knowledge topics (content). Unconfigured owner protocols use Unavailable adapters;
+ * tests bind this world instead of creating identity/contingent/content rows. No foreign model, no table.
  */
 final class InteractiveWorld implements ConsentService, LibrarySegmentPort, SchoolMembershipReader, TopicResolutionPort
 {

@@ -8,7 +8,7 @@ use AiCore\Domain\Models\AiRunIntent;
 use Illuminate\Support\Facades\DB;
 
 /**
- * C4.2 U2: re-drives intents whose reserve outcome is unknown (pending_reserve after a crash, reserve_unknown after a
+ * Re-drives intents whose reserve outcome is unknown (pending_reserve after a crash, reserve_unknown after a
  * timeout/lost reply). Commerce is idempotent per operation id, so the retry returns the reservation it may already
  * hold. After MAX_ATTEMPTS the intent stays unknown with reason operator_needed and is no longer retried automatically.
  */

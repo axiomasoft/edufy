@@ -8,7 +8,7 @@ use AiCore\Contracts\TopicRef;
 use AiCore\Contracts\TopicResolutionPort;
 use Edufy\Runtime\CapabilityUnavailable;
 
-/** Content owns topics; the ai-side wire client lands with C4.3. Until then every call refuses before any IO. */
+/** Foreign capability adapter: calls refuse before IO until the owning protocol is configured. */
 final class ContentTopicResolutionUnavailable implements TopicResolutionPort
 {
     public function resolveByKey(string $topicKey): ?TopicRef

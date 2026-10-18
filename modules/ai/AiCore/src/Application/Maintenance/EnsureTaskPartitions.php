@@ -53,7 +53,7 @@ final class EnsureTaskPartitions
     {
         OwnerAdmission::require('ai.application.maintenance.ensuretaskpartitions.partitionExists');
 
-        // A3.2: only the service's own schema counts (one database, many owner schemas).
+        // Only the service's own schema counts (one database, many owner schemas).
         return DB::table('pg_class')
             ->where('relname', $name)
             ->where('relkind', 'r')

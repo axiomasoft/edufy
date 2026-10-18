@@ -97,7 +97,7 @@ function interactiveConsentCeilingViolations(array $schoolIds): int
     });
 }
 
-/** Visits only named test contexts; remote Platform-wide discovery/retention delivery remains D2.1. */
+/** Visits only named test contexts; remote Platform-wide discovery/retention delivery remains pending. */
 function interactiveCountedInContexts(array $schoolIds, callable $count): int
 {
     if ($schoolIds === []) {

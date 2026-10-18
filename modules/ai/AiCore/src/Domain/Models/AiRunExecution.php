@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 
-/** Durable worker inbox; results stay private here until the capture transition (C4.2 U4). */
+/** Durable worker inbox; results stay private here until the capture transition. */
 #[Table(name: 'ai_run_executions')]
 final class AiRunExecution extends Model
 {

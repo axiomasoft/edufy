@@ -7,7 +7,7 @@ namespace AiCore\Tests\Support;
 use Illuminate\Support\Str;
 
 /**
- * C4.2-X2: a school is school/SchoolOrg-owned (another service); AiCore keeps only its id (and the morph value stored
+ * A school is school/SchoolOrg-owned (another service); AiCore keeps only its id (and the morph value stored
  * for school holders). Test stand-in for SchoolOrg\Domain\Models\School: no foreign model, no table. create() also puts
  * the school's effective policy snapshot in place, as the platform would after the school exists.
  */

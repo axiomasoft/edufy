@@ -7,8 +7,8 @@ namespace AiCore\Tests\Support;
 use AiCore\Application\Ports\Commerce\EntitlementPort;
 
 /**
- * C4.2-X3: commerce owns agent entitlements (commerce.entitlements.check); the ai consumer adapter is wired in C4.2
- * (Unavailable until then). Owner double: every agent is enabled unless a test disables it; no credit grant by default.
+ * Commerce owns agent entitlements (commerce.entitlements.check); the ai consumer adapter requires owner wiring.
+ * Unconfigured owner protocols remain unavailable. Owner double: every agent is enabled unless a test disables it; no credit grant by default.
  */
 final class CommerceEntitlements implements EntitlementPort
 {

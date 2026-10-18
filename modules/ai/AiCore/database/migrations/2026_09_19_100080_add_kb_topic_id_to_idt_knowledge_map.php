@@ -23,7 +23,7 @@ return new class extends Migration
     {
         OwnerAdmission::require('ai.migrations.execute');
         Schema::table($this->table(), function (Blueprint $table): void {
-            $table->dropColumn('kb_topic_id'); // A3.1 removed the cross-service FK; up() adds a plain column
+            $table->dropColumn('kb_topic_id'); // No cross-service FK; up() adds a plain column
         });
     }
 

@@ -7,7 +7,7 @@ namespace AiCore\Infrastructure\Unavailable;
 use AiCore\Application\Ports\Platform\LifecycleSchoolDirectory;
 use Edufy\Runtime\CapabilityUnavailable;
 
-/** A2.4: platform capability is not available in the ai service until pending:D2.1; every call throws before any SQL/IO. */
+/** Foreign capability adapter: calls refuse before IO until the owning protocol is configured. */
 final class PlatformLifecycleSchoolDirectory implements LifecycleSchoolDirectory
 {
     public function schoolIds(): iterable

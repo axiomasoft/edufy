@@ -7,7 +7,7 @@ namespace AiCore\Infrastructure\Unavailable;
 use AiCore\Application\Ports\Platform\RetentionDays;
 use Edufy\Runtime\CapabilityUnavailable;
 
-/** A2.4: platform capability is not available in the ai service until pending:D2.1; every call throws before any SQL/IO. */
+/** Foreign capability adapter: calls refuse before IO until the owning protocol is configured. */
 final class PlatformRetentionDays implements RetentionDays
 {
     public function days(string $key): int

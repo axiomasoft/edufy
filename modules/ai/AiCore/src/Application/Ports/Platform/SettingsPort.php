@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace AiCore\Application\Ports\Platform;
 
-/** Local consumer copy of Platform/Contracts/SettingsPort (owner: platform); disposition pending:B4.1 (A2.4). */
+/** Local consumer copy of Platform/Contracts/SettingsPort (owner: platform); owner protocol integration pending. */
 interface SettingsPort
 {
     /**

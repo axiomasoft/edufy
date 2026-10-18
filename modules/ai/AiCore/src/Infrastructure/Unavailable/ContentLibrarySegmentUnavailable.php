@@ -8,7 +8,7 @@ use AiCore\Contracts\LibrarySegment;
 use AiCore\Contracts\LibrarySegmentPort;
 use Edufy\Runtime\CapabilityUnavailable;
 
-/** Content owns library segments; the ai-side wire client lands with C4.3. Refuses before any IO. */
+/** Foreign capability adapter: calls refuse before IO until the owning protocol is configured. */
 final class ContentLibrarySegmentUnavailable implements LibrarySegmentPort
 {
     public function resolveForTopic(string $topicId): ?LibrarySegment

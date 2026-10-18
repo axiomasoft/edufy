@@ -7,7 +7,7 @@ namespace AiCore\Tests\Support;
 use Edufy\Testing\PolicySnapshotFixture;
 
 /**
- * C4.2-X1: platform-owned settings read by AiCore, with the platform catalog defaults (modules/platform/Platform/config/settings.php,
+ * Platform-owned settings read by AiCore, with the platform catalog defaults (modules/platform/Platform/config/settings.php,
  * keys referenced in modules/ai/AiCore). Seeds the local policy snapshot instead of the platform seeders.
  */
 final class AiPolicy

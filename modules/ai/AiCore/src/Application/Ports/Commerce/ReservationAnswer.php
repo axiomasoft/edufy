@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace AiCore\Application\Ports\Commerce;
 
-/** C4.2: commerce's answer to reserve/status. unknown = no decision seen (timeout/lost reply): reconcile by status. */
+/** Commerce's answer to reserve/status. unknown = no decision seen (timeout/lost reply): reconcile by status. */
 final readonly class ReservationAnswer
 {
     private function __construct(

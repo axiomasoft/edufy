@@ -105,7 +105,7 @@ final class RunLeaseRuntimeTest extends ServiceTestCase
         }
         $this->owners->stop();
         if (isset($this->trace) && is_file($this->trace)) {
-            $evidence = dirname(__DIR__, 6).'/storage/hybrid/f02-lease-execution-reconciliation';
+            $evidence = dirname(__DIR__, 6).'/storage/hybrid/run-lease-reconciliation';
             is_dir($evidence) || mkdir($evidence, 0775, true);
             copy($this->trace, $evidence.'/runtime-'.getenv('TEST_RUN_ID').'-'.$this->name().'-'.substr(hash('sha256', $this->nameWithDataSet()), 0, 8).'.jsonl');
         }

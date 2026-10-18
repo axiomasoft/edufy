@@ -11,7 +11,7 @@ use Edufy\Runtime\CapabilityUnavailable;
 use Edufy\Wire\Client\CallContext;
 use Edufy\Wire\Client\WireClient;
 
-/** C4.2 B2c-age: age facts (minor flag, band, years) come from identity.student_age_reader.*; an unanswered read fails closed. */
+/** Age facts (minor flag, band, years) come from identity.student_age_reader.*; an unanswered read fails closed. */
 final readonly class HttpStudentAgeReader implements StudentAgeReader
 {
     /** @param Closure(string): CallContext $context */
