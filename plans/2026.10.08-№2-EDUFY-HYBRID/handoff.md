@@ -1,3 +1,18 @@
+# Owning correction: same-run resume; actual route verified
+
+launch-plan.json is deterministic class frontier projection (dry-<input>); its gpt-6-astra stage is overridden by invocation options. Actual executor agent request.json resolves to fixed authorized gpt-6.1-sol/xhigh. No actual model/provider substitution or fallback occurred. Same known distinction preserved in prior owning proofs. Verify actual request plus saved fixed options/native dry-run, not the projection alone.
+
+Actual request evidence .swissknifeman/state/orch/conductor/cnd-20261018T192059Z-5ccd39/adhoc-8fee5c58615f/agents/agent-20261018T192059Z-5ccd39-1/request.json SHA256 324cbfcfde01c8d0f3120c23d86e67dbb553111077db0ad8fd85273926aa3d75.
+Coordinator proof orch/results/SEPARATION-ISOLATION--owning-correction.blocked-projection-route.json; blocked raw report and complete evidence/history retained.
+This is coordinator provenance clarification, not owner exception or route/model/cap change.
+Same native cnd-20261018T192059Z-5ccd39 / adhoc@8fee5c58615f, same input/config unchanged.
+Seven tested product hashes preserved. Only metadata FF at this terminal boundary; no product reset.
+Finish final unrun test assertions and applicable script checks, preserve prior failure history.
+Do not reimplement or repeat DB/suites/gate/native writer research. Current source/counters read in STATE.
+Reviews1/2, owning corrections1/1 unchanged; independent delta review/gate/planabsence/CI still pending.
+
+---
+
 # Separate native owning correction ACTIVE
 
 Run cnd-20261018T192059Z-5ccd39 / adhoc@8fee5c58615f; cleanbase b99f12e428bbfd112bc83fd620fe9ec6c797dda9.

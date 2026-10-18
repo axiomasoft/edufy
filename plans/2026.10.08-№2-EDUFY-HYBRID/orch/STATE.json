@@ -4382,7 +4382,7 @@
   "current_run": {
     "item": "SEPARATION-ISOLATION-ACCEPTANCE",
     "part": "owning-correction",
-    "status": "running",
+    "status": "stopped_pending_same_run_resume",
     "run_id": "cnd-20261018T192059Z-5ccd39",
     "input_id": "adhoc@8fee5c58615f",
     "input_digest": "8fee5c58615f5fba637b389bb5be90062f1c20fe541cfcae8b127687bc2bbbb8",
@@ -4394,7 +4394,45 @@
     "kind": "separate_formal_owning_correction",
     "owning_correction_budget_use": 1,
     "original_Rxx_budget_use": 0,
-    "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/separation-isolation-owning-correction-launch.json"
+    "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/separation-isolation-owning-correction-launch.json",
+    "route_admission": {
+      "kind": "coordinator_actual_route_admission_not_new_owner_exception",
+      "run_id": "cnd-20261018T192059Z-5ccd39",
+      "input_id": "adhoc@8fee5c58615f",
+      "original_base_sha": "b99f12e428bbfd112bc83fd620fe9ec6c797dda9",
+      "original_orch_run": "run-cef5cb48563e219476c60c9b",
+      "actual_requests": [
+        {
+          "path": ".swissknifeman/state/orch/conductor/cnd-20261018T192059Z-5ccd39/adhoc-8fee5c58615f/agents/agent-20261018T192059Z-5ccd39-1/request.json",
+          "sha256": "324cbfcfde01c8d0f3120c23d86e67dbb553111077db0ad8fd85273926aa3d75",
+          "role": "executor",
+          "route": {
+            "effort": "xhigh",
+            "model": "gpt-6.1-sol",
+            "provider": "codex"
+          }
+        }
+      ],
+      "dry_run_route": "codex/gpt-6.1-sol/xhigh",
+      "actual_route_verified": "codex/gpt-6.1-sol/xhigh",
+      "non_authoritative_projection": ".swissknifeman/state/orch/runs/run-cef5cb48563e219476c60c9b/launch-plan.json",
+      "explanation": "launch-plan.json is deterministic class frontier projection (dry-<input>); its gpt-6-astra stage is overridden by invocation options. Actual executor agent request.json resolves to fixed authorized gpt-6.1-sol/xhigh. No actual model/provider substitution or fallback occurred. Same known distinction preserved in prior owning proofs. Verify actual request plus saved fixed options/native dry-run, not the projection alone.",
+      "immutable_blocked_evidence": "storage/hybrid/separation-isolation-owning-correction-history/blocked-projection-route-confusion",
+      "original_input_sha256": "8fa2556fb505ab7ccbbf6f3e1767dd0842c0bab905736ce954852c8a085099fd",
+      "original_config_sha256": "3c95fcce3cfc6f4686cc0a7ac2880e88a54b04e64396238de3e280904511901c",
+      "product_source_hashes": {
+        "scripts/build-agent-docs.sh": "1ccf83c0342ae82c25ccebf782698d3ba98e3f4cd5f9e8cb5c43096cd69acad5",
+        "scripts/tests/test_build_agent_docs.py": "89d3160e07c514ddaa92f352887b93ee7dd1c91659ed8e2ad60591c88ba1491b",
+        ".ai/guidelines/agent-entrypoint.md": "f9b0ab2d69bc900132c9f750607fc74deb7f0f02f5b353621c566cff212ed82f",
+        ".ai/guidelines/claude-hub.md": "2aedebedda1c40b258d2f099cba3d83a723ce8db2cec6b293218b528616563b7",
+        ".ai/guidelines/claude-memory.md": "bef748bec91a83314518fab32dd8b740a74a6ffd03f26b391c311f294795d89e",
+        "AGENTS.md": "29b0808d80ddbfd9b8786085bc42b268114f7408b5b4cb7af33d6344303a75e6",
+        "CLAUDE.md": "eec1b6a7c133142099a4569c919b539dfde610eaaa8c18c30ddad7c68f38d49b"
+      },
+      "final_unrun_test_revision": "scripts/tests/test_build_agent_docs.py has two added assertions since last GREEN; rerun this actual final revision and affected script checks on frozen source. Reuse prior unchanged passing proofs; no reimplementation or broad suites/gate.",
+      "resume_instruction": "Same run_id and original config/input. Read this current top handoff and STATE owning_correction.route_admission; verify request.json provenance and final7file hashes. Finish real final checks/report with truthful V2. Do not report routing blocked solely from deterministic launch-plan projection. No second correction/review, original counters remain1/1; no code/source/config/input changes authorized by this metadata-only clarification.",
+      "original_Rxx_budget_use": 0
+    }
   },
   "coordinator_role": {
     "owner_instruction_date": "2026-10-17",
@@ -7451,7 +7489,7 @@
       "owning_correction": {
         "item": "SEPARATION-ISOLATION-ACCEPTANCE",
         "part": "owning-correction",
-        "status": "running",
+        "status": "stopped_pending_same_run_resume",
         "run_id": "cnd-20261018T192059Z-5ccd39",
         "input_id": "adhoc@8fee5c58615f",
         "input_digest": "8fee5c58615f5fba637b389bb5be90062f1c20fe541cfcae8b127687bc2bbbb8",
@@ -7463,7 +7501,45 @@
         "kind": "separate_formal_owning_correction",
         "owning_correction_budget_use": 1,
         "original_Rxx_budget_use": 0,
-        "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/separation-isolation-owning-correction-launch.json"
+        "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/separation-isolation-owning-correction-launch.json",
+        "route_admission": {
+          "kind": "coordinator_actual_route_admission_not_new_owner_exception",
+          "run_id": "cnd-20261018T192059Z-5ccd39",
+          "input_id": "adhoc@8fee5c58615f",
+          "original_base_sha": "b99f12e428bbfd112bc83fd620fe9ec6c797dda9",
+          "original_orch_run": "run-cef5cb48563e219476c60c9b",
+          "actual_requests": [
+            {
+              "path": ".swissknifeman/state/orch/conductor/cnd-20261018T192059Z-5ccd39/adhoc-8fee5c58615f/agents/agent-20261018T192059Z-5ccd39-1/request.json",
+              "sha256": "324cbfcfde01c8d0f3120c23d86e67dbb553111077db0ad8fd85273926aa3d75",
+              "role": "executor",
+              "route": {
+                "effort": "xhigh",
+                "model": "gpt-6.1-sol",
+                "provider": "codex"
+              }
+            }
+          ],
+          "dry_run_route": "codex/gpt-6.1-sol/xhigh",
+          "actual_route_verified": "codex/gpt-6.1-sol/xhigh",
+          "non_authoritative_projection": ".swissknifeman/state/orch/runs/run-cef5cb48563e219476c60c9b/launch-plan.json",
+          "explanation": "launch-plan.json is deterministic class frontier projection (dry-<input>); its gpt-6-astra stage is overridden by invocation options. Actual executor agent request.json resolves to fixed authorized gpt-6.1-sol/xhigh. No actual model/provider substitution or fallback occurred. Same known distinction preserved in prior owning proofs. Verify actual request plus saved fixed options/native dry-run, not the projection alone.",
+          "immutable_blocked_evidence": "storage/hybrid/separation-isolation-owning-correction-history/blocked-projection-route-confusion",
+          "original_input_sha256": "8fa2556fb505ab7ccbbf6f3e1767dd0842c0bab905736ce954852c8a085099fd",
+          "original_config_sha256": "3c95fcce3cfc6f4686cc0a7ac2880e88a54b04e64396238de3e280904511901c",
+          "product_source_hashes": {
+            "scripts/build-agent-docs.sh": "1ccf83c0342ae82c25ccebf782698d3ba98e3f4cd5f9e8cb5c43096cd69acad5",
+            "scripts/tests/test_build_agent_docs.py": "89d3160e07c514ddaa92f352887b93ee7dd1c91659ed8e2ad60591c88ba1491b",
+            ".ai/guidelines/agent-entrypoint.md": "f9b0ab2d69bc900132c9f750607fc74deb7f0f02f5b353621c566cff212ed82f",
+            ".ai/guidelines/claude-hub.md": "2aedebedda1c40b258d2f099cba3d83a723ce8db2cec6b293218b528616563b7",
+            ".ai/guidelines/claude-memory.md": "bef748bec91a83314518fab32dd8b740a74a6ffd03f26b391c311f294795d89e",
+            "AGENTS.md": "29b0808d80ddbfd9b8786085bc42b268114f7408b5b4cb7af33d6344303a75e6",
+            "CLAUDE.md": "eec1b6a7c133142099a4569c919b539dfde610eaaa8c18c30ddad7c68f38d49b"
+          },
+          "final_unrun_test_revision": "scripts/tests/test_build_agent_docs.py has two added assertions since last GREEN; rerun this actual final revision and affected script checks on frozen source. Reuse prior unchanged passing proofs; no reimplementation or broad suites/gate.",
+          "resume_instruction": "Same run_id and original config/input. Read this current top handoff and STATE owning_correction.route_admission; verify request.json provenance and final7file hashes. Finish real final checks/report with truthful V2. Do not report routing blocked solely from deterministic launch-plan projection. No second correction/review, original counters remain1/1; no code/source/config/input changes authorized by this metadata-only clarification.",
+          "original_Rxx_budget_use": 0
+        }
       }
     }
   }
