@@ -199,12 +199,14 @@
         "notifications-capability-explanations",
         "owner-notifications-semantic-labels"
       ],
-      "status": "native_running",
+      "status": "done",
       "depends_on": "previous terminal+verified+saved; one mutable worktree, serialDB/suites/gate",
       "formal_review_budget_use": 0,
       "run_id": "cnd-20261018T163828Z-a2b497",
       "input_id": "adhoc@d774a258d060",
-      "base_sha": "1b1a8b232d2b6990162454e28bcc50981ace996d"
+      "base_sha": "1b1a8b232d2b6990162454e28bcc50981ace996d",
+      "candidate_commit": "105ce5e48d0be6aab52c821a51d61669b9ed5f3c",
+      "receipt": "orch/results/DOMAIN-CLEANUP--notifications-owner-batch.json"
     },
     {
       "boundary": "platform",

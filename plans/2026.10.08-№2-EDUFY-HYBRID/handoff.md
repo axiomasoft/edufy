@@ -1,3 +1,23 @@
+# notifications semantic boundary DONE; next platform
+
+Product 105ce5e48d0be6aab52c821a51d61669b9ed5f3c; native cnd-20261018T163828Z-a2b497 / adhoc@d774a258d060.
+2 verbatim scopes, 35 actual product paths.
+V1/V2 PASS for this mechanical scope only. Actual source/vendor/input/log/runner
+proof: orch/results/DOMAIN-CLEANUP--notifications-owner-batch.json; raw stage report and diagnostics retained.
+Native summary: Completed and verified the retained 35-file notifications cleanup: domain comments/docs, 21 capability reasons with generated catalog, and partition fixture labels. Guards, assertions, bindings, flags and refusal behavior remain equivalent. Ran php tools/bin/test notifications NotificationPartitionTest, php tools/bin/test notifications, and canonical tools/bin/test module Notifications --suite unit with TEST_RUN_ID=ntf_cleanup_ud774a258. Total: 63 test executions, 355 assertions, zero failures/errors/skips. Applicable formatting, syntax, registry, isolation/CDA, static architecture, Deptrac and HTTP503 checks passed. Exact commands are in commands.json.
+Coordinator hashes/route/runner verification and FF integration: named evidence prefix
+coordinator-verification.json and coordinator-integration.json; no duplicate full proof here.
+No original parent/product/authority acceptance inferred. All foreign root changes preserved.
+Current null; next platform; input draft: plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/platform-domain-cleanup-batch-scope.draft.json.
+Copy latest coordinator evidence to W and fast-forward metadata at the clean boundary
+before native factory/dry-run/same-argv claim. Use latest final overlays, not intermediate
+frames; generated Testbench pointer sha/link/absent lifecycle states are explicit.
+Remaining full net group gate176c... / independent separation-isolation / existing
+future brief update. Original unproved C/D/product/production remain OPEN.
+No new push/CI, no new research/optimizer/process engine or next plan.
+
+---
+
 # notifications: native semantic owner batch ACTIVE
 
 Run cnd-20261018T163828Z-a2b497, input adhoc@d774a258d060, base 1b1a8b232d2b6990162454e28bcc50981ace996d.

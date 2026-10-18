@@ -1,0 +1,90 @@
+{
+  "changed_paths": [
+    "apps/notifications/bootstrap/catalog/capabilities.json",
+    "architecture/manifests/capabilities.json",
+    "modules/notifications/Notifications/CONTEXT.md",
+    "modules/notifications/Notifications/database/migrations/2026_09_14_050200_create_notifications_table.php",
+    "modules/notifications/Notifications/database/migrations/2026_09_15_140000_harden_notification_delivery_intents.php",
+    "modules/notifications/Notifications/database/migrations/2026_09_27_160020_create_ntf_categories_table.php",
+    "modules/notifications/Notifications/database/migrations/2026_10_11_120000_k1_canonical_reference_notifications.php",
+    "modules/notifications/Notifications/src/Application/Categories/ModuleIdentity.php",
+    "modules/notifications/Notifications/src/Application/Ports/Academy/ClubVettingAudienceReader.php",
+    "modules/notifications/Notifications/src/Application/Ports/Identity/AccountReader.php",
+    "modules/notifications/Notifications/src/Application/Ports/Identity/ParentRelationshipReader.php",
+    "modules/notifications/Notifications/src/Application/Ports/Identity/SchoolMembershipData.php",
+    "modules/notifications/Notifications/src/Application/Ports/Identity/SchoolMembershipReader.php",
+    "modules/notifications/Notifications/src/Application/Ports/Platform/DataLifecycleRegistry.php",
+    "modules/notifications/Notifications/src/Application/Ports/Platform/LifecycleSchoolDirectory.php",
+    "modules/notifications/Notifications/src/Application/Ports/Platform/ModuleCatalog.php",
+    "modules/notifications/Notifications/src/Application/Ports/Platform/PartitionRetentionPort.php",
+    "modules/notifications/Notifications/src/Application/Ports/Platform/RetentionDays.php",
+    "modules/notifications/Notifications/src/Application/Ports/Platform/SettingsPort.php",
+    "modules/notifications/Notifications/src/Application/Ports/School/ParentVisibility.php",
+    "modules/notifications/Notifications/src/Application/Ports/School/TransferNotifier.php",
+    "modules/notifications/Notifications/src/Infrastructure/Clients/Identity/HttpParentRelationshipReader.php",
+    "modules/notifications/Notifications/src/Infrastructure/Clients/School/HttpParentVisibility.php",
+    "modules/notifications/Notifications/src/Infrastructure/Unavailable/AcademyClubVettingAudienceReader.php",
+    "modules/notifications/Notifications/src/Infrastructure/Unavailable/IdentityAccountReader.php",
+    "modules/notifications/Notifications/src/Infrastructure/Unavailable/IdentitySchoolMembershipReader.php",
+    "modules/notifications/Notifications/src/Infrastructure/Unavailable/PlatformDataLifecycleRegistry.php",
+    "modules/notifications/Notifications/src/Infrastructure/Unavailable/PlatformLifecycleSchoolDirectory.php",
+    "modules/notifications/Notifications/src/Infrastructure/Unavailable/PlatformModuleCatalog.php",
+    "modules/notifications/Notifications/src/Infrastructure/Unavailable/PlatformPartitionRetentionPort.php",
+    "modules/notifications/Notifications/src/Infrastructure/Unavailable/PlatformRetentionDays.php",
+    "modules/notifications/Notifications/src/Infrastructure/Unavailable/PlatformSettingsPort.php",
+    "modules/notifications/Notifications/src/NotificationsServiceProvider.php",
+    "modules/notifications/Notifications/tests/Feature/NotificationPartitionTest.php",
+    "modules/notifications/Notifications/tests/Unit/Clients/HttpParentVisibilityTest.php"
+  ],
+  "checks_run": [
+    {
+      "cmd": "git diff --check",
+      "exit": 0,
+      "id": "V1"
+    },
+    {
+      "id": "V2",
+      "procedure": "All2verbatim notifications semantic scopes accounted, exact caller/fixture/name/link bridges and originalguard/assertion/pending/capflag/refusal/authority equivalence preserved; all applicablechildchecksPASS, no newproducer/product/authority or originalwholeacceptance claim.",
+      "verdict": "pass"
+    }
+  ],
+  "evidence": [
+    "storage/hybrid/notifications-domain-cleanup/final-freeze.json",
+    "storage/hybrid/notifications-domain-cleanup/commands.json",
+    "storage/hybrid/notifications-domain-cleanup/evidence-index.json",
+    "storage/hybrid/notifications-domain-cleanup/scope-coverage.json",
+    "storage/hybrid/notifications-domain-cleanup/path-name-marker-bridge.json",
+    "storage/hybrid/notifications-domain-cleanup/equivalence-proof.json",
+    "storage/hybrid/notifications-domain-cleanup/runner-results.json",
+    "storage/hybrid/notifications-domain-cleanup/vendor-proof.json",
+    "storage/hybrid/notifications-domain-cleanup/diagnostics.json"
+  ],
+  "open_issues": [
+    {
+      "impact": "This cleanup does not close deferred or whole-service/C/D/product/production acceptance.",
+      "kind": "pending",
+      "next": "Retain existing obligation dispositions.",
+      "text": "Nine existing Notifications files remain deferred. Original 18 source pins, 11 AI pending obligations, 157 pending test obligations and 309 static exemptions remain unchanged."
+    },
+    {
+      "impact": "V2 covers only the supplied mechanical scopes.",
+      "kind": "pending",
+      "next": "Coordinator handles the remaining group and final acceptance work.",
+      "text": "Ordinary full net group gate against 176c29e6adaf8e4f4718ae2d0dcbf1dbd4d6e546, independent separation/isolation acceptance and existing future-work brief update remain pending."
+    },
+    {
+      "impact": "Resolved execution diagnostics; no product scope or acceptance changes.",
+      "kind": "difficulty",
+      "next": "No correction required.",
+      "text": "Native file tools were unavailable; used Node filesystem operations. Initial context extraction emitted oversized output, and a read-only Compose status command initially omitted UID/GID; subsequent reads were bounded and Compose commands supplied both values."
+    },
+    {
+      "impact": "Vendor correspondence includes these exact generated artifacts.",
+      "kind": "note",
+      "next": "Reuse vendor-proof.json with its final predecessor overlays.",
+      "text": "Six generated PHPUnit cache mirrors match canonical package bytes. The generated Testbench pointer lifecycle is recorded; dependency metadata is unchanged and no reinstall occurred."
+    }
+  ],
+  "summary": "Completed and verified the retained 35-file notifications cleanup: domain comments/docs, 21 capability reasons with generated catalog, and partition fixture labels. Guards, assertions, bindings, flags and refusal behavior remain equivalent. Ran php tools/bin/test notifications NotificationPartitionTest, php tools/bin/test notifications, and canonical tools/bin/test module Notifications --suite unit with TEST_RUN_ID=ntf_cleanup_ud774a258. Total: 63 test executions, 355 assertions, zero failures/errors/skips. Applicable formatting, syntax, registry, isolation/CDA, static architecture, Deptrac and HTTP503 checks passed. Exact commands are in commands.json.",
+  "status": "done"
+}
