@@ -254,9 +254,12 @@
         "ci-negative-fixture-labels",
         "module-independence-fixture-label"
       ],
-      "status": "prepared_only",
+      "status": "native_running",
       "depends_on": "previous terminal+verified+saved; one mutable worktree, serialDB/suites/gate",
-      "formal_review_budget_use": 0
+      "formal_review_budget_use": 0,
+      "run_id": "cnd-20261018T172310Z-5a8241",
+      "input_id": "adhoc@4773fb211fa3",
+      "base_sha": "4e0b4729b2440f3026e6e54ab36a828da61f1404"
     },
     {
       "boundary": "architecture-tooling",

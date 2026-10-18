@@ -4379,7 +4379,31 @@
     "A02"
   ],
   "execution_worktree": "/tmp/edufy-orch-execution",
-  "current_run": null,
+  "current_run": {
+    "item": "DOMAIN-CLEANUP",
+    "part": "chassis-fixtures-owner-batch",
+    "status": "running",
+    "run_id": "cnd-20261018T172310Z-5a8241",
+    "input_id": "adhoc@4773fb211fa3",
+    "input_digest": "4773fb211fa36e6c6258c01d2c021aec9039f0e9230553da57a9312ceb6ee5c4",
+    "base_sha": "4e0b4729b2440f3026e6e54ab36a828da61f1404",
+    "config": "/tmp/edufy-orch-execution/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/Chassis-fixtures-Domain-Cleanup-runtime.toml",
+    "execution_directory": "/tmp/edufy-orch-execution",
+    "route": "codex/gpt-6.1-sol/xhigh",
+    "formal_review_budget_use": 0,
+    "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/chassis-fixtures-cleanup-launch.json",
+    "covered_scope_ids": [
+      "runtime-kernel-unavailability",
+      "outbox-package-description",
+      "wire-package-description",
+      "delivery-fence-fixture-labels",
+      "outbox-transport-fixture-labels",
+      "database-proof-fixture-labels",
+      "ci-negative-fixture-labels",
+      "module-independence-fixture-label"
+    ],
+    "base_paths": 31
+  },
   "coordinator_role": {
     "owner_instruction_date": "2026-10-17",
     "mode": "observe_control_native_orch_only",
@@ -5935,6 +5959,31 @@
           "limit": "Exact same old/new registry hashes as previously independently checked; current old sibling has since legitimately regenerated. This is hash-bound equivalence reuse, no new execution."
         }
       }
+    },
+    {
+      "item": "DOMAIN-CLEANUP",
+      "part": "chassis-fixtures-owner-batch",
+      "status": "running",
+      "run_id": "cnd-20261018T172310Z-5a8241",
+      "input_id": "adhoc@4773fb211fa3",
+      "input_digest": "4773fb211fa36e6c6258c01d2c021aec9039f0e9230553da57a9312ceb6ee5c4",
+      "base_sha": "4e0b4729b2440f3026e6e54ab36a828da61f1404",
+      "config": "/tmp/edufy-orch-execution/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/Chassis-fixtures-Domain-Cleanup-runtime.toml",
+      "execution_directory": "/tmp/edufy-orch-execution",
+      "route": "codex/gpt-6.1-sol/xhigh",
+      "formal_review_budget_use": 0,
+      "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/chassis-fixtures-cleanup-launch.json",
+      "covered_scope_ids": [
+        "runtime-kernel-unavailability",
+        "outbox-package-description",
+        "wire-package-description",
+        "delivery-fence-fixture-labels",
+        "outbox-transport-fixture-labels",
+        "database-proof-fixture-labels",
+        "ci-negative-fixture-labels",
+        "module-independence-fixture-label"
+      ],
+      "base_paths": 31
     }
   ],
   "owner_decisions": [
@@ -6142,7 +6191,7 @@
       "report": "orch/results/APPLICATION-LAYER-BOUNDARY-CORRECTION.json"
     },
     "remaining_cleanup_preparation": "orch/results/REMAINING-DOMAIN-CLEANUP--preparation.json",
-    "next_code_scope": "chassis-fixtures",
+    "next_code_scope": "chassis-fixtures active; next architecture-tooling",
     "residual_classification": "orch/results/CLEANUP-RESIDUAL-CLASSIFICATION.json",
     "messenger_consumer_child": "orch/results/C5.1-reconcile--consumer-verdict-validity.json",
     "seven_residual_reference_resolution": "orch/results/AUTHORITY-REFERENCE-RESOLUTION.json",
@@ -6581,6 +6630,31 @@
         "base_paths": 35,
         "candidate_commit": "46cabb71c24d97c1f324e12b70c1cf01036c3ab3",
         "report": "orch/results/DOMAIN-CLEANUP--public-owner-batch.json"
+      },
+      "chassis-fixtures": {
+        "item": "DOMAIN-CLEANUP",
+        "part": "chassis-fixtures-owner-batch",
+        "status": "running",
+        "run_id": "cnd-20261018T172310Z-5a8241",
+        "input_id": "adhoc@4773fb211fa3",
+        "input_digest": "4773fb211fa36e6c6258c01d2c021aec9039f0e9230553da57a9312ceb6ee5c4",
+        "base_sha": "4e0b4729b2440f3026e6e54ab36a828da61f1404",
+        "config": "/tmp/edufy-orch-execution/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/Chassis-fixtures-Domain-Cleanup-runtime.toml",
+        "execution_directory": "/tmp/edufy-orch-execution",
+        "route": "codex/gpt-6.1-sol/xhigh",
+        "formal_review_budget_use": 0,
+        "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/chassis-fixtures-cleanup-launch.json",
+        "covered_scope_ids": [
+          "runtime-kernel-unavailability",
+          "outbox-package-description",
+          "wire-package-description",
+          "delivery-fence-fixture-labels",
+          "outbox-transport-fixture-labels",
+          "database-proof-fixture-labels",
+          "ci-negative-fixture-labels",
+          "module-independence-fixture-label"
+        ],
+        "base_paths": 31
       }
     },
     "domain_cleanup_dispatch": "orch/results/DOMAIN-CLEANUP--owner-boundary-dispatch.json",

@@ -1,3 +1,22 @@
+# chassis-fixtures: native semantic owner batch ACTIVE
+
+Run cnd-20261018T172310Z-5a8241, input adhoc@4773fb211fa3, base 4e0b4729b2440f3026e6e54ab36a828da61f1404.
+Fixed codex/gpt-6.1-sol/xhigh; factory/dry-run PASS, same argv, no --commit.
+8 exact existing scopes, 31 starting paths: runtime-kernel-unavailability, outbox-package-description, wire-package-description, delivery-fence-fixture-labels, outbox-transport-fixture-labels, database-proof-fixture-labels, ci-negative-fixture-labels, module-independence-fixture-label.
+Necessary shared-boundary rename targets/callers declared before edits; exact original
+guards/assertions/pending/availability/owner/operation/refusal semantics preserved.
+No new producer, authority, product or generic process. No built-in subagents.
+Latest predecessor receipts and coordinator evidence present in W before claim.
+Use current final source/vendor overlays; sha/link/absent generated-pointer states
+are explicit lifecycle evidence. Do not restore pointers or re-audit unchanged history.
+W source/head/input/config frozen; DB/suites/gate serial, root metadata only.
+Next: architecture-tooling, then remaining declared owner/shared boundaries.
+Final full net group gate176c... / independent separation-isolation acceptance /
+existing future brief update pending. Original unproved C/D/product/production OPEN.
+No new push/CI. Foreign root changes preserved.
+
+---
+
 # public semantic boundary DONE; next chassis-fixtures
 
 Product 46cabb71c24d97c1f324e12b70c1cf01036c3ab3; native cnd-20261018T170938Z-d20958 / adhoc@52434dfb4ed1.
