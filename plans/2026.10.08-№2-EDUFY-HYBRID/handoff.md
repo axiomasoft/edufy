@@ -1,3 +1,26 @@
+# Files semantic owner batch DONE; next School service boundary
+
+Product9474e62daed16fdcd6280a636e23dea1020d1478, nativecnd-20261018T125659Z-4f8773/
+adhoc@ad58a048c9a3,4verbatimscopes/18paths,35+/35-.6Filesreasonselectors+pairedcatalog,
+comments/metadata,2evidencedirs andatomicexportenv/markerproducer/waiter. Production
+tokens/assertions/guards/capflags/op/owner/refusal preserved. FilesCommandRuntime5/273,
+UploadProtocol14/144,GovContingentExportRuntime11/230PASS,9Govdeferred explicit. Filesl0+
+CDA/static44/Deptrac/Pint/syntax/workspace/manifest/ledger/contracts/defaultbinding503PASS.
+4592source/13860inputs/35protectedinputs/47606vendor/16actualmirrors/21logs/5runtime/
+3runnerhashes verified;43evidencepaths coordinatorsealed, all3nativehistories+3rawhostdirs
++8namedexternalartifacts copiedrsync-a--update. Source retainedmetadataFF/rootFF.
+Receipt orch/results/DOMAIN-CLEANUP--files-owner-batch.json, rawstage+diagnostics retained.
+Currentnull; nextrootruntime/school-domain-cleanup-batch-{scope,focus}.draft.*:
+7verbatimscopes/251paths,fiveSchoolmodules, no product/source/authority/grants work.
+CarryFiles+Gov finalcoordinatorreceipts/overlays beforeclaim, WFFrootmetadata clean.
+Remainingdispatch65originalscopes/14service+3sharedboundaries, plus existingGovreport
+andarchived-build-source-portability7refmaintenancehandoff: includedverbatim with12exact
+paths in permanent-navigation draft107paths; no newpaidprep/research/newplan.
+Finalfullnetgroupgate176c.../independentseparation-isolation/existingbriefupdatepending.
+WholeoldC/D/product/productionOPEN, no newpush/CI, foreignrootchanges preserved.
+
+---
+
 # Files owner semantic cleanup ACTIVE; Government DONE
 
 cnd-20261018T125659Z-4f8773 / adhoc@ad58a048c9a3, fixedSol/xhigh, base 833f70a80f7752615754d1a36b019049d09d40c2.

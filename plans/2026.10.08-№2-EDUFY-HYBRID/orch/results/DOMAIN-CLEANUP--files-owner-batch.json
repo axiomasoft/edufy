@@ -1,0 +1,116 @@
+{
+  "item": "DOMAIN-CLEANUP",
+  "part": "files-owner-batch",
+  "status": "done",
+  "native_outcome": "done_with_deviations",
+  "run_id": "cnd-20261018T125659Z-4f8773",
+  "input_id": "adhoc@ad58a048c9a3",
+  "input_digest": "ad58a048c9a3f9ea4c1b973016b32caeea8d76a71014162d4ec3fa4bcfda2f0e",
+  "base_sha": "833f70a80f7752615754d1a36b019049d09d40c2",
+  "candidate_commit": "9474e62daed16fdcd6280a636e23dea1020d1478",
+  "route": "codex/gpt-6.1-sol/xhigh",
+  "formal_review_budget_use": 0,
+  "covered_scope_ids": [
+    "files-capability-explanations",
+    "files-durable-command-evidence",
+    "contingent-export-recovery-fixture",
+    "owner-files-semantic-labels"
+  ],
+  "product_paths": 18,
+  "delta": "Domaincomments/metadata;6Filesreasonselectors+pairedcatalog;namedatomicexportenv/markerproducer/waiter and2evidencedestinations; productiontokens/assertions/guards/flags/owners/op/refusalunchanged",
+  "V1": "PASS",
+  "V2": "PASS_CHILD_APPLICABLE_CRITERIA_ONLY",
+  "checks": {
+    "FilesCommandRuntime": "5tests273assertionsPASS",
+    "UploadProtocol": "14tests144assertionsPASS",
+    "ContingentExportRuntime": "11tests230assertionsPASS,9Governmentfilesdeferred",
+    "syntax_Pint_Fileslevel0_CDA_static44_Deptrac_workspace_manifest_ledger_contracts_typedHTTP503_defaultbindings": "PASS",
+    "full_affected_owner_suites": "NOTRUNhere;mandatoryatfinalgroupcheckpoint"
+  },
+  "verified": {
+    "run_id": "cnd-20261018T125659Z-4f8773",
+    "input_id": "adhoc@ad58a048c9a3",
+    "base_sha": "833f70a80f7752615754d1a36b019049d09d40c2",
+    "orch_run": "run-9387c445f7ae2d26b6eded66",
+    "raw_stage_report": ".swissknifeman/orch-artifacts/run-9387c445f7ae2d26b6eded66/adhoc@ad58a048c9a3/stage-report.json",
+    "source_entries": 4592,
+    "inherited_inputs": 13860,
+    "protected_read_inputs": 35,
+    "vendor_scoped_entries": 47606,
+    "actual_changed_package_mirrors": 16,
+    "runtime_artifacts": 5,
+    "runner_result_hashes": 3,
+    "command_logs": 21,
+    "coordinator_sealed_evidence_paths": 43,
+    "product_paths": 18,
+    "capability_reason_only_selectors": 6,
+    "actual_route": {
+      "effort": "xhigh",
+      "model": "gpt-6.1-sol",
+      "provider": "codex"
+    },
+    "V1": "PASS",
+    "V2": "PASS_CHILD_APPLICABLE_ONLY",
+    "scoped_tests": "FilesCommandRuntime5/273,UploadProtocol14/144,ContingentExportRuntime11/230",
+    "deferred": "9Governmentfiles explicit",
+    "no_execution_replay_by_coordinator": true
+  },
+  "integration": {
+    "run_id": "cnd-20261018T125659Z-4f8773",
+    "base_sha": "833f70a80f7752615754d1a36b019049d09d40c2",
+    "metadata_bridge_sha": "90d79797781e33e93611ef313595cf08e0649fa8",
+    "candidate_commit": "9474e62daed16fdcd6280a636e23dea1020d1478",
+    "product_paths": 18,
+    "tested_source_after_bridge_and_root_fastforward": "all4592hashesmatch",
+    "raw_host_dirs": [
+      "storage/hybrid/local/l02a9f6d7d1",
+      "storage/hybrid/local/l8172ef2e47",
+      "storage/hybrid/local/lc8c0ddf9c8"
+    ],
+    "named_external_artifacts": 8,
+    "copied": "three nativehistory dirs, named evidenceprefix andruntime artifacts;rsync-a--update no-delete",
+    "unrelated_root_changes": "preserved,notstaged"
+  },
+  "evidence": "storage/hybrid/files-domain-cleanup/",
+  "stage_report": "orch/results/DOMAIN-CLEANUP--files-owner-batch.stage-report.json",
+  "diagnostics": [
+    {
+      "id": "reason-edit-uniqueness",
+      "exit": null,
+      "result": "in-memory helper refused a nonunique reason string before writing; unrelated owners share it. Switched to exact capability-key blocks.",
+      "product_writes": 0
+    },
+    {
+      "id": "vendor-map-link-shape",
+      "result": "Initial map comparator treated a recorded symlink object as a file; readlink exactly matched inherited target before isolation. No source/dependency drift. Corrected comparator to compare symlink targets, preserving initial evidence.",
+      "initial_evidence": "storage/hybrid/files-domain-cleanup/vendor-proof-initial.json"
+    },
+    {
+      "id": "initial-context-output",
+      "kind": "deviation",
+      "class": "other",
+      "text": "Initial context extraction printed an oversized sidecar/history selection and was truncated, contrary to bounded-output guidance. Subsequent reads used finite selectors and existing hash maps; no codebase re-audit or out-of-scope edits.",
+      "impact": "Read/output overhead only.",
+      "outcome": "accepted"
+    },
+    {
+      "id": "baseline-evidence-directory-guards",
+      "kind": "note",
+      "text": "The supplied durable scope describes a race-safe mkdir/fail guard; actual baseline record()/recordRecovery() branches use is_dir followed by mkdir without an explicit mkdir failure exception. Retained exact existing guard/append tokens for mechanical-only scope; fresh absent destinations were created successfully in actual tests.",
+      "paths": [
+        "modules/files/Files/tests/Feature/FilesCommandRuntimeTest.php:378",
+        "modules/government/Government/tests/Feature/Reporting/ContingentExportRuntimeTest.php:544"
+      ]
+    }
+  ],
+  "remaining": [
+    "Schoolandotherdeclaredowner/sharedsemanticbatches",
+    "Aggregatefullnetgroupgate176c29e6adaf8e4f4718ae2d0dcbf1dbd4d6e546 beforepush",
+    "Independentseparation/isolationacceptance",
+    "Existingfuturebrief finalsourceupdate"
+  ],
+  "not_claimed": [
+    "wholeFiles/Government/originalC/D/product/productionacceptance",
+    "newpush/CI"
+  ]
+}

@@ -2,7 +2,7 @@
   "status": "coordinator_inputs_only_not_implementation_or_new_plan",
   "owner_source": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/sources/2026-10-18-separation-isolation-owner-clarification.md",
   "original_scope_count": 65,
-  "coverage": "all65exactexistingsemantic scopes accounted, plus existing Government report-worker scope; no original producttasks combined",
+  "coverage": "all65originalexactsemantic scopes + existingGovernmentreport scope + existing7referencearchivedsource maintenancehandoff; no originalproducttasks combined",
   "boundaries": [
     {
       "boundary": "government",
@@ -28,12 +28,14 @@
         "contingent-export-recovery-fixture",
         "owner-files-semantic-labels"
       ],
-      "status": "native_running",
+      "status": "done",
       "depends_on": "previous terminal+verified+saved; one mutable worktree, serialDB/suites/gate",
       "formal_review_budget_use": 0,
       "run_id": "cnd-20261018T125659Z-4f8773",
       "input_id": "adhoc@ad58a048c9a3",
-      "base_sha": "833f70a80f7752615754d1a36b019049d09d40c2"
+      "base_sha": "833f70a80f7752615754d1a36b019049d09d40c2",
+      "candidate_commit": "9474e62daed16fdcd6280a636e23dea1020d1478",
+      "receipt": "orch/results/DOMAIN-CLEANUP--files-owner-batch.json"
     },
     {
       "boundary": "school",
@@ -223,11 +225,13 @@
         "permanent-architecture-navigation",
         "government-design-domain-explanations",
         "owner-authority-question-navigation",
-        "canonical-design-source-navigation"
+        "canonical-design-source-navigation",
+        "archived-build-source-portability"
       ],
       "status": "prepared_only",
       "depends_on": "previous terminal+verified+saved; one mutable worktree, serialDB/suites/gate",
-      "formal_review_budget_use": 0
+      "formal_review_budget_use": 0,
+      "additional_existing_handoff": "archived-build-source-portability:7source-resolvedrefs, same permanentnavigation boundary"
     }
   ],
   "serial_source_freeze": true,
