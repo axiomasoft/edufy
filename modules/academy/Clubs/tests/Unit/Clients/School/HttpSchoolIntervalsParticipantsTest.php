@@ -11,7 +11,7 @@ use Edufy\Wire\Client\WireClient;
 use Edufy\Wire\Contracts\ContractCatalog;
 use Edufy\Wire\Testing\DoubleServer;
 
-/** C3.1 consumer adapters for school.intervals.check and school.participants.read against the school contract double. */
+/** School consumer adapters for school.intervals.check and school.participants.read against the school contract double. */
 beforeEach(function (): void {
     $run = getenv('TEST_RUN_ID') ?: 'local';
     $autoload = dirname((string) (new ReflectionClass(ClassLoader::class))->getFileName(), 2).'/autoload.php';

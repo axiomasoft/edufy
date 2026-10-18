@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Clubs\Application\Ports\Identity;
 
-/** Local consumer copy of Identity/Contracts/SchoolPermissionReader (owner: identity); disposition pending:B2.1 (A2.5). */
+/** Local consumer copy of Identity/Contracts/SchoolPermissionReader (owner: identity); owning Identity protocol pending. */
 interface SchoolPermissionReader
 {
     /** Actual granting role in the explicit school context, or null when access is denied. */

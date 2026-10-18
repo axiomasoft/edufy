@@ -11,7 +11,7 @@ use Edufy\Runtime\CapabilityUnavailable;
 use Edufy\Wire\Client\CallContext;
 use Edufy\Wire\Client\WireClient;
 
-/** C3.1: school facts (timezone, activity) come from school.school_reader.get; an unanswered read fails closed. */
+/** School facts (timezone, activity) come from school.school_reader.get; an unanswered read fails closed. */
 final readonly class HttpSchoolReader implements SchoolReader
 {
     private const string CAPABILITY = 'academy.school.school_reader.get';

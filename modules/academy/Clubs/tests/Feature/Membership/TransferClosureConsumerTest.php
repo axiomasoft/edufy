@@ -156,7 +156,7 @@ function p52CompleteClubTransfer(TransferWorld $world): void
     });
 }
 
-// C3.1: moved from ClubMembershipProcessTest; runs with the school->academy enrollment-closed event delivery.
+// Membership consumer: moved from ClubMembershipProcessTest; runs with the school->academy enrollment-closed event delivery.
 it('closes only school memberships when a school enrollment is closed', function (): void {
     $tenant = app(TenantContext::class);
     $school = clubsSchool();

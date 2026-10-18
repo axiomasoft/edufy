@@ -8,7 +8,7 @@ use Clubs\Application\Ports\School\ApprovedStaffVerificationData;
 use Clubs\Application\Ports\School\ApprovedStaffVerificationReader;
 use Edufy\Runtime\CapabilityUnavailable;
 
-/** A2.5: school capability is not available in the academy service until pending:C1.1; every call throws before any SQL/IO. */
+/** Foreign capability adapter: calls refuse before IO until the owning protocol is configured. */
 final class SchoolApprovedStaffVerificationReader implements ApprovedStaffVerificationReader
 {
     public function forUserInSchool(string $userId, string $schoolId): ?ApprovedStaffVerificationData

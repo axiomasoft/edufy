@@ -15,7 +15,7 @@ use Edufy\Wire\Client\WireClient;
 use Edufy\Wire\Contracts\ContractCatalog;
 use Edufy\Wire\Testing\DoubleServer;
 
-/** C3.1 Clubs consumer adapters (schedule source, school reader, parent links, lifecycle directory) against owner contract doubles. */
+/** Clubs consumer adapters (schedule source, school reader, parent links, lifecycle directory) against owner contract doubles. */
 const OWNERS_SCHOOL = '01920000-0000-7000-8000-0000000009c1';
 const OWNERS_A = '01920000-0000-7000-8000-0000000009c2';
 const OWNERS_B = '01920000-0000-7000-8000-0000000009c3';

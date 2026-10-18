@@ -10,7 +10,7 @@ use Clubs\Application\Ports\Notifications\CategoryRegistry;
 use Clubs\Application\Ports\Notifications\NotificationCategory;
 use Edufy\Runtime\CapabilityUnavailable;
 
-/** A2.5: notifications capability is not available in the academy service until pending:B5.1; every call throws before any SQL/IO. */
+/** Foreign capability adapter: calls refuse before IO until the owning protocol is configured. */
 final class NotificationsCategoryRegistry implements CategoryRegistry
 {
     public function register(CategoryDefinition $definition): void

@@ -6,7 +6,7 @@ namespace Clubs\Application\Ports\School;
 
 use DateTimeImmutable;
 
-/** C3.1: school.intervals.check — per student interval, whether the school has a protected lesson overlapping it. */
+/** school.intervals.check — per student interval, whether the school has a protected lesson overlapping it. */
 interface SchoolIntervals
 {
     /**

@@ -7,7 +7,7 @@ namespace Clubs\Application\Ports\School;
 use DateTimeImmutable;
 use LogicException;
 
-/** Local consumer copy of Journal/Contracts/StudentLessonReadResult (owner: school); disposition pending:C1.1 (A2.5). */
+/** Local consumer copy of Journal/Contracts/StudentLessonReadResult (owner: school); owning School protocol pending. */
 final readonly class StudentLessonReadResult
 {
     /** @param list<StudentLessonData> $lessons */

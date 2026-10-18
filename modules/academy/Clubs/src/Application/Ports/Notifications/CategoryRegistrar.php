@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Clubs\Application\Ports\Notifications;
 
-/** Local consumer copy of Notifications/Contracts/CategoryRegistrar (owner: notifications); disposition pending:B5.1 (A2.5). */
+/** Local consumer copy of Notifications/Contracts/CategoryRegistrar (owner: notifications); owning Notifications protocol pending. */
 interface CategoryRegistrar
 {
     public function register(CategoryRegistry $registry): void;

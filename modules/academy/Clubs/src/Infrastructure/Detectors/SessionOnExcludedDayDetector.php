@@ -13,7 +13,7 @@ use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Support\Facades\DB;
 
 /**
- * C3.1: school club sessions on a whole-school holiday or vacation. Calendar days are school-owned facts read through
+ * School club sessions on a whole-school holiday or vacation. Calendar days are school-owned facts read through
  * school.schedule_source.calendar in each school's own scope (no foreign SQL); schools that do not follow the school
  * calendar are skipped. An unavailable school fails the run (CapabilityUnavailable), never reports "no rows".
  */

@@ -13,7 +13,7 @@ use Illuminate\Testing\TestResponse;
 
 require_once dirname(__DIR__, 2).'/Support/functions.php';
 
-/** C3.1 producer boundary: academy.club_leadership.can_lead and academy.club_membership_reader.* for the community gate. */
+/** Academy producer boundary: academy.club_leadership.can_lead and academy.club_membership_reader.* for the community gate. */
 const CLUB_READER_BEARER = 'academy-club-reader-bearer-0000001';
 
 beforeEach(function (): void {

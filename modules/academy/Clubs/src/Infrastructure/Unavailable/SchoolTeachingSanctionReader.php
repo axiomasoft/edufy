@@ -7,7 +7,7 @@ namespace Clubs\Infrastructure\Unavailable;
 use Clubs\Application\Ports\School\TeachingSanctionReader;
 use Edufy\Runtime\CapabilityUnavailable;
 
-/** A2.5: school capability is not available in the academy service until pending:C1.1; every call throws before any SQL/IO. */
+/** Foreign capability adapter: calls refuse before IO until the owning protocol is configured. */
 final class SchoolTeachingSanctionReader implements TeachingSanctionReader
 {
     public function hasNoActiveTeachingSanction(string $userId): bool

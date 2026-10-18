@@ -9,7 +9,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 
-/** C3.1: binds the academy owner contract (contracts/academy/http/v1) onto WireKernel. The service bearer is not an actor credential. */
+/** Binds the academy owner contract (contracts/academy/http/v1) onto WireKernel. The service bearer is not an actor credential. */
 final class AcademyWireController extends Controller
 {
     public function __construct(private readonly WireKernel $kernel) {}

@@ -10,7 +10,7 @@ use Edufy\Runtime\CapabilityUnavailable;
 use Edufy\Wire\Client\CallContext;
 use Edufy\Wire\Client\WireClient;
 
-/** C3.1: the school list for the prescreen hold sweep comes from platform.lifecycle_school_directory.school_ids. */
+/** The school list for the prescreen hold sweep comes from platform.lifecycle_school_directory.school_ids. */
 final readonly class HttpLifecycleSchoolDirectory implements LifecycleSchoolDirectory
 {
     /** @param Closure(string): CallContext $context */

@@ -6,7 +6,7 @@ namespace Clubs\Application\Ports\School;
 
 use DateTimeImmutable;
 
-/** Local consumer copy of Journal/Contracts/StudentLessonData (owner: school); disposition pending:C1.1 (A2.5). */
+/** Local consumer copy of Journal/Contracts/StudentLessonData (owner: school); owning School protocol pending. */
 final readonly class StudentLessonData
 {
     public function __construct(

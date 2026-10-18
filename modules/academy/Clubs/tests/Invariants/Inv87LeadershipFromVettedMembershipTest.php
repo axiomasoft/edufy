@@ -52,7 +52,7 @@ it('Inv87 grants leadership only when the approved verification belongs to the s
 });
 
 it('Inv87 keeps club leadership out of AzGuard permission grants', function (): void {
-    // C3.1: grants are identity-owned; academy neither writes AzGuard grants nor consumes identity grant operations.
+    // Grants are identity-owned; academy neither writes AzGuard grants nor consumes identity grant operations.
     $service = json_decode(File::get(dirname(__DIR__, 5).'/apps/academy/service.json'), true, flags: JSON_THROW_ON_ERROR);
     $consumed = $service['consumes']['http'] ?? [];
     expect(array_values(array_filter($consumed, fn (string $op): bool => str_starts_with($op, 'identity.account_grants.'))))->toBe([]);

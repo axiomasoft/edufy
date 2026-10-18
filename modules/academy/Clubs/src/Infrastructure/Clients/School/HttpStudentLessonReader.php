@@ -16,7 +16,7 @@ use Edufy\Wire\Client\CallContext;
 use Edufy\Wire\Client\WireClient;
 
 /**
- * C1.2: student lessons in an interval from the school (school.student_lesson_reader.for_interval). A student the school
+ * Student lessons in an interval from the school (school.student_lesson_reader.for_interval). A student the school
  * did not answer for is unavailable (never "clear"); no answer at all fails closed with CapabilityUnavailable.
  */
 final readonly class HttpStudentLessonReader implements StudentLessonReader

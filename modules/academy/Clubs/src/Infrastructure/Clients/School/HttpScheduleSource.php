@@ -13,7 +13,7 @@ use Edufy\Wire\Client\CallContext;
 use Edufy\Wire\Client\WireClient;
 
 /**
- * C3.1: schedule facts for club materialization come from school.schedule_source.*. The call scope is the current
+ * Schedule facts for club materialization come from school.schedule_source.*. The call scope is the current
  * tenant (school, or platform for the active-school sweep); an unanswered or malformed read fails closed.
  */
 final readonly class HttpScheduleSource implements ScheduleSource

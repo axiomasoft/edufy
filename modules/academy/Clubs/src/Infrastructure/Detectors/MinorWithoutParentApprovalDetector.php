@@ -13,7 +13,7 @@ use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Support\Facades\DB;
 
 /**
- * C3.1: active memberships of minors without a recorded parent approval where the scope requires one. The minor flag
+ * Active memberships of minors without a recorded parent approval where the scope requires one. The minor flag
  * is an identity-owned fact read through identity.student_age_reader.is_minor (no identity SQL); an unknown age
  * counts as minor. An unavailable identity fails the run (CapabilityUnavailable), never reports "no rows".
  */

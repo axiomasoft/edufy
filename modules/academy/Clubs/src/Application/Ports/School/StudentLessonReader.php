@@ -6,7 +6,7 @@ namespace Clubs\Application\Ports\School;
 
 use DateTimeImmutable;
 
-/** Local consumer copy of Journal/Contracts/StudentLessonReader (owner: school); disposition pending:C1.1 (A2.5). */
+/** Local consumer copy of Journal/Contracts/StudentLessonReader (owner: school); owning School protocol pending. */
 interface StudentLessonReader
 {
     /**

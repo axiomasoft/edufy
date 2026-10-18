@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /*
- * C3.1 owner fixtures for Clubs suites in the academy service: foreign facts (schools, accounts, parent links,
+ * Clubs owner fixtures for Clubs suites in the academy service: foreign facts (schools, accounts, parent links,
  * school memberships) are canonical uuids served by in-memory doubles of the Clubs consumer ports, never by
  * Identity/SchoolOrg models or tables.
  */

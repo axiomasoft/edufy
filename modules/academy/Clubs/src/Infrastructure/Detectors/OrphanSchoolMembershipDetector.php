@@ -12,7 +12,7 @@ use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Active school-club memberships whose student is no longer a participant of that school. C3.1: the participant set
+ * Active school-club memberships whose student is no longer a participant of that school. The participant set
  * comes from school.participants.read (school owns enrollment); no foreign table is read. A school that cannot answer
  * fails the run (CapabilityUnavailable) instead of reporting every member as an orphan.
  */

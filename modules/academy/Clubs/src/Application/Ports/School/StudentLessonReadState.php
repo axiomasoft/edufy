@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Clubs\Application\Ports\School;
 
-/** Local consumer copy of Journal/Contracts/StudentLessonReadState (owner: school); disposition pending:C1.1 (A2.5). */
+/** Local consumer copy of Journal/Contracts/StudentLessonReadState (owner: school); owning School protocol pending. */
 enum StudentLessonReadState: string
 {
     case Complete = 'complete';

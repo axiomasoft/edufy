@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Clubs\Application\Ports\Platform;
 
-/** Local consumer copy of Platform/Contracts/SettingsPort (owner: platform); disposition pending:B4.1 (A2.5). */
+/** Local consumer copy of Platform/Contracts/SettingsPort (owner: platform); owning Platform protocol pending. */
 interface SettingsPort
 {
     /**

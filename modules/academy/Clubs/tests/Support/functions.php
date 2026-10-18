@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /*
- * C3.1 Clubs owner-test helpers (global functions for Pest files). Foreign facts are canonical uuids and in-memory
+ * Clubs owner-test helpers (global functions for Pest files). Foreign facts are canonical uuids and in-memory
  * doubles of the Clubs consumer ports (Support/owner.php); the academy schema is fresh per test and the test runs as
  * the academy runtime LOGIN so K1 canonical-reference triggers check accounts seeded by the identity owner.
  */

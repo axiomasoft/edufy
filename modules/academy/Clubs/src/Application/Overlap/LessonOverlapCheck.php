@@ -60,7 +60,7 @@ final readonly class LessonOverlapCheck
     }
 
     /**
-     * C3.1: the same policy as check() for bulk materialization, answered by school.intervals.check (overlap per
+     * The same policy as check() for bulk materialization, answered by school.intervals.check (overlap per
      * student, no lesson details). A school that cannot answer gives `unavailable` (never `clear`).
      *
      * @param  list<string>  $studentIds

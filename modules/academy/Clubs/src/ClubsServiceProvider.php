@@ -90,7 +90,7 @@ final class ClubsServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->registerWire();
-        // C3.1: the policy snapshot pull identifies this service as the platform caller.
+        // the policy snapshot pull identifies this service as the platform caller.
         if (config('wire.platform.caller') === null) {
             config()->set('wire.platform.caller', 'academy');
         }
@@ -177,7 +177,7 @@ final class ClubsServiceProvider extends ServiceProvider
         $this->guardedConnections[$connection] = true;
     }
 
-    /** A2.5: consumer ports of foreign capabilities -> named CapabilityUnavailable adapters (owner implementation pending). */
+    /** Foreign consumer ports default to named CapabilityUnavailable adapters until their owning protocol is configured. */
     private function registerUnavailableAdapters(): void
     {
         $this->app->bind(ScheduleSource::class, fn (): ScheduleSource => new HttpScheduleSource($this->schoolClient(), function (string $purpose): CallContext {
@@ -222,7 +222,7 @@ final class ClubsServiceProvider extends ServiceProvider
         return new WireClient(new ContractCatalog($this->contractsDir()), new OwnerEndpoint('academy', 'files', $url, $secret, $testing));
     }
 
-    /** C1.2: wire client of the school owner (ACADEMY_SCHOOL_URL/_CREDENTIAL); an unset endpoint fails closed in production. */
+    /** wire client of the school owner (ACADEMY_SCHOOL_URL/_CREDENTIAL); an unset endpoint fails closed in production. */
     private function schoolClient(): WireClient
     {
         $secret = getenv('ACADEMY_SCHOOL_CREDENTIAL');
@@ -239,7 +239,7 @@ final class ClubsServiceProvider extends ServiceProvider
         return new WireClient(new ContractCatalog($this->contractsDir()), new OwnerEndpoint('academy', 'school', $url, $secret, $testing));
     }
 
-    /** C3.1: wire client of an owner (ACADEMY_<OWNER>_URL/_CREDENTIAL); an unset endpoint fails closed in production. */
+    /** wire client of an owner (ACADEMY_<OWNER>_URL/_CREDENTIAL); an unset endpoint fails closed in production. */
     private function ownerClient(string $owner): WireClient
     {
         $env = 'ACADEMY_'.strtoupper($owner);
@@ -286,7 +286,7 @@ final class ClubsServiceProvider extends ServiceProvider
         return is_dir($candidate.'/_shared') ? $candidate : dirname(__DIR__, 4).'/contracts';
     }
 
-    /** C3.1: the academy owner boundary (contracts/academy/http/v1); one handler per served operation. */
+    /** the academy owner boundary (contracts/academy/http/v1); one handler per served operation. */
     private function registerWire(): void
     {
         $this->mergeConfigFrom(dirname(__DIR__).'/config/wire.php', 'academy.wire');

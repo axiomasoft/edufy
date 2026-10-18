@@ -30,7 +30,7 @@ require_once dirname(__DIR__, 2).'/Invariants/bootstrap.php';
 beforeEach(fn () => clubsOwnerWorld($this));
 afterEach(fn () => clubsOwnerRestore());
 
-/** C3.1 owner doubles: settings (policy snapshot), age (identity), calendar (school schedule source), participants (school). */
+/** Clubs owner doubles: settings (policy snapshot), age (identity), calendar (school schedule source), participants (school). */
 function clubDetectorDoubles(string $student): void
 {
     app()->instance(SettingsPort::class, new class implements SettingsPort

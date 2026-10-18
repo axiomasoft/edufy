@@ -11,7 +11,7 @@ use Edufy\Wire\Client\WireClient;
 use Edufy\Wire\Contracts\ContractCatalog;
 use Edufy\Wire\Testing\DoubleServer;
 
-/** C1.2 consumer adapter against the school contract double (component result, not integration). */
+/** School consumer adapter against the school contract double (component result, not integration). */
 const CLUBS_SCHOOL = '01920000-0000-7000-8000-0000000009a1';
 const CLUBS_A = '01920000-0000-7000-8000-0000000009b1';
 const CLUBS_B = '01920000-0000-7000-8000-0000000009b2';
