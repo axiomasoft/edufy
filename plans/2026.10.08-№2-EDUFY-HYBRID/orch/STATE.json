@@ -2875,7 +2875,7 @@
       "blocker_kind": "original_acceptance_prerequisites_and_G03_internal_review"
     },
     "F18": {
-      "status": "in_progress",
+      "status": "blocked",
       "run_id": "cnd-20261017T062927Z-8d15d3",
       "head_sha": "b7867da5df1a3e5f37e712c48981cd6588955f95",
       "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F18--assertion-disposition-trace.json",
@@ -2930,7 +2930,7 @@
         {
           "id": "F18/ci-runtime-preconditions",
           "parent": "F18",
-          "status": "in_progress",
+          "status": "blocked",
           "kind": "implementation_new_exact_CI_failures",
           "proposal": "storage/hybrid/f18-ci-mirror-triage/correction-scope.json",
           "write_set": [
@@ -2956,7 +2956,9 @@
           "route": "codex/gpt-6.1-sol/xhigh",
           "run_id": "cnd-20261018T082011Z-00d55b",
           "input_id": "adhoc@aae4eba5dbb8",
-          "base_sha": "e72bafbaed27b6b27ef8893a87cea18e8fc05815"
+          "base_sha": "e72bafbaed27b6b27ef8893a87cea18e8fc05815",
+          "result": "orch/results/F18--ci-runtime-preconditions.blocked-environment.json",
+          "resume_run_id": "cnd-20261018T082011Z-00d55b"
         }
       ],
       "remaining": [
@@ -2976,7 +2978,8 @@
       "G03_review_blocker": "R03/F2; review2/2 and formalcorrection1/1 exhausted. Full parent criteria remain OPEN per existing remaining list.",
       "blocker_kind": "original_acceptance_prerequisites_and_G03_internal_review",
       "next_part": "ci-runtime-preconditions",
-      "reason": "Native owner-directed architecture scope assessment selects existing three-path CI correction first; original F18 and architecture independent acceptance OPEN"
+      "reason": "Native owner-directed architecture scope assessment selects existing three-path CI correction first; original F18 and architecture independent acceptance OPEN",
+      "blocker": "Docker host runtime DOCKER-FORWARD chain absent, native repair pending"
     },
     "R03": {
       "status": "done",
@@ -4359,17 +4362,17 @@
   ],
   "execution_worktree": "/tmp/edufy-orch-execution",
   "current_run": {
-    "item": "F18",
-    "part": "ci-runtime-preconditions",
-    "run_id": "cnd-20261018T082011Z-00d55b",
-    "input_id": "adhoc@aae4eba5dbb8",
-    "input_digest": "aae4eba5dbb880e9e878635829a4ae05d9a1adda3356d8f96387127046f496d8",
-    "base_sha": "e72bafbaed27b6b27ef8893a87cea18e8fc05815",
+    "item": "DOCKER-TEST-NETWORK-RECOVERY",
+    "run_id": "cnd-20261018T083355Z-618e48",
+    "input_id": "adhoc@27ac0a80637c",
+    "input_digest": "27ac0a80637c9694e67b7c56c29c53c471ce176f53723fe87e031d847b019e5e",
+    "base_sha": "28aea2f256c817c9166e81551a79ea834d55fc05",
     "route": "codex/gpt-6.1-sol/xhigh",
-    "execution_directory": "/tmp/edufy-orch-execution",
-    "config": "/tmp/edufy-orch-execution/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F18--ci-runtime-preconditions-runtime.toml",
-    "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/hybrid-ci-runtime-prerequisites-launch.json",
-    "status": "running"
+    "execution_directory": "/home/vostrikov/projects/edufy-native-recovery",
+    "config": "/home/vostrikov/projects/edufy-native-recovery/runtime/recovery.toml",
+    "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/docker-test-network-recovery-launch.json",
+    "status": "running",
+    "resume_after": "F18/ci-runtime-preconditions cnd-20261018T082011Z-00d55b same config/input"
   },
   "coordinator_role": {
     "owner_instruction_date": "2026-10-17",

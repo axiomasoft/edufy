@@ -1,0 +1,19 @@
+{
+  "parent": "F18",
+  "part": "ci-runtime-preconditions",
+  "status": "blocked",
+  "run_id": "cnd-20261018T082011Z-00d55b",
+  "input_id": "adhoc@aae4eba5dbb8",
+  "base_sha": "e72bafbaed27b6b27ef8893a87cea18e8fc05815",
+  "route": "codex/gpt-6.1-sol/xhigh",
+  "artifact_hashes_verified": 112,
+  "commands": 27,
+  "product_diff": "empty",
+  "V1": "pass",
+  "V2": "fail",
+  "tests_executed": 0,
+  "blocker": "Docker DOCKER-FORWARD chain absent; canonical disposable DB network cannot start",
+  "evidence": "storage/hybrid/ci-runtime-prerequisites/",
+  "resume": "Same run and original runtime config after native host-network recovery; do not redo completed stages or reset counters.",
+  "formal_review_budget_use": 0
+}

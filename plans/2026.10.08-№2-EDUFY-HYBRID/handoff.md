@@ -1,3 +1,20 @@
+# Native Docker test-network recovery; CI child blocked до тестов
+
+cnd-20261018T083355Z-618e48 / adhoc@27ac0a80637c, same Sol/xhigh native engine в isolated recovery project.
+Цель — доказанный минимальный безопасный repair Docker bridge/firewall prerequisites,
+без flush/policy weakening/чужих ресурсов/широкой cleanup/build/prune. Если repair
+небезопасен или нет capability — конкретный blocker, не обход controls. Source/HEAD/
+input/config/vendor W не менять; DB/suites/CI здесь не запускать.
+F18 cnd-20261018T082011Z-00d55b stopped/blocked: vendor9trees/49mirrors готовы,
+4906 sourcepaths unchanged;27command logs112artifact hashes проверены/сохранены.
+Host runner exit1 до тестов: missing DOCKER-FORWARD chain. V1PASS/V2FAIL,0tests,
+product diff empty; не считать done. После repair resume тот же F18run/original
+config/input, completed stages не повторять, histories/caps сохранять.
+Evidence ci-runtime-prerequisites/ и docker-test-network-recovery/; receipts results.
+Вся работа/диагностика/исполнение только native workers; coordinator управляет.
+
+---
+
 # Native CI prerequisites запущен
 
 cnd-20261018T082011Z-00d55b / adhoc@aae4eba5dbb8, base e72bafbaed27b6b27ef8893a87cea18e8fc05815.

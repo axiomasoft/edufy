@@ -1,0 +1,56 @@
+{
+  "changed_paths": [],
+  "checks_run": [
+    {
+      "cmd": "git diff --check",
+      "exit": 0,
+      "id": "V1"
+    },
+    {
+      "id": "V2",
+      "procedure": "Prove all applicable original-point acceptance criteria with actual commands, exits and evidence; coordinator verifies these before recording done.",
+      "verdict": "fail"
+    }
+  ],
+  "evidence": [
+    "storage/hybrid/ci-runtime-prerequisites/assessment.json",
+    "storage/hybrid/ci-runtime-prerequisites/coverage.json",
+    "storage/hybrid/ci-runtime-prerequisites/commands.json",
+    "storage/hybrid/ci-runtime-prerequisites/artifact-index.json",
+    "storage/hybrid/ci-runtime-prerequisites/source-preservation.json",
+    "storage/hybrid/ci-runtime-prerequisites/vendors-at-stop.json",
+    "storage/hybrid/ci-runtime-prerequisites/logs/021-reproduce-moderation.log",
+    "storage/hybrid/ci-runtime-prerequisites/logs/023-reproduce-host-db-start.log"
+  ],
+  "open_issues": [
+    {
+      "evidence": [
+        "storage/hybrid/ci-runtime-prerequisites/logs/023-reproduce-host-db-start.log:3"
+      ],
+      "impact": "Тесты не запускались. RED-воспроизведение, три исправления, 42/42 independence, полные owner suites и scoped static checks остаются NOT RUN; child V2 заблокирован.",
+      "kind": "escalation",
+      "next": "Владелец хоста восстанавливает штатную Docker firewall/bridge integration. Затем повторить canonical disposable PostgreSQL preflight и продолжить этот же трёхфайловый scope.",
+      "severity": "high",
+      "text": "Docker bridge creation fails: iptables reports 'No chain/target/match by that name' for DOCKER-FORWARD. Восстановление сетевого runtime хоста выходит за разрешённые действия проекта."
+    },
+    {
+      "impact": "Подготовка зависимостей завершена без изменения исходников, lock-файлов или версий.",
+      "kind": "difficulty",
+      "next": "При возобновлении проверить сохранённые hashes перед повторным использованием окружения.",
+      "text": "Устаревшие vendor mirrors и Identity lock marker восстановлены штатными installer/sync функциями. Ошибка первоначального прямого вызова helper исправлена добавлением необходимого include; все диагностические exits сохранены."
+    },
+    {
+      "impact": "Приёмка родителя не заявляется; plan/state и commits не изменены.",
+      "kind": "note",
+      "next": "Координатор сохраняет исходные ограничения и отдельные обязательства родителя.",
+      "text": "4 906 продуктовых файлов и fixtures сохранены; 58 исторических evidence-файлов перенесены без расхождений. Parent F18, исходные C/D и независимая архитектурная приёмка остаются OPEN."
+    },
+    {
+      "kind": "escalation",
+      "next": "the owner decides how to go on",
+      "text": "QUESTION: Q1 Можно ли организовать восстановление штатной Docker firewall/bridge integration на хосте, необходимой обязательному canonical host runner?"
+    }
+  ],
+  "summary": "Продуктовые файлы не изменены. Восстановлены 9 vendor-деревьев; 49 path-package mirrors соответствуют исходникам, версии зависимостей сохранены. Канонический host runner завершился с exit 1 до запуска тестов: Docker не может создать disposable-сеть из-за отсутствующей цепочки iptables DOCKER-FORWARD. V1 пройден, V2 не пройден.",
+  "status": "blocked"
+}
