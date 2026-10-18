@@ -1,0 +1,70 @@
+{
+  "changed_paths": [],
+  "checks_run": [
+    {
+      "cmd": "git diff --check",
+      "exit": 0,
+      "id": "V1"
+    },
+    {
+      "id": "V2",
+      "procedure": "All12exact existing acceptance rows have source-grounded owner-scope disposition, old criteria/dependencies/budgets preserved and any real approval uncertainty explicit; no new plan, execution or false acceptance.",
+      "verdict": "pass"
+    }
+  ],
+  "evidence": [
+    "evidence/migration-acceptance-boundary/assessment.json",
+    "evidence/migration-acceptance-boundary/dispositions.json",
+    "evidence/migration-acceptance-boundary/remaining-migration.json",
+    "evidence/migration-acceptance-boundary/sources.json",
+    "evidence/migration-acceptance-boundary/commands.json",
+    "evidence/migration-acceptance-boundary/coverage.json",
+    "evidence/migration-acceptance-boundary/artifacts.json",
+    "evidence/migration-acceptance-boundary/final-seal.json",
+    "evidence/migration-acceptance-boundary/metadata-drift.json",
+    "evidence/migration-acceptance-boundary/V1.log",
+    "evidence/migration-acceptance-boundary/V2.log"
+  ],
+  "open_issues": [
+    {
+      "class": "write_set",
+      "evidence": [
+        "../edufy/storage/hybrid/migration-acceptance-boundary/assessment.json",
+        "../edufy/storage/hybrid/migration-acceptance-boundary/dispositions.json",
+        "../edufy/storage/hybrid/migration-acceptance-boundary/remaining-migration.json",
+        "../edufy/storage/hybrid/migration-acceptance-boundary/sources.json",
+        "../edufy/storage/hybrid/migration-acceptance-boundary/commands.json",
+        "../edufy/storage/hybrid/migration-acceptance-boundary/artifacts.json",
+        "../edufy/storage/hybrid/migration-acceptance-boundary/coverage.json"
+      ],
+      "impact": "Только ignored evidence; зеркала побайтно совпадают с bootstrap.",
+      "kind": "deviation",
+      "outcome": "accepted",
+      "text": "Созданы семь прямо разрешённых main mirrors вне bootstrap scope.include."
+    },
+    {
+      "evidence": [
+        "evidence/migration-acceptance-boundary/dispositions.json",
+        "evidence/migration-acceptance-boundary/remaining-migration.json"
+      ],
+      "impact": "Ограниченный migration verdict не допускает исходные D-задачи и не подтверждает готовность программы.",
+      "kind": "pending",
+      "next": "После terminal boundary активного ledger завершить подготовленные migration scopes, зафиксировать candidate/closure и получить применимые proofs, обязательные gates/CI и отдельную независимую оценку.",
+      "text": "Все исходные 12 строк остаются OPEN; исходная whole-C/C6.2 и D-приёмка этой сверкой не закрываются."
+    },
+    {
+      "impact": "Они сохранены как ограничения прежней evidence, без заявления об актуальном отсутствии реализации.",
+      "kind": "note",
+      "next": "Перед конкретным proof coordinator проверяет его готовность и неизменность closure; новые product drivers здесь не проектировались.",
+      "text": "Исторические утверждения checklist о дефектах и недостающих drivers не перепроверялись по текущему коду."
+    },
+    {
+      "impact": "Прежние 2–4 непрерывных дня не подтверждены; mappings не означают 65 features или calls.",
+      "kind": "pending",
+      "next": "Завершить существующие bounded handoffs и самодостаточную выжимку без создания нового плана.",
+      "text": "Product_Followup_Brief из 13 карточек остаётся deliverable; 22+43 cleanup mappings сохранены. Измеримой оценки срока нет."
+    }
+  ],
+  "summary": "Сохранены dispositions всех 12 строк и остаток миграции. Уточнение владельца разрешает отдельную ограниченную оценку миграции; она не заменяет whole-C/C6.2 и не открывает D. Образы 15 сервисов и старт 56 ролей обязательны уже по ADR-006/A2.5. Полная нагрузка, release-роли с БД и rollout/restore сохраняют исходные требования, зависимости и OPEN. Новый вопрос владельцу сейчас не нужен. V1 exit 0; V2 PASS только для сверки границ. Реализация, runtime-проверки и formal review не выполнялись.",
+  "status": "done_with_deviations"
+}

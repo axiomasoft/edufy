@@ -1,3 +1,20 @@
+# Existing boundary support сохранён; latestowner isolation scope governs
+
+Native cnd-20261018T114755Z-0a458d terminaldone_with_deviations,V1/V2supportPASS.
+12rowdispositions/15sourceSHA/7mirrors/23payloadSHA verified;fullhistories retained.
+Separate limiteddeveloper migration assessment supported; wholeC/C6.2/DOPEN and
+no prohibitedDbyrenaming. OriginalADR/A2.5 image/role requirements remain source
+facts, not proof of currentfullreadiness. Laterownerclarification source
+2026-10-18-separation-isolation-owner-clarification.md governs priority: finish
+separation/isolation, batchowner/sharedtoolcleanup, no newresearch/fullproduction
+program/newdrivers/nextplan. Support does not expand scope. Original unproved
+criteria remainOPEN in futurebrief and finalverdict limits. No newownerquestion.
+Only activeworker ledger cnd-20261018T113829Z-747004 sealing8pathresult. Next3path
+runtime-links, then ownercleanupbatches and aggregateproof/independentseparation.
+Rootmetadata only, Wsource/head/config/input frozen.
+
+---
+
 # LATEST OWNER: закончить разделение, главное изоляция/границы
 
 Exact newquotes: orch/sources/2026-10-18-separation-isolation-owner-clarification.md.
