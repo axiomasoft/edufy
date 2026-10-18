@@ -594,3 +594,27 @@ resolve_held wire query преобразует verdict, но не сохраня
 принятый узкий actor-bound persistent resolution command с current policy, exact
 held/prescreen/revision и online credential. Новые grants/роли координатор не выдаёт.
 Current-status consumer/negative checks остаются независимой доступной работой.
+
+
+## Q22 — host Docker bridge/firewall blocks canonical disposable test DB
+
+2026-10-18: required host runner cannot create disposable network because Docker
+iptables DOCKER-FORWARD chain is absent. F18 native cnd-20261018T082011Z-00d55b
+stopped before tests, product diff empty, V1PASS/V2FAIL. Recovery native
+cnd-20261018T083355Z-618e48 read-only diagnostics confirm sudo requires unavailable
+password and unrelated Insiders/Azguard workloads are active; broad daemon restart
+or firewall weakening is not authorized by safe recovery scope. No host mutation
+was performed. Native evidence storage/hybrid/docker-test-network-recovery/;
+original failure storage/hybrid/ci-runtime-prerequisites/.
+Owner asked asynchronously for host administrator to restore Docker bridge/firewall
+with workload awareness and report readiness, without sending a password.
+Resume condition: native verifies canonical network creation and marked test-only DB
+readiness, then resume SAME cnd-20261018T082011Z-00d55b/config/input. Historical
+failures/counters remain preserved. Until then DB checks NOT RUN; independent
+architecture handoff/domain cleanup preparation/documentation remain possible.
+
+Q22 update: owner offered host preparation and asked concrete commands. Sent only
+privileged read-only snapshots (iptables-save, ip6tables-save, legacy equivalents,
+nft -a list ruleset), saved under storage/hybrid/docker-test-network-recovery/host-snapshots/.
+No repair/restart approval inferred. On arrival native evaluates exact current topology
+and proposes minimal safe correction; root coordinator does not design firewall rules.

@@ -1,0 +1,17 @@
+{
+  "item": "DOCKER-TEST-NETWORK-RECOVERY",
+  "status": "blocked",
+  "run_id": "cnd-20261018T083355Z-618e48",
+  "input_id": "adhoc@27ac0a80637c",
+  "route": "codex/gpt-6.1-sol/xhigh",
+  "V1": "pass",
+  "V2": "blocked/fail",
+  "runtime_mutations": 0,
+  "foreign_running_containers": 13,
+  "artifact_hashes_verified": 10,
+  "captured_commands": 34,
+  "evidence": "storage/hybrid/docker-test-network-recovery/",
+  "required_input": "Privileged read-only firewall snapshots requested from owner; exact repair command not yet proven. Do not restart shared Docker.",
+  "resume_same_config": "/home/vostrikov/projects/edufy-native-recovery/runtime/recovery.toml",
+  "formal_review_budget_use": 0
+}

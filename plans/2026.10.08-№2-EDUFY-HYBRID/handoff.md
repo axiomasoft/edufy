@@ -1,3 +1,21 @@
+# Native standalone future-work brief; host snapshots ожидаются
+
+cnd-20261018T084237Z-a41654 / adhoc@e08a6e08e6f7, Sol/xhigh, existing native factory/dry-run PASS.
+Independent documentation scope: ровно docs/03_Dev/Product_Followup_Brief.md
+в main declared extra path, support storage/hybrid/product-followup-brief/.
+W tracked source/HEAD/input/config/vendor frozen; no DB/tests/CI, no new plan,
+no product implementation/review budget. Reuse13domain cards, accepted decisions,
+permanent docs/code links; no temporary plan IDs/paths in permanent brief.
+Network recovery cnd-20261018T083355Z-618e48 stopped/blocked,0runtime changes;
+10artifact SHA verified,34captured commands.13foreign containers, sudo unavailable.
+Q22 owner offered preparation; sent ONLY privileged read-only firewall snapshots
+to storage/hybrid/docker-test-network-recovery/host-snapshots/. Repair command
+not yet proven, do not restart Docker or infer approval. On snapshots, resume
+SAME network run/config for exact native proposal, then same F18run after recovery.
+Architecture acceptance and cleanup remain OPEN; this brief is independent work.
+
+---
+
 # Native Docker test-network recovery; CI child blocked до тестов
 
 cnd-20261018T083355Z-618e48 / adhoc@27ac0a80637c, same Sol/xhigh native engine в isolated recovery project.

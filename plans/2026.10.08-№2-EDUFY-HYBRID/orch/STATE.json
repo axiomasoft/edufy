@@ -4362,17 +4362,17 @@
   ],
   "execution_worktree": "/tmp/edufy-orch-execution",
   "current_run": {
-    "item": "DOCKER-TEST-NETWORK-RECOVERY",
-    "run_id": "cnd-20261018T083355Z-618e48",
-    "input_id": "adhoc@27ac0a80637c",
-    "input_digest": "27ac0a80637c9694e67b7c56c29c53c471ce176f53723fe87e031d847b019e5e",
-    "base_sha": "28aea2f256c817c9166e81551a79ea834d55fc05",
+    "item": "PRODUCT-FOLLOWUP-BRIEF",
+    "run_id": "cnd-20261018T084237Z-a41654",
+    "input_id": "adhoc@e08a6e08e6f7",
+    "input_digest": "e08a6e08e6f7f28fd1674e308e98707aed4117d241e9f16164365c791d5c73a2",
+    "base_sha": "e72bafbaed27b6b27ef8893a87cea18e8fc05815",
     "route": "codex/gpt-6.1-sol/xhigh",
-    "execution_directory": "/home/vostrikov/projects/edufy-native-recovery",
-    "config": "/home/vostrikov/projects/edufy-native-recovery/runtime/recovery.toml",
-    "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/docker-test-network-recovery-launch.json",
+    "execution_directory": "/tmp/edufy-orch-execution",
+    "config": "/tmp/edufy-orch-execution/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/Product-Followup-Brief-runtime.toml",
+    "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/product-followup-brief-launch.json",
     "status": "running",
-    "resume_after": "F18/ci-runtime-preconditions cnd-20261018T082011Z-00d55b same config/input"
+    "independent_of": "Q22 host Docker firewall; stopped F18 run/input/config/source/vendors retained unchanged"
   },
   "coordinator_role": {
     "owner_instruction_date": "2026-10-17",
@@ -4568,6 +4568,23 @@
       "formal_review_budget_use": 0,
       "config": "/home/vostrikov/projects/edufy-native-recovery/runtime/recovery.toml",
       "execution_directory": "/home/vostrikov/projects/edufy-native-recovery"
+    },
+    {
+      "item": "DOCKER-TEST-NETWORK-RECOVERY",
+      "status": "blocked",
+      "run_id": "cnd-20261018T083355Z-618e48",
+      "input_id": "adhoc@27ac0a80637c",
+      "route": "codex/gpt-6.1-sol/xhigh",
+      "V1": "pass",
+      "V2": "blocked/fail",
+      "runtime_mutations": 0,
+      "foreign_running_containers": 13,
+      "artifact_hashes_verified": 10,
+      "captured_commands": 34,
+      "evidence": "storage/hybrid/docker-test-network-recovery/",
+      "required_input": "Privileged read-only firewall snapshots requested from owner; exact repair command not yet proven. Do not restart shared Docker.",
+      "resume_same_config": "/home/vostrikov/projects/edufy-native-recovery/runtime/recovery.toml",
+      "formal_review_budget_use": 0
     }
   ],
   "owner_decisions": [
