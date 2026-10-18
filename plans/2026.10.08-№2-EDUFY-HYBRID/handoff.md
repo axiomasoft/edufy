@@ -1,3 +1,18 @@
+# Residual classification сохранена; следующий native Messenger child
+
+Native cnd-20261018T101320Z-7ff4f1 terminal done_with_deviations, V1/V2support PASS.
+3761refs:3015cleanup,739preserved,7unresolved;48attachedexisting,43additionalhandoffs.
+7artifact/1560current+1historical source SHA verified. All1085selected files unchanged.
+One support Gov unit source changed by accepted35731c57 (2tests/imports), explicitly
+historical proof, no current acceptance claim. No code/tests/DB by support.
+7narrowrefs (4documentation authority,3legacy checker) need targeted local source/history resolver.
+Existing22scopes/4coupledparts retained. Layer35731c57 and bounded F18child done;
+whole architecture/F18/old product criteria OPEN. All runs terminal/current_run null.
+Next C5.1-reconcile/consumer-verdict-validity exact2paths, then permanent input/domain cleanup.
+No push/full/new CI/independent acceptance. Owner Docker restart verified by normal runtime.
+
+---
+
 # Six-layer correction35731c57 сохранён; следующий code scope — Messenger
 
 35731c5766915aa23ce6c272571018d401e22a91:14native files149+/30-, scopedcommit/rootFF.

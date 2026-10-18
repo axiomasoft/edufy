@@ -4364,18 +4364,7 @@
     "A02"
   ],
   "execution_worktree": "/tmp/edufy-orch-execution",
-  "current_run": {
-    "item": "CLEANUP-RESIDUAL-CLASSIFICATION",
-    "run_id": "cnd-20261018T101320Z-7ff4f1",
-    "input_id": "adhoc@2fa6ab7acb6b",
-    "input_digest": "2fa6ab7acb6bf460ef0cdf4f30400a90bdce4941c4f521b3b7df3f2d109b563c",
-    "base_sha": "28aea2f256c817c9166e81551a79ea834d55fc05",
-    "config": "/home/vostrikov/projects/edufy-native-recovery/runtime/recovery.toml",
-    "execution_directory": "/home/vostrikov/projects/edufy-native-recovery",
-    "route": "codex/gpt-6.1-sol/xhigh",
-    "status": "running",
-    "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/cleanup-residual-classification-launch.json"
-  },
+  "current_run": null,
   "coordinator_role": {
     "owner_instruction_date": "2026-10-17",
     "mode": "observe_control_native_orch_only",
@@ -4697,7 +4686,7 @@
     },
     {
       "item": "CLEANUP-RESIDUAL-CLASSIFICATION",
-      "status": "running",
+      "status": "done_with_deviations",
       "run_id": "cnd-20261018T101320Z-7ff4f1",
       "input_id": "adhoc@2fa6ab7acb6b",
       "input_digest": "2fa6ab7acb6bf460ef0cdf4f30400a90bdce4941c4f521b3b7df3f2d109b563c",
@@ -4708,7 +4697,8 @@
       "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/cleanup-residual-classification-launch.json",
       "kind": "independent_read_only_remaining_classification",
       "formal_review_budget_use": 0,
-      "scope": "Only3761explicit residual refs/1085files from finished cleanup preparation. Reuse22scopes+4coupledparts+Govcall4. No code/DB/HEAD/config changes or newplan."
+      "scope": "Only3761explicit residual refs/1085files from finished cleanup preparation. Reuse22scopes+4coupledparts+Govcall4. No code/DB/HEAD/config changes or newplan.",
+      "report": "orch/results/CLEANUP-RESIDUAL-CLASSIFICATION.json"
     }
   ],
   "owner_decisions": [
@@ -4886,7 +4876,7 @@
     "old_queue_automatic_product_launch": false,
     "original_incomplete_criteria": "Remain OPEN or explicitly transferred/deferred; never marked passed by scope change",
     "implementation_review_and_execution": "Native SwissKnifeMan orch workers only; coordinator reads/prepares/observes/verifies/scoped commits/state",
-    "next": "Execute first existing three-path CI/runtime prerequisite correction; no broad old product queue or new plan",
+    "next": "Launch accepted Messenger consumer-verdict-validity child; no old product-queue launches",
     "assessment": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/HYBRID-ARCHITECTURE-CLOSURE--scope.json",
     "checklist": "storage/hybrid/hybrid-architecture-closure-scope/remaining-architecture-acceptance.json",
     "inventory": "storage/hybrid/hybrid-architecture-closure-scope/permanent-plan-reference-inventory.json",
@@ -4916,6 +4906,7 @@
       "report": "orch/results/APPLICATION-LAYER-BOUNDARY-CORRECTION.json"
     },
     "remaining_cleanup_preparation": "orch/results/REMAINING-DOMAIN-CLEANUP--preparation.json",
-    "next_code_scope": "C5.1-reconcile/consumer-verdict-validity from accepted native checklist call2; draft orch/runtime/messenger-current-prescreen-focus.draft.txt, rebind base at clean boundary"
+    "next_code_scope": "C5.1-reconcile/consumer-verdict-validity from accepted native checklist call2; draft orch/runtime/messenger-current-prescreen-focus.draft.txt, rebind base at clean boundary",
+    "residual_classification": "orch/results/CLEANUP-RESIDUAL-CLASSIFICATION.json"
   }
 }

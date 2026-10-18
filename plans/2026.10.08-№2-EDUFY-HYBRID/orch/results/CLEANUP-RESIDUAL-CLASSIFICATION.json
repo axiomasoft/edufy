@@ -1,0 +1,96 @@
+{
+  "item": "CLEANUP-RESIDUAL-CLASSIFICATION",
+  "kind": "read_only_support",
+  "status": "done_with_deviations",
+  "run_id": "cnd-20261018T101320Z-7ff4f1",
+  "input_id": "adhoc@2fa6ab7acb6b",
+  "route": "codex/gpt-6.1-sol/xhigh",
+  "formal_review_budget_use": 0,
+  "V1": "pass",
+  "V2": "pass_support_only",
+  "evidence": "storage/hybrid/cleanup-residual-classification/",
+  "counts": {
+    "inventory_references": 22461,
+    "reused_existing_registry_parts": 17111,
+    "previously_proposed_in_22_scopes": 1136,
+    "previously_preserved": 444,
+    "separate_government_call": 9,
+    "selected_residual": 3761,
+    "selected_residual_files": 1085,
+    "residual_change_proposed": 3015,
+    "residual_preserved": 739,
+    "residual_unresolved": 7,
+    "residual_attached_to_existing_scopes": 48,
+    "residual_handed_to_new_scopes": 2967,
+    "new_bounded_handoffs": 43,
+    "original_source_pins": 18,
+    "pending_obligations": 11,
+    "brief_cards": 13,
+    "brief_links": 92,
+    "product_paths_modified": 0
+  },
+  "coordinator_verified_artifacts": 7,
+  "current_source_hashes_verified": 1560,
+  "historical_source_hash_verified": {
+    "path": "modules/government/Government/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+    "at": "10b5c69b2597b74dde5638b1dd51d579d0e3c860",
+    "reason": "Owning layer35731c57 added two domain tests/imports after read-only observation. All1085selected residual files remain identical. Support historical source is not current implementation proof."
+  },
+  "unresolved": [
+    {
+      "id": "r169.0",
+      "path": "docs/03_Dev/Database_Settings.md",
+      "line": 7,
+      "reason": "The permanent text uses an older plan-only decision/question source as current authority. The disposition of that exact source is not available in the permitted reused package; guessing its approved content would risk changing the governing rule.",
+      "smallest_additional_input": "Provide the durable location or exact archived content/hash and approved disposition of the single decision/question source named by this line; no repository-wide audit is needed."
+    },
+    {
+      "id": "r175.0",
+      "path": "docs/03_Dev/Legal_Compliance.md",
+      "line": 191,
+      "reason": "The permanent text uses an older plan-only decision/question source as current authority. The disposition of that exact source is not available in the permitted reused package; guessing its approved content would risk changing the governing rule.",
+      "smallest_additional_input": "Provide the durable location or exact archived content/hash and approved disposition of the single decision/question source named by this line; no repository-wide audit is needed."
+    },
+    {
+      "id": "r175.1",
+      "path": "docs/03_Dev/Legal_Compliance.md",
+      "line": 382,
+      "reason": "The permanent text uses an older plan-only decision/question source as current authority. The disposition of that exact source is not available in the permitted reused package; guessing its approved content would risk changing the governing rule.",
+      "smallest_additional_input": "Provide the durable location or exact archived content/hash and approved disposition of the single decision/question source named by this line; no repository-wide audit is needed."
+    },
+    {
+      "id": "r238.0",
+      "path": "docs/03_Dev/design/processes/FSM-22_club-staff-vetting.md",
+      "line": 59,
+      "reason": "The permanent text uses an older plan-only decision/question source as current authority. The disposition of that exact source is not available in the permitted reused package; guessing its approved content would risk changing the governing rule.",
+      "smallest_additional_input": "Provide the durable location or exact archived content/hash and approved disposition of the single decision/question source named by this line; no repository-wide audit is needed."
+    },
+    {
+      "id": "r1220.1",
+      "path": "scripts/check-carry-forward.sh",
+      "line": 19,
+      "reason": "This callable legacy checker has a hardcoded older-plan default or predecessor-path matcher. No retirement annotation or current invocation contract is established by the allowed sources; preserving it as history or silently redesigning its CLI would be unjustified.",
+      "smallest_additional_input": "For this exact script, identify whether it is retained only as a frozen historical checker or supported as a current command; if supported, name its explicit permanent/ACTIVE input contract and the one required historical manifest/source snapshot."
+    },
+    {
+      "id": "r1221.0",
+      "path": "scripts/check-plan-readiness.py",
+      "line": 9,
+      "reason": "This callable legacy checker has a hardcoded older-plan default or predecessor-path matcher. No retirement annotation or current invocation contract is established by the allowed sources; preserving it as history or silently redesigning its CLI would be unjustified.",
+      "smallest_additional_input": "For this exact script, identify whether it is retained only as a frozen historical checker or supported as a current command; if supported, name its explicit permanent/ACTIVE input contract and the one required historical manifest/source snapshot."
+    },
+    {
+      "id": "r1221.1",
+      "path": "scripts/check-plan-readiness.py",
+      "line": 47,
+      "reason": "This callable legacy checker has a hardcoded older-plan default or predecessor-path matcher. No retirement annotation or current invocation contract is established by the allowed sources; preserving it as history or silently redesigning its CLI would be unjustified.",
+      "smallest_additional_input": "For this exact script, identify whether it is retained only as a frozen historical checker or supported as a current command; if supported, name its explicit permanent/ACTIVE input contract and the one required historical manifest/source snapshot."
+    }
+  ],
+  "not_claimed": [
+    "implementation",
+    "architecture acceptance",
+    "old whole plan closure"
+  ],
+  "next": "Messenger consumer correction; targeted seven-reference source/history resolver"
+}
