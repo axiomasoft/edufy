@@ -1,3 +1,23 @@
+# platform semantic boundary DONE; next public
+
+Product 9fb2c45d163224aa7d5f35ee7c2f3b8ec0439e31; native cnd-20261018T165705Z-b34c80 / adhoc@49d09a8c8337.
+2 verbatim scopes, 13 actual product paths.
+V1/V2 PASS for this mechanical scope only. Actual source/vendor/input/log/runner
+proof: orch/results/DOMAIN-CLEANUP--platform-owner-batch.json; raw stage report and diagnostics retained.
+Native summary: Completed both platform scopes across 13 paths: domain explanations, 16 capability reasons with regenerated catalog, and atomic fixture/test label changes. Guards, assertions, flags, roles, grants and pending obligations remain equivalent. Ran php tools/bin/test platform 'SettingsConcurrencyTest|SettingsSnapshotTest|LifecycleCoordinationTest', php tools/bin/test platform, and canonical Platform unit tests with TEST_RUN_ID=plat_cleanup_u49d09a8c: 121 test executions, 661 assertions, zero failures/errors/skips/deferred. All 19 verification commands passed; exact commands, exits and log hashes are recorded in commands.json.
+Coordinator hashes/route/runner verification and FF integration: named evidence prefix
+coordinator-verification.json and coordinator-integration.json; no duplicate full proof here.
+No original parent/product/authority acceptance inferred. All foreign root changes preserved.
+Current null; next public; input draft: plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/public-domain-cleanup-batch-scope.draft.json.
+Copy latest coordinator evidence to W and fast-forward metadata at the clean boundary
+before native factory/dry-run/same-argv claim. Use latest final overlays, not intermediate
+frames; generated Testbench pointer sha/link/absent lifecycle states are explicit.
+Remaining full net group gate176c... / independent separation-isolation / existing
+future brief update. Original unproved C/D/product/production remain OPEN.
+No new push/CI, no new research/optimizer/process engine or next plan.
+
+---
+
 # platform: native semantic owner batch ACTIVE
 
 Run cnd-20261018T165705Z-b34c80, input adhoc@49d09a8c8337, base 7779110d048021b37edd6f2aaf5a392b3465a691.

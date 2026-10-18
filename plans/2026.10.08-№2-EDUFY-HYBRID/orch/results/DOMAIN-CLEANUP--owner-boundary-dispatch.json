@@ -215,12 +215,14 @@
         "platform-capability-explanations",
         "owner-platform-semantic-labels"
       ],
-      "status": "native_running",
+      "status": "done",
       "depends_on": "previous terminal+verified+saved; one mutable worktree, serialDB/suites/gate",
       "formal_review_budget_use": 0,
       "run_id": "cnd-20261018T165705Z-b34c80",
       "input_id": "adhoc@49d09a8c8337",
-      "base_sha": "7779110d048021b37edd6f2aaf5a392b3465a691"
+      "base_sha": "7779110d048021b37edd6f2aaf5a392b3465a691",
+      "candidate_commit": "9fb2c45d163224aa7d5f35ee7c2f3b8ec0439e31",
+      "receipt": "orch/results/DOMAIN-CLEANUP--platform-owner-batch.json"
     },
     {
       "boundary": "public",
