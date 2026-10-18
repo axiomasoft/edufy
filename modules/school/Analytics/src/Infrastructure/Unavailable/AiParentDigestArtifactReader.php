@@ -13,6 +13,6 @@ final class AiParentDigestArtifactReader implements ParentDigestArtifactReader
 {
     public function forTask(string $taskId, string $agentCode): ParentDigestArtifactData
     {
-        throw new CapabilityUnavailable('school.ai.parent_digest_artifact_reader.forTask', 'ai', 'pending:C4.2');
+        throw new CapabilityUnavailable('school.ai.parent_digest_artifact_reader.forTask', 'ai', 'pending:school.ai.parent_digest_artifact_reader.forTask');
     }
 }

@@ -12,11 +12,11 @@ final class IdentityConsentHistory implements ConsentHistory
 {
     public function revocations(string $studentId, string $type, ?string $schoolId): array
     {
-        throw new CapabilityUnavailable('community.identity.consent_history.revocations', 'identity', 'pending:B2.1');
+        throw new CapabilityUnavailable('community.identity.consent_history.revocations', 'identity', 'pending:community.identity.consent_history.revocations');
     }
 
     public function synchronized(string $studentId, callable $operation): mixed
     {
-        throw new CapabilityUnavailable('community.identity.consent_history.synchronized', 'identity', 'pending:B2.1');
+        throw new CapabilityUnavailable('community.identity.consent_history.synchronized', 'identity', 'pending:community.identity.consent_history.synchronized');
     }
 }

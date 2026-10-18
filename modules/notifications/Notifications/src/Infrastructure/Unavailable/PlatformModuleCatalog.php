@@ -12,6 +12,6 @@ final class PlatformModuleCatalog implements ModuleCatalog
 {
     public function modules(): array
     {
-        throw new CapabilityUnavailable('notifications.platform.module_catalog.modules', 'platform', 'pending:B4.1');
+        throw new CapabilityUnavailable('notifications.platform.module_catalog.modules', 'platform', 'pending:notifications.platform.module_catalog.modules');
     }
 }

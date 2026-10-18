@@ -12,21 +12,21 @@ final class SchoolPlatformBanStaffMembership implements PlatformBanStaffMembersh
 {
     public function deactivateForSchool(string $userId, string $schoolId): void
     {
-        throw new CapabilityUnavailable('moderation.school.platform_ban_staff_membership.deactivateForSchool', 'school', 'pending:C1.1');
+        throw new CapabilityUnavailable('moderation.school.platform_ban_staff_membership.deactivateForSchool', 'school', 'pending:moderation.school.platform_ban_staff_membership.deactivateForSchool');
     }
 
     public function deactivateAllForUser(string $userId): void
     {
-        throw new CapabilityUnavailable('moderation.school.platform_ban_staff_membership.deactivateAllForUser', 'school', 'pending:C1.1');
+        throw new CapabilityUnavailable('moderation.school.platform_ban_staff_membership.deactivateAllForUser', 'school', 'pending:moderation.school.platform_ban_staff_membership.deactivateAllForUser');
     }
 
     public function restoreAllForUser(string $userId): void
     {
-        throw new CapabilityUnavailable('moderation.school.platform_ban_staff_membership.restoreAllForUser', 'school', 'pending:C1.1');
+        throw new CapabilityUnavailable('moderation.school.platform_ban_staff_membership.restoreAllForUser', 'school', 'pending:moderation.school.platform_ban_staff_membership.restoreAllForUser');
     }
 
     public function restoreForSchool(string $userId, string $schoolId): void
     {
-        throw new CapabilityUnavailable('moderation.school.platform_ban_staff_membership.restoreForSchool', 'school', 'pending:C1.1');
+        throw new CapabilityUnavailable('moderation.school.platform_ban_staff_membership.restoreForSchool', 'school', 'pending:moderation.school.platform_ban_staff_membership.restoreForSchool');
     }
 }

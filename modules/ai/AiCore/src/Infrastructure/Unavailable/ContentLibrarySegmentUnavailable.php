@@ -13,6 +13,6 @@ final class ContentLibrarySegmentUnavailable implements LibrarySegmentPort
 {
     public function resolveForTopic(string $topicId): ?LibrarySegment
     {
-        throw new CapabilityUnavailable('ai.content.library_segment.resolve_for_topic', 'content', 'pending:C4.3');
+        throw new CapabilityUnavailable('ai.content.library_segment.resolve_for_topic', 'content', 'pending:ai.content.library_segment.resolve_for_topic');
     }
 }

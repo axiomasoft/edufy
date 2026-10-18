@@ -12,6 +12,6 @@ final class FilesReplaceAttachments implements ReplaceAttachments
 {
     public function replace(string $attachableType, string $attachableId, array $fileIds): void
     {
-        throw new CapabilityUnavailable('school.files.replace_attachments.replace', 'files', 'pending:B3.1');
+        throw new CapabilityUnavailable('school.files.replace_attachments.replace', 'files', 'pending:school.files.replace_attachments.replace');
     }
 }

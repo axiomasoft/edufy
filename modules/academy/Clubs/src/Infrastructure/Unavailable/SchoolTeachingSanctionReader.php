@@ -12,6 +12,6 @@ final class SchoolTeachingSanctionReader implements TeachingSanctionReader
 {
     public function hasNoActiveTeachingSanction(string $userId): bool
     {
-        throw new CapabilityUnavailable('academy.school.teaching_sanction_reader.hasNoActiveTeachingSanction', 'school', 'pending:C1.1');
+        throw new CapabilityUnavailable('academy.school.teaching_sanction_reader.hasNoActiveTeachingSanction', 'school', 'pending:academy.school.teaching_sanction_reader.hasNoActiveTeachingSanction');
     }
 }

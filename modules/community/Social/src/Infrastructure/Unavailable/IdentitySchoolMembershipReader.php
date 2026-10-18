@@ -13,21 +13,21 @@ final class IdentitySchoolMembershipReader implements SchoolMembershipReader
 {
     public function schoolIds(string $userId): array
     {
-        throw new CapabilityUnavailable('community.identity.school_membership_reader.schoolIds', 'identity', 'pending:B2.1');
+        throw new CapabilityUnavailable('community.identity.school_membership_reader.schoolIds', 'identity', 'pending:community.identity.school_membership_reader.schoolIds');
     }
 
     public function inSchool(string $userId, string $schoolId): SchoolMembershipData
     {
-        throw new CapabilityUnavailable('community.identity.school_membership_reader.inSchool', 'identity', 'pending:B2.1');
+        throw new CapabilityUnavailable('community.identity.school_membership_reader.inSchool', 'identity', 'pending:community.identity.school_membership_reader.inSchool');
     }
 
     public function activeStaffUserIds(): array
     {
-        throw new CapabilityUnavailable('community.identity.school_membership_reader.activeStaffUserIds', 'identity', 'pending:B2.1');
+        throw new CapabilityUnavailable('community.identity.school_membership_reader.activeStaffUserIds', 'identity', 'pending:community.identity.school_membership_reader.activeStaffUserIds');
     }
 
     public function adminDirectorStaffUserIds(): array
     {
-        throw new CapabilityUnavailable('community.identity.school_membership_reader.adminDirectorStaffUserIds', 'identity', 'pending:B2.1');
+        throw new CapabilityUnavailable('community.identity.school_membership_reader.adminDirectorStaffUserIds', 'identity', 'pending:community.identity.school_membership_reader.adminDirectorStaffUserIds');
     }
 }

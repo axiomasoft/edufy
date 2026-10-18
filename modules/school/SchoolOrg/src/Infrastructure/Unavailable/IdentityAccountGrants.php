@@ -12,11 +12,11 @@ final class IdentityAccountGrants implements AccountGrants
 {
     public function isMerged(string $userId): bool
     {
-        throw new CapabilityUnavailable('school.identity.account_grants.isMerged', 'identity', 'pending:B2.1');
+        throw new CapabilityUnavailable('school.identity.account_grants.isMerged', 'identity', 'pending:school.identity.account_grants.isMerged');
     }
 
     public function grants(string $userId, string $panelId, string $permission): bool
     {
-        throw new CapabilityUnavailable('school.identity.account_grants.grants', 'identity', 'pending:B2.1');
+        throw new CapabilityUnavailable('school.identity.account_grants.grants', 'identity', 'pending:school.identity.account_grants.grants');
     }
 }

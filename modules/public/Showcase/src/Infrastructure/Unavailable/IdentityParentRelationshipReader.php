@@ -12,21 +12,21 @@ final class IdentityParentRelationshipReader implements ParentRelationshipReader
 {
     public function childrenAmong(string $parentId, array $studentIds): array
     {
-        throw new CapabilityUnavailable('public.identity.parent_relationship_reader.childrenAmong', 'identity', 'pending:B2.1');
+        throw new CapabilityUnavailable('public.identity.parent_relationship_reader.childrenAmong', 'identity', 'pending:public.identity.parent_relationship_reader.childrenAmong');
     }
 
     public function parentsForStudents(array $studentIds): array
     {
-        throw new CapabilityUnavailable('public.identity.parent_relationship_reader.parentsForStudents', 'identity', 'pending:B2.1');
+        throw new CapabilityUnavailable('public.identity.parent_relationship_reader.parentsForStudents', 'identity', 'pending:public.identity.parent_relationship_reader.parentsForStudents');
     }
 
     public function studentIdsForParent(string $parentId): array
     {
-        throw new CapabilityUnavailable('public.identity.parent_relationship_reader.studentIdsForParent', 'identity', 'pending:B2.1');
+        throw new CapabilityUnavailable('public.identity.parent_relationship_reader.studentIdsForParent', 'identity', 'pending:public.identity.parent_relationship_reader.studentIdsForParent');
     }
 
     public function linksParentToStudent(string $parentId, string $studentId): bool
     {
-        throw new CapabilityUnavailable('public.identity.parent_relationship_reader.linksParentToStudent', 'identity', 'pending:B2.1');
+        throw new CapabilityUnavailable('public.identity.parent_relationship_reader.linksParentToStudent', 'identity', 'pending:public.identity.parent_relationship_reader.linksParentToStudent');
     }
 }

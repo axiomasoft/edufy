@@ -12,11 +12,11 @@ final class IdentityPlatformModerationReader implements PlatformModerationReader
 {
     public function canReviewClubVetting(string $userId): bool
     {
-        throw new CapabilityUnavailable('commerce.identity.platform_moderation_reader.canReviewClubVetting', 'identity', 'pending:B2.1');
+        throw new CapabilityUnavailable('commerce.identity.platform_moderation_reader.canReviewClubVetting', 'identity', 'pending:commerce.identity.platform_moderation_reader.canReviewClubVetting');
     }
 
     public function actorIdsForClubVetting(): array
     {
-        throw new CapabilityUnavailable('commerce.identity.platform_moderation_reader.actorIdsForClubVetting', 'identity', 'pending:B2.1');
+        throw new CapabilityUnavailable('commerce.identity.platform_moderation_reader.actorIdsForClubVetting', 'identity', 'pending:commerce.identity.platform_moderation_reader.actorIdsForClubVetting');
     }
 }

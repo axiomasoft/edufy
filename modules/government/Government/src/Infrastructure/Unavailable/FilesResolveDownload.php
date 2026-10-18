@@ -13,6 +13,6 @@ final class FilesResolveDownload implements ResolveDownload
 {
     public function resolve(string $fileId, string $actorId): ?FileData
     {
-        throw new CapabilityUnavailable('government.files.resolve_download.resolve', 'files', 'pending:B3.1');
+        throw new CapabilityUnavailable('government.files.resolve_download.resolve', 'files', 'pending:government.files.resolve_download.resolve');
     }
 }

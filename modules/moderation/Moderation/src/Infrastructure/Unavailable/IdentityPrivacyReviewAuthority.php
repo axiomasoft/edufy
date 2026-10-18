@@ -12,6 +12,6 @@ final class IdentityPrivacyReviewAuthority implements PrivacyReviewAuthority
 {
     public function authorize(string $actorId, bool $platformOnly = false): string
     {
-        throw new CapabilityUnavailable('moderation.identity.privacy_review_authority.authorize', 'identity', 'pending:B2.1');
+        throw new CapabilityUnavailable('moderation.identity.privacy_review_authority.authorize', 'identity', 'pending:moderation.identity.privacy_review_authority.authorize');
     }
 }

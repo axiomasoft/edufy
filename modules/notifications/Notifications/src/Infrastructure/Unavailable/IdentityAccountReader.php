@@ -12,16 +12,16 @@ final class IdentityAccountReader implements AccountReader
 {
     public function notificationRecipientIds(array $userIds): array
     {
-        throw new CapabilityUnavailable('notifications.identity.account_reader.notificationRecipientIds', 'identity', 'pending:B2.1');
+        throw new CapabilityUnavailable('notifications.identity.account_reader.notificationRecipientIds', 'identity', 'pending:notifications.identity.account_reader.notificationRecipientIds');
     }
 
     public function exists(string $userId): bool
     {
-        throw new CapabilityUnavailable('notifications.identity.account_reader.exists', 'identity', 'pending:B2.1');
+        throw new CapabilityUnavailable('notifications.identity.account_reader.exists', 'identity', 'pending:notifications.identity.account_reader.exists');
     }
 
     public function isPlatformAdministrator(string $userId): bool
     {
-        throw new CapabilityUnavailable('notifications.identity.account_reader.isPlatformAdministrator', 'identity', 'pending:B2.1');
+        throw new CapabilityUnavailable('notifications.identity.account_reader.isPlatformAdministrator', 'identity', 'pending:notifications.identity.account_reader.isPlatformAdministrator');
     }
 }

@@ -14,6 +14,6 @@ final class AiAgentRunner implements AgentRunner
 {
     public function run(AgentRunRequest $request): AgentRunHandle
     {
-        throw new CapabilityUnavailable('moderation.ai.agent_runner.run', 'ai', 'pending:C4.2');
+        throw new CapabilityUnavailable('moderation.ai.agent_runner.run', 'ai', 'pending:moderation.ai.agent_runner.run');
     }
 }

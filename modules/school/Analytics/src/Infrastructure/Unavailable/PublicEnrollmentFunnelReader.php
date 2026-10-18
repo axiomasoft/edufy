@@ -12,6 +12,6 @@ final class PublicEnrollmentFunnelReader implements EnrollmentFunnelReader
 {
     public function pendingRequestCount(string $schoolId): int
     {
-        throw new CapabilityUnavailable('school.public.enrollment_funnel_reader.pendingRequestCount', 'public', 'pending:C6.1');
+        throw new CapabilityUnavailable('school.public.enrollment_funnel_reader.pendingRequestCount', 'public', 'pending:school.public.enrollment_funnel_reader.pendingRequestCount');
     }
 }

@@ -14,6 +14,6 @@ final class PlatformTombstoneRetention implements TombstoneRetention
 {
     public function purge(string $modelClass, string $settingKey, array $clearColumns, CarbonImmutable $at, ?callable $extraFilter = null): RetentionResult
     {
-        throw new CapabilityUnavailable('public.platform.tombstone_retention.purge', 'platform', 'pending:B4.2');
+        throw new CapabilityUnavailable('public.platform.tombstone_retention.purge', 'platform', 'pending:public.platform.tombstone_retention.purge');
     }
 }

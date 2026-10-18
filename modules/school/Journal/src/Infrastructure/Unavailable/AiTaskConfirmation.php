@@ -12,11 +12,11 @@ final class AiTaskConfirmation implements TaskConfirmation
 {
     public function confirm(string $taskId, string $actorId): void
     {
-        throw new CapabilityUnavailable('school.ai.task_confirmation.confirm', 'ai', 'pending:C4.2');
+        throw new CapabilityUnavailable('school.ai.task_confirmation.confirm', 'ai', 'pending:school.ai.task_confirmation.confirm');
     }
 
     public function reject(string $taskId, string $actorId, string $reason): void
     {
-        throw new CapabilityUnavailable('school.ai.task_confirmation.reject', 'ai', 'pending:C4.2');
+        throw new CapabilityUnavailable('school.ai.task_confirmation.reject', 'ai', 'pending:school.ai.task_confirmation.reject');
     }
 }

@@ -12,6 +12,6 @@ final class ContentSessionKnowledgeUnavailable implements SessionKnowledgePort
 {
     public function forTopic(string $topicId, ?string $schoolId, ?string $classId): array
     {
-        throw new CapabilityUnavailable('ai.content.session_knowledge.for_topic', 'content', 'pending:C4.3');
+        throw new CapabilityUnavailable('ai.content.session_knowledge.for_topic', 'content', 'pending:ai.content.session_knowledge.for_topic');
     }
 }

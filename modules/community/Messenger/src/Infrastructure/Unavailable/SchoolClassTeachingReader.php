@@ -12,6 +12,6 @@ final class SchoolClassTeachingReader implements ClassTeachingReader
 {
     public function teaches(string $userId, string $classId): bool
     {
-        throw new CapabilityUnavailable('community.school.class_teaching_reader.teaches', 'school', 'pending:C1.1');
+        throw new CapabilityUnavailable('community.school.class_teaching_reader.teaches', 'school', 'pending:community.school.class_teaching_reader.teaches');
     }
 }

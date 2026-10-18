@@ -13,6 +13,6 @@ final class AiCrisisReporter implements CrisisReporter
 {
     public function report(CrisisReportData $data): string
     {
-        throw new CapabilityUnavailable('moderation.ai.crisis_reporter.report', 'ai', 'pending:C4.2');
+        throw new CapabilityUnavailable('moderation.ai.crisis_reporter.report', 'ai', 'pending:moderation.ai.crisis_reporter.report');
     }
 }

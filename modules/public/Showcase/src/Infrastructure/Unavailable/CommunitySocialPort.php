@@ -23,41 +23,41 @@ final class CommunitySocialPort implements SocialPort
         ?string $body = null,
         PostPublicationStatus $status = PostPublicationStatus::Published,
     ): SocialPostRef {
-        throw new CapabilityUnavailable('public.community.social_port.publish', 'community', 'pending:C5.2');
+        throw new CapabilityUnavailable('public.community.social_port.publish', 'community', 'pending:public.community.social_port.publish');
     }
 
     public function hydrate(array $postRefs, string $viewerUserId): array
     {
-        throw new CapabilityUnavailable('public.community.social_port.hydrate', 'community', 'pending:C5.2');
+        throw new CapabilityUnavailable('public.community.social_port.hydrate', 'community', 'pending:public.community.social_port.hydrate');
     }
 
     public function publicPostRefs(array $postRefs): array
     {
-        throw new CapabilityUnavailable('public.community.social_port.publicPostRefs', 'community', 'pending:C5.2');
+        throw new CapabilityUnavailable('public.community.social_port.publicPostRefs', 'community', 'pending:public.community.social_port.publicPostRefs');
     }
 
     public function joinGroup(SocialGroupRef $groupRef, string $userId): void
     {
-        throw new CapabilityUnavailable('public.community.social_port.joinGroup', 'community', 'pending:C5.2');
+        throw new CapabilityUnavailable('public.community.social_port.joinGroup', 'community', 'pending:public.community.social_port.joinGroup');
     }
 
     public function leaveGroup(SocialGroupRef $groupRef, string $userId): void
     {
-        throw new CapabilityUnavailable('public.community.social_port.leaveGroup', 'community', 'pending:C5.2');
+        throw new CapabilityUnavailable('public.community.social_port.leaveGroup', 'community', 'pending:public.community.social_port.leaveGroup');
     }
 
     public function hide(SocialPostRef $postRef): void
     {
-        throw new CapabilityUnavailable('public.community.social_port.hide', 'community', 'pending:C5.2');
+        throw new CapabilityUnavailable('public.community.social_port.hide', 'community', 'pending:public.community.social_port.hide');
     }
 
     public function restore(SocialPostRef $postRef): void
     {
-        throw new CapabilityUnavailable('public.community.social_port.restore', 'community', 'pending:C5.2');
+        throw new CapabilityUnavailable('public.community.social_port.restore', 'community', 'pending:public.community.social_port.restore');
     }
 
     public function erase(string $subjectUserId): ErasurePortResult
     {
-        throw new CapabilityUnavailable('public.community.social_port.erase', 'community', 'pending:C5.2');
+        throw new CapabilityUnavailable('public.community.social_port.erase', 'community', 'pending:public.community.social_port.erase');
     }
 }

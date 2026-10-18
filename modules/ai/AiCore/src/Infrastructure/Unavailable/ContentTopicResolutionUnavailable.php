@@ -13,11 +13,11 @@ final class ContentTopicResolutionUnavailable implements TopicResolutionPort
 {
     public function resolveByKey(string $topicKey): ?TopicRef
     {
-        throw new CapabilityUnavailable('ai.content.topic_resolution.resolve_by_key', 'content', 'pending:C4.3');
+        throw new CapabilityUnavailable('ai.content.topic_resolution.resolve_by_key', 'content', 'pending:ai.content.topic_resolution.resolve_by_key');
     }
 
     public function resolveById(string $topicId): ?TopicRef
     {
-        throw new CapabilityUnavailable('ai.content.topic_resolution.resolve_by_id', 'content', 'pending:C4.3');
+        throw new CapabilityUnavailable('ai.content.topic_resolution.resolve_by_id', 'content', 'pending:ai.content.topic_resolution.resolve_by_id');
     }
 }

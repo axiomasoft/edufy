@@ -12,6 +12,6 @@ final class AiAtRiskStudentsReader implements AtRiskStudentsReader
 {
     public function countBelowThreshold(array $studentIds, float $threshold): int
     {
-        throw new CapabilityUnavailable('school.ai.at_risk_students_reader.countBelowThreshold', 'ai', 'pending:C4.2');
+        throw new CapabilityUnavailable('school.ai.at_risk_students_reader.countBelowThreshold', 'ai', 'pending:school.ai.at_risk_students_reader.countBelowThreshold');
     }
 }

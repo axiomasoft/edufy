@@ -12,6 +12,6 @@ final class AiAgentRunCancellation implements AgentRunCancellation
 {
     public function cancel(string $taskId, ?string $actorId = null): void
     {
-        throw new CapabilityUnavailable('school.ai.agent_run_cancellation.cancel', 'ai', 'pending:C4.2');
+        throw new CapabilityUnavailable('school.ai.agent_run_cancellation.cancel', 'ai', 'pending:school.ai.agent_run_cancellation.cancel');
     }
 }

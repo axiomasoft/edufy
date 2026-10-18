@@ -12,6 +12,6 @@ final class SchoolPrescreenPort implements PrescreenPort
 {
     public function start(array $verification): array
     {
-        throw new CapabilityUnavailable('academy.school.prescreen_port.start', 'school', 'pending:C1.1');
+        throw new CapabilityUnavailable('academy.school.prescreen_port.start', 'school', 'pending:academy.school.prescreen_port.start');
     }
 }

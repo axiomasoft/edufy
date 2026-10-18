@@ -12,26 +12,26 @@ final class AiAgentTaskReader implements AgentTaskReader
 {
     public function status(string $taskId): string
     {
-        throw new CapabilityUnavailable('school.ai.agent_task_reader.status', 'ai', 'pending:C4.2');
+        throw new CapabilityUnavailable('school.ai.agent_task_reader.status', 'ai', 'pending:school.ai.agent_task_reader.status');
     }
 
     public function output(string $taskId): ?array
     {
-        throw new CapabilityUnavailable('school.ai.agent_task_reader.output', 'ai', 'pending:C4.2');
+        throw new CapabilityUnavailable('school.ai.agent_task_reader.output', 'ai', 'pending:school.ai.agent_task_reader.output');
     }
 
     public function isAwaitingConfirmation(string $taskId): bool
     {
-        throw new CapabilityUnavailable('school.ai.agent_task_reader.isAwaitingConfirmation', 'ai', 'pending:C4.2');
+        throw new CapabilityUnavailable('school.ai.agent_task_reader.isAwaitingConfirmation', 'ai', 'pending:school.ai.agent_task_reader.isAwaitingConfirmation');
     }
 
     public function isAttested(string $taskId): bool
     {
-        throw new CapabilityUnavailable('school.ai.agent_task_reader.isAttested', 'ai', 'pending:C4.2');
+        throw new CapabilityUnavailable('school.ai.agent_task_reader.isAttested', 'ai', 'pending:school.ai.agent_task_reader.isAttested');
     }
 
     public function isCancellable(string $taskId): bool
     {
-        throw new CapabilityUnavailable('school.ai.agent_task_reader.isCancellable', 'ai', 'pending:C4.2');
+        throw new CapabilityUnavailable('school.ai.agent_task_reader.isCancellable', 'ai', 'pending:school.ai.agent_task_reader.isCancellable');
     }
 }

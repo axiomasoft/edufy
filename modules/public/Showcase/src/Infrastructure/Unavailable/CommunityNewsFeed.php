@@ -12,6 +12,6 @@ final class CommunityNewsFeed implements NewsFeed
 {
     public function newsPostRefs(string $schoolId): array
     {
-        throw new CapabilityUnavailable('public.community.news_feed.newsPostRefs', 'community', 'pending:C5.2');
+        throw new CapabilityUnavailable('public.community.news_feed.newsPostRefs', 'community', 'pending:public.community.news_feed.newsPostRefs');
     }
 }

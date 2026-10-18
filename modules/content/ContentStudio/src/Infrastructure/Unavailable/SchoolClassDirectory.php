@@ -12,6 +12,6 @@ final class SchoolClassDirectory implements ClassDirectory
 {
     public function schoolIdOfClass(string $classId): ?string
     {
-        throw new CapabilityUnavailable('content.school.class_directory.schoolIdOfClass', 'school', 'pending:C1.1');
+        throw new CapabilityUnavailable('content.school.class_directory.schoolIdOfClass', 'school', 'pending:content.school.class_directory.schoolIdOfClass');
     }
 }

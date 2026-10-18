@@ -12,6 +12,6 @@ final class FilesHasAttachment implements HasAttachment
 {
     public function hasAttachment(string $attachableType, string $attachableId): bool
     {
-        throw new CapabilityUnavailable('school.files.has_attachment.hasAttachment', 'files', 'pending:B3.1');
+        throw new CapabilityUnavailable('school.files.has_attachment.hasAttachment', 'files', 'pending:school.files.has_attachment.hasAttachment');
     }
 }

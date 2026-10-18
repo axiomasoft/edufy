@@ -12,11 +12,11 @@ final class PlatformRetentionDays implements RetentionDays
 {
     public function days(string $key): int
     {
-        throw new CapabilityUnavailable('notifications.platform.retention_days.days', 'platform', 'pending:B4.2');
+        throw new CapabilityUnavailable('notifications.platform.retention_days.days', 'platform', 'pending:notifications.platform.retention_days.days');
     }
 
     public function during(string $key, callable $operation): mixed
     {
-        throw new CapabilityUnavailable('notifications.platform.retention_days.during', 'platform', 'pending:B4.2');
+        throw new CapabilityUnavailable('notifications.platform.retention_days.during', 'platform', 'pending:notifications.platform.retention_days.during');
     }
 }

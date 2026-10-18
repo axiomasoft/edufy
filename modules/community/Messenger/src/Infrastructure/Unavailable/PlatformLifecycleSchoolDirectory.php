@@ -12,6 +12,6 @@ final class PlatformLifecycleSchoolDirectory implements LifecycleSchoolDirectory
 {
     public function schoolIds(): iterable
     {
-        throw new CapabilityUnavailable('community.platform.lifecycle_school_directory.schoolIds', 'platform', 'pending:B4.2');
+        throw new CapabilityUnavailable('community.platform.lifecycle_school_directory.schoolIds', 'platform', 'pending:community.platform.lifecycle_school_directory.schoolIds');
     }
 }

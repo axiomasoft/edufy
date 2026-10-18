@@ -14,16 +14,16 @@ final class PlatformPartitionRetentionPort implements PartitionRetentionPort
 {
     public function purge(string $parent, CarbonImmutable $at, callable $guard): RetentionResult
     {
-        throw new CapabilityUnavailable('notifications.platform.partition_retention_port.purge', 'platform', 'pending:B4.2');
+        throw new CapabilityUnavailable('notifications.platform.partition_retention_port.purge', 'platform', 'pending:notifications.platform.partition_retention_port.purge');
     }
 
     public function groups(string $partition): \Generator
     {
-        throw new CapabilityUnavailable('notifications.platform.partition_retention_port.groups', 'platform', 'pending:B4.2');
+        throw new CapabilityUnavailable('notifications.platform.partition_retention_port.groups', 'platform', 'pending:notifications.platform.partition_retention_port.groups');
     }
 
     public function accountGroups(string $partition): \Generator
     {
-        throw new CapabilityUnavailable('notifications.platform.partition_retention_port.accountGroups', 'platform', 'pending:B4.2');
+        throw new CapabilityUnavailable('notifications.platform.partition_retention_port.accountGroups', 'platform', 'pending:notifications.platform.partition_retention_port.accountGroups');
     }
 }

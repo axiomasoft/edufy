@@ -12,6 +12,6 @@ final class SchoolSanctionGate implements SanctionGate
 {
     public function permitsFastTrack(string $userId): bool
     {
-        throw new CapabilityUnavailable('academy.school.sanction_gate.permitsFastTrack', 'school', 'pending:C1.1');
+        throw new CapabilityUnavailable('academy.school.sanction_gate.permitsFastTrack', 'school', 'pending:academy.school.sanction_gate.permitsFastTrack');
     }
 }

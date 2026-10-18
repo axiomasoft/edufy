@@ -13,6 +13,6 @@ final class AiCrisisDetectionParser implements CrisisDetectionParser
 {
     public function parse(array $output): CrisisDetectionResult
     {
-        throw new CapabilityUnavailable('moderation.ai.crisis_detection_parser.parse', 'ai', 'pending:C4.2');
+        throw new CapabilityUnavailable('moderation.ai.crisis_detection_parser.parse', 'ai', 'pending:moderation.ai.crisis_detection_parser.parse');
     }
 }

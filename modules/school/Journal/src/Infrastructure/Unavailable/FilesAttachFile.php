@@ -13,6 +13,6 @@ final class FilesAttachFile implements AttachFile
 {
     public function attach(string $fileId, string $attachableType, string $attachableId): FileData
     {
-        throw new CapabilityUnavailable('school.files.attach_file.attach', 'files', 'pending:B3.1');
+        throw new CapabilityUnavailable('school.files.attach_file.attach', 'files', 'pending:school.files.attach_file.attach');
     }
 }

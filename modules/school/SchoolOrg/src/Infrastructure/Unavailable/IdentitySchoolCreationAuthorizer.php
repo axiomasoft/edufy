@@ -12,6 +12,6 @@ final class IdentitySchoolCreationAuthorizer implements SchoolCreationAuthorizer
 {
     public function assertAllowed(string $actorId, string $countryId): void
     {
-        throw new CapabilityUnavailable('school.identity.school_creation_authorizer.assertAllowed', 'identity', 'pending:B2.1');
+        throw new CapabilityUnavailable('school.identity.school_creation_authorizer.assertAllowed', 'identity', 'pending:school.identity.school_creation_authorizer.assertAllowed');
     }
 }

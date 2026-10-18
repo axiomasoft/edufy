@@ -12,6 +12,6 @@ final class PlatformErasureReviewSource implements ErasureReviewSource
 {
     public function requests(string $studentId): array
     {
-        throw new CapabilityUnavailable('ai.platform.erasure_review_source.requests', 'platform', 'pending:D2.1');
+        throw new CapabilityUnavailable('ai.platform.erasure_review_source.requests', 'platform', 'pending:ai.platform.erasure_review_source.requests');
     }
 }

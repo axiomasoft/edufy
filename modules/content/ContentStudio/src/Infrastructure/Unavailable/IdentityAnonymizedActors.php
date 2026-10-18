@@ -12,6 +12,6 @@ final class IdentityAnonymizedActors implements AnonymizedActors
 {
     public function firstOrCreateByEmail(string $email, string $name): string
     {
-        throw new CapabilityUnavailable('content.identity.anonymized_actors.firstOrCreateByEmail', 'identity', 'pending:B2.1');
+        throw new CapabilityUnavailable('content.identity.anonymized_actors.firstOrCreateByEmail', 'identity', 'pending:content.identity.anonymized_actors.firstOrCreateByEmail');
     }
 }

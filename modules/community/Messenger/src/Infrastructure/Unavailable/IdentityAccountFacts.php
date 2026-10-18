@@ -12,6 +12,6 @@ final class IdentityAccountFacts implements AccountFacts
 {
     public function birthDate(string $userId): ?string
     {
-        throw new CapabilityUnavailable('community.identity.account_facts.birthDate', 'identity', 'pending:B2.1');
+        throw new CapabilityUnavailable('community.identity.account_facts.birthDate', 'identity', 'pending:community.identity.account_facts.birthDate');
     }
 }

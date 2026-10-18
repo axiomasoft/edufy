@@ -13,16 +13,16 @@ final class IdentityStudentAgeReader implements StudentAgeReader
 {
     public function isMinor(string $studentId): ?bool
     {
-        throw new CapabilityUnavailable('community.identity.student_age_reader.isMinor', 'identity', 'pending:B2.1');
+        throw new CapabilityUnavailable('community.identity.student_age_reader.isMinor', 'identity', 'pending:community.identity.student_age_reader.isMinor');
     }
 
     public function ageBand(string $userId): AgeBand
     {
-        throw new CapabilityUnavailable('community.identity.student_age_reader.ageBand', 'identity', 'pending:B2.1');
+        throw new CapabilityUnavailable('community.identity.student_age_reader.ageBand', 'identity', 'pending:community.identity.student_age_reader.ageBand');
     }
 
     public function ageYears(string $userId): ?int
     {
-        throw new CapabilityUnavailable('community.identity.student_age_reader.ageYears', 'identity', 'pending:B2.1');
+        throw new CapabilityUnavailable('community.identity.student_age_reader.ageYears', 'identity', 'pending:community.identity.student_age_reader.ageYears');
     }
 }

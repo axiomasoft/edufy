@@ -15,26 +15,26 @@ final class IdentityConsentService implements ConsentService
 {
     public function grant(ConsentRequest $request): ConsentRecord
     {
-        throw new CapabilityUnavailable('community.identity.consent_service.grant', 'identity', 'pending:B2.1');
+        throw new CapabilityUnavailable('community.identity.consent_service.grant', 'identity', 'pending:community.identity.consent_service.grant');
     }
 
     public function revoke(ConsentRequest $request): ConsentRecord
     {
-        throw new CapabilityUnavailable('community.identity.consent_service.revoke', 'identity', 'pending:B2.1');
+        throw new CapabilityUnavailable('community.identity.consent_service.revoke', 'identity', 'pending:community.identity.consent_service.revoke');
     }
 
     public function current(string $studentId, string $type, ConsentScope $scope, ?string $schoolId): ?ConsentRecord
     {
-        throw new CapabilityUnavailable('community.identity.consent_service.current', 'identity', 'pending:B2.1');
+        throw new CapabilityUnavailable('community.identity.consent_service.current', 'identity', 'pending:community.identity.consent_service.current');
     }
 
     public function currentScoped(string $studentId, string $type, string $scopeType, string $scopeId): ?ConsentRecord
     {
-        throw new CapabilityUnavailable('community.identity.consent_service.currentScoped', 'identity', 'pending:B2.1');
+        throw new CapabilityUnavailable('community.identity.consent_service.currentScoped', 'identity', 'pending:community.identity.consent_service.currentScoped');
     }
 
     public function isGranted(string $studentId, string $type, ?string $schoolId = null): bool
     {
-        throw new CapabilityUnavailable('community.identity.consent_service.isGranted', 'identity', 'pending:B2.1');
+        throw new CapabilityUnavailable('community.identity.consent_service.isGranted', 'identity', 'pending:community.identity.consent_service.isGranted');
     }
 }

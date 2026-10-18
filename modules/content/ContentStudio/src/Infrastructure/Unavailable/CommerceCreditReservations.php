@@ -14,6 +14,6 @@ final class CommerceCreditReservations implements CreditReservations
 {
     public function reserve(CreditGateSubject $subject, string $agentCode, string $estimate): GateDecision
     {
-        throw new CapabilityUnavailable('content.commerce.credit_reservations.reserve', 'commerce', 'pending:C4.1');
+        throw new CapabilityUnavailable('content.commerce.credit_reservations.reserve', 'commerce', 'pending:content.commerce.credit_reservations.reserve');
     }
 }

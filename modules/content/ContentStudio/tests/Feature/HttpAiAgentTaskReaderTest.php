@@ -273,7 +273,7 @@ final class HttpAiAgentTaskReaderTest extends ServiceTestCase
             putenv($secret === null ? 'CONTENT_AI_CREDENTIAL' : 'CONTENT_AI_CREDENTIAL='.$secret);
             self::assertInstanceOf(AiAgentTaskReader::class, app(AgentTaskReader::class));
             foreach (array_keys(self::OPERATIONS) as $method) {
-                $this->unavailable(fn () => app(AgentTaskReader::class)->$method(self::TASK), 'content.ai.agent_task_reader.'.$method, 'pending:C4.2');
+                $this->unavailable(fn () => app(AgentTaskReader::class)->$method(self::TASK), 'content.ai.agent_task_reader.'.$method, 'pending:content.ai.agent_task_reader.'.$method);
             }
         }
         $endpoint = $this->double->endpoint();

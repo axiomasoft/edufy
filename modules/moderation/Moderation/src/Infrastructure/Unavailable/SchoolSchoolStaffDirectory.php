@@ -12,6 +12,6 @@ final class SchoolSchoolStaffDirectory implements SchoolStaffDirectory
 {
     public function isStaff(string $userId): bool
     {
-        throw new CapabilityUnavailable('moderation.school.school_staff_directory.isStaff', 'school', 'pending:C1.1');
+        throw new CapabilityUnavailable('moderation.school.school_staff_directory.isStaff', 'school', 'pending:moderation.school.school_staff_directory.isStaff');
     }
 }

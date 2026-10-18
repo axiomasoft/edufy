@@ -12,6 +12,6 @@ final class IdentityErasureTombstones implements ErasureTombstones
 {
     public function ensureErasureTombstone(string $tombstoneId): void
     {
-        throw new CapabilityUnavailable('commerce.identity.erasure_tombstones.ensureErasureTombstone', 'identity', 'pending:B2.1');
+        throw new CapabilityUnavailable('commerce.identity.erasure_tombstones.ensureErasureTombstone', 'identity', 'pending:commerce.identity.erasure_tombstones.ensureErasureTombstone');
     }
 }

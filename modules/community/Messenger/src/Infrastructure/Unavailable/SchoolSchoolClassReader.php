@@ -13,16 +13,16 @@ final class SchoolSchoolClassReader implements SchoolClassReader
 {
     public function get(string $classId): ?SchoolClassData
     {
-        throw new CapabilityUnavailable('community.school.school_class_reader.get', 'school', 'pending:C1.1');
+        throw new CapabilityUnavailable('community.school.school_class_reader.get', 'school', 'pending:community.school.school_class_reader.get');
     }
 
     public function nextAcademicYearId(string $academicYearId): ?string
     {
-        throw new CapabilityUnavailable('community.school.school_class_reader.nextAcademicYearId', 'school', 'pending:C1.1');
+        throw new CapabilityUnavailable('community.school.school_class_reader.nextAcademicYearId', 'school', 'pending:community.school.school_class_reader.nextAcademicYearId');
     }
 
     public function maxActiveGrade(string $schoolId): ?int
     {
-        throw new CapabilityUnavailable('community.school.school_class_reader.maxActiveGrade', 'school', 'pending:C1.1');
+        throw new CapabilityUnavailable('community.school.school_class_reader.maxActiveGrade', 'school', 'pending:community.school.school_class_reader.maxActiveGrade');
     }
 }

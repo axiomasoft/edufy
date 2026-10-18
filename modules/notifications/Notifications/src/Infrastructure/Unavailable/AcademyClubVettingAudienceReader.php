@@ -12,6 +12,6 @@ final class AcademyClubVettingAudienceReader implements ClubVettingAudienceReade
 {
     public function recipientIds(string $verificationId, string $status, ?string $resolutionKind = null): array
     {
-        throw new CapabilityUnavailable('notifications.academy.club_vetting_audience_reader.recipientIds', 'academy', 'pending:C3.1');
+        throw new CapabilityUnavailable('notifications.academy.club_vetting_audience_reader.recipientIds', 'academy', 'pending:notifications.academy.club_vetting_audience_reader.recipientIds');
     }
 }

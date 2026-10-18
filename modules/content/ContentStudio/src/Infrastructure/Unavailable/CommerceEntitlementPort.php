@@ -12,11 +12,11 @@ final class CommerceEntitlementPort implements EntitlementPort
 {
     public function isAgentEnabled(string $schoolId, string $agentCode): bool
     {
-        throw new CapabilityUnavailable('content.commerce.entitlement_port.isAgentEnabled', 'commerce', 'pending:C4.1');
+        throw new CapabilityUnavailable('content.commerce.entitlement_port.isAgentEnabled', 'commerce', 'pending:content.commerce.entitlement_port.isAgentEnabled');
     }
 
     public function creditGrant(string $schoolId): ?string
     {
-        throw new CapabilityUnavailable('content.commerce.entitlement_port.creditGrant', 'commerce', 'pending:C4.1');
+        throw new CapabilityUnavailable('content.commerce.entitlement_port.creditGrant', 'commerce', 'pending:content.commerce.entitlement_port.creditGrant');
     }
 }

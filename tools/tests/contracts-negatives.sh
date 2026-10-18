@@ -12,7 +12,6 @@ BASE="$TMP/base"; mkdir -p "$BASE/tools" "$BASE/architecture/ledger"
 (cd "$ROOT" && cp -r --parents contracts packages/wire/src tools/bin "$BASE"/ \
   && find apps -maxdepth 2 -name service.json -print0 | xargs -0 -I{} cp --parents {} "$BASE"/ \
   && cp architecture/ledger/code-links.json architecture/ledger/data-links.json architecture/ledger/hybrid-progress.json architecture/ledger/closed-iteration-debt.json "$BASE/architecture/ledger/" \
-  && cp --parents plans/2026.10.08-№2-EDUFY-HYBRID/status.json "$BASE"/ \
   && find modules -path 'modules/*/*/src/Infrastructure/Unavailable/*.php' -print0 | xargs -0 -I{} cp --parents {} "$BASE"/ \
   && { find modules -path 'modules/*/*/src/Infrastructure/Clients/*/*.php' -print0 | xargs -0 -r -I{} cp --parents {} "$BASE"/; true; })
 ln -s "$ROOT/tools/vendor" "$BASE/tools/vendor"
@@ -73,13 +72,63 @@ d=$(copy); mkdir -p "$d/modules/school/SchoolOrg/src/Infrastructure/Unavailable"
 printf "<?php\nthrow new CapabilityUnavailable('school.government.secret_port.read', 'government', 'pending:C2.1');\n" > "$d/modules/school/SchoolOrg/src/Infrastructure/Unavailable/Rogue.php"
 expect "consumer port without ledger marking" 1 "unmarked consumer port school.government.secret_port.read" "$d"
 
-d=$(copy); f="$d/modules/ai/AiCore/src/Infrastructure/Unavailable/CommerceEntitlementPort.php"
-jq_edit "$d/plans/2026.10.08-№2-EDUFY-HYBRID/status.json" '$j["iterations"]["C4.1"]["status"]="done";'
-php -r '$p=$argv[1]; $s=file_get_contents($p); $s=preg_replace("/(new CapabilityUnavailable\(\x27ai[.]commerce[.]entitlement_port[.]isAgentEnabled\x27, \x27commerce\x27, )\x27[^\x27]+\x27/", "$1\x27pending:C4.1\x27", $s, -1, $n); if ($n !== 1) { fwrite(STDERR, "closed-iteration fixture mutation must match exactly once\n"); exit(1); } file_put_contents($p, $s);' "$f" || exit 1
-expect "consumer port unavailable on a closed iteration" 1 "closed-refs: ai.commerce.entitlement_port.isAgentEnabled is unavailable as pending:C4.1, but C4.1 is closed" "$d"
+DEBT=architecture/ledger/closed-iteration-debt.json
+pending_entitlement() { # only the disposable fixture: production's wire_not_configured refusal stays unchanged
+  jq_edit "$1/$DEBT" '$j["obligations"]["ai.commerce.entitlement_port.isAgentEnabled"]=["consumer"=>"ai","owner"=>"commerce","required"=>false];'
+  php -r '$p=$argv[1]."/modules/ai/AiCore/src/Infrastructure/Unavailable/CommerceEntitlementPort.php"; $s=str_replace("\x27wire_not_configured\x27", "\x27pending:ai.commerce.entitlement_port.isAgentEnabled\x27", file_get_contents($p),$n); if($n!==1)exit(1); file_put_contents($p,$s);' "$1" || exit 1
+}
+d=$(copy); [ ! -e "$d/plans" ] || exit 1
+expect "no temporary plan tree" 0 '"errors":0' "$d"
 
-d=$(copy); jq_edit "$d/architecture/ledger/closed-iteration-debt.json" '$j["ops"]["ai.ghost.port.read"]="B2.1";'
-expect "closed-iteration debt entry without code" 1 "debt entry ai.ghost.port.read => B2.1 no longer matches" "$d"
+d=$(copy); rm "$d/$DEBT"
+expect "missing permanent input" 1 "closed-refs: missing $DEBT" "$d"
+
+d=$(copy); pending_entitlement "$d"; jq_edit "$d/$DEBT" '$j["obligations"]["ai.commerce.entitlement_port.isAgentEnabled"]["required"]=true;'
+expect "required unavailable outside frozen debt" 1 "closed-refs: ai.commerce.entitlement_port.isAgentEnabled is unavailable for required obligation" "$d"
+
+d=$(copy); jq_edit "$d/$DEBT" '$j["ops"]["ai.ghost.port.read"]=["obligation"=>"ai.ghost.port.read"];'
+expect "stale exception without literal" 1 "debt entry ai.ghost.port.read no longer matches" "$d"
+
+d=$(copy); pending_entitlement "$d"; jq_edit "$d/$DEBT" '$op="ai.commerce.entitlement_port.isAgentEnabled"; $j["obligations"][$op]["required"]=true; $j["ops"][$op]=["obligation"=>$op];'
+expect "no growing debt" 1 "outside frozen debt baseline" "$d"
+
+d=$(copy); pending_entitlement "$d"; jq_edit "$d/$DEBT" '$op="ai.commerce.entitlement_port.isAgentEnabled"; $j["obligations"][$op]["required"]=true; $j["ops"][$op]=["obligation"=>$op]; $j["baseline_ops"][]=$op; sort($j["baseline_ops"]);'
+expect "registry cannot extend its own frozen baseline" 1 "outside frozen debt baseline" "$d"
+
+d=$(copy); rm "$d/modules/academy/Clubs/src/Infrastructure/Unavailable/FilesReplaceAttachments.php"
+expect "resolved literal with stale exception" 1 "debt entry academy.files.replace_attachments.replace no longer matches" "$d"
+
+replace_pending() { # workspace, replacement reason; exact literal identity must occur once
+  php -r '$p=$argv[1]."/modules/ai/AiCore/src/Infrastructure/Unavailable/CommerceEntitlementPort.php"; $s=file_get_contents($p); $old="\x27pending:ai.commerce.entitlement_port.isAgentEnabled\x27"; $s=str_replace($old,"\x27".$argv[2]."\x27",$s,$n); if($n!==1)exit(1); file_put_contents($p,$s);' "$1" "$2" || exit 1
+}
+d=$(copy); pending_entitlement "$d"; replace_pending "$d" 'pending:ai.commerce.entitlement_port.isVerificationEnabled'
+expect "wrong pending obligation cannot bypass required debt" 1 "pending obligation does not match operation" "$d"
+
+for reason in 'pending:' 'pending:C4.1' 'available' 'done'; do
+  d=$(copy); pending_entitlement "$d"; replace_pending "$d" "$reason"
+  expect "unsupported pending reason $reason" 1 "pending obligation does not match operation" "$d"
+done
+
+d=$(copy); pending_entitlement "$d"; expect "open pending remains unavailable, not accepted debt" 0 '"errors":0' "$d"
+
+for mutation in \
+  'unset($j["obligations"]["ai.commerce.entitlement_port.isAgentEnabled"]["required"]);' \
+  '$j["obligations"]["ai.commerce.entitlement_port.isAgentEnabled"]["required"]="false";' \
+  '$j["obligations"]["ai.commerce.entitlement_port.isAgentEnabled"]["owner"]="school";' \
+  '$j["obligations"]["ai.commerce.entitlement_port.isAgentEnabled"]["consumer"]="content";' \
+  'unset($j["obligations"]["ai.commerce.entitlement_port.isAgentEnabled"]);' \
+  '$j["schema_version"]="1";' \
+  '$j["ops"]["academy.files.replace_attachments.replace"]["obligation"]="ai.commerce.entitlement_port.isAgentEnabled";' \
+  '$j["obligations"]["academy.files.replace_attachments.replace"]["required"]=false; unset($j["ops"]["academy.files.replace_attachments.replace"]);'; do
+  d=$(copy); pending_entitlement "$d"; jq_edit "$d/$DEBT" "$mutation"
+  expect "malformed permanent input: $mutation" 1 "closed-refs: invalid" "$d"
+done
+
+d=$(copy); pending_entitlement "$d"; php -r '$p=$argv[1]; $s=file_get_contents($p); $s=preg_replace("/(\x22ai[.]commerce[.]entitlement_port[.]isAgentEnabled\x22\\s*:\\s*\\{)/", "\x22ai.commerce.entitlement_port.isAgentEnabled\x22: {},$1", $s, 1, $n); if($n!==1)exit(1); file_put_contents($p,$s);' "$d/$DEBT" || exit 1
+expect "duplicate obligation identity" 1 "closed-refs: invalid duplicate registry key" "$d"
+
+d=$(copy); printf '{broken' > "$d/$DEBT"
+expect "invalid permanent JSON" 1 "closed-refs: invalid debt registry JSON" "$d"
 
 d=$(copy); mkdir -p "$d/modules/school/SchoolOrg/src/Infrastructure/Clients/Government"
 printf "<?php\n\$client->call('government.jurisdictions.change', [], \$ctx);\n" > "$d/modules/school/SchoolOrg/src/Infrastructure/Clients/Government/Rogue.php"

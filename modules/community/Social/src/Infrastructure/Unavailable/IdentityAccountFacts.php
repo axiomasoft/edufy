@@ -12,6 +12,6 @@ final class IdentityAccountFacts implements AccountFacts
 {
     public function exists(string $userId): bool
     {
-        throw new CapabilityUnavailable('community.identity.account_facts.exists', 'identity', 'pending:B2.1');
+        throw new CapabilityUnavailable('community.identity.account_facts.exists', 'identity', 'pending:community.identity.account_facts.exists');
     }
 }

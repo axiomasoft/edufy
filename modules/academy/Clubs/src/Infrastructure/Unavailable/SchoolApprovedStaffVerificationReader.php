@@ -13,6 +13,6 @@ final class SchoolApprovedStaffVerificationReader implements ApprovedStaffVerifi
 {
     public function forUserInSchool(string $userId, string $schoolId): ?ApprovedStaffVerificationData
     {
-        throw new CapabilityUnavailable('academy.school.approved_staff_verification_reader.forUserInSchool', 'school', 'pending:C1.1');
+        throw new CapabilityUnavailable('academy.school.approved_staff_verification_reader.forUserInSchool', 'school', 'pending:academy.school.approved_staff_verification_reader.forUserInSchool');
     }
 }
