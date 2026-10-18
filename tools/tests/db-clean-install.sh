@@ -47,9 +47,9 @@ php tools/bin/db digest $schemas > "$out/digest-after.txt"
 diff <(grep -v '^school ' "$out/digest-before.txt") <(grep -v '^school ' "$out/digest-after.txt") > /dev/null; ok $? "C4 other schemas unchanged by school migrate"
 diff <(grep '^school ' "$out/digest-before.txt") <(grep '^school ' "$out/digest-after.txt") > /dev/null; ok $? "C4 school re-install reproduces the same catalog"
 
-as_role school_migrator 'CREATE TABLE identity.a31_probe (id int)'; [ $? -ne 0 ]; ok $? "C5 school_migrator cannot create in identity"
+as_role school_migrator 'CREATE TABLE identity.catalog_probe (id int)'; [ $? -ne 0 ]; ok $? "C5 school_migrator cannot create in identity"
 as_role school_migrator 'SELECT 1 FROM identity.users LIMIT 1'; [ $? -ne 0 ]; ok $? "C5 school_migrator cannot read identity.users"
-as_role school_migrator 'CREATE TABLE public.a31_probe (id int)'; [ $? -ne 0 ]; ok $? "C5 school_migrator cannot create in public"
+as_role school_migrator 'CREATE TABLE public.catalog_probe (id int)'; [ $? -ne 0 ]; ok $? "C5 school_migrator cannot create in public"
 
 # C8 before the matrix: ai partitions — the runtime LOGIN is refused the DDL, the maintenance credential creates them
 as_runtime ai php apps/ai/artisan ai:ensure-partitions > "$out/maintenance-as-runtime.log" 2>&1; rc=$?
@@ -67,9 +67,9 @@ as_runtime school php tools/tests/db-connection-hygiene.php school > "$out/hygie
 
 inject() { psql_admin "$1"; php tools/bin/db catalog --out="$out/neg.json" && php tools/bin/db verify --catalog="$out/neg.json" --out="$out/neg-$2.json" > /dev/null; local rc=$?
   php -r '$v=json_decode(file_get_contents($argv[1]),true); exit(isset($v["violations_by_rule"][$argv[2]])?0:1);' "$out/neg-$2.json" "$2"; local hit=$?; psql_admin "$3"; [ $rc -ne 0 ] && [ $hit = 0 ]; }
-inject 'CREATE TABLE content.a31_neg_fk (user_id uuid REFERENCES identity.users(id))' V3 'DROP TABLE content.a31_neg_fk'; ok $? "C6 verify fails on a cross-schema FK (V3)"
-inject 'CREATE TABLE public.a31_neg_stray (id int)' V2 'DROP TABLE public.a31_neg_stray'; ok $? "C6 verify fails on an object outside owner schemas (V2)"
-inject 'CREATE TABLE school.a31_neg_unclassified (id int)' V1 'DROP TABLE school.a31_neg_unclassified'; ok $? "C6 verify fails on an unclassified object (V1)"
+inject 'CREATE TABLE content.foreign_fk_probe (user_id uuid REFERENCES identity.users(id))' V3 'DROP TABLE content.foreign_fk_probe'; ok $? "C6 verify fails on a cross-schema FK (V3)"
+inject 'CREATE TABLE public.stray_object_probe (id int)' V2 'DROP TABLE public.stray_object_probe'; ok $? "C6 verify fails on an object outside owner schemas (V2)"
+inject 'CREATE TABLE school.unclassified_object_probe (id int)' V1 'DROP TABLE school.unclassified_object_probe'; ok $? "C6 verify fails on an unclassified object (V1)"
 inject 'DROP TABLE platform.cache_locks' V5 'SET ROLE platform_owner; CREATE TABLE platform.cache_locks (key varchar(255) PRIMARY KEY, owner varchar(255) NOT NULL, expiration integer NOT NULL); RESET ROLE'; ok $? "C6 verify fails on a missing owner object (V5)"
 inject "ALTER TABLE school.cache OWNER TO $EDUFY_DB_ADMIN_USER" V6 'ALTER TABLE school.cache OWNER TO school_owner'; ok $? "C6 verify fails on an object not owned by the schema owner (V6)"
 php tools/bin/db grants platform > /dev/null && php tools/bin/db grants school > /dev/null && php tools/bin/db catalog --out="$out/catalog-final.json" && php tools/bin/db verify --catalog="$out/catalog-final.json" > /dev/null \

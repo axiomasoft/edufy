@@ -116,7 +116,7 @@ sel=$(impact packages/wire/src/WireException.php | services_of)
 check "B3 chassis package selects every service" 0 0 ' full$' "$sel"
 sel=$(impact docs/03_Dev/Test_Strategy.md | services_of)
 check "B3 docs-only change selects no service" 0 0 '^$' "$sel"
-sel=$(printf '"plans/2026.10.08-\\342\\204\\2262-EDUFY-HYBRID/handoff.md"\n' | php tools/bin/impact --files=- 2>/dev/null | services_of)
+sel=$(printf '"docs/fixtures/\\342\\204\\226-impact.md"\n' | php tools/bin/impact --files=- 2>/dev/null | services_of)
 check "B3 git-quoted non-ASCII docs path is docs, not unknown" 0 0 '^$' "$sel"
 out=$(php tools/bin/impact 0000000000000000000000000000000000000000 2>&1); rc=$?
 check "B3 unresolvable base fails closed" 2 $rc 'impact: (ref .* is not a commit|git is not available)' "$out"
@@ -145,7 +145,7 @@ out=$(php "$d/tools/bin/workspace" check 2>&1); rc=$?
 check "B4 workspace check fails on the stale school lock" 1 $rc 'W6 apps/school: composer.lock is stale' "$out"
 
 # ---- B5 formatting ----------------------------------------------------------------------------------------------
-mkdir -p "$TMP/pint"; printf '<?php\nfunction a52_probe( $x ){ return  $x ;}\n' > "$TMP/pint/Probe.php"
+mkdir -p "$TMP/pint"; printf '<?php\nfunction formatting_probe( $x ){ return  $x ;}\n' > "$TMP/pint/Probe.php"
 out=$(tools/vendor/bin/pint --test "$TMP/pint/Probe.php" 2>&1); rc=$?
 check "B5 pint --test fails on a badly formatted changed file" 1 $rc 'FAIL|"tool":"pint".*"result":"fail"' "$out"
 

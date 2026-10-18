@@ -492,7 +492,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../packages/outbox",
-                "reference": "c937a9a8edba620817e0f721850f0a108353126c"
+                "reference": "47cc284f3720be2dbff3f819edd60c6d7bc6569a"
             },
             "require": {
                 "edufy/kernel": "dev-main",
@@ -512,7 +512,7 @@
             "license": [
                 "proprietary"
             ],
-            "description": "Owner-local outbox, inbox and audit carriers plus the integration-schema relay (B1.1). No business rules and no module types.",
+            "description": "Owner-local outbox, inbox and audit carriers plus integration-schema relay; no business rules or module types",
             "transport-options": {
                 "relative": true
             }

@@ -253,7 +253,7 @@ final class RuntimeTest extends TestCase
             self::fail('expected CapabilityUnavailable');
         } catch (CapabilityUnavailable $e) {
             self::assertSame($operation, $e->operation);
-            self::assertSame('pending:B1.1', $e->reason);
+            self::assertSame('owner_binding_unconfigured', $e->reason);
         }
     }
 

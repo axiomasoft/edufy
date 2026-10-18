@@ -8,7 +8,7 @@ use Edufy\Kernel\Events\DomainEvent;
 use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Runtime\CapabilityUnavailable;
 
-/** Interim until the owner-local event registry of B1.1 (pending:B1.1): every call throws before any SQL/IO. */
+/** Default kernel event registry: every call throws before SQL/IO without an owner-local binding. */
 final class UnavailableEventRegistry implements EventRegistry
 {
     public function all(): never
@@ -33,6 +33,6 @@ final class UnavailableEventRegistry implements EventRegistry
 
     private function unavailable(): never
     {
-        throw new CapabilityUnavailable('runtime.events.register', 'runtime', 'pending:B1.1');
+        throw new CapabilityUnavailable('runtime.events.register', 'runtime', 'owner_binding_unconfigured');
     }
 }

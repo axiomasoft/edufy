@@ -102,7 +102,7 @@ rm -rf $st
 rc=$(TEST_RUN_ID=${base}_n4 php tools/bin/test module Journal --suite application --filter=NoSuchTestAnywhereA42 > "$out/n4.log" 2>&1; echo $?)
 check "N4 selection without tests is no-tests, never passed" 3 "$rc" "$(grep -q ': no-tests' "$out/n4.log" && echo 0 || echo 1)"
 probe=modules/school/ZzA42GovernmentProbe; trap 'rm -rf $probe' EXIT; mkdir -p $probe
-printf '{"name":"edufy/zz-a42-government-probe","require":{"edufy/government":"dev-main"}}\n' > $probe/composer.json
+printf '{"name":"edufy/zz-government-dependency-probe","require":{"edufy/government":"dev-main"}}\n' > $probe/composer.json
 rc=$(TEST_RUN_ID=${base}_n5 php tools/bin/test module ZzA42GovernmentProbe --suite unit > "$out/n5.log" 2>&1; echo $?)
 check "N5 school module requiring a government module refused" 2 "$rc" "$(grep -q 'other services are not available' "$out/n5.log" && echo 0 || echo 1)"
 rm -rf $probe; rm -f "$marker"

@@ -53,7 +53,7 @@ final class RuntimeServiceProvider extends ServiceProvider
         'app.name' => ['APP_NAME', '{id}'],
         'cache.prefix' => ['CACHE_PREFIX', '{id}_cache_'],
         'database.redis.options.prefix' => ['REDIS_PREFIX', '{id}_redis_'],
-        // A3.1: the service's own PostgreSQL schema (service.json db.schema, e.g. public -> public_portal); the
+        // the service's own PostgreSQL schema (service.json db.schema, e.g. public -> public_portal); the
         // migrations table and the framework tables (cache, jobs, ...) live there too.
         'database.connections.pgsql.search_path' => ['DB_SCHEMA', '{schema}'],
         'session.cookie' => ['SESSION_COOKIE', '{id}_session'],
@@ -80,7 +80,7 @@ final class RuntimeServiceProvider extends ServiceProvider
         if (! $this->app->bound(PrincipalResolver::class)) {
             $this->app->singleton(PrincipalResolver::class, OnlinePrincipalResolver::class);
         }
-        // Review F2 (interim until B1.1): kernel ports a use case injects resolve to a named fail-closed adapter
+        // Kernel defaults: kernel ports a use case injects resolve to a named fail-closed adapter
         // instead of a raw BindingResolutionException; a service that binds its own implementation keeps it.
         $this->app->bindIf(EventBus::class, UnavailableEventBus::class);
         $this->app->bindIf(EventRegistry::class, UnavailableEventRegistry::class);
@@ -113,19 +113,19 @@ final class RuntimeServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        // A3.1: framework tables (cache, cache_locks, jobs, job_batches, failed_jobs) in every service schema;
+        // framework tables (cache, cache_locks, jobs, job_batches, failed_jobs) in every service schema;
         // a service without a schema (admin) gets no migrations at all.
         if ($this->schema($this->app->make(ServiceIdentity::class)->id) !== null) {
             $this->loadMigrationsFrom(dirname(__DIR__).'/database/migrations');
             $this->registerSqlGuards();
         }
-        // A3.2: every queued job starts on a clean PostgreSQL session (no settings/advisory locks of the previous job).
+        // every queued job starts on a clean PostgreSQL session (no settings/advisory locks of the previous job).
         $this->app['events']->listen(JobProcessing::class, function (): void {
             ConnectionHygiene::resetAll($this->app->make(DatabaseManager::class));
         });
         Auth::extend('principal', fn ($app): PrincipalGuard => new PrincipalGuard($app->make(PrincipalResolver::class)));
         if ($this->app instanceof CachesRoutes && $this->app->routesAreCached()) {
-            // A2.5: services are built without withRouting(), so no RouteServiceProvider loads the compiled cache
+            // services are built without withRouting(), so no RouteServiceProvider loads the compiled cache
             // (route:cache at container start); without this the cached /up and module routes were never registered.
             $this->app->booted(function (): void {
                 require $this->app->getCachedRoutesPath();

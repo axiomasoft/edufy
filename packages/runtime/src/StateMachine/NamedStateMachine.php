@@ -20,7 +20,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use LogicException;
 
-/** Временная синхронная опора: 2026.08.06-EDUFY-BUILD D21; формат 00_FSM_PATTERN §1. Durable-слоя нет. */
+/** Synchronous named state machine following 00_FSM_PATTERN §1; no durable transition layer. */
 final readonly class NamedStateMachine implements StateMachinePort
 {
     public function __construct(

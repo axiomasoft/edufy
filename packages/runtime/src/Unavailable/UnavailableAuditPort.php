@@ -10,7 +10,7 @@ use Edufy\Kernel\Audit\AuditRecord;
 use Edufy\Runtime\CapabilityUnavailable;
 
 /**
- * Interim until the owner-local audit writer of B1.1 (pending:B1.1): fails closed before any SQL/IO.
+ * Default kernel adapter: fails closed before SQL/IO when no owner-local audit binding is installed.
  * sensitiveRead() never runs the read callback, so Sensitive-PII is not exposed without an audit record.
  */
 final class UnavailableAuditPort implements AuditPort
@@ -32,6 +32,6 @@ final class UnavailableAuditPort implements AuditPort
 
     private function unavailable(): never
     {
-        throw new CapabilityUnavailable('runtime.audit.record', 'runtime', 'pending:B1.1');
+        throw new CapabilityUnavailable('runtime.audit.record', 'runtime', 'owner_binding_unconfigured');
     }
 }

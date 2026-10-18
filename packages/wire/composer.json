@@ -1,6 +1,6 @@
 {
     "name": "edufy/wire",
-    "description": "Wire chassis for owner contracts (A5.1, grok/wire.md): contract catalog + JSON Schema 2020-12 validation, service-credential client with idempotency/timeouts/outcome mapping, owner-side kernel (auth, idempotency registry, schema validation, envelopes) and contract doubles. No business rules, no universal RPC by class/method.",
+    "description": "Owner-contract wire chassis with JSON Schema validation, service credentials, idempotency, unknown outcomes and contract doubles; permanent protocol in contracts/README.md",
     "type": "library",
     "license": "proprietary",
     "require": {

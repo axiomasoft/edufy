@@ -1482,7 +1482,7 @@ function matrix(): array
 
         return $st->fetchAll();
     };
-    $tag = 'a32_'.bin2hex(random_bytes(4));
+    $tag = 'privilege_probe_'.bin2hex(random_bytes(4));
 
     // Catalog: attributes, memberships, caps.
     foreach ($plan['roles'] as $r) {

@@ -54,9 +54,9 @@ $id = '11111111-1111-7111-8111-111111111111';
 
 $school->beginTransaction();
 $school->exec("INSERT INTO carrier_outbox (id, name, schema_version, owner_module, actor_type, actor_id, payload, occurred_at, next_attempt_at, created_at, updated_at) VALUES ('{$id}', 'journal.mark.published', 1, 'journal', 'system', NULL, '{}', now(), now(), now(), now())");
-$school->exec("INSERT INTO carrier_audit (actor_id, action, access_kind, created_at) VALUES (NULL, 'b11.rollback', 'write', now())");
+$school->exec("INSERT INTO carrier_audit (actor_id, action, access_kind, created_at) VALUES (NULL, 'transport.rollback', 'write', now())");
 $school->rollBack();
-$left = (int) $school->query("SELECT (SELECT count(*) FROM school.carrier_outbox WHERE id = '{$id}') + (SELECT count(*) FROM school.carrier_audit WHERE action = 'b11.rollback')")->fetchColumn();
+$left = (int) $school->query("SELECT (SELECT count(*) FROM school.carrier_outbox WHERE id = '{$id}') + (SELECT count(*) FROM school.carrier_audit WHERE action = 'transport.rollback')")->fetchColumn();
 $check($left === 0, 'rollback removes carrier_outbox and carrier_audit');
 
 $event = '22222222-2222-7222-8222-222222222222';

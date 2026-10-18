@@ -1,6 +1,6 @@
 {
     "name": "edufy/outbox",
-    "description": "Owner-local outbox, inbox and audit carriers plus the integration-schema relay (B1.1). No business rules and no module types.",
+    "description": "Owner-local outbox, inbox and audit carriers plus integration-schema relay; no business rules or module types",
     "type": "library",
     "license": "proprietary",
     "require": {

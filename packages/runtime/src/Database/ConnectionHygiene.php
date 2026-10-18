@@ -8,7 +8,7 @@ use Illuminate\Database\Connection;
 use Illuminate\Database\DatabaseManager;
 
 /**
- * A3.2: a long-running worker reuses its PostgreSQL session for many jobs. Before each job every already-open
+ * a long-running worker reuses its PostgreSQL session for many jobs. Before each job every already-open
  * pgsql connection outside a transaction is returned to the role's clean state: session-level settings
  * (`set_config(..., false)`, e.g. edufy.* markers, lock/statement timeouts) are reset to the role defaults, the
  * configured search_path is re-applied and leaked session advisory locks are released. A job therefore never

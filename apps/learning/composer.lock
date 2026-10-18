@@ -492,7 +492,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../packages/outbox",
-                "reference": "c937a9a8edba620817e0f721850f0a108353126c"
+                "reference": "47cc284f3720be2dbff3f819edd60c6d7bc6569a"
             },
             "require": {
                 "edufy/kernel": "dev-main",
@@ -512,7 +512,7 @@
             "license": [
                 "proprietary"
             ],
-            "description": "Owner-local outbox, inbox and audit carriers plus the integration-schema relay (B1.1). No business rules and no module types.",
+            "description": "Owner-local outbox, inbox and audit carriers plus integration-schema relay; no business rules or module types",
             "transport-options": {
                 "relative": true
             }
@@ -618,7 +618,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../packages/wire",
-                "reference": "e0d390ebd8a3c265cd61c785de070ad2068f9b08"
+                "reference": "ddae82a8ce78f368f89b587aeced1f636f68ad88"
             },
             "require": {
                 "guzzlehttp/guzzle": "^7.9 || ^8.0",
@@ -642,7 +642,7 @@
             "license": [
                 "proprietary"
             ],
-            "description": "Wire chassis for owner contracts (A5.1, grok/wire.md): contract catalog + JSON Schema 2020-12 validation, service-credential client with idempotency/timeouts/outcome mapping, owner-side kernel (auth, idempotency registry, schema validation, envelopes) and contract doubles. No business rules, no universal RPC by class/method.",
+            "description": "Owner-contract wire chassis with JSON Schema validation, service credentials, idempotency, unknown outcomes and contract doubles; permanent protocol in contracts/README.md",
             "transport-options": {
                 "relative": true
             }

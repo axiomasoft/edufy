@@ -148,10 +148,10 @@ $ready = static function (PDO $admin, string $event, string $key): void {
         ->execute([$event, $key]);
 };
 
-$admin->exec('CREATE TABLE notifications.b12_effect (id uuid PRIMARY KEY, event_id uuid NOT NULL, consumer_key text NOT NULL)');
-$admin->exec('CREATE TABLE files.b12_effect (id uuid PRIMARY KEY, event_id uuid NOT NULL, consumer_key text NOT NULL)');
-$admin->exec('GRANT SELECT, INSERT ON notifications.b12_effect TO notifications_runtime');
-$admin->exec('GRANT SELECT, INSERT ON files.b12_effect TO files_runtime');
+$admin->exec('CREATE TABLE notifications.delivery_fixture_effect (id uuid PRIMARY KEY, event_id uuid NOT NULL, consumer_key text NOT NULL)');
+$admin->exec('CREATE TABLE files.delivery_fixture_effect (id uuid PRIMARY KEY, event_id uuid NOT NULL, consumer_key text NOT NULL)');
+$admin->exec('GRANT SELECT, INSERT ON notifications.delivery_fixture_effect TO notifications_runtime');
+$admin->exec('GRANT SELECT, INSERT ON files.delivery_fixture_effect TO files_runtime');
 $notifications->exec("SELECT integration.regconsumer('notify.route_event')");
 $files->exec("SELECT integration.regconsumer('files.delivery_fixture')");
 
@@ -162,7 +162,7 @@ $notifyOutcome = $notifyConsumer->consume('notify.route_event', $known, static f
     $notifyCalls++;
     throw new RuntimeException('notify failed');
 });
-$fileOutcome = $filesConsumer->consume('files.delivery_fixture', $known, $effect($files, 'b12_effect', 'files.delivery_fixture'));
+$fileOutcome = $filesConsumer->consume('files.delivery_fixture', $known, $effect($files, 'delivery_fixture_effect', 'files.delivery_fixture'));
 $notifyState = $bind($admin, "SELECT state, attempts FROM integration.deliveries WHERE event_id = ?::uuid AND consumer_key = 'notify.route_event'", [$pair])[0];
 $fileState = $bind($admin, "SELECT state, attempts FROM integration.deliveries WHERE event_id = ?::uuid AND consumer_key = 'files.delivery_fixture'", [$pair])[0];
 $delivered = $bind($admin, 'SELECT delivered_at IS NULL AS open FROM integration.publications WHERE event_id = ?::uuid', [$pair])[0];
@@ -170,25 +170,25 @@ $check($notifyOutcome === 'retry' && $fileOutcome === 'applied', 'two consumers:
 $check($notifyState->state === 'pending' && (int) $notifyState->attempts === 1 && $fileState->state === 'completed' && (int) $fileState->attempts === 1, 'retry state stays on the failed consumer');
 $check($delivered->open === true || $delivered->open === 't' || $delivered->open === '1', 'global delivered waits for every pinned recipient');
 $check($countOf($notifications, 'SELECT count(*) AS n FROM carrier_inbox WHERE event_id = ?::uuid', [$pair]) === 0, 'failed consumer rolled the inbox back');
-$check($countOf($files, 'SELECT count(*) AS n FROM b12_effect WHERE event_id = ?::uuid', [$pair]) === 1, 'successful consumer kept one local row');
+$check($countOf($files, 'SELECT count(*) AS n FROM delivery_fixture_effect WHERE event_id = ?::uuid', [$pair]) === 1, 'successful consumer kept one local row');
 $ready($admin, $pair, 'notify.route_event');
-$notifyConsumer->consume('notify.route_event', $known, $effect($notifications, 'b12_effect', 'notify.route_event'));
+$notifyConsumer->consume('notify.route_event', $known, $effect($notifications, 'delivery_fixture_effect', 'notify.route_event'));
 $both = $bind($admin, 'SELECT delivered_at IS NOT NULL AS done FROM integration.publications WHERE event_id = ?::uuid', [$pair])[0];
-$check(($both->done === true || $both->done === 't' || $both->done === '1') && $countOf($notifications, 'SELECT count(*) AS n FROM b12_effect WHERE event_id = ?::uuid', [$pair]) === 1, 'global delivered after both recipients, still one notify row');
+$check(($both->done === true || $both->done === 't' || $both->done === '1') && $countOf($notifications, 'SELECT count(*) AS n FROM delivery_fixture_effect WHERE event_id = ?::uuid', [$pair]) === 1, 'global delivered after both recipients, still one notify row');
 
 $crash = $uuid();
 $publish($school, $crash, ['notify.route_event'], '{"n":2}', 'agg-crash', 1);
 $before = $notifyConsumer->consume('notify.route_event', $known, static function (object $row) use ($notifications, $uuid): never {
-    $notifications->prepare('INSERT INTO b12_effect (id, event_id, consumer_key) VALUES (?::uuid, ?::uuid, ?)')->execute([$uuid(), $row->event_id, 'notify.route_event']);
+    $notifications->prepare('INSERT INTO delivery_fixture_effect (id, event_id, consumer_key) VALUES (?::uuid, ?::uuid, ?)')->execute([$uuid(), $row->event_id, 'notify.route_event']);
     throw new RuntimeException('kill before commit');
 });
-$check($before === 'retry' && $countOf($notifications, 'SELECT count(*) AS n FROM b12_effect WHERE event_id = ?::uuid', [$crash]) === 0 && $countOf($notifications, 'SELECT count(*) AS n FROM carrier_inbox WHERE event_id = ?::uuid', [$crash]) === 0, 'kill before commit rolls back effect and inbox');
+$check($before === 'retry' && $countOf($notifications, 'SELECT count(*) AS n FROM delivery_fixture_effect WHERE event_id = ?::uuid', [$crash]) === 0 && $countOf($notifications, 'SELECT count(*) AS n FROM carrier_inbox WHERE event_id = ?::uuid', [$crash]) === 0, 'kill before commit rolls back effect and inbox');
 $backoff = $bind($admin, "SELECT available_at > clock_timestamp() AS later, state FROM integration.deliveries WHERE event_id = ?::uuid AND consumer_key = 'notify.route_event'", [$crash])[0];
 $check(($backoff->later === true || $backoff->later === 't' || $backoff->later === '1') && $backoff->state === 'pending', 'retry is a separate step with available_at');
 $ready($admin, $crash, 'notify.route_event');
-$after = $notifyConsumer->consume('notify.route_event', $known, $effect($notifications, 'b12_effect', 'notify.route_event'));
-$again = $notifyConsumer->consume('notify.route_event', $known, $effect($notifications, 'b12_effect', 'notify.route_event'));
-$check($after === 'applied' && $again === 'empty' && $countOf($notifications, 'SELECT count(*) AS n FROM b12_effect WHERE event_id = ?::uuid', [$crash]) === 1, 'kill after commit then replay keeps one mutation');
+$after = $notifyConsumer->consume('notify.route_event', $known, $effect($notifications, 'delivery_fixture_effect', 'notify.route_event'));
+$again = $notifyConsumer->consume('notify.route_event', $known, $effect($notifications, 'delivery_fixture_effect', 'notify.route_event'));
+$check($after === 'applied' && $again === 'empty' && $countOf($notifications, 'SELECT count(*) AS n FROM delivery_fixture_effect WHERE event_id = ?::uuid', [$crash]) === 1, 'kill after commit then replay keeps one mutation');
 
 $staleEvent = $uuid();
 $publish($school, $staleEvent, ['notify.route_event'], '{"n":3}', 'agg-stale', 1);
@@ -198,9 +198,9 @@ $first = ($claimed[0]->event_id ?? '') === $staleEvent ? $claimed[0]->lease_toke
 $admin->prepare("UPDATE integration.deliveries SET lease_expires_at = clock_timestamp() - interval '1 second' WHERE event_id = ?::uuid AND consumer_key = 'notify.route_event'")->execute([$staleEvent]);
 $secondClaim = $bind($notifications, "SELECT event_id::text AS event_id, lease_token::text AS lease_token FROM integration.claimdelivery('notify.route_event')");
 $second = ($secondClaim[0]->event_id ?? '') === $staleEvent ? $secondClaim[0]->lease_token : '';
-$staleApply = $notifyConsumer->apply($staleEvent, (string) $first, 'notify.route_event', $known, $effect($notifications, 'b12_effect', 'notify.route_event'));
-$freshApply = $notifyConsumer->apply($staleEvent, (string) $second, 'notify.route_event', $known, $effect($notifications, 'b12_effect', 'notify.route_event'));
-$check($first !== null && $first !== $second && $staleApply === 'fence' && $freshApply === 'applied' && $countOf($notifications, 'SELECT count(*) AS n FROM b12_effect WHERE event_id = ?::uuid', [$staleEvent]) === 1, 'expired lease rejects the stale worker and applies once');
+$staleApply = $notifyConsumer->apply($staleEvent, (string) $first, 'notify.route_event', $known, $effect($notifications, 'delivery_fixture_effect', 'notify.route_event'));
+$freshApply = $notifyConsumer->apply($staleEvent, (string) $second, 'notify.route_event', $known, $effect($notifications, 'delivery_fixture_effect', 'notify.route_event'));
+$check($first !== null && $first !== $second && $staleApply === 'fence' && $freshApply === 'applied' && $countOf($notifications, 'SELECT count(*) AS n FROM delivery_fixture_effect WHERE event_id = ?::uuid', [$staleEvent]) === 1, 'expired lease rejects the stale worker and applies once');
 
 $held = $uuid();
 $publish($school, $held, ['files.delivery_fixture'], '{"n":4}', 'agg-held', 1);
@@ -219,11 +219,11 @@ try {
     $blocked = true;
     $blockState = $sqlState($error);
 }
-$holder->prepare('INSERT INTO b12_effect (id, event_id, consumer_key) VALUES (?::uuid, ?::uuid, ?)')->execute([$uuid(), $held, 'files.delivery_fixture']);
+$holder->prepare('INSERT INTO delivery_fixture_effect (id, event_id, consumer_key) VALUES (?::uuid, ?::uuid, ?)')->execute([$uuid(), $held, 'files.delivery_fixture']);
 $bind($holder, "SELECT integration.ackdelivery(?::uuid, 'files.delivery_fixture', ?::uuid, 'applied')", [$held, $heldClaim[0]->lease_token]);
 $holder->commit();
 $reclaim = $bind($other, "SELECT lease_token::text AS lease_token FROM integration.reclaimdelivery(?::uuid, 'files.delivery_fixture')", [$held]);
-$check($blocked && $blockState === '55P03' && $reclaim === [] && $countOf($files, 'SELECT count(*) AS n FROM b12_effect WHERE event_id = ?::uuid', [$held]) === 1, 'reclaim blocks on the effect lock and does not apply twice');
+$check($blocked && $blockState === '55P03' && $reclaim === [] && $countOf($files, 'SELECT count(*) AS n FROM delivery_fixture_effect WHERE event_id = ?::uuid', [$held]) === 1, 'reclaim blocks on the effect lock and does not apply twice');
 
 $orderHigh = $uuid();
 $orderLow = $uuid();
@@ -231,20 +231,20 @@ $orderOld = $uuid();
 $publish($school, $orderHigh, ['notify.route_event'], '{"n":5}', 'agg-order', 2);
 $publish($school, $orderLow, ['notify.route_event'], '{"n":6}', 'agg-order', 1);
 $ready($admin, $orderHigh, 'notify.route_event');
-$gap = $notifyConsumer->consume('notify.route_event', $known, $effect($notifications, 'b12_effect', 'notify.route_event'));
+$gap = $notifyConsumer->consume('notify.route_event', $known, $effect($notifications, 'delivery_fixture_effect', 'notify.route_event'));
 $gapRow = $bind($admin, "SELECT state, disposition FROM integration.deliveries WHERE event_id = ?::uuid AND consumer_key = 'notify.route_event'", [$orderHigh])[0];
 $ready($admin, $orderLow, 'notify.route_event');
-$low = $notifyConsumer->consume('notify.route_event', $known, $effect($notifications, 'b12_effect', 'notify.route_event'));
+$low = $notifyConsumer->consume('notify.route_event', $known, $effect($notifications, 'delivery_fixture_effect', 'notify.route_event'));
 $ready($admin, $orderHigh, 'notify.route_event');
-$high = $notifyConsumer->consume('notify.route_event', $known, $effect($notifications, 'b12_effect', 'notify.route_event'));
+$high = $notifyConsumer->consume('notify.route_event', $known, $effect($notifications, 'delivery_fixture_effect', 'notify.route_event'));
 $publish($school, $orderOld, ['notify.route_event'], '{"n":7}', 'agg-order', 1);
-$old = $notifyConsumer->consume('notify.route_event', $known, $effect($notifications, 'b12_effect', 'notify.route_event'));
-$orderCount = $countOf($notifications, 'SELECT count(*) AS n FROM b12_effect WHERE event_id IN (?::uuid, ?::uuid, ?::uuid)', [$orderHigh, $orderLow, $orderOld]);
+$old = $notifyConsumer->consume('notify.route_event', $known, $effect($notifications, 'delivery_fixture_effect', 'notify.route_event'));
+$orderCount = $countOf($notifications, 'SELECT count(*) AS n FROM delivery_fixture_effect WHERE event_id IN (?::uuid, ?::uuid, ?::uuid)', [$orderHigh, $orderLow, $orderOld]);
 $check($gap === 'gap' && $gapRow->state === 'pending' && $gapRow->disposition === 'out_of_order' && $low === 'applied' && $high === 'applied' && $old === 'stale' && $orderCount === 2, 'out-of-order and stale revisions get an explicit disposition and one mutation each');
 
 $unknown = $uuid();
 $publish($school, $unknown, ['notify.route_event'], '{"kept":true}', 'agg-unknown', 1, 99);
-$unknownOutcome = $notifyConsumer->consume('notify.route_event', $known, $effect($notifications, 'b12_effect', 'notify.route_event'));
+$unknownOutcome = $notifyConsumer->consume('notify.route_event', $known, $effect($notifications, 'delivery_fixture_effect', 'notify.route_event'));
 $unknownRow = $bind($admin, "SELECT d.state, d.last_error, p.payload::text AS payload FROM integration.deliveries d JOIN integration.publications p ON p.event_id = d.event_id WHERE d.event_id = ?::uuid AND d.consumer_key = 'notify.route_event'", [$unknown])[0];
 $replayed = $bind($notifications, "SELECT integration.replaydelivery(?::uuid, 'notify.route_event') AS ok", [$unknown])[0];
 $afterReplay = $bind($admin, 'SELECT d.state, p.payload::text AS payload FROM integration.deliveries d JOIN integration.publications p ON p.event_id = d.event_id WHERE d.event_id = ?::uuid', [$unknown])[0];
@@ -267,8 +267,8 @@ for ($attempt = 0; $attempt < 8; $attempt++) {
 $deadRow = $bind($admin, "SELECT state, attempts, last_error FROM integration.deliveries WHERE event_id = ?::uuid AND consumer_key = 'files.delivery_fixture'", [$dead])[0];
 $deadPayload = $bind($admin, 'SELECT payload::text AS payload FROM integration.publications WHERE event_id = ?::uuid', [$dead])[0];
 $bind($files, "SELECT integration.replaydelivery(?::uuid, 'files.delivery_fixture')", [$dead]);
-$restored = $filesConsumer->consume('files.delivery_fixture', $known, $effect($files, 'b12_effect', 'files.delivery_fixture'));
-$check($failures === 8 && $deadRow->state === 'dead' && (int) $deadRow->attempts === 8 && str_contains((string) $deadPayload->payload, '8') && $restored === 'applied' && $countOf($files, 'SELECT count(*) AS n FROM b12_effect WHERE event_id = ?::uuid', [$dead]) === 1, 'eight failures reach a recoverable dead letter and replay applies once');
+$restored = $filesConsumer->consume('files.delivery_fixture', $known, $effect($files, 'delivery_fixture_effect', 'files.delivery_fixture'));
+$check($failures === 8 && $deadRow->state === 'dead' && (int) $deadRow->attempts === 8 && str_contains((string) $deadPayload->payload, '8') && $restored === 'applied' && $countOf($files, 'SELECT count(*) AS n FROM delivery_fixture_effect WHERE event_id = ?::uuid', [$dead]) === 1, 'eight failures reach a recoverable dead letter and replay applies once');
 
 $intentEvent = $uuid();
 $external = 0;
