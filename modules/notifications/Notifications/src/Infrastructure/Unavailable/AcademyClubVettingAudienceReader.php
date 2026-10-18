@@ -7,7 +7,7 @@ namespace Notifications\Infrastructure\Unavailable;
 use Edufy\Runtime\CapabilityUnavailable;
 use Notifications\Application\Ports\Academy\ClubVettingAudienceReader;
 
-/** A2.4: academy capability is not available in the notifications service until pending:C3.1; every call throws before any SQL/IO. */
+/** Foreign capability adapter: calls refuse before IO until the owning protocol is configured. */
 final class AcademyClubVettingAudienceReader implements ClubVettingAudienceReader
 {
     public function recipientIds(string $verificationId, string $status, ?string $resolutionKind = null): array

@@ -114,7 +114,7 @@
     "notifications.queue.delivery": {
       "available": false,
       "owner": "notifications",
-      "reason": "B1_JSON_dispatcher_pending"
+      "reason": "json_dispatcher_pending"
     },
     "notifications.view.render": {
       "available": false,
@@ -3389,47 +3389,47 @@
     "notifications.delivery.send": {
       "available": false,
       "owner": "notifications",
-      "reason": "B5 durable notification, producer-intent and owner-contract integration pending."
+      "reason": "Durable notification, producer-intent and owner-contract integration pending."
     },
     "notifications.delivery.transfer": {
       "available": false,
       "owner": "notifications",
-      "reason": "B5 durable notification, producer-intent and owner-contract integration pending."
+      "reason": "Durable notification, producer-intent and owner-contract integration pending."
     },
     "notifications.delivery.parent": {
       "available": false,
       "owner": "notifications",
-      "reason": "B5 durable notification, producer-intent and owner-contract integration pending."
+      "reason": "Durable notification, producer-intent and owner-contract integration pending."
     },
     "notifications.digest.prepare": {
       "available": false,
       "owner": "notifications",
-      "reason": "B5 durable notification, producer-intent and owner-contract integration pending."
+      "reason": "Durable notification, producer-intent and owner-contract integration pending."
     },
     "notifications.digest.enqueue": {
       "available": false,
       "owner": "notifications",
-      "reason": "B5 durable notification, producer-intent and owner-contract integration pending."
+      "reason": "Durable notification, producer-intent and owner-contract integration pending."
     },
     "notifications.digest.relay": {
       "available": false,
       "owner": "notifications",
-      "reason": "B5 durable notification, producer-intent and owner-contract integration pending."
+      "reason": "Durable notification, producer-intent and owner-contract integration pending."
     },
     "notifications.recipients.resolve": {
       "available": true,
       "owner": "notifications",
-      "reason": "B5.1: recipient ids come from the owner payload. Journal, Clubs and School are not read."
+      "reason": "Recipient ids come from the owner payload. Journal, Clubs and School are not read."
     },
     "notifications.events.route": {
       "available": false,
       "owner": "notifications",
-      "reason": "B5 durable notification, producer-intent and owner-contract integration pending."
+      "reason": "Durable notification, producer-intent and owner-contract integration pending."
     },
     "notifications.categories.synchronize": {
       "available": false,
       "owner": "notifications",
-      "reason": "B5 durable notification, producer-intent and owner-contract integration pending."
+      "reason": "Durable notification, producer-intent and owner-contract integration pending."
     },
     "notifications.recipients.identity": {
       "available": false,
@@ -3484,7 +3484,7 @@
     "notifications.events.attest": {
       "available": true,
       "owner": "notifications",
-      "reason": "B1 local EventRegistry for transport envelope validation; no foreign catalog."
+      "reason": "Local EventRegistry for transport envelope validation; no foreign catalog."
     },
     "notifications.lifecycle.contexts": {
       "available": false,
@@ -3509,17 +3509,17 @@
     "notifications.channels.push": {
       "available": false,
       "owner": "notifications",
-      "reason": "B5 real external push channel provider is unconfigured."
+      "reason": "Real external push channel provider is unconfigured."
     },
     "notifications.channels.email": {
       "available": false,
       "owner": "notifications",
-      "reason": "B5 real external email channel provider is unconfigured."
+      "reason": "Real external email channel provider is unconfigured."
     },
     "notifications.channels.sms": {
       "available": false,
       "owner": "notifications",
-      "reason": "B5 real external sms channel provider is unconfigured."
+      "reason": "Real external sms channel provider is unconfigured."
     },
     "notifications.detectors.source_audit": {
       "available": false,
@@ -3529,7 +3529,7 @@
     "notifications.migrations.execute": {
       "available": true,
       "owner": "notifications",
-      "reason": "A3.1: owner schema installed by tools/bin/db migrate as <service>_migrator (search_path = own schema)"
+      "reason": "Owner schema installed by tools/bin/db migrate as <service>_migrator (search_path = own schema)"
     },
     "notifications.files": {
       "available": false,
@@ -3614,17 +3614,17 @@
     "notifications.crisis.inbox.record": {
       "available": true,
       "owner": "notifications",
-      "reason": "C4.2 native mandatory inbox and owner E1 receipt; configured Identity facts, local atomic effects"
+      "reason": "Native mandatory inbox and owner E1 receipt; configured Identity facts, local atomic effects"
     },
     "notifications.crisis.inbox.deliver": {
       "available": true,
       "owner": "notifications",
-      "reason": "C4.2 native mandatory inbox and owner E1 receipt; configured Identity facts, local atomic effects"
+      "reason": "Native mandatory inbox and owner E1 receipt; configured Identity facts, local atomic effects"
     },
     "notifications.crisis.inbox.recipients": {
       "available": true,
       "owner": "notifications",
-      "reason": "C4.2 native mandatory inbox and owner E1 receipt; configured Identity facts, local atomic effects"
+      "reason": "Native mandatory inbox and owner E1 receipt; configured Identity facts, local atomic effects"
     },
     "ai.application.crisis.applycrisisinboxreceipt.handle": {
       "available": true,
@@ -3649,17 +3649,17 @@
     "notifications.moderation_crisis.inbox.record": {
       "available": true,
       "owner": "notifications",
-      "reason": "F06: authenticated producer declaration and retained native staff inbox intent"
+      "reason": "Authenticated producer declaration and retained native staff inbox intent"
     },
     "notifications.moderation_crisis.inbox.deliver": {
       "available": true,
       "owner": "notifications",
-      "reason": "F06: current staff/contact facts before atomic native floor"
+      "reason": "Current staff/contact facts before atomic native floor"
     },
     "notifications.moderation_crisis.inbox.recipients": {
       "available": true,
       "owner": "notifications",
-      "reason": "F06: current staff/contact facts before atomic native floor"
+      "reason": "Current staff/contact facts before atomic native floor"
     }
   }
 }

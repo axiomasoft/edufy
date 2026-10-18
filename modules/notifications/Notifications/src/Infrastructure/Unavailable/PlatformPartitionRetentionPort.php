@@ -9,7 +9,7 @@ use Edufy\Kernel\Lifecycle\RetentionResult;
 use Edufy\Runtime\CapabilityUnavailable;
 use Notifications\Application\Ports\Platform\PartitionRetentionPort;
 
-/** A2.4: platform capability is not available in the notifications service until pending:B4.2; every call throws before any SQL/IO. */
+/** Foreign capability adapter: calls refuse before IO until the owning protocol is configured. */
 final class PlatformPartitionRetentionPort implements PartitionRetentionPort
 {
     public function purge(string $parent, CarbonImmutable $at, callable $guard): RetentionResult

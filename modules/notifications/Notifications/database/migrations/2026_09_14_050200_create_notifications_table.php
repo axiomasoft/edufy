@@ -26,7 +26,7 @@ return new class extends Migration
                 read_at timestamptz NULL,
                 delivered_in_digest boolean NOT NULL DEFAULT false,
                 category varchar(30) NOT NULL,
-                school_id uuid NULL, -- A3.1: school owner ID, no cross-service FK to school.{$schools}
+                school_id uuid NULL, -- school owner ID, no cross-service FK to school.{$schools}
                 created_at timestamptz NOT NULL,
                 updated_at timestamptz NOT NULL,
                 PRIMARY KEY (id, created_at)

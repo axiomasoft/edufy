@@ -26,7 +26,7 @@ final readonly class ModuleIdentity
                     continue;
                 }
                 $file = (new \ReflectionClass($class))->getFileName();
-                // A2.2: physical root modules/<service>/<Module>/src (registry `path` is legacy until A2.3).
+                // Resolve the owning module source root; the legacy registry `path` is not trusted.
                 $root = ModulePath::resolve(base_path(), $module['name'].'/src').'/';
                 if (is_string($file) && str_starts_with($file, $root)) {
                     return $module['module_short'];

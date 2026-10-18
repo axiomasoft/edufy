@@ -82,7 +82,7 @@ return new class extends Migration
     }
 
     /**
-     * A3.1 (ADR-006): platform context plus the context of every school present in this owner's own rows — replaces
+     * ADR-006: platform context plus the context of every school present in this owner's own rows — replaces
      * the platform DataLifecycleRegistry::forEachContext call (a migration reads only its own schema).
      */
     private function forEachOwnContext(callable $operation): void

@@ -6,7 +6,7 @@ namespace Notifications\Application\Ports\School;
 
 use DateTimeImmutable;
 
-/** Local consumer copy of Journal/Contracts/ParentVisibility (owner: school); disposition pending:C1.1 (A2.4). */
+/** Local consumer copy of Journal/Contracts/ParentVisibility (owner: school); availability follows the configured owner protocol. */
 interface ParentVisibility
 {
     /**

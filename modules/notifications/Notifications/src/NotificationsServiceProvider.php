@@ -162,7 +162,7 @@ final class NotificationsServiceProvider extends ServiceProvider
         }
     }
 
-    /** A2.4: consumer ports of foreign capabilities -> named CapabilityUnavailable adapters (owner implementation pending). */
+    /** Foreign consumer ports default to named CapabilityUnavailable adapters until their owning protocol is configured. */
     private function registerUnavailableAdapters(): void
     {
         $this->app->bind(ModuleCatalog::class, PlatformModuleCatalog::class);
@@ -237,7 +237,7 @@ final class NotificationsServiceProvider extends ServiceProvider
         ]);
     }
 
-    /** C1.2: wire client of the identity owner (NOTIFICATIONS_IDENTITY_URL/_CREDENTIAL); an unset endpoint fails closed in production. */
+    /** wire client of the identity owner (NOTIFICATIONS_IDENTITY_URL/_CREDENTIAL); an unset endpoint fails closed in production. */
     private function identityParentClient(): WireClient
     {
         $secret = getenv('NOTIFICATIONS_IDENTITY_CREDENTIAL');
@@ -260,7 +260,7 @@ final class NotificationsServiceProvider extends ServiceProvider
         return static fn (string $purpose): CallContext => new CallContext(CallContext::uuid(), CallContext::uuid(), ['type' => 'platform', 'owner' => 'identity', 'id' => null, 'purpose' => $purpose]);
     }
 
-    /** C1.2: wire client of the school owner (NOTIFICATIONS_SCHOOL_URL/_CREDENTIAL); an unset endpoint fails closed in production. */
+    /** wire client of the school owner (NOTIFICATIONS_SCHOOL_URL/_CREDENTIAL); an unset endpoint fails closed in production. */
     private function schoolClient(): WireClient
     {
         $secret = getenv('NOTIFICATIONS_SCHOOL_CREDENTIAL');

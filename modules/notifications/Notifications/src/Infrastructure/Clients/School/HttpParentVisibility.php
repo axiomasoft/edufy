@@ -13,7 +13,7 @@ use Edufy\Wire\Client\WireClient;
 use Notifications\Application\Ports\School\ParentVisibility;
 
 /**
- * C1.2: whether a parent may see a mark or behavior note is answered by the school (school.parent_visibility.*), in
+ * Whether a parent may see a mark or behavior note is answered by the school (school.parent_visibility.*), in
  * the school scope of the delivery. Anything the owner does not confirm is not visible; an unanswered read fails
  * closed with CapabilityUnavailable naming the owner (a sensitive send never goes out on doubt).
  */

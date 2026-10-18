@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Notifications\Application\Ports\Identity;
 
-/** Local consumer copy of Identity/Contracts/SchoolMembershipData (owner: identity); disposition pending:B2.1 (A2.4). */
+/** Local consumer copy of Identity/Contracts/SchoolMembershipData (owner: identity); availability follows the configured owner protocol. */
 final readonly class SchoolMembershipData
 {
     /**

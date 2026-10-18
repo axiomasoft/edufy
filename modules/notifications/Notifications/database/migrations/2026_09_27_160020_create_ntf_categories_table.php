@@ -29,8 +29,8 @@ return new class extends Migration
             $table->timestampsTz();
         });
         DB::statement("ALTER TABLE {$categories} ADD CONSTRAINT ntf_categories_floor_valid CHECK (NOT is_crisis_floor OR (is_active AND default_enabled AND allowed_channels @> '[\"inapp\"]'::jsonb))");
-        // A3.1 (ADR-006): categories declared by other services' modules reach ntf_categories through the
-        // notifications category protocol (pending:B5.1), not by reading the platform module catalog from a migration.
+        // ADR-006: categories declared by other services' modules reach ntf_categories through the
+        // notifications category protocol when configured, not by reading the platform module catalog from a migration.
         Schema::table($preferences, function (Blueprint $table) use ($categories): void {
             $table->foreign('category', 'ntf_preferences_category_fk')->references('key')->on($categories)->restrictOnDelete();
         });

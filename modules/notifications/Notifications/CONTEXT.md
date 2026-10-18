@@ -50,7 +50,7 @@ event routing listener and the Contingent transfer adapter.
 Run `TEST_RUN_ID=<id> make test-module MODULE=Notifications`. The P4.2 transfer
 consumer contract is also selected once by `MODULE=Contingent INCLUDE_CONSUMERS=1`.
 
-C4.2 owner-approved notifications.crisis.inbox_delivered E1 schema declares
+Owner-approved notifications.crisis.inbox_delivered E1 schema declares
 source event/crisis/student, explicit school scope, bounded confirmed parent IDs
 and inapp-only inbox persistence. Schema validation and native effects are implemented; AI receipt application remains pending. This never means human read
 or push/SMS/email delivery. inbox_recorded_at is recorded inside the atomic
@@ -73,7 +73,7 @@ Component tests use current owner contract facts and an explicit technical
 publication fixture, not live AI/Identity/School or parent-read acceptance.
 
 
-C4.2 native crisis integration is exercised from owning AI `CrisisContourTest`
+Native crisis integration is exercised from owning AI `CrisisContourTest`
 through independent runtime apps and current Identity/School HTTP facts. Actual
 relay publications on both sides establish the inbox/receipt round trip without
 synthetic sender facts. Mandatory inapp remains enabled by schema while optional
@@ -81,6 +81,6 @@ channels are disabled. Revoked contacts retain uncertainty, recovery emits one
 receipt and duplicates do not add inbox rows. g1143303540957 PASS; the proof uses
 run-owned local resources, not production external delivery or human read.
 
-F06 adds a separate `moderation.crisis.manual_required` branch on the existing `notify.route_event` consumer. The authenticated versioned producer event declares only the fixed `moderation_crisis` category owned by `moderation`, with an active mandatory inapp floor. This narrow declaration does not enable generic category registration/routing. `notifications:deliver-manual-crisis-inbox` reads current Identity→School admin/director IDs and canonical in-app contacts outside SQL transactions, then commits deterministic report/recipient inbox IDs and intent confirmation together. Missing audience/contact facts retain uncertainty without partial rows. Confirmed commits survive lost ACKs; no AI parent receipt or external delivery is emitted. Real four-owner tests cover both signals, duplicate delivery and current roster changes after revocation.
+Manual moderation crisis routing adds a separate `moderation.crisis.manual_required` branch on the existing `notify.route_event` consumer. The authenticated versioned producer event declares only the fixed `moderation_crisis` category owned by `moderation`, with an active mandatory inapp floor. This narrow declaration does not enable generic category registration/routing. `notifications:deliver-manual-crisis-inbox` reads current Identity→School admin/director IDs and canonical in-app contacts outside SQL transactions, then commits deterministic report/recipient inbox IDs and intent confirmation together. Missing audience/contact facts retain uncertainty without partial rows. Confirmed commits survive lost ACKs; no AI parent receipt or external delivery is emitted. Real four-owner tests cover both signals, duplicate delivery and current roster changes after revocation.
 
-F05: current wire command handlers use an owner-local PostgreSQL registry. Current authorization precedes the command lock; local SQL effects, response validation and retained outcome commit together. Delivery/lifecycle workers perform their separate work outside this HTTP transaction. Runtime tests cover a new kernel/connection, body conflict, receipt write rollback and lost commit acknowledgement. The 30-day contract minimum is retained; used custody refuses destructive downgrade. This does not certify external provider acceptance or new end-user authority.
+Current wire command handlers use an owner-local PostgreSQL registry. Current authorization precedes the command lock; local SQL effects, response validation and retained outcome commit together. Delivery/lifecycle workers perform their separate work outside this HTTP transaction. Runtime tests cover a new kernel/connection, body conflict, receipt write rollback and lost commit acknowledgement. The 30-day contract minimum is retained; used custody refuses destructive downgrade. This does not certify external provider acceptance or new end-user authority.

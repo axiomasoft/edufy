@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Notifications\Application\Ports\Academy;
 
-/** Local consumer copy of Clubs/Contracts/ClubVettingAudienceReader (owner: academy); disposition pending:C3.1 (A2.4). */
+/** Local consumer copy of Clubs/Contracts/ClubVettingAudienceReader (owner: academy); availability follows the configured owner protocol. */
 interface ClubVettingAudienceReader
 {
     /** @return list<string> */

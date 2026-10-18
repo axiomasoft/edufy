@@ -10,7 +10,7 @@ use Edufy\Wire\Contracts\ContractCatalog;
 use Edufy\Wire\Testing\DoubleServer;
 use Notifications\Infrastructure\Clients\School\HttpParentVisibility;
 
-/** C1.2 consumer adapter against the school contract double (component result, not integration). */
+/** Consumer adapter against the school contract double (component result, not integration). */
 const NOTIF_SCHOOL = '01920000-0000-7000-8000-0000000006a1';
 const NOTIF_PARENT = '01920000-0000-7000-8000-0000000006b1';
 const NOTIF_MARK = '01920000-0000-7000-8000-0000000006c1';

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Notifications\Application\Ports\Identity;
 
-/** Local consumer copy of Identity/Contracts/SchoolMembershipReader (owner: identity); disposition pending:B2.1 (A2.4). */
+/** Local consumer copy of Identity/Contracts/SchoolMembershipReader (owner: identity); availability follows the configured owner protocol. */
 interface SchoolMembershipReader
 {
     /** @return list<string> Список для переключателя; не выбирает школу. */

@@ -11,7 +11,7 @@ use Edufy\Wire\Client\WireClient;
 use Notifications\Application\Ports\Identity\ParentRelationshipReader;
 
 /**
- * C1.2: parent links are identity-owned facts (identity.parent_relationship_reader.*). Ids only; an unanswered
+ * Parent links are identity-owned facts (identity.parent_relationship_reader.*). Ids only; an unanswered
  * or malformed read fails closed with CapabilityUnavailable naming the owner (no access is granted on doubt).
  */
 final readonly class HttpParentRelationshipReader implements ParentRelationshipReader

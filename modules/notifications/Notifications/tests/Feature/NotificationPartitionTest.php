@@ -17,7 +17,7 @@ final class NotificationPartitionTest extends TestCase
 {
     use DatabaseMigrations;
 
-    private const PASSWORD = 'b42-ntf-secret';
+    private const PASSWORD = 'partition-test-secret';
 
     /** @var array{username: string, password: string} */
     private array $admin;
@@ -159,15 +159,15 @@ DO $$ BEGIN
         CREATE ROLE notifications_owner NOLOGIN;
     END IF;
     IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'notifications_maintenance') THEN
-        CREATE ROLE notifications_maintenance LOGIN PASSWORD 'b42-ntf-secret';
+        CREATE ROLE notifications_maintenance LOGIN PASSWORD 'partition-test-secret';
     END IF;
     IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'notifications_runtime') THEN
-        CREATE ROLE notifications_runtime LOGIN PASSWORD 'b42-ntf-secret';
+        CREATE ROLE notifications_runtime LOGIN PASSWORD 'partition-test-secret';
     END IF;
 END $$;
 SQL);
-        DB::unprepared("ALTER ROLE notifications_runtime PASSWORD 'b42-ntf-secret'");
-        DB::unprepared("ALTER ROLE notifications_maintenance PASSWORD 'b42-ntf-secret'");
+        DB::unprepared("ALTER ROLE notifications_runtime PASSWORD 'partition-test-secret'");
+        DB::unprepared("ALTER ROLE notifications_maintenance PASSWORD 'partition-test-secret'");
         $database = (string) config('database.connections.pgsql.database');
         DB::unprepared('GRANT CONNECT ON DATABASE "'.$database.'" TO notifications_maintenance, notifications_runtime');
         DB::unprepared('GRANT notifications_owner TO notifications_maintenance WITH INHERIT FALSE, SET TRUE');
@@ -214,7 +214,7 @@ SQL);
         $connection = config('database.connections.pgsql');
         $script = <<<'PHP'
 <?php
-$pdo = new PDO(getenv('B42_DSN'), getenv('B42_USER'), getenv('B42_PASS'));
+$pdo = new PDO(getenv('PARTITION_MAINTENANCE_DSN'), getenv('PARTITION_MAINTENANCE_USER'), getenv('PARTITION_MAINTENANCE_PASS'));
 $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 $pdo->exec('SET search_path TO notifications');
 $pdo->exec("SET statement_timeout = '20s'");
@@ -227,16 +227,16 @@ try {
     echo 'ERROR:'.$e->getMessage()."\n";
 }
 PHP;
-        $path = tempnam(sys_get_temp_dir(), 'b42-detach-');
+        $path = tempnam(sys_get_temp_dir(), 'partition-detach-');
         if ($path === false) {
             $this->fail('temp worker');
         }
         file_put_contents($path, $script);
         $command = [PHP_BINARY, $path];
         $env = [
-            'B42_DSN' => 'pgsql:host='.$connection['host'].';port='.$connection['port'].';dbname='.$connection['database'],
-            'B42_USER' => 'notifications_maintenance',
-            'B42_PASS' => self::PASSWORD,
+            'PARTITION_MAINTENANCE_DSN' => 'pgsql:host='.$connection['host'].';port='.$connection['port'].';dbname='.$connection['database'],
+            'PARTITION_MAINTENANCE_USER' => 'notifications_maintenance',
+            'PARTITION_MAINTENANCE_PASS' => self::PASSWORD,
         ];
         $process = proc_open($command, [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes, null, $env);
         if (! is_resource($process)) {

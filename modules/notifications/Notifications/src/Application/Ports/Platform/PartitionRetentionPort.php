@@ -7,7 +7,7 @@ namespace Notifications\Application\Ports\Platform;
 use Carbon\CarbonImmutable;
 use Edufy\Kernel\Lifecycle\RetentionResult;
 
-/** Local consumer copy of Platform/Contracts/PartitionRetentionPort (owner: platform); disposition pending:B4.2 (A2.4). */
+/** Local consumer copy of Platform/Contracts/PartitionRetentionPort (owner: platform); availability follows the configured owner protocol. */
 interface PartitionRetentionPort
 {
     /** @param callable(string,CarbonImmutable,CarbonImmutable):?string $guard */
