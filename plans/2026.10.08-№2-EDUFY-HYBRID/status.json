@@ -9,7 +9,7 @@
   "baseline_push_verified": true,
   "implementation_checkpoint": "b85ac8792630722b77bd2a278389c7222d7413b7",
   "execution_mode": "swissknifeman_orch_grouped_execution_and_independent_review",
-  "current_instruction": "Only hybrid architecture acceptance, permanent domain-based code/test cleanup and self-contained future-work extract; another model creates next plan. Brief16b265ef saved. CI3path checkpoint4d4c55b3 plus six-layer correction35731c57 now satisfy bounded current checks; whole F18/architecture and cleanup OPEN. Next ordinary native Messenger consumer fix, then permanent input/cleanup scopes; residual classification currently read-only running.",
+  "current_instruction": "Only actual hybrid architecture acceptance, permanent domain code/test/tool/docs cleanup and standalone future brief; no next product plan. Messenger component child saved a81451ff (35/103,Pint,level0+CDA/contracts PASS), original C5.1 OPEN. Next native permanent operation metadata17paths then remaining input/domain cleanup. Seven-reference resolver read-only running; residual classification saved. No new push/CI/whole acceptance.",
   "slices": {
     "A1": "done",
     "A2": "done",

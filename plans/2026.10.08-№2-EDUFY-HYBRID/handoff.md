@@ -1,3 +1,18 @@
+# Messenger bounded child сохранён; следующий wire-operation-metadata
+
+Product a81451ff818bc0a076eda8e022854dac7ff5944e exact2PHPpaths90+/7-, native cnd-20261018T104941Z-813eff done V1/V2scopedPASS.
+Unit35tests103assertions,Pint2,level0+CDAblocking/contractsPASS. Host2no-tests/exit3
+NOT RUN despitewrapper0; setup255diagnosticthen0 retained. Source605/vendor26527/
+artifacts956/15commandlogs/1rawhostdir verified; expectedTestbenchsymlinkdelta only.
+MetadataFFbridge retained source605, rootFF verified. C5.1whole/SocKit/integration OPEN.
+Receipt orch/results/C5.1-reconcile--consumer-verdict-validity.json, evidence messenger-current-prescreen-verdict.
+Only active native read-only authority resolver cnd-20261018T105053Z-6a043c in bootstrap,
+no source/DB edits. Current owningrun null. Next existing call3 metadata17paths,
+focus orch/runtime/wire-operation-metadata-focus.draft.txt; factory atcleanboundary.
+No push/newCI/full/independent architecture acceptance, formal counters unchanged.
+
+---
+
 # Native Messenger + независимый read-only resolver
 
 Messenger cnd-20261018T104941Z-813eff remains owning current run, W frozen.

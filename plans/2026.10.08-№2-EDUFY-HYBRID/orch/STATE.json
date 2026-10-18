@@ -3777,7 +3777,7 @@
       "report": null
     },
     "C5.1-reconcile": {
-      "status": "in_progress",
+      "status": "pending",
       "run_id": null,
       "head_sha": null,
       "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/C5.1-reconcile--assessment.json",
@@ -4014,12 +4014,14 @@
           "route": "codex/gpt-6.1-sol/xhigh",
           "config": "/tmp/edufy-orch-execution/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/C5.1-reconcile--consumer-verdict-validity-runtime.toml",
           "execution_directory": "/tmp/edufy-orch-execution",
-          "status": "running",
+          "status": "done",
           "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/messenger-current-prescreen-launch.json",
-          "input_digest": "4924b5245eb8b7d368c2ea6ab4abdc0c7a2a12973ebe844daff051578d8950c7"
+          "input_digest": "4924b5245eb8b7d368c2ea6ab4abdc0c7a2a12973ebe844daff051578d8950c7",
+          "candidate_commit": "a81451ff818bc0a076eda8e022854dac7ff5944e",
+          "report": "orch/results/C5.1-reconcile--consumer-verdict-validity.json"
         }
       ],
-      "next_part": "consumer-verdict-validity"
+      "next_part": "remaining-original-acceptance-open-product-criteria"
     },
     "C1.1-reconcile": {
       "status": "pending",
@@ -4377,19 +4379,7 @@
     "A02"
   ],
   "execution_worktree": "/tmp/edufy-orch-execution",
-  "current_run": {
-    "item": "C5.1-reconcile",
-    "part": "consumer-verdict-validity",
-    "run_id": "cnd-20261018T104941Z-813eff",
-    "input_id": "adhoc@4924b5245eb8",
-    "base_sha": "77bae3900c0ff4dad10fd3d1d5eca024731be3b0",
-    "route": "codex/gpt-6.1-sol/xhigh",
-    "config": "/tmp/edufy-orch-execution/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/C5.1-reconcile--consumer-verdict-validity-runtime.toml",
-    "execution_directory": "/tmp/edufy-orch-execution",
-    "status": "running",
-    "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/messenger-current-prescreen-launch.json",
-    "input_digest": "4924b5245eb8b7d368c2ea6ab4abdc0c7a2a12973ebe844daff051578d8950c7"
-  },
+  "current_run": null,
   "coordinator_role": {
     "owner_instruction_date": "2026-10-17",
     "mode": "observe_control_native_orch_only",
@@ -4916,7 +4906,7 @@
     "old_queue_automatic_product_launch": false,
     "original_incomplete_criteria": "Remain OPEN or explicitly transferred/deferred; never marked passed by scope change",
     "implementation_review_and_execution": "Native SwissKnifeMan orch workers only; coordinator reads/prepares/observes/verifies/scoped commits/state",
-    "next": "Launch accepted Messenger consumer-verdict-validity child; no old product-queue launches",
+    "next": "Permanent operation metadata exact17paths; original product queue stays disabled",
     "assessment": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/HYBRID-ARCHITECTURE-CLOSURE--scope.json",
     "checklist": "storage/hybrid/hybrid-architecture-closure-scope/remaining-architecture-acceptance.json",
     "inventory": "storage/hybrid/hybrid-architecture-closure-scope/permanent-plan-reference-inventory.json",
@@ -4946,7 +4936,8 @@
       "report": "orch/results/APPLICATION-LAYER-BOUNDARY-CORRECTION.json"
     },
     "remaining_cleanup_preparation": "orch/results/REMAINING-DOMAIN-CLEANUP--preparation.json",
-    "next_code_scope": "C5.1-reconcile/consumer-verdict-validity from accepted native checklist call2; draft orch/runtime/messenger-current-prescreen-focus.draft.txt, rebind base at clean boundary",
-    "residual_classification": "orch/results/CLEANUP-RESIDUAL-CLASSIFICATION.json"
+    "next_code_scope": "wire-operation-metadata from accepted native call3 first coupled part",
+    "residual_classification": "orch/results/CLEANUP-RESIDUAL-CLASSIFICATION.json",
+    "messenger_consumer_child": "orch/results/C5.1-reconcile--consumer-verdict-validity.json"
   }
 }

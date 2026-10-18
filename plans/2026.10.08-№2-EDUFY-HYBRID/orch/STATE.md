@@ -26,7 +26,7 @@ Generated from STATE.json; coordinator records evidence there.
 | G04 | [x] C3.2-2 Define learning interfaces для Identity/content/commerce/AI по existing | done | C3.2#2 |
 | G04 | [x] C3.2-3 Связь Marketplace с absent `crs_courses` не даёт публикацию course listing; | done | C3.2#3 |
 | G04 | [x] C3.2-4 Запиши `structure_ready`, `behavior_status=skeleton_not_implemented`; | done | C3.2#4 |
-| G04 | [ ] C5.1-reconcile C5.1 — сверка текущих results с исходными критериями | in_progress | C5.1 original criteria + existing grok/results/C5.1.json |
+| G04 | [ ] C5.1-reconcile C5.1 — сверка текущих results с исходными критериями | pending | C5.1 original criteria + existing grok/results/C5.1.json |
 | G04 | [ ] C1.1-reconcile C1.1 — сверка текущих results с исходными критериями | pending | C1.1 original criteria + existing grok/results/C1.1.json |
 | G04 | [ ] C1.2-reconcile C1.2 — сверка текущих results с исходными критериями | pending | C1.2 original criteria + existing grok/results/C1.2.json |
 | G04 | [ ] C2.1-reconcile C2.1 — сверка текущих results с исходными критериями | pending | C2.1 original criteria + existing grok/results/C2.1.json |
