@@ -1,3 +1,27 @@
+# Six-layer correction35731c57 сохранён; следующий code scope — Messenger
+
+35731c5766915aa23ce6c272571018d401e22a91:14native files149+/30-, scopedcommit/rootFF.
+cnd-20261018T094950Z-91e730 / adhoc@4e89ecf0a112 done,V1/V2boundedPASS.
+4760source/109974vendor/7089artifact/53logs/29externalfiles/7rawrunnerdirs verified.
+46owner mirrors equal;3private installedtargets unchanged, canonicalprivate-source
+equivalence not claimed. Test placementdelta preserves all assertions; Govunit45
+fresh; runtimeclosure unchanged with explicit proof. Diagnostics no-tests/wrong
+unitinput/ledgerfail/helper MODULE_NOT_FOUND preserved, not PASS.
+44suitecontoursPASS4no-tests0fail acrossFiles/Gov/Identity/School/Mod; l0+CDA/Pint/
+ratchet0/static33/contractscompat/workspace/manifest/ledgerPASS. No guard changes.
+Canonical layer receipt results/APPLICATION-LAYER-BOUNDARY-CORRECTION.json.
+F18 ci-runtime-preconditions child done as explicit aggregate of3pathcheckpoint
+4d4c55b3 + fresh mandatory-layer fix; old native blockedreports unmodified. WholeF18,
+originalC/D, independentarchitecture and remainingcleanup OPEN; no gate/full/CI/push.
+Only active native READONLY residual cnd-20261018T101320Z-7ff4f1, no14path overlap.
+Next migration code scope acceptedchecklist call2 Messenger current-prescreen verdict
+validation, source C5.1-reconcile via prepare.py; exact2paths/draft alreadyprepared.
+Wait/rebind cleanboundary and current predecessor receipts; no broadsource re-audit.
+Then registry17path metadata and acceptedcoupledcleanup scopes. Never follow old
+F08 broadproduct readyqueue automatically; owner architecture-only directive remains.
+
+---
+
 # Layer runtime checks + native residual classification
 
 Layer cnd-20261018T094950Z-91e730 running at Wbase db50b9f9,14ownedpaths no

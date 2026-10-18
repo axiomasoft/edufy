@@ -1,0 +1,66 @@
+{
+  "changed_paths": [
+    "modules/files/Files/src/Application/Prepare/PreparedStatus.php",
+    "modules/government/Government/src/Application/Ports/Files/PreparedAttachments.php",
+    "modules/government/Government/src/Application/Ports/Identity/ReviewerPrincipalValidator.php",
+    "modules/government/Government/src/Application/Vetting/PreparedAttachmentInput.php",
+    "modules/government/Government/src/Application/Vetting/ReviewerAdmission.php",
+    "modules/government/Government/src/Application/Vetting/ReviewerPreparation.php",
+    "modules/government/Government/src/GovernmentServiceProvider.php",
+    "modules/government/Government/src/Infrastructure/Clients/Files/ReviewerPrepareClient.php",
+    "modules/government/Government/src/Infrastructure/Clients/Identity/ReviewerPrincipalValidator.php",
+    "modules/government/Government/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+    "modules/identity/Identity/src/Application/Ports/Government/ReviewerAdmission.php",
+    "modules/identity/Identity/src/Application/ReviewerRelay/RelayReviewerApproval.php",
+    "modules/identity/Identity/src/IdentityServiceProvider.php",
+    "modules/identity/Identity/src/Infrastructure/Clients/Government/ReviewerAdmissionClient.php"
+  ],
+  "checks_run": [
+    {
+      "cmd": "git diff --check",
+      "exit": 0,
+      "id": "V1"
+    },
+    {
+      "id": "V2",
+      "procedure": "Repair all six actual layer violations without weakening guard/behavior, verify applicable current owner checks and frozen source/installed dependency evidence; blocked if a mandatory guard/check fails. Bounded architecture implementation only, not whole parent or independent acceptance.",
+      "verdict": "pass"
+    }
+  ],
+  "evidence": [
+    "storage/hybrid/application-layer-boundary-correction/verification-coverage.json",
+    "storage/hybrid/application-layer-boundary-correction/commands.json",
+    "storage/hybrid/application-layer-boundary-correction/artifact-manifest.json",
+    "storage/hybrid/application-layer-boundary-correction/freeze-verification.json",
+    "storage/hybrid/application-layer-boundary-correction/placement-delta-proof.json",
+    "storage/hybrid/application-layer-boundary-correction/six-violation-resolution.json"
+  ],
+  "open_issues": [
+    {
+      "impact": "Government unit/static/ledger checks reran. Unchanged runtime results retain explicit relevant-closure reuse proof.",
+      "kind": "difficulty",
+      "next": "Retain diagnostics.json and placement-delta-proof.json.",
+      "text": "Resolved unit-discovery/envelope setup diagnostics and ledger rejection of the initial standalone test. Both hash cases now extend the registered Files-client tests; original assertions remain intact."
+    },
+    {
+      "impact": "No empty or deferred result counted as PASS.",
+      "kind": "note",
+      "next": "Use suite-receipt-validation.json and assertion-preservation.json.",
+      "text": "Four suite contours are no-tests; existing deferred tests remain deferred. School's direct assertion count varies with its unchanged concurrency polling loop."
+    },
+    {
+      "impact": "No product-source or regular dependency drift.",
+      "kind": "note",
+      "next": "Use freeze-verification.json.",
+      "text": "Verified 4760 source inputs, 109974 installed entries and 49 owner mirror receipts. Only the generated Testbench vendor symlink changed after freeze."
+    },
+    {
+      "impact": "No ALL15/full/external CI/review/commit/push ran; prior review budgets and findings remain intact.",
+      "kind": "pending",
+      "next": "Coordinator records the result and chooses successors.",
+      "text": "Whole F18, original C/D criteria, independent architecture acceptance, broader semantic cleanup and future-work brief remain OPEN."
+    }
+  ],
+  "summary": "Repaired all six layer violations through private owner ports, lazy DI, pure preparation input and identical UTC formatting. Direct owner contracts, five complete owner suites, independence 42/42, level0+CDA gates, Pint, deptrac, static architecture, workspace/manifest, contracts/compat and ledger passed. Suite coverage: 44 PASS, 4 no-tests. Final Government unit refresh: 45 PASS. Saved-child mandatory blocker resolved; whole F18 and architecture acceptance remain OPEN.",
+  "status": "done"
+}
