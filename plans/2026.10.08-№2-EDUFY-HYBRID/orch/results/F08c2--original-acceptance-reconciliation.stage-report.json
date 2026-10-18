@@ -1,0 +1,56 @@
+{
+  "changed_paths": [],
+  "checks_run": [
+    {
+      "cmd": "git diff --check",
+      "exit": 0,
+      "id": "V1"
+    },
+    {
+      "id": "V2",
+      "procedure": "Prove all applicable original-point acceptance criteria with actual commands, exits and evidence; coordinator verifies these before recording done.",
+      "verdict": "pass"
+    }
+  ],
+  "evidence": [
+    "storage/hybrid/f08c2-original-acceptance-reconciliation/index.json",
+    "storage/hybrid/f08c2-original-acceptance-reconciliation/assessment.json",
+    "storage/hybrid/f08c2-original-acceptance-reconciliation/commands.json",
+    "storage/hybrid/f08c2-original-acceptance-reconciliation/sources.json",
+    "storage/hybrid/f08c2-original-acceptance-reconciliation/artifacts.json"
+  ],
+  "open_issues": [
+    {
+      "impact": "This child certifies reconciliation only; it closes no independent, group or original iteration acceptance.",
+      "kind": "pending",
+      "next": "Coordinator records the implementation coverage recommendation and assigns the existing remaining source work.",
+      "text": "Independent F08c2/G01/R01 acceptance, wider F08 staging/custody recovery/current Moderation, F11 and Government F12 remain OPEN."
+    },
+    {
+      "impact": "No linearizable remote revocation, production staging, current Moderation delivery or deployment readiness is claimed.",
+      "kind": "note",
+      "next": "Retain these limits with runtime evidence and scheduled independent review.",
+      "text": "Accepted post-final-owner-response revocation race, owning accepted-byte/stored-prescreen fixtures and explicit resubmit replacement no-op remain documented. Production prerequisites are unverified."
+    },
+    {
+      "impact": "No deferred file or historical diagnostic result is promoted to PASS.",
+      "kind": "note",
+      "next": "Preserve exact deferred paths, commands, exits and hashes indexed in the evidence.",
+      "text": "Nine Government pending:D2.1 files remain NOT RUN. Historical reds are preserved; only final source-matching runtime evidence supports coverage."
+    },
+    {
+      "impact": "Current candidate reuse is valid without requiring obsolete aggregate digests to remain equal.",
+      "kind": "note",
+      "next": "Use sources.json for precise hash and delta evidence.",
+      "text": "HEAD 94ed08ece6e0786cd8e7628eaa2cba81221cc82f differs from product 4a7ad3bf0addad5196846f6ecef97d52b62ea85c only in plan metadata. Earlier owning-source changes are covered by final freezes and suites."
+    },
+    {
+      "impact": "No byte-equivalence or additional review execution is claimed.",
+      "kind": "note",
+      "next": "Keep native reports available for the already scheduled grouped review.",
+      "text": "Coordinator capsules paraphrase native summaries/issues and omit native review advisories; status, changed paths, checks and evidence agree. Both report versions and hashes are retained."
+    }
+  ],
+  "summary": "Delivered read-only reconciliation: 12 unchanged original clauses and 16 adopted scenario mappings. All 1362 final source hashes match. Reused final native Government 159/3753, Identity 90/799 and Files 32/487 evidence; no runtime checks rerun. Original F08c2 implementation criteria are covered within documented limits; no additional F08c2 implementation child is needed. Coordinator retains independent acceptance and prepares the existing F08 staging remainder.",
+  "status": "done"
+}

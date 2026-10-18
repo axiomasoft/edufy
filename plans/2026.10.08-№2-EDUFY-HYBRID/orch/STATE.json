@@ -243,10 +243,10 @@
   },
   "items": {
     "F08c2": {
-      "status": "in_progress",
+      "status": "done",
       "run_id": "cnd-20261017T211011Z-ead72a",
       "head_sha": "4a7ad3bf0addad5196846f6ecef97d52b62ea85c",
-      "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F08c2--locked-documentary-approval.json",
+      "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F08c2.json",
       "attempts": [
         {
           "run_id": "cnd-20261016T185025Z-e00816",
@@ -258,8 +258,8 @@
       ],
       "execution_directory": "/tmp/edufy-orch-execution",
       "resume_count": 2,
-      "reason": "Native exact original criteria/receipt reconciliation running; no product implementation or formal R01 review",
-      "resumption_condition": "Ready native read-only original acceptance reconciliation; no owner input required",
+      "reason": "Native exact original reconciliation found all implementation clauses covered; independent G01/R01 and whole F08 acceptance remain OPEN",
+      "resumption_condition": "None for F08c2 implementation; wider F08-rest has its own source/dependencies",
       "owner_disposition": {
         "quote": "выбери самый правильныый вариант",
         "decision": "Owner delegated selection; adopt existing native recommendation D1 option A",
@@ -751,7 +751,7 @@
         {
           "id": "F08c2/original-acceptance-reconciliation",
           "parent": "F08c2",
-          "status": "in_progress",
+          "status": "done",
           "kind": "bounded_read_only_original_criteria_receipt_reconciliation",
           "depends_on": [
             "F08c2/interactive-admission",
@@ -769,10 +769,20 @@
           "route": "codex/gpt-6.1-sol/xhigh",
           "execution_directory": "/tmp/edufy-orch-execution",
           "config": "/tmp/edufy-orch-execution/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F08c2--original-acceptance-reconciliation-runtime.toml",
-          "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F08c2-original-acceptance-reconciliation-launch.json"
+          "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F08c2-original-acceptance-reconciliation-launch.json",
+          "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F08c2--original-acceptance-reconciliation.json",
+          "verified": {
+            "V1": "PASS",
+            "V2": "PASS_read_only_reconciliation_scope",
+            "hashes": 1497,
+            "current_product_freeze_files": 1362,
+            "original_clause_rows": 12,
+            "adopted_design_scenarios": 16,
+            "unproven_original_implementation_clauses": 0,
+            "tracked_diff": "empty"
+          }
         }
       ],
-      "next_part": "original-acceptance-reconciliation",
       "concrete_contract_proposal": {
         "status": "done",
         "kind": "bounded_design_only",
@@ -903,7 +913,10 @@
         "tools_pin": "Only tools environment must reuse edufy-pint / edufy-pint_tools with UID/GID",
         "canonical_runner": "php tools/bin/test <owner> <filter> is authorized and required. Its existing edufy-local-* disposable project/test DB, role/fixture setup and self-owned down -v cleanup are authorized existing runner behavior, not a new ad-hoc tools project or broad cleanup. Do not require permanent PostgreSQL in tools-only edufy-pint network. Run host runner normally with its guarded test DB and runtime LOGINs; serial DB/suites. No runner modifications or custom infrastructure.",
         "continuation": "Resume same run/input/config. Original focus phrase forbidding fresh Compose project means ad-hoc tools projects such as edufy-f08, not canonical runner-managed test resources. Mandatory explicit host-runner directive controls. No new product/authority decision or criteria waiver."
-      }
+      },
+      "implementation_acceptance": "covered_by_native_actual_owner_evidence",
+      "independent_acceptance": "OPEN",
+      "original_acceptance_reconciliation": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F08c2--original-acceptance-reconciliation.json"
     },
     "F08-rest": {
       "status": "pending",
@@ -3861,21 +3874,7 @@
     "A02"
   ],
   "execution_worktree": "/tmp/edufy-orch-execution",
-  "current_run": {
-    "item": "F08c2",
-    "part": "original-acceptance-reconciliation",
-    "run_id": "cnd-20261017T211011Z-ead72a",
-    "base_sha": "94ed08ece6e0786cd8e7628eaa2cba81221cc82f",
-    "input_id": "adhoc@36406d380204",
-    "input_digest": "36406d38020441265034bcc34053fb4bba200994dbce8992c2b66a770df2ba86",
-    "route": "codex/gpt-6.1-sol/xhigh",
-    "execution_directory": "/tmp/edufy-orch-execution",
-    "config": "/tmp/edufy-orch-execution/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F08c2--original-acceptance-reconciliation-runtime.toml",
-    "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F08c2-original-acceptance-reconciliation-launch.json",
-    "kind": "bounded_read_only_original_criteria_receipt_reconciliation",
-    "status": "in_progress",
-    "parent_original_acceptance": "OPEN"
-  },
+  "current_run": null,
   "coordinator_role": {
     "owner_instruction_date": "2026-10-17",
     "mode": "observe_control_native_orch_only",

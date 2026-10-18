@@ -1,0 +1,43 @@
+{
+  "status": "done",
+  "kind": "bounded_read_only_original_criteria_receipt_reconciliation",
+  "parent": "F08c2",
+  "run_id": "cnd-20261017T211011Z-ead72a",
+  "input_id": "adhoc@36406d380204",
+  "input_digest": "36406d38020441265034bcc34053fb4bba200994dbce8992c2b66a770df2ba86",
+  "route": "codex/gpt-6.1-sol/xhigh",
+  "base_sha": "94ed08ece6e0786cd8e7628eaa2cba81221cc82f",
+  "product_commit": "4a7ad3bf0addad5196846f6ecef97d52b62ea85c",
+  "evidence": "storage/hybrid/f08c2-original-acceptance-reconciliation/index.json",
+  "assessment": "storage/hybrid/f08c2-original-acceptance-reconciliation/assessment.json",
+  "stage_report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F08c2--original-acceptance-reconciliation.stage-report.json",
+  "verified": {
+    "V1": "PASS",
+    "V2": "PASS_read_only_reconciliation_scope",
+    "hashes": 1497,
+    "current_product_freeze_files": 1362,
+    "original_clause_rows": 12,
+    "adopted_design_scenarios": 16,
+    "unproven_original_implementation_clauses": 0,
+    "tracked_diff": "empty"
+  },
+  "recommendation": "Original F08c2 implementation complete within adopted Q01 observation/fixture boundaries; no further necessary F08c2 implementation child",
+  "independent_acceptance": "OPEN; no R01/group/finding/original iteration acceptance",
+  "checks": {
+    "fresh_runtime_runs": 0,
+    "reuse": "Exact final locked source 1362/1362 unchanged; earlier admission/prepare source deltas explicitly mapped to final runtime coverage",
+    "existing_final_runs": {
+      "government": "l92da499d0c 159/3753",
+      "identity": "lcb7b2f1be7 90/799",
+      "files": "l1e4053b111 32/487"
+    }
+  },
+  "limits": [
+    "Nine Government D2.1 files deferred/NOT RUN",
+    "Accepted remote revoke observation race; stored prescreen/accepted bytes fixtures and explicit test-only resubmit no-op",
+    "Wider F08 staging/recovery/current Moderation, F11 and Government F12 OPEN",
+    "No DB/tests/full/gate/build/load/CI/push/new formal review in this reconciliation"
+  ],
+  "next": "Use prepare.py next; F08-rest dependency is now implemented, prepare bounded original-source work rather than extending F08c2",
+  "recorded_at": "2026-10-18T04:11:47.700240+00:00"
+}

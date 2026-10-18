@@ -1,0 +1,91 @@
+{
+  "id": "F08c2",
+  "source_ref": "F08c2",
+  "status": "blocked",
+  "run_id": "cnd-20261016T185025Z-e00816",
+  "stage_report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F08c2.stage-report.json",
+  "native_report": ".swissknifeman/orch-artifacts/run-f0763e4909fbf1fe5a7f0baf/adhoc@2a8ee6fdd6a9/stage-report.json",
+  "receipt": ".swissknifeman/state/orch/conductor/cnd-20261016T185025Z-e00816/adhoc-2a8ee6fdd6a9/register-report.json",
+  "base_sha": "eb4bf1261c996d86df484d61674655fdbb26ec5a",
+  "head_sha": "692787859bfbcb83cd374101b0f3bed9eb41fae2",
+  "execution_directory": "/tmp/edufy-orch-execution",
+  "changed_paths": [
+    "modules/government/Government/CONTEXT.md"
+  ],
+  "checks": {
+    "run_id": "adhoc@2a8ee6fdd6a9 executor.1",
+    "candidate_head": "eb4bf1261c996d86df484d61674655fdbb26ec5a",
+    "candidate_worktree": [
+      "modules/government/Government/CONTEXT.md"
+    ],
+    "input_manifest": "storage/hybrid/f08c2-admission-20261016/inputs.json",
+    "input_digest": "e475c239148728dbb0b76c7e016a4916637475910cecc33f439b2328e5131149",
+    "source_audit": {
+      "cmd": "python3 storage/hybrid/f08c2-admission-20261016/source-audit.py > storage/hybrid/f08c2-admission-20261016/source-audit.log 2>&1",
+      "exit": 0,
+      "log": "storage/hybrid/f08c2-admission-20261016/source-audit.log",
+      "meaning": "Source inventory, numbered excerpts, searches and input SHA256 hashes only; not behavioral acceptance."
+    },
+    "checks_run": [
+      {
+        "id": "V1",
+        "cmd": "git diff --check",
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "id": "V2",
+        "procedure": "Prove all applicable original-point acceptance criteria with actual commands, exits and evidence; coordinator verifies these before recording done.",
+        "verdict": "fail",
+        "findings": [
+          "Government vetting submit/fire expose actorId and payload only; no registered vetting user/command admission supplies a reviewer credential.",
+          "Identity exchange requires its own current session/account; its existing request accepts audience only and offers no actor-ID-to-credential or cross-audience delegation.",
+          "Files validates the opaque credential online for audience files. Government filesContext has no actor credential and does not perform attachments.prepare.",
+          "Government's current replacement still uses a PHP FQCN, replacement purpose, government/null scope and owner IO under the FSM row lock.",
+          "Ephemeral actor context, same-account validation, stable prepare operation ID, exact file version snapshot, expected_revision=basis_revision, ministry scope and prepare before SQL locks remain unimplemented; final reviewer/revision/binding recheck is not proven for such a flow.",
+          "Existing fixture doubles cannot establish the missing real admission or distributed Files/Identity/Government acceptance."
+        ],
+        "resumption_condition": "Owner identifies an existing compatible trusted admission or approves an admission/delegation contract delivering the current reviewer and that same canonical account's opaque audience=files credential to Government."
+      }
+    ],
+    "not_run": [
+      {
+        "check": "Government/Identity/Files service tests",
+        "reason": "Documentation-only prerequisite audit; no product behavior, dependency, contract, fixture, grant or schema changed. No previous green is claimed for F08c2."
+      },
+      {
+        "check": "Pint, isolation/CDA, workspace/manifest, contracts and ledger",
+        "reason": "No PHP/SQL/contract/dependency or registry inputs changed."
+      },
+      {
+        "check": "DB install, migrations/rollback and catalog generation",
+        "reason": "No schema or SQL objects changed."
+      },
+      {
+        "check": "Group/full gate",
+        "reason": "Intermediate blocked execution; broad green gates must not be repeated."
+      }
+    ]
+  },
+  "reason": "No existing Government vetting admission supplies the current canonical reviewer's opaque audience=files credential. submit/fire receive actorId only; Identity exchange requires its own current session. F08c2 explicitly forbids inventing the missing protocol.",
+  "resumption_condition": "Owner identifies an existing compatible trusted admission or approves an admission/delegation contract delivering the current reviewer and that same canonical account's opaque audience=files credential to Government.",
+  "coordinator_verification": "Read MinistryVettingProcess signatures, Government routes, PrincipalHandlers::exchange, ExchangeActorCredential and Files HttpCanonicalActor. Confirms missing compatible admission; no behavioral success claimed.",
+  "history": [
+    {
+      "event": "run",
+      "reason": "WORKTREE_DIRTY",
+      "model_calls": 0
+    },
+    {
+      "event": "resume 1",
+      "reason": "WORKTREE_DIRTY",
+      "model_calls": 0
+    },
+    {
+      "event": "resume 2 in clean worktree",
+      "outcome": "blocked",
+      "reason": "missing admission contract"
+    }
+  ]
+}
