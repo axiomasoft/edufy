@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://contracts.edufy.internal/identity/events/identity.biometric_consent.revoked/v1.schema.json",
   "title": "identity.biometric_consent.revoked",
-  "$comment": "C4.2: platform biometric revocation fact committed with Identity consent/audit; AI rechecks current ceiling before degrading local sessions.",
+  "$comment": "Platform biometric revocation fact committed with Identity consent/audit; AI rechecks current ceiling before degrading local sessions.",
   "allOf": [
     {
       "$ref": "https://contracts.edufy.internal/_shared/event.schema.json"

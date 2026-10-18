@@ -56,7 +56,7 @@ process: club_vetting
 > approve выбирает verification_id, revoke меняет результат, is_active/ended_at не меняются.
 > Approval санкции проверяет отдельный TeachingSanctionReader (default false),
 > fast-track дополнительно проверяет SanctionGate. Owner-порты/Files/event perimeter —
-> `plans/2026.08.06-EDUFY-BUILD/decisions/D246-club-vetting-contract.md`.
+> [полный принятый контракт D246](../../Clubs_Vetting_Contract.md).
 
 ## 2. Роли / акторы
 

@@ -36,4 +36,4 @@ created: 2026-05-30
 | [[Аналитика ученика]] | Real-time метрики, психотипы, дашборды |
 | [[Решения v2 — закрытые вопросы (Edufy)]] | Закрытые открытые вопросы v2: принятые допущения и решения |
 | `Evals/eval_set_v1.jsonl` | Стартовый eval-набор (seed, 15 примеров → 50+ к Фазе 0) |
-| `design/**` | Нормативный дизайн-канон Edufy v2 (перенесён P0.1 из `plans/EDUFY-2/root/`, D183): `01_CONCEPT`…`19_MODULE_MAP`, `domains/DP-01..13`, `processes/FSM-01..21` + `00_FSM_PATTERN`/`99_PROCESS_COVERAGE`, `30_roadmap/**`, `00_VISION`, `consolidation-map`, `delta-schema-v2` — правит план `2026.08.06-EDUFY-BUILD` P0.2–P0.16 по якорю (D5) |
+| [`design/`](design/) | Постоянный дизайн-канон Edufy v2 (перенос D183): `01_CONCEPT`…`19_MODULE_MAP`, `domains/DP-01..13`, `processes/FSM-01..22` + `00_FSM_PATTERN`/`99_PROCESS_COVERAGE`, `30_roadmap/**`, `00_VISION`, `consolidation-map`, `delta-schema-v2`. Принятые решения и инварианты сохраняются; исторические roadmap-статусы не подтверждают runtime-готовность. |

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://contracts.edufy.internal/government/events/gov.school.jurisdiction_changed/v1.schema.json",
   "title": "gov.school.jurisdiction_changed",
-  "$comment": "C2.1: Government jurisdiction authority committed (history close/open + outbox in one commit). revision is monotonic per school; consumers (school projection) apply only a higher revision.",
+  "$comment": "Government jurisdiction authority committed (history close/open + outbox in one commit). revision is monotonic per school; consumers (school projection) apply only a higher revision.",
   "allOf": [
     {
       "$ref": "https://contracts.edufy.internal/_shared/event.schema.json"

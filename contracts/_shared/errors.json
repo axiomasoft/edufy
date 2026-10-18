@@ -1,5 +1,5 @@
 {
-  "$comment": "Wire error catalogue (grok/wire.md). outcome is the default; 503 may carry outcome=unknown. timeout/contract_violation are client-side only (no or malformed owner reply).",
+  "$comment": "Wire error catalogue (contracts/README.md). outcome is the default; 503 may carry outcome=unknown. timeout/contract_violation are client-side only (no or malformed owner reply).",
   "errors": [
     {
       "code": "unauthenticated",

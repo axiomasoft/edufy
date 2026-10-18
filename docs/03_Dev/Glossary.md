@@ -388,11 +388,11 @@ DP-файле владельца или эскалируется, не реша�
 
 ## Источники
 
-- `plans/EDUFY/10_design/01_CONCEPT.md` (целиком)
-- `plans/EDUFY/10_design/02_DATA_MODEL.md` (целиком, §0–§8)
+- [01_CONCEPT.md](design/01_CONCEPT.md) (целиком)
+- [Database_Schema (Edufy).md](<Database_Schema (Edufy).md>) (целиком, §0–§8)
 - `~/projects/edufy/docs/02_Workflow/Glossary.md` (as-is предметный глоссарий)
 - `~/projects/edufy/docs/03_Dev/Glossary.md` (as-is кодовый глоссарий)
-- `plans/EDUFY/phases/P3.md` (Phase Context методики + Phase Status items)
+- Исторический `plans/EDUFY/phases/P3.md` (Phase Context методики + Phase Status items); файл удалён, не является текущим обязательным входом.
 
 ---
 

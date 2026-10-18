@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://contracts.edufy.internal/moderation/events/moderation.crisis.manual_required/v1.schema.json",
   "title": "moderation.crisis.manual_required",
-  "$comment": "F06 mandatory school human review. Authenticated Moderation emission declares its moderation_crisis category (owner moderation, mandatory active inapp floor) and requests current admin/director native inbox delivery. No transcript, claimed audience, AI receipt or external delivery.",
+  "$comment": "Mandatory school human review. Authenticated Moderation emission declares its moderation_crisis category (owner moderation, mandatory active inapp floor) and requests current admin/director native inbox delivery. No transcript, claimed audience, AI receipt or external delivery.",
   "allOf": [
     {
       "$ref": "https://contracts.edufy.internal/_shared/event.schema.json"

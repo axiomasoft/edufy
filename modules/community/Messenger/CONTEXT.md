@@ -44,5 +44,5 @@ Run `TEST_RUN_ID=<id> make test-module MODULE=Messenger`.
 
 Production rejects fake driver selection and every direct fake operation before
 any state, reference or counter mutation (`production_fake_forbidden`). Testing
-fixtures remain available. The external-delivery obligation (F17) remains open;
+fixtures remain available. The external-delivery obligation remains open;
 this refusal does not certify delivery.

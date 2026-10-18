@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Edufy\Wire;
 
-/** Wire error catalogue (contracts/_shared/errors.json, grok/wire.md). Client-only codes never come from an owner. */
+/** Wire error catalogue (contracts/_shared/errors.json, contracts/README.md). Client-only codes never come from an owner. */
 enum ErrorCode: string
 {
     case Unauthenticated = 'unauthenticated';

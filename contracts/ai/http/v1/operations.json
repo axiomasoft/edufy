@@ -1,5 +1,5 @@
 {
-  "$comment": "Owner-controlled wire contract (A5.1, grok/wire.md). status=draft: shape derived from the existing consumer ports/DTOs or the minimal catalog; exact semantics and the producer endpoint land in implemented_in.",
+  "$comment": "Owner-controlled wire contract (contracts/README.md). status=draft: shape derived from the existing consumer ports/DTOs or the minimal catalog; implemented_in identifies the owning implementation obligation, not proof of endpoint availability.",
   "owner": "ai",
   "version": "v1",
   "operations": [

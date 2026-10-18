@@ -1,6 +1,6 @@
 # Задание агенту (task envelope) — шаблон с реальными командами
 
-Статус: действующий с A5.2 (2026-10-09). Основание: [Service_Monorepo_Standard.md](Service_Monorepo_Standard.md) §12,
+Статус: действующий с 2026-10-09. Основание: [Service_Monorepo_Standard.md](Service_Monorepo_Standard.md) §12,
 [ADR-006](ADR/ADR-006_apps_per_service_monorepo.md). Один конверт = одна задача в одном сервисе. Всё, что выходит за
 `allowed_paths`/`may_touch_if_required`, и всё из `adr_required_if` — остановка и вопрос владельцу, а не решение агента.
 

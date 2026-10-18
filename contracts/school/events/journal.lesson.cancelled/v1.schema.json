@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://contracts.edufy.internal/school/events/journal.lesson.cancelled/v1.schema.json",
   "title": "journal.lesson.cancelled",
-  "$comment": "E1 event; payload from Journal events-registry (A5.1); transport/outbox in B1.1, consumer in B5.1.",
+  "$comment": "E1 event; payload from Journal events-registry; owner outbox and consumer inbox delivery require their own implementation and proof.",
   "allOf": [
     {
       "$ref": "https://contracts.edufy.internal/_shared/event.schema.json"

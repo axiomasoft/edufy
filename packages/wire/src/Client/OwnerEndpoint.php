@@ -8,7 +8,7 @@ use Edufy\Wire\WireConfigurationError;
 use SensitiveParameter;
 
 /**
- * Base URL + bearer service credential of ONE caller→owner pair (grok/wire.md: ≥32 bytes, per pair, secret env/store only).
+ * Base URL + bearer service credential of ONE caller→owner pair (contracts/README.md: ≥32 bytes, per pair, secret env/store only).
  * Production refuses plain HTTP, short credentials and test/fake credentials; plaintext HTTP is allowed only with $testing=true.
  */
 final readonly class OwnerEndpoint

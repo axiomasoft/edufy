@@ -1,0 +1,1558 @@
+{
+  "schema": "legacy-readiness-snapshot/v1",
+  "applicability": "Historical EDUFY-BUILD design structure only; not current service-monorepo acceptance.",
+  "source_commit": "fadaefe12edf3829a448e560554073ba345ef5b5",
+  "source_tree": "9dab506f1983430b6929b67e9c7d1076b16c5e7f",
+  "logical_plan_root": "plans/2026.08.06-EDUFY-BUILD",
+  "archive_sha256": "f908cd616176739779b92eec6cb61e7f8effc53cfcecf46540d15bef3b808c15",
+  "input_contour": {
+    "items": 112,
+    "remaining_specs": 95,
+    "required_read_occurrences": 680,
+    "modules": 21,
+    "ownership_regressions": 23
+  },
+  "deferred_external_input": "P10.9: donor config/chatom.php requires admitted/pinned Chatom (OQ-26)",
+  "files": [
+    {
+      "path": ".agents/plugins/bundles/php/transactional-outbox-relay/SKILL.md",
+      "git_blob": "d13a53a3bfe9c4e9eaea821e9f030db5f2706d3b",
+      "sha256": "5b290aad4540a023f57fc1119d1866af75157ba6da3d2d316c298be4b5329161"
+    },
+    {
+      "path": "docs/03_Dev/ADR/ADR-004_mega_portal_architecture.md",
+      "git_blob": "5528acd279d6a9c906f1b420e538b7b26145b311",
+      "sha256": "62d247f4e87b1174117f1baf19d0d50131cb0b86220290799f31907fea39b0f2"
+    },
+    {
+      "path": "docs/03_Dev/Content_Engine.md",
+      "git_blob": "66dfc3ea2f407ada4e6c0a545f6998d9f5c3140c",
+      "sha256": "69a75bd0b7ea5490fc1a6208bdf869494bb29e5f0783a423086f48b1f37f57c8"
+    },
+    {
+      "path": "docs/03_Dev/Eval_Design.md",
+      "git_blob": "c7edecdeb5cbc3c0c0cdf802bf53fad698cf9bc6",
+      "sha256": "d6f53aabc37355bd3e81e9bb87f1a6e20bde9d510d3d8d6554a91a9fd6ab5948"
+    },
+    {
+      "path": "docs/03_Dev/Legal_Compliance.md",
+      "git_blob": "307664025e41972eda6dd7d8e9fafba4f14de36c",
+      "sha256": "b740ae5785e67698afdcd6c7dfadbc09f35034a031401043f2266e54db90f313"
+    },
+    {
+      "path": "docs/03_Dev/design/04_ACCESS_MODEL.md",
+      "git_blob": "f04e03cfe4474349c4872ec4e80b49fac762d081",
+      "sha256": "89860ee4f345a61d7304984e487b0dc6abf3656bbc94aa3c815f34c9f25f3c49"
+    },
+    {
+      "path": "docs/03_Dev/design/07_AI_AGENTS_REGISTRY.md",
+      "git_blob": "60bafab277c7f4480470a750286726fa0d13c661",
+      "sha256": "078e93ce2c3facdd1c22f38ef9da234816c4d7cfc0e5e8b09e3ecdeb96e2ecfc"
+    },
+    {
+      "path": "docs/03_Dev/design/08_AI_AGENT_LAYER.md",
+      "git_blob": "976d1b90606d06836106577978519ce3c2eb8e38",
+      "sha256": "b4f6e9a08e34050b5659e95524c30f755add54c952d7d1ff6b6c398df2c12669"
+    },
+    {
+      "path": "docs/03_Dev/design/09_VOICE_LOOP.md",
+      "git_blob": "ed1aec548a6e623f190f38f586455cfb16617457",
+      "sha256": "d154f99dd414b11f48f8eb74e6560e8912c0445fe45f6d88d0302540ebd6b644"
+    },
+    {
+      "path": "docs/03_Dev/design/13_KNOWLEDGE_BASE.md",
+      "git_blob": "42b08e8c6bdf12397c432ff45844bcf1a8e7f24b",
+      "sha256": "1235bc56f3040cc2bb7f9ec022a0551e8b90efdde1a050fbac7fd0564b420462"
+    },
+    {
+      "path": "docs/03_Dev/design/15_REALTIME_TUTOR.md",
+      "git_blob": "6083a98ab3ea3ca92dc3c81bf9108f88c71dbe7d",
+      "sha256": "107c2e67ec3886b096c982b1d03674e4b232a273cb5be383906cf0dd37649318"
+    },
+    {
+      "path": "docs/03_Dev/design/16_SOCKIT_CONSUMPTION.md",
+      "git_blob": "7892e568c6582ef393c46710b0406521eef009eb",
+      "sha256": "3e9aa7c7b9b1ddfa9f67c24ce254e54b93243c5182ed5ab70da7554d2708ddec"
+    },
+    {
+      "path": "docs/03_Dev/design/17_CHATOM_MESSENGER.md",
+      "git_blob": "d549588332a69ea7a3dd9270e7db1d42e525b0cd",
+      "sha256": "46dfa5102235fec150651f219be0de7e4fbc78875a003ed4de3726718fc917f0"
+    },
+    {
+      "path": "docs/03_Dev/design/18_UGC_MODERATION.md",
+      "git_blob": "e6d1b7f10cbc65166dd2c5088b9e221592f83024",
+      "sha256": "e98c19f114be9d446a5eb860a46bc1ea5ccc9e2af943ae11af27e81975431ebf"
+    },
+    {
+      "path": "docs/03_Dev/design/19_MODULE_MAP.md",
+      "git_blob": "38794c0757060dec378fdba3f98d94f78c41b6da",
+      "sha256": "54a1647a3ecacb82f13605b331ea5dcd343cf62b2be44f8a88fceea264fa344b"
+    },
+    {
+      "path": "docs/03_Dev/design/30_roadmap/01_IMPL_ROADMAP.md",
+      "git_blob": "bb24c201ac079c81a8bdb99ef7e1d9d795e9f829",
+      "sha256": "6a7fc3939b236f11f3ea694149f5c651b297686af060fde84901fd18a441f1bf"
+    },
+    {
+      "path": "docs/03_Dev/design/contracts/domain-events-v1.md",
+      "git_blob": "af1a8f3c8e5bbb036969c19f25db627cde6d0c8d",
+      "sha256": "4cd21e2a0c8f44df55f1357f8a768efcdffaaa8f2d0916b3811a1d0e9598ed56"
+    },
+    {
+      "path": "docs/03_Dev/design/domains/DP-01_identity-settings.md",
+      "git_blob": "1d37a2d33ff61ca49b85dc16d577ac9c9733c901",
+      "sha256": "a51bd7de768973580fa11ba17ecd6ba3b5e1130bfb4cbca49ea4e40f0f4d8a22"
+    },
+    {
+      "path": "docs/03_Dev/design/domains/DP-02_org-schedule.md",
+      "git_blob": "3f3542f7e24bf8d577f7aca52ae7dc88db5e5323",
+      "sha256": "b477e62509f157f8305f6407e1b3d2f91c8063ad553c436e42da03349e1690ee"
+    },
+    {
+      "path": "docs/03_Dev/design/domains/DP-03_journal.md",
+      "git_blob": "12602b46145a3de5c774da4d3d4494b93b9c5f79",
+      "sha256": "99344c7ea99a67abd4669483e317e015ac5fa684a8b9f0699a30d77f3089e360"
+    },
+    {
+      "path": "docs/03_Dev/design/domains/DP-05_social-showcase.md",
+      "git_blob": "bb94a44fd8cbab0e5d068f18c2c58291b5b4e400",
+      "sha256": "aab44a76d1367b96d8dcd1c63e1ce0d84eb586c99e780607de4dae68630cb878"
+    },
+    {
+      "path": "docs/03_Dev/design/domains/DP-06_ai-agents.md",
+      "git_blob": "5e9c062c97c3bca8d7f95a08fadb129fbbd94d19",
+      "sha256": "7cab59d035a1b6ac561bf95e487bf145ab549209f9bc1a321dc0841ddde7913d"
+    },
+    {
+      "path": "docs/03_Dev/design/domains/DP-07_billing-credits.md",
+      "git_blob": "154bccfd1f0a9bf9589308b6ee50994a2e92b37b",
+      "sha256": "d3c875a958ceb5c9f9e9cc159e57f37debfa23cea87d6cea2316a8c0ca452c5b"
+    },
+    {
+      "path": "docs/03_Dev/design/domains/DP-08_cross-cutting.md",
+      "git_blob": "21311e475dc0f729b03fc88be5f7f44f3133fa26",
+      "sha256": "3fbaf4c6169d48d21009ac3b7adabe1946c1b95dbc4c9993c696f82f80ae6376"
+    },
+    {
+      "path": "docs/03_Dev/design/domains/DP-10_ministry-contour.md",
+      "git_blob": "1cf7246cb5fd7359378aba53e3653be2ed6f9dbe",
+      "sha256": "6a394cf7f8389a652099cf5af3419175018b148be02388e8b776e7649a2ea872"
+    },
+    {
+      "path": "docs/03_Dev/design/domains/DP-12_transitions-data.md",
+      "git_blob": "7fceec43821bff0c058ccedfb711f098db1d54d0",
+      "sha256": "23b2a2d0eac3e521ff6f026c2c3e3cfbafccbad7a9067c7fe28f228695338142"
+    },
+    {
+      "path": "docs/03_Dev/design/processes/00_FSM_PATTERN.md",
+      "git_blob": "2c2f543591027bc5a34a10819c7a5c7856658c7f",
+      "sha256": "9153cd1c0eb7e45089d15e79b3232968b526750e347cf459bed377842c568502"
+    },
+    {
+      "path": "docs/03_Dev/design/processes/FSM-01_student-enrollment.md",
+      "git_blob": "9887f1e3a39e33afd69a6e6409ded8909e6e2715",
+      "sha256": "d4b3c0a6b00e4ec4a7a42759d34d52eeffea14e07e736dcaa33bc3ccf1829bfc"
+    },
+    {
+      "path": "docs/03_Dev/design/processes/FSM-02_school-transfer.md",
+      "git_blob": "17ac3e4c2a3cfe308ab538ac1f627f15a884d7f9",
+      "sha256": "be9a1cba35801a483e5ddfa881d06a0642ae1cefc9e9acf231b8a20ca42ab653"
+    },
+    {
+      "path": "docs/03_Dev/design/processes/FSM-03_tutor-course-lifecycle.md",
+      "git_blob": "8d54546c48d978c4a13a3dc9724d077dd5f86607",
+      "sha256": "8cb2a04d7f65abff1334f546abf9815624bf3c7ddfdad4ed0aed575eec281280"
+    },
+    {
+      "path": "docs/03_Dev/design/processes/FSM-04_student-expulsion.md",
+      "git_blob": "5e43a3cf6f6c3325ac112f2b36c8cb73066295f4",
+      "sha256": "68c3b33e13e3ede0516e636fe5ae05474339b4e7db05e9cb97e0716722f59ade"
+    },
+    {
+      "path": "docs/03_Dev/design/processes/FSM-05_intra-school-transfer.md",
+      "git_blob": "48d5669e5a14e787a8d31c0bcd44abcbf2e8b62d",
+      "sha256": "4218a17334af30a130345c387c98e694dcbc5e7916386f8ee2f0311ce96e46c7"
+    },
+    {
+      "path": "docs/03_Dev/design/processes/FSM-06_section-enrollment.md",
+      "git_blob": "c623998c9b2ead4b89949241094a149a4edebd8a",
+      "sha256": "3a98d0a25cbd46442f1cdd0628150e7c3133f08bb1e923d36c98a20c2ae5872d"
+    },
+    {
+      "path": "docs/03_Dev/design/processes/FSM-07_city-relocation.md",
+      "git_blob": "a7efeef5b2ce6736cc939abafdd6a159ca8616f3",
+      "sha256": "e23edc9bf7915bb89614f95f5320b0abce501b80ad80b2c7d57138fcd03095d7"
+    },
+    {
+      "path": "docs/03_Dev/design/processes/FSM-08_academic-leave.md",
+      "git_blob": "a483eabdafe427ec2dd1fd4ca23ff984dfad824e",
+      "sha256": "5b367c8d2ffcc39d22787eb8aee2b6132336c08e34fa22ccb28d924847ea4337"
+    },
+    {
+      "path": "docs/03_Dev/design/processes/FSM-09_year-promotion.md",
+      "git_blob": "3814cb1aef2b67c63652f0390f7661d1edebde97",
+      "sha256": "624c11e0dc3fb784af6c1447dae3dff6c0b7d7710fbbeaba41240d9d8b568c40"
+    },
+    {
+      "path": "docs/03_Dev/design/processes/FSM-10_education-form-change.md",
+      "git_blob": "2e0931eb1e72f483e070594de0410f9d31971d45",
+      "sha256": "6511a5c9025a6d4755dc1f579860c9b9622900c5aab528537d56b73e42f012bd"
+    },
+    {
+      "path": "docs/03_Dev/design/processes/FSM-20_teacher-vetting.md",
+      "git_blob": "8854034642fe95a21f6886763c3f71d2b4903481",
+      "sha256": "1e489bcd38ee91fef8c499a3512e401190cee6b79a065a157faa36cd2c1e7c56"
+    },
+    {
+      "path": "docs/03_Dev/design/processes/FSM-21_teacher-sanctions.md",
+      "git_blob": "6177ee11c27fea46ff156bff83e37d23243a71cb",
+      "sha256": "0a8f66fcd256769717c96efbf2283218306536c24234f404362e0952c083d171"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/carry-forward/README.md",
+      "git_blob": "4218c4b2781c5147eeeaf2f57e201077ad5571b0",
+      "sha256": "c67c20553ef8d268b54822f4b1302a6f316972dc215f64009c4fd9cb001eecba"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/decisions/D100-legacy.md",
+      "git_blob": "c1e1edc93d6e1aeda1f0f93c0ddda7342523cee3",
+      "sha256": "8323573bb731cc978b0ba871be248c26bdb124e86ff4ba513cdc9c1a90abb80b"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/decisions/D101-legacy.md",
+      "git_blob": "b3c0ede24c57a90f12c1f731d5657e74a5e519f4",
+      "sha256": "5ac2c7f403d74f0fd70644ae6fa0c4932db001e81f767e810b5b8fde4625bef9"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/decisions/D102-legacy.md",
+      "git_blob": "9de64804ba057c4e69a22801f2ade8d3129e0a87",
+      "sha256": "53b4b011994e2bb225651090ce090588b19bad8e849da0d935fefabe7ccd4bad"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/decisions/D115-legacy.md",
+      "git_blob": "606466c642df928e409ac2259a35034f4837716c",
+      "sha256": "f11439617a2a3280a968e1a0c29e41cfd5da1f235f185c061c90184fd7290a9b"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/decisions/D116-legacy.md",
+      "git_blob": "874fcf286e70d6a0236ddb30dc9d28ae8fcf7a55",
+      "sha256": "3e133e32d9a9fb5edfd075d2291ff26aaf6df0dccd4bc677ca7b51e31197e3d5"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/decisions/D124-legacy.md",
+      "git_blob": "5aad2e88ee53061ecec7f099970a15eebee63700",
+      "sha256": "5f7904715c4ffa1ee9ae7f30290ea625a0a5f1cffbd07b70d0f149f42e233391"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/decisions/D129-legacy.md",
+      "git_blob": "c34b060f2384094025d729804937193de3b12358",
+      "sha256": "5e31435a288a8bdd8a89a7a5f34e9017f4eeb0143edb84e7b83c03bf775574d3"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/decisions/D142-legacy.md",
+      "git_blob": "db9c050e090da6271f07105cc7a75cc79faf9fb1",
+      "sha256": "f50afcf476c29117d055472cbe172d834810e505891873c672e4294244026775"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/decisions/D146-legacy.md",
+      "git_blob": "b15df550c31eb08462273ad30ef4b9da39f132b1",
+      "sha256": "b3de919b0b679e0a9dacb88006b5b52ec8997f402dfb260136be693654d08723"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/decisions/D152-legacy.md",
+      "git_blob": "f96c59c443c1312a45cb2f495b8e034e9957f0ba",
+      "sha256": "b846d3cc936a117cd32e7337cececbc8015a17ecb7906222478aa704a30257c4"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/decisions/D158-legacy.md",
+      "git_blob": "e252f3d3b5cd71639d2127819ba74dbc43b59660",
+      "sha256": "2ed8e1021dd5750a67839fc8334cf60f52159fb7e6bfae8391b62e03728b8f5f"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/decisions/D162-legacy.md",
+      "git_blob": "23c90754a9610cc44a3453f6301cd28a65041b0a",
+      "sha256": "c2913c680fdc1ea3e8b8c6b2e26cdf7f26016a665a72e0c28d87263192e2840c"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/decisions/D168-legacy.md",
+      "git_blob": "c68b4adfac6fab390e9b4b8509f9d293f1a0fae4",
+      "sha256": "10617c5952153aa1dc1e5eed077a33968833ed83b572ae701f4d536fe0da5389"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/decisions/D18-legacy.md",
+      "git_blob": "208667651769d92751c4a208de2d12e9aefb06ce",
+      "sha256": "f6b10010d37cfcd6faced7d7e0365ec1e15ee1947eff4651abd3189a01d59fdc"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/decisions/D181-legacy.md",
+      "git_blob": "54e395a40cb7cfed9c263c01dbbf8186e8fde2fd",
+      "sha256": "21b477362173dc7d75073788932fdaaa4978a6fcfd8c3d848c41631353a6a8e6"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/decisions/D186-legacy.md",
+      "git_blob": "6160208a9cf21c68b0ad0ddd9ffca8ceb44bf09b",
+      "sha256": "67f97193406be1c88f22043806133e578ef8956154ba2ef22eea6af796800708"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/decisions/D27-legacy.md",
+      "git_blob": "d5af98eeb90f542a3fba8c623b23f4f379a783bc",
+      "sha256": "06fcf27ce9427568ff9ba81cbd76bab49c84997fa2a4f3a313c339662b57235e"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/decisions/D29-legacy.md",
+      "git_blob": "64a94dcf04c7c7c353bc65af473b558212034b94",
+      "sha256": "71e62cdd46ce8a006643ff8289ebe93563617a75499b5808966a3f1b682dcbd1"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/decisions/D46-legacy.md",
+      "git_blob": "d79b231187bfb27aa051c02d9da213b88e1be476",
+      "sha256": "ddfd5d0abbe1bb312f78ce89cabf6a7e20d712cbb6bfe01116fd515d03fbc391"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/decisions/D48-legacy.md",
+      "git_blob": "eabf8450cbcd0ff7a56efac43e98e30aa0c34b56",
+      "sha256": "5e82ed4dea0ad78ab789491ab02a8964b37a69622112963de801368bb02358cc"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/decisions/D53-legacy.md",
+      "git_blob": "6d8018b56e06874634b43680fdb42cf528b20a27",
+      "sha256": "330ce2e8e4a92577f0d3076536e61d2184b43d155bd87cbd198256d900634c23"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/decisions/D91-legacy.md",
+      "git_blob": "ff71920666533d37f21f67a2a7c15ba6a181bb9f",
+      "sha256": "562d4ec85e4c3376bad278964954ec3bea61c6cd9e0850319ceebfd14be6f659"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/findings/P10-canon-w5-w6-w9-recon.md",
+      "git_blob": "8602b1f2082dae36b057114fefdfe9557bcc4253",
+      "sha256": "707b3be02f3a17269ce9eecbc6c3552853880b070dec6cfcea275038abe8e2a9"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/findings/P10-chatom-code-vs-spec.md",
+      "git_blob": "1218196318158f6697640f5ae33fa25545596b6d",
+      "sha256": "6cca74540a31811489072f1ecf6ebafeed1a907f57ce7635b555cad7bf71f73f"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/findings/P10-packages-contracts-recon.md",
+      "git_blob": "d7c5b140075ccbc573857256329c44137b46387f",
+      "sha256": "869eb7fb7326a37d1dfe6e54933a01c0202d70e91adf31b3ff2eb00a7db8aaf5"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/findings/P11-canon-w10-kb-recon.md",
+      "git_blob": "5dc1510c3b2f9d2a0c58f389591012ef0af34054",
+      "sha256": "9401db7a4a5b2421e2ff7fdd71449e6448f9005e34bef006c58af4fa6886df85"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/findings/P12-canon-w11-content-recon.md",
+      "git_blob": "018bdd12ed1e44574e196000f596b70d417104fb",
+      "sha256": "ba8180dca12c7f98822c34289226ef1345a013e1c7b3903b2a2f6b0f4828a71d"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/findings/P12-external-providers-legal-rag.md",
+      "git_blob": "98a2ec9731ba134b43b83f77052dc428e1ade71e",
+      "sha256": "50206f7ec97c0df92e23a4a91e6fadb28650bd8c97a8f34c67132bd4e98be93f"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/findings/P13-canon-wd3-wd5-recon.md",
+      "git_blob": "e5ab7472b9a52a1c3adc0daf46e14085da01f266",
+      "sha256": "e6bc2d70059d9f45c2fc57026add7d87edf4d01788d5b482ba752c92e116e0df"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/findings/P13-external-gov-marketplace-rag.md",
+      "git_blob": "d999d594a73eee251922362eace814bea110389d",
+      "sha256": "7624abf83bc330eeccf84b3b3257e4d2ef1920f5be47bce5d5a0e67f4c9d9a86"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/findings/P14-canon-realtime-voice-recon.md",
+      "git_blob": "6bea9cd44046cecf52b20d7d0a3489b9e8e76c22",
+      "sha256": "5ccf2a437507e2060cb22c24bba4d54fa4f46c8fcffda434ff0e812cd5e25b65"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/findings/P14-external-biometric-voice-legal-rag.md",
+      "git_blob": "46fe92d1b1a0ac0a6b15ccfd492482916d09a845",
+      "sha256": "7a6f680fe45c663e98f3edcfafa6af7970734aa507d829cbc7710b42000f70a0"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/findings/P2-canon-w1-identity-recon.md",
+      "git_blob": "b93e9fa9c5243e84ed68974d31d182c4664315c5",
+      "sha256": "adc465a016a707db7c35f4fd276c8ebf155f0c4fac24bbc6d9cc4696005426fd"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/findings/P3-canon-w2-schedule-recon.md",
+      "git_blob": "16f6722b98ee52af12226f22c0f498b5946f58a2",
+      "sha256": "8e459c6e8353b6b8f94f26341df9b306bf178dc1e4353a047c66bdfafc267d20"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/findings/P4-canon-w3-journal-recon.md",
+      "git_blob": "fb6f48a51a57bc9d64807ed6c2b3e39ccc2085a5",
+      "sha256": "93640dcce5839d3c8738f1a71b5360d839506f9f48024129711ab62fcff0502c"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/findings/P5-canon-w4-files-notifications-recon.md",
+      "git_blob": "20846bfd077e14f57bb6b74cb1623402c8a182fc",
+      "sha256": "d5154c635202baff398a282693e139a7e4b75e4c468f605c3082d8bd4a6b40a4"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/findings/P6-canon-w5-transitions-recon.md",
+      "git_blob": "25796dd7fcf57a742f6fb09d2791dcc190adb80f",
+      "sha256": "83d0ca5be1b8f55bb6cb36f6d60f39847c63b7337d2c0ce8ec88924d060e92c4"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/findings/P7-canon-wd2-clubs-recon.md",
+      "git_blob": "ab4ff60e3800fd62d901bc46fd269eebc6f711ce",
+      "sha256": "3d211f7f3fc97b74fd2640cf48a2c5c9c0f6b95fdbb9f52b83471309b083b0d0"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/findings/P8-canon-w7-ai-core-recon.md",
+      "git_blob": "221535a72b0952d35af59b38196f9f46647b1b28",
+      "sha256": "1ef9ec16bacd7a9d61a5b5c76d40ad29070e56d3f02b73fc3eb620d47e172d97"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/findings/P9-canon-w8-billing-recon.md",
+      "git_blob": "3f13a806a688a26379abfb963bb9760ed52ca87d",
+      "sha256": "f0b282234886b622dc5da5fc35e54a65825516610e10c2165b3c9eda265de09c"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/findings/canon-revision-audit.md",
+      "git_blob": "50848798e3ca767247336b1425a9990f669f5556",
+      "sha256": "fb3d44873c0ddd528cd84360a7073b3dbeb103afca22666431cf22f7bb29d1ed"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/findings/flexcrm-practices-recon.md",
+      "git_blob": "7764f9b3e10a792a3fbe5eb3db5e308e35ac6891",
+      "sha256": "5af3f57ce8e9cbd21dc7733d83e577a9a85fda6c51f0ea6a305c9b3ac3cbc473"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/inputs/database-schema.md",
+      "git_blob": "0d11e4317274daef8005b3bd6ce80ed580c968e5",
+      "sha256": "292b55be8df123b882bccfec1514700896758f5f12bbbd4229e52f571ff60ba5"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P0/P0.1.md",
+      "git_blob": "01c8491c912ce327fda7ae144c481e9a48de947f",
+      "sha256": "dbade7bf82b051dd733aca77b29334e25ecee343497f763ffcea2a4333975952"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P0/P0.10.md",
+      "git_blob": "c0be63152563c3fcf08f12bea6d990d904cf3c57",
+      "sha256": "abdda635057c8ef9bf4de89ad39768a2a7ff5fd44a67fbd247a0bea69ad1e53b"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P0/P0.11.md",
+      "git_blob": "a401b679e009211607b9ddef7eb36670595641fc",
+      "sha256": "c3ecf1f4851f0d820320dba03a4e17c1a24326623ed33de71d27cf1fa168d124"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P0/P0.12.md",
+      "git_blob": "9269a88a8f367376437e8377e784bd92db3e1cb2",
+      "sha256": "26dbd4fc59187dbcd7690b56d2e3a9c8e37d1359f444ab984341a42d0c36a367"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P0/P0.13.md",
+      "git_blob": "0d3bda50a6ed03a4d6e527b274111d609d290487",
+      "sha256": "9de4a809af783112324d7cf777ec3164d187a921be8a9a870e59be3ad12b9996"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P0/P0.14.md",
+      "git_blob": "9fb877802f4c1eb5281f393f56db2417726f786a",
+      "sha256": "129c1981ea2379accffd9e192991a08ab60d4fc115c9906d6c6d0e3a258574ae"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P0/P0.15.md",
+      "git_blob": "3c5a90983bbc9d9c82e6402168200cbf279bcf26",
+      "sha256": "536d3295e8b2c90a98c996da08a41d3835a7dacec7b51aa7a2713877df37e49c"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P0/P0.15.state.md",
+      "git_blob": "310283abd191a65ec522d023fa4c4b36dab125a4",
+      "sha256": "ccc2c24a298042e0270c901c91b33cbf5ba79a7f26f753a0b3087a481fe41b35"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P0/P0.16.md",
+      "git_blob": "de165adc7311cc70bfdf503965d2f2023b0a48a8",
+      "sha256": "2f447e5d674ecc80a1be3b5e2373f08413582a46b629db11fce282c5626aa696"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P0/P0.2.md",
+      "git_blob": "815ba6fde90167838db621accf58bfb1aa230e38",
+      "sha256": "131015e4a2a37cedee7441d9830229fb0566344164f52a675f12c94b15ca0338"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P0/P0.3.md",
+      "git_blob": "799ab0b7a3329e232c2ad9a8a6aeacad185e2602",
+      "sha256": "2f5d476dfe1453c7ebf7dd0b78e486cc69bedbae870467241a60c35c0cc4e3df"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P0/P0.4.md",
+      "git_blob": "6392feddd1e8458f895b2170e09d956fac45c970",
+      "sha256": "cbb2bc011c15d08002681b6f319317f00bf1d0beb6b768a16824ba960ae31924"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P0/P0.5.md",
+      "git_blob": "c9a37c344199129b4a48ea92e66f5812c28497aa",
+      "sha256": "795f6053271fd892263795dda46486500c8c4344b4680ac9c9f2459a9f28843d"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P0/P0.6.md",
+      "git_blob": "c4464be0304539235557b396fa1f480aa8d97c52",
+      "sha256": "3bcbd4a8f433d6d3a37dc01e21520644d8a4454cf114cba4f350f73cdc6c577c"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P0/P0.7.md",
+      "git_blob": "d628e97a58d72bcca3c8fcec566bb936c3720c03",
+      "sha256": "67e468489ad0208fc60bb532bf0fb8da21706639aaeb66697b88f0a2bce4e474"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P0/P0.8.md",
+      "git_blob": "fc927686a63558475231f719cfaf36bd79d65a5a",
+      "sha256": "1697dd6725b0f16b57e1f4581defb9100e504bda2dc6bf803e4ea44022e70369"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P0/P0.9.md",
+      "git_blob": "c4c9035da2f26e75e761e94823c76eea8568436f",
+      "sha256": "7f0a803cc3903ab762ca48bec100c0ff41c052e39f56a6f77369f47599ba0a14"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P0/P0.closed.md",
+      "git_blob": "f8e8d4f5ec7beee5e2e296dabfec954dfb93c4bb",
+      "sha256": "0c69d793d0baea34a691de770f5dcd447444e26154a1292f5a267d275fb48ac2"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P1/P1.1.md",
+      "git_blob": "42a1da0a57bf40c0c950e270b3abd6d5a1f449ac",
+      "sha256": "ec55999fe6cef412864e260758574787bb86a36820181658b7a06e1b78cf7e4c"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P1/P1.2.md",
+      "git_blob": "e8de0e79871f8b21a338a741491979f33542cdbf",
+      "sha256": "41bd9f986a580293d3bcb43b8c024c5045b9675ba8082e21aa59a9bba8b73bf4"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P1/P1.3.md",
+      "git_blob": "33efe09061b0991b8e9fcb9d1c451e90949e62ac",
+      "sha256": "1d714b4a2d4438b17bd04560ccaaa81dfdef84dd88392d1572ba61d1e2ac9aa2"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P1/P1.4.md",
+      "git_blob": "5a004927efe5717f143ba70a8f334cd7d26ca02a",
+      "sha256": "ed0a967e7d9108e421ea7488f584a3b06210f00bb15e609d1733fef7db8889c8"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P1/P1.4.state.md",
+      "git_blob": "26c60404b34afe09e677097999ac2e828a821dc8",
+      "sha256": "c4c5024ad677e0143be9c9aebed3b35218541f7e3e1826885615231116f7797f"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P1/P1.5.md",
+      "git_blob": "d8a2fa6acf83bc15512202e0bdb2cfb2a51750fe",
+      "sha256": "4ab74f8e5893043e1f2fdaa3be905418af9d52ac9cf5187907eb2c29c4bec090"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P1/P1.5.state.md",
+      "git_blob": "0c6fd0911612f7b72e7855f2d209bc217c11e3c2",
+      "sha256": "2acad2a7628bb06b2580e6fc5a5cb202dabfaf4c6d36eb4f22f4295216d265a5"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P1/P1.6.md",
+      "git_blob": "90b1fb49d6f4adb41ef1db3188a1f877f27d1f7d",
+      "sha256": "d165cd9bed847e76317026b10d9510a0b2424234a7d94e702be156ca5c79c187"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P1/P1.6.state.md",
+      "git_blob": "0996fde889492fd82c7e62671ee1853312c9f45e",
+      "sha256": "64f776d954275ca33d8b3a9dec54e450814322c4d63294d0950523a8de70a854"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P10/P10.1.md",
+      "git_blob": "f5a2496318f1d215d4c1755ec95073f78d51969e",
+      "sha256": "1aee38e6c30cceb4aec29e08bfb99d355a05d8df580124ae336429de50fe1329"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P10/P10.1.state.md",
+      "git_blob": "3b49d464934ef0e58f9df551a9fd91da66efc63b",
+      "sha256": "b8e4cfe0a54eb638c708de7dbe429321db75025003284d5896aedc3f4d67280d"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P10/P10.2.md",
+      "git_blob": "f56ed3968ff710718c21166fba33f1244195befe",
+      "sha256": "9be6dbba874d98cec51ef0893851c3c90cdc21196eb06cdbaad53e1c0b723144"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P10/P10.2.state.md",
+      "git_blob": "5527d019463df0ea3e5eeb3820c5e7cc9d77ea2a",
+      "sha256": "76d897778ca66d8236b8914740b11a419c81f2005f84905cf76782ee26e375ca"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P10/P10.3.md",
+      "git_blob": "1824580f086b0d1bded641f830f07aff18fc5dda",
+      "sha256": "4f9babc1e4975b316a80ccb3fbe09e54e0faf6127ff79134c4cd4ddfee9d0aa6"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P10/P10.3.state.md",
+      "git_blob": "3b5f37ac124d8aa815be7e293ff7059539ccb17a",
+      "sha256": "2d595ef0046184ebe302334acaf0cb622038dc418f1defafd4c4522c3b40bb40"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P10/P10.4.md",
+      "git_blob": "f92c09625e183e39da3ee2894305a44c380f758b",
+      "sha256": "00139df57a0b3c44293fde10cbda1c1529c18be620a12c5b0f0fb2b5b025e33d"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P10/P10.4.state.md",
+      "git_blob": "3bb348cd6828fbf6949975d39133651076dc7028",
+      "sha256": "ad92497315843ad29c1d0c0a4064153a92ddf938593d2b6a2fc12520039bd859"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P10/P10.5.md",
+      "git_blob": "1bdec1acb8f9addf20cdc354374e0c7ae4b6cdb0",
+      "sha256": "17bc8c9337c277943966ea754d6dfc7c3e4574b3c5bc81befa2fec3bdded5b3c"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P10/P10.5.state.md",
+      "git_blob": "faecb10a065c129382d3950fe424f9d79564c484",
+      "sha256": "91a82ecba29a32a59cd6cf0c3513fc5671b3e9d984320ef647206b0d9981d892"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P10/P10.6.md",
+      "git_blob": "a80687075fc90de1e5ddbdf000f8958f9e365108",
+      "sha256": "b9e0d78eddd2c407afc07ac665102d25bd5cb33427499a417009353e5801b05c"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P10/P10.6.state.md",
+      "git_blob": "71933b06ab635bd963ca5610d5b3df3c6ff0988d",
+      "sha256": "3292f497583ab5cecd0bdfd88a0d2bf75525dde0831fabd6ccc062e129ef9652"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P10/P10.7.md",
+      "git_blob": "8d163b952965d56ada1f812b033109d98f7bafb6",
+      "sha256": "74b89293b2b2cdb8b99f9de67b73342d8d7e7b5838fc4d1168177c1c0d9f1860"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P10/P10.7.state.md",
+      "git_blob": "33bfd329332396dbe66ed8825209b7d00cc59fc0",
+      "sha256": "fdf08430ed7af2f0332779c856aeab47741dad7642eca5c52b8f976c898f10d5"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P10/P10.8.md",
+      "git_blob": "78519a4b22c78dd4fbb2790d3c2a63784d93d91f",
+      "sha256": "8e259f061a31696591542f963f599b8528acc8f364e03ab8581cffe282b78e3d"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P10/P10.8.state.md",
+      "git_blob": "ae71a736a65ac00705f69db23269f1bf322d24b6",
+      "sha256": "b3b8ef69ffe4db921176cc2c7446bc70df6e111edf4a0d42112f2133b876019e"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P10/P10.9.md",
+      "git_blob": "c3ed914114d2ff8fc7d4a09252ffafc147055344",
+      "sha256": "1711a39d3c84f61113f65cfb1ba47ed040093f9aad98a4da67edee619c507e38"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P10/P10.9.state.md",
+      "git_blob": "17f4565364e98da6ab2e64a5ed8ca24576ad2524",
+      "sha256": "e329a5737b12d278506dc94c53954ad01d54eba50cedca86f9928b917c8159b8"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P11/P11.1.md",
+      "git_blob": "d505d0c6f89f7c059d03d0d4bfa1fc244f67c6ee",
+      "sha256": "8b7a6f245e0e16bc2d91ff34c70ce3d3d82de1291b517f7eb0e112beedbaaed9"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P11/P11.1.state.md",
+      "git_blob": "73df65bf75ff39293b7511b72223a66c845cf994",
+      "sha256": "4b5c15cabfc10d4ab20e7b30d315c645f0638601fa1ff57a72cf6f820d9151f8"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P11/P11.2.md",
+      "git_blob": "94ab5357ffb86e736b4ee433a564396ed23db9a1",
+      "sha256": "539a0265ea3ad2c3b087c9760eb75f835f19a250fcfd4d5284e4c1080adea97a"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P11/P11.2.state.md",
+      "git_blob": "bdf5ba4effe7289569b66d8cec3b7f04840a03f7",
+      "sha256": "e3996d58e64599bd05bb9e9a62af3361e2367d933367b3e38ae8b71cc72acf97"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P11/P11.3.md",
+      "git_blob": "c648e5f17b52d136d29cd273543472339a408953",
+      "sha256": "a4dde47b6544b339433695eb651250167e33a780ec5b5435e7367c2681f64627"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P11/P11.3.state.md",
+      "git_blob": "28e87014809926b6c499f994e79fd6e7e0c0a8b1",
+      "sha256": "4d5a1d3cc75b5b485e6a527a8836e0bfb3dc13007e88d95a0a5c958fea6d94f0"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P11/P11.4.md",
+      "git_blob": "b720d14baac360af21d12cd3229134fdac0324af",
+      "sha256": "d3d2fc78b22e34830ed7d4df3c9ec71127d6da53b53ff0ae12a2e1b751357304"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P11/P11.4.state.md",
+      "git_blob": "aef875eb6fb374aec718e3121accc481d4b51387",
+      "sha256": "1ca316bc2487b8d76eb1100d7ee292dfadeec0fac6ea61579d4d3456755c324c"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P11/P11.5.md",
+      "git_blob": "1e870532f8a3987b84abcb2d5c30b37c74d17f1a",
+      "sha256": "563fed00e74187567471b5a1178f562769eee5c36badab6947ce73b29133d3ab"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P11/P11.5.state.md",
+      "git_blob": "4b63a04ff572d8b252501890e64450e962fd5709",
+      "sha256": "9fb1fba1d50b18d95a8f28656599487d8f06a85f72c6a3f189ec62ff6b86d67b"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P11/P11.6.md",
+      "git_blob": "45f00fab78ebb8d359fb7a981a041881a20cc84d",
+      "sha256": "367011fab4c0f1a88594a0ae5e04f974fab6a3247abff2225277ef8315ddd737"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P11/P11.6.state.md",
+      "git_blob": "49f5be9532ebc6f3c09847ead189b61729556815",
+      "sha256": "540a5701d19782227250a16b869c98c80596c08459799c3eaa9f984f2576223a"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P12/P12.1.md",
+      "git_blob": "7a4cf9161559a13c4c25832e7b465aa46cfeb668",
+      "sha256": "b5c7013887ef56ade1da8f49325bd1d02fe07f5b624c6039092fdd19901865bd"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P12/P12.1.state.md",
+      "git_blob": "989e20c2cff679d4728630a31d3ed9cf51e5422c",
+      "sha256": "368a9145274b7c96566847e51bc30a492951353e481e6da224b241c34a651aab"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P12/P12.2.md",
+      "git_blob": "abc5ab013dd93c88a1925383911c1803c50455df",
+      "sha256": "1e654523de5517901f73fb5fa2978c0a56adde188cdafb304850a4e3c61b50db"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P12/P12.2.state.md",
+      "git_blob": "fbd18b3e5367fa570c1884a0cfdecf4024fd1716",
+      "sha256": "e1f83824e2e64f8ae7f9220918732d98d1a40b064bab20a146f24d8357305f43"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P12/P12.3.md",
+      "git_blob": "fab4adea57f55d3ce550975018ddd5aa2789515c",
+      "sha256": "aff1b959b91cd3fd9d712cd2d708fc1601da2cd03d754c7f3c58a7b34b6b07db"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P12/P12.3.state.md",
+      "git_blob": "7a3b03babebb26d324c34421acd60cff68df7470",
+      "sha256": "db98de476fa81cd15fdb9d5451c58c0dedb286cf0ad3adda09356134f985a341"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P12/P12.4.md",
+      "git_blob": "7afd9c633de9c0be598c1811da82f5f5d8164d77",
+      "sha256": "a4dec85cb04f70cfcee48711347b027adab59154336659b619c9c8fdc9612651"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P12/P12.4.state.md",
+      "git_blob": "737f4e8513d05caaba1718eafb5dbd8356f2d61a",
+      "sha256": "6d34f96ad24d448e30f82cadd1f8b105e13579225faddd8dfe8a20e0cb094134"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P12/P12.5.md",
+      "git_blob": "50672d7770e1708b56e3ab372b67c280275645cc",
+      "sha256": "5089d1e9438f14002d4e366be711696f6fe56830ce8f48792a6e7043f25975fd"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P12/P12.5.state.md",
+      "git_blob": "866595b39d4bfc443ba8b33b248434f846ad2370",
+      "sha256": "3f716e4433e7c9d28d532e6742e953488c2b761ac29ee579d647edfeac17e4a1"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P12/P12.6.md",
+      "git_blob": "d95244e13d817042b36c03e380219d1de16afe90",
+      "sha256": "4886617b5ea013c5d7342b85f71e80b91d5c6f4d7175dacc7952f80c47797397"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P12/P12.6.state.md",
+      "git_blob": "7d44d2662933105e8b492af2ddb8a43d74cd21c4",
+      "sha256": "ad36d444934e1496e3d092e3c18197423b849abda4186c4e5750a108da5f0f40"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P13/P13.1.md",
+      "git_blob": "174386ff531eae8434b02bad60fe89dd5780cf48",
+      "sha256": "27f2fb1b20c559b91aae1eb9bf536506a3dc7d3170210395ec9ba143a46647f5"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P13/P13.1.state.md",
+      "git_blob": "e90086d83e5f21911aed0e091fab6e86ef795a0d",
+      "sha256": "ea5aa37570ea170cd38c79aa54bd4fd8f428fd311a6669012ef8dcc3d9c7e3f3"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P13/P13.10.md",
+      "git_blob": "c40449f284d9689a64d77d6cff2a1580c4e4818f",
+      "sha256": "702f31070a0f4b97a6bf498b860c57e92fc717ed0a14954a99979b6d657dfc85"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P13/P13.10.state.md",
+      "git_blob": "a59bdc159d41407868542c11da1f2d2c003c57b4",
+      "sha256": "74f207a83124223c582ae77b31f1a8d32d9a93031371f444a2f5aa32ce3da458"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P13/P13.2.md",
+      "git_blob": "9e5c8fa36a30bfd58445a6384106552b3c192e9f",
+      "sha256": "2c2b45b648eb5360e6bf173f9548f65d0bff42dbbea73ea24cb02a8163cf3ef0"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P13/P13.2.state.md",
+      "git_blob": "842ca80d38e0da16eb962b3c802811c8bf826d8d",
+      "sha256": "42c224a33f8246c1504eb95fe8f2ce544e4e0e2885d10bcc91b92f76b6751ca9"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P13/P13.3.md",
+      "git_blob": "9dbbcb0b63c2204e6eef7d73b8b0ee58c3a02f5b",
+      "sha256": "642dc0cefb4e0b6bd11f65d07db13b5658866be54cf771a9e5c3271dddc2a4ff"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P13/P13.3.state.md",
+      "git_blob": "e4fbccf9397c76d1c3f92d491db8366166915a84",
+      "sha256": "2801cc6622ac413c5de673a654b5346e82ea76b86f17ee97f7af753a3fd7a131"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P13/P13.4.md",
+      "git_blob": "392b4924d5442e515c8ece24c2bbbeb8f746b8b9",
+      "sha256": "01f64367239485e329a81e008de58691821bb0e1648730d23450608a3de3eb46"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P13/P13.4.state.md",
+      "git_blob": "0f8c74c3988f24b1882f90f0073c2d708f165f79",
+      "sha256": "fa6495e240007b1d6286a0ea9430c6ba79e3127bab541cfe3346024aed89d88d"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P13/P13.5.md",
+      "git_blob": "b3e97594208f0b84a6ed3fff88a1e5f1aeb505cb",
+      "sha256": "cf1f1e34bf32d18b294dbb5274bd78a614622fa13b5bf0a8de67bda0d6abb960"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P13/P13.5.state.md",
+      "git_blob": "185e4cdc3afdbe7cce6abbc99f0ba9ee7a9c00f3",
+      "sha256": "be0836ff50cbfa5a48fb925cce01a96bbb8ea204b9892d90d5e4489479dfd6b6"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P13/P13.6.md",
+      "git_blob": "51073a0ebec6edc2e56bae3523d79b123304d3b3",
+      "sha256": "0d06ea949eff27eb5e3403ce0f313f8efff52f1afed15eafc55c8443fcccf087"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P13/P13.6.state.md",
+      "git_blob": "95d60e152bdecefb048b8d8c1ed1bb2e9fee638a",
+      "sha256": "7c1241ed6142240265d2c7fd0739249a28221a234bdce03954a7edba8c362494"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P13/P13.7.md",
+      "git_blob": "0411bc4ec43b72dead00a50ef3c0afa724c4e9d4",
+      "sha256": "4d7c734ec247c17dd9e38427ecf4cac079ce1f25d982b7028b8cf76d01bbb933"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P13/P13.7.state.md",
+      "git_blob": "694e6e8c7dcef07d67f4f5473bd9276afb2f6b17",
+      "sha256": "f521292dc592924c6429225d3fec1992165c5f3caf43226a675bddfaf8a8e64d"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P13/P13.8.md",
+      "git_blob": "dc3d880b9012a437892eb388302424f9cc1291f8",
+      "sha256": "df741c41180312ab6e613994af2edc794e3d1aa6c88276860971d18936f3c876"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P13/P13.8.state.md",
+      "git_blob": "dd66508f0211a2a81abf8010fd9487bee68c7d1a",
+      "sha256": "b4113659ab04ed48b79565840269bc91c9d0f098580b6aa5f54eba66315de161"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P13/P13.9.md",
+      "git_blob": "38fcd1d1f1ce9da1a1d93601088a9f67c2c33889",
+      "sha256": "23fee665837e066a83707bfc692578016ed209b714d5380167461a1e5886f53e"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P13/P13.9.state.md",
+      "git_blob": "c25e596c665126a558108c2d23e703a9197e8c5d",
+      "sha256": "a2d2b795872ee5d5a0a0e7f3db73f285681eaa86034c9a1ea9501accf2865398"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P14/P14.1.md",
+      "git_blob": "ab49a540dc66d94266d094059875fc55e2086569",
+      "sha256": "3707f5859242f8e4b3236f291674eeeed56e13b0ae958b37b128a750ef66c153"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P14/P14.1.state.md",
+      "git_blob": "0244f88e3643416342f9b98ade3d02b43698a70d",
+      "sha256": "afe324b3f0248d9fc5e195c37b34fbb9f8090fab463a5e8bb1a90f9da0fa9bd8"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P14/P14.2.md",
+      "git_blob": "b1302a7ec20b338700b33beb78d2abf324a51a3d",
+      "sha256": "85465697ee373ac1140604ced1a02c0a872bd7ab2c7299cc0b7b2dc74deeeb94"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P14/P14.2.state.md",
+      "git_blob": "964c67b6d7cbd21e0d5d35231ed938550498ec5b",
+      "sha256": "3b14f8c33eccbf6c7bf85a895baa9a7f9fcdf2af378b90fb1e224749ccab341b"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P14/P14.3.md",
+      "git_blob": "58f5dc004eda3fbc3a67e590f715b09f119d4abc",
+      "sha256": "858ead5862e9d55aa8ff924a2bfa96b4c0389e0ed18f4daac3f982aeccbc439b"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P14/P14.3.state.md",
+      "git_blob": "35d452152ef88e837a47ed75f4e2861953ff0ab3",
+      "sha256": "893278923cfd47bd47d000fb728a9858d584ce2b5e8cf8cbf461361277460d61"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P14/P14.4.md",
+      "git_blob": "659824e0b2f3fbe5c32bd31641897b269e131580",
+      "sha256": "f51eee1edeb731eaffbbbd31aa7060ac49b178c5db9aaeb6cbca393c4859f556"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P14/P14.4.state.md",
+      "git_blob": "abc2ecc12a20107418d015d12e1b534832e98ab9",
+      "sha256": "21f6160deaf6291adafc17c1864fda99ba5d7c019790cf15827aa541cc74345e"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P14/P14.5.md",
+      "git_blob": "8c1669ee3e84a013637d5b47f6d635712494d28a",
+      "sha256": "f180ec6c9408e51d508210f2335c085fe457f83b38cd2cf5942974b6652e7619"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P14/P14.5.state.md",
+      "git_blob": "99ebf81d9d379869e90c46e62e1af2e6895f1f44",
+      "sha256": "5125e04d40e31178b60521a42a2928d3b42dbe1f5dd05196ed63deae4faf4164"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P14/P14.6.md",
+      "git_blob": "7d93db7af361d5be52e74c53a1e373f0ea340eb8",
+      "sha256": "129158620839e8e13f6dd0f98681d543ac4bf9565e32ea7bc5c50cddaa989a3f"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P14/P14.6.state.md",
+      "git_blob": "77e02414c5c6e4f29af8cf5955adea50e3abd880",
+      "sha256": "dfb701b24286d0fcf82e72b41bda2dea70f2709cd3e409785ec3d8620a8168b8"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P14/P14.7.md",
+      "git_blob": "90d6bd4e40ea428e122e8665d0c0065e6d4ed512",
+      "sha256": "9521b2a739ec0634809692bbc703804e5e5a3d76ed2be1d867a6a9ce7d7e69aa"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P14/P14.7.state.md",
+      "git_blob": "cc701a51b23466262d98945940ebf3b1e10c7481",
+      "sha256": "88e5460df012f2267747a54b6733668bddd0924ec893d7c711c2a20948aa7c8f"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P14/P14.8.md",
+      "git_blob": "ae5388bafb9b9fc672ffa42939a04991c6662bab",
+      "sha256": "89a207c73ee5ed1175b1a0d69071bcd4fcb7769f729abe7f37d7e9dbea2c13b8"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P14/P14.8.state.md",
+      "git_blob": "fc3275f9ca9e77ffa5c4a9219005d362a99087a1",
+      "sha256": "47a5e5c6661c6991fa21418bcac8e4e0c1449f53f5d4744f11953e7eca5b88da"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P15/P15.1.md",
+      "git_blob": "e0de4dfd31e880d2d8134847755d3385eda22359",
+      "sha256": "704d420bf0a1410a1acff47a0750d8307e52f34c85713c5728c8e9d3a6c328d9"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P15/P15.1.state.md",
+      "git_blob": "6a5d57b8e29116f59006d8f5b63153f6e1524ed9",
+      "sha256": "14bdcfd91f78a51874d179ef8a8fd214b5085439eb17d0549e56a0da5428057c"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P15/P15.2.md",
+      "git_blob": "9463a616d184f2b3f744ddc67a35dc77c2ec9324",
+      "sha256": "585d0618865e90b2bc87628c250f80abc13477e2639286f6328f9e11c0a1eea0"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P15/P15.2.state.md",
+      "git_blob": "5f7745b90c6a5835514c0f719ca22c30f3155f97",
+      "sha256": "12b54202244ac93ca640e38df347a61c53042265a6449a57af8c83f85f1e0321"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P15/P15.3.md",
+      "git_blob": "7e2afca837e88bc5e601f80fc1e9ffe7b2f6e5be",
+      "sha256": "c8c0ad63eea67afb059703407fd2c086f3ceeb7ad22607db6b6f5f0a7d4fd8eb"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P2/P2.1.md",
+      "git_blob": "f77866272d13c723231d5e0be0e8dd8bc574aa58",
+      "sha256": "a9f78366ea6725f920c6ff4f9785657ce50744d5fd8a54de4dae71fa721b382b"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P2/P2.1.state.md",
+      "git_blob": "25972af9385bdd2cd2db011c0c53e77929eb64d9",
+      "sha256": "92ac57618a0689a00eb7dabe63bceb9a1f4a47f923d09343f6dfdcada6fd3625"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P2/P2.2.md",
+      "git_blob": "2cdab271fc0fd5de743ccc7896505f3b3f4c215f",
+      "sha256": "50913deecd659cdc8222b044a965cd1abeb1749df492e12cd53381e864feaf6e"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P2/P2.2.state.md",
+      "git_blob": "9998f67cbfd3a9100adf3f9269edd360df2b12fd",
+      "sha256": "4a2609473b2de6fc61dba08b807814cfa027be1e22738bd42ad1a16e630469ba"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P2/P2.3.md",
+      "git_blob": "3b5f66e7116cdc8563cb8cff0837a6cdd5c6e4a0",
+      "sha256": "908c4fdac74d1fa34594f2947e5034e7aab0047a012cdecc643004d25f3035a6"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P2/P2.3.state.md",
+      "git_blob": "a8dce4a8a201a86e696ad3ca3a27237ced37d38d",
+      "sha256": "976c5ce06e05c006fe939a2410d365f73696956b0ca387a79083a70cf313f10f"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P2/P2.4.md",
+      "git_blob": "882901f4060ccae048089f504f985706aba169da",
+      "sha256": "ff24e8df79fe8176264583abb58a33c6ba825e582c9a52e96c4391db20a61a13"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P2/P2.4.state.md",
+      "git_blob": "9825fb6e0273ba98298c708e2ebc1ad57dfbf325",
+      "sha256": "e786da714b67105a11a8fcb97e12013f5d3f644d00e3437f0b746b0faeb5305b"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P2/P2.5.md",
+      "git_blob": "7eec9c37937f67cbaa164ff0bd4d2834b9a4e9fa",
+      "sha256": "07493fc9083e2915e79dd5ed5fbf10796df89eeb7d175bb47829a4f7bef01945"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P2/P2.5.state.md",
+      "git_blob": "5913c7693419b40ffb1db64637c60593636280f7",
+      "sha256": "a9b74e8206d0500cc8e306061983b4a87df19635c6c85c3068269ca759d6aa67"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P2/P2.6.md",
+      "git_blob": "8ecef72392a84514080cd9fd3e64a193b3dcfa50",
+      "sha256": "93598d0249da0ba5677cc41316070cdbfee4da946acd9d41dbc5e3b4256428cc"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P2/P2.6.state.md",
+      "git_blob": "c6fe30996fd9fb008004356e9870d64e10893f47",
+      "sha256": "934e5e5f0b00e839ec70690cb6d0f00e4f760bfe226290141d388de81e36450a"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P3/P3.1.md",
+      "git_blob": "ada2444323166ff3c99a84ec75e8d4731c576b26",
+      "sha256": "5b6df53996dca2b32732caa8865abbc6f493c411502717c11d7121e907dd0cb9"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P3/P3.1.state.md",
+      "git_blob": "65830d031d52bdd2cbfec12edfde7e1e4fdc7c5b",
+      "sha256": "80658cf5ed08bf370f865a9d50daffa71d99a0c1e207ffa064fd7fc624cf06c3"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P3/P3.2.md",
+      "git_blob": "4e543fa9b64cb30765a163b3d04eeb8acb812c97",
+      "sha256": "dacc27d312cf8206bff9f3e934007f444620b3d872236483d9caa491665a27e8"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P3/P3.2.state.md",
+      "git_blob": "574f01ed29453300c85b3bf9839cb0150d00bcf4",
+      "sha256": "b52a9dcc78276d5f3bec7f89cf3ad8758b77a591a31b9ce26169cf4f5d0562e0"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P3/P3.3.md",
+      "git_blob": "3791fe7033b1d5b717314f68b3ca7a173b8e0751",
+      "sha256": "4943136d94fdbdb31d974cebc210f27cda557d95edc06b98326504b95404ac1e"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P3/P3.3.state.md",
+      "git_blob": "b29352c45b47b8497229d9b14478d63c62c855fc",
+      "sha256": "84a108ac94cf45fcf0f1d86fc5fb046b481edfa736a66ff2d41ecd40bf1b337d"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P3/P3.4.md",
+      "git_blob": "9bd6f9aac65c6e5491a87a9c65f46bcef89a5585",
+      "sha256": "9924b78fa746c6bbde3bc417a20ffa842cf89ed79a7253c03866da0707513777"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P3/P3.4.state.md",
+      "git_blob": "f66fca4618d823b0c6e25f84c8bbea42eaade1e0",
+      "sha256": "3294dbc8344523c4433e658278c95dfc444b75eba7a593db020bdfc9a30cf239"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P4/P4.1.md",
+      "git_blob": "5a3d4c1b174a4134654c95d63c865a1daaac2b78",
+      "sha256": "5b8b374bc899892d5c7ef4035e107948f236a3890b3764380eb1434e3426243c"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P4/P4.1.state.md",
+      "git_blob": "d9c3df8110b9e47efc7199ab7de8bfa33b8a7dee",
+      "sha256": "c4aa5ec2dfadec722e992b91e6be1b8c88cd79c040494e17ebd9634a505c6e48"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P4/P4.2.md",
+      "git_blob": "5f30fed5bbb976e85fb351953b57d2234cfbe95a",
+      "sha256": "a6d863951499672bb2f0139bf218a96f4c2a1cbefa5019794a294c70d18f0853"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P4/P4.2.state.md",
+      "git_blob": "db7edc6a0a5e58a0e3760fb610cf92ce569b939c",
+      "sha256": "8754aed5ca87153cecff3fa1541cfb98e906b0edc30dc163d5c87005a0c008eb"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P4/P4.3.md",
+      "git_blob": "c8ea2a2bc0be332b5cb27bb6ae4ee0a5423d442e",
+      "sha256": "76a76100d65ae5eb3a69fd7c90abe553c122115a142079ea2dd4925ebfcccfe7"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P4/P4.3.state.md",
+      "git_blob": "374f99ca474ccb5be43ace39945e6ea79d19150d",
+      "sha256": "33e208a1d9a8e4b1ccb2416d8071b728b719a110ef996f55816d982d5a8a4f93"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P4/P4.4.md",
+      "git_blob": "5ca9cc57917b3d9c78c6a10f8d22b0a3524d8ef3",
+      "sha256": "347be6a95aca3aaefc20206ceb0960dd8e1142b93bf1d2d6b6dfad374cf75628"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P4/P4.4.state.md",
+      "git_blob": "fd8a9a4452afa2804f54d170bca3dd344860e370",
+      "sha256": "c5708594649d52b6d330adafb34015634a98fca5270cd70180593a90775a84d4"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P4/P4.5.md",
+      "git_blob": "e2ded30f8e20a807c3c8459899f19776589444b9",
+      "sha256": "0e3fbcf33e5d3c3af9dfb978f967c8e20c0808fb578efd8b1fc2d1344ce1fd3b"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P4/P4.5.state.md",
+      "git_blob": "74fe97135d9d453da1b83362d57a345c5fca84df",
+      "sha256": "0ea9bdd1e60c42bf99df755297d18f387f493991ff215d43f0445e11ff3859ee"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P4/P4.6.md",
+      "git_blob": "b3c1932209569316d93653e63b4a21d6a2a3e19e",
+      "sha256": "4bd51c6c1ec1dc6e61b24b5e851471314833ca965d667190ce2eaba1d646f80b"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P4/P4.6.state.md",
+      "git_blob": "c7748e9616d7998249d91e9d0a62a82de368eb57",
+      "sha256": "cfebedea7a25e7c39e328a4723704c91d0fad9ada2d622465851c594c74a5a8b"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P4/P4.md",
+      "git_blob": "82ca845cd62deadda9d6ed6a770cf0597a1e03d0",
+      "sha256": "bcceb355746837aec95c096e806f5cc7076e53cacd02294dc100e46b3e07c25f"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P5/P5.1.md",
+      "git_blob": "279ae18596cc09e10ca55ebf37baceccc40ab77e",
+      "sha256": "b578ba65e313798d56e0d142aa927d7afc9bf36050467767d80a5113110b57bf"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P5/P5.1.state.md",
+      "git_blob": "7d6f48236dbb1cf4f7603043aafd64b14cd463b9",
+      "sha256": "2d8383c051484c3fecf39081f79455802246588b73ab89deba02108d53345e47"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P5/P5.2.md",
+      "git_blob": "05ffe0865b04df6fa9f86effda12d697f18926c3",
+      "sha256": "2c89c92013a222a1de1e02294c733aaabecb83161ce0a579151f29e721f7b2ef"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P5/P5.2.state.md",
+      "git_blob": "9c8095f024e91e0ef19a4696609d2ebe5ba85f65",
+      "sha256": "f6e03b87d63b8b55f679a6d5326abd238c9fae9d38e049e7e35749c068194e72"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P5/P5.3.md",
+      "git_blob": "9063a38117293e48f2d26b1012216791039d8b09",
+      "sha256": "231082b013acd09d8f814641eb0e0d01f6d20b3726ef8a835f975eedd8a1500e"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P5/P5.3.state.md",
+      "git_blob": "6fe6d2b33f3d96159270845c7b6fefd482d1b55d",
+      "sha256": "3574b1ef36e0486f22b5649a4d126e8fb41dceb946cfeef782bce09c10cf278e"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P5/P5.4.md",
+      "git_blob": "9dcd3f3064a3c82ce9fe35661b0599ac6af382e6",
+      "sha256": "14a31653dcbea9b6efa90e7c85fed285102b1d6dda48a643d58d714e83cd0e15"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P5/P5.4.state.md",
+      "git_blob": "69b115c7cb1e2b5d95a0a4e00e4a392ca5ac0116",
+      "sha256": "947b72cba172a2eeca6a07b0d6d67358150ca8dab218d266e43a9c7e127f588e"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P5/P5.5.md",
+      "git_blob": "9912190e15da925efe0349a82bdd6e729b9de04d",
+      "sha256": "9840ccb8dbe758bf2af02b4ebfe0bf6b2bcef0a093ce885845474725f69569c0"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P5/P5.5.state.md",
+      "git_blob": "3c60029cc394cc161c0527376655bf4cbc5a697f",
+      "sha256": "70450cdeb9af2f683545f265ff201bff2ee9267e355a61e2fc723ee0642bb21b"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P5/P5.6.md",
+      "git_blob": "926a182e51beafdf76447e17296d997594b4fc9b",
+      "sha256": "0cf72300ef56fa0167b1d67c6521de6ec10e6ca92bc68210d2afe0adc4b91c87"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P5/P5.6.state.md",
+      "git_blob": "92d9539533c586987d001af8083bdb8c2eb2ab68",
+      "sha256": "d529a8a279bfee8fe18fe12e0807a090d26837268bdd0c3d31e0e76ff54fa127"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P6/P6.1.md",
+      "git_blob": "56e0b79c109b94306e798ed01aeb46860ff0dec6",
+      "sha256": "3019155d58fa65bf95185faa1697b4bca58241565a7cbafd7d05e16be059b232"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P6/P6.1.state.md",
+      "git_blob": "0372916288a205b32785faeccf8b8de0cdb16d63",
+      "sha256": "ffb2430d502995eb558976f963d89de1e943fbe2f293116cfaa257079be6b9e4"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P6/P6.2.md",
+      "git_blob": "2160c99a23d0b9f8ca11e122961895fcecbe72d9",
+      "sha256": "d8dddfded04e9833147e028f6ebba7a89aa839aff9dd5553dff42ade3e55fbbc"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P6/P6.2.state.md",
+      "git_blob": "d3827876daf91114b8f447a54e44be3ad6851312",
+      "sha256": "96f6bd34517a39d54f263e208e0f43d13aac7e6450fa300d9358579954b0c3ac"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P6/P6.3.md",
+      "git_blob": "8667f800ebf1f84d391b88ea05d3611a2a739870",
+      "sha256": "5b0abf0a2e418b73886cd2e5746d9712c9c8d28e9ae35c5026e8517d5e97d007"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P6/P6.3.state.md",
+      "git_blob": "7c94f7ae41dae743a99d23f5891df9cb47ab5b74",
+      "sha256": "00a86bf789a66e4595db91801bacd5372e759338c758f5c79dd1959c682007c7"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P6/P6.4.md",
+      "git_blob": "aed811aaf23a988956597483f434844e0343f4ca",
+      "sha256": "6a3dbe6191b35f15ab31294526a5300f592be7643321f9dd8b026a63b03cfaa0"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P6/P6.5.md",
+      "git_blob": "6911d1217c775c72bcda1d7818355b0431106514",
+      "sha256": "0cad528e386311f8c324ba469d67575cc61f1595ad4a1dc1b3a7513e48c5ded9"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P6/P6.6.md",
+      "git_blob": "28911fd8cbf2d4dc312a907a827fc163fc80bc97",
+      "sha256": "d89989cdcdc6a58d4cf80eb854ce2d2862b9d3dabfe113c57c7916b82e8a1d1a"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P6/P6.6.state.md",
+      "git_blob": "c73b620598a30e7eb4d35b90ddc5b5d9b127e8db",
+      "sha256": "deec41daf859c65a3ad01ddb6f8da1bac1e8177f5f87082231779a8fe4739711"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P6/P6.7.md",
+      "git_blob": "01a3829d6dfc615720252029dc45afad37b76c09",
+      "sha256": "9489aa650c9ea3f5d4c7a2d546febe60c4a86189a8ce093ace1a0234b4d82de2"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P6/P6.7.state.md",
+      "git_blob": "abb0d55fbe40c8196124eb8f983cd11b5919de93",
+      "sha256": "7f5938baec81482747511b450e4e5354b6360cd5e70e2e0f16852bd4dbd52d01"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P7/P7.1.md",
+      "git_blob": "8e57a48d03cfb6b1f29ab02908731e89bd28e78c",
+      "sha256": "89f81e6e3c7a756e25c89da7016f01db14ada046a8c46dac84670b1de47a5426"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P7/P7.1.state.md",
+      "git_blob": "022004136c70d589faad15c6da17167aec2f8812",
+      "sha256": "a8400e0f18f1506cbbda513f36629382aa0c007b46c9cdc17fdf277591d77a95"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P7/P7.2.md",
+      "git_blob": "89b95ebcb1f874d16c36c9f1ee1cb06e27e14732",
+      "sha256": "6f57d657974bf2c98372655a79e458d18b45ab7171a92fb08cea102d32084162"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P7/P7.2.state.md",
+      "git_blob": "473d686e485d21ac15d35283387312caa475429b",
+      "sha256": "e74f78d65fb5f0bea67de8e326091d5c5c3544bafca8dc7eff371c3b8662c119"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P7/P7.3.md",
+      "git_blob": "0707fd99d65acfada706ae492339f9cd3ae8ff79",
+      "sha256": "b02b30cc79edc58e6cc46527924e956c5e19baa429ece83f365106faf1b49822"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P7/P7.3.state.md",
+      "git_blob": "8ef4622dec98de0c2354a305e8253cad04122358",
+      "sha256": "85c4bce4c7ef37ccefd0e786c12c1b6a000c33b09d355b7470bf14d25351f1a4"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P7/P7.4.md",
+      "git_blob": "619cb31f3498709525f956b587312d43005359f7",
+      "sha256": "e31731aa866023bf24b304aeb2c0ef30419a49fe325b92926a399a05c288b9f5"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P7/P7.4.state.md",
+      "git_blob": "e7b32b65246d4f964b757c22fce704f0a3367d7d",
+      "sha256": "53dcb2127087adb8585c344e18dc9e43854691e99ed90bb50e95179fa6c646da"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P7/P7.5.md",
+      "git_blob": "658e180e39fdc909a84d4153546c68cb8673aeb4",
+      "sha256": "c6d0f286238299a5e14ad4ba893aae54a265de500c6f584baa8314e142f5f55a"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P7/P7.5.state.md",
+      "git_blob": "bb0400f99a4fff8590a487b42684f9716a31f952",
+      "sha256": "e9267a5d3d0edf70576d0297405fac2cabe55906d6b360e85abaa7e74506202a"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P8/P8.1.md",
+      "git_blob": "26bd55449ca7009a50d81539c6492999084523ac",
+      "sha256": "a2466875f9f039048aab4d5ca2001978c8abc1c3d6998cb813ca93f9e4f2e1a2"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P8/P8.1.state.md",
+      "git_blob": "8b09af562b2d403fe8bd655b65ee7452b87e28e7",
+      "sha256": "644b6e6a302ffa0904bedde588760a1b3f95e6522f240ec5c8d94c0f66634d31"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P8/P8.2.md",
+      "git_blob": "f19bf6c0e9978d0bbb64a4733414b7a553b6e058",
+      "sha256": "8591ddd8a6035ff9854e04eb1a7b8ac4d7f3c5a90bbd8d79d57c4847b2094aee"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P8/P8.2.state.md",
+      "git_blob": "0906c810442ade8e8973b62a6730107793a64257",
+      "sha256": "a95ea3199999231e794409088df26d834c2096a87e2326058c348c7937dd5709"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P8/P8.3.md",
+      "git_blob": "ab5044b171293cbf037dd1e6a1bcf5eedf0fd4f5",
+      "sha256": "492eb93a747063dbf85863493522853e30b6b8842af45bf8b2f8f31abf629a09"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P8/P8.3.state.md",
+      "git_blob": "b2cd6eae176699dd39bcf3145627892117e5f387",
+      "sha256": "86f019348c24b5175a36e6eefdc0f853a919b5da6ec16f688f57ceaa07b6b4cd"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P8/P8.4.md",
+      "git_blob": "21bfc5eb637a1aa433f31ef5a052a18abdc96398",
+      "sha256": "eaf510ab9fdea8ecb23d83620810e7995b12317ac84727c5cd0160989c2105cf"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P8/P8.4.state.md",
+      "git_blob": "3415ea8e45002391abb3e883b75d68a1c627f64b",
+      "sha256": "f83e280ed380f4dd39fdd5d61ad34e1f9db1bdb36a8d82c9384449f2f85535cc"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P8/P8.5.md",
+      "git_blob": "9f3201e1546ed67cac7e6335457c27df3ef093b9",
+      "sha256": "cde13e7d33c4e3bc9ab36ad2aea0da245d46ea9c858d9e34ff2f28ad86ce1b56"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P8/P8.5.state.md",
+      "git_blob": "65bb97a75386516d0286995ea390fcfc72956572",
+      "sha256": "52ae0482988c2f569c796edfb54813fb3f6634253e486fc234668a12b948a5f6"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P8/P8.6.md",
+      "git_blob": "cba91b76886a90081310f1f2aeab31e826c91cfc",
+      "sha256": "29112f88300ce36d8ce30784d760fb357aca2f91387224aa8b2ff2190878e277"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P8/P8.6.state.md",
+      "git_blob": "a4f13778a80235e96ca6e1d98ef85172ef69d382",
+      "sha256": "0624cb96d20090aa5ff3d66d7f12e1059d2458163248a609fb6869f0fb45bfa8"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P8/P8.7.md",
+      "git_blob": "953e34ce3b0022150c60e4d8ae9f4b08ebfa97ff",
+      "sha256": "fe648760195dbb6df596a18f8fe2f5c6968867a26ca4397a18c44fba040da8d8"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P8/P8.7.state.md",
+      "git_blob": "d28ae72b190d47de7ec7219a71c59acef8aa73d2",
+      "sha256": "a99c28dde3809066c753efb907de1f0e39c11725080e4380fa1fb6f807195f16"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P9/P9.1.md",
+      "git_blob": "0e943ddd609b4f85a1c3d97b157a8f9d769eb0ff",
+      "sha256": "a4e8df54fb6fc3f2d2a6da37038cbf951d38be016123b937144d8a006eb5aab6"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P9/P9.1.state.md",
+      "git_blob": "70f0ce6ff58f71aaf74c12d1881c9903797d089c",
+      "sha256": "39b747b0b262f48ba2ba8447c4118693272144c389ee2b9ad0185faf37e60033"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P9/P9.2.md",
+      "git_blob": "19d6ea074b26b70dc12a14552e92858a0ba4076c",
+      "sha256": "54885f4bc6d617df0affb1aa066f9b487b5122e6dac624432b016b9fa791ab7c"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P9/P9.2.state.md",
+      "git_blob": "c21e47ad352e7329631b599fa4f6d1d0821fbc9b",
+      "sha256": "315e13c8b306f6726f79aea8ee43883cb4214546a5cc1e46b74f0d1fda363b33"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P9/P9.3.md",
+      "git_blob": "85c98b72c5136770d232638df041803f6be6c593",
+      "sha256": "8c2afdfd07f17b3523f70f613fa33907d270cc1f5f381e98b498e5dc024be79c"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P9/P9.3.state.md",
+      "git_blob": "5904d112569c3bdb3699005bbbdb154a4fe40adc",
+      "sha256": "acd654a2a3828a63052067d524e762257d9f60b42360ecc71a9fa79df06e2272"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P9/P9.4.md",
+      "git_blob": "009b8bf469be1fc319526b2b0da2de9db1c31df8",
+      "sha256": "d95fa8114373e389a26da478f85fe0e85d44689d099077b4c7e3f49121629b10"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P9/P9.4.state.md",
+      "git_blob": "9691135350ba185f2cdd9ca6dbbabc4e7040f88a",
+      "sha256": "51f6c562b9dbc7a2efee2b32c02d5aa92aa53b70aaec337640720e30a3fe0fb9"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P9/P9.5.md",
+      "git_blob": "18d8a6377b062b2149919338d653ee52b2c5ed72",
+      "sha256": "197044424eebf82bcc46291a2dc3ecb4456a86e053e0769cad3a106498748b4a"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P9/P9.5.state.md",
+      "git_blob": "7ec74d09a62a90ce87da6930cee37f90e60762a9",
+      "sha256": "faca5483b05e96b644cded74f2ac59ae08db34ec2b1e8fa6793d21c085d4aca1"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P9/P9.6.md",
+      "git_blob": "c50a5c76671a87eed83d4af8e1ac5196e722f6d6",
+      "sha256": "38f7ddcf584fc66713a43bda48b79deff149fa18b157c931d93803d19dee56f9"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P9/P9.6.state.md",
+      "git_blob": "d98e48a2bd8e5b12592bafc405bdd1ca1027feac",
+      "sha256": "00d87de67ae741c125a26df560344d62c9a5582bb6473ae5317b768b87605790"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P9/P9.7.md",
+      "git_blob": "c8631a23efa8985385cffa5a594591487f6c7ade",
+      "sha256": "1f361d66360ada75192db03a1e5d9164fbdcd68e44df16d805b6a575ed904ea8"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/phases/P9/P9.7.state.md",
+      "git_blob": "3f6bdcda0219ff8047dd3209279193d566300735",
+      "sha256": "7083be8ea247f4ef50a1ad855c06289aab183d0aaf18ac09de9572399bd0d227"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/plan.md",
+      "git_blob": "01615f841ee2cd7cc7254e46cafefb78b6370f8b",
+      "sha256": "28fc0cfc9e5dd6116675444fdd564e2e23556bd7c14adc2bbe0c7acf38f7151f"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/research/01-audit-triage.md",
+      "git_blob": "03b1ae149ea5f94edae7d54771bf79af78a9c69d",
+      "sha256": "a7a7ca11994f1e03fef042c0dd9963881fe6c1901dda5374555f429c26417d5c"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/research/03-ecosystem-alignment.md",
+      "git_blob": "a55fdbb2b4425071ccaabeedc14939ba556d47d4",
+      "sha256": "d809b9bad8297ffcd76bbe2241719bcb9052fdeb1137ea1bc84d7f5cf1423a49"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/research/04-p1-greenfield-and-skeleton.md",
+      "git_blob": "5b38e57bc0ce4c0eab693d5effe55221eb417252",
+      "sha256": "e85192247fa135d8d625764b80fbbc311ea857666dcd0294732f9955a2975f35"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/research/05-p2-identity-and-membership.md",
+      "git_blob": "78804797a64b47253c7ec8bf85172c195206e2a5",
+      "sha256": "ae0d4924bb8dfc9b75f6f2788e4cf099f013a4c28fa9c09981ab1eeef0f64285"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/research/06-p3-schedule-and-materialization.md",
+      "git_blob": "08ee3eab696b86a222702c9447cc350be012b9dd",
+      "sha256": "657afd778cea830c2bbf19f8570c108aaa5dff7c5df0f5caff3868d753677b9d"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/research/07-p4-journal-and-homework.md",
+      "git_blob": "d5140bd698302337259a0898db32baac490f8f83",
+      "sha256": "27f226267fa7365a62719f600a0f9ad1a51b7cbbdc27f46251d760affb31942a"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/research/08-p5-files-notifications-erasure.md",
+      "git_blob": "3199f335acf9e1c016d5e079a0bb3d532f055071",
+      "sha256": "2e082ae68f73e029933383d41e203cbcd495de93ada3e60d983a47d0c7ee46c8"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/research/09-p6-transitions-and-coordinators.md",
+      "git_blob": "b85038f33f9215e16ae73ceee1a02b31bf0220be",
+      "sha256": "54a0c25200ee6f53eba398766d3c6cf522611809e0ef32d28a4e96eae61f3462"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/research/10-p7-clubs-and-sections.md",
+      "git_blob": "486d2a01f3b4711ac9f6b54da40bf8edc1cd8665",
+      "sha256": "560cea31fc72d3d81054a25dfcbad2313bfc5c1b65f513944fefe1cf75c24b91"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/research/11-p8-ai-core.md",
+      "git_blob": "bcbf16ea77609ca5d0cf3abccbba82a63fcffb9b",
+      "sha256": "e4eb9c15e31e158cc9863d59b039ed992d5c1d5eab3e182e6189366d2de6b103"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/research/12-p9-billing-credits.md",
+      "git_blob": "07d41d8b9efd9f9b6f97d66fc74011fbb8c59433",
+      "sha256": "4d601f7443d8ade5d214b24957bda17fe1689dae5dfb5afd416307bb393ef937"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/research/13-p10-communications-moderation-showcase.md",
+      "git_blob": "1180940d9fd87d3d6ca6a3532a256a2404a124db",
+      "sha256": "6509d3f344642f46f7ad0d138798718e1d8f2e995e17dc1406c8fae74bcbc274"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/research/14-p11-knowledge-base.md",
+      "git_blob": "be7bf3ada122c56d73457deaea8f74eba4cd75b8",
+      "sha256": "6200ad0fe8f22837cdc6eb21d8a76c793d6a9c780a273cae808604a5a9962934"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/research/15-p12-content-engine.md",
+      "git_blob": "61c3234b7124eda96a65d6622602af407e61346a",
+      "sha256": "1ed046736d682833a4c9c494b5c58cbc177e1a3693abd93d5fe8110d6d2d72e6"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/research/16-p13-government-marketplace.md",
+      "git_blob": "c2023a666480b6dbfad1648a5e845bcc200a3470",
+      "sha256": "daafc7f5bd371d8b9b0983c2ae5be89f76eae54d87da2de25933017a56cec89e"
+    },
+    {
+      "path": "plans/2026.08.06-EDUFY-BUILD/research/17-p14-interactive-ai-layer.md",
+      "git_blob": "98f3618caa4537a6dbb1875966fad286385bcd9a",
+      "sha256": "7627e865a6f77c75beb75db96064aae8af0e26e64953a4b324e50590f6957184"
+    },
+    {
+      "path": "plans/archive/2026.07.12-EDUFY-SCHOOL/phases/P0.md",
+      "git_blob": "1ca34944ea509acde1be883029d19414e3a47703",
+      "sha256": "d46d31eee826bb80fddb21e70e9276db5828d1ddc7d738b29238d367092c4eb2"
+    },
+    {
+      "path": "plans/archive/2026.07.12-EDUFY-SCHOOL/phases/P1.md",
+      "git_blob": "421fc2f80a88f38a5791d4e50e899b2ffecf634f",
+      "sha256": "553d1021d6333fd83d1b70558209bf7bef106abec9a11a4074f728e137400b94"
+    },
+    {
+      "path": "plans/archive/EDUFY-2/20_research/R-08_content-legal.md",
+      "git_blob": "623c4acd57d3812fb3929e114b7d03a27f1771ca",
+      "sha256": "c53d5bb17222664ab5bd8297c3ebab9c26b1b3e145aae52e20a722fdb22ba10e"
+    }
+  ]
+}

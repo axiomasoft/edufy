@@ -9,6 +9,8 @@ moved-from: plans/EDUFY-2/root/30_roadmap/01_IMPL_ROADMAP.md
 
 # 01_IMPL_ROADMAP — Roadmap реализации Edufy v2 (P8.1, ревизия EDUFY-2 P7.2)
 
+> Историческая схема волн и переноса, сохранённая вместе с исходными критериями. Имена старых планов, фаз, исследовательских материалов и команды создания ниже — provenance, не текущие разрешения к исполнению. Постоянные источники указаны по существующим документам; текущая архитектура — [ADR-006](../../ADR/ADR-006_apps_per_service_monorepo.md), открытые продуктовые обязанности — [Product_Followup_Brief](../../Product_Followup_Brief.md).
+
 > Выход P8.1 (Fable/high, 2026-07-08). Источники: `10_design/05_CAPABILITY_MAP.md`
 > (MoSCoW M0–M12), `10_design/02_DATA_MODEL.md §6/§9/§10` (волны W1–W11 + phasing
 > impact), `20_research/R-08_content-legal.md` (юр-риски L1–L10), control tower
@@ -25,7 +27,7 @@ moved-from: plans/EDUFY-2/root/30_roadmap/01_IMPL_ROADMAP.md
 > секций first-class, министерского контура, решения D14 (мессенджер = пакет
 > Chatom, supersedes DP-04 §0), потребления SocKit (D4) и маркетплейса §K (D9).
 > Фазы Ф1–Ф4 и волны W1–W11 **не пересобраны** — порядок подчинён канону
-> `05-Projects/01-Products/Edufy/plans/EDUFY-2/root/10_design/02_DATA_MODEL.md` §6/§10; дельта волны включена
+> [Database_Schema (Edufy).md](<../../Database_Schema (Edufy).md>) §6/§10; дельта волны включена
 > пятью срезами WD-1..WD-5 (§0-Р.1) и пометками «ревизовано» по затронутым
 > волнам (§0-Р.2). Нарезка на планы-потомки — `02_CHILD_PLANS.md` (ревизован
 > тем же item'ом). Устаревшие формулировки не стёрты: помечены

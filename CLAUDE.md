@@ -6,7 +6,7 @@
   `bash scripts/build-agent-docs.sh`.
 - This is an apps-per-service monorepo (ADR-006). Keep domain work inside the owning
   `modules/<service>/<Module>/` package boundary and follow existing local patterns;
-  the root Laravel app was removed in A2.5; root `tests/` is a test-migration ledger
+  each service has its own Laravel app; root `tests/` is a test-migration ledger
   source only (run tests through `tools/bin/test`).
 - For active plan work, start at `plans/ACTIVE.md`, then read only that plan's
   status, handoff, contracts, and current phase.
@@ -14,24 +14,3 @@
   as the AI-context entrypoint.
 - Preserve unrelated worktree changes and use scoped tests first. Run the broader
   `composer test` only when the affected behavior requires it.
-
-<!-- swissknifeman:hub:start -->
-<!-- swissknifeman hub: stub — skills and task-commands are connected natively; index and priority rules are not duplicated here. -->
-<!-- swissknifeman:registry sha=4a7f58cd2b84 skills=209 -->
-<!-- Full index: `skiller status` or generate-hub.sh --target <dir> --full-index. -->
-<!-- swissknifeman:hub:end -->
-<!-- maind:healthcheck hash=bef748bec91a (managed by maind — do not edit manually) -->
-## mAInd — temporary project context and graph
-
-Memory defaults to this project's private scope `project:edufy`. Read `ns:*` or `global`
-only for an explicit cross-project request and when the scope is authorized.
-
-Store only short useful temporary context: 48-hour default TTL, 72-hour maximum,
-800 characters, at most 8 live entries per scope. Use one replaceable `active-handoff`
-for continuity, then forget it when work finishes. Keep plans, decisions, progress,
-commit history and durable rules in repository artifacts. Empty memory is normal.
-
-Use `maind health --cwd` for connection symptoms or setup changes; repair with
-`maind health --cwd --fix`. A memory outage does not block ordinary repository work.
-Project connections: `maind graph --project edufy`.
-<!-- /maind:healthcheck -->

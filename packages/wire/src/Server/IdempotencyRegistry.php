@@ -6,7 +6,7 @@ namespace Edufy\Wire\Server;
 
 /**
  * Owner command registry, unique by (caller_service, operation_id). The production implementation must commit the record
- * atomically with the local effect/audit/outbox (DB table lands with the first real endpoint, B1.1+; decision A5.1-4).
+ * atomically with the local effect/audit/outbox using the same guarded owner connection.
  */
 interface IdempotencyRegistry
 {

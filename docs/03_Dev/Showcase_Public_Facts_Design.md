@@ -1,9 +1,6 @@
 # Публичные факты Showcase: проект первого контракта
 
-**Статус: предложение для рассмотрения, 2026-10-17.** Проект контракта публичных
-фактов. Решения O1–O4 ниже требуют принятия до реализации. Этот документ не
-принимает wire/schema, не разрешает публичную выдачу и не подтверждает
-реализацию, независимую приёмку или готовность к production.
+**Статус: проект принят, реализация разрешена владельцем 2026-10-17.** «Принимаю проект и разрешаю реализацию»; приняты O1–O4 версии SHA-256 `059a0276c011e88b9eaf61f45224f987453ef0c5c2c919e8441d17bcf0d2b5c4` (Git `0d93cffe`). Runtime publish/withdraw, public-card wire, доверенная school authority и recipient acceptance остаются OPEN. Принятие проекта не устанавливает API и не разрешает выдавать частные данные; все substantive ограничения O1–O4 сохранены.
 
 Исходное требование к публичным фактам (исторический источник C6.1#1) сохранено дословно:
 
@@ -56,7 +53,7 @@ DP-05 и SocKit consumption помечены `draft`; принимаем зад�
 
 | Кандидат | Независимая оценка и выбор |
 |---|---|
-| School | Возможен без SocKit: владеет организацией и названием. Нужны explicit public approval, доверенная authority, отдельная идентичность и withdraw/delivery. Выбран как предложение O1, **не completed case**. |
+| School | Возможен без SocKit: владеет организацией и названием. Нужны explicit public approval, доверенная authority, отдельная идентичность и withdraw/delivery. Принят как дизайн O1, **не completed case**. |
 | Content | Собственный publication/withdrawal lifecycle существует, но не предоставляет Showcase public grant. [PublicationGuards](../../modules/content/ContentStudio/src/Application/Content/Publication/PublicationGuards.php), строки 69–131: legal, exact QA, age; school entitlement блокируется как `current_entitlement_and_capture_unproved`; platform `n/a` не делает материал публичным. [Module_Withdrawal](Module_Withdrawal.md), строки 37–56, сохраняет production/human/Showcase gaps. Требует отдельного решения о публичной лицензии, аудитории и составе материала; первым не выбран по этим основаниям, независимо от SocKit. |
 | Social → Showcase | Продуктовые новости/promotion остаются на SocKit-пути. Consent, prescreen, staging и новый public post сохраняются; отсутствие пакета оставляет этот случай OPEN. Карточка школы его не подменяет. |
 
@@ -67,7 +64,7 @@ DP-05 и SocKit consumption помечены `draft`; принимаем зад�
 требует identifier/enum payload и дочитывание через owner port. Предлагаем
 reference-only события + отдельный whitelist read, сохраняя этот норматив.
 
-## 3. Объект, scope и authority — предложение O1/O2
+## 3. Объект, scope и authority — принятый проект O1/O2
 
 - Owner хранит private binding `school_id ↔ public_ref`; `public_ref` — случайный
   opaque UUID, отдельный от school/user/поста. Он стабилен для карточки, не
@@ -112,9 +109,9 @@ platform `n/a` не разрешают public export. [Module_Withdrawal](Module
 retention из BRD §17.1 остаются отдельными нерешёнными вопросами, здесь новой
 юридической политики нет.
 
-## 4. Минимальный whitelist и примеры — предложение wire/schema O3
+## 4. Минимальный whitelist и примеры — принятый проект wire/schema O3
 
-Все имена/формы этого раздела **новые предложения**, не добавления к frozen
+Все имена/формы этого раздела — **принятый проект**, ещё не добавления к frozen
 contracts. Основа формы — существующие `_shared/event`, `command`, `success`;
 для новых объектов требуется закрытый schema (`additionalProperties: false`
 на каждом уровне), без изменения самих shared envelopes.
@@ -197,9 +194,9 @@ withdrawn response. Каждый вариант отвергается цели�
 ORM/class discriminator, свободные blocks, media/URL и consent/entitlement proofs.
 Неизвестные version/kind/purpose/producer, поля на верхнем уровне или вложенные
 объекты вместо строки не получают public grant. В будущем новые поля требуют
-нового согласованного version/compatibility rollout по [contracts/README](../../contracts/README.md#compatibility-a52).
+нового согласованного version/compatibility rollout по [contracts/README](../../contracts/README.md#compatibility).
 
-## 5. Durable publish/withdraw и доставка — предложение O2/O3
+## 5. Durable publish/withdraw и доставка — принятый проект O2/O3
 
 1. SchoolOrg под lock своего объекта выделяет следующую revision; фиксирует
    approval точного public material, current publication/withdrawal, audit и
@@ -236,7 +233,7 @@ ORM/class discriminator, свободные blocks, media/URL и consent/entitle
    generation, invalidation имеет durable intent; потерянный cache delete не
    даёт обойти local tombstone/current check.
 
-## 6. Current read, expiry и восстановление — предложение O4
+## 6. Current read, expiry и восстановление — принятый проект O4
 
 Первый вариант консервативный: каждый public render карточки требует свежего
 owner `school.public_card.read` для точной local revision. Отказ, timeout,
@@ -267,19 +264,19 @@ rebuild. Rollback image не откатывает deny barrier, tombstones и in
 несовместимый образ не включается в выдачу. Это проект recovery, не существующий
 API и не доказательство работоспособного rebuild после сбоев.
 
-## 7. Решения до реализации и граница handoff
+## 7. Принятые решения и граница реализации
 
-| ID | Конкретное принятие, которое ещё требуется | Предложение |
+| ID | Принятое решение проекта | Содержание и предел реализации |
 |---|---|---|
 | O1 | Первый объект/producer и минимальная публичная поверхность | SchoolOrg `school_card`, только явно approved `display_name`; новый opaque public_ref. Отдельное принятие, не автоматическая публичность `name`. |
 | O2 | Trusted human principal, school permission binding, commit-time authority/revocation и autonomous withdraw | Admin-only карточка, exact material approval, current active school; audit и durable revision/tombstone/outbox. Не переносить незакрытые principal gaps в «готово». |
 | O3 | Новые event/read/snapshot/changes схемы и registrations/cutover | Формы §4–6, reference-only events, отдельный закрытый whitelist; реальный registered recipient; исторический inventory и explicit enrollment/backfill до заявления historical coverage. Не менять frozen contracts молча. |
 | O4 | Гарантия выдачи, TTL, clock/fence/cursor retention | Current owner check на каждом render, fail closed, максимум 300 s, restart при expired cursor; durable tombstone без автоматического purge. Никакого zero-lag заявления. |
 
-Документ готовит эти решения, не запрашивает повторно известные продуктовые
-требования. После принятия coordinator выделяет bounded implementation с
-согласованными contracts/authority/recipient prerequisites; executor этого child
-не пишет схемы, миграции, код, тесты, helpers или состояние плана.
+O1–O4 приняты владельцем 2026-10-17. Их принятие разрешает bounded implementation с
+согласованными contracts/authority/recipient prerequisites, но не заменяет отсутствующий
+trusted principal producer и runtime evidence. Этот документ не устанавливает схемы,
+миграции, код или состояние плана.
 
 ## 8. Наблюдаемая приёмка будущей реализации
 
@@ -302,7 +299,7 @@ double или unavailable adapter не доказывает permitted public pro
 | A11 | Будущий Social promotion: missing/revoked consent одного ребёнка, prescreen hold/block, нет human staging | Публичная копия не создаётся/не выдаётся; отзыв создаёт durable withdraw. Положительный случай требует всех реальных gates и SocKit; сейчас OPEN. |
 | A12 | Будущий Content export: missing/currently revoked entitlement/capture, QA/prescreen/material mismatch | Публичного факта нет; право на обучение не public licence; положительный случай требует отдельно принятого export и real delivery. Сейчас OPEN. |
 
-## 9. V2 этого child и источники доказательства
+## 9. Исторический documentation-only V2 и источники доказательства
 
 | Критерий child | Покрытие документа |
 |---|---|
@@ -322,8 +319,8 @@ Evidence этого design: `storage/hybrid/showcase-public-facts-design/adhoc-c
 `inputs.json` фиксирует HEAD, hashes всех прочитанных repository sources и семи
 прежних evidence-файлов; `coverage.md`, `verification.json` и logs фиксируют только
 документационную V2. Тесты/DB/gate/review не запускались, старый GREEN не переносится.
-Исторический [assessment](../../storage/hybrid/c61-explicit-public-facts/adhoc-1e00dc1183d0/assessment.md)
-сохранён; указанный в историческом receipt coordinator verification JSON в этом
+Исторический assessment — `../../storage/hybrid/c61-explicit-public-facts/adhoc-1e00dc1183d0/assessment.md` (unavailable historical provenance; not current proof or a required read)
+исторически указан; этот assessment и указанный в историческом receipt coordinator verification JSON в этом
 checkout отсутствует. Это ограничение доступности evidence, не новый verdict runtime.
 
 Ключевые source SHA-256 (полные дополнительные refs — `inputs.json`):

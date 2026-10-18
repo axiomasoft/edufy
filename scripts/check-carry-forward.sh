@@ -2,7 +2,8 @@
 # Гейт сохранности: ни один файл дизайн-канона Edufy v2 (планы EDUFY-2 / EDUFY-SCHOOL + docs/)
 # не должен исчезнуть при слиянии планов, архивации и greenfield-сбросе.
 #
-# Манифест снят 2026-08-06 ДО начала работ: plans/2026.08.06-EDUFY-BUILD/carry-forward/MANIFEST.sha256
+# Манифест снят 2026-08-06 ДО начала работ; точный исторический снимок:
+# scripts/fixtures/legacy-canon/MANIFEST.sha256 (156 исходных записей, без repin).
 #
 # Вердикты по каждому файлу манифеста:
 #   OK       — на месте, содержимое не менялось
@@ -16,7 +17,7 @@
 set -u
 
 REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-MANIFEST="${1:-$REPO_ROOT/plans/2026.08.06-EDUFY-BUILD/carry-forward/MANIFEST.sha256}"
+MANIFEST="${1:-$REPO_ROOT/scripts/fixtures/legacy-canon/MANIFEST.sha256}"
 
 [ -f "$MANIFEST" ] || { echo "манифест не найден: $MANIFEST" >&2; exit 2; }
 cd "$REPO_ROOT" || exit 2

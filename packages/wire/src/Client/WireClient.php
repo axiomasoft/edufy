@@ -36,7 +36,7 @@ final class WireClient
     }
 
     /**
-     * C2.2: raw byte intake of an owner (files: /internal/v1/uploads/{id}/bytes) under the same service bearer.
+     * Raw byte intake of an owner (files: /internal/v1/uploads/{id}/bytes) under the same service bearer.
      * Only /internal/ paths; returns the HTTP status, 0 when the owner is unreachable or the transfer timed out.
      */
     public function postBytes(string $path, string $bytes): int

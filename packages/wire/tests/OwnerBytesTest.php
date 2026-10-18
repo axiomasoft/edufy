@@ -17,7 +17,7 @@ use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\RequestInterface;
 
-/** C2.2: raw byte intake goes to an /internal/v1/ path of the owner with the service bearer only. */
+/** Raw byte intake goes to an /internal/v1/ path of the owner with the service bearer only. */
 final class OwnerBytesTest extends TestCase
 {
     public function test_posts_bytes_with_the_service_bearer_and_reports_unreachable_as_zero(): void

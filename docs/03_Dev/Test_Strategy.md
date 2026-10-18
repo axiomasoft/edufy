@@ -138,19 +138,19 @@ exit 0; destroy B → exit 0. Это доказывает изоляцию дв�
 
 ### P3.3 — модульный запуск
 
-> **A4.1 (ADR-006):** модульный и сервисный запуск — `tools/bin/test module <Module> --suite unit|application|integration`
+> **Сервисный запуск (ADR-006):** модульный и сервисный запуск — `tools/bin/test module <Module> --suite unit|application|integration`
 > и `tools/bin/test service <service> --suite boot|component` (код только из `apps/<service>/vendor`, guarded
 > PostgreSQL `edufy_<TEST_RUN_ID>_test`, итог passed/failed/skipped/no-tests/skeleton). Контейнерный вход:
 > `TEST_RUN_ID=<id> docker compose -f docker/compose.tools.yaml -p edufy-test-<id> --profile db run --rm test module Journal --suite application`.
-> Описание ниже (`scripts/test-module.php`, root `phpunit.xml`) — историческое; root harness выведен в A2.5.
+> Описание ниже (`scripts/test-module.php`, root `phpunit.xml`) — историческое; root harness выведен из эксплуатации при переходе к отдельным приложениям сервисов.
 >
-> **A4.2:** каждый запуск пишет trace в `--out` JSON (`trace`: revision + digest входов, фактические providers и
+> **Trace запуска:** каждый запуск пишет trace в `--out` JSON (`trace`: revision + digest входов, фактические providers и
 > composition, endpoint/login/schema, список миграций, драйверы, окно времени). Миграции модуля ссылаются только на
 > таблицы своих объявленных зависимостей (`tools/bin/workspace check` W9): FK к таблице соседа ставит модуль, который
 > видит обе таблицы. Доказательство независимости — `tools/tests/module-independence.sh` (Journal и Government
 > параллельно, два запуска Journal, negatives). Тест-хелпер `Edufy\Testing\AssertsRunIsolation`.
 >
-> **A5.1 (wire):** consumer-тест межсервисного порта идёт через настоящий HTTP adapter модуля
+> **Wire:** consumer-тест межсервисного порта идёт через настоящий HTTP adapter модуля
 > (`Infrastructure/Clients/<Owner>/`) → `Edufy\Wire\Client\WireClient` → `Edufy\Wire\Testing\DoubleServer` (php -S,
 > `ContractDouble` = настоящий `WireKernel` владельца со схемами `contracts/<owner>`): шесть сценариев success, reject,
 > unavailable, timeout, stale, duplicate. Double не может «пропустить» обмен вне схемы владельца (422/503). Все операции
@@ -208,7 +208,7 @@ relationships остаются явным limitation с fallback на полны
 
 ## 5. CI и будущие gates
 
-> **A5.2 (impact-scoped blocking CI):** `.github/workflows/tests.yml` начинается с job `impact`
+> **Impact-scoped blocking CI:** `.github/workflows/tests.yml` начинается с job `impact`
 > (`php tools/bin/impact <base> --github-output`: изменённые пути → сервисы; `packages/`, `tools/`, `docker/`, `.github/`,
 > `architecture/`, `contracts/_shared` и любой неизвестный путь → все 15; docs/plans → ничего; ошибка git/ref → exit 2,
 > job красный). По выбранным сервисам — blocking `isolation` и `service-suites` (`tools/tests/service-suites.sh`: boot +

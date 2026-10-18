@@ -394,9 +394,9 @@ append'а).
 
 - `05-Projects/01-Products/Edufy/plans/EDUFY-2/artifacts/edufy-additional.md` (Блок 5)
 - `05-Projects/01-Products/Edufy/plans/EDUFY-2/20_research/R-06_realtime-video.md` (целиком)
-- `05-Projects/01-Products/Edufy/plans/EDUFY-2/root/10_design/09_VOICE_LOOP.md` (§1, §3, §4)
+- [09_VOICE_LOOP.md](<09_VOICE_LOOP.md>) (§1, §3, §4)
 - `05-Projects/01-Products/Edufy/plans/EDUFY-2/20_research/A-03_loqum-contract.md` (§2, §3, §4)
-- `05-Projects/01-Products/Edufy/plans/EDUFY-2/root/10_design/13_KNOWLEDGE_BASE.md` (§4, §5, §6.b)
-- `05-Projects/01-Products/Edufy/plans/EDUFY-2/root/10_design/14_CONTENT_PIPELINE.md` (§1.9, §8.b, §9)
+- [13_KNOWLEDGE_BASE.md](<13_KNOWLEDGE_BASE.md>) (§4, §5, §6.b)
+- [14_CONTENT_PIPELINE.md](<14_CONTENT_PIPELINE.md>) (§1.9, §8.b, §9)
 - `05-Projects/01-Products/Edufy/plans/EDUFY-2/20_research/R-08_content-legal.md` (§c)
 - `plans/archive/EDUFY/plan.md [removed from tree 2026-10-10]` (§2 Execution Rules — D3/D4/D15/D16/D22/D24)

@@ -1,10 +1,10 @@
 # Government: достоверное покрытие источника и восстановление отчётов
 
-**Статус: предложение для решения владельца, 2026-10-17.** Ограниченная законченная часть `F09/history-source-design` исходного F09/C2.2. Реализация, изменение frozen contracts, миграции и запуск проверок продукта этим документом не разрешаются. Ответы владельца Q03/Q04: источника нет, его нужно спроектировать; Q13: fresh install, production ещё нет. Это входные условия задания, а не вывод из состояния БД.
+**Статус: проект принят, реализация разрешена владельцем 2026-10-17.** Точная команда: «Принимаю проект и разрешаю реализацию»; приняты D1–D6 версии SHA-256 `8123bb4959be3b083c6cf3ed056d687110a85eedd10e58ab09dfbedefbb7a81e` (Git `00c6e291`). Источник School ещё не реализован; A01–A12 и сквозная приёмка остаются OPEN. Production ещё не было: запуск с чистой установки не даёт основания придумывать историю до capture boundary.
 
-Предлагается School-owned источник `government_reporting_source/1`: непрерывный захват минимальных школьных данных с go-live, сохраняемые исторические версии, полный исторический roster и ограниченно материализуемые снимки с commit cursor. Government строит свои поколения по этим снимкам, догоняет изменения до фиксированного cutoff и сверяет результат перед переключением pointer. Platform сохраняет lifecycle-функцию. Данные до границы захвата остаются unknown; первый запуск источника не делает прошлые периоды complete.
+Принят проект School-owned источника `government_reporting_source/1`: непрерывный захват минимальных школьных данных с go-live, сохраняемые исторические версии, полный исторический roster и ограниченно материализуемые снимки с commit cursor. Government строит свои поколения по этим снимкам, догоняет изменения до фиксированного cutoff и сверяет результат перед переключением pointer. Platform сохраняет lifecycle-функцию. Данные до границы захвата остаются unknown; первый запуск источника не делает прошлые периоды complete.
 
-**Приёмка этого документа не закрывает F09.** Исходное требование «P1. Government report rebuild не реализует принятый durable generation protocol» [S01] и C2.2 [S02] сохраняются. V2 данного child проверяет полноту и обоснованность проекта; runtime acceptance родителя остаётся OPEN. Формального R review в этой работе нет.
+**Принятие проекта не закрывает runtime-приёмку источника отчётов.** Исходное требование «P1. Government report rebuild не реализует принятый durable generation protocol» [S01] и исторические требования восстановления отчётов [S02] сохраняются. Прежний V2 проверял только полноту проекта; runtime acceptance остаётся OPEN. Формального R review в этой работе нет.
 
 ## 1. Проверенные исходные факты
 
@@ -33,8 +33,8 @@ ADR-006 [S04] сохраняется: бизнес-код у владельце�
 
 | Вариант | Что даёт | Чего не даёт / стоимость | Решение |
 |---|---|---|---|
-| A. Совместимый с текущими контрактами: сохранять school IDs, повторять v1 facts, сравнивать hash/time | Дешёвая диагностика drift; существующие checkpoints/negative checks остаются полезны | Между reads может измениться источник; нет исторического roster, GIA coverage, согласованного cutoff и гарантии отсутствия пропусков. Не выполняет F09 | Сохранить только как текущее ограниченное поведение; полную публикацию этим не обосновывать |
-| B. Additive owner protocol поверх существующих School/Government модулей и outbox/inbox | Проверяемый committed prefix, ограниченные страницы, историческое покрытие после go-live; текущие read models и worker fences переиспользуются | Новые source carriers, wire operations, подписка и annual publication semantics требуют одобрения; serial cursor — возможное узкое место | **Предлагаемый минимальный достаточный вариант** |
+| A. Совместимый с текущими контрактами: сохранять school IDs, повторять v1 facts, сравнивать hash/time | Дешёвая диагностика drift; существующие checkpoints/negative checks остаются полезны | Между reads может измениться источник; нет исторического roster, GIA coverage, согласованного cutoff и гарантии отсутствия пропусков. Не доказывает полноту источника | Сохранить только как текущее ограниченное поведение; полную публикацию этим не обосновывать |
+| B. Additive owner protocol поверх существующих School/Government модулей и outbox/inbox | Проверяемый committed prefix, ограниченные страницы, историческое покрытие после go-live; текущие read models и worker fences переиспользуются | Проект новых source carriers, wire operations, подписки и annual publication semantics принят; реализация отсутствует; serial cursor — возможное узкое место | **Принятый вариант проекта** |
 | C. Общий CDC/WAL-сервис либо distributed snapshot/новый брокер | Может решать более широкие задачи | Новый владелец, deployment и протокол raw data; не создаёт отсутствующую историю и coverage сам по себе | Не нужен для этого пункта |
 
 Минимальность B означает один School reporting source, локальный Government authority fence и имеющийся транспорт. Не вводятся общий data lake, универсальная event-sourcing платформа или новый пакет. Утверждение производительности отсутствует: объём школ/истории, частота writes и допустимые lock waits неизвестны. Если единый School cursor не проходит будущий load budget, потребуется отдельное решение о шардированном vector cursor; незаметно заменить им этот протокол нельзя.
@@ -56,7 +56,7 @@ flowchart LR
 
 ### 3.1. Источник истины и producer responsibilities
 
-Все нижеописанные новые carriers и операции — **proposed**, их сейчас нет. В SchoolOrg размещаются registry/history существования школы и локальный reporting capture port; Contingent и Journal владеют своими данными и capture registrations; Analytics владеет расчётом агрегатов, source sessions и HTTP facade. Внутри School — локальные Contracts; между School и Government — только данные wire. Размещение общего School cursor: SchoolOrg, доступ через его локальный reporting port; Analytics не становится владельцем enrollment или GIA.
+Все нижеописанные новые carriers и операции входят в **принятый проект**, но в runtime их сейчас нет. Пометки proposed/draft ниже описывают проектные имена и формы, а не установленный API; D1–D6 уже приняты. В SchoolOrg размещаются registry/history существования школы и локальный reporting capture port; Contingent и Journal владеют своими данными и capture registrations; Analytics владеет расчётом агрегатов, source sessions и HTTP facade. Внутри School — локальные Contracts; между School и Government — только данные wire. Размещение общего School cursor: SchoolOrg, доступ через его локальный reporting port; Analytics не становится владельцем enrollment или GIA.
 
 | Dataset | Какие будущие данные захватывать в School | Для каких результатов | Кто доказывает покрытие |
 |---|---|---|---|
@@ -243,22 +243,22 @@ Current jurisdiction/grant revoke должен действовать на сл�
 
 ## 9. Fresh install, rollout и откат
 
-После одобрения предлагается такая последовательность implementation частей **под тем же F09**, без выполнения её этим child:
+Границы реализации принятого проекта источника отчётов (документ не запускает работы):
 
-1. Утвердить proposed решения §10 и capture manifest. Зафиксировать producer schemas/version/catalog и consumer subscriptions отдельной реализацией; проверить actual N/N+1 decoder policy. V1 semantics не менять; существующие checked fixtures сохранить, новые проверки добавить адресно.
+1. Реализовать принятые решения §10 и конкретизировать полный capture manifest без потери его критериев. Зафиксировать producer schemas/version/catalog и consumer subscriptions отдельной реализацией; проверить actual N/N+1 decoder policy. V1 semantics не менять; существующие checked fixtures сохранить, новые проверки добавить адресно.
 2. На одноразовой fresh-install БД owning migrations создают School epoch/counter/capture registrations, history/witness/session carriers, Government authority/source/work-item/annual publication carriers. Grants/ownership registry/catalog меняет owning implementation; runtime без DDL и foreign SELECT. Ни очистки текущих dev данных, ни переноса WIP автоматически нет.
 3. До любых business writes включить полный capture, удостоверить пустой registry. При наличии dev fixtures импортировать адресно: текущее состояние имеет boundary импорта, прежняя история unknown. Crash между migration и activation оставляет reporting capability unavailable; продукт не допускает незахваченные reporting writes как будто capture включён.
 4. Запустить School materializer и Government daily/annual workers отдельно. Verify pending intent discovery после остановки dispatcher. Запросы до boundary остаются blocked/incomplete; не устанавливать `complete` всем rows миграцией и не подменять source rollout датой настройки Government.
 5. После source/worker/authority acceptance включить публикацию нового protocol generation; local readers используют один pointer и собственные данные. Сначала shadow computation без выдачи, затем проверенный manifest switch. Parent acceptance выполняется реальными owners/connections/processes, не только doubles.
 6. Retain old complete heads/decoders, official rows, pending intents, keys и pins. При отказе остановить новый admission, вернуть читателей к предыдущему complete head с актуальными checks доступа; unfinished work сохранить. После появления production данных только additive evolution, без destructive down/перегенерации epoch ради «зелёного» отчёта.
 
-Принятые worker/fence/pointer механизмы не переписываются без нужды. Parked WIP из S05 сначала сравнивается с итоговым утверждённым протоколом; не cherry-pick целиком и не переносить его unavailable barrier как завершённый F09.
+Принятые worker/fence/pointer механизмы не переписываются без нужды. Parked WIP из S05 сначала сравнивается с итоговым утверждённым протоколом; не cherry-pick целиком и не переносить его unavailable barrier как завершённый источник отчётов.
 
-## 10. Решение, предлагаемое владельцу
+## 10. Принятые решения проекта
 
-Проект рекомендует принять B и следующие **явные изменения frozen-contract поверхности перед реализацией**. Само наличие списка не является запросом остановить завершение design-only child.
+Владелец принял вариант B и решения D1–D6. Это разрешение на ограниченную реализацию изменений поверхности; сам документ не устанавливает схемы, операции или producer и не подтверждает их приёмку.
 
-| ID | Что предлагается утвердить | Что остаётся неизменным |
+| ID | Принятое решение | Что остаётся неизменным |
 |---|---|---|
 | D1 | School-owned continuous capture с go-live, единый committed cursor и historical registry; scoped closure witnesses | Government не читает raw School данные; прошлое до boundary не восстанавливается |
 | D2 | Новая v2 operation family §5, новый минимальный event, producer/consumer registrations и purpose capability | Старые School/Platform v1 formats/semantics и service isolation |
@@ -267,7 +267,7 @@ Current jurisdiction/grant revoke должен действовать на сл�
 | D5 | Additive annual manifest/head и staging-before-official; запрет auto-amendment first official row | Existing first school/date values/submission time/custody неизменяемы |
 | D6 | Export preflight current receipt status и stricter suppression; owner retention/pin policy | Local projection boot/read без School HTTP; Files delivery и текущая Government authorization сохраняются |
 
-Одобрение D1–D6 требуется **до code/contracts/schema реализации**, а не для сохранения этого предложения. Отдельные неизвестные: нагрузочный budget serial counter, объём history/pins/lineage, допустимые stale/freshness границы, точный школьный closure workflow, retention/erasure правила и amendment уже поданных annual форм. Предложенные defaults: bounded pages/steps как в §5–6, keep pins до explicit release, отсутствие closure → partial, конфликт official row → blocked. Load/retention неизвестность не маскируется придуманными SLA или календарём подачи. Если эти defaults не принимаются, owner меняет проект до implementation; от него не требуется изобретать протокол с нуля.
+D1–D6 приняты 2026-10-17 для реализации и последующего доказательства. Отдельные неизвестные: нагрузочный budget serial counter, объём history/pins/lineage, допустимые stale/freshness границы, точный школьный closure workflow, retention/erasure правила и amendment уже поданных annual форм. Предложенные defaults: bounded pages/steps как в §5–6, keep pins до explicit release, отсутствие closure → partial, конфликт official row → blocked. Load/retention неизвестность не маскируется придуманными SLA или календарём подачи. Изменение принятых defaults требует отдельного решения; отсутствующие runtime-доказательства нельзя заменить приёмкой документа.
 
 ## 11. Исполнимые сценарии будущей приёмки и граница V2 child
 
@@ -290,7 +290,7 @@ Current jurisdiction/grant revoke должен действовать на сл�
 | A11: authority и role negatives | Перевести школу в другое ведомство, отозвать user grant между export build и download; подать forged platform caller, mismatch school, reused connection и прямой foreign SELECT | Старое ведомство не получает новую выдачу; purpose/caller/session/school checks deny; tenant context очищен. School suppression до передачи; raw IDs/credentials отсутствуют в wire/logs. Owner roles не имеют foreign SQL |
 | A12: revoke/restore/локальное чтение | После complete отозвать School receipt, проверить export online preflight и недоступный School; перезапустить Government HTTP без School HTTP для local projection read; восстановить согласованный backup с pending session | Export deny/unavailable после известного revoke; local read стартует и показывает as-of без выдачи нового export. Restore не смешивает epochs/pins/heads; потерянный proof блокирует resume, предыдущая custody сохранена |
 
-Исходная формулировка C2.2 сохранена отдельно от design coverage:
+Историческая формулировка C2.2 сохранена дословно отдельно от design coverage; это исходные критерии восстановления отчётов:
 
 | Исходный критерий [S02:127–141] | Применимая часть child и где доказана документационно | Только родитель, **OPEN** |
 |---|---|---|
@@ -298,12 +298,12 @@ Current jurisdiction/grant revoke должен действовать на сл�
 | #2 «Rebuild: new generation ID, high-water mark, checkpoints/catch-up, reconcile; atomic generation pointer switch только после полного результата.» | Точные H0/H1/J0/J1, immutable manifests/receipts, takeover/checkpoints и pointer CAS §4–7 | Реализация и real-owner races/kill/switch, A03–A10 |
 | #3 «Unknown historical period отмечай incomplete; нужная форма export закрыта, не реконструируй недостающие данные предположениями.» | Capture boundary/coverage/unknown §3; export failure/revoke §8; fresh install §9 | Исполнение unknown/export denied и реальное полное покрытие после boundary, A01/A05/A12 |
 | #4 «Job name недостаточен: persisted intent/job, отдельный worker, bounded chunk/checkpoint/idempotency, повтор после kill. Нет отчёта внутри delivery lock.» | Persisted ownership/state/lease и source+Government steps §5–6; события/intent §5.2; crash table §8 | Запуск двух real workers и recovery, no delivery-lock IO, A06–A08 |
-| #5 «Export bytes через Files с актуальной Government authorization при download.» | Существующая граница учтена §8, без изменения Files/auth code | Files/export implementation acceptance полностью вне child; не новое доказательство F09 |
+| #5 «Export bytes через Files с актуальной Government authorization при download.» | Существующая граница учтена §8, без изменения Files/auth code | Files/export implementation acceptance полностью вне child; не новое доказательство полноты источника |
 | Проверки: duplicate/reordered aggregate, backfill/resume/switch race, incomplete export denied, worker kill/restart, withdrawn jurisdiction, owner DB role; готовность pipeline/boot, rollback | Конкретные стимулы/наблюдения A01–A12, ограничения rollback §9 | Все runtime/DB/process/boot проверки **не выполнялись**; прежние verified результаты не сброшены и не объявлены новым GREEN |
 
-V2 child считается доказанным только при наличии проверенного оригинала F09/C2.2/G1/ADR-006 и S05, проверенных actual readers, конкретного draft protocol и capture boundary, сравнения вариантов, coverage/roster/fences/annual/recovery/authority/rollout, явных approvals/unknowns, сценариев A01–A12 и точных source/doc checks с hash/exit/log. Эти проверки — в `storage/hybrid/f09-history-source-design/verification.json` и `v2-coverage.json`; они не выполняют A01–A12. Невыполненный in-scope design criterion был бы V2 FAIL, а не переносом в parent. Здесь parent OPEN относится только к реализации/приёмке продукта вне явного child.
+Исторический documentation-only V2 child считался доказанным только при наличии проверенного оригинала F09/C2.2/G1/ADR-006 и S05, проверенных actual readers, конкретного draft protocol и capture boundary, сравнения вариантов, coverage/roster/fences/annual/recovery/authority/rollout, явных approvals/unknowns, сценариев A01–A12 и точных source/doc checks с hash/exit/log. Эти проверки — в `storage/hybrid/f09-history-source-design/verification.json` и `v2-coverage.json`; они не выполняют A01–A12. Невыполненный in-scope design criterion был бы V2 FAIL, а не переносом в parent. Здесь parent OPEN относится только к реализации/приёмке продукта вне явного child.
 
-## 12. Evidence и воспроизводимость чтений
+## 12. Историческое evidence и воспроизводимость чтений
 
 | Ref | Источник (путь от корня) | SHA-256 |
 |---|---|---|
@@ -322,4 +322,4 @@ V2 child считается доказанным только при налич�
 
 Полные hashes прочитанных файлов, включая mandatory README/CHECKS/AGENTS и использованные skills, — `inputs.json`; файлы плана только читались по явным ссылкам задания. Source checks проверяют неизменность прочитанного и hash указанного prior RED log; это не аудит всей истории. `documentation-check.log` проверяет ссылки/структуру/examples и область diff, `v2-coverage.json` сопоставляет применимые design критерии и parent OPEN. `diff-check.log` — точный `git diff --check`; команды и exits — `verification.json`. Все новые evidence находятся только в ignored `storage/hybrid/f09-history-source-design/`.
 
-DB, service tests, gates, plan lifecycle, review, commit/push/deploy не запускались. Следующее действие владельца — решение по D1–D6; последующая реализация и исходная F09 acceptance остаются у координатора.
+В исходной design-only работе DB, service tests, gates, plan lifecycle, review, commit/push/deploy не запускались. Нижеуказанные hashes и временные пути — замороженный audit, не текущие обязательные входы. Решение D1–D6 затем принято; реализация School source и A01–A12 остаются OPEN. Постоянные текущие опоры: [Government](../../modules/government/Government/CONTEXT.md), [стандарт](Service_Monorepo_Standard.md), [будущие обязанности](Product_Followup_Brief.md).

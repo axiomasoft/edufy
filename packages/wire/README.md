@@ -22,7 +22,7 @@ queries and transactions from the same guarded connection; direct PDO access is
 unnecessary. The handler must keep definitive rejections free of partial effects.
 
 Commerce registers this adapter and an owner-local table. Other mutable owners
-still require F05 integration: owner IO/preparation must precede the transaction.
+still require owner-local atomic registry integration: owner IO/preparation must precede the transaction.
 Do not wrap a network handler in a registry transaction. Minimum retention is
 recorded; no automatic deletion discards unresolved obligations. Old memory
 outcomes cannot be reconstructed: SQL guarantees require draining old handlers

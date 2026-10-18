@@ -1,37 +1,19 @@
-# Government documentary reviewer admission — F08c2
+# Government documentary reviewer admission
 
-Design-only child: `F08c2/approved-identity-entry-design`, 2026-10-17.
-Source checkout: `8da6dc9ad15e475f08fad46b8ec7c3bf04f80bcf`.
+**Accepted design, 2026-10-17; partial runtime implementation, full acceptance OPEN.** The owner first delegated the D1/A choice («выбери самый правильныый вариант»), then accepted this concrete contract with native suitability checking: «Принимаю, но убедись, что это лучшее решение». Accepted document SHA-256: `a112ee311e1ae6273579ef99ad6ce4224d7f6db19d0140ed90b54f4ea3cbfd57`, Git `5010520a`. The native suitability requirement does not claim a universal optimum or atomic remote revocation.
 
-**Recommendation:** implement an Identity-owned, session-authenticated interactive
-relay for one documentary approval. Identity issues separate `government` and
-`files` credentials from its current login session; Government validates both,
-prepares the committed documentary version through Files before SQL locks, and
-rechecks the captured facts under its FSM lock. No separate BFF service is needed.
+The accepted design uses an Identity-owned session-authenticated interactive relay for one documentary approval. Identity issues separate `government` and `files` credentials for the same canonical account. Government prepares the exact committed Files version before SQL locks, then rechecks fresh reviewer, expiry, binding and basis revision under its FSM lock. Secrets are never durable. Backend delegation and cookie forwarding are not authorized.
 
-**Authority and delivery status:** canonical `STATE.owner_decisions` records Q01:
-«выбери самый правильныый вариант» → adopt existing D1/A, interactive trusted
-Identity entry with same-account separate audience credentials, without backend
-delegation. The canonical main checkout and execution checkout decisions matched
-when read. This supersedes the earlier “not approved” label for the **A/B choice**
-in [the explanation](Owner_Actor_Authority_Questions.md#q01-reviewer-есть-как-id-но-files-credential-до-government-не-доходит).
-It does **not** make this document's proposed routes, headers, status contracts,
-storage or deployment registrations adopted or implemented. They are specified
-below for a bounded implementation/contract reconciliation, not silently added to
-the frozen native source. This document changes no executable contract.
+**Current implementation and limits.** [Identity relay](../../modules/identity/Identity/src/Presentation/Http/ReviewerRelayController.php), [Government admission](../../modules/government/Government/src/Application/Vetting/ReviewerAdmission.php), [prepare/status](../../modules/government/Government/src/Application/Vetting/ReviewerPreparation.php) and locked approval are implemented within their saved component proofs. Documentary applicant submit/resubmit staging, complete K2/recovery, actual human Moderation producer/authority and full owner acceptance remain OPEN. Fileless and completion doubles do not prove those paths. Current contracts are the [Government](../../contracts/government/http/v1/operations.json) and [Files](../../contracts/files/http/v1/operations.json) catalogs; this document does not install a route or confer a permission.
 
-The previous F08c2 receipt remains a truthful blocked runtime audit. This child
-supplies its concrete next contract step; it neither repeats that audit as new
-acceptance nor closes F08c2, F08, Government F12 or F11. Q05 removal is integrated
-at ancestor `66f88707`: no scanner field, route, job, verdict or clean-scan predicate
-is reintroduced. Immutable bytes/version/hash, K2, expiry, hold and recovery remain.
-Q10 concerns usage/cost accounting; Q16 D4–D6 and Q03/Q04/Q18 are independent and
-are not prerequisites or implementation work here. A01/A02 and entrypoint D stay out.
+Scanner removal at accepted ancestor `66f88707` remains: no scanner field, route, job, verdict or clean-scan predicate is reintroduced. Immutable bytes/version/hash, K2, expiry, hold and recovery remain. School usage/cost metering, homework teacher/recovery decisions, source coverage and public facts are separate [accepted decisions and open obligations](Product_Followup_Brief.md).
+
+The specification below preserves the original source criteria and test matrix. Original checkout observations and preparation evidence are historical; proposed terminology there describes the design-stage delta rather than a new owner approval requirement. Actual implementation is bounded by its runtime proof, never inferred from design acceptance.
 
 ## 1. Original obligation and coverage boundary
 
 The required original excerpt is
-[`F08c2--approved-identity-entry-design-source.md`](../../plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F08c2--approved-identity-entry-design-source.md),
+historical `F08c2--approved-identity-entry-design-source.md` (quoted verbatim here),
 paragraphs beginning “Выполни только” and “При совместимой реализации”:
 
 > Выполни только **F08c2: trusted reviewer actor context и Files prepare до SQL locks для documentary approval**. Сначала установи, какой существующий trusted command/user entry вправе предоставить opaque credential audience=files того же canonical reviewer. Government submit/fire сейчас получают только actorId; Identity exchange требует текущую Identity-owned session. Если подходящего admission/delegation протокола нет, сохрани конкретный разбор и следующий контрактный шаг; не изобретай новый endpoint, service principal или forwarding cookies ради теста.
@@ -54,7 +36,7 @@ every runtime row remains **parent OPEN**, never a child runtime PASS:
 | Owner IO before SQL locks, no atomic wrapper around network handler | §6, wire prepare hook before local registry | T13–T14 |
 | Reviewer/revision/binding recheck under FSM lock | §§6–7, refreshed observations then local predicate | T06, T11–T15 |
 | Full K2/recovery and submit/resubmit may be separate | §§7, 9, explicit children | T09–T10, T15; staging acceptance in its child |
-| Preserve F08c1 and other verified work, module boundaries, frozen contracts | §§2, 4, 7–10 | T12, T15–T16 plus affected regressions |
+| Preserve the Files visibility callback and other verified work, module boundaries, frozen contracts | §§2, 4, 7–10 | T12, T15–T16 plus affected regressions |
 
 The source's historical gate/commit/push/plan-update directions belong to the
 coordinator and are superseded for this child by the current design-only scope and
@@ -149,7 +131,7 @@ verification_id:V,ministry_id:M}` only. It issues G/F anew as needed, performs a
 query, never silently approves or prepares. State/revision changes require the
 reviewer to inspect the current basis and explicitly submit a new decision.
 
-## 4. Government admission and exact wire changes proposed
+## 4. Government admission and accepted design wire changes
 
 Proposed operation `government.vetting.approve`,
 `POST /internal/v1/vetting/approve`, command, sensitive timeout, success HTTP200
@@ -229,7 +211,7 @@ caller; it does not trust Government's claimed R. Its existing callback is
 Files→Government `government.visibility.check`, canonical account R, V/type as
 above, scope `{type:"government",owner:"government",id:M,purpose:"attachments.prepare"}`.
 The reply must be visible with revision=expected basis revision. No G, F, cookie or
-authorization grant is forwarded in that callback. Preserve all F08c1 negative cases.
+authorization grant is forwarded in that callback. Preserve all Files visibility callback negative cases.
 
 ## 5. Persisted operation binding and exact version snapshot
 
@@ -277,7 +259,7 @@ unknown/pending custody is never pruned merely because the horizon expired.
 2. Wire command preparation hook runs outside the registry transaction. For a new
    compatible intent call Files prepare with P and the exact snapshot. For a
    retained terminal Government outcome, skip prepare but still perform current
-   result authorization. A terminal approved result cannot use the F08c1 callback
+   result authorization. A terminal approved result cannot use the Files visibility callback
    (which correctly denies approved objects); authorize it through current
    Government reviewer policy and retained actor/object/input binding instead.
 3. After prepare/status completes, discard the earlier owner observations and
@@ -445,7 +427,7 @@ that setting the cookie name in IdentityServiceProvider proves these flags.
 | Government → Identity | Current account/admin/directory reads declared; validate not consumed | Add `identity.principals.validate` to Government consumes and deployment Government→Identity operation allowlist; reuse current reader operations; no exchange permission for Government |
 | Government → Files | Prepare provided by Files, not consumed by Government | Add prepare/status to Government consumes, status to Files provides/catalog/schemas; pair allowlist for only these required operations, preserve unrelated existing grants |
 | Files → Identity | Validate already consumed | Verify actual deployed pair URL/bearer/hash/validate allowlist; do not assume manifests install secrets |
-| Files → Government | Visibility already provided/consumed | Verify actual Files→Government visibility allowlist and F08c1 handler; no credential forwarding or wider purpose |
+| Files → Government | Visibility already provided/consumed | Verify actual Files→Government visibility allowlist and Files visibility handler; no credential forwarding or wider purpose |
 | Government runtime → K2 | Existing narrow government_runtime EXECUTE | Reuse as-is; no Identity→K2, role membership or foreign-table access grant |
 
 Pair bearers are ≥32-byte random deployment secrets; receiver stores hashes with
@@ -468,19 +450,18 @@ protocols beyond A; neither is proposed as a hidden implementation convenience.
 
 ## 9. Bounded implementation children and DoR
 
-IDs below are proposals for the coordinator, not queue/state edits or permission
-to start successors. Each retains F08c2 parent linkage and original criteria.
+These are existing implementation boundaries, not a new queue or permission to start successors. Original criteria remain. The first three have component implementations; the remaining rows and full runtime acceptance are OPEN.
 
 | Proposed child | Owned change / prerequisite | Exit evidence and remaining scope |
 |---|---|---|
-| `F08c2/interactive-admission` | Reconcile/adopt §3–4 contract delta; Identity relay and Government scoped admission; manifests/catalogs/allowlists, no domain effect exposed until prepare integration | Actual login→G/F→Government and negatives T01–T07/T16; do not enable a command that can bypass prepare |
-| `F08c2/prepare-intent-status` | Admission dependency; Government durable S/P/snapshot intent, exact Files prepare adapter, proposed Files/Government status contracts and fencing | T08–T14 actual owners; no K2 success claim; pending prepare cannot grant membership |
-| `F08c2/locked-documentary-approval` | Prior two; fresh observation/context enters FSM/K2, removes only approval's legacy replacement, final intent/result atomicity | T01 positive end-to-end, T06/T11/T13–T16; scoped approval readiness only, not all staging/recovery |
-| `F08/documentary-k2-recovery` | Approval implementation and existing K2 custody | Crash/unknown/used/pending/expiry/hold recovery T09–T10/T15 across actual runtime LOGINs; no saved user credentials or new worker authority |
-| `F08/submit-resubmit-staging` | Separate applicant authority/attachment staging design in existing bounds | Committed row/exact version/revision visible to other connections before callback; resubmit invalidates old prescreen; no unknown-object callback bypass |
-| `F08/moderation-current-resolution` | Existing human hold/revision work retained; actual current observation/resolution producer | Current case/request/basis and meaningful deny/hold/outage/resolution delivery; stored completion alone is not full current Moderation acceptance |
+| `interactive-admission` | Reconcile/adopt §3–4 contract delta; Identity relay and Government scoped admission; manifests/catalogs/allowlists, no domain effect exposed until prepare integration | Actual login→G/F→Government and negatives T01–T07/T16; do not enable a command that can bypass prepare |
+| `prepare-intent-status` | Admission dependency; Government durable S/P/snapshot intent, exact Files prepare adapter, proposed Files/Government status contracts and fencing | T08–T14 actual owners; no K2 success claim; pending prepare cannot grant membership |
+| `locked-documentary-approval` | Prior two; fresh observation/context enters FSM/K2, removes only approval's legacy replacement, final intent/result atomicity | T01 positive end-to-end, T06/T11/T13–T16; scoped approval readiness only, not all staging/recovery |
+| `documentary-k2-recovery` | Approval implementation and existing K2 custody | Crash/unknown/used/pending/expiry/hold recovery T09–T10/T15 across actual runtime LOGINs; no saved user credentials or new worker authority |
+| `submit-resubmit-staging` | Separate applicant authority/attachment staging design in existing bounds | Committed row/exact version/revision visible to other connections before callback; resubmit invalidates old prescreen; no unknown-object callback bypass |
+| `moderation-current-resolution` | Existing human hold/revision work retained; actual current observation/resolution producer | Current case/request/basis and meaningful deny/hold/outage/resolution delivery; stored completion alone is not full current Moderation acceptance |
 
-Remaining F08 owner-wide acceptance, Government F12 and F11 export/rebuild/recovery
+Remaining documentary owner-wide acceptance and Government export/rebuild/recovery
 work are not performed or closed by these design rows. No missing Moderation or
 other external provider becomes an accepting double. Full parent completion needs
 all original runtime acceptance and its actual prerequisites, not all rows marked
@@ -491,7 +472,7 @@ Design DoR, checked against the evidence manifest:
 | ID | Applicable child requirement | Completion evidence |
 |---|---|---|
 | D01 | Exact original wording/criteria retained, no parent promotion | §1 and source SHA-256 |
-| D02 | Prior receipt/CONTEXT, Q01/D1 and canonical current owner decisions read | §§1–2; source hashes and owner-decisions extract |
+| D02 | Prior receipt/CONTEXT, reviewer D1/A and accepted owner decisions read | §§1–2; source hashes and owner-decisions extract |
 | D03 | Actual Identity session/CSRF/issuance/allowlist constraints used | §§2–3, source line references |
 | D04 | Concrete producer/consumer/request/response/ephemeral transport and denial semantics | §§3–4, 7–8 |
 | D05 | Same-account current actor/object rights, no fabricated authority | §§4, 6, 8 |
@@ -500,7 +481,7 @@ Design DoR, checked against the evidence manifest:
 | D08 | Pre-lock IO, post-IO refresh and final locked checks, atomicity limits explicit | §§6–7 |
 | D09 | Compatible additions/prerequisites distinguished from adopted frozen contracts | §§2, 4, 7–9 |
 | D10 | Bounded children, positive/negative actual-owner fixtures and checks | §§9–10 |
-| D11 | Q05 preservation and independent owner decisions/no excluded work | Introduction, §§7–10 |
+| D11 | Scanner-removal preservation and independent owner decisions/no excluded work | Introduction, §§7–10 |
 | D12 | Focused source hashes, evidence index, unchanged source proof and V1 | §11 and ignored evidence |
 
 DoR here means ready for coordinator contract reconciliation and bounded
@@ -542,7 +523,7 @@ load vendor/root tests to make this pass.
 | T09 | Lose Files reply after prepare commit, crash before local checkpoint, then actual fenced status and explicit same-S/P retry. Exactly one prepare; old receipt retained. No blind new-ID retry |
 | T10 | Concurrent same S/body produces one P and one result; changed actor/body/revision/scope/object/set conflicts. Concurrent Files status while prepare holds execution fence reports in_progress, never false absent |
 | T11 | Commit resubmit/basis_revision/file/request/case/prescreen/subject change from independent connection during prepare or before lock; reject stale without membership. Missing/changed immutable version/hash, expiry or rebound K2 rejects; no latest-file substitution |
-| T12 | Preserve F08c1: only Files caller, correct type/object/ministry/scope/purpose, current reviewer, documentary in_review/completed. Deny download/replace/other caller/offline/incomplete/hold/withdrawn/outage; existing contingent-export branch unchanged |
+| T12 | Preserve the Files visibility callback: only Files caller, correct type/object/ministry/scope/purpose, current reviewer, documentary in_review/completed. Deny download/replace/other caller/offline/incomplete/hold/withdrawn/outage; existing contingent-export branch unchanged |
 | T13 | Pause each real outbound Identity/Files/Platform call. Government transactionLevel=0, independent verification/intent row lock succeeds; ambient caller transaction rejects before network. Registry prepare hook must also be outside SQL |
 | T14 | Revoke after initial validation but before final refresh: denied. Hold SQL lock past freshness/credential expiry: rollback without HTTP under lock. Explicitly record post-final-owner-response revocation race; do not assert nonexistent linearizable remote fencing |
 | T15 | Fault at membership/audit/outbox/intent finalization/K2, before/after commit and lost reply. Atomic rollback or authorized identical retained outcome, no duplicate binding/membership/notification; pending/used custody and immutable bytes/version/hash preserved; hold/expiry/lifecycle regressions retained |
@@ -579,7 +560,7 @@ commands, exits, run IDs, source/fixture digests and redacted evidence paths.
 ## 11. Design evidence and verdict interpretation
 
 Ignored evidence is in
-[`storage/hybrid/f08c2-approved-identity-entry-design/`](../../storage/hybrid/f08c2-approved-identity-entry-design/).
+`storage/hybrid/f08c2-approved-identity-entry-design/` — `../../storage/hybrid/f08c2-approved-identity-entry-design/` (unavailable historical provenance; not current proof or a required read).
 `index.json` links focused source SHA-256 values, the canonical owner-decisions
 extract, document hash, command results and the D01–D12 self-check with original
 coverage mapping. No whole-repository/vendor snapshot or credential material is
@@ -590,7 +571,6 @@ V1 is the exact `git diff --check`. V2 is the supplied manual procedure applied 
 this explicit design child: verify D01–D12 against source-backed contract detail,
 coverage and evidence, including unchanged source hashes and the documentation-only
 change boundary. It is **preparation/design proof only**. All T01–T16 and original
-F08c2/F08/F11 runtime acceptance remain OPEN/NOT RUN. No child design PASS upgrades
-the old runtime FAIL or claims a proposed protocol adopted. Missing actual runtime
+full documentary/export runtime acceptance remains OPEN. Historical design checks did not run that acceptance; later bounded component proofs do not close it. The old runtime FAIL remains history; owner acceptance of the design is recorded separately. Missing actual runtime
 providers/registrations/fixtures must block the corresponding implementation child
 with evidence and a concrete resumption condition; doubles cannot close them.

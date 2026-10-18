@@ -17,7 +17,7 @@ use InvalidArgumentException;
 
 /**
  * Owner double for consumer tests: the REAL WireKernel of the owner contract (auth, owner request/response schema validation,
- * idempotency) with handlers that answer one of the seven scenarios (not_found: C1.2). A consumer request that drifts from the owner schema gets 422;
+ * idempotency) with handlers that answer one of the seven scenarios (including not_found). A consumer request that drifts from the owner schema gets 422;
  * a configured answer that drifts from the owner response schema becomes 503 — the double cannot "pass" an invalid exchange.
  */
 final class ContractDouble

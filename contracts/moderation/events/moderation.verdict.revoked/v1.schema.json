@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://contracts.edufy.internal/moderation/events/moderation.verdict.revoked/v1.schema.json",
   "title": "moderation.verdict.revoked",
-  "$comment": "C5.1: a prescreen verdict became negative (revoked). The product owner withdraws exposure of the object revision bound to verdict_id (it stored the prescreen_id from moderation.prescreen.request). Consumers subscribe in their owner iteration (C2.x/C3.x/C4.x).",
+  "$comment": "A prescreen verdict became negative (revoked). The product owner withdraws exposure of the object revision bound to verdict_id (it stored the prescreen_id from moderation.prescreen.request). Each consuming owner must implement and prove its subscription.",
   "allOf": [
     {
       "$ref": "https://contracts.edufy.internal/_shared/event.schema.json"
