@@ -49,9 +49,12 @@
         "owner-journal-semantic-labels",
         "owner-analytics-semantic-labels"
       ],
-      "status": "prepared_only",
+      "status": "native_running",
       "depends_on": "previous terminal+verified+saved; one mutable worktree, serialDB/suites/gate",
-      "formal_review_budget_use": 0
+      "formal_review_budget_use": 0,
+      "run_id": "cnd-20261018T131550Z-b45050",
+      "input_id": "adhoc@03e4669763d9",
+      "base_sha": "3edb0b57cad2c84f49af1e38d046cce9f648fa72"
     },
     {
       "boundary": "moderation",
