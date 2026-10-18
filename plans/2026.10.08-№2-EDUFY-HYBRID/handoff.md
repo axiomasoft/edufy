@@ -1,3 +1,17 @@
+# Native CI prerequisites запущен
+
+cnd-20261018T082011Z-00d55b / adhoc@aae4eba5dbb8, base e72bafbaed27b6b27ef8893a87cea18e8fc05815.
+F18/ci-runtime-preconditions — первый ограниченный архитектурный шаг по owner
+scope, существующие3paths native triage. Factory/dry-run PASS, route Sol/xhigh.
+Сначала native dependency/runtime preflight после потери /tmp, затем exact
+module-independence и changed runtime classes/full affected owners serially.
+Не менять HEAD/source/live input/config во время worker/checks. Reports/evidence
+в storage/hybrid/ci-runtime-prerequisites/. Никакого нового плана/product expansion,
+review-budget reset, per-child ALL15/full/CI/push/commit. Parent/architecture OPEN.
+Git recovery e72bafba saved, exact history/foreign changes preserved.
+
+---
+
 # Git восстановлен точно; следующий native CI prerequisite
 
 Recovery cnd-20261018T080629Z-9286b4 завершён done_with_deviations, V1/V2 PASS.
