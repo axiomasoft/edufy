@@ -4364,19 +4364,7 @@
     "A02"
   ],
   "execution_worktree": "/tmp/edufy-orch-execution",
-  "current_run": {
-    "item": "REMAINING-DOMAIN-CLEANUP",
-    "part": "preparation",
-    "run_id": "cnd-20261018T092700Z-867933",
-    "input_id": "adhoc@3b168a42c6eb",
-    "input_digest": "3b168a42c6eb92e681e1091f4a64cab09d97f6ceb5ce7ea8ed8494e4ee5dcb24",
-    "base_sha": "28aea2f256c817c9166e81551a79ea834d55fc05",
-    "config": "/home/vostrikov/projects/edufy-native-recovery/runtime/recovery.toml",
-    "execution_directory": "/home/vostrikov/projects/edufy-native-recovery",
-    "route": "codex/gpt-6.1-sol/xhigh",
-    "status": "running",
-    "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/remaining-domain-cleanup-preparation-launch.json"
-  },
+  "current_run": null,
   "coordinator_role": {
     "owner_instruction_date": "2026-10-17",
     "mode": "observe_control_native_orch_only",
@@ -4665,7 +4653,7 @@
     {
       "item": "REMAINING-DOMAIN-CLEANUP",
       "part": "preparation",
-      "status": "running",
+      "status": "done_with_deviations",
       "run_id": "cnd-20261018T092700Z-867933",
       "input_id": "adhoc@3b168a42c6eb",
       "input_digest": "3b168a42c6eb92e681e1091f4a64cab09d97f6ceb5ce7ea8ed8494e4ee5dcb24",
@@ -4676,7 +4664,8 @@
       "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/remaining-domain-cleanup-preparation-launch.json",
       "kind": "independent_read_only_support",
       "formal_review_budget_use": 0,
-      "scope": "Exact checklist call5 only; existing inventory reuse, exact owning cleanup handoffs, no source/DB/test/HEAD/runtime changes or new plan"
+      "scope": "Exact checklist call5 only; existing inventory reuse, exact owning cleanup handoffs, no source/DB/test/HEAD/runtime changes or new plan",
+      "report": "orch/results/REMAINING-DOMAIN-CLEANUP--preparation.json"
     }
   ],
   "owner_decisions": [
@@ -4877,6 +4866,7 @@
       "source": "orch/results/F18--ci-runtime-preconditions.layer-blocked.json",
       "focus_draft": "orch/runtime/application-layer-boundary-correction-focus.draft.txt",
       "meaning": "Ordinary new static prerequisite correction, not old R03F2/formal review or budget reset; preserve6real failures. No owner question required."
-    }
+    },
+    "remaining_cleanup_preparation": "orch/results/REMAINING-DOMAIN-CLEANUP--preparation.json"
   }
 }

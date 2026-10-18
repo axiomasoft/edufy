@@ -1,3 +1,18 @@
+# Read-only cleanup подготовка завершена; next native layer boundary correction
+
+cnd-20261018T092700Z-867933 done_with_deviations, V1/V2supportPASS.22scopes +4reused
+registryparts+call4boundary;1136proposed/444preserve/3761residual/17111reused/9call4
+references из22461.1085residualfiles остаются явным требованием, не done.
+18originalpins/11pending/92brief links сохранены.351cited permanent paths unchanged,
+2F18test promotions classified exactly; no frozen implementation base promised.
+Six dataartifact SHA/current cited sources verified, histories copied. Result
+orch/results/REMAINING-DOMAIN-CLEANUP--preparation.json. First candidate agentdocs3paths,
+но actual6layer violations приоритетны. All native runs now terminal; current_run null.
+RootHEAD8b3c8a13/W4d4c55b3; pending next ordinary Sol/xhigh owning layer repair,
+exact draft/failure refs в предыдущем handoff. No push/full/whole acceptance claims.
+
+---
+
 # BLOCKED CI checkpoint сохранён; следующим нужен native layer correction
 
 4d4c55b3b224ebb2ac52672b83d67e73402cd07b — ровно3native CI fixes,13+/5-,
