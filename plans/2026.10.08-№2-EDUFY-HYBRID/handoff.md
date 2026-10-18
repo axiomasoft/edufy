@@ -1,3 +1,19 @@
+# Native test-ledger worker: сначала exact-rule predecessor prerequisite
+
+cnd-20261018T113829Z-747004 / adhoc@be0ab19366d8, fixedSol/xhigh, base f63b76e9b53694b7a39b0534013356eded83ba71.
+Factory/dryrunPASS,8paths,8explicitreadrefs include actual plan-qualified
+README/CHECKS/STATE/handoff/owner source + predecessorBLOCKEDreport. No--commit.
+FIRST proper-rule reconciliation of saved consumer8e54d9fb proof; named
+predecessor-execution-admission.json before any8path edit. If actualsourcefix
+beyond8paths needed => blocked without dependentimplementation. No ownerquestion
+or formalreview/capreset; prior gap/rawnativeV2/notreadtruth stays explicit.
+After prerequisitePASS only: schema2activeledger, reader/probe/staticexemption
+8path coupled migration with all708dispositions/157pending/11AI/309exemptions.
+Wsource/head/input/config frozen, rootmetadata only. Previous consumer canonical
+statusBLOCKED pendingnativeadmission. Architecture/fullnetgroupgate/CI stillOPEN.
+
+---
+
 # Consumer debt checkpoint сохранён BLOCKED на mandatory-rule admission
 
 Product 8e54d9fba9bd28270cb9ea6a97619caedd32ebe4 exact123paths2527+/521-,309literals119producers/

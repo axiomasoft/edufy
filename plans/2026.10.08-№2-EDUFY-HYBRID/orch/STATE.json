@@ -4379,7 +4379,21 @@
     "A02"
   ],
   "execution_worktree": "/tmp/edufy-orch-execution",
-  "current_run": null,
+  "current_run": {
+    "item": "PERMANENT-ARCHITECTURE-INPUTS",
+    "part": "test-obligation-dispositions",
+    "status": "running",
+    "phase": "mandatory_predecessor_execution_admission_before_implementation",
+    "run_id": "cnd-20261018T113829Z-747004",
+    "input_id": "adhoc@be0ab19366d8",
+    "input_digest": "be0ab19366d8340284ea12d3e85b59270a3fad182763e0caf76b3081988f7a12",
+    "base_sha": "f63b76e9b53694b7a39b0534013356eded83ba71",
+    "config": "/tmp/edufy-orch-execution/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/Test-Obligation-Dispositions-runtime.toml",
+    "execution_directory": "/tmp/edufy-orch-execution",
+    "route": "codex/gpt-6.1-sol/xhigh",
+    "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/test-obligation-dispositions-launch.json",
+    "formal_review_budget_use": 0
+  },
   "coordinator_role": {
     "owner_instruction_date": "2026-10-17",
     "mode": "observe_control_native_orch_only",
@@ -4772,6 +4786,21 @@
       "native_outcome": "done_with_deviations",
       "candidate_commit": "8e54d9fba9bd28270cb9ea6a97619caedd32ebe4",
       "report": "orch/results/PERMANENT-ARCHITECTURE-INPUTS--consumer-capability-debt.json"
+    },
+    {
+      "item": "PERMANENT-ARCHITECTURE-INPUTS",
+      "part": "test-obligation-dispositions",
+      "status": "running",
+      "phase": "mandatory_predecessor_execution_admission_before_implementation",
+      "run_id": "cnd-20261018T113829Z-747004",
+      "input_id": "adhoc@be0ab19366d8",
+      "input_digest": "be0ab19366d8340284ea12d3e85b59270a3fad182763e0caf76b3081988f7a12",
+      "base_sha": "f63b76e9b53694b7a39b0534013356eded83ba71",
+      "config": "/tmp/edufy-orch-execution/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/Test-Obligation-Dispositions-runtime.toml",
+      "execution_directory": "/tmp/edufy-orch-execution",
+      "route": "codex/gpt-6.1-sol/xhigh",
+      "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/test-obligation-dispositions-launch.json",
+      "formal_review_budget_use": 0
     }
   ],
   "owner_decisions": [
@@ -5014,6 +5043,21 @@
         "native_outcome": "done_with_deviations",
         "candidate_commit": "8e54d9fba9bd28270cb9ea6a97619caedd32ebe4",
         "report": "orch/results/PERMANENT-ARCHITECTURE-INPUTS--consumer-capability-debt.json"
+      },
+      "test-obligation-dispositions": {
+        "item": "PERMANENT-ARCHITECTURE-INPUTS",
+        "part": "test-obligation-dispositions",
+        "status": "running",
+        "phase": "mandatory_predecessor_execution_admission_before_implementation",
+        "run_id": "cnd-20261018T113829Z-747004",
+        "input_id": "adhoc@be0ab19366d8",
+        "input_digest": "be0ab19366d8340284ea12d3e85b59270a3fad182763e0caf76b3081988f7a12",
+        "base_sha": "f63b76e9b53694b7a39b0534013356eded83ba71",
+        "config": "/tmp/edufy-orch-execution/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/Test-Obligation-Dispositions-runtime.toml",
+        "execution_directory": "/tmp/edufy-orch-execution",
+        "route": "codex/gpt-6.1-sol/xhigh",
+        "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/test-obligation-dispositions-launch.json",
+        "formal_review_budget_use": 0
       }
     }
   }
