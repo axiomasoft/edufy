@@ -1,0 +1,61 @@
+{
+  "changed_paths": [],
+  "checks_run": [
+    {
+      "cmd": "git diff --check",
+      "exit": 0,
+      "id": "V1"
+    },
+    {
+      "id": "V2",
+      "procedure": "Verify conservative restoration of canonical disposable Docker test-network prerequisites, exact changes and safety evidence; blocked when safe repair is unavailable.",
+      "verdict": "fail"
+    }
+  ],
+  "evidence": [
+    "evidence/docker-test-network-recovery/assessment.json",
+    "evidence/docker-test-network-recovery/commands.json",
+    "evidence/docker-test-network-recovery/artifacts.json",
+    "evidence/docker-test-network-recovery/before-after.json",
+    "evidence/docker-test-network-recovery/safety-and-prerequisites.json",
+    "evidence/docker-test-network-recovery/logs/V2.log",
+    "evidence/docker-test-network-recovery/logs/bundle-verification.log"
+  ],
+  "open_issues": [
+    {
+      "evidence": [
+        "evidence/docker-test-network-recovery/safety-and-prerequisites.json:1",
+        "V2"
+      ],
+      "impact": "No safe repair or conditional network smoke; V2 remains blocked. Docker restart is unsafe with 13 unrelated running containers and live restore disabled.",
+      "kind": "escalation",
+      "next": "Host operator must save privileged snapshots using sudo iptables-save, sudo ip6tables-save, sudo iptables-legacy-save, sudo ip6tables-legacy-save and sudo nft -a list ruleset. Resume bounded recovery with an authorized host firewall operator to establish and apply only a proven reversible Docker-managed delta. Do not share credentials.",
+      "severity": "high",
+      "text": "Exact firewall topology cannot be inspected: effective capabilities are zero; sudo reads exit 1 requiring a password; direct iptables-save exits 4. Current chain absence and security-preserving repair therefore remain unverified."
+    },
+    {
+      "class": "write_set",
+      "evidence": [
+        "../edufy/storage/hybrid/docker-test-network-recovery/artifacts.json:1"
+      ],
+      "impact": "Only ignored storage/hybrid/docker-test-network-recovery evidence files were added.",
+      "kind": "difficulty",
+      "outcome": "accepted",
+      "text": "deviation: Created the explicitly requested root evidence mirror outside the bootstrap include directory."
+    },
+    {
+      "impact": "No product, helper, configuration or plan edits.",
+      "kind": "difficulty",
+      "next": "No action required.",
+      "text": "Dedicated file tools were unavailable; Python filesystem APIs and rg handled authorized reads and ignored evidence."
+    },
+    {
+      "impact": "Support recovery and dependent CI acceptance remain open; no successor or review was started.",
+      "kind": "note",
+      "next": "Coordinator records this blocker and may continue independent ready work.",
+      "text": "The prior native executor is stopped. Network smoke, database connections and tests were not run. Independent coordinator-approved read-only work remains possible."
+    }
+  ],
+  "summary": "Confirmed prior pre-test DOCKER-FORWARD failure. No runtime mutation: firewall privileges are unavailable, and 13 unrelated running containers prevent safe Docker restart. V1 passed; V2 blocked. No tests ran. Frozen inputs and existing runtime preserved; evidence mirror verified.",
+  "status": "blocked"
+}

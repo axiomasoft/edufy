@@ -9,7 +9,7 @@
   "baseline_push_verified": true,
   "implementation_checkpoint": "b85ac8792630722b77bd2a278389c7222d7413b7",
   "execution_mode": "swissknifeman_orch_grouped_execution_and_independent_review",
-  "current_instruction": "Only hybrid architecture acceptance, domain-based permanent code/test cleanup, and self-contained future-work extract. Another model creates the new plan in another session; old broad product queue is not automatically continued.",
+  "current_instruction": "Only hybrid architecture acceptance, permanent domain-based code/test cleanup, and self-contained future-work extract. Another model creates the next plan. Native brief saved as docs/03_Dev/Product_Followup_Brief.md (16b265ef); architecture acceptance/cleanup OPEN. Owner reports Docker restart; native verification required before resuming existing CI prerequisite run.",
   "slices": {
     "A1": "done",
     "A2": "done",

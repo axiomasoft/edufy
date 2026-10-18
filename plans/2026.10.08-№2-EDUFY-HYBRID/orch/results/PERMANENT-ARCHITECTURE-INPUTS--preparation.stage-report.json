@@ -1,0 +1,74 @@
+{
+  "changed_paths": [],
+  "checks_run": [
+    {
+      "cmd": "git diff --check",
+      "exit": 0,
+      "id": "V1"
+    },
+    {
+      "id": "V2",
+      "procedure": "Verify concrete permanent input proposal preserves every effective obligation and refusal with exact caller/fixture/write set and executable next child; support only, no implementation acceptance.",
+      "verdict": "pass"
+    }
+  ],
+  "evidence": [
+    "evidence/permanent-architecture-inputs-preparation/assessment.json",
+    "evidence/permanent-architecture-inputs-preparation/contract-proposal.json",
+    "evidence/permanent-architecture-inputs-preparation/obligation-equivalence.json",
+    "evidence/permanent-architecture-inputs-preparation/next-implementation.json",
+    "evidence/permanent-architecture-inputs-preparation/sources.json",
+    "evidence/permanent-architecture-inputs-preparation/commands.json",
+    "evidence/permanent-architecture-inputs-preparation/artifacts.json"
+  ],
+  "open_issues": [
+    {
+      "class": "write_set",
+      "evidence": [
+        "../edufy/storage/hybrid/permanent-architecture-inputs-preparation/artifacts.json:1"
+      ],
+      "impact": "Only ignored support evidence was written in the additional project.",
+      "kind": "deviation",
+      "outcome": "accepted",
+      "text": "Created the explicitly requested seven-file main mirror outside the bootstrap Include."
+    },
+    {
+      "impact": "V2 proves proposal grounding only.",
+      "kind": "pending",
+      "next": "Coordinator may dispatch the exact 17-path first implementation part with its required commands and group CHECKS triggers.",
+      "text": "Implementation, runtime checks and architecture acceptance remain NOT RUN; the existing external host-network blocker is unchanged."
+    },
+    {
+      "impact": "No execution or on-disk preservation is claimed for absent files.",
+      "kind": "note",
+      "next": "Retain the explicit missing-source mapping during implementation.",
+      "text": "31 effective source paths are absent, including nine pending paths. Their dispositions and obligations remain recorded."
+    },
+    {
+      "impact": "Replacing this union with latest statuses would change existing checking behavior.",
+      "kind": "note",
+      "next": "Preserve the explicit union in the ledger migration; any tightening is separate owning work.",
+      "text": "The static dependency checker exempts 309 historically pending paths, including 152 no longer effectively pending."
+    },
+    {
+      "impact": "Summary counts cannot determine migration coverage.",
+      "kind": "note",
+      "next": "Migrate every actual map entry using the supplied equivalence sidecar.",
+      "text": "The runtime-port map contains 473 entries while its legacy summary totals 472."
+    },
+    {
+      "impact": "All 999 relevant product-source hashes still match main and W; W remains clean at its original HEAD.",
+      "kind": "note",
+      "next": "Preserve the external index update and unrelated baseline deletion.",
+      "text": "Main orch/STATE.json changed externally during preparation. Its snapshot and final hashes are recorded; this executor did not edit it."
+    },
+    {
+      "impact": "This preparation does not establish complete removal of current-plan coupling.",
+      "kind": "pending",
+      "next": "Use the concrete contracts and write sets without promoting pending, excluded or unavailable behavior.",
+      "text": "Observable capability reasons remain unchanged; implementation of the other coupled input contracts and remaining topic-label cleanup is outstanding."
+    }
+  ],
+  "summary": "Prepared seven mirrored support artifacts covering 708 file dispositions, 157 pending obligations, 175 debt exceptions and 223 operations. Verified 999 source hashes and 18 original file pins. First implementation part: 17 paths for stable operation metadata and focused validator/fixture changes. No product implementation or runtime tests ran. V1 and support-only V2 passed.",
+  "status": "done_with_deviations"
+}

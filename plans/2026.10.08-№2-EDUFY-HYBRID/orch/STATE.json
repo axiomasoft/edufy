@@ -2875,7 +2875,7 @@
       "blocker_kind": "original_acceptance_prerequisites_and_G03_internal_review"
     },
     "F18": {
-      "status": "blocked",
+      "status": "in_progress",
       "run_id": "cnd-20261017T062927Z-8d15d3",
       "head_sha": "b7867da5df1a3e5f37e712c48981cd6588955f95",
       "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F18--assertion-disposition-trace.json",
@@ -2930,7 +2930,7 @@
         {
           "id": "F18/ci-runtime-preconditions",
           "parent": "F18",
-          "status": "blocked",
+          "status": "in_progress",
           "kind": "implementation_new_exact_CI_failures",
           "proposal": "storage/hybrid/f18-ci-mirror-triage/correction-scope.json",
           "write_set": [
@@ -2978,8 +2978,7 @@
       "G03_review_blocker": "R03/F2; review2/2 and formalcorrection1/1 exhausted. Full parent criteria remain OPEN per existing remaining list.",
       "blocker_kind": "original_acceptance_prerequisites_and_G03_internal_review",
       "next_part": "ci-runtime-preconditions",
-      "reason": "Native owner-directed architecture scope assessment selects existing three-path CI correction first; original F18 and architecture independent acceptance OPEN",
-      "blocker": "Docker host runtime DOCKER-FORWARD chain absent, native repair pending"
+      "reason": "Native owner-directed architecture scope assessment selects existing three-path CI correction first; original F18 and architecture independent acceptance OPEN"
     },
     "R03": {
       "status": "done",
@@ -4362,18 +4361,19 @@
   ],
   "execution_worktree": "/tmp/edufy-orch-execution",
   "current_run": {
-    "item": "PRODUCT-FOLLOWUP-BRIEF",
-    "run_id": "cnd-20261018T084237Z-a41654",
-    "input_id": "adhoc@e08a6e08e6f7",
-    "input_digest": "e08a6e08e6f7f28fd1674e308e98707aed4117d241e9f16164365c791d5c73a2",
+    "item": "F18",
+    "part": "ci-runtime-preconditions",
+    "run_id": "cnd-20261018T082011Z-00d55b",
+    "input_id": "adhoc@aae4eba5dbb8",
+    "input_digest": "aae4eba5dbb880e9e878635829a4ae05d9a1adda3356d8f96387127046f496d8",
     "base_sha": "e72bafbaed27b6b27ef8893a87cea18e8fc05815",
     "route": "codex/gpt-6.1-sol/xhigh",
     "execution_directory": "/tmp/edufy-orch-execution",
-    "config": "/tmp/edufy-orch-execution/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/Product-Followup-Brief-runtime.toml",
-    "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/product-followup-brief-launch.json",
+    "config": "/tmp/edufy-orch-execution/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F18--ci-runtime-preconditions-runtime.toml",
+    "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/hybrid-ci-runtime-prerequisites-launch.json",
     "status": "running",
-    "independent_of": "Q22 host Docker firewall; stopped F18 run/input/config/source/vendors retained unchanged",
-    "parallel_read_only_run": "cnd-20261018T084510Z-4706dd"
+    "resume_reason": "Owner external Docker restart; ordinary canonical test-network/DB preflight retry, no host firewall repair",
+    "resume_record": "orch/runtime/hybrid-ci-runtime-prerequisites-resume-argv.json"
   },
   "coordinator_role": {
     "owner_instruction_date": "2026-10-17",
@@ -4585,7 +4585,11 @@
       "evidence": "storage/hybrid/docker-test-network-recovery/",
       "required_input": "Privileged read-only firewall snapshots requested from owner; exact repair command not yet proven. Do not restart shared Docker.",
       "resume_same_config": "/home/vostrikov/projects/edufy-native-recovery/runtime/recovery.toml",
-      "formal_review_budget_use": 0
+      "formal_review_budget_use": 0,
+      "new_owner_input": "storage/hybrid/docker-test-network-recovery/coordinator-owner-input.json",
+      "resume": "Same run/input/config; privileged owner snapshots and Amnezia context; prior blocked reports preserved",
+      "resume_argv": "orch/runtime/docker-test-network-recovery-resume-argv.json",
+      "meaning": "Two native attempts performed no host changes. Owner external restart observed; no privileged current rules proof. This support is not GREEN and does not forbid ordinary authorized F18 test runtime preflight. Same F18 run resumed to verify actual canonical network startup."
     },
     {
       "item": "PERMANENT-ARCHITECTURE-INPUTS",
@@ -4598,10 +4602,63 @@
       "execution_directory": "/home/vostrikov/projects/edufy-native-recovery",
       "config": "/home/vostrikov/projects/edufy-native-recovery/runtime/recovery.toml",
       "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/permanent-architecture-inputs-preparation-launch.json",
-      "status": "running",
+      "status": "done_with_deviations",
       "kind": "read_only_independent_support",
       "formal_review_budget_use": 0,
-      "scope": "Exact native checklist call3; no implementation/source/DB edits. Concrete permanent registry input/equivalence proposal, no new plan."
+      "scope": "Exact native checklist call3; no implementation/source/DB edits. Concrete permanent registry input/equivalence proposal, no new plan.",
+      "report": "orch/results/PERMANENT-ARCHITECTURE-INPUTS--preparation.json"
+    },
+    {
+      "item": "DOCKER-OPERATOR-FIX-COMMAND",
+      "status": "done_with_deviations",
+      "run_id": "cnd-20261018T085728Z-198715",
+      "input_id": "adhoc@7a26ce2e8fae",
+      "input_digest": "7a26ce2e8fae9586c6dd6a94418e0616b47c19b7ad340d96dec74f26bcc22960",
+      "base_sha": "28aea2f256c817c9166e81551a79ea834d55fc05",
+      "config": "/home/vostrikov/projects/edufy-native-recovery/runtime/recovery.toml",
+      "execution_directory": "/home/vostrikov/projects/edufy-native-recovery",
+      "route": "codex/gpt-6.1-sol/xhigh",
+      "formal_review_budget_use": 0,
+      "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/docker-operator-fix-command-launch.json",
+      "scope": "Explicit user operator-command question only; do not execute repair or reset blocked recovery counters.",
+      "report": "orch/results/DOCKER-OPERATOR-FIX-COMMAND.json"
+    },
+    {
+      "item": "PRODUCT-FOLLOWUP-BRIEF",
+      "status": "done_with_deviations",
+      "run_id": "cnd-20261018T084237Z-a41654",
+      "input_id": "adhoc@e08a6e08e6f7",
+      "route": "codex/gpt-6.1-sol/xhigh",
+      "base_sha": "e72bafbaed27b6b27ef8893a87cea18e8fc05815",
+      "deliverable": {
+        "path": "docs/03_Dev/Product_Followup_Brief.md",
+        "absolute_path": "/home/vostrikov/projects/edufy/docs/03_Dev/Product_Followup_Brief.md",
+        "sha256": "e891df24b6f0a6464c2f98d3b566800973f96fdabfc46faacbe25d83f7887d5f",
+        "bytes": 41942
+      },
+      "verified_artifacts_and_deliverable": 21,
+      "verified_source_hashes": 48,
+      "coordinator_metadata_excluded": [
+        "plans/2026.10.08-№2-EDUFY-HYBRID/handoff.md",
+        "plans/2026.10.08-№2-EDUFY-HYBRID/orch/STATE.json"
+      ],
+      "coverage": {
+        "domain_cards": 13,
+        "local_links": 92,
+        "retained_test_helper_sources": 11
+      },
+      "V1": "pass",
+      "V2": "pass_support_only",
+      "scope": "Native authored one declared main-repository extra-path document; W tracked tree unchanged. Scoped coordinator commit saves worker result directly in canonical main, no source transfer required.",
+      "evidence": "storage/hybrid/product-followup-brief/",
+      "formal_review_budget_use": 0,
+      "not_claimed": [
+        "architecture acceptance",
+        "old full-plan acceptance",
+        "permanent code/test cleanup complete",
+        "DB/test/CI GREEN"
+      ],
+      "deliverable_commit": "16b265ef"
     }
   ],
   "owner_decisions": [
@@ -4725,6 +4782,17 @@
         "scope": "Concrete relay/carrier/approve/status/registration delta and documented observation boundary accepted; native worker must verify suitability against feasible alternatives before bounded implementation. No claim of universal optimum or atomic remote revocation.",
         "acceptance": "Original F08c2/F08/F11 runtime criteria OPEN; no group review consumed by requested decision assurance"
       }
+    },
+    {
+      "decision": "Owner supplied privileged firewall snapshots and Amnezia VPN context; asked concrete fix command, offered revert",
+      "evidence": "storage/hybrid/docker-test-network-recovery/coordinator-owner-input.json",
+      "status": "input_provided_no_repair_confirmed"
+    },
+    {
+      "decision": "Owner reports docker restarted externally",
+      "at": "2026-10-18T09:01:51.640809+00:00",
+      "status": "native_verification_required",
+      "evidence": "storage/hybrid/docker-test-network-recovery/coordinator-owner-input.json"
     }
   ],
   "owner_authority_questions_pending": {

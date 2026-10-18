@@ -618,3 +618,12 @@ privileged read-only snapshots (iptables-save, ip6tables-save, legacy equivalent
 nft -a list ruleset), saved under storage/hybrid/docker-test-network-recovery/host-snapshots/.
 No repair/restart approval inferred. On arrival native evaluates exact current topology
 and proposes minimal safe correction; root coordinator does not design firewall rules.
+
+Q22 latest: owner supplied all5 read-only privileged snapshots, identified Amnezia VPN
+context, then reported external Docker restart. Native same-run recovery round2
+confirmed daemon restart but made0host mutations and stayed blocked for privileged
+post-restart firewall safety;16artifact hashes/22commands/46frozen inputs preserved.
+No new snapshot demand is required to retry the already-authorized ordinary host
+runner. SAME F18 cnd-20261018T082011Z-00d55b resumed with original config/input to
+check actual canonical test network/DB startup; Q22 remains verification_pending,
+not automatically resolved or CI GREEN. No worker daemon/firewall changes allowed.

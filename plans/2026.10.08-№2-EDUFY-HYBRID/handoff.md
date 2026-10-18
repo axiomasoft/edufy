@@ -1,3 +1,41 @@
+# SAME F18 run resumed после owner Docker restart
+
+cnd-20261018T082011Z-00d55b / adhoc@aae4eba5dbb8, original config/input/base e72bafba.
+Owner externally restarted Docker. Native network support round2 observed new daemon
+start, made0host mutations; remains blocked for privileged firewall proof, NOT GREEN.
+No repeated owner snapshot demand used to block authorized normal host-runner test
+preflight. Same F18run resumes existing named tools and canonical disposable test
+network/DB preflight; no sudo/firewall/restart changes. Fresh failure => blocked;
+success => original3path correction/exact checks, no budget/source/input resets.
+Current native state running; all previous blocked artifacts archived ci-runtime-
+prerequisites-history/blocked-before-owner-docker-restart. Coordinator restart context
+in named evidence copied before resume. W HEAD/source/input/config frozen.
+Independent brief13cards92links saved16b265ef; registry prep999source/6artifact SHA
+verified,708dispositions157pending175debt223operations retained. Its next child
+wire-operation-metadata17paths ready after current code/source boundary. No newplan.
+
+---
+
+# Brief сохранён; native проверяет сеть после owner Docker restart
+
+Native standalone13card brief docs/03_Dev/Product_Followup_Brief.md сохранён
+scoped commit16b265ef. Worker cnd-20261018T084237Z-a41654 done_with_deviations,
+V1/V2supportPASS,21artifact/deliverableSHA+48sourceSHA verified;2concurrent metadata
+refs excluded explicitly.92links/11test-helper sources retained, no temporary planrefs.
+Это native-authored declared main extra-path doc; W tracked tree unchanged.
+Architecture/old-plan acceptance и permanent code/test cleanup OPEN. При последующем
+переименовании sourcepaths финально проверить links заново.
+Owner supplied5privileged read-only snapshots + Amnezia VPN context, then reported
+Docker restarted externally. Same cnd-20261018T083355Z-618e48/config/input resumed;
+coordinator-owner-input.json holds exact facts/SHA. No worker host mutation; need
+fresh canonical network/runtime proof before same F18run resume. No inferred GREEN.
+Operator-only command native cnd-20261018T085728Z-198715 finished,2mirrors verified,
+conditional sudo systemctl restart docker relayed with global interruption impact;
+this historical advice isn't network acceptance. Registry preparation cnd-20261018T084510Z-4706dd
+continues read-only in parallel. Root current_run=network, supplementary tracks prep.
+
+---
+
 # Два независимых native calls; DB заблокирована Q22
 
 PRODUCT-FOLLOWUP-BRIEF cnd-20261018T084237Z-a41654 в W: ровно один permanent
