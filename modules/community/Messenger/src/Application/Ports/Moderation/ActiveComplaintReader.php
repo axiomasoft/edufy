@@ -6,7 +6,7 @@ namespace Messenger\Application\Ports\Moderation;
 
 use Edufy\Kernel\Lifecycle\RetentionHoldLookupFailed;
 
-/** Local consumer copy of Moderation/Contracts/ActiveComplaintReader (owner: moderation); disposition api (C5.1: wire client Infrastructure/Clients/Moderation). */
+/** Local consumer copy of Moderation/Contracts/ActiveComplaintReader (owner: moderation); API via Infrastructure/Clients/Moderation. */
 interface ActiveComplaintReader
 {
     /** @throws RetentionHoldLookupFailed */

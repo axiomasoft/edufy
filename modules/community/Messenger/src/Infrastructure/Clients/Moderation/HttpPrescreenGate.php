@@ -11,7 +11,7 @@ use Edufy\Wire\Client\WireClient;
 use Messenger\Application\Ports\Moderation\PrescreenGate;
 
 /**
- * C5.1: the synchronous required prescreen of community content through moderation.prescreen.request. The request
+ * The synchronous required prescreen of community content through moderation.prescreen.request. The request
  * carries the content snapshot and its sha256, so moderation never reads community tables. The verdict is mapped to
  * the port shape: allowed -> published, held -> held (exposure waits for the human queue), rejected -> rejected.
  */

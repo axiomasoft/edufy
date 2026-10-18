@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Messenger\Application\Ports\School;
 
-/** Local consumer copy of SchoolOrg/Contracts/SchoolClassReader (owner: school); disposition pending:C1.1 (A2.5). */
+/** Local consumer copy of SchoolOrg/Contracts/SchoolClassReader (owner: school); owning school protocol unavailable. */
 interface SchoolClassReader
 {
     public function get(string $classId): ?SchoolClassData;

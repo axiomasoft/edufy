@@ -8,7 +8,7 @@ use Edufy\Runtime\CapabilityUnavailable;
 use Messenger\Application\Ports\School\SchoolClassData;
 use Messenger\Application\Ports\School\SchoolClassReader;
 
-/** A2.5: school capability is not available in the community service until pending:C1.1; every call throws before any SQL/IO. */
+/** Foreign capability adapter: calls refuse before IO until the owning protocol is configured. */
 final class SchoolSchoolClassReader implements SchoolClassReader
 {
     public function get(string $classId): ?SchoolClassData

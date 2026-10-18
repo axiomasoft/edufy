@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Social\Application\Ports\School;
 
-/** A2.5 consumer port (school capability, pending:C1.2): school roster facts for social audiences and class surfaces (replaces direct queries of Contingent/SchoolOrg enrollment, staff, class and academic-year models) */
+/** School consumer port (roster facts over the wire): school roster facts for social audiences and class surfaces (replaces direct queries of Contingent/SchoolOrg enrollment, staff, class and academic-year models) */
 interface SchoolAudience
 {
     public function isStudentEnrolled(string $studentId, string $schoolId): bool;

@@ -11,7 +11,7 @@ use Edufy\Wire\Testing\DoubleServer;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Social\Infrastructure\Clients\School\HttpSchoolAudience;
 
-/** C1.2 consumer adapter against the school contract double (component result, not integration). */
+/** School consumer adapter against the school contract double (component result, not integration). */
 const SOCIAL_SCHOOL = '01920000-0000-7000-8000-0000000005a1';
 const SOCIAL_CLASS = '01920000-0000-7000-8000-0000000005c1';
 const SOCIAL_STUDENT = '01920000-0000-7000-8000-0000000005d1';

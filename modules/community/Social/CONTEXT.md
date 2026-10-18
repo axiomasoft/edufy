@@ -44,4 +44,5 @@ Run `TEST_RUN_ID=<id> make test-module MODULE=Social`.
 
 Production rejects fake driver selection and every direct fake operation before
 any state, reference or counter mutation (`production_fake_forbidden`). Testing
-fixtures remain available. This refusal does not implement SocKit (F17).
+fixtures remain available. The SocKit implementation obligation (F17) remains
+open; this refusal does not implement the driver.

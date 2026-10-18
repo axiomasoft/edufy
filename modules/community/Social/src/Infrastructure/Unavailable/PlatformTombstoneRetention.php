@@ -9,7 +9,7 @@ use Edufy\Kernel\Lifecycle\RetentionResult;
 use Edufy\Runtime\CapabilityUnavailable;
 use Social\Application\Ports\Platform\TombstoneRetention;
 
-/** A2.5: platform capability is not available in the community service until pending:B4.2; every call throws before any SQL/IO. */
+/** Foreign capability adapter: calls refuse before IO until the owning protocol is configured. */
 final class PlatformTombstoneRetention implements TombstoneRetention
 {
     public function purge(string $modelClass, string $settingKey, array $clearColumns, CarbonImmutable $at, ?callable $extraFilter = null): RetentionResult

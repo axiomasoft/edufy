@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Social\Application\Ports\School\SchoolAudience;
 
 /**
- * C1.2: roster facts are school-owned (school.school_audience.*), asked in the school scope of the current tenant.
+ * Roster facts are school-owned (school.school_audience.*), asked in the school scope of the current tenant.
  * Ids only. An unanswered or malformed read fails closed with CapabilityUnavailable naming the owner; a class of
  * another school is not found, as with the former findOrFail.
  */

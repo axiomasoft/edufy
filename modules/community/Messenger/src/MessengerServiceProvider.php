@@ -106,7 +106,7 @@ final class MessengerServiceProvider extends ServiceProvider
         );
     }
 
-    /** A2.5: consumer ports of foreign capabilities -> named CapabilityUnavailable adapters (owner implementation pending). */
+    /** Foreign consumer ports default to named CapabilityUnavailable adapters until their owning protocol is configured. */
     private function registerUnavailableAdapters(): void
     {
         $this->app->bind(ClubLeadership::class, fn (): ClubLeadership => $this->academyReaders());
@@ -127,8 +127,8 @@ final class MessengerServiceProvider extends ServiceProvider
         $this->app->bind(HeldMessageReports::class, fn (): HeldMessageReports => new HttpHeldMessageReports($this->moderationClient(), $this->moderationContext()));
     }
 
-    /** C5.1: wire client of the moderation owner (COMMUNITY_MODERATION_URL/_CREDENTIAL); an unset endpoint fails closed. */
-    /** C3.1: academy club readers (COMMUNITY_ACADEMY_URL/_CREDENTIAL); an unset endpoint fails closed in production. */
+    /** wire client of the moderation owner (COMMUNITY_MODERATION_URL/_CREDENTIAL); an unset endpoint fails closed. */
+    /** academy club readers (COMMUNITY_ACADEMY_URL/_CREDENTIAL); an unset endpoint fails closed in production. */
     private function academyReaders(): HttpClubReaders
     {
         $secret = getenv('COMMUNITY_ACADEMY_CREDENTIAL');

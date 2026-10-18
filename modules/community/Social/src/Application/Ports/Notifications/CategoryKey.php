@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Social\Application\Ports\Notifications;
 
-/** Local consumer copy of Notifications/Contracts/CategoryKey (owner: notifications); disposition pending:B5.1 (A2.5). */
+/** Local consumer copy of Notifications/Contracts/CategoryKey (owner: notifications); owning notifications protocol unavailable. */
 final readonly class CategoryKey
 {
     public function __construct(public string $value)

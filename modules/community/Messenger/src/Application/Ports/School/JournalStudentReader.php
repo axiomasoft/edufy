@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Messenger\Application\Ports\School;
 
-/** Local consumer copy of Contingent/Contracts/JournalStudentReader (owner: school); disposition pending:C1.1 (A2.5). */
+/** Local consumer copy of Contingent/Contracts/JournalStudentReader (owner: school); owning school protocol unavailable. */
 interface JournalStudentReader
 {
     public function enrolled(string $studentId, string $date, ?string $classId = null): bool;

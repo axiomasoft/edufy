@@ -90,7 +90,7 @@ final class SocialServiceProvider extends ServiceProvider
         );
     }
 
-    /** A2.5: consumer ports of foreign capabilities -> named CapabilityUnavailable adapters (owner implementation pending). */
+    /** Foreign consumer ports default to named CapabilityUnavailable adapters until their owning protocol is configured. */
     private function registerUnavailableAdapters(): void
     {
         $this->app->bind(ConsentService::class, IdentityConsentService::class);
@@ -107,7 +107,7 @@ final class SocialServiceProvider extends ServiceProvider
         $this->app->bind(AccountFacts::class, IdentityAccountFacts::class);
     }
 
-    /** C1.2: wire client of the school owner (COMMUNITY_SCHOOL_URL/_CREDENTIAL); an unset endpoint fails closed in production. */
+    /** wire client of the school owner (COMMUNITY_SCHOOL_URL/_CREDENTIAL); an unset endpoint fails closed in production. */
     private function schoolClient(): WireClient
     {
         $secret = getenv('COMMUNITY_SCHOOL_CREDENTIAL');

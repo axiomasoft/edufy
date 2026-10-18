@@ -13,17 +13,17 @@ use Messenger\Contracts\MessengerMessageRef;
 use Messenger\Contracts\MessengerPort;
 
 /**
- * A2.5: fail-closed placeholder of the Chatom driver (MESSENGER_DRIVER=chatom).
+ * Fail-closed placeholder of the Chatom driver (MESSENGER_DRIVER=chatom).
  *
  * The previous adapter (driver, attachment mapper, panel, channel/message policies, prescreen and moderation pipes;
  * see Git history before A2.5) was written against the pre-rewrite Chatom API (Chatom\Data\*, Chatom\Models\*,
  * Chatom\Pipeline\*, Chatom\Panels\*), which the pinned Chatom (8d6b2ac0) no longer has. Per the owner rule
- * "pinned packages at latest HEAD, owning services adapt", community re-implements the adapter against the new API
- * in pending:C5.2; until then every call fails closed before any SQL/IO and erasure reports "not implemented".
+ * "pinned packages at latest HEAD, owning services adapt", community must adapt the driver against the new API
+ * before it is available; until then every call fails closed before any SQL/IO and erasure reports "not implemented".
  */
 final class ChatomMessengerDriver implements MessengerPort
 {
-    private const PENDING = 'pending:C5.2';
+    private const UNAVAILABLE_REASON = 'unavailable:community.realtime.messenger_driver';
 
     /**
      * @param  list<string>  $memberUserIds
@@ -90,11 +90,11 @@ final class ChatomMessengerDriver implements MessengerPort
 
     public function erase(string $subjectUserId): ErasurePortResult
     {
-        return new ErasurePortResult(implemented: false, success: false, failureReason: 'chatom_adapter_'.self::PENDING);
+        return new ErasurePortResult(implemented: false, success: false, failureReason: 'chatom_adapter_'.self::UNAVAILABLE_REASON);
     }
 
     private function unavailable(string $method): CapabilityUnavailable
     {
-        return new CapabilityUnavailable('community.chatom.messenger_driver.'.$method, 'community', self::PENDING);
+        return new CapabilityUnavailable('community.chatom.messenger_driver.'.$method, 'community', self::UNAVAILABLE_REASON);
     }
 }

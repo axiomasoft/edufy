@@ -12,7 +12,7 @@ use Edufy\Wire\Contracts\ContractCatalog;
 use Edufy\Wire\Testing\DoubleServer;
 use Messenger\Infrastructure\Clients\Academy\HttpClubReaders;
 
-/** C3.1 consumer adapter against the academy contract double: school scope always, any failure is CapabilityUnavailable. */
+/** Academy consumer adapter against the academy contract double: school scope always, any failure is CapabilityUnavailable. */
 function messengerAcademyContracts(): string
 {
     for ($dir = __DIR__; $dir !== dirname($dir); $dir = dirname($dir)) {

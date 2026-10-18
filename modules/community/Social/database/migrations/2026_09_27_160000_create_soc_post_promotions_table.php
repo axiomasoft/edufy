@@ -30,8 +30,8 @@ return new class extends Migration
             $table->index(['school_id', 'id']);
         });
         DB::statement("ALTER TABLE {$name} ADD CONSTRAINT soc_post_promotions_confirmation CHECK (sockit_post_ref IS NULL OR confirmed_at IS NOT NULL)");
-        // A3.1: the identity canonical-reference guard (K1: identity.idt_guard_canonical_reference on author_user_id,
-        // about_student_id, confirmed_by) is a cross-schema trigger; it is rebuilt as the K1 exception in B2.2.
+        // The identity canonical-reference guard (K1: identity.idt_guard_canonical_reference on author_user_id,
+        // about_student_id, confirmed_by) is a cross-schema trigger rebuilt by the canonical-reference migration.
     }
 
     public function down(): void

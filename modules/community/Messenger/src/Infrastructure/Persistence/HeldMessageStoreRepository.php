@@ -31,7 +31,7 @@ final class HeldMessageStoreRepository
         OwnerAdmission::require('community.infrastructure.persistence.heldmessagestorerepository.createHeldWithReport');
 
         return DB::transaction(function () use ($channelRef, $senderId, $verdict, $status, $body, $attachments, $clientMessageId, $schoolId): HeldMessage {
-            // C5.1: a retried hold of the same client message reuses one moderation report (stable held message key).
+            // A retried hold of the same client message reuses one moderation report (stable held message key).
             $key = $clientMessageId === null ? null : self::heldMessageKey($channelRef, $clientMessageId);
             $reportId = OwnerAdmission::resolve($this->reports, HeldMessageReports::class)->open(schoolId: $schoolId, senderId: $senderId, heldMessageKey: $key);
 

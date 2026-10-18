@@ -7,7 +7,7 @@ namespace Messenger\Infrastructure\Unavailable;
 use Edufy\Runtime\CapabilityUnavailable;
 use Messenger\Application\Ports\School\JournalStudentReader;
 
-/** A2.5: school capability is not available in the community service until pending:C1.1; every call throws before any SQL/IO. */
+/** Foreign capability adapter: calls refuse before IO until the owning protocol is configured. */
 final class SchoolJournalStudentReader implements JournalStudentReader
 {
     public function enrolled(string $studentId, string $date, ?string $classId = null): bool

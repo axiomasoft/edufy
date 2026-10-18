@@ -10,7 +10,7 @@ use Messenger\Application\Ports\Notifications\CategoryKey;
 use Messenger\Application\Ports\Notifications\CategoryRegistry;
 use Messenger\Application\Ports\Notifications\NotificationCategory;
 
-/** A2.5: notifications capability is not available in the community service until pending:B5.1; every call throws before any SQL/IO. */
+/** Foreign capability adapter: calls refuse before IO until the owning protocol is configured. */
 final class NotificationsCategoryRegistry implements CategoryRegistry
 {
     public function register(CategoryDefinition $definition): void

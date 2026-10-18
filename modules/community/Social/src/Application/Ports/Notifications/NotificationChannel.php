@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Social\Application\Ports\Notifications;
 
-/** Local consumer copy of Notifications/Contracts/NotificationChannel (owner: notifications); disposition pending:B5.1 (A2.5). */
+/** Local consumer copy of Notifications/Contracts/NotificationChannel (owner: notifications); owning notifications protocol unavailable. */
 enum NotificationChannel: string
 {
     case InApp = 'inapp';

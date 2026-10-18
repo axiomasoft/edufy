@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Social\Application\Ports\Platform;
 
-/** Local consumer copy of Platform/Contracts/ErasurePortResult (owner: platform); disposition pending:B4.1 (A2.5). */
+/** Local consumer copy of Platform/Contracts/ErasurePortResult (owner: platform); owning platform protocol unavailable. */
 final readonly class ErasurePortResult
 {
     /** @param array<string, int> $counts */

@@ -14,7 +14,7 @@ use Messenger\Application\Ports\Academy\ClubMembershipReader;
 use Throwable;
 
 /**
- * C3.1: academy club leadership/membership facts for the messenger gate over academy.club_*. Clubs are school rows, so
+ * Academy club leadership/membership facts for the messenger gate over academy.club_*. Clubs are school rows, so
  * every call is school-scoped (the current tenant, or the school asked about). No school or any wire failure throws
  * CapabilityUnavailable: the gate denies, it never guesses.
  */

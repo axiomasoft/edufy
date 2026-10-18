@@ -11,7 +11,7 @@ use Edufy\Wire\Client\WireClient;
 use Messenger\Application\Ports\Moderation\HeldMessageReports;
 
 /**
- * C5.1: opens the moderation report of a held message through the named, idempotent moderation command. The held
+ * Opens the moderation report of a held message through the named, idempotent moderation command. The held
  * message key is derived by the caller from the channel and client message id, so a retried hold reuses one report.
  */
 final readonly class HttpHeldMessageReports implements HeldMessageReports

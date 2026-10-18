@@ -10,7 +10,7 @@ use Social\Application\Ports\Identity\ConsentRequest;
 use Social\Application\Ports\Identity\ConsentScope;
 use Social\Application\Ports\Identity\ConsentService;
 
-/** A2.5: identity capability is not available in the community service until pending:B2.1; every call throws before any SQL/IO. */
+/** Foreign capability adapter: calls refuse before IO until the owning protocol is configured. */
 final class IdentityConsentService implements ConsentService
 {
     public function grant(ConsentRequest $request): ConsentRecord

@@ -7,7 +7,7 @@ namespace Messenger\Infrastructure\Unavailable;
 use Edufy\Runtime\CapabilityUnavailable;
 use Messenger\Application\Ports\Platform\LifecycleSchoolDirectory;
 
-/** A2.5: platform capability is not available in the community service until pending:B4.2; every call throws before any SQL/IO. */
+/** Foreign capability adapter: calls refuse before IO until the owning protocol is configured. */
 final class PlatformLifecycleSchoolDirectory implements LifecycleSchoolDirectory
 {
     public function schoolIds(): iterable

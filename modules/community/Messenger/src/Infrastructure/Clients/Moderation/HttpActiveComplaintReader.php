@@ -13,7 +13,7 @@ use Messenger\Application\Ports\Moderation\ActiveComplaintReader;
 use Throwable;
 
 /**
- * C5.1: whether a moderation report still holds retention of a community row. The scope is the current tenant of the
+ * Whether a moderation report still holds retention of a community row. The scope is the current tenant of the
  * retention run (the school of the row, or platform). Any failure is a failed hold lookup: the row is never purged.
  */
 final readonly class HttpActiveComplaintReader implements ActiveComplaintReader

@@ -15,7 +15,7 @@ use Messenger\Infrastructure\Clients\Moderation\HttpActiveComplaintReader;
 use Messenger\Infrastructure\Clients\Moderation\HttpHeldMessageReports;
 use Messenger\Infrastructure\Clients\Moderation\HttpPrescreenGate;
 
-/** C5.1 consumer adapters against the moderation contract double (component result, not integration). */
+/** Moderation consumer adapters against the moderation contract double (component result, not integration). */
 function messengerModerationContracts(): string
 {
     for ($dir = __DIR__; $dir !== dirname($dir); $dir = dirname($dir)) {
