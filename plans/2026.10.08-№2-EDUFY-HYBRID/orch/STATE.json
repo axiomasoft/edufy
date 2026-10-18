@@ -4794,7 +4794,7 @@
       "item": "PERMANENT-ARCHITECTURE-INPUTS",
       "part": "test-obligation-dispositions",
       "status": "running",
-      "phase": "mandatory_predecessor_execution_admission_before_implementation",
+      "phase": "implementation_after_native_predecessor_admission",
       "run_id": "cnd-20261018T113829Z-747004",
       "input_id": "adhoc@be0ab19366d8",
       "input_digest": "be0ab19366d8340284ea12d3e85b59270a3fad182763e0caf76b3081988f7a12",
