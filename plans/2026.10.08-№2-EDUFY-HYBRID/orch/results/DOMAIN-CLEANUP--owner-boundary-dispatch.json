@@ -66,9 +66,12 @@
         "moderation-durable-command-evidence",
         "owner-moderation-semantic-labels"
       ],
-      "status": "prepared_only",
+      "status": "native_running",
       "depends_on": "previous terminal+verified+saved; one mutable worktree, serialDB/suites/gate",
-      "formal_review_budget_use": 0
+      "formal_review_budget_use": 0,
+      "run_id": "cnd-20261018T134548Z-36e478",
+      "input_id": "adhoc@29b702df5400",
+      "base_sha": "94213b8c527bde2dc2dd374dd2738e7f05692ee2"
     },
     {
       "boundary": "community",

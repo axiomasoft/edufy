@@ -1,3 +1,25 @@
+# Moderation semantic owner cleanup ACTIVE; three owner batches saved
+
+cnd-20261018T134548Z-36e478 / adhoc@29b702df5400, fixedSol/xhigh, base 94213b8c527bde2dc2dd374dd2738e7f05692ee2.
+Factory/dryrunPASS/sameargv/no--commit; actualrun registered immediately.3verbatim
+scopes/88basepaths:moderation-capability-explanations,moderation-durable-command-
+evidence,owner-moderation-semantic-labels. Ownmodule rename targets/callers declared
+beforeedits; rootreasonselectorsModerationonly+pairedcatalog. No producer/policy/
+authority/product or unrequestedtools/optimizer/newplan. Mandatoryfullpaths/current
+owner source included; no built-in subagents/legacylauncher/successor.
+Govc343bde9,Files9474e62d,Schoold9fb9b68 receipts andcoordinatorevidence transferredW.
+Source original4592+Gov80+Files18+School251=>4593; vendorbase+GovFINAL+Filesmirrors/link
++School248mirrors/generatedpointer expectedABSENT, lifecycleproof supplied. Comparator
+sha/link/absent variants; no restore generatedpointer or re-audit unchanged history.
+18original_files_pinned vs11AIpending exact sourcefield distinction in futureinputs.
+Wsource/head/input/config frozen, DB/suites/gate serial, rootmetadataonly.
+NextCommunity3scopes/90paths thenremainingdeclaredowner/sharedboundaries preserving
+65originalscopecoverage+2existingreport/sourceportabilityhandoffs. Finalnetgroupgate
+176c.../independentseparation-isolation/existingbriefupdate pending; wholeoldC/D/
+product/productionOPEN;no newpush/CI;foreignrootchanges preserved.
+
+---
+
 # School semantic service batch DONE; next Moderation boundary
 
 Product d9fb9b68b5a0477c115fe91cf8d72834e6313083, nativecnd-20261018T131550Z-b45050/
