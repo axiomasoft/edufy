@@ -1,3 +1,18 @@
+# Native fileless submit/resubmit implementation запущен
+
+cnd-20261018T042406Z-21fdde / adhoc@17d8a0224ed2, base 345045eae5bf7cb8be78d0b4b3e509c1137d9273.
+Sol/xhigh W, dry-run PASS; точный argv сохранён. Один исходный child F08-rest,
+assessment.first_child native scope/F1-F3, четыре owning paths. Только old=null/
+new=null; documentary transitions не обходить. Runtime local actorId seam и
+named FSM fixture ограничения сохраняются. Direct/scoped затем final full
+Government + level0/CDA/static/ledger/Pint; host runner resources разрешены.
+Q20/Q21 не мешают этой части. Нет formal review/budget/push/full/CI. Весь F08
+и independent group/iteration acceptance OPEN. Source/input/config/W HEAD frozen.
+Наблюдать terminal, проверить доказательства, scoped commit/FF, отдельный state
+commit и продолжить next без остановки после отчёта.
+
+---
+
 # Остаток F08 подготовлен native; первый implementation child готов
 
 cnd-20261018T041235Z-001314 / adhoc@6c763807ff32 завершён, scoped preparation

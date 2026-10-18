@@ -919,8 +919,8 @@
       "original_acceptance_reconciliation": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F08c2--original-acceptance-reconciliation.json"
     },
     "F08-rest": {
-      "status": "pending",
-      "run_id": "cnd-20261018T041235Z-001314",
+      "status": "in_progress",
+      "run_id": "cnd-20261018T042406Z-21fdde",
       "head_sha": null,
       "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F08-rest--remaining-scope-preparation.json",
       "next_part": "fileless-submit-resubmit",
@@ -955,7 +955,7 @@
         {
           "id": "F08-rest/fileless-submit-resubmit",
           "parent": "F08-rest",
-          "status": "pending",
+          "status": "in_progress",
           "kind": "bounded_original_scope_implementation",
           "depends_on": [
             "F08-rest/remaining-scope-preparation"
@@ -1169,10 +1169,21 @@
             "tools_preflight": "Use only existing edufy-pint_tools in edufy-pint after checking /app mounts this candidate and discovering EDUFY_TOOLS_UID/GID; 1000:1000 commands mirror recorded successful predecessor commands, not a claim that mount/config was checked in this no-service preparation. If mount differs, authorized runner setup must establish the correct owning mount before checks; do not run checks against another checkout.",
             "first_run_source_context": "Current source input digests, committed cross-process fixtures, and runner run IDs/exits/logs must be captured by implementation child. Existing fixture files are repository-owned; new test class is a proposed path, not an existing discovered test."
           },
-          "original_acceptance": "OPEN"
+          "original_acceptance": "OPEN",
+          "item": "F08-rest",
+          "part": "fileless-submit-resubmit",
+          "run_id": "cnd-20261018T042406Z-21fdde",
+          "base_sha": "345045eae5bf7cb8be78d0b4b3e509c1137d9273",
+          "input_id": "adhoc@17d8a0224ed2",
+          "input_digest": "17d8a0224ed2dacf5e76676d2724292cb834bba5d4002a7dba69f6ca59714edf",
+          "route": "codex/gpt-6.1-sol/xhigh",
+          "execution_directory": "/tmp/edufy-orch-execution",
+          "config": "/tmp/edufy-orch-execution/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F08-rest--fileless-submit-resubmit-runtime.toml",
+          "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F08-rest-fileless-submit-resubmit-launch.json",
+          "parent_original_acceptance": "OPEN"
         }
       ],
-      "reason": "Native first child ready; documentary staging and trusted human resolution need separately adopted deltas, independent current-status/custody work remains available",
+      "reason": "Native fileless submit/resubmit owning implementation running",
       "planned_followups": [
         {
           "id": "F08-rest/current-moderation-observation",
@@ -4267,7 +4278,21 @@
     "A02"
   ],
   "execution_worktree": "/tmp/edufy-orch-execution",
-  "current_run": null,
+  "current_run": {
+    "item": "F08-rest",
+    "part": "fileless-submit-resubmit",
+    "run_id": "cnd-20261018T042406Z-21fdde",
+    "base_sha": "345045eae5bf7cb8be78d0b4b3e509c1137d9273",
+    "input_id": "adhoc@17d8a0224ed2",
+    "input_digest": "17d8a0224ed2dacf5e76676d2724292cb834bba5d4002a7dba69f6ca59714edf",
+    "route": "codex/gpt-6.1-sol/xhigh",
+    "execution_directory": "/tmp/edufy-orch-execution",
+    "config": "/tmp/edufy-orch-execution/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F08-rest--fileless-submit-resubmit-runtime.toml",
+    "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/F08-rest-fileless-submit-resubmit-launch.json",
+    "kind": "bounded_original_scope_implementation",
+    "status": "in_progress",
+    "parent_original_acceptance": "OPEN"
+  },
   "coordinator_role": {
     "owner_instruction_date": "2026-10-17",
     "mode": "observe_control_native_orch_only",
