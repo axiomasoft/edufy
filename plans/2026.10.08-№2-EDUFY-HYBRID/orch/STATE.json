@@ -922,7 +922,18 @@
       "status": "pending",
       "run_id": null,
       "head_sha": null,
-      "report": null
+      "report": null,
+      "next_part": "remaining-scope-preparation",
+      "children": [
+        {
+          "id": "F08-rest/remaining-scope-preparation",
+          "parent": "F08-rest",
+          "status": "pending",
+          "kind": "bounded_native_preparation",
+          "scope": "Inspect only original residual F08 criteria and current predecessor receipts; identify first implementable bounded child and exact prerequisites/authority/fixtures/checks, without product edits or formal group review.",
+          "original_acceptance": "OPEN"
+        }
+      ]
     },
     "F09": {
       "status": "pending",
