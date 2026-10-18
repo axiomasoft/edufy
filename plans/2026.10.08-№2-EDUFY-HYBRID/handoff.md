@@ -1,3 +1,18 @@
+# Runtime-link active boundary input запущен; separation/isolation priority
+
+cnd-20261018T121136Z-1dce91 / adhoc@60746b7b906a, fixedSol/xhigh, base e9b928efbc0afe738aafbc007db1c57455c03120.
+Exact3preparedpaths,5764links473ports topology/kinds/contracts same; legacy
+sections immutable, no scheduler labels as activeauthority. Correctfullmandatory
+readpaths and latestowner source included. Factory/dryrunPASS/sameargv/no--commit.
+Ledger a4e89a12 and previous2inputparts+Messenger done; no active supportworkers.
+Wsource/head/input/config frozen, DB/suites/gates serial, rootmetadataonly.
+Next owner/sharedtool semantic cleanup batches reuseexisting22+43coverage, not65
+paidcycles; exactguard/assertion/fixture/checkcadence preserved. No newresearch/
+processengine/nextplan/fullproductionprogram. Finalaggregate netgroupgate176c...
+and independentseparation/isolationacceptance pending; oldunprovedcriteriaOPEN.
+
+---
+
 # Ledger scoped part сохранён; next3path boundary registry
 
 Product a4e89a1240bc51a521930df32b01b24eb915de43 exact8paths12767+/126-, native cnd-20261018T113829Z-747004
