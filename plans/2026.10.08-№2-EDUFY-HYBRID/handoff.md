@@ -1,3 +1,20 @@
+# Ledger owning + узкий read-only acceptance-boundary support
+
+Current owning cnd-20261018T113829Z-747004 after native predecessoradmission
+implements8path activeledger; source/head/input/config frozen, DBchecksserial.
+Parallel native cnd-20261018T114755Z-0a458d / adhoc@88b0de184eb8 in bootstrap reads only12
+proposed acceptance rows vs latest explicit owner architecture-only scope and
+original C6.2->D/ADR006/standard source sections. Observed boundary uncertainty:
+oldchecklist includes fullproductdataset/load/15images56roles/restore withmissing
+drivers while productwork transferred. Do not silently expand migration or waive
+criteria/dependencies/renameprohibitedD. Finite support only, no newplan/audit/code/
+DB/build/load/restore/CI/formalreview. Actual owner question only if source cannot
+settle scope; keep ready independent work. Coordinator rough2-4continuousdays is
+uncertain/unmeasured orientation, no guarantee or fabricatedpercent.
+All nativefixedSol/xhigh, reviewbudget0. Source paths fully qualified.
+
+---
+
 # Consumer proper-rule prerequisite завершён native; ledger implementation разрешён
 
 Native cnd-20261018T113829Z-747004 emitted predecessor-execution-admission.json BEFORE8path
