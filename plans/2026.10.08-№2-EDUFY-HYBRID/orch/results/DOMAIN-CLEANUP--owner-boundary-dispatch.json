@@ -254,12 +254,14 @@
         "ci-negative-fixture-labels",
         "module-independence-fixture-label"
       ],
-      "status": "native_running",
+      "status": "done",
       "depends_on": "previous terminal+verified+saved; one mutable worktree, serialDB/suites/gate",
       "formal_review_budget_use": 0,
       "run_id": "cnd-20261018T172310Z-5a8241",
       "input_id": "adhoc@4773fb211fa3",
-      "base_sha": "4e0b4729b2440f3026e6e54ab36a828da61f1404"
+      "base_sha": "4e0b4729b2440f3026e6e54ab36a828da61f1404",
+      "candidate_commit": "35bd2a3d4e721e74f12d0d4c2a02485f330104c7",
+      "receipt": "orch/results/DOMAIN-CLEANUP--chassis-fixtures-owner-batch.json"
     },
     {
       "boundary": "architecture-tooling",

@@ -1,3 +1,23 @@
+# chassis-fixtures semantic boundary DONE; next architecture-tooling
+
+Product 35bd2a3d4e721e74f12d0d4c2a02485f330104c7; native cnd-20261018T172310Z-5a8241 / adhoc@4773fb211fa3.
+8 verbatim scopes, 31 actual product paths.
+V1/V2 PASS for this mechanical scope only. Actual source/vendor/input/log/runner
+proof: orch/results/DOMAIN-CLEANUP--chassis-fixtures-owner-batch.json; raw stage report and diagnostics retained.
+Native summary: Completed all eight scopes across 31 product paths: stable runtime reasons/comments, atomic fixture labels, package descriptions and exactly 27 approved derived references. RuntimeTest passed twice (25 tests/70 assertions per run). Delivery-fence, outbox-transport, db-clean-install, ci-negatives and module-independence passed 20/8/70/56/42 checks; module runs executed 18 tests/421 assertions. All 15 L0+CDA isolation gates, Pint, workspace/manifest, contracts, ledger, static architecture and Deptrac passed. Exact commands, exits and log hashes are saved in resume-commands.json.
+Coordinator hashes/route/runner verification and FF integration: named evidence prefix
+coordinator-verification.json and coordinator-integration.json; no duplicate full proof here.
+No original parent/product/authority acceptance inferred. All foreign root changes preserved.
+Current null; next architecture-tooling; input draft: plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/architecture-tooling-cleanup-batch-scope.draft.json.
+Copy latest coordinator evidence to W and fast-forward metadata at the clean boundary
+before native factory/dry-run/same-argv claim. Use latest final overlays, not intermediate
+frames; generated Testbench pointer sha/link/absent lifecycle states are explicit.
+Remaining full net group gate176c... / independent separation-isolation / existing
+future brief update. Original unproved C/D/product/production remain OPEN.
+No new push/CI, no new research/optimizer/process engine or next plan.
+
+---
+
 # Chassis/fixtures: resume same native run after routine Q23 clarification
 
 Native run `cnd-20261018T172310Z-5a8241`, original input `adhoc@4773fb211fa3`, original base `4e0b4729b2440f3026e6e54ab36a828da61f1404`.

@@ -4379,49 +4379,7 @@
     "A02"
   ],
   "execution_worktree": "/tmp/edufy-orch-execution",
-  "current_run": {
-    "item": "DOMAIN-CLEANUP",
-    "part": "chassis-fixtures-owner-batch",
-    "status": "running",
-    "run_id": "cnd-20261018T172310Z-5a8241",
-    "input_id": "adhoc@4773fb211fa3",
-    "input_digest": "4773fb211fa36e6c6258c01d2c021aec9039f0e9230553da57a9312ceb6ee5c4",
-    "base_sha": "4e0b4729b2440f3026e6e54ab36a828da61f1404",
-    "config": "/tmp/edufy-orch-execution/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/Chassis-fixtures-Domain-Cleanup-runtime.toml",
-    "execution_directory": "/tmp/edufy-orch-execution",
-    "route": "codex/gpt-6.1-sol/xhigh",
-    "formal_review_budget_use": 0,
-    "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/chassis-fixtures-cleanup-launch.json",
-    "covered_scope_ids": [
-      "runtime-kernel-unavailability",
-      "outbox-package-description",
-      "wire-package-description",
-      "delivery-fence-fixture-labels",
-      "outbox-transport-fixture-labels",
-      "database-proof-fixture-labels",
-      "ci-negative-fixture-labels",
-      "module-independence-fixture-label"
-    ],
-    "base_paths": 31,
-    "blocked_stage_report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/DOMAIN-CLEANUP--chassis-fixtures-owner-batch.blocked-derived-references.stage-report.json",
-    "resume_condition": "Same run, unchanged original input/config; Q1 option a, exact derived reference clarification in Q23/top handoff",
-    "coordinator_clarification": {
-      "kind": "coordinator_routine_preparation_constraint_clarification",
-      "owner_authorization": "Latest owner asks optimal completion of separation/plan-free domain cleanup; routine choices within authorized scope are coordinator responsibility. This is not a new owner answer, protocol exception, review-budget exception, dependency upgrade or original-criteria waiver.",
-      "native_question": "Q1",
-      "option": "a",
-      "allowed_exact_delta": "Only selected outbox/wire package descriptions and matching lock descriptions, plus exactly the 27 local path-package dist.reference configuration hashes required by unchanged W6; all write paths already declared. Preserve package versions, dependency graph, every content hash, source refs and source/dist URLs. Recompute through existing package workspace workflow, no dependency update/install drift. All other eight verbatim prepared scope criteria remain; original definitions retained unchanged with this explicit supplementary clarification.",
-      "evidence": "storage/hybrid/chassis-fixtures-cleanup-history/blocked-before-derived-reference-clarification/evidence/metadata-reference-proof.json",
-      "old_orch_run": "run-e5467adf28da63466d8b8517",
-      "blocked_stage_report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/DOMAIN-CLEANUP--chassis-fixtures-owner-batch.blocked-derived-references.stage-report.json",
-      "formal_review_budget_use": 0,
-      "original_plan_criteria_changed": false,
-      "product_paths_before_resume": 0
-    },
-    "resume_count": 1,
-    "execution_head_sha": "72fd8a5034a75e565d5741ac52844171e13e78d1",
-    "native_question_resolution": "Q1/a by coordinator, exact 27 derived reference config hashes; Q23. No owner budget/criterion exception."
-  },
+  "current_run": null,
   "coordinator_role": {
     "owner_instruction_date": "2026-10-17",
     "mode": "observe_control_native_orch_only",
@@ -5981,7 +5939,7 @@
     {
       "item": "DOMAIN-CLEANUP",
       "part": "chassis-fixtures-owner-batch",
-      "status": "running",
+      "status": "done",
       "run_id": "cnd-20261018T172310Z-5a8241",
       "input_id": "adhoc@4773fb211fa3",
       "input_digest": "4773fb211fa36e6c6258c01d2c021aec9039f0e9230553da57a9312ceb6ee5c4",
@@ -6001,12 +5959,146 @@
         "ci-negative-fixture-labels",
         "module-independence-fixture-label"
       ],
-      "base_paths": 31
+      "base_paths": 31,
+      "native_outcome": "done",
+      "candidate_commit": "35bd2a3d4e721e74f12d0d4c2a02485f330104c7",
+      "report": "orch/results/DOMAIN-CLEANUP--chassis-fixtures-owner-batch.json",
+      "verified": {
+        "run_id": "cnd-20261018T172310Z-5a8241",
+        "input_id": "adhoc@4773fb211fa3",
+        "base_sha": "4e0b4729b2440f3026e6e54ab36a828da61f1404",
+        "execution_head_sha": "72fd8a5034a75e565d5741ac52844171e13e78d1",
+        "orch_run": "run-e5467adf28da63466d8b8517",
+        "raw_stage_report": ".swissknifeman/orch-artifacts/run-e5467adf28da63466d8b8517/adhoc@4773fb211fa3/stage-report.json",
+        "source_entries": 4597,
+        "source_frame": "storage/hybrid/chassis-fixtures-cleanup/coordinator-source-frame.json",
+        "source_overlay_order": [
+          "verified public cumulative cache",
+          "chassis exact31 delta+named support"
+        ],
+        "inherited_inputs": 66,
+        "protected_inputs": 7,
+        "vendor_scoped_baseline_records": 719,
+        "actual_changed_package_mirrors": 617,
+        "package_metadata_mirrors": 27,
+        "actual_installed_packages_checked": 1979,
+        "installed_metadata_records": 75,
+        "vendor_verification_limit": "Current actual relevant shared package source mirrors and all15 installed lock/version/dependency/source records; no claim that old full200k vendor baseline stayed byte-identical after metadata-driven pinned installs. Full affected suites remain final gate duty.",
+        "historical_installed_url_observation": {
+          "rows": [
+            {
+              "service": "files",
+              "package": "vlucas/phpdotenv",
+              "same_complete_package_entry_as_baseline_registry": true,
+              "exact_reference": "301c07936b16d88628b126b01d082ba153cf4c40"
+            },
+            {
+              "service": "government",
+              "package": "vlucas/phpdotenv",
+              "same_complete_package_entry_as_baseline_registry": true,
+              "exact_reference": "301c07936b16d88628b126b01d082ba153cf4c40"
+            },
+            {
+              "service": "identity",
+              "package": "vlucas/phpdotenv",
+              "same_complete_package_entry_as_baseline_registry": true,
+              "exact_reference": "301c07936b16d88628b126b01d082ba153cf4c40"
+            },
+            {
+              "service": "moderation",
+              "package": "vlucas/phpdotenv",
+              "same_complete_package_entry_as_baseline_registry": true,
+              "exact_reference": "301c07936b16d88628b126b01d082ba153cf4c40"
+            },
+            {
+              "service": "notifications",
+              "package": "vlucas/phpdotenv",
+              "same_complete_package_entry_as_baseline_registry": true,
+              "exact_reference": "301c07936b16d88628b126b01d082ba153cf4c40"
+            },
+            {
+              "service": "platform",
+              "package": "vlucas/phpdotenv",
+              "same_complete_package_entry_as_baseline_registry": true,
+              "exact_reference": "301c07936b16d88628b126b01d082ba153cf4c40"
+            },
+            {
+              "service": "school",
+              "package": "vlucas/phpdotenv",
+              "same_complete_package_entry_as_baseline_registry": true,
+              "exact_reference": "301c07936b16d88628b126b01d082ba153cf4c40"
+            }
+          ],
+          "baseline_registry": "/home/vostrikov/projects/edufy/apps/files/vendor/composer/installed.json",
+          "baseline_registry_sha256": "af660e213a35e730b2204aa1d5e466d5177f1b92423ddebd26d98c60443e1092",
+          "limit": "Seven installed metadata entries use a historical URL different from lock URL, with same exact commit/type and byte-identical complete package entry in independently hash-matched original Files baseline registry. Current lock URLs unchanged; no alias-network equivalence or new dependency claim.",
+          "archived_baseline_registry": "storage/hybrid/chassis-fixtures-cleanup/coordinator-historical-installed-registry.json"
+        },
+        "artifact_hashes": 218,
+        "command_logs": 25,
+        "runner_result_hashes": 5,
+        "actual_runner_execution_totals": {
+          "test_executions": 68,
+          "assertion_executions": 561,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "runtime_unique_tests": 25,
+        "runtime_completed_runs": 2,
+        "no_tests_exit3_NOT_RUN": 1,
+        "runtime_artifacts": 0,
+        "direct_gate_counts": {
+          "delivery_fence": 20,
+          "transport": 8,
+          "clean_install": 70,
+          "ci_negatives": 56,
+          "module_independence_checks": 42,
+          "static_arch": 44,
+          "isolation_reports_and_gates": 15
+        },
+        "product_paths": 31,
+        "capability_reason_only_selectors": 0,
+        "derived_configuration_references": 27,
+        "actual_routes": [
+          {
+            "effort": "xhigh",
+            "model": "gpt-6.1-sol",
+            "provider": "codex"
+          },
+          {
+            "effort": "xhigh",
+            "model": "gpt-6.1-sol",
+            "provider": "codex"
+          }
+        ],
+        "verbatim_scope_definitions": 8,
+        "V1": "PASS",
+        "V2": "PASS_CHILD_APPLICABLE_WITH_EXPLICIT_Q23_PREPARATION_CLARIFICATION",
+        "preserved_failed_attempt": "storage/hybrid/chassis-fixtures-cleanup-history/blocked-before-derived-reference-clarification",
+        "native_setup_failures_and_recoveries": [
+          {
+            "command": "runtime-direct",
+            "exit": 127,
+            "corrected": "runtime-verbatim",
+            "corrected_exit": 0,
+            "cause": "Absent package-local vendor; temporary alias to existing locked School vendor removed after exact command passed."
+          },
+          {
+            "command": "delivery-fence",
+            "exit": 1,
+            "corrected": "delivery-fence-retry",
+            "corrected_exit": 0,
+            "cause": "Compose network label changed with outer TEST_RUN_ID; fixed outer project label, child ID passed explicitly."
+          }
+        ],
+        "no_execution_replay_by_coordinator": true
+      }
     },
     {
       "item": "DOMAIN-CLEANUP",
       "part": "chassis-fixtures-owner-batch",
-      "status": "running",
+      "status": "done",
       "run_id": "cnd-20261018T172310Z-5a8241",
       "input_id": "adhoc@4773fb211fa3",
       "input_digest": "4773fb211fa36e6c6258c01d2c021aec9039f0e9230553da57a9312ceb6ee5c4",
@@ -6044,7 +6136,141 @@
       },
       "resume_count": 1,
       "execution_head_sha": "72fd8a5034a75e565d5741ac52844171e13e78d1",
-      "native_question_resolution": "Q1/a by coordinator, exact 27 derived reference config hashes; Q23. No owner budget/criterion exception."
+      "native_question_resolution": "Q1/a by coordinator, exact 27 derived reference config hashes; Q23. No owner budget/criterion exception.",
+      "native_outcome": "done",
+      "candidate_commit": "35bd2a3d4e721e74f12d0d4c2a02485f330104c7",
+      "report": "orch/results/DOMAIN-CLEANUP--chassis-fixtures-owner-batch.json",
+      "verified": {
+        "run_id": "cnd-20261018T172310Z-5a8241",
+        "input_id": "adhoc@4773fb211fa3",
+        "base_sha": "4e0b4729b2440f3026e6e54ab36a828da61f1404",
+        "execution_head_sha": "72fd8a5034a75e565d5741ac52844171e13e78d1",
+        "orch_run": "run-e5467adf28da63466d8b8517",
+        "raw_stage_report": ".swissknifeman/orch-artifacts/run-e5467adf28da63466d8b8517/adhoc@4773fb211fa3/stage-report.json",
+        "source_entries": 4597,
+        "source_frame": "storage/hybrid/chassis-fixtures-cleanup/coordinator-source-frame.json",
+        "source_overlay_order": [
+          "verified public cumulative cache",
+          "chassis exact31 delta+named support"
+        ],
+        "inherited_inputs": 66,
+        "protected_inputs": 7,
+        "vendor_scoped_baseline_records": 719,
+        "actual_changed_package_mirrors": 617,
+        "package_metadata_mirrors": 27,
+        "actual_installed_packages_checked": 1979,
+        "installed_metadata_records": 75,
+        "vendor_verification_limit": "Current actual relevant shared package source mirrors and all15 installed lock/version/dependency/source records; no claim that old full200k vendor baseline stayed byte-identical after metadata-driven pinned installs. Full affected suites remain final gate duty.",
+        "historical_installed_url_observation": {
+          "rows": [
+            {
+              "service": "files",
+              "package": "vlucas/phpdotenv",
+              "same_complete_package_entry_as_baseline_registry": true,
+              "exact_reference": "301c07936b16d88628b126b01d082ba153cf4c40"
+            },
+            {
+              "service": "government",
+              "package": "vlucas/phpdotenv",
+              "same_complete_package_entry_as_baseline_registry": true,
+              "exact_reference": "301c07936b16d88628b126b01d082ba153cf4c40"
+            },
+            {
+              "service": "identity",
+              "package": "vlucas/phpdotenv",
+              "same_complete_package_entry_as_baseline_registry": true,
+              "exact_reference": "301c07936b16d88628b126b01d082ba153cf4c40"
+            },
+            {
+              "service": "moderation",
+              "package": "vlucas/phpdotenv",
+              "same_complete_package_entry_as_baseline_registry": true,
+              "exact_reference": "301c07936b16d88628b126b01d082ba153cf4c40"
+            },
+            {
+              "service": "notifications",
+              "package": "vlucas/phpdotenv",
+              "same_complete_package_entry_as_baseline_registry": true,
+              "exact_reference": "301c07936b16d88628b126b01d082ba153cf4c40"
+            },
+            {
+              "service": "platform",
+              "package": "vlucas/phpdotenv",
+              "same_complete_package_entry_as_baseline_registry": true,
+              "exact_reference": "301c07936b16d88628b126b01d082ba153cf4c40"
+            },
+            {
+              "service": "school",
+              "package": "vlucas/phpdotenv",
+              "same_complete_package_entry_as_baseline_registry": true,
+              "exact_reference": "301c07936b16d88628b126b01d082ba153cf4c40"
+            }
+          ],
+          "baseline_registry": "/home/vostrikov/projects/edufy/apps/files/vendor/composer/installed.json",
+          "baseline_registry_sha256": "af660e213a35e730b2204aa1d5e466d5177f1b92423ddebd26d98c60443e1092",
+          "limit": "Seven installed metadata entries use a historical URL different from lock URL, with same exact commit/type and byte-identical complete package entry in independently hash-matched original Files baseline registry. Current lock URLs unchanged; no alias-network equivalence or new dependency claim.",
+          "archived_baseline_registry": "storage/hybrid/chassis-fixtures-cleanup/coordinator-historical-installed-registry.json"
+        },
+        "artifact_hashes": 218,
+        "command_logs": 25,
+        "runner_result_hashes": 5,
+        "actual_runner_execution_totals": {
+          "test_executions": 68,
+          "assertion_executions": 561,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "runtime_unique_tests": 25,
+        "runtime_completed_runs": 2,
+        "no_tests_exit3_NOT_RUN": 1,
+        "runtime_artifacts": 0,
+        "direct_gate_counts": {
+          "delivery_fence": 20,
+          "transport": 8,
+          "clean_install": 70,
+          "ci_negatives": 56,
+          "module_independence_checks": 42,
+          "static_arch": 44,
+          "isolation_reports_and_gates": 15
+        },
+        "product_paths": 31,
+        "capability_reason_only_selectors": 0,
+        "derived_configuration_references": 27,
+        "actual_routes": [
+          {
+            "effort": "xhigh",
+            "model": "gpt-6.1-sol",
+            "provider": "codex"
+          },
+          {
+            "effort": "xhigh",
+            "model": "gpt-6.1-sol",
+            "provider": "codex"
+          }
+        ],
+        "verbatim_scope_definitions": 8,
+        "V1": "PASS",
+        "V2": "PASS_CHILD_APPLICABLE_WITH_EXPLICIT_Q23_PREPARATION_CLARIFICATION",
+        "preserved_failed_attempt": "storage/hybrid/chassis-fixtures-cleanup-history/blocked-before-derived-reference-clarification",
+        "native_setup_failures_and_recoveries": [
+          {
+            "command": "runtime-direct",
+            "exit": 127,
+            "corrected": "runtime-verbatim",
+            "corrected_exit": 0,
+            "cause": "Absent package-local vendor; temporary alias to existing locked School vendor removed after exact command passed."
+          },
+          {
+            "command": "delivery-fence",
+            "exit": 1,
+            "corrected": "delivery-fence-retry",
+            "corrected_exit": 0,
+            "cause": "Compose network label changed with outer TEST_RUN_ID; fixed outer project label, child ID passed explicitly."
+          }
+        ],
+        "no_execution_replay_by_coordinator": true
+      }
     }
   ],
   "owner_decisions": [
@@ -6252,7 +6478,7 @@
       "report": "orch/results/APPLICATION-LAYER-BOUNDARY-CORRECTION.json"
     },
     "remaining_cleanup_preparation": "orch/results/REMAINING-DOMAIN-CLEANUP--preparation.json",
-    "next_code_scope": "chassis-fixtures active; next architecture-tooling",
+    "next_code_scope": "architecture-tooling",
     "residual_classification": "orch/results/CLEANUP-RESIDUAL-CLASSIFICATION.json",
     "messenger_consumer_child": "orch/results/C5.1-reconcile--consumer-verdict-validity.json",
     "seven_residual_reference_resolution": "orch/results/AUTHORITY-REFERENCE-RESOLUTION.json",
@@ -6358,7 +6584,7 @@
       "owner_service_batches": 14,
       "shared_boundary_batches": 3,
       "dispatch": "orch/results/DOMAIN-CLEANUP--owner-boundary-dispatch.json",
-      "implementation_claim": "Native DONE: government, files, school, moderation, community, content, ai, commerce, academy, identity, learning, notifications, platform, public; remaining inputs prepared only",
+      "implementation_claim": "Native DONE: government, files, school, moderation, community, content, ai, commerce, academy, identity, learning, notifications, platform, public, chassis-fixtures; remaining inputs prepared only",
       "no_new_research_or_process_engine": true,
       "additional_existing_maintenance_handoff": "archived-build-source-portability:7resolvedrefs/12exactpaths included in same permanent-navigation boundary input, no newpaidprep"
     },
@@ -6695,7 +6921,7 @@
       "chassis-fixtures": {
         "item": "DOMAIN-CLEANUP",
         "part": "chassis-fixtures-owner-batch",
-        "status": "running",
+        "status": "done",
         "run_id": "cnd-20261018T172310Z-5a8241",
         "input_id": "adhoc@4773fb211fa3",
         "input_digest": "4773fb211fa36e6c6258c01d2c021aec9039f0e9230553da57a9312ceb6ee5c4",
@@ -6733,7 +6959,9 @@
         },
         "resume_count": 1,
         "execution_head_sha": "72fd8a5034a75e565d5741ac52844171e13e78d1",
-        "native_question_resolution": "Q1/a by coordinator, exact 27 derived reference config hashes; Q23. No owner budget/criterion exception."
+        "native_question_resolution": "Q1/a by coordinator, exact 27 derived reference config hashes; Q23. No owner budget/criterion exception.",
+        "candidate_commit": "35bd2a3d4e721e74f12d0d4c2a02485f330104c7",
+        "report": "orch/results/DOMAIN-CLEANUP--chassis-fixtures-owner-batch.json"
       }
     },
     "domain_cleanup_dispatch": "orch/results/DOMAIN-CLEANUP--owner-boundary-dispatch.json",
