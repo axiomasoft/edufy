@@ -167,9 +167,12 @@
         "identity-capability-explanations",
         "owner-identity-semantic-labels"
       ],
-      "status": "prepared_only",
+      "status": "native_running",
       "depends_on": "previous terminal+verified+saved; one mutable worktree, serialDB/suites/gate",
-      "formal_review_budget_use": 0
+      "formal_review_budget_use": 0,
+      "run_id": "cnd-20261018T160324Z-3deb64",
+      "input_id": "adhoc@8037d3f3276e",
+      "base_sha": "bf502c15bff53d797ff2d16f6195b71364beb1b8"
     },
     {
       "boundary": "learning",
