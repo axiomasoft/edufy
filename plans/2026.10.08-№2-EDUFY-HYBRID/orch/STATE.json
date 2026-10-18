@@ -7285,6 +7285,22 @@
       "formal_review_budget_use": 0,
       "original_plan_criteria_changed": false,
       "product_paths_before_resume": 0
+    },
+    "finish_target": {
+      "source": "Owner current-session request: follow native progress closely, use safe acceleration; aim to finish within next8hours so another session can start tomorrow.",
+      "observed_at_utc": "2026-10-18T18:41:53+00:00",
+      "requested_target_utc": "2026-10-19T02:41:53+00:00",
+      "kind": "owner_requested_finish_target_not_guaranteed_acceptance",
+      "remaining_main_native_runs_including_active": 3,
+      "sequence": [
+        "active permanent-navigation incl existingbrief",
+        "independent separation/isolation review",
+        "full net group gate176c... --suites"
+      ],
+      "after_gate": "CI mirror verification, final canonical state/results/handoff and saved histories; finish this session.",
+      "conditional_corrections": "Only real confirmed findings, native same-route owning correction/delta review with preserved caps.",
+      "scope_unchanged": "Only narrowed migration/separation isolation, domain cleanup and standalone future brief; original unproved C/D/product/production OPEN; another model makes next plan.",
+      "acceleration": "Existing grouped boundaries, named snapshots/evidence already present, bounded context reads, exact unchanged evidence reuse; no new prep/research/optimizer/process loop or weaker checks."
     }
   }
 }
