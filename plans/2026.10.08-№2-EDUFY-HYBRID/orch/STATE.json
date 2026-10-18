@@ -4731,7 +4731,7 @@
     {
       "item": "AUTHORITY-REFERENCE-RESOLUTION",
       "kind": "independent_read_only_support",
-      "status": "running",
+      "status": "done_with_deviations",
       "run_id": "cnd-20261018T105053Z-6a043c",
       "input_id": "adhoc@d3f4bdfa3101",
       "input_digest": "d3f4bdfa3101a8cf5eacf1d31866217a585b97453181f9bf919bd41fa3dc30cb",
@@ -4741,7 +4741,8 @@
       "route": "codex/gpt-6.1-sol/xhigh",
       "formal_review_budget_use": 0,
       "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/authority-reference-resolution-launch.json",
-      "scope": "Exactly7residualrefs, local approved sources/history/actual checker invocation only; no source/tests/DB/plan edits"
+      "scope": "Exactly7residualrefs, local approved sources/history/actual checker invocation only; no source/tests/DB/plan edits",
+      "report": "orch/results/AUTHORITY-REFERENCE-RESOLUTION.json"
     },
     {
       "item": "PERMANENT-ARCHITECTURE-INPUTS",
@@ -4965,6 +4966,7 @@
     "remaining_cleanup_preparation": "orch/results/REMAINING-DOMAIN-CLEANUP--preparation.json",
     "next_code_scope": "wire-operation-metadata from accepted native call3 first coupled part",
     "residual_classification": "orch/results/CLEANUP-RESIDUAL-CLASSIFICATION.json",
-    "messenger_consumer_child": "orch/results/C5.1-reconcile--consumer-verdict-validity.json"
+    "messenger_consumer_child": "orch/results/C5.1-reconcile--consumer-verdict-validity.json",
+    "seven_residual_reference_resolution": "orch/results/AUTHORITY-REFERENCE-RESOLUTION.json"
   }
 }

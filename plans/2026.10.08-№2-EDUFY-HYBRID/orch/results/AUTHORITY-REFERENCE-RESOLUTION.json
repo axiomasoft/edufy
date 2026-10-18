@@ -1,0 +1,47 @@
+{
+  "item": "AUTHORITY-REFERENCE-RESOLUTION",
+  "status": "done_with_deviations",
+  "kind": "read_only_support_only",
+  "run_id": "cnd-20261018T105053Z-6a043c",
+  "input_id": "adhoc@d3f4bdfa3101",
+  "input_digest": "d3f4bdfa3101a8cf5eacf1d31866217a585b97453181f9bf919bd41fa3dc30cb",
+  "route": "codex/gpt-6.1-sol/xhigh",
+  "formal_review_budget_use": 0,
+  "V1": "pass",
+  "V2": "pass_support_only",
+  "counts": {
+    "selected_references": 7,
+    "selected_permanent_files": 5,
+    "authority_references": 4,
+    "checker_references": 3,
+    "source_dispositions_complete": 7,
+    "provenance_unresolved": 0,
+    "cleanup_implemented": 0,
+    "new_owner_questions_required": 0,
+    "historical_proposed_owner_choices_retained": 6,
+    "new_shared_boundary_proposals": 1,
+    "original_additional_handoffs": 43,
+    "original_prepared_scopes": 22,
+    "original_coupled_parts": 4,
+    "original_source_pins": 18,
+    "pending_obligations": 11,
+    "brief_cards": 13,
+    "brief_links": 92,
+    "formal_review_budget_use": 0
+  },
+  "evidence": "storage/hybrid/authority-reference-resolution/",
+  "coordinator_verified": {
+    "seven_mirror_JSON": 7,
+    "supplemental_SHA": 6,
+    "current_local_sources": 8,
+    "exact_historical_git_sources": 14,
+    "input_package_pins": 4
+  },
+  "result": "Seven resolved source dispositions, no new owner input required for source-preserving cleanup; six old proposed policy choices remain OPEN. One maintenance boundary handoff, no implementation.",
+  "next": "Use next-inputs.json#/handoffs/0 at owning completed boundary, preserve mandatory156file carry-forward and historical readiness contract",
+  "not_claimed": [
+    "cleanup implemented",
+    "architecture acceptance",
+    "historical proposed policy accepted"
+  ]
+}

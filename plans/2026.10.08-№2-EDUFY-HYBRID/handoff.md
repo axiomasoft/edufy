@@ -1,3 +1,16 @@
+# Семь спорных ссылок разрешены по native source/history evidence
+
+Native cnd-20261018T105053Z-6a043c / adhoc@d3f4bdfa3101 terminal done_with_deviations,V1/V2supportPASS.
+7/7dispositions,0newownerquestions,6oldproposedchoicesremainOPEN. Verified7mirrors,
+6supplementSHA,8current+14historicalGit sourceSHA, inputpackages. Histories+fullbootstrap
+evidence retained. One source-preserving maintenance handoff; mandatory156file
+carry-forward and historical readiness checker retained, no code/docsimplementation.
+Receipt orch/results/AUTHORITY-REFERENCE-RESOLUTION.json. Nextinput native package,
+not newplan; existing43/22/4 unchanged. Current owning wire metadata run
+cnd-20261018T110559Z-5089d4 remains active, source/head/input/config frozen.
+
+---
+
 # Native permanent operation metadata запущен
 
 cnd-20261018T110559Z-5089d4 / adhoc@eb27816f7410, codex/gpt-6.1-sol/xhigh, base ace16bf5e23004e5a99f8622b7c98274bae8a91b.
