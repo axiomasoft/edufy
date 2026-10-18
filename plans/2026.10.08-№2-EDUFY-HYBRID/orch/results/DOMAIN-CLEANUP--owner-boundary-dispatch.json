@@ -135,12 +135,14 @@
         "owner-billing-semantic-labels",
         "owner-marketplace-semantic-labels"
       ],
-      "status": "native_running",
+      "status": "done",
       "depends_on": "previous terminal+verified+saved; one mutable worktree, serialDB/suites/gate",
       "formal_review_budget_use": 0,
       "run_id": "cnd-20261018T153337Z-f19ae4",
       "input_id": "adhoc@5f1d355c71d2",
-      "base_sha": "6685d5417019d0e9589149688797f8b77881ff85"
+      "base_sha": "6685d5417019d0e9589149688797f8b77881ff85",
+      "candidate_commit": "affc1507565fc5aa3cb36db16e87607403b9b789",
+      "receipt": "orch/results/DOMAIN-CLEANUP--commerce-owner-batch.json"
     },
     {
       "boundary": "academy",

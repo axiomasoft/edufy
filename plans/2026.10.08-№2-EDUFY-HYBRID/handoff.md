@@ -1,3 +1,23 @@
+# commerce semantic boundary DONE; next academy
+
+Product affc1507565fc5aa3cb36db16e87607403b9b789; native cnd-20261018T153337Z-f19ae4 / adhoc@5f1d355c71d2.
+3 verbatim scopes, 109 actual product paths.
+V1/V2 PASS for this mechanical scope only. Actual source/vendor/input/log/runner
+proof: orch/results/DOMAIN-CLEANUP--commerce-owner-batch.json; raw stage report and diagnostics retained.
+Native summary: Completed all three commerce cleanup scopes across 109 supplied paths: domain comments/docs, 191 capability reasons with regenerated catalog, and two test descriptions. Guards, assertions, flags and interfaces remain unchanged. Ran commerce WebhooksTest, ListingModerationTest, full commerce, and canonical tools/bin/test module Marketplace --suite unit: 261 test executions, 1198 assertions, zero failures/errors/skips. Applicable static, isolation/CDA, refusal and source/vendor checks passed.
+Coordinator hashes/route/runner verification and FF integration: named evidence prefix
+coordinator-verification.json and coordinator-integration.json; no duplicate full proof here.
+No original parent/product/authority acceptance inferred. All foreign root changes preserved.
+Current null; next academy; input draft: plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/academy-domain-cleanup-batch-scope.draft.json.
+Copy latest coordinator evidence to W and fast-forward metadata at the clean boundary
+before native factory/dry-run/same-argv claim. Use latest final overlays, not intermediate
+frames; generated Testbench pointer sha/link/absent lifecycle states are explicit.
+Remaining full net group gate176c... / independent separation-isolation / existing
+future brief update. Original unproved C/D/product/production remain OPEN.
+No new push/CI, no new research/optimizer/process engine or next plan.
+
+---
+
 # commerce: native semantic owner batch ACTIVE
 
 Run cnd-20261018T153337Z-f19ae4, input adhoc@5f1d355c71d2, base 6685d5417019d0e9589149688797f8b77881ff85.
