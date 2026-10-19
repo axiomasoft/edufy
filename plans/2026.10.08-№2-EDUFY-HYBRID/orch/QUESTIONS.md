@@ -660,7 +660,13 @@ Q23 execution update: same native run finished, product 35bd2a3d4e721e74f12d0d4c
 
 ## Q24 — separation/isolation: exception for managed-block compatibility
 
-OPEN: explicit owner exception NOT_RECEIVED. Internal Major F2 of narrowed
+AUTHORIZED 2026-10-19: owner replied «да, все разрешеаю» to the explicit Q24 question.
+Exactly one additional owning correction and one independent delta review on
+codex/gpt-6.1-sol/xhigh; total caps3/2, completed2/1 retained, old Rxx unchanged.
+Exact contextual authorization: sources/2026-10-19-Q24-owner-authorization.json.
+The following NOT_RECEIVED/stop statements describe the pre-approval checkpoint.
+
+Internal Major F2 of narrowed
 separation/isolation acceptance, NOT old R03/F2 and not external provider.
 Completed2independent reviews/1formal owning correction; original limits2/1
 and all old Rxx history/counters remain unchanged. Original suffix deletion F1 fixed.

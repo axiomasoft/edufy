@@ -6826,7 +6826,7 @@
       "fresh-current-architecture-proof-dispatch-preparation",
       "independent-architecture-acceptance"
     ],
-    "architecture_acceptance": "BLOCKED_INTERNAL_MAJOR_F2_AND_EXHAUSTED_REVIEW_BUDGET",
+    "architecture_acceptance": "OPEN_Q24_AUTHORIZED_MAJOR_F2_PENDING",
     "next_internal_precondition": {
       "topic": "application-layer-boundary-correction",
       "status": "done",
@@ -6842,7 +6842,7 @@
       "report": "orch/results/APPLICATION-LAYER-BOUNDARY-CORRECTION.json"
     },
     "remaining_cleanup_preparation": "orch/results/REMAINING-DOMAIN-CLEANUP--preparation.json",
-    "next_code_scope": "Q24 explicit owner exception required, no extra execution until answer",
+    "next_code_scope": "One Q24 formal native owning correction F2, then independent delta review; total caps3/2 preserving2/1 history",
     "residual_classification": "orch/results/CLEANUP-RESIDUAL-CLASSIFICATION.json",
     "messenger_consumer_child": "orch/results/C5.1-reconcile--consumer-verdict-validity.json",
     "seven_residual_reference_resolution": "orch/results/AUTHORITY-REFERENCE-RESOLUTION.json",
@@ -7438,11 +7438,11 @@
       "quality": "Independent verdict, affected/full required checks, real plan-absence proof, exact candidate/hash evidence, no-tests/deferred truth and original OPEN criteria preserved; owner target is not acceptance waiver."
     },
     "separation_isolation_review": {
-      "status": "blocked_owner_exception_Q24",
+      "status": "Q24_authorized_correction_pending",
       "completed_reviews": 2,
       "owning_corrections": 1,
-      "max_completed_reviews": 2,
-      "max_owning_corrections": 1,
+      "max_completed_reviews": 3,
+      "max_owning_corrections": 2,
       "scope": "Latest explicit owner developer separation/isolation and temporary-plan independence only; not original R06/R09/C6.2/D or whole product/production",
       "focus_draft": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/separation-isolation-review-focus.draft.txt",
       "old_Rxx_counters": "unchanged",
@@ -7539,7 +7539,22 @@
         "report": "orch/results/SEPARATION-ISOLATION--round2.json"
       },
       "round1_report": "orch/results/SEPARATION-ISOLATION--round1.json",
-      "exception_authorization": "NOT_RECEIVED"
+      "exception_authorization": {
+        "at": "2026-10-19T05:27:37.570510+00:00",
+        "owner_reply_verbatim": "да, все разрешеаю",
+        "reply_context": "Direct affirmative reply to the coordinator explicit Q24 question: exactly one additional native owning correction F2 and one independent delta review on codex/gpt-6.1-sol/xhigh, preserving completed history and total caps3reviews/2corrections.",
+        "additional_owning_corrections": 1,
+        "additional_independent_delta_reviews": 1,
+        "total_max_completed_reviews": 3,
+        "total_max_owning_corrections": 2,
+        "completed_history_at_approval": {
+          "reviews": 2,
+          "corrections": 1
+        },
+        "route": "codex/gpt-6.1-sol/xhigh",
+        "old_Rxx_counters": "unchanged",
+        "scope": "Confirmed separation/isolation F2 only; after GREEN ordinary full group gate, planabsence proof and mirror CI. No old product queue or new product plan."
+      }
     }
   }
 }

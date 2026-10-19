@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-10-18T05:51:39.601244+00:00",
+  "updated_at": "2026-10-19T05:27:37.570510+00:00",
   "status": "wave_C_authorized",
   "phase": "C",
   "step": "C4.2",
@@ -1900,5 +1900,21 @@
     "first_actionable_task": "ci-module-selection-and-runtime-evidence-prerequisites",
     "formal_review_budget_use": 0,
     "recorded_at": "2026-10-18T05:51:39.601244+00:00"
+  },
+  "Q24_separation_isolation_exception": {
+    "at": "2026-10-19T05:27:37.570510+00:00",
+    "owner_reply_verbatim": "да, все разрешеаю",
+    "reply_context": "Direct affirmative reply to the coordinator explicit Q24 question: exactly one additional native owning correction F2 and one independent delta review on codex/gpt-6.1-sol/xhigh, preserving completed history and total caps3reviews/2corrections.",
+    "additional_owning_corrections": 1,
+    "additional_independent_delta_reviews": 1,
+    "total_max_completed_reviews": 3,
+    "total_max_owning_corrections": 2,
+    "completed_history_at_approval": {
+      "reviews": 2,
+      "corrections": 1
+    },
+    "route": "codex/gpt-6.1-sol/xhigh",
+    "old_Rxx_counters": "unchanged",
+    "scope": "Confirmed separation/isolation F2 only; after GREEN ordinary full group gate, planabsence proof and mirror CI. No old product queue or new product plan."
   }
 }

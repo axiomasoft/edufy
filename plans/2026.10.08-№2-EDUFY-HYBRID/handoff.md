@@ -1,3 +1,15 @@
+# Q24 authorized: one additional correction and independent delta review
+
+Owner replied «да, все разрешеаю» to the explicit Q24 question on 2026-10-19.
+Exact authorization: orch/sources/2026-10-19-Q24-owner-authorization.json.
+Total caps3review/2correction; completed2/1 and all old Rxx history retained.
+Next: separate native F2 correction on codex/gpt-6.1-sol/xhigh, then separate
+read-only independent delta review; no fallback or dynamic review. After actual
+GREEN: full group gate176c... --suites, actual planabsence proof and mirror CI.
+No old product queue/new plan. Original unproved C/C6.2/D/product/production OPEN.
+
+---
+
 # Q24: internal Major F2; owner exception required
 
 Native cnd-20261018T194116Z-e0e805 terminal stopped/blocked, candidate 8cbba3d5ad00cc843f6835f13271784c08f793ff.
