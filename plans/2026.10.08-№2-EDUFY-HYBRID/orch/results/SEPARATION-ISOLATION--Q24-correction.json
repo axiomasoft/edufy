@@ -1,0 +1,52 @@
+{
+  "item": "SEPARATION-ISOLATION-ACCEPTANCE",
+  "part": "Q24-owning-correction",
+  "kind": "second_formal_owning_correction",
+  "run_id": "cnd-20261019T052807Z-929a14",
+  "input_id": "adhoc@f4a041068079",
+  "input_digest": "f4a041068079a9c4e4d37266595963905e0c65cbd56674fc5bcbe12ab0c49b5e",
+  "base_sha": "9897b468b9aa69d4f5befb0a0f9e2623b6acc20d",
+  "group_base_sha": "176c29e6adaf8e4f4718ae2d0dcbf1dbd4d6e546",
+  "route": "codex/gpt-6.1-sol/xhigh",
+  "status": "done_with_deviations",
+  "native_status": "finished",
+  "native_outcome": "done_with_deviations",
+  "candidate_commit": "48d3b992c006ab3e849e7f2fa24ebda77f03cf98",
+  "changed_paths": [
+    "scripts/build-agent-docs.sh",
+    "scripts/tests/test_build_agent_docs.py"
+  ],
+  "original_RED": {
+    "native": 1,
+    "regressions": 1
+  },
+  "corrected_GREEN": {
+    "tests": 11,
+    "native_cases": 12,
+    "native_generator_invocations": 60
+  },
+  "V1": "PASS",
+  "V2": "PASS_bounded_correction_only",
+  "evidence": "storage/hybrid/separation-isolation-Q24-correction/",
+  "verification": "storage/hybrid/separation-isolation-Q24-correction/coordinator-verification.json",
+  "source_frame": "storage/hybrid/separation-isolation-Q24-correction/coordinator-source-frame.json",
+  "validation_limits": "storage/hybrid/separation-isolation-Q24-correction/validation-guarantee.txt",
+  "raw_stage_report": "orch/results/SEPARATION-ISOLATION--Q24-correction.stage-report.json",
+  "budget": {
+    "completed_reviews": 2,
+    "owning_corrections": 2,
+    "max_reviews": 3,
+    "max_corrections": 2
+  },
+  "remaining": [
+    "independent_delta_review",
+    "ordinary_full_group_gate",
+    "actual_planabsence",
+    "mirror_CI"
+  ],
+  "deviations": [
+    "Native DISK_LOW stopped before claim; same-ID resume after scoped disposable cache capacity recovery.",
+    "Worker printed full old source-frame once; bounded context rule violation retained in raw report.",
+    "Unknown syntactically valid native hash is owner metadata, not locally authenticated without raw template; explicit limitation for reviewer."
+  ]
+}

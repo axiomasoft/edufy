@@ -1,0 +1,59 @@
+{
+  "changed_paths": [
+    "scripts/build-agent-docs.sh",
+    "scripts/tests/test_build_agent_docs.py"
+  ],
+  "checks_run": [
+    {
+      "cmd": "git diff --check",
+      "exit": 0,
+      "id": "V1"
+    },
+    {
+      "id": "V2",
+      "procedure": "Confirmed F2 original RED then corrected GREEN; actual native hash/input ownership, raw/rendered whitespace boundary, meaningful tamper/malformed negatives, preserved native updates/bytes, idempotence, actual generator/check and bash syntax. Exact commands/exits/manifests/logs. No applicable failure reported done. Independent delta review/full group gate/planabsence/CI pending.",
+      "verdict": "pass"
+    }
+  ],
+  "evidence": [
+    "storage/hybrid/separation-isolation-Q24-correction/inputs-before.json",
+    "storage/hybrid/separation-isolation-Q24-correction/red-source-freeze.json",
+    "storage/hybrid/separation-isolation-Q24-correction/candidate-source-freeze.json",
+    "storage/hybrid/separation-isolation-Q24-correction/inputs-after.json",
+    "storage/hybrid/separation-isolation-Q24-correction/original-regressions-red.log",
+    "storage/hybrid/separation-isolation-Q24-correction/original-native-red.log",
+    "storage/hybrid/separation-isolation-Q24-correction/corrected-regressions-green.log",
+    "storage/hybrid/separation-isolation-Q24-correction/corrected-native-green.log",
+    "storage/hybrid/separation-isolation-Q24-correction/scoped-suite-green.log",
+    "storage/hybrid/separation-isolation-Q24-correction/validation-guarantee.txt",
+    "storage/hybrid/separation-isolation-Q24-correction/verification.json",
+    "storage/hybrid/separation-isolation-Q24-correction/evidence-sha256.json"
+  ],
+  "open_issues": [
+    {
+      "impact": "No universal native freshness or content-integrity guarantee is claimed.",
+      "kind": "note",
+      "next": "Independent reviewer should inspect the documented validation boundary.",
+      "text": "Unknown well-formed native hashes cannot authenticate arbitrary body edits without the owner's raw template. Native upsert detects that drift using its template; local --check verifies structure, preservation and the available bootstrap hash binding."
+    },
+    {
+      "impact": "This correction does not establish group or program acceptance.",
+      "kind": "pending",
+      "next": "Coordinator performs the remaining gates; existing history and counters remain unchanged.",
+      "text": "Independent delta review, original full group/fullnet gate, actual planabsence proof and mirror CI remain required."
+    },
+    {
+      "class": "other",
+      "evidence": [
+        "storage/hybrid/separation-isolation-Q24-correction/validation-guarantee.txt"
+      ],
+      "impact": "Unnecessary context output only; no file, scope or acceptance change.",
+      "kind": "deviation",
+      "outcome": "accepted",
+      "severity": "low",
+      "text": "One early file-tool output printed the complete existing source-frame manifest instead of a bounded reference/count/hash."
+    }
+  ],
+  "summary": "Removed unsupported newline reconstruction when validating native hashes. Preserved structural checks and known-bootstrap tampering detection; documented limits for other native hashes. Original RED reproduced, corrected GREEN confirmed. python3 -B scripts/tests/test_build_agent_docs.py passed all 11 tests; installed-native proof, canonical generation/check, repeated generation and bash syntax passed. AGENTS.md, CLAUDE.md and canonical inputs remain byte-identical. Exact commands, exits and log hashes are recorded in verification.json.",
+  "status": "done_with_deviations"
+}

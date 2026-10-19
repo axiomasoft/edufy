@@ -6842,7 +6842,7 @@
       "report": "orch/results/APPLICATION-LAYER-BOUNDARY-CORRECTION.json"
     },
     "remaining_cleanup_preparation": "orch/results/REMAINING-DOMAIN-CLEANUP--preparation.json",
-    "next_code_scope": "One Q24 formal native owning correction F2, then independent delta review; total caps3/2 preserving2/1 history",
+    "next_code_scope": "Final authorized independent F2 delta review; remaining1review/0corrections, total caps3/2",
     "residual_classification": "orch/results/CLEANUP-RESIDUAL-CLASSIFICATION.json",
     "messenger_consumer_child": "orch/results/C5.1-reconcile--consumer-verdict-validity.json",
     "seven_residual_reference_resolution": "orch/results/AUTHORITY-REFERENCE-RESOLUTION.json",
@@ -7438,9 +7438,9 @@
       "quality": "Independent verdict, affected/full required checks, real plan-absence proof, exact candidate/hash evidence, no-tests/deferred truth and original OPEN criteria preserved; owner target is not acceptance waiver."
     },
     "separation_isolation_review": {
-      "status": "Q24_authorized_correction_pending",
+      "status": "Q24_correction_saved_independent_delta_pending",
       "completed_reviews": 2,
-      "owning_corrections": 1,
+      "owning_corrections": 2,
       "max_completed_reviews": 3,
       "max_owning_corrections": 2,
       "scope": "Latest explicit owner developer separation/isolation and temporary-plan independence only; not original R06/R09/C6.2/D or whole product/production",
@@ -7554,6 +7554,23 @@
         "route": "codex/gpt-6.1-sol/xhigh",
         "old_Rxx_counters": "unchanged",
         "scope": "Confirmed separation/isolation F2 only; after GREEN ordinary full group gate, planabsence proof and mirror CI. No old product queue or new product plan."
+      },
+      "Q24_owning_correction": {
+        "item": "SEPARATION-ISOLATION-ACCEPTANCE",
+        "part": "Q24-owning-correction",
+        "run_id": "cnd-20261019T052807Z-929a14",
+        "input_id": "adhoc@f4a041068079",
+        "input_digest": "f4a041068079a9c4e4d37266595963905e0c65cbd56674fc5bcbe12ab0c49b5e",
+        "base_sha": "9897b468b9aa69d4f5befb0a0f9e2623b6acc20d",
+        "group_base_sha": "176c29e6adaf8e4f4718ae2d0dcbf1dbd4d6e546",
+        "execution_directory": "/tmp/edufy-orch-execution",
+        "config": "/tmp/edufy-orch-execution/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/Separation-Isolation-Q24-Correction-runtime.toml",
+        "route": "codex/gpt-6.1-sol/xhigh",
+        "status": "done_with_deviations",
+        "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/separation-isolation-Q24-correction-launch.json",
+        "allocation": "one additional authorized correction reserved; not used until executor dispatch",
+        "candidate_commit": "48d3b992c006ab3e849e7f2fa24ebda77f03cf98",
+        "report": "orch/results/SEPARATION-ISOLATION--Q24-correction.json"
       }
     }
   }
