@@ -1,0 +1,19 @@
+{
+  "item": "adhoc@d92b4a150301",
+  "rounds": [
+    {
+      "effort": "xhigh",
+      "findings": [],
+      "model": "gpt-6.1-sol",
+      "provider": "codex",
+      "round": 1,
+      "session": "01a152ac-6c48-71b3-a2be-e763ef2f39e1",
+      "stream": ".swissknifeman/state/orch/conductor/cnd-20261019T053655Z-38e3ec/adhoc-d92b4a150301/streams/review.1.jsonl",
+      "triage": null,
+      "verdict": "GREEN"
+    }
+  ],
+  "run": "cnd-20261019T053655Z-38e3ec",
+  "schema": "orch-conductor-review-verdict/v1",
+  "selector": "codex/gpt-6.1-sol/xhigh"
+}

@@ -1,0 +1,53 @@
+{
+  "changed_paths": [],
+  "checks_run": [
+    {
+      "cmd": "git diff --check",
+      "exit": 0,
+      "id": "V1"
+    },
+    {
+      "id": "V2",
+      "procedure": "Read-only readiness only for final Q24 delta review: immutable endpoints, terminal correction/source and required evidence available, remaining1review/0corrections with retained total3/2 history. No independent verdict in executor; full group gate/planabsence/CI pending.",
+      "verdict": "pass"
+    }
+  ],
+  "evidence": [
+    "storage/hybrid/separation-isolation-Q24-correction/verification.json",
+    "storage/hybrid/separation-isolation-Q24-correction/evidence-sha256.json",
+    "storage/hybrid/separation-isolation-Q24-correction/coordinator-verification.json",
+    "storage/hybrid/separation-isolation-Q24-correction/coordinator-source-frame.json",
+    "storage/hybrid/separation-isolation-Q24-correction/validation-guarantee.txt"
+  ],
+  "open_issues": [
+    {
+      "class": "other",
+      "impact": "Violated the bounded-output instruction; no repository changes or acceptance changes occurred.",
+      "kind": "deviation",
+      "next": "Coordinator records this process deviation.",
+      "outcome": "accepted",
+      "severity": "low",
+      "text": "One readiness inspection emitted the full source path/hash map instead of a bounded summary; tool output was truncated."
+    },
+    {
+      "impact": "Readiness PASS does not close F2. A remaining Major at the exhausted cap blocks acceptance.",
+      "kind": "pending",
+      "next": "Independent reviewer evaluates the corrected boundary and validation-guarantee.txt within the remaining one-review allowance.",
+      "text": "F2 closure remains pending the final independent delta review. Unknown native raw-input hashes do not authenticate arbitrary rendered content."
+    },
+    {
+      "impact": "Hash verification establishes existing evidence availability and byte identity, without restoring missing historical raw output.",
+      "kind": "note",
+      "next": "Independent reviewer assesses their effect within the narrowed scope.",
+      "text": "Prior full-frame output and overwritten navigation raw-log limitations remain disclosed; missing historical evidence was not reconstructed."
+    },
+    {
+      "impact": "This readiness result establishes neither group acceptance nor program completion.",
+      "kind": "pending",
+      "next": "Coordinator handles subsequent authorized work after the independent verdict.",
+      "text": "Ordinary full group gate, actual planabsence proof and mirror CI remain pending after independent GREEN. Original Rxx counters and unproved C/C6.2/D/product/production obligations remain unchanged and OPEN."
+    }
+  ],
+  "summary": "Read-only readiness confirmed for 176c29e6adaf8e4f4718ae2d0dcbf1dbd4d6e546..9e53130dd27ac23acbc733b3d57fb87d7195f3cd. Worktree clean; correction finished with outcome done_with_deviations. Verified 38 existing artifact hashes, 14 command-log hashes and 24 frozen input hashes. Original RED source matches 8cbba3d5; corrected sources match 48d3b992. The 4660-entry manifests retain 4658 identical entries; only the generator and its test differ. Actual correction request/options confirm codex/gpt-6.1-sol/xhigh, dynamic review disabled and no fallback. Budget retains two reviews/two corrections, leaving one review/zero corrections. No files or evidence artifacts created; no independent audit performed.",
+  "status": "done_with_deviations"
+}

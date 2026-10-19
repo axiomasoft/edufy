@@ -1968,5 +1968,64 @@
       "Worker printed full old source-frame once; bounded context rule violation retained in raw report.",
       "Unknown syntactically valid native hash is owner metadata, not locally authenticated without raw template; explicit limitation for reviewer."
     ]
+  },
+  "separation_isolation_independent_acceptance": {
+    "item": "SEPARATION-ISOLATION-ACCEPTANCE",
+    "part": "Q24-independent-delta-review",
+    "kind": "third_independent_read_only_review",
+    "run_id": "cnd-20261019T053655Z-38e3ec",
+    "input_id": "adhoc@d92b4a150301",
+    "input_digest": "d92b4a1503019674bbba106db08ba80aef12aa8e95fbd369d53c0c9711dfd3ef",
+    "base_sha": "176c29e6adaf8e4f4718ae2d0dcbf1dbd4d6e546",
+    "candidate_sha": "9e53130dd27ac23acbc733b3d57fb87d7195f3cd",
+    "delta_base_sha": "8cbba3d5ad00cc843f6835f13271784c08f793ff",
+    "route": "codex/gpt-6.1-sol/xhigh",
+    "status": "GREEN_delta_only",
+    "native_status": "finished",
+    "native_outcome": "done_with_deviations",
+    "review_verdict": "GREEN",
+    "findings": [],
+    "completed_reviews": 3,
+    "owning_corrections": 2,
+    "max_completed_reviews": 3,
+    "max_owning_corrections": 2,
+    "actual_requests": [
+      {
+        "path": ".swissknifeman/state/orch/conductor/cnd-20261019T053655Z-38e3ec/adhoc-d92b4a150301/agents/agent-20261019T053655Z-38e3ec-1/request.json",
+        "sha256": "ee4071b475a1f293400380b4fd4fc22925a58bc864547e9d10e27c677521534d",
+        "role": "executor",
+        "route": {
+          "effort": "xhigh",
+          "model": "gpt-6.1-sol",
+          "provider": "codex"
+        }
+      },
+      {
+        "path": ".swissknifeman/state/orch/conductor/cnd-20261019T053655Z-38e3ec/adhoc-d92b4a150301/agents/agent-20261019T053655Z-38e3ec-2/request.json",
+        "sha256": "7a2d9a470c8e92230421737cfddd19f818686c2e0b06eaa6d2d699500b2b7caf",
+        "role": "reviewer",
+        "route": {
+          "effort": "xhigh",
+          "model": "gpt-6.1-sol",
+          "provider": "codex"
+        }
+      }
+    ],
+    "source_frame_unchanged": 4660,
+    "worktree_clean": true,
+    "review_report": "orch/results/SEPARATION-ISOLATION--round3.review.json",
+    "raw_stage_report": "orch/results/SEPARATION-ISOLATION--round3.stage-report.json",
+    "review_report_sha256": "82548b527ccee8e7945926d4d70fd816ba6cdb104058eb77465ef6066e66897c",
+    "raw_stage_report_sha256": "8c7009417bb4e612b503892fb66297d0783a9e3aaea1c2abe40ac569fe7dc1a4",
+    "remaining": [
+      "ordinary_full_group_gate",
+      "actual_planabsence_proof",
+      "mirror_CI"
+    ],
+    "original_C_C6_2_D_product_production": "OPEN/transferred",
+    "limits": [
+      "Unknown raw native template hashes do not locally authenticate content/freshness; native owner retains authority.",
+      "Readiness full-frame output deviation and historical navigation raw-log overwrite retained; no reconstructed evidence."
+    ]
   }
 }
