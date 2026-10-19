@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-10-19T05:27:37.570510+00:00",
+  "updated_at": "2026-10-19T07:15:21.210928+00:00",
   "status": "wave_C_authorized",
   "phase": "C",
   "step": "C4.2",
@@ -2266,6 +2266,7 @@
     "ordinary_full_group_gate": "PASS",
     "current_plan_absence_property": "PASS",
     "mirror_CI": "RED36success/2failure",
-    "original_unproved_criteria": "OPEN/transferred"
+    "original_unproved_criteria": "OPEN/transferred",
+    "next": "Q25 owner exception required; no active native run"
   }
 }

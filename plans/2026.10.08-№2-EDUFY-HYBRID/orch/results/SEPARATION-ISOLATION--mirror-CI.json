@@ -42,5 +42,11 @@
     "max_corrections": 2
   },
   "original_unproved_criteria": "C/C6.2/D/product/production OPEN/transferred",
-  "secrets": "No secret values requested or saved in Git; raw GitHub logs are ignored evidence."
+  "secrets": "No secret values requested or saved in Git; raw GitHub logs are ignored evidence.",
+  "diagnostic_completion": {
+    "status": "completed_read_only_CI_RED_unrepaired",
+    "run_id": "cnd-20261019T070223Z-c80651",
+    "report": "orch/results/SEPARATION-ISOLATION--CI-diagnosis.json",
+    "next": "Owner Q25 exception; no additional correction/review authorized"
+  }
 }
