@@ -273,7 +273,10 @@ if ($cmd === 'doubles') {
             foreach ($catalog->operations($owner) as $op) {
                 $req = json_decode((string) json_encode($op->examples['request']), true);
                 $payload = (array) $op->examples['request']->payload; // keep nested JSON objects as objects
-                $ctx = static fn (int $k, ?array $scope = null): CallContext => new CallContext(CallContext::uuid(), CallContext::uuid(), $scope ?? $req['scope'], null);
+                $ctx = static fn (int $k, ?array $scope = null): CallContext => new CallContext(
+                    CallContext::uuid(), CallContext::uuid(), $scope ?? $req['scope'],
+                    $req['actor_credential'] ?? null, $req['causation_id'] ?? null, $req['expected_revision'] ?? null, $req['reason'] ?? null,
+                );
                 $expect = static function (bool $cond, string $scenario) use ($op, $err): void {
                     $cond || $err("{$op->id}: scenario {$scenario} mismatch");
                 };
@@ -282,7 +285,8 @@ if ($cmd === 'doubles') {
                 $expect($r->ok() && $r->httpStatus === $op->successStatus && $r->status === ($op->examples['response']->status ?? 'done'), 'success');
                 $server->plan([$op->id => ['scenario' => 'reject']]);
                 $r = $client->call($op->id, $payload, $ctx(2));
-                $expect($r->error === ErrorCode::Invalid && $r->outcome === Outcome::NotApplied && ! $r->retryable, 'reject');
+                $expect($r->error === ErrorCode::Invalid && $r->outcome === Outcome::NotApplied && ! $r->retryable
+                    && $r->httpStatus === 422 && $r->details === [['reason' => 'double.rejected']], 'reject');
                 $server->plan([$op->id => ['scenario' => 'unavailable']]);
                 $r = $client->call($op->id, $payload, $ctx(3));
                 $expect($r->error === ErrorCode::Unavailable && $r->outcome === Outcome::NotApplied && $r->retryable, 'unavailable');
@@ -297,7 +301,10 @@ if ($cmd === 'doubles') {
                 $a = $client->call($op->id, $payload, $c);
                 $b = $client->call($op->id, $payload, $c);
                 if ($op->isCommand()) {
-                    $other = new CallContext($c->operationId, CallContext::uuid(), ['purpose' => 'probe.changed'] + $c->scope);
+                    $other = new CallContext(
+                        $c->operationId, CallContext::uuid(), ['id' => CallContext::uuid()] + $c->scope,
+                        $c->actorCredential, $c->causationId, $c->expectedRevision, $c->reason,
+                    );
                     $x = $client->call($op->id, $payload, $other);
                     $expect($a->ok() && $b->ok() && $b->replayed && $a->data == $b->data && $x->error === ErrorCode::IdempotencyConflict, 'duplicate');
                 } else {
