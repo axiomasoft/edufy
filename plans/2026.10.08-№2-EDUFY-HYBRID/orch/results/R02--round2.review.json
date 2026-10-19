@@ -1,8 +1,0 @@
-{
-  "findings": [],
-  "questions": [
-    "Q11 (separate accepted-policy question): the stored prepared_outcome.content_out remains retained and replayable by the owner request. Is that retention accepted policy? This is not a defect in the changed closure."
-  ],
-  "residual_risk": "I did not re-run the PostgreSQL tests and relied on the recorded evidence (new regressions failed with the two production files reverted, then passed). I found no in-repo status consumer that needs content_out, but I could not check deployed external consumers. Under more than 200 future-scheduled rows, a due row can wait several maintenance passes (about N/100), the same bounded round-robin the existing long-lease rotation gives. Q07 to Q11, F03/F16 payout, real LLM, Files and Government remain OPEN, and this verdict does not certify the original acceptance.",
-  "verdict": "GREEN"
-}
