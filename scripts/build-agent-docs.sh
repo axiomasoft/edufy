@@ -57,7 +57,7 @@ def suffix(path, source):
     return text.split(legacy_end, 1)[1]
 
 
-def managed_sections(text):
+def managed_sections(text, health_template):
     hub = re.search(re.escape(hub_start) + r'\n(.+?)\n' + re.escape(hub_end), text, re.S)
     health = re.search(
         r'<!-- maind:healthcheck hash=([a-f0-9]{12}) '
@@ -73,11 +73,17 @@ def managed_sections(text):
     if hub and not hub[1].strip():
         raise ValueError('empty SwissKnifeMan hub section')
     if health:
-        # aicore.util.block hashes the native template, whose trailing newline
-        # is stripped when placing its content between the managed markers.
-        digest = hashlib.sha256((health[2] + '\n').encode('utf-8')).hexdigest()[:12]
-        if digest != health[1] or not health[2].strip():
-            raise ValueError('invalid mAInd health content hash')
+        if not health[2].strip() or health[2] != health[2].rstrip():
+            raise ValueError('empty or untrimmed mAInd health content')
+        # aicore.util.block hashes the RAW template, but emits content.rstrip().
+        # The rendered body cannot recover arbitrary discarded whitespace.
+        # Bind the one raw template we possess to its hash; other well-formed
+        # hashes are native-owner metadata, not locally verifiable checksums.
+        # Native upsert detects their drift using its own current raw template.
+        # --check validates structure/preservation, not native-owner freshness.
+        digest = hashlib.sha256(health_template.encode('utf-8')).hexdigest()[:12]
+        if health[1] == digest and health[2] != health_template.rstrip():
+            raise ValueError('mAInd health content differs from its bootstrap hash')
     if hub and health and max(hub.start(), health.start()) < min(hub.end(), health.end()):
         raise ValueError('overlapping managed sections')
     return hub, health
@@ -97,12 +103,12 @@ try:
     health_default = (
         f'<!-- maind:healthcheck hash={digest} (managed by maind — do not edit manually) -->\n'
         f'{health_body.rstrip()}\n{health_end}\n')
-    managed_sections(hub_default + health_default)
+    managed_sections(hub_default + health_default, health_body)
     expected = {}
     for name in ('CLAUDE.md', 'AGENTS.md'):
         path = root / name
         tail = suffix(path, source)
-        hub, health = managed_sections(tail)
+        hub, health = managed_sections(tail, health_body)
         if name == 'CLAUDE.md':
             for present, default in ((hub, hub_default), (health, health_default)):
                 if present is None:

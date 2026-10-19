@@ -19,7 +19,11 @@ HEALTH_END = '<!-- /maind:healthcheck -->'
 
 
 def health_block(content):
-    """Fixture in the existing mAInd/aicore wire format, including its hash."""
+    """Portable aicore.util.block.managed_block(content, marker) + newline.
+
+    Hash the raw template, then rstrip only the emitted body. Different raw
+    trailing whitespace can yield identical bodies and different owner hashes.
+    """
     digest = hashlib.sha256(content.encode()).hexdigest()[:12]
     return (f'<!-- maind:healthcheck hash={digest} (managed by maind — do not edit manually) -->\n'
             f'{content.rstrip()}\n{HEALTH_END}\n')
@@ -138,6 +142,56 @@ class BuildAgentDocsTest(unittest.TestCase):
                 self.assertIn('Keep note.', text)
                 self.run_generator('--check')
 
+    def test_native_template_whitespace_preserves_managed_bytes(self):
+        self.run_generator()
+        body = (self.guidelines / 'claude-memory.md').read_text().rstrip()
+        endings = ('', '\n', '\n\n', ' \t\r\n', '\u00a0\u2003\n')
+        for content in (body, '\n  Native owner update.  \n\tKeep internal whitespace.\n' + body):
+            hashes = set()
+            for ending in endings:
+                with self.subTest(native_update=content != body, ending=repr(ending)):
+                    raw = content + ending
+                    health = health_block(raw)
+                    digest = hashlib.sha256(raw.encode()).hexdigest()[:12]
+                    hashes.add(digest)
+                    self.assertIn('hash=' + digest, health)
+                    self.assertEqual(health.split('\n', 1)[1], content + '\n' + HEALTH_END + '\n')
+                    tail = '\nOwner note.\r\n' + health + '\n' + self.hub + '\nKeep suffix.\r\n'
+                    for path in (self.claude, self.agents):
+                        path.write_bytes((HEADER + self.source.read_text() + BOUNDARY + tail).encode())
+                    before = self.contents()
+                    self.run_generator('--check')
+                    self.assertEqual(self.contents(), before)
+                    for _ in range(2):
+                        self.run_generator()
+                        self.run_generator('--check')
+                        self.assertEqual(self.contents(), before)
+            self.assertEqual(len(hashes), len(endings))
+
+    def test_bootstrap_raw_whitespace_and_known_hash_tampering(self):
+        path = self.guidelines / 'claude-memory.md'
+        body = path.read_text().rstrip()
+        for ending in ('', '\n', '\n\n', ' \t\r\n', '\u00a0\u2003\n'):
+            with self.subTest(ending=repr(ending)):
+                raw = body + ending
+                path.write_bytes(raw.encode())
+                for generated in (self.claude, self.agents):
+                    generated.unlink(missing_ok=True)
+                self.run_generator()
+                self.assertIn(health_block(raw).encode(), self.claude.read_bytes())
+                before = self.contents()
+                self.run_generator('--check')
+                self.run_generator()
+                self.assertEqual(self.contents(), before)
+                # This hash identifies the raw bootstrap we actually possess;
+                # binding it to a different body is detectable without guessing
+                # which whitespace a native owner may have stripped.
+                self.claude.write_bytes(before['CLAUDE.md'].replace(b'project:edufy', b'global'))
+                tampered = self.contents()
+                for mode in ('--check', 'write'):
+                    self.run_generator(mode, exit_code=1)
+                    self.assertEqual(self.contents(), tampered)
+
     def test_malformed_or_tampered_managed_sections_fail_without_writes(self):
         self.run_generator()
         prefix = self.claude.read_text().split(BOUNDARY)[0] + BOUNDARY
@@ -150,7 +204,14 @@ class BuildAgentDocsTest(unittest.TestCase):
             self.health.replace('project:edufy', 'global'),
             self.health + self.health,
             self.health.replace('hash=', 'digest='),
+            self.health.replace('hash=', 'hash=g'),
+            self.health.replace('managed by maind', 'managed by another-owner'),
+            health_block(''),
+            health_block(' \t\n'),
+            self.health.replace('\n' + HEALTH_END, ' \t\n' + HEALTH_END),
+            self.health.replace('\n' + HEALTH_END, '\n\n' + HEALTH_END),
             self.hub.replace(HUB_END, self.health + HUB_END),
+            self.health.replace(HEALTH_END, self.hub + HEALTH_END),
         ]
         for index, tail in enumerate(malformed):
             with self.subTest(case=index):
