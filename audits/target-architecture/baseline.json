@@ -1,0 +1,1017 @@
+{
+ "commit": "09e7cfea567bc5d35ad74f3237442ff6ece225be",
+ "date": "2026-10-19T16:36:11+00:00",
+ "static": {
+  "workspace check": {
+   "exit": 0,
+   "summary": "OK"
+  },
+  "workspace manifest --check": {
+   "exit": 0,
+   "summary": "OK; no changes"
+  },
+  "contracts check": {
+   "exit": 0,
+   "summary": "operations=223 owners=14 events=49 errors=0"
+  },
+  "contracts doubles": {
+   "exit": 0,
+   "summary": "operations x 6 scenarios: 223 each, http_calls=1638 errors=0"
+  },
+  "ledger": {
+   "exit": 0,
+   "summary": "legacy files 615, moved 401, obsolete 19, pending 148, replaced_by 47; violations 0"
+  },
+  "deptrac": {
+   "exit": 0,
+   "summary": "analyse --no-progress: без нарушений (см. таблицу в логе прогона)"
+  },
+  "static-arch": {
+   "exit": 0,
+   "summary": "44 rules, 0 failed, 0 errors"
+  }
+ },
+ "services": {
+  "platform": {
+   "passed": 8,
+   "failed": 0,
+   "skipped": 0,
+   "no_tests": 0,
+   "skeleton": 0,
+   "suites": [
+    {
+     "label": "service platform boot",
+     "verdict": "passed",
+     "tests": 3,
+     "failures": 0,
+     "exit": 0
+    },
+    {
+     "label": "service platform component",
+     "verdict": "passed",
+     "tests": 7,
+     "failures": 0,
+     "exit": 0
+    },
+    {
+     "label": "service platform container",
+     "verdict": "passed",
+     "tests": null,
+     "failures": 0,
+     "exit": 0
+    },
+    {
+     "label": "module Platform unit",
+     "verdict": "passed",
+     "tests": 4,
+     "failures": 0,
+     "exit": 0
+    },
+    {
+     "label": "module Platform application owner-only",
+     "verdict": "passed",
+     "tests": 3,
+     "failures": 0,
+     "exit": 0
+    },
+    {
+     "label": "module Platform application owner-boundary",
+     "verdict": "passed",
+     "tests": 100,
+     "failures": 0,
+     "exit": 0
+    },
+    {
+     "label": "module Platform integration owner-only",
+     "verdict": "passed",
+     "tests": 3,
+     "failures": 0,
+     "exit": 0
+    },
+    {
+     "label": "module Platform integration owner-boundary",
+     "verdict": "passed",
+     "tests": 100,
+     "failures": 0,
+     "exit": 0
+    }
+   ],
+   "source": "storage/hybrid/suite/s1911261303819/service-suites-platform.json"
+  },
+  "identity": {
+   "passed": 5,
+   "failed": 0,
+   "skipped": 0,
+   "no_tests": 1,
+   "skeleton": 0,
+   "suites": [
+    {
+     "label": "service identity boot",
+     "verdict": "passed",
+     "tests": 3,
+     "failures": 0,
+     "exit": 0
+    },
+    {
+     "label": "service identity component",
+     "verdict": "passed",
+     "tests": 7,
+     "failures": 0,
+     "exit": 0
+    },
+    {
+     "label": "service identity container",
+     "verdict": "passed",
+     "tests": null,
+     "failures": 0,
+     "exit": 0
+    },
+    {
+     "label": "module Identity unit",
+     "verdict": "no-tests",
+     "tests": 0,
+     "failures": 0,
+     "exit": 3
+    },
+    {
+     "label": "module Identity application",
+     "verdict": "passed",
+     "tests": 90,
+     "failures": 0,
+     "exit": 0
+    },
+    {
+     "label": "module Identity integration",
+     "verdict": "passed",
+     "tests": 90,
+     "failures": 0,
+     "exit": 0
+    }
+   ],
+   "source": "storage/hybrid/suite/s1918211384012/service-suites-identity.json"
+  },
+  "files": {
+   "passed": 7,
+   "failed": 0,
+   "skipped": 0,
+   "no_tests": 1,
+   "skeleton": 0,
+   "suites": [
+    {
+     "label": "service files boot",
+     "verdict": "passed",
+     "tests": 3,
+     "failures": 0,
+     "exit": 0
+    },
+    {
+     "label": "service files component",
+     "verdict": "passed",
+     "tests": 7,
+     "failures": 0,
+     "exit": 0
+    },
+    {
+     "label": "service files container",
+     "verdict": "passed",
+     "tests": null,
+     "failures": 0,
+     "exit": 0
+    },
+    {
+     "label": "module Files unit",
+     "verdict": "no-tests",
+     "tests": 0,
+     "failures": 0,
+     "exit": 3
+    },
+    {
+     "label": "module Files application owner-only",
+     "verdict": "passed",
+     "tests": 27,
+     "failures": 0,
+     "exit": 0
+    },
+    {
+     "label": "module Files application owner-boundary",
+     "verdict": "passed",
+     "tests": 5,
+     "failures": 0,
+     "exit": 0
+    },
+    {
+     "label": "module Files integration owner-only",
+     "verdict": "passed",
+     "tests": 27,
+     "failures": 0,
+     "exit": 0
+    },
+    {
+     "label": "module Files integration owner-boundary",
+     "verdict": "passed",
+     "tests": 5,
+     "failures": 0,
+     "exit": 0
+    }
+   ],
+   "source": "storage/hybrid/suite/s1921141400418/service-suites-files.json"
+  },
+  "notifications": {
+   "passed": 8,
+   "failed": 0,
+   "skipped": 0,
+   "no_tests": 0,
+   "skeleton": 0,
+   "suites": [
+    {
+     "label": "service notifications boot",
+     "verdict": "passed",
+     "tests": 3,
+     "failures": 0,
+     "exit": 0
+    },
+    {
+     "label": "service notifications component",
+     "verdict": "passed",
+     "tests": 8,
+     "failures": 0,
+     "exit": 0
+    },
+    {
+     "label": "service notifications container",
+     "verdict": "passed",
+     "tests": null,
+     "failures": 0,
+     "exit": 0
+    },
+    {
+     "label": "module Notifications unit",
+     "verdict": "passed",
+     "tests": 12,
+     "failures": 0,
+     "exit": 0
+    },
+    {
+     "label": "module Notifications application owner-only",
+     "verdict": "passed",
+     "tests": 3,
+     "failures": 0,
+     "exit": 0
+    },
+    {
+     "label": "module Notifications application owner-boundary",
+     "verdict": "passed",
+     "tests": 44,
+     "failures": 0,
+     "exit": 0
+    },
+    {
+     "label": "module Notifications integration owner-only",
+     "verdict": "passed",
+     "tests": 3,
+     "failures": 0,
+     "exit": 0
+    },
+    {
+     "label": "module Notifications integration owner-boundary",
+     "verdict": "passed",
+     "tests": 44,
+     "failures": 0,
+     "exit": 0
+    }
+   ],
+   "source": "storage/hybrid/suite/s1922451417917/service-suites-notifications.json"
+  },
+  "moderation": {
+   "passed": 5,
+   "failed": 0,
+   "skipped": 0,
+   "no_tests": 1,
+   "skeleton": 0,
+   "suites": [
+    {
+     "label": "service moderation boot",
+     "verdict": "passed",
+     "tests": 3,
+     "failures": 0,
+     "exit": 0
+    },
+    {
+     "label": "service moderation component",
+     "verdict": "passed",
+     "tests": 7,
+     "failures": 0,
+     "exit": 0
+    },
+    {
+     "label": "service moderation container",
+     "verdict": "passed",
+     "tests": null,
+     "failures": 0,
+     "exit": 0
+    },
+    {
+     "label": "module Moderation unit",
+     "verdict": "no-tests",
+     "tests": 0,
+     "failures": 0,
+     "exit": 3
+    },
+    {
+     "label": "module Moderation application",
+     "verdict": "passed",
+     "tests": 105,
+     "failures": 0,
+     "exit": 0
+    },
+    {
+     "label": "module Moderation integration",
+     "verdict": "passed",
+     "tests": 105,
+     "failures": 0,
+     "exit": 0
+    }
+   ],
+   "source": "storage/hybrid/suite/s1924141431391/service-suites-moderation.json"
+  },
+  "ai": {
+   "passed": 6,
+   "failed": 0,
+   "skipped": 0,
+   "no_tests": 0,
+   "skeleton": 0,
+   "suites": [
+    {
+     "label": "service ai boot",
+     "verdict": "passed",
+     "tests": 3,
+     "failures": 0,
+     "exit": 0
+    },
+    {
+     "label": "service ai component",
+     "verdict": "passed",
+     "tests": 7,
+     "failures": 0,
+     "exit": 0
+    },
+    {
+     "label": "service ai container",
+     "verdict": "passed",
+     "tests": null,
+     "failures": 0,
+     "exit": 0
+    },
+    {
+     "label": "module AiCore unit",
+     "verdict": "passed",
+     "tests": 12,
+     "failures": 0,
+     "exit": 0
+    },
+    {
+     "label": "module AiCore application",
+     "verdict": "passed",
+     "tests": 475,
+     "failures": 0,
+     "exit": 0
+    },
+    {
+     "label": "module AiCore integration",
+     "verdict": "passed",
+     "tests": 475,
+     "failures": 0,
+     "exit": 0
+    }
+   ],
+   "source": "storage/hybrid/suite/s1926471463849/service-suites-ai.json"
+  },
+  "commerce": {
+   "passed": 8,
+   "failed": 0,
+   "skipped": 0,
+   "no_tests": 1,
+   "skeleton": 0,
+   "suites": [
+    {
+     "label": "service commerce boot",
+     "verdict": "passed",
+     "tests": 3,
+     "failures": 0,
+     "exit": 0
+    },
+    {
+     "label": "service commerce component",
+     "verdict": "passed",
+     "tests": 7,
+     "failures": 0,
+     "exit": 0
+    },
+    {
+     "label": "service commerce container",
+     "verdict": "passed",
+     "tests": null,
+     "failures": 0,
+     "exit": 0
+    },
+    {
+     "label": "module Billing unit",
+     "verdict": "no-tests",
+     "tests": 0,
+     "failures": 0,
+     "exit": 3
+    },
+    {
+     "label": "module Billing application",
+     "verdict": "passed",
+     "tests": 162,
+     "failures": 0,
+     "exit": 0
+    },
+    {
+     "label": "module Billing integration",
+     "verdict": "passed",
+     "tests": 162,
+     "failures": 0,
+     "exit": 0
+    },
+    {
+     "label": "module Marketplace unit",
+     "verdict": "passed",
+     "tests": 2,
+     "failures": 0,
+     "exit": 0
+    },
+    {
+     "label": "module Marketplace application",
+     "verdict": "passed",
+     "tests": 80,
+     "failures": 0,
+     "exit": 0
+    },
+    {
+     "label": "module Marketplace integration",
+     "verdict": "passed",
+     "tests": 80,
+     "failures": 0,
+     "exit": 0
+    }
+   ],
+   "source": "storage/hybrid/suite/s1939021512443/service-suites-commerce.json"
+  },
+  "school": {
+   "passed": 19,
+   "failed": 0,
+   "skipped": 0,
+   "no_tests": 1,
+   "skeleton": 0,
+   "suites": [
+    {
+     "label": "service school boot",
+     "verdict": "passed",
+     "tests": 3,
+     "failures": 0,
+     "exit": 0
+    },
+    {
+     "label": "service school component",
+     "verdict": "passed",
+     "tests": 8,
+     "failures": 0,
+     "exit": 0
+    },
+    {
+     "label": "service school container",
+     "verdict": "passed",
+     "tests": null,
+     "failures": 0,
+     "exit": 0
+    },
+    {
+     "label": "module SchoolOrg unit",
+     "verdict": "passed",
+     "tests": 7,
+     "failures": 0,
+     "exit": 0
+    },
+    {
+     "label": "module SchoolOrg application",
+     "verdict": "passed",
+     "tests": 35,
+     "failures": 0,
+     "exit": 0
+    },
+    {
+     "label": "module SchoolOrg integration",
+     "verdict": "passed",
+     "tests": 35,
+     "failures": 0,
+     "exit": 0
+    },
+    {
+     "label": "module Contingent unit",
+     "verdict": "passed",
+     "tests": 11,
+     "failures": 0,
+     "exit": 0
+    },
+    {
+     "label": "module Contingent application",
+     "verdict": "passed",
+     "tests": 147,
+     "failures": 0,
+     "exit": 0
+    },
+    {
+     "label": "module Contingent integration",
+     "verdict": "passed",
+     "tests": 218,
+     "failures": 0,
+     "exit": 0
+    },
+    {
+     "label": "module Timetable unit",
+     "verdict": "no-tests",
+     "tests": 0,
+     "failures": 0,
+     "exit": 3
+    },
+    {
+     "label": "module Timetable application",
+     "verdict": "passed",
+     "tests": 15,
+     "failures": 0,
+     "exit": 0
+    },
+    {
+     "label": "module Timetable integration",
+     "verdict": "passed",
+     "tests": 52,
+     "failures": 0,
+     "exit": 0
+    },
+    {
+     "label": "module Journal unit",
+     "verdict": "passed",
+     "tests": 10,
+     "failures": 0,
+     "exit": 0
+    },
+    {
+     "label": "module Journal application owner-only",
+     "verdict": "passed",
+     "tests": 4,
+     "failures": 0,
+     "exit": 0
+    },
+    {
+     "label": "module Journal application owner-boundary",
+     "verdict": "passed",
+     "tests": 164,
+     "failures": 0,
+     "exit": 0
+    },
+    {
+     "label": "module Journal integration owner-only",
+     "verdict": "passed",
+     "tests": 4,
+     "failures": 0,
+     "exit": 0
+    },
+    {
+     "label": "module Journal integration owner-boundary",
+     "verdict": "passed",
+     "tests": 164,
+     "failures": 0,
+     "exit": 0
+    },
+    {
+     "label": "module Analytics unit",
+     "verdict": "passed",
+     "tests": 6,
+     "failures": 0,
+     "exit": 0
+    },
+    {
+     "label": "module Analytics application",
+     "verdict": "passed",
+     "tests": 37,
+     "failures": 0,
+     "exit": 0
+    },
+    {
+     "label": "module Analytics integration",
+     "verdict": "passed",
+     "tests": 37,
+     "failures": 0,
+     "exit": 0
+    }
+   ],
+   "source": "storage/hybrid/suite/s1941541521958/service-suites-school.json"
+  },
+  "government": {
+   "passed": 7,
+   "failed": 1,
+   "skipped": 0,
+   "no_tests": 0,
+   "skeleton": 0,
+   "suites": [
+    {
+     "label": "service government boot",
+     "verdict": "passed",
+     "tests": 3,
+     "failures": 0,
+     "exit": 0
+    },
+    {
+     "label": "service government component",
+     "verdict": "passed",
+     "tests": 7,
+     "failures": 0,
+     "exit": 0
+    },
+    {
+     "label": "service government container",
+     "verdict": "passed",
+     "tests": null,
+     "failures": 0,
+     "exit": 0
+    },
+    {
+     "label": "module Government unit",
+     "verdict": "passed",
+     "tests": 45,
+     "failures": 0,
+     "exit": 0
+    },
+    {
+     "label": "module Government application owner-only",
+     "verdict": "passed",
+     "tests": 3,
+     "failures": 0,
+     "exit": 0
+    },
+    {
+     "label": "module Government application owner-boundary",
+     "verdict": "passed",
+     "tests": 171,
+     "failures": 0,
+     "exit": 0
+    },
+    {
+     "label": "module Government integration owner-only",
+     "verdict": "passed",
+     "tests": 3,
+     "failures": 0,
+     "exit": 0
+    },
+    {
+     "label": "module Government integration owner-boundary",
+     "verdict": "failed",
+     "tests": 171,
+     "failures": 3,
+     "exit": 1
+    }
+   ],
+   "source": "storage/hybrid/suite/s1949581547609/service-suites-government.json"
+  },
+  "academy": {
+   "passed": 6,
+   "failed": 0,
+   "skipped": 0,
+   "no_tests": 0,
+   "skeleton": 0,
+   "suites": [
+    {
+     "label": "service academy boot",
+     "verdict": "passed",
+     "tests": 3,
+     "failures": 0,
+     "exit": 0
+    },
+    {
+     "label": "service academy component",
+     "verdict": "passed",
+     "tests": 7,
+     "failures": 0,
+     "exit": 0
+    },
+    {
+     "label": "service academy container",
+     "verdict": "passed",
+     "tests": null,
+     "failures": 0,
+     "exit": 0
+    },
+    {
+     "label": "module Clubs unit",
+     "verdict": "passed",
+     "tests": 9,
+     "failures": 0,
+     "exit": 0
+    },
+    {
+     "label": "module Clubs application",
+     "verdict": "passed",
+     "tests": 116,
+     "failures": 0,
+     "exit": 0
+    },
+    {
+     "label": "module Clubs integration",
+     "verdict": "passed",
+     "tests": 116,
+     "failures": 0,
+     "exit": 0
+    }
+   ],
+   "source": "storage/hybrid/suite/s2018011721628/service-suites-academy.json"
+  },
+  "learning": {
+   "passed": 5,
+   "failed": 0,
+   "skipped": 0,
+   "no_tests": 0,
+   "skeleton": 1,
+   "suites": [
+    {
+     "label": "service learning boot",
+     "verdict": "passed",
+     "tests": 3,
+     "failures": 0,
+     "exit": 0
+    },
+    {
+     "label": "service learning component",
+     "verdict": "passed",
+     "tests": 7,
+     "failures": 0,
+     "exit": 0
+    },
+    {
+     "label": "service learning container",
+     "verdict": "passed",
+     "tests": null,
+     "failures": 0,
+     "exit": 0
+    },
+    {
+     "label": "module Tutoring unit",
+     "verdict": "skeleton",
+     "tests": 0,
+     "failures": 0,
+     "exit": 0
+    },
+    {
+     "label": "module Tutoring application",
+     "verdict": "passed",
+     "tests": 6,
+     "failures": 0,
+     "exit": 0
+    },
+    {
+     "label": "module Tutoring integration",
+     "verdict": "passed",
+     "tests": 6,
+     "failures": 0,
+     "exit": 0
+    }
+   ],
+   "source": "storage/hybrid/suite/s2020201801119/service-suites-learning.json"
+  },
+  "content": {
+   "passed": 6,
+   "failed": 0,
+   "skipped": 0,
+   "no_tests": 0,
+   "skeleton": 3,
+   "suites": [
+    {
+     "label": "service content boot",
+     "verdict": "passed",
+     "tests": 3,
+     "failures": 0,
+     "exit": 0
+    },
+    {
+     "label": "service content component",
+     "verdict": "passed",
+     "tests": 7,
+     "failures": 0,
+     "exit": 0
+    },
+    {
+     "label": "service content container",
+     "verdict": "passed",
+     "tests": null,
+     "failures": 0,
+     "exit": 0
+    },
+    {
+     "label": "module ContentStudio unit",
+     "verdict": "passed",
+     "tests": 1,
+     "failures": 0,
+     "exit": 0
+    },
+    {
+     "label": "module ContentStudio application",
+     "verdict": "passed",
+     "tests": 233,
+     "failures": 0,
+     "exit": 0
+    },
+    {
+     "label": "module ContentStudio integration",
+     "verdict": "passed",
+     "tests": 233,
+     "failures": 0,
+     "exit": 0
+    },
+    {
+     "label": "module Library unit",
+     "verdict": "skeleton",
+     "tests": 0,
+     "failures": 0,
+     "exit": 0
+    },
+    {
+     "label": "module Library application",
+     "verdict": "skeleton",
+     "tests": 0,
+     "failures": 0,
+     "exit": 0
+    },
+    {
+     "label": "module Library integration",
+     "verdict": "skeleton",
+     "tests": 0,
+     "failures": 0,
+     "exit": 0
+    }
+   ],
+   "source": "storage/hybrid/suite/s2020391807032/service-suites-content.json"
+  },
+  "community": {
+   "passed": 7,
+   "failed": 0,
+   "skipped": 0,
+   "no_tests": 2,
+   "skeleton": 0,
+   "suites": [
+    {
+     "label": "service community boot",
+     "verdict": "passed",
+     "tests": 3,
+     "failures": 0,
+     "exit": 0
+    },
+    {
+     "label": "service community component",
+     "verdict": "passed",
+     "tests": 7,
+     "failures": 0,
+     "exit": 0
+    },
+    {
+     "label": "service community container",
+     "verdict": "passed",
+     "tests": null,
+     "failures": 0,
+     "exit": 0
+    },
+    {
+     "label": "module Social unit",
+     "verdict": "passed",
+     "tests": 6,
+     "failures": 0,
+     "exit": 0
+    },
+    {
+     "label": "module Social application",
+     "verdict": "passed",
+     "tests": 8,
+     "failures": 0,
+     "exit": 0
+    },
+    {
+     "label": "module Social integration",
+     "verdict": "passed",
+     "tests": 8,
+     "failures": 0,
+     "exit": 0
+    },
+    {
+     "label": "module Messenger unit",
+     "verdict": "passed",
+     "tests": 40,
+     "failures": 0,
+     "exit": 0
+    },
+    {
+     "label": "module Messenger application",
+     "verdict": "no-tests",
+     "tests": 0,
+     "failures": 0,
+     "exit": 3
+    },
+    {
+     "label": "module Messenger integration",
+     "verdict": "no-tests",
+     "tests": 0,
+     "failures": 0,
+     "exit": 3
+    }
+   ],
+   "source": "storage/hybrid/suite/s2030221926150/service-suites-community.json"
+  },
+  "public": {
+   "passed": 3,
+   "failed": 0,
+   "skipped": 0,
+   "no_tests": 3,
+   "skeleton": 0,
+   "suites": [
+    {
+     "label": "service public boot",
+     "verdict": "passed",
+     "tests": 3,
+     "failures": 0,
+     "exit": 0
+    },
+    {
+     "label": "service public component",
+     "verdict": "passed",
+     "tests": 7,
+     "failures": 0,
+     "exit": 0
+    },
+    {
+     "label": "service public container",
+     "verdict": "passed",
+     "tests": null,
+     "failures": 0,
+     "exit": 0
+    },
+    {
+     "label": "module Showcase unit",
+     "verdict": "no-tests",
+     "tests": 0,
+     "failures": 0,
+     "exit": 3
+    },
+    {
+     "label": "module Showcase application",
+     "verdict": "no-tests",
+     "tests": 0,
+     "failures": 0,
+     "exit": 3
+    },
+    {
+     "label": "module Showcase integration",
+     "verdict": "no-tests",
+     "tests": 0,
+     "failures": 0,
+     "exit": 3
+    }
+   ],
+   "source": "storage/hybrid/suite/s2030581932144/service-suites-public.json"
+  },
+  "admin": {
+   "passed": 3,
+   "failed": 0,
+   "skipped": 0,
+   "no_tests": 0,
+   "skeleton": 0,
+   "suites": [
+    {
+     "label": "service admin boot",
+     "verdict": "passed",
+     "tests": 3,
+     "failures": 0,
+     "exit": 0
+    },
+    {
+     "label": "service admin component",
+     "verdict": "passed",
+     "tests": 7,
+     "failures": 0,
+     "exit": 0
+    },
+    {
+     "label": "service admin container",
+     "verdict": "passed",
+     "tests": null,
+     "failures": 0,
+     "exit": 0
+    }
+   ],
+   "source": "storage/hybrid/suite/s2031161935504/service-suites-admin.json"
+  }
+ },
+ "env": {
+  "tools_image": "edufy/tools@sha256:9059101371bbe872fa582220bab523206f998f1686f7c27b87ed86ab4f5e9572",
+  "php_in_tools": "PHP 8.5.8 (cli) (built: Jul 14 2026 01:27:34) (NTS)",
+  "docker": "Docker version 29.8.2, build 7fc2dff"
+ }
+}

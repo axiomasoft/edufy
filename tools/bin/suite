@@ -1,0 +1,74 @@
+#!/usr/bin/env bash
+# Run one module contour or every service contour on disposable test resources.
+set -euo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+cd "$ROOT"
+
+usage() {
+  printf '%s\n' \
+    'Usage:' \
+    '  tools/bin/suite <service>' \
+    '  tools/bin/suite <service> <Module> <unit|application|integration> [--filter=<regex>]' \
+    '  tools/bin/suite --help'
+}
+invalid() { echo "suite: $*" >&2; usage >&2; exit 64; }
+if [ "$#" -eq 1 ] && [ "$1" = --help ]; then usage; exit 0; fi
+case "$#" in 1|3|4) ;; *) invalid 'expected a service, or a service, module and suite' ;; esac
+service=$1
+[[ "$service" =~ ^[a-z][a-z0-9_-]*$ ]] && [ -f "apps/$service/service.json" ] \
+  || invalid "unknown service $service"
+filter=()
+if [ "$#" -gt 1 ]; then
+  module=$2; suite=$3
+  case "$suite" in unit|application|integration) ;; *) invalid "unknown module suite $suite" ;; esac
+  php -r '
+    $manifest = json_decode(file_get_contents("apps/$argv[1]/service.json"), true, flags: JSON_THROW_ON_ERROR);
+    exit(is_dir("modules/$argv[1]/$argv[2]") && in_array($argv[2], $manifest["modules"] ?? [], true) ? 0 : 64);
+  ' "$service" "$module" || invalid "unknown module $module in service $service"
+  if [ "$#" -eq 4 ]; then
+    [[ "$4" = --filter=* ]] || invalid "unknown option $4"
+    filter=("$4")
+  fi
+fi
+
+RUN="s$(date +%H%M%S)$$"
+export TEST_RUN_ID="$RUN"
+export EDUFY_TOOLS_UID="${EDUFY_TOOLS_UID:-$(id -u)}" EDUFY_TOOLS_GID="${EDUFY_TOOLS_GID:-$(id -g)}"
+DC=(docker compose -f docker/compose.tools.yaml -p "edufy-suite-$RUN")
+cleanup() {
+  local rc=$?
+  trap - EXIT
+  "${DC[@]}" --profile db down -v --remove-orphans >/dev/null 2>&1 || true
+  exit "$rc"
+}
+trap cleanup EXIT
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+# Match gate install_app: sync existing mirrors, stop on error (1), otherwise install.
+install_app() {
+  local rc=0
+  php tools/bin/lib/vendor-sync.php sync "$1" "$(printf '%q ' "${DC[@]}") run --rm --no-deps -T --entrypoint composer tools -d apps/$1 dump-autoload -o -q" || rc=$?
+  case "$rc" in
+    0) echo "install_app $1: vendor synced (rsync)"; return 0 ;;
+    1) return 1 ;;
+  esac
+  rm -rf "apps/$1/vendor/edufy" "apps/$1/vendor/axiomasoft"
+  "${DC[@]}" run --rm --no-deps -T --entrypoint composer tools -d "apps/$1" install --prefer-dist --no-interaction --no-progress
+  php tools/bin/lib/vendor-sync.php mark "$1"
+}
+
+install_app "$service"
+owners=$(php tools/tests/owner-fixture-apps.php "$service")
+read -r -a owner_apps <<<"$owners"
+for owner in "${owner_apps[@]}"; do install_app "$owner"; done
+mkdir -p storage/hybrid/suite
+"${DC[@]}" --profile db up -d --wait pgsql
+if [ "$#" -eq 1 ]; then
+  "${DC[@]}" --profile db run --rm --no-deps -T -e TEST_RUN_ID="$RUN" \
+    -e SUITES_OUT="storage/hybrid/suite/$RUN" --entrypoint bash test tools/tests/service-suites.sh "$service"
+else
+  "${DC[@]}" --profile db run --rm --no-deps -T -e TEST_RUN_ID="$RUN" \
+    test module "$module" --suite "$suite" "${filter[@]}" --out="storage/hybrid/suite/$RUN.json"
+fi
