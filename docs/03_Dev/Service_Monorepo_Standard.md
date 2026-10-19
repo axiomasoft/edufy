@@ -16,13 +16,23 @@ decision: ADR-006
 
 | Термин | Значение | Пример |
 |---|---|---|
-| Сервис | Единица запуска, релиза, прав БД и владения данными | `government` |
+| Domain | Крупная предметная область | School, Commerce, Community |
+| Bounded context | Граница одной модели и терминологии; устойчива при изменении состава cells | Academic Journal |
+| Service cell (сервисная ячейка) | Один или несколько модулей, собираемых и развёртываемых вместе; единица релиза, представленная одним `apps/<id>` | `school`, display_name `school-core` |
+| Сервис | В этом стандарте — service cell; owner владеет данными и правами БД, BFF не имеет бизнес-схемы | `government` |
 | Приложение | Каталог `apps/<service>` — тонкий composition root сервиса | `apps/government` |
-| Модуль | Доменная единица ответственности разработчика/агента; Composer-пакет | `modules/school/Journal` |
+| Модуль | Кодовая реализация bounded context; единица ответственности разработчика/агента, Composer-пакет | `modules/school/Journal` |
+| Process role (роль процесса) | Способ запуска приложения из того же образа; не отдельная cell или владелец | http, worker, scheduler, realtime, console |
 | Chassis | Технические пакеты без бизнес-правил, общие для всех сервисов | `packages/kernel` |
 | Контракт | Схема межсервисной операции/события; данные, не код | `contracts/school/http/v1/` |
 | BFF | Сервис без собственной бизнес-схемы, вызывающий API владельцев | `apps/admin` |
 | Экземпляр | Страна, школа, кружок — данные, не сервис и не каталог | — |
+
+В Edufy состав cells принят в [ADR-007](ADR/ADR-007_service_cells_target_architecture.md):
+12 owner-cells и один admin BFF, всего 13 приложений. Технический service id
+сохраняется; имя аудита хранится в `service.json.display_name`. Миграция — console
+job с migrator-ролью БД. Module, application, service cell и process role не
+взаимозаменяемы. Полная цель — [20_TARGET_ARCHITECTURE.md](design/20_TARGET_ARCHITECTURE.md).
 
 ## 2. Структура репозитория
 

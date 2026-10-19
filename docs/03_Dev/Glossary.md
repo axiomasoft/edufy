@@ -3,12 +3,12 @@ parent: "[[Edufy]]"
 type: glossary
 tags: [edufy, glossary, dev, v2]
 created: 2026-06-23
-updated: 2026-07-08
+updated: 2026-10-19
 ---
 
 # 🧩 Глоссарий кода / предметной области v2
 
-> [!note] v2 (2026-07-08) — перенесено механически из vault-плана EDUFY (`plans/EDUFY/10_design/03_GLOSSARY.md`, фундамент-слой 3, P2.1/D18). Полностью заменяет предыдущее содержимое (v1-глоссарий кода — история в git). Идентичный контент продублирован в `02_Workflow/Glossary.md` (по mapping-таблице переноса P8.3, один и тот же v2-источник).
+> [!note] v2 (2026-07-08) — перенесено механически из vault-плана EDUFY (`plans/EDUFY/10_design/03_GLOSSARY.md`, фундамент-слой 3, P2.1/D18). Полностью заменяет предыдущее содержимое (v1-глоссарий кода — история в git). Предметная часть на момент переноса продублирована в `02_Workflow/Glossary.md` (по mapping-таблице переноса P8.3, один и тот же v2-источник). Архитектурные термины ADR-007 добавлены здесь 2026-10-19.
 
 # EDUFY v2 — Глоссарий v2 + Context Map границ модулей
 
@@ -18,6 +18,33 @@ updated: 2026-07-08
 > `03_Dev/Glossary.md` (код). Рабочая конституция для всех проходов P3
 > (DP-01..08) — единый язык + границы, чтобы 9 сессий не разъехались в
 > терминологии и не захватили чужие таблицы.
+
+## Архитектурные термины (ADR-007)
+
+| Термин | Определение | Пример / граница |
+|---|---|---|
+| Domain (предметная область) | Крупная область бизнеса, объединяющая связанные контексты | School, Commerce, Community |
+| Bounded context (ограниченный контекст) | Граница одной модели и терминологии; устойчивая логическая граница | Academic Journal |
+| Module (модуль) | Кодовая реализация bounded context, Composer-пакет с одним сервисом-владельцем | `modules/school/Journal`, namespace `Journal\` |
+| Application (приложение) | Тонкий Laravel composition root с собственными Composer-графом и providers | `apps/school` |
+| Service cell (сервисная ячейка) | Один или несколько модулей, собираемых и развёртываемых вместе; эксплуатационная единица релиза, представленная одним `apps/<id>` | `school` включает SchoolOrg, Contingent, Timetable, Journal, Analytics, Clubs |
+| Process role (роль процесса) | Способ запуска того же приложения из одного образа; не отдельный сервис и не владелец данных | http, worker, scheduler, realtime, console; миграция — console job с migrator-ролью БД |
+| Service id | Технический идентификатор `^[a-z][a-z0-9]*$`, без дефисов | `school`, каталог `apps/school` |
+| display_name | Свободное отображаемое имя в `service.json`, не id протокола, schema или роли | `school-core` для `school`, `edge-staff` для `admin` |
+| Owner-cell | Сервисная ячейка — владелец данных и доменных решений; schema на owner | 12 owners; `public` использует schema `public_portal` |
+| BFF | Ячейка клиентской агрегации без таблиц и окончательного решения об авторизации | Только `admin`, kind `bff`; всего с owners 13 приложений |
+
+Module, application, service cell и process role не взаимозаменяемы. Совместное
+развёртывание не сливает модели модулей; смена process role не меняет владельца.
+Clubs принадлежит school (`modules/school/Clubs`), Tutoring — content
+(`modules/content/Tutoring`); namespaces и Composer-имена сохраняются.
+
+Нормативная цель — [ADR-007](ADR/ADR-007_service_cells_target_architecture.md),
+[20_TARGET_ARCHITECTURE.md](design/20_TARGET_ARCHITECTURE.md) и
+[стандарт §1](Service_Monorepo_Standard.md#1-термины). Исторические context map
+и таблицы ниже сохраняют предметный язык, но не разрешают межсервисные FK/SQL:
+действуют schema на owner, K1/K2 и явное владение данными из целевой архитектуры.
+Префикс `idt_*` Contingent относится к school, а не к Identity.
 
 ## 0. Как читать
 

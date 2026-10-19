@@ -7,6 +7,8 @@ status: accepted
 supersedes-part-of: ADR-005 (механизм композиции и сборки)
 ---
 
+> Частично заменён [ADR-007](ADR-007_service_cells_target_architecture.md) в части состава сервисов: 13 приложений; academy сливается со school (Clubs), learning — с content (Tutoring).
+
 # ADR-006: сервисы как отдельные Laravel-приложения `apps/` над модулями-пакетами
 
 ## Статус

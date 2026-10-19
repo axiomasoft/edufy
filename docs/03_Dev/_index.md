@@ -19,6 +19,10 @@ created: 2026-05-30
 | [[ADR-003_prompt_architecture]] | ADR: промпт-архитектура — VLM + LLM (слоистый) + crisis-классификатор + методики |
 | [[ADR-004_mega_portal_architecture]] | ADR: модульный монолит мега-портала (`Modules/<Name>`, DDD-слои) |
 | [[ADR-005_hybrid_service_architecture]] | ADR: самостоятельные owner profiles в monorepo, общая PostgreSQL, закрытая композиция и отдельные релизы |
+| [ADR-006](ADR/ADR-006_apps_per_service_monorepo.md) | Отдельное Laravel-приложение и Composer-граф на сервис; состав частично заменён ADR-007 |
+| [ADR-007](ADR/ADR-007_service_cells_target_architecture.md) | Принятая целевая архитектура: 12 owner-cells + admin BFF, cutover-реестр и отклонения от audits/arch.md |
+| [20_TARGET_ARCHITECTURE.md](design/20_TARGET_ARCHITECTURE.md) | Самодостаточная цель Edufy: cells, имена, данные, взаимодействия, отложенное с триггерами |
+| [integrations/README.md](integrations/README.md) | Требования к внешним пакетам и швам интеграции; реализации пакетов в переход не входят |
 | [[Legal_Compliance]] | Чеклист ФЗ-152/242, AI Act, data inventory, sub-processors, pre-pilot гейты (пентест/РКН) |
 | [[Load_Test_Plan]] | Нагрузочное: k6, сценарии LT-1..7, audio-гейт 20 сессий, G2-в 100 сессий |
 | [[Phase2_Design_Drafts]] | Gated-черновики Phase 2: психотип-алгоритм, B2B RBAC/агрегация, биллинг |
