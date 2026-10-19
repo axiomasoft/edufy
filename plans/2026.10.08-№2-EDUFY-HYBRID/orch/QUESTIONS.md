@@ -697,3 +697,42 @@ current narrowed scope. Original unproved C/C6.2/D/product/production OPEN/trans
 Another model/session creates the next plan from the already saved standalone brief.
 
 Q24 execution checkpoint 2026-10-19: authorized correction saved as48d3b992; final independent round3 GREEN/0findings, total3reviews/2corrections retained. Ordinary full group gate g0848382141912 PASS on d6db81f319193b081a12092b81ab02694ec39120; actual planabsence property PASS. Historical legacy-canon carry-forward remains identical RED/44missing in both views; not promoted or repaired. Mirror CI pending. No further review/correction authorized; old original criteria OPEN/transferred.
+
+
+## Q25 — mirror CI: confirmed generic contracts-double harness defect
+
+OPEN: explicit owner exception NOT_RECEIVED. Q24 was used exactly as authorized:
+independent F2 delta GREEN, total3completed reviews/2formal owning corrections.
+This distinct issue is not F2, old R03/F2 or Q14; no budgets reset.
+
+Mirror run39206107358 on0a2c8b9a6fa7178cd1c7060b7ac802df9935cb48 terminal failure:
+36jobs success/2failure (Wire contracts plus dependent ci-gate). Local ALL15 ordinary
+gate g0848382141912 and actual current-plan absence property remain PASS.
+
+Read-only native cnd-20261019T070223Z-c80651 confirmed high-severity harness drift:
+tools/bin/contracts:276 replaces valid example actor credential/revision with null,
+so three requests fail schema preflight with zero HTTP. Reject falsely passes.
+Line300 also mutates schema-const purpose in duplicate-other, preventing a valid
+idempotency-conflict test. Native owner-filtered checks exactly reproduce5Files
+and10Government mismatches. Examples/schemas are valid; mechanism predates cleanup.
+Reported http_calls are fixed planned counters, not observed HTTP evidence.
+No product files changed; no extra formal review/correction was used.
+
+Requested exception: exactly1additional bounded native formal owning correction
+and1independent read-only delta review, fixed codex/gpt-6.1-sol/xhigh, no fallback,
+review.dynamic=false. Total caps become4reviews/3corrections; retain all3/2 history
+and every original Rxx counter. Minimum owning source tools/bin/contracts; authorize
+one focused domain-named regression tools/tests/contracts-doubles-context.php.
+Preserve schema/auth/protocol and all six scenario assertions; valid example-derived
+contexts, valid changed-input duplicate conflict and actual observed HTTP including
+reject are required. No new product/protocol/provider/config/plugins/framework.
+After GREEN, the original full-group ordinary gate(base176c...) and mirror CI still
+cover the final changed candidate; current CI RED is never replaced by local GREEN.
+
+Conditional native focus: runtime/separation-isolation-Q25-ci-correction-focus.draft.txt.
+Reports: results/SEPARATION-ISOLATION--mirror-CI.json and --CI-diagnosis{,.findings,.stage-report}.json.
+No correction/review until explicit answer. This is an internal high-severity code/tooling
+blocker, not a request to repeat secrets or deliver missing production providers.
+Budget source: Q24 owner authorization sources/2026-10-19-Q24-owner-authorization.json.
+[planner:workflow-craft](/home/vostrikov/.codex/plugins/cache/swissknifeman/planner/0.30.3/skills/workflow-craft/SKILL.md):
+“it never resets a cap”. The explicit3/2 limit comes from the owner, not an inferred skill restriction.

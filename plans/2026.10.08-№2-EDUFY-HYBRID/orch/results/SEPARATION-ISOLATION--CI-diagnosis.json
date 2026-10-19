@@ -1,0 +1,87 @@
+{
+  "item": "SEPARATION-ISOLATION-ACCEPTANCE",
+  "part": "ci-wire-doubles-diagnosis",
+  "kind": "read_only_diagnostic_executor_no_formal_review_or_correction",
+  "run_id": "cnd-20261019T070223Z-c80651",
+  "input_id": "adhoc@434117cb27d1",
+  "input_digest": "434117cb27d115f6283ddbc8c3d1f88ce6788fe2e598d0bb13da497774fb9746",
+  "base_sha": "0a2c8b9a6fa7178cd1c7060b7ac802df9935cb48",
+  "candidate_sha": "0a2c8b9a6fa7178cd1c7060b7ac802df9935cb48",
+  "route": "codex/gpt-6.1-sol/xhigh",
+  "status": "diagnosis_complete_CI_RED_unrepaired",
+  "native_status": "finished",
+  "native_outcome": "done",
+  "severity": "high",
+  "cause": "tools/bin/contracts:276 rebuilds each request context with actorCredential=null and default expectedRevision=null instead of preserving mandatory example envelope fields. Three newer request schemas reject null actor credentials; government.vetting.approve also rejects null expected_revision. WireClient:69-74 returns invalid/not_applied/nonretryable with httpStatus=null before any HTTP. The reject predicate accidentally passes for the same invalid local request; the configured reject handler is never reached.",
+  "secondary_same_scope_constraint": {
+    "path": "tools/bin/contracts:300",
+    "text": "For the approval command the duplicate-other context also drops actor/revision and changes scope.purpose to probe.changed although its schema fixes purpose=vetting.approve. This independent schema violation would prevent an idempotency-conflict check after the primary context defect is corrected.",
+    "demonstration": "preflight-probe.log:77 reports schema.const at /scope/purpose; full pointer list in confirmed_operations",
+    "correction_requirement": "Retain example actor/revision and vary a schema-valid hashed input (for these operations scope.id admits another UUID), preserving the existing IdempotencyConflict assertion; do not relax schemas or assertions."
+  },
+  "reproduction": {
+    "canonical_owner_filter_supported": true,
+    "operation_filter_supported": false,
+    "files": {
+      "exit": 1,
+      "operations": 10,
+      "errors": 5,
+      "reported_http_calls": 77
+    },
+    "government": {
+      "exit": 1,
+      "operations": 8,
+      "errors": 10,
+      "reported_http_calls": 59
+    },
+    "three_operation_probe": {
+      "exit": 1,
+      "invalid_requests": 3,
+      "transport_calls": 0,
+      "original_request_examples_valid": 3,
+      "original_response_examples_valid": 3
+    },
+    "http_counter_caveat": "tools/bin/contracts:306 increments a fixed per-operation counter, not a transport observer. Original 1638 and scoped 77/59 are reported planned counts; they do not demonstrate that invalid requests traversed HTTP.",
+    "receipts": "commands.json"
+  },
+  "cleanup_relation": {
+    "proof": "cleanup-provenance.json",
+    "result": "Pre-existing integration gap from earlier accepted Government product changes. doubles branch is byte-identical before metadata cleanup; request/response examples and six schemas unchanged. Cleanup changed metadata/comments, not this failure mechanism. A finding about the generic harness does not reverse the accepted product authority/protocol decisions.",
+    "intrinsic_F2": "Independent round3 closure inherited unchanged; this is a distinct mirror-CI issue, not old R03F2/Q14 and not covered by exhausted Q24 correction/review permission."
+  },
+  "conditional_owning_correction": {
+    "authorized": false,
+    "minimum_product_write_set": [
+      "tools/bin/contracts"
+    ],
+    "locations": [
+      "context factory around line 276",
+      "command duplicate-other context around line 300"
+    ],
+    "behavior": "Build valid synthetic contexts from unchanged owner examples, carrying actor credential, expected revision, reason and causation as needed while regenerating call IDs. Carry those fields to the changed-input duplicate command; choose a schema-valid hash difference. Keep all six existing assertions and protocol/auth/schema requirements.",
+    "regression_requirement": "Prove these three example-derived contexts validate and reach the configured scenario over HTTP, including reject, timeout and schema-valid changed-input IdempotencyConflict. Use existing ContractCatalog, CallContext, WireClient and DoubleServer; coordinator must authorize any additional focused regression-test path.",
+    "meaningful_affected_checks": [
+      "Canonical tools/bin/contracts doubles --owner=files (all 10 operations, six families)",
+      "Canonical tools/bin/contracts doubles --owner=government (all 8 operations, six families)",
+      "Existing packages/wire/tests/ContractsTest.php and ClientOverHttpTest.php through approved package runner without DB, if changed closure requires them",
+      "All-owner tools/bin/contracts doubles after an authorized shared-harness correction (223 operations); retain exact prior RED receipts",
+      "Syntax/style for changed tools/bin/contracts; git diff --check"
+    ],
+    "coordinator_action": "Request a concrete new owner exception with the minimum write set and any regression-test path; do not reset counters or reuse Q24."
+  },
+  "retained_budgets": {
+    "completed_reviews": 3,
+    "owning_corrections": 2,
+    "new_reviews": 0,
+    "new_owning_corrections": 0
+  },
+  "source_frame_unchanged": 4660,
+  "relevant_inputs_unchanged": 192,
+  "dependency_files_unchanged": 426,
+  "command_artifacts_verified": 7,
+  "evidence": "storage/hybrid/separation-isolation-ci-diagnosis/",
+  "raw_stage_report": "orch/results/SEPARATION-ISOLATION--CI-diagnosis.stage-report.json",
+  "findings": "orch/results/SEPARATION-ISOLATION--CI-diagnosis.findings.json",
+  "exception_authorization": "NOT_RECEIVED_Q25",
+  "remaining": "Owner Q25 exception before any additional correction/review; CI and full narrowed acceptance RED; original unproved C/C6.2/D/product/production OPEN/transferred"
+}

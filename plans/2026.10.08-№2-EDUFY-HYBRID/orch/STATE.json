@@ -6826,7 +6826,7 @@
       "fresh-current-architecture-proof-dispatch-preparation",
       "independent-architecture-acceptance"
     ],
-    "architecture_acceptance": "INDEPENDENT_REVIEW_GATE_PLANABSENCE_GREEN_MIRROR_CI_PENDING",
+    "architecture_acceptance": "BLOCKED_MIRROR_CI_HARNESS_RED_EXHAUSTED_BUDGET_Q25",
     "next_internal_precondition": {
       "topic": "application-layer-boundary-correction",
       "status": "done",
@@ -6842,7 +6842,7 @@
       "report": "orch/results/APPLICATION-LAYER-BOUNDARY-CORRECTION.json"
     },
     "remaining_cleanup_preparation": "orch/results/REMAINING-DOMAIN-CLEANUP--preparation.json",
-    "next_code_scope": "Mirror CI only on exact pushed SHA; no source edits, old queue automatic launch false and no new product plan",
+    "next_code_scope": "Owner Q25 exception required before extra formal owning correction/review; no automatic product queue",
     "residual_classification": "orch/results/CLEANUP-RESIDUAL-CLASSIFICATION.json",
     "messenger_consumer_child": "orch/results/C5.1-reconcile--consumer-verdict-validity.json",
     "seven_residual_reference_resolution": "orch/results/AUTHORITY-REFERENCE-RESOLUTION.json",
@@ -7590,6 +7590,10 @@
         "remaining_reviews_for_this_call": 1,
         "remaining_corrections": 0,
         "report": "orch/results/SEPARATION-ISOLATION--round3.json"
+      },
+      "finding_closure": {
+        "F1": "fixed; prior reviews retained",
+        "F2": "closed by independent round3 GREEN; not reopened by unrelated CI harness defect"
       }
     },
     "final_group_gate": {
@@ -7615,6 +7619,85 @@
       "report": "orch/results/SEPARATION-ISOLATION--planabsence.json",
       "candidate_sha": "d6db81f319193b081a12092b81ab02694ec39120",
       "historical_carry_forward": "RED identical before/after,44missing; not current acceptance, retained open"
+    },
+    "mirror_ci": {
+      "status": "RED",
+      "observed_host_utc": "2026-10-19T07:03:31.450680+00:00",
+      "repository": "codle/edufy",
+      "remote": "ci-mirror",
+      "run_id": 39206107358,
+      "url": "https://github.com/codle/edufy/actions/runs/39206107358",
+      "workflow_status": "completed",
+      "workflow_conclusion": "failure",
+      "pushed_and_CI_sha": "0a2c8b9a6fa7178cd1c7060b7ac802df9935cb48",
+      "branch": "edufy-hybrid-ci-0a2c8b9a.x",
+      "local_tested_sha": "d6db81f319193b081a12092b81ab02694ec39120",
+      "metadata_only_bridge": "storage/hybrid/separation-isolation-final-gate/coordinator-publication-bridge.json",
+      "jobs": {
+        "total": 38,
+        "success": 36,
+        "failure": 2
+      },
+      "failed_job_logs": [
+        {
+          "job_id": 117909265632,
+          "name": "Wire contracts (schemas, provides/consumes, ledger marking, N/N-1 compatibility, doubles × 6 sce...",
+          "path": "storage/hybrid/separation-isolation-final-gate/ci/job-117909265632-failure.log",
+          "sha256": "cadb28ace70df1e5f9b4a8e21fce36b53fe5eeb84920ae1760a603c88d12d508"
+        },
+        {
+          "job_id": 117913877310,
+          "name": "CI gate",
+          "path": "storage/hybrid/separation-isolation-final-gate/ci/job-117913877310-failure.log",
+          "sha256": "84dc33051996921857a52fbb95c258dca44ade16a6ed409befc9e866c6547379"
+        }
+      ],
+      "direct_failure": "Wire contracts: contracts doubles errors15 across three operations; ci-gate failure is dependent",
+      "local_gate": "PASS g0848382141912, retained independently",
+      "planabsence": "PASS_current_plan_deletion_property, historical carry-forward RED unchanged",
+      "native_diagnosis": "done_read_only_no_changes",
+      "acceptance": "NOT_CI_GREEN; full narrowed acceptance remains blocked pending diagnosis/authorized correction",
+      "budgets": {
+        "completed_reviews": 3,
+        "owning_corrections": 2,
+        "max_reviews": 3,
+        "max_corrections": 2
+      },
+      "original_unproved_criteria": "C/C6.2/D/product/production OPEN/transferred",
+      "secrets": "No secret values requested or saved in Git; raw GitHub logs are ignored evidence."
+    },
+    "ci_diagnosis": {
+      "item": "SEPARATION-ISOLATION-ACCEPTANCE",
+      "part": "ci-wire-doubles-diagnosis",
+      "kind": "read_only_diagnostic_executor_no_formal_review_or_correction",
+      "run_id": "cnd-20261019T070223Z-c80651",
+      "input_id": "adhoc@434117cb27d1",
+      "input_digest": "434117cb27d115f6283ddbc8c3d1f88ce6788fe2e598d0bb13da497774fb9746",
+      "base_sha": "0a2c8b9a6fa7178cd1c7060b7ac802df9935cb48",
+      "candidate_sha": "0a2c8b9a6fa7178cd1c7060b7ac802df9935cb48",
+      "execution_directory": "/tmp/edufy-orch-execution",
+      "config": "/tmp/edufy-orch-execution/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/Separation-Isolation-CI-Diagnosis-runtime.toml",
+      "route": "codex/gpt-6.1-sol/xhigh",
+      "status": "diagnosis_complete_CI_RED_unrepaired",
+      "formal_review_budget_use": 0,
+      "owning_correction_budget_use": 0,
+      "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/separation-isolation-ci-diagnosis-launch.json",
+      "report": "orch/results/SEPARATION-ISOLATION--CI-diagnosis.json"
+    },
+    "Q25": {
+      "status": "OPEN_exception_NOT_RECEIVED",
+      "completed_reviews": 3,
+      "owning_corrections": 2,
+      "requested_total_reviews": 4,
+      "requested_total_corrections": 3,
+      "requested_additional_reviews": 1,
+      "requested_additional_corrections": 1,
+      "scope": [
+        "tools/bin/contracts",
+        "tools/tests/contracts-doubles-context.php"
+      ],
+      "focus_draft": "orch/runtime/separation-isolation-Q25-ci-correction-focus.draft.txt",
+      "diagnosis": "orch/results/SEPARATION-ISOLATION--CI-diagnosis.json"
     }
   }
 }

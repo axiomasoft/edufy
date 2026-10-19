@@ -1,3 +1,38 @@
+# Mirror CI RED; native cause confirmed; Q25 exception required
+
+No active native run. Native read-only diagnosis cnd-20261019T070223Z-c80651 terminal done;
+no product/index/HEAD changes, no review/correction. Original F2 CLOSED by independent round3.
+Completed3reviews/2corrections, authorized caps3/2 exhausted; Q25 NOT_RECEIVED.
+
+Tested d6db81f319193b081a12092b81ab02694ec39120; pushed/CI0a2c8b9a6fa7178cd1c7060b7ac802df9935cb48.
+Metadata-only bridge verified8plan paths,4660permanent hashes unchanged.
+Mirror branch edufy-hybrid-ci-0a2c8b9a.x, run39206107358 terminal failure:36success/2failure
+(Wire contracts + dependent ci-gate). Government passed; no secret problem or retry requested.
+
+Cause tools/bin/contracts:276: drops valid example actor/revision to null;3operations
+fail schema preflight without HTTP; reject misleadingly passes. Duplicate-other at:300
+also changes schema-const purpose. Native exact5Files/10Government mismatch repro;
+preflight trace0HTTP. Reported http_calls are fixed planned counts, not observed traffic.
+Pre-existing harness gap before semantic cleanup; schemas/examples/client are valid/unchanged.
+Receipts orch/results/SEPARATION-ISOLATION--mirror-CI.json and --CI-diagnosis{,.findings,.stage-report}.json.
+
+Next ONLY explicit Q25:1extra formal native owning correction +1independent read-only delta
+review, fixed Sol/xhigh, total caps4/3 retaining3/2 history and old Rxx counters.
+Proposed tools/bin/contracts +one focused tooling regression; no source fix yet.
+Conditional scope orch/runtime/separation-isolation-Q25-ci-correction-focus.draft.txt.
+No factory/dispatch or ordinary-implementation relabel before approval. After changed
+source GREEN, mandatory full-net gate176c... --suites and exact-SHA mirror CI remain.
+
+Local ALL15 gate g0848382141912 PASS;104pass/10no-tests/4skeleton/0fail; freshDB70/0.
+Actual5356-file plan-free view property PASS,615-file discovery,92brief links verified.
+Historical carry-forward remains identical RED/44missing both views; not promoted.
+Raw setup difficulties/output overruns and environment-identity limits preserved.
+Standalone docs/03_Dev/Product_Followup_Brief.md saved/unchanged; no new product plan.
+Original unproved C/C6.2/D/product/production OPEN/transferred; oldqueueautomatic=false.
+Foreign core deletion and untracked grok review preserved.
+
+---
+
 # Independent review, full group gate and actual planabsence PASS; mirror CI next
 
 Native gate cnd-20261019T054607Z-858e6a terminal done_with_deviations.

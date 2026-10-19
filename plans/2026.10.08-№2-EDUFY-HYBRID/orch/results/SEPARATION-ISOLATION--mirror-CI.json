@@ -1,0 +1,46 @@
+{
+  "status": "RED",
+  "observed_host_utc": "2026-10-19T07:03:31.450680+00:00",
+  "repository": "codle/edufy",
+  "remote": "ci-mirror",
+  "run_id": 39206107358,
+  "url": "https://github.com/codle/edufy/actions/runs/39206107358",
+  "workflow_status": "completed",
+  "workflow_conclusion": "failure",
+  "pushed_and_CI_sha": "0a2c8b9a6fa7178cd1c7060b7ac802df9935cb48",
+  "branch": "edufy-hybrid-ci-0a2c8b9a.x",
+  "local_tested_sha": "d6db81f319193b081a12092b81ab02694ec39120",
+  "metadata_only_bridge": "storage/hybrid/separation-isolation-final-gate/coordinator-publication-bridge.json",
+  "jobs": {
+    "total": 38,
+    "success": 36,
+    "failure": 2
+  },
+  "failed_job_logs": [
+    {
+      "job_id": 117909265632,
+      "name": "Wire contracts (schemas, provides/consumes, ledger marking, N/N-1 compatibility, doubles × 6 sce...",
+      "path": "storage/hybrid/separation-isolation-final-gate/ci/job-117909265632-failure.log",
+      "sha256": "cadb28ace70df1e5f9b4a8e21fce36b53fe5eeb84920ae1760a603c88d12d508"
+    },
+    {
+      "job_id": 117913877310,
+      "name": "CI gate",
+      "path": "storage/hybrid/separation-isolation-final-gate/ci/job-117913877310-failure.log",
+      "sha256": "84dc33051996921857a52fbb95c258dca44ade16a6ed409befc9e866c6547379"
+    }
+  ],
+  "direct_failure": "Wire contracts: contracts doubles errors15 across three operations; ci-gate failure is dependent",
+  "local_gate": "PASS g0848382141912, retained independently",
+  "planabsence": "PASS_current_plan_deletion_property, historical carry-forward RED unchanged",
+  "native_diagnosis": "cnd-20261019T070223Z-c80651 running; no source edits/review/correction",
+  "acceptance": "NOT_CI_GREEN; full narrowed acceptance remains blocked pending diagnosis/authorized correction",
+  "budgets": {
+    "completed_reviews": 3,
+    "owning_corrections": 2,
+    "max_reviews": 3,
+    "max_corrections": 2
+  },
+  "original_unproved_criteria": "C/C6.2/D/product/production OPEN/transferred",
+  "secrets": "No secret values requested or saved in Git; raw GitHub logs are ignored evidence."
+}
