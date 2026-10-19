@@ -2027,5 +2027,104 @@
       "Unknown raw native template hashes do not locally authenticate content/freshness; native owner retains authority.",
       "Readiness full-frame output deviation and historical navigation raw-log overwrite retained; no reconstructed evidence."
     ]
+  },
+  "separation_isolation_final_gate": {
+    "item": "SEPARATION-ISOLATION-ACCEPTANCE",
+    "part": "final-full-group-gate-and-planabsence",
+    "kind": "execution_only_required_checkpoint",
+    "run_id": "cnd-20261019T054607Z-858e6a",
+    "input_id": "adhoc@9e5e1a021c42",
+    "input_digest": "9e5e1a021c424fd2f959efe86c9e303b3c2df6549cbc937edbc171ef52e19327",
+    "base_sha": "176c29e6adaf8e4f4718ae2d0dcbf1dbd4d6e546",
+    "candidate_sha": "d6db81f319193b081a12092b81ab02694ec39120",
+    "route": "codex/gpt-6.1-sol/xhigh",
+    "status": "GREEN_scoped_with_disclosed_historical_RED",
+    "native_status": "finished",
+    "native_outcome": "done_with_deviations",
+    "V1": "PASS",
+    "V2": "PASS_required_gate_and_deletion_property",
+    "gate_command": "bash tools/bin/gate 176c29e6adaf8e4f4718ae2d0dcbf1dbd4d6e546 --suites",
+    "gate_exit": 0,
+    "gate_run": "g0848382141912",
+    "owners": 15,
+    "suite_totals": {
+      "suites": 118,
+      "passed": 104,
+      "no_tests": 10,
+      "skeleton": 4,
+      "failed": 0
+    },
+    "fresh_DB": {
+      "run": "g0848382141912_db",
+      "database": "edufy_clean_g0848382141912_db",
+      "actual_marker": "edufy-test-run:g0848382141912_db",
+      "new_run_checks_passed": 70,
+      "new_run_checks_failed": 0,
+      "final_catalog_counts": {
+        "schemas": 16,
+        "relations": 494,
+        "functions": 80,
+        "triggers": 158,
+        "types": 0,
+        "extensions": 2,
+        "foreign_keys": 249
+      },
+      "final_privilege_matrix_ok": true,
+      "final_privilege_matrix_checks": 868,
+      "historical_db70_reused": false
+    },
+    "source_frame_entries": 4660,
+    "source_view_files": 5356,
+    "source_vendor_correspondences": 822,
+    "dependency_metadata_records": 78,
+    "evidence": "storage/hybrid/separation-isolation-final-gate/",
+    "coordinator_verification": "storage/hybrid/separation-isolation-final-gate/coordinator-verification.json",
+    "raw_stage_report": "orch/results/SEPARATION-ISOLATION--final-gate.stage-report.json",
+    "raw_stage_report_sha256": "3a3d2b1000de0b0b6cfa5b02622cf3e4c87444576f42802cfa3eaa66decdeb4f",
+    "original_criteria": "Unproved C/C6.2/D/product/production OPEN/transferred",
+    "historical_carry_forward": {
+      "baseline_exit": 1,
+      "plan_free_exit": 1,
+      "raw_outputs_byte_equal": true,
+      "manifest": "scripts/fixtures/legacy-canon/MANIFEST.sha256",
+      "manifest_sha256": "6a7244d1a06721420646e0e39e1a4873e18caba5eb9d8082b31e43b5efd3b137",
+      "historical_source_commit": "35ad879c34d81e5f9a09e0b1b89ee84109be408e",
+      "documentation": "docs/03_Dev/Legacy_Source_Checks.md",
+      "documentation_sha256": "cf22bf2b5020fadc05f177fb6809c3e99eba77b3808bd06a0913d17baed97d4e",
+      "documentation_contract": "Lines 3, 7-11: historical source-retention contracts, not current-plan/product/production acceptance; no repinning and no new current phase workflow.",
+      "retained_result": "156 records: OK36, CHANGED18, MOVED0, RENAMED58, MISSING44. RED remains RED in both views.",
+      "deletion_property": "Removal of the temporary current plan changes none of the 156 dispositions or the exit. Historical canon retention is not accepted; it remains RED/open.",
+      "comparison": "storage/hybrid/separation-isolation-final-gate/carry-forward-baseline-comparison.json"
+    },
+    "remaining": [
+      "mirror_CI_on_exact_pushed_SHA"
+    ],
+    "budgets": {
+      "completed_reviews": 3,
+      "owning_corrections": 2,
+      "max_reviews": 3,
+      "max_corrections": 2
+    },
+    "limits": [
+      "No product/dependency/API/test/plan/state/HEAD/index changes; no review, commit, push or successor.",
+      "Review budget retained: 3 completed reviews and 2 owning corrections.",
+      "Original unproved C/C6.2/D/product/production acceptance OPEN/transferred; no original iteration --full closure.",
+      "Mirror push/CI and canonical plan recording belong to coordinator.",
+      "No no-tests/skeleton/deferred/skipped/unavailable/unloadable or historical retention RED promoted.",
+      "Native-template provenance and historical navigation raw-log limits remain inherited.",
+      "No whole 200k vendor-byte equality claim."
+    ],
+    "setup_failure_receipts": [
+      "plan-free-archive-setup-failure.json",
+      "plan-free-container-start.log",
+      "plan-free-agent-docs.log",
+      "brief-reuse-setup-failure.json",
+      "brief-reuse-setup-failure-2.json"
+    ]
+  },
+  "separation_isolation_planabsence": {
+    "status": "PASS_current_plan_deletion_property",
+    "report": "orch/results/SEPARATION-ISOLATION--planabsence.json",
+    "historical_retention": "RED/open44missing"
   }
 }

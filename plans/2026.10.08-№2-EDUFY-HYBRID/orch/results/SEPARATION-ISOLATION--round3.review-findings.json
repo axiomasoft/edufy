@@ -1,0 +1,6 @@
+{
+  "verdict": "GREEN",
+  "findings": [],
+  "questions": [],
+  "residual_risk": "F2 is closed for 8cbba3d5ad00cc843f6835f13271784c08f793ff..9e53130dd27ac23acbc733b3d57fb87d7195f3cd; F1 remains fixed. Independent in-memory reproduction confirmed original RED, corrected GREEN, repeated byte preservation and rejection of known-bootstrap tampering and malformed ownership. Verified 38 artifact hashes, 14 log hashes, 24 input hashes and the frame’s 4658 unchanged entries. Recorded native evidence covers 12 inputs and portable-fixture equivalence. Syntax, canonical --check and diff checks pass; the worktree remains clean. Unknown native hashes remain owner metadata: arbitrary rendered content does not authenticate their unavailable raw input. This documented boundary honors the adopted preservation contract. Oversized manifest output, including this review’s capped output overrun, affected context discipline; the overwritten historical navigation log still limits that earlier proof. Neither was used to replace direct F2 evidence. This exhausts the authorized 3 reviews/2 corrections. Full group gate, actual planabsence proof and mirror CI remain pending; unproved C/C6.2/D/product/production obligations remain OPEN. No files were changed."
+}

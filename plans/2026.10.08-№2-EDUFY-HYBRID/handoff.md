@@ -1,3 +1,22 @@
+# Independent review, full group gate and actual planabsence PASS; mirror CI next
+
+Native gate cnd-20261019T054607Z-858e6a terminal done_with_deviations.
+Tested candidate d6db81f319193b081a12092b81ab02694ec39120; full base176c29e6adaf8e4f4718ae2d0dcbf1dbd4d6e546.
+Gate g0848382141912 exit0, ALL15,118contours:104pass/10no-tests/4skeleton/0fail.
+Fresh DB70/0 with new marker edufy-test-run:g0848382141912_db; old DB70 not reused.
+Actual5356-file plan-free view preserved liveplan; workspace/manifest/contracts,
+615-file ledger discovery, agentdocs and readiness passed;92brief links verified.
+Historical carry-forward remains RED/44missing with identical exit1/output in both
+views, per docs/03_Dev/Legacy_Source_Checks.md; not migration/product acceptance.
+Raw setup failures and oversized output deviations retained, no product changes.
+Receipts orch/results/SEPARATION-ISOLATION--final-gate{,.stage-report}.json and --planabsence.json.
+Next exact tested→pushed metadata-only bridge, mirror branch*.x and actual CI SHA/status.
+No current native run. Review3/correction2, caps3/2 retained, no more cycles.
+Standalone docs/03_Dev/Product_Followup_Brief.md saved/unchanged.
+Original unproved C/C6.2/D/product/production OPEN/transferred; oldqueuefalse/no newplan.
+
+---
+
 # Independent F2 delta GREEN; full group gate/planabsence/CI next
 
 Native cnd-20261019T053655Z-38e3ec reviewed immutable 9e53130dd27ac23acbc733b3d57fb87d7195f3cd.

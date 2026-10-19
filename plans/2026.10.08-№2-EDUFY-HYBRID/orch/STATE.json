@@ -6826,7 +6826,7 @@
       "fresh-current-architecture-proof-dispatch-preparation",
       "independent-architecture-acceptance"
     ],
-    "architecture_acceptance": "INDEPENDENT_REVIEW_GREEN_GATE_PLANABSENCE_CI_PENDING",
+    "architecture_acceptance": "INDEPENDENT_REVIEW_GATE_PLANABSENCE_GREEN_MIRROR_CI_PENDING",
     "next_internal_precondition": {
       "topic": "application-layer-boundary-correction",
       "status": "done",
@@ -6842,7 +6842,7 @@
       "report": "orch/results/APPLICATION-LAYER-BOUNDARY-CORRECTION.json"
     },
     "remaining_cleanup_preparation": "orch/results/REMAINING-DOMAIN-CLEANUP--preparation.json",
-    "next_code_scope": "Execution-only final ordinary full group gate and actual planabsence, then mirror CI; no product queue/new plan",
+    "next_code_scope": "Mirror CI only on exact pushed SHA; no source edits, old queue automatic launch false and no new product plan",
     "residual_classification": "orch/results/CLEANUP-RESIDUAL-CLASSIFICATION.json",
     "messenger_consumer_child": "orch/results/C5.1-reconcile--consumer-verdict-validity.json",
     "seven_residual_reference_resolution": "orch/results/AUTHORITY-REFERENCE-RESOLUTION.json",
@@ -7591,6 +7591,30 @@
         "remaining_corrections": 0,
         "report": "orch/results/SEPARATION-ISOLATION--round3.json"
       }
+    },
+    "final_group_gate": {
+      "item": "SEPARATION-ISOLATION-ACCEPTANCE",
+      "part": "final-full-group-gate-and-planabsence",
+      "kind": "execution_only_required_checkpoint",
+      "run_id": "cnd-20261019T054607Z-858e6a",
+      "input_id": "adhoc@9e5e1a021c42",
+      "input_digest": "9e5e1a021c424fd2f959efe86c9e303b3c2df6549cbc937edbc171ef52e19327",
+      "base_sha": "176c29e6adaf8e4f4718ae2d0dcbf1dbd4d6e546",
+      "candidate_sha": "d6db81f319193b081a12092b81ab02694ec39120",
+      "execution_directory": "/tmp/edufy-orch-execution",
+      "config": "/tmp/edufy-orch-execution/plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/Separation-Isolation-Final-Gate-runtime.toml",
+      "route": "codex/gpt-6.1-sol/xhigh",
+      "status": "done_with_deviations",
+      "launch_record": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/runtime/separation-isolation-final-gate-launch.json",
+      "report": "orch/results/SEPARATION-ISOLATION--final-gate.json",
+      "gate_run": "g0848382141912",
+      "gate_exit": 0
+    },
+    "planabsence": {
+      "status": "PASS_current_plan_deletion_property",
+      "report": "orch/results/SEPARATION-ISOLATION--planabsence.json",
+      "candidate_sha": "d6db81f319193b081a12092b81ab02694ec39120",
+      "historical_carry_forward": "RED identical before/after,44missing; not current acceptance, retained open"
     }
   }
 }

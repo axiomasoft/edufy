@@ -1,0 +1,58 @@
+{
+  "changed_paths": [],
+  "checks_run": [
+    {
+      "cmd": "git diff --check",
+      "exit": 0,
+      "id": "V1"
+    },
+    {
+      "id": "V2",
+      "procedure": "Execute the exact ordinary full-group gate on the frozen final candidate; verify source/vendor/config/fixture correspondence, actual owner/suite/DB dispositions, and permanent validators plus meaningful discovery in an exact plan-free source view without touching the original plan.",
+      "verdict": "pass"
+    }
+  ],
+  "evidence": [
+    "storage/hybrid/separation-isolation-final-gate/evidence-index.json",
+    "storage/hybrid/separation-isolation-final-gate/gate-command.json",
+    "storage/hybrid/separation-isolation-final-gate/gate-verification.json",
+    "storage/hybrid/separation-isolation-final-gate/plan-free-source-identity.json",
+    "storage/hybrid/separation-isolation-final-gate/plan-free-commands.json",
+    "storage/hybrid/separation-isolation-final-gate/final-verification.json",
+    "storage/hybrid/separation-isolation-final-gate/V2-verification.json",
+    "storage/hybrid/separation-isolation-final-gate/carry-forward-baseline-comparison.json",
+    "storage/hybrid/separation-isolation-final-gate/execution-limitations.json"
+  ],
+  "open_issues": [
+    {
+      "class": "other",
+      "evidence": [
+        "storage/hybrid/separation-isolation-final-gate/execution-limitations.json"
+      ],
+      "impact": "Excess native context output; no source or state mutation.",
+      "kind": "deviation",
+      "outcome": "accepted",
+      "text": "An initial diagnostic emitted source-frame/path-hash content instead of bounded counts."
+    },
+    {
+      "impact": "Proof setup only; required current procedures passed.",
+      "kind": "difficulty",
+      "next": "Retain the recorded setup limitations.",
+      "text": "Source-view setup encountered export-ignore omissions, an unsupported Compose flag, missing container Python and evidence-binding assumptions. Failed attempts were retained; final proof uses exact candidate blobs and existing tools."
+    },
+    {
+      "impact": "Historical canon retention remains unaccepted; the current plan-deletion comparison passes.",
+      "kind": "pending",
+      "next": "Coordinator retains this historical RED separately from separation/isolation acceptance.",
+      "text": "Historical carry-forward remains RED: 44 MISSING records, with byte-identical output and exit 1 before and after temporary-plan exclusion."
+    },
+    {
+      "impact": "No original iteration --full closure or independent-review verdict is claimed.",
+      "kind": "pending",
+      "next": "Coordinator owns canonical recording, push and mirror CI.",
+      "text": "Original unproved C/C6.2/D/product/production acceptance remains OPEN/transferred. Review counters remain 3 reviews/2 corrections."
+    }
+  ],
+  "summary": "Exact full-group gate passed on d6db81f319193b081a12092b81ab02694ec39120: ALL15, 118 contours (104 passed, 10 no-tests, 4 skeleton), zero failures. Fresh DB run: 70 passed, zero failures. Plan-free execution passed workspace/manifest/contracts checks, ledger discovery (615 files), agent-docs check and historical readiness. All 92 brief links retain verified targets. Reused 24 unchanged source-independent regressions. Carry-forward returned identical historical RED/exit 1 in both views; retention was not promoted. No tracked product files changed; evidence is confined to ignored storage.",
+  "status": "done_with_deviations"
+}
