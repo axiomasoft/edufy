@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/school/http/v1/student-lesson-reader.for-interval.request.schema.json",
+  "title": "school.student_lesson_reader.for_interval request",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/command.schema.json"
+    }
+  ],
+  "properties": {
+    "payload": {
+      "type": "object",
+      "required": [
+        "school_id",
+        "student_ids",
+        "starts_at",
+        "ends_at"
+      ],
+      "properties": {
+        "school_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "student_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "minItems": 1,
+          "maxItems": 200
+        },
+        "starts_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "ends_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "unevaluatedProperties": false
+}

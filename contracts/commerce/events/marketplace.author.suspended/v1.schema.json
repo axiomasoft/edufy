@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/commerce/events/marketplace.author.suspended/v1.schema.json",
+  "title": "marketplace.author.suspended",
+  "$comment": "E1 event; payload from Marketplace events-registry; owner outbox and consumer inbox delivery require their own implementation and proof.",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/event.schema.json"
+    }
+  ],
+  "properties": {
+    "name": {
+      "const": "marketplace.author.suspended"
+    },
+    "version": {
+      "const": 1
+    },
+    "producer": {
+      "const": "commerce"
+    },
+    "payload": {
+      "type": "object",
+      "required": [
+        "user_id",
+        "author_profile_id",
+        "status"
+      ],
+      "properties": {
+        "user_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "author_profile_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "status": {
+          "enum": [
+            "suspended"
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "examples": [
+    {
+      "event_id": "01920000-0000-7000-8000-00000000e001",
+      "name": "marketplace.author.suspended",
+      "version": 1,
+      "producer": "commerce",
+      "occurred_at": "2026-10-09T00:00:00Z",
+      "correlation_id": null,
+      "causation_id": null,
+      "scope": {
+        "type": "school",
+        "owner": "commerce",
+        "id": "01920000-0000-7000-8000-000000000001",
+        "purpose": "notification.route"
+      },
+      "aggregate_id": null,
+      "revision": null,
+      "payload": {
+        "user_id": "01920000-0000-7000-8000-000000000001",
+        "author_profile_id": "01920000-0000-7000-8000-000000000001",
+        "status": "suspended"
+      }
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/moderation/http/v1/prescreen.status.response.schema.json",
+  "title": "moderation.prescreen.status response",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/success.schema.json"
+    }
+  ],
+  "properties": {
+    "data": {
+      "type": "object",
+      "required": [
+        "result"
+      ],
+      "properties": {
+        "result": {
+          "type": "object",
+          "required": [
+            "prescreen_id",
+            "verdict",
+            "status",
+            "complete",
+            "current",
+            "object_revision",
+            "policy_version",
+            "revision",
+            "held_id",
+            "reasons"
+          ],
+          "properties": {
+            "prescreen_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "verdict": {
+              "enum": [
+                "allowed",
+                "held",
+                "rejected"
+              ]
+            },
+            "status": {
+              "enum": [
+                "active",
+                "revoked"
+              ]
+            },
+            "complete": {
+              "type": "boolean"
+            },
+            "current": {
+              "type": "boolean"
+            },
+            "object_revision": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "policy_version": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "held_id": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "reasons": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 500
+              },
+              "maxItems": 20
+            },
+            "content_out": {
+              "type": "string",
+              "maxLength": 100000
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

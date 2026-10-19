@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/school/http/v1/school-attestation-counts-reader.counts.response.schema.json",
+  "title": "school.school_attestation_counts_reader.counts response",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/success.schema.json"
+    }
+  ],
+  "properties": {
+    "data": {
+      "type": "object",
+      "required": [
+        "result"
+      ],
+      "properties": {
+        "result": {
+          "type": "object",
+          "required": [
+            "gia_participants_count",
+            "gia_passed_count"
+          ],
+          "properties": {
+            "gia_participants_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "gia_passed_count": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

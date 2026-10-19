@@ -1,0 +1,24 @@
+{
+  "tests": [
+    {
+      "class": "ModerationCommandRuntimeTest",
+      "owners": ["identity", "moderation"],
+      "runtime_apps": ["identity"]
+    },
+    {
+      "class": "PrescreenIoBoundaryTest",
+      "owners": ["identity", "moderation"]
+    },
+    {
+      "class": "ManualCrisisContourTest",
+      "owners": ["identity", "school", "notifications", "moderation"],
+      "runtime_apps": ["identity", "school", "notifications"]
+    }
+  ],
+  "canonical_accounts": [
+    "01920000-0000-7000-8000-0000000000b1",
+    "01920000-0000-7000-8000-0000000000b2",
+    "01920000-0000-7000-8000-0000000000b3",
+    "01920000-0000-7000-8000-0000000000b4"
+  ]
+}

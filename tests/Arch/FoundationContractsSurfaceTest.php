@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Arch;
 
+use Edufy\Kernel\Support\ModulePath;
 use Files\Contracts\AttachFile;
 use Files\Contracts\FileData;
 use Files\Contracts\Hold;
@@ -33,7 +34,7 @@ final class FoundationContractsSurfaceTest extends TestCase
     {
         $leaks = [];
         foreach (self::FOUNDATION_MODULES as $module) {
-            foreach (File::allFiles(base_path("Modules/{$module}/src/Contracts")) as $file) {
+            foreach (File::allFiles(ModulePath::resolve(base_path(), "{$module}/src/Contracts")) as $file) {
                 if ($file->getExtension() !== 'php') {
                     continue;
                 }
@@ -56,12 +57,12 @@ final class FoundationContractsSurfaceTest extends TestCase
 
     public function test_files_public_enums_live_in_contracts_not_domain(): void
     {
-        $legacyEnums = glob(base_path('Modules/Files/src/Domain/Enums/*.php')) ?: [];
+        $legacyEnums = glob(base_path('modules/files/Files/src/Domain/Enums/*.php')) ?: [];
         self::assertSame([], $legacyEnums);
-        self::assertFileExists(base_path('Modules/Files/src/Contracts/AttachmentKind.php'));
-        self::assertFileExists(base_path('Modules/Files/src/Contracts/ScanStatus.php'));
-        self::assertFileExists(base_path('Modules/Files/src/Contracts/FileVisibility.php'));
-        self::assertFileExists(base_path('Modules/Files/src/Contracts/FileData.php'));
+        self::assertFileExists(base_path('modules/files/Files/src/Contracts/AttachmentKind.php'));
+        self::assertFileExists(base_path('modules/files/Files/src/Contracts/ScanStatus.php'));
+        self::assertFileExists(base_path('modules/files/Files/src/Contracts/FileVisibility.php'));
+        self::assertFileExists(base_path('modules/files/Files/src/Contracts/FileData.php'));
     }
 
     public function test_public_reader_and_writer_methods_return_typed_facts(): void
@@ -87,7 +88,7 @@ final class FoundationContractsSurfaceTest extends TestCase
     public function test_journal_does_not_import_schoolorg_or_contingent_owner_models(): void
     {
         $leaks = [];
-        foreach (File::allFiles(base_path('Modules/Journal/src')) as $file) {
+        foreach (File::allFiles(base_path('modules/school/Journal/src')) as $file) {
             if ($file->getExtension() !== 'php') {
                 continue;
             }
@@ -112,7 +113,7 @@ final class FoundationContractsSurfaceTest extends TestCase
                 continue;
             }
             $path = str_replace(base_path().'/', '', $file->getPathname());
-            if (str_starts_with($path, 'Modules/Files/')) {
+            if (str_starts_with($path, 'modules/files/Files/')) {
                 continue;
             }
             $source = file_get_contents($file->getPathname());

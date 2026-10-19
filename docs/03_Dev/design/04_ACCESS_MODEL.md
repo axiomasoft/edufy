@@ -7,6 +7,17 @@ moved-from: plans/EDUFY-2/root/10_design/04_ACCESS_MODEL.md
 
 # EDUFY v2 — Модель доступа: роли, RBAC AzGuard, матрица видимости, согласия
 
+Исполнительная поправка 2026-10-08 (план №2, R3/V4): Identity самостоятельно
+владеет credentials, sessions, canonical account и выдаёт Principal DTO;
+продуктовые memberships и объектные полномочия проверяет текущий владелец.
+Protected operation требует online validation Identity и текущей local
+authorization. Недоступность даёт unavailable/deny. K1 обеспечивает только
+canonical new reference, не authorization. Момент авторизации и повторная
+проверка delayed commands задаются контрактом B2; старые общие User ORM/
+AzGuard grant stores не являются разрешённым межсервисным доступом.
+Тип scope — school/ministry/club/person/platform; NULL school_id не даёт
+системных прав. Все privacy/consent ограничения матрицы сохраняются.
+
 > Фундамент-слой 4 (P2.2, D18). Авторинг: Fable 5, 2026-07-07. Источники:
 > `01_CONCEPT.md` §3–4, `02_DATA_MODEL.md` §3.4/§3.6/§3.12/§5,
 > `20_research/R-04_school-social.md`, `03_GLOSSARY.md` (P2.1), AzGuard-канон

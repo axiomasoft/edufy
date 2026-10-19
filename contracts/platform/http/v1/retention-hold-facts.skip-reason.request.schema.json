@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/platform/http/v1/retention-hold-facts.skip-reason.request.schema.json",
+  "title": "platform.retention_hold_facts.skip_reason request",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/command.schema.json"
+    }
+  ],
+  "properties": {
+    "payload": {
+      "type": "object",
+      "required": [
+        "model_class",
+        "row_id"
+      ],
+      "properties": {
+        "model_class": {
+          "type": "string"
+        },
+        "row_id": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "unevaluatedProperties": false
+}

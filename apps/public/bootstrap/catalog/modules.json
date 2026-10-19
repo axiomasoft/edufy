@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "catalog_version": 1,
+  "authority": "canonical_module_metadata",
+  "boundary_input": {
+    "path": "apps/*/service.json + modules/*/*/composer.json",
+    "revision": 2,
+    "sha256": "1ad304893ad6571dff986707df2688033cc2cf0c2666ab812b99d998518d7109",
+    "purpose": "permanent_service_and_module_manifest_source_set; sha256 covers sorted path/sha256 JSON"
+  },
+  "version": 1,
+  "frozen_by": "P0.9",
+  "module_root": "modules/",
+  "namespace_wrapper": null,
+  "attribution_status": "partial",
+  "modules": [
+    {
+      "name": "Showcase",
+      "module_short": "showcase",
+      "namespace": "Showcase\\",
+      "path": "modules/public/Showcase/src/",
+      "depends_on": [
+        "Platform",
+        "Identity",
+        "SchoolOrg",
+        "Social",
+        "Contingent",
+        "Files"
+      ],
+      "owns_prefixes": [
+        "pub_"
+      ],
+      "owns_tables": [],
+      "not_owned": [],
+      "packages": [],
+      "service": "public",
+      "schema": "public_portal",
+      "process_roles": [
+        "http",
+        "worker",
+        "console"
+      ],
+      "skeleton": false,
+      "provider": {
+        "class": "Showcase\\ShowcaseServiceProvider",
+        "path": "modules/public/Showcase/src/ShowcaseServiceProvider.php"
+      },
+      "passport": "modules/public/Showcase/CONTEXT.md"
+    }
+  ],
+  "table_access_mode": "explicit",
+  "table_ownership_manifest": "data-ownership.json",
+  "generated_by": "tools/bin/workspace manifest --write (slice of architecture/manifests/modules.json for service public)"
+}

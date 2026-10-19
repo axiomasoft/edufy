@@ -7,7 +7,7 @@ use Government\Database\Seeders\TerritoryReferenceSeeder;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
-use SchoolOrg\Database\Seeders\SchoolOrgScopeLevelsSeeder;
+use Tests\System\Fixtures\SchoolOrgScopeLevelsSeeder;
 
 class DatabaseSeeder extends Seeder
 {

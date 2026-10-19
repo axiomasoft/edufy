@@ -1,0 +1,56 @@
+{
+    "name": "edufy/content-studio",
+    "description": "ContentStudio module of the content service (ADR-006). Requires only chassis packages, third-party packages and modules of the same service.",
+    "type": "library",
+    "license": "proprietary",
+    "require": {
+        "edufy/kernel": "dev-main",
+        "edufy/outbox": "dev-main",
+        "edufy/runtime": "dev-main",
+        "edufy/wire": "dev-main",
+        "ext-bcmath": "*",
+        "ext-ctype": "*",
+        "laravel/framework": "^13.8",
+        "nesbot/carbon": "^3.13",
+        "php": "^8.4"
+    },
+    "require-dev": {
+        "pestphp/pest": "^5.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "ContentStudio\\": "src/",
+            "ContentStudio\\Database\\Factories\\": "database/factories/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "ContentStudio\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "edufy": {
+            "service": "content",
+            "module": "ContentStudio",
+            "short": "studio",
+            "depends_on": [
+                "Platform",
+                "Library",
+                "AiCore",
+                "Files",
+                "Identity",
+                "Billing",
+                "Contingent"
+            ],
+            "packages": []
+        },
+        "laravel": {
+            "providers": [
+                "ContentStudio\\ContentStudioServiceProvider"
+            ]
+        }
+    },
+    "config": {
+        "sort-packages": true
+    }
+}

@@ -14,6 +14,8 @@ use Billing\Domain\Models\Entitlement;
 use Billing\Domain\Models\Invoice;
 use Billing\Domain\Models\Payment;
 use Billing\Domain\Models\PaymentWebhook;
+use Edufy\Kernel\Tenancy\BelongsToTenant;
+use Edufy\Kernel\Tenancy\BelongsToTenantScope;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Schema;
 use Messenger\Domain\Models\BridgeEvent;
@@ -21,8 +23,6 @@ use Messenger\Domain\Models\HeldMessage;
 use Moderation\Domain\Models\Appeal;
 use Moderation\Domain\Models\ReportableType;
 use Notifications\Domain\Models\NotificationPreference;
-use Platform\Domain\Models\BelongsToSchool;
-use Platform\Infrastructure\Tenancy\BelongsToSchoolScope;
 use Platform\Infrastructure\Tenancy\Inv07TenancyAllowlist;
 use Showcase\Domain\Models\Page;
 use Social\Domain\Models\Poll;
@@ -69,10 +69,10 @@ it('Inv07 registers every allowlisted school-less table with justification and m
         }
 
         foreach ($classes as $class) {
-            expect(array_key_exists(BelongsToSchoolScope::class, (new $class)->getGlobalScopes()))
-                ->toBeFalse("{$class}: school-less model must not apply BelongsToSchool");
-            expect(in_array(BelongsToSchool::class, class_uses_recursive($class), true))
-                ->toBeFalse("{$class}: school-less model must not use BelongsToSchool");
+            expect(array_key_exists(BelongsToTenantScope::class, (new $class)->getGlobalScopes()))
+                ->toBeFalse("{$class}: school-less model must not apply BelongsToTenant");
+            expect(in_array(BelongsToTenant::class, class_uses_recursive($class), true))
+                ->toBeFalse("{$class}: school-less model must not use BelongsToTenant");
         }
     }
 });

@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
+use Edufy\Kernel\Tenancy\TenantContext;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Messenger\Application\Gate\GateConnectionContext;
 use Messenger\Application\Gate\MessengerGate;
 use Messenger\Contracts\GateDenyCode;
 use Messenger\Infrastructure\Detectors\HiddenWithoutModeratorDetector;
-use Platform\Contracts\TenantContext;
 
 require_once __DIR__.'/support.php';
 
@@ -20,7 +20,7 @@ afterEach(function (): void {
 
 describe('CommunicationsInvariants inv 30', function (): void {
     it('detector returns zero when parent gate denies unlinked parents', function (): void {
-        require_once base_path('tests/Feature/Messenger/support.php');
+        require_once base_path('modules/community/Messenger/tests/Feature/support.php');
         messengerSeedPolicies();
         $parent = User::factory()->create();
         $student = User::factory()->create();
@@ -35,13 +35,13 @@ describe('CommunicationsInvariants inv 30', function (): void {
     });
 
     it('detector query surface is the gate decision for parent actors', function (): void {
-        require_once base_path('tests/Feature/Messenger/support.php');
+        require_once base_path('modules/community/Messenger/tests/Feature/support.php');
         messengerSeedPolicies();
         expect(messengerRunPlatform(fn () => app(HiddenWithoutModeratorDetector::class)->recordIds()))->toBe([]);
     });
 
     it('rejects parent addMember without a confirmed parent link', function (): void {
-        require_once base_path('tests/Feature/Messenger/support.php');
+        require_once base_path('modules/community/Messenger/tests/Feature/support.php');
         messengerSeedPolicies();
         $student = User::factory()->create();
         $parent = User::factory()->create();

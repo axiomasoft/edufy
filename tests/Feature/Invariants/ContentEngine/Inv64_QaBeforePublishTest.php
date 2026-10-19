@@ -5,10 +5,11 @@ declare(strict_types=1);
 use ContentStudio\Application\Content\Publication\PublishModule;
 use ContentStudio\Domain\Content\Enums\QaReviewVerdict;
 use ContentStudio\Infrastructure\Detectors\PublishedWithoutApprovedQaDetector;
+use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
-use Platform\Contracts\TenantContext;
 
 require_once __DIR__.'/support.php';
 
@@ -30,7 +31,7 @@ afterEach(function (): void {
 
 describe('ContentEngineInvariants inv 64', function (): void {
     it('publishes only with approved qa review', function (): void {
-        app(TenantContext::class)->runForSchool(schoolId: $this->school->id, operation: function (): void {
+        app(TenantContext::class)->runFor(new TenantKey('school', $this->school->id), function (): void {
             $module = contentInvariantWalkToQaPending(school: $this->school, module: $this->module);
             contentInvariantPublishModule(module: $module, school: $this->school);
         });
@@ -39,7 +40,7 @@ describe('ContentEngineInvariants inv 64', function (): void {
     });
 
     it('detector lists published modules without approved qa', function (): void {
-        $moduleId = app(TenantContext::class)->runPlatform(function (): string {
+        $moduleId = app(TenantContext::class)->runFor(TenantKey::platform(), function (): string {
             $module = publishedCntModuleFixture();
             DB::table('cnt_qa_reviews')->where('module_id', $module->id)->update(['verdict' => QaReviewVerdict::NeedsRework->value]);
 
@@ -50,7 +51,7 @@ describe('ContentEngineInvariants inv 64', function (): void {
     });
 
     it('negative ritual: publication guard blocks missing qa approval', function (): void {
-        app(TenantContext::class)->runForSchool(schoolId: $this->school->id, operation: function (): void {
+        app(TenantContext::class)->runFor(new TenantKey('school', $this->school->id), function (): void {
             $module = contentInvariantWalkToQaPending(school: $this->school, module: $this->module);
             classifyModuleForPublication(module: $module, actor: User::factory()->create());
 

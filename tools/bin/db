@@ -1,0 +1,1838 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+/*
+ * tools/bin/db — owner schemas and LOGIN roles on one PostgreSQL 16 (ADR-006, owner role isolation). Runs where pdo_pgsql
+ * exists (tools container). Never point it at the dev database: the target comes only from the EDUFY_DB_* env.
+ *
+ * Roles per schema <s> (schema of service.json db.schema; public -> public_portal):
+ *   <s>_owner        NOLOGIN; owns the schema and every object in it
+ *   <s>_migrator     LOGIN, CONNECTION LIMIT 1; member of <s>_owner (SET only, NOINHERIT), session role = <s>_owner;
+ *                    used only by the release job `db migrate`
+ *   <s>_maintenance  LOGIN, CONNECTION LIMIT 1; same membership as the migrator; separate credential for DDL/partition
+ *                    maintenance (`db maintenance`), never given to runtime/scheduler processes
+ *   <s>_runtime      LOGIN, CONNECTION LIMIT = sum of the service's process caps in resource-budgets.json; member of no
+ *                    role; USAGE on its schema, SELECT/INSERT/UPDATE/DELETE on its tables (not `migrations`),
+ *                    USAGE/SELECT/UPDATE on its sequences, EXECUTE on its functions — via default privileges of
+ *                    <s>_owner plus `db grants` for objects that already exist
+ *   integration_owner NOLOGIN; owns schema `integration` (publication catalog/deliveries; lease/fence functions; runtime EXECUTE on the narrow functions only)
+ *   identity_k1       NOLOGIN; owns only identity.assert_canonical_reference_v1. No membership, no password,
+ *                    no connection cap. SELECT (id, merged_into_id) and UPDATE (id) on identity.users so FOR SHARE is legal.
+ *   files_k2          NOLOGIN; owns only files.commit_binding_v1. No membership, no password, no connection cap.
+ *                    Column locks and inserts for the binding only. EXECUTE for academy_runtime, school_runtime and
+ *                    government_runtime. files_runtime and learning_runtime are not on that list.
+ * PUBLIC: no CONNECT/TEMPORARY on the database, no USAGE/CREATE on public or any service schema, no EXECUTE on
+ * service functions, no USAGE on service types (default privileges of every owner revoke them).
+ *
+ *   db provision                 admin: database, roles, schemas, default privileges, revokes, extensions
+ *   db migrate <service>|all     php apps/<s>/artisan migrate --force as <s>_migrator, then `db grants` as the migrator
+ *   db grants <service>|all      as <s>_migrator: grants for existing objects (idempotent), PUBLIC revokes
+ *   db maintenance <service> <artisan command> [args...]
+ *                                php apps/<s>/artisan <command> as <s>_maintenance (DDL/partitions)
+ *   db catalog [--out=<file>]    admin: installed objects of every non-system schema as JSON
+ *   db verify --catalog=<file> [--out=<file>]
+ *                                V1 every object lives in exactly the schema of its data-ownership owner (framework
+ *                                tables: every schema), V2 nothing in public/foreign schemas, V3 zero cross-schema
+ *                                foreign keys, V4 every owner schema installed, V5 every installable data-ownership
+ *                                object installed, V6 schema and every relation/function owned by <s>_owner
+ *                                (identity.assert_canonical_reference_v1 is owned by identity_k1;
+ *                                files.commit_binding_v1 is owned by files_k2)
+ *   db matrix [--out=<file>]     privilege matrix under the real LOGIN roles (allowed own CRUD; denied foreign
+ *                                SELECT/JOIN/DML/DDL, PUBLIC/temp spoof, SET ROLE, caps, attributes); exit 1 on any miss
+ *   db roles                     planned roles and connection caps (no DB access)
+ *   db digest <schema>...        admin: digest of each schema's catalog (used to prove migrate isolation)
+ *   db reset <service>           admin, disposable targets only: DROP SCHEMA <schema> CASCADE and provision again
+ *
+ * Env: EDUFY_DB_HOST, EDUFY_DB_PORT (5432), EDUFY_DB_DATABASE, EDUFY_DB_ADMIN_USER, EDUFY_DB_ADMIN_PASSWORD,
+ *      EDUFY_DB_PASSWORD_<ROLE> per LOGIN role (e.g. EDUFY_DB_PASSWORD_SCHOOL_RUNTIME). Secrets only from the
+ *      environment of the run; nothing is written to disk and child processes get only their own credential.
+ * Exit: 0 ok, 1 violation/failure, 2 missing env, 64 usage.
+ */
+
+namespace EdufyTools;
+
+require __DIR__.'/lib/workspace.php';
+
+/** Object statuses in data-ownership.json that are deliberately NOT installed (V5 does not expect them). */
+const NOT_INSTALLED = ['superseded_package_version_not_installed', 'not_installed_provider_unavailable', 'blocked_missing_implementation'];
+
+const LOGIN_KINDS = ['migrator', 'maintenance', 'runtime'];
+
+const TECHNICAL_SCHEMAS = ['integration'];
+
+const ROLE_ATTRIBUTES = 'NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOREPLICATION NOBYPASSRLS';
+
+/**
+ * Services that own a registered new canonical reference (data-links target K1, mechanism foreign_key,
+ * column still present). Not every runtime LOGIN. identity_runtime is always included.
+ *
+ * @var list<string>
+ */
+const K1_REFERENCE_SERVICES = ['academy', 'ai', 'commerce', 'community', 'content', 'files', 'government', 'moderation', 'notifications', 'platform', 'public', 'school'];
+
+function env(string $name, ?string $default = null): string
+{
+    $value = getenv($name);
+    if ($value === false || $value === '') {
+        if ($default !== null) {
+            return $default;
+        }
+        fail("db: {$name} is not set", 2);
+    }
+
+    return $value;
+}
+
+function pdo(string $user, string $password, ?string $database = null): \PDO
+{
+    $dsn = sprintf('pgsql:host=%s;port=%s;dbname=%s', env('EDUFY_DB_HOST'), env('EDUFY_DB_PORT', '5432'), $database ?? env('EDUFY_DB_DATABASE'));
+
+    return new \PDO($dsn, $user, $password, [\PDO::ATTR_ERRMODE => \PDO::ERRMODE_EXCEPTION, \PDO::ATTR_DEFAULT_FETCH_MODE => \PDO::FETCH_ASSOC]);
+}
+
+function admin(?string $database = null): \PDO
+{
+    return pdo(env('EDUFY_DB_ADMIN_USER'), env('EDUFY_DB_ADMIN_PASSWORD'), $database);
+}
+
+function ident(string $name): string
+{
+    if (preg_match('/^[a-z][a-z0-9_]{0,62}$/D', $name) !== 1) {
+        fail("db: unsafe identifier '{$name}'");
+    }
+
+    return '"'.$name.'"';
+}
+
+/** @return array<string, string> service id => schema (services without a schema are skipped) */
+function schemas(): array
+{
+    $out = [];
+    foreach (services() as $id => $service) {
+        $schema = $service['db']['schema'] ?? null;
+        if (is_string($schema) && $schema !== '') {
+            $out[$id] = $schema;
+        }
+    }
+
+    return $out;
+}
+
+/** Role of a schema: <schema>_owner|_migrator|_maintenance|_runtime. */
+function role(string $schema, string $kind): string
+{
+    return $schema.'_'.$kind;
+}
+
+function passwordEnv(string $role): string
+{
+    return 'EDUFY_DB_PASSWORD_'.strtoupper($role);
+}
+
+function password(string $role): string
+{
+    return env(passwordEnv($role));
+}
+
+/** LOGIN as a role with its own credential from the environment. */
+function login(string $role): \PDO
+{
+    return pdo($role, password($role));
+}
+
+/** @return array<string, int> service id => runtime connection cap (sum of process caps in resource-budgets.json) */
+function runtimeCaps(): array
+{
+    $caps = [];
+    foreach (readJson(root().'/architecture/manifests/resource-budgets.json')['process_allocations'] as $p) {
+        $caps[$p['runtime']] = ($caps[$p['runtime']] ?? 0) + (int) $p['connection_cap'];
+    }
+
+    return $caps;
+}
+
+/** @return array{roles: list<array{role: string, login: bool, connection_limit: int|null, schema: string}>, sum: int, budget: int, max: int} */
+function plannedRoles(): array
+{
+    $budgets = readJson(root().'/architecture/manifests/resource-budgets.json');
+    $caps = runtimeCaps();
+    $roles = [];
+    $sum = 0;
+    foreach (schemas() as $service => $schema) {
+        $cap = $caps[$service] ?? fail("db: no connection caps for {$service} in resource-budgets.json");
+        foreach (['owner' => null, 'migrator' => 1, 'maintenance' => 1, 'runtime' => $cap] as $kind => $limit) {
+            $roles[] = ['role' => role($schema, $kind), 'login' => $limit !== null, 'connection_limit' => $limit, 'schema' => $schema, 'kind' => $kind, 'service' => $service];
+            $sum += $limit ?? 0;
+        }
+    }
+    foreach (TECHNICAL_SCHEMAS as $schema) {
+        $roles[] = ['role' => role($schema, 'owner'), 'login' => false, 'connection_limit' => null, 'schema' => $schema, 'kind' => 'owner', 'service' => null];
+    }
+    // NOLOGIN function owner. No connection cap, so the LOGIN cap sum is unchanged. No password env.
+    $roles[] = ['role' => 'identity_k1', 'login' => false, 'connection_limit' => null, 'schema' => 'identity', 'kind' => 'k1', 'service' => 'identity'];
+    $roles[] = ['role' => 'files_k2', 'login' => false, 'connection_limit' => null, 'schema' => 'files', 'kind' => 'k2', 'service' => 'files'];
+
+    return ['roles' => $roles, 'sum' => $sum, 'budget' => (int) $budgets['total_budgeted_connections'], 'max' => (int) $budgets['postgres_max_connections']];
+}
+
+/** @return list<string> runtime LOGINs allowed to call identity.assert_canonical_reference_v1 */
+function k1Allowlist(): array
+{
+    $schemas = schemas();
+    $roles = [];
+    foreach (array_merge(K1_REFERENCE_SERVICES, ['identity']) as $service) {
+        $schema = $schemas[$service] ?? fail("db: K1 allowlist service {$service} has no schema");
+        $roles[] = role($schema, 'runtime');
+    }
+    sort($roles);
+
+    return $roles;
+}
+
+/** @return list<string> runtime LOGINs allowed to call files.commit_binding_v1 */
+function k2Allowlist(): array
+{
+    $schemas = schemas();
+    $roles = [];
+    foreach (['academy', 'school', 'government'] as $service) {
+        $schema = $schemas[$service] ?? fail("db: K2 allowlist service {$service} has no schema");
+        $roles[] = role($schema, 'runtime');
+    }
+    sort($roles);
+
+    return $roles;
+}
+
+/** @return list<array{name: string, owner_service: string}> extensions from data-ownership */
+function extensions(): array
+{
+    $ownership = readJson(root().'/architecture/manifests/data-ownership.json');
+
+    return array_values(array_map(static fn (array $o): array => ['name' => $o['name'], 'owner_service' => $o['owner_service']],
+        array_filter($ownership['objects'], static fn (array $o): bool => $o['kind'] === 'extension')));
+}
+
+function roleExists(\PDO $db, string $role): bool
+{
+    $has = $db->prepare('SELECT 1 FROM pg_roles WHERE rolname = ?');
+    $has->execute([$role]);
+
+    return $has->fetchColumn() !== false;
+}
+
+/** @return array<string, string> Service and module aliases bound to their actual owning runtime LOGIN. */
+function integrationPrincipalAliases(): array
+{
+    $schemas = schemas();
+    $aliases = [];
+    $add = static function (string $alias, string $login) use (&$aliases): void {
+        ident($alias);
+        if (isset($aliases[$alias]) && $aliases[$alias] !== $login) {
+            fail('db: ambiguous transport principal alias '.$alias);
+        }
+        $aliases[$alias] = $login;
+    };
+    foreach ($schemas as $service => $schema) {
+        $add($service, role($schema, 'runtime'));
+    }
+    foreach (readJson(root().'/architecture/manifests/modules.json')['modules'] as $module) {
+        $schema = $schemas[$module['service']] ?? null;
+        if ($schema !== null) {
+            $add($module['module_short'], role($schema, 'runtime'));
+            $add(strtolower($module['name']), role($schema, 'runtime'));
+        }
+    }
+    ksort($aliases);
+
+    return $aliases;
+}
+
+/** Transport catalog. Tables have no grants; runtime roles get USAGE plus EXECUTE on the narrow functions only. */
+function installIntegration(\PDO $db): void
+{
+    $owner = ident(role('integration', 'owner'));
+    $db->exec('SET ROLE '.$owner);
+    $db->exec(<<<'SQL'
+CREATE TABLE IF NOT EXISTS integration.principal_aliases (
+    alias text PRIMARY KEY,
+    role_name text NOT NULL
+);
+CREATE TABLE IF NOT EXISTS integration.catalog (
+    producer text NOT NULL,
+    name text NOT NULL,
+    version integer NOT NULL,
+    recipients text[] NOT NULL,
+    tombstones text[] NOT NULL DEFAULT '{}',
+    status text NOT NULL DEFAULT 'active',
+    pinned_at timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (producer, name, version)
+);
+CREATE TABLE IF NOT EXISTS integration.publications (
+    producer text NOT NULL,
+    event_id uuid NOT NULL,
+    name text NOT NULL,
+    version integer NOT NULL,
+    recipients text[] NOT NULL,
+    payload jsonb NOT NULL DEFAULT '{}'::jsonb,
+    aggregate_id text,
+    aggregate_revision bigint,
+    occurred_at timestamptz,
+    actor_type text,
+    actor_id uuid,
+    school_id uuid,
+    delivered_at timestamptz,
+    PRIMARY KEY (producer, event_id)
+);
+CREATE TABLE IF NOT EXISTS integration.deliveries (
+    event_id uuid NOT NULL,
+    consumer_key text NOT NULL,
+    producer text NOT NULL,
+    state text NOT NULL DEFAULT 'pending',
+    attempts integer NOT NULL DEFAULT 0,
+    available_at timestamptz NOT NULL DEFAULT now(),
+    lease_token uuid,
+    lease_expires_at timestamptz,
+    last_error text,
+    disposition text,
+    PRIMARY KEY (event_id, consumer_key)
+);
+CREATE TABLE IF NOT EXISTS integration.consumers (
+    consumer_key text PRIMARY KEY,
+    role_name text NOT NULL
+);
+CREATE TABLE IF NOT EXISTS integration.cursors (
+    consumer_key text NOT NULL,
+    aggregate_id text NOT NULL,
+    revision bigint NOT NULL,
+    PRIMARY KEY (consumer_key, aggregate_id)
+);
+ALTER TABLE integration.publications ADD COLUMN IF NOT EXISTS payload jsonb NOT NULL DEFAULT '{}'::jsonb;
+ALTER TABLE integration.publications ADD COLUMN IF NOT EXISTS aggregate_id text;
+ALTER TABLE integration.publications ADD COLUMN IF NOT EXISTS aggregate_revision bigint;
+ALTER TABLE integration.publications ADD COLUMN IF NOT EXISTS explicit_platform boolean NOT NULL DEFAULT false;
+ALTER TABLE integration.publications ADD COLUMN IF NOT EXISTS occurred_at timestamptz;
+ALTER TABLE integration.publications ADD COLUMN IF NOT EXISTS actor_type text;
+ALTER TABLE integration.publications ADD COLUMN IF NOT EXISTS actor_id uuid;
+ALTER TABLE integration.publications ADD COLUMN IF NOT EXISTS school_id uuid;
+ALTER TABLE integration.publications ADD COLUMN IF NOT EXISTS delivered_at timestamptz;
+-- Legacy rows have no authenticated publisher proof; never infer or backfill one from payload/name.
+ALTER TABLE integration.publications ADD COLUMN IF NOT EXISTS publisher_role text;
+ALTER TABLE integration.deliveries ADD COLUMN IF NOT EXISTS available_at timestamptz NOT NULL DEFAULT now();
+ALTER TABLE integration.deliveries ADD COLUMN IF NOT EXISTS lease_token uuid;
+ALTER TABLE integration.deliveries ADD COLUMN IF NOT EXISTS lease_expires_at timestamptz;
+ALTER TABLE integration.deliveries ADD COLUMN IF NOT EXISTS last_error text;
+ALTER TABLE integration.deliveries ADD COLUMN IF NOT EXISTS disposition text;
+SQL);
+    $aliases = integrationPrincipalAliases();
+    $aliasRows = array_map(static fn (string $alias, string $login): array => ['alias' => $alias, 'role_name' => $login], array_keys($aliases), array_values($aliases));
+    // One metadata snapshot, read only by SECURITY DEFINER functions. No runtime can edit it.
+    $sync = $db->prepare(<<<'SQL'
+WITH expected AS (SELECT * FROM jsonb_to_recordset(?::jsonb) AS x(alias text, role_name text)),
+upserted AS (
+    INSERT INTO integration.principal_aliases (alias, role_name) SELECT alias, role_name FROM expected
+    ON CONFLICT (alias) DO UPDATE SET role_name = EXCLUDED.role_name RETURNING alias
+)
+DELETE FROM integration.principal_aliases WHERE alias NOT IN (SELECT alias FROM expected)
+SQL);
+    $sync->execute([json_encode($aliasRows, JSON_THROW_ON_ERROR)]);
+    $db->exec(<<<'SQL'
+DO $do$ BEGIN
+    ALTER TABLE integration.deliveries ADD CONSTRAINT deliveries_state_chk CHECK (state IN ('pending','leased','completed','dead'));
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $do$;
+CREATE OR REPLACE FUNCTION integration.regconsumer(p_key text) RETURNS void
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = integration, pg_temp AS $body$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM integration.principal_aliases WHERE alias = split_part(p_key, '.', 1) AND role_name = session_user) THEN
+        RAISE EXCEPTION 'regconsumer denied' USING ERRCODE = '42501';
+    END IF;
+    INSERT INTO integration.consumers (consumer_key, role_name) VALUES (p_key, session_user)
+    ON CONFLICT (consumer_key) DO NOTHING;
+    IF NOT FOUND AND (SELECT role_name FROM integration.consumers WHERE consumer_key = p_key) IS DISTINCT FROM session_user THEN
+        RAISE EXCEPTION 'regconsumer denied' USING ERRCODE = '42501';
+    END IF;
+END;
+$body$;
+CREATE OR REPLACE FUNCTION integration.appendevt(
+    p_producer text, p_event_id uuid, p_name text, p_version integer, p_recipients text[],
+    p_payload jsonb, p_aggregate_id text, p_revision bigint, p_occurred_at timestamptz,
+    p_actor_type text, p_actor_id uuid, p_school_id uuid
+) RETURNS boolean
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = integration, pg_temp AS $body$
+DECLARE
+    pinned text[];
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM integration.principal_aliases WHERE alias = p_producer AND role_name = session_user)
+        OR NOT EXISTS (SELECT 1 FROM integration.principal_aliases WHERE alias = split_part(p_name, '.', 1) AND role_name = session_user) THEN
+        RAISE EXCEPTION 'appendevt denied' USING ERRCODE = '42501';
+    END IF;
+    INSERT INTO integration.catalog (producer, name, version, recipients)
+    VALUES (p_producer, p_name, p_version, COALESCE(p_recipients, '{}'))
+    ON CONFLICT (producer, name, version) DO NOTHING;
+    SELECT ARRAY(SELECT r FROM unnest(recipients) AS r WHERE NOT (r = ANY(tombstones))) INTO pinned
+    FROM integration.catalog WHERE producer = p_producer AND name = p_name AND version = p_version;
+    INSERT INTO integration.publications (
+        producer, event_id, name, version, recipients, payload, aggregate_id, aggregate_revision,
+        occurred_at, actor_type, actor_id, school_id, publisher_role
+    ) VALUES (
+        p_producer, p_event_id, p_name, p_version, pinned, COALESCE(p_payload, '{}'::jsonb),
+        p_aggregate_id, p_revision, p_occurred_at, p_actor_type, p_actor_id, p_school_id, session_user
+    )
+    ON CONFLICT (producer, event_id) DO NOTHING;
+    IF NOT FOUND THEN
+        RETURN false;
+    END IF;
+    INSERT INTO integration.deliveries (event_id, consumer_key, producer)
+    SELECT p_event_id, r, p_producer FROM unnest(pinned) AS r
+    ON CONFLICT DO NOTHING;
+    RETURN true;
+END;
+$body$;
+CREATE OR REPLACE FUNCTION integration.appendevt(p_producer text, p_event_id uuid, p_name text, p_version integer, p_recipients text[]) RETURNS boolean
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = integration, pg_temp AS $body$
+BEGIN
+    IF session_user !~ '^[a-z0-9_]+_runtime$' THEN
+        RAISE EXCEPTION 'appendevt denied' USING ERRCODE = '42501';
+    END IF;
+    RETURN integration.appendevt(p_producer, p_event_id, p_name, p_version, p_recipients, NULL, NULL, NULL, NULL, NULL, NULL, NULL);
+END;
+$body$;
+CREATE OR REPLACE FUNCTION integration.appendevt(
+    p_producer text, p_event_id uuid, p_name text, p_version integer, p_recipients text[],
+    p_payload jsonb, p_aggregate_id text, p_revision bigint, p_occurred_at timestamptz,
+    p_actor_type text, p_actor_id uuid, p_school_id uuid, p_explicit_platform boolean
+) RETURNS boolean
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = integration, pg_temp AS $body$
+DECLARE created boolean;
+BEGIN
+    IF p_explicit_platform IS NULL OR (p_school_id IS NULL) IS DISTINCT FROM p_explicit_platform THEN
+        RAISE EXCEPTION 'inconsistent explicit origin' USING ERRCODE = '22023';
+    END IF;
+    created := integration.appendevt(p_producer, p_event_id, p_name, p_version, p_recipients,
+        p_payload, p_aggregate_id, p_revision, p_occurred_at, p_actor_type, p_actor_id, p_school_id);
+    IF created THEN
+        UPDATE integration.publications SET explicit_platform = p_explicit_platform
+        WHERE producer = p_producer AND event_id = p_event_id;
+    END IF;
+    RETURN created;
+END;
+$body$;
+DROP FUNCTION IF EXISTS integration.claimdelivery(text);
+CREATE FUNCTION integration.claimdelivery(p_key text)
+RETURNS TABLE (event_id uuid, producer text, lease_token uuid)
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = integration, pg_temp AS $body$
+DECLARE
+    v_event uuid;
+    v_producer text;
+    v_attempts integer;
+    v_token uuid;
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM integration.consumers WHERE consumer_key = p_key AND role_name = session_user) THEN
+        RAISE EXCEPTION 'claimdelivery denied' USING ERRCODE = '42501';
+    END IF;
+    SELECT d.event_id, d.producer, d.attempts INTO v_event, v_producer, v_attempts
+    FROM integration.deliveries d
+    WHERE d.consumer_key = p_key
+      AND ((d.state = 'pending' AND d.available_at <= clock_timestamp())
+        OR (d.state = 'leased' AND d.lease_expires_at <= clock_timestamp()))
+    ORDER BY d.available_at, d.event_id
+    FOR UPDATE SKIP LOCKED
+    LIMIT 1;
+    IF NOT FOUND THEN
+        RETURN;
+    END IF;
+    IF v_attempts >= 8 THEN
+        UPDATE integration.deliveries
+        SET state = 'dead', last_error = 'exhausted', disposition = 'exhausted', lease_token = NULL, lease_expires_at = NULL
+        WHERE deliveries.event_id = v_event AND consumer_key = p_key;
+        RETURN;
+    END IF;
+    v_token := gen_random_uuid();
+    UPDATE integration.deliveries
+    SET state = 'leased', attempts = attempts + 1, lease_token = v_token,
+        lease_expires_at = clock_timestamp() + interval '30 seconds', last_error = NULL
+    WHERE deliveries.event_id = v_event AND consumer_key = p_key;
+    event_id := v_event;
+    producer := v_producer;
+    lease_token := v_token;
+    RETURN NEXT;
+END;
+$body$;
+CREATE OR REPLACE FUNCTION integration.lockdelivery(p_event_id uuid, p_key text, p_token uuid)
+RETURNS TABLE (event_id uuid, name text, version integer, payload jsonb, aggregate_id text, aggregate_revision bigint, cursor_revision bigint, occurred_at timestamptz, actor_type text, actor_id uuid, school_id uuid)
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = integration, pg_temp AS $body$
+DECLARE
+    v_delivery integration.deliveries%ROWTYPE;
+    v_publication integration.publications%ROWTYPE;
+    v_cursor bigint;
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM integration.consumers WHERE consumer_key = p_key AND role_name = session_user) THEN
+        RAISE EXCEPTION 'lockdelivery denied' USING ERRCODE = '42501';
+    END IF;
+    SELECT * INTO v_delivery FROM integration.deliveries d
+    WHERE d.event_id = p_event_id AND d.consumer_key = p_key
+    FOR UPDATE;
+    IF NOT FOUND OR v_delivery.state IS DISTINCT FROM 'leased' OR v_delivery.lease_token IS DISTINCT FROM p_token OR v_delivery.lease_expires_at <= clock_timestamp() THEN
+        RETURN;
+    END IF;
+    SELECT * INTO v_publication FROM integration.publications p
+    WHERE p.event_id = v_delivery.event_id AND p.producer = v_delivery.producer;
+    IF NOT EXISTS (SELECT 1 FROM integration.principal_aliases WHERE alias = v_publication.producer AND role_name = v_publication.publisher_role)
+        OR NOT EXISTS (SELECT 1 FROM integration.principal_aliases WHERE alias = split_part(v_publication.name, '.', 1) AND role_name = v_publication.publisher_role) THEN
+        UPDATE integration.deliveries
+        SET state = 'dead', disposition = 'quarantined', last_error = 'producer_identity_unavailable',
+            lease_token = NULL, lease_expires_at = NULL
+        WHERE integration.deliveries.event_id = p_event_id AND consumer_key = p_key;
+        RETURN;
+    END IF;
+    -- Enforce origin evidence here so N-1 receivers cannot reinterpret an old lost school as platform either.
+    IF v_publication.school_id IS NULL AND NOT v_publication.explicit_platform THEN
+        UPDATE integration.deliveries
+        SET state = 'dead', disposition = 'quarantined', last_error = 'origin_scope_unavailable',
+            lease_token = NULL, lease_expires_at = NULL
+        WHERE integration.deliveries.event_id = p_event_id AND consumer_key = p_key;
+        RETURN;
+    END IF;
+    SELECT c.revision INTO v_cursor FROM integration.cursors c
+    WHERE c.consumer_key = p_key AND c.aggregate_id IS NOT DISTINCT FROM v_publication.aggregate_id
+      AND v_publication.aggregate_id IS NOT NULL;
+    event_id := p_event_id;
+    name := v_publication.name;
+    version := v_publication.version;
+    payload := v_publication.payload;
+    aggregate_id := v_publication.aggregate_id;
+    aggregate_revision := v_publication.aggregate_revision;
+    cursor_revision := v_cursor;
+    occurred_at := v_publication.occurred_at;
+    actor_type := v_publication.actor_type;
+    actor_id := v_publication.actor_id;
+    school_id := v_publication.school_id;
+    RETURN NEXT;
+END;
+$body$;
+CREATE OR REPLACE FUNCTION integration.ackdelivery(p_event_id uuid, p_key text) RETURNS void
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = integration, pg_temp AS $body$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM integration.consumers WHERE consumer_key = p_key AND role_name = session_user) THEN
+        RAISE EXCEPTION 'ackdelivery denied' USING ERRCODE = '42501';
+    END IF;
+END;
+$body$;
+CREATE OR REPLACE FUNCTION integration.ackdelivery(p_event_id uuid, p_key text, p_token uuid, p_disposition text) RETURNS void
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = integration, pg_temp AS $body$
+DECLARE
+    v_state text;
+    v_token uuid;
+    v_expires timestamptz;
+    v_aggregate text;
+    v_revision bigint;
+    v_cursor bigint;
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM integration.consumers WHERE consumer_key = p_key AND role_name = session_user) THEN
+        RAISE EXCEPTION 'ackdelivery denied' USING ERRCODE = '42501';
+    END IF;
+    IF p_disposition NOT IN ('applied', 'stale', 'deferred') THEN
+        RAISE EXCEPTION 'ackdelivery disposition' USING ERRCODE = '22023';
+    END IF;
+    SELECT d.state, d.lease_token, d.lease_expires_at, p.aggregate_id, p.aggregate_revision
+    INTO v_state, v_token, v_expires, v_aggregate, v_revision
+    FROM integration.deliveries d
+    JOIN integration.publications p ON p.event_id = d.event_id AND p.producer = d.producer
+    WHERE d.event_id = p_event_id AND d.consumer_key = p_key
+    FOR UPDATE OF d;
+    IF NOT FOUND OR v_state IS DISTINCT FROM 'leased' OR v_token IS DISTINCT FROM p_token OR v_expires <= clock_timestamp() THEN
+        RAISE EXCEPTION 'fence' USING ERRCODE = '40001';
+    END IF;
+    IF p_disposition IN ('applied', 'deferred') AND v_aggregate IS NOT NULL AND v_revision IS NOT NULL THEN
+        SELECT revision INTO v_cursor FROM integration.cursors WHERE consumer_key = p_key AND aggregate_id = v_aggregate FOR UPDATE;
+        IF NOT FOUND THEN
+            IF v_revision <> 1 THEN
+                RAISE EXCEPTION 'gap' USING ERRCODE = 'P0001';
+            END IF;
+            INSERT INTO integration.cursors (consumer_key, aggregate_id, revision) VALUES (p_key, v_aggregate, v_revision);
+        ELSIF v_revision = v_cursor + 1 THEN
+            UPDATE integration.cursors SET revision = v_revision WHERE consumer_key = p_key AND aggregate_id = v_aggregate;
+        ELSIF v_revision <= v_cursor THEN
+            RAISE EXCEPTION 'stale revision' USING ERRCODE = 'P0001';
+        ELSE
+            RAISE EXCEPTION 'gap' USING ERRCODE = 'P0001';
+        END IF;
+    END IF;
+    UPDATE integration.deliveries
+    SET state = 'completed', disposition = p_disposition, lease_token = NULL, lease_expires_at = NULL
+    WHERE event_id = p_event_id AND consumer_key = p_key;
+    IF NOT EXISTS (SELECT 1 FROM integration.deliveries WHERE event_id = p_event_id AND state IS DISTINCT FROM 'completed') THEN
+        UPDATE integration.publications SET delivered_at = clock_timestamp() WHERE event_id = p_event_id AND delivered_at IS NULL;
+    END IF;
+END;
+$body$;
+CREATE OR REPLACE FUNCTION integration.releasedelivery(p_event_id uuid, p_key text, p_token uuid) RETURNS void
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = integration, pg_temp AS $body$
+DECLARE
+    v_state text;
+    v_token uuid;
+    v_expires timestamptz;
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM integration.consumers WHERE consumer_key = p_key AND role_name = session_user) THEN
+        RAISE EXCEPTION 'releasedelivery denied' USING ERRCODE = '42501';
+    END IF;
+    SELECT state, lease_token, lease_expires_at INTO v_state, v_token, v_expires
+    FROM integration.deliveries WHERE event_id = p_event_id AND consumer_key = p_key FOR UPDATE;
+    IF NOT FOUND OR v_state IS DISTINCT FROM 'leased' OR v_token IS DISTINCT FROM p_token OR v_expires <= clock_timestamp() THEN
+        RAISE EXCEPTION 'fence' USING ERRCODE = '40001';
+    END IF;
+    UPDATE integration.deliveries
+    SET state = 'pending', disposition = 'out_of_order', available_at = clock_timestamp() + interval '1 second',
+        lease_token = NULL, lease_expires_at = NULL
+    WHERE event_id = p_event_id AND consumer_key = p_key;
+END;
+$body$;
+CREATE OR REPLACE FUNCTION integration.retrydelivery(p_event_id uuid, p_key text) RETURNS void
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = integration, pg_temp AS $body$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM integration.consumers WHERE consumer_key = p_key AND role_name = session_user) THEN
+        RAISE EXCEPTION 'retrydelivery denied' USING ERRCODE = '42501';
+    END IF;
+END;
+$body$;
+CREATE OR REPLACE FUNCTION integration.retrydelivery(p_event_id uuid, p_key text, p_token uuid) RETURNS void
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = integration, pg_temp AS $body$
+DECLARE
+    v_state text;
+    v_token uuid;
+    v_attempts integer;
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM integration.consumers WHERE consumer_key = p_key AND role_name = session_user) THEN
+        RAISE EXCEPTION 'retrydelivery denied' USING ERRCODE = '42501';
+    END IF;
+    SELECT state, lease_token, attempts INTO v_state, v_token, v_attempts
+    FROM integration.deliveries WHERE event_id = p_event_id AND consumer_key = p_key FOR UPDATE;
+    IF NOT FOUND OR v_state IS DISTINCT FROM 'leased' OR v_token IS DISTINCT FROM p_token THEN
+        RETURN;
+    END IF;
+    IF v_attempts >= 8 THEN
+        UPDATE integration.deliveries
+        SET state = 'dead', last_error = COALESCE(last_error, 'exhausted'), disposition = 'exhausted', lease_token = NULL, lease_expires_at = NULL
+        WHERE event_id = p_event_id AND consumer_key = p_key;
+        RETURN;
+    END IF;
+    UPDATE integration.deliveries
+    SET state = 'pending',
+        available_at = clock_timestamp() + make_interval(secs => least(3600, (5 * power(2, GREATEST(v_attempts - 1, 0)))::int)),
+        lease_token = NULL, lease_expires_at = NULL
+    WHERE event_id = p_event_id AND consumer_key = p_key;
+END;
+$body$;
+CREATE OR REPLACE FUNCTION integration.quarantine(p_event_id uuid, p_key text, p_token uuid) RETURNS void
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = integration, pg_temp AS $body$
+DECLARE
+    v_state text;
+    v_token uuid;
+    v_expires timestamptz;
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM integration.consumers WHERE consumer_key = p_key AND role_name = session_user) THEN
+        RAISE EXCEPTION 'quarantine denied' USING ERRCODE = '42501';
+    END IF;
+    SELECT state, lease_token, lease_expires_at INTO v_state, v_token, v_expires
+    FROM integration.deliveries WHERE event_id = p_event_id AND consumer_key = p_key FOR UPDATE;
+    IF NOT FOUND OR v_state IS DISTINCT FROM 'leased' OR v_token IS DISTINCT FROM p_token OR v_expires <= clock_timestamp() THEN
+        RAISE EXCEPTION 'fence' USING ERRCODE = '40001';
+    END IF;
+    UPDATE integration.deliveries
+    SET state = 'dead', last_error = 'unknown-version', disposition = 'unknown_version', lease_token = NULL, lease_expires_at = NULL
+    WHERE event_id = p_event_id AND consumer_key = p_key;
+END;
+$body$;
+CREATE OR REPLACE FUNCTION integration.replaydelivery(p_event_id uuid, p_key text) RETURNS boolean
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = integration, pg_temp AS $body$
+DECLARE
+    v_count integer;
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM integration.consumers WHERE consumer_key = p_key AND role_name = session_user) THEN
+        RAISE EXCEPTION 'replaydelivery denied' USING ERRCODE = '42501';
+    END IF;
+    UPDATE integration.deliveries
+    SET state = 'pending', attempts = 0, available_at = clock_timestamp(), last_error = NULL, disposition = NULL,
+        lease_token = NULL, lease_expires_at = NULL
+    WHERE event_id = p_event_id AND consumer_key = p_key AND state = 'dead';
+    GET DIAGNOSTICS v_count = ROW_COUNT;
+    RETURN v_count = 1;
+END;
+$body$;
+CREATE OR REPLACE FUNCTION integration.reclaimdelivery(p_event_id uuid, p_key text)
+RETURNS TABLE (lease_token uuid)
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = integration, pg_temp AS $body$
+DECLARE
+    v_state text;
+    v_expires timestamptz;
+    v_attempts integer;
+    v_token uuid;
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM integration.consumers WHERE consumer_key = p_key AND role_name = session_user) THEN
+        RAISE EXCEPTION 'reclaimdelivery denied' USING ERRCODE = '42501';
+    END IF;
+    SELECT state, lease_expires_at, attempts INTO v_state, v_expires, v_attempts
+    FROM integration.deliveries WHERE event_id = p_event_id AND consumer_key = p_key FOR UPDATE;
+    IF NOT FOUND OR v_state IS DISTINCT FROM 'leased' OR v_expires > clock_timestamp() THEN
+        RETURN;
+    END IF;
+    IF v_attempts >= 8 THEN
+        UPDATE integration.deliveries
+        SET state = 'dead', last_error = 'exhausted', disposition = 'exhausted', lease_token = NULL, lease_expires_at = NULL
+        WHERE deliveries.event_id = p_event_id AND consumer_key = p_key;
+        RETURN;
+    END IF;
+    v_token := gen_random_uuid();
+    UPDATE integration.deliveries
+    SET attempts = attempts + 1, lease_token = v_token, lease_expires_at = clock_timestamp() + interval '30 seconds', last_error = NULL
+    WHERE deliveries.event_id = p_event_id AND consumer_key = p_key;
+    lease_token := v_token;
+    RETURN NEXT;
+END;
+$body$;
+CREATE OR REPLACE FUNCTION integration.retirerecipient(p_producer text, p_name text, p_version integer, p_key text) RETURNS void
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = integration, pg_temp AS $body$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM integration.principal_aliases WHERE alias = p_producer AND role_name = session_user)
+        OR NOT EXISTS (SELECT 1 FROM integration.principal_aliases WHERE alias = split_part(p_name, '.', 1) AND role_name = session_user) THEN
+        RAISE EXCEPTION 'retirerecipient denied' USING ERRCODE = '42501';
+    END IF;
+    UPDATE integration.catalog
+    SET tombstones = CASE WHEN p_key = ANY(tombstones) THEN tombstones ELSE tombstones || ARRAY[p_key] END
+    WHERE producer = p_producer AND name = p_name AND version = p_version;
+END;
+$body$;
+SQL);
+    $db->exec('RESET ROLE');
+    $db->exec('REVOKE ALL ON ALL TABLES IN SCHEMA integration FROM PUBLIC');
+    $db->exec('REVOKE ALL ON ALL FUNCTIONS IN SCHEMA integration FROM PUBLIC');
+    $fns = [
+        'regconsumer(text)',
+        'appendevt(text, uuid, text, integer, text[])',
+        'appendevt(text, uuid, text, integer, text[], jsonb, text, bigint, timestamp with time zone, text, uuid, uuid)',
+        'appendevt(text, uuid, text, integer, text[], jsonb, text, bigint, timestamp with time zone, text, uuid, uuid, boolean)',
+        'claimdelivery(text)',
+        'lockdelivery(uuid, text, uuid)',
+        'ackdelivery(uuid, text)',
+        'ackdelivery(uuid, text, uuid, text)',
+        'releasedelivery(uuid, text, uuid)',
+        'retrydelivery(uuid, text)',
+        'retrydelivery(uuid, text, uuid)',
+        'quarantine(uuid, text, uuid)',
+        'replaydelivery(uuid, text)',
+        'reclaimdelivery(uuid, text)',
+        'retirerecipient(text, text, integer, text)',
+    ];
+    foreach (array_values(schemas()) as $schema) {
+        $runtime = ident(role($schema, 'runtime'));
+        $db->exec('GRANT USAGE ON SCHEMA integration TO '.$runtime);
+        foreach ($fns as $fn) {
+            $db->exec('GRANT EXECUTE ON FUNCTION integration.'.$fn.' TO '.$runtime);
+        }
+    }
+    echo "db: integration catalog, publications, deliveries, cursors, narrow functions\n";
+}
+
+/**
+ * K1 canonical reference. One SECURITY DEFINER function. Created before identity.users exists (plpgsql).
+ * Column grants wait for identity grantsOn. PUBLIC EXECUTE is revoked in this same step.
+ */
+function installCanonicalReference(\PDO $db): void
+{
+    $budgets = readJson(root().'/architecture/manifests/resource-budgets.json');
+    $lockMs = (int) ($budgets['deadlines_ms']['runtime_lock'] ?? 0);
+    if ($lockMs < 1) {
+        fail('db: deadlines_ms.runtime_lock is missing');
+    }
+    $allow = implode(',', array_map(static fn (string $role): string => $db->quote($role), k1Allowlist()));
+    $db->exec('GRANT USAGE ON SCHEMA identity TO identity_k1');
+    $db->exec(<<<SQL
+CREATE OR REPLACE FUNCTION identity.assert_canonical_reference_v1(account_id uuid)
+RETURNS void
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = pg_catalog
+AS \$body\$
+DECLARE
+    alias uuid;
+    previous text;
+BEGIN
+    IF session_user::text <> ALL (ARRAY[{$allow}]::text[]) THEN
+        RAISE EXCEPTION 'canonical reference denied' USING ERRCODE = '42501';
+    END IF;
+    previous := pg_catalog.current_setting('lock_timeout');
+    PERFORM pg_catalog.set_config('lock_timeout', '{$lockMs}ms', true);
+    SELECT merged_into_id INTO alias FROM identity.users WHERE id = account_id FOR SHARE;
+    IF NOT FOUND THEN
+        PERFORM pg_catalog.set_config('lock_timeout', previous, true);
+        RAISE EXCEPTION 'canonical account absent' USING ERRCODE = '23503';
+    END IF;
+    PERFORM pg_catalog.set_config('lock_timeout', previous, true);
+    IF alias IS NOT NULL THEN
+        RAISE EXCEPTION 'account alias forbidden' USING ERRCODE = '23514';
+    END IF;
+END;
+\$body\$;
+SQL);
+    $db->exec('ALTER FUNCTION identity.assert_canonical_reference_v1(uuid) OWNER TO identity_k1');
+    $db->exec('REVOKE ALL ON FUNCTION identity.assert_canonical_reference_v1(uuid) FROM PUBLIC');
+    foreach (k1Allowlist() as $runtime) {
+        $db->exec('GRANT USAGE ON SCHEMA identity TO '.ident($runtime));
+        $db->exec('GRANT EXECUTE ON FUNCTION identity.assert_canonical_reference_v1(uuid) TO '.ident($runtime));
+    }
+    $members = $db->prepare('SELECT g.rolname FROM pg_auth_members m JOIN pg_roles g ON g.oid = m.roleid JOIN pg_roles u ON u.oid = m.member WHERE u.rolname = ?');
+    $members->execute(['identity_k1']);
+    foreach ($members->fetchAll(\PDO::FETCH_COLUMN) as $granted) {
+        $db->exec('REVOKE '.ident((string) $granted).' FROM identity_k1');
+    }
+    echo "db: identity.assert_canonical_reference_v1 owner identity_k1, lock_timeout {$lockMs}ms, execute ".implode(',', k1Allowlist())."\n";
+}
+
+/**
+ * K2 file binding. One SECURITY DEFINER function. plpgsql, so it can be created before the files tables exist.
+ * Table grants wait for grantsOn. PUBLIC EXECUTE is revoked in this same transaction.
+ */
+function installBinding(\PDO $db): void
+{
+    $budgets = readJson(root().'/architecture/manifests/resource-budgets.json');
+    $lockMs = (int) ($budgets['deadlines_ms']['runtime_lock'] ?? 0);
+    if ($lockMs < 1) {
+        fail('db: deadlines_ms.runtime_lock is missing');
+    }
+    $db->beginTransaction();
+    $db->exec('GRANT USAGE ON SCHEMA files TO files_k2');
+    $db->exec('GRANT USAGE ON SCHEMA identity TO files_k2');
+    $db->exec('GRANT EXECUTE ON FUNCTION identity.assert_canonical_reference_v1(uuid) TO files_k2');
+    $db->exec(<<<SQL
+CREATE OR REPLACE FUNCTION files.commit_binding_v1(prepared_operation_id uuid, expected_revision integer)
+RETURNS void
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = pg_catalog
+AS \$body\$
+DECLARE
+    v_caller text;
+    v_actor text;
+    v_object_type text;
+    v_object_id text;
+    v_scope_type text;
+    v_scope_id text;
+    v_hash text;
+    previous text;
+    rec record;
+    ids uuid[];
+    locked bigint;
+    accepted bigint;
+    stale_files bigint;
+    rebound bigint;
+    event_id uuid;
+    school uuid;
+BEGIN
+    v_caller := CASE session_user::text
+        WHEN 'academy_runtime' THEN 'academy'
+        WHEN 'school_runtime' THEN 'school'
+        WHEN 'government_runtime' THEN 'government'
+        ELSE NULL
+    END;
+    IF v_caller IS NULL THEN
+        RAISE EXCEPTION 'binding denied' USING ERRCODE = '42501';
+    END IF;
+    v_actor := pg_catalog.current_setting('edufy.k2_actor', true);
+    v_object_type := pg_catalog.current_setting('edufy.k2_object_type', true);
+    v_object_id := pg_catalog.current_setting('edufy.k2_object_id', true);
+    v_scope_type := pg_catalog.current_setting('edufy.k2_scope_type', true);
+    v_scope_id := pg_catalog.current_setting('edufy.k2_scope_id', true);
+    v_hash := pg_catalog.current_setting('edufy.k2_request_hash', true);
+    IF v_actor IS NULL OR v_object_type IS NULL OR v_object_id IS NULL OR v_scope_type IS NULL OR v_scope_id IS NULL OR v_hash IS NULL
+        OR v_actor !~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+        OR v_object_id !~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+        OR v_hash !~ '^[0-9a-f]{64}$' THEN
+        RAISE EXCEPTION 'binding context missing' USING ERRCODE = '22023';
+    END IF;
+    PERFORM identity.assert_canonical_reference_v1(v_actor::uuid);
+    SELECT id, operation_id, caller_service, object_type, object_id, actor_account_id, purpose,
+        expected_object_revision, scope_type, scope_id, expires_at, consumed_at, consumed_request_hash
+        INTO rec FROM files.att_prepared_attachments WHERE operation_id = prepared_operation_id AND caller_service = v_caller;
+    IF NOT FOUND THEN
+        IF EXISTS (SELECT 1 FROM files.att_prepared_attachments WHERE operation_id = prepared_operation_id) THEN
+            RAISE EXCEPTION 'binding denied' USING ERRCODE = '42501';
+        END IF;
+        RAISE EXCEPTION 'prepared operation absent' USING ERRCODE = '23503';
+    END IF;
+    SELECT coalesce(pg_catalog.array_agg(f.file_version_id ORDER BY f.file_version_id), ARRAY[]::uuid[])
+        INTO ids
+        FROM files.att_prepared_attachment_files f
+        WHERE f.prepared_id = rec.id;
+    previous := pg_catalog.current_setting('lock_timeout');
+    PERFORM pg_catalog.set_config('lock_timeout', '{$lockMs}ms', true);
+    IF pg_catalog.cardinality(ids) > 0 THEN
+        PERFORM id FROM files.att_files WHERE id = ANY (ids) ORDER BY id FOR UPDATE;
+        PERFORM id FROM files.att_bindings WHERE file_version_id = ANY (ids) ORDER BY file_version_id, id FOR UPDATE;
+        PERFORM p.id FROM files.att_prepared_attachments p
+            WHERE p.id IN (SELECT prepared_id FROM files.att_prepared_attachment_files WHERE file_version_id = ANY (ids))
+            ORDER BY p.id FOR UPDATE;
+    ELSE
+        PERFORM id FROM files.att_prepared_attachments WHERE id = rec.id FOR UPDATE;
+    END IF;
+    SELECT id, operation_id, caller_service, object_type, object_id, actor_account_id, purpose,
+        expected_object_revision, scope_type, scope_id, expires_at, consumed_at, consumed_request_hash
+        INTO rec FROM files.att_prepared_attachments WHERE id = rec.id FOR UPDATE;
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'prepared operation absent' USING ERRCODE = '23503';
+    END IF;
+    IF rec.caller_service IS DISTINCT FROM v_caller THEN
+        RAISE EXCEPTION 'binding denied' USING ERRCODE = '42501';
+    END IF;
+    IF rec.actor_account_id::text IS DISTINCT FROM v_actor THEN
+        RAISE EXCEPTION 'foreign actor' USING ERRCODE = '42501';
+    END IF;
+    IF rec.object_type IS DISTINCT FROM v_object_type OR rec.object_id::text IS DISTINCT FROM v_object_id THEN
+        RAISE EXCEPTION 'foreign object' USING ERRCODE = '42501';
+    END IF;
+    IF rec.scope_type IS DISTINCT FROM v_scope_type OR coalesce(rec.scope_id, '') IS DISTINCT FROM v_scope_id THEN
+        RAISE EXCEPTION 'foreign scope' USING ERRCODE = '42501';
+    END IF;
+    IF rec.consumed_at IS NOT NULL THEN
+        IF rec.consumed_request_hash = v_hash THEN
+            PERFORM pg_catalog.set_config('lock_timeout', previous, true);
+            RETURN;
+        END IF;
+        RAISE EXCEPTION 'reused operation' USING ERRCODE = '22023';
+    END IF;
+    IF rec.expires_at <= pg_catalog.now() THEN
+        RAISE EXCEPTION 'expired prepare' USING ERRCODE = '22023';
+    END IF;
+    IF rec.expected_object_revision IS DISTINCT FROM expected_revision THEN
+        RAISE EXCEPTION 'stale revision' USING ERRCODE = '22023';
+    END IF;
+    SELECT count(*) INTO locked FROM files.att_files WHERE id = ANY (ids);
+    IF locked IS DISTINCT FROM pg_catalog.cardinality(ids) THEN
+        RAISE EXCEPTION 'partial attachment set' USING ERRCODE = '22023';
+    END IF;
+    SELECT count(*) INTO stale_files
+        FROM files.att_prepared_attachment_files f
+        JOIN files.att_files a ON a.id = f.file_version_id
+        WHERE f.prepared_id = rec.id
+          AND a.version_number IS DISTINCT FROM f.expected_version_number;
+    IF stale_files > 0 THEN
+        RAISE EXCEPTION 'stale revision' USING ERRCODE = '22023';
+    END IF;
+    SELECT count(*) INTO accepted
+        FROM files.att_prepared_attachment_files f
+        JOIN files.att_files a ON a.id = f.file_version_id
+        WHERE f.prepared_id = rec.id
+          AND a.sha256 IS NOT NULL;
+    IF accepted IS DISTINCT FROM pg_catalog.cardinality(ids) THEN
+        RAISE EXCEPTION 'partial attachment set' USING ERRCODE = '22023';
+    END IF;
+    SELECT count(*) INTO rebound
+        FROM files.att_bindings b
+        JOIN files.att_prepared_attachment_files f ON f.file_version_id = b.file_version_id
+        WHERE f.prepared_id = rec.id
+          AND b.revoked_at IS NULL
+          AND b.prepared_id IS DISTINCT FROM rec.id;
+    IF rebound > 0 THEN
+        RAISE EXCEPTION 'rebind refused' USING ERRCODE = '22023';
+    END IF;
+    UPDATE files.att_prepared_attachments
+        SET consumed_at = pg_catalog.now(), consumed_request_hash = v_hash
+        WHERE id = rec.id;
+    INSERT INTO files.att_bindings (
+        id, prepared_id, file_version_id, object_type, object_id, actor_account_id, caller_service,
+        scope_type, scope_id, purpose, object_revision, version_number, bound_at
+    )
+    SELECT pg_catalog.gen_random_uuid(), rec.id, f.file_version_id, rec.object_type, rec.object_id, rec.actor_account_id,
+        rec.caller_service, rec.scope_type, rec.scope_id, rec.purpose, rec.expected_object_revision,
+        f.expected_version_number, pg_catalog.now()
+        FROM files.att_prepared_attachment_files f
+        WHERE f.prepared_id = rec.id
+        ORDER BY f.file_version_id;
+    school := NULL;
+    IF rec.scope_type = 'school' AND rec.scope_id ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' THEN
+        school := rec.scope_id::uuid;
+    END IF;
+    INSERT INTO files.carrier_audit (
+        actor_id, action, access_kind, object_type, object_id, scope_type, scope_id, school_id, payload, created_at
+    ) VALUES (
+        rec.actor_account_id, 'files.binding.committed', 'write', rec.object_type, rec.object_id::text, rec.scope_type,
+        rec.scope_id, school,
+        pg_catalog.jsonb_build_object(
+            'prepared_operation_id', rec.operation_id, 'request_hash', v_hash,
+            'expected_revision', expected_revision, 'file_count', pg_catalog.cardinality(ids)
+        ),
+        pg_catalog.now()
+    );
+    event_id := pg_catalog.gen_random_uuid();
+    INSERT INTO files.carrier_outbox (
+        id, name, schema_version, owner_module, actor_type, actor_id, payload, occurred_at, status, attempts,
+        next_attempt_at, created_at, updated_at, aggregate_id, aggregate_revision, origin_scope_type, origin_scope_id
+    ) VALUES (
+        event_id, 'files.binding.committed', 1, 'files', 'user', rec.actor_account_id,
+        pg_catalog.jsonb_build_object(
+            'prepared_operation_id', rec.operation_id, 'object_id', rec.object_id,
+            'object_type', rec.object_type, 'caller_service', rec.caller_service,
+            'file_count', pg_catalog.cardinality(ids)
+        ),
+        pg_catalog.now(), 'pending', 0, pg_catalog.now(), pg_catalog.now(), pg_catalog.now(), rec.object_id::text, expected_revision,
+        rec.scope_type, rec.scope_id
+    );
+    PERFORM pg_catalog.set_config('lock_timeout', previous, true);
+END;
+\$body\$;
+SQL);
+    $db->exec('ALTER FUNCTION files.commit_binding_v1(uuid, integer) OWNER TO files_k2');
+    $db->exec('REVOKE ALL ON FUNCTION files.commit_binding_v1(uuid, integer) FROM PUBLIC');
+    foreach (k2Allowlist() as $runtime) {
+        $db->exec('GRANT USAGE ON SCHEMA files TO '.ident($runtime));
+        $db->exec('GRANT EXECUTE ON FUNCTION files.commit_binding_v1(uuid, integer) TO '.ident($runtime));
+    }
+    $members = $db->prepare('SELECT g.rolname FROM pg_auth_members m JOIN pg_roles g ON g.oid = m.roleid JOIN pg_roles u ON u.oid = m.member WHERE u.rolname = ?');
+    $members->execute(['files_k2']);
+    foreach ($members->fetchAll(\PDO::FETCH_COLUMN) as $granted) {
+        $db->exec('REVOKE '.ident((string) $granted).' FROM files_k2');
+    }
+    $db->commit();
+    echo "db: files.commit_binding_v1 owner files_k2, lock_timeout {$lockMs}ms, execute ".implode(',', k2Allowlist())."\n";
+}
+
+function provision(): void
+{
+    $database = env('EDUFY_DB_DATABASE');
+    $plan = plannedRoles();
+    if ($plan['sum'] > $plan['budget'] || $plan['budget'] > $plan['max']) {
+        fail("db: connection caps {$plan['sum']} exceed the budget {$plan['budget']} (max {$plan['max']})");
+    }
+    foreach ($plan['roles'] as $r) {
+        if ($r['login']) {
+            password($r['role']);
+        }
+    }
+    $server = admin('postgres');
+    $exists = $server->prepare('SELECT 1 FROM pg_database WHERE datname = ?');
+    $exists->execute([$database]);
+    if ($exists->fetchColumn() === false) {
+        $server->exec('CREATE DATABASE '.ident($database));
+        echo "db: created database {$database}\n";
+    }
+    $db = admin();
+    $db->exec('REVOKE ALL ON DATABASE '.ident($database).' FROM PUBLIC');
+    $db->exec('REVOKE ALL ON SCHEMA public FROM PUBLIC');
+    foreach ($plan['roles'] as $r) {
+        $role = ident($r['role']);
+        $verb = roleExists($db, $r['role']) ? 'ALTER' : 'CREATE';
+        if (! $r['login']) {
+            $db->exec("{$verb} ROLE {$role} NOLOGIN ".ROLE_ATTRIBUTES);
+
+            continue;
+        }
+        $db->exec("{$verb} ROLE {$role} LOGIN ".ROLE_ATTRIBUTES.' CONNECTION LIMIT '.(int) $r['connection_limit'].' PASSWORD '.$db->quote(password($r['role'])));
+        $db->exec('GRANT CONNECT ON DATABASE '.ident($database).' TO '.$role);
+        $db->exec('ALTER ROLE '.$role.' SET search_path = '.ident($r['schema']));
+        // Exactly the planned memberships: none for runtime, <s>_owner (SET, no INHERIT) for migrator/maintenance.
+        $members = $db->prepare('SELECT g.rolname FROM pg_auth_members m JOIN pg_roles g ON g.oid = m.roleid JOIN pg_roles u ON u.oid = m.member WHERE u.rolname = ?');
+        $members->execute([$r['role']]);
+        $owner = role($r['schema'], 'owner');
+        foreach ($members->fetchAll(\PDO::FETCH_COLUMN) as $granted) {
+            if ($r['kind'] === 'runtime' || $granted !== $owner) {
+                $db->exec('REVOKE '.ident($granted).' FROM '.$role.' CASCADE');
+            }
+        }
+        if ($r['kind'] !== 'runtime') {
+            $db->exec('GRANT '.ident($owner).' TO '.$role.' WITH INHERIT FALSE, SET TRUE');
+            // Objects created by the migrator/maintenance belong to the owner: the session starts as <s>_owner.
+            $db->exec('ALTER ROLE '.$role.' SET role = '.ident($owner));
+        } else {
+            $db->exec('ALTER ROLE '.$role.' RESET role');
+        }
+    }
+    foreach (array_merge(array_values(schemas()), TECHNICAL_SCHEMAS) as $schema) {
+        $owner = role($schema, 'owner');
+        $db->exec('CREATE SCHEMA IF NOT EXISTS '.ident($schema).' AUTHORIZATION '.ident($owner));
+        $db->exec('ALTER SCHEMA '.ident($schema).' OWNER TO '.ident($owner));
+        $db->exec('REVOKE ALL ON SCHEMA '.ident($schema).' FROM PUBLIC');
+        // Default privileges of the actual creator (the owner, see `SET role`): PUBLIC gets nothing on new functions/types.
+        $db->exec('ALTER DEFAULT PRIVILEGES FOR ROLE '.ident($owner).' REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC');
+        $db->exec('ALTER DEFAULT PRIVILEGES FOR ROLE '.ident($owner).' REVOKE USAGE ON TYPES FROM PUBLIC');
+        if (in_array($schema, TECHNICAL_SCHEMAS, true)) {
+            echo "db: technical schema {$schema} (owner {$owner}, no grants)\n";
+
+            continue;
+        }
+        $runtime = ident(role($schema, 'runtime'));
+        $in = 'ALTER DEFAULT PRIVILEGES FOR ROLE '.ident($owner).' IN SCHEMA '.ident($schema);
+        $db->exec('GRANT USAGE ON SCHEMA '.ident($schema).' TO '.$runtime);
+        $db->exec("{$in} GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO {$runtime}");
+        $db->exec("{$in} GRANT USAGE, SELECT, UPDATE ON SEQUENCES TO {$runtime}");
+        $db->exec("{$in} GRANT EXECUTE ON FUNCTIONS TO {$runtime}");
+        $db->exec("{$in} GRANT USAGE ON TYPES TO {$runtime}");
+        // Upgrade path from the legacy migrator-owned layout (schema and objects owned by the migrator).
+        $db->exec('REASSIGN OWNED BY '.ident(role($schema, 'migrator')).' TO '.ident($owner));
+        grantsOn($db, $schema);
+        echo "db: schema {$schema} (owner {$owner}; runtime cap ".connectionLimit($plan, role($schema, 'runtime')).")\n";
+    }
+    foreach (extensions() as $extension) {
+        // owner "database": a technical extension used by several owners (btree_gist operator classes); installed
+        // once by provisioning into public (no USAGE/CREATE for PUBLIC there), migrations only assert it exists.
+        $schemas = schemas();
+        $schema = $extension['owner_service'] === 'database' ? 'public'
+            : ($schemas[$extension['owner_service']] ?? fail("db: extension {$extension['name']} owner {$extension['owner_service']} has no schema"));
+        $db->exec('CREATE EXTENSION IF NOT EXISTS '.ident($extension['name']).' WITH SCHEMA '.ident($schema));
+        echo "db: extension {$extension['name']} in {$schema}\n";
+    }
+    installIntegration($db);
+    installCanonicalReference($db);
+    installBinding($db);
+    printf("db: roles %d (login %d), connection caps %d of budget %d (max_connections %d)\n", count($plan['roles']),
+        count(array_filter($plan['roles'], static fn (array $r): bool => $r['login'])), $plan['sum'], $plan['budget'], $plan['max']);
+}
+
+/** @param array{roles: list<array<string, mixed>>} $plan */
+function connectionLimit(array $plan, string $role): ?int
+{
+    foreach ($plan['roles'] as $r) {
+        if ($r['role'] === $role) {
+            return $r['connection_limit'];
+        }
+    }
+
+    return null;
+}
+
+/** Grants for objects that already exist in <schema> (idempotent); runs as admin or as <s>_migrator (session role owner). */
+function grantsOn(\PDO $db, string $schema): void
+{
+    $s = ident($schema);
+    $runtime = ident(role($schema, 'runtime'));
+    $db->exec("REVOKE ALL ON ALL TABLES IN SCHEMA {$s} FROM PUBLIC");
+    $db->exec("REVOKE ALL ON ALL SEQUENCES IN SCHEMA {$s} FROM PUBLIC");
+    $db->exec("GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA {$s} TO {$runtime}");
+    $db->exec("GRANT USAGE, SELECT, UPDATE ON ALL SEQUENCES IN SCHEMA {$s} TO {$runtime}");
+    // Only functions this role owns. identity.assert_canonical_reference_v1 belongs to identity_k1;
+    // the migrator cannot GRANT or REVOKE it, and must not gain that privilege.
+    $ownedFunctions = $db->prepare('SELECT p.oid::regprocedure AS signature FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname = ? AND pg_get_userbyid(p.proowner) = ?');
+    $ownedFunctions->execute([$schema, role($schema, 'owner')]);
+    foreach ($ownedFunctions->fetchAll(\PDO::FETCH_COLUMN) as $signature) {
+        $db->exec('REVOKE ALL ON FUNCTION '.$signature.' FROM PUBLIC');
+        $db->exec('GRANT EXECUTE ON FUNCTION '.$signature.' TO '.$runtime);
+    }
+    if ($schema === 'identity') {
+        $present = $db->query("SELECT to_regclass('identity.users') IS NOT NULL AS ok")->fetch();
+        $users = is_array($present) && ($present['ok'] === true || $present['ok'] === 't' || $present['ok'] === '1' || $present['ok'] === 1);
+        if ($users) {
+            $db->exec('REVOKE ALL ON ALL TABLES IN SCHEMA identity FROM identity_k1');
+            $db->exec('REVOKE ALL ON ALL SEQUENCES IN SCHEMA identity FROM identity_k1');
+            $db->exec('GRANT SELECT (id, merged_into_id) ON TABLE identity.users TO identity_k1');
+            $db->exec('GRANT UPDATE (id) ON TABLE identity.users TO identity_k1');
+            $db->exec('GRANT USAGE ON SCHEMA identity TO identity_k1');
+        }
+    }
+    if ($schema === 'files') {
+        $bindings = $db->query("SELECT to_regclass('files.att_bindings') IS NOT NULL AS ok")->fetch();
+        $ready = is_array($bindings) && ($bindings['ok'] === true || $bindings['ok'] === 't' || $bindings['ok'] === '1' || $bindings['ok'] === 1);
+        if ($ready) {
+            foreach ([
+                'files.att_files', 'files.att_prepared_attachments',
+                'files.att_prepared_attachment_files', 'files.att_bindings', 'files.carrier_audit', 'files.carrier_outbox',
+            ] as $table) {
+                $db->exec('REVOKE ALL ON TABLE '.$table.' FROM files_k2');
+            }
+            $db->exec('REVOKE ALL ON ALL SEQUENCES IN SCHEMA files FROM files_k2');
+            $db->exec('GRANT SELECT (id, version_number, sha256), UPDATE (id) ON TABLE files.att_files TO files_k2');
+            $db->exec('GRANT SELECT (id, operation_id, caller_service, object_type, object_id, actor_account_id, purpose, expected_object_revision, scope_type, scope_id, expires_at, consumed_at, consumed_request_hash), UPDATE (id, consumed_at, consumed_request_hash) ON TABLE files.att_prepared_attachments TO files_k2');
+            $db->exec('GRANT SELECT (id, prepared_id, file_version_id, expected_version_number) ON TABLE files.att_prepared_attachment_files TO files_k2');
+            $db->exec('GRANT SELECT (id, prepared_id, file_version_id, revoked_at), UPDATE (id), INSERT (id, prepared_id, file_version_id, object_type, object_id, actor_account_id, caller_service, scope_type, scope_id, purpose, object_revision, version_number, bound_at) ON TABLE files.att_bindings TO files_k2');
+            $db->exec('GRANT INSERT (actor_id, action, access_kind, object_type, object_id, scope_type, scope_id, school_id, payload, created_at) ON TABLE files.carrier_audit TO files_k2');
+            $db->exec('GRANT USAGE, SELECT ON SEQUENCE files.carrier_audit_id_seq TO files_k2');
+            $db->exec('GRANT INSERT (id, name, schema_version, owner_module, actor_type, actor_id, payload, occurred_at, status, attempts, next_attempt_at, created_at, updated_at, aggregate_id, aggregate_revision) ON TABLE files.carrier_outbox TO files_k2');
+            $scopeColumns = $db->query("SELECT count(*) FROM information_schema.columns WHERE table_schema = 'files' AND table_name = 'carrier_outbox' AND column_name IN ('origin_scope_type', 'origin_scope_id')");
+            if ((int) $scopeColumns->fetchColumn() === 2) {
+                $db->exec('GRANT INSERT (origin_scope_type, origin_scope_id) ON TABLE files.carrier_outbox TO files_k2');
+            }
+            $db->exec('GRANT USAGE ON SCHEMA files TO files_k2');
+        }
+    }
+    $types = $db->prepare("SELECT t.typname FROM pg_type t JOIN pg_namespace n ON n.oid = t.typnamespace
+        WHERE n.nspname = ? AND t.typtype IN ('e','d','c','r') AND (t.typrelid = 0 OR (SELECT c.relkind FROM pg_class c WHERE c.oid = t.typrelid) = 'c')");
+    $types->execute([$schema]);
+    foreach ($types->fetchAll(\PDO::FETCH_COLUMN) as $type) {
+        $db->exec("REVOKE ALL ON TYPE {$s}.".ident($type).' FROM PUBLIC');
+        $db->exec("GRANT USAGE ON TYPE {$s}.".ident($type)." TO {$runtime}");
+    }
+    // The runtime never changes the migration history.
+    $migrations = $db->prepare("SELECT CASE WHEN to_regclass(? || '.migrations') IS NULL THEN 0 ELSE 1 END");
+    $migrations->execute([$s]);
+    if ((int) $migrations->fetchColumn() === 1) {
+        $db->exec("REVOKE ALL ON TABLE {$s}.migrations FROM {$runtime}");
+    }
+}
+
+/** Child env for artisan as one LOGIN role: every EDUFY_DB_* secret removed, only that role's credential passed. */
+function artisanEnv(string $service, string $role): array
+{
+    $env = getenv();
+    foreach (array_keys($env) as $key) {
+        if (str_starts_with($key, 'EDUFY_DB_PASSWORD_') || in_array($key, ['EDUFY_DB_ADMIN_USER', 'EDUFY_DB_ADMIN_PASSWORD'], true)) {
+            unset($env[$key]);
+        }
+    }
+
+    return array_merge($env, [
+        'DB_CONNECTION' => 'pgsql', 'DB_HOST' => env('EDUFY_DB_HOST'), 'DB_PORT' => env('EDUFY_DB_PORT', '5432'),
+        'DB_DATABASE' => env('EDUFY_DB_DATABASE'), 'DB_USERNAME' => $role, 'DB_PASSWORD' => password($role),
+        'DB_SCHEMA' => schemas()[$service],
+    ]);
+}
+
+function artisan(string $service, string $role, array $arguments): int
+{
+    $process = proc_open(array_merge(['php', root()."/apps/{$service}/artisan"], $arguments), [1 => STDOUT, 2 => STDERR], $pipes, root()."/apps/{$service}", artisanEnv($service, $role));
+
+    return is_resource($process) ? proc_close($process) : 1;
+}
+
+/** @return list<string> */
+function targets(string $target): array
+{
+    $schemas = schemas();
+    $targets = $target === 'all' ? array_keys($schemas) : [$target];
+    foreach ($targets as $service) {
+        if (! isset($schemas[$service])) {
+            fail("db: service '{$service}' has no schema (service.json db.schema)", 64);
+        }
+    }
+
+    return $targets;
+}
+
+function migrate(string $target): int
+{
+    $rc = 0;
+    foreach (targets($target) as $service) {
+        $schema = schemas()[$service];
+        $code = artisan($service, role($schema, 'migrator'), ['migrate', '--force', '--no-interaction']);
+        if ($code === 0) {
+            grantsOn(login(role($schema, 'migrator')), $schema);
+        }
+        echo "db: migrate {$service} exit={$code}\n";
+        $rc = $code !== 0 ? 1 : $rc;
+    }
+
+    return $rc;
+}
+
+/** @return array<string, mixed> */
+function catalog(\PDO $db): array
+{
+    $system = "n.nspname NOT IN ('pg_catalog','information_schema','pg_toast') AND n.nspname NOT LIKE 'pg_temp%' AND n.nspname NOT LIKE 'pg_toast_temp%'";
+    $notExtension = "NOT EXISTS (SELECT 1 FROM pg_depend d WHERE d.objid = %s AND d.deptype = 'e')";
+    $q = static fn (string $sql): array => $db->query($sql)->fetchAll();
+    $out = [];
+    $out['schemas'] = array_column($q("SELECT n.nspname AS name, pg_get_userbyid(n.nspowner) AS owner FROM pg_namespace n WHERE {$system} ORDER BY 1"), 'owner', 'name');
+    $out['relations'] = $q("SELECT n.nspname AS schema, c.relname AS name, c.relkind AS kind, c.relispartition AS partition,
+            (SELECT pn.nspname||'.'||p.relname FROM pg_inherits i JOIN pg_class p ON p.oid = i.inhparent JOIN pg_namespace pn ON pn.oid = p.relnamespace WHERE i.inhrelid = c.oid LIMIT 1) AS parent,
+            (SELECT tn.nspname||'.'||t.relname FROM pg_depend d JOIN pg_class t ON t.oid = d.refobjid JOIN pg_namespace tn ON tn.oid = t.relnamespace
+               WHERE c.relkind = 'S' AND d.objid = c.oid AND d.classid = 'pg_class'::regclass AND d.refclassid = 'pg_class'::regclass AND d.deptype IN ('a','i') LIMIT 1) AS owned_by,
+            pg_get_userbyid(c.relowner) AS owner
+        FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+        WHERE {$system} AND c.relkind IN ('r','p','v','m','S','f') AND ".sprintf($notExtension, 'c.oid').' ORDER BY 1, 2');
+    $out['functions'] = $q("SELECT n.nspname AS schema, p.proname AS name, pg_get_function_identity_arguments(p.oid) AS args, pg_get_userbyid(p.proowner) AS owner
+        FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE {$system} AND ".sprintf($notExtension, 'p.oid').' ORDER BY 1, 2, 3');
+    $out['triggers'] = $q("SELECT n.nspname AS schema, c.relname AS table, t.tgname AS name, pn.nspname AS function_schema, p.proname AS function
+        FROM pg_trigger t JOIN pg_class c ON c.oid = t.tgrelid JOIN pg_namespace n ON n.oid = c.relnamespace
+        JOIN pg_proc p ON p.oid = t.tgfoid JOIN pg_namespace pn ON pn.oid = p.pronamespace
+        WHERE {$system} AND NOT t.tgisinternal ORDER BY 1, 2, 3");
+    $out['types'] = $q("SELECT n.nspname AS schema, t.typname AS name, t.typtype AS kind FROM pg_type t JOIN pg_namespace n ON n.oid = t.typnamespace
+        WHERE {$system} AND t.typtype IN ('e','d','c','r') AND (t.typrelid = 0 OR (SELECT c.relkind FROM pg_class c WHERE c.oid = t.typrelid) = 'c')
+        AND ".sprintf($notExtension, 't.oid').' ORDER BY 1, 2');
+    $out['extensions'] = $q('SELECT e.extname AS name, n.nspname AS schema FROM pg_extension e JOIN pg_namespace n ON n.oid = e.extnamespace ORDER BY 1');
+    $out['foreign_keys'] = $q("SELECT n.nspname AS schema, c.relname AS table, k.conname AS name, fn.nspname AS ref_schema, f.relname AS ref_table,
+            k.confdeltype AS on_delete
+        FROM pg_constraint k JOIN pg_class c ON c.oid = k.conrelid JOIN pg_namespace n ON n.oid = c.relnamespace
+        JOIN pg_class f ON f.oid = k.confrelid JOIN pg_namespace fn ON fn.oid = f.relnamespace
+        WHERE k.contype = 'f' AND {$system} ORDER BY 1, 2, 3");
+
+    return $out;
+}
+
+/** @return array<string, mixed> */
+function verify(array $catalog): array
+{
+    $ownership = readJson(root().'/architecture/manifests/data-ownership.json');
+    $schemas = schemas();
+    $serviceOf = array_flip($schemas);
+    $owner = [];
+    foreach ($ownership['objects'] as $o) {
+        if (in_array($o['kind'], ['table', 'sequence', 'function', 'trigger', 'partition_family', 'extension', 'type'], true)) {
+            $owner[$o['kind']][$o['name']][] = $o['owner_service'];
+        }
+    }
+    // Framework tables (owner "runtime") exist in every service schema (packages/runtime migrations).
+    $framework = array_column(array_filter($ownership['objects'], static fn (array $o): bool => $o['kind'] === 'table' && $o['owner_service'] === 'runtime'), 'name');
+    $violations = [];
+    $counts = ['relations' => 0, 'functions' => 0, 'triggers' => 0, 'types' => 0, 'foreign_keys' => 0, 'framework_tables' => 0, 'partitions' => 0];
+    $add = static function (string $rule, string $what, string $detail) use (&$violations): void {
+        $violations[] = ['rule' => $rule, 'object' => $what, 'detail' => $detail];
+    };
+    $expect = static function (string $kind, string $name) use ($owner): ?array {
+        return $owner[$kind][$name] ?? null;
+    };
+    foreach ($catalog['schemas'] as $schema => $_) {
+        if ($schema !== 'public' && ! isset($serviceOf[$schema]) && ! in_array($schema, TECHNICAL_SCHEMAS, true)) {
+            $add('V2', "schema {$schema}", 'schema without an owning service');
+        }
+        // V6 (owner role isolation): the schema belongs to <schema>_owner (public stays with the bootstrap superuser).
+        if ($schema !== 'public' && (isset($serviceOf[$schema]) || in_array($schema, TECHNICAL_SCHEMAS, true)) && $catalog['schemas'][$schema] !== role($schema, 'owner')) {
+            $add('V6', "schema {$schema}", "owned by {$catalog['schemas'][$schema]}, expected ".role($schema, 'owner'));
+        }
+    }
+    foreach ($schemas as $service => $schema) {
+        if (! isset($catalog['schemas'][$schema])) {
+            $add('V4', "schema {$schema}", "owner schema of {$service} not installed");
+        }
+    }
+    foreach ($catalog['relations'] as $r) {
+        $counts['relations']++;
+        $where = "{$r['schema']}.{$r['name']}";
+        $service = $serviceOf[$r['schema']] ?? null;
+        if ($service === null) {
+            if (in_array($r['schema'], TECHNICAL_SCHEMAS, true)) {
+                if (($r['owner'] ?? null) !== role($r['schema'], 'owner')) {
+                    $add('V6', $where, 'owned by '.($r['owner'] ?? '?').', expected '.role($r['schema'], 'owner'));
+                }
+                if ($r['kind'] !== 'S') {
+                    $owners = $expect('table', $r['name']);
+                    if ($owners === null || ! in_array('integration', $owners, true)) {
+                        $add('V1', $where, 'technical relation is not classified as integration');
+                    }
+                }
+
+                continue;
+            }
+            $add('V2', $where, 'object outside every service schema');
+
+            continue;
+        }
+        if (($r['owner'] ?? null) !== role($r['schema'], 'owner')) {
+            $add('V6', $where, 'owned by '.($r['owner'] ?? '?').', expected '.role($r['schema'], 'owner'));
+        }
+        if ($r['kind'] === 'S') {
+            if ($r['owned_by'] !== null) {
+                if (explode('.', $r['owned_by'])[0] !== $r['schema']) {
+                    $add('V1', $where, "sequence owned by foreign table {$r['owned_by']}");
+                }
+
+                continue;
+            }
+            $owners = $expect('sequence', $r['name']);
+        } elseif (in_array($r['name'], $framework, true)) {
+            $counts['framework_tables']++;
+
+            continue;
+        } elseif ($r['partition']) {
+            $counts['partitions']++;
+            if ($r['parent'] !== null && explode('.', $r['parent'])[0] !== $r['schema']) {
+                $add('V1', $where, "partition of foreign parent {$r['parent']}");
+            }
+
+            continue;
+        } else {
+            $owners = $expect('table', $r['name']) ?? $expect('partition_family', $r['name']);
+        }
+        if ($owners === null) {
+            $add('V1', $where, 'object not classified in data-ownership.json');
+        } elseif (! in_array($service, $owners, true)) {
+            $add('V1', $where, 'owner per data-ownership: '.implode(',', array_unique($owners)));
+        }
+    }
+    foreach ($catalog['functions'] as $f) {
+        $counts['functions']++;
+        $service = $serviceOf[$f['schema']] ?? null;
+        $owners = $expect('function', $f['name']);
+        $k1Function = $f['schema'] === 'identity' && $f['name'] === 'assert_canonical_reference_v1' && ($f['owner'] ?? null) === 'identity_k1';
+        $k2Function = $f['schema'] === 'files' && $f['name'] === 'commit_binding_v1' && ($f['owner'] ?? null) === 'files_k2';
+        if ($service !== null && ($f['owner'] ?? null) !== role($f['schema'], 'owner') && ! $k1Function && ! $k2Function) {
+            $add('V6', "{$f['schema']}.{$f['name']}({$f['args']})", 'owned by '.($f['owner'] ?? '?').', expected '.role($f['schema'], 'owner'));
+        }
+        if ($service === null && in_array($f['schema'], TECHNICAL_SCHEMAS, true)) {
+            if (($f['owner'] ?? null) !== role($f['schema'], 'owner')) {
+                $add('V6', "{$f['schema']}.{$f['name']}({$f['args']})", 'owned by '.($f['owner'] ?? '?').', expected '.role($f['schema'], 'owner'));
+            }
+            if ($owners === null || ! in_array('integration', $owners, true)) {
+                $add('V1', "{$f['schema']}.{$f['name']}({$f['args']})", 'technical function is not classified as integration');
+            }
+        } elseif ($service === null) {
+            $add('V2', "{$f['schema']}.{$f['name']}({$f['args']})", 'function outside every service schema');
+        } elseif ($owners === null) {
+            $add('V1', "{$f['schema']}.{$f['name']}({$f['args']})", 'function not classified in data-ownership.json');
+        } elseif (! in_array($service, $owners, true)) {
+            $add('V1', "{$f['schema']}.{$f['name']}", 'owner per data-ownership: '.implode(',', array_unique($owners)));
+        }
+    }
+    foreach ($catalog['triggers'] as $t) {
+        $counts['triggers']++;
+        if ($t['function_schema'] !== $t['schema'] && $t['function_schema'] !== 'pg_catalog') {
+            $add('V1', "{$t['schema']}.{$t['table']}.{$t['name']}", "trigger calls foreign function {$t['function_schema']}.{$t['function']}");
+        }
+        if (! isset($serviceOf[$t['schema']])) {
+            $add('V2', "{$t['schema']}.{$t['table']}.{$t['name']}", 'trigger outside every service schema');
+        }
+    }
+    foreach ($catalog['types'] as $t) {
+        $counts['types']++;
+        if (! isset($serviceOf[$t['schema']])) {
+            $add('V2', "{$t['schema']}.{$t['name']}", 'type outside every service schema');
+        }
+    }
+    foreach ($catalog['extensions'] as $e) {
+        if ($e['name'] === 'plpgsql') {
+            continue;
+        }
+        $owners = $expect('extension', $e['name']);
+        $service = $e['schema'] === 'public' ? 'database' : ($serviceOf[$e['schema']] ?? null);
+        if ($owners === null || $service === null || ! in_array($service, $owners, true)) {
+            $add('V1', "extension {$e['name']}", "installed in {$e['schema']}; owner per data-ownership: ".implode(',', $owners ?? ['none']));
+        }
+    }
+    $installed = [];
+    foreach ($catalog['relations'] as $r) {
+        $installed[$r['schema'].'.'.$r['name']] = true;
+    }
+    foreach ($catalog['functions'] as $f) {
+        $installed[$f['schema'].'.'.$f['name']] = true;
+    }
+    foreach ($ownership['objects'] as $o) {
+        if (! in_array($o['kind'], ['table', 'sequence', 'function', 'partition_family'], true) || in_array($o['status'], NOT_INSTALLED, true)
+            || $o['owner_service'] === 'runtime' || ! isset($schemas[$o['owner_service']])) {
+            continue;
+        }
+        $schema = $schemas[$o['owner_service']];
+        $name = $o['kind'] === 'partition_family' ? explode('_y', $o['name'])[0] : $o['name'];
+        if (! isset($installed[$schema.'.'.$name])) {
+            $add('V5', "{$schema}.{$o['name']}", "{$o['kind']} owned by {$o['owner_service']} is not installed");
+        }
+    }
+    foreach ($schemas as $schema) {
+        foreach ($framework as $table) {
+            if (! isset($installed[$schema.'.'.$table])) {
+                $add('V5', "{$schema}.{$table}", 'framework table missing in service schema');
+            }
+        }
+    }
+    foreach ($ownership['objects'] as $o) {
+        if (($o['owner_service'] ?? '') !== 'integration' || ! in_array($o['kind'], ['table', 'function'], true)) {
+            continue;
+        }
+        if (! isset($installed['integration.'.$o['name']])) {
+            $add('V5', 'integration.'.$o['name'], 'integration object is not installed');
+        }
+    }
+    $local = [];
+    foreach ($catalog['foreign_keys'] as $k) {
+        $counts['foreign_keys']++;
+        if ($k['schema'] !== $k['ref_schema']) {
+            $add('V3', "{$k['schema']}.{$k['table']}.{$k['name']}", "references {$k['ref_schema']}.{$k['ref_table']}");
+        } else {
+            $local[$k['schema']] = ($local[$k['schema']] ?? 0) + 1;
+        }
+    }
+    ksort($local);
+
+    return ['ok' => $violations === [], 'counts' => $counts, 'local_foreign_keys_by_schema' => $local, 'violations_by_rule' => array_count_values(array_column($violations, 'rule')), 'violations' => $violations];
+}
+
+/**
+ * Privilege matrix under the real LOGIN roles. Denials must fail with the expected SQLSTATE (42501
+ * insufficient_privilege unless stated) — any other error is a miss, so a typo can never pass as "denied".
+ *
+ * @return array{ok: bool, counts: array<string, int>, misses: list<array<string, string>>, checks: list<array<string, string>>}
+ */
+function matrix(): array
+{
+    $schemas = array_values(schemas());
+    $plan = plannedRoles();
+    $db = admin();
+    $db->setAttribute(\PDO::ATTR_EMULATE_PREPARES, true);
+    $database = env('EDUFY_DB_DATABASE');
+    $checks = [];
+    $record = static function (string $group, string $id, bool $ok, string $detail = '') use (&$checks): void {
+        $checks[] = ['group' => $group, 'id' => $id, 'result' => $ok ? 'pass' : 'MISS', 'detail' => $detail];
+    };
+    $state = static fn (\PDOException $e): string => (string) ($e->errorInfo[0] ?? $e->getCode());
+    $denied = static function (\PDO $as, string $sql, string $group, string $id, array $states = ['42501']) use ($record, $state): void {
+        try {
+            $as->exec($sql);
+            $record($group, $id, false, 'allowed: '.$sql);
+        } catch (\PDOException $e) {
+            $record($group, $id, in_array($state($e), $states, true), $state($e).' '.strtok($e->getMessage(), "\n"));
+        }
+    };
+    $allowed = static function (\PDO $as, string $sql, string $group, string $id) use ($record, $state): void {
+        try {
+            $as->exec($sql);
+            $record($group, $id, true);
+        } catch (\PDOException $e) {
+            $record($group, $id, false, $state($e).' '.strtok($e->getMessage(), "\n"));
+        }
+    };
+    $q = static function (string $sql, array $bind = []) use ($db): array {
+        $st = $db->prepare($sql);
+        $st->execute($bind);
+
+        return $st->fetchAll();
+    };
+    $tag = 'privilege_probe_'.bin2hex(random_bytes(4));
+
+    // Catalog: attributes, memberships, caps.
+    foreach ($plan['roles'] as $r) {
+        $row = $q('SELECT rolsuper, rolcreatedb, rolcreaterole, rolbypassrls, rolreplication, rolinherit, rolcanlogin, rolconnlimit FROM pg_roles WHERE rolname = ?', [$r['role']])[0] ?? null;
+        if ($row === null) {
+            $record('attributes', $r['role'], false, 'role missing');
+
+            continue;
+        }
+        $bad = array_keys(array_filter(['rolsuper' => $row['rolsuper'], 'rolcreatedb' => $row['rolcreatedb'], 'rolcreaterole' => $row['rolcreaterole'],
+            'rolbypassrls' => $row['rolbypassrls'], 'rolreplication' => $row['rolreplication'], 'rolinherit' => $row['rolinherit']]));
+        $record('attributes', $r['role'].' no SUPERUSER/CREATEDB/CREATEROLE/BYPASSRLS/REPLICATION/INHERIT', $bad === [], implode(',', $bad));
+        $record('attributes', $r['role'].' login='.($r['login'] ? 'yes' : 'no'), (bool) $row['rolcanlogin'] === $r['login']);
+        $record('caps', $r['role'].' connection limit '.($r['connection_limit'] ?? -1), (int) $row['rolconnlimit'] === ($r['connection_limit'] ?? -1), 'actual '.$row['rolconnlimit']);
+        $members = array_column($q('SELECT g.rolname FROM pg_auth_members m JOIN pg_roles g ON g.oid = m.roleid JOIN pg_roles u ON u.oid = m.member WHERE u.rolname = ? ORDER BY 1', [$r['role']]), 'rolname');
+        $expected = in_array($r['kind'], ['migrator', 'maintenance'], true) ? [role($r['schema'], 'owner')] : [];
+        $record('membership', $r['role'].' member of ['.implode(',', $expected).']', $members === $expected, 'actual ['.implode(',', $members).']');
+    }
+    $record('caps', "sum of LOGIN caps {$plan['sum']} <= budget {$plan['budget']} <= max_connections {$plan['max']}", $plan['sum'] <= $plan['budget'] && $plan['budget'] <= $plan['max']);
+    $max = (int) $q('SHOW max_connections')[0]['max_connections'];
+    $record('caps', "server max_connections {$max} >= sum of LOGIN caps {$plan['sum']}", $max >= $plan['sum']);
+    $super = $q("SELECT rolname FROM pg_roles WHERE (rolsuper OR rolbypassrls) AND rolname NOT LIKE 'pg\\_%' AND rolname <> ?", [env('EDUFY_DB_ADMIN_USER')]);
+    $record('attributes', 'no SUPERUSER/BYPASSRLS role besides the bootstrap admin', $super === [], implode(',', array_column($super, 'rolname')));
+
+    // PUBLIC: no ACL entry for grantee 0 on the database, service/technical/public schemas, service relations and functions.
+    $all = array_merge($schemas, TECHNICAL_SCHEMAS);
+    $in = implode(',', array_map(static fn (string $s): string => $db->quote($s), $all));
+    $publicAcl = $q("SELECT 'database' AS kind, datname AS name FROM pg_database d, aclexplode(COALESCE(d.datacl, acldefault('d', d.datdba))) a WHERE d.datname = ? AND a.grantee = 0
+        UNION ALL SELECT 'schema', n.nspname FROM pg_namespace n, aclexplode(COALESCE(n.nspacl, acldefault('n', n.nspowner))) a WHERE (n.nspname IN ({$in}) OR n.nspname = 'public') AND a.grantee = 0
+        UNION ALL SELECT 'relation', n.nspname||'.'||c.relname FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace, aclexplode(COALESCE(c.relacl, acldefault((CASE WHEN c.relkind = 'S' THEN 's' ELSE 'r' END)::\"char\", c.relowner))) a WHERE n.nspname IN ({$in}) AND a.grantee = 0
+        UNION ALL SELECT 'function', n.nspname||'.'||p.proname FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace, aclexplode(COALESCE(p.proacl, acldefault('f', p.proowner))) a WHERE n.nspname IN ({$in}) AND a.grantee = 0", [$database]);
+    $record('public', 'PUBLIC has no privilege on database/schemas/relations/functions', $publicAcl === [], json_encode(array_slice($publicAcl, 0, 5)) ?: '');
+
+    // Every LOGIN role: nothing outside its own schema (schemas, relations, functions); runtime: no CREATE, own CRUD only.
+    // K1 exception: an allowlisted LOGIN may have USAGE on schema identity and EXECUTE on
+    // identity.assert_canonical_reference_v1 only. SELECT/DML on identity.users, EXECUTE of any other identity
+    // function, and EXECUTE of this function by a role outside the allowlist stay leaks. CREATE on identity stays a leak.
+    $k1List = implode(',', array_map(static fn (string $role): string => $db->quote($role), k1Allowlist()));
+    $k2List = implode(',', array_map(static fn (string $role): string => $db->quote($role), k2Allowlist()));
+    foreach ($plan['roles'] as $r) {
+        if (! $r['login']) {
+            continue;
+        }
+        $leak = $q("SELECT n.nspname AS object FROM pg_namespace n WHERE n.nspname <> :own AND (n.nspname IN ({$in}) OR n.nspname = 'public')
+                AND (
+                    (n.nspname = 'integration' AND has_schema_privilege(:r, n.oid, 'CREATE'))
+                    OR (n.nspname = 'identity' AND :own <> 'identity' AND (
+                        has_schema_privilege(:r, n.oid, 'CREATE')
+                        OR (has_schema_privilege(:r, n.oid, 'USAGE') AND CAST(:r AS text) <> ALL (ARRAY[{$k1List}]::text[]))
+                    ))
+                    OR (n.nspname = 'files' AND :own <> 'files' AND (
+                        has_schema_privilege(:r, n.oid, 'CREATE')
+                        OR (has_schema_privilege(:r, n.oid, 'USAGE') AND CAST(:r AS text) <> ALL (ARRAY[{$k2List}]::text[]))
+                    ))
+                    OR (n.nspname <> 'integration' AND n.nspname <> 'identity' AND n.nspname <> 'files' AND (has_schema_privilege(:r, n.oid, 'USAGE') OR has_schema_privilege(:r, n.oid, 'CREATE')))
+                )
+            UNION ALL SELECT n.nspname||'.'||c.relname FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+                WHERE n.nspname <> :own AND (n.nspname IN ({$in}) OR n.nspname = 'public') AND c.relkind IN ('r','p','v','m','S','f')
+                AND NOT EXISTS (SELECT 1 FROM pg_depend d WHERE d.objid = c.oid AND d.deptype = 'e')
+                AND (CASE WHEN c.relkind = 'S' THEN has_sequence_privilege(:r, c.oid, 'USAGE,SELECT,UPDATE') ELSE has_table_privilege(:r, c.oid, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER') END)
+            UNION ALL SELECT n.nspname||'.'||p.proname FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+                WHERE n.nspname <> :own AND n.nspname IN ({$in}) AND has_function_privilege(:r, p.oid, 'EXECUTE')
+                AND NOT (n.nspname = 'integration' AND p.proname IN ('regconsumer','appendevt','claimdelivery','lockdelivery','ackdelivery','releasedelivery','retrydelivery','quarantine','replaydelivery','reclaimdelivery','retirerecipient'))
+                AND NOT (n.nspname = 'identity' AND p.proname = 'assert_canonical_reference_v1' AND CAST(:r AS text) = ANY (ARRAY[{$k1List}]::text[]))
+                AND NOT (n.nspname = 'files' AND p.proname = 'commit_binding_v1' AND CAST(:r AS text) = ANY (ARRAY[{$k2List}]::text[]))
+            UNION ALL SELECT 'database TEMPORARY' WHERE has_database_privilege(:r, :db, 'TEMPORARY')
+            UNION ALL SELECT 'database CREATE' WHERE has_database_privilege(:r, :db, 'CREATE')", ['own' => $r['schema'], 'r' => $r['role'], 'db' => $database]);
+        $record('foreign', $r['role'].' has no privilege outside '.$r['schema'], $leak === [], count($leak).' '.json_encode(array_slice(array_column($leak, 'object'), 0, 5)));
+        if ($r['kind'] === 'runtime') {
+            $own = $q("SELECT c.relname, has_table_privilege(:r, c.oid, 'SELECT,INSERT,UPDATE,DELETE') AS crud, has_table_privilege(:r, c.oid, 'TRUNCATE,REFERENCES,TRIGGER') AS ddlish,
+                    has_table_privilege(:r, c.oid, 'SELECT') OR has_table_privilege(:r, c.oid, 'INSERT') OR has_table_privilege(:r, c.oid, 'UPDATE') OR has_table_privilege(:r, c.oid, 'DELETE') AS any
+                FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE n.nspname = :own AND c.relkind IN ('r','p')", ['own' => $r['schema'], 'r' => $r['role']]);
+            $bad = array_values(array_filter($own, static fn (array $t): bool => $t['ddlish'] || ($t['relname'] === 'migrations' ? $t['any'] : ! $t['crud'])));
+            $record('own', $r['role'].' CRUD on every own table ('.count($own).'), none on migrations, no TRUNCATE/REFERENCES/TRIGGER', $bad === [], json_encode(array_slice(array_column($bad, 'relname'), 0, 5)) ?: '');
+            $create = $q("SELECT has_schema_privilege(:r, :own, 'CREATE') AS c", ['r' => $r['role'], 'own' => $r['schema']])[0]['c'];
+            $record('own', $r['role'].' has no CREATE on '.$r['schema'], ! $create);
+        }
+    }
+
+    $k1Allow = array_fill_keys(k1Allowlist(), true);
+    $k1Proc = $q("SELECT p.oid, pg_get_userbyid(p.proowner) AS owner, p.proconfig FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname = 'identity' AND p.proname = 'assert_canonical_reference_v1' AND pg_get_function_identity_arguments(p.oid) = 'account_id uuid'");
+    $record('k1', 'identity.assert_canonical_reference_v1 exists and is owned by identity_k1', count($k1Proc) === 1 && ($k1Proc[0]['owner'] ?? '') === 'identity_k1', json_encode($k1Proc) ?: '');
+    $k1Config = $k1Proc[0]['proconfig'] ?? '';
+    $record('k1', 'function search_path is pg_catalog only', is_string($k1Config) ? (str_contains($k1Config, 'search_path=pg_catalog') && ! str_contains($k1Config, 'pg_temp')) : (is_array($k1Config) && in_array('search_path=pg_catalog', $k1Config, true)), json_encode($k1Config) ?: '');
+    if (count($k1Proc) === 1) {
+        foreach ($plan['roles'] as $r) {
+            if (! $r['login'] || $r['kind'] !== 'runtime') {
+                continue;
+            }
+            $priv = $q('SELECT has_function_privilege(:r, :fn, \'EXECUTE\') AS exec, has_schema_privilege(:r, \'identity\', \'USAGE\') AS usage, has_schema_privilege(:r, \'identity\', \'CREATE\') AS create', ['r' => $r['role'], 'fn' => $k1Proc[0]['oid']]);
+            $row = $priv[0] ?? ['exec' => false, 'usage' => false, 'create' => true];
+            $truth = static fn (mixed $value): bool => $value === true || $value === 't' || $value === '1' || $value === 1;
+            $onList = isset($k1Allow[$r['role']]);
+            if ($r['schema'] === 'identity') {
+                $record('k1', $r['role'].' executes the canonical guard', $truth($row['exec']));
+
+                continue;
+            }
+            $dml = $q("SELECT has_table_privilege(:r, 'identity.users', 'SELECT,INSERT,UPDATE,DELETE') AS dml", ['r' => $r['role']]);
+            $dmlHeld = $truth($dml[0]['dml'] ?? true);
+            $record('k1', $r['role'].' canonical guard execute='.($onList ? 'yes' : 'no').' usage without CREATE or DML', $truth($row['exec']) === $onList && $truth($row['usage']) === $onList && ! $truth($row['create']) && ! $dmlHeld, json_encode($row).' dml='.($dmlHeld ? 'yes' : 'no'));
+        }
+        $columns = $q("SELECT has_column_privilege('identity_k1', 'identity.users', 'id', 'SELECT') AS id_select,
+                has_column_privilege('identity_k1', 'identity.users', 'merged_into_id', 'SELECT') AS merged_select,
+                has_column_privilege('identity_k1', 'identity.users', 'id', 'UPDATE') AS id_update,
+                has_column_privilege('identity_k1', 'identity.users', 'email', 'SELECT') AS email_select,
+                has_column_privilege('identity_k1', 'identity.users', 'email', 'UPDATE') AS email_update,
+                has_table_privilege('identity_k1', 'identity.users', 'INSERT') AS insert,
+                has_table_privilege('identity_k1', 'identity.users', 'DELETE') AS delete");
+        $column = $columns[0] ?? [];
+        $truth = static fn (mixed $value): bool => $value === true || $value === 't' || $value === '1' || $value === 1;
+        $other = $q("SELECT c.relname FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+            WHERE n.nspname = 'identity' AND c.relkind IN ('r','p') AND c.relname <> 'users'
+            AND has_table_privilege('identity_k1', c.oid, 'SELECT,INSERT,UPDATE,DELETE')");
+        $record('k1', 'identity_k1 column privileges are SELECT (id, merged_into_id) and UPDATE (id) only', $truth($column['id_select'] ?? false) && $truth($column['merged_select'] ?? false) && $truth($column['id_update'] ?? false) && ! $truth($column['email_select'] ?? true) && ! $truth($column['email_update'] ?? true) && ! $truth($column['insert'] ?? true) && ! $truth($column['delete'] ?? true) && $other === [], json_encode($column).' other='.json_encode(array_column($other, 'relname')));
+    }
+
+    $k2Allow = array_fill_keys(k2Allowlist(), true);
+    $k2Proc = $q("SELECT p.oid, pg_get_userbyid(p.proowner) AS owner, p.proconfig, p.prosecdef, pg_get_function_result(p.oid) AS result FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname = 'files' AND p.proname = 'commit_binding_v1' AND pg_get_function_identity_arguments(p.oid) = 'prepared_operation_id uuid, expected_revision integer'");
+    $record('k2', 'files.commit_binding_v1 exists, returns void and is owned by files_k2', count($k2Proc) === 1 && ($k2Proc[0]['owner'] ?? '') === 'files_k2' && ($k2Proc[0]['result'] ?? '') === 'void', json_encode($k2Proc) ?: '');
+    $k2Config = $k2Proc[0]['proconfig'] ?? '';
+    $k2Definer = $k2Proc[0]['prosecdef'] ?? false;
+    $truth = static fn (mixed $value): bool => $value === true || $value === 't' || $value === '1' || $value === 1;
+    $record('k2', 'function search_path is pg_catalog only and SECURITY DEFINER', (is_string($k2Config) ? (str_contains($k2Config, 'search_path=pg_catalog') && ! str_contains($k2Config, 'pg_temp')) : (is_array($k2Config) && in_array('search_path=pg_catalog', $k2Config, true))) && $truth($k2Definer), json_encode($k2Config) ?: '');
+    $k2Login = $q("SELECT rolcanlogin FROM pg_roles WHERE rolname = 'files_k2'")[0]['rolcanlogin'] ?? true;
+    $record('k2', 'files_k2 is NOLOGIN', ! $truth($k2Login));
+    if (count($k2Proc) === 1) {
+        foreach ($plan['roles'] as $r) {
+            if (! $r['login'] || $r['kind'] !== 'runtime') {
+                continue;
+            }
+            $priv = $q('SELECT has_function_privilege(:r, :fn, \'EXECUTE\') AS exec, has_schema_privilege(:r, \'files\', \'USAGE\') AS usage, has_schema_privilege(:r, \'files\', \'CREATE\') AS create', ['r' => $r['role'], 'fn' => $k2Proc[0]['oid']]);
+            $row = $priv[0] ?? ['exec' => false, 'usage' => false, 'create' => true];
+            $onList = isset($k2Allow[$r['role']]);
+            if ($r['schema'] === 'files') {
+                $record('k2', $r['role'].' does not execute the binding', ! $truth($row['exec']));
+
+                continue;
+            }
+            $dml = $q("SELECT to_regclass('files.att_files') IS NOT NULL AND has_table_privilege(:r, 'files.att_files', 'SELECT,INSERT,UPDATE,DELETE') AS dml", ['r' => $r['role']]);
+            $dmlHeld = $truth($dml[0]['dml'] ?? true);
+            $record('k2', $r['role'].' binding execute='.($onList ? 'yes' : 'no').' usage without CREATE or DML', $truth($row['exec']) === $onList && $truth($row['usage']) === $onList && ! $truth($row['create']) && ! $dmlHeld, json_encode($row).' dml='.($dmlHeld ? 'yes' : 'no'));
+        }
+        $k2Identity = $q("SELECT has_function_privilege('files_k2', 'identity.assert_canonical_reference_v1(uuid)', 'EXECUTE') AS exec,
+            has_table_privilege('files_k2', 'identity.users', 'SELECT,INSERT,UPDATE,DELETE') AS dml,
+            has_schema_privilege('files_k2', 'identity', 'CREATE') AS create");
+        $k2Row = $k2Identity[0] ?? [];
+        $record('k2', 'files_k2 may execute only the canonical guard and cannot read identity.users', $truth($k2Row['exec'] ?? false) && ! $truth($k2Row['dml'] ?? true) && ! $truth($k2Row['create'] ?? true), json_encode($k2Row) ?: '');
+        $source = $q('SELECT prosrc FROM pg_proc WHERE oid = ?', [$k2Proc[0]['oid']])[0]['prosrc'] ?? '';
+        $record('k2', 'binding locks are FOR UPDATE in file, binding, prepared order and not FOR KEY SHARE', is_string($source) && str_contains($source, 'FOR UPDATE') && ! str_contains($source, 'KEY SHARE') && str_contains($source, 'att_files') && strpos($source, 'att_files') < strpos($source, 'att_bindings'), '');
+    }
+
+    // Live statements under the real LOGINs.
+    foreach ($schemas as $i => $s) {
+        $f = $schemas[($i + 1) % count($schemas)];
+        $runtime = login(role($s, 'runtime'));
+        $g = "runtime {$s}";
+        $key = $db->quote($tag);
+        $allowed($runtime, "INSERT INTO cache (key, value, expiration) VALUES ({$key}, 'v', 0)", $g, 'own INSERT');
+        $allowed($runtime, "SELECT * FROM cache WHERE key = {$key}", $g, 'own SELECT');
+        $allowed($runtime, "UPDATE cache SET value = 'w' WHERE key = {$key}", $g, 'own UPDATE');
+        $allowed($runtime, "DELETE FROM cache WHERE key = {$key}", $g, 'own DELETE');
+        $denied($runtime, "SELECT * FROM {$f}.cache", $g, "foreign SELECT {$f}");
+        $denied($runtime, "SELECT * FROM cache a JOIN {$f}.cache b ON a.key = b.key", $g, "foreign JOIN {$f}");
+        $denied($runtime, "INSERT INTO {$f}.cache (key, value, expiration) VALUES ({$key}, 'v', 0)", $g, "foreign INSERT {$f}");
+        $denied($runtime, "UPDATE {$f}.cache SET value = 'x'", $g, "foreign UPDATE {$f}");
+        $denied($runtime, "DELETE FROM {$f}.cache", $g, "foreign DELETE {$f}");
+        $denied($runtime, "CREATE TABLE {$f}.{$tag} (id int)", $g, "foreign DDL {$f}");
+        $denied($runtime, "CREATE TABLE {$s}.{$tag} (id int)", $g, 'own DDL (CREATE)');
+        $denied($runtime, 'ALTER TABLE cache ADD COLUMN x int', $g, 'own DDL (ALTER)');
+        $denied($runtime, 'TRUNCATE cache', $g, 'own TRUNCATE');
+        $denied($runtime, 'DELETE FROM migrations', $g, 'own migrations history');
+        $denied($runtime, "CREATE TABLE public.{$tag} (id int)", $g, 'PUBLIC spoof: CREATE in public');
+        $denied($runtime, "CREATE FUNCTION public.{$tag}() RETURNS int LANGUAGE sql AS 'SELECT 1'", $g, 'PUBLIC spoof: function in public');
+        $denied($runtime, 'CREATE TEMP TABLE cache (key text)', $g, 'temp spoof: shadow own table');
+        $denied($runtime, "CREATE SCHEMA {$tag}", $g, 'CREATE SCHEMA');
+        $denied($runtime, 'SELECT 1 FROM integration.catalog', $g, 'technical schema integration');
+        $denied($runtime, 'SET ROLE '.role($s, 'owner'), $g, 'SET ROLE own owner');
+        $denied($runtime, 'SET ROLE '.role($f, 'runtime'), $g, 'SET ROLE foreign runtime');
+        $denied($runtime, 'SET SESSION AUTHORIZATION '.role($f, 'runtime'), $g, 'SET SESSION AUTHORIZATION');
+        $denied($runtime, 'ALTER ROLE CURRENT_USER BYPASSRLS', $g, 'self BYPASSRLS');
+        $runtime->exec("SET search_path = {$f}");
+        $denied($runtime, 'SELECT * FROM cache', $g, "search_path spoof to {$f}", ['42501', '42P01']);
+        unset($runtime);
+
+        $migrator = login(role($s, 'migrator'));
+        $g = "migrator {$s}";
+        $allowed($migrator, "CREATE TABLE {$tag} (id int)", $g, 'own DDL');
+        $allowed($migrator, "CREATE FUNCTION {$tag}_fn() RETURNS int LANGUAGE sql AS 'SELECT 1'", $g, 'own function');
+        $owner = $q('SELECT pg_get_userbyid(relowner) AS o FROM pg_class WHERE oid = to_regclass(?)', ["{$s}.{$tag}"])[0]['o'] ?? null;
+        $record($g, 'object created by the migrator belongs to '.role($s, 'owner'), $owner === role($s, 'owner'), (string) $owner);
+        $default = $q("SELECT has_table_privilege(:r, to_regclass(:t), 'SELECT,INSERT,UPDATE,DELETE') AS t, has_function_privilege(:r, to_regprocedure(:fn), 'EXECUTE') AS f,
+                EXISTS (SELECT 1 FROM pg_proc p, aclexplode(COALESCE(p.proacl, acldefault('f', p.proowner))) a WHERE p.oid = to_regprocedure(:fn) AND a.grantee = 0) AS public_exec",
+            ['r' => role($s, 'runtime'), 't' => "{$s}.{$tag}", 'fn' => "{$s}.{$tag}_fn()"])[0];
+        $record($g, 'default privileges: runtime CRUD + EXECUTE on new objects, PUBLIC no EXECUTE', $default['t'] && $default['f'] && ! $default['public_exec'], json_encode($default) ?: '');
+        $allowed($migrator, "DROP FUNCTION {$tag}_fn(); DROP TABLE {$tag}", $g, 'own DROP');
+        $denied($migrator, "SELECT * FROM {$f}.cache", $g, "foreign SELECT {$f}");
+        $denied($migrator, "CREATE TABLE public.{$tag} (id int)", $g, 'CREATE in public');
+        $denied($migrator, 'SET ROLE '.role($f, 'owner'), $g, 'SET ROLE foreign owner');
+        $denied($migrator, "CREATE TEMP TABLE {$tag} (id int)", $g, 'TEMP');
+        unset($migrator);
+
+        $maintenance = login(role($s, 'maintenance'));
+        $g = "maintenance {$s}";
+        $allowed($maintenance, "CREATE TABLE {$tag}_m (id int); DROP TABLE {$tag}_m", $g, 'own DDL');
+        $denied($maintenance, "SELECT * FROM {$f}.cache", $g, "foreign SELECT {$f}");
+        $denied($maintenance, "CREATE TABLE {$f}.{$tag} (id int)", $g, "foreign DDL {$f}");
+        $denied($maintenance, 'SET ROLE '.role($f, 'owner'), $g, 'SET ROLE foreign owner');
+        unset($maintenance);
+    }
+
+    // Connection cap of the smallest runtime role: cap connections succeed, one more is refused (53300).
+    $smallest = array_values(array_filter($plan['roles'], static fn (array $r): bool => $r['kind'] === 'runtime'));
+    usort($smallest, static fn (array $a, array $b): int => $a['connection_limit'] <=> $b['connection_limit']);
+    $cap = $smallest[0];
+    $open = [];
+    try {
+        for ($n = 0; $n < $cap['connection_limit']; $n++) {
+            $open[] = login($cap['role']);
+        }
+        $record('caps', "{$cap['role']} opens {$cap['connection_limit']} connections", true);
+        try {
+            $open[] = login($cap['role']);
+            $record('caps', "{$cap['role']} connection ".($cap['connection_limit'] + 1).' refused', false, 'allowed');
+        } catch (\PDOException $e) {
+            $record('caps', "{$cap['role']} connection ".($cap['connection_limit'] + 1).' refused', str_contains($e->getMessage(), 'too many connections'), strtok($e->getMessage(), "\n"));
+        }
+    } catch (\PDOException $e) {
+        $record('caps', "{$cap['role']} opens {$cap['connection_limit']} connections", false, strtok($e->getMessage(), "\n"));
+    }
+    $open = [];
+
+    // SET LOCAL does not authenticate an actor: the finalized-statement purge marker works only for <school>_maintenance.
+    $school = schemas()['school'] ?? null;
+    if ($school !== null) {
+        $id = sprintf('%08x-0000-4000-8000-%012x', random_int(0, 0xFFFFFFFF), random_int(0, 0xFFFFFFFFFFFF));
+        $u = static fn (): string => sprintf('%08x-%04x-4%03x-8%03x-%012x', random_int(0, 0xFFFFFFFF), random_int(0, 0xFFFF), random_int(0, 0xFFF), random_int(0, 0xFFF), random_int(0, 0xFFFFFFFFFFFF));
+        $maintenance = login(role($school, 'maintenance'));
+        $maintenance->beginTransaction();
+        $maintenance->prepare("INSERT INTO jrn_finalized_statements (id, school_id, period_id, kind, composition_version, request_hash, idempotency_key, entry_count, finalized_by, finalized_at, archive_kind)
+            VALUES (?, ?, ?, 'term', 'v1', 'h', ?, 1, ?, now(), 'journal')")->execute([$id, $sid = $u(), $u(), $tag, $u()]);
+        $maintenance->prepare("INSERT INTO jrn_finalized_statement_entries (id, school_id, statement_id, student_id, class_subject_id, captured_mark_id, value, scale_id)
+            VALUES (?, ?, ?, ?, ?, ?, '5', ?)")->execute([$u(), $sid, $id, $u(), $u(), $u(), $u()]);
+        $maintenance->commit();
+        $runtime = login(role($school, 'runtime'));
+        $runtime->beginTransaction();
+        $runtime->prepare("SELECT set_config('edufy.statement_purge_id', ?, true)")->execute([$id]);
+        $denied($runtime, 'DELETE FROM jrn_finalized_statement_entries WHERE statement_id = '.$db->quote($id), 'actor', 'runtime + SET LOCAL purge marker cannot delete a finalized statement', ['P0001']);
+        $runtime->rollBack();
+        unset($runtime);
+        $maintenance->beginTransaction();
+        $maintenance->prepare("SELECT set_config('edufy.statement_purge_id', ?, true)")->execute([$id]);
+        $allowed($maintenance, 'DELETE FROM jrn_finalized_statement_entries WHERE statement_id = '.$db->quote($id).'; DELETE FROM jrn_finalized_statements WHERE id = '.$db->quote($id), 'actor', 'school_maintenance with the purge marker deletes it');
+        $maintenance->commit();
+        unset($maintenance);
+    }
+
+    $misses = array_values(array_filter($checks, static fn (array $c): bool => $c['result'] !== 'pass'));
+    $counts = ['checks' => count($checks), 'pass' => count($checks) - count($misses), 'miss' => count($misses)];
+    foreach ($checks as $c) {
+        $counts['group:'.explode(' ', $c['group'])[0]] = ($counts['group:'.explode(' ', $c['group'])[0]] ?? 0) + 1;
+    }
+
+    return ['ok' => $misses === [], 'counts' => $counts, 'misses' => $misses, 'checks' => $checks];
+}
+
+function digest(\PDO $db, string $schema): string
+{
+    $catalog = catalog($db);
+    $parts = [];
+    foreach (['relations', 'functions', 'triggers', 'types', 'foreign_keys'] as $key) {
+        $parts[$key] = array_values(array_filter($catalog[$key], static fn (array $r): bool => $r['schema'] === $schema));
+    }
+    $columns = $db->prepare('SELECT table_name, column_name, data_type, is_nullable, column_default FROM information_schema.columns WHERE table_schema = ? ORDER BY 1, 2');
+    $columns->execute([$schema]);
+    $parts['columns'] = $columns->fetchAll();
+    $parts['schema_owner'] = $catalog['schemas'][$schema] ?? null;
+
+    return hash('sha256', json_encode($parts, JSON_THROW_ON_ERROR));
+}
+
+[$args, $opts] = parseArgs($argv);
+$command = $args[0] ?? '';
+try {
+    switch ($command) {
+        case 'provision':
+            provision();
+            exit(0);
+        case 'migrate':
+            exit(migrate($args[1] ?? fail('Usage: tools/bin/db migrate <service>|all', 64)));
+        case 'grants':
+            foreach (targets($args[1] ?? fail('Usage: tools/bin/db grants <service>|all', 64)) as $service) {
+                $schema = schemas()[$service];
+                grantsOn(login(role($schema, 'migrator')), $schema);
+                echo "db: grants {$schema}\n";
+            }
+            exit(0);
+        case 'maintenance':
+            $service = $args[1] ?? fail('Usage: tools/bin/db maintenance <service> <artisan command> [args...]', 64);
+            $schema = schemas()[$service] ?? fail("db: service '{$service}' has no schema", 64);
+            $rest = array_slice($argv, array_search($service, $argv, true) + 1);
+            $rest === [] && fail('Usage: tools/bin/db maintenance <service> <artisan command> [args...]', 64);
+            $code = artisan($service, role($schema, 'maintenance'), $rest);
+            echo "db: maintenance {$service} exit={$code}\n";
+            exit($code === 0 ? 0 : 1);
+        case 'matrix':
+            $report = matrix();
+            if (isset($opts['out'])) {
+                writeJson((string) $opts['out'], $report, 1);
+            }
+            foreach ($report['misses'] as $miss) {
+                echo "MISS [{$miss['group']}] {$miss['id']}: {$miss['detail']}\n";
+            }
+            printf("db matrix: %s; %d checks, %d pass, %d miss\n", $report['ok'] ? 'OK' : 'FAIL', $report['counts']['checks'], $report['counts']['pass'], $report['counts']['miss']);
+            exit($report['ok'] ? 0 : 1);
+        case 'roles':
+            print encodeJson(plannedRoles(), 1);
+            exit(0);
+        case 'catalog':
+            $catalog = catalog(admin());
+            isset($opts['out']) ? writeJson((string) $opts['out'], $catalog, 1) : print encodeJson($catalog, 1);
+            exit(0);
+        case 'verify':
+            $report = verify(readJson((string) ($opts['catalog'] ?? fail('Usage: tools/bin/db verify --catalog=<file>', 64))));
+            if (isset($opts['out'])) {
+                writeJson((string) $opts['out'], $report, 1);
+            }
+            printf("db verify: %s; relations=%d functions=%d triggers=%d types=%d fks=%d (local %s); violations %s\n",
+                $report['ok'] ? 'OK' : 'FAIL', $report['counts']['relations'], $report['counts']['functions'], $report['counts']['triggers'],
+                $report['counts']['types'], $report['counts']['foreign_keys'], json_encode($report['local_foreign_keys_by_schema']), json_encode($report['violations_by_rule']));
+            exit($report['ok'] ? 0 : 1);
+        case 'reset':
+            if (getenv('EDUFY_DB_DISPOSABLE') !== '1') {
+                fail('db: reset refused (set EDUFY_DB_DISPOSABLE=1 for a disposable target only)', 2);
+            }
+            $service = $args[1] ?? fail('Usage: tools/bin/db reset <service>', 64);
+            $schema = schemas()[$service] ?? fail("db: service '{$service}' has no schema", 64);
+            admin()->exec('DROP SCHEMA IF EXISTS '.ident($schema).' CASCADE');
+            provision();
+            exit(0);
+        case 'digest':
+            $db = admin();
+            foreach (array_slice($args, 1) as $schema) {
+                echo $schema.' '.digest($db, $schema)."\n";
+            }
+            exit(0);
+        default:
+            fwrite(STDOUT, "Usage: tools/bin/db provision | migrate <service>|all | grants <service>|all | maintenance <service> <command> [args] | catalog [--out=f] | verify --catalog=f [--out=f] | matrix [--out=f] | roles | digest <schema>... | reset <service>\n");
+            exit(64);
+    }
+} catch (\PDOException $e) {
+    fail('db: '.preg_replace('/password=\S+/', 'password=***', $e->getMessage()));
+}

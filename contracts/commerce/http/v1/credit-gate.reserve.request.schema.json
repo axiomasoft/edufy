@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/commerce/http/v1/credit-gate.reserve.request.schema.json",
+  "title": "commerce.credit_gate.reserve request",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/command.schema.json"
+    }
+  ],
+  "properties": {
+    "payload": {
+      "type": "object",
+      "required": [
+        "subject",
+        "agent_code",
+        "estimate"
+      ],
+      "properties": {
+        "subject": {
+          "type": "object",
+          "title": "CreditGateSubject",
+          "properties": {
+            "school_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "user_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "agent_code": {
+          "type": "string"
+        },
+        "estimate": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "unevaluatedProperties": false
+}

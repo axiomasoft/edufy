@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/school/http/v1/platform-ban-staff-membership.deactivate-for-school.request.schema.json",
+  "title": "school.platform_ban_staff_membership.deactivate_for_school request",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/command.schema.json"
+    }
+  ],
+  "properties": {
+    "payload": {
+      "type": "object",
+      "required": [
+        "user_id",
+        "school_id"
+      ],
+      "properties": {
+        "user_id": {
+          "type": "string"
+        },
+        "school_id": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "unevaluatedProperties": false
+}

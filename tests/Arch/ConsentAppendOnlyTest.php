@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\File;
 it('permits no production UPDATE or DELETE path for idt_consents', function (): void {
     $violations = [];
 
-    foreach (File::allFiles(base_path('Modules/Identity/src')) as $file) {
+    foreach (File::allFiles(base_path('modules/identity/Identity/src')) as $file) {
         if ($file->getExtension() !== 'php') {
             continue;
         }

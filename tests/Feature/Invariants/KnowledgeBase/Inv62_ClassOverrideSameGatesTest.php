@@ -9,10 +9,11 @@ use ContentStudio\Domain\Knowledge\Enums\KbSourceType;
 use ContentStudio\Domain\Knowledge\Models\KbSource;
 use ContentStudio\Infrastructure\Detectors\PublishedWithoutLegalApprovalDetector;
 use Contingent\Contracts\PrescreenPort;
+use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
-use Platform\Contracts\TenantContext;
 
 require_once __DIR__.'/support.php';
 
@@ -35,7 +36,7 @@ describe('KnowledgeBaseInvariants inv 62', function (): void {
         $moderator = User::factory()->create();
         $classScopeId = (string) Str::uuid7();
 
-        $tenant->runPlatform(function () use ($actor, $moderator, $classScopeId): void {
+        $tenant->runFor(TenantKey::platform(), function () use ($actor, $moderator, $classScopeId): void {
             $source = KbSource::factory()->create([
                 'source_type' => KbSourceType::ModernTextbook->value,
                 'legal_status' => KbLegalStatus::LegalReviewPending->value,
@@ -63,7 +64,7 @@ describe('KnowledgeBaseInvariants inv 62', function (): void {
         $actor = User::factory()->create();
         $classScopeId = (string) Str::uuid7();
 
-        $tenant->runPlatform(function () use ($actor, $classScopeId): void {
+        $tenant->runFor(TenantKey::platform(), function () use ($actor, $classScopeId): void {
             $entry = kbInvariantDraftEntry(creator: $actor, overrides: [
                 'scope_type' => 'org_classes',
                 'scope_id' => $classScopeId,

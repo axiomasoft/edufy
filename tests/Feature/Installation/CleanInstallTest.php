@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 use AzGuard\Context\AuthorizationContext;
 use AzGuard\Context\AuthorizationContextManager;
+use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Government\Domain\Models\Country;
 use Government\Domain\Models\Ministry;
 use Government\Domain\Models\MinistryStaff;
@@ -13,7 +15,6 @@ use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
-use Platform\Contracts\TenantContext;
 use Platform\Domain\Models\AuditLog;
 use Platform\Domain\Models\SetScopeLevel;
 use SchoolOrg\Contracts\SchoolOnboarder;
@@ -54,7 +55,7 @@ it('SC-ONBOARD-001 rolls back every fault point and retries without changing cre
         expect(Artisan::call('edufy:bootstrap', $this->bootstrapOptions + ['--fail-after' => $fault]))->toBe(1);
         expect(User::query()->where('is_platform_admin', true)->count())->toBe(0);
         expect(School::query()->where('public_slug', 'school-a')->count())->toBe(0);
-        expect(app(TenantContext::class)->runPlatform(
+        expect(app(TenantContext::class)->runFor(TenantKey::platform(),
             fn () => AuditLog::query()->where('action', 'admin.school.create')->count(),
         ))->toBe(0);
     }
@@ -72,10 +73,7 @@ it('SC-ONBOARD-001 rolls back every fault point and retries without changing cre
 
     expect(User::query()->where('is_platform_admin', true)->count())->toBe(1)
         ->and(School::query()->where('public_slug', 'school-a')->count())->toBe(1)
-        ->and(app(TenantContext::class)->runForSchool(
-            schoolId: $school->id,
-            operation: fn () => AuditLog::query()->where('action', 'admin.school.create')->count(),
-        ))->toBe(1)
+        ->and(app(TenantContext::class)->runFor(new TenantKey('school', $school->id), fn () => AuditLog::query()->where('action', 'admin.school.create')->count()))->toBe(1)
         ->and($admin->fresh()->password)->toBe($passwordHash)
         ->and(Hash::check($initialCredential, $admin->fresh()->password))->toBeTrue()
         ->and($school->fresh()->settings)->toBe(['operator' => 'retained']);
@@ -115,7 +113,7 @@ it('SC-GOV-004 denies a ministerial actor and a platform admin in another countr
     $onboarder = app(SchoolOnboarder::class);
     $contexts->set(new AuthorizationContext(panelId: 'admin', contextType: 'country', contextId: $country->id));
     try {
-        $tenant->runPlatform(fn () => $onboarder->ensure(
+        $tenant->runFor(TenantKey::platform(), fn () => $onboarder->ensure(
             actorId: $official->id, countryCode: 'RU', regionCode: 'RU-MOW', schoolKey: 'school-b',
         ));
         test()->fail('Ministerial actor created a school.');
@@ -125,7 +123,7 @@ it('SC-GOV-004 denies a ministerial actor and a platform admin in another countr
 
     $contexts->set(new AuthorizationContext(panelId: 'admin', contextType: 'country', contextId: (string) Str::uuid()));
     try {
-        $tenant->runPlatform(fn () => $onboarder->ensure(
+        $tenant->runFor(TenantKey::platform(), fn () => $onboarder->ensure(
             actorId: $admin->id, countryCode: 'RU', regionCode: 'RU-MOW', schoolKey: 'school-b',
         ));
         test()->fail('Cross-country context created a school.');

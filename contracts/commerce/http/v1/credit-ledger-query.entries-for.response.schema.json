@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/commerce/http/v1/credit-ledger-query.entries-for.response.schema.json",
+  "title": "commerce.credit_ledger_query.entries_for response",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/success.schema.json"
+    }
+  ],
+  "properties": {
+    "data": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "type": "object",
+          "properties": {
+            "entries": {
+              "type": "array",
+              "maxItems": 500,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "account_id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "prev_entry_id": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "format": "uuid"
+                  },
+                  "seq": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "delta": {
+                    "type": "string",
+                    "pattern": "^-?[0-9]+[.][0-9]{4}$"
+                  },
+                  "balance_after": {
+                    "type": "string",
+                    "pattern": "^-?[0-9]+[.][0-9]{4}$"
+                  },
+                  "entry_type": {
+                    "type": "string",
+                    "enum": [
+                      "purchase",
+                      "plan_grant",
+                      "consume",
+                      "refund",
+                      "adjustment",
+                      "expiry"
+                    ]
+                  },
+                  "created_at": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "reference_type": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "reference_id": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "account_id",
+                  "prev_entry_id",
+                  "seq",
+                  "delta",
+                  "balance_after",
+                  "entry_type",
+                  "created_at",
+                  "reference_type",
+                  "reference_id"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "through_seq": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "next_after_seq": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1
+            }
+          },
+          "required": [
+            "entries",
+            "through_seq",
+            "next_after_seq"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "result"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

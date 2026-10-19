@@ -1,0 +1,1073 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+/*
+ * tools/bin/test — module and service test contours (ADR-006). Replaces scripts/test-module.php and
+ * `make test-module`. Runs where the app vendors and pdo_pgsql exist (tools container, PHP 8.5).
+ *
+ *   tools/bin/test module <Module> --suite unit|application|integration [--allow-empty] [--keep] [--out=<file>] [--filter=<re>]
+ *   tools/bin/test service <service> --suite boot|component [--allow-empty] [--keep] [--out=<file>]
+ *   tools/bin/test ledger [--out=<file>]
+ *   tools/bin/test <service> [filter]   host only: sync path packages into apps/<service>/vendor, run its module tests
+ *
+ * module: the service is the directory modules/<service>/<Module>; the code comes only from apps/<service>/vendor, so
+ * modules of other services are physically absent (a module that requires one is refused). Suites:
+ *   unit         tests/Unit; the app booted with the module closure, no database (any SQL fails).
+ *   application  tests/** except Unit/Integration; the app booted with chassis + the module + the modules of the same
+ *                service it declares in composer.json (transitively) instead of bootstrap/providers.php; PostgreSQL
+ *                with exactly their migrations (RefreshDatabase).
+ *   integration  tests/** except Unit; the whole app (every module and migration of the service, FKs as installed: V3).
+ * service:
+ *   boot         apps/<service>/tests/Boot (app phpunit.xml), no database.
+ *   component    apps/<service>/tests/Component: the whole app on the real schema and roles of the service — `tools/bin/db
+ *                provision` + `db migrate <service>` (as <schema>_migrator) into the run database, tests connect as
+ *                <schema>_runtime. Other services exist only as doubles. Schema-less services: no database.
+ *
+ * Resources (TestResourceGuard): TEST_RUN_ID ^[a-z][a-z0-9_]{0,31}$; database pgsql:5432/edufy_<id>_test owned by the
+ * DB_USERNAME login and COMMENTed edufy-test-run:<id>; storage apps/<s>/storage/framework/testing/runs/<id> with the
+ * .edufy-test-run marker held under an exclusive lock for the whole run; run-prefixed cache/queue/redis; bootstrap
+ * caches inside the run storage. Refused: DB_URL, a DB_HOST other than pgsql, DB_DATABASE other than the run's, an
+ * existing database without this run's marker (dev or another run), storage of another run or of a live run. Component
+ * suites additionally require a test-only cluster (every non-template database is a marked test database) because
+ * LOGIN roles are cluster-global, and serialize on a cluster advisory lock. Cleanup removes only this run's
+ * database and storage (marker re-checked); --keep leaves them for inspection.
+ *
+ * Deferred tests: active pending:<domain obligation> files in architecture/ledger/test-migration.json are not
+ * executed and are reported as deferred (never as passed). Historical sections do not select current tests.
+ *
+ * Summary (stdout, and JSON with --out): status passed|failed|skipped|no-tests|skeleton plus counts.
+ * Exit: 0 passed or skeleton (empty discovery of a skeleton module/service with --allow-empty); 1 failed or skipped;
+ * 3 no-tests (every discovered file deferred in the ledger, or the suite is listed in service.json `suites_absent`);
+ * 2 environment/guard refusal; 64 usage. A suite that discovers no file and is neither skeleton nor listed is `failed`.
+ */
+
+namespace EdufyTools;
+
+require __DIR__.'/lib/workspace.php';
+
+const SUITES = ['module' => ['unit', 'application', 'integration'], 'service' => ['boot', 'component'], 'package' => ['pgsql']];
+/** Chassis package suites that need the run-owned database: package => suite => phpunit configuration. */
+const PACKAGE_SUITES = ['runtime' => ['pgsql' => 'phpunit.pgsql.xml'], 'testing' => ['pgsql' => 'phpunit.pgsql.xml']];
+const RUN_ID = '/^[a-z][a-z0-9_]{0,31}$/D';
+const LEDGER = 'architecture/ledger/test-migration.json';
+/** External drivers that module tests must never reach (the same values the legacy harness pinned). */
+const FAKE_DRIVERS = ['MESSENGER_DRIVER' => 'fake', 'SOCIAL_DRIVER' => 'fake', 'BILLING_PAYMENT_DRIVER' => 'fake',
+    'AICORE_LLM_DRIVER' => 'fake', 'AICORE_VOICE_DRIVER' => 'fake'];
+const TEST_APP_KEY = 'base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=';
+const TENANT_PROBE = 'edufy_tenant_probe'; // runner-owned school carrier of component runs (review A F1)
+const COMPONENT_LOCK = 4_106_041; // cluster advisory lock serializing component suites (roles are cluster-global)
+
+/** A refusal unwinds through the cleanup of the resources this run created (exit() would skip `finally`). */
+final class TestRefusal extends \RuntimeException {}
+
+function refuse(string $message): never
+{
+    throw new TestRefusal("test: {$message}");
+}
+
+function usage(): never
+{
+    fwrite(STDERR, "Usage: tools/bin/test module <Module> --suite unit|application|integration [--allow-empty] [--keep] [--out=<file>] [--filter=<re>]\n"
+        ."       tools/bin/test service <service> --suite boot|component [--allow-empty] [--keep] [--out=<file>]\n"
+        ."       tools/bin/test package runtime|testing --suite pgsql [--keep] [--out=<file>]\n"
+        ."       tools/bin/test ledger [--out=<file>]\n"
+        ."       tools/bin/test <service> [filter]  (host: sync vendor path packages, then module integration tests)\n");
+    exit(64);
+}
+
+/** @return array{0: list<string>, 1: array<string, string|true>} accepts --opt=value and --opt value */
+function args(array $argv): array
+{
+    $positional = [];
+    $options = [];
+    $valued = ['suite', 'out', 'filter'];
+    for ($i = 1; $i < count($argv); $i++) {
+        $arg = $argv[$i];
+        if (! str_starts_with($arg, '--')) {
+            $positional[] = $arg;
+
+            continue;
+        }
+        [$name, $value] = array_pad(explode('=', substr($arg, 2), 2), 2, null);
+        if ($value === null && in_array($name, $valued, true)) {
+            $value = $argv[++$i] ?? usage();
+        }
+        $options[$name] = $value ?? true;
+    }
+
+    return [$positional, $options];
+}
+
+function runId(): string
+{
+    $id = getenv('TEST_RUN_ID');
+    if (! is_string($id) || preg_match(RUN_ID, $id) !== 1) {
+        refuse('TEST_RUN_ID is required: a unique id matching ^[a-z][a-z0-9_]{0,31}$');
+    }
+
+    return $id;
+}
+
+function databaseName(): string
+{
+    return 'edufy_'.runId().'_test';
+}
+
+function marker(): string
+{
+    return 'edufy-test-run:'.runId();
+}
+
+/** The connection settings of the run's login; every dev/foreign target is refused before connecting. */
+function dbSettings(): array
+{
+    foreach (['DB_URL', 'DATABASE_URL'] as $forbidden) {
+        if ((getenv($forbidden) ?: '') !== '') {
+            refuse("{$forbidden} is set: a test run never follows a URL DSN (dev database?)");
+        }
+    }
+    $host = getenv('DB_HOST') ?: '';
+    $port = getenv('DB_PORT') ?: '5432';
+    if ($host !== 'pgsql' || $port !== '5432') {
+        refuse("DB_HOST/DB_PORT must be pgsql:5432 (the disposable test PostgreSQL), got '{$host}:{$port}'");
+    }
+    $database = getenv('DB_DATABASE') ?: '';
+    if ($database !== '' && $database !== databaseName()) {
+        refuse("DB_DATABASE '{$database}' is not this run's database ".databaseName());
+    }
+    $user = getenv('DB_USERNAME') ?: '';
+    $password = getenv('DB_PASSWORD');
+    if ($user === '' || ! is_string($password)) {
+        refuse('DB_USERNAME/DB_PASSWORD of the run login are required');
+    }
+
+    return ['host' => $host, 'port' => $port, 'user' => $user, 'password' => $password];
+}
+
+function pdo(array $db, string $database, ?string $user = null, ?string $password = null): \PDO
+{
+    return new \PDO("pgsql:host={$db['host']};port={$db['port']};dbname={$database}", $user ?? $db['user'], $password ?? $db['password'],
+        [\PDO::ATTR_ERRMODE => \PDO::ERRMODE_EXCEPTION, \PDO::ATTR_DEFAULT_FETCH_MODE => \PDO::FETCH_ASSOC]);
+}
+
+function quoteIdent(string $name): string
+{
+    if (preg_match('/^[a-z][a-z0-9_]{0,62}$/D', $name) !== 1) {
+        refuse("unsafe identifier '{$name}'");
+    }
+
+    return '"'.$name.'"';
+}
+
+/** Current marker of a database (null when it does not exist, '' when it carries none). */
+function databaseMarker(\PDO $server, string $database): ?string
+{
+    $q = $server->prepare("SELECT coalesce(shobj_description(oid, 'pg_database'), '') FROM pg_database WHERE datname = ?");
+    $q->execute([$database]);
+    $value = $q->fetchColumn();
+
+    return $value === false ? null : (string) $value;
+}
+
+/** Fresh run database owned by the run login; an existing database is dropped only when it carries this run's marker. */
+function createDatabase(array $db, string $schema, string $service, bool $extensions): void
+{
+    $server = pdo($db, 'postgres');
+    $name = databaseName();
+    $current = databaseMarker($server, $name);
+    if ($current !== null && $current !== marker()) {
+        refuse("database {$name} exists without this run's marker ('{$current}'): dev database or another run — not touched");
+    }
+    if ($current !== null) {
+        $server->exec('DROP DATABASE '.quoteIdent($name).' WITH (FORCE)');
+    }
+    $server->exec('CREATE DATABASE '.quoteIdent($name).' OWNER '.quoteIdent($db['user']));
+    $server->exec('COMMENT ON DATABASE '.quoteIdent($name).' IS '.$server->quote(marker()));
+    if (! $extensions) {
+        return;
+    }
+    $run = pdo($db, $name);
+    $run->exec('CREATE SCHEMA '.quoteIdent($schema));
+    // Extensions as `tools/bin/db provision` installs them: owner "database" -> public, the service's own -> its schema.
+    $ownership = readJson(root().'/architecture/manifests/data-ownership.json');
+    foreach ($ownership['objects'] as $o) {
+        if ($o['kind'] !== 'extension' || ! in_array($o['owner_service'], ['database', $service], true)) {
+            continue;
+        }
+        $target = $o['owner_service'] === 'database' ? 'public' : $schema;
+        $run->exec('CREATE EXTENSION IF NOT EXISTS '.quoteIdent($o['name']).' WITH SCHEMA '.quoteIdent($target));
+    }
+}
+
+function dropDatabase(array $db): void
+{
+    $server = pdo($db, 'postgres');
+    $name = databaseName();
+    $current = databaseMarker($server, $name);
+    if ($current === null) {
+        return;
+    }
+    if ($current !== marker()) {
+        refuse("cleanup: {$name} no longer carries this run's marker — not dropped");
+    }
+    $server->exec('DROP DATABASE '.quoteIdent($name).' WITH (FORCE)');
+}
+
+/** Run storage with marker; the returned handle keeps an exclusive lock (a live run with the same id is refused). */
+function createStorage(string $appDir): array
+{
+    $runs = $appDir.'/storage/framework/testing/runs';
+    $root = $runs.'/'.runId();
+    if (! is_dir($runs) && ! mkdir($runs, 0o777, true) && ! is_dir($runs)) {
+        refuse("cannot create {$runs}");
+    }
+    if (is_link($root)) {
+        refuse("{$root} is a symlink");
+    }
+    if (is_dir($root)) {
+        $marker = $root.'/.edufy-test-run';
+        if (! is_file($marker) || trim((string) file_get_contents($marker)) !== runId()) {
+            refuse("{$root} exists without this run's marker — not touched");
+        }
+        $probe = fopen($marker, 'r');
+        if ($probe === false || ! flock($probe, LOCK_EX | LOCK_NB)) {
+            refuse('run '.runId().' is live in another process');
+        }
+        flock($probe, LOCK_UN);
+        fclose($probe);
+        removeTree($root);
+    }
+    foreach (['framework/testing', 'framework/cache/data', 'framework/sessions', 'framework/views', 'app/private',
+        'app/public', 'app/testing', 'logs', 'bootstrap/cache', 'harness/tests'] as $dir) {
+        mkdir($root.'/'.$dir, 0o777, true);
+    }
+    file_put_contents($root.'/.edufy-test-run', runId()."\n");
+    $lock = fopen($root.'/.edufy-test-run', 'r');
+    if ($lock === false || ! flock($lock, LOCK_EX | LOCK_NB)) {
+        refuse('cannot lock the run storage marker');
+    }
+
+    return ['root' => $root, 'lock' => $lock];
+}
+
+function removeStorage(array $storage): void
+{
+    $marker = $storage['root'].'/.edufy-test-run';
+    if (! is_file($marker) || trim((string) file_get_contents($marker)) !== runId()) {
+        refuse("cleanup: {$storage['root']} lost its marker — not removed");
+    }
+    flock($storage['lock'], LOCK_UN);
+    fclose($storage['lock']);
+    removeTree($storage['root']);
+}
+
+function removeTree(string $dir): void
+{
+    $items = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($dir, \FilesystemIterator::SKIP_DOTS), \RecursiveIteratorIterator::CHILD_FIRST);
+    foreach ($items as $item) {
+        $item->isDir() && ! $item->isLink() ? rmdir($item->getPathname()) : unlink($item->getPathname());
+    }
+    rmdir($dir);
+}
+
+/** @return list<string> repo-relative *Test.php files below $dir (sorted) */
+function testFiles(string $dir, array $excludeTop = []): array
+{
+    $abs = root().'/'.$dir;
+    if (! is_dir($abs)) {
+        return [];
+    }
+    $out = [];
+    foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($abs, \FilesystemIterator::SKIP_DOTS)) as $file) {
+        $rel = substr($file->getPathname(), strlen(root()) + 1);
+        $top = explode('/', substr($rel, strlen($dir) + 1))[0];
+        if (str_ends_with($rel, 'Test.php') && ! in_array($top, $excludeTop, true)) {
+            $out[] = $rel;
+        }
+    }
+    sort($out);
+
+    return $out;
+}
+
+/**
+ * Current per-file facts from the active ledger snapshot; historical order has no runtime authority.
+ *
+ * @return array<string, array{file: string, status: string, runner_results: array}>
+ */
+function ledgerStatuses(array $discovered): array
+{
+    require_once __DIR__.'/lib/test-ledger.php';
+    try {
+        return decodeTestLedger(readJson(root().'/'.LEDGER), $discovered)['files'];
+    } catch (\RuntimeException $error) {
+        refuse($error->getMessage());
+    }
+}
+
+/** Composer name => module name for modules of $service. */
+function serviceModules(string $service): array
+{
+    $out = [];
+    foreach (modules() as $name => $m) {
+        if ($m['service'] === $service) {
+            $out[$m['name']] = $name;
+        }
+    }
+
+    return $out;
+}
+
+/** The module plus the modules of the same service it requires (transitively); another service's module is refused. */
+function closure(string $module): array
+{
+    $all = modules();
+    $byName = [];
+    foreach ($all as $name => $m) {
+        $byName[$m['name']] = $m;
+    }
+    $service = $all[$module]['service'];
+    $seen = [];
+    $visit = static function (string $name) use (&$visit, &$seen, $all, $byName, $service): void {
+        if (isset($seen[$name])) {
+            return;
+        }
+        $seen[$name] = true;
+        foreach (array_keys($all[$name]['composer']['require'] ?? []) as $package) {
+            if (! isset($byName[$package])) {
+                continue;
+            }
+            $dep = $byName[$package];
+            if ($dep['service'] !== $service) {
+                refuse("module {$name} requires {$package} of service {$dep['service']}: modules of other services are not available to {$service}");
+            }
+            $visit($dep['module']);
+        }
+    };
+    $visit($module);
+
+    return array_keys($seen);
+}
+
+/** bootstrap/providers.php of the app narrowed to non-module providers + the providers of $keep (app order). */
+function narrowedProviders(string $service, array $keep): array
+{
+    $app = require root()."/apps/{$service}/bootstrap/providers.php";
+    $moduleProviders = [];
+    foreach (modules() as $name => $m) {
+        if ($m['service'] === $service) {
+            foreach ($m['composer']['extra']['laravel']['providers'] ?? [] as $provider) {
+                $moduleProviders[$provider] = $name;
+            }
+        }
+    }
+
+    return array_values(array_filter($app, static fn (string $p): bool => ! isset($moduleProviders[$p]) || in_array($moduleProviders[$p], $keep, true)));
+}
+
+function relativePath(string $from, string $to): string
+{
+    $a = explode('/', trim($from, '/'));
+    $b = explode('/', trim($to, '/'));
+    while ($a !== [] && $b !== [] && $a[0] === $b[0]) {
+        array_shift($a);
+        array_shift($b);
+    }
+
+    return str_repeat('../', count($a)).implode('/', $b);
+}
+
+/** Harness of a module suite inside the run storage: phpunit.xml with the explicit file list, Pest.php, bootstrap.php. */
+function writeModuleHarness(string $harness, string $service, array $files, array $autoloadModules, ?array $providers): void
+{
+    $root = root();
+    $xmlFiles = implode('', array_map(static fn (string $f): string => "      <file>{$root}/{$f}</file>\n", $files));
+    file_put_contents($harness.'/phpunit.xml', <<<XML
+        <?xml version="1.0" encoding="UTF-8"?>
+        <phpunit bootstrap="{$harness}/bootstrap.php" colors="false" cacheDirectory="{$harness}/.phpunit.cache" failOnEmptyTestSuite="true" beStrictAboutTestsThatDoNotTestAnything="true" failOnRisky="true">
+          <testsuites>
+            <testsuite name="module">
+        {$xmlFiles}    </testsuite>
+          </testsuites>
+        </phpunit>
+
+        XML);
+    $psr4 = [];
+    foreach ($autoloadModules as $module) {
+        $m = modules()[$module];
+        foreach ($m['composer']['autoload-dev']['psr-4'] ?? [] as $prefix => $dir) {
+            $psr4[$prefix] = $root.'/'.$m['dir'].'/'.$dir;
+        }
+    }
+    $psr4Export = var_export($psr4, true);
+    file_put_contents($harness.'/bootstrap.php', <<<PHP
+        <?php
+
+        declare(strict_types=1);
+
+        // Generated by tools/bin/test (run storage; removed with the run). Code comes from apps/{$service}/vendor only.
+        require '{$root}/apps/{$service}/vendor/autoload.php';
+
+        // autoload-dev of the modules in scope (test helpers, seeders, factories) from their sources.
+        spl_autoload_register(static function (string \$class): void {
+            foreach ({$psr4Export} as \$prefix => \$dir) {
+                if (str_starts_with(\$class, \$prefix)) {
+                    \$file = rtrim(\$dir, '/').'/'.str_replace('\\\\', '/', substr(\$class, strlen(\$prefix))).'.php';
+                    if (is_file(\$file)) {
+                        require \$file;
+
+                        return;
+                    }
+                }
+            }
+        });
+
+        // Shared cross-service test doubles live in tools/testing (packages/* may not name owned objects).
+        require '{$root}/tools/testing/CanonicalReferenceDouble.php';
+        Edufy\\Testing\\ServiceTestCase::\$setUpHooks[] = Edufy\\Tools\\Testing\\CanonicalReferenceDouble::setUpHook(...);
+
+        // Class-based module tests extend Tests\\TestCase (the removed root harness); here it is the service test case.
+        if (! class_exists('Tests\\\\TestCase', false)) {
+            class_alias(Edufy\\Testing\\ServiceTestCase::class, 'Tests\\\\TestCase');
+        }
+
+        PHP);
+    // Bind ServiceTestCase per file, except files that choose their case themselves (uses(Tests\TestCase::class) or
+    // pest()->extend()): Pest refuses a second binding for the same file.
+    // Module helper files may bind a whole directory themselves (uses(TestCase::class, ...)->in(__DIR__)).
+    $boundDirs = [];
+    foreach (array_unique(array_map(static fn (string $f): string => preg_replace('#/tests/.*$#', '/tests', $f) ?? $f, $files)) as $testsDir) {
+        foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($root.'/'.$testsDir, \FilesystemIterator::SKIP_DOTS)) as $helper) {
+            $path = $helper->getPathname();
+            if (str_ends_with($path, '.php') && ! str_ends_with($path, 'Test.php')
+                && preg_match('/uses\([^;]*TestCase::class[^;]*\)->in\(__DIR__\)/s', (string) file_get_contents($path)) === 1) {
+                $boundDirs[] = dirname($path).'/';
+            }
+        }
+    }
+    $bound = array_values(array_filter($files, static function (string $f) use ($root, $boundDirs): bool {
+        foreach ($boundDirs as $dir) {
+            if (str_starts_with($root.'/'.$f, $dir)) {
+                return false;
+            }
+        }
+
+        return preg_match('/^\s*(uses\([^;]*TestCase::class|pest\(\)->extend\()/m', (string) file_get_contents($root.'/'.$f)) !== 1;
+    }));
+    // As the removed root tests/Pest.php did: tests/Feature files get ServiceTestCase + RefreshDatabase, the rest the case.
+    $in = static fn (array $list): string => implode(', ', array_map(static fn (string $f): string => var_export(relativePath($harness.'/tests', $root.'/'.$f), true), $list));
+    $feature = array_values(array_filter($bound, static fn (string $f): bool => str_contains($f, '/tests/Feature/')));
+    $other = array_values(array_diff($bound, $feature));
+    $pest = "<?php\n\ndeclare(strict_types=1);\n\n";
+    if ($feature !== []) {
+        $pest .= "pest()->extend(Edufy\\Testing\\ServiceTestCase::class)->use(Illuminate\\Foundation\\Testing\\RefreshDatabase::class)->in({$in($feature)});\n";
+    }
+    if ($other !== []) {
+        $pest .= "pest()->extend(Edufy\\Testing\\ServiceTestCase::class)->in({$in($other)});\n";
+    }
+    file_put_contents($harness.'/tests/Pest.php', $pest);
+    if ($providers !== null) {
+        file_put_contents($harness.'/providers.php', "<?php\n\ndeclare(strict_types=1);\n\nreturn ".var_export($providers, true).";\n");
+    }
+}
+
+/** Child environment: no admin/role secrets except what the suite needs; run-scoped values set by the guard. */
+function childEnv(array $extra): array
+{
+    $env = getenv();
+    foreach (array_keys($env) as $key) {
+        if (str_starts_with($key, 'EDUFY_DB_') || str_starts_with($key, 'EDUFY_TEST_') || str_starts_with($key, 'DB_')
+            || $key === 'DATABASE_URL') {
+            unset($env[$key]);
+        }
+    }
+
+    return array_merge($env, ['APP_ENV' => 'testing', 'APP_KEY' => TEST_APP_KEY, 'APP_DEBUG' => 'false'], FAKE_DRIVERS, $extra);
+}
+
+function runProcess(array $command, string $cwd, array $env): int
+{
+    $process = proc_open($command, [1 => STDOUT, 2 => STDERR], $pipes, $cwd, $env);
+
+    return is_resource($process) ? proc_close($process) : 1;
+}
+
+/** @return array{tests: int, passed: int, failed: int, errors: int, skipped: int, assertions: int, files: array<string, array<string, int>>} */
+/**
+ * Class-based tests report a display name instead of their file in Pest's junit: map FQCN => workspace file.
+ *
+ * @param  list<string>  $files
+ * @return array<string, string>
+ */
+function testClassMap(array $files): array
+{
+    $map = [];
+    foreach ($files as $file) {
+        $source = (string) file_get_contents(root().'/'.$file);
+        if (preg_match('/^namespace\s+([^;]+);/m', $source, $ns) === 1 && preg_match_all('/^(?:final\s+|abstract\s+|readonly\s+)*class\s+(\w+)/m', $source, $classes) > 0) {
+            foreach ($classes[1] as $class) {
+                $map[$ns[1].'\\'.$class] = $file;
+            }
+        }
+    }
+
+    return $map;
+}
+
+/** @param array<string, string> $classMap FQCN => file (testClassMap) */
+function junit(string $file, array $classMap = []): ?array
+{
+    if (! is_file($file) || filesize($file) === 0) {
+        return null;
+    }
+    $xml = simplexml_load_file($file);
+    if ($xml === false) {
+        return null;
+    }
+    $sum = ['tests' => 0, 'passed' => 0, 'failed' => 0, 'errors' => 0, 'skipped' => 0, 'assertions' => 0, 'files' => [], 'messages' => []];
+    foreach ($xml->xpath('//testcase') ?: [] as $case) {
+        $file = (string) ($case['file'] ?? '');
+        $file = str_starts_with($file, root().'/') ? substr($file, strlen(root()) + 1) : $file;
+        $file = preg_replace('/::.*$/', '', $file) ?? $file;
+        if (! str_ends_with($file, '.php') && isset($classMap[(string) ($case['class'] ?? '')])) {
+            $file = $classMap[(string) $case['class']];
+        }
+        $kind = isset($case->failure) ? 'failed' : (isset($case->error) ? 'errors' : (isset($case->skipped) ? 'skipped' : 'passed'));
+        // Risky (zero assertions) is red, never a vacuous pass; failOnRisky makes the runner exit non-zero too.
+        $vacuous = $kind === 'passed' && isset($case['assertions']) && (int) $case['assertions'] === 0;
+        if ($vacuous) {
+            $kind = 'failed';
+            $risky = 'Risky: test performed no assertions';
+            $sum['messages'][$file][$risky] = ($sum['messages'][$file][$risky] ?? 0) + 1;
+        }
+        $sum['tests']++;
+        $sum[$kind]++;
+        $sum['assertions'] += (int) ($case['assertions'] ?? 0);
+        $sum['files'][$file] ??= ['passed' => 0, 'failed' => 0, 'errors' => 0, 'skipped' => 0];
+        $sum['files'][$file][$kind]++;
+        if ($kind === 'failed' || $kind === 'errors') {
+            // First line of the failure (exception class + message) per file, for the test-migration ledger.
+            $node = $kind === 'failed' ? $case->failure : $case->error;
+            $text = trim((string) $node);
+            $type = (string) ($node['type'] ?? '');
+            $line = trim(strtok($text, "\n") ?: '');
+            $message = mb_substr(($type !== '' && ! str_contains($line, $type) ? $type.': ' : '').$line, 0, 300);
+            $sum['messages'][$file][$message] = ($sum['messages'][$file][$message] ?? 0) + 1;
+        }
+    }
+
+    return $sum;
+}
+
+function classify(?array $result, int $exit): string
+{
+    if ($result === null) {
+        return 'failed';
+    }
+    if ($result['failed'] + $result['errors'] > 0) {
+        return 'failed';
+    }
+    if ($result['tests'] === 0) {
+        return 'no-tests'; // PHPUnit's failOnEmptyTestSuite exit is the runner's no-tests (exit 3), never passed
+    }
+    if ($exit !== 0 && $result['skipped'] === 0) {
+        return 'failed';
+    }
+    if ($result['skipped'] > 0) {
+        return 'skipped';
+    }
+
+    return $result['tests'] > 0 ? 'passed' : 'no-tests';
+}
+
+function finish(array $summary, array $opts): never
+{
+    $exit = match ($summary['status']) {
+        'passed', 'skeleton' => 0,
+        'no-tests' => 3,
+        default => 1,
+    };
+    $summary['exit'] = $exit;
+    $line = sprintf('test %s %s --suite %s: %s (tests %d, passed %d, failed %d, errors %d, skipped %d, deferred %d) exit=%d',
+        $summary['kind'], $summary['target'], $summary['suite'], $summary['status'], $summary['tests'] ?? 0, $summary['passed'] ?? 0,
+        $summary['failed'] ?? 0, $summary['errors'] ?? 0, $summary['skipped'] ?? 0, count($summary['deferred'] ?? []), $exit);
+    echo $line, PHP_EOL;
+    if (isset($opts['out']) && is_string($opts['out'])) {
+        writeJson($opts['out'], $summary, 2);
+    }
+    exit($exit);
+}
+
+/**
+ * Outcome of a suite with nothing to run (review F7). no-tests (exit 3) is legitimate only when every discovered file
+ * is deferred in the ledger, or the suite is declared in apps/<s>/service.json `suites_absent` ("<Module>:<suite>" or
+ * "service:<suite>"). A skeleton target with --allow-empty is `skeleton`. Anything else — a renamed tests/ directory,
+ * a suite that silently lost its files — is `failed`: discovery that finds nothing must never look like a pass.
+ */
+function emptyDiscovery(array $summary, bool $skeleton, array $opts, bool $declaredAbsent = false): never
+{
+    if (isset($opts['allow-empty']) && ! $skeleton) {
+        fail("test: --allow-empty is accepted only for skeleton modules/services ({$summary['target']} is not one)", 64);
+    }
+    if ($skeleton && isset($opts['allow-empty'])) {
+        $summary['status'] = 'skeleton';
+    } elseif ($summary['discovered'] > 0) {
+        $summary['status'] = 'no-tests'; // every file deferred in the test-migration ledger
+    } elseif ($declaredAbsent) {
+        $summary['status'] = 'no-tests';
+        $summary['reason'] = 'suite declared in service.json suites_absent';
+    } else {
+        $summary['status'] = 'failed';
+        $summary['reason'] = "no test files discovered for {$summary['kind']} {$summary['target']} --suite {$summary['suite']}; "
+            .'add tests or declare the suite in apps/'.$summary['service'].'/service.json suites_absent';
+        fwrite(STDERR, 'test: '.$summary['reason'].PHP_EOL);
+    }
+    finish($summary + ['tests' => 0], $opts);
+}
+
+function moduleCommand(string $module, string $suite, array $opts): never
+{
+    $modules = modules();
+    if (! isset($modules[$module])) {
+        fail("test: unknown module '{$module}' (modules/<service>/<Module>)", 64);
+    }
+    $m = $modules[$module];
+    $service = $m['service'];
+    $serviceJson = services()[$service] ?? fail("test: apps/{$service}/service.json missing", 2);
+    $closure = closure($module); // refuses a module that requires another service's module
+    if (! in_array($module, $serviceJson['modules'], true)) {
+        refuse("module {$module} is not declared in apps/{$service}/service.json");
+    }
+    $appDir = root().'/apps/'.$service;
+    if (! is_file($appDir.'/vendor/autoload.php') || ! is_file($appDir.'/vendor/bin/pest')) {
+        refuse("apps/{$service}/vendor (with dev dependencies) is missing: composer -d apps/{$service} install");
+    }
+    $skeleton = in_array($module, $serviceJson['skeleton_modules'] ?? [], true);
+    if (isset($opts['allow-empty']) && ! $skeleton) {
+        fail("test: --allow-empty is accepted only for skeleton modules/services ({$module} is not one)", 64);
+    }
+    $testsDir = $m['dir'].'/tests';
+    $discovered = match ($suite) {
+        'unit' => testFiles($testsDir.'/Unit'),
+        'application' => testFiles($testsDir, ['Unit', 'Integration']),
+        'integration' => testFiles($testsDir, ['Unit']),
+    };
+    require_once __DIR__.'/lib/test-ledger.php';
+    try {
+        $selection = partitionModuleTests($discovered, ledgerStatuses($discovered));
+    } catch (\RuntimeException $error) {
+        refuse($error->getMessage());
+    }
+    $files = $selection['files'];
+    $deferred = $selection['deferred'];
+    $summary = ['kind' => 'module', 'target' => $module, 'service' => $service, 'suite' => $suite, 'run_id' => runId(),
+        'skeleton' => $skeleton, 'closure' => $closure, 'discovered' => count($discovered), 'deferred' => $deferred,
+        'excluded' => $selection['excluded']];
+    // Environment refusals come before discovery outcomes: a dev DSN is refused even when nothing would run.
+    $withDatabase = $suite !== 'unit';
+    $db = $withDatabase ? dbSettings() : null;
+    if ($files === []) {
+        emptyDiscovery($summary, $skeleton, $opts, in_array($module.':'.$suite, $serviceJson['suites_absent'] ?? [], true));
+    }
+
+    $storage = createStorage($appDir);
+    $exit = 1;
+    $result = null;
+    $dbCreated = false;
+    $ownerStorages = [];
+    try {
+        if ($db !== null) {
+            createDatabase($db, $serviceJson['db']['schema'], $service, true);
+            $dbCreated = true;
+        }
+        $boundaryEnv = [];
+        $boundaryFile = root().'/'.$testsDir.'/owner-boundaries.json';
+        if ($db !== null && is_file($boundaryFile)) {
+            $boundaryEnv = ownerBoundaryFixtures(readJson($boundaryFile), $opts, $db, $storage, $service, $ownerStorages);
+        }
+        $harness = $storage['root'].'/harness';
+        $scope = $suite === 'integration' ? array_values(serviceModules($service)) : $closure;
+        $providers = $suite === 'integration' ? null : narrowedProviders($service, $closure);
+        $summary['providers'] = $providers ?? 'apps/'.$service.'/bootstrap/providers.php';
+        writeModuleHarness($harness, $service, $files, $scope, $providers);
+        $env = childEnv($boundaryEnv + [
+            'TEST_RUN_ID' => runId(),
+            'EDUFY_TEST_APP' => $appDir,
+            'EDUFY_TEST_DATABASE' => $withDatabase ? 'guarded' : 'none',
+        ] + ($providers !== null ? ['EDUFY_TEST_PROVIDERS' => $harness.'/providers.php'] : [])
+          + ($db !== null ? ['DB_HOST' => $db['host'], 'DB_PORT' => $db['port'], 'DB_USERNAME' => $db['user'], 'DB_PASSWORD' => $db['password']] : []));
+        $command = [PHP_BINARY, $appDir.'/vendor/bin/pest', '--configuration', $harness.'/phpunit.xml',
+            // Pest resolves the test directory (tests/Pest.php) against its root = apps/<service> (dirname of vendor).
+            '--test-directory='.relativePath($appDir, $harness.'/tests'),
+            '--log-junit', $harness.'/junit.xml', '--colors=never', '--display-warnings'];
+        if (isset($opts['filter']) && is_string($opts['filter'])) {
+            $command[] = '--filter='.$opts['filter'];
+        }
+        $exit = runProcess($command, $harness, $env);
+        $result = junit($harness.'/junit.xml', testClassMap($files));
+        $summary['trace'] = collectTrace($storage, $db, $db !== null ? $serviceJson['db']['schema'] : null, $db['user'] ?? 'none',
+            array_merge(array_map(static fn (string $m): string => modules()[$m]['dir'], $scope), ['apps/'.$service, 'packages']));
+    } finally {
+        if (! isset($opts['keep'])) {
+            if ($dbCreated) {
+                dropDatabase($db); // only the database this run created (a refused foreign one is never touched)
+            }
+            foreach ($ownerStorages as $ownerStorage) {
+                removeStorage($ownerStorage);
+            }
+            removeStorage($storage);
+        }
+    }
+    $summary['runner_exit'] = $exit;
+    $summary['status'] = classify($result, $exit);
+    finish($summary + ($result ?? ['tests' => 0]), $opts);
+}
+
+/** Selected module tests may require real SQL owner boundaries. They still boot only their own application. */
+function ownerBoundaryFixtures(array $manifest, array $opts, array $db, array $storage, string $service, array &$ownerStorages): array
+{
+    $selected = array_values(array_filter($manifest['tests'] ?? [], static fn (array $test): bool => ! isset($opts['filter']) || preg_match('~'.str_replace('~', '\\~', (string) $opts['filter']).'~', $test['class']) === 1));
+    if ($selected === []) {
+        return [];
+    }
+    $server = pdo($db, 'postgres');
+    assertTestOnlyCluster($server);
+    $server->exec('SELECT pg_advisory_lock('.COMPONENT_LOCK.')');
+    try {
+        $passwords = [];
+        foreach (services() as $sid => $json) {
+            $schema = $json['db']['schema'] ?? null;
+            if (is_string($schema) && $schema !== '') {
+                foreach (['migrator', 'maintenance', 'runtime'] as $kind) {
+                    $passwords['EDUFY_DB_PASSWORD_'.strtoupper($schema.'_'.$kind)] = bin2hex(random_bytes(18));
+                }
+            }
+        }
+        $fixtureEnv = childEnv(['TEST_RUN_ID' => runId(), 'LARAVEL_STORAGE_PATH' => $storage['root'],
+            'EDUFY_DB_HOST' => $db['host'], 'EDUFY_DB_PORT' => $db['port'], 'EDUFY_DB_DATABASE' => databaseName(),
+            'EDUFY_DB_ADMIN_USER' => $db['user'], 'EDUFY_DB_ADMIN_PASSWORD' => $db['password']] + $passwords);
+        $owners = [];
+        foreach ($selected as $test) {
+            foreach ($test['owners'] as $owner) {
+                $owners[$owner] = true;
+            }
+        }
+        foreach ([['provision'], ...array_map(static fn (string $owner): array => ['migrate', $owner], array_keys($owners))] as $command) {
+            $code = runProcess([PHP_BINARY, root().'/tools/bin/db', ...$command], root(), $fixtureEnv);
+            if ($code !== 0) {
+                refuse('Owner boundary fixture '.implode(' ', $command).' failed');
+            }
+        }
+        $accounts = $manifest['canonical_accounts'] ?? [];
+        seedCanonicalFixtures($accounts, $db, $passwords);
+        $runtime = services()[$service]['db']['schema'].'_runtime';
+        $runtimeApps = [];
+        foreach ($selected as $test) {
+            foreach ($test['runtime_apps'] ?? [] as $owner) {
+                if (! isset($owners[$owner]) || $owner === $service) {
+                    refuse('Runtime fixture apps must be separately declared migrated owners.');
+                }
+                if (! isset($runtimeApps[$owner])) {
+                    $ownerStorages[$owner] = createStorage(root().'/apps/'.$owner);
+                    $schema = services()[$owner]['db']['schema'];
+                    $runtimeApps[$owner] = ['username' => $schema.'_runtime',
+                        'password' => $passwords['EDUFY_DB_PASSWORD_'.strtoupper($schema.'_runtime')],
+                        'database_owner' => $db['user']];
+                }
+            }
+        }
+
+        return ['EDUFY_TEST_OWNER_RUNTIME' => $runtime,
+            'EDUFY_TEST_OWNER_PASSWORD' => $passwords['EDUFY_DB_PASSWORD_'.strtoupper($runtime)],
+            'EDUFY_TEST_RUNTIME_APPS' => json_encode($runtimeApps, JSON_THROW_ON_ERROR),
+            'EDUFY_TEST_CANONICAL_ACCOUNTS' => json_encode($accounts, JSON_THROW_ON_ERROR)];
+    } finally {
+        $server->exec('SELECT pg_advisory_unlock('.COMPONENT_LOCK.')');
+    }
+}
+
+/** Identity fixtures are made in an independent owner process; no foreign ORM enters the consumer app. */
+function seedCanonicalFixtures(array $accounts, array $db, array $passwords): void
+{
+    if ($accounts !== []) {
+        $code = runProcess([PHP_BINARY, root().'/modules/identity/Identity/tests/Fixtures/canonical-accounts.php', ...$accounts], root(),
+            childEnv(['TEST_RUN_ID' => runId(), 'DB_HOST' => $db['host'], 'DB_PORT' => $db['port'],
+                'DB_CONNECTION' => 'pgsql', 'DB_DATABASE' => databaseName(), 'DB_USERNAME' => 'identity_runtime', 'DB_SCHEMA' => 'identity',
+                'DB_PASSWORD' => $passwords['EDUFY_DB_PASSWORD_IDENTITY_RUNTIME']]));
+        if ($code !== 0) {
+            refuse('Identity canonical account fixture failed');
+        }
+    }
+
+}
+
+/** Commit of the checkout from .git (no git binary in the image); null outside a work tree. */
+function revision(): ?string
+{
+    $git = root().'/.git';
+    $head = is_file($git.'/HEAD') ? trim((string) file_get_contents($git.'/HEAD')) : '';
+    if (preg_match('/^[0-9a-f]{40}$/', $head) === 1) {
+        return $head;
+    }
+    if (! str_starts_with($head, 'ref: ')) {
+        return null;
+    }
+    $ref = substr($head, 5);
+    if (is_file($git.'/'.$ref)) {
+        return trim((string) file_get_contents($git.'/'.$ref));
+    }
+    foreach (is_file($git.'/packed-refs') ? (file($git.'/packed-refs', FILE_IGNORE_NEW_LINES) ?: []) : [] as $line) {
+        if (str_ends_with($line, ' '.$ref)) {
+            return substr($line, 0, 40);
+        }
+    }
+
+    return null;
+}
+
+/**
+ * Digest of the inputs a run actually used (the checked-out tree may be dirty): every file under the given
+ * workspace-relative directories except vendor/, storage/, bootstrap/cache/, node_modules/.
+ *
+ * @param  list<string>  $dirs
+ * @return array{sha256: string, files: int, dirs: list<string>}
+ */
+function inputDigest(array $dirs): array
+{
+    $lines = [];
+    foreach ($dirs as $dir) {
+        if (! is_dir(root().'/'.$dir)) {
+            continue;
+        }
+        $it = new \RecursiveIteratorIterator(new \RecursiveCallbackFilterIterator(
+            new \RecursiveDirectoryIterator(root().'/'.$dir, \FilesystemIterator::SKIP_DOTS),
+            static fn (\SplFileInfo $f): bool => ! ($f->isDir() && in_array($f->getFilename(), ['vendor', 'storage', 'node_modules', '.phpunit.cache'], true))
+                && ! str_ends_with($f->getPathname(), '/bootstrap/cache')));
+        foreach ($it as $file) {
+            if ($file->isFile()) {
+                $lines[] = substr($file->getPathname(), strlen(root()) + 1).' '.hash_file('sha256', $file->getPathname());
+            }
+        }
+    }
+    sort($lines);
+
+    return ['sha256' => hash('sha256', implode("\n", $lines)), 'files' => count($lines), 'dirs' => $dirs];
+}
+
+/**
+ * Run trace (testing-and-agents.md: revision/input digest, actual providers, migrations/schema, role and endpoint,
+ * fake adapters, contracts, discovery). The application part is written by ServiceTestCase into the run storage.
+ */
+function collectTrace(array $storage, ?array $db, ?string $schema, string $login, array $inputs): array
+{
+    $trace = ['window' => ['started' => $GLOBALS['runStarted'] ?? null, 'finished' => microtime(true)], 'revision' => revision(), 'inputs' => inputDigest($inputs), 'storage' => substr($storage['root'], strlen(root()) + 1),
+        'fake_drivers' => FAKE_DRIVERS, 'contracts' => 'none: explicit fake drivers in this module contour'];
+    $app = $storage['root'].'/trace/application.json';
+    $trace['application'] = is_file($app) ? json_decode((string) file_get_contents($app), true) : null;
+    if ($db !== null) {
+        $trace['database'] = ['endpoint' => $db['host'].':'.$db['port'].'/'.databaseName(), 'login' => $login, 'schema' => $schema];
+        try {
+            $pdo = pdo($db, databaseName());
+            $trace['database']['schemas_with_tables'] = $pdo->query("SELECT DISTINCT schemaname FROM pg_tables
+                WHERE schemaname NOT IN ('pg_catalog', 'information_schema') ORDER BY 1")->fetchAll(\PDO::FETCH_COLUMN);
+            $exists = $pdo->query('SELECT to_regclass('.$pdo->quote($schema.'.migrations').') IS NOT NULL')->fetchColumn();
+            $migrations = $exists ? $pdo->query('SELECT migration FROM '.quoteIdent((string) $schema).'.migrations ORDER BY id')->fetchAll(\PDO::FETCH_COLUMN) : [];
+            $trace['database']['migrations'] = ['count' => count($migrations), 'sha256' => hash('sha256', implode("\n", $migrations)), 'names' => $migrations];
+            $pdo = null;
+        } catch (\PDOException $e) {
+            $trace['database']['error'] = $e->getMessage();
+        }
+    }
+
+    return $trace;
+}
+
+/** Every non-template database of the cluster must be a marked test database (roles are cluster-global). */
+function assertTestOnlyCluster(\PDO $server): void
+{
+    $rows = $server->query("SELECT datname, coalesce(shobj_description(oid, 'pg_database'), '') AS marker FROM pg_database WHERE NOT datistemplate AND datname <> 'postgres'")->fetchAll();
+    foreach ($rows as $row) {
+        if (! str_starts_with($row['marker'], 'edufy-test-run:')) {
+            refuse("component suites provision cluster-global LOGIN roles; the cluster holds non-test database {$row['datname']} — use a disposable test cluster");
+        }
+    }
+}
+
+function serviceCommand(string $service, string $suite, array $opts): never
+{
+    $services = services();
+    $serviceJson = $services[$service] ?? fail("test: unknown service '{$service}'", 64);
+    $appDir = root().'/apps/'.$service;
+    if (! is_file($appDir.'/vendor/autoload.php') || ! is_file($appDir.'/vendor/bin/phpunit')) {
+        refuse("apps/{$service}/vendor (with dev dependencies) is missing: composer -d apps/{$service} install");
+    }
+    $suiteDir = 'apps/'.$service.'/tests/'.ucfirst($suite);
+    $files = testFiles($suiteDir);
+    $skeleton = $serviceJson['modules'] !== [] && array_diff($serviceJson['modules'], $serviceJson['skeleton_modules'] ?? []) === [];
+    if (isset($opts['allow-empty']) && ! $skeleton) {
+        fail("test: --allow-empty is accepted only for skeleton modules/services ({$service} is not one)", 64);
+    }
+    $schema = $serviceJson['db']['schema'] ?? null;
+    $summary = ['kind' => 'service', 'target' => $service, 'service' => $service, 'suite' => $suite, 'run_id' => runId(),
+        'skeleton' => $skeleton, 'discovered' => count($files), 'deferred' => [], 'schema' => $schema];
+    if ($files === []) {
+        emptyDiscovery($summary, $skeleton, $opts, in_array('service:'.$suite, $serviceJson['suites_absent'] ?? [], true));
+    }
+    $withDatabase = $suite === 'component' && is_string($schema) && $schema !== '';
+    $db = $withDatabase ? dbSettings() : null;
+    $storage = createStorage($appDir);
+    $exit = 1;
+    $result = null;
+    $server = null;
+    $dbCreated = false;
+    try {
+        $env = ['TEST_RUN_ID' => runId(), 'EDUFY_TEST_APP' => $appDir, 'EDUFY_TEST_DATABASE' => $withDatabase ? 'guarded' : 'none',
+            'DB_HOST' => '127.0.0.1', 'DB_PORT' => '1', 'LOG_CHANNEL' => 'stderr'];
+        // Boot tests construct the app themselves: pin storage and bootstrap caches to the run as the guard would.
+        $env['LARAVEL_STORAGE_PATH'] = $storage['root'];
+        foreach (['APP_SERVICES_CACHE' => 'services.php', 'APP_PACKAGES_CACHE' => 'packages.php', 'APP_CONFIG_CACHE' => 'config.php',
+            'APP_ROUTES_CACHE' => 'routes-v7.php', 'APP_EVENTS_CACHE' => 'events.php'] as $key => $file) {
+            $env[$key] = $storage['root'].'/bootstrap/cache/'.$file;
+        }
+        if ($db !== null) {
+            $server = pdo($db, 'postgres');
+            assertTestOnlyCluster($server);
+            $server->exec('SELECT pg_advisory_lock('.COMPONENT_LOCK.')');
+            createDatabase($db, $schema, $service, false);
+            $dbCreated = true;
+            $passwords = [];
+            foreach (array_keys(services()) as $sid) {
+                $sschema = services()[$sid]['db']['schema'] ?? null;
+                if (is_string($sschema) && $sschema !== '') {
+                    foreach (['migrator', 'maintenance', 'runtime'] as $kind) {
+                        $passwords['EDUFY_DB_PASSWORD_'.strtoupper($sschema.'_'.$kind)] = bin2hex(random_bytes(18));
+                    }
+                }
+            }
+            $dbEnv = array_merge(childEnv(['TEST_RUN_ID' => runId(), 'LARAVEL_STORAGE_PATH' => $storage['root'], 'LOG_CHANNEL' => 'stderr',
+                'APP_SERVICES_CACHE' => $env['APP_SERVICES_CACHE'], 'APP_PACKAGES_CACHE' => $env['APP_PACKAGES_CACHE'],
+                'APP_CONFIG_CACHE' => $env['APP_CONFIG_CACHE'], 'APP_ROUTES_CACHE' => $env['APP_ROUTES_CACHE'], 'APP_EVENTS_CACHE' => $env['APP_EVENTS_CACHE'],
+                'CACHE_STORE' => 'array', 'SESSION_DRIVER' => 'array', 'QUEUE_CONNECTION' => 'sync']), $passwords, [
+                    'EDUFY_DB_HOST' => $db['host'], 'EDUFY_DB_PORT' => $db['port'], 'EDUFY_DB_DATABASE' => databaseName(),
+                    'EDUFY_DB_ADMIN_USER' => $db['user'], 'EDUFY_DB_ADMIN_PASSWORD' => $db['password'],
+                ]);
+            foreach ([['provision'], ['migrate', $service]] as $dbCommand) {
+                $code = runProcess(array_merge([PHP_BINARY, root().'/tools/bin/db'], $dbCommand), root(), $dbEnv);
+                if ($code !== 0) {
+                    refuse('tools/bin/db '.implode(' ', $dbCommand)." failed (exit {$code}) on the run database");
+                }
+            }
+            $fixtureManifest = $appDir.'/tests/owner-boundaries.json';
+            if (is_file($fixtureManifest)) {
+                $fixture = readJson($fixtureManifest);
+                foreach ($fixture['owners'] ?? [] as $owner) {
+                    if (runProcess([PHP_BINARY, root().'/tools/bin/db', 'migrate', $owner], root(), $dbEnv) !== 0) {
+                        refuse('Component owner fixture migration failed');
+                    }
+                }
+                seedCanonicalFixtures($fixture['canonical_accounts'] ?? [], $db, $passwords);
+                $env['EDUFY_TEST_CANONICAL_ACCOUNTS'] = json_encode($fixture['canonical_accounts'] ?? [], JSON_THROW_ON_ERROR);
+            }
+            $runtime = $schema.'_runtime';
+            // Review A F1 / owner decision R1: a runner-owned school carrier in the run database only, so the component
+            // contour of EVERY schema service proves its own tenant SQL guard on a real table (the runtime LOGIN has no
+            // DDL; some services own no school_id table yet). Dropped with the run database.
+            $probe = pdo($db, databaseName());
+            $probe->exec('CREATE TABLE '.quoteIdent($schema).'.'.TENANT_PROBE.' (id uuid PRIMARY KEY, school_id uuid)');
+            $probe->exec('GRANT SELECT, INSERT, UPDATE, DELETE ON '.quoteIdent($schema).'.'.TENANT_PROBE.' TO '.quoteIdent($runtime));
+            $probe = null;
+            $env = array_merge($env, ['DB_HOST' => $db['host'], 'DB_PORT' => $db['port'], 'DB_USERNAME' => $runtime,
+                'DB_PASSWORD' => $passwords['EDUFY_DB_PASSWORD_'.strtoupper($runtime)], 'EDUFY_TEST_DB_OWNER' => $db['user'],
+                'EDUFY_TEST_TENANT_PROBE' => TENANT_PROBE]);
+        }
+        $command = [PHP_BINARY, $appDir.'/vendor/bin/phpunit', '--configuration', $appDir.'/phpunit.xml', '--testsuite', ucfirst($suite),
+            '--log-junit', $storage['root'].'/junit.xml', '--colors=never'];
+        $exit = runProcess($command, $appDir, childEnv($env));
+        $result = junit($storage['root'].'/junit.xml');
+        $summary['trace'] = collectTrace($storage, $db, $withDatabase ? $schema : null, $withDatabase ? $schema.'_runtime' : 'none',
+            array_merge(array_map(static fn (string $m): string => modules()[$m]['dir'], array_values(serviceModules($service))), ['apps/'.$service, 'packages']));
+    } finally {
+        if (! isset($opts['keep'])) {
+            if ($dbCreated) {
+                dropDatabase($db); // only the database this run created (a refused foreign one is never touched)
+            }
+            removeStorage($storage);
+        }
+        $server?->exec('SELECT pg_advisory_unlock('.COMPONENT_LOCK.')');
+    }
+    $summary['runner_exit'] = $exit;
+    $summary['status'] = classify($result, $exit);
+    finish($summary + ($result ?? ['tests' => 0]), $opts);
+}
+
+/**
+ * Database suite of a chassis package (packages/testing tests-pgsql): the same run-owned storage and marked database a
+ * module suite gets, so the guarded ModuleTestCase path (TestResourceGuard::configure/assertSafe) runs in CI.
+ */
+function packageCommand(string $package, string $suite, array $opts): never
+{
+    $config = PACKAGE_SUITES[$package][$suite] ?? fail("test: package {$package} has no {$suite} suite", 64);
+    $dir = root().'/packages/'.$package;
+    if (! is_file($dir.'/vendor/bin/phpunit') || ! is_file($dir.'/'.$config)) {
+        refuse("packages/{$package}/vendor (with dev dependencies) is missing: composer -d packages/{$package} install");
+    }
+    $summary = ['kind' => 'package', 'target' => $package, 'suite' => $suite, 'run_id' => runId()];
+    $db = dbSettings();
+    $storage = createStorage($dir);
+    $exit = 1;
+    $result = null;
+    $dbCreated = false;
+    try {
+        createDatabase($db, 'public', $package, false);
+        $dbCreated = true;
+        $junit = $storage['root'].'/harness/junit.xml';
+        $env = childEnv(['TEST_RUN_ID' => runId(), 'DB_HOST' => $db['host'], 'DB_PORT' => $db['port'],
+            'DB_USERNAME' => $db['user'], 'DB_PASSWORD' => $db['password']]);
+        $exit = runProcess([PHP_BINARY, $dir.'/vendor/bin/phpunit', '-c', $dir.'/'.$config, '--log-junit', $junit, '--colors=never'], $dir, $env);
+        $result = junit($junit);
+    } finally {
+        if (! isset($opts['keep'])) {
+            if ($dbCreated) {
+                dropDatabase($db);
+            }
+            removeStorage($storage);
+        }
+    }
+    $summary['runner_exit'] = $exit;
+    $summary['status'] = classify($result, $exit);
+    finish($summary + ($result ?? ['tests' => 0]), $opts);
+}
+
+$runStarted = microtime(true);
+[$args, $opts] = args($argv);
+$command = $args[0] ?? usage();
+if (! isset(SUITES[$command]) && $command !== 'ledger' && preg_match('/^[a-z][a-z0-9-]*$/', $command) === 1 && is_dir(dirname(__DIR__, 2)."/apps/{$command}")) {
+    require __DIR__.'/lib/test-local.php';
+    exit(localServiceTests(dirname(__DIR__, 2), $command, $args[1] ?? (is_string($opts['filter'] ?? null) ? $opts['filter'] : null)));
+}
+if ($command === 'ledger') {
+    require __DIR__.'/lib/test-ledger.php';
+    exit(ledgerCheck($opts));
+}
+if (! isset(SUITES[$command]) || count($args) !== 2 || ! isset($opts['suite']) || ! in_array($opts['suite'], SUITES[$command], true)) {
+    usage();
+}
+try {
+    if ($command === 'module') {
+        if (preg_match(MODULE_NAME, $args[1]) !== 1) {
+            usage();
+        }
+        moduleCommand($args[1], $opts['suite'], $opts);
+    }
+    if ($command === 'package') {
+        packageCommand($args[1], $opts['suite'], $opts);
+    }
+    if (preg_match(SERVICE_ID, $args[1]) !== 1) {
+        usage();
+    }
+    serviceCommand($args[1], $opts['suite'], $opts);
+} catch (TestRefusal $refusal) {
+    fail($refusal->getMessage(), 2);
+}

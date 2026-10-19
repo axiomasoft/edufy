@@ -7,11 +7,12 @@ use ContentStudio\Domain\Content\Enums\VidJobType;
 use ContentStudio\Domain\Content\Models\CntModule;
 use ContentStudio\Domain\Content\Models\VidGenerationJob;
 use ContentStudio\Infrastructure\Detectors\VidJobsWithoutAiTaskDetector;
+use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Platform\Contracts\TenantContext;
 
 require_once __DIR__.'/support.php';
 
@@ -31,7 +32,7 @@ afterEach(function (): void {
 
 describe('ContentEngineInvariants inv 63', function (): void {
     it('creates generation jobs with ai_task_id through the pipeline gateway', function (): void {
-        app(TenantContext::class)->runForSchool(schoolId: $this->school->id, operation: function (): void {
+        app(TenantContext::class)->runFor(new TenantKey('school', $this->school->id), function (): void {
             contentInvariantWalkToQaPending(school: $this->school, module: $this->module);
         });
 
@@ -40,8 +41,8 @@ describe('ContentEngineInvariants inv 63', function (): void {
     });
 
     it('detector counts rows missing ai_task_id', function (): void {
-        $moduleId = app(TenantContext::class)->runPlatform(fn () => CntModule::factory()->create()->id);
-        app(TenantContext::class)->runPlatform(function () use ($moduleId): void {
+        $moduleId = app(TenantContext::class)->runFor(TenantKey::platform(), fn () => CntModule::factory()->create()->id);
+        app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($moduleId): void {
             DB::statement('ALTER TABLE vid_generation_jobs DROP CONSTRAINT IF EXISTS vid_generation_jobs_ai_task_id_foreign');
             DB::statement('ALTER TABLE vid_generation_jobs ALTER COLUMN ai_task_id DROP NOT NULL');
             DB::table('vid_generation_jobs')->insert([
@@ -62,10 +63,10 @@ describe('ContentEngineInvariants inv 63', function (): void {
     });
 
     it('negative ritual: inserting a job without ai_task_id violates NOT NULL', function (): void {
-        $module = app(TenantContext::class)->runPlatform(fn () => CntModule::factory()->create());
-        $taskId = app(TenantContext::class)->runPlatform(fn (): string => contentInvariantExistingAiTaskId());
+        $module = app(TenantContext::class)->runFor(TenantKey::platform(), fn () => CntModule::factory()->create());
+        $taskId = app(TenantContext::class)->runFor(TenantKey::platform(), fn (): string => contentInvariantExistingAiTaskId());
 
-        app(TenantContext::class)->runPlatform(function () use ($module, $taskId): void {
+        app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($module, $taskId): void {
             VidGenerationJob::factory()->create(['module_id' => $module->id, 'ai_task_id' => $taskId]);
             expect(fn () => DB::table('vid_generation_jobs')->insert([
                 'id' => (string) Str::uuid7(),

@@ -2,22 +2,28 @@
 
 # Edufy
 
-- Edit this context only in `.ai/guidelines/agent-entrypoint.md`, then run
+- Edit shared context in `.ai/guidelines/agent-entrypoint.md`, then run
   `bash scripts/build-agent-docs.sh`.
-- This is a modular Laravel application. Keep domain work inside the owning
-  `Modules/<Domain>/` boundary and follow existing local patterns.
+- The generator preserves native SwissKnifeMan/mAInd sections and other text after
+  its end marker. `claude-hub.md` and `claude-memory.md` in `.ai/guidelines/` restore
+  missing sections only; native owners maintain existing integration metadata.
+- This is an apps-per-service monorepo (ADR-006). Keep domain work inside the owning
+  `modules/<service>/<Module>/` package boundary and follow existing local patterns;
+  each service has its own Laravel app; root `tests/` is a test-migration ledger
+  source only (run tests through `tools/bin/test`).
 - For active plan work, start at `plans/ACTIVE.md`, then read only that plan's
   status, handoff, contracts, and current phase.
 - Product and technical context lives in `docs/`; use `docs/05_AI/_index.md`
   as the AI-context entrypoint.
 - Preserve unrelated worktree changes and use scoped tests first. Run the broader
   `composer test` only when the affected behavior requires it.
+<!-- edufy:agent-entrypoint:end -->
 
 <!-- swissknifeman:hub:start -->
 <!-- swissknifeman hub: stub — skills and task-commands are connected natively; index and priority rules are not duplicated here. -->
-<!-- swissknifeman:registry sha=273bdbe54ab3 skills=232 -->
 <!-- Full index: `skiller status` or generate-hub.sh --target <dir> --full-index. -->
 <!-- swissknifeman:hub:end -->
+
 <!-- maind:healthcheck hash=bef748bec91a (managed by maind — do not edit manually) -->
 ## mAInd — temporary project context and graph
 

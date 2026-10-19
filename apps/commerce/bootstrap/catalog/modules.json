@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "catalog_version": 1,
+  "authority": "canonical_module_metadata",
+  "boundary_input": {
+    "path": "apps/*/service.json + modules/*/*/composer.json",
+    "revision": 2,
+    "sha256": "1ad304893ad6571dff986707df2688033cc2cf0c2666ab812b99d998518d7109",
+    "purpose": "permanent_service_and_module_manifest_source_set; sha256 covers sorted path/sha256 JSON"
+  },
+  "version": 1,
+  "frozen_by": "P0.9",
+  "module_root": "modules/",
+  "namespace_wrapper": null,
+  "attribution_status": "partial",
+  "modules": [
+    {
+      "name": "Billing",
+      "module_short": "billing",
+      "namespace": "Billing\\",
+      "path": "modules/commerce/Billing/src/",
+      "depends_on": [
+        "Platform",
+        "Identity"
+      ],
+      "owns_prefixes": [
+        "bil_"
+      ],
+      "owns_tables": [],
+      "not_owned": [],
+      "packages": [
+        "Tariffler"
+      ],
+      "service": "commerce",
+      "schema": "commerce",
+      "process_roles": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "skeleton": false,
+      "provider": {
+        "class": "Billing\\BillingServiceProvider",
+        "path": "modules/commerce/Billing/src/BillingServiceProvider.php"
+      },
+      "passport": "modules/commerce/Billing/CONTEXT.md"
+    },
+    {
+      "name": "Marketplace",
+      "module_short": "marketplace",
+      "namespace": "Marketplace\\",
+      "path": "modules/commerce/Marketplace/src/",
+      "depends_on": [
+        "Platform",
+        "Identity",
+        "Tutoring",
+        "Billing",
+        "Moderation",
+        "Contingent",
+        "Files"
+      ],
+      "owns_prefixes": [
+        "mkt_"
+      ],
+      "owns_tables": [],
+      "not_owned": [],
+      "packages": [],
+      "service": "commerce",
+      "schema": "commerce",
+      "process_roles": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "skeleton": false,
+      "provider": {
+        "class": "Marketplace\\MarketplaceServiceProvider",
+        "path": "modules/commerce/Marketplace/src/MarketplaceServiceProvider.php"
+      },
+      "passport": "modules/commerce/Marketplace/CONTEXT.md"
+    }
+  ],
+  "table_access_mode": "explicit",
+  "table_ownership_manifest": "data-ownership.json",
+  "generated_by": "tools/bin/workspace manifest --write (slice of architecture/manifests/modules.json for service commerce)"
+}

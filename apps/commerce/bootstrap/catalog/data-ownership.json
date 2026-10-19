@@ -1,0 +1,2952 @@
+{
+  "schema_version": 1,
+  "authority": "Static ownership target reconciled with the recorded disposable clean-install catalog (tools/bin/db catalog/verify on PostgreSQL 16); source declarations do not assert current runtime installation",
+  "catalog_source": "apps/*/service.json + modules/*/*/composer.json",
+  "discovery": {
+    "module_migrations": 207,
+    "root_migrations": 2,
+    "package_migrations": 19,
+    "models": 162,
+    "module_models": 147,
+    "excluded_analysis_fixtures": 1,
+    "objects_by_kind": {
+      "absent_table_reference": 2,
+      "constraint": 266,
+      "extension": 1,
+      "function": 15,
+      "partition_family": 3,
+      "sequence": 12,
+      "table": 168,
+      "trigger": 99
+    },
+    "links": 3805,
+    "foreign_keys": 425,
+    "raw_sql_calls": 482,
+    "candidates": 44,
+    "unresolved_candidates": 0,
+    "errors": []
+  },
+  "objects": [
+    {
+      "id": "constraint:bil_balance_checkpoints_last_entry_id_foreign",
+      "name": "bil_balance_checkpoints_last_entry_id_foreign",
+      "kind": "constraint",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Billing",
+        "target_role": "commerce_migrator"
+      },
+      "source": {
+        "path": "Modules/Billing/database/migrations/2026_09_19_120000_add_seq_to_bil_credit_entries.php",
+        "line": 44,
+        "sha256": "7967f46ef12df31fb477b0e500e24025860b9aaa6c231e1f8a84b2b1546f2bc4"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Billing/database/migrations/2026_09_19_120000_add_seq_to_bil_credit_entries.php",
+          "line": 44,
+          "sha256": "7967f46ef12df31fb477b0e500e24025860b9aaa6c231e1f8a84b2b1546f2bc4"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "foreign key",
+      "parent_object": "table:bil_balance_checkpoints",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:bil_credit_entries_delta_nonzero",
+      "name": "bil_credit_entries_delta_nonzero",
+      "kind": "constraint",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Billing",
+        "target_role": "commerce_migrator"
+      },
+      "source": {
+        "path": "Modules/Billing/database/migrations/2026_09_18_090100_create_bil_credit_entries_table.php",
+        "line": 36,
+        "sha256": "01a848c6b0cf0fd8d0cce11760b88c06f8ebe81549286e2d678f8c30c8cfbf66"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Billing/database/migrations/2026_09_18_090100_create_bil_credit_entries_table.php",
+          "line": 36,
+          "sha256": "01a848c6b0cf0fd8d0cce11760b88c06f8ebe81549286e2d678f8c30c8cfbf66"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:bil_credit_entries",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:bil_credit_entries_entry_type_domain",
+      "name": "bil_credit_entries_entry_type_domain",
+      "kind": "constraint",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Billing",
+        "target_role": "commerce_migrator"
+      },
+      "source": {
+        "path": "Modules/Billing/database/migrations/2026_09_18_090100_create_bil_credit_entries_table.php",
+        "line": 35,
+        "sha256": "01a848c6b0cf0fd8d0cce11760b88c06f8ebe81549286e2d678f8c30c8cfbf66"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Billing/database/migrations/2026_09_18_090100_create_bil_credit_entries_table.php",
+          "line": 35,
+          "sha256": "01a848c6b0cf0fd8d0cce11760b88c06f8ebe81549286e2d678f8c30c8cfbf66"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:bil_credit_entries",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:bil_credit_entries_prev_entry_id_foreign",
+      "name": "bil_credit_entries_prev_entry_id_foreign",
+      "kind": "constraint",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Billing",
+        "target_role": "commerce_migrator"
+      },
+      "source": {
+        "path": "Modules/Billing/database/migrations/2026_09_18_090100_create_bil_credit_entries_table.php",
+        "line": 32,
+        "sha256": "01a848c6b0cf0fd8d0cce11760b88c06f8ebe81549286e2d678f8c30c8cfbf66"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Billing/database/migrations/2026_09_18_090100_create_bil_credit_entries_table.php",
+          "line": 32,
+          "sha256": "01a848c6b0cf0fd8d0cce11760b88c06f8ebe81549286e2d678f8c30c8cfbf66"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "foreign key",
+      "parent_object": "table:bil_credit_entries",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:bil_invoices_currency_rub",
+      "name": "bil_invoices_currency_rub",
+      "kind": "constraint",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Billing",
+        "target_role": "commerce_migrator"
+      },
+      "source": {
+        "path": "Modules/Billing/database/migrations/2026_09_18_090200_create_bil_invoices_table.php",
+        "line": 36,
+        "sha256": "f701a42499c0555d69d79473906b83f74523e7dfea90acb1d150764666a8766e"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Billing/database/migrations/2026_09_18_090200_create_bil_invoices_table.php",
+          "line": 36,
+          "sha256": "f701a42499c0555d69d79473906b83f74523e7dfea90acb1d150764666a8766e"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:bil_invoices",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:bil_invoices_status_domain",
+      "name": "bil_invoices_status_domain",
+      "kind": "constraint",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Billing",
+        "target_role": "commerce_migrator"
+      },
+      "source": {
+        "path": "Modules/Billing/database/migrations/2026_09_18_090200_create_bil_invoices_table.php",
+        "line": 35,
+        "sha256": "f701a42499c0555d69d79473906b83f74523e7dfea90acb1d150764666a8766e"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Billing/database/migrations/2026_09_18_090200_create_bil_invoices_table.php",
+          "line": 35,
+          "sha256": "f701a42499c0555d69d79473906b83f74523e7dfea90acb1d150764666a8766e"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:bil_invoices",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:bil_payment_webhooks_status_domain",
+      "name": "bil_payment_webhooks_status_domain",
+      "kind": "constraint",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Billing",
+        "target_role": "commerce_migrator"
+      },
+      "source": {
+        "path": "Modules/Billing/database/migrations/2026_09_18_090600_create_bil_payment_webhooks_table.php",
+        "line": 29,
+        "sha256": "90c33bd6e6e0c2e35e198b0ec819cd3f0a2cc9235e2c1d484edb77bd3023b2e4"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Billing/database/migrations/2026_09_18_090600_create_bil_payment_webhooks_table.php",
+          "line": 29,
+          "sha256": "90c33bd6e6e0c2e35e198b0ec819cd3f0a2cc9235e2c1d484edb77bd3023b2e4"
+        },
+        {
+          "path": "Modules/Billing/database/migrations/2026_09_19_180000_add_webhook_retry_fields.php",
+          "line": 54,
+          "sha256": "7aea63c715e9b08a0da1c76b4cba60dae3a8c0a790a16f2daf901e498cb53621"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:bil_payment_webhooks",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:bil_payments_currency_rub",
+      "name": "bil_payments_currency_rub",
+      "kind": "constraint",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Billing",
+        "target_role": "commerce_migrator"
+      },
+      "source": {
+        "path": "Modules/Billing/database/migrations/2026_09_18_090300_create_bil_payments_table.php",
+        "line": 37,
+        "sha256": "4da4c765d16b05fde5f077d1b3813bbe19e8d2eef7b8aecbf743a8c345737ade"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Billing/database/migrations/2026_09_18_090300_create_bil_payments_table.php",
+          "line": 37,
+          "sha256": "4da4c765d16b05fde5f077d1b3813bbe19e8d2eef7b8aecbf743a8c345737ade"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:bil_payments",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:bil_payments_external_id_provider",
+      "name": "bil_payments_external_id_provider",
+      "kind": "constraint",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Billing",
+        "target_role": "commerce_migrator"
+      },
+      "source": {
+        "path": "Modules/Billing/database/migrations/2026_09_18_090300_create_bil_payments_table.php",
+        "line": 38,
+        "sha256": "4da4c765d16b05fde5f077d1b3813bbe19e8d2eef7b8aecbf743a8c345737ade"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Billing/database/migrations/2026_09_18_090300_create_bil_payments_table.php",
+          "line": 38,
+          "sha256": "4da4c765d16b05fde5f077d1b3813bbe19e8d2eef7b8aecbf743a8c345737ade"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:bil_payments",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:bil_payments_provider_domain",
+      "name": "bil_payments_provider_domain",
+      "kind": "constraint",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Billing",
+        "target_role": "commerce_migrator"
+      },
+      "source": {
+        "path": "Modules/Billing/database/migrations/2026_09_18_090300_create_bil_payments_table.php",
+        "line": 35,
+        "sha256": "4da4c765d16b05fde5f077d1b3813bbe19e8d2eef7b8aecbf743a8c345737ade"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Billing/database/migrations/2026_09_18_090300_create_bil_payments_table.php",
+          "line": 35,
+          "sha256": "4da4c765d16b05fde5f077d1b3813bbe19e8d2eef7b8aecbf743a8c345737ade"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:bil_payments",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:bil_payments_status_domain",
+      "name": "bil_payments_status_domain",
+      "kind": "constraint",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Billing",
+        "target_role": "commerce_migrator"
+      },
+      "source": {
+        "path": "Modules/Billing/database/migrations/2026_09_18_090300_create_bil_payments_table.php",
+        "line": 36,
+        "sha256": "4da4c765d16b05fde5f077d1b3813bbe19e8d2eef7b8aecbf743a8c345737ade"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Billing/database/migrations/2026_09_18_090300_create_bil_payments_table.php",
+          "line": 36,
+          "sha256": "4da4c765d16b05fde5f077d1b3813bbe19e8d2eef7b8aecbf743a8c345737ade"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:bil_payments",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:mkt_author_ledger_currency_rub",
+      "name": "mkt_author_ledger_currency_rub",
+      "kind": "constraint",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "target_role": "commerce_migrator"
+      },
+      "source": {
+        "path": "Modules/Marketplace/database/migrations/2026_09_21_150060_create_mkt_author_ledger_table.php",
+        "line": 38,
+        "sha256": "9e917a947b15eda2aefbb46947636f60e52a2baad1066d075ab76c5f0cad3511"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Marketplace/database/migrations/2026_09_21_150060_create_mkt_author_ledger_table.php",
+          "line": 38,
+          "sha256": "9e917a947b15eda2aefbb46947636f60e52a2baad1066d075ab76c5f0cad3511"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:mkt_author_ledger",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:mkt_author_ledger_entry_type_domain",
+      "name": "mkt_author_ledger_entry_type_domain",
+      "kind": "constraint",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "target_role": "commerce_migrator"
+      },
+      "source": {
+        "path": "Modules/Marketplace/database/migrations/2026_09_21_150060_create_mkt_author_ledger_table.php",
+        "line": 37,
+        "sha256": "9e917a947b15eda2aefbb46947636f60e52a2baad1066d075ab76c5f0cad3511"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Marketplace/database/migrations/2026_09_21_150060_create_mkt_author_ledger_table.php",
+          "line": 37,
+          "sha256": "9e917a947b15eda2aefbb46947636f60e52a2baad1066d075ab76c5f0cad3511"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:mkt_author_ledger",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:mkt_author_ledger_payout_key_sync",
+      "name": "mkt_author_ledger_payout_key_sync",
+      "kind": "constraint",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "target_role": "commerce_migrator"
+      },
+      "source": {
+        "path": "Modules/Marketplace/database/migrations/2026_09_21_150060_create_mkt_author_ledger_table.php",
+        "line": 39,
+        "sha256": "9e917a947b15eda2aefbb46947636f60e52a2baad1066d075ab76c5f0cad3511"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Marketplace/database/migrations/2026_09_21_150060_create_mkt_author_ledger_table.php",
+          "line": 39,
+          "sha256": "9e917a947b15eda2aefbb46947636f60e52a2baad1066d075ab76c5f0cad3511"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:mkt_author_ledger",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:mkt_author_ledger_prev_entry_id_foreign",
+      "name": "mkt_author_ledger_prev_entry_id_foreign",
+      "kind": "constraint",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "target_role": "commerce_migrator"
+      },
+      "source": {
+        "path": "Modules/Marketplace/database/migrations/2026_09_21_150060_create_mkt_author_ledger_table.php",
+        "line": 34,
+        "sha256": "9e917a947b15eda2aefbb46947636f60e52a2baad1066d075ab76c5f0cad3511"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Marketplace/database/migrations/2026_09_21_150060_create_mkt_author_ledger_table.php",
+          "line": 34,
+          "sha256": "9e917a947b15eda2aefbb46947636f60e52a2baad1066d075ab76c5f0cad3511"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "foreign key",
+      "parent_object": "table:mkt_author_ledger",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:mkt_author_profiles_status_domain",
+      "name": "mkt_author_profiles_status_domain",
+      "kind": "constraint",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "target_role": "commerce_migrator"
+      },
+      "source": {
+        "path": "Modules/Marketplace/database/migrations/2026_09_21_150010_create_mkt_author_profiles_table.php",
+        "line": 31,
+        "sha256": "4f2fce1c4f1c7ea8bc78ad2b0f8e306f7480d80ec52d370fcf74a10adb928bc8"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Marketplace/database/migrations/2026_09_21_150010_create_mkt_author_profiles_table.php",
+          "line": 31,
+          "sha256": "4f2fce1c4f1c7ea8bc78ad2b0f8e306f7480d80ec52d370fcf74a10adb928bc8"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:mkt_author_profiles",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:mkt_author_profiles_tax_status_domain",
+      "name": "mkt_author_profiles_tax_status_domain",
+      "kind": "constraint",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "target_role": "commerce_migrator"
+      },
+      "source": {
+        "path": "Modules/Marketplace/database/migrations/2026_09_21_150110_add_tax_status_to_mkt_author_profiles.php",
+        "line": 22,
+        "sha256": "4f91cfae67d634cc224154c9bdf86592779be051944395bfeebabd738e57cb8d"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Marketplace/database/migrations/2026_09_21_150110_add_tax_status_to_mkt_author_profiles.php",
+          "line": 22,
+          "sha256": "4f91cfae67d634cc224154c9bdf86592779be051944395bfeebabd738e57cb8d"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:mkt_author_profiles",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:mkt_commission_schedule_announced_before_effective",
+      "name": "mkt_commission_schedule_announced_before_effective",
+      "kind": "constraint",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "target_role": "commerce_migrator"
+      },
+      "source": {
+        "path": "Modules/Marketplace/database/migrations/2026_09_21_150100_create_mkt_commission_schedule_table.php",
+        "line": 24,
+        "sha256": "dfd56137339c5b24181851efe6e2a84367d357020bfa543a351fbdaa33952cfa"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Marketplace/database/migrations/2026_09_21_150100_create_mkt_commission_schedule_table.php",
+          "line": 24,
+          "sha256": "dfd56137339c5b24181851efe6e2a84367d357020bfa543a351fbdaa33952cfa"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:mkt_commission_schedule",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:mkt_listings_age_range",
+      "name": "mkt_listings_age_range",
+      "kind": "constraint",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "target_role": "commerce_migrator"
+      },
+      "source": {
+        "path": "Modules/Marketplace/database/migrations/2026_09_21_150020_create_mkt_listings_table.php",
+        "line": 37,
+        "sha256": "3ef86774faf144b55665eb99c296babb1e0355b7ab91e803c2521a1e4a64089f"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Marketplace/database/migrations/2026_09_21_150020_create_mkt_listings_table.php",
+          "line": 37,
+          "sha256": "3ef86774faf144b55665eb99c296babb1e0355b7ab91e803c2521a1e4a64089f"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:mkt_listings",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:mkt_listings_currency_rub",
+      "name": "mkt_listings_currency_rub",
+      "kind": "constraint",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "target_role": "commerce_migrator"
+      },
+      "source": {
+        "path": "Modules/Marketplace/database/migrations/2026_09_21_150020_create_mkt_listings_table.php",
+        "line": 36,
+        "sha256": "3ef86774faf144b55665eb99c296babb1e0355b7ab91e803c2521a1e4a64089f"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Marketplace/database/migrations/2026_09_21_150020_create_mkt_listings_table.php",
+          "line": 36,
+          "sha256": "3ef86774faf144b55665eb99c296babb1e0355b7ab91e803c2521a1e4a64089f"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:mkt_listings",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:mkt_listings_kind_domain",
+      "name": "mkt_listings_kind_domain",
+      "kind": "constraint",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "target_role": "commerce_migrator"
+      },
+      "source": {
+        "path": "Modules/Marketplace/database/migrations/2026_09_21_150020_create_mkt_listings_table.php",
+        "line": 35,
+        "sha256": "3ef86774faf144b55665eb99c296babb1e0355b7ab91e803c2521a1e4a64089f"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Marketplace/database/migrations/2026_09_21_150020_create_mkt_listings_table.php",
+          "line": 35,
+          "sha256": "3ef86774faf144b55665eb99c296babb1e0355b7ab91e803c2521a1e4a64089f"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:mkt_listings",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:mkt_listings_status_domain",
+      "name": "mkt_listings_status_domain",
+      "kind": "constraint",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "target_role": "commerce_migrator"
+      },
+      "source": {
+        "path": "Modules/Marketplace/database/migrations/2026_09_21_150020_create_mkt_listings_table.php",
+        "line": 34,
+        "sha256": "3ef86774faf144b55665eb99c296babb1e0355b7ab91e803c2521a1e4a64089f"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Marketplace/database/migrations/2026_09_21_150020_create_mkt_listings_table.php",
+          "line": 34,
+          "sha256": "3ef86774faf144b55665eb99c296babb1e0355b7ab91e803c2521a1e4a64089f"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:mkt_listings",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:mkt_live_sessions_status_domain",
+      "name": "mkt_live_sessions_status_domain",
+      "kind": "constraint",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "target_role": "commerce_migrator"
+      },
+      "source": {
+        "path": "Modules/Marketplace/database/migrations/2026_09_21_150050_create_mkt_live_sessions_table.php",
+        "line": 35,
+        "sha256": "67f7b1192eead9d9dcf92fd033fe6fe851087c11f1b286c830c7b353265be2b7"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Marketplace/database/migrations/2026_09_21_150050_create_mkt_live_sessions_table.php",
+          "line": 35,
+          "sha256": "67f7b1192eead9d9dcf92fd033fe6fe851087c11f1b286c830c7b353265be2b7"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:mkt_live_sessions",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:mkt_partner_agreements_effective_range",
+      "name": "mkt_partner_agreements_effective_range",
+      "kind": "constraint",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "target_role": "commerce_migrator"
+      },
+      "source": {
+        "path": "Modules/Marketplace/database/migrations/2026_09_21_150090_create_mkt_partner_agreements_table.php",
+        "line": 30,
+        "sha256": "b838c662ce2287fab9fd28c64a8659c468610b779d5d942a32aef13a49d084d1"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Marketplace/database/migrations/2026_09_21_150090_create_mkt_partner_agreements_table.php",
+          "line": 30,
+          "sha256": "b838c662ce2287fab9fd28c64a8659c468610b779d5d942a32aef13a49d084d1"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:mkt_partner_agreements",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:mkt_purchases_currency_rub",
+      "name": "mkt_purchases_currency_rub",
+      "kind": "constraint",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "target_role": "commerce_migrator"
+      },
+      "source": {
+        "path": "Modules/Marketplace/database/migrations/2026_09_21_150040_create_mkt_purchases_table.php",
+        "line": 39,
+        "sha256": "789bd90684de26385e45d9ddeeaa277fb2bf102cf8db115c9ee3194c03537eac"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Marketplace/database/migrations/2026_09_21_150040_create_mkt_purchases_table.php",
+          "line": 39,
+          "sha256": "789bd90684de26385e45d9ddeeaa277fb2bf102cf8db115c9ee3194c03537eac"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:mkt_purchases",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:mkt_purchases_status_domain",
+      "name": "mkt_purchases_status_domain",
+      "kind": "constraint",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "target_role": "commerce_migrator"
+      },
+      "source": {
+        "path": "Modules/Marketplace/database/migrations/2026_09_21_150040_create_mkt_purchases_table.php",
+        "line": 38,
+        "sha256": "789bd90684de26385e45d9ddeeaa277fb2bf102cf8db115c9ee3194c03537eac"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Marketplace/database/migrations/2026_09_21_150040_create_mkt_purchases_table.php",
+          "line": 38,
+          "sha256": "789bd90684de26385e45d9ddeeaa277fb2bf102cf8db115c9ee3194c03537eac"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:mkt_purchases",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:mkt_submissions_status_domain",
+      "name": "mkt_submissions_status_domain",
+      "kind": "constraint",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "target_role": "commerce_migrator"
+      },
+      "source": {
+        "path": "Modules/Marketplace/database/migrations/2026_09_21_150030_create_mkt_submissions_table.php",
+        "line": 34,
+        "sha256": "bf42547723db3e9bfda1d7d65934110ec4761b55f0ad578eca666c3f5fc04013"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Marketplace/database/migrations/2026_09_21_150030_create_mkt_submissions_table.php",
+          "line": 34,
+          "sha256": "bf42547723db3e9bfda1d7d65934110ec4761b55f0ad578eca666c3f5fc04013"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:mkt_submissions",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "function:bil_credit_entries_append_only",
+      "name": "bil_credit_entries_append_only",
+      "kind": "function",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
+      "creator": {
+        "migration_owner": "Billing",
+        "target_role": "commerce_migrator"
+      },
+      "source": {
+        "path": "Modules/Billing/database/migrations/2026_09_18_100000_add_append_only_trigger_to_bil_credit_entries.php",
+        "line": 15,
+        "sha256": "36a325b77a46ba1bf8f6cf4f49040f7b03bb0cda6989eaa0804d75107572cc75"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Billing/database/migrations/2026_09_18_100000_add_append_only_trigger_to_bil_credit_entries.php",
+          "line": 15,
+          "sha256": "36a325b77a46ba1bf8f6cf4f49040f7b03bb0cda6989eaa0804d75107572cc75"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "installed_per_service_schema",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "function:bil_generate_invoice_number",
+      "name": "bil_generate_invoice_number",
+      "kind": "function",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
+      "creator": {
+        "migration_owner": "Billing",
+        "target_role": "commerce_migrator"
+      },
+      "source": {
+        "path": "Modules/Billing/database/migrations/2026_09_18_090200_create_bil_invoices_table.php",
+        "line": 38,
+        "sha256": "f701a42499c0555d69d79473906b83f74523e7dfea90acb1d150764666a8766e"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Billing/database/migrations/2026_09_18_090200_create_bil_invoices_table.php",
+          "line": 38,
+          "sha256": "f701a42499c0555d69d79473906b83f74523e7dfea90acb1d150764666a8766e"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "installed_per_service_schema",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "function:k1_guard_canonical_reference:commerce",
+      "name": "k1_guard_canonical_reference",
+      "kind": "function",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "ownership_basis": "local trigger function for new canonical account references",
+      "status": "installed"
+    },
+    {
+      "id": "function:mkt_author_ledger_append_only",
+      "name": "mkt_author_ledger_append_only",
+      "kind": "function",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "target_role": "commerce_migrator"
+      },
+      "source": {
+        "path": "Modules/Marketplace/database/migrations/2026_09_21_150140_add_append_only_trigger_to_mkt_author_ledger.php",
+        "line": 19,
+        "sha256": "7b48e4eb33ac074c91dfa06f47c5df0edc0549bf09f13430c03d3d3c31557489"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Marketplace/database/migrations/2026_09_21_150140_add_append_only_trigger_to_mkt_author_ledger.php",
+          "line": 19,
+          "sha256": "7b48e4eb33ac074c91dfa06f47c5df0edc0549bf09f13430c03d3d3c31557489"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "installed_per_service_schema",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "sequence:bil_invoice_number_seq",
+      "name": "bil_invoice_number_seq",
+      "kind": "sequence",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
+      "creator": {
+        "migration_owner": "Billing",
+        "target_role": "commerce_migrator"
+      },
+      "source": {
+        "path": "Modules/Billing/database/migrations/2026_09_18_090200_create_bil_invoices_table.php",
+        "line": 16,
+        "sha256": "f701a42499c0555d69d79473906b83f74523e7dfea90acb1d150764666a8766e"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Billing/database/migrations/2026_09_18_090200_create_bil_invoices_table.php",
+          "line": 16,
+          "sha256": "f701a42499c0555d69d79473906b83f74523e7dfea90acb1d150764666a8766e"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "installed_per_service_schema",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:bil_balance_checkpoints",
+      "name": "bil_balance_checkpoints",
+      "kind": "table",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
+      "creator": {
+        "migration_owner": "Billing",
+        "target_role": "commerce_migrator"
+      },
+      "source": {
+        "path": "Modules/Billing/database/migrations/2026_09_18_090500_create_bil_balance_checkpoints_table.php",
+        "line": 15,
+        "sha256": "98beb691f9d543d5804647a16d603c1d42a11f42f44122c36464adfa14806336"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Billing/database/migrations/2026_09_18_090500_create_bil_balance_checkpoints_table.php",
+          "line": 15,
+          "sha256": "98beb691f9d543d5804647a16d603c1d42a11f42f44122c36464adfa14806336"
+        }
+      ],
+      "altering_migrations": [
+        {
+          "path": "Modules/Billing/database/migrations/2026_09_19_120000_add_seq_to_bil_credit_entries.php",
+          "sha256": "7967f46ef12df31fb477b0e500e24025860b9aaa6c231e1f8a84b2b1546f2bc4"
+        }
+      ],
+      "models": [
+        {
+          "class": "Billing\\Domain\\Models\\BalanceCheckpoint",
+          "path": "Modules/Billing/src/Domain/Models/BalanceCheckpoint.php",
+          "line": 25,
+          "sha256": "43a1a3a2069b6f3cb5c38bc1f62be385e066bb9ec77470cf029aa6371669294f"
+        }
+      ],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "installed_per_service_schema",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:bil_credit_accounts",
+      "name": "bil_credit_accounts",
+      "kind": "table",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
+      "creator": {
+        "migration_owner": "Billing",
+        "target_role": "commerce_migrator"
+      },
+      "source": {
+        "path": "Modules/Billing/database/migrations/2026_09_18_090000_create_bil_credit_accounts_table.php",
+        "line": 14,
+        "sha256": "bb6a0a7af197a298ab61650c3bf764b96c054b745114154d6bdc0bdc15a28c08"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Billing/database/migrations/2026_09_18_090000_create_bil_credit_accounts_table.php",
+          "line": 14,
+          "sha256": "bb6a0a7af197a298ab61650c3bf764b96c054b745114154d6bdc0bdc15a28c08"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [
+        {
+          "class": "Billing\\Domain\\Models\\CreditAccount",
+          "path": "Modules/Billing/src/Domain/Models/CreditAccount.php",
+          "line": 26,
+          "sha256": "d63c1f95365ea6868c164e3a225e84976fa98dde305d11c2f65c2072995388a7"
+        }
+      ],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "installed_per_service_schema",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:bil_credit_entries",
+      "name": "bil_credit_entries",
+      "kind": "table",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
+      "creator": {
+        "migration_owner": "Billing",
+        "target_role": "commerce_migrator"
+      },
+      "source": {
+        "path": "Modules/Billing/database/migrations/2026_09_18_090100_create_bil_credit_entries_table.php",
+        "line": 17,
+        "sha256": "01a848c6b0cf0fd8d0cce11760b88c06f8ebe81549286e2d678f8c30c8cfbf66"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Billing/database/migrations/2026_09_18_090100_create_bil_credit_entries_table.php",
+          "line": 17,
+          "sha256": "01a848c6b0cf0fd8d0cce11760b88c06f8ebe81549286e2d678f8c30c8cfbf66"
+        }
+      ],
+      "altering_migrations": [
+        {
+          "path": "Modules/Billing/database/migrations/2026_09_18_090100_create_bil_credit_entries_table.php",
+          "sha256": "01a848c6b0cf0fd8d0cce11760b88c06f8ebe81549286e2d678f8c30c8cfbf66"
+        },
+        {
+          "path": "Modules/Billing/database/migrations/2026_09_19_120000_add_seq_to_bil_credit_entries.php",
+          "sha256": "7967f46ef12df31fb477b0e500e24025860b9aaa6c231e1f8a84b2b1546f2bc4"
+        }
+      ],
+      "models": [
+        {
+          "class": "Billing\\Domain\\Models\\CreditEntry",
+          "path": "Modules/Billing/src/Domain/Models/CreditEntry.php",
+          "line": 31,
+          "sha256": "21b60bbdb5dec3b9864d867dd1ee45e2b1e26866c8392a93f734b7dbe8511e25"
+        }
+      ],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "installed_per_service_schema",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:bil_entitlements",
+      "name": "bil_entitlements",
+      "kind": "table",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
+      "creator": {
+        "migration_owner": "Billing",
+        "target_role": "commerce_migrator"
+      },
+      "source": {
+        "path": "Modules/Billing/database/migrations/2026_09_18_090400_create_bil_entitlements_table.php",
+        "line": 15,
+        "sha256": "b2bc3f25543443e8b7a45509564507d4606542831f7ee9219b8f69069e740472"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Billing/database/migrations/2026_09_18_090400_create_bil_entitlements_table.php",
+          "line": 15,
+          "sha256": "b2bc3f25543443e8b7a45509564507d4606542831f7ee9219b8f69069e740472"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [
+        {
+          "class": "Billing\\Domain\\Models\\Entitlement",
+          "path": "Modules/Billing/src/Domain/Models/Entitlement.php",
+          "line": 24,
+          "sha256": "87667e969b0380d45d502d375e7b5c8d9b49076c6c549b6569efc11ad9c15f2f"
+        }
+      ],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "installed_per_service_schema",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:bil_invoices",
+      "name": "bil_invoices",
+      "kind": "table",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
+      "creator": {
+        "migration_owner": "Billing",
+        "target_role": "commerce_migrator"
+      },
+      "source": {
+        "path": "Modules/Billing/database/migrations/2026_09_18_090200_create_bil_invoices_table.php",
+        "line": 18,
+        "sha256": "f701a42499c0555d69d79473906b83f74523e7dfea90acb1d150764666a8766e"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Billing/database/migrations/2026_09_18_090200_create_bil_invoices_table.php",
+          "line": 18,
+          "sha256": "f701a42499c0555d69d79473906b83f74523e7dfea90acb1d150764666a8766e"
+        }
+      ],
+      "altering_migrations": [
+        {
+          "path": "Modules/Billing/database/migrations/2026_09_18_090200_create_bil_invoices_table.php",
+          "sha256": "f701a42499c0555d69d79473906b83f74523e7dfea90acb1d150764666a8766e"
+        }
+      ],
+      "models": [
+        {
+          "class": "Billing\\Domain\\Models\\Invoice",
+          "path": "Modules/Billing/src/Domain/Models/Invoice.php",
+          "line": 33,
+          "sha256": "397532804cd0d22c49368e4486381e393feb61285eba5b66e8c276f92efce0de"
+        }
+      ],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "installed_per_service_schema",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:bil_payment_webhooks",
+      "name": "bil_payment_webhooks",
+      "kind": "table",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
+      "creator": {
+        "migration_owner": "Billing",
+        "target_role": "commerce_migrator"
+      },
+      "source": {
+        "path": "Modules/Billing/database/migrations/2026_09_18_090600_create_bil_payment_webhooks_table.php",
+        "line": 16,
+        "sha256": "90c33bd6e6e0c2e35e198b0ec819cd3f0a2cc9235e2c1d484edb77bd3023b2e4"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Billing/database/migrations/2026_09_18_090600_create_bil_payment_webhooks_table.php",
+          "line": 16,
+          "sha256": "90c33bd6e6e0c2e35e198b0ec819cd3f0a2cc9235e2c1d484edb77bd3023b2e4"
+        }
+      ],
+      "altering_migrations": [
+        {
+          "path": "Modules/Billing/database/migrations/2026_09_18_090600_create_bil_payment_webhooks_table.php",
+          "sha256": "90c33bd6e6e0c2e35e198b0ec819cd3f0a2cc9235e2c1d484edb77bd3023b2e4"
+        },
+        {
+          "path": "Modules/Billing/database/migrations/2026_09_19_180000_add_webhook_retry_fields.php",
+          "sha256": "7aea63c715e9b08a0da1c76b4cba60dae3a8c0a790a16f2daf901e498cb53621"
+        }
+      ],
+      "models": [
+        {
+          "class": "Billing\\Domain\\Models\\PaymentWebhook",
+          "path": "Modules/Billing/src/Domain/Models/PaymentWebhook.php",
+          "line": 27,
+          "sha256": "07924f89c7be351b62a0d84bbdf0eda52b07c1be96887974fa516829a7d7f233"
+        }
+      ],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "installed_per_service_schema",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:bil_payments",
+      "name": "bil_payments",
+      "kind": "table",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
+      "creator": {
+        "migration_owner": "Billing",
+        "target_role": "commerce_migrator"
+      },
+      "source": {
+        "path": "Modules/Billing/database/migrations/2026_09_18_090300_create_bil_payments_table.php",
+        "line": 18,
+        "sha256": "4da4c765d16b05fde5f077d1b3813bbe19e8d2eef7b8aecbf743a8c345737ade"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Billing/database/migrations/2026_09_18_090300_create_bil_payments_table.php",
+          "line": 18,
+          "sha256": "4da4c765d16b05fde5f077d1b3813bbe19e8d2eef7b8aecbf743a8c345737ade"
+        }
+      ],
+      "altering_migrations": [
+        {
+          "path": "Modules/Billing/database/migrations/2026_09_18_090300_create_bil_payments_table.php",
+          "sha256": "4da4c765d16b05fde5f077d1b3813bbe19e8d2eef7b8aecbf743a8c345737ade"
+        }
+      ],
+      "models": [
+        {
+          "class": "Billing\\Domain\\Models\\Payment",
+          "path": "Modules/Billing/src/Domain/Models/Payment.php",
+          "line": 35,
+          "sha256": "e78aa98e8f287b69ea7a078f0766a97009682222df78bea6c90b29ba8c2223dd"
+        }
+      ],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "installed_per_service_schema",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:mkt_author_ledger",
+      "name": "mkt_author_ledger",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "target_role": "commerce_migrator"
+      },
+      "source": {
+        "path": "Modules/Marketplace/database/migrations/2026_09_21_150060_create_mkt_author_ledger_table.php",
+        "line": 18,
+        "sha256": "9e917a947b15eda2aefbb46947636f60e52a2baad1066d075ab76c5f0cad3511"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Marketplace/database/migrations/2026_09_21_150060_create_mkt_author_ledger_table.php",
+          "line": 18,
+          "sha256": "9e917a947b15eda2aefbb46947636f60e52a2baad1066d075ab76c5f0cad3511"
+        }
+      ],
+      "altering_migrations": [
+        {
+          "path": "Modules/Marketplace/database/migrations/2026_09_21_150060_create_mkt_author_ledger_table.php",
+          "sha256": "9e917a947b15eda2aefbb46947636f60e52a2baad1066d075ab76c5f0cad3511"
+        }
+      ],
+      "models": [
+        {
+          "class": "Marketplace\\Domain\\Market\\Models\\MktAuthorLedgerEntry",
+          "path": "Modules/Marketplace/src/Domain/Market/Models/MktAuthorLedgerEntry.php",
+          "line": 33,
+          "sha256": "a6d807f09921779f8ba78221cc1ddccd49d71432825af20a848f972c9145e0de"
+        }
+      ],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "installed_per_service_schema",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:mkt_author_profiles",
+      "name": "mkt_author_profiles",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "target_role": "commerce_migrator"
+      },
+      "source": {
+        "path": "Modules/Marketplace/database/migrations/2026_09_21_150010_create_mkt_author_profiles_table.php",
+        "line": 16,
+        "sha256": "4f2fce1c4f1c7ea8bc78ad2b0f8e306f7480d80ec52d370fcf74a10adb928bc8"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Marketplace/database/migrations/2026_09_21_150010_create_mkt_author_profiles_table.php",
+          "line": 16,
+          "sha256": "4f2fce1c4f1c7ea8bc78ad2b0f8e306f7480d80ec52d370fcf74a10adb928bc8"
+        }
+      ],
+      "altering_migrations": [
+        {
+          "path": "Modules/Marketplace/database/migrations/2026_09_21_150010_create_mkt_author_profiles_table.php",
+          "sha256": "4f2fce1c4f1c7ea8bc78ad2b0f8e306f7480d80ec52d370fcf74a10adb928bc8"
+        },
+        {
+          "path": "Modules/Marketplace/database/migrations/2026_09_21_150110_add_tax_status_to_mkt_author_profiles.php",
+          "sha256": "4f91cfae67d634cc224154c9bdf86592779be051944395bfeebabd738e57cb8d"
+        }
+      ],
+      "models": [
+        {
+          "class": "Marketplace\\Domain\\Market\\Models\\MktAuthorProfile",
+          "path": "Modules/Marketplace/src/Domain/Market/Models/MktAuthorProfile.php",
+          "line": 41,
+          "sha256": "ee58df265bbff8b1883767d65156e3aef9a94ccbbe2b3bd627cf3cf70dd1bc91"
+        }
+      ],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "installed_per_service_schema",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:mkt_commission_schedule",
+      "name": "mkt_commission_schedule",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "target_role": "commerce_migrator"
+      },
+      "source": {
+        "path": "Modules/Marketplace/database/migrations/2026_09_21_150100_create_mkt_commission_schedule_table.php",
+        "line": 15,
+        "sha256": "dfd56137339c5b24181851efe6e2a84367d357020bfa543a351fbdaa33952cfa"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Marketplace/database/migrations/2026_09_21_150100_create_mkt_commission_schedule_table.php",
+          "line": 15,
+          "sha256": "dfd56137339c5b24181851efe6e2a84367d357020bfa543a351fbdaa33952cfa"
+        }
+      ],
+      "altering_migrations": [
+        {
+          "path": "Modules/Marketplace/database/migrations/2026_09_21_150100_create_mkt_commission_schedule_table.php",
+          "sha256": "dfd56137339c5b24181851efe6e2a84367d357020bfa543a351fbdaa33952cfa"
+        }
+      ],
+      "models": [
+        {
+          "class": "Marketplace\\Domain\\Market\\Models\\MktCommissionScheduleEntry",
+          "path": "Modules/Marketplace/src/Domain/Market/Models/MktCommissionScheduleEntry.php",
+          "line": 19,
+          "sha256": "12728334ba2746fd9ca1c5c4f3022f7b12f9be75e74323dd754aba7595841b22"
+        }
+      ],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "installed_per_service_schema",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:mkt_listings",
+      "name": "mkt_listings",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "target_role": "commerce_migrator"
+      },
+      "source": {
+        "path": "Modules/Marketplace/database/migrations/2026_09_21_150020_create_mkt_listings_table.php",
+        "line": 17,
+        "sha256": "3ef86774faf144b55665eb99c296babb1e0355b7ab91e803c2521a1e4a64089f"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Marketplace/database/migrations/2026_09_21_150020_create_mkt_listings_table.php",
+          "line": 17,
+          "sha256": "3ef86774faf144b55665eb99c296babb1e0355b7ab91e803c2521a1e4a64089f"
+        }
+      ],
+      "altering_migrations": [
+        {
+          "path": "Modules/Marketplace/database/migrations/2026_09_21_150020_create_mkt_listings_table.php",
+          "sha256": "3ef86774faf144b55665eb99c296babb1e0355b7ab91e803c2521a1e4a64089f"
+        },
+        {
+          "path": "Modules/Marketplace/database/migrations/2026_09_21_150120_add_operator_disclosure_to_mkt_listings.php",
+          "sha256": "ed0839d529621bb1f77af4edb8885b6fc4735b41da700762f1ddb12648512f67"
+        }
+      ],
+      "models": [
+        {
+          "class": "Marketplace\\Domain\\Market\\Models\\MktListing",
+          "path": "Modules/Marketplace/src/Domain/Market/Models/MktListing.php",
+          "line": 37,
+          "sha256": "d0fede1a98466639f07b99221012a7260ff0d21f75617df77a39419fa6122e10"
+        }
+      ],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "installed_per_service_schema",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:mkt_live_sessions",
+      "name": "mkt_live_sessions",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "target_role": "commerce_migrator"
+      },
+      "source": {
+        "path": "Modules/Marketplace/database/migrations/2026_09_21_150050_create_mkt_live_sessions_table.php",
+        "line": 18,
+        "sha256": "67f7b1192eead9d9dcf92fd033fe6fe851087c11f1b286c830c7b353265be2b7"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Marketplace/database/migrations/2026_09_21_150050_create_mkt_live_sessions_table.php",
+          "line": 18,
+          "sha256": "67f7b1192eead9d9dcf92fd033fe6fe851087c11f1b286c830c7b353265be2b7"
+        }
+      ],
+      "altering_migrations": [
+        {
+          "path": "Modules/Marketplace/database/migrations/2026_09_21_150050_create_mkt_live_sessions_table.php",
+          "sha256": "67f7b1192eead9d9dcf92fd033fe6fe851087c11f1b286c830c7b353265be2b7"
+        }
+      ],
+      "models": [
+        {
+          "class": "Marketplace\\Domain\\Market\\Models\\MktLiveSession",
+          "path": "Modules/Marketplace/src/Domain/Market/Models/MktLiveSession.php",
+          "line": 36,
+          "sha256": "76e267e4e5669319a61841db1b310aaf0824efbc369e7147f52ef47bfb8358c4"
+        }
+      ],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "installed_per_service_schema",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:mkt_partner_agreements",
+      "name": "mkt_partner_agreements",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "target_role": "commerce_migrator"
+      },
+      "source": {
+        "path": "Modules/Marketplace/database/migrations/2026_09_21_150090_create_mkt_partner_agreements_table.php",
+        "line": 16,
+        "sha256": "b838c662ce2287fab9fd28c64a8659c468610b779d5d942a32aef13a49d084d1"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Marketplace/database/migrations/2026_09_21_150090_create_mkt_partner_agreements_table.php",
+          "line": 16,
+          "sha256": "b838c662ce2287fab9fd28c64a8659c468610b779d5d942a32aef13a49d084d1"
+        }
+      ],
+      "altering_migrations": [
+        {
+          "path": "Modules/Marketplace/database/migrations/2026_09_21_150090_create_mkt_partner_agreements_table.php",
+          "sha256": "b838c662ce2287fab9fd28c64a8659c468610b779d5d942a32aef13a49d084d1"
+        }
+      ],
+      "models": [
+        {
+          "class": "Marketplace\\Domain\\Market\\Models\\MktPartnerAgreement",
+          "path": "Modules/Marketplace/src/Domain/Market/Models/MktPartnerAgreement.php",
+          "line": 25,
+          "sha256": "771be8aa4cb811e5257572b507e52c56bd838d2c419b3960c3800a8c7122c79c"
+        }
+      ],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "installed_per_service_schema",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:mkt_purchases",
+      "name": "mkt_purchases",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "target_role": "commerce_migrator"
+      },
+      "source": {
+        "path": "Modules/Marketplace/database/migrations/2026_09_21_150040_create_mkt_purchases_table.php",
+        "line": 17,
+        "sha256": "789bd90684de26385e45d9ddeeaa277fb2bf102cf8db115c9ee3194c03537eac"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Marketplace/database/migrations/2026_09_21_150040_create_mkt_purchases_table.php",
+          "line": 17,
+          "sha256": "789bd90684de26385e45d9ddeeaa277fb2bf102cf8db115c9ee3194c03537eac"
+        }
+      ],
+      "altering_migrations": [
+        {
+          "path": "Modules/Marketplace/database/migrations/2026_09_21_150040_create_mkt_purchases_table.php",
+          "sha256": "789bd90684de26385e45d9ddeeaa277fb2bf102cf8db115c9ee3194c03537eac"
+        },
+        {
+          "path": "Modules/Marketplace/database/migrations/2026_09_21_150070_add_payment_fk_to_mkt_purchases.php",
+          "sha256": "0e61a91f441a0ce94b5aa950a748053ec99ee8062b1fc1d6a98a3f5b0fd125b1"
+        }
+      ],
+      "models": [
+        {
+          "class": "Marketplace\\Domain\\Market\\Models\\MktPurchase",
+          "path": "Modules/Marketplace/src/Domain/Market/Models/MktPurchase.php",
+          "line": 41,
+          "sha256": "c91f59fa421bbb3ecb23a11492b2d086827bdd4afd49e2caeb24cd3cee9522a9"
+        }
+      ],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "installed_per_service_schema",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:mkt_recording_destructions",
+      "name": "mkt_recording_destructions",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "target_role": "commerce_migrator"
+      },
+      "source": {
+        "path": "Modules/Marketplace/database/migrations/2026_09_21_160010_create_mkt_recording_destructions_table.php",
+        "line": 15,
+        "sha256": "f58b392c5430c427c6751f0cc8f433e45b792d835b7879d723646d6f4bc09835"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Marketplace/database/migrations/2026_09_21_160010_create_mkt_recording_destructions_table.php",
+          "line": 15,
+          "sha256": "f58b392c5430c427c6751f0cc8f433e45b792d835b7879d723646d6f4bc09835"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [
+        {
+          "class": "Marketplace\\Domain\\Live\\Models\\MktRecordingDestruction",
+          "path": "Modules/Marketplace/src/Domain/Live/Models/MktRecordingDestruction.php",
+          "line": 22,
+          "sha256": "ac07769645c76f6f4a5c6630b2c07f60457696f0811437dab88d2b8eba1990fb"
+        }
+      ],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "installed_per_service_schema",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:mkt_submissions",
+      "name": "mkt_submissions",
+      "kind": "table",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "target_role": "commerce_migrator"
+      },
+      "source": {
+        "path": "Modules/Marketplace/database/migrations/2026_09_21_150030_create_mkt_submissions_table.php",
+        "line": 18,
+        "sha256": "bf42547723db3e9bfda1d7d65934110ec4761b55f0ad578eca666c3f5fc04013"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Marketplace/database/migrations/2026_09_21_150030_create_mkt_submissions_table.php",
+          "line": 18,
+          "sha256": "bf42547723db3e9bfda1d7d65934110ec4761b55f0ad578eca666c3f5fc04013"
+        }
+      ],
+      "altering_migrations": [
+        {
+          "path": "Modules/Marketplace/database/migrations/2026_09_21_150030_create_mkt_submissions_table.php",
+          "sha256": "bf42547723db3e9bfda1d7d65934110ec4761b55f0ad578eca666c3f5fc04013"
+        }
+      ],
+      "models": [
+        {
+          "class": "Marketplace\\Domain\\Market\\Models\\MktSubmission",
+          "path": "Modules/Marketplace/src/Domain/Market/Models/MktSubmission.php",
+          "line": 35,
+          "sha256": "bb3006805a97afdc05311c49df0a804374f7627f7f095977bd150cbcf551f177"
+        }
+      ],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "installed_per_service_schema",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "trigger:bil_credit_entries.bil_credit_entries_append_only_trigger",
+      "name": "bil_credit_entries.bil_credit_entries_append_only_trigger",
+      "kind": "trigger",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Billing",
+        "target_role": "commerce_migrator"
+      },
+      "source": {
+        "path": "Modules/Billing/database/migrations/2026_09_18_100000_add_append_only_trigger_to_bil_credit_entries.php",
+        "line": 26,
+        "sha256": "36a325b77a46ba1bf8f6cf4f49040f7b03bb0cda6989eaa0804d75107572cc75"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Billing/database/migrations/2026_09_18_100000_add_append_only_trigger_to_bil_credit_entries.php",
+          "line": 26,
+          "sha256": "36a325b77a46ba1bf8f6cf4f49040f7b03bb0cda6989eaa0804d75107572cc75"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "parent_object": "table:bil_credit_entries",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "trigger:bil_invoices.bil_invoices_number_trg",
+      "name": "bil_invoices.bil_invoices_number_trg",
+      "kind": "trigger",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Billing",
+        "target_role": "commerce_migrator"
+      },
+      "source": {
+        "path": "Modules/Billing/database/migrations/2026_09_18_090200_create_bil_invoices_table.php",
+        "line": 51,
+        "sha256": "f701a42499c0555d69d79473906b83f74523e7dfea90acb1d150764666a8766e"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Billing/database/migrations/2026_09_18_090200_create_bil_invoices_table.php",
+          "line": 51,
+          "sha256": "f701a42499c0555d69d79473906b83f74523e7dfea90acb1d150764666a8766e"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "parent_object": "table:bil_invoices",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "trigger:mkt_author_ledger.mkt_author_ledger_append_only_trigger",
+      "name": "mkt_author_ledger.mkt_author_ledger_append_only_trigger",
+      "kind": "trigger",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Marketplace",
+        "target_role": "commerce_migrator"
+      },
+      "source": {
+        "path": "Modules/Marketplace/database/migrations/2026_09_21_150140_add_append_only_trigger_to_mkt_author_ledger.php",
+        "line": 30,
+        "sha256": "7b48e4eb33ac074c91dfa06f47c5df0edc0549bf09f13430c03d3d3c31557489"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Marketplace/database/migrations/2026_09_21_150140_add_append_only_trigger_to_mkt_author_ledger.php",
+          "line": 30,
+          "sha256": "7b48e4eb33ac074c91dfa06f47c5df0edc0549bf09f13430c03d3d3c31557489"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "parent_object": "table:mkt_author_ledger",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "trigger:mkt_author_profiles.idt_canonical_reference",
+      "name": "mkt_author_profiles.idt_canonical_reference",
+      "kind": "trigger",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Identity",
+        "target_role": "commerce_migrator"
+      },
+      "source": {
+        "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+        "line": 78,
+        "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+          "line": 78,
+          "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "Reference owner owns target registration; current Identity migration discovers FK catalog dynamically",
+      "owning_slice": "B2",
+      "verification": [
+        "explicit reference registry survives cross-service FK removal",
+        "missing ID rejected",
+        "merge race and historical update",
+        "sessions auth writes"
+      ],
+      "status": "expected_dynamic_registration_not_live_catalog_verified",
+      "parent_object": "table:mkt_author_profiles",
+      "function_owner": "Identity",
+      "function_object": "function:idt_guard_canonical_reference",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "trigger:mkt_partner_agreements.idt_canonical_reference",
+      "name": "mkt_partner_agreements.idt_canonical_reference",
+      "kind": "trigger",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Identity",
+        "target_role": "commerce_migrator"
+      },
+      "source": {
+        "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+        "line": 78,
+        "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+          "line": 78,
+          "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "Reference owner owns target registration; current Identity migration discovers FK catalog dynamically",
+      "owning_slice": "B2",
+      "verification": [
+        "explicit reference registry survives cross-service FK removal",
+        "missing ID rejected",
+        "merge race and historical update",
+        "sessions auth writes"
+      ],
+      "status": "expected_dynamic_registration_not_live_catalog_verified",
+      "parent_object": "table:mkt_partner_agreements",
+      "function_owner": "Identity",
+      "function_object": "function:idt_guard_canonical_reference",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "trigger:mkt_purchases.idt_canonical_reference",
+      "name": "mkt_purchases.idt_canonical_reference",
+      "kind": "trigger",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Identity",
+        "target_role": "commerce_migrator"
+      },
+      "source": {
+        "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+        "line": 78,
+        "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+          "line": 78,
+          "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "Reference owner owns target registration; current Identity migration discovers FK catalog dynamically",
+      "owning_slice": "B2",
+      "verification": [
+        "explicit reference registry survives cross-service FK removal",
+        "missing ID rejected",
+        "merge race and historical update",
+        "sessions auth writes"
+      ],
+      "status": "expected_dynamic_registration_not_live_catalog_verified",
+      "parent_object": "table:mkt_purchases",
+      "function_owner": "Identity",
+      "function_object": "function:idt_guard_canonical_reference",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "trigger:mkt_submissions.idt_canonical_reference",
+      "name": "mkt_submissions.idt_canonical_reference",
+      "kind": "trigger",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Identity",
+        "target_role": "commerce_migrator"
+      },
+      "source": {
+        "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+        "line": 78,
+        "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+          "line": 78,
+          "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "Reference owner owns target registration; current Identity migration discovers FK catalog dynamically",
+      "owning_slice": "B2",
+      "verification": [
+        "explicit reference registry survives cross-service FK removal",
+        "missing ID rejected",
+        "merge race and historical update",
+        "sessions auth writes"
+      ],
+      "status": "expected_dynamic_registration_not_live_catalog_verified",
+      "parent_object": "table:mkt_submissions",
+      "function_owner": "Identity",
+      "function_object": "function:idt_guard_canonical_reference",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:bil_wire_commands",
+      "name": "bil_wire_commands",
+      "kind": "table",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Billing",
+        "path": "modules/commerce/Billing/database/migrations/2026_10_16_190000_create_bil_wire_commands.php",
+        "target_role": "commerce_migrator"
+      },
+      "ownership_basis": "owner-local command outcome and financial mutation commit atomically; canonical binding and minimum retention remain with Commerce",
+      "status": "installed",
+      "owning_slice": "C4",
+      "verification": [
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "table:bil_reservations",
+      "name": "bil_reservations",
+      "kind": "table",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Billing",
+        "path": "modules/commerce/Billing/database/migrations/2026_10_15_040000_create_bil_reservations_table.php",
+        "target_role": "commerce_migrator"
+      },
+      "ownership_basis": "commerce owns credit reservations of caller operations (UNIQUE caller+operation_id, request_hash, explicit state); callers keep only the reservation id",
+      "status": "installed",
+      "owning_slice": "C4",
+      "verification": [
+        "tools/bin/db verify V1"
+      ]
+    }
+  ],
+  "migrations": [
+    {
+      "path": "Modules/Billing/database/migrations/2026_09_18_090000_create_bil_credit_accounts_table.php",
+      "sha256": "bb6a0a7af197a298ab61650c3bf764b96c054b745114154d6bdc0bdc15a28c08",
+      "module": "Billing",
+      "service": "commerce",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "table:bil_credit_accounts"
+      ],
+      "alters": [],
+      "references": [
+        "table:bil_credit_accounts"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "table",
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/Billing/database/migrations/2026_09_18_090100_create_bil_credit_entries_table.php",
+      "sha256": "01a848c6b0cf0fd8d0cce11760b88c06f8ebe81549286e2d678f8c30c8cfbf66",
+      "module": "Billing",
+      "service": "commerce",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "constraint:bil_credit_entries_delta_nonzero",
+        "constraint:bil_credit_entries_entry_type_domain",
+        "constraint:bil_credit_entries_prev_entry_id_foreign",
+        "table:bil_credit_entries"
+      ],
+      "alters": [
+        "table:bil_credit_entries"
+      ],
+      "references": [
+        "table:bil_credit_accounts",
+        "table:bil_credit_entries"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "enumValues",
+        "table",
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/Billing/database/migrations/2026_09_18_090200_create_bil_invoices_table.php",
+      "sha256": "f701a42499c0555d69d79473906b83f74523e7dfea90acb1d150764666a8766e",
+      "module": "Billing",
+      "service": "commerce",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "constraint:bil_invoices_currency_rub",
+        "constraint:bil_invoices_status_domain",
+        "function:bil_generate_invoice_number",
+        "sequence:bil_invoice_number_seq",
+        "table:bil_invoices",
+        "trigger:bil_invoices.bil_invoices_number_trg"
+      ],
+      "alters": [
+        "table:bil_invoices"
+      ],
+      "references": [
+        "function:bil_generate_invoice_number",
+        "sequence:bil_invoice_number_seq",
+        "table:bil_invoices"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "enumValues",
+        "table",
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/Billing/database/migrations/2026_09_18_090300_create_bil_payments_table.php",
+      "sha256": "4da4c765d16b05fde5f077d1b3813bbe19e8d2eef7b8aecbf743a8c345737ade",
+      "module": "Billing",
+      "service": "commerce",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "constraint:bil_payments_currency_rub",
+        "constraint:bil_payments_external_id_provider",
+        "constraint:bil_payments_provider_domain",
+        "constraint:bil_payments_status_domain",
+        "table:bil_payments"
+      ],
+      "alters": [
+        "table:bil_payments"
+      ],
+      "references": [
+        "table:bil_invoices",
+        "table:bil_payments"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "enumValues",
+        "table",
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/Billing/database/migrations/2026_09_18_090400_create_bil_entitlements_table.php",
+      "sha256": "b2bc3f25543443e8b7a45509564507d4606542831f7ee9219b8f69069e740472",
+      "module": "Billing",
+      "service": "commerce",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "table:bil_entitlements"
+      ],
+      "alters": [],
+      "references": [
+        "table:bil_credit_accounts",
+        "table:bil_entitlements"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "table",
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/Billing/database/migrations/2026_09_18_090500_create_bil_balance_checkpoints_table.php",
+      "sha256": "98beb691f9d543d5804647a16d603c1d42a11f42f44122c36464adfa14806336",
+      "module": "Billing",
+      "service": "commerce",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "table:bil_balance_checkpoints"
+      ],
+      "alters": [],
+      "references": [
+        "table:bil_balance_checkpoints",
+        "table:bil_credit_accounts"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "table",
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/Billing/database/migrations/2026_09_18_090600_create_bil_payment_webhooks_table.php",
+      "sha256": "90c33bd6e6e0c2e35e198b0ec819cd3f0a2cc9235e2c1d484edb77bd3023b2e4",
+      "module": "Billing",
+      "service": "commerce",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "constraint:bil_payment_webhooks_status_domain",
+        "table:bil_payment_webhooks"
+      ],
+      "alters": [
+        "table:bil_payment_webhooks"
+      ],
+      "references": [
+        "table:bil_payment_webhooks"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "enumValues",
+        "table",
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/Billing/database/migrations/2026_09_18_100000_add_append_only_trigger_to_bil_credit_entries.php",
+      "sha256": "36a325b77a46ba1bf8f6cf4f49040f7b03bb0cda6989eaa0804d75107572cc75",
+      "module": "Billing",
+      "service": "commerce",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "function:bil_credit_entries_append_only",
+        "trigger:bil_credit_entries.bil_credit_entries_append_only_trigger"
+      ],
+      "alters": [],
+      "references": [
+        "function:bil_credit_entries_append_only",
+        "table:bil_credit_entries"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/Billing/database/migrations/2026_09_19_120000_add_seq_to_bil_credit_entries.php",
+      "sha256": "7967f46ef12df31fb477b0e500e24025860b9aaa6c231e1f8a84b2b1546f2bc4",
+      "module": "Billing",
+      "service": "commerce",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "constraint:bil_balance_checkpoints_last_entry_id_foreign"
+      ],
+      "alters": [
+        "table:bil_balance_checkpoints",
+        "table:bil_credit_entries"
+      ],
+      "references": [
+        "table:bil_balance_checkpoints",
+        "table:bil_credit_entries"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "checkpoints",
+        "entries",
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/Billing/database/migrations/2026_09_19_180000_add_webhook_retry_fields.php",
+      "sha256": "7aea63c715e9b08a0da1c76b4cba60dae3a8c0a790a16f2daf901e498cb53621",
+      "module": "Billing",
+      "service": "commerce",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "constraint:bil_payment_webhooks_status_domain"
+      ],
+      "alters": [
+        "table:bil_payment_webhooks"
+      ],
+      "references": [
+        "table:bil_payment_webhooks"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "enumValues",
+        "replaceStatusDomain",
+        "table",
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/Marketplace/database/migrations/2026_09_21_150010_create_mkt_author_profiles_table.php",
+      "sha256": "4f2fce1c4f1c7ea8bc78ad2b0f8e306f7480d80ec52d370fcf74a10adb928bc8",
+      "module": "Marketplace",
+      "service": "commerce",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "constraint:mkt_author_profiles_status_domain",
+        "table:mkt_author_profiles"
+      ],
+      "alters": [
+        "table:mkt_author_profiles"
+      ],
+      "references": [
+        "table:mkt_author_profiles",
+        "table:users"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "enumValues",
+        "table",
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/Marketplace/database/migrations/2026_09_21_150020_create_mkt_listings_table.php",
+      "sha256": "3ef86774faf144b55665eb99c296babb1e0355b7ab91e803c2521a1e4a64089f",
+      "module": "Marketplace",
+      "service": "commerce",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "constraint:mkt_listings_age_range",
+        "constraint:mkt_listings_currency_rub",
+        "constraint:mkt_listings_kind_domain",
+        "constraint:mkt_listings_status_domain",
+        "table:mkt_listings"
+      ],
+      "alters": [
+        "table:mkt_listings"
+      ],
+      "references": [
+        "table:mkt_author_profiles",
+        "table:mkt_listings"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "enumValues",
+        "table",
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/Marketplace/database/migrations/2026_09_21_150030_create_mkt_submissions_table.php",
+      "sha256": "bf42547723db3e9bfda1d7d65934110ec4761b55f0ad578eca666c3f5fc04013",
+      "module": "Marketplace",
+      "service": "commerce",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "constraint:mkt_submissions_status_domain",
+        "table:mkt_submissions"
+      ],
+      "alters": [
+        "table:mkt_submissions"
+      ],
+      "references": [
+        "table:ai_tasks",
+        "table:mkt_listings",
+        "table:mkt_submissions",
+        "table:users"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "enumValues",
+        "table",
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/Marketplace/database/migrations/2026_09_21_150040_create_mkt_purchases_table.php",
+      "sha256": "789bd90684de26385e45d9ddeeaa277fb2bf102cf8db115c9ee3194c03537eac",
+      "module": "Marketplace",
+      "service": "commerce",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "constraint:mkt_purchases_currency_rub",
+        "constraint:mkt_purchases_status_domain",
+        "table:mkt_purchases"
+      ],
+      "alters": [
+        "table:mkt_purchases"
+      ],
+      "references": [
+        "table:mkt_listings",
+        "table:mkt_purchases",
+        "table:users"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "enumValues",
+        "table",
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/Marketplace/database/migrations/2026_09_21_150050_create_mkt_live_sessions_table.php",
+      "sha256": "67f7b1192eead9d9dcf92fd033fe6fe851087c11f1b286c830c7b353265be2b7",
+      "module": "Marketplace",
+      "service": "commerce",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "constraint:mkt_live_sessions_status_domain",
+        "table:mkt_live_sessions"
+      ],
+      "alters": [
+        "table:mkt_live_sessions"
+      ],
+      "references": [
+        "table:att_files",
+        "table:mkt_author_profiles",
+        "table:mkt_listings",
+        "table:mkt_live_sessions"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "enumValues",
+        "table",
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/Marketplace/database/migrations/2026_09_21_150060_create_mkt_author_ledger_table.php",
+      "sha256": "9e917a947b15eda2aefbb46947636f60e52a2baad1066d075ab76c5f0cad3511",
+      "module": "Marketplace",
+      "service": "commerce",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "constraint:mkt_author_ledger_currency_rub",
+        "constraint:mkt_author_ledger_entry_type_domain",
+        "constraint:mkt_author_ledger_payout_key_sync",
+        "constraint:mkt_author_ledger_prev_entry_id_foreign",
+        "table:mkt_author_ledger"
+      ],
+      "alters": [
+        "table:mkt_author_ledger"
+      ],
+      "references": [
+        "table:mkt_author_ledger",
+        "table:mkt_author_profiles",
+        "table:mkt_purchases"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "enumValues",
+        "table",
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/Marketplace/database/migrations/2026_09_21_150070_add_payment_fk_to_mkt_purchases.php",
+      "sha256": "0e61a91f441a0ce94b5aa950a748053ec99ee8062b1fc1d6a98a3f5b0fd125b1",
+      "module": "Marketplace",
+      "service": "commerce",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [],
+      "alters": [
+        "table:mkt_purchases"
+      ],
+      "references": [
+        "table:bil_payments",
+        "table:mkt_purchases"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "table",
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/Marketplace/database/migrations/2026_09_21_150090_create_mkt_partner_agreements_table.php",
+      "sha256": "b838c662ce2287fab9fd28c64a8659c468610b779d5d942a32aef13a49d084d1",
+      "module": "Marketplace",
+      "service": "commerce",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "constraint:mkt_partner_agreements_effective_range",
+        "table:mkt_partner_agreements"
+      ],
+      "alters": [
+        "table:mkt_partner_agreements"
+      ],
+      "references": [
+        "table:mkt_author_profiles",
+        "table:mkt_partner_agreements",
+        "table:users"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "table",
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/Marketplace/database/migrations/2026_09_21_150100_create_mkt_commission_schedule_table.php",
+      "sha256": "dfd56137339c5b24181851efe6e2a84367d357020bfa543a351fbdaa33952cfa",
+      "module": "Marketplace",
+      "service": "commerce",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "constraint:mkt_commission_schedule_announced_before_effective",
+        "table:mkt_commission_schedule"
+      ],
+      "alters": [
+        "table:mkt_commission_schedule"
+      ],
+      "references": [
+        "table:mkt_commission_schedule"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "table",
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/Marketplace/database/migrations/2026_09_21_150110_add_tax_status_to_mkt_author_profiles.php",
+      "sha256": "4f91cfae67d634cc224154c9bdf86592779be051944395bfeebabd738e57cb8d",
+      "module": "Marketplace",
+      "service": "commerce",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "constraint:mkt_author_profiles_tax_status_domain"
+      ],
+      "alters": [
+        "table:mkt_author_profiles"
+      ],
+      "references": [
+        "table:mkt_author_profiles"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "table",
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/Marketplace/database/migrations/2026_09_21_150120_add_operator_disclosure_to_mkt_listings.php",
+      "sha256": "ed0839d529621bb1f77af4edb8885b6fc4735b41da700762f1ddb12648512f67",
+      "module": "Marketplace",
+      "service": "commerce",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [],
+      "alters": [
+        "table:mkt_listings"
+      ],
+      "references": [
+        "table:mkt_listings"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "table",
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/Marketplace/database/migrations/2026_09_21_150130_seed_marketplace_settings.php",
+      "sha256": "70565a539cfabce03f9db7662e71522fe5c8faedc9f8565057dc6ed1b08c81c1",
+      "module": "Marketplace",
+      "service": "commerce",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [],
+      "alters": [],
+      "references": [
+        "table:set_definitions",
+        "table:set_scope_levels",
+        "table:set_values"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "delegated_effect": {
+        "owner_module": "Platform",
+        "handler": "Platform\\Infrastructure\\Settings\\SettingsCatalog::synchronize",
+        "target": "API",
+        "owning_slice": "B4",
+        "verification": [
+          "owner settings registration/version snapshot contract"
+        ]
+      },
+      "effect": "data_registration_or_seed"
+    },
+    {
+      "path": "Modules/Marketplace/database/migrations/2026_09_21_150140_add_append_only_trigger_to_mkt_author_ledger.php",
+      "sha256": "7b48e4eb33ac074c91dfa06f47c5df0edc0549bf09f13430c03d3d3c31557489",
+      "module": "Marketplace",
+      "service": "commerce",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "function:mkt_author_ledger_append_only",
+        "trigger:mkt_author_ledger.mkt_author_ledger_append_only_trigger"
+      ],
+      "alters": [],
+      "references": [
+        "function:mkt_author_ledger_append_only",
+        "table:mkt_author_ledger"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/Marketplace/database/migrations/2026_09_21_160010_create_mkt_recording_destructions_table.php",
+      "sha256": "f58b392c5430c427c6751f0cc8f433e45b792d835b7879d723646d6f4bc09835",
+      "module": "Marketplace",
+      "service": "commerce",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "table:mkt_recording_destructions"
+      ],
+      "alters": [],
+      "references": [
+        "table:att_files",
+        "table:mkt_live_sessions",
+        "table:mkt_recording_destructions"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "table",
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/Marketplace/database/migrations/2026_09_21_160020_seed_marketplace_privacy_settings.php",
+      "sha256": "87b3f5cc528fcc0bd26aa54a8d5efaaadb6d32488e7f399883e1538e452d9ced",
+      "module": "Marketplace",
+      "service": "commerce",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [],
+      "alters": [],
+      "references": [
+        "table:set_definitions",
+        "table:set_scope_levels",
+        "table:set_values"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "delegated_effect": {
+        "owner_module": "Platform",
+        "handler": "Platform\\Infrastructure\\Settings\\SettingsCatalog::synchronize",
+        "target": "API",
+        "owning_slice": "B4",
+        "verification": [
+          "owner settings registration/version snapshot contract"
+        ]
+      },
+      "effect": "data_registration_or_seed"
+    },
+    {
+      "path": "Modules/Marketplace/database/migrations/2026_09_21_160030_seed_marketplace_retention_settings.php",
+      "sha256": "87b3f5cc528fcc0bd26aa54a8d5efaaadb6d32488e7f399883e1538e452d9ced",
+      "module": "Marketplace",
+      "service": "commerce",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [],
+      "alters": [],
+      "references": [
+        "table:set_definitions",
+        "table:set_scope_levels",
+        "table:set_values"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "delegated_effect": {
+        "owner_module": "Platform",
+        "handler": "Platform\\Infrastructure\\Settings\\SettingsCatalog::synchronize",
+        "target": "API",
+        "owning_slice": "B4",
+        "verification": [
+          "owner settings registration/version snapshot contract"
+        ]
+      },
+      "effect": "data_registration_or_seed"
+    }
+  ],
+  "limitations": [
+    "Bounded PHP/SQL source extraction; not AST, runtime trace, or complete call graph.",
+    "Dynamically named partitions are explicit families; actual names require isolated PostgreSQL catalog capture in A3.",
+    "Implicit sequence names require A3 catalog verification; indexes/unnamed constraints stay in migration evidence.",
+    "Table tokens may occur in comments, payloads or tests; candidate is not proof of executed SQL.",
+    "AzGuard context migrations are published only; installed source does not prove applied schema.",
+    "K1/K2 are future capabilities; no foreign privileges are implied."
+  ],
+  "a3_1": {
+    "catalog_tool": "tools/bin/db catalog",
+    "verify_tool": "tools/bin/db verify",
+    "reconciled": {
+      "other_absent_table_reference": 2,
+      "other_constraint": 266,
+      "other_extension": 1,
+      "installed": 168,
+      "families": 3,
+      "az05": 11,
+      "framework": 6,
+      "chatom": 10,
+      "other_trigger": 99
+    },
+    "azguard_0_6_objects_added": 30,
+    "notes": [
+      "framework tables are per service schema (runtime)",
+      "btree_gist: database-level technical extension in public (provisioning)",
+      "pgvector is available in the image but not installed: no owner object (lib_embeddings absent, Library skeleton)"
+    ]
+  },
+  "a4_2": {
+    "iteration": "A4.2",
+    "note": "A4.1-3: same-service FK migrations moved to the module owning the referenced table (SchoolOrg -> Contingent 020140 FK-only + SchoolOrg 020139 column; SchoolOrg -> Journal 040109). Object owners unchanged; paths keep the A1 Modules/<Module>/ notation."
+  },
+  "generated_by": "tools/bin/workspace manifest --write (slice of architecture/manifests/data-ownership.json for service commerce)"
+}

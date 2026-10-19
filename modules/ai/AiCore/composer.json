@@ -1,0 +1,61 @@
+{
+    "name": "edufy/ai-core",
+    "description": "AiCore module of the ai service (ADR-006). Requires only chassis packages, third-party packages and modules of the same service.",
+    "type": "library",
+    "license": "proprietary",
+    "require": {
+        "edufy/kernel": "dev-main",
+        "edufy/outbox": "dev-main",
+        "edufy/runtime": "dev-main",
+        "edufy/wire": "dev-main",
+        "ext-bcmath": "*",
+        "ext-mbstring": "*",
+        "laravel/framework": "^13.8",
+        "nesbot/carbon": "^3.13",
+        "php": "^8.4"
+    },
+    "require-dev": {
+        "fakerphp/faker": "^1.23",
+        "mockery/mockery": "^1.6",
+        "pestphp/pest": "^5.0",
+        "phpunit/phpunit": "^13.2.6",
+        "symfony/process": "^8.1"
+    },
+    "autoload": {
+        "psr-4": {
+            "AiCore\\": "src/",
+            "AiCore\\Database\\Seeders\\": "database/seeders/",
+            "AiCore\\Database\\Factories\\": "database/factories/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "AiCore\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "edufy": {
+            "service": "ai",
+            "module": "AiCore",
+            "short": "aicore",
+            "depends_on": [
+                "Platform",
+                "Identity",
+                "Billing"
+            ],
+            "packages": [
+                "AgenTools",
+                "Loqum",
+                "ControLLM"
+            ]
+        },
+        "laravel": {
+            "providers": [
+                "AiCore\\AiCoreServiceProvider"
+            ]
+        }
+    },
+    "config": {
+        "sort-packages": true
+    }
+}

@@ -11,9 +11,10 @@ use ContentStudio\Domain\Content\Models\CntModule;
 use ContentStudio\Domain\Content\Models\VidGenerationJob;
 use ContentStudio\Infrastructure\Detectors\VidJobsWithoutStyleProfileDetector;
 use ContentStudio\Infrastructure\Pipeline\AgentRunnerGateway;
+use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
-use Platform\Contracts\TenantContext;
 
 require_once __DIR__.'/support.php';
 
@@ -33,7 +34,7 @@ afterEach(function (): void {
 
 describe('ContentEngineInvariants inv 65', function (): void {
     it('dispatches jobs only when the course style profile resolves', function (): void {
-        app(TenantContext::class)->runForSchool(schoolId: $this->school->id, operation: function (): void {
+        app(TenantContext::class)->runFor(new TenantKey('school', $this->school->id), function (): void {
             contentPipelineRunScriptAndStoryboard(school: $this->school, module: $this->module);
             app(DispatchGenerationJobs::class)->execute(moduleId: $this->module->id, schoolId: $this->school->id, scopeIds: contentPipelineScope(school: $this->school));
         });
@@ -42,7 +43,7 @@ describe('ContentEngineInvariants inv 65', function (): void {
     });
 
     it('detector counts video jobs on courses without style profile', function (): void {
-        app(TenantContext::class)->runPlatform(function (): void {
+        app(TenantContext::class)->runFor(TenantKey::platform(), function (): void {
             DB::statement('ALTER TABLE cnt_courses ALTER COLUMN style_profile_id DROP NOT NULL');
             $course = CntCourse::factory()->create(['style_profile_id' => null]);
             $module = CntModule::factory()->create(['course_id' => $course->id]);
@@ -57,7 +58,7 @@ describe('ContentEngineInvariants inv 65', function (): void {
     });
 
     it('negative ritual: agent runner rejects dispatch without style profile', function (): void {
-        app(TenantContext::class)->runForSchool(schoolId: $this->school->id, operation: function (): void {
+        app(TenantContext::class)->runFor(new TenantKey('school', $this->school->id), function (): void {
             app()->instance(ResolveStyleProfile::class, new class extends ResolveStyleProfile
             {
                 public function forModule(string $moduleId): ?string

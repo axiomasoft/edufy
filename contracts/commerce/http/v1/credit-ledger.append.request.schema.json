@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/commerce/http/v1/credit-ledger.append.request.schema.json",
+  "title": "commerce.credit_ledger.append request",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/command.schema.json"
+    }
+  ],
+  "properties": {
+    "payload": {
+      "type": "object",
+      "required": [
+        "draft"
+      ],
+      "properties": {
+        "draft": {
+          "type": "object",
+          "title": "CreditEntryDraft",
+          "properties": {
+            "account_id": {
+              "type": "string"
+            },
+            "delta": {
+              "type": "string"
+            },
+            "entry_type": {
+              "type": "string",
+              "enum": [
+                "purchase",
+                "plan_grant",
+                "consume",
+                "refund",
+                "adjustment",
+                "expiry"
+              ],
+              "title": "CreditEntryType"
+            },
+            "reference_type": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "reference_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "subscription_id": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "period_key": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "comment": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "actor_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "account_id",
+            "delta",
+            "entry_type"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "unevaluatedProperties": false
+}

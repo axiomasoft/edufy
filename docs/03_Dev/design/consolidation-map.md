@@ -13,7 +13,7 @@ moved-from: plans/EDUFY-2/root/consolidation-map.md
 следует Implementation Rules `phases/P0.md` §P0.1: живой канон EDUFY (`10_design/`,
 `20_research/`, `00_VISION.md`) → `EDUFY-2/root/` (долгоживущее) / `EDUFY-2/20_research/`
 (research); оболочки планов (`plan.md`/`phases/`/`handoff.md`/`RUNBOOK.md`) обоих →
-`plans/archive/<ID>/`; `EDUFY-CORE/00_INVENTORY.md` → `EDUFY-2/root/`.
+`plans/archive [removed from tree 2026-10-10]/<ID>/`; `EDUFY-CORE/00_INVENTORY.md` → `EDUFY-2/root/`.
 
 Два файла вне явного перечня правила (`30_roadmap/**`, `artifacts/edufy-additional.md`)
 классифицированы по аналогии — раздел «Пограничные решения» ниже.
@@ -95,18 +95,18 @@ moved-from: plans/EDUFY-2/root/consolidation-map.md
 
 | Источник | Тип | Назначение | Правка ссылок |
 |:--|:--|:--|:--|
-| `plans/EDUFY/plan.md` | оболочка | `plans/archive/EDUFY/plan.md` | нет (историческое) |
-| `plans/EDUFY/handoff.md` | оболочка | `plans/archive/EDUFY/handoff.md` | нет (историческое) |
-| `plans/EDUFY/RUNBOOK.md` | оболочка | `plans/archive/EDUFY/RUNBOOK.md` | нет (историческое) |
-| `plans/EDUFY/phases/P0.md` | оболочка | `plans/archive/EDUFY/phases/P0.md` | нет (историческое) |
-| `plans/EDUFY/phases/P1.md` | оболочка | `plans/archive/EDUFY/phases/P1.md` | нет (историческое) |
-| `plans/EDUFY/phases/P2.md` | оболочка | `plans/archive/EDUFY/phases/P2.md` | нет (историческое) |
-| `plans/EDUFY/phases/P3.md` | оболочка | `plans/archive/EDUFY/phases/P3.md` | нет (историческое) |
-| `plans/EDUFY/phases/P4.md` | оболочка | `plans/archive/EDUFY/phases/P4.md` | нет (историческое) |
-| `plans/EDUFY/phases/P5.md` | оболочка | `plans/archive/EDUFY/phases/P5.md` | нет (историческое) |
-| `plans/EDUFY/phases/P6.md` | оболочка | `plans/archive/EDUFY/phases/P6.md` | нет (историческое) |
-| `plans/EDUFY/phases/P7.md` | оболочка | `plans/archive/EDUFY/phases/P7.md` | нет (историческое) |
-| `plans/EDUFY/phases/P8.md` | оболочка | `plans/archive/EDUFY/phases/P8.md` | нет (историческое) |
+| `plans/EDUFY/plan.md` | оболочка | `plans/archive/EDUFY/plan.md [removed from tree 2026-10-10]` | нет (историческое) |
+| `plans/EDUFY/handoff.md` | оболочка | `plans/archive/EDUFY/handoff.md [removed from tree 2026-10-10]` | нет (историческое) |
+| `plans/EDUFY/RUNBOOK.md` | оболочка | `plans/archive/EDUFY/RUNBOOK.md [removed from tree 2026-10-10]` | нет (историческое) |
+| `plans/EDUFY/phases/P0.md` | оболочка | `plans/archive/EDUFY/phases/P0.md [removed from tree 2026-10-10]` | нет (историческое) |
+| `plans/EDUFY/phases/P1.md` | оболочка | `plans/archive/EDUFY/phases/P1.md [removed from tree 2026-10-10]` | нет (историческое) |
+| `plans/EDUFY/phases/P2.md` | оболочка | `plans/archive/EDUFY/phases/P2.md [removed from tree 2026-10-10]` | нет (историческое) |
+| `plans/EDUFY/phases/P3.md` | оболочка | `plans/archive/EDUFY/phases/P3.md [removed from tree 2026-10-10]` | нет (историческое) |
+| `plans/EDUFY/phases/P4.md` | оболочка | `plans/archive/EDUFY/phases/P4.md [removed from tree 2026-10-10]` | нет (историческое) |
+| `plans/EDUFY/phases/P5.md` | оболочка | `plans/archive/EDUFY/phases/P5.md [removed from tree 2026-10-10]` | нет (историческое) |
+| `plans/EDUFY/phases/P6.md` | оболочка | `plans/archive/EDUFY/phases/P6.md [removed from tree 2026-10-10]` | нет (историческое) |
+| `plans/EDUFY/phases/P7.md` | оболочка | `plans/archive/EDUFY/phases/P7.md [removed from tree 2026-10-10]` | нет (историческое) |
+| `plans/EDUFY/phases/P8.md` | оболочка | `plans/archive/EDUFY/phases/P8.md [removed from tree 2026-10-10]` | нет (историческое) |
 
 Итого EDUFY: 16 + 8 + 10 + 4 + 1 + 12 = **51 файл**.
 
@@ -115,14 +115,14 @@ moved-from: plans/EDUFY-2/root/consolidation-map.md
 | Источник | Тип | Назначение | Правка ссылок |
 |:--|:--|:--|:--|
 | `plans/EDUFY-CORE/00_INVENTORY.md` | done-факт (as-is-инвентарь + freeze-baseline) | `EDUFY-2/root/00_INVENTORY.md` | да — упоминание `plans/EDUFY-CORE`/`plans/EDUFY/`, сверить |
-| `plans/EDUFY-CORE/plan.md` | оболочка | `plans/archive/EDUFY-CORE/plan.md` | да — здесь же дописывается подтверждение `Paused By: EDUFY-2` (уже есть, см. §3 handoff.md) — сверка в P0.3, не правка в P0.2 |
-| `plans/EDUFY-CORE/handoff.md` | оболочка (несёт carried-forward done-facts текстом, см. §3) | `plans/archive/EDUFY-CORE/handoff.md` | нет (историческое) |
-| `plans/EDUFY-CORE/phases/P0.md` | оболочка | `plans/archive/EDUFY-CORE/phases/P0.md` | нет (историческое) |
-| `plans/EDUFY-CORE/phases/P1.md` | оболочка | `plans/archive/EDUFY-CORE/phases/P1.md` | нет (историческое) |
-| `plans/EDUFY-CORE/phases/P2.md` | оболочка | `plans/archive/EDUFY-CORE/phases/P2.md` | нет (историческое) |
-| `plans/EDUFY-CORE/phases/P3.md` | оболочка | `plans/archive/EDUFY-CORE/phases/P3.md` | нет (историческое) |
-| `plans/EDUFY-CORE/phases/P4.md` | оболочка | `plans/archive/EDUFY-CORE/phases/P4.md` | нет (историческое) |
-| `plans/EDUFY-CORE/phases/P5.md` | оболочка | `plans/archive/EDUFY-CORE/phases/P5.md` | нет (историческое) |
+| `plans/EDUFY-CORE/plan.md` | оболочка | `plans/archive/EDUFY-CORE/plan.md [removed from tree 2026-10-10]` | да — здесь же дописывается подтверждение `Paused By: EDUFY-2` (уже есть, см. §3 handoff.md) — сверка в P0.3, не правка в P0.2 |
+| `plans/EDUFY-CORE/handoff.md` | оболочка (несёт carried-forward done-facts текстом, см. §3) | `plans/archive/EDUFY-CORE/handoff.md [removed from tree 2026-10-10]` | нет (историческое) |
+| `plans/EDUFY-CORE/phases/P0.md` | оболочка | `plans/archive/EDUFY-CORE/phases/P0.md [removed from tree 2026-10-10]` | нет (историческое) |
+| `plans/EDUFY-CORE/phases/P1.md` | оболочка | `plans/archive/EDUFY-CORE/phases/P1.md [removed from tree 2026-10-10]` | нет (историческое) |
+| `plans/EDUFY-CORE/phases/P2.md` | оболочка | `plans/archive/EDUFY-CORE/phases/P2.md [removed from tree 2026-10-10]` | нет (историческое) |
+| `plans/EDUFY-CORE/phases/P3.md` | оболочка | `plans/archive/EDUFY-CORE/phases/P3.md [removed from tree 2026-10-10]` | нет (историческое) |
+| `plans/EDUFY-CORE/phases/P4.md` | оболочка | `plans/archive/EDUFY-CORE/phases/P4.md [removed from tree 2026-10-10]` | нет (историческое) |
+| `plans/EDUFY-CORE/phases/P5.md` | оболочка | `plans/archive/EDUFY-CORE/phases/P5.md [removed from tree 2026-10-10]` | нет (историческое) |
 
 Итого EDUFY-CORE: **9 файлов**.
 

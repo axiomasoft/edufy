@@ -104,6 +104,61 @@ pest()->extend(TestCase::class)
 pest()->extend(TestCase::class)
     ->in('Integration');
 
+/*
+| A2.2: module tests moved from tests/{Feature,Unit}/<Module> to modules/<service>/<Module>/tests keep
+| their former binding (explicit entries; pre-existing module test dirs bind themselves with uses()->in()).
+| Legacy harness: per-app phpunit/Pest configuration replaces this in A2.3/A4.1.
+*/
+
+pest()->extend(TestCase::class)
+    ->use(RefreshDatabase::class)
+    ->in(
+        '../modules/academy/Clubs/tests/Feature',
+        '../modules/ai/AiCore/tests/Feature',
+        '../modules/commerce/Billing/tests/Feature',
+        '../modules/commerce/Marketplace/tests/Feature',
+        '../modules/community/Messenger/tests/Feature',
+        '../modules/community/Social/tests/Feature',
+        '../modules/content/ContentStudio/tests/Feature',
+        '../modules/content/Library/tests/Feature',
+        '../modules/files/Files/tests/Feature',
+        '../modules/government/Government/tests/Feature',
+        '../modules/identity/Identity/tests/Feature/AuditedContingentReadTest.php',
+        '../modules/identity/Identity/tests/Feature/CanonicalAccountConcurrencyTest.php',
+        '../modules/identity/Identity/tests/Feature/CanonicalAccountTest.php',
+        '../modules/identity/Identity/tests/Feature/Fixtures',
+        '../modules/identity/Identity/tests/Feature/ParentConsentOwnershipTest.php',
+        '../modules/identity/Identity/tests/Feature/PrivacyReviewFixtures.php',
+        '../modules/identity/Identity/tests/Feature/SchoolContextTest.php',
+        '../modules/identity/Identity/tests/Feature/StudentAgeBoundaryTest.php',
+        '../modules/identity/Identity/tests/Feature/UserSchemaTest.php',
+        '../modules/learning/Tutoring/tests/Feature',
+        '../modules/moderation/Moderation/tests/Feature',
+        '../modules/notifications/Notifications/tests/Feature',
+        '../modules/platform/Platform/tests/Feature',
+        '../modules/public/Showcase/tests/Feature',
+        '../modules/school/Analytics/tests/Feature',
+        '../modules/school/Contingent/tests/Feature/ContingentSchemaTest.php',
+        '../modules/school/Contingent/tests/Feature/Documents',
+        '../modules/school/Contingent/tests/Feature/EnrollmentOrderContractTest.php',
+        '../modules/school/Contingent/tests/Feature/Foundation',
+        '../modules/school/Contingent/tests/Feature/Invariants',
+        '../modules/school/Contingent/tests/Feature/Relocation',
+        '../modules/school/Contingent/tests/Feature/TenantIsolationTest.php',
+        '../modules/school/Contingent/tests/Feature/Transfer',
+        '../modules/school/Contingent/tests/Feature/Transitions',
+        '../modules/school/Contingent/tests/Feature/Vetting',
+        '../modules/school/Journal/tests/Feature',
+        '../modules/school/SchoolOrg/tests/Feature',
+        '../modules/school/Timetable/tests/Feature',
+    );
+
+pest()->extend(TestCase::class)
+    ->in(
+        '../modules/content/ContentStudio/tests/Unit',
+        '../modules/school/Journal/tests/Unit',
+    );
+
 pest()->tia()->locally()->defaultBranch('main');
 
 /*

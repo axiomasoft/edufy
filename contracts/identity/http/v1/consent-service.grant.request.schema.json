@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/identity/http/v1/consent-service.grant.request.schema.json",
+  "title": "identity.consent_service.grant request",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/command.schema.json"
+    }
+  ],
+  "properties": {
+    "payload": {
+      "type": "object",
+      "required": [
+        "request"
+      ],
+      "properties": {
+        "request": {
+          "type": "object",
+          "title": "ConsentRequest",
+          "properties": {
+            "actor_id": {
+              "type": "string"
+            },
+            "student_id": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string"
+            },
+            "scope": {
+              "type": "string",
+              "enum": [
+                "platform",
+                "school"
+              ],
+              "title": "ConsentScope"
+            },
+            "school_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "policy_version": {
+              "type": "string"
+            },
+            "ip": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "user_agent": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "evidence_hash": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "self_consent_age": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "scope_type": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "scope_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "actor_id",
+            "student_id",
+            "type",
+            "scope",
+            "school_id",
+            "policy_version"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "unevaluatedProperties": false
+}

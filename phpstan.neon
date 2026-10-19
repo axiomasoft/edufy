@@ -1,3 +1,4 @@
+# LEGACY: root app removed, see tools/bin/* (this file describes the removed root app; workspace tooling lives in tools/ and docker/compose.tools.yaml).
 includes:
     - vendor/larastan/larastan/extension.neon
 
@@ -5,16 +6,20 @@ parameters:
     level: max
     paths:
         - app
-        - Modules
+        - modules
+    # Tests are not analysed at root (as before for tests/); module tests live in their owning packages.
+    excludePaths:
+        analyse:
+            - modules/*/*/tests/*
     # Function fixtures are required by the affected integration tests at runtime.
     scanFiles:
-        - tests/Feature/Billing/Ledger/support.php
-        - tests/Feature/Billing/Payments/support.php
-        - tests/Feature/Marketplace/market-helpers.php
-        - tests/Feature/Messenger/support.php
+        - modules/commerce/Billing/tests/Feature/Ledger/support.php
+        - modules/commerce/Billing/tests/Feature/Payments/support.php
+        - modules/commerce/Marketplace/tests/Feature/market-helpers.php
+        - modules/community/Messenger/tests/Feature/support.php
     configDirectories:
         - config
-        - Modules/*/config
+        - modules/*/*/config
 
 services:
     -

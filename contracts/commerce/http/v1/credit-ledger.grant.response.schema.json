@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/commerce/http/v1/credit-ledger.grant.response.schema.json",
+  "title": "commerce.credit_ledger.grant response",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/success.schema.json"
+    }
+  ],
+  "properties": {
+    "data": {
+      "type": "object",
+      "required": [
+        "result"
+      ],
+      "properties": {
+        "result": {
+          "type": "object",
+          "title": "CreditEntryData",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "account_id": {
+              "type": "string"
+            },
+            "prev_entry_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "seq": {
+              "type": "integer"
+            },
+            "delta": {
+              "type": "string"
+            },
+            "balance_after": {
+              "type": "string"
+            },
+            "entry_type": {
+              "type": "string",
+              "enum": [
+                "purchase",
+                "plan_grant",
+                "consume",
+                "refund",
+                "adjustment",
+                "expiry"
+              ],
+              "title": "CreditEntryType"
+            },
+            "created_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "reference_type": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "reference_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "account_id",
+            "prev_entry_id",
+            "seq",
+            "delta",
+            "balance_after",
+            "entry_type",
+            "created_at"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

@@ -5,7 +5,7 @@ declare(strict_types=1);
 use Illuminate\Support\Facades\File;
 
 it('forbids voice provider SDK imports outside AiCore Infrastructure/Voice', function (): void {
-    $allowPrefix = 'Modules/AiCore/src/Infrastructure/Voice/';
+    $allowPrefix = 'modules/ai/AiCore/src/Infrastructure/Voice/';
     $patterns = [
         '/\buse\s+Loqum\\\\/',
         '/\bnamespace\s+Loqum\\\\/',

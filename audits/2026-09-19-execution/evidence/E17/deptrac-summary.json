@@ -1,9 +1,0 @@
-{
-  "captured_at": "2026-09-20T17:00Z",
-  "head": "8f2ac44c698fda429e30b03eabecdfc3164f9f31",
-  "command": "docker compose exec -T app php vendor/bin/deptrac analyse --report-uncovered --fail-on-uncovered --no-cache --no-progress --formatter=json",
-  "exit": 0,
-  "violations": 0,
-  "uncovered": 0,
-  "allowed": 5724
-}

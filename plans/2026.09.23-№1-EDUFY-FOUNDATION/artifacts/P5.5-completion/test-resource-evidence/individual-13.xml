@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<testsuites>
-  <testsuite name="Tests\Feature\Contingent\Transitions\PromotionTransitionTest" file="tests/Feature/Contingent/Transitions/PromotionTransitionTest.php" tests="1" assertions="6" errors="0" failures="0" skipped="0" time="13.347146">
-    <testcase name="it FSM-09 AC-6 denies school B staff retaining a school A enrollment and audits the attempt" file="tests/Feature/Contingent/Transitions/PromotionTransitionTest.php::it FSM-09 AC-6 denies school B staff retaining a school A enrollment and audits the attempt" class="Tests\Feature\Contingent\Transitions\PromotionTransitionTest" classname="Tests.Feature.Contingent.Transitions.PromotionTransitionTest" assertions="6" time="13.347146"/>
-  </testsuite>
-</testsuites>

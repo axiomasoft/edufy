@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/commerce/events/marketplace.moderation.requested/v1.schema.json",
+  "title": "marketplace.moderation.requested",
+  "$comment": "E1 event; payload from Marketplace events-registry; owner outbox and consumer inbox delivery require their own implementation and proof.",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/event.schema.json"
+    }
+  ],
+  "properties": {
+    "name": {
+      "const": "marketplace.moderation.requested"
+    },
+    "version": {
+      "const": 1
+    },
+    "producer": {
+      "const": "commerce"
+    },
+    "payload": {
+      "type": "object",
+      "required": [
+        "user_id",
+        "listing_id",
+        "status"
+      ],
+      "properties": {
+        "user_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "listing_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "submission_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "status": {
+          "enum": [
+            "submitted",
+            "rejected",
+            "hidden",
+            "published",
+            "removed"
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "examples": [
+    {
+      "event_id": "01920000-0000-7000-8000-00000000e001",
+      "name": "marketplace.moderation.requested",
+      "version": 1,
+      "producer": "commerce",
+      "occurred_at": "2026-10-09T00:00:00Z",
+      "correlation_id": null,
+      "causation_id": null,
+      "scope": {
+        "type": "school",
+        "owner": "commerce",
+        "id": "01920000-0000-7000-8000-000000000001",
+        "purpose": "notification.route"
+      },
+      "aggregate_id": null,
+      "revision": null,
+      "payload": {
+        "user_id": "01920000-0000-7000-8000-000000000001",
+        "listing_id": "01920000-0000-7000-8000-000000000001",
+        "status": "submitted"
+      }
+    }
+  ]
+}

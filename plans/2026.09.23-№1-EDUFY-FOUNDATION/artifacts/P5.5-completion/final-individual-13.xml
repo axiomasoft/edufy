@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<testsuites>
-  <testsuite name="Tests\Feature\Social\CommunicationActorBoundaryTest" file="tests/Feature/Social/CommunicationActorBoundaryTest.php" tests="1" assertions="5" errors="0" failures="0" skipped="0" time="9.637696">
-    <testcase name="it denies a student and linked parent from publishing official school news before the provider call" file="tests/Feature/Social/CommunicationActorBoundaryTest.php::it denies a student and linked parent from publishing official school news before the provider call" class="Tests\Feature\Social\CommunicationActorBoundaryTest" classname="Tests.Feature.Social.CommunicationActorBoundaryTest" assertions="5" time="9.637696"/>
-  </testsuite>
-</testsuites>

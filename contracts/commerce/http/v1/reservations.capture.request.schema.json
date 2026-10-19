@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/commerce/http/v1/reservations.capture.request.schema.json",
+  "title": "commerce.reservations.capture request",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/command.schema.json"
+    }
+  ],
+  "properties": {
+    "payload": {
+      "type": "object",
+      "required": [
+        "reservation_id",
+        "amount"
+      ],
+      "properties": {
+        "reservation_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "amount": {
+          "description": "Commerce credits (owner commerce): integer minor units of the credit unit XCR, 1 credit = 10000 minor units",
+          "type": "object",
+          "required": [
+            "minor_units",
+            "unit"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "minor_units": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "unit": {
+              "const": "XCR"
+            }
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "unevaluatedProperties": false
+}

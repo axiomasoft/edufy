@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/moderation/events/moderation.complaint.reported/v1.schema.json",
+  "title": "moderation.complaint.reported",
+  "$comment": "E1 event; payload from Moderation events-registry; owner outbox and consumer inbox delivery require their own implementation and proof.",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/event.schema.json"
+    }
+  ],
+  "properties": {
+    "name": {
+      "const": "moderation.complaint.reported"
+    },
+    "version": {
+      "const": 1
+    },
+    "producer": {
+      "const": "moderation"
+    },
+    "payload": {
+      "type": "object",
+      "required": [
+        "report_id"
+      ],
+      "properties": {
+        "report_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "school_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reportable_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "examples": [
+    {
+      "event_id": "01920000-0000-7000-8000-00000000e001",
+      "name": "moderation.complaint.reported",
+      "version": 1,
+      "producer": "moderation",
+      "occurred_at": "2026-10-09T00:00:00Z",
+      "correlation_id": null,
+      "causation_id": null,
+      "scope": {
+        "type": "school",
+        "owner": "moderation",
+        "id": "01920000-0000-7000-8000-000000000001",
+        "purpose": "notification.route"
+      },
+      "aggregate_id": null,
+      "revision": null,
+      "payload": {
+        "report_id": "01920000-0000-7000-8000-000000000001"
+      }
+    }
+  ]
+}

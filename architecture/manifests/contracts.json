@@ -1,0 +1,1054 @@
+{
+  "schema_version": 1,
+  "catalog_version": 1,
+  "authority": "exact_reviewed_contract_exports",
+  "contracts": [
+    {
+      "class": "Platform\\Contracts\\SettingsPort",
+      "source": {
+        "path": "packages/contracts/platform/src/SettingsPort.php",
+        "sha256": "9688020a252ce0db3ef6bb9773ad2beba238690754e6583b58c45ad2d38e54f9"
+      },
+      "original_source": {
+        "path": "Modules/Platform/src/Contracts/SettingsPort.php",
+        "sha256": "9688020a252ce0db3ef6bb9773ad2beba238690754e6583b58c45ad2d38e54f9"
+      },
+      "owner": "platform",
+      "version": 1,
+      "consumers": [
+        "academy",
+        "ai",
+        "commerce",
+        "community",
+        "content",
+        "government",
+        "identity",
+        "moderation",
+        "notifications",
+        "platform",
+        "school"
+      ],
+      "dependencies": [],
+      "kind": "owner_local_compatibility_port",
+      "wire_ready": false,
+      "execution_state": "B4_network_adapter_pending",
+      "review": "plans/2026.10.08-№2-EDUFY-HYBRID/execution/A2-detail-review.md"
+    },
+    {
+      "class": "Platform\\Contracts\\RetentionDays",
+      "source": {
+        "path": "packages/contracts/platform/src/RetentionDays.php",
+        "sha256": "f5526272a8dcdc3435e801f965668c909ad0502e67d36b8cfe1017a0da02875b"
+      },
+      "original_source": {
+        "path": "Modules/Platform/src/Contracts/RetentionDays.php",
+        "sha256": "f5526272a8dcdc3435e801f965668c909ad0502e67d36b8cfe1017a0da02875b"
+      },
+      "owner": "platform",
+      "version": 1,
+      "consumers": [
+        "ai",
+        "commerce",
+        "content",
+        "files",
+        "government",
+        "notifications",
+        "platform"
+      ],
+      "dependencies": [],
+      "kind": "owner_local_compatibility_port",
+      "wire_ready": false,
+      "execution_state": "B4_network_adapter_pending",
+      "review": "plans/2026.10.08-№2-EDUFY-HYBRID/execution/A2-detail-review.md"
+    },
+    {
+      "class": "Identity\\Contracts\\SchoolMembershipReader",
+      "source": {
+        "path": "packages/contracts/identity/src/SchoolMembershipReader.php",
+        "sha256": "5613ea7b1e84e9ea5d0c6547aa3820d884074103dad95f68127a1e30ae91e911"
+      },
+      "original_source": {
+        "path": "Modules/Identity/src/Contracts/SchoolMembershipReader.php",
+        "sha256": "5613ea7b1e84e9ea5d0c6547aa3820d884074103dad95f68127a1e30ae91e911"
+      },
+      "owner": "school",
+      "version": 1,
+      "consumers": [
+        "academy",
+        "ai",
+        "community",
+        "identity",
+        "notifications",
+        "public",
+        "school"
+      ],
+      "dependencies": [
+        "Identity\\Contracts\\SchoolMembershipData"
+      ],
+      "kind": "owner_local_compatibility_port",
+      "wire_ready": false,
+      "execution_state": "B2_C1_school_protocol_pending",
+      "review": "plans/2026.10.08-№2-EDUFY-HYBRID/execution/A2-school-contracts-detail-review.md"
+    },
+    {
+      "class": "Identity\\Contracts\\SchoolMembershipData",
+      "source": {
+        "path": "packages/contracts/identity/src/SchoolMembershipData.php",
+        "sha256": "ca8e436029ea14ee51a42af159b9007057d890f3e5a39c4977dd94e19de0523f"
+      },
+      "original_source": {
+        "path": "Modules/Identity/src/Contracts/SchoolMembershipData.php",
+        "sha256": "ca8e436029ea14ee51a42af159b9007057d890f3e5a39c4977dd94e19de0523f"
+      },
+      "owner": "school",
+      "version": 1,
+      "consumers": [
+        "academy",
+        "ai",
+        "community",
+        "identity",
+        "notifications",
+        "public",
+        "school"
+      ],
+      "dependencies": [],
+      "kind": "owner_local_compatibility_dto",
+      "wire_ready": false,
+      "execution_state": "B2_C1_school_protocol_pending",
+      "review": "plans/2026.10.08-№2-EDUFY-HYBRID/execution/A2-school-contracts-detail-review.md"
+    },
+    {
+      "class": "Identity\\Contracts\\CrisisStakeholderReader",
+      "source": {
+        "path": "packages/contracts/identity/src/CrisisStakeholderReader.php",
+        "sha256": "99ebf74671f993a51459c9743b17bc0c4ab1aa3af48b52e621c7d5dbf2b6f744"
+      },
+      "original_source": {
+        "path": "Modules/Identity/src/Contracts/CrisisStakeholderReader.php",
+        "sha256": "99ebf74671f993a51459c9743b17bc0c4ab1aa3af48b52e621c7d5dbf2b6f744"
+      },
+      "owner": "school",
+      "version": 1,
+      "consumers": [
+        "ai",
+        "identity",
+        "notifications",
+        "school"
+      ],
+      "dependencies": [],
+      "kind": "owner_local_compatibility_port",
+      "wire_ready": false,
+      "execution_state": "B2_C1_school_protocol_pending",
+      "review": "plans/2026.10.08-№2-EDUFY-HYBRID/execution/A2-school-contracts-detail-review.md"
+    },
+    {
+      "class": "Identity\\Contracts\\SchoolPermissionReader",
+      "source": {
+        "path": "packages/contracts/identity/src/SchoolPermissionReader.php",
+        "sha256": "44fe71ce368680763af6e94d75f241f54c55a1dc43b839354eeaa4000e928202"
+      },
+      "original_source": {
+        "path": "Modules/Identity/src/Contracts/SchoolPermissionReader.php",
+        "sha256": "44fe71ce368680763af6e94d75f241f54c55a1dc43b839354eeaa4000e928202"
+      },
+      "owner": "school",
+      "version": 1,
+      "consumers": [
+        "academy",
+        "identity",
+        "moderation",
+        "school"
+      ],
+      "dependencies": [],
+      "kind": "owner_local_compatibility_port",
+      "wire_ready": false,
+      "execution_state": "B2_C1_school_protocol_pending",
+      "review": "plans/2026.10.08-№2-EDUFY-HYBRID/execution/A2-school-contracts-detail-review.md"
+    },
+    {
+      "class": "Platform\\Contracts\\LifecycleSchoolDirectory",
+      "source": {
+        "path": "packages/contracts/platform/src/LifecycleSchoolDirectory.php",
+        "sha256": "d3673b20c2d3908d47fd52071ff6451ea6504d8eee6f815fb2845d649b541916"
+      },
+      "original_source": {
+        "path": "Modules/Platform/src/Contracts/LifecycleSchoolDirectory.php",
+        "sha256": "d3673b20c2d3908d47fd52071ff6451ea6504d8eee6f815fb2845d649b541916"
+      },
+      "owner": "school",
+      "version": 1,
+      "consumers": [
+        "academy",
+        "ai",
+        "community",
+        "government",
+        "notifications",
+        "platform",
+        "school"
+      ],
+      "dependencies": [],
+      "kind": "owner_local_compatibility_port",
+      "wire_ready": false,
+      "execution_state": "C1_B4_school_directory_protocol_pending",
+      "review": "plans/2026.10.08-№2-EDUFY-HYBRID/execution/A2-school-contracts-detail-review.md"
+    },
+    {
+      "class": "AiCore\\Contracts\\HomeworkIntegrityScan",
+      "source": {
+        "path": "packages/contracts/ai/src/HomeworkIntegrityScan.php",
+        "sha256": "81c27db975fb9a3a3e0bd967ed1d5a985c4c74fa922d8979b29a110db5229583"
+      },
+      "original_source": {
+        "path": "Modules/AiCore/src/Contracts/HomeworkIntegrityScan.php",
+        "sha256": "81c27db975fb9a3a3e0bd967ed1d5a985c4c74fa922d8979b29a110db5229583"
+      },
+      "owner": "school",
+      "version": 1,
+      "consumers": [
+        "ai",
+        "school"
+      ],
+      "dependencies": [],
+      "kind": "owner_local_compatibility_port",
+      "wire_ready": false,
+      "execution_state": "B2_C1_school_protocol_pending",
+      "review": "plans/2026.10.08-№2-EDUFY-HYBRID/execution/A2-school-contracts-detail-review.md"
+    },
+    {
+      "class": "AiCore\\Contracts\\DictatedBehaviorNotePort",
+      "source": {
+        "path": "packages/contracts/ai/src/DictatedBehaviorNotePort.php",
+        "sha256": "bd0a97ea0ec031514389b8e4e878cd2c5ab7fd0be2fc8ca76e66cce6d0c0535d"
+      },
+      "original_source": {
+        "path": "Modules/AiCore/src/Contracts/DictatedBehaviorNotePort.php",
+        "sha256": "bd0a97ea0ec031514389b8e4e878cd2c5ab7fd0be2fc8ca76e66cce6d0c0535d"
+      },
+      "owner": "school",
+      "version": 1,
+      "consumers": [
+        "ai",
+        "school"
+      ],
+      "dependencies": [],
+      "kind": "owner_local_compatibility_port",
+      "wire_ready": false,
+      "execution_state": "B2_C1_school_protocol_pending",
+      "review": "plans/2026.10.08-№2-EDUFY-HYBRID/execution/A2-school-contracts-detail-review.md"
+    },
+    {
+      "class": "SchoolOrg\\Contracts\\TerritoryReader",
+      "source": {
+        "path": "packages/contracts/government/src/TerritoryReader.php",
+        "sha256": "e3de89f85ec2fca5e503bb3dc7fe5af8e3c66a18e39da58864a5079611f6387a"
+      },
+      "original_source": {
+        "path": "Modules/SchoolOrg/src/Contracts/TerritoryReader.php",
+        "sha256": "e3de89f85ec2fca5e503bb3dc7fe5af8e3c66a18e39da58864a5079611f6387a"
+      },
+      "owner": "government",
+      "version": 1,
+      "consumers": [
+        "government",
+        "school"
+      ],
+      "dependencies": [
+        "SchoolOrg\\Contracts\\TerritorySelection"
+      ],
+      "kind": "owner_local_compatibility_port",
+      "wire_ready": false,
+      "execution_state": "C2_geography_reference_protocol_pending",
+      "review": "plans/2026.10.08-№2-EDUFY-HYBRID/execution/A2-government-detail-recheck.md"
+    },
+    {
+      "class": "SchoolOrg\\Contracts\\TerritorySelection",
+      "source": {
+        "path": "packages/contracts/government/src/TerritorySelection.php",
+        "sha256": "da6ed12f3a6ea157bcb0340f9b05826d9b1a4d261d52bb001d801a648321fe8c"
+      },
+      "original_source": {
+        "path": "Modules/SchoolOrg/src/Contracts/TerritorySelection.php",
+        "sha256": "da6ed12f3a6ea157bcb0340f9b05826d9b1a4d261d52bb001d801a648321fe8c"
+      },
+      "owner": "government",
+      "version": 1,
+      "consumers": [
+        "government",
+        "school"
+      ],
+      "dependencies": [],
+      "kind": "owner_local_compatibility_dto",
+      "wire_ready": false,
+      "execution_state": "C2_geography_reference_protocol_pending",
+      "review": "plans/2026.10.08-№2-EDUFY-HYBRID/execution/A2-government-detail-recheck.md"
+    },
+    {
+      "class": "Files\\Contracts\\AttachableVisibility",
+      "source": {
+        "path": "packages/contracts/files/src/AttachableVisibility.php",
+        "sha256": "b4c2e5bd000caacb2843579d228d33f1b6094b18bc80b05879cb58397a381c70"
+      },
+      "original_source": {
+        "path": "Modules/Files/src/Contracts/AttachableVisibility.php",
+        "sha256": "b4c2e5bd000caacb2843579d228d33f1b6094b18bc80b05879cb58397a381c70"
+      },
+      "owner": "files",
+      "version": 1,
+      "consumers": [
+        "academy",
+        "commerce",
+        "files",
+        "government",
+        "moderation",
+        "school"
+      ],
+      "dependencies": [
+        "Files\\Contracts\\FileData"
+      ],
+      "kind": "owner_local_compatibility_port",
+      "wire_ready": false,
+      "execution_state": "B3_files_capability_protocol_pending",
+      "review": "plans/2026.10.08-№2-EDUFY-HYBRID/execution/A2-government-detail-recheck.md"
+    },
+    {
+      "class": "Files\\Contracts\\FileData",
+      "source": {
+        "path": "packages/contracts/files/src/FileData.php",
+        "sha256": "8d2d11a4893fe2946ae5d12021a75e885e5e9f1a462d436107e144350261acec"
+      },
+      "original_source": {
+        "path": "Modules/Files/src/Contracts/FileData.php",
+        "sha256": "8d2d11a4893fe2946ae5d12021a75e885e5e9f1a462d436107e144350261acec"
+      },
+      "owner": "files",
+      "version": 1,
+      "consumers": [
+        "academy",
+        "commerce",
+        "files",
+        "government",
+        "moderation",
+        "school"
+      ],
+      "dependencies": [
+        "Files\\Contracts\\AttachmentKind",
+        "Files\\Contracts\\FileVisibility"
+      ],
+      "kind": "owner_local_compatibility_dto",
+      "wire_ready": false,
+      "execution_state": "B3_files_capability_protocol_pending",
+      "review": "plans/2026.10.08-№2-EDUFY-HYBRID/execution/A2-government-detail-recheck.md"
+    },
+    {
+      "class": "Files\\Contracts\\AttachmentKind",
+      "source": {
+        "path": "packages/contracts/files/src/AttachmentKind.php",
+        "sha256": "9491bf9d40fbf235982a339a0f0baa62948548f42f89e4b3db5b8ce2391df5e9"
+      },
+      "original_source": {
+        "path": "Modules/Files/src/Contracts/AttachmentKind.php",
+        "sha256": "9491bf9d40fbf235982a339a0f0baa62948548f42f89e4b3db5b8ce2391df5e9"
+      },
+      "owner": "files",
+      "version": 1,
+      "consumers": [
+        "academy",
+        "commerce",
+        "files",
+        "government",
+        "moderation",
+        "school"
+      ],
+      "dependencies": [],
+      "kind": "owner_local_compatibility_enum",
+      "wire_ready": false,
+      "execution_state": "B3_files_capability_protocol_pending",
+      "review": "plans/2026.10.08-№2-EDUFY-HYBRID/execution/A2-government-detail-recheck.md"
+    },
+    {
+      "class": "Files\\Contracts\\FileVisibility",
+      "source": {
+        "path": "packages/contracts/files/src/FileVisibility.php",
+        "sha256": "b843f8470dbd7590935abafa8d11d33efe8e417c488caa0b19ab37a03f534b90"
+      },
+      "original_source": {
+        "path": "Modules/Files/src/Contracts/FileVisibility.php",
+        "sha256": "b843f8470dbd7590935abafa8d11d33efe8e417c488caa0b19ab37a03f534b90"
+      },
+      "owner": "files",
+      "version": 1,
+      "consumers": [
+        "academy",
+        "commerce",
+        "files",
+        "government",
+        "moderation",
+        "school"
+      ],
+      "dependencies": [],
+      "kind": "owner_local_compatibility_enum",
+      "wire_ready": false,
+      "execution_state": "B3_files_capability_protocol_pending",
+      "review": "plans/2026.10.08-№2-EDUFY-HYBRID/execution/A2-government-detail-recheck.md"
+    },
+    {
+      "class": "Notifications\\Contracts\\CategoryRegistrar",
+      "source": {
+        "path": "packages/contracts/notifications/src/CategoryRegistrar.php",
+        "sha256": "0f0d1216241cad5ea5d24d41ac11ed8a00d97024b4db67c29e2e41a696f8bfdd"
+      },
+      "original_source": {
+        "path": "Modules/Notifications/src/Contracts/CategoryRegistrar.php",
+        "sha256": "0f0d1216241cad5ea5d24d41ac11ed8a00d97024b4db67c29e2e41a696f8bfdd"
+      },
+      "owner": "notifications",
+      "version": 1,
+      "consumers": [
+        "academy",
+        "ai",
+        "commerce",
+        "community",
+        "government",
+        "moderation",
+        "notifications",
+        "public",
+        "school"
+      ],
+      "dependencies": [
+        "Notifications\\Contracts\\CategoryRegistry"
+      ],
+      "kind": "owner_local_compatibility_port",
+      "wire_ready": false,
+      "execution_state": "B5_notifications_protocol_pending",
+      "review": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/notifications-detail-review/common-export-decision.json"
+    },
+    {
+      "class": "Notifications\\Contracts\\CategoryRegistry",
+      "source": {
+        "path": "packages/contracts/notifications/src/CategoryRegistry.php",
+        "sha256": "3f44e1af7cdfc9e09aa2422477b73b2345241eff5deb2323887d48102d9652bc"
+      },
+      "original_source": {
+        "path": "Modules/Notifications/src/Contracts/CategoryRegistry.php",
+        "sha256": "3f44e1af7cdfc9e09aa2422477b73b2345241eff5deb2323887d48102d9652bc"
+      },
+      "owner": "notifications",
+      "version": 1,
+      "consumers": [
+        "academy",
+        "ai",
+        "commerce",
+        "community",
+        "government",
+        "moderation",
+        "notifications",
+        "public",
+        "school"
+      ],
+      "dependencies": [
+        "Notifications\\Contracts\\CategoryDefinition",
+        "Notifications\\Contracts\\CategoryKey",
+        "Notifications\\Contracts\\NotificationCategory"
+      ],
+      "kind": "owner_local_compatibility_port",
+      "wire_ready": false,
+      "execution_state": "B5_notifications_protocol_pending",
+      "review": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/notifications-detail-review/common-export-decision.json"
+    },
+    {
+      "class": "Notifications\\Contracts\\CategoryDefinition",
+      "source": {
+        "path": "packages/contracts/notifications/src/CategoryDefinition.php",
+        "sha256": "4b6ac472e2f22facf95d57b1de2d654dc521aa0f50e199a82c0cb0012a3c123f"
+      },
+      "original_source": {
+        "path": "Modules/Notifications/src/Contracts/CategoryDefinition.php",
+        "sha256": "4b6ac472e2f22facf95d57b1de2d654dc521aa0f50e199a82c0cb0012a3c123f"
+      },
+      "owner": "notifications",
+      "version": 1,
+      "consumers": [
+        "academy",
+        "ai",
+        "commerce",
+        "community",
+        "government",
+        "moderation",
+        "notifications",
+        "public",
+        "school"
+      ],
+      "dependencies": [
+        "Notifications\\Contracts\\CategoryKey",
+        "Notifications\\Contracts\\NotificationChannel"
+      ],
+      "kind": "owner_local_compatibility_dto",
+      "wire_ready": false,
+      "execution_state": "B5_notifications_protocol_pending",
+      "review": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/notifications-detail-review/common-export-decision.json"
+    },
+    {
+      "class": "Notifications\\Contracts\\CategoryKey",
+      "source": {
+        "path": "packages/contracts/notifications/src/CategoryKey.php",
+        "sha256": "b7e68588bad3dd9d400645bc15bed1ce9762abd4a5885101af9bd680a8c16213"
+      },
+      "original_source": {
+        "path": "Modules/Notifications/src/Contracts/CategoryKey.php",
+        "sha256": "b7e68588bad3dd9d400645bc15bed1ce9762abd4a5885101af9bd680a8c16213"
+      },
+      "owner": "notifications",
+      "version": 1,
+      "consumers": [
+        "academy",
+        "ai",
+        "commerce",
+        "community",
+        "government",
+        "moderation",
+        "notifications",
+        "public",
+        "school"
+      ],
+      "dependencies": [],
+      "kind": "owner_local_compatibility_dto",
+      "wire_ready": false,
+      "execution_state": "B5_notifications_protocol_pending",
+      "review": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/notifications-detail-review/common-export-decision.json"
+    },
+    {
+      "class": "Notifications\\Contracts\\NotificationCategory",
+      "source": {
+        "path": "packages/contracts/notifications/src/NotificationCategory.php",
+        "sha256": "a1d89626db123ac2d1df350eb0853b5d88d98fcc8d5813c0f6d309f3ac870719"
+      },
+      "original_source": {
+        "path": "Modules/Notifications/src/Contracts/NotificationCategory.php",
+        "sha256": "a1d89626db123ac2d1df350eb0853b5d88d98fcc8d5813c0f6d309f3ac870719"
+      },
+      "owner": "notifications",
+      "version": 1,
+      "consumers": [
+        "academy",
+        "ai",
+        "commerce",
+        "community",
+        "government",
+        "moderation",
+        "notifications",
+        "public",
+        "school"
+      ],
+      "dependencies": [],
+      "kind": "owner_local_compatibility_enum",
+      "wire_ready": false,
+      "execution_state": "B5_notifications_protocol_pending",
+      "review": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/notifications-detail-review/common-export-decision.json"
+    },
+    {
+      "class": "Notifications\\Contracts\\NotificationChannel",
+      "source": {
+        "path": "packages/contracts/notifications/src/NotificationChannel.php",
+        "sha256": "f3a7166d7e78923d0dda68ce3e63dd1cad37293792a7f888fbdfe6ba72adaa9e"
+      },
+      "original_source": {
+        "path": "Modules/Notifications/src/Contracts/NotificationChannel.php",
+        "sha256": "f3a7166d7e78923d0dda68ce3e63dd1cad37293792a7f888fbdfe6ba72adaa9e"
+      },
+      "owner": "notifications",
+      "version": 1,
+      "consumers": [
+        "academy",
+        "ai",
+        "commerce",
+        "community",
+        "government",
+        "moderation",
+        "notifications",
+        "public",
+        "school"
+      ],
+      "dependencies": [],
+      "kind": "owner_local_compatibility_enum",
+      "wire_ready": false,
+      "execution_state": "B5_notifications_protocol_pending",
+      "review": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/notifications-detail-review/common-export-decision.json"
+    },
+    {
+      "class": "Contingent\\Contracts\\TransferNotifier",
+      "source": {
+        "path": "packages/contracts/school/src/TransferNotifier.php",
+        "sha256": "b9e14116acc111332079965976316c382b1748908ca460286446e1fac8f4e59a"
+      },
+      "original_source": {
+        "path": "Modules/Contingent/src/Contracts/TransferNotifier.php",
+        "sha256": "b9e14116acc111332079965976316c382b1748908ca460286446e1fac8f4e59a"
+      },
+      "owner": "school",
+      "version": 1,
+      "consumers": [
+        "notifications",
+        "school"
+      ],
+      "dependencies": [],
+      "kind": "owner_local_compatibility_port",
+      "wire_ready": false,
+      "execution_state": "B5_C1_transfer_notification_protocol_pending",
+      "review": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/notifications-detail-review/common-export-decision.json"
+    },
+    {
+      "class": "AiCore\\Contracts\\PublishedModuleReader",
+      "source": {
+        "path": "packages/contracts/ai/src/PublishedModuleReader.php",
+        "sha256": "1a6ca5af2558acd492f92cf072e6d48f9cc0a5fc57344d6e91201f03289a4a87"
+      },
+      "original_source": {
+        "path": "Modules/AiCore/src/Contracts/PublishedModuleReader.php",
+        "sha256": "1a6ca5af2558acd492f92cf072e6d48f9cc0a5fc57344d6e91201f03289a4a87"
+      },
+      "owner": "ai",
+      "version": 1,
+      "consumers": [
+        "ai",
+        "content"
+      ],
+      "dependencies": [],
+      "kind": "owner_local_compatibility_port",
+      "wire_ready": false,
+      "execution_state": "B_C_owner_network_adapter_pending",
+      "review": "plans/2026.10.08-№2-EDUFY-HYBRID/execution/A2-resume-contract-exports.md"
+    },
+    {
+      "class": "AiCore\\Contracts\\TopicResolutionPort",
+      "source": {
+        "path": "packages/contracts/ai/src/TopicResolutionPort.php",
+        "sha256": "c10aebd33faae33e636f399c003420d966cd65587a2dab5ab1575154d3886e28"
+      },
+      "original_source": {
+        "path": "Modules/AiCore/src/Contracts/TopicResolutionPort.php",
+        "sha256": "c10aebd33faae33e636f399c003420d966cd65587a2dab5ab1575154d3886e28"
+      },
+      "owner": "ai",
+      "version": 1,
+      "consumers": [
+        "ai",
+        "content"
+      ],
+      "dependencies": [
+        "AiCore\\Contracts\\TopicRef"
+      ],
+      "kind": "owner_local_compatibility_port",
+      "wire_ready": false,
+      "execution_state": "B_C_owner_network_adapter_pending",
+      "review": "plans/2026.10.08-№2-EDUFY-HYBRID/execution/A2-resume-contract-exports.md"
+    },
+    {
+      "class": "AiCore\\Contracts\\SessionKnowledgePort",
+      "source": {
+        "path": "packages/contracts/ai/src/SessionKnowledgePort.php",
+        "sha256": "e95ff202b2a284efd3ed7c1e3f35de27fb57f8e27a52eca542495aa015fae46d"
+      },
+      "original_source": {
+        "path": "Modules/AiCore/src/Contracts/SessionKnowledgePort.php",
+        "sha256": "e95ff202b2a284efd3ed7c1e3f35de27fb57f8e27a52eca542495aa015fae46d"
+      },
+      "owner": "ai",
+      "version": 1,
+      "consumers": [
+        "ai",
+        "content"
+      ],
+      "dependencies": [],
+      "kind": "owner_local_compatibility_port",
+      "wire_ready": false,
+      "execution_state": "B_C_owner_network_adapter_pending",
+      "review": "plans/2026.10.08-№2-EDUFY-HYBRID/execution/A2-resume-contract-exports.md"
+    },
+    {
+      "class": "AiCore\\Contracts\\LibrarySegmentPort",
+      "source": {
+        "path": "packages/contracts/ai/src/LibrarySegmentPort.php",
+        "sha256": "acf30096f2f9a33a34846a319c179dbb02cf4b61b6f8292d9dc22645e6405ae9"
+      },
+      "original_source": {
+        "path": "Modules/AiCore/src/Contracts/LibrarySegmentPort.php",
+        "sha256": "acf30096f2f9a33a34846a319c179dbb02cf4b61b6f8292d9dc22645e6405ae9"
+      },
+      "owner": "ai",
+      "version": 1,
+      "consumers": [
+        "ai",
+        "content"
+      ],
+      "dependencies": [
+        "AiCore\\Contracts\\LibrarySegment"
+      ],
+      "kind": "owner_local_compatibility_port",
+      "wire_ready": false,
+      "execution_state": "B_C_owner_network_adapter_pending",
+      "review": "plans/2026.10.08-№2-EDUFY-HYBRID/execution/A2-resume-contract-exports.md"
+    },
+    {
+      "class": "Contingent\\Contracts\\PrescreenPort",
+      "source": {
+        "path": "packages/contracts/school/src/PrescreenPort.php",
+        "sha256": "2f5bb09904a865f794629540606a7846f1ffcca6f4aa18aaba413e6cf7a8c792"
+      },
+      "original_source": {
+        "path": "Modules/Contingent/src/Contracts/PrescreenPort.php",
+        "sha256": "2f5bb09904a865f794629540606a7846f1ffcca6f4aa18aaba413e6cf7a8c792"
+      },
+      "owner": "school",
+      "version": 1,
+      "consumers": [
+        "moderation",
+        "school"
+      ],
+      "dependencies": [],
+      "kind": "owner_local_compatibility_port",
+      "wire_ready": false,
+      "execution_state": "B_C_owner_network_adapter_pending",
+      "review": "plans/2026.10.08-№2-EDUFY-HYBRID/execution/A2-resume-contract-exports.md"
+    },
+    {
+      "class": "Contingent\\Contracts\\SanctionGate",
+      "source": {
+        "path": "packages/contracts/school/src/SanctionGate.php",
+        "sha256": "415fcd725fcdd760b866859e712b2a4abfe85a059c3e4dcf0b049e15365b55e0"
+      },
+      "original_source": {
+        "path": "Modules/Contingent/src/Contracts/SanctionGate.php",
+        "sha256": "415fcd725fcdd760b866859e712b2a4abfe85a059c3e4dcf0b049e15365b55e0"
+      },
+      "owner": "school",
+      "version": 1,
+      "consumers": [
+        "moderation",
+        "school"
+      ],
+      "dependencies": [],
+      "kind": "owner_local_compatibility_port",
+      "wire_ready": false,
+      "execution_state": "B_C_owner_network_adapter_pending",
+      "review": "plans/2026.10.08-№2-EDUFY-HYBRID/execution/A2-resume-contract-exports.md"
+    },
+    {
+      "class": "Contingent\\Contracts\\TeachingSanctionReader",
+      "source": {
+        "path": "packages/contracts/school/src/TeachingSanctionReader.php",
+        "sha256": "fb37e291e89a2df0f1722b9463f6d677e89750eca5f5e1383f5c7a5427b80100"
+      },
+      "original_source": {
+        "path": "Modules/Contingent/src/Contracts/TeachingSanctionReader.php",
+        "sha256": "fb37e291e89a2df0f1722b9463f6d677e89750eca5f5e1383f5c7a5427b80100"
+      },
+      "owner": "school",
+      "version": 1,
+      "consumers": [
+        "moderation",
+        "school"
+      ],
+      "dependencies": [],
+      "kind": "owner_local_compatibility_port",
+      "wire_ready": false,
+      "execution_state": "B_C_owner_network_adapter_pending",
+      "review": "plans/2026.10.08-№2-EDUFY-HYBRID/execution/A2-resume-contract-exports.md"
+    },
+    {
+      "class": "Identity\\Contracts\\PlatformModerationReader",
+      "source": {
+        "path": "packages/contracts/identity/src/PlatformModerationReader.php",
+        "sha256": "be5e8eb2a940c5de83e649b19ef01ba0c1c2ea616ba833fb04f45d6f9a644a1b"
+      },
+      "original_source": {
+        "path": "Modules/Identity/src/Contracts/PlatformModerationReader.php",
+        "sha256": "be5e8eb2a940c5de83e649b19ef01ba0c1c2ea616ba833fb04f45d6f9a644a1b"
+      },
+      "owner": "identity",
+      "version": 1,
+      "consumers": [
+        "identity",
+        "moderation"
+      ],
+      "dependencies": [],
+      "kind": "owner_local_compatibility_port",
+      "wire_ready": false,
+      "execution_state": "B_C_owner_network_adapter_pending",
+      "review": "plans/2026.10.08-№2-EDUFY-HYBRID/execution/A2-resume-contract-exports.md"
+    },
+    {
+      "class": "Billing\\Contracts\\EntitlementPort",
+      "source": {
+        "path": "packages/contracts/commerce/src/EntitlementPort.php",
+        "sha256": "c19eea662dfcfbd0aec3b4d08c443bb10dfcb47e65b5ed54f1fce5e36751b85d"
+      },
+      "original_source": {
+        "path": "Modules/Billing/src/Contracts/EntitlementPort.php",
+        "sha256": "c19eea662dfcfbd0aec3b4d08c443bb10dfcb47e65b5ed54f1fce5e36751b85d"
+      },
+      "owner": "commerce",
+      "version": 1,
+      "consumers": [
+        "ai",
+        "commerce"
+      ],
+      "dependencies": [],
+      "kind": "owner_local_compatibility_port",
+      "wire_ready": false,
+      "execution_state": "B_C_owner_network_adapter_pending",
+      "review": "plans/2026.10.08-№2-EDUFY-HYBRID/execution/A2-resume-contract-exports.md"
+    },
+    {
+      "class": "Identity\\Contracts\\ConsentService",
+      "source": {
+        "path": "packages/contracts/identity/src/ConsentService.php",
+        "sha256": "a6dffac4215924ce7943e3d1e0ecd500033f108efd04f0a027cc7679e3fe8f6d"
+      },
+      "original_source": {
+        "path": "Modules/Identity/src/Contracts/ConsentService.php",
+        "sha256": "a6dffac4215924ce7943e3d1e0ecd500033f108efd04f0a027cc7679e3fe8f6d"
+      },
+      "owner": "identity",
+      "version": 1,
+      "consumers": [
+        "ai",
+        "identity"
+      ],
+      "dependencies": [
+        "Identity\\Contracts\\ConsentRequest",
+        "Identity\\Contracts\\ConsentRecord",
+        "Identity\\Contracts\\ConsentScope"
+      ],
+      "kind": "owner_local_compatibility_port",
+      "wire_ready": false,
+      "execution_state": "B_C_owner_network_adapter_pending",
+      "review": "plans/2026.10.08-№2-EDUFY-HYBRID/execution/A2-resume-contract-exports.md"
+    },
+    {
+      "class": "Billing\\Infrastructure\\Gate\\SlotReservationRepository",
+      "source": {
+        "path": "packages/contracts/commerce/src/Gate/SlotReservationRepository.php",
+        "sha256": "29f34fcd528d8a8a66681e0a125bd9deb10970c9565fe3f5a9957ccd0a4b87b2"
+      },
+      "original_source": {
+        "path": "Modules/Billing/src/Infrastructure/Gate/SlotReservationRepository.php",
+        "sha256": "29f34fcd528d8a8a66681e0a125bd9deb10970c9565fe3f5a9957ccd0a4b87b2"
+      },
+      "owner": "commerce",
+      "version": 1,
+      "consumers": [
+        "ai",
+        "commerce"
+      ],
+      "dependencies": [
+        "Billing\\Contracts\\SlotReservation"
+      ],
+      "kind": "owner_local_compatibility_port",
+      "wire_ready": false,
+      "execution_state": "B_C_owner_network_adapter_pending",
+      "review": "plans/2026.10.08-№2-EDUFY-HYBRID/execution/A2-resume-contract-exports.md"
+    },
+    {
+      "class": "Billing\\Contracts\\AgentDefaultStateReader",
+      "source": {
+        "path": "packages/contracts/commerce/src/AgentDefaultStateReader.php",
+        "sha256": "4427eeef1e192086e52bc387d470980b0020952c53be147893cae5d7d130ba80"
+      },
+      "original_source": {
+        "path": "Modules/Billing/src/Contracts/AgentDefaultStateReader.php",
+        "sha256": "4427eeef1e192086e52bc387d470980b0020952c53be147893cae5d7d130ba80"
+      },
+      "owner": "commerce",
+      "version": 1,
+      "consumers": [
+        "ai",
+        "commerce"
+      ],
+      "dependencies": [
+        "Billing\\Contracts\\AgentDefaultState"
+      ],
+      "kind": "owner_local_compatibility_port",
+      "wire_ready": false,
+      "execution_state": "B_C_owner_network_adapter_pending",
+      "review": "plans/2026.10.08-№2-EDUFY-HYBRID/execution/A2-resume-contract-exports.md"
+    },
+    {
+      "class": "Billing\\Contracts\\AiTaskCreditScan",
+      "source": {
+        "path": "packages/contracts/commerce/src/AiTaskCreditScan.php",
+        "sha256": "77eaf57ee6a1c59c9b5671ca7f772502cdf16aedfd315ed3ba1ec4534aa195c9"
+      },
+      "original_source": {
+        "path": "Modules/Billing/src/Contracts/AiTaskCreditScan.php",
+        "sha256": "77eaf57ee6a1c59c9b5671ca7f772502cdf16aedfd315ed3ba1ec4534aa195c9"
+      },
+      "owner": "commerce",
+      "version": 1,
+      "consumers": [
+        "ai",
+        "commerce"
+      ],
+      "dependencies": [],
+      "kind": "owner_local_compatibility_port",
+      "wire_ready": false,
+      "execution_state": "B_C_owner_network_adapter_pending",
+      "review": "plans/2026.10.08-№2-EDUFY-HYBRID/execution/A2-resume-contract-exports.md"
+    },
+    {
+      "class": "AiCore\\Contracts\\TopicRef",
+      "source": {
+        "path": "packages/contracts/ai/src/TopicRef.php",
+        "sha256": "7e99949c39d01fa722117906119fea6271b75f670a42aa63f36e4d96d61bf25d"
+      },
+      "original_source": {
+        "path": "Modules/AiCore/src/Contracts/TopicRef.php",
+        "sha256": "7e99949c39d01fa722117906119fea6271b75f670a42aa63f36e4d96d61bf25d"
+      },
+      "owner": "ai",
+      "version": 1,
+      "consumers": [
+        "ai",
+        "content"
+      ],
+      "dependencies": [],
+      "kind": "owner_local_compatibility_port",
+      "wire_ready": false,
+      "execution_state": "B_C_owner_network_adapter_pending",
+      "review": "plans/2026.10.08-№2-EDUFY-HYBRID/execution/A2-resume-contract-exports.md"
+    },
+    {
+      "class": "AiCore\\Contracts\\LibrarySegment",
+      "source": {
+        "path": "packages/contracts/ai/src/LibrarySegment.php",
+        "sha256": "2e09d6ce0310a5111ded4e89ad4c7185b87116ba9612bf2b3ae1a66377ae7e8a"
+      },
+      "original_source": {
+        "path": "Modules/AiCore/src/Contracts/LibrarySegment.php",
+        "sha256": "2e09d6ce0310a5111ded4e89ad4c7185b87116ba9612bf2b3ae1a66377ae7e8a"
+      },
+      "owner": "ai",
+      "version": 1,
+      "consumers": [
+        "ai",
+        "content"
+      ],
+      "dependencies": [],
+      "kind": "owner_local_compatibility_port",
+      "wire_ready": false,
+      "execution_state": "B_C_owner_network_adapter_pending",
+      "review": "plans/2026.10.08-№2-EDUFY-HYBRID/execution/A2-resume-contract-exports.md"
+    },
+    {
+      "class": "Identity\\Contracts\\ConsentRequest",
+      "source": {
+        "path": "packages/contracts/identity/src/ConsentRequest.php",
+        "sha256": "75de8b56574357aa107953143b56280f27e6fc8a438b8078e3c0e5187a2c8e12"
+      },
+      "original_source": {
+        "path": "Modules/Identity/src/Contracts/ConsentRequest.php",
+        "sha256": "75de8b56574357aa107953143b56280f27e6fc8a438b8078e3c0e5187a2c8e12"
+      },
+      "owner": "identity",
+      "version": 1,
+      "consumers": [
+        "ai",
+        "identity"
+      ],
+      "dependencies": [
+        "Identity\\Contracts\\ConsentScope"
+      ],
+      "kind": "owner_local_compatibility_port",
+      "wire_ready": false,
+      "execution_state": "B_C_owner_network_adapter_pending",
+      "review": "plans/2026.10.08-№2-EDUFY-HYBRID/execution/A2-resume-contract-exports.md"
+    },
+    {
+      "class": "Identity\\Contracts\\ConsentRecord",
+      "source": {
+        "path": "packages/contracts/identity/src/ConsentRecord.php",
+        "sha256": "e2e3fc27be580765647940fde059d3123844c7abb7c39e7bc474e0b2cb68a21b"
+      },
+      "original_source": {
+        "path": "Modules/Identity/src/Contracts/ConsentRecord.php",
+        "sha256": "e2e3fc27be580765647940fde059d3123844c7abb7c39e7bc474e0b2cb68a21b"
+      },
+      "owner": "identity",
+      "version": 1,
+      "consumers": [
+        "ai",
+        "identity"
+      ],
+      "dependencies": [],
+      "kind": "owner_local_compatibility_port",
+      "wire_ready": false,
+      "execution_state": "B_C_owner_network_adapter_pending",
+      "review": "plans/2026.10.08-№2-EDUFY-HYBRID/execution/A2-resume-contract-exports.md"
+    },
+    {
+      "class": "Identity\\Contracts\\ConsentScope",
+      "source": {
+        "path": "packages/contracts/identity/src/ConsentScope.php",
+        "sha256": "3faa2acce24371ac55520e90752ed055534781462c536b8c173e8772eee037bc"
+      },
+      "original_source": {
+        "path": "Modules/Identity/src/Contracts/ConsentScope.php",
+        "sha256": "3faa2acce24371ac55520e90752ed055534781462c536b8c173e8772eee037bc"
+      },
+      "owner": "identity",
+      "version": 1,
+      "consumers": [
+        "ai",
+        "identity"
+      ],
+      "dependencies": [],
+      "kind": "owner_local_compatibility_port",
+      "wire_ready": false,
+      "execution_state": "B_C_owner_network_adapter_pending",
+      "review": "plans/2026.10.08-№2-EDUFY-HYBRID/execution/A2-resume-contract-exports.md"
+    },
+    {
+      "class": "Billing\\Contracts\\SlotReservation",
+      "source": {
+        "path": "packages/contracts/commerce/src/SlotReservation.php",
+        "sha256": "ff5f7ed5bcef137ad76ff7ec47e50db09496769369b9a94699fc69b7566b1ee6"
+      },
+      "original_source": {
+        "path": "Modules/Billing/src/Contracts/SlotReservation.php",
+        "sha256": "ff5f7ed5bcef137ad76ff7ec47e50db09496769369b9a94699fc69b7566b1ee6"
+      },
+      "owner": "commerce",
+      "version": 1,
+      "consumers": [
+        "ai",
+        "commerce"
+      ],
+      "dependencies": [],
+      "kind": "owner_local_compatibility_port",
+      "wire_ready": false,
+      "execution_state": "B_C_owner_network_adapter_pending",
+      "review": "plans/2026.10.08-№2-EDUFY-HYBRID/execution/A2-resume-contract-exports.md"
+    },
+    {
+      "class": "Billing\\Contracts\\AgentDefaultState",
+      "source": {
+        "path": "packages/contracts/commerce/src/AgentDefaultState.php",
+        "sha256": "dec5ae37202e04d9fc8aa464526770205933fd69d09db02315f7670a3bbfe46c"
+      },
+      "original_source": {
+        "path": "Modules/Billing/src/Contracts/AgentDefaultState.php",
+        "sha256": "dec5ae37202e04d9fc8aa464526770205933fd69d09db02315f7670a3bbfe46c"
+      },
+      "owner": "commerce",
+      "version": 1,
+      "consumers": [
+        "ai",
+        "commerce"
+      ],
+      "dependencies": [],
+      "kind": "owner_local_compatibility_port",
+      "wire_ready": false,
+      "execution_state": "B_C_owner_network_adapter_pending",
+      "review": "plans/2026.10.08-№2-EDUFY-HYBRID/execution/A2-resume-contract-exports.md"
+    }
+  ]
+}

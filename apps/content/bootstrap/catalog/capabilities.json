@@ -1,0 +1,401 @@
+{
+  "schema_version": 1,
+  "generated_by": "tools/bin/workspace manifest --write (slice of architecture/manifests/capabilities.json for service content)",
+  "capabilities": {
+    "content.application.content.classification.classifymoduleage.execute": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "content.application.content.classification.courseagerating.of": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "content.application.content.library.resolvelibrarysegment.resolveForTopic": {
+      "available": true,
+      "owner": "content",
+      "reason": "Native Content selection prerequisite; existing owning read query, no foreign records or publication claim"
+    },
+    "content.application.content.manifest.collectmoduleproductionsnapshot.collect": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "content.application.content.manifest.collectmoduleproductionsnapshot.promptHashesForTasks": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "content.application.content.pipeline.assemblemodule.execute": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "content.application.content.pipeline.contentevents.publish": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "content.application.content.pipeline.contentmoduleguards.canGenerate": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "content.application.content.pipeline.contentmoduleguards.canScript": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "content.application.content.pipeline.contentmoduleguards.canStoryboard": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "content.application.content.pipeline.contentmoduleguards.canSubmitQa": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "content.application.content.pipeline.contentmoduleguards.hasActiveOrSucceededJob": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "content.application.content.pipeline.contentmoduleguards.hasSucceededModuleJob": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "content.application.content.pipeline.decomposecourse.execute": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "content.application.content.pipeline.dispatchgenerationjobs.canAfford": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "content.application.content.pipeline.dispatchgenerationjobs.execute": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "content.application.content.pipeline.estimateproductioncost.forModule": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "content.application.content.pipeline.firecontentmoduleedge.execute": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "content.application.content.pipeline.generatescript.execute": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "content.application.content.pipeline.generatestoryboard.execute": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "content.application.content.pipeline.resolvestyleprofile.forModule": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "content.application.content.pipeline.restartmodule.execute": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "content.application.content.pipeline.retrygenerationjob.execute": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "content.application.content.pipeline.runconsistencycheck.execute": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "content.application.content.pipeline.selecttemplate.execute": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "content.application.content.providers.crossbordertransfergate.authorize": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "content.application.content.providers.dispatchvidgenerationjob.execute": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "content.application.content.providers.resolveprovider.resolveDescriptor": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "content.application.content.publication.contentpublicationreport.violatingPublishedModuleCount": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "content.application.content.publication.publicationguards.canPublish": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "content.application.content.publication.publicationguards.entitlementAllowsPublication": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "content.application.content.publication.publicationguards.hasApprovedQaReview": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "content.application.knowledge.ispretrainingsatisfied.isSatisfied": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "content.application.knowledge.kbcandidatequery.publishedForTopic": {
+      "available": false,
+      "owner": "content",
+      "reason": "Immutable KB binding implemented; production closed pending revision-aware withdrawal/read/replay/rebuild and production publisher authority."
+    },
+    "content.application.knowledge.kbresolver.resolve": {
+      "available": false,
+      "owner": "content",
+      "reason": "Immutable KB binding implemented; production closed pending revision-aware withdrawal/read/replay/rebuild and production publisher authority."
+    },
+    "content.application.knowledge.legal.approvesource.execute": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "content.application.knowledge.legal.cataloguelegalreport.byLegalStatus": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "content.application.knowledge.legal.cataloguelegalreport.violatingPublishedEntryCount": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "content.application.knowledge.legal.rejectsource.execute": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "content.application.knowledge.legal.reopensource.execute": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "content.application.knowledge.legal.submitforlegalreview.execute": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "content.application.knowledge.publication.archiveentry.execute": {
+      "available": false,
+      "owner": "content",
+      "reason": "Immutable KB binding implemented; production closed pending revision-aware withdrawal/read/replay/rebuild and production publisher authority."
+    },
+    "content.application.knowledge.publication.kbentrypublicationactions.preparePublish": {
+      "available": false,
+      "owner": "content",
+      "reason": "Immutable KB binding implemented; production closed pending revision-aware withdrawal/read/replay/rebuild and production publisher authority."
+    },
+    "content.application.knowledge.publication.publicationguards.canPublish": {
+      "available": false,
+      "owner": "content",
+      "reason": "Immutable KB binding implemented; production closed pending revision-aware withdrawal/read/replay/rebuild and production publisher authority."
+    },
+    "content.application.knowledge.publication.publishentry.execute": {
+      "available": false,
+      "owner": "content",
+      "reason": "Immutable KB binding implemented; production closed pending revision-aware withdrawal/read/replay/rebuild and production publisher authority."
+    },
+    "content.application.knowledge.publication.rejectentry.execute": {
+      "available": false,
+      "owner": "content",
+      "reason": "Immutable KB binding implemented; production closed pending revision-aware withdrawal/read/replay/rebuild and production publisher authority."
+    },
+    "content.application.knowledge.publication.submitentry.execute": {
+      "available": false,
+      "owner": "content",
+      "reason": "Immutable KB binding implemented; production closed pending revision-aware withdrawal/read/replay/rebuild and production publisher authority."
+    },
+    "content.application.knowledge.recordpretrainingcompletion.execute": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "content.application.knowledge.resolvetopicbykey.byId": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "content.application.knowledge.resolvetopicbykey.execute": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "content.application.lifecycle.contenterasurehandler.anonymizedActorId": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "content.application.lifecycle.contenterasurehandler.erase": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "content.application.lifecycle.erasurehandler.anonymizedActorId": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "content.application.lifecycle.erasurehandler.erase": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "content.business": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner business protocols and integration acceptance pending."
+    },
+    "content.infrastructure.content.publishedmoduleeloquentreader.isPublished": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "content.infrastructure.detectors.illegalmodulestatustransitiondetector.violationCount": {
+      "available": true,
+      "owner": "content",
+      "reason": "P12 (owner decision 2026-10-11): the detector reads content's own outbox carrier; no foreign capability."
+    },
+    "content.infrastructure.detectors.publishedcontentwithoutlegalapprovaldetector.moduleIds": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "content.infrastructure.detectors.publishedwithoutagemanifestdetector.violationCount": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "content.infrastructure.detectors.publishedwithoutapprovedqadetector.moduleIds": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "content.infrastructure.detectors.publishedwithoutlegalapprovaldetector.entryIds": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "content.infrastructure.detectors.publishedwithoutmoderationdetector.entryIds": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "content.infrastructure.detectors.vidjobswithoutaitaskdetector.violationCount": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "content.infrastructure.detectors.vidjobswithoutstyleprofiledetector.violationCount": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "content.infrastructure.knowledge.cachedkbresolver.resolve": {
+      "available": false,
+      "owner": "content",
+      "reason": "Immutable KB binding implemented; production closed pending revision-aware withdrawal/read/replay/rebuild and production publisher authority."
+    },
+    "content.infrastructure.knowledge.kbcacheinvalidator.touchTopic": {
+      "available": false,
+      "owner": "content",
+      "reason": "Immutable KB binding implemented; production closed pending revision-aware withdrawal/read/replay/rebuild and production publisher authority."
+    },
+    "content.infrastructure.knowledge.legalpublicationgateimpl.isCleared": {
+      "available": false,
+      "owner": "content",
+      "reason": "Immutable KB binding implemented; production closed pending revision-aware withdrawal/read/replay/rebuild and production publisher authority."
+    },
+    "content.infrastructure.lifecycle.kbpretrainingcompletionretentionpolicy.purge": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "content.infrastructure.lifecycle.rejectedvidassetsretentionpolicy.purge": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "content.infrastructure.moderation.kbprescreenadapter.resolveSchoolId": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "content.infrastructure.moderation.kbprescreenadapter.screen": {
+      "available": false,
+      "owner": "content",
+      "reason": "Immutable KB binding implemented; production closed pending revision-aware withdrawal/read/replay/rebuild and production publisher authority."
+    },
+    "content.infrastructure.pipeline.agentrunnergateway.dispatchVidJob": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "content.infrastructure.pipeline.agentrunnergateway.moduleIdFromSubject": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "content.infrastructure.pipeline.agentrunnergateway.runAgent": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "content.infrastructure.providers.fakettsadapter.generate": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "content.infrastructure.providers.fakevideogenadapter.generate": {
+      "available": false,
+      "owner": "content",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "content.migrations.execute": {
+      "available": true,
+      "owner": "content",
+      "reason": "Owner schema installed by tools/bin/db migrate as <service>_migrator (search_path = own schema)"
+    },
+    "content.queue.delivery": {
+      "available": false,
+      "owner": "content",
+      "reason": "json_dispatcher_pending"
+    },
+    "content.view.render": {
+      "available": false,
+      "owner": "content",
+      "reason": "compiled_view_seal_pending"
+    }
+  }
+}

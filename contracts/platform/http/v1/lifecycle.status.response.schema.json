@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/platform/http/v1/lifecycle.status.response.schema.json",
+  "title": "platform.lifecycle.status response",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/success.schema.json"
+    }
+  ],
+  "properties": {
+    "data": {
+      "type": "object",
+      "required": [
+        "result"
+      ],
+      "properties": {
+        "result": {
+          "type": "object",
+          "required": [
+            "request_id",
+            "state",
+            "pending_owners"
+          ],
+          "properties": {
+            "request_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "state": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "pending_owners": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 255
+              }
+            },
+            "commands": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["owner", "command_id", "version", "status"],
+                "properties": {
+                  "owner": {"type": "string", "maxLength": 64},
+                  "command_id": {"type": "string", "format": "uuid"},
+                  "version": {"type": "integer", "minimum": 1},
+                  "status": {"type": "string", "maxLength": 32}
+                },
+                "additionalProperties": false
+              }
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

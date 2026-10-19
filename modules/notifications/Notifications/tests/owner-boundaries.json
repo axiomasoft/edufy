@@ -1,0 +1,47 @@
+{
+  "tests": [
+    {
+      "class": "ExternalIntentTest",
+      "owners": [
+        "identity",
+        "notifications"
+      ]
+    },
+    {
+      "class": "Inv54CrisisFloorTest",
+      "owners": [
+        "identity",
+        "notifications"
+      ]
+    },
+    {
+      "class": "NativeCrisisInboxTest",
+      "owners": [
+        "identity",
+        "notifications"
+      ]
+    },
+    {
+      "class": "NativeManualCrisisInboxTest",
+      "owners": [
+        "moderation",
+        "identity",
+        "notifications"
+      ]
+    },
+    {
+      "owners": [
+        "identity",
+        "notifications"
+      ],
+      "class": "WireDurabilityTest"
+    }
+  ],
+  "canonical_accounts": [
+    "01920000-0000-7000-8000-0000000000b1",
+    "01920000-0000-7000-8000-0000000000b2"
+  ],
+  "isolated_tests": [
+    "WireDurabilityTest"
+  ]
+}

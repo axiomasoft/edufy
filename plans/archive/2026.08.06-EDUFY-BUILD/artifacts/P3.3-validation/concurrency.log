@@ -1,1 +1,0 @@
-{"database":"edufy_test","writer_adapter":"Journal\\Infrastructure\\Timetable\\ClassSessionWriter","barrier_connections":[125172,125173],"workers":[{"pid":125173,"counts":{"created":0,"updated":0,"cancelled":0,"removed":0,"skipped":1}},{"pid":125172,"counts":{"created":1,"updated":0,"cancelled":0,"removed":0,"skipped":0}}],"persisted":{"sessions":1,"events":1}}

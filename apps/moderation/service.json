@@ -1,0 +1,89 @@
+{
+  "id": "moderation",
+  "kind": "owner",
+  "modules": [
+    "Moderation"
+  ],
+  "skeleton_modules": [],
+  "suites_absent": [
+    "Moderation:unit"
+  ],
+  "db": {
+    "schema": "moderation",
+    "sql_capabilities": []
+  },
+  "processes": {
+    "http": {},
+    "worker": {
+      "queues": [
+        "moderation"
+      ]
+    },
+    "scheduler": {},
+    "console": {}
+  },
+  "provides": {
+    "http": [
+      "moderation.active_complaint_reader.is_active",
+      "moderation.held_message_reports.open",
+      "moderation.held_prescreen_queue.enqueue",
+      "moderation.listing_report_status.has_confirmed_violation",
+      "moderation.listing_report_status.has_open_report",
+      "moderation.prescreen.request",
+      "moderation.prescreen.status",
+      "moderation.prescreen_gate.resolve_held",
+      "moderation.reports.submit",
+      "moderation.school_moderation_analytics_reader.open_report_count",
+      "moderation.teaching_sanction_lookup.has_blocking_sanction",
+      "moderation.verdicts.revoke"
+    ],
+    "events": [
+      "moderation.appeal.resolved",
+      "moderation.complaint.reported",
+      "moderation.crisis.fork_failed",
+      "moderation.crisis.manual_required",
+      "moderation.provider.unconfigured",
+      "moderation.sanction.issued",
+      "moderation.verdict.revoked"
+    ]
+  },
+  "consumes": {
+    "http": [
+      "ai.agent_task_reader.is_attested",
+      "ai.agent_task_reader.is_awaiting_confirmation",
+      "ai.agent_task_reader.is_cancellable",
+      "ai.agent_task_reader.output",
+      "ai.crisis_detection_parser.parse",
+      "ai.crisis_reporter.report",
+      "ai.runs.request",
+      "ai.runs.status",
+      "commerce.entitlement_port.credit_grant",
+      "commerce.entitlements.check",
+      "identity.platform_moderation_reader.actor_ids_for_club_vetting",
+      "identity.platform_moderation_reader.can_review_club_vetting",
+      "identity.principals.validate",
+      "identity.privacy_review_authority.authorize",
+      "identity.school_permission_reader.actor_ids_for",
+      "identity.school_permission_reader.role_for",
+      "notifications.category_registry.assert_emitter",
+      "notifications.category_registry.definition",
+      "notifications.category_registry.register",
+      "platform.audit_read_feed.for_action",
+      "platform.data_lifecycle_registry.erasure_handlers",
+      "platform.data_lifecycle_registry.policies",
+      "platform.data_lifecycle_registry.register",
+      "platform.data_lifecycle_registry.register_erasure",
+      "platform.settings_port.explain",
+      "platform.settings_port.forget",
+      "platform.settings_port.put",
+      "platform.settings_port.resolve",
+      "platform.settings_port.resolve_many",
+      "school.platform_ban_staff_membership.deactivate_all_for_user",
+      "school.platform_ban_staff_membership.deactivate_for_school",
+      "school.platform_ban_staff_membership.restore_all_for_user",
+      "school.platform_ban_staff_membership.restore_for_school",
+      "school.school_staff_directory.is_staff"
+    ],
+    "events": []
+  }
+}

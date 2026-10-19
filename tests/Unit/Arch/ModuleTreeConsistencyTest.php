@@ -25,8 +25,8 @@ it('detects an extra Modules directory that is absent from the registry fixture'
 it('detects extra PSR-4 module roots outside a fixture registry', function (): void {
     $extras = ModuleTreeConsistency::unregisteredModulePsr4(
         psr4: [
-            'Platform\\' => 'Modules/Platform/src/',
-            'Platform\\Database\\Seeders\\' => 'Modules/Platform/database/seeders/',
+            'Platform\\' => 'modules/platform/Platform/src/',
+            'Platform\\Database\\Seeders\\' => 'modules/platform/Platform/database/seeders/',
             'GhostMod\\' => 'Modules/GhostMod/src/',
             'App\\' => 'app/',
         ],

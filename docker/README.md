@@ -59,10 +59,14 @@ pgvector. Расширение включается автоматически:
 
 ## Прод
 
-`compose.prod.yaml`: преднастроенный образ `edufy/app:latest` (`make image`), код — bind-mount,
-артефакты (`vendor`, `public/build`) — в named volumes, фронт собирается один раз сервисом
-`frontend-build`. Команды: `make prod-up`, `make prod-db-migrate`, `make prod-deploy-code`,
-`make prod-doctor`.
+ADR-006: каждый сервис собирается отдельно из `apps/<service>` —
+`php tools/bin/image build <service>` (`docker/app.Dockerfile`), затем
+`php tools/bin/image inventory <service>`. Прежний builder owner-artifact
+(`scripts/hybrid`, `docker/build-application.py`) удалён.
+
+Текущий `compose.prod.yaml` сохраняет прежний single-image deployment layout
+(переход на per-service образы остаётся невыполненным). Инструменты (QA, isolation)
+запускаются через `docker/compose.tools.yaml`.
 
 ## Офлайн-оговорка
 

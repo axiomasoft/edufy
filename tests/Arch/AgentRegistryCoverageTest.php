@@ -12,9 +12,9 @@ use Platform\Database\Seeders\SetScopeLevelsSeeder;
 
 it('forbids direct reads of ai_agents.autonomy outside persistence layers', function (): void {
     $allowlist = [
-        'Modules/AiCore/src/Domain/Models/AiAgent.php',
-        'Modules/AiCore/database/factories/AiAgentFactory.php',
-        'Modules/AiCore/database/seeders/AiAgentsSeeder.php',
+        'modules/ai/AiCore/src/Domain/Models/AiAgent.php',
+        'modules/ai/AiCore/database/factories/AiAgentFactory.php',
+        'modules/ai/AiCore/database/seeders/AiAgentsSeeder.php',
     ];
 
     $violations = [];

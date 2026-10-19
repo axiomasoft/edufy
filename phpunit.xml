@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- LEGACY: root app removed, see tools/bin/* (this file describes the removed root app; workspace tooling lives in tools/ and docker/compose.tools.yaml). -->
 <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
          bootstrap="tests/bootstrap.php"
@@ -11,12 +12,13 @@
     <testsuites>
         <testsuite name="Unit">
             <directory>tests/Unit</directory>
+            <directory>modules/*/*/tests/Unit</directory>
         </testsuite>
         <testsuite name="Feature">
             <directory>tests/Feature</directory>
-            <directory>Modules/Contingent/tests</directory>
-            <directory>Modules/Clubs/tests</directory>
-            <directory>Modules/Identity/tests</directory>
+            <directory>modules/*/*/tests</directory>
+            <exclude>modules/content/ContentStudio/tests/Unit</exclude>
+            <exclude>modules/school/Journal/tests/Unit</exclude>
         </testsuite>
         <testsuite name="Integration">
             <directory>tests/Integration</directory>
@@ -28,8 +30,11 @@
     </testsuites>
     <source>
         <include>
-            <directory>Modules</directory>
+            <directory>modules</directory>
         </include>
+        <exclude>
+            <directory>modules/*/*/tests</directory>
+        </exclude>
     </source>
     <php>
         <env name="APP_ENV" value="testing"/>

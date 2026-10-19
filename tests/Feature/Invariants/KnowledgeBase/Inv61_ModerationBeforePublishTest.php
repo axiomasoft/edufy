@@ -6,11 +6,12 @@ use ContentStudio\Domain\Knowledge\Enums\KbEntryStatus;
 use ContentStudio\Domain\Knowledge\Models\KbTopic;
 use ContentStudio\Infrastructure\Detectors\PublishedWithoutModerationDetector;
 use Contingent\Contracts\PrescreenPort;
+use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Platform\Contracts\TenantContext;
 
 require_once __DIR__.'/support.php';
 
@@ -32,7 +33,7 @@ describe('KnowledgeBaseInvariants inv 61', function (): void {
         $actor = User::factory()->create();
         $moderator = User::factory()->create();
 
-        $tenant->runPlatform(function () use ($actor, $moderator): void {
+        $tenant->runFor(TenantKey::platform(), function () use ($actor, $moderator): void {
             $entry = kbInvariantDraftEntry(creator: $actor);
             kbInvariantPublish(entry: $entry, actor: $actor, moderator: $moderator);
             expect($entry->fresh()->moderated_by)->toBe($moderator->id)
@@ -46,7 +47,7 @@ describe('KnowledgeBaseInvariants inv 61', function (): void {
         $tenant = app(TenantContext::class);
         $actor = User::factory()->create();
         $topic = KbTopic::factory()->create();
-        $entryId = $tenant->runPlatform(function () use ($actor, $topic): string {
+        $entryId = $tenant->runFor(TenantKey::platform(), function () use ($actor, $topic): string {
             DB::statement('ALTER TABLE kb_entries DROP CONSTRAINT IF EXISTS kb_entries_published_moderation_check');
             $entryId = (string) Str::uuid7();
             DB::table('kb_entries')->insert([
@@ -73,7 +74,7 @@ describe('KnowledgeBaseInvariants inv 61', function (): void {
 
         expect(kbRunDetector(fn () => app(PublishedWithoutModerationDetector::class)->entryIds()))->toBe([$entryId]);
 
-        $tenant->runPlatform(function () use ($entryId): void {
+        $tenant->runFor(TenantKey::platform(), function () use ($entryId): void {
             DB::table('kb_entries')->where('id', $entryId)->delete();
             DB::statement("ALTER TABLE kb_entries ADD CONSTRAINT kb_entries_published_moderation_check CHECK (
                 status <> 'published' OR (moderated_by IS NOT NULL AND moderated_at IS NOT NULL)
@@ -85,7 +86,7 @@ describe('KnowledgeBaseInvariants inv 61', function (): void {
         $tenant = app(TenantContext::class);
         $actor = User::factory()->create();
 
-        $tenant->runPlatform(function () use ($actor): void {
+        $tenant->runFor(TenantKey::platform(), function () use ($actor): void {
             $entry = kbInvariantDraftEntry(creator: $actor);
             kbInvariantSubmit(entry: $entry, actor: $actor);
 

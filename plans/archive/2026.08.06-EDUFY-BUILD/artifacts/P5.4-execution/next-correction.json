@@ -1,9 +1,0 @@
-{
-  "previous_next": "none: запрошенный solo P5.4 завершён.",
-  "corrected_next": "run-items: task:plan-run 2026.08.06-EDUFY-BUILD P5.5",
-  "source_commit": "19a11fdf02667eef1cfd08662bd1783a97d5d367",
-  "owner_requested_new_session": true,
-  "old_handoff_rejected_by_source_guard": "TERMINAL_NEXT_FORBIDDEN",
-  "qualification_tests": 1076,
-  "focused_tests": 45
-}

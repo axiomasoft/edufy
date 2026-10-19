@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 use ContentStudio\Domain\Content\Enums\ContentModuleStatus;
 use ContentStudio\Infrastructure\Detectors\IllegalModuleStatusTransitionDetector;
+use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
-use Platform\Contracts\TenantContext;
 
 require_once __DIR__.'/support.php';
 
@@ -40,7 +41,7 @@ describe('ContentEngineInvariants inv 66', function (): void {
         $school = contentPipelineSchool();
         $module = contentPipelineModule(school: $school);
 
-        app(TenantContext::class)->runForSchool(schoolId: $school->id, operation: function () use ($module): void {
+        app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($module): void {
             expect(fn () => $module->update(['status' => ContentModuleStatus::Published->value]))
                 ->toThrow(LogicException::class);
 

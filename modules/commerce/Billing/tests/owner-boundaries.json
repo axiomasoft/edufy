@@ -1,0 +1,19 @@
+{
+  "tests": [
+    {
+      "class": "ReserveConcurrencyTest",
+      "owners": [
+        "identity",
+        "commerce"
+      ]
+    },
+    {
+      "class": "WireDurabilityTest",
+      "owners": [
+        "identity",
+        "commerce"
+      ]
+    }
+  ],
+  "canonical_accounts": []
+}

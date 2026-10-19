@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Edufy\Kernel\Lifecycle\ErasureHandler;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Messenger\Domain\Models\BridgeEvent;
@@ -13,8 +15,6 @@ use Moderation\Domain\Models\Appeal;
 use Moderation\Domain\Models\Report;
 use Moderation\Domain\Models\Sanction;
 use Platform\Contracts\DataLifecycleRegistry;
-use Platform\Contracts\ErasureHandler;
-use Platform\Contracts\TenantContext;
 use Showcase\Domain\Models\EnrollmentRequest;
 use Social\Domain\Models\Poll;
 use Social\Domain\Models\PollVote;

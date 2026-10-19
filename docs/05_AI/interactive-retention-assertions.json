@@ -1,0 +1,1113 @@
+{
+  "schema_version": 1,
+  "scope": "interactive-retention-assertions; independent AI-local predicates only",
+  "original": {
+    "file": "modules/ai/AiCore/tests/Feature/Lifecycle/InteractiveRetentionTest.php",
+    "sha256": "eede7ec73592bf0f269647c16b1e45e81f35319b8bc9ed9b5be4b004a6768894",
+    "status": "pending:C4.2",
+    "method_count": 4,
+    "assertion_expression_count": 29,
+    "source_copy": "storage/hybrid/c42-native-interactive-retention-assertions/originals/InteractiveRetentionTest.php"
+  },
+  "original_methods": [
+    {
+      "id": "O1",
+      "method": "interactive_retention_floor_zero_runs_and_deletes_nothing",
+      "line": 65,
+      "sha256": "265a92e8f8288ab1f1149adf29ea026ee2e19579757e59d22d647131d21e0c23",
+      "assertions": [
+        {
+          "id": "O1-A1",
+          "line": 93,
+          "expression": "$this->assertSame(0, $sessions['purged']);",
+          "sha256": "3e195e46231ef0983236c52e5da18608ee3e43739f705258f0e0e00c1581d78a",
+          "disposition": "native_local_predicate",
+          "successor": {
+            "id": "N2-A1",
+            "line": 142,
+            "expression": "self::assertSame(0, $sessions->purged);",
+            "sha256": "4cb580dafd309dd0799fc35645f4ec2785ef3b2016cd7648dd88a2c1325ebb09",
+            "file": "modules/ai/AiCore/tests/Feature/Lifecycle/NativeInteractiveRetentionTest.php",
+            "method": "test_zero_floor_visits_named_contexts_and_deletes_nothing",
+            "method_sha256": "949955569ac86f2623f604f2aa3b27af854cc857fe40202c13f417af7cc521d1"
+          },
+          "remaining_boundary": [
+            "P1"
+          ]
+        },
+        {
+          "id": "O1-A2",
+          "line": 94,
+          "expression": "$this->assertGreaterThan(0, $sessions['candidates']);",
+          "sha256": "102d71a8c511220b099737000fcc629b30613270a2df52f85a8f0ac777f8a780",
+          "disposition": "native_local_predicate",
+          "successor": {
+            "id": "N2-A2",
+            "line": 143,
+            "expression": "self::assertGreaterThan(0, $sessions->candidates);",
+            "sha256": "e8719e1fdd17a362527f09ffd65c0e2c5888e5ae5bbd5ac6b84904253b0e03f7",
+            "file": "modules/ai/AiCore/tests/Feature/Lifecycle/NativeInteractiveRetentionTest.php",
+            "method": "test_zero_floor_visits_named_contexts_and_deletes_nothing",
+            "method_sha256": "949955569ac86f2623f604f2aa3b27af854cc857fe40202c13f417af7cc521d1"
+          },
+          "remaining_boundary": [
+            "P1"
+          ]
+        },
+        {
+          "id": "O1-A3",
+          "line": 95,
+          "expression": "$this->assertSame(0, $vlm['purged']);",
+          "sha256": "2ab3161ca0bbebe12527d177acecd6ecc90306e247df22c37aea9dabfb30dbf5",
+          "disposition": "native_local_predicate",
+          "successor": {
+            "id": "N2-A5",
+            "line": 146,
+            "expression": "self::assertSame(0, $vlms->purged);",
+            "sha256": "6aab14137c1629f104b6420ee013765a7c211a2ebf2bf79851f97ce2a7ab9574",
+            "file": "modules/ai/AiCore/tests/Feature/Lifecycle/NativeInteractiveRetentionTest.php",
+            "method": "test_zero_floor_visits_named_contexts_and_deletes_nothing",
+            "method_sha256": "949955569ac86f2623f604f2aa3b27af854cc857fe40202c13f417af7cc521d1"
+          },
+          "remaining_boundary": [
+            "P1"
+          ]
+        },
+        {
+          "id": "O1-A4",
+          "line": 96,
+          "expression": "$this->assertTrue(aiInSchool($school->id, fn (): bool => AiSession::query()->whereKey($sessionId)->exists()));",
+          "sha256": "2f525bd249bfb2bee4e18022a32ab402cbdff92b8fa84574b2d35e36971c5a23",
+          "disposition": "native_local_predicate",
+          "successor": {
+            "id": "N2-A9",
+            "line": 151,
+            "expression": "self::assertTrue(AiSession::query()->whereKey($session->id)->exists());",
+            "sha256": "62322ad20de9b8bd73749d4714507fa7443722f179551461413f78fae1e01cd2",
+            "file": "modules/ai/AiCore/tests/Feature/Lifecycle/NativeInteractiveRetentionTest.php",
+            "method": "test_zero_floor_visits_named_contexts_and_deletes_nothing",
+            "method_sha256": "949955569ac86f2623f604f2aa3b27af854cc857fe40202c13f417af7cc521d1"
+          },
+          "remaining_boundary": [
+            "P1"
+          ]
+        },
+        {
+          "id": "O1-A5",
+          "line": 97,
+          "expression": "$this->assertTrue(AiVlmResult::query()->where('ai_session_id', $sessionId)->exists());",
+          "sha256": "11add7bcf6952d9b8ab2d53606de3f9f973b7e07a61988f8de11da078a9a74c6",
+          "disposition": "native_local_predicate",
+          "successor": {
+            "id": "N2-A10",
+            "line": 152,
+            "expression": "self::assertTrue(AiVlmResult::query()->whereKey($vlm->id)->exists());",
+            "sha256": "58c41f855a4da047adf1345bbf6b720fe356aa0361c4323df5a920a142d03369",
+            "file": "modules/ai/AiCore/tests/Feature/Lifecycle/NativeInteractiveRetentionTest.php",
+            "method": "test_zero_floor_visits_named_contexts_and_deletes_nothing",
+            "method_sha256": "949955569ac86f2623f604f2aa3b27af854cc857fe40202c13f417af7cc521d1"
+          },
+          "remaining_boundary": [
+            "P1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "O2",
+      "method": "interactive_retention_deletes_only_expired_rows",
+      "line": 101,
+      "sha256": "276ff78242469ce97a9653e046bd8f8a459b76c0b3fe37a0682a86197c73de46",
+      "assertions": [
+        {
+          "id": "O2-A1",
+          "line": 144,
+          "expression": "$this->assertSame(1, $sessions['purged']);",
+          "sha256": "2b485e4c118311a0dbba15a4dc5e0049b7cdbe661e8fe20948955a51e78ee82e",
+          "disposition": "native_local_predicate",
+          "successor": {
+            "id": "N3-A2",
+            "line": 177,
+            "expression": "self::assertSame(1, $sessions->purged);",
+            "sha256": "28acf500cd415ab561a44b2812a65e0603604fc5e715cd49513cc8c2ee01c440",
+            "file": "modules/ai/AiCore/tests/Feature/Lifecycle/NativeInteractiveRetentionTest.php",
+            "method": "test_retention_deletes_only_expired_session_and_vlm_rows",
+            "method_sha256": "d24029283059ad8b4c9e27a70ce414b0c517aa0686d536f8a0fa8277d0eb76ee"
+          },
+          "remaining_boundary": [
+            "P2"
+          ]
+        },
+        {
+          "id": "O2-A2",
+          "line": 145,
+          "expression": "$this->assertSame(1, $vlm['purged']);",
+          "sha256": "146810d1680740e4898cfb9e3948373d6cae681e5f5de4f540c3646006be9b8f",
+          "disposition": "native_local_predicate",
+          "successor": {
+            "id": "N3-A3",
+            "line": 178,
+            "expression": "self::assertSame(1, $vlms->purged);",
+            "sha256": "6f3d9dad158e1aae2592070f161acf8a0b88505b755aebdd95b88beb9246d868",
+            "file": "modules/ai/AiCore/tests/Feature/Lifecycle/NativeInteractiveRetentionTest.php",
+            "method": "test_retention_deletes_only_expired_session_and_vlm_rows",
+            "method_sha256": "d24029283059ad8b4c9e27a70ce414b0c517aa0686d536f8a0fa8277d0eb76ee"
+          },
+          "remaining_boundary": [
+            "P2"
+          ]
+        },
+        {
+          "id": "O2-A3",
+          "line": 146,
+          "expression": "$this->assertFalse(aiInSchool($school->id, fn (): bool => AiSession::query()->whereKey($oldId)->exists()));",
+          "sha256": "fac41d64bbcb02e8a46a1debe3951c7f760711a97e05eaf02e31775b76a262fa",
+          "disposition": "native_local_predicate",
+          "successor": {
+            "id": "N3-A6",
+            "line": 182,
+            "expression": "self::assertFalse(AiSession::query()->whereKey($old->id)->exists());",
+            "sha256": "20c37e22669ba9fda1339af2dc18e64f0a39d02df79656e4acab74e0c7c473b0",
+            "file": "modules/ai/AiCore/tests/Feature/Lifecycle/NativeInteractiveRetentionTest.php",
+            "method": "test_retention_deletes_only_expired_session_and_vlm_rows",
+            "method_sha256": "d24029283059ad8b4c9e27a70ce414b0c517aa0686d536f8a0fa8277d0eb76ee"
+          },
+          "remaining_boundary": [
+            "P2"
+          ]
+        },
+        {
+          "id": "O2-A4",
+          "line": 147,
+          "expression": "$this->assertTrue(aiInSchool($school->id, fn (): bool => AiSession::query()->whereKey($freshId)->exists()));",
+          "sha256": "14c773d449458635f622a84c5ed4d252b16bfc0420a8ffcc24f468825d5d4846",
+          "disposition": "native_local_predicate",
+          "successor": {
+            "id": "N3-A8",
+            "line": 184,
+            "expression": "self::assertTrue(AiSession::query()->whereKey($fresh->id)->exists());",
+            "sha256": "9b1018bfee748d4308ce80ba33796fac5bcff4bcd9988bc6f3db291223d99a78",
+            "file": "modules/ai/AiCore/tests/Feature/Lifecycle/NativeInteractiveRetentionTest.php",
+            "method": "test_retention_deletes_only_expired_session_and_vlm_rows",
+            "method_sha256": "d24029283059ad8b4c9e27a70ce414b0c517aa0686d536f8a0fa8277d0eb76ee"
+          },
+          "remaining_boundary": [
+            "P2"
+          ]
+        },
+        {
+          "id": "O2-A5",
+          "line": 148,
+          "expression": "$this->assertTrue(AiVlmResult::query()->where('ai_session_id', $freshId)->exists());",
+          "sha256": "a64dd97701df971513688234ff31f7a0715d2f2165efaf7536512360ee607849",
+          "disposition": "native_local_predicate",
+          "successor": {
+            "id": "N3-A9",
+            "line": 185,
+            "expression": "self::assertTrue(AiVlmResult::query()->whereKey($freshVlm->id)->exists());",
+            "sha256": "cd0364618e8798631dd61e37837e006e9cf3fa86c6f9acd4a8c3fa98f2c34b47",
+            "file": "modules/ai/AiCore/tests/Feature/Lifecycle/NativeInteractiveRetentionTest.php",
+            "method": "test_retention_deletes_only_expired_session_and_vlm_rows",
+            "method_sha256": "d24029283059ad8b4c9e27a70ce414b0c517aa0686d536f8a0fa8277d0eb76ee"
+          },
+          "remaining_boundary": [
+            "P2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "O3",
+      "method": "interactive_retention_retains_cross_border_evidence",
+      "line": 152,
+      "sha256": "c687432952b8ac2c6be64426140599637e904485446a58f997fea8da88cc3adc",
+      "assertions": [
+        {
+          "id": "O3-A1",
+          "line": 167,
+          "expression": "$this->assertSame('retain', $registry->policyFor(model: AiCrossBorderRecipient::class)->mechanism());",
+          "sha256": "778c91ec2352bcc3f4f2035cd5d91bf8c598500066e79279d2f3752557e14029",
+          "disposition": "native_local_predicate",
+          "successor": {
+            "id": "N4-A1",
+            "line": 206,
+            "expression": "self::assertSame('retain', $recipientPolicy->mechanism());",
+            "sha256": "25ee66bc7f6fce781774d6def4b7f9c24d03fe71308ec08031ae3871a0796076",
+            "file": "modules/ai/AiCore/tests/Feature/Lifecycle/NativeInteractiveRetentionTest.php",
+            "method": "test_cross_border_evidence_and_crisis_declarations_retain_their_basis",
+            "method_sha256": "0c0dd35ea70c35a5e70fc044d0a8b3372d79386e8dc8f738420f3cad087f5503"
+          },
+          "remaining_boundary": [
+            "P3"
+          ]
+        },
+        {
+          "id": "O3-A2",
+          "line": 168,
+          "expression": "$this->assertContains(CrossBorderEvidenceRetentionPolicy::BASIS, $registry->policyFor(model: AiCrossBorderRecipient::class)->guards());",
+          "sha256": "3821ad0de801e1325082abfde5ffd8a4c99450544bf81f0c801605598ec7be77",
+          "disposition": "native_local_predicate",
+          "successor": {
+            "id": "N4-A2",
+            "line": 207,
+            "expression": "self::assertContains(CrossBorderEvidenceRetentionPolicy::BASIS, $recipientPolicy->guards());",
+            "sha256": "a93445b16140455926e69cc08f060e10085c0bed08e4f8a3fca7259b8792246c",
+            "file": "modules/ai/AiCore/tests/Feature/Lifecycle/NativeInteractiveRetentionTest.php",
+            "method": "test_cross_border_evidence_and_crisis_declarations_retain_their_basis",
+            "method_sha256": "0c0dd35ea70c35a5e70fc044d0a8b3372d79386e8dc8f738420f3cad087f5503"
+          },
+          "remaining_boundary": [
+            "P3"
+          ]
+        },
+        {
+          "id": "O3-A3",
+          "line": 169,
+          "expression": "$this->assertSame('retain', $registry->policyFor(model: AiCrossBorderNotification::class)->mechanism());",
+          "sha256": "20d30b49f9cf048c260c7eca7a0dce529dc59c71092ee13f869ca61c2a6885ea",
+          "disposition": "native_local_predicate",
+          "successor": {
+            "id": "N4-A3",
+            "line": 208,
+            "expression": "self::assertSame('retain', $notificationPolicy->mechanism());",
+            "sha256": "05c14739bfff81010ce780d44e8294bfd9a82eeb33a2e0dad9173b63acec7b57",
+            "file": "modules/ai/AiCore/tests/Feature/Lifecycle/NativeInteractiveRetentionTest.php",
+            "method": "test_cross_border_evidence_and_crisis_declarations_retain_their_basis",
+            "method_sha256": "0c0dd35ea70c35a5e70fc044d0a8b3372d79386e8dc8f738420f3cad087f5503"
+          },
+          "remaining_boundary": [
+            "P3"
+          ]
+        },
+        {
+          "id": "O3-A4",
+          "line": 170,
+          "expression": "$this->assertInstanceOf(CrisisRetentionPolicy::class, $registry->policyFor(model: AiCrisisEvent::class));",
+          "sha256": "8b86a5e08807897a84df1c95226e15b33fcb1c47ecfee9f6683b75a2d375a48f",
+          "disposition": "native_local_predicate",
+          "successor": {
+            "id": "N4-A5",
+            "line": 210,
+            "expression": "self::assertInstanceOf(CrisisRetentionPolicy::class, $this->policy(AiCrisisEvent::class));",
+            "sha256": "d6c86d4fee0753d8a13ee30f8a93d31e425d7098d66eb4e0939cfc6bf45ee27c",
+            "file": "modules/ai/AiCore/tests/Feature/Lifecycle/NativeInteractiveRetentionTest.php",
+            "method": "test_cross_border_evidence_and_crisis_declarations_retain_their_basis",
+            "method_sha256": "0c0dd35ea70c35a5e70fc044d0a8b3372d79386e8dc8f738420f3cad087f5503"
+          },
+          "remaining_boundary": [
+            "P3"
+          ]
+        },
+        {
+          "id": "O3-A5",
+          "line": 171,
+          "expression": "$this->assertInstanceOf(AiSessionRetentionPolicy::class, $registry->policyFor(model: AiSession::class));",
+          "sha256": "eb41360460f8e676cd3bf7b01e41b9c2a2806ac1193435ab5fc639a43ea4ae46",
+          "disposition": "native_local_predicate",
+          "successor": {
+            "id": "N4-A8",
+            "line": 213,
+            "expression": "self::assertInstanceOf(AiSessionRetentionPolicy::class, $this->policy(AiSession::class));",
+            "sha256": "fc17433128357eedfba8b50d746ae21f973f307a190f78faf42809d83a745301",
+            "file": "modules/ai/AiCore/tests/Feature/Lifecycle/NativeInteractiveRetentionTest.php",
+            "method": "test_cross_border_evidence_and_crisis_declarations_retain_their_basis",
+            "method_sha256": "0c0dd35ea70c35a5e70fc044d0a8b3372d79386e8dc8f738420f3cad087f5503"
+          },
+          "remaining_boundary": [
+            "P3"
+          ]
+        },
+        {
+          "id": "O3-A6",
+          "line": 172,
+          "expression": "$this->assertInstanceOf(AiVlmResultRetentionPolicy::class, $registry->policyFor(model: AiVlmResult::class));",
+          "sha256": "22d4cdfa1c91cb55e3be553c4b71274f36dea2fcd8dd2e34da08c54eb350d727",
+          "disposition": "native_local_predicate",
+          "successor": {
+            "id": "N4-A9",
+            "line": 214,
+            "expression": "self::assertInstanceOf(AiVlmResultRetentionPolicy::class, $this->policy(AiVlmResult::class));",
+            "sha256": "d1db72af20f372880e52ff4ad04e88764a054e086a2c71124af022d261b27f9c",
+            "file": "modules/ai/AiCore/tests/Feature/Lifecycle/NativeInteractiveRetentionTest.php",
+            "method": "test_cross_border_evidence_and_crisis_declarations_retain_their_basis",
+            "method_sha256": "0c0dd35ea70c35a5e70fc044d0a8b3372d79386e8dc8f738420f3cad087f5503"
+          },
+          "remaining_boundary": [
+            "P3"
+          ]
+        },
+        {
+          "id": "O3-A7",
+          "line": 173,
+          "expression": "$this->assertSame(0, $recipients['purged']);",
+          "sha256": "5646cd748510942be4185a30bb9a108ad29bfb33bb918619a1c577cd6e56923e",
+          "disposition": "native_local_predicate",
+          "successor": {
+            "id": "N4-A10",
+            "line": 215,
+            "expression": "self::assertSame(0, $recipients->purged);",
+            "sha256": "1e2d389d9453ce85de1153bef548457fac6866cadd18af9960af458a5ea80dcb",
+            "file": "modules/ai/AiCore/tests/Feature/Lifecycle/NativeInteractiveRetentionTest.php",
+            "method": "test_cross_border_evidence_and_crisis_declarations_retain_their_basis",
+            "method_sha256": "0c0dd35ea70c35a5e70fc044d0a8b3372d79386e8dc8f738420f3cad087f5503"
+          },
+          "remaining_boundary": [
+            "P3"
+          ]
+        },
+        {
+          "id": "O3-A8",
+          "line": 174,
+          "expression": "$this->assertSame(0, $notifications['purged']);",
+          "sha256": "ee5d215549aadf8fe849ac1bc636ca95da595b49289b5fd2ada9d8363cc1f9bc",
+          "disposition": "native_local_predicate",
+          "successor": {
+            "id": "N4-A11",
+            "line": 216,
+            "expression": "self::assertSame(0, $notifications->purged);",
+            "sha256": "1eab3a2db59ca668a134e31c8f6fe0be05ae693140c65edfaee8c3b2e78e90bf",
+            "file": "modules/ai/AiCore/tests/Feature/Lifecycle/NativeInteractiveRetentionTest.php",
+            "method": "test_cross_border_evidence_and_crisis_declarations_retain_their_basis",
+            "method_sha256": "0c0dd35ea70c35a5e70fc044d0a8b3372d79386e8dc8f738420f3cad087f5503"
+          },
+          "remaining_boundary": [
+            "P3"
+          ]
+        },
+        {
+          "id": "O3-A9",
+          "line": 175,
+          "expression": "$this->assertTrue(AiCrossBorderRecipient::query()->whereKey($recipient->id)->exists());",
+          "sha256": "8a17c3b7bcc113afad36b52f86150b885531d8d24adbdd428a0b92f6dd77b92a",
+          "disposition": "native_local_predicate",
+          "successor": {
+            "id": "N4-A16",
+            "line": 221,
+            "expression": "self::assertTrue(AiCrossBorderRecipient::query()->whereKey($recipient->id)->exists());",
+            "sha256": "16d16fa946f55fcb8a550bed5ccb4969834bbb1cfbc5535c0f39dd2b55f2753d",
+            "file": "modules/ai/AiCore/tests/Feature/Lifecycle/NativeInteractiveRetentionTest.php",
+            "method": "test_cross_border_evidence_and_crisis_declarations_retain_their_basis",
+            "method_sha256": "0c0dd35ea70c35a5e70fc044d0a8b3372d79386e8dc8f738420f3cad087f5503"
+          },
+          "remaining_boundary": [
+            "P3"
+          ]
+        },
+        {
+          "id": "O3-A10",
+          "line": 176,
+          "expression": "$this->assertSame(1, AiCrossBorderNotification::query()->count());",
+          "sha256": "f18c5b87e6bd93fa167b41889f9bdc1c6a1388938f7488397e595afce36a8df8",
+          "disposition": "native_local_predicate",
+          "successor": {
+            "id": "N4-A17",
+            "line": 222,
+            "expression": "self::assertSame(1, AiCrossBorderNotification::query()->count());",
+            "sha256": "c64a2b7c0152411b95c7d037cd86681bbc28f115af6526c27928553e982c81cb",
+            "file": "modules/ai/AiCore/tests/Feature/Lifecycle/NativeInteractiveRetentionTest.php",
+            "method": "test_cross_border_evidence_and_crisis_declarations_retain_their_basis",
+            "method_sha256": "0c0dd35ea70c35a5e70fc044d0a8b3372d79386e8dc8f738420f3cad087f5503"
+          },
+          "remaining_boundary": [
+            "P3"
+          ]
+        },
+        {
+          "id": "O3-A11",
+          "line": 177,
+          "expression": "$this->assertContains(AiSession::class, PerimeterModelList::explicit());",
+          "sha256": "b502e96640532f24c338b30a428b5d3dd300255dde2dc98b9adc10e0e18e39a5",
+          "disposition": "existing_workspace_metadata_predicate",
+          "successor": {
+            "id": "S1-A1",
+            "file": "tools/tests/static-arch/IsolationPerimeterTest.php",
+            "line": 87,
+            "method": "retains every native AI PersonalData declaration in the explicit isolation metadata",
+            "expression": "expect(in_array($required, $models, true))->toBe(true);",
+            "sha256": "ed5524f93d50c1e3d782d2ff324694f072fe049458b321646688cb29714bb858"
+          },
+          "remaining_boundary": []
+        },
+        {
+          "id": "O3-A12",
+          "line": 178,
+          "expression": "$this->assertContains(AiVlmResult::class, PerimeterModelList::explicit());",
+          "sha256": "e9e8a02676d1cf33633d61caa3dbdbd7143a83b8c829dc59d937c40c7a0ecfba",
+          "disposition": "existing_workspace_metadata_predicate",
+          "successor": {
+            "id": "S1-A1",
+            "file": "tools/tests/static-arch/IsolationPerimeterTest.php",
+            "line": 87,
+            "method": "retains every native AI PersonalData declaration in the explicit isolation metadata",
+            "expression": "expect(in_array($required, $models, true))->toBe(true);",
+            "sha256": "ed5524f93d50c1e3d782d2ff324694f072fe049458b321646688cb29714bb858"
+          },
+          "remaining_boundary": []
+        }
+      ]
+    },
+    {
+      "id": "O4",
+      "method": "interactive_erasure_clears_derivatives_and_keeps_task_spend",
+      "line": 182,
+      "sha256": "26f1bb2179a164b42eab59fbb06b630f5e75b8a2706258fe8bf76a442089ae90",
+      "assertions": [
+        {
+          "id": "O4-A1",
+          "line": 221,
+          "expression": "$this->assertNull($session->attention_avg);",
+          "sha256": "cf8bbf4c90b7f38a949fb5ad43bab9e33b16f12e423e9111602616e000546e43",
+          "disposition": "native_local_predicate",
+          "successor": {
+            "id": "N5-A2",
+            "line": 252,
+            "expression": "self::assertNull($session->attention_avg);",
+            "sha256": "483b77ff58276e7cc7d4677fed1d28ec8cc26842d775b3913b141617255a98f6",
+            "file": "modules/ai/AiCore/tests/Feature/Lifecycle/NativeInteractiveRetentionTest.php",
+            "method": "test_erasure_clears_subject_derivatives_and_keeps_native_task_spend_custody",
+            "method_sha256": "abb79625829e1e7d6581b54b4939e86450e3b1258bc8e3ac329f13a30d3b18e4"
+          },
+          "remaining_boundary": [
+            "P4"
+          ]
+        },
+        {
+          "id": "O4-A2",
+          "line": 222,
+          "expression": "$this->assertSame($task->id, $session->ai_task_id);",
+          "sha256": "b932cbb4ef6f11c9197fe172ce0a8db9f1ddc21a4386147a1bb5d599eb0babd4",
+          "disposition": "native_local_predicate",
+          "successor": {
+            "id": "N5-A3",
+            "line": 253,
+            "expression": "self::assertSame($school === $this->schools[0] ? $task->id : null, $session->ai_task_id);",
+            "sha256": "a62e736769402c4d05f979d885c48c4acd4307457b33eeb629b705b518863431",
+            "file": "modules/ai/AiCore/tests/Feature/Lifecycle/NativeInteractiveRetentionTest.php",
+            "method": "test_erasure_clears_subject_derivatives_and_keeps_native_task_spend_custody",
+            "method_sha256": "abb79625829e1e7d6581b54b4939e86450e3b1258bc8e3ac329f13a30d3b18e4"
+          },
+          "remaining_boundary": [
+            "P4"
+          ]
+        },
+        {
+          "id": "O4-A3",
+          "line": 223,
+          "expression": "$this->assertNull($vlm->recognized_text);",
+          "sha256": "1cceee3b809575e2f8eb145b90c4a9cd953cabca97beff73918dc31d84e2894e",
+          "disposition": "native_local_predicate",
+          "successor": {
+            "id": "N5-A6",
+            "line": 256,
+            "expression": "self::assertNull($vlm->recognized_text);",
+            "sha256": "4f060fa10238f2beb6011a10ca60a47dade8f6c9a5e543def366a688c0f1bf95",
+            "file": "modules/ai/AiCore/tests/Feature/Lifecycle/NativeInteractiveRetentionTest.php",
+            "method": "test_erasure_clears_subject_derivatives_and_keeps_native_task_spend_custody",
+            "method_sha256": "abb79625829e1e7d6581b54b4939e86450e3b1258bc8e3ac329f13a30d3b18e4"
+          },
+          "remaining_boundary": [
+            "P4"
+          ]
+        },
+        {
+          "id": "O4-A4",
+          "line": 224,
+          "expression": "$this->assertNull($vlm->raw_response);",
+          "sha256": "e58198ae4d4de2ef4b5a4c0cfb7a6b2a6ff571bd29b127970e8abc4400afee35",
+          "disposition": "native_local_predicate",
+          "successor": {
+            "id": "N5-A7",
+            "line": 257,
+            "expression": "self::assertNull($vlm->raw_response);",
+            "sha256": "c7359421f593933ef5243c2186591af239ebe0e42c6ebffce6c6dc1276652465",
+            "file": "modules/ai/AiCore/tests/Feature/Lifecycle/NativeInteractiveRetentionTest.php",
+            "method": "test_erasure_clears_subject_derivatives_and_keeps_native_task_spend_custody",
+            "method_sha256": "abb79625829e1e7d6581b54b4939e86450e3b1258bc8e3ac329f13a30d3b18e4"
+          },
+          "remaining_boundary": [
+            "P4"
+          ]
+        },
+        {
+          "id": "O4-A5",
+          "line": 225,
+          "expression": "$this->assertSame('4.5000', $kept->credits_cost);",
+          "sha256": "f1c509216b52ec28af93c6e7c5dc8f7503d685b91bf4009860912178d11b3166",
+          "disposition": "native_local_predicate",
+          "successor": {
+            "id": "N5-A12",
+            "line": 265,
+            "expression": "self::assertSame('4.5000', $task->refresh()->credits_cost);",
+            "sha256": "432c69fca60e2fb9ffbf80a170a4878c05f16185d693005a44635873cc548ae6",
+            "file": "modules/ai/AiCore/tests/Feature/Lifecycle/NativeInteractiveRetentionTest.php",
+            "method": "test_erasure_clears_subject_derivatives_and_keeps_native_task_spend_custody",
+            "method_sha256": "abb79625829e1e7d6581b54b4939e86450e3b1258bc8e3ac329f13a30d3b18e4"
+          },
+          "remaining_boundary": [
+            "P4"
+          ]
+        },
+        {
+          "id": "O4-A6",
+          "line": 226,
+          "expression": "$this->assertGreaterThan(0, $report->counts['tasks_retained']);",
+          "sha256": "2e16dfc9235aa76c133052c22a6d731e28036bad3268d50e3f9fc1f1543792b4",
+          "disposition": "native_local_predicate",
+          "successor": {
+            "id": "N5-A16",
+            "line": 270,
+            "expression": "self::assertGreaterThan(0, $report->counts['tasks_retained']);",
+            "sha256": "ce7f184accd98951cda9c16b502c231fc9a455e5f001af541aaad31f35137e90",
+            "file": "modules/ai/AiCore/tests/Feature/Lifecycle/NativeInteractiveRetentionTest.php",
+            "method": "test_erasure_clears_subject_derivatives_and_keeps_native_task_spend_custody",
+            "method_sha256": "abb79625829e1e7d6581b54b4939e86450e3b1258bc8e3ac329f13a30d3b18e4"
+          },
+          "remaining_boundary": [
+            "P4"
+          ]
+        },
+        {
+          "id": "O4-A7",
+          "line": 227,
+          "expression": "$this->assertSame('anonymize', $report->action);",
+          "sha256": "90a84d037072c7486ae33c98738130ebd4187c165dcc915c52a634e99403cdad",
+          "disposition": "native_local_predicate",
+          "successor": {
+            "id": "N5-A18",
+            "line": 272,
+            "expression": "self::assertSame('anonymize', $report->action);",
+            "sha256": "a503d9dacd797f42f87dfe19339cef1c9eb18ceeefb14f8984d705202208d1e7",
+            "file": "modules/ai/AiCore/tests/Feature/Lifecycle/NativeInteractiveRetentionTest.php",
+            "method": "test_erasure_clears_subject_derivatives_and_keeps_native_task_spend_custody",
+            "method_sha256": "abb79625829e1e7d6581b54b4939e86450e3b1258bc8e3ac329f13a30d3b18e4"
+          },
+          "remaining_boundary": [
+            "P4"
+          ]
+        }
+      ]
+    }
+  ],
+  "successors": [
+    {
+      "method": "test_production_retention_and_erasure_still_deny_before_mutation",
+      "line": 108,
+      "sha256": "42cd390f1a27d565790f7ac426599bc60c62bf13e1603aa339a9d0f087f0a1ff",
+      "assertions": [
+        {
+          "id": "N1-A1",
+          "line": 114,
+          "expression": "self::assertFalse(ServiceCatalog::read('capabilities.json')['capabilities'][$capability]['available']);",
+          "sha256": "d40abea4e7d809766d65944c02928de25e27520ec29319135bdb984a44dac376"
+        },
+        {
+          "id": "N1-A2",
+          "line": 123,
+          "expression": "self::assertStringContainsString($capability, $exception->getMessage());",
+          "sha256": "06faf13edf3e33997be35e58c277c12fa8158eb7ede1e1613ca9c19f7117c937"
+        },
+        {
+          "id": "N1-A3",
+          "line": 126,
+          "expression": "self::assertSame($before, [$session->refresh()->getRawOriginal(), $vlm->refresh()->getRawOriginal()]);",
+          "sha256": "68af0b315c2716094b5db5c850cc9b2f120ba90de58d6140469540b302a36395"
+        },
+        {
+          "id": "N1-A4",
+          "line": 127,
+          "expression": "self::assertSame([], $this->visited);",
+          "sha256": "b61d7b105ced0a201a132fe7c317725ff5633f0a1e6d962f2ae8ae06f919d7d0"
+        }
+      ],
+      "id": "N1",
+      "file": "modules/ai/AiCore/tests/Feature/Lifecycle/NativeInteractiveRetentionTest.php",
+      "file_sha256": "cfacc1a5b9c77410adf19a995bc671fe1ca9427c491ed2a4a5b1c9d1b86fc669",
+      "result": "storage/hybrid/local/l2dcff88174/AiCore.json"
+    },
+    {
+      "method": "test_zero_floor_visits_named_contexts_and_deletes_nothing",
+      "line": 130,
+      "sha256": "949955569ac86f2623f604f2aa3b27af854cc857fe40202c13f417af7cc521d1",
+      "assertions": [
+        {
+          "id": "N2-A1",
+          "line": 142,
+          "expression": "self::assertSame(0, $sessions->purged);",
+          "sha256": "4cb580dafd309dd0799fc35645f4ec2785ef3b2016cd7648dd88a2c1325ebb09"
+        },
+        {
+          "id": "N2-A2",
+          "line": 143,
+          "expression": "self::assertGreaterThan(0, $sessions->candidates);",
+          "sha256": "e8719e1fdd17a362527f09ffd65c0e2c5888e5ae5bbd5ac6b84904253b0e03f7"
+        },
+        {
+          "id": "N2-A3",
+          "line": 144,
+          "expression": "self::assertSame(2, $sessions->candidates);",
+          "sha256": "b2c64d4fb430aca98cd09f5626fb26ccf7ddabdb0e7309a8803d33c61480cdae"
+        },
+        {
+          "id": "N2-A4",
+          "line": 145,
+          "expression": "self::assertSame(['platform_retention_floor' => 2], $sessions->skipped);",
+          "sha256": "c3ed3c07f96f9bac0fdf866d8a6b11430ac66058b189e7379ba75c4635ed302b"
+        },
+        {
+          "id": "N2-A5",
+          "line": 146,
+          "expression": "self::assertSame(0, $vlms->purged);",
+          "sha256": "6aab14137c1629f104b6420ee013765a7c211a2ebf2bf79851f97ce2a7ab9574"
+        },
+        {
+          "id": "N2-A6",
+          "line": 147,
+          "expression": "self::assertSame(2, $vlms->candidates);",
+          "sha256": "1ad42b8988253e3acdac327b4e524f0c462053710dff54a05e5bc8d32c7147a0"
+        },
+        {
+          "id": "N2-A7",
+          "line": 148,
+          "expression": "self::assertSame(['platform_retention_floor' => 1], $vlms->skipped);",
+          "sha256": "e813fb79c4e0e6d9b797800acf337b9b9f875baa002a447e72eb2ebf7a80a74b"
+        },
+        {
+          "id": "N2-A8",
+          "line": 149,
+          "expression": "self::assertSame([null, ...$this->schools], $this->visited);",
+          "sha256": "ff3c1f6670417201e347e4890a22ce9985945469fa19a40d41936aa84b763c1a"
+        },
+        {
+          "id": "N2-A9",
+          "line": 151,
+          "expression": "self::assertTrue(AiSession::query()->whereKey($session->id)->exists());",
+          "sha256": "62322ad20de9b8bd73749d4714507fa7443722f179551461413f78fae1e01cd2"
+        },
+        {
+          "id": "N2-A10",
+          "line": 152,
+          "expression": "self::assertTrue(AiVlmResult::query()->whereKey($vlm->id)->exists());",
+          "sha256": "58c41f855a4da047adf1345bbf6b720fe356aa0361c4323df5a920a142d03369"
+        },
+        {
+          "id": "N2-A11",
+          "line": 153,
+          "expression": "self::assertSame('0.8100', $session->refresh()->attention_avg);",
+          "sha256": "3abc9c7dfefc50fcc600317765a07710cb381bb348f39a5d4a37752da50ccf0e"
+        },
+        {
+          "id": "N2-A12",
+          "line": 154,
+          "expression": "self::assertSame('private transcript', $vlm->refresh()->recognized_text);",
+          "sha256": "1cb46958e94a71a8f7cedbcd7ca8ae213bc54c3cde695dcea769c0aacaf83698"
+        },
+        {
+          "id": "N2-A13",
+          "line": 157,
+          "expression": "self::assertTrue(AiSession::query()->whereKey($platform->id)->exists());",
+          "sha256": "76066c8baacdc40c939568da9de37080909b3de7f2161f12c9367d237a6f9dde"
+        },
+        {
+          "id": "N2-A14",
+          "line": 158,
+          "expression": "self::assertTrue(AiVlmResult::query()->whereKey($platformVlm->id)->exists());",
+          "sha256": "80cb7c52986d2cca564cfce6e837d6819cb4110e9465b0985d412977157220bb"
+        }
+      ],
+      "id": "N2",
+      "file": "modules/ai/AiCore/tests/Feature/Lifecycle/NativeInteractiveRetentionTest.php",
+      "file_sha256": "cfacc1a5b9c77410adf19a995bc671fe1ca9427c491ed2a4a5b1c9d1b86fc669",
+      "result": "storage/hybrid/local/l2dcff88174/AiCore.json"
+    },
+    {
+      "method": "test_retention_deletes_only_expired_session_and_vlm_rows",
+      "line": 162,
+      "sha256": "d24029283059ad8b4c9e27a70ce414b0c517aa0686d536f8a0fa8277d0eb76ee",
+      "assertions": [
+        {
+          "id": "N3-A1",
+          "line": 170,
+          "expression": "self::assertSame(30, app(SettingsPort::class)->resolve($key));",
+          "sha256": "34ed5eb0eb5e9fd0cbe3130493d2efca586f750651f0edef282539d23ed7f057"
+        },
+        {
+          "id": "N3-A2",
+          "line": 177,
+          "expression": "self::assertSame(1, $sessions->purged);",
+          "sha256": "28acf500cd415ab561a44b2812a65e0603604fc5e715cd49513cc8c2ee01c440"
+        },
+        {
+          "id": "N3-A3",
+          "line": 178,
+          "expression": "self::assertSame(1, $vlms->purged);",
+          "sha256": "6f3d9dad158e1aae2592070f161acf8a0b88505b755aebdd95b88beb9246d868"
+        },
+        {
+          "id": "N3-A4",
+          "line": 179,
+          "expression": "self::assertSame(1, $sessions->candidates);",
+          "sha256": "f5bd96ec2ffb991f4ef2021cd4288bfc2436bb6b24c7eb0fb9583d9ffb868e82"
+        },
+        {
+          "id": "N3-A5",
+          "line": 180,
+          "expression": "self::assertSame(1, $vlms->candidates);",
+          "sha256": "0b23d34f2774f6b057d3f2cd667d53761a42df3f279c184d956df20012a53a92"
+        },
+        {
+          "id": "N3-A6",
+          "line": 182,
+          "expression": "self::assertFalse(AiSession::query()->whereKey($old->id)->exists());",
+          "sha256": "20c37e22669ba9fda1339af2dc18e64f0a39d02df79656e4acab74e0c7c473b0"
+        },
+        {
+          "id": "N3-A7",
+          "line": 183,
+          "expression": "self::assertFalse(AiVlmResult::query()->whereKey($expired->id)->exists());",
+          "sha256": "d5f459bd78c1bd350e9cae91909c07de30eca2907a4342ce9a6a3e336d90a50e"
+        },
+        {
+          "id": "N3-A8",
+          "line": 184,
+          "expression": "self::assertTrue(AiSession::query()->whereKey($fresh->id)->exists());",
+          "sha256": "9b1018bfee748d4308ce80ba33796fac5bcff4bcd9988bc6f3db291223d99a78"
+        },
+        {
+          "id": "N3-A9",
+          "line": 185,
+          "expression": "self::assertTrue(AiVlmResult::query()->whereKey($freshVlm->id)->exists());",
+          "sha256": "cd0364618e8798631dd61e37837e006e9cf3fa86c6f9acd4a8c3fa98f2c34b47"
+        },
+        {
+          "id": "N3-A10",
+          "line": 186,
+          "expression": "self::assertSame(AiSessionStatus::Active, $fresh->refresh()->status);",
+          "sha256": "32166709e1ec7ff23f775a4a2a8fcb2eabc4dd809eb442ed5a66b6f145a042d3"
+        },
+        {
+          "id": "N3-A11",
+          "line": 189,
+          "expression": "self::assertTrue(AiSession::query()->whereKey($boundary->id)->exists());",
+          "sha256": "f62277a2a0143a2e6f4a07cc490508b8d59e1ea53c889d0835180cd1d570cdb6"
+        },
+        {
+          "id": "N3-A12",
+          "line": 190,
+          "expression": "self::assertTrue(AiVlmResult::query()->whereKey($boundaryVlm->id)->exists());",
+          "sha256": "d66b87465f593075dacf5b1fcd43eb7871bf29bedd46b82ad3764caf5feb167f"
+        }
+      ],
+      "id": "N3",
+      "file": "modules/ai/AiCore/tests/Feature/Lifecycle/NativeInteractiveRetentionTest.php",
+      "file_sha256": "cfacc1a5b9c77410adf19a995bc671fe1ca9427c491ed2a4a5b1c9d1b86fc669",
+      "result": "storage/hybrid/local/l2dcff88174/AiCore.json"
+    },
+    {
+      "method": "test_cross_border_evidence_and_crisis_declarations_retain_their_basis",
+      "line": 194,
+      "sha256": "0c0dd35ea70c35a5e70fc044d0a8b3372d79386e8dc8f738420f3cad087f5503",
+      "assertions": [
+        {
+          "id": "N4-A1",
+          "line": 206,
+          "expression": "self::assertSame('retain', $recipientPolicy->mechanism());",
+          "sha256": "25ee66bc7f6fce781774d6def4b7f9c24d03fe71308ec08031ae3871a0796076"
+        },
+        {
+          "id": "N4-A2",
+          "line": 207,
+          "expression": "self::assertContains(CrossBorderEvidenceRetentionPolicy::BASIS, $recipientPolicy->guards());",
+          "sha256": "a93445b16140455926e69cc08f060e10085c0bed08e4f8a3fca7259b8792246c"
+        },
+        {
+          "id": "N4-A3",
+          "line": 208,
+          "expression": "self::assertSame('retain', $notificationPolicy->mechanism());",
+          "sha256": "05c14739bfff81010ce780d44e8294bfd9a82eeb33a2e0dad9173b63acec7b57"
+        },
+        {
+          "id": "N4-A4",
+          "line": 209,
+          "expression": "self::assertContains(CrossBorderEvidenceRetentionPolicy::BASIS, $notificationPolicy->guards());",
+          "sha256": "908a6684fc8abbe674c57ae31aa16ea0515290be8c6bf361daf7e1b5ebcf985d"
+        },
+        {
+          "id": "N4-A5",
+          "line": 210,
+          "expression": "self::assertInstanceOf(CrisisRetentionPolicy::class, $this->policy(AiCrisisEvent::class));",
+          "sha256": "d6c86d4fee0753d8a13ee30f8a93d31e425d7098d66eb4e0939cfc6bf45ee27c"
+        },
+        {
+          "id": "N4-A6",
+          "line": 211,
+          "expression": "self::assertSame('privacy.crisis_event_retention_years', $this->policy(AiCrisisEvent::class)->settingKey());",
+          "sha256": "4a3bb15cffcb65b7a4aca18102fdaad1848594f652b80e3eb2f3715a379aabeb"
+        },
+        {
+          "id": "N4-A7",
+          "line": 212,
+          "expression": "self::assertContains('crisis_retention_floor', $this->policy(AiCrisisEvent::class)->guards());",
+          "sha256": "d240644cd65a53a89fb0934ccbb8780b235acceeb490b44107b26edf6fceec00"
+        },
+        {
+          "id": "N4-A8",
+          "line": 213,
+          "expression": "self::assertInstanceOf(AiSessionRetentionPolicy::class, $this->policy(AiSession::class));",
+          "sha256": "fc17433128357eedfba8b50d746ae21f973f307a190f78faf42809d83a745301"
+        },
+        {
+          "id": "N4-A9",
+          "line": 214,
+          "expression": "self::assertInstanceOf(AiVlmResultRetentionPolicy::class, $this->policy(AiVlmResult::class));",
+          "sha256": "d1db72af20f372880e52ff4ad04e88764a054e086a2c71124af022d261b27f9c"
+        },
+        {
+          "id": "N4-A10",
+          "line": 215,
+          "expression": "self::assertSame(0, $recipients->purged);",
+          "sha256": "1e2d389d9453ce85de1153bef548457fac6866cadd18af9960af458a5ea80dcb"
+        },
+        {
+          "id": "N4-A11",
+          "line": 216,
+          "expression": "self::assertSame(0, $notifications->purged);",
+          "sha256": "1eab3a2db59ca668a134e31c8f6fe0be05ae693140c65edfaee8c3b2e78e90bf"
+        },
+        {
+          "id": "N4-A12",
+          "line": 217,
+          "expression": "self::assertSame(1, $recipients->candidates);",
+          "sha256": "02210c4f41eae64614c13147145f12447a94dba0ff4456a76fa1909da5458dac"
+        },
+        {
+          "id": "N4-A13",
+          "line": 218,
+          "expression": "self::assertSame(1, $notifications->candidates);",
+          "sha256": "92eb58eef7976e8822d510fc643d5897e745103efb3aaab082a2446efd70d8c1"
+        },
+        {
+          "id": "N4-A14",
+          "line": 219,
+          "expression": "self::assertSame(['cross_border_evidence_retain' => 1], $recipients->skipped);",
+          "sha256": "0344f4650dd338f408ca90aa91e0df628083706732544db5a54a3a2cdd470a64"
+        },
+        {
+          "id": "N4-A15",
+          "line": 220,
+          "expression": "self::assertSame(['cross_border_evidence_retain' => 1], $notifications->skipped);",
+          "sha256": "b16862cf6fff408c039f3ba9ba70b01c08360292f30c43f1aa9ebaffbaa24928"
+        },
+        {
+          "id": "N4-A16",
+          "line": 221,
+          "expression": "self::assertTrue(AiCrossBorderRecipient::query()->whereKey($recipient->id)->exists());",
+          "sha256": "16d16fa946f55fcb8a550bed5ccb4969834bbb1cfbc5535c0f39dd2b55f2753d"
+        },
+        {
+          "id": "N4-A17",
+          "line": 222,
+          "expression": "self::assertSame(1, AiCrossBorderNotification::query()->count());",
+          "sha256": "c64a2b7c0152411b95c7d037cd86681bbc28f115af6526c27928553e982c81cb"
+        },
+        {
+          "id": "N4-A18",
+          "line": 223,
+          "expression": "self::assertSame($before, [$recipient->refresh()->getRawOriginal(), AiCrossBorderNotification::query()->sole()->getRawOriginal(), $crisis->refresh()->getRawOriginal()]);",
+          "sha256": "595315061393f74ab07af1232d0d4822d0a135cb6d7e25e8c7180b8b245650bc"
+        }
+      ],
+      "id": "N4",
+      "file": "modules/ai/AiCore/tests/Feature/Lifecycle/NativeInteractiveRetentionTest.php",
+      "file_sha256": "cfacc1a5b9c77410adf19a995bc671fe1ca9427c491ed2a4a5b1c9d1b86fc669",
+      "result": "storage/hybrid/local/l2dcff88174/AiCore.json"
+    },
+    {
+      "method": "test_erasure_clears_subject_derivatives_and_keeps_native_task_spend_custody",
+      "line": 227,
+      "sha256": "abb79625829e1e7d6581b54b4939e86450e3b1258bc8e3ac329f13a30d3b18e4",
+      "assertions": [
+        {
+          "id": "N5-A1",
+          "line": 247,
+          "expression": "self::assertSame([null, ...$this->schools], $this->visited);",
+          "sha256": "ff3c1f6670417201e347e4890a22ce9985945469fa19a40d41936aa84b763c1a"
+        },
+        {
+          "id": "N5-A2",
+          "line": 252,
+          "expression": "self::assertNull($session->attention_avg);",
+          "sha256": "483b77ff58276e7cc7d4677fed1d28ec8cc26842d775b3913b141617255a98f6"
+        },
+        {
+          "id": "N5-A3",
+          "line": 253,
+          "expression": "self::assertSame($school === $this->schools[0] ? $task->id : null, $session->ai_task_id);",
+          "sha256": "a62e736769402c4d05f979d885c48c4acd4307457b33eeb629b705b518863431"
+        },
+        {
+          "id": "N5-A4",
+          "line": 254,
+          "expression": "self::assertSame($this->student, $session->student_id);",
+          "sha256": "cda568c4a950b72682d3cc63a5c8095d0422360a58af20999bd4b2a181fcf608"
+        },
+        {
+          "id": "N5-A5",
+          "line": 255,
+          "expression": "self::assertSame($school, $session->school_id);",
+          "sha256": "361c78d7dda62129c023897f305e33f1128267cf5e3bfa2949fdabfabd904982"
+        },
+        {
+          "id": "N5-A6",
+          "line": 256,
+          "expression": "self::assertNull($vlm->recognized_text);",
+          "sha256": "4f060fa10238f2beb6011a10ca60a47dade8f6c9a5e543def366a688c0f1bf95"
+        },
+        {
+          "id": "N5-A7",
+          "line": 257,
+          "expression": "self::assertNull($vlm->raw_response);",
+          "sha256": "c7359421f593933ef5243c2186591af239ebe0e42c6ebffce6c6dc1276652465"
+        },
+        {
+          "id": "N5-A8",
+          "line": 258,
+          "expression": "self::assertNull($vlm->image_hash);",
+          "sha256": "292d42059b6995b5c59f660c17a5b47e1c0ecd0dda3d56f12593c434bd2aebac"
+        },
+        {
+          "id": "N5-A9",
+          "line": 259,
+          "expression": "self::assertNull($vlm->current_step);",
+          "sha256": "12d40b8e2ee5858b921182078f56a33f693729ad35c7034241c2b884d27b0324"
+        },
+        {
+          "id": "N5-A10",
+          "line": 260,
+          "expression": "self::assertNull($vlm->errors);",
+          "sha256": "28f39c97439911ff857826ebc056ffe6d218bbf6b83d44d2a16c78f127977172"
+        },
+        {
+          "id": "N5-A11",
+          "line": 261,
+          "expression": "self::assertSame($session->id, $vlm->ai_session_id);",
+          "sha256": "527b140e358bf7280a0cb97ae6d202c07720585c18bbe6b080549991263082e9"
+        },
+        {
+          "id": "N5-A12",
+          "line": 265,
+          "expression": "self::assertSame('4.5000', $task->refresh()->credits_cost);",
+          "sha256": "432c69fca60e2fb9ffbf80a170a4878c05f16185d693005a44635873cc548ae6"
+        },
+        {
+          "id": "N5-A13",
+          "line": 266,
+          "expression": "self::assertSame($custody, $task->getRawOriginal());",
+          "sha256": "88cd2c1e5d99c4eddfa435817fb4edd62ed0ff38371fc7022202bffee4a450a7"
+        },
+        {
+          "id": "N5-A14",
+          "line": 267,
+          "expression": "self::assertSame($otherBefore, [$otherSession->refresh()->getRawOriginal(), $otherVlm->refresh()->getRawOriginal()]);",
+          "sha256": "5fc4cd6cf5ce17c9d7f0b789fef4b1b1849f0c51f9ba5a533d5ecf48b61d196a"
+        },
+        {
+          "id": "N5-A15",
+          "line": 269,
+          "expression": "self::assertSame($crisisBefore, $crisis->refresh()->getRawOriginal());",
+          "sha256": "362ea7cec92baf6c7378653ad8e2523e35a9d8a32be36d99e08296654f152234"
+        },
+        {
+          "id": "N5-A16",
+          "line": 270,
+          "expression": "self::assertGreaterThan(0, $report->counts['tasks_retained']);",
+          "sha256": "ce7f184accd98951cda9c16b502c231fc9a455e5f001af541aaad31f35137e90"
+        },
+        {
+          "id": "N5-A17",
+          "line": 271,
+          "expression": "self::assertSame(['sessions_anonymized' => 3, 'vlm_derivatives_anonymized' => 3, 'tasks_retained' => 1], $report->counts);",
+          "sha256": "c9948dadb2ae99c54890fba2bf731ad4e7d19a7df7075bdd743db91113f406ff"
+        },
+        {
+          "id": "N5-A18",
+          "line": 272,
+          "expression": "self::assertSame('anonymize', $report->action);",
+          "sha256": "a503d9dacd797f42f87dfe19339cef1c9eb18ceeefb14f8984d705202208d1e7"
+        }
+      ],
+      "id": "N5",
+      "file": "modules/ai/AiCore/tests/Feature/Lifecycle/NativeInteractiveRetentionTest.php",
+      "file_sha256": "cfacc1a5b9c77410adf19a995bc671fe1ca9427c491ed2a4a5b1c9d1b86fc669",
+      "result": "storage/hybrid/local/l2dcff88174/AiCore.json"
+    }
+  ],
+  "perimeter_successor": {
+    "id": "S1-A1",
+    "file": "tools/tests/static-arch/IsolationPerimeterTest.php",
+    "line": 87,
+    "method": "retains every native AI PersonalData declaration in the explicit isolation metadata",
+    "expression": "expect(in_array($required, $models, true))->toBe(true);",
+    "sha256": "ed5524f93d50c1e3d782d2ff324694f072fe049458b321646688cb29714bb858",
+    "required_values": [
+      "AiCore\\Domain\\Sessions\\Models\\AiSession",
+      "AiCore\\Domain\\Sessions\\Models\\AiVlmResult"
+    ],
+    "file_sha256": "1bfe068e6115bac0354b447995141b70589505900011bf4e86cc69e961d7cf19",
+    "metadata_file": "modules/platform/Platform/src/Infrastructure/Isolation/PerimeterModelList.php",
+    "metadata_sha256": "8cd84ed4c23d3655dcddb36e9fb657153a56eceb8d2953199abf8ef1e96b3997",
+    "proof": "storage/hybrid/c42-native-interactive-retention-assertions/static-arch.log"
+  },
+  "open_predicates": [
+    {
+      "id": "P1",
+      "original_methods": [
+        "O1"
+      ],
+      "predicate": "Actual RunRetentionPurge::execute(contour: 'ai_sessions') and ::execute(contour: 'ai_vlm_results') run under real Platform registry traversal and upstream-authoritative zero-floor policy; return purged0 with positive candidates and keep both rows. Native local snapshot reads are implemented and exercised.",
+      "status": "OPEN",
+      "resumption": "Real Platform traversal/purge integration available; authoritative upstream policy delivery proved separately from the already implemented consumer snapshot API."
+    },
+    {
+      "id": "P2",
+      "original_methods": [
+        "O2"
+      ],
+      "predicate": "Real Platform authoritative policy delivery and RunRetentionPurge invoke the native VLM then session contours, deleting exactly expired rows while keeping fresh rows. The original SettingsPort::put platform30 operation already executes through the actual installed native local override API.",
+      "status": "OPEN",
+      "resumption": "Actual Platform policy delivery and purge/traversal integration; native SettingsPort::put/resolve is implemented, not an external blocker."
+    },
+    {
+      "id": "P3",
+      "original_methods": [
+        "O3"
+      ],
+      "predicate": "The actual Platform DataLifecycleRegistry returns the registered cross-border/crisis/session/VLM policies and RunRetentionPurge executes both retain contours without deleting evidence.",
+      "status": "OPEN",
+      "resumption": "Real Platform registry and purge driver available. LocalLifecycleRegistry declarations and direct native purge calls prove independent predicates only."
+    },
+    {
+      "id": "P4",
+      "original_methods": [
+        "O4"
+      ],
+      "predicate": "Production-admitted InteractiveErasureHandler erases derivatives through actual Platform forEachContext traversal while retaining AI task reference and spend.",
+      "status": "OPEN",
+      "resumption": "Actual Platform traversal/erasure authority available under its adopted protocol; the three production capabilities remain denied here."
+    }
+  ],
+  "external_facts": {
+    "settings": "Actual installed PlatformSettingsPort using ReadsPolicySnapshot and PolicySnapshot; existing AiPolicy seeds explicit upstream snapshots at0, actual local put/resolve installs and reads30. Platform upstream authoritative writer/delivery is not proved.",
+    "traversal": "Explicit platform plus two opaque school IDs, executing callbacks in TenantContext::runFor and restoring caller context; not school discovery/scheduling.",
+    "commerce": "Opaque credit_account_id and reservation_id on an actual AI task costing4.5000; no Billing executable fixture, balance, capture or money proof.",
+    "identity": "Existing canonical-account owner fixture; all test operations authenticate as actual ai_runtime. No authorization authority is simulated."
+  },
+  "counts": {
+    "original_methods": 4,
+    "original_expressions": 29,
+    "native_mapped_expressions": 27,
+    "workspace_mapped_expressions": 2,
+    "fully_closed_original_methods": 0,
+    "new_native_cases": 5
+  },
+  "evidence": "storage/hybrid/c42-native-interactive-retention-assertions/final-receipt.json"
+}

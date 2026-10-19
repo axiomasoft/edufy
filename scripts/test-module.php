@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-use Tests\Support\ModuleTestProcess;
+use Edufy\Testing\ModuleTestProcess;
 use Tests\Support\ModuleTestSelection;
 use Tests\Support\TestResourceGuard;
 
 require dirname(__DIR__).'/vendor/autoload.php';
 require_once dirname(__DIR__).'/tests/Support/TestResourceGuard.php';
 require_once dirname(__DIR__).'/tests/Support/ModuleTestSelection.php';
-require_once dirname(__DIR__).'/tests/Support/ModuleTestProcess.php';
+require_once dirname(__DIR__).'/packages/testing/src/ModuleTestProcess.php';
 
 $root = dirname(__DIR__);
 $module = trim((string) getenv('MODULE'));

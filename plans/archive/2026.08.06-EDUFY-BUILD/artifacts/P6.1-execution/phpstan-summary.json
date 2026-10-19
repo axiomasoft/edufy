@@ -1,9 +1,0 @@
-{
-  "command": "targeted production PHPStan, existing phpstan.neon max",
-  "totals": {
-    "errors": 0,
-    "file_errors": 95
-  },
-  "new_writer_errors": [],
-  "note": "Supplementary max analysis remains RED: 95 diagnostics across the inspected production paths, including changed runtime and inherited infrastructure. No complete baseline subtraction was performed. EnrollmentWriter has zero diagnostics. This is not a declared P6.1 Validation carrier."
-}

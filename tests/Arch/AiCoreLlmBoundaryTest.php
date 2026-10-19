@@ -5,7 +5,7 @@ declare(strict_types=1);
 use Illuminate\Support\Facades\File;
 
 it('forbids LLM SDK imports outside AiCore Infrastructure/Llm', function (): void {
-    $allowPrefix = 'Modules/AiCore/src/Infrastructure/Llm/';
+    $allowPrefix = 'modules/ai/AiCore/src/Infrastructure/Llm/';
     $patterns = [
         '/\buse\s+OpenAI\\\\/',
         '/\buse\s+Anthropic\\\\/',

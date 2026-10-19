@@ -109,8 +109,8 @@ PHPStan установлен отдельно (`vendor/bin/phpstan`, larastan) �
 - Версию PHP не угадывать. Подтверждать `docker compose exec -T app php -v` и
   `docker compose exec -T app composer check-platform-reqs`. Platform в
   `composer.lock` — `php: ^8.4`. Хостовый бинарь не является входом suite.
-- Стек — Pest (`pestphp/pest`) поверх PHPUnit. `Modules/Identity/tests/Feature`
-  входит в suite `Feature` ровно один раз, тем же каталогом `Modules/*/tests`,
+- Стек — Pest (`pestphp/pest`) поверх PHPUnit. `modules/identity/Identity/tests/Feature`
+  входит в suite `Feature` ровно один раз, тем же каталогом `modules/*/*/tests`,
   что и остальные модульные тесты.
 - PHPStan установлен. Новая схема — новой миграцией; исторические миграции не переписывать.
 - CI этим руководством не вводится и не является локальным входом.

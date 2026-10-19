@@ -3,10 +3,10 @@
 declare(strict_types=1);
 
 use ContentStudio\Domain\Knowledge\Models\KbPretrainingCompletion;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Government\Infrastructure\Isolation\GovernmentPerimeterModelList;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\File;
-use Platform\Contracts\TenantContext;
 use Platform\Infrastructure\Isolation\PerimeterModelList;
 
 uses(RefreshDatabase::class)->group('KnowledgeBaseInvariants');
@@ -23,7 +23,7 @@ describe('KnowledgeBaseInvariants inv 80', function (): void {
     it('detector scan stays clean for government contour sources', function (): void {
         $violations = [];
         $enforcementPath = (new ReflectionClass(GovernmentPerimeterModelList::class))->getFileName();
-        foreach (File::allFiles(base_path('Modules/Government')) as $file) {
+        foreach (File::allFiles(base_path('modules/government/Government')) as $file) {
             if ($file->getExtension() !== 'php' || $file->getRealPath() === $enforcementPath) {
                 continue;
             }

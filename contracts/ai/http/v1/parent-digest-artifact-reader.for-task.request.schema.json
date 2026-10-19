@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/ai/http/v1/parent-digest-artifact-reader.for-task.request.schema.json",
+  "title": "ai.parent_digest_artifact_reader.for_task request",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/command.schema.json"
+    }
+  ],
+  "properties": {
+    "payload": {
+      "type": "object",
+      "required": [
+        "task_id",
+        "agent_code"
+      ],
+      "properties": {
+        "task_id": {
+          "type": "string"
+        },
+        "agent_code": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "unevaluatedProperties": false
+}

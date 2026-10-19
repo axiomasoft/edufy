@@ -1,9 +1,14 @@
 # Edufy
 
-- Edit this context only in `.ai/guidelines/agent-entrypoint.md`, then run
+- Edit shared context in `.ai/guidelines/agent-entrypoint.md`, then run
   `bash scripts/build-agent-docs.sh`.
-- This is a modular Laravel application. Keep domain work inside the owning
-  `Modules/<Domain>/` boundary and follow existing local patterns.
+- The generator preserves native SwissKnifeMan/mAInd sections and other text after
+  its end marker. `claude-hub.md` and `claude-memory.md` in `.ai/guidelines/` restore
+  missing sections only; native owners maintain existing integration metadata.
+- This is an apps-per-service monorepo (ADR-006). Keep domain work inside the owning
+  `modules/<service>/<Module>/` package boundary and follow existing local patterns;
+  each service has its own Laravel app; root `tests/` is a test-migration ledger
+  source only (run tests through `tools/bin/test`).
 - For active plan work, start at `plans/ACTIVE.md`, then read only that plan's
   status, handoff, contracts, and current phase.
 - Product and technical context lives in `docs/`; use `docs/05_AI/_index.md`

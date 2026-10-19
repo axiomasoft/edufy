@@ -1,4 +1,0 @@
-docker compose --env-file .env --env-file .env.docker exec app composer exec -- phpstan analyse Modules/Platform/src/Contracts/DomainEvent.php Modules/Platform/src/Contracts/EventRegistry.php Modules/Platform/src/Contracts/EventEnvelopeData.php Modules/Platform/src/Application/Events Modules/Platform/src/Infrastructure/Outbox Modules/Platform/src/Domain/Models/DomainEventOutbox.php Modules/Platform/src/Domain/Models/DomainEventInbox.php Modules/Platform/src/Presentation/Console/RelaySweepCommand.php --no-progress
-Note: Using configuration file /var/www/html/phpstan.neon.
-
- [OK] No errors

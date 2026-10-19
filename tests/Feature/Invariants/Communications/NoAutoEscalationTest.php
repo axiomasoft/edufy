@@ -2,10 +2,11 @@
 
 declare(strict_types=1);
 
+use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Moderation\Contracts\PrescreenGate;
 use Moderation\Domain\Models\Sanction;
-use Platform\Contracts\TenantContext;
 use SchoolOrg\Domain\Models\School;
 
 require_once __DIR__.'/support.php';
@@ -31,7 +32,7 @@ describe('CommunicationsInvariants inv 55 no auto escalation', function (): void
                 return ['state' => 'rejected'];
             }
         });
-        app(TenantContext::class)->runForSchool(schoolId: $school->id, operation: function () use ($school): void {
+        app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($school): void {
             for ($i = 0; $i < 50; $i++) {
                 app(PrescreenGate::class)->screen(request: [
                     'school_id' => $school->id,

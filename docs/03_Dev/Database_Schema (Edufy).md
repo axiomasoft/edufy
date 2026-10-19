@@ -1438,7 +1438,7 @@ AzGuard.
 > **Кадровые атрибуты раздела 3 ОО-1 (P0.7/F-40).** Пять nullable-колонок выше —
 > минимальный носитель граф «образование / категория / стаж / нагрузка», которые
 > форма требует по КАЖДОМУ педагогу (RAG:✅ приказ Росстата № 483 от 16.09.2025,
-> разд. 3, трассировка — `plans/archive/EDUFY-2/findings/P1-gov-reporting-integrations.md`
+> разд. 3, трассировка — `plans/archive/EDUFY-2/findings/P1-gov-reporting-integrations.md [removed from tree 2026-10-10]`
 > стр. 55). До этого item'а таблица несла только `position`/`hired_at`/`is_active`, и
 > раздел 3 заполнялся вручную вне системы. Домены значений — CHECK по §0.5 п. 3,
 > текст собирается из PHP-enum'ов §4:
@@ -1914,7 +1914,7 @@ retention-логикой — исключительно потому, что в 
 | `is_archived`/`archived_at`/`expires_at` | `expires_at` + tombstone-паттерн §0 (единая retention-механика) |
 
 Единый контур даёт медиа уроков то, чего у отдельной таблицы не было вовсе:
-антивирусный `scan_status`, `visibility`, участие в каскадной матрице erasure и в
+`visibility`, участие в каскадной матрице erasure и в
 guard-условиях retention-purge.
 
 #### `lsn_screenshots`
@@ -2232,7 +2232,7 @@ enforcement-реестре, ни в roadmap. Уязвимость к differencin
 > Все семь перепроверены **до** правки (Execution Rules плана: `PLAUSIBLE` = «судьи не сошлись»,
 > не «подтверждено»). Метод — RAG-лестница `verify-claims`, инструмент `perplexity-web`,
 > дата запросов **2026-08-12**; полные запросы, источники и отрицательные результаты —
-> `plans/2026.08.06-EDUFY-BUILD/findings/legal-rag-2026-08.md`.
+> [legal-rag-2026-08.md](legal/legal-rag-2026-08.md).
 
 **F-101 — telegram как штатный канал → «подтверждена частично, severity Blocker → Major».**
 Структурная часть верна дословно (§3.9: enum `inapp/push/email/sms/telegram` без скоупа по
@@ -3082,7 +3082,7 @@ host-проверка при записи `soc_post_meta`; 33 — host-гейт 
 ### 3.8 Файлы `att_` (общий для msg/soc/jrn/pub/tch)
 
 **att_files**
-`school_id? → org_schools · uploaded_by → users · uuidMorphs(attachable)? (привязка может появиться после аплоада) · disk str(30) · storage_key str(500) · original_name str · mime str(100) · size_bytes bigint · kind str(10) (image/video/audio/document/other) · scan_status str(10)=pending (pending/clean/infected/skipped) · visibility str(15)=participants (private/participants/school/public) · expires_at ts? · purge_guard_active bool=false (P0.4/F-13 — материализованный guard-признак) · ts`
+`school_id? → org_schools · uploaded_by → users · uuidMorphs(attachable)? (привязка может появиться после аплоада) · disk str(30) · storage_key str(500) · original_name str · mime str(100) · size_bytes bigint · kind str(10) (image/video/audio/document/other) · visibility str(15)=participants (private/participants/school/public) · expires_at ts? · purge_guard_active bool=false (P0.4/F-13 — материализованный guard-признак) · ts`
 `index(attachable_type, attachable_id) · index(expires_at) · index(created_at, kind)`
 **P0.4/F-13:** retention-purge (DP-08 §2.2) перебирал кандидатов по
 `created_at` без индекса и проверял три guard-условия (активная модерация/
@@ -3101,7 +3101,7 @@ DDL по §3 Routing).
 создаётся — второй контур с собственной retention-логикой обходил erasure и
 retention-purge, оставляя медиа несовершеннолетнего после отзыва согласия
 (§1 `lsn_media` — карта переноса полей). Всё, что попадает в файловый контур, обязано
-пройти `scan_status`, `visibility`, `expires_at` и каскадную матрицу erasure
+пройти `visibility`, `expires_at` и каскадную матрицу erasure
 (DP-08 §2.2/§2.3, инв. 56/57).
 
 ### 3.9 Уведомления `ntf_`
@@ -3598,7 +3598,7 @@ Seed-настройки v2 — стартовый реестр v1 (12 ключе
 | ntf.retention_days | notifications | int (0=бессрочно) | 365 | school | P0.4/F-7 — окно `notifications` перед `DETACH`+`DROP` партиции; операционная ценность, не контент переписки — не `privacy.*` |
 | audit.retention_days | audit | int (min 1095) | 1095 | — (platform) | P0.4/F-4 — окно `audit_log` перед `DETACH`+`DROP`; `constraints.platform_minimum=1095` — легальный пол ФЗ-152 «≥3 года» (уже в §0), ключ не может опустить ниже |
 | platform.outbox_relay_batch_size | platform | int (1–1000) | 100 | — (platform) | P0.9/F-48 — размер пачки, которую relay-sweep захватывает `FOR UPDATE SKIP LOCKED` за один проход (§3.20) |
-| platform.outbox_max_attempts | platform | int (1–20) | 8 | — (platform) | P0.9/F-48 — после этого числа попыток строка переходит в `dead` (dead-letter, инв. 121); relay — единственный владелец счётчика (инв. 119) |
+| platform.outbox_max_attempts | platform | int (1–20) | 8 | — (platform) | P0.9/F-48 — после этого числа попыток delivery переходит в `dead` (dead-letter, инв. 121); владелец счётчика — delivery protocol (инв. 119) |
 | platform.outbox_backoff_base_seconds | platform | int (1–300) | 5 | — (platform) | P0.9/F-48 — база экспоненциального backoff `base·2^(attempts−1)`, потолок 1 час; детерминирован, не случаен |
 | platform.outbox_delivered_retention_hours | platform | int (1–720) | 72 | — (platform) | P0.9/F-48 — окно удержания `delivered`-строк до физической очистки; `dead`-строки НЕ удаляются по времени (только после `acknowledged_at`) |
 | platform.outbox_dead_letter_alert_after_minutes | platform | int (1–1440) | 15 | — (platform) | P0.9/F-48 — возраст неподтверждённого dead-letter, поднимающий алерт (инв. 121: «мёртвое не молчит») |
@@ -5197,7 +5197,7 @@ per валюта: «выплатить баланс автора» без ука
 | `payload` | jsonb | Тело события. Гигиена §3 контракта: uuid + enum-строки + числа/даты, БЕЗ ПДн (инв. 125) |
 | `occurred_at` | timestamptz | Момент доменного факта (не доставки) |
 | `status` | string(10) = `pending` | `pending` / `delivering` / `delivered` / `dead` |
-| `attempts` | smallint = 0 | Счётчик попыток; владелец — ТОЛЬКО relay-sweep (инв. 119) |
+| `attempts` | smallint = 0 | Счётчик попыток локальной публикации. Повтор consumer-доставки считает delivery protocol (инв. 119), не этот столбец и не очередь |
 | `next_attempt_at` | timestamptz, index | Момент следующей попытки; экспоненциальный backoff (§4 контракта) |
 | `claimed_at` | timestamptz? | Момент захвата пачки relay'ем |
 | `claimed_by` | string(60)? | Идентификатор воркера-владельца пачки |
@@ -5515,7 +5515,7 @@ enforcement, ни ссылки — на этом и стоит F-50. Набор 
 | 118–125 | Шина доменных событий и границы модулей (`P0.9`) | `delta-schema-v2.md` §2.1 |
 | 126 | Отзыв консента → обязательная задача депубликации с SLA (`P0.11`/F-79) | `delta-schema-v2.md` §2.1 |
 | 127–137 | Детская безопасность и изоляция контуров (`P0.12`): родство покупателя · санкция автора × live · допуск club-staff · read-события Sensitive-PII · запрет catch-all `jsonb` в `gov_` · PENDING-снапшот · person-level AI в каскадной матрице · конечный retention · deny-by-default `msg_policies` · запись live-сессии · допуск чиновника | `delta-schema-v2.md` §2.1 |
-| 138–139 | Юр-слой канона (`P0.13`): платформенный пол хранения переписки под режимом ОРИ · неизменяемый слепок финализированной сводной ведомости | `findings/legal-rag-2026-08.md` §2, §5 |
+| 138–139 | Юр-слой канона (`P0.13`): платформенный пол хранения переписки под режимом ОРИ · неизменяемый слепок финализированной сводной ведомости | [legal-rag-2026-08.md](legal/legal-rag-2026-08.md) §2, §5 |
 
 **Enforcement-реестр — один, на ВЕСЬ диапазон 1–139** (в конце раздела). Инвариант
 без строки реестра не существует как проверяемое правило: до `P0.11` реестр
@@ -5754,7 +5754,7 @@ enforcement, ни ссылки — на этом и стоит F-50. Набор 
 > чужого пакета (host-write в него невозможен), а домен-надстройка — в
 > host-таблицах `msg_moderation_records` / `msg_held_messages` /
 > `msg_channel_meta` (§3.4). Обязательство переформулировки было записано ещё
-> как F-1 волны EDUFY-2 (`plans/archive/EDUFY-2/findings/P7-cross-audit.md`) и
+> как F-1 волны EDUFY-2 (`plans/archive/EDUFY-2/findings/P7-cross-audit.md [removed from tree 2026-10-10]`) и
 > не исполнено транскрипцией P6.2; **здесь оно закрывается, а не
 > переоткрывается.** Семантика правил не ослаблена ни в одном из четырёх
 > номеров — сменился носитель, не норма.
@@ -6443,11 +6443,16 @@ enforcement, ни ссылки — на этом и стоит F-50. Набор 
      доменного события в теле транзакции. Без этого инварианта реализуется ровно
      сценарий отказа F-48: агрегат закоммичен, событие потеряно, подписчик никогда
      не узнал о факте.
-119. **Единственный владелец ретраев — relay-sweep.** Счётчик `attempts`,
-     `next_attempt_at` и переход в `dead` меняет ТОЛЬКО фоновый relay;
-     job-подписчика не ретраит себя сам (`release()`, `$tries > 1`, повторный
-     dispatch — запрещены), транспорт `LISTEN`/`NOTIFY` не используется. Два
-     владельца ретраев гонятся за одной строкой и дают двойную доставку.
+119. **Единственный владелец ретраев — delivery protocol.** Счётчик `attempts`,
+     `available_at` и переход в recoverable `dead` меняет только per-consumer
+     delivery в schema `integration` (lease token и срок, проверка fence до
+     эффекта). Job очереди не ретраит себя (`tries = 1`, без `release()` и
+     повторного dispatch), локальный relay не ведёт второй цикл на ту же
+     delivery, `LISTEN`/`NOTIFY` не используется. Неизвестный `schema_version`
+     остаётся в `dead` вместе с payload. Два владельца ретраев гонятся за одной
+     строкой и дают двойную доставку. Исторический PASS инв. 120 (inbox
+     `INSERT ON CONFLICT` в той же транзакции, что эффект) этой правкой не
+     переписывается.
 120. **Потребитель идемпотентен по `(event_id, consumer_key)`.** Обработка события
      начинается claim'ом `INSERT ... ON CONFLICT DO NOTHING` в `domain_event_inbox`
      (§3.20) В ТОЙ ЖЕ транзакции, что и эффект; форма `if (! exists) insert`
@@ -6739,7 +6744,7 @@ guard, не привязанный к ребру, не enforce'ится (Impleme
      относится к перечню Минобрнауки № 1111 (другой ведомственный контур), а
      обязательность УКЭП не подтверждается. Слепое исполнение директивы внесло
      бы в канон ложную нормативную ссылку. Слой 1 —
-     `plans/2026.08.06-EDUFY-BUILD/findings/legal-rag-2026-08.md` §5.
+     [legal-rag-2026-08.md](legal/legal-rag-2026-08.md) §5.
 
 **Регистрация двух новых `set_`-ключей** (паттерн §9.4 — ключи заведены в
 §3.12 этим же item'ом, здесь — только перечень, чтобы блок читался
@@ -6787,7 +6792,7 @@ deprecated-полями** (F-29/F-99): структурное решение «�
 | 4 | сервис + инвариант-тест схемы | **Сервис:** host-staging публикации (точка и момент — инв. 31), hard block ДО вызова публикующего API SocKit. **Детектор:** `0 == count(публичных постов, где у кого-либо из soc_post_meta.depicted_student_ids / about_student_id нет действующего на дату публикации idt_consents(media_publication))`. Возраст — `users.birth_date` на дату публикации; `birth_date IS NULL` ⇒ гейт закрыт |
 | 5 | сервис + инвариант-тест схемы | Сервис доменного действия читает `ai_tasks.status='confirmed'` ДО применения эффекта; детектор `0 == count(ai_tasks JOIN ai_agents WHERE ai_agents.autonomy='confirm' AND ai_tasks.confirm_required=false)` |
 | 6 | partial unique index + сервис + инвариант-тест схемы | «Не более одной» держит структура: `bil_credit_entries unique(reference_type, reference_id) WHERE entry_type='consume'` (§3.11). «Не менее одной» держит сервис списания в транзакции перехода `→ completed` + детектор `0 == count(ai_tasks WHERE status='completed' AND credits_cost>0 AND нет consume-проводки с reference на эту задачу)` |
-| 7 | сервис + инвариант-тест схемы + линтер периметра (P0.10, F-52) | **Сервис:** `Platform\Contracts\TenantContext` — единственный источник текущего `school_id`; каждая Eloquent-модель, чья таблица несёт `school_id`, регистрирует **обязательный global scope**, читающий контекст (не «фильтр в репозитории»). **Инвариант-тест схемы:** для КАЖДОЙ таблицы схемы с колонкой `school_id` существует модель, и её `getGlobalScopes()` содержит tenancy-скоуп — тест обходит схему, а не список моделей, поэтому новая таблица с `school_id` без скоупа краснеет сама. **Линтер периметра:** снятие скоупа (`withoutGlobalScope`/`allTenants`) допускается только в поимённом allowlist (платформенные и `gov_`-агрегаты, инв. 80/84) — вызов вне списка красный. Владелец механизма — `Platform` (`19_MODULE_MAP.md` §1) |
+| 7 | сервис + инвариант-тест схемы + линтер периметра (P0.10, F-52) | **Сервис:** `Edufy\Kernel\Tenancy\TenantContext` — единственный источник текущего `school_id`; каждая Eloquent-модель, чья таблица несёт `school_id`, регистрирует **обязательный global scope**, читающий контекст (не «фильтр в репозитории»). **Инвариант-тест схемы:** для КАЖДОЙ таблицы схемы с колонкой `school_id` существует модель, и её `getGlobalScopes()` содержит tenancy-скоуп — тест обходит схему, а не список моделей, поэтому новая таблица с `school_id` без скоупа краснеет сама. **Линтер периметра:** снятие скоупа (`withoutGlobalScope`/`allTenants`) допускается только в поимённом allowlist (платформенные и `gov_`-агрегаты, инв. 80/84) — вызов вне списка красный. Владелец механизма — `Platform` (`19_MODULE_MAP.md` §1) |
 | 8 | сервис + линтер периметра + каталог-тест | **Сервис настроек** — единственная точка записи `set_values` (валидация против `constraints` определения при записи). **Линтер периметра:** прямых запросов к `set_values` в обход резолвера по `set_scope_levels` (§3.21) в коде нет. **Каталог-тест:** для каждого ключа `set_definitions` с непустым `constraints.platform_minimum` значение любой ступени не мягче платформенного. Возрастное измерение `kb_` в предикат НЕ входит — граница названа в теле инварианта (`P0.11`, §9.9 п. 2) |
 | 9 | partial unique index + сервис + линтер периметра | `idt_student_enrollments(student_id, class_id) WHERE is_active` (`P0.6`/F-33) — reuse закрытой строки невозможен, возврат в тот же класс есть INSERT; сервис движения контингента — единственный write-путь; линтер периметра: `UPDATE` колонки `class_id` вне сервиса в коде отсутствует |
 | 10 | инвариант-тест схемы + сервис | Schema-тест: у `idt_consents` НЕТ колонок `revoked_at` (F-29) и `seq` (F-3) — структурная защита вместо линтера их чтения; сервис консентов пишет отзыв НОВОЙ строкой `granted=false`, «текущее» вычисляется как max по `(granted_at, id)` в группе `(student_id, type[, school_id])` |
@@ -6854,7 +6859,7 @@ deprecated-полями** (F-29/F-99): структурное решение «�
 | 71 | сервис (FSM-guard) + каталог-тест | Переход `media_mode` — только на соседнюю ступень лестницы `15_REALTIME_TUTOR.md` §3.2; каталог-тест рёбер, как у инв. 66 |
 | 72 | сервис (FSM-guard) | Старт сессии выше `library_assist` требует подтверждённого `idt_consents(ai_video_biometric)`; проверка выполняется ДО сетевой и стоимостной логики — порядок Guard'ов фиксирован и тестируем. **Правовую рамку биометрии пересматривает `P14.5`** (572-ФЗ): редакция инварианта может быть уточнена оттуда, но не ослаблена здесь |
 | 73 | линтер периметра | Grep-тест: путей кастомной генерации видеоряда «под каждую реплику» в коде нет (R-06 NO-GO-на-2026). Попытка обхода — эскалация по вердикту, не тихая реализация; линтер делает попытку видимой |
-| 74 | сервис + инвариант-тест схемы | Школьный контекст приходит ИЗВНЕ — `Platform\Contracts\TenantContext` (инв. 7), а не «первым членством»: детектор `0 == count(мест в коде, где school_id выводится из первой строки enrollment'а)` — линтерная проверка периметра резолвера; multi-school как состояние не ограничивается ничем (обратный тест: две активные школьные строки ученика — легальное состояние, тест на них не краснеет) |
+| 74 | сервис + инвариант-тест схемы | Школьный контекст приходит ИЗВНЕ — `Edufy\Kernel\Tenancy\TenantContext` (инв. 7), а не «первым членством»: детектор `0 == count(мест в коде, где school_id выводится из первой строки enrollment'а)` — линтерная проверка периметра резолвера; multi-school как состояние не ограничивается ничем (обратный тест: две активные школьные строки ученика — легальное состояние, тест на них не краснеет) |
 | 75 | partial unique index | `idt_student_enrollments(student_id, school_id) WHERE is_active=true` (`school_id` — денорм-колонка, DP-01 D-B) — **в первичной миграции таблицы** (F-29) |
 | 76 | инвариант-тест схемы | `idt_student_profiles` НЕ имеет колонок `school_id`/`region_id`/`grade` — структурная защита вместо статического линтера (F-29/F-99: в greenfield колонки не создаются, читать нечего) |
 | 77 | сервис | Агрегатор карты знаний/AI-профиля скоупирует кросс-школьный вывод только суммарным агрегатом, в рамках консентов читающего контекста |
@@ -6961,7 +6966,7 @@ deprecated-полями** (F-29/F-99): структурное решение «�
 | `BC-11` | `cnt_` (courses/modules/scripts/templates/style_profiles/qa_reviews) + `vid_` (assets/scenes/storyboards/generation_jobs) — §9.1 | `BC-10`, `BC-7`, `BC-8`. Циклическая FK `vid_generation_jobs ↔ vid_assets` разрывается двухфазной записью (§9.9) |
 | `BC-12` | `org_ministries` · **`org_regions`** · `org_school_ministry_history` · `idt_ministry_staff` · `idt_ministry_staff_verifications` · `gov_ministry_school_stats_daily` · `gov_school_contingent_snapshots` (§3.14) | `BC-1`, `BC-9` (Analytics — источник агрегатов). Взаимный FK `org_regions ↔ org_ministries` разрывается ALTER-миграцией второй стороны — обе внутри ОДНОГО модуля (D154). Закрывает отложенные колонки `org_schools.ministry_id`/`region_id` (D25) и регистрирует ступень `region` одной строкой реестра (D132) |
 | `BC-13` | `mkt_author_profiles`/`mkt_listings`/`mkt_submissions`/`mkt_purchases`/`mkt_live_sessions`/`mkt_author_ledger` (§3.19) + три носителя 289-ФЗ | `BC-1`, `BC-8` (`bil_invoices`/`bil_payments` переиспользуются без дельты), `BC-9` (`PrescreenPort`, `mod_reports` морф-цель). **`mkt_listings.course_id` — колонка БЕЗ FK**: волна `crs_` вне периметра плана (§0-Р2.6) |
-| `BC-14` | `ai_sessions`/`ai_vlm_results` внутри `Modules/AiCore` + возврат `ai_crisis_events.ai_session_id` additive-миграцией (D170) | `BC-7`, `BC-10`, `BC-11`, `BC-13`. Активация — trigger-gate D182, не готовность схемы |
+| `BC-14` | `ai_sessions`/`ai_vlm_results` внутри `modules/ai/AiCore` + возврат `ai_crisis_events.ai_session_id` additive-миграцией (D170) | `BC-7`, `BC-10`, `BC-11`, `BC-13`. Активация — trigger-gate D182, не готовность схемы |
 
 **Доменов схемы, не приписанных ни одной волне, три, и все три названы поимённо**
 (§0-Р2.6 roadmap): `crs_`/`tut_`/`lsn_*` (кроме `lsn_assignments`) — раздел §1
@@ -7058,7 +7063,7 @@ org_regions`; `vid_generation_jobs ↔ vid_assets` — §9.9).
 > **Раздел заведён `P0.13`/F-107 (2026-08-12).** До этой ревизии российский экспортный контур в
 > каноне не описывался нигде: §7 и `01_CONCEPT` §7 объявляли форматом «экспорта в госконтуры»
 > OneRoster 1.2, а roadmap делал OneRoster-экспорт единственным входом в сегмент госшкол (гейт G1).
-> Слой 1 — `plans/2026.08.06-EDUFY-BUILD/findings/legal-rag-2026-08.md` §7.
+> Слой 1 — [legal-rag-2026-08.md](legal/legal-rag-2026-08.md) §7.
 
 **Маршрут (нормативный, а не выбранный дизайном):**
 

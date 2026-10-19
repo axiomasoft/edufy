@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/ai/http/v1/parent-digest-artifact-reader.for-task.response.schema.json",
+  "title": "ai.parent_digest_artifact_reader.for_task response",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/success.schema.json"
+    }
+  ],
+  "properties": {
+    "data": {
+      "type": "object",
+      "required": [
+        "result"
+      ],
+      "properties": {
+        "result": {
+          "type": "object",
+          "title": "ParentDigestArtifactData",
+          "properties": {
+            "student_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "latest_summary_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "latest_recommendation_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "student_id",
+            "latest_summary_id",
+            "latest_recommendation_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

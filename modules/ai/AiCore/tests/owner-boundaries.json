@@ -1,0 +1,104 @@
+{
+  "tests": [
+    {
+      "class": "InteractiveEndToEndTest",
+      "owners": [
+        "identity",
+        "ai"
+      ]
+    },
+    {
+      "class": "NativeKnowledgeMapMaterialBindingTest",
+      "owners": [
+        "identity",
+        "ai"
+      ]
+    },
+    {
+      "class": "NativeInteractiveRetentionTest",
+      "owners": [
+        "identity",
+        "ai"
+      ]
+    },
+    {
+      "class": "NativePersonalDataReviewTest",
+      "owners": [
+        "identity",
+        "ai"
+      ]
+    },
+    {
+      "class": "CrisisInboxReceiptTest",
+      "owners": [
+        "identity",
+        "ai"
+      ]
+    },
+    {
+      "class": "CrisisContourTest",
+      "owners": [
+        "identity",
+        "school",
+        "notifications",
+        "ai"
+      ],
+      "runtime_apps": [
+        "identity",
+        "school",
+        "notifications"
+      ]
+    },
+    {
+      "class": "RunOperationBindingMigrationTest",
+      "owners": [
+        "identity",
+        "ai"
+      ]
+    },
+    {
+      "class": "SessionClosureIntentTest",
+      "owners": [
+        "identity",
+        "ai"
+      ]
+    },
+    {
+      "class": "CommerceReservationContourTest",
+      "owners": [
+        "identity",
+        "ai",
+        "commerce"
+      ],
+      "runtime_apps": [
+        "commerce"
+      ]
+    },
+    {
+      "class": "RunLeaseRuntimeTest",
+      "owners": [
+        "identity",
+        "ai",
+        "commerce",
+        "platform"
+      ],
+      "runtime_apps": [
+        "commerce",
+        "platform"
+      ]
+    },
+    {
+      "class": "RunLeaseMigrationTest",
+      "owners": [
+        "identity",
+        "ai"
+      ]
+    }
+  ],
+  "canonical_accounts": [
+    "01920000-0000-7000-8000-0000000000b1",
+    "01920000-0000-7000-8000-0000000000b2",
+    "01920000-0000-7000-8000-0000000000b3",
+    "01920000-0000-7000-8000-0000000000b4"
+  ]
+}

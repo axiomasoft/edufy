@@ -1,0 +1,58 @@
+{
+    "name": "edufy/billing",
+    "description": "Billing module of the commerce service (ADR-006). Requires only chassis packages, third-party packages and modules of the same service.",
+    "type": "library",
+    "license": "proprietary",
+    "require": {
+        "php": "^8.4",
+        "edufy/kernel": "dev-main",
+        "edufy/outbox": "dev-main",
+        "edufy/runtime": "dev-main",
+        "edufy/wire": "dev-main",
+        "ext-bcmath": "*",
+        "ext-ctype": "*",
+        "ext-filter": "*",
+        "ext-mbstring": "*",
+        "laravel/framework": "^13.8",
+        "nesbot/carbon": "^3.13"
+    },
+    "require-dev": {
+        "fakerphp/faker": "^1.23",
+        "mockery/mockery": "^1.6",
+        "pestphp/pest": "^5.0",
+        "symfony/process": "^8.1"
+    },
+    "autoload": {
+        "psr-4": {
+            "Billing\\": "src/",
+            "Billing\\Database\\Factories\\": "database/factories/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Billing\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "edufy": {
+            "service": "commerce",
+            "module": "Billing",
+            "short": "billing",
+            "depends_on": [
+                "Platform",
+                "Identity"
+            ],
+            "packages": [
+                "Tariffler"
+            ]
+        },
+        "laravel": {
+            "providers": [
+                "Billing\\BillingServiceProvider"
+            ]
+        }
+    },
+    "config": {
+        "sort-packages": true
+    }
+}

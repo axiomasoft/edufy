@@ -1,0 +1,250 @@
+<?php
+
+namespace SchoolOrg;
+
+use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
+use Edufy\Kernel\Settings\ScopeAncestryLeases;
+use Edufy\Kernel\Settings\SettingsScopeRegistrar;
+use Edufy\Kernel\Tenancy\TenantSqlCarrierPolicies;
+use Edufy\Runtime\CapabilityUnavailable;
+use Edufy\Runtime\ServiceCatalog;
+use Edufy\Wire\Client\CallContext;
+use Edufy\Wire\Client\OwnerEndpoint;
+use Edufy\Wire\Client\WireClient;
+use Edufy\Wire\Contracts\ContractCatalog;
+use Edufy\Wire\Server\CredentialStore;
+use Edufy\Wire\Server\HandlerRegistry;
+use Edufy\Wire\Server\HandlerResult;
+use Edufy\Wire\Server\IdempotencyRegistry;
+use Edufy\Wire\Server\OperationRequest;
+use Edufy\Wire\Server\PostgresIdempotencyRegistry;
+use Edufy\Wire\Server\WireKernel;
+use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\ServiceProvider;
+use SchoolOrg\Application\Onboarding\EnsureSchool;
+use SchoolOrg\Application\Ports\Government\TerritoryReader;
+use SchoolOrg\Application\Ports\Identity\AccountGrants;
+use SchoolOrg\Application\Ports\Identity\SchoolCreationAuthorizer;
+use SchoolOrg\Application\Ports\Identity\SchoolMembershipReader;
+use SchoolOrg\Application\Ports\Identity\SchoolPermissionReader;
+use SchoolOrg\Application\Ports\Platform\LifecycleSchoolDirectory;
+use SchoolOrg\Contracts\ClassGroupMembershipWriter;
+use SchoolOrg\Contracts\ClassSubjectStudentReader;
+use SchoolOrg\Contracts\ClassTeachingReader;
+use SchoolOrg\Contracts\HomeroomClassReader;
+use SchoolOrg\Contracts\JournalSubjectReader;
+use SchoolOrg\Contracts\ScheduleRecalculator;
+use SchoolOrg\Contracts\ScheduleSource;
+use SchoolOrg\Contracts\SchoolClassReader;
+use SchoolOrg\Contracts\SchoolLifecycleContexts;
+use SchoolOrg\Contracts\SchoolMinistryDenormWriter;
+use SchoolOrg\Contracts\SchoolOnboarder;
+use SchoolOrg\Contracts\SchoolReader;
+use SchoolOrg\Domain\Models\CalendarDay;
+use SchoolOrg\Domain\Models\ClassGroupMember;
+use SchoolOrg\Domain\Models\ClassSubject;
+use SchoolOrg\Domain\Models\School;
+use SchoolOrg\Domain\Models\SchoolClass;
+use SchoolOrg\Domain\Models\SchoolEventParticipant;
+use SchoolOrg\Domain\Models\SchoolNetwork;
+use SchoolOrg\Domain\Models\SchoolType;
+use SchoolOrg\Infrastructure\Authorization\LocalSchoolMembershipReader;
+use SchoolOrg\Infrastructure\Authorization\MembershipPermissionReader;
+use SchoolOrg\Infrastructure\Authorization\MembershipRoleSource;
+use SchoolOrg\Infrastructure\ClassGroupMembershipEloquentWriter;
+use SchoolOrg\Infrastructure\ClassSubjectStudentEloquentReader;
+use SchoolOrg\Infrastructure\ClassTeachingEloquentReader;
+use SchoolOrg\Infrastructure\Clients\Government\HttpTerritoryReader;
+use SchoolOrg\Infrastructure\Erasure\SchoolLifecycleDirectory;
+use SchoolOrg\Infrastructure\Erasure\SchoolOrgRetainHandler;
+use SchoolOrg\Infrastructure\Erasure\TenantLifecycleContexts;
+use SchoolOrg\Infrastructure\HomeroomClassEloquentReader;
+use SchoolOrg\Infrastructure\ScheduleSourceReader;
+use SchoolOrg\Infrastructure\SchoolClassEloquentReader;
+use SchoolOrg\Infrastructure\SchoolEloquentReader;
+use SchoolOrg\Infrastructure\SchoolMinistryDenormEloquentWriter;
+use SchoolOrg\Infrastructure\Tenancy\SchoolOrgTenantSqlCarrierRule;
+use SchoolOrg\Infrastructure\Unavailable\IdentityAccountGrants;
+use SchoolOrg\Infrastructure\Unavailable\IdentitySchoolCreationAuthorizer;
+use SchoolOrg\Presentation\Internal\ScheduleSourceHandlers;
+use SchoolOrg\Presentation\Internal\SchoolReaderHandlers;
+
+// Contracts is the only public module surface. Neighbor modules depend on Contracts,
+// not this module's Application. Operations are verb+object without an Action suffix; Services stay internal.
+final class SchoolOrgServiceProvider extends ServiceProvider
+{
+    /** container key of the school HandlerRegistry; each school module adds its served operations to it. */
+    public const string WIRE_HANDLERS = 'school.wire.handlers';
+
+    public function register(): void
+    {
+        $this->registerUnavailableAdapters();
+        $this->registerWire();
+        foreach ([SchoolPermissionReader::class => MembershipPermissionReader::class, MembershipRoleSource::class => MembershipRoleSource::class] as $abstract => $concrete) {
+            $this->app->scoped($abstract, function () use ($concrete) {
+                ServiceCatalog::requireCapability('school.identity_account_validation');
+
+                return $this->app->build($concrete);
+            });
+        }
+        $this->app->bind(LifecycleSchoolDirectory::class, SchoolLifecycleDirectory::class);
+        $this->app->bind(SchoolLifecycleContexts::class, TenantLifecycleContexts::class);
+        $this->app->bind(abstract: JournalSubjectReader::class, concrete: Infrastructure\JournalSubjectReader::class);
+        $this->app->bind(abstract: ScheduleSource::class, concrete: ScheduleSourceReader::class);
+        $this->app->bind(abstract: ClassSubjectStudentReader::class, concrete: ClassSubjectStudentEloquentReader::class);
+        $this->app->bind(abstract: ClassGroupMembershipWriter::class, concrete: ClassGroupMembershipEloquentWriter::class);
+        $this->app->bind(abstract: HomeroomClassReader::class, concrete: HomeroomClassEloquentReader::class);
+        $this->app->bind(abstract: ClassTeachingReader::class, concrete: ClassTeachingEloquentReader::class);
+        $this->app->bind(abstract: SchoolReader::class, concrete: SchoolEloquentReader::class);
+        $this->app->bind(abstract: SchoolOnboarder::class, concrete: EnsureSchool::class);
+        $this->app->bind(abstract: SchoolMinistryDenormWriter::class, concrete: SchoolMinistryDenormEloquentWriter::class);
+        $this->app->bind(abstract: SchoolClassReader::class, concrete: SchoolClassEloquentReader::class);
+    }
+
+    public function boot(): void
+    {
+        // Review A F1 / owner decision R1: this owner's tenant SQL rules, read by the generic runtime guard.
+        $this->app->make(TenantSqlCarrierPolicies::class)->rule(new SchoolOrgTenantSqlCarrierRule);
+        $this->app->make(ScopeAncestryLeases::class)->register(self::class, 'org_schools', 'school', ['country_id', 'region_id', 'network_id', 'type_id']);
+        if ($this->app->runningInConsole()) {
+            $this->commands([Presentation\Console\OnboardSchoolCommand::class, Presentation\Console\ReconcileOrphansCommand::class]);
+        }
+        // daily report-only reconcile of K1 orphans (no CASCADE).
+        $this->callAfterResolving(Schedule::class, static function (Schedule $schedule): void {
+            $schedule->command('school:reconcile-orphans')->dailyAt('03:40')->withoutOverlapping();
+        });
+
+        $this->app->make(LifecycleRegistrar::class)->registerErasure(contour: 'org_archive', handler: SchoolOrgRetainHandler::class, models: [ClassSubject::class, ClassGroupMember::class, SchoolEventParticipant::class], retentionBasis: 'DP-08 §2.3: учебная история и доказательства консента; автоматический каскад прошлых фактов запрещён.');
+
+        $this->app->make(SettingsScopeRegistrar::class)->registerParents(
+            level: 'school',
+            parents: function (string $id): array {
+                $query = School::query();
+                if (DB::transactionLevel() > 0) {
+                    $query->sharedLock();
+                }
+                $school = $query->findOrFail($id);
+
+                return array_filter(['country' => $school->country_id, 'region' => $school->region_id,
+                    'network' => $school->network_id, 'school_type' => $school->type_id], fn ($id): bool => $id !== null);
+            },
+        );
+        foreach (['network' => SchoolNetwork::class, 'school_type' => SchoolType::class] as $level => $model) {
+            $this->app->make(SettingsScopeRegistrar::class)->registerScope(level: $level, authorize: function (?string $id, ?string $schoolId, bool $platform) use ($level, $model): bool {
+                $column = $level === 'network' ? 'network_id' : 'type_id';
+
+                return $id !== null && $model::query()->whereKey($id)->exists()
+                    && ($platform || School::query()->whereKey($schoolId)->where($column, $id)->exists());
+            });
+        }
+        $this->app->make(SettingsScopeRegistrar::class)->registerScope(
+            level: 'class',
+            authorize: fn (?string $id, ?string $schoolId, bool $platform): bool => $platform || SchoolClass::query()->whereKey($id)->where(column: 'school_id', operator: '=', value: $schoolId)->exists(),
+        );
+        $this->app->make(SettingsScopeRegistrar::class)->registerScope(
+            level: 'class_subject',
+            authorize: fn (?string $id, ?string $schoolId, bool $platform): bool => $platform || ClassSubject::query()->whereKey($id)->where(column: 'school_id', operator: '=', value: $schoolId)->exists(),
+        );
+        foreach (['saved', 'deleted'] as $verb) {
+            Event::listen('eloquent.'.$verb.': '.CalendarDay::class, function (CalendarDay $day): void {
+                $date = $day->date->toDateString();
+                $this->app->make(ScheduleRecalculator::class)->recalculate(schoolId: $day->school_id, from: $date, to: $date);
+                $originalDate = $day->getOriginal('date');
+                if ($originalDate instanceof Carbon && $originalDate->toDateString() !== $date) {
+                    $old = $originalDate->toDateString();
+                    $this->app->make(ScheduleRecalculator::class)->recalculate(schoolId: $day->school_id, from: $old, to: $old);
+                }
+            });
+        }
+        $modulePath = dirname(__DIR__);
+
+        if (is_file($modulePath.'/routes.php')) {
+            $this->loadRoutesFrom($modulePath.'/routes.php');
+        }
+
+        if (is_dir($modulePath.'/database/migrations')) {
+            $this->loadMigrationsFrom($modulePath.'/database/migrations');
+        }
+    }
+
+    /** the school owner boundary (contracts/school/http/v1); one handler per served operation. */
+    private function registerWire(): void
+    {
+        $this->mergeConfigFrom(dirname(__DIR__).'/config/wire.php', 'school.wire');
+        $this->app->singleton(self::WIRE_HANDLERS, function (): HandlerRegistry {
+            $handlers = new HandlerRegistry(new ContractCatalog($this->wireContractsDir()), 'school');
+            $handlers->bind('school.school_reader.get', fn (OperationRequest $r): HandlerResult => $this->app->make(SchoolReaderHandlers::class)->get($r));
+            $handlers->bind('school.school_membership_reader.school_ids', fn ($request) => $this->app->make(Presentation\Internal\SchoolMembershipHandlers::class)->schoolIds($request));
+            $handlers->bind('school.school_permission_reader.role_for', fn ($request) => $this->app->make(Presentation\Internal\SchoolPermissionHandlers::class)->roleFor($request));
+            $handlers->bind('school.school_permission_reader.actor_ids_for', fn ($request) => $this->app->make(Presentation\Internal\SchoolPermissionHandlers::class)->actorIdsFor($request));
+            $handlers->bind('school.school_membership_reader.in_school', fn ($request) => $this->app->make(Presentation\Internal\SchoolMembershipHandlers::class)->inSchool($request));
+            $handlers->bind('school.school_membership_reader.active_staff_user_ids', fn ($request) => $this->app->make(Presentation\Internal\SchoolMembershipHandlers::class)->activeStaffUserIds($request));
+            $handlers->bind('school.school_membership_reader.admin_director_staff_user_ids', fn ($request) => $this->app->make(Presentation\Internal\SchoolMembershipHandlers::class)->adminDirectorStaffUserIds($request));
+            $handlers->bind('school.schedule_source.active_school_ids', fn (OperationRequest $r): HandlerResult => $this->app->make(ScheduleSourceHandlers::class)->activeSchoolIds($r));
+            $handlers->bind('school.schedule_source.audiences', fn (OperationRequest $r): HandlerResult => $this->app->make(ScheduleSourceHandlers::class)->audiences($r));
+            $handlers->bind('school.schedule_source.calendar', fn (OperationRequest $r): HandlerResult => $this->app->make(ScheduleSourceHandlers::class)->calendar($r));
+            $handlers->bind('school.schedule_source.assert_rooms', fn (OperationRequest $r): HandlerResult => $this->app->make(ScheduleSourceHandlers::class)->assertRooms($r));
+            $handlers->bind('school.schedule_source.term_starts_on', fn (OperationRequest $r): HandlerResult => $this->app->make(ScheduleSourceHandlers::class)->termStartsOn($r));
+
+            return $handlers;
+        });
+        $this->app->singleton(IdempotencyRegistry::class, fn () => new PostgresIdempotencyRegistry(
+            query: static fn (string $sql, array $bindings): array => DB::select($sql, $bindings),
+            inTransaction: static fn (): bool => DB::transactionLevel() > 0,
+            transaction: static fn (callable $operation) => DB::transaction($operation),
+            table: (new Domain\Models\WireCommand)->getTable(), owner: 'school',
+        ));
+        $this->app->singleton(WireKernel::class, function (): WireKernel {
+            $entries = config('school.wire.credentials');
+
+            return new WireKernel(
+                catalog: new ContractCatalog($this->wireContractsDir()),
+                owner: 'school',
+                credentials: new CredentialStore('school', is_array($entries) ? $entries : [], $this->app->environment('production')),
+                handlers: $this->app->make(self::WIRE_HANDLERS),
+                registry: $this->app->make(IdempotencyRegistry::class),
+            );
+        });
+    }
+
+    /** wire client of the government owner (SCHOOL_GOVERNMENT_URL/_CREDENTIAL); an unset endpoint fails closed in production. */
+    private function governmentClient(): WireClient
+    {
+        $secret = getenv('SCHOOL_GOVERNMENT_CREDENTIAL');
+        $url = getenv('SCHOOL_GOVERNMENT_URL');
+        $testing = ! $this->app->environment('production');
+        if (! is_string($url) || $url === '' || ! is_string($secret) || strlen($secret) < 32) {
+            if (! $testing) {
+                throw new CapabilityUnavailable('school.government', 'government', 'wire:unavailable:not_applied');
+            }
+            $url = 'http://127.0.0.1:9';
+            $secret = str_repeat('g', 32);
+        }
+
+        return new WireClient(new ContractCatalog($this->wireContractsDir()), new OwnerEndpoint('school', 'government', $url, $secret, $testing));
+    }
+
+    private function wireContractsDir(): string
+    {
+        $fromEnv = getenv('EDUFY_WIRE_CONTRACTS');
+        if (is_string($fromEnv) && is_dir($fromEnv.'/_shared')) {
+            return $fromEnv;
+        }
+        $candidate = dirname(base_path(), 2).'/contracts';
+
+        return is_dir($candidate.'/_shared') ? $candidate : dirname(__DIR__, 4).'/contracts';
+    }
+
+    /** Foreign consumer ports default to named CapabilityUnavailable adapters until their owning protocol is configured. */
+    private function registerUnavailableAdapters(): void
+    {
+        $this->app->bind(SchoolCreationAuthorizer::class, IdentitySchoolCreationAuthorizer::class);
+        $this->app->bind(TerritoryReader::class, fn (): TerritoryReader => new HttpTerritoryReader($this->governmentClient(),
+            static fn (): CallContext => new CallContext(CallContext::uuid(), CallContext::uuid(), ['type' => 'platform', 'owner' => 'government', 'id' => null, 'purpose' => 'school.territory.select'])));
+        $this->app->bind(SchoolMembershipReader::class, LocalSchoolMembershipReader::class);
+        $this->app->bind(AccountGrants::class, IdentityAccountGrants::class);
+    }
+}

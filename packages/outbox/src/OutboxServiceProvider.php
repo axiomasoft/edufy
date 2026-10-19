@@ -1,0 +1,84 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Edufy\Outbox;
+
+use Edufy\Kernel\Audit\AuditPort;
+use Edufy\Kernel\Events\EventBus;
+use Edufy\Kernel\Events\EventRegistry;
+use Edufy\Kernel\Support\ModulePath;
+use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantSqlWriteOwnerRegistry;
+use Edufy\Runtime\ServiceCatalog;
+use Edufy\Runtime\ServiceIdentity;
+use Illuminate\Support\ServiceProvider;
+use JsonException;
+use RuntimeException;
+
+final class OutboxServiceProvider extends ServiceProvider
+{
+    public function register(): void
+    {
+        if ($this->schema() === null || $this->app->make(ServiceIdentity::class)->id === 'platform') {
+            return;
+        }
+        $this->app->scoped(OutboxWriter::class, fn (): OutboxWriter => new OutboxWriter(
+            registry: $this->app->make(EventRegistry::class),
+            tenant: $this->app->make(TenantContext::class),
+        ));
+        $this->app->scoped(EventBus::class, fn (): LocalEventBus => new LocalEventBus($this->app->make(OutboxWriter::class)));
+        $this->app->scoped(AuditPort::class, LocalAuditWriter::class);
+        $this->app->singleton(EventRegistry::class, function (): LocalEventRegistry {
+            $documents = [];
+            foreach (ServiceCatalog::modules() as $module) {
+                $path = ModulePath::resolve($this->app->basePath(), $module.'/resources/events-registry.json');
+                if (! is_file($path)) {
+                    continue;
+                }
+                $contents = file_get_contents($path);
+                if ($contents === false) {
+                    throw new RuntimeException("Cannot read event registry {$path}.");
+                }
+                $document = json_decode($contents, true, flags: JSON_THROW_ON_ERROR);
+                if (! is_array($document)) {
+                    throw new JsonException("Event registry {$path} must contain a JSON object.");
+                }
+                $documents[$module] = $document;
+            }
+
+            return new LocalEventRegistry($this->app, $documents);
+        });
+        $this->app->scoped(Relay::class);
+    }
+
+    public function boot(): void
+    {
+        if ($this->schema() === null) {
+            return;
+        }
+        $this->loadMigrationsFrom(dirname(__DIR__).'/database/migrations');
+        if ($this->app->runningInConsole()) {
+            $this->commands([SweepCommand::class]);
+        }
+        $owners = $this->app->make(TenantSqlWriteOwnerRegistry::class);
+        $owners->register(OutboxWriter::class, 'append');
+        $owners->register(Relay::class, 'publishPending', 'publishRows', 'sweep', 'deliver', 'acknowledge', 'fail');
+        if ($this->app->make(ServiceIdentity::class)->id === 'platform') {
+            return;
+        }
+        $owners->register(LocalAuditWriter::class, 'write');
+    }
+
+    private function schema(): ?string
+    {
+        $file = $this->app->basePath('service.json');
+        if (! is_file($file)) {
+            return null;
+        }
+        $manifest = json_decode((string) file_get_contents($file), true, 32, JSON_THROW_ON_ERROR);
+        $schema = is_array($manifest) && is_array($manifest['db'] ?? null) ? ($manifest['db']['schema'] ?? null) : null;
+
+        return is_string($schema) && $schema !== '' ? $schema : null;
+    }
+}

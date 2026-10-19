@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "generated_by": "tools/bin/workspace manifest --write (slice of architecture/manifests/capabilities.json for service platform)",
+  "capabilities": {
+    "government.lifecycle.staff_retention": {
+      "available": false,
+      "owner": "platform",
+      "reason": "retention_protocol_pending"
+    },
+    "notifications.categories.producer_identity": {
+      "available": false,
+      "owner": "platform",
+      "reason": "Settings/catalog/lifecycle or event-registry execution protocol pending."
+    },
+    "notifications.lifecycle.contexts": {
+      "available": false,
+      "owner": "platform",
+      "reason": "Settings/catalog/lifecycle or event-registry execution protocol pending."
+    },
+    "notifications.lifecycle.erase": {
+      "available": false,
+      "owner": "platform",
+      "reason": "Settings/catalog/lifecycle or event-registry execution protocol pending."
+    },
+    "notifications.lifecycle.purge": {
+      "available": false,
+      "owner": "platform",
+      "reason": "Settings/catalog/lifecycle or event-registry execution protocol pending."
+    },
+    "notifications.lifecycle.retention": {
+      "available": false,
+      "owner": "platform",
+      "reason": "Settings/catalog/lifecycle or event-registry execution protocol pending."
+    },
+    "notifications.settings.channel": {
+      "available": false,
+      "owner": "platform",
+      "reason": "Settings/catalog/lifecycle or event-registry execution protocol pending."
+    },
+    "notifications.settings.crisis": {
+      "available": false,
+      "owner": "platform",
+      "reason": "Settings/catalog/lifecycle or event-registry execution protocol pending."
+    },
+    "notifications.settings.recipient": {
+      "available": false,
+      "owner": "platform",
+      "reason": "Settings/catalog/lifecycle or event-registry execution protocol pending."
+    },
+    "notifications.settings.resolve": {
+      "available": false,
+      "owner": "platform",
+      "reason": "Settings/catalog/lifecycle or event-registry execution protocol pending."
+    },
+    "platform.business": {
+      "available": false,
+      "owner": "platform",
+      "reason": "Owner business protocols and integration acceptance pending."
+    },
+    "platform.console.makemodulecommand": {
+      "available": false,
+      "owner": "platform",
+      "reason": "Console operation unavailable until owner schema and business protocol integration."
+    },
+    "platform.console.relaysweepcommand": {
+      "available": true,
+      "owner": "platform",
+      "reason": "Relay sweep is open; a replica without the owner lease reports blocked and does not sweep."
+    },
+    "platform.console.retentionpurgecommand": {
+      "available": true,
+      "owner": "platform",
+      "reason": "Retention purge detaches platform audit partitions only as platform_maintenance."
+    },
+    "platform.console.runerasurecommand": {
+      "available": true,
+      "owner": "platform",
+      "reason": "Erasure run dispatches durable owner commands and does not delete foreign rows."
+    },
+    "platform.isolation.source_audit": {
+      "available": false,
+      "owner": "platform",
+      "reason": "Closed owner source audit requires explicit admitted artifact inventory."
+    },
+    "platform.migrations.execute": {
+      "available": true,
+      "owner": "platform",
+      "reason": "Owner schema installed by tools/bin/db migrate as <service>_migrator (search_path = own schema)"
+    },
+    "platform.package.statecraft": {
+      "available": false,
+      "owner": "platform",
+      "reason": "Package source absent; owning business slice remains unavailable."
+    },
+    "platform.queue.delivery": {
+      "available": false,
+      "owner": "platform",
+      "reason": "json_dispatcher_pending"
+    },
+    "platform.view.render": {
+      "available": false,
+      "owner": "platform",
+      "reason": "compiled_view_seal_pending"
+    }
+  }
+}

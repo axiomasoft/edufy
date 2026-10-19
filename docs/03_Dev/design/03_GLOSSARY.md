@@ -439,10 +439,10 @@ DP-файле владельца или эскалируется, не реша�
 
 ## Источники
 
-- `05-Projects/01-Products/Edufy/plans/EDUFY-2/root/10_design/01_CONCEPT.md` (целиком)
-- `05-Projects/01-Products/Edufy/plans/EDUFY-2/root/10_design/02_DATA_MODEL.md` (целиком, §0–§8)
-- `05-Projects/01-Products/Edufy/plans/EDUFY-2/root/10_design/16_SOCKIT_CONSUMPTION.md` §9 (глоссарий-дельта P6.2)
-- `05-Projects/01-Products/Edufy/plans/EDUFY-2/root/10_design/17_CHATOM_MESSENGER.md` §8 (глоссарий-дельта P6.2)
+- [01_CONCEPT.md](<01_CONCEPT.md>) (целиком)
+- [Database_Schema (Edufy).md](<../Database_Schema (Edufy).md>) (целиком, §0–§8)
+- [16_SOCKIT_CONSUMPTION.md](<16_SOCKIT_CONSUMPTION.md>) §9 (глоссарий-дельта P6.2)
+- [17_CHATOM_MESSENGER.md](<17_CHATOM_MESSENGER.md>) §8 (глоссарий-дельта P6.2)
 - `~/projects/edufy/docs/02_Workflow/Glossary.md` (as-is предметный глоссарий)
 - `~/projects/edufy/docs/03_Dev/Glossary.md` (as-is кодовый глоссарий)
-- `plans/archive/EDUFY/phases/P3.md` (Phase Context методики + Phase Status items)
+- `plans/archive/EDUFY/phases/P3.md [removed from tree 2026-10-10]` (Phase Context методики + Phase Status items)

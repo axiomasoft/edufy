@@ -1,0 +1,30 @@
+{
+    "name": "edufy/testing",
+    "description": "Edufy chassis test support: run-scoped TestResourceGuard, module test process runner and Testbench ModuleTestCase. No domain module lists.",
+    "type": "library",
+    "license": "proprietary",
+    "require": {
+        "php": "^8.4",
+        "laravel/framework": "^13.8",
+        "orchestra/testbench-core": "^11.0"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^13.2"
+    },
+    "autoload": {
+        "psr-4": {
+            "Edufy\\Testing\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Edufy\\Testing\\Tests\\": "tests/",
+            "Edufy\\Testing\\TestsPgsql\\": "tests-pgsql/"
+        }
+    },
+    "config": {
+        "sort-packages": true
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}

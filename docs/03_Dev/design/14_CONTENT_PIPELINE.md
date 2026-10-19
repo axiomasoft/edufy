@@ -424,12 +424,12 @@ generation_job_id` (§9 таблица) требует явной проверк
 
 - `05-Projects/01-Products/Edufy/plans/EDUFY-2/artifacts/edufy-additional.md` (Блоки 2–4)
 - `05-Projects/01-Products/Edufy/plans/EDUFY-2/20_research/R-07_video-pipeline-costs.md` (§A целиком)
-- `05-Projects/01-Products/Edufy/plans/EDUFY-2/root/10_design/13_KNOWLEDGE_BASE.md` (домен `kb_`, §2 резолюция, §4
+- [13_KNOWLEDGE_BASE.md](<13_KNOWLEDGE_BASE.md>) (домен `kb_`, §2 резолюция, §4
   RAG-vs-инъекция, §6 инварианты a/c/d, §7 schema-delta паттерн)
-- `05-Projects/01-Products/Edufy/plans/EDUFY-2/root/10_design/domains/DP-07_billing-credits.md` (§2.1
+- [DP-07_billing-credits.md](<domains/DP-07_billing-credits.md>) (§2.1
   CreditLedgerService, §3 as-is минимальность делт)
-- `05-Projects/01-Products/Edufy/plans/EDUFY-2/root/10_design/11_EVAL_SAFETY.md` (§2 output-фильтры, child-safety
+- [11_EVAL_SAFETY.md](<11_EVAL_SAFETY.md>) (§2 output-фильтры, child-safety
   принцип)
-- `05-Projects/01-Products/Edufy/plans/EDUFY-2/root/10_design/02_DATA_MODEL.md` (§0 конвенции, §1 as-is `lsn_media`/
+- [Database_Schema (Edufy).md](<../Database_Schema (Edufy).md>) (§0 конвенции, §1 as-is `lsn_media`/
   `ai_tasks`/`ai_agents`/`bil_`, §3.10/§3.11/§3.12)
-- `plans/archive/EDUFY/plan.md` (§2 Execution Rules — D3/D16/D22/D24)
+- `plans/archive/EDUFY/plan.md [removed from tree 2026-10-10]` (§2 Execution Rules — D3/D16/D22/D24)

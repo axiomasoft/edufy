@@ -1,5 +1,0 @@
-docker compose --env-file .env --env-file .env.docker exec app composer exec -- php plans/2026.08.06-EDUFY-BUILD/artifacts/P2.4-validation/api-check.php
-AzGuard\Context\AuthorizationContext: present
-AzGuard\Contracts\ContextGuard: present
-AzGuard\Contracts\PermissionLayer: present
-AzGuard\Contracts\ContextGrantBuilderFactory: present

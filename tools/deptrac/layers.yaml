@@ -1,0 +1,26 @@
+# Module layer direction inside every module (Service_Monorepo_Standard §10 "Deptrac — направление слоёв внутри модуля").
+# Cross-module and cross-service references are the job of tools/bin/workspace (W3/W9) and tools/bin/isolation (PHPStan per app).
+# Run from the repository root: tools/vendor/bin/deptrac analyse --config-file=tools/deptrac/layers.yaml
+# Ratchet: baseline.yaml lists the original 1673 violations (459 class pairs); any new pair fails.
+# Remove entries when the owning B/C iteration fixes them; never add entries to make a change pass.
+imports:
+  - baseline.yaml
+deptrac:
+  paths:
+    - ../../modules
+  exclude_files:
+    - '#/tests/#'
+    - '#/database/#'
+    - '#/vendor/#'
+  layers:
+    - { name: Domain,         collectors: [{ type: directory, value: 'modules/[^/]+/[^/]+/src/Domain/.*' }] }
+    - { name: Application,    collectors: [{ type: directory, value: 'modules/[^/]+/[^/]+/src/Application/.*' }] }
+    - { name: Contracts,      collectors: [{ type: directory, value: 'modules/[^/]+/[^/]+/src/Contracts/.*' }] }
+    - { name: Infrastructure, collectors: [{ type: directory, value: 'modules/[^/]+/[^/]+/src/Infrastructure/.*' }] }
+    - { name: Presentation,   collectors: [{ type: directory, value: 'modules/[^/]+/[^/]+/src/(Presentation|Http|Console|Filament)/.*' }] }
+  ruleset:
+    Domain:         [Contracts]
+    Contracts:      [Domain]
+    Application:    [Domain, Contracts]
+    Infrastructure: [Application, Domain, Contracts]
+    Presentation:   [Application, Domain, Contracts, Infrastructure]

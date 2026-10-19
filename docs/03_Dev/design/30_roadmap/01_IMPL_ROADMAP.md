@@ -9,6 +9,8 @@ moved-from: plans/EDUFY-2/root/30_roadmap/01_IMPL_ROADMAP.md
 
 # 01_IMPL_ROADMAP — Roadmap реализации Edufy v2 (P8.1, ревизия EDUFY-2 P7.2)
 
+> Историческая схема волн и переноса, сохранённая вместе с исходными критериями. Имена старых планов, фаз, исследовательских материалов и команды создания ниже — provenance, не текущие разрешения к исполнению. Постоянные источники указаны по существующим документам; текущая архитектура — [ADR-006](../../ADR/ADR-006_apps_per_service_monorepo.md), открытые продуктовые обязанности — [Product_Followup_Brief](../../Product_Followup_Brief.md).
+
 > Выход P8.1 (Fable/high, 2026-07-08). Источники: `10_design/05_CAPABILITY_MAP.md`
 > (MoSCoW M0–M12), `10_design/02_DATA_MODEL.md §6/§9/§10` (волны W1–W11 + phasing
 > impact), `20_research/R-08_content-legal.md` (юр-риски L1–L10), control tower
@@ -25,7 +27,7 @@ moved-from: plans/EDUFY-2/root/30_roadmap/01_IMPL_ROADMAP.md
 > секций first-class, министерского контура, решения D14 (мессенджер = пакет
 > Chatom, supersedes DP-04 §0), потребления SocKit (D4) и маркетплейса §K (D9).
 > Фазы Ф1–Ф4 и волны W1–W11 **не пересобраны** — порядок подчинён канону
-> `05-Projects/01-Products/Edufy/plans/EDUFY-2/root/10_design/02_DATA_MODEL.md` §6/§10; дельта волны включена
+> [Database_Schema (Edufy).md](<../../Database_Schema (Edufy).md>) §6/§10; дельта волны включена
 > пятью срезами WD-1..WD-5 (§0-Р.1) и пометками «ревизовано» по затронутым
 > волнам (§0-Р.2). Нарезка на планы-потомки — `02_CHILD_PLANS.md` (ревизован
 > тем же item'ом). Устаревшие формулировки не стёрты: помечены
@@ -348,7 +350,7 @@ DP-проходах и §1–§3 этого документа читались 
 | W1 | `set_` + `org_` (buildings/rooms/years/terms/calendar) | M1: здания/кабинеты (Must, as-is), классы/периоды/календарь (Must), классрук `homeroom_staff_id` (Must, DP-01/02), нагрузка предмет×класс (Must, DP-02), перенос учебного дня (Must, DP-02 D-1); M0: резолвер `set_` (Must, DP-01/P2), онбординг школы (Must, DP-01), членство FSM (Must, DP-01 §2.1), согласия append-only (Must, DP-01) |
 | W2 | `sch_` + `org_class_groups` | M2: недельная сетка (Must), замена/передача (Must), перенос урока 2 даты (Must, D-2), материализация → `jrn_class_sessions` (Must, §2.2), вторая смена (Must), совмещённая лекция warn-режим (Should); M1: подгруппы класса (Should, D-3/D-4) |
 | W3 | `jrn_` + `jrn_mark_disputes` | M3: текущая оценка (Must), ДЗ-поток полный (Must, DP-03/06 — AI-часть активируется с W7), пересдача (Must), коррекция append-only (Must, D-1), итоговые с формулой весов (Must, §2.3), посещаемость (Must), спор по оценке (Should, D-2), поведение-запись без диктовки (Should, DP-03) |
-| W4 | `att_` + `ntf_` | M12: уведомления по категориям + дайджест-настройка (Must, DP-08), crisis-уведомление недоотключаемое (Must, инв. 54), файлы: антивирус/visibility/hold (Must, DP-08) |
+| W4 | `att_` + `ntf_` | M12: уведомления по категориям + дайджест-настройка (Must, DP-08), crisis-уведомление недоотключаемое (Must, инв. 54), файлы: visibility/hold (Must, DP-08) |
 | W7 | `ai_` + `tch_` | M8: реестр агентов + `ai_tasks` lifecycle two-phase (Must, DP-06), `homework_check` (Must — замыкает ДЗ-поток M3); инвариант D13 (AI не пишет в `jrn_marks`) |
 | W8 | `bil_` | M10: AI-кредиты ledger append-only (Must, DP-07), мягкая резервация (Must, инв. 48), reset/rollover грантов (Must), реконсиляция трёх учётов (Must, §2.5); as-is подписки/entitlements (Must) |
 | сквозное | ~~без своей волны (механизмы на as-is/W1)~~ *(P0.15/F-63: «без волны» и «as-is» опровергнуты — приписки ниже)* | M12: право на забвение — анонимизация + audit-хвост (Must, DP-08 С-15), каскадная матрица «событие×контур» (Must, инв. 55) — **волна `BC-4`**; M0: регистрация семьи B2C (Must, ~~as-is-опора репетиторства~~) — **волна `BC-1`**; M9: `parent_dashboards` — **волна `BC-9`**, knowledge map — **волна `BC-7`** (оба Must, квалификатор «as-is» снят); M11: библиотека/pgvector — **ВНЕ MVP, волна не заводится** (§0-Р2.3, гейт G3); M7: кризис-контур — **волны `BC-7`/`BC-9`/`BC-14`**; AI-репетитор + практика — **ВНЕ MVP** (§0-Р2.3, приоритет владельца D32) |

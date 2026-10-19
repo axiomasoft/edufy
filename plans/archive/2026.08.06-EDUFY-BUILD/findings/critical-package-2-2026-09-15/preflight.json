@@ -1,8 +1,0 @@
-{
-    "database": "edufy_test",
-    "host": "pgsql",
-    "env": "testing",
-    "disk": "testing",
-    "driver": "local",
-    "root": "\/var\/www\/html\/storage\/framework\/testing"
-}

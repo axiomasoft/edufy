@@ -1,0 +1,1979 @@
+{
+  "$comment": "Owner-controlled wire contract (contracts/README.md). status=draft: shape derived from the existing consumer ports/DTOs or the minimal catalog; implemented_in identifies the owning implementation obligation, not proof of endpoint availability.",
+  "owner": "platform",
+  "version": "v1",
+  "operations": [
+    {
+      "id": "platform.audit_read_feed.for_action",
+      "method": "POST",
+      "path": "/internal/v1/audit-read-feed/for-action",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "audit-read-feed.for-action.request.schema.json",
+      "responses": {
+        "200": "audit-read-feed.for-action.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "consumer_port",
+      "status": "draft",
+      "implemented_in": "contract:platform.audit_read_feed.for_action",
+      "ports": [
+        {
+          "consumer_service": "moderation",
+          "consumer_module": "Moderation",
+          "port": "Moderation\\Application\\Ports\\Platform\\AuditReadFeed",
+          "method": "forAction",
+          "unavailable_adapter": "Moderation\\Infrastructure\\Unavailable\\PlatformAuditReadFeed"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "platform",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "audit_read_feed.for_action"
+          },
+          "reason": null,
+          "payload": {
+            "action": "example"
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": []
+          }
+        }
+      }
+    },
+    {
+      "id": "platform.data_lifecycle_registry.erasure_handlers",
+      "method": "POST",
+      "path": "/internal/v1/data-lifecycle-registry/erasure-handlers",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "data-lifecycle-registry.erasure-handlers.request.schema.json",
+      "responses": {
+        "200": "data-lifecycle-registry.erasure-handlers.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "consumer_port",
+      "status": "draft",
+      "implemented_in": "contract:platform.data_lifecycle_registry.erasure_handlers",
+      "ports": [
+        {
+          "consumer_service": "ai",
+          "consumer_module": "AiCore",
+          "port": "AiCore\\Application\\Ports\\Platform\\DataLifecycleRegistry",
+          "method": "erasureHandlers",
+          "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\PlatformDataLifecycleRegistry"
+        },
+        {
+          "consumer_service": "commerce",
+          "consumer_module": "Marketplace",
+          "port": "Marketplace\\Application\\Ports\\Platform\\DataLifecycleRegistry",
+          "method": "erasureHandlers",
+          "unavailable_adapter": "Marketplace\\Infrastructure\\Unavailable\\PlatformDataLifecycleRegistry"
+        },
+        {
+          "consumer_service": "commerce",
+          "consumer_module": "Billing",
+          "port": "Billing\\Application\\Ports\\Platform\\DataLifecycleRegistry",
+          "method": "erasureHandlers",
+          "unavailable_adapter": "Billing\\Infrastructure\\Unavailable\\PlatformDataLifecycleRegistry"
+        },
+        {
+          "consumer_service": "content",
+          "consumer_module": "ContentStudio",
+          "port": "ContentStudio\\Application\\Ports\\Platform\\DataLifecycleRegistry",
+          "method": "erasureHandlers",
+          "unavailable_adapter": "ContentStudio\\Infrastructure\\Unavailable\\PlatformDataLifecycleRegistry"
+        },
+        {
+          "consumer_service": "files",
+          "consumer_module": "Files",
+          "port": "Files\\Application\\Ports\\Platform\\DataLifecycleRegistry",
+          "method": "erasureHandlers",
+          "unavailable_adapter": "Files\\Infrastructure\\Unavailable\\PlatformDataLifecycleRegistry"
+        },
+        {
+          "consumer_service": "moderation",
+          "consumer_module": "Moderation",
+          "port": "Moderation\\Application\\Ports\\Platform\\DataLifecycleRegistry",
+          "method": "erasureHandlers",
+          "unavailable_adapter": "Moderation\\Infrastructure\\Unavailable\\PlatformDataLifecycleRegistry"
+        },
+        {
+          "consumer_service": "notifications",
+          "consumer_module": "Notifications",
+          "port": "Notifications\\Application\\Ports\\Platform\\DataLifecycleRegistry",
+          "method": "erasureHandlers",
+          "unavailable_adapter": "Notifications\\Infrastructure\\Unavailable\\PlatformDataLifecycleRegistry"
+        },
+        {
+          "consumer_service": "public",
+          "consumer_module": "Showcase",
+          "port": "Showcase\\Application\\Ports\\Platform\\DataLifecycleRegistry",
+          "method": "erasureHandlers",
+          "unavailable_adapter": "Showcase\\Infrastructure\\Unavailable\\PlatformDataLifecycleRegistry"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "platform",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "data_lifecycle_registry.erasure_handlers"
+          },
+          "reason": null,
+          "payload": {}
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": []
+          }
+        }
+      }
+    },
+    {
+      "id": "platform.data_lifecycle_registry.policies",
+      "method": "POST",
+      "path": "/internal/v1/data-lifecycle-registry/policies",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "data-lifecycle-registry.policies.request.schema.json",
+      "responses": {
+        "200": "data-lifecycle-registry.policies.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "consumer_port",
+      "status": "draft",
+      "implemented_in": "contract:platform.data_lifecycle_registry.policies",
+      "ports": [
+        {
+          "consumer_service": "ai",
+          "consumer_module": "AiCore",
+          "port": "AiCore\\Application\\Ports\\Platform\\DataLifecycleRegistry",
+          "method": "policies",
+          "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\PlatformDataLifecycleRegistry"
+        },
+        {
+          "consumer_service": "commerce",
+          "consumer_module": "Marketplace",
+          "port": "Marketplace\\Application\\Ports\\Platform\\DataLifecycleRegistry",
+          "method": "policies",
+          "unavailable_adapter": "Marketplace\\Infrastructure\\Unavailable\\PlatformDataLifecycleRegistry"
+        },
+        {
+          "consumer_service": "commerce",
+          "consumer_module": "Billing",
+          "port": "Billing\\Application\\Ports\\Platform\\DataLifecycleRegistry",
+          "method": "policies",
+          "unavailable_adapter": "Billing\\Infrastructure\\Unavailable\\PlatformDataLifecycleRegistry"
+        },
+        {
+          "consumer_service": "content",
+          "consumer_module": "ContentStudio",
+          "port": "ContentStudio\\Application\\Ports\\Platform\\DataLifecycleRegistry",
+          "method": "policies",
+          "unavailable_adapter": "ContentStudio\\Infrastructure\\Unavailable\\PlatformDataLifecycleRegistry"
+        },
+        {
+          "consumer_service": "files",
+          "consumer_module": "Files",
+          "port": "Files\\Application\\Ports\\Platform\\DataLifecycleRegistry",
+          "method": "policies",
+          "unavailable_adapter": "Files\\Infrastructure\\Unavailable\\PlatformDataLifecycleRegistry"
+        },
+        {
+          "consumer_service": "moderation",
+          "consumer_module": "Moderation",
+          "port": "Moderation\\Application\\Ports\\Platform\\DataLifecycleRegistry",
+          "method": "policies",
+          "unavailable_adapter": "Moderation\\Infrastructure\\Unavailable\\PlatformDataLifecycleRegistry"
+        },
+        {
+          "consumer_service": "notifications",
+          "consumer_module": "Notifications",
+          "port": "Notifications\\Application\\Ports\\Platform\\DataLifecycleRegistry",
+          "method": "policies",
+          "unavailable_adapter": "Notifications\\Infrastructure\\Unavailable\\PlatformDataLifecycleRegistry"
+        },
+        {
+          "consumer_service": "public",
+          "consumer_module": "Showcase",
+          "port": "Showcase\\Application\\Ports\\Platform\\DataLifecycleRegistry",
+          "method": "policies",
+          "unavailable_adapter": "Showcase\\Infrastructure\\Unavailable\\PlatformDataLifecycleRegistry"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "platform",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "data_lifecycle_registry.policies"
+          },
+          "reason": null,
+          "payload": {}
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": []
+          }
+        }
+      }
+    },
+    {
+      "id": "platform.data_lifecycle_registry.register",
+      "method": "POST",
+      "path": "/internal/v1/data-lifecycle-registry/register",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "data-lifecycle-registry.register.request.schema.json",
+      "responses": {
+        "200": "data-lifecycle-registry.register.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "consumer_port",
+      "status": "draft",
+      "implemented_in": "contract:platform.data_lifecycle_registry.register",
+      "ports": [
+        {
+          "consumer_service": "ai",
+          "consumer_module": "AiCore",
+          "port": "AiCore\\Application\\Ports\\Platform\\DataLifecycleRegistry",
+          "method": "register",
+          "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\PlatformDataLifecycleRegistry"
+        },
+        {
+          "consumer_service": "commerce",
+          "consumer_module": "Marketplace",
+          "port": "Marketplace\\Application\\Ports\\Platform\\DataLifecycleRegistry",
+          "method": "register",
+          "unavailable_adapter": "Marketplace\\Infrastructure\\Unavailable\\PlatformDataLifecycleRegistry"
+        },
+        {
+          "consumer_service": "commerce",
+          "consumer_module": "Billing",
+          "port": "Billing\\Application\\Ports\\Platform\\DataLifecycleRegistry",
+          "method": "register",
+          "unavailable_adapter": "Billing\\Infrastructure\\Unavailable\\PlatformDataLifecycleRegistry"
+        },
+        {
+          "consumer_service": "content",
+          "consumer_module": "ContentStudio",
+          "port": "ContentStudio\\Application\\Ports\\Platform\\DataLifecycleRegistry",
+          "method": "register",
+          "unavailable_adapter": "ContentStudio\\Infrastructure\\Unavailable\\PlatformDataLifecycleRegistry"
+        },
+        {
+          "consumer_service": "files",
+          "consumer_module": "Files",
+          "port": "Files\\Application\\Ports\\Platform\\DataLifecycleRegistry",
+          "method": "register",
+          "unavailable_adapter": "Files\\Infrastructure\\Unavailable\\PlatformDataLifecycleRegistry"
+        },
+        {
+          "consumer_service": "moderation",
+          "consumer_module": "Moderation",
+          "port": "Moderation\\Application\\Ports\\Platform\\DataLifecycleRegistry",
+          "method": "register",
+          "unavailable_adapter": "Moderation\\Infrastructure\\Unavailable\\PlatformDataLifecycleRegistry"
+        },
+        {
+          "consumer_service": "notifications",
+          "consumer_module": "Notifications",
+          "port": "Notifications\\Application\\Ports\\Platform\\DataLifecycleRegistry",
+          "method": "register",
+          "unavailable_adapter": "Notifications\\Infrastructure\\Unavailable\\PlatformDataLifecycleRegistry"
+        },
+        {
+          "consumer_service": "public",
+          "consumer_module": "Showcase",
+          "port": "Showcase\\Application\\Ports\\Platform\\DataLifecycleRegistry",
+          "method": "register",
+          "unavailable_adapter": "Showcase\\Infrastructure\\Unavailable\\PlatformDataLifecycleRegistry"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "platform",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "data_lifecycle_registry.register"
+          },
+          "reason": null,
+          "payload": {
+            "model": "example",
+            "policy": "example"
+          },
+          "expected_revision": null
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {}
+        }
+      }
+    },
+    {
+      "id": "platform.data_lifecycle_registry.register_erasure",
+      "method": "POST",
+      "path": "/internal/v1/data-lifecycle-registry/register-erasure",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "data-lifecycle-registry.register-erasure.request.schema.json",
+      "responses": {
+        "200": "data-lifecycle-registry.register-erasure.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "consumer_port",
+      "status": "draft",
+      "implemented_in": "contract:platform.data_lifecycle_registry.register_erasure",
+      "ports": [
+        {
+          "consumer_service": "ai",
+          "consumer_module": "AiCore",
+          "port": "AiCore\\Application\\Ports\\Platform\\DataLifecycleRegistry",
+          "method": "registerErasure",
+          "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\PlatformDataLifecycleRegistry"
+        },
+        {
+          "consumer_service": "commerce",
+          "consumer_module": "Marketplace",
+          "port": "Marketplace\\Application\\Ports\\Platform\\DataLifecycleRegistry",
+          "method": "registerErasure",
+          "unavailable_adapter": "Marketplace\\Infrastructure\\Unavailable\\PlatformDataLifecycleRegistry"
+        },
+        {
+          "consumer_service": "commerce",
+          "consumer_module": "Billing",
+          "port": "Billing\\Application\\Ports\\Platform\\DataLifecycleRegistry",
+          "method": "registerErasure",
+          "unavailable_adapter": "Billing\\Infrastructure\\Unavailable\\PlatformDataLifecycleRegistry"
+        },
+        {
+          "consumer_service": "content",
+          "consumer_module": "ContentStudio",
+          "port": "ContentStudio\\Application\\Ports\\Platform\\DataLifecycleRegistry",
+          "method": "registerErasure",
+          "unavailable_adapter": "ContentStudio\\Infrastructure\\Unavailable\\PlatformDataLifecycleRegistry"
+        },
+        {
+          "consumer_service": "files",
+          "consumer_module": "Files",
+          "port": "Files\\Application\\Ports\\Platform\\DataLifecycleRegistry",
+          "method": "registerErasure",
+          "unavailable_adapter": "Files\\Infrastructure\\Unavailable\\PlatformDataLifecycleRegistry"
+        },
+        {
+          "consumer_service": "moderation",
+          "consumer_module": "Moderation",
+          "port": "Moderation\\Application\\Ports\\Platform\\DataLifecycleRegistry",
+          "method": "registerErasure",
+          "unavailable_adapter": "Moderation\\Infrastructure\\Unavailable\\PlatformDataLifecycleRegistry"
+        },
+        {
+          "consumer_service": "notifications",
+          "consumer_module": "Notifications",
+          "port": "Notifications\\Application\\Ports\\Platform\\DataLifecycleRegistry",
+          "method": "registerErasure",
+          "unavailable_adapter": "Notifications\\Infrastructure\\Unavailable\\PlatformDataLifecycleRegistry"
+        },
+        {
+          "consumer_service": "public",
+          "consumer_module": "Showcase",
+          "port": "Showcase\\Application\\Ports\\Platform\\DataLifecycleRegistry",
+          "method": "registerErasure",
+          "unavailable_adapter": "Showcase\\Infrastructure\\Unavailable\\PlatformDataLifecycleRegistry"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "platform",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "data_lifecycle_registry.register_erasure"
+          },
+          "reason": null,
+          "payload": {
+            "contour": "example",
+            "handler": "example",
+            "models": []
+          },
+          "expected_revision": null
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {}
+        }
+      }
+    },
+    {
+      "id": "platform.erasure_review_source.requests",
+      "method": "POST",
+      "path": "/internal/v1/erasure-review-source/requests",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "erasure-review-source.requests.request.schema.json",
+      "responses": {
+        "200": "erasure-review-source.requests.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "consumer_port",
+      "status": "draft",
+      "implemented_in": "contract:platform.erasure_review_source.requests",
+      "ports": [
+        {
+          "consumer_service": "ai",
+          "consumer_module": "AiCore",
+          "port": "AiCore\\Application\\Ports\\Platform\\ErasureReviewSource",
+          "method": "requests",
+          "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\PlatformErasureReviewSource"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "platform",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "erasure_review_source.requests"
+          },
+          "reason": null,
+          "payload": {
+            "student_id": "01920000-0000-7000-8000-000000000001"
+          },
+          "expected_revision": null
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": []
+          }
+        }
+      }
+    },
+    {
+      "id": "platform.lifecycle.ack",
+      "method": "POST",
+      "path": "/internal/v1/lifecycle/ack",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "lifecycle.ack.request.schema.json",
+      "responses": {
+        "200": "lifecycle.ack.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "catalog",
+      "status": "draft",
+      "implemented_in": "contract:platform.lifecycle.ack",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "platform",
+            "owner": "platform",
+            "id": null,
+            "purpose": "lifecycle.ack"
+          },
+          "reason": null,
+          "payload": {
+            "owner": "identity",
+            "command_id": "01920000-0000-7000-8000-000000000001",
+            "version": 1,
+            "disposition": "deleted"
+          },
+          "expected_revision": null
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "command_id": "01920000-0000-7000-8000-000000000001",
+              "version": 1,
+              "disposition": "deleted",
+              "state": "pending"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "platform.lifecycle.status",
+      "method": "POST",
+      "path": "/internal/v1/lifecycle/status",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "lifecycle.status.request.schema.json",
+      "responses": {
+        "200": "lifecycle.status.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "catalog",
+      "status": "draft",
+      "implemented_in": "contract:platform.lifecycle.status",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "platform",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "lifecycle.status"
+          },
+          "reason": null,
+          "payload": {
+            "request_id": "01920000-0000-7000-8000-000000000001"
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "request_id": "01920000-0000-7000-8000-000000000001",
+              "state": "example",
+              "pending_owners": []
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "platform.lifecycle.submit",
+      "method": "POST",
+      "path": "/internal/v1/lifecycle/submit",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "lifecycle.submit.request.schema.json",
+      "responses": {
+        "202": "lifecycle.submit.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "catalog",
+      "status": "draft",
+      "implemented_in": "contract:platform.lifecycle.submit",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "platform",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "lifecycle.submit"
+          },
+          "reason": null,
+          "payload": {
+            "request_type": "erasure",
+            "subject_id": "01920000-0000-7000-8000-000000000001"
+          },
+          "expected_revision": null
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "pending",
+          "revision": null,
+          "data": {
+            "result": {
+              "request_id": "01920000-0000-7000-8000-000000000001"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "platform.lifecycle_school_directory.school_ids",
+      "method": "POST",
+      "path": "/internal/v1/lifecycle-school-directory/school-ids",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "lifecycle-school-directory.school-ids.request.schema.json",
+      "responses": {
+        "200": "lifecycle-school-directory.school-ids.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "consumer_port",
+      "status": "draft",
+      "implemented_in": "contract:platform.lifecycle_school_directory.school_ids",
+      "ports": [
+        {
+          "consumer_service": "academy",
+          "consumer_module": "Clubs",
+          "port": "Clubs\\Application\\Ports\\Platform\\LifecycleSchoolDirectory",
+          "method": "schoolIds",
+          "adapter": "Clubs\\Infrastructure\\Clients\\Platform\\HttpLifecycleSchoolDirectory"
+        },
+        {
+          "consumer_service": "ai",
+          "consumer_module": "AiCore",
+          "port": "AiCore\\Application\\Ports\\Platform\\LifecycleSchoolDirectory",
+          "method": "schoolIds",
+          "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\PlatformLifecycleSchoolDirectory"
+        },
+        {
+          "consumer_service": "community",
+          "consumer_module": "Social",
+          "port": "Social\\Application\\Ports\\Platform\\LifecycleSchoolDirectory",
+          "method": "schoolIds",
+          "unavailable_adapter": "Social\\Infrastructure\\Unavailable\\PlatformLifecycleSchoolDirectory"
+        },
+        {
+          "consumer_service": "community",
+          "consumer_module": "Messenger",
+          "port": "Messenger\\Application\\Ports\\Platform\\LifecycleSchoolDirectory",
+          "method": "schoolIds",
+          "unavailable_adapter": "Messenger\\Infrastructure\\Unavailable\\PlatformLifecycleSchoolDirectory"
+        },
+        {
+          "consumer_service": "government",
+          "consumer_module": "Government",
+          "port": "Government\\Application\\Ports\\Platform\\LifecycleSchoolDirectory",
+          "method": "schoolIds",
+          "adapter": "Government\\Infrastructure\\Clients\\Platform\\HttpLifecycleSchoolDirectory"
+        },
+        {
+          "consumer_service": "notifications",
+          "consumer_module": "Notifications",
+          "port": "Notifications\\Application\\Ports\\Platform\\LifecycleSchoolDirectory",
+          "method": "schoolIds",
+          "unavailable_adapter": "Notifications\\Infrastructure\\Unavailable\\PlatformLifecycleSchoolDirectory"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "platform",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "lifecycle_school_directory.school_ids"
+          },
+          "reason": null,
+          "payload": {}
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": []
+          }
+        }
+      }
+    },
+    {
+      "id": "platform.module_catalog.modules",
+      "method": "POST",
+      "path": "/internal/v1/module-catalog/modules",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "module-catalog.modules.request.schema.json",
+      "responses": {
+        "200": "module-catalog.modules.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "consumer_port",
+      "status": "draft",
+      "implemented_in": "contract:platform.module_catalog.modules",
+      "ports": [
+        {
+          "consumer_service": "notifications",
+          "consumer_module": "Notifications",
+          "port": "Notifications\\Application\\Ports\\Platform\\ModuleCatalog",
+          "method": "modules",
+          "unavailable_adapter": "Notifications\\Infrastructure\\Unavailable\\PlatformModuleCatalog"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "platform",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "module_catalog.modules"
+          },
+          "reason": null,
+          "payload": {}
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": []
+          }
+        }
+      }
+    },
+    {
+      "id": "platform.partition_retention_port.account_groups",
+      "method": "POST",
+      "path": "/internal/v1/partition-retention-port/account-groups",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "partition-retention-port.account-groups.request.schema.json",
+      "responses": {
+        "200": "partition-retention-port.account-groups.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "consumer_port",
+      "status": "draft",
+      "implemented_in": "contract:platform.partition_retention_port.account_groups",
+      "ports": [
+        {
+          "consumer_service": "ai",
+          "consumer_module": "AiCore",
+          "port": "AiCore\\Application\\Ports\\Platform\\PartitionRetentionPort",
+          "method": "accountGroups",
+          "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\PlatformPartitionRetentionPort"
+        },
+        {
+          "consumer_service": "notifications",
+          "consumer_module": "Notifications",
+          "port": "Notifications\\Application\\Ports\\Platform\\PartitionRetentionPort",
+          "method": "accountGroups",
+          "unavailable_adapter": "Notifications\\Infrastructure\\Unavailable\\PlatformPartitionRetentionPort"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "platform",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "partition_retention_port.account_groups"
+          },
+          "reason": null,
+          "payload": {
+            "partition": "example"
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {}
+          }
+        }
+      }
+    },
+    {
+      "id": "platform.partition_retention_port.groups",
+      "method": "POST",
+      "path": "/internal/v1/partition-retention-port/groups",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "partition-retention-port.groups.request.schema.json",
+      "responses": {
+        "200": "partition-retention-port.groups.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "consumer_port",
+      "status": "draft",
+      "implemented_in": "contract:platform.partition_retention_port.groups",
+      "ports": [
+        {
+          "consumer_service": "ai",
+          "consumer_module": "AiCore",
+          "port": "AiCore\\Application\\Ports\\Platform\\PartitionRetentionPort",
+          "method": "groups",
+          "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\PlatformPartitionRetentionPort"
+        },
+        {
+          "consumer_service": "notifications",
+          "consumer_module": "Notifications",
+          "port": "Notifications\\Application\\Ports\\Platform\\PartitionRetentionPort",
+          "method": "groups",
+          "unavailable_adapter": "Notifications\\Infrastructure\\Unavailable\\PlatformPartitionRetentionPort"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "platform",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "partition_retention_port.groups"
+          },
+          "reason": null,
+          "payload": {
+            "partition": "example"
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {}
+          }
+        }
+      }
+    },
+    {
+      "id": "platform.retention_days.days",
+      "method": "POST",
+      "path": "/internal/v1/retention-days/days",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "retention-days.days.request.schema.json",
+      "responses": {
+        "200": "retention-days.days.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "consumer_port",
+      "status": "draft",
+      "implemented_in": "contract:platform.retention_days.days",
+      "ports": [
+        {
+          "consumer_service": "ai",
+          "consumer_module": "AiCore",
+          "port": "AiCore\\Application\\Ports\\Platform\\RetentionDays",
+          "method": "days",
+          "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\PlatformRetentionDays"
+        },
+        {
+          "consumer_service": "commerce",
+          "consumer_module": "Marketplace",
+          "port": "Marketplace\\Application\\Ports\\Platform\\RetentionDays",
+          "method": "days",
+          "unavailable_adapter": "Marketplace\\Infrastructure\\Unavailable\\PlatformRetentionDays"
+        },
+        {
+          "consumer_service": "content",
+          "consumer_module": "ContentStudio",
+          "port": "ContentStudio\\Application\\Ports\\Platform\\RetentionDays",
+          "method": "days",
+          "unavailable_adapter": "ContentStudio\\Infrastructure\\Unavailable\\PlatformRetentionDays"
+        },
+        {
+          "consumer_service": "files",
+          "consumer_module": "Files",
+          "port": "Files\\Application\\Ports\\Platform\\RetentionDays",
+          "method": "days",
+          "unavailable_adapter": "Files\\Infrastructure\\Unavailable\\PlatformRetentionDays"
+        },
+        {
+          "consumer_service": "government",
+          "consumer_module": "Government",
+          "port": "Government\\Application\\Ports\\Platform\\RetentionDays",
+          "method": "days",
+          "unavailable_adapter": "Government\\Infrastructure\\Unavailable\\PlatformRetentionDays"
+        },
+        {
+          "consumer_service": "notifications",
+          "consumer_module": "Notifications",
+          "port": "Notifications\\Application\\Ports\\Platform\\RetentionDays",
+          "method": "days",
+          "unavailable_adapter": "Notifications\\Infrastructure\\Unavailable\\PlatformRetentionDays"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "platform",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "retention_days.days"
+          },
+          "reason": null,
+          "payload": {
+            "key": "example"
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "platform.retention_hold_facts.skip_reason",
+      "method": "POST",
+      "path": "/internal/v1/retention-hold-facts/skip-reason",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "retention-hold-facts.skip-reason.request.schema.json",
+      "responses": {
+        "200": "retention-hold-facts.skip-reason.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "consumer_port",
+      "status": "draft",
+      "implemented_in": "contract:platform.retention_hold_facts.skip_reason",
+      "ports": [
+        {
+          "consumer_service": "ai",
+          "consumer_module": "AiCore",
+          "port": "AiCore\\Application\\Ports\\Platform\\RetentionHoldFacts",
+          "method": "skipReason",
+          "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\PlatformRetentionHoldFacts"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "platform",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "retention_hold_facts.skip_reason"
+          },
+          "reason": null,
+          "payload": {
+            "model_class": "example",
+            "row_id": "01920000-0000-7000-8000-000000000001"
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": "example"
+          }
+        }
+      }
+    },
+    {
+      "id": "platform.scope_level_registry.active_levels_for",
+      "method": "POST",
+      "path": "/internal/v1/scope-level-registry/active-levels-for",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "scope-level-registry.active-levels-for.request.schema.json",
+      "responses": {
+        "200": "scope-level-registry.active-levels-for.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "consumer_port",
+      "status": "draft",
+      "implemented_in": "contract:platform.scope_level_registry.active_levels_for",
+      "ports": [
+        {
+          "consumer_service": "content",
+          "consumer_module": "ContentStudio",
+          "port": "ContentStudio\\Application\\Ports\\Platform\\ScopeLevelRegistry",
+          "method": "activeLevelsFor",
+          "unavailable_adapter": "ContentStudio\\Infrastructure\\Unavailable\\PlatformScopeLevelRegistry"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "platform",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "scope_level_registry.active_levels_for"
+          },
+          "reason": null,
+          "payload": {
+            "resolver": "example"
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": []
+          }
+        }
+      }
+    },
+    {
+      "id": "platform.settings.snapshot",
+      "method": "POST",
+      "path": "/internal/v1/settings/snapshot",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "settings.snapshot.request.schema.json",
+      "responses": {
+        "200": "settings.snapshot.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "catalog",
+      "status": "draft",
+      "implemented_in": "contract:platform.settings.snapshot",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "platform",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "settings.snapshot"
+          },
+          "reason": null,
+          "payload": {
+            "keys": [],
+            "scope_type": "example",
+            "scope_id": "01920000-0000-7000-8000-000000000001"
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "version": 1,
+              "values": {}
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "platform.settings_catalog_sync.synchronize",
+      "method": "POST",
+      "path": "/internal/v1/settings-catalog-sync/synchronize",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "settings-catalog-sync.synchronize.request.schema.json",
+      "responses": {
+        "200": "settings-catalog-sync.synchronize.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "consumer_port",
+      "status": "draft",
+      "implemented_in": "contract:platform.settings_catalog_sync.synchronize",
+      "ports": [
+        {
+          "consumer_service": "ai",
+          "consumer_module": "AiCore",
+          "port": "AiCore\\Application\\Ports\\Platform\\SettingsCatalogSync",
+          "method": "synchronize",
+          "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\PlatformSettingsCatalogSync"
+        },
+        {
+          "consumer_service": "commerce",
+          "consumer_module": "Marketplace",
+          "port": "Marketplace\\Application\\Ports\\Platform\\SettingsCatalogSync",
+          "method": "synchronize",
+          "unavailable_adapter": "Marketplace\\Infrastructure\\Unavailable\\PlatformSettingsCatalogSync"
+        },
+        {
+          "consumer_service": "content",
+          "consumer_module": "ContentStudio",
+          "port": "ContentStudio\\Application\\Ports\\Platform\\SettingsCatalogSync",
+          "method": "synchronize",
+          "unavailable_adapter": "ContentStudio\\Infrastructure\\Unavailable\\PlatformSettingsCatalogSync"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "platform",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "settings_catalog_sync.synchronize"
+          },
+          "reason": null,
+          "payload": {},
+          "expected_revision": null
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {}
+        }
+      }
+    },
+    {
+      "id": "platform.settings_port.explain",
+      "method": "POST",
+      "path": "/internal/v1/settings-port/explain",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "settings-port.explain.request.schema.json",
+      "responses": {
+        "200": "settings-port.explain.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "consumer_port",
+      "status": "draft",
+      "implemented_in": "contract:platform.settings_port.explain",
+      "ports": [
+        {
+          "consumer_service": "academy",
+          "consumer_module": "Clubs",
+          "port": "Clubs\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "explain",
+          "unavailable_adapter": "Clubs\\Infrastructure\\Unavailable\\PlatformSettingsPort"
+        },
+        {
+          "consumer_service": "ai",
+          "consumer_module": "AiCore",
+          "port": "AiCore\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "explain",
+          "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\PlatformSettingsPort"
+        },
+        {
+          "consumer_service": "commerce",
+          "consumer_module": "Marketplace",
+          "port": "Marketplace\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "explain",
+          "unavailable_adapter": "Marketplace\\Infrastructure\\Unavailable\\PlatformSettingsPort"
+        },
+        {
+          "consumer_service": "commerce",
+          "consumer_module": "Billing",
+          "port": "Billing\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "explain",
+          "unavailable_adapter": "Billing\\Infrastructure\\Unavailable\\PlatformSettingsPort"
+        },
+        {
+          "consumer_service": "community",
+          "consumer_module": "Social",
+          "port": "Social\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "explain",
+          "unavailable_adapter": "Social\\Infrastructure\\Unavailable\\PlatformSettingsPort"
+        },
+        {
+          "consumer_service": "community",
+          "consumer_module": "Messenger",
+          "port": "Messenger\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "explain",
+          "unavailable_adapter": "Messenger\\Infrastructure\\Unavailable\\PlatformSettingsPort"
+        },
+        {
+          "consumer_service": "content",
+          "consumer_module": "ContentStudio",
+          "port": "ContentStudio\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "explain",
+          "unavailable_adapter": "ContentStudio\\Infrastructure\\Unavailable\\PlatformSettingsPort"
+        },
+        {
+          "consumer_service": "government",
+          "consumer_module": "Government",
+          "port": "Government\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "explain",
+          "unavailable_adapter": "Government\\Infrastructure\\Unavailable\\PlatformSettingsPort"
+        },
+        {
+          "consumer_service": "identity",
+          "consumer_module": "Identity",
+          "port": "Identity\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "explain",
+          "unavailable_adapter": "Identity\\Infrastructure\\Unavailable\\PlatformSettingsPort"
+        },
+        {
+          "consumer_service": "moderation",
+          "consumer_module": "Moderation",
+          "port": "Moderation\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "explain",
+          "unavailable_adapter": "Moderation\\Infrastructure\\Unavailable\\PlatformSettingsPort"
+        },
+        {
+          "consumer_service": "notifications",
+          "consumer_module": "Notifications",
+          "port": "Notifications\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "explain",
+          "unavailable_adapter": "Notifications\\Infrastructure\\Unavailable\\PlatformSettingsPort"
+        },
+        {
+          "consumer_service": "school",
+          "consumer_module": "Timetable",
+          "port": "Timetable\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "explain",
+          "unavailable_adapter": "Timetable\\Infrastructure\\Unavailable\\PlatformSettingsPort"
+        },
+        {
+          "consumer_service": "school",
+          "consumer_module": "Analytics",
+          "port": "Analytics\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "explain",
+          "unavailable_adapter": "Analytics\\Infrastructure\\Unavailable\\PlatformSettingsPort"
+        },
+        {
+          "consumer_service": "school",
+          "consumer_module": "Contingent",
+          "port": "Contingent\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "explain",
+          "unavailable_adapter": "Contingent\\Infrastructure\\Unavailable\\PlatformSettingsPort"
+        },
+        {
+          "consumer_service": "school",
+          "consumer_module": "Journal",
+          "port": "Journal\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "explain",
+          "unavailable_adapter": "Journal\\Infrastructure\\Unavailable\\PlatformSettingsPort"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "platform",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "settings_port.explain"
+          },
+          "reason": null,
+          "payload": {
+            "key": "example"
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": []
+          }
+        }
+      }
+    },
+    {
+      "id": "platform.settings_port.forget",
+      "method": "POST",
+      "path": "/internal/v1/settings-port/forget",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "settings-port.forget.request.schema.json",
+      "responses": {
+        "200": "settings-port.forget.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "consumer_port",
+      "status": "draft",
+      "implemented_in": "contract:platform.settings_port.forget",
+      "ports": [
+        {
+          "consumer_service": "academy",
+          "consumer_module": "Clubs",
+          "port": "Clubs\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "forget",
+          "unavailable_adapter": "Clubs\\Infrastructure\\Unavailable\\PlatformSettingsPort"
+        },
+        {
+          "consumer_service": "ai",
+          "consumer_module": "AiCore",
+          "port": "AiCore\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "forget",
+          "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\PlatformSettingsPort"
+        },
+        {
+          "consumer_service": "commerce",
+          "consumer_module": "Marketplace",
+          "port": "Marketplace\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "forget",
+          "unavailable_adapter": "Marketplace\\Infrastructure\\Unavailable\\PlatformSettingsPort"
+        },
+        {
+          "consumer_service": "commerce",
+          "consumer_module": "Billing",
+          "port": "Billing\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "forget",
+          "unavailable_adapter": "Billing\\Infrastructure\\Unavailable\\PlatformSettingsPort"
+        },
+        {
+          "consumer_service": "community",
+          "consumer_module": "Social",
+          "port": "Social\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "forget",
+          "unavailable_adapter": "Social\\Infrastructure\\Unavailable\\PlatformSettingsPort"
+        },
+        {
+          "consumer_service": "community",
+          "consumer_module": "Messenger",
+          "port": "Messenger\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "forget",
+          "unavailable_adapter": "Messenger\\Infrastructure\\Unavailable\\PlatformSettingsPort"
+        },
+        {
+          "consumer_service": "content",
+          "consumer_module": "ContentStudio",
+          "port": "ContentStudio\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "forget",
+          "unavailable_adapter": "ContentStudio\\Infrastructure\\Unavailable\\PlatformSettingsPort"
+        },
+        {
+          "consumer_service": "government",
+          "consumer_module": "Government",
+          "port": "Government\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "forget",
+          "unavailable_adapter": "Government\\Infrastructure\\Unavailable\\PlatformSettingsPort"
+        },
+        {
+          "consumer_service": "identity",
+          "consumer_module": "Identity",
+          "port": "Identity\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "forget",
+          "unavailable_adapter": "Identity\\Infrastructure\\Unavailable\\PlatformSettingsPort"
+        },
+        {
+          "consumer_service": "moderation",
+          "consumer_module": "Moderation",
+          "port": "Moderation\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "forget",
+          "unavailable_adapter": "Moderation\\Infrastructure\\Unavailable\\PlatformSettingsPort"
+        },
+        {
+          "consumer_service": "notifications",
+          "consumer_module": "Notifications",
+          "port": "Notifications\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "forget",
+          "unavailable_adapter": "Notifications\\Infrastructure\\Unavailable\\PlatformSettingsPort"
+        },
+        {
+          "consumer_service": "school",
+          "consumer_module": "Timetable",
+          "port": "Timetable\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "forget",
+          "unavailable_adapter": "Timetable\\Infrastructure\\Unavailable\\PlatformSettingsPort"
+        },
+        {
+          "consumer_service": "school",
+          "consumer_module": "Analytics",
+          "port": "Analytics\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "forget",
+          "unavailable_adapter": "Analytics\\Infrastructure\\Unavailable\\PlatformSettingsPort"
+        },
+        {
+          "consumer_service": "school",
+          "consumer_module": "Contingent",
+          "port": "Contingent\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "forget",
+          "unavailable_adapter": "Contingent\\Infrastructure\\Unavailable\\PlatformSettingsPort"
+        },
+        {
+          "consumer_service": "school",
+          "consumer_module": "Journal",
+          "port": "Journal\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "forget",
+          "unavailable_adapter": "Journal\\Infrastructure\\Unavailable\\PlatformSettingsPort"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "platform",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "settings_port.forget"
+          },
+          "reason": null,
+          "payload": {
+            "key": "example",
+            "level": "example",
+            "scope_id": "01920000-0000-7000-8000-000000000001"
+          },
+          "expected_revision": null
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {}
+        }
+      }
+    },
+    {
+      "id": "platform.settings_port.put",
+      "method": "POST",
+      "path": "/internal/v1/settings-port/put",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "settings-port.put.request.schema.json",
+      "responses": {
+        "200": "settings-port.put.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "consumer_port",
+      "status": "draft",
+      "implemented_in": "contract:platform.settings_port.put",
+      "ports": [
+        {
+          "consumer_service": "academy",
+          "consumer_module": "Clubs",
+          "port": "Clubs\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "put",
+          "unavailable_adapter": "Clubs\\Infrastructure\\Unavailable\\PlatformSettingsPort"
+        },
+        {
+          "consumer_service": "ai",
+          "consumer_module": "AiCore",
+          "port": "AiCore\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "put",
+          "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\PlatformSettingsPort"
+        },
+        {
+          "consumer_service": "commerce",
+          "consumer_module": "Marketplace",
+          "port": "Marketplace\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "put",
+          "unavailable_adapter": "Marketplace\\Infrastructure\\Unavailable\\PlatformSettingsPort"
+        },
+        {
+          "consumer_service": "commerce",
+          "consumer_module": "Billing",
+          "port": "Billing\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "put",
+          "unavailable_adapter": "Billing\\Infrastructure\\Unavailable\\PlatformSettingsPort"
+        },
+        {
+          "consumer_service": "community",
+          "consumer_module": "Social",
+          "port": "Social\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "put",
+          "unavailable_adapter": "Social\\Infrastructure\\Unavailable\\PlatformSettingsPort"
+        },
+        {
+          "consumer_service": "community",
+          "consumer_module": "Messenger",
+          "port": "Messenger\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "put",
+          "unavailable_adapter": "Messenger\\Infrastructure\\Unavailable\\PlatformSettingsPort"
+        },
+        {
+          "consumer_service": "content",
+          "consumer_module": "ContentStudio",
+          "port": "ContentStudio\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "put",
+          "unavailable_adapter": "ContentStudio\\Infrastructure\\Unavailable\\PlatformSettingsPort"
+        },
+        {
+          "consumer_service": "government",
+          "consumer_module": "Government",
+          "port": "Government\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "put",
+          "unavailable_adapter": "Government\\Infrastructure\\Unavailable\\PlatformSettingsPort"
+        },
+        {
+          "consumer_service": "identity",
+          "consumer_module": "Identity",
+          "port": "Identity\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "put",
+          "unavailable_adapter": "Identity\\Infrastructure\\Unavailable\\PlatformSettingsPort"
+        },
+        {
+          "consumer_service": "moderation",
+          "consumer_module": "Moderation",
+          "port": "Moderation\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "put",
+          "unavailable_adapter": "Moderation\\Infrastructure\\Unavailable\\PlatformSettingsPort"
+        },
+        {
+          "consumer_service": "notifications",
+          "consumer_module": "Notifications",
+          "port": "Notifications\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "put",
+          "unavailable_adapter": "Notifications\\Infrastructure\\Unavailable\\PlatformSettingsPort"
+        },
+        {
+          "consumer_service": "school",
+          "consumer_module": "Timetable",
+          "port": "Timetable\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "put",
+          "unavailable_adapter": "Timetable\\Infrastructure\\Unavailable\\PlatformSettingsPort"
+        },
+        {
+          "consumer_service": "school",
+          "consumer_module": "Analytics",
+          "port": "Analytics\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "put",
+          "unavailable_adapter": "Analytics\\Infrastructure\\Unavailable\\PlatformSettingsPort"
+        },
+        {
+          "consumer_service": "school",
+          "consumer_module": "Contingent",
+          "port": "Contingent\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "put",
+          "unavailable_adapter": "Contingent\\Infrastructure\\Unavailable\\PlatformSettingsPort"
+        },
+        {
+          "consumer_service": "school",
+          "consumer_module": "Journal",
+          "port": "Journal\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "put",
+          "unavailable_adapter": "Journal\\Infrastructure\\Unavailable\\PlatformSettingsPort"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "platform",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "settings_port.put"
+          },
+          "reason": null,
+          "payload": {
+            "key": "example",
+            "level": "example",
+            "scope_id": "01920000-0000-7000-8000-000000000001",
+            "value": "example"
+          },
+          "expected_revision": null
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {}
+        }
+      }
+    },
+    {
+      "id": "platform.settings_port.resolve",
+      "method": "POST",
+      "path": "/internal/v1/settings-port/resolve",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "settings-port.resolve.request.schema.json",
+      "responses": {
+        "200": "settings-port.resolve.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "consumer_port",
+      "status": "draft",
+      "implemented_in": "contract:platform.settings_port.resolve",
+      "ports": [
+        {
+          "consumer_service": "academy",
+          "consumer_module": "Clubs",
+          "port": "Clubs\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "resolve",
+          "unavailable_adapter": "Clubs\\Infrastructure\\Unavailable\\PlatformSettingsPort"
+        },
+        {
+          "consumer_service": "ai",
+          "consumer_module": "AiCore",
+          "port": "AiCore\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "resolve",
+          "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\PlatformSettingsPort"
+        },
+        {
+          "consumer_service": "commerce",
+          "consumer_module": "Marketplace",
+          "port": "Marketplace\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "resolve",
+          "unavailable_adapter": "Marketplace\\Infrastructure\\Unavailable\\PlatformSettingsPort"
+        },
+        {
+          "consumer_service": "commerce",
+          "consumer_module": "Billing",
+          "port": "Billing\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "resolve",
+          "unavailable_adapter": "Billing\\Infrastructure\\Unavailable\\PlatformSettingsPort"
+        },
+        {
+          "consumer_service": "community",
+          "consumer_module": "Social",
+          "port": "Social\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "resolve",
+          "unavailable_adapter": "Social\\Infrastructure\\Unavailable\\PlatformSettingsPort"
+        },
+        {
+          "consumer_service": "community",
+          "consumer_module": "Messenger",
+          "port": "Messenger\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "resolve",
+          "unavailable_adapter": "Messenger\\Infrastructure\\Unavailable\\PlatformSettingsPort"
+        },
+        {
+          "consumer_service": "content",
+          "consumer_module": "ContentStudio",
+          "port": "ContentStudio\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "resolve",
+          "unavailable_adapter": "ContentStudio\\Infrastructure\\Unavailable\\PlatformSettingsPort"
+        },
+        {
+          "consumer_service": "government",
+          "consumer_module": "Government",
+          "port": "Government\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "resolve",
+          "unavailable_adapter": "Government\\Infrastructure\\Unavailable\\PlatformSettingsPort"
+        },
+        {
+          "consumer_service": "identity",
+          "consumer_module": "Identity",
+          "port": "Identity\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "resolve",
+          "unavailable_adapter": "Identity\\Infrastructure\\Unavailable\\PlatformSettingsPort"
+        },
+        {
+          "consumer_service": "moderation",
+          "consumer_module": "Moderation",
+          "port": "Moderation\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "resolve",
+          "unavailable_adapter": "Moderation\\Infrastructure\\Unavailable\\PlatformSettingsPort"
+        },
+        {
+          "consumer_service": "notifications",
+          "consumer_module": "Notifications",
+          "port": "Notifications\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "resolve",
+          "unavailable_adapter": "Notifications\\Infrastructure\\Unavailable\\PlatformSettingsPort"
+        },
+        {
+          "consumer_service": "school",
+          "consumer_module": "Timetable",
+          "port": "Timetable\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "resolve",
+          "unavailable_adapter": "Timetable\\Infrastructure\\Unavailable\\PlatformSettingsPort"
+        },
+        {
+          "consumer_service": "school",
+          "consumer_module": "Analytics",
+          "port": "Analytics\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "resolve",
+          "unavailable_adapter": "Analytics\\Infrastructure\\Unavailable\\PlatformSettingsPort"
+        },
+        {
+          "consumer_service": "school",
+          "consumer_module": "Contingent",
+          "port": "Contingent\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "resolve",
+          "unavailable_adapter": "Contingent\\Infrastructure\\Unavailable\\PlatformSettingsPort"
+        },
+        {
+          "consumer_service": "school",
+          "consumer_module": "Journal",
+          "port": "Journal\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "resolve",
+          "unavailable_adapter": "Journal\\Infrastructure\\Unavailable\\PlatformSettingsPort"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "platform",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "settings_port.resolve"
+          },
+          "reason": null,
+          "payload": {
+            "key": "example"
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": "example"
+          }
+        }
+      }
+    },
+    {
+      "id": "platform.settings_port.resolve_many",
+      "method": "POST",
+      "path": "/internal/v1/settings-port/resolve-many",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "settings-port.resolve-many.request.schema.json",
+      "responses": {
+        "200": "settings-port.resolve-many.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "consumer_port",
+      "status": "draft",
+      "implemented_in": "contract:platform.settings_port.resolve_many",
+      "ports": [
+        {
+          "consumer_service": "academy",
+          "consumer_module": "Clubs",
+          "port": "Clubs\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "resolveMany",
+          "unavailable_adapter": "Clubs\\Infrastructure\\Unavailable\\PlatformSettingsPort"
+        },
+        {
+          "consumer_service": "ai",
+          "consumer_module": "AiCore",
+          "port": "AiCore\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "resolveMany",
+          "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\PlatformSettingsPort"
+        },
+        {
+          "consumer_service": "commerce",
+          "consumer_module": "Marketplace",
+          "port": "Marketplace\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "resolveMany",
+          "unavailable_adapter": "Marketplace\\Infrastructure\\Unavailable\\PlatformSettingsPort"
+        },
+        {
+          "consumer_service": "commerce",
+          "consumer_module": "Billing",
+          "port": "Billing\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "resolveMany",
+          "unavailable_adapter": "Billing\\Infrastructure\\Unavailable\\PlatformSettingsPort"
+        },
+        {
+          "consumer_service": "community",
+          "consumer_module": "Social",
+          "port": "Social\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "resolveMany",
+          "unavailable_adapter": "Social\\Infrastructure\\Unavailable\\PlatformSettingsPort"
+        },
+        {
+          "consumer_service": "community",
+          "consumer_module": "Messenger",
+          "port": "Messenger\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "resolveMany",
+          "unavailable_adapter": "Messenger\\Infrastructure\\Unavailable\\PlatformSettingsPort"
+        },
+        {
+          "consumer_service": "content",
+          "consumer_module": "ContentStudio",
+          "port": "ContentStudio\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "resolveMany",
+          "unavailable_adapter": "ContentStudio\\Infrastructure\\Unavailable\\PlatformSettingsPort"
+        },
+        {
+          "consumer_service": "government",
+          "consumer_module": "Government",
+          "port": "Government\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "resolveMany",
+          "unavailable_adapter": "Government\\Infrastructure\\Unavailable\\PlatformSettingsPort"
+        },
+        {
+          "consumer_service": "identity",
+          "consumer_module": "Identity",
+          "port": "Identity\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "resolveMany",
+          "unavailable_adapter": "Identity\\Infrastructure\\Unavailable\\PlatformSettingsPort"
+        },
+        {
+          "consumer_service": "moderation",
+          "consumer_module": "Moderation",
+          "port": "Moderation\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "resolveMany",
+          "unavailable_adapter": "Moderation\\Infrastructure\\Unavailable\\PlatformSettingsPort"
+        },
+        {
+          "consumer_service": "notifications",
+          "consumer_module": "Notifications",
+          "port": "Notifications\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "resolveMany",
+          "unavailable_adapter": "Notifications\\Infrastructure\\Unavailable\\PlatformSettingsPort"
+        },
+        {
+          "consumer_service": "school",
+          "consumer_module": "Timetable",
+          "port": "Timetable\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "resolveMany",
+          "unavailable_adapter": "Timetable\\Infrastructure\\Unavailable\\PlatformSettingsPort"
+        },
+        {
+          "consumer_service": "school",
+          "consumer_module": "Analytics",
+          "port": "Analytics\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "resolveMany",
+          "unavailable_adapter": "Analytics\\Infrastructure\\Unavailable\\PlatformSettingsPort"
+        },
+        {
+          "consumer_service": "school",
+          "consumer_module": "Contingent",
+          "port": "Contingent\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "resolveMany",
+          "unavailable_adapter": "Contingent\\Infrastructure\\Unavailable\\PlatformSettingsPort"
+        },
+        {
+          "consumer_service": "school",
+          "consumer_module": "Journal",
+          "port": "Journal\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "resolveMany",
+          "unavailable_adapter": "Journal\\Infrastructure\\Unavailable\\PlatformSettingsPort"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "platform",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "settings_port.resolve_many"
+          },
+          "reason": null,
+          "payload": {
+            "keys": []
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": []
+          }
+        }
+      }
+    }
+  ],
+  "breaking_changes": [
+    {
+      "operation": "platform.event_outbox_reader.payloads_by_name",
+      "change_id": "draft-compatibility:platform.event_outbox_reader.payloads_by_name",
+      "reason": "P12 (owner decision 2026-10-11, landed before C1.1): ContentStudio reads its own carrier_outbox for the invariant-66 detector, as on main. The draft operation never had a producer endpoint and no consumer calls it."
+    }
+  ]
+}

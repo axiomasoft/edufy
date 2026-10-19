@@ -1,0 +1,4 @@
+{
+  "tests": [{"class": "MarketplaceSchemaTest", "owners": ["identity", "commerce"]}],
+  "canonical_accounts": ["01920000-0000-7000-8000-0000000000d1", "01920000-0000-7000-8000-0000000000d2", "01920000-0000-7000-8000-0000000000d3"]
+}

@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Edufy\Kernel\Support\ModulePath;
 use Platform\Application\Registry\ModuleRegistryReader;
 
 it('rejects an internal import and permits a declared Contracts import', function (): void {
@@ -41,11 +42,8 @@ it('pins every current cross-module internal import to an exact reviewed symbol'
     $violations = [];
 
     foreach ($registry->modules() as $module) {
-        $root = base_path($module['path']);
-
-        if (! is_dir($root)) {
-            continue;
-        }
+        // A2.2: physical module root; registry `path` stays legacy until A2.3 (no silent skip).
+        $root = ModulePath::resolve(base_path(), "{$module['name']}/src");
 
         $iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root));
 

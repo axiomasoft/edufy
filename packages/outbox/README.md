@@ -1,0 +1,42 @@
+# Owner-local transport carriers
+
+The fence migration requires an empty `carrier_intents` table before schema
+rollback. Every saved state retains custody or idempotency evidence, so a
+nonempty carrier stops rollback before DDL. Empty carriers support the normal
+down/up cycle. Transactional carrier locks fence ingress before the empty check.
+Real migration tests exercise all five states, the empty control and a racing
+insert over a separate PostgreSQL connection on the owning disposable schema.
+
+`carrier_outbox` is a technical queue across the scopes of one owning service.
+Its `origin_scope_type/id` retain the explicit producer context separately from
+the event payload. OutboxWriter, transactional audit and the existing Files K2
+writer record it in the owner transaction. These columns do not grant business
+read/write authority or change the tenant SQL guard.
+
+The synthetic `owner.audit.recorded` rows made by transactional local audit have
+no concrete authenticated producer alias. Relay retains them in the local outbox
+as `dead` with `producer_identity_unavailable`, without publication, `relayed_at`
+or delivery completion. Their local `carrier_audit` records remain intact. This
+prevents an unpublishable marker from rolling back the same batch's real domain
+publications. It does not grant an `owner` alias, rename the marker or invent its
+remote consumers/recovery protocol. Other SQL `42501` errors still propagate.
+
+The current 13-argument integration append declares platform explicitly; the
+5/12-argument APIs remain available. Relay resolves school/platform from the committed
+origin, independently of its worker context. A missing, invalid or unsupported
+origin is retained as a dead letter with `origin_scope_unavailable`; no origin is
+inferred from payload, actor or worker. Existing rows are not backfilled. Replay
+cannot bypass origin validation. Unpublished scoped rows prevent rolling back
+the additive scope columns.
+
+Already published ambiguous null-school events stay quarantined at
+`integration.lockdelivery`, before either current or N-1 receivers can see them.
+A duplicate cannot upgrade their provenance. Old nonnull-school publications
+remain usable. The original payload and publication remain retained.
+
+This fix does not reconstruct legacy origins or introduce an integration
+protocol for other scope types. Local SQL-binding tests are technical boundary witnesses. The
+clean-install gate additionally checks writer → real integration functions →
+fenced receiver under `ai_runtime`, with a fixture handler, actual inbox and
+school/platform context, actual legacy quarantines, duplicate provenance and
+5/12-argument compatibility. Neither check establishes business notification delivery.

@@ -5,10 +5,10 @@ declare(strict_types=1);
 use ContentStudio\Domain\Knowledge\Models\KbEntry;
 use ContentStudio\Domain\Knowledge\Models\KbSource;
 use ContentStudio\Domain\Knowledge\Models\KbTopic;
+use Edufy\Kernel\Tenancy\BelongsToTenantScope;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Schema;
-use Platform\Contracts\TenantContext;
-use Platform\Infrastructure\Tenancy\BelongsToSchoolScope;
 use Platform\Infrastructure\Tenancy\Inv07TenancyAllowlist;
 
 require_once __DIR__.'/support.php';
@@ -20,13 +20,13 @@ afterEach(function (): void {
 });
 
 describe('KnowledgeBaseInvariants inv 7', function (): void {
-    it('keeps kb contour tables school-less with explicit resolver isolation instead of BelongsToSchool', function (): void {
+    it('keeps kb contour tables school-less with explicit resolver isolation instead of BelongsToTenant', function (): void {
         foreach (['kb_topics', 'kb_sources', 'kb_entries', 'kb_pretraining_completions'] as $table) {
             expect(Schema::hasTable($table))->toBeTrue()
                 ->and(Schema::hasColumn($table, 'school_id'))->toBeFalse();
         }
 
-        expect(array_key_exists(BelongsToSchoolScope::class, (new KbEntry)->getGlobalScopes()))->toBeFalse();
+        expect(array_key_exists(BelongsToTenantScope::class, (new KbEntry)->getGlobalScopes()))->toBeFalse();
         expect(Inv07TenancyAllowlist::entries())->not->toHaveKey('kb_entries');
     });
 

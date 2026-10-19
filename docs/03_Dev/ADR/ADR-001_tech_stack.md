@@ -15,6 +15,12 @@ updated: 2026-06-10
 
 **Accepted** — 2026-06-10 (решение делегировано фаундером агенту, зафиксировано после анализа).
 
+**Amended — 2026-10-08:** deployment topology и общий runtime заменены
+[ADR-005](ADR-005_hybrid_service_architecture.md). Сохраняется выбор
+PHP/Laravel/PostgreSQL; историческое решение об одном deployment ниже
+не является целевой архитектурой плана №2. Текущий framework зафиксирован
+composer.lock (Laravel 13.31.0 на старте исполнения).
+
 ## Context
 
 В ТЗ существовало прямое противоречие: §3.3 «Архитектуры» предписывал FastAPI (Python), §4.1 — Laravel 11 (PHP); Roadmap ссылался на FastAPI. Нужно одно решение.

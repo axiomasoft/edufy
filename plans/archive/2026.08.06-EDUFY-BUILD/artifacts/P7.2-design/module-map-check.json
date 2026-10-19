@@ -1,8 +1,0 @@
-{
-  "modules": 21,
-  "topological_order": "valid",
-  "Clubs_to_Files": true,
-  "Notifications_to_Clubs": true,
-  "Clubs_to_Notifications": false,
-  "Moderation_to_Contingent": true
-}

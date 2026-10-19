@@ -1,5 +1,0 @@
-Note: Using configuration file /var/www/html/phpstan.neon.
-
- [OK] No errors                                                                 
-
-PHPSTAN_EXIT:0

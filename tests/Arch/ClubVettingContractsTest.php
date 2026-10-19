@@ -15,7 +15,7 @@ final class ClubVettingContractsTest extends TestCase
     {
         $expected = ['submitted', 'prescreen', 'prescreen_hold', 'in_review', 'changes_requested', 'approved', 'rejected', 'withdrawn'];
         self::assertSame($expected, array_column(ClubStaffVerificationStatus::cases(), 'value'));
-        $path = glob(base_path('Modules/Clubs/database/migrations/*_create_org_club_staff_verifications_table.php'));
+        $path = glob(base_path('modules/academy/Clubs/database/migrations/*_create_org_club_staff_verifications_table.php'));
         self::assertCount(1, $path);
         $ddl = file_get_contents($path[0]);
         self::assertSame(1, preg_match('/org_club_vetting_status_domain CHECK \(status IN \(([^)]+)\)\)/', $ddl, $match));
@@ -51,7 +51,7 @@ final class ClubVettingContractsTest extends TestCase
 
     public function test_registry_exact_name_version_class_fields_and_subscribers_match_d246_and_fsm22(): void
     {
-        $document = json_decode(file_get_contents(base_path('Modules/Clubs/resources/events-registry.json')), true, flags: JSON_THROW_ON_ERROR);
+        $document = json_decode(file_get_contents(base_path('modules/academy/Clubs/resources/events-registry.json')), true, flags: JSON_THROW_ON_ERROR);
         self::assertSame('P7', $document['phase']);
         $events = array_values(array_filter($document['events'], static fn (array $event): bool => str_starts_with($event['name'], 'clubs.staff_verification.')));
         self::assertCount(2, $events);
@@ -83,7 +83,7 @@ final class ClubVettingContractsTest extends TestCase
 
     public function test_clubs_has_no_foreign_files_contingent_models_or_moderation_sql_and_dag_uses_contract_edges(): void
     {
-        foreach (File::allFiles(base_path('Modules/Clubs/src')) as $file) {
+        foreach (File::allFiles(base_path('modules/academy/Clubs/src')) as $file) {
             if ($file->getExtension() !== 'php') {
                 continue;
             }

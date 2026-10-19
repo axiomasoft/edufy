@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/school/http/v1/platform-ban-staff-membership.restore-for-school.response.schema.json",
+  "title": "school.platform_ban_staff_membership.restore_for_school response",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/success.schema.json"
+    }
+  ],
+  "properties": {
+    "data": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    }
+  }
+}

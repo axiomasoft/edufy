@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<testsuites>
-  <testsuite name="Tests\Feature\Social\PostMetaGatesTest" file="tests/Feature/Social/PostMetaGatesTest.php" tests="1" assertions="3" errors="0" failures="0" skipped="0" time="10.130025">
-    <testcase name="`Social post meta gates` → it rechecks child consent before confirming a staged promotion" file="tests/Feature/Social/PostMetaGatesTest.php::`Social post meta gates` → it rechecks child consent before confirming a staged promotion" class="Tests\Feature\Social\PostMetaGatesTest" classname="Tests.Feature.Social.PostMetaGatesTest" assertions="3" time="10.130025"/>
-  </testsuite>
-</testsuites>

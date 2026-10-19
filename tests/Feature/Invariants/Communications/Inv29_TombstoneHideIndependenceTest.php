@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
+use Edufy\Kernel\Tenancy\TenantContext;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Messenger\Domain\Models\ModerationRecord;
 use Messenger\Infrastructure\Detectors\HiddenWithoutModeratorDetector;
-use Platform\Contracts\TenantContext;
 use SchoolOrg\Domain\Models\School;
 
 require_once __DIR__.'/support.php';

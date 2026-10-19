@@ -9,10 +9,10 @@ use ContentStudio\Domain\Content\Models\CntStyleProfile;
 use ContentStudio\Domain\Content\Models\VidAsset;
 use ContentStudio\Domain\Content\Models\VidStoryboard;
 use ContentStudio\Infrastructure\Lifecycle\RejectedVidAssetsRetentionPolicy;
+use Edufy\Kernel\Lifecycle\ErasureHandler;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Platform\Contracts\DataLifecycleRegistry;
-use Platform\Contracts\ErasureHandler;
-use Platform\Contracts\TenantContext;
 use Platform\Domain\Detectors\UncoveredPersonalDataDetector;
 
 require_once __DIR__.'/support.php';

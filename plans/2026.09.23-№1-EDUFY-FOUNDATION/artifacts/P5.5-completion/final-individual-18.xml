@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<testsuites>
-  <testsuite name="Tests\Feature\AiCore\Reconciliation\CreditBijectionTest" file="tests/Feature/AiCore/Reconciliation/CreditBijectionTest.php" tests="1" assertions="5" errors="0" failures="0" skipped="0" time="10.701603">
-    <testcase name="`AiCoreReconciliation credit bijection` → it backfills a completed task without a canonical consume exactly once" file="tests/Feature/AiCore/Reconciliation/CreditBijectionTest.php::`AiCoreReconciliation credit bijection` → it backfills a completed task without a canonical consume exactly once" class="Tests\Feature\AiCore\Reconciliation\CreditBijectionTest" classname="Tests.Feature.AiCore.Reconciliation.CreditBijectionTest" assertions="5" time="10.701603"/>
-  </testsuite>
-</testsuites>

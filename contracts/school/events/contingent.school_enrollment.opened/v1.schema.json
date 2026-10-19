@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/school/events/contingent.school_enrollment.opened/v1.schema.json",
+  "title": "contingent.school_enrollment.opened",
+  "$comment": "E1 event; payload from Contingent events-registry; owner outbox and consumer inbox delivery require their own implementation and proof.",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/event.schema.json"
+    }
+  ],
+  "properties": {
+    "name": {
+      "const": "contingent.school_enrollment.opened"
+    },
+    "version": {
+      "const": 1
+    },
+    "producer": {
+      "const": "school"
+    },
+    "payload": {
+      "type": "object",
+      "required": [
+        "student_id",
+        "enrollment_id",
+        "enrolled_at",
+        "education_form",
+        "entry_basis"
+      ],
+      "properties": {
+        "student_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "enrollment_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "enrolled_at": {
+          "type": "string",
+          "format": "date"
+        },
+        "education_form": {
+          "enum": [
+            "full_time",
+            "part_time",
+            "distance",
+            "family",
+            "self_education"
+          ]
+        },
+        "entry_basis": {
+          "enum": [
+            "initial",
+            "transfer_in",
+            "re_enrollment"
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "examples": [
+    {
+      "event_id": "01920000-0000-7000-8000-00000000e001",
+      "name": "contingent.school_enrollment.opened",
+      "version": 1,
+      "producer": "school",
+      "occurred_at": "2026-10-09T00:00:00Z",
+      "correlation_id": null,
+      "causation_id": null,
+      "scope": {
+        "type": "school",
+        "owner": "school",
+        "id": "01920000-0000-7000-8000-000000000001",
+        "purpose": "notification.route"
+      },
+      "aggregate_id": null,
+      "revision": null,
+      "payload": {
+        "student_id": "01920000-0000-7000-8000-000000000001",
+        "enrollment_id": "01920000-0000-7000-8000-000000000001",
+        "enrolled_at": "2026-10-09",
+        "education_form": "full_time",
+        "entry_basis": "initial"
+      }
+    }
+  ]
+}

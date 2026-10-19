@@ -1,0 +1,258 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+/*
+ * Fetch private Composer sources at the exact commits pinned in
+ * architecture/manifests/private-packages.json into the ignored .private/<id>/.
+ *
+ *   php tools/bin/fetch-private [--only=<id>[,<id>]] [--manifest=<path>]
+ *   php tools/bin/fetch-private --check [--only=...]      # offline verification
+ *   php tools/bin/fetch-private --bump [--only=...]       # re-pin to default-branch HEAD, then fetch
+ *
+ * Tokens come only from the environment variable named by token_env
+ * (AZGUARD_TOKEN, CHATOM_TOKEN). They are passed to git through
+ * GIT_CONFIG_* environment entries, never through argv, URLs or .git/config.
+ * Repositories marked "public": true are fetched anonymously when their token is unset.
+ * --bump resolves the remote default branch HEAD (git ls-remote), fetches and verifies it,
+ * and only then rewrites commit/commit_date in the manifest (exact SHA pins stay the input).
+ * Exit codes: 0 ok, 1 verification/fetch failure, 2 missing token, 64 usage.
+ */
+
+$root = dirname(__DIR__, 2);
+$options = getopt('', ['check', 'bump', 'only:', 'manifest:', 'help']);
+if (isset($options['help'])) {
+    fwrite(STDOUT, "Usage: php tools/bin/fetch-private [--check|--bump] [--only=<id>,...] [--manifest=<path>]\n");
+    exit(0);
+}
+$check = isset($options['check']);
+$bump = isset($options['bump']);
+$manifestPath = $options['manifest'] ?? $root.'/architecture/manifests/private-packages.json';
+
+function fail(string $message, int $code = 1): never
+{
+    fwrite(STDERR, 'fetch-private: '.$message.PHP_EOL);
+    exit($code);
+}
+
+if ($check && $bump) {
+    fail('--check and --bump are exclusive', 64);
+}
+if (! is_file($manifestPath)) {
+    fail("manifest not found: {$manifestPath}", 64);
+}
+$manifest = json_decode((string) file_get_contents($manifestPath), true);
+if (! is_array($manifest) || ! is_array($manifest['repositories'] ?? null) || $manifest['repositories'] === []) {
+    fail("manifest has no repositories: {$manifestPath}", 64);
+}
+$checkoutRoot = $root.'/'.($manifest['checkout_root'] ?? '.private');
+
+$repositories = $manifest['repositories'];
+if (isset($options['only'])) {
+    $only = array_filter(explode(',', (string) $options['only']));
+    $known = array_column($repositories, 'id');
+    foreach ($only as $id) {
+        if (! in_array($id, $known, true)) {
+            fail("unknown repository id: {$id} (known: ".implode(', ', $known).')', 64);
+        }
+    }
+    $repositories = array_values(array_filter($repositories, static fn (array $r): bool => in_array($r['id'], $only, true)));
+}
+
+foreach ($repositories as $repository) {
+    foreach (['id', 'url', 'commit', 'token_env', 'packages'] as $field) {
+        if (empty($repository[$field])) {
+            fail("repository entry lacks {$field}", 64);
+        }
+    }
+    if (preg_match('/^[0-9a-f]{40}$/D', $repository['commit']) !== 1) {
+        fail("{$repository['id']}: commit must be a full 40-hex SHA, got '{$repository['commit']}'", 64);
+    }
+    if (preg_match('/^[a-z0-9][a-z0-9._-]*$/D', $repository['id']) !== 1) {
+        fail("invalid repository id '{$repository['id']}'", 64);
+    }
+}
+
+/** @return array{0:int,1:string,2:string} */
+function git(array $args, ?string $cwd = null, array $env = []): array
+{
+    $base = ['GIT_TERMINAL_PROMPT' => '0', 'GIT_ASKPASS' => 'true', 'LC_ALL' => 'C'];
+    $process = proc_open(array_merge(['git'], $args), [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes, $cwd, array_merge(getenv(), $base, $env));
+    if (! is_resource($process)) {
+        fail('cannot start git');
+    }
+    $out = stream_get_contents($pipes[1]);
+    $err = stream_get_contents($pipes[2]);
+    fclose($pipes[1]);
+    fclose($pipes[2]);
+
+    return [proc_close($process), trim((string) $out), trim((string) $err)];
+}
+
+/** @return list<string> problems */
+function verify(array $repository, string $dir): array
+{
+    $problems = [];
+    if (! is_dir($dir.'/.git') || is_link($dir)) {
+        return ["{$repository['id']}: checkout missing at {$dir} (run php tools/bin/fetch-private)"];
+    }
+    [$code, $head] = git(['rev-parse', 'HEAD'], $dir);
+    if ($code !== 0 || $head !== $repository['commit']) {
+        $problems[] = "{$repository['id']}: HEAD {$head} != pinned {$repository['commit']}";
+    }
+    [$code, $status] = git(['status', '--porcelain', '--untracked-files=no'], $dir);
+    if ($code !== 0 || $status !== '') {
+        $problems[] = "{$repository['id']}: working tree modified";
+    }
+    foreach ($repository['packages'] as $package) {
+        $file = $dir.'/'.$package['subdir'].'/composer.json';
+        $json = is_file($file) ? json_decode((string) file_get_contents($file), true) : null;
+        if (($json['name'] ?? null) !== $package['name']) {
+            $problems[] = "{$repository['id']}: {$package['subdir']}/composer.json name is '".($json['name'] ?? 'missing')."', expected {$package['name']}";
+        }
+    }
+
+    return $problems;
+}
+
+if ($check) {
+    if (! is_dir($checkoutRoot) || (count(scandir($checkoutRoot) ?: []) <= 2)) {
+        fail("{$checkoutRoot} is missing or empty (run php tools/bin/fetch-private with tokens)");
+    }
+    $problems = [];
+    foreach ($repositories as $repository) {
+        $problems = array_merge($problems, verify($repository, $checkoutRoot.'/'.$repository['id']));
+    }
+    if ($problems !== []) {
+        fail("check failed:\n  ".implode("\n  ", $problems));
+    }
+    foreach ($repositories as $repository) {
+        fwrite(STDOUT, "OK {$repository['id']} {$repository['commit']}\n");
+    }
+    exit(0);
+}
+
+// Diagnose every missing token before touching the network or the filesystem.
+function token(array $repository): ?string
+{
+    $token = getenv($repository['token_env']);
+
+    return is_string($token) && trim($token) !== '' ? trim($token) : null;
+}
+
+/** git env: only the named token authenticates (or nothing for anonymous public access). */
+function auth(array $repository): array
+{
+    $env = ['GIT_CONFIG_GLOBAL' => '/dev/null', 'GIT_CONFIG_NOSYSTEM' => '1'];
+    $token = token($repository);
+    if ($token !== null) {
+        $host = parse_url($repository['url'], PHP_URL_SCHEME).'://'.parse_url($repository['url'], PHP_URL_HOST).'/';
+        $env += ['GIT_CONFIG_COUNT' => '1', 'GIT_CONFIG_KEY_0' => 'http.'.$host.'.extraheader',
+            'GIT_CONFIG_VALUE_0' => 'Authorization: Basic '.base64_encode('x-access-token:'.$token)];
+    }
+
+    return $env;
+}
+
+$missing = [];
+foreach ($repositories as $repository) {
+    if (token($repository) === null && ($repository['public'] ?? false) !== true) {
+        $missing[] = "{$repository['token_env']} (read access to {$repository['url']}; needed by ".implode(', ', $repository['consumers'] ?? []).')';
+    }
+}
+if ($missing !== []) {
+    fail('missing token env: '.implode('; ', $missing).'. Nothing was fetched.', 2);
+}
+
+if (! is_dir($checkoutRoot) && ! mkdir($checkoutRoot, 0o755, true)) {
+    fail("cannot create {$checkoutRoot}");
+}
+if (is_link($checkoutRoot)) {
+    fail("refusing symlinked {$checkoutRoot}");
+}
+
+$failed = false;
+$bumped = [];
+foreach ($repositories as $index => $repository) {
+    $dir = $checkoutRoot.'/'.$repository['id'];
+    if ($bump) {
+        [$code, $out, $err] = git(['ls-remote', '--symref', $repository['url'], 'HEAD'], null, auth($repository));
+        if ($code !== 0 || preg_match('/^([0-9a-f]{40})\tHEAD$/m', $out, $head) !== 1) {
+            fwrite(STDERR, "fetch-private: {$repository['id']}: cannot resolve default branch HEAD of {$repository['url']} (exit {$code}): {$err}\n");
+            $failed = true;
+
+            continue;
+        }
+        preg_match('#^ref: refs/heads/(\S+)\tHEAD$#m', $out, $branch);
+        if ($head[1] !== $repository['commit']) {
+            fwrite(STDOUT, "BUMP {$repository['id']} {$repository['commit']} -> {$head[1]} (".($branch[1] ?? 'HEAD').")\n");
+            $bumped[$index] = ['from' => $repository['commit'], 'branch' => $branch[1] ?? null];
+            $repository['commit'] = $head[1];
+        }
+    }
+    if (is_dir($dir) && verify($repository, $dir) === []) {
+        fwrite(STDOUT, "OK {$repository['id']} {$repository['commit']} (already present)\n");
+        if (isset($bumped[$index])) {
+            [, $date] = git(['log', '-1', '--format=%cI', 'HEAD'], $dir);
+            $bumped[$index] += ['commit' => $repository['commit'], 'date' => $date];
+        }
+
+        continue;
+    }
+    // Only the named token authenticates (anonymous for public repos): ignore global/system credential helpers.
+    $auth = auth($repository);
+    $tmp = $checkoutRoot.'/.tmp-'.$repository['id'].'-'.getmypid();
+    git(['init', '-q', $tmp]);
+    git(['remote', 'add', 'origin', $repository['url']], $tmp);
+    [$code, , $err] = git(['fetch', '-q', '--depth=1', '--no-tags', 'origin', $repository['commit']], $tmp, $auth);
+    if ($code !== 0) {
+        fwrite(STDERR, "fetch-private: {$repository['id']}: fetch of {$repository['commit']} from {$repository['url']} failed (exit {$code}): {$err}\n");
+        exec('rm -rf '.escapeshellarg($tmp));
+        $failed = true;
+
+        continue;
+    }
+    [$code, , $err] = git(['-c', 'advice.detachedHead=false', 'checkout', '-q', '--detach', 'FETCH_HEAD'], $tmp);
+    $problems = $code === 0 ? verify($repository, $tmp) : ["{$repository['id']}: checkout failed: {$err}"];
+    if ($problems !== []) {
+        fwrite(STDERR, 'fetch-private: '.implode("\n  ", $problems)."\n");
+        exec('rm -rf '.escapeshellarg($tmp));
+        $failed = true;
+
+        continue;
+    }
+    if (is_dir($dir)) {
+        exec('rm -rf '.escapeshellarg($dir));
+    }
+    if (isset($bumped[$index])) {
+        [, $date] = git(['log', '-1', '--format=%cI', 'HEAD'], $tmp);
+        $bumped[$index] += ['commit' => $repository['commit'], 'date' => $date];
+    }
+    rename($tmp, $dir);
+    fwrite(STDOUT, "FETCHED {$repository['id']} {$repository['commit']}\n");
+}
+
+// Re-pin only repositories whose new HEAD was fetched and verified.
+$written = 0;
+foreach ($bumped as $index => $bump) {
+    if (! isset($bump['commit'])) {
+        continue;
+    }
+    foreach ($manifest['repositories'] as &$entry) {
+        if ($entry['id'] === $repositories[$index]['id']) {
+            $entry['commit'] = $bump['commit'];
+            $entry['commit_date'] = $bump['date'];
+            $entry['commit_note'] = 'default-branch HEAD ('.($bump['branch'] ?? 'HEAD').') pinned by fetch-private --bump on '.gmdate('Y-m-d').'; previous pin '.$bump['from'];
+            $written++;
+        }
+    }
+    unset($entry);
+}
+if ($written > 0) {
+    $manifest['verified_at'] = gmdate('Y-m-d');
+    file_put_contents($manifestPath, json_encode($manifest, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE).PHP_EOL);
+    fwrite(STDOUT, "MANIFEST {$written} pin(s) updated in {$manifestPath}; regenerate the consuming composer.lock files\n");
+}
+
+exit($failed ? 1 : 0);

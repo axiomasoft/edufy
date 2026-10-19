@@ -1,0 +1,73 @@
+# A1 historical baseline only. Never merged with development Compose.
+services:
+  pgsql:
+    image: pgvector/pgvector:pg16
+    labels: &labels
+      net.edufy.purpose: a1-legacy-baseline
+      net.edufy.test-run: ${TEST_RUN_ID:?required}
+    environment:
+      POSTGRES_USER: edufy_baseline
+      POSTGRES_PASSWORD: disposable-baseline-only
+      POSTGRES_DB: postgres
+    tmpfs:
+      - /var/lib/postgresql/data:rw,size=2147483648
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U edufy_baseline -d postgres']
+      interval: 1s
+      timeout: 5s
+      retries: 30
+    networks:
+      isolated:
+        aliases: [pgsql]
+  app:
+    image: edufy/dev:p24-check
+    labels: *labels
+    user: '${EDUFY_BASELINE_UID:?required}:${EDUFY_BASELINE_GID:?required}'
+    working_dir: /var/www/html
+    entrypoint: [/bin/sh, -c]
+    command: ['exec sleep infinity']
+    healthcheck:
+      disable: true
+    environment:
+      AUTORUN_ENABLED: 'false'
+      APP_ENV: testing
+      APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+      APP_DEBUG: 'false'
+      APP_URL: http://baseline.invalid
+      APP_PACKAGES_CACHE: /var/www/html/storage/framework/testing/runs/${TEST_RUN_ID}/bootstrap/packages.php
+      APP_SERVICES_CACHE: /var/www/html/storage/framework/testing/runs/${TEST_RUN_ID}/bootstrap/services.php
+      TEST_RUN_ID: ${TEST_RUN_ID}
+      TEST_LEGACY_COMPOSITION: a1-legacy-all-providers
+      DB_CONNECTION: pgsql
+      DB_HOST: pgsql
+      DB_PORT: '5432'
+      DB_DATABASE: edufy_${TEST_RUN_ID}_test
+      DB_USERNAME: edufy_baseline
+      DB_PASSWORD: disposable-baseline-only
+      PGOPTIONS: '-c statement_timeout=120000 -c lock_timeout=15000'
+      MAIL_MAILER: array
+      MESSENGER_DRIVER: fake
+      SOCIAL_DRIVER: fake
+      BILLING_PAYMENT_DRIVER: fake
+      AICORE_LLM_DRIVER: fake
+      AICORE_VOICE_DRIVER: fake
+    volumes:
+      - type: bind
+        source: ${EDUFY_BASELINE_SOURCE:?required}
+        target: /var/www/html
+        read_only: true
+      - type: bind
+        source: ${EDUFY_BASELINE_VENDOR:?required}
+        target: /var/www/html/vendor
+        read_only: true
+      - type: bind
+        source: ${EDUFY_BASELINE_RUN_ROOT:?required}
+        target: /var/www/html/storage/framework/testing/runs/${TEST_RUN_ID}
+    networks: [isolated]
+    depends_on:
+      pgsql:
+        condition: service_healthy
+networks:
+  isolated:
+    internal: true
+    labels: *labels

@@ -1,5 +1,6 @@
 <?php
 
+use Edufy\Kernel\Tenancy\BelongsToTenantScope;
 use Government\Domain\Models\GovMinistrySchoolStatsDaily;
 use Government\Domain\Models\GovSchoolContingentSnapshot;
 use Illuminate\Database\Eloquent\Model;
@@ -8,7 +9,6 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Schema;
 use Notifications\Domain\Models\NotificationPreference;
-use Platform\Infrastructure\Tenancy\BelongsToSchoolScope;
 
 uses(RefreshDatabase::class);
 
@@ -56,12 +56,12 @@ it('requires a scoped model for every physical root table carrying school_id', f
 
         foreach ($models[$table->table_name] ?? [] as $model) {
             if (in_array($model::class, $referenceSchoolIdExceptions, true)) {
-                $this->assertArrayNotHasKey(BelongsToSchoolScope::class, $model->getGlobalScopes(), $model::class.' must not treat school_id as tenancy');
+                $this->assertArrayNotHasKey(BelongsToTenantScope::class, $model->getGlobalScopes(), $model::class.' must not treat school_id as tenancy');
 
                 continue;
             }
 
-            $this->assertArrayHasKey(BelongsToSchoolScope::class, $model->getGlobalScopes(), $model::class.' не применяет tenancy scope');
+            $this->assertArrayHasKey(BelongsToTenantScope::class, $model->getGlobalScopes(), $model::class.' не применяет tenancy scope');
         }
     }
 

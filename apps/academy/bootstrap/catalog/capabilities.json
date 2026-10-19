@@ -1,0 +1,131 @@
+{
+  "schema_version": 1,
+  "generated_by": "tools/bin/workspace manifest --write (slice of architecture/manifests/capabilities.json for service academy)",
+  "capabilities": {
+    "academy.business": {
+      "available": false,
+      "owner": "academy",
+      "reason": "Owner business protocols and integration acceptance pending"
+    },
+    "academy.detectors.parent_age": {
+      "available": true,
+      "owner": "academy",
+      "reason": "Minor flag via identity.student_age_reader.is_minor (served); an unavailable identity fails the run"
+    },
+    "academy.detectors.run": {
+      "available": false,
+      "owner": "academy",
+      "reason": "aggregate_detector_boundary_pending"
+    },
+    "academy.detectors.school_calendar": {
+      "available": true,
+      "owner": "academy",
+      "reason": "School calendar days via school.schedule_source.calendar per school scope (no foreign SQL); an unavailable school fails the run"
+    },
+    "academy.detectors.school_enrollment": {
+      "available": true,
+      "owner": "academy",
+      "reason": "Participants come from school.participants.read (school owns enrollment); an unavailable school fails the run"
+    },
+    "academy.events.notifications_category": {
+      "available": false,
+      "owner": "academy",
+      "reason": "Owner corrected (notifications -> academy, the admission caller); pending owner notifications.category_registry.* handlers"
+    },
+    "academy.events.school_enrollment_closed": {
+      "available": false,
+      "owner": "academy",
+      "reason": "Owner corrected (school -> academy, the admission caller); pending owner school enrollment-closed event delivery"
+    },
+    "academy.files.replacement": {
+      "available": false,
+      "owner": "academy",
+      "reason": "Owner corrected (files -> academy, the admission caller); pending owner Clubs approval-attachment K2 flow"
+    },
+    "academy.files.verification_visibility": {
+      "available": false,
+      "owner": "academy",
+      "reason": "Owner corrected (files -> academy, the admission caller); pending owner Files visibility check for Clubs verifications"
+    },
+    "academy.membership.execute": {
+      "available": true,
+      "owner": "academy",
+      "reason": "Membership FSM, events and audit are academy-local (kernel state machine); parent relationship and settings stay separate capabilities"
+    },
+    "academy.membership.parent_relationship": {
+      "available": true,
+      "owner": "academy",
+      "reason": "Parent links via identity.parent_relationship_reader.* (served); age via the student age port, unavailable fails closed"
+    },
+    "academy.membership.settings": {
+      "available": true,
+      "owner": "academy",
+      "reason": "Clubs settings from the local Platform policy snapshot (platform.settings.snapshot pull, fail closed)"
+    },
+    "academy.queue.delivery": {
+      "available": false,
+      "owner": "academy",
+      "reason": "json_dispatcher_pending"
+    },
+    "academy.sessions.ad_hoc": {
+      "available": true,
+      "owner": "academy",
+      "reason": "Rooms via school.schedule_source.assert_rooms, school facts via school.school_reader.get, lesson details via school.student_lesson_reader.for_interval"
+    },
+    "academy.sessions.attendance": {
+      "available": true,
+      "owner": "academy",
+      "reason": "Leaders mark via ClubLeadership (academy) with school timezone from school.school_reader.get; the school-admin fallback reads identity.school_membership_reader and fails closed while that owner handler is pending"
+    },
+    "academy.sessions.calendar": {
+      "available": true,
+      "owner": "academy",
+      "reason": "School calendar days via school.schedule_source.calendar (fail closed)"
+    },
+    "academy.sessions.lesson_overlap": {
+      "available": true,
+      "owner": "academy",
+      "reason": "Overlap outcome via school.intervals.check; an unavailable school yields 'unavailable', never 'clear'"
+    },
+    "academy.sessions.materialize": {
+      "available": true,
+      "owner": "academy",
+      "reason": "Schedule facts via school.schedule_source.* (school-scoped wire, fail closed); overlap via school.intervals.check"
+    },
+    "academy.vetting.execute": {
+      "available": false,
+      "owner": "academy",
+      "reason": "Owner corrected (platform -> academy, the admission caller); pending owner school/identity vetting readers (approved staff, sanctions, review authority)"
+    },
+    "academy.vetting.expire_holds": {
+      "available": false,
+      "owner": "academy",
+      "reason": "Owner corrected (platform -> academy, the admission caller); pending owner school.prescreen_port.start handler"
+    },
+    "academy.vetting.prescreen": {
+      "available": false,
+      "owner": "academy",
+      "reason": "Owner corrected (school -> academy, the admission caller); pending owner school.prescreen_port.start handler"
+    },
+    "academy.vetting.review_authority": {
+      "available": false,
+      "owner": "academy",
+      "reason": "Owner corrected (identity -> academy, the admission caller); pending owner identity.platform_moderation_reader.* / school_permission_reader.* handlers"
+    },
+    "academy.vetting.school_sanctions": {
+      "available": false,
+      "owner": "academy",
+      "reason": "Owner corrected (school -> academy, the admission caller); pending owner school.sanction_gate / teaching_sanction_reader / approved_staff_verification_reader handlers"
+    },
+    "academy.view.render": {
+      "available": false,
+      "owner": "academy",
+      "reason": "compiled_view_seal_pending"
+    },
+    "notifications.recipients.academy_audience": {
+      "available": false,
+      "owner": "academy",
+      "reason": "Club vetting producer audience contract pending."
+    }
+  }
+}

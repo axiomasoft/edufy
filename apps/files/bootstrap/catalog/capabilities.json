@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "generated_by": "tools/bin/workspace manifest --write (slice of architecture/manifests/capabilities.json for service files)",
+  "capabilities": {
+    "files.attachments.owner-contract": {
+      "available": true,
+      "owner": "files",
+      "reason": "Owner authorization API is available. Approval binds with files.commit_binding_v1."
+    },
+    "files.business": {
+      "available": false,
+      "owner": "files",
+      "reason": "Owner business protocols and integration acceptance pending."
+    },
+    "files.erasure.coordinator": {
+      "available": false,
+      "owner": "files",
+      "reason": "Lifecycle context coordinator owner contract pending."
+    },
+    "files.queue.delivery": {
+      "available": false,
+      "owner": "files",
+      "reason": "json_dispatcher_pending"
+    },
+    "files.retention.settings": {
+      "available": false,
+      "owner": "files",
+      "reason": "Retention settings owner contract pending."
+    },
+    "files.view.render": {
+      "available": false,
+      "owner": "files",
+      "reason": "compiled_view_seal_pending"
+    },
+    "government.files.verification_visibility": {
+      "available": false,
+      "owner": "files",
+      "reason": "files_capability_protocol_pending"
+    },
+    "notifications.files": {
+      "available": false,
+      "owner": "files",
+      "reason": "Owner file protocol pending; readiness metadata only, no current executable Files seam."
+    }
+  }
+}

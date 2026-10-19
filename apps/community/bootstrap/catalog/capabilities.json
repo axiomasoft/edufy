@@ -1,0 +1,386 @@
+{
+  "schema_version": 1,
+  "generated_by": "tools/bin/workspace manifest --write (slice of architecture/manifests/capabilities.json for service community)",
+  "capabilities": {
+    "community.application.bridge.bridgeinbox.ingest": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "community.application.gate.messengergate.actorLinkedToStudentClass": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "community.application.gate.messengergate.actorLinkedToStudentClub": {
+      "available": true,
+      "owner": "community",
+      "reason": "Academy.club_leadership.can_lead + academy.club_membership_reader.* over the wire (school scope)."
+    },
+    "community.application.gate.messengergate.authorizeConnection": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "community.application.gate.messengergate.checkScope": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "community.application.gate.messengergate.hasLegitimateAdultChildRelationship": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "community.application.groups.groupmembershipgate.authorizeJoin": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "community.application.holding.holdingqueue.enqueueForHumanReview": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "community.application.messengerevents.publish": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "community.application.moderation.hidemessage.execute": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "community.application.policies.agegate.check": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "community.application.policies.connectionpolicyresolver.findPlatformPolicy": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "community.application.policies.connectionpolicyresolver.findPolicy": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "community.application.posts.postmetaservice.assertAboutStudentMembership": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "community.application.posts.postmetaservice.assertMediaPublicationConsents": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "community.application.posts.postmetaservice.createWithPost": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "community.application.posts.promotepost.confirm": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "community.application.posts.promotepost.handle": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "community.application.posts.publishpost.handle": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "community.application.privacy.consentrevocationreview.overdue": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "community.application.privacy.consentrevocationreview.pending": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "community.application.privacy.consentrevocationreview.queue": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "community.application.privacy.consentrevocationreview.resolve": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "community.application.resolvers.actorresolver.ageBand": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "community.application.resolvers.actorresolver.assertServiceActorGrant": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "community.application.resolvers.actorresolver.resolve": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "community.application.resolvers.contourresolver.classAudience": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "community.application.resolvers.contourresolver.parentIdsForStudents": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "community.application.resolvers.contourresolver.schoolAudience": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "community.application.socialevents.publish": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "community.application.surfaces.archiveclasssurface.execute": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "community.business": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner business protocols and integration acceptance pending."
+    },
+    "community.infrastructure.chatom.chatommessengerdriver.addMember": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "community.infrastructure.chatom.chatommessengerdriver.createChannel": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "community.infrastructure.chatom.chatommessengerdriver.delete": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "community.infrastructure.chatom.chatommessengerdriver.direct": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "community.infrastructure.chatom.chatommessengerdriver.erase": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "community.infrastructure.chatom.chatommessengerdriver.hide": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "community.infrastructure.chatom.chatommessengerdriver.history": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "community.infrastructure.chatom.chatommessengerdriver.removeMember": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "community.infrastructure.chatom.chatommessengerdriver.reviewHistory": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "community.infrastructure.chatom.chatommessengerdriver.send": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "community.infrastructure.chatom.pipes.prescreengatepipe.handle": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "community.infrastructure.chatom.pipes.prescreengatepipe.rejectHard": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "community.infrastructure.chatom.pipes.prescreengatepipe.rejectHeld": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "community.infrastructure.chatom.pipes.prescreengatepipe.senderAgeBand": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "community.infrastructure.detectors.aitasklinkedpostmetadetector.postMetaIds": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "community.infrastructure.detectors.heldmessagewithoutreportdetector.heldMessageIds": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "community.infrastructure.detectors.hiddenwithoutmoderatordetector.recordIds": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "community.infrastructure.detectors.postmetapresencedetector.exists": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "community.infrastructure.detectors.promotedwithoutpendingdetector.postMetaIds": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "community.infrastructure.detectors.schoolmintargetagetoolowdetector.policyIds": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "community.infrastructure.detectors.schoolpolicytoosoftdetector.policyIds": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "community.infrastructure.drivers.fakemessengerdriver.erase": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "community.infrastructure.drivers.fakesocialdriver.erase": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "community.infrastructure.drivers.messengerdrivermanager.erase": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "community.infrastructure.drivers.socialdrivermanager.erase": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "community.infrastructure.erasure.messengererasurehandler.erase": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "community.infrastructure.erasure.socialerasurehandler.erase": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "community.infrastructure.lifecycle.abstractmessengerretentionpolicy.purge": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "community.infrastructure.lifecycle.abstractsocialretentionpolicy.purge": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "community.infrastructure.lifecycle.messengerretentionholdreader.linkedReportId": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "community.infrastructure.lifecycle.messengerretentionholdreader.skipReason": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "community.infrastructure.persistence.channelmetastorerepository.create": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "community.infrastructure.persistence.channelmetastorerepository.findByChatomRef": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "community.infrastructure.persistence.classsurfacestorerepository.archive": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "community.infrastructure.persistence.heldmessagestorerepository.createHeldWithReport": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "community.infrastructure.persistence.heldmessagestorerepository.markReleased": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "community.infrastructure.persistence.messagepolicystorerepository.storeSchoolPolicy": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "community.infrastructure.persistence.moderationrecordstorerepository.createForMessage": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "community.infrastructure.persistence.moderationrecordstorerepository.hiddenByMessageRefs": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "community.infrastructure.persistence.moderationrecordstorerepository.hideByModerator": {
+      "available": false,
+      "owner": "community",
+      "reason": "Owner schema and business operation unavailable pending owner integration."
+    },
+    "community.migrations.execute": {
+      "available": true,
+      "owner": "community",
+      "reason": "Owner schema installed by tools/bin/db migrate as <service>_migrator (search_path = own schema)"
+    },
+    "community.package.sockit": {
+      "available": false,
+      "owner": "community",
+      "reason": "Package source absent; owning business slice remains unavailable."
+    },
+    "community.queue.delivery": {
+      "available": false,
+      "owner": "community",
+      "reason": "json_dispatcher_pending"
+    },
+    "community.view.render": {
+      "available": false,
+      "owner": "community",
+      "reason": "compiled_view_seal_pending"
+    }
+  }
+}

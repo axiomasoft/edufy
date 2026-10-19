@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/moderation/http/v1/prescreen.request.request.schema.json",
+  "title": "moderation.prescreen.request request",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/command.schema.json"
+    }
+  ],
+  "properties": {
+    "payload": {
+      "type": "object",
+      "required": [
+        "owner",
+        "object_type",
+        "object_id",
+        "object_revision",
+        "content_hash",
+        "age_band",
+        "surface",
+        "minor_surface",
+        "school_id"
+      ],
+      "properties": {
+        "owner": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "maxLength": 40
+        },
+        "object_type": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "maxLength": 60
+        },
+        "object_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "object_revision": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "content_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "snapshot": {
+          "type": "object",
+          "required": [
+            "body"
+          ],
+          "properties": {
+            "body": {
+              "type": "string",
+              "maxLength": 100000
+            }
+          },
+          "additionalProperties": false
+        },
+        "files_ref": {
+          "type": "object",
+          "required": [
+            "file_id",
+            "version"
+          ],
+          "properties": {
+            "file_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "version": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "additionalProperties": false
+        },
+        "age_band": {
+          "enum": [
+            "child",
+            "teen",
+            "adult",
+            "unknown"
+          ]
+        },
+        "surface": {
+          "enum": [
+            "tenant_default",
+            "class_community",
+            "school_community",
+            "club",
+            "subject",
+            "school_public",
+            "platform_announcements",
+            "school_messenger",
+            "unknown"
+          ]
+        },
+        "minor_surface": {
+          "type": "boolean"
+        },
+        "school_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "policy_version": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "unevaluatedProperties": false
+}

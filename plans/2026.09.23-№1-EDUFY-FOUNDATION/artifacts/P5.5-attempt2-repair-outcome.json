@@ -1,7 +1,0 @@
-{
-  "action": "design-required",
-  "terminal_allowed": false,
-  "reason_code": "NEW_MATERIAL_DECISION_SURFACE",
-  "repair_digest": "33a3fdc88b928697e3741dfec8389c8cd97b3ff535a5d1974b776f46041ecb13",
-  "post_validation_required": false
-}

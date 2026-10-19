@@ -138,10 +138,29 @@ exit 0; destroy B → exit 0. Это доказывает изоляцию дв�
 
 ### P3.3 — модульный запуск
 
+> **Сервисный запуск (ADR-006):** модульный и сервисный запуск — `tools/bin/test module <Module> --suite unit|application|integration`
+> и `tools/bin/test service <service> --suite boot|component` (код только из `apps/<service>/vendor`, guarded
+> PostgreSQL `edufy_<TEST_RUN_ID>_test`, итог passed/failed/skipped/no-tests/skeleton). Контейнерный вход:
+> `TEST_RUN_ID=<id> docker compose -f docker/compose.tools.yaml -p edufy-test-<id> --profile db run --rm test module Journal --suite application`.
+> Описание ниже (`scripts/test-module.php`, root `phpunit.xml`) — историческое; root harness выведен из эксплуатации при переходе к отдельным приложениям сервисов.
+>
+> **Trace запуска:** каждый запуск пишет trace в `--out` JSON (`trace`: revision + digest входов, фактические providers и
+> composition, endpoint/login/schema, список миграций, драйверы, окно времени). Миграции модуля ссылаются только на
+> таблицы своих объявленных зависимостей (`tools/bin/workspace check` W9): FK к таблице соседа ставит модуль, который
+> видит обе таблицы. Доказательство независимости — `tools/tests/module-independence.sh` (Journal и Government
+> параллельно, два запуска Journal, negatives). Тест-хелпер `Edufy\Testing\AssertsRunIsolation`.
+>
+> **Wire:** consumer-тест межсервисного порта идёт через настоящий HTTP adapter модуля
+> (`Infrastructure/Clients/<Owner>/`) → `Edufy\Wire\Client\WireClient` → `Edufy\Wire\Testing\DoubleServer` (php -S,
+> `ContractDouble` = настоящий `WireKernel` владельца со схемами `contracts/<owner>`): шесть сценариев success, reject,
+> unavailable, timeout, stale, duplicate. Double не может «пропустить» обмен вне схемы владельца (422/503). Все операции
+> владельцев × 6 сценариев — `php tools/bin/contracts doubles`; разметка ledger/`service.json` — `php tools/bin/contracts check`
+> (+ `tools/tests/contracts-negatives.sh`). Пилот: `modules/school/SchoolOrg/tests/Unit/Clients/Government/HttpTerritoryReaderTest.php`.
+
 После `make test-env-create TEST_RUN_ID=<id>` используйте
 `TEST_RUN_ID=<id> make test-module MODULE=<Name>`. Имя принимается только из
 машинного JSON-блока `design/19_MODULE_MAP.md`. Selector собирает центральные
-Feature/Unit/Integration каталоги, `Modules/<Name>/tests` и явные
+Feature/Unit/Integration каталоги, `modules/<service>/<Name>/tests` и явные
 cross-cutting ownership paths, затем проверяет каждый файл против фактических
 suite в `phpunit.xml`.
 
@@ -167,7 +186,7 @@ CI runner остаются входом P7.
 
 Selector обходит имена только через `ModuleRegistryReader`. Для каждого из 21
 модулей он собирает один manifest из центральных `Feature/Unit/Integration`,
-`Modules/<Name>/tests` и явно приписанных cross-cutting тестов. Каждый
+`modules/<service>/<Name>/tests` и явно приписанных cross-cutting тестов. Каждый
 зарегистрированный test file должен иметь либо conventional module owner,
 либо одно явное ownership/global-gate объявление. Global gates остаются в
 общих suites и не дублируются в 21 локальном manifest.
@@ -183,11 +202,22 @@ runtime-event и JUnit ID sets без скрытого retry.
 документированные binding/event consumers. Для Contingent это включает
 Notifications `TransferConsumerContractTest` ровно один раз. Unknown dynamic
 relationships остаются явным limitation с fallback на полный `make test`.
-Паспорт `Modules/<Name>/CONTEXT.md` фиксирует назначение, термины,
+Паспорт `modules/<service>/<Name>/CONTEXT.md` фиксирует назначение, термины,
 данные, порты, registry-зависимости, инварианты, entrypoints и точную
 команду тестов; names/paths/edges в нём сверяет Arch gate.
 
 ## 5. CI и будущие gates
+
+> **Impact-scoped blocking CI:** `.github/workflows/tests.yml` начинается с job `impact`
+> (`php tools/bin/impact <base> --github-output`: изменённые пути → сервисы; `packages/`, `tools/`, `docker/`, `.github/`,
+> `architecture/`, `contracts/_shared` и любой неизвестный путь → все 15; docs/plans → ничего; ошибка git/ref → exit 2,
+> job красный). По выбранным сервисам — blocking `isolation` и `service-suites` (`tools/tests/service-suites.sh`: boot +
+> component + каждый модуль × unit/application/integration; `no-tests`/`skeleton` видны отдельно и никогда не считаются
+> passed); всегда — `workspace`, `contracts` (+ `contracts compat` против N−1 из базы diff), `quality` (deptrac-ratchet
+> `tools/deptrac/baseline.yaml`, правила `tools/tests/static-arch/`, pint всего кода по корневому `pint.json` — после
+> разового массового форматирования, решение владельца 2026-10-09), `db-clean-install`,
+> `ci-negatives` (`tools/tests/ci-negatives.sh`: каждая намеренная поломка краснит свой gate). Никакого
+> `continue-on-error` в обязательных шагах. Абзац ниже — исторический (до гибридного плана).
 
 Сейчас GitHub Actions запускает `php artisan test` как blocking step;
 Deptrac, PHPStan, Pint advisory. P7.1 после owning repairs делает их

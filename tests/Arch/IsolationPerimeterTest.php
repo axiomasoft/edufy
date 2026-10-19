@@ -22,7 +22,7 @@ it('keeps government contour code free of perimeter model references', function 
     $violations = [];
     $enforcementPath = (new ReflectionClass(GovernmentPerimeterModelList::class))->getFileName();
 
-    foreach (File::allFiles(base_path('Modules/Government')) as $file) {
+    foreach (File::allFiles(base_path('modules/government/Government')) as $file) {
         if ($file->getExtension() !== 'php') {
             continue;
         }

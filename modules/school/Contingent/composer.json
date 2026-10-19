@@ -1,0 +1,56 @@
+{
+    "name": "edufy/contingent",
+    "description": "Contingent module of the school service (ADR-006). Requires only chassis packages, third-party packages and modules of the same service.",
+    "type": "library",
+    "license": "proprietary",
+    "require": {
+        "edufy/kernel": "dev-main",
+        "edufy/outbox": "dev-main",
+        "edufy/runtime": "dev-main",
+        "edufy/school-org": "dev-main",
+        "edufy/wire": "dev-main",
+        "ext-mbstring": "*",
+        "ext-pdo": "*",
+        "laravel/framework": "^13.8",
+        "php": "^8.4"
+    },
+    "require-dev": {
+        "edufy/journal": "dev-main",
+        "pestphp/pest": "^5.0",
+        "phpunit/phpunit": "^13.2.6",
+        "symfony/process": "^8.1"
+    },
+    "autoload": {
+        "psr-4": {
+            "Contingent\\": "src/",
+            "Contingent\\Database\\Factories\\": "database/factories/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Contingent\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "edufy": {
+            "service": "school",
+            "module": "Contingent",
+            "short": "contingent",
+            "depends_on": [
+                "Platform",
+                "Identity",
+                "SchoolOrg",
+                "Files"
+            ],
+            "packages": []
+        },
+        "laravel": {
+            "providers": [
+                "Contingent\\ContingentServiceProvider"
+            ]
+        }
+    },
+    "config": {
+        "sort-packages": true
+    }
+}

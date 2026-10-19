@@ -1,0 +1,94 @@
+{
+  "id": "ai",
+  "kind": "owner",
+  "modules": [
+    "AiCore"
+  ],
+  "skeleton_modules": [],
+  "suites_absent": [
+    "AiCore:unit"
+  ],
+  "db": {
+    "schema": "ai",
+    "sql_capabilities": []
+  },
+  "processes": {
+    "http": {},
+    "worker": {
+      "queues": [
+        "ai"
+      ]
+    },
+    "scheduler": {},
+    "console": {}
+  },
+  "provides": {
+    "http": [
+      "ai.agent_run_cancellation.cancel",
+      "ai.agent_task_reader.is_attested",
+      "ai.agent_task_reader.is_awaiting_confirmation",
+      "ai.agent_task_reader.is_cancellable",
+      "ai.agent_task_reader.output",
+      "ai.at_risk_students_reader.count_below_threshold",
+      "ai.crisis_detection_parser.parse",
+      "ai.crisis_reporter.report",
+      "ai.parent_digest_artifact_reader.for_task",
+      "ai.production_provenance.agent_credit_price",
+      "ai.production_provenance.prompt_hashes",
+      "ai.production_provenance.task_summaries",
+      "ai.runs.request",
+      "ai.runs.status",
+      "ai.task_confirmation.confirm",
+      "ai.task_confirmation.reject"
+    ],
+    "events": [
+      "aicore.credit.bijection_repair",
+      "aicore.crisis.detected"
+    ]
+  },
+  "consumes": {
+    "http": [
+      "commerce.credit_ledger_query.entries_for",
+      "commerce.entitlements.check",
+      "commerce.reservations.capture",
+      "commerce.reservations.release",
+      "commerce.reservations.renew",
+      "commerce.reservations.reserve",
+      "commerce.reservations.status",
+      "identity.consent_history.revocations",
+      "identity.consent_service.current",
+      "identity.consent_service.current_scoped",
+      "identity.consent_service.is_granted",
+      "identity.crisis_stakeholder_reader.recipient_user_ids",
+      "identity.privacy_review_authority.authorize",
+      "identity.school_membership_reader.in_school",
+      "identity.school_membership_reader.school_ids",
+      "identity.student_age_reader.age_band",
+      "identity.student_age_reader.age_years",
+      "identity.student_age_reader.is_minor",
+      "notifications.category_registry.assert_emitter",
+      "notifications.category_registry.definition",
+      "notifications.category_registry.register",
+      "platform.data_lifecycle_registry.erasure_handlers",
+      "platform.data_lifecycle_registry.policies",
+      "platform.data_lifecycle_registry.register",
+      "platform.data_lifecycle_registry.register_erasure",
+      "platform.erasure_review_source.requests",
+      "platform.lifecycle_school_directory.school_ids",
+      "platform.partition_retention_port.account_groups",
+      "platform.partition_retention_port.groups",
+      "platform.retention_days.days",
+      "platform.retention_hold_facts.skip_reason",
+      "platform.settings_catalog_sync.synchronize",
+      "platform.settings_port.explain",
+      "platform.settings_port.forget",
+      "platform.settings_port.put",
+      "platform.settings_port.resolve",
+      "platform.settings_port.resolve_many"
+    ],
+    "events": [
+      "identity.biometric_consent.revoked",
+      "notifications.crisis.inbox_delivered"
+    ]
+  }
+}

@@ -50,12 +50,13 @@ it('generates a fixture module whose provider matches the canon stub and does no
     $result = e14aScaffolder()->handle(name: 'FixtureMod', projectRoot: $root, registerHostBootstrap: true);
 
     expect($result->remainingSteps)->toBe(ScaffoldModule::remainingBootstrapSteps(name: 'FixtureMod'))
-        ->and($result->remainingSteps)->toContain('Add FixtureMod to docs/03_Dev/design/19_MODULE_MAP.md (human table + JSON registry)')
+        ->and($result->remainingSteps)->toContain('Add FixtureMod to architecture/manifests/modules.json and its owner profile in architecture/manifests/profiles.json')
+        ->and($result->remainingSteps)->toContain('Run python3 scripts/hybrid/catalog.py generate and update the module map human table')
         ->and($result->remainingSteps)->toContain('Add FixtureMod and FixtureModContracts layers and rules to deptrac.yaml')
         ->and(is_dir(base_path('Modules/FixtureMod')))->toBeFalse();
 
     $provider = $files->get(path: $result->modulePath.'/src/FixtureModServiceProvider.php');
-    $stub = $files->get(path: base_path('Modules/Platform/stubs/module/module-provider.stub'));
+    $stub = $files->get(path: base_path('modules/platform/Platform/stubs/module/module-provider.stub'));
 
     expect($provider)->toContain('namespace FixtureMod;')
         ->and($provider)->toContain('Neighbor modules depend on Contracts')

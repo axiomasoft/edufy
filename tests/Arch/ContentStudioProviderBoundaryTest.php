@@ -5,11 +5,11 @@ declare(strict_types=1);
 use ContentStudio\Contracts\GenerationRequest;
 use ContentStudio\Contracts\TtsAdapter;
 use ContentStudio\Contracts\VideoGenAdapter;
+use Edufy\Kernel\Lifecycle\PersonalData;
 use Illuminate\Support\Facades\File;
-use Platform\Contracts\PersonalData;
 
 it('forbids provider SDK imports outside ContentStudio Infrastructure/Providers', function (): void {
-    $allowPrefix = 'Modules/ContentStudio/src/Infrastructure/Providers/';
+    $allowPrefix = 'modules/content/ContentStudio/src/Infrastructure/Providers/';
     $patterns = [
         '/\buse\s+OpenAI\\\\/',
         '/\buse\s+RunwayML\\\\/',
@@ -19,7 +19,7 @@ it('forbids provider SDK imports outside ContentStudio Infrastructure/Providers'
 
     $violations = [];
 
-    foreach (File::allFiles(base_path('Modules/ContentStudio')) as $file) {
+    foreach (File::allFiles(base_path('modules/content/ContentStudio')) as $file) {
         if ($file->getExtension() !== 'php') {
             continue;
         }
@@ -44,8 +44,8 @@ it('forbids provider SDK imports outside ContentStudio Infrastructure/Providers'
 
 it('keeps vendor names out of ContentStudio Domain and Application layers', function (): void {
     $roots = [
-        'Modules/ContentStudio/src/Domain',
-        'Modules/ContentStudio/src/Application',
+        'modules/content/ContentStudio/src/Domain',
+        'modules/content/ContentStudio/src/Application',
     ];
     $needle = '/Kling|Runway|Veo|ElevenLabs|SpeechKit/';
     $violations = [];
@@ -99,7 +99,7 @@ it('keeps provider ports at VideoGenAdapter and TtsAdapter without VideoProvider
     expect(class_exists('ContentStudio\\Contracts\\VideoProviderPort'))->toBeFalse();
 
     $violations = [];
-    foreach (File::allFiles(base_path('Modules/ContentStudio')) as $file) {
+    foreach (File::allFiles(base_path('modules/content/ContentStudio')) as $file) {
         if ($file->getExtension() !== 'php') {
             continue;
         }

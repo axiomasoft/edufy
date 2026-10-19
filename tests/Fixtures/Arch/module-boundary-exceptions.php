@@ -21,6 +21,14 @@ use Contingent\Domain\Enums\EnrollmentExitBasis;
 use Contingent\Domain\Models\SchoolEnrollment;
 use Contingent\Domain\Models\SchoolStaff;
 use Contingent\Domain\Models\StudentEnrollment;
+use Edufy\Kernel\Lifecycle\Concerns\PurgesRowsByRetentionDays;
+use Edufy\Kernel\StateMachine\HasStateMachine;
+use Edufy\Kernel\StateMachine\StateMachineRegistry;
+use Edufy\Kernel\Support\ModelSnapshot;
+use Edufy\Kernel\Tenancy\BelongsToRelatedTenant;
+use Edufy\Kernel\Tenancy\BelongsToTenant;
+use Edufy\Kernel\Tenancy\RelatedTenantRecord;
+use Edufy\Runtime\StateMachine\NamedStateMachine;
 use Identity\Application\Users\UserRecordWriter;
 use Identity\Domain\Enums\ConsentType;
 use Identity\Domain\Models\User;
@@ -28,17 +36,9 @@ use Moderation\Application\Prescreen\HeldWithoutCase;
 use Moderation\Application\Reports\HeldMessageReportWriter;
 use Moderation\Domain\Models\Report;
 use Moderation\Infrastructure\Ports\ActiveTeachingSanctionLookup;
-use Platform\Domain\Models\BelongsToRelatedSchool;
-use Platform\Domain\Models\BelongsToSchool;
 use Platform\Domain\Models\DomainEventOutbox;
-use Platform\Domain\Models\ModelSnapshot;
-use Platform\Domain\Models\RelatedSchoolRecord;
-use Platform\Infrastructure\Lifecycle\Concerns\PurgesRowsByRetentionDays;
 use Platform\Infrastructure\Lifecycle\ErasureSchoolQuery;
 use Platform\Infrastructure\Lifecycle\TombstoneRetentionRunner;
-use Platform\Infrastructure\StateMachine\HasStateMachine;
-use Platform\Infrastructure\StateMachine\NamedStateMachine;
-use Platform\Infrastructure\StateMachine\StateMachineRegistry;
 use Platform\Support\ResolvedSetting;
 use SchoolOrg\Domain\Models\AcademicYear;
 use SchoolOrg\Domain\Models\ClassGroup;
@@ -56,11 +56,11 @@ return [
         ],
     ],
     'shared_internal' => [
-        BelongsToRelatedSchool::class,
-        BelongsToSchool::class,
+        BelongsToRelatedTenant::class,
+        BelongsToTenant::class,
         DomainEventOutbox::class,
         ModelSnapshot::class,
-        RelatedSchoolRecord::class,
+        RelatedTenantRecord::class,
         PurgesRowsByRetentionDays::class,
         ErasureSchoolQuery::class,
         TombstoneRetentionRunner::class,

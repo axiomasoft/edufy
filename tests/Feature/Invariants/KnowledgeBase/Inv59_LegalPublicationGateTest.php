@@ -9,9 +9,10 @@ use ContentStudio\Domain\Knowledge\Models\KbEntry;
 use ContentStudio\Domain\Knowledge\Models\KbSource;
 use ContentStudio\Infrastructure\Detectors\PublishedWithoutLegalApprovalDetector;
 use Contingent\Contracts\PrescreenPort;
+use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Platform\Contracts\TenantContext;
 
 require_once __DIR__.'/support.php';
 
@@ -33,7 +34,7 @@ describe('KnowledgeBaseInvariants inv 59', function (): void {
         $actor = User::factory()->create();
         $moderator = User::factory()->create();
 
-        $tenant->runPlatform(function () use ($actor, $moderator): void {
+        $tenant->runFor(TenantKey::platform(), function () use ($actor, $moderator): void {
             $source = KbSource::factory()->create([
                 'source_type' => KbSourceType::ModernTextbook->value,
                 'legal_status' => KbLegalStatus::LegalReviewPending->value,
@@ -56,7 +57,7 @@ describe('KnowledgeBaseInvariants inv 59', function (): void {
         $tenant = app(TenantContext::class);
         $actor = User::factory()->create();
         $moderator = User::factory()->create();
-        $entryId = $tenant->runPlatform(function () use ($actor, $moderator): string {
+        $entryId = $tenant->runFor(TenantKey::platform(), function () use ($actor, $moderator): string {
             $source = KbSource::factory()->create([
                 'source_type' => KbSourceType::SovietTextbook->value,
                 'legal_status' => KbLegalStatus::Rejected->value,
@@ -78,7 +79,7 @@ describe('KnowledgeBaseInvariants inv 59', function (): void {
         $actor = User::factory()->create();
         $moderator = User::factory()->create();
 
-        $tenant->runPlatform(function () use ($actor, $moderator): void {
+        $tenant->runFor(TenantKey::platform(), function () use ($actor, $moderator): void {
             $source = KbSource::factory()->create([
                 'source_type' => KbSourceType::Hybrid->value,
                 'legal_status' => KbLegalStatus::LegalReviewPending->value,

@@ -9,7 +9,7 @@ moved-from: plans/EDUFY-2/root/30_roadmap/04_DOCS_SYNC_MANIFEST.md
 
 > Манифест механического переноса (Sonnet/medium, чисто механическая работа
 > по зафиксированной mapping-таблице EDUFY P8.3, 2026-07-08). Источники —
-> `05-Projects/01-Products/Edufy/plans/EDUFY-2/root/10_design/*.md` + `30_roadmap/01_IMPL_ROADMAP.md`. Цель —
+> исторический vault [FSM-03_tutor-course-lifecycle.md](../processes/FSM-03_tutor-course-lifecycle.md) + `30_roadmap/01_IMPL_ROADMAP.md`. Постоянный канон — [design](../); историческая цель —
 > `~/projects/edufy/docs/**`. Формулировки перенесены как есть (v2 главнее
 > по определению задачи), без переосмысления/редактирования контента.
 

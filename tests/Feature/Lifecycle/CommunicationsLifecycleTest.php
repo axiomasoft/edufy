@@ -5,6 +5,10 @@ declare(strict_types=1);
 namespace Tests\Feature\Lifecycle;
 
 use Database\Seeders\SetDefinitionsSeeder;
+use Edufy\Kernel\Lifecycle\RetentionHoldLookupFailed;
+use Edufy\Kernel\Lifecycle\RetentionHoldReader;
+use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Files\Contracts\Hold;
 use Files\Domain\Models\File;
 use Identity\Domain\Models\User;
@@ -20,9 +24,6 @@ use Platform\Application\Lifecycle\CompletenessReport;
 use Platform\Application\Lifecycle\RunRetentionPurge;
 use Platform\Contracts\DataLifecycleRegistry;
 use Platform\Contracts\RetentionHoldFacts;
-use Platform\Contracts\RetentionHoldLookupFailed;
-use Platform\Contracts\RetentionHoldReader;
-use Platform\Contracts\TenantContext;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
 use Platform\Infrastructure\Lifecycle\CommunicationsRetentionGuard;
 use SchoolOrg\Domain\Models\School;
@@ -86,7 +87,7 @@ final class CommunicationsLifecycleTest extends TestCase
     public function test_skips_retention_purge_for_held_messages_tied_to_active_complaints(): void
     {
         $school = School::factory()->create();
-        $this->tenant->runForSchool(schoolId: $school->id, operation: function () use ($school): void {
+        $this->tenant->runFor(new TenantKey('school', $school->id), function () use ($school): void {
             $report = Report::factory()->create(['school_id' => $school->id, 'status' => ReportStatus::Open->value]);
             HeldMessage::factory()->create([
                 'sender_id' => User::factory()->create()->id,
@@ -101,14 +102,14 @@ final class CommunicationsLifecycleTest extends TestCase
         $this->assertGreaterThanOrEqual(1, $results['skipped']['active_complaint'] ?? 0);
         $this->assertSame(
             'held content',
-            $this->tenant->runPlatform(fn () => HeldMessage::query()->value('body')),
+            $this->tenant->runFor(TenantKey::platform(), fn () => HeldMessage::query()->value('body')),
         );
     }
 
     public function test_tombstones_eligible_held_messages_without_physical_delete_when_guards_expire(): void
     {
         $school = School::factory()->create();
-        $heldId = $this->tenant->runForSchool(schoolId: $school->id, operation: function () use ($school): string {
+        $heldId = $this->tenant->runFor(new TenantKey('school', $school->id), function () use ($school): string {
             $report = Report::factory()->create(['school_id' => $school->id, 'status' => ReportStatus::Resolved->value]);
 
             return (string) HeldMessage::factory()->create([
@@ -121,8 +122,8 @@ final class CommunicationsLifecycleTest extends TestCase
 
         $results = $this->runHeldMessagesRetention();
         $this->assertGreaterThanOrEqual(1, $results['purged']);
-        $this->assertTrue($this->tenant->runPlatform(fn () => HeldMessage::query()->whereKey($heldId)->exists()));
-        $this->assertNull($this->tenant->runPlatform(fn () => HeldMessage::query()->whereKey($heldId)->value('body')));
+        $this->assertTrue($this->tenant->runFor(TenantKey::platform(), fn () => HeldMessage::query()->whereKey($heldId)->exists()));
+        $this->assertNull($this->tenant->runFor(TenantKey::platform(), fn () => HeldMessage::query()->whereKey($heldId)->value('body')));
     }
 
     public function test_uses_tombstone_mechanism_for_messenger_retention_policies(): void
@@ -133,7 +134,7 @@ final class CommunicationsLifecycleTest extends TestCase
     public function test_owner_reader_failure_skips_purge_instead_of_deleting(): void
     {
         $school = School::factory()->create();
-        $heldId = $this->tenant->runForSchool(schoolId: $school->id, operation: function () use ($school): string {
+        $heldId = $this->tenant->runFor(new TenantKey('school', $school->id), function () use ($school): string {
             $report = Report::factory()->create(['school_id' => $school->id, 'status' => ReportStatus::Resolved->value]);
 
             return (string) HeldMessage::factory()->create([
@@ -159,14 +160,14 @@ final class CommunicationsLifecycleTest extends TestCase
         $this->assertGreaterThanOrEqual(1, $results['skipped']['owner_unavailable'] ?? 0);
         $this->assertSame(
             'must remain',
-            $this->tenant->runPlatform(fn () => HeldMessage::query()->whereKey($heldId)->value('body')),
+            $this->tenant->runFor(TenantKey::platform(), fn () => HeldMessage::query()->whereKey($heldId)->value('body')),
         );
     }
 
     public function test_skips_channel_meta_tombstone_when_attachment_has_legal_hold(): void
     {
         $school = School::factory()->create();
-        $channelId = $this->tenant->runForSchool(schoolId: $school->id, operation: function () use ($school): string {
+        $channelId = $this->tenant->runFor(new TenantKey('school', $school->id), function () use ($school): string {
             $channel = ChannelMeta::factory()->create([
                 'school_id' => $school->id,
                 'provisioned_by' => User::factory()->create()->id,
@@ -186,10 +187,7 @@ final class CommunicationsLifecycleTest extends TestCase
         $this->assertSame(0, $results['purged']);
         $this->assertGreaterThanOrEqual(1, $results['skipped']['legal_hold'] ?? 0);
         $this->assertNotNull(
-            $this->tenant->runForSchool(
-                schoolId: $school->id,
-                operation: fn () => ChannelMeta::query()->whereKey($channelId)->value('provisioned_by'),
-            ),
+            $this->tenant->runFor(new TenantKey('school', $school->id), fn () => ChannelMeta::query()->whereKey($channelId)->value('provisioned_by')),
         );
     }
 }

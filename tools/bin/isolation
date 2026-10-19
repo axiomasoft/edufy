@@ -1,0 +1,269 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+/**
+ * tools/bin/isolation <service> [--out=<dir>] [--level=<n>]
+ *
+ * Isolation probe of one service in the context of its own application (standard §10):
+ *  - PHPStan + Larastan with apps/<s>/vendor/autoload.php over the service's module sources (the mirrored copies in
+ *    apps/<s>/vendor/edufy/<module>/src, i.e. exactly what the app installs). A class of another service is not
+ *    loadable there, so every reference to it is reported; unknown classes are attributed to the owner service.
+ *  - composer-dependency-analyser per module (autoload section, app vendor): shadow / unused / unknown symbols.
+ * Requires: composer -d apps/<s> install (vendor present) and composer -d tools install. Run in the tools container.
+ * Writes <out>/<s>.json (counts + top entries) and prints a one-line summary. Findings are enforced by tools/tests/isolation-gate.php:
+ * exit 0 when the probe ran (whatever it found), 1 when it could not run, 64 usage.
+ */
+
+namespace EdufyTools;
+
+require __DIR__.'/lib/workspace.php';
+
+[$args, $opts] = parseArgs($argv);
+if (count($args) !== 1 || preg_match(SERVICE_ID, $args[0]) !== 1) {
+    fwrite(STDERR, "Usage: tools/bin/isolation <service> [--out=<dir>] [--level=<n>]\n");
+    exit(64);
+}
+$id = $args[0];
+$root = root();
+$app = $root.'/apps/'.$id;
+$out = rtrim((string) ($opts['out'] ?? 'storage/hybrid/isolation'), '/');
+$out = str_starts_with($out, '/') ? $out : $root.'/'.$out;
+$level = (int) ($opts['level'] ?? 0);
+$work = $out.'/'.$id;
+@mkdir($work, 0777, true);
+
+if (! is_file($app.'/vendor/autoload.php')) {
+    fail("isolation: apps/{$id}/vendor missing; run composer -d apps/{$id} install");
+}
+if (! is_file($root.'/tools/vendor/bin/phpstan')) {
+    fail('isolation: tools/vendor missing; run composer -d tools install');
+}
+
+$modules = modules();
+$service = readJson($app.'/service.json');
+$owners = []; // namespace prefix => service
+foreach ($modules as $m) {
+    foreach (array_keys($m['composer']['autoload']['psr-4'] ?? []) as $ns) {
+        $owners[$ns] = $m['service'];
+    }
+}
+uksort($owners, static fn (string $a, string $b): int => strlen($b) <=> strlen($a));
+$ownerOf = static function (string $class) use ($owners): string {
+    $class = ltrim($class, '\\');
+    foreach ($owners as $ns => $svc) {
+        if (str_starts_with($class, $ns)) {
+            return $svc;
+        }
+    }
+    foreach (['App\\' => 'root:app', 'Tests\\' => 'root:tests', 'Database\\' => 'root:database', 'AzGuard\\Context\\' => 'private:azguard-context(removed)', 'AzGuard\\' => 'private:azguard(api)', 'Chatom\\' => 'private:chatom(api)'] as $ns => $label) {
+        if (str_starts_with($class, $ns)) {
+            return $label;
+        }
+    }
+
+    return 'unattributed';
+};
+
+$result = ['service' => $id, 'modules' => $service['modules'], 'level' => $level, 'phpstan' => null, 'dependency_analyser' => []];
+
+// PHPStan (+ Larastan) in the app's context.
+$paths = [];
+foreach ($service['modules'] as $module) {
+    $src = $app.'/vendor/'.$modules[$module]['name'].'/src';
+    if (is_dir($src)) {
+        $paths[] = $src;
+    }
+    // Every other production autoload root of the module (database/factories, database/seeders) is part of
+    // what the app loads, so it is analysed too (classes outside src/ were invisible before).
+    $manifest = json_decode((string) @file_get_contents($app.'/vendor/'.$modules[$module]['name'].'/composer.json'), true);
+    foreach ((array) ($manifest['autoload']['psr-4'] ?? []) as $dirs) {
+        foreach ((array) $dirs as $dir) {
+            $extra = rtrim($app.'/vendor/'.$modules[$module]['name'].'/'.trim((string) $dir, '/'), '/');
+            if ($extra !== $src && is_dir($extra) && ! in_array($extra, $paths, true)) {
+                $paths[] = $extra;
+            }
+        }
+    }
+}
+if ($paths !== []) {
+    // Module code is analysed statically only (scanDirectories): executing it would fatal at include time when it
+    // implements an interface of another service. The bootstrap shim loads the app autoloader without the module
+    // prefixes/classmap entries, so third-party and chassis classes come from the app vendor exactly as installed.
+    $shim = "<?php\n\$loader = require ".var_export($app.'/vendor/autoload.php', true).";\n"
+        .'$skip = '.var_export(array_values(array_unique(array_map(static fn (string $m): string => $app.'/vendor/'.$modules[$m]['name'].'/', $service['modules']))), true).";\n"
+        .'$clean = new Composer\\Autoload\\ClassLoader('.var_export($app.'/vendor', true).");\n"
+        ."\$keep = static fn (string \$f): bool => ! array_filter(\$skip, static fn (string \$s): bool => str_starts_with(realpath(\$f) ?: \$f, \$s) || str_starts_with(\$f, \$s));\n"
+        ."\$clean->addClassMap(array_filter(\$loader->getClassMap(), \$keep));\n"
+        ."foreach (\$loader->getPrefixesPsr4() as \$prefix => \$dirs) { \$dirs = array_values(array_filter(\$dirs, \$keep)); if (\$dirs !== []) { \$clean->setPsr4(\$prefix, \$dirs); } }\n"
+        ."\$loader->unregister();\n\$clean->register(true);\n";
+    file_put_contents($work.'/bootstrap.php', $shim);
+    $neon = "includes:\n    - {$root}/tools/vendor/larastan/larastan/extension.neon\nparameters:\n    level: {$level}\n    tmpDir: {$work}/phpstan-tmp\n"
+        ."    reportUnmatchedIgnoredErrors: false\n    treatPhpDocTypesAsCertain: false\n    bootstrapFiles:\n        - {$work}/bootstrap.php\n    scanDirectories:\n"
+        .implode('', array_map(static fn (string $p): string => "        - {$p}\n", $paths))."    paths:\n"
+        .implode('', array_map(static fn (string $p): string => "        - {$p}\n", $paths));
+    file_put_contents($work.'/phpstan.neon', $neon);
+    // Larastan's own Testbench application (cwd without bootstrap/app.php): the service app's providers are not
+    // executed here; its boot is checked by apps/<s>/tests/Boot and the image boot.
+    $lines = [];
+    $cmd = 'cd '.escapeshellarg($work).' && php -d memory_limit=3G '.escapeshellarg($root.'/tools/vendor/bin/phpstan')
+        .' analyse --no-progress --error-format=json -c '.escapeshellarg($work.'/phpstan.neon').' 2>'.escapeshellarg($work.'/phpstan.stderr');
+    exec($cmd, $lines, $code);
+    // Stability (2026-10-15): a crashed PHPStan parallel worker ("Child process error ... while running parallel
+    // worker") is an infrastructure failure, not a finding. Retry once single-process; never retry when PHPStan
+    // reported file findings or any other general error. The retry is recorded in the report and on stderr.
+    $retry = null;
+    if ($code !== 0 && isolationWorkerCrash(implode("\n", $lines), (string) @file_get_contents($work.'/phpstan.stderr'))) {
+        $retry = 'phpstan parallel worker crashed; retried once with maximumNumberOfProcesses: 1';
+        fwrite(STDERR, "isolation {$id}: {$retry}\n");
+        file_put_contents($work.'/phpstan-serial.neon', "includes:\n    - {$work}/phpstan.neon\nparameters:\n    parallel:\n        maximumNumberOfProcesses: 1\n");
+        $lines = [];
+        exec(str_replace(escapeshellarg($work.'/phpstan.neon'), escapeshellarg($work.'/phpstan-serial.neon'), $cmd), $lines, $code);
+    }
+    // Larastan boots Orchestra Testbench in the work directory, which may link <work>/vendor to the working path's own
+    // vendor (a self-referencing link). The report directory carries reports only: drop that link so a CI artifact
+    // upload never fails with ELOOP (ported from mirror main 78cf0f19, transport run 38041230521).
+    if (is_link($work.'/vendor')) {
+        unlink($work.'/vendor');
+    }
+    $raw = implode("\n", $lines);
+    $mode = 'testbench';
+    $bootError = null;
+    $json = json_decode($raw, true);
+    $scanned = 0;
+    foreach ($paths as $path) {
+        foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($path, \FilesystemIterator::SKIP_DOTS)) as $file) {
+            $scanned += $file->isFile() && $file->getExtension() === 'php' ? 1 : 0;
+        }
+    }
+    // `files` below counts files WITH findings; `scanned_php_files` is the analysed input, so a gate can tell "clean" from "nothing analysed".
+    // Limit (review r2 R-2): it counts the *.php files under PHPStan's input paths, not the files PHPStan actually
+    // parsed (PHPStan reports no such list); input files dropped by excludePaths/ignores are still counted.
+    $phpstan = ['exit' => $code, 'retry' => $retry, 'larastan_application' => $mode, 'app_boot_error' => $bootError, 'scanned_php_files' => $scanned, 'files' => 0, 'errors' => 0, 'unknown_class_refs' => 0, 'unknown_classes_by_owner' => [], 'other_errors' => 0, 'other_by_identifier' => [], 'general_errors' => []];
+    if (! is_array($json)) {
+        $phpstan['general_errors'][] = 'phpstan produced no JSON (see phpstan.stderr): '.substr(trim((string) @file_get_contents($work.'/phpstan.stderr')), 0, 600);
+    } else {
+        $phpstan['general_errors'] = array_map(static fn ($e): string => substr((string) $e, 0, 600), $json['errors'] ?? []);
+        $unknown = [];
+        foreach ($json['files'] ?? [] as $file => $data) {
+            $phpstan['files']++;
+            foreach ($data['messages'] as $message) {
+                $phpstan['errors']++;
+                $identifier = (string) ($message['identifier'] ?? 'unknown');
+                $text = (string) $message['message'];
+                if (str_ends_with($identifier, '.notFound') || preg_match('/unknown (?:class|interface|trait|enum)|not found|has invalid (?:return )?type|invalid type/i', $text) === 1) {
+                    // The unresolved symbol is the last FQCN of the message ("... on an unknown class X", "implements unknown interface X").
+                    preg_match_all('/\\\\?([A-Z][A-Za-z0-9_]*(?:\\\\[A-Za-z0-9_]+)+)/', $text, $classes);
+                    $class = $classes[1] === [] ? 'unparsed' : end($classes[1]);
+                    $owner = $ownerOf($class);
+                    $phpstan['unknown_class_refs']++;
+                    $unknown[$owner][$class] = ($unknown[$owner][$class] ?? 0) + 1;
+                } else {
+                    $phpstan['other_errors']++;
+                    $phpstan['other_by_identifier'][$identifier] = ($phpstan['other_by_identifier'][$identifier] ?? 0) + 1;
+                }
+            }
+        }
+        ksort($unknown);
+        foreach ($unknown as $owner => $classes) {
+            arsort($classes);
+            $phpstan['unknown_classes_by_owner'][$owner] = ['classes' => count($classes), 'refs' => array_sum($classes), 'top' => array_slice($classes, 0, 10, true)];
+        }
+        arsort($phpstan['other_by_identifier']);
+    }
+    $result['phpstan'] = $phpstan;
+}
+
+// composer-dependency-analyser per module, against the app vendor.
+foreach ($service['modules'] as $module) {
+    $m = $modules[$module];
+    $copy = $app.'/vendor/'.$m['name'];
+    $composer = $m['composer'];
+    $tmp = $work.'/cda/'.$module;
+    @mkdir($tmp, 0777, true);
+    $relocated = $composer;
+    unset($relocated['autoload-dev'], $relocated['require-dev']);
+    foreach ($relocated['autoload']['psr-4'] ?? [] as $ns => $dir) {
+        $relocated['autoload']['psr-4'][$ns] = $copy.'/'.$dir;
+    }
+    $relocated['config']['vendor-dir'] = $app.'/vendor';
+    writeJson($tmp.'/composer.json', $relocated);
+    // The module's own classes are scanned from its app-vendor copy, which the analyser attributes to the
+    // installed package of the same name; a package can never depend on itself, so self "shadow" findings are ignored.
+    // The self ignore is dropped (and the module re-analysed) only when the analyser reports it as never
+    // applied, i.e. a skeleton module whose classes never reference each other; every real finding still fails.
+    $cfg = static fn (bool $self): string => "<?php\n\nuse ShipMonk\\ComposerDependencyAnalyser\\Config\\Configuration;\nuse ShipMonk\\ComposerDependencyAnalyser\\Config\\ErrorType;\n\nreturn (new Configuration())"
+        .($self ? '->ignoreErrorsOnPackage('.var_export($m['name'], true).', [ErrorType::SHADOW_DEPENDENCY])' : '').";\n";
+    $cmd = 'php -d memory_limit=2G '.escapeshellarg($root.'/tools/vendor/bin/composer-dependency-analyser').' --composer-json='.escapeshellarg($tmp.'/composer.json')
+        .' --config='.escapeshellarg($tmp.'/config.php')
+        .' --format=junit 2>'.escapeshellarg($tmp.'/stderr.txt');
+    file_put_contents($tmp.'/config.php', $cfg(true));
+    $lines2 = [];
+    exec($cmd, $lines2, $code2);
+    $first = implode("\n", $lines2);
+    if (preg_match('/<testsuite name="unused-ignore"[^>]*failures="1"/', $first) === 1
+        && preg_match('/<testsuite name="(?!unused-ignore)/', $first) !== 1
+        && str_contains($first, "'shadow-dependency' was ignored for package '".$m['name']."'")) {
+        file_put_contents($tmp.'/config.php', $cfg(false));
+        $lines2 = [];
+        exec($cmd, $lines2, $code2);
+    }
+    $xml = implode("\n", $lines2);
+    $lines2 = [];
+    file_put_contents($tmp.'/report.xml', $xml);
+    $counts = ['exit' => $code2];
+    $classes = [];
+    if (preg_match_all('/<testsuite name="([^"]+)"[^>]*failures="(\d+)"/', $xml, $suites, PREG_SET_ORDER) > 0) {
+        foreach ($suites as $suite) {
+            $counts[$suite[1]] = (int) $suite[2];
+        }
+    }
+    if (preg_match_all('/<testcase name="([^"]+)"/', $xml, $cases) > 0 && preg_match('/<testsuite name="unknown classes"(.*?)<\/testsuite>/s', $xml, $unknownSuite) === 1) {
+        preg_match_all('/<testcase name="([^"]+)"/', $unknownSuite[1], $unknownCases);
+        foreach ($unknownCases[1] as $class) {
+            $owner = $ownerOf(html_entity_decode($class));
+            $classes[$owner] = ($classes[$owner] ?? 0) + 1;
+        }
+    }
+    if ($classes !== []) {
+        ksort($classes);
+        $counts['unknown_classes_by_owner'] = $classes;
+    }
+    if ($xml === '') {
+        $counts['error'] = substr(trim((string) file_get_contents($tmp.'/stderr.txt')), 0, 600);
+    }
+    $result['dependency_analyser'][$module] = $counts;
+}
+
+writeJson($out.'/'.$id.'.json', $result);
+$p = $result['phpstan'];
+fwrite(STDOUT, sprintf(
+    "isolation %s: phpstan exit=%s files=%d errors=%d unknown_class_refs=%d (owners: %s) other=%d general=%d; cda: %s\n",
+    $id,
+    $p['exit'] ?? '-',
+    $p['files'] ?? 0,
+    $p['errors'] ?? 0,
+    $p['unknown_class_refs'] ?? 0,
+    implode(',', array_keys($p['unknown_classes_by_owner'] ?? [])),
+    $p['other_errors'] ?? 0,
+    count($p['general_errors'] ?? []),
+    implode(' ', array_map(static fn (string $mod, array $c): string => $mod.'='.json_encode(array_diff_key($c, ['unknown_classes_by_owner' => 1])), array_keys($result['dependency_analyser']), $result['dependency_analyser'])),
+));
+exit($result['phpstan'] === null || ($result['phpstan']['general_errors'] === [] || $result['phpstan']['files'] > 0) ? 0 : 1);
+
+/** True only when every reported problem is a crashed parallel worker and PHPStan reported no file findings. */
+function isolationWorkerCrash(string $stdout, string $stderr): bool
+{
+    $crash = '/Child process error|while running parallel worker|parallel worker.*(crash|died|terminated)/i';
+    $json = json_decode($stdout, true);
+    if (! is_array($json)) {
+        return (bool) preg_match($crash, $stderr);
+    }
+    if ((int) ($json['totals']['file_errors'] ?? 0) > 0 || ($json['files'] ?? []) !== []) {
+        return false;
+    }
+    $errors = $json['errors'] ?? [];
+
+    return $errors !== [] && array_filter($errors, static fn ($e): bool => ! preg_match($crash, (string) $e)) === [];
+}

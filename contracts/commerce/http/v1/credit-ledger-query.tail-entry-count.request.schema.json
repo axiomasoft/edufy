@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/commerce/http/v1/credit-ledger-query.tail-entry-count.request.schema.json",
+  "title": "commerce.credit_ledger_query.tail_entry_count request",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/command.schema.json"
+    }
+  ],
+  "properties": {
+    "payload": {
+      "type": "object",
+      "required": [
+        "account_id"
+      ],
+      "properties": {
+        "account_id": {
+          "type": "string"
+        },
+        "checkpoint": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "title": "BalanceCheckpointData",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "account_id": {
+              "type": "string"
+            },
+            "last_seq": {
+              "type": "integer"
+            },
+            "last_entry_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "snapshot_balance": {
+              "type": "string"
+            },
+            "as_of": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          "required": [
+            "id",
+            "account_id",
+            "last_seq",
+            "last_entry_id",
+            "snapshot_balance",
+            "as_of"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "unevaluatedProperties": false
+}

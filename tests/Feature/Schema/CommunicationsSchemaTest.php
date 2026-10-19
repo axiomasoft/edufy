@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 use Analytics\Domain\Models\ParentDigest;
 use Database\Seeders\SetDefinitionsSeeder;
+use Edufy\Kernel\Lifecycle\PersonalData;
+use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Files\Contracts\AttachableRegistry;
 use Identity\Domain\Models\User;
 use Illuminate\Database\QueryException;
@@ -20,9 +23,7 @@ use Messenger\Domain\Models\ModerationRecord;
 use Moderation\Domain\Models\Appeal;
 use Moderation\Domain\Models\Report;
 use Moderation\Domain\Models\Sanction;
-use Platform\Contracts\PersonalData;
 use Platform\Contracts\SettingsPort;
-use Platform\Contracts\TenantContext;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
 use Platform\Infrastructure\Tenancy\Inv07TenancyAllowlist;
 use SchoolOrg\Domain\Models\School;
@@ -90,11 +91,11 @@ it('creates the seventeen communications wave tables with their database constra
 
 it('rolls back and reapplies each communications module migration path', function (): void {
     $paths = [
-        'Modules/Moderation/database/migrations',
-        'Modules/Messenger/database/migrations',
-        'Modules/Social/database/migrations',
-        'Modules/Showcase/database/migrations',
-        'Modules/Analytics/database/migrations',
+        'modules/moderation/Moderation/database/migrations',
+        'modules/community/Messenger/database/migrations',
+        'modules/community/Social/database/migrations',
+        'modules/public/Showcase/database/migrations',
+        'modules/school/Analytics/database/migrations',
     ];
 
     foreach (array_reverse($paths) as $path) {
@@ -113,7 +114,7 @@ it('rejects dismissed appeal status and accepts overturned through CHECK domains
     $tenant = app(TenantContext::class);
     $school = School::factory()->create();
 
-    $sanction = $tenant->runForSchool(schoolId: $school->id, operation: function () use ($school): Sanction {
+    $sanction = $tenant->runFor(new TenantKey('school', $school->id), function () use ($school): Sanction {
         $user = User::factory()->create();
         $issuer = User::factory()->create();
 
@@ -126,7 +127,7 @@ it('rejects dismissed appeal status and accepts overturned through CHECK domains
 
     $submittedBy = User::factory()->create()->id;
 
-    $tenant->runPlatform(function () use ($sanction, $submittedBy): void {
+    $tenant->runFor(TenantKey::platform(), function () use ($sanction, $submittedBy): void {
         expect(fn () => DB::transaction(fn () => DB::table('mod_appeals')->insert([
             'id' => (string) Str::uuid7(),
             'sanction_id' => $sanction->id,
@@ -150,7 +151,7 @@ it('accepts approved and cancelled enrollment request statuses through CHECK dom
     $tenant = app(TenantContext::class);
     $school = School::factory()->create();
 
-    $tenant->runForSchool(schoolId: $school->id, operation: function () use ($school): void {
+    $tenant->runFor(new TenantKey('school', $school->id), function () use ($school): void {
         $site = Site::factory()->create([
             'school_id' => $school->id,
             'slug' => 'enroll-'.substr((string) Str::uuid7(), 0, 8),
@@ -171,7 +172,7 @@ it('accepts approved and cancelled enrollment request statuses through CHECK dom
 it('rejects held messages without report_id', function (): void {
     $tenant = app(TenantContext::class);
 
-    $tenant->runPlatform(function (): void {
+    $tenant->runFor(TenantKey::platform(), function (): void {
         expect(fn () => DB::table('msg_held_messages')->insert([
             'id' => (string) Str::uuid7(),
             'chatom_channel_ref' => 'channel-ref',
@@ -191,32 +192,29 @@ it('enforces parent digest uniqueness across school scopes with NULLS NOT DISTIN
     $schoolA = School::factory()->create();
     $schoolB = School::factory()->create();
 
-    $tenant->runForSchool(schoolId: $schoolA->id, operation: fn (): ParentDigest => ParentDigest::factory()->create([
+    $tenant->runFor(new TenantKey('school', $schoolA->id), fn (): ParentDigest => ParentDigest::factory()->create([
         'parent_id' => $parent->id,
         'student_id' => $student->id,
         'school_id' => $schoolA->id,
     ]));
 
-    $tenant->runForSchool(schoolId: $schoolB->id, operation: fn (): ParentDigest => ParentDigest::factory()->create([
+    $tenant->runFor(new TenantKey('school', $schoolB->id), fn (): ParentDigest => ParentDigest::factory()->create([
         'parent_id' => $parent->id,
         'student_id' => $student->id,
         'school_id' => $schoolB->id,
     ]));
 
-    $tenant->runPlatform(fn (): ParentDigest => ParentDigest::factory()->create([
+    $tenant->runFor(TenantKey::platform(), fn (): ParentDigest => ParentDigest::factory()->create([
         'parent_id' => $parent->id,
         'student_id' => $student->id,
         'school_id' => null,
     ]));
 
-    $tenant->runForSchool(
-        schoolId: $schoolA->id,
-        operation: fn (): mixed => expect(fn () => ParentDigest::factory()->create([
-            'parent_id' => $parent->id,
-            'student_id' => $student->id,
-            'school_id' => $schoolA->id,
-        ]))->toThrow(UniqueConstraintViolationException::class),
-    );
+    $tenant->runFor(new TenantKey('school', $schoolA->id), fn (): mixed => expect(fn () => ParentDigest::factory()->create([
+        'parent_id' => $parent->id,
+        'student_id' => $student->id,
+        'school_id' => $schoolA->id,
+    ]))->toThrow(UniqueConstraintViolationException::class));
 });
 
 it('does not declare foreign keys to chatom or sockit package tables in migrations', function (): void {
@@ -276,7 +274,7 @@ it('seeds communications settings keys idempotently and resolves them through Se
 
     expect($firstCount)->toBe(2);
 
-    app(TenantContext::class)->runPlatform(function () use ($phaseKeys): void {
+    app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($phaseKeys): void {
         $settings = app(SettingsPort::class);
 
         foreach ($phaseKeys as $key) {

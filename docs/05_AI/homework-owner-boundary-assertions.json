@@ -1,0 +1,512 @@
+{
+  "scope": "homework-owner-boundary-assertions",
+  "originals": {
+    "modules/ai/AiCore/tests/Feature/Invariants/Inv01_05_AiCannotWriteMarksTest.php": {
+      "sha256": "811d2b3cfa91ae537b8fd82871f6112103b3eba183472d26519dd7f7ee40ab17"
+    },
+    "modules/ai/AiCore/tests/Feature/Invariants/Inv20_AtomicHomeworkMarkTest.php": {
+      "sha256": "b70cfb832326edd3e622c192cb8faf834a656c37c4993900f35334316caaf36e"
+    },
+    "modules/ai/AiCore/tests/Feature/Invariants/Inv44_SubjectWithdrawalTest.php": {
+      "sha256": "0128f1eb30f60a4bec914fc892f8ba74ffd6e2758c4b21ff738b4e05cc4f0065"
+    },
+    "modules/school/Journal/tests/Feature/Homework/HomeworkAiCheckConcurrencyTest.php": {
+      "sha256": "01f320479e371e27627cd9898d8cb480038d8617eafe0def046c1ccc48e29752"
+    }
+  },
+  "blocks": [
+    {
+      "id": "O1",
+      "path": "modules/ai/AiCore/tests/Feature/Invariants/Inv01_05_AiCannotWriteMarksTest.php",
+      "source_sha256": "811d2b3cfa91ae537b8fd82871f6112103b3eba183472d26519dd7f7ee40ab17",
+      "line": 27,
+      "name": "detector returns zero on a clean database slice",
+      "block_sha256": "a1d12efa0a7dba908b052a43157e9e88af97a4beed4a28db1a091183054b36d8",
+      "expressions": [
+        {
+          "line": 31,
+          "expression": "expect(app(AiConfirmedMarkDetector::class)->markIds())->toBe([]);",
+          "sha256": "1a20bc5407f0162f5f86bbec2c1316879d316622b80fe218060ab183a8e4fa81",
+          "successors": [
+            "J1"
+          ],
+          "disposition": "native"
+        }
+      ],
+      "status": "native",
+      "successors": [
+        "J1"
+      ]
+    },
+    {
+      "id": "O2",
+      "path": "modules/ai/AiCore/tests/Feature/Invariants/Inv01_05_AiCannotWriteMarksTest.php",
+      "source_sha256": "811d2b3cfa91ae537b8fd82871f6112103b3eba183472d26519dd7f7ee40ab17",
+      "line": 35,
+      "name": "detector returns ai_confirmed marks without attested tasks",
+      "block_sha256": "da0ebada893169b8a1a1a284cea9e850fafa282c88b30a422f3139b9189b1ea1",
+      "expressions": [
+        {
+          "line": 53,
+          "expression": "expect(app(AiConfirmedMarkDetector::class)->markIds())->toBe([$mark->id]);",
+          "sha256": "848656f6a7b50b9f13b3728afcd9381051612c96a675dcefc6789d30acf228a5",
+          "successors": [
+            "J2"
+          ],
+          "disposition": "native"
+        }
+      ],
+      "status": "native",
+      "successors": [
+        "J2"
+      ]
+    },
+    {
+      "id": "O3",
+      "path": "modules/ai/AiCore/tests/Feature/Invariants/Inv01_05_AiCannotWriteMarksTest.php",
+      "source_sha256": "811d2b3cfa91ae537b8fd82871f6112103b3eba183472d26519dd7f7ee40ab17",
+      "line": 57,
+      "name": "rejects inserting ai_confirmed marks for unattested tasks",
+      "block_sha256": "c850a10760b4dffad229f44916b2eacf9f0f5858945e576031f3bed4b10b24aa",
+      "expressions": [
+        {
+          "line": 61,
+          "expression": "expect(fn () => app(MarkWriter::class)->recordAiConfirmed(\n                input: JournalFixture::input(fixture: $fixture, value: '5'),\n                actorId: $fixture['teacher']->id,\n                aiTaskId: (string) str()->uuid7(),\n            ))->toThrow(JournalException::class);",
+          "sha256": "7a17ea3ce6abae3dcdb590322146a9f76bbba4eee4e885742f887e08c05fb09a",
+          "successors": [
+            "J1"
+          ],
+          "disposition": "native"
+        }
+      ],
+      "status": "native",
+      "successors": [
+        "J1"
+      ]
+    },
+    {
+      "id": "O4",
+      "path": "modules/ai/AiCore/tests/Feature/Invariants/Inv20_AtomicHomeworkMarkTest.php",
+      "source_sha256": "b70cfb832326edd3e622c192cb8faf834a656c37c4993900f35334316caaf36e",
+      "line": 27,
+      "name": "detector returns zero on a clean database slice",
+      "block_sha256": "a234142c1f990e4ce869a629a8fd80d0db695fadff163c39765cc4b095d357ec",
+      "expressions": [
+        {
+          "line": 28,
+          "expression": "expect(aiRunDetector(fn () => app(AtomicHomeworkMarkDetector::class)->submissionIds()))->toBe([])\n            ->and(aiRunDetector(fn () => app(AtomicHomeworkMarkDetector::class)->markIds()))->toBe([]);",
+          "sha256": "badad91e7bdf21215e45c4349f6bba9f08bd32b8e60ebde398714150d243c97a",
+          "successors": [
+            "N1"
+          ],
+          "disposition": "native"
+        }
+      ],
+      "status": "native",
+      "successors": [
+        "N1"
+      ]
+    },
+    {
+      "id": "O5",
+      "path": "modules/ai/AiCore/tests/Feature/Invariants/Inv20_AtomicHomeworkMarkTest.php",
+      "source_sha256": "b70cfb832326edd3e622c192cb8faf834a656c37c4993900f35334316caaf36e",
+      "line": 32,
+      "name": "detector returns returned submissions without marks and broken ai_confirmed pairs",
+      "block_sha256": "1483d80ad7634ef5bf1de63792f64a0126fa589cd1e60d50762f168b2197bd9e",
+      "expressions": [
+        {
+          "line": 66,
+          "expression": "expect(aiRunDetector(fn () => app(AtomicHomeworkMarkDetector::class)->submissionIds()))->toBe([$submission->id])\n                ->and(aiRunDetector(fn () => app(AtomicHomeworkMarkDetector::class)->markIds()))->toBe([$brokenMark->id]);",
+          "sha256": "fac03b6efe8cc7613944bea5d3c68b315f422b5f8cb6ff5c35c95d6ab091ed84",
+          "successors": [
+            "N1",
+            "J2"
+          ],
+          "disposition": "native"
+        }
+      ],
+      "status": "native",
+      "successors": [
+        "N1",
+        "J2"
+      ]
+    },
+    {
+      "id": "O6",
+      "path": "modules/ai/AiCore/tests/Feature/Invariants/Inv44_SubjectWithdrawalTest.php",
+      "source_sha256": "0128f1eb30f60a4bec914fc892f8ba74ffd6e2758c4b21ff738b4e05cc4f0065",
+      "line": 29,
+      "name": "detector returns zero on a clean database slice",
+      "block_sha256": "62565d769e01f04f5bad332662e7369287537014cc1312cff2f74187103ca3f2",
+      "expressions": [
+        {
+          "line": 30,
+          "expression": "expect(aiRunDetector(fn () => app(WithdrawnSubjectActiveRunDetector::class)->taskIds()))->toBe([]);",
+          "sha256": "30f641e3c5ecc166bf90aafddc3ad5f2d392e374640f732f993ed7e8b9ebba41",
+          "successors": [
+            "A1"
+          ],
+          "disposition": "open",
+          "remaining": "No adopted owner fact/query for withdrawn submission links; the enabled legacy detector attempts foreign SQL and fails 42P01."
+        }
+      ],
+      "status": "open",
+      "successors": [
+        "A1"
+      ],
+      "remaining": "No adopted owner fact/query for withdrawn submission links; the enabled legacy detector attempts foreign SQL and fails 42P01."
+    },
+    {
+      "id": "O7",
+      "path": "modules/ai/AiCore/tests/Feature/Invariants/Inv44_SubjectWithdrawalTest.php",
+      "source_sha256": "0128f1eb30f60a4bec914fc892f8ba74ffd6e2758c4b21ff738b4e05cc4f0065",
+      "line": 33,
+      "name": "detector returns active runs whose submission withdrew the AI link",
+      "block_sha256": "33a56c0fdfa6c2800abebf9257567f235ce5e124f0bec0d5e5991b7bf440b5cf",
+      "expressions": [
+        {
+          "line": 60,
+          "expression": "expect(aiRunDetector(fn () => app(WithdrawnSubjectActiveRunDetector::class)->taskIds()))->toBe([$task->id]);",
+          "sha256": "f89e48dccf4a715faf79c50ffa045a4c6d0fdc03918c473e6058037f62cfe4fc",
+          "successors": [
+            "A1"
+          ],
+          "disposition": "open",
+          "remaining": "Active AI task versus authoritative withdrawn Journal link cannot be joined across owner storage or fabricated from component facts."
+        }
+      ],
+      "status": "open",
+      "successors": [
+        "A1"
+      ],
+      "remaining": "Active AI task versus authoritative withdrawn Journal link cannot be joined across owner storage or fabricated from component facts."
+    },
+    {
+      "id": "O8",
+      "path": "modules/ai/AiCore/tests/Feature/Invariants/Inv44_SubjectWithdrawalTest.php",
+      "source_sha256": "0128f1eb30f60a4bec914fc892f8ba74ffd6e2758c4b21ff738b4e05cc4f0065",
+      "line": 64,
+      "name": "cancels an active AI run when the submission owner withdraws the link",
+      "block_sha256": "6fa8400f5bb9b00a2e97c6cea60bdfb250569d4abf679ffb24cdcbb8c01d3f0a",
+      "expressions": [
+        {
+          "line": 93,
+          "expression": "expect($task->fresh()->status)->toBe(AiTaskStatus::Cancelled)\n                ->and(aiRunDetector(fn () => app(WithdrawnSubjectActiveRunDetector::class)->taskIds()))->toBe([]);",
+          "sha256": "3ab21dd0f0455f19ff6339967e136a05780cd78662fe5d0b2a1ebc61a3f215fa",
+          "successors": [
+            "N3",
+            "N4",
+            "F1"
+          ],
+          "disposition": "partial",
+          "remaining": "Local Journal link and native AI cancellation proved separately. Production Journal reader/cancellation and current/deferred principal remain unavailable; no durable delivery/recovery contract."
+        }
+      ],
+      "status": "partial",
+      "successors": [
+        "N3",
+        "N4",
+        "F1"
+      ],
+      "remaining": "Local Journal link and native AI cancellation proved separately. Production Journal reader/cancellation and current/deferred principal remain unavailable; no durable delivery/recovery contract."
+    },
+    {
+      "id": "O9",
+      "path": "modules/school/Journal/tests/Feature/Homework/HomeworkAiCheckConcurrencyTest.php",
+      "source_sha256": "01f320479e371e27627cd9898d8cb480038d8617eafe0def046c1ccc48e29752",
+      "line": 51,
+      "name": "test_confirm_and_reject_race_leaves_one_consistent_outcome",
+      "block_sha256": "55cac875042fd8ab1c32367cd578e5065d80575a887a091dd82e3b7b22065cd0",
+      "expressions": [
+        {
+          "line": 81,
+          "expression": "$this->assertSame('ai_checked', $submission->status->value);",
+          "sha256": "e7c038d5965c3f2174fc8021aa814be10867157f910611d533a7df8f6fd4ca6f",
+          "successors": [],
+          "disposition": "open",
+          "remaining": "Original automatic AI admission is unavailable; an ai_checked fixture is not this proof."
+        },
+        {
+          "line": 82,
+          "expression": "$this->assertNotNull($submission->ai_task_id);",
+          "sha256": "505f8dbf7d42fc4f4aa7720435a3619edef88db596086415a2fca723d22a280e",
+          "successors": [],
+          "disposition": "open",
+          "remaining": "Original automatic AI admission is unavailable; an ai_checked fixture is not this proof."
+        },
+        {
+          "line": 110,
+          "expression": "self::fail('Homework AI worker '.$operation.' did not reach the barrier: '.$process->getErrorOutput().$process->getOutput());",
+          "sha256": "63a8586c9816576b75844f35f05a2a7f131f3e99dc25a9227ecfc54e2f51c61c",
+          "successors": [
+            "N7",
+            "N8"
+          ],
+          "disposition": "local_component",
+          "remaining": "Native owner/component proof only; original cross-owner outcome remains open."
+        },
+        {
+          "line": 120,
+          "expression": "self::assertTrue($process->isSuccessful(), $process->getErrorOutput().$process->getOutput());",
+          "sha256": "5974a3626a7f28ee2618a6a3a4d1cbfe18f42d4fcd1139b3f10a23c4bf009c02",
+          "successors": [
+            "N7",
+            "N8"
+          ],
+          "disposition": "local_component",
+          "remaining": "Native owner/component proof only; original cross-owner outcome remains open."
+        },
+        {
+          "line": 125,
+          "expression": "self::assertSame(1, $okCount, json_encode($results, JSON_THROW_ON_ERROR));",
+          "sha256": "2cc990a1a32801f9659fbf1f8759deca8ba58c65dce11434850b0b9598da6887",
+          "successors": [
+            "N7",
+            "N8"
+          ],
+          "disposition": "local_component",
+          "remaining": "Native owner/component proof only; original cross-owner outcome remains open."
+        },
+        {
+          "line": 133,
+          "expression": "self::assertSame(AiTaskStatus::Completed, $task->status);",
+          "sha256": "816315c9f0507382d623d6600273ec392aff597be3d4bbd83b3e144bb416d562",
+          "successors": [
+            "F2",
+            "P1"
+          ],
+          "disposition": "partial",
+          "remaining": "Native owner/component proof only; original cross-owner outcome remains open."
+        },
+        {
+          "line": 134,
+          "expression": "self::assertSame($submission->ai_task_id, $fresh->ai_task_id);",
+          "sha256": "b95081d843e7ba89bc3c1ffb3649d10ce4e242c223e50d024c992398ea15a134",
+          "successors": [
+            "N7"
+          ],
+          "disposition": "local_component",
+          "remaining": "Native owner/component proof only; original cross-owner outcome remains open."
+        },
+        {
+          "line": 135,
+          "expression": "self::assertCount(1, $marks);",
+          "sha256": "62b4aec7e056f4894c593151619ec16f31b998309f1f2d5dbe3a0687f40235f7",
+          "successors": [
+            "N7"
+          ],
+          "disposition": "local_component",
+          "remaining": "Native owner/component proof only; original cross-owner outcome remains open."
+        },
+        {
+          "line": 136,
+          "expression": "self::assertSame('ai_confirmed', $marks->first()->source->value);",
+          "sha256": "79586912db50ed6a60a0977185a584e1669d0c19e82001623b84cc68889c0310",
+          "successors": [
+            "N7"
+          ],
+          "disposition": "local_component",
+          "remaining": "Native owner/component proof only; original cross-owner outcome remains open."
+        },
+        {
+          "line": 141,
+          "expression": "self::assertSame('teacher_reviewed', $fresh->status->value);",
+          "sha256": "42020800680460f980e1003929130051e927d4353fd235052aa64a9ba67a3833",
+          "successors": [
+            "N8"
+          ],
+          "disposition": "local_component",
+          "remaining": "Native owner/component proof only; original cross-owner outcome remains open."
+        },
+        {
+          "line": 142,
+          "expression": "self::assertSame(AiTaskStatus::Rejected, $task->status);",
+          "sha256": "efbc7dd5ad8c2be5ef65b42f5d672ca73b6ec69e0669e7e74ad8345745fa50e0",
+          "successors": [
+            "F3"
+          ],
+          "disposition": "partial",
+          "remaining": "Native owner/component proof only; original cross-owner outcome remains open."
+        },
+        {
+          "line": 143,
+          "expression": "self::assertNull($fresh->ai_task_id);",
+          "sha256": "8719a4556ed6ef0c307cf3089dc5ac195e9fc7370b19b8dd0c5b2af1df946ccb",
+          "successors": [
+            "N8"
+          ],
+          "disposition": "local_component",
+          "remaining": "Native owner/component proof only; original cross-owner outcome remains open."
+        },
+        {
+          "line": 144,
+          "expression": "self::assertCount(0, $marks);",
+          "sha256": "6a6767871ce275497f07b6a85ea79745b0c33d74f1d26fa8eb4fbbc50a82857a",
+          "successors": [
+            "N8"
+          ],
+          "disposition": "local_component",
+          "remaining": "Native owner/component proof only; original cross-owner outcome remains open."
+        }
+      ],
+      "status": "partial",
+      "successors": [
+        "N7",
+        "N8",
+        "N2",
+        "F2",
+        "F3",
+        "P1"
+      ],
+      "remaining": "Local two-LOGIN serialization and native AI state/paid attestation proved separately. Automatic submission-to-AI admission, remote task outcomes, authorized principal and cross-owner command delivery remain unproved."
+    }
+  ],
+  "successors": [
+    {
+      "id": "N1",
+      "path": "modules/school/Journal/tests/Feature/Homework/NativeHomeworkOwnerBoundaryTest.php",
+      "name": "test_integrity_scan_preserves_clean_and_deliberately_broken_owner_pairs",
+      "line": 53,
+      "source_sha256": "99831ddc2b42d0e6f3e2d307d9141a7156b5ad4e3c276ed0c132497b75dea4af",
+      "result": "storage/hybrid/local/l872385cd6d/Journal.json"
+    },
+    {
+      "id": "N2",
+      "path": "modules/school/Journal/tests/Feature/Homework/NativeHomeworkOwnerBoundaryTest.php",
+      "name": "test_default_owner_ports_deny_confirm_reject_and_withdrawal_without_local_effects",
+      "line": 78,
+      "source_sha256": "99831ddc2b42d0e6f3e2d307d9141a7156b5ad4e3c276ed0c132497b75dea4af",
+      "result": "storage/hybrid/local/l872385cd6d/Journal.json"
+    },
+    {
+      "id": "N3",
+      "path": "modules/school/Journal/tests/Feature/Homework/NativeHomeworkOwnerBoundaryTest.php",
+      "name": "test_withdrawal_clears_only_the_owner_link_after_an_answer_and_is_idempotent",
+      "line": 108,
+      "source_sha256": "99831ddc2b42d0e6f3e2d307d9141a7156b5ad4e3c276ed0c132497b75dea4af",
+      "result": "storage/hybrid/local/l872385cd6d/Journal.json"
+    },
+    {
+      "id": "N4",
+      "path": "modules/school/Journal/tests/Feature/Homework/NativeHomeworkOwnerBoundaryTest.php",
+      "name": "test_failed_or_non_cancellable_answer_retains_the_link",
+      "line": 127,
+      "source_sha256": "99831ddc2b42d0e6f3e2d307d9141a7156b5ad4e3c276ed0c132497b75dea4af",
+      "result": "storage/hybrid/local/l872385cd6d/Journal.json"
+    },
+    {
+      "id": "N5",
+      "path": "modules/school/Journal/tests/Feature/Homework/NativeHomeworkOwnerBoundaryTest.php",
+      "name": "test_confirmation_rolls_back_only_journal_on_return_persistence_loss",
+      "line": 153,
+      "source_sha256": "99831ddc2b42d0e6f3e2d307d9141a7156b5ad4e3c276ed0c132497b75dea4af",
+      "result": "storage/hybrid/local/l872385cd6d/Journal.json"
+    },
+    {
+      "id": "N6",
+      "path": "modules/school/Journal/tests/Feature/Homework/NativeHomeworkOwnerBoundaryTest.php",
+      "name": "test_unauthorized_student_cannot_confirm_or_reject_even_with_positive_component_facts",
+      "line": 191,
+      "source_sha256": "99831ddc2b42d0e6f3e2d307d9141a7156b5ad4e3c276ed0c132497b75dea4af",
+      "result": "storage/hybrid/local/l872385cd6d/Journal.json"
+    },
+    {
+      "id": "N7",
+      "path": "modules/school/Journal/tests/Feature/Homework/NativeHomeworkOwnerBoundaryTest.php",
+      "name": "test_confirm_winner_serializes_reject_on_the_journal_row",
+      "line": 212,
+      "source_sha256": "99831ddc2b42d0e6f3e2d307d9141a7156b5ad4e3c276ed0c132497b75dea4af",
+      "result": "storage/hybrid/local/l872385cd6d/Journal.json"
+    },
+    {
+      "id": "N8",
+      "path": "modules/school/Journal/tests/Feature/Homework/NativeHomeworkOwnerBoundaryTest.php",
+      "name": "test_reject_winner_serializes_confirm_on_the_journal_row",
+      "line": 217,
+      "source_sha256": "99831ddc2b42d0e6f3e2d307d9141a7156b5ad4e3c276ed0c132497b75dea4af",
+      "result": "storage/hybrid/local/l872385cd6d/Journal.json"
+    },
+    {
+      "id": "J1",
+      "path": "modules/school/Journal/tests/Feature/Invariants/AiAttestationInvariantTest.php",
+      "name": "keeps a populated attested mark clean and refuses an unconfirmed owner fact before writing",
+      "line": 25,
+      "source_sha256": "b9f6c3d9b2b81eafe7a31c4ef20e8a50012750d00eb880d1293303e7f6e0f9f3",
+      "result": "storage/hybrid/local/l872385cd6d/Journal.json"
+    },
+    {
+      "id": "J2",
+      "path": "modules/school/Journal/tests/Feature/Invariants/AiAttestationInvariantTest.php",
+      "name": "finds imported unconfirmed marks and retains exact returned submission task pairs only in the current school",
+      "line": 44,
+      "source_sha256": "b9f6c3d9b2b81eafe7a31c4ef20e8a50012750d00eb880d1293303e7f6e0f9f3",
+      "result": "storage/hybrid/local/l872385cd6d/Journal.json"
+    },
+    {
+      "id": "A1",
+      "path": "modules/ai/AiCore/tests/Feature/Invariants/HomeworkOwnerBoundaryTest.php",
+      "name": "exposes the missing withdrawal owner contract and refuses the unbound Journal scans",
+      "line": 14,
+      "source_sha256": "28eca12e9316dae4a4131f09190da24a25ad7b904e603ff78d1a32c6f7ad9b09",
+      "result": "storage/hybrid/local/l4c0f1bcab6/AiCore.json"
+    },
+    {
+      "id": "F1",
+      "path": "modules/ai/AiCore/tests/Feature/Lifecycle/AiTaskFsmTest.php",
+      "name": "passes task.cancel from awaiting_confirmation",
+      "line": 131,
+      "source_sha256": "13f70cf71bcb69aff85f59e029486b133d3a4e6f28b648269a9b8178ed260c46",
+      "result": "storage/hybrid/local/l4c0f1bcab6/AiCore.json"
+    },
+    {
+      "id": "F2",
+      "path": "modules/ai/AiCore/tests/Feature/Lifecycle/AiTaskFsmTest.php",
+      "name": "passes task.complete from confirmed after teacher confirmation",
+      "line": 191,
+      "source_sha256": "13f70cf71bcb69aff85f59e029486b133d3a4e6f28b648269a9b8178ed260c46",
+      "result": "storage/hybrid/local/l4c0f1bcab6/AiCore.json"
+    },
+    {
+      "id": "F3",
+      "path": "modules/ai/AiCore/tests/Feature/Lifecycle/AiTaskFsmTest.php",
+      "name": "passes task.reject from awaiting_confirmation",
+      "line": 298,
+      "source_sha256": "13f70cf71bcb69aff85f59e029486b133d3a4e6f28b648269a9b8178ed260c46",
+      "result": "storage/hybrid/local/l4c0f1bcab6/AiCore.json"
+    },
+    {
+      "id": "P1",
+      "path": "modules/ai/AiCore/tests/Feature/Run/RunIntentTest.php",
+      "name": "keeps a captured paid homework proposal unattested until its initiator confirms without another capture",
+      "line": 559,
+      "source_sha256": "4d6e7106c62dbf802ecf292f8340e81f49ae8c1a051ec608de368c9483e40b44",
+      "result": "storage/hybrid/local/l4c0f1bcab6/AiCore.json"
+    }
+  ],
+  "accounting": {
+    "original_blocks": 9,
+    "original_expressions": 21,
+    "native_blocks": 5,
+    "open_blocks": 2,
+    "partial_blocks": 2,
+    "replaced_files": 2,
+    "pending_files_before": 14,
+    "pending_files_after": 12,
+    "new_cases": 9,
+    "school": {
+      "cases": 497,
+      "assertions": 2969,
+      "run": "l872385cd6d"
+    },
+    "ai": {
+      "cases": 109,
+      "assertions": 735,
+      "run": "l4c0f1bcab6"
+    },
+    "nonoverlapping": {
+      "cases": 606,
+      "assertions": 3704
+    }
+  }
+}

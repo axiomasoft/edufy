@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/files/http/v1/attachments.status.request.schema.json",
+  "title": "files.attachments.status request",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/command.schema.json"
+    }
+  ],
+  "properties": {
+    "actor_credential": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096,
+      "writeOnly": true
+    },
+    "scope": {
+      "properties": {
+        "type": {
+          "const": "ministry"
+        },
+        "owner": {
+          "const": "files"
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "purpose": {
+          "const": "attachments.prepare"
+        }
+      }
+    },
+    "reason": {
+      "type": "null"
+    },
+    "expected_revision": {
+      "type": "null"
+    },
+    "payload": {
+      "type": "object",
+      "required": [
+        "prepared_operation_id",
+        "target_type",
+        "target_id"
+      ],
+      "properties": {
+        "prepared_operation_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "target_type": {
+          "const": "ministry_staff_verification"
+        },
+        "target_id": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "unevaluatedProperties": false
+}

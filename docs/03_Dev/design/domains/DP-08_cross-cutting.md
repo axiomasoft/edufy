@@ -136,13 +136,6 @@ notifications) · `context jsonb` (school_id, device, доп. атрибуты) 
 `timestamp`. Продюсер — приложение (событие эмитится в очередь/ClickHouse
 клиент асинхронно, не блокирует запрос); PG не участвует.
 
-**С-10. Файл не прошёл антивирус-скан.** `att_files.scan_status=infected` —
-файл НИКОГДА не отдаётся по `storage_key` независимо от `visibility`
-(инвариант, не настройка — платформенная безопасность); владелец
-уведомляется (`category` — по контексту attachable-домена, не новая
-категория) «файл не загружен». `pending`-файлы (скан идёт) — недоступны
-получателям, видны только загрузившему как «обрабатывается».
-
 **С-11. Заявка с витрины — уведомление (закрывает DP-05 §5.2).** Новая
 категория `enrollment` (§3 D-1) — `pub_enrollment_requests` создана →
 `notifications(category=enrollment)` получателям с ролью `admin`/`director`
@@ -227,7 +220,7 @@ Laravel-морфа, не переопределяется).
    учебного года (учебный архив, §4.1 инв. 56).
 3. Действие по истечении guard'ов — НЕ DELETE физически (append-only-дух
    распространяется и на файлы, §0.3 прецедент): `att_files.expires_at`
-   проставляется/наступает → `scan_status` не трогаем, но
+   проставляется/наступает →
    `storage_key`-контент удаляется провайдером (физический сторедж —
    единственное место, где реальное удаление байт оправдано и необходимо
    по 152-ФЗ), строка `att_files` остаётся как tombstone-метаданные
@@ -293,10 +286,8 @@ Laravel-морфа, не переопределяется).
 | D-4 | `jrn_parent_digest` (новая таблица) | `parent_id → users · student_id → users · school_id? → org_schools · last_mark_at ts? · unread_summaries_count int=0 · open_disputes_count int=0 · pending_homework_count int=0 · latest_summary_id? → ai_lesson_summaries · latest_recommendation_id? → ai_recommendations · updated_at ts`, `unique(parent_id, student_id)` | С-6: узкая witрина школьного родительского дайджеста (М3/М5/М8), не смешивается с M7-специфичным `parent_dashboards` (находка §0.1). | новая таблица |
 | D-5 | `jrn_school_analytics_daily` (новая таблица, materialized-паттерн) | `school_id → org_schools · date date · attendance_rate decimal(5,4)? · avg_mark decimal(5,2)? · at_risk_students_count int=0 · open_moderation_reports_count int=0 · ai_credits_burn_rate_pct decimal(5,2)? · enrollment_requests_pending_count int=0 · ts`, `unique(school_id, date)` | С-7: дневная агрегатная витрина директора — вычислительно дороже прямых запросов, оправдывает nightly-материализацию (в отличие от `jrn_parent_digest`, которая обновляется по событию из-за требования актуальности). | новая таблица |
 
-Схема `att_files` — структурных делт не требуется: С-3 (investigation hold),
-С-10 (infected-файлы) закрываются процессом/инвариантом на as-is колонках
-(`scan_status`/`expires_at` уже фундамент, §3.8) — YAGNI, тот же принцип
-остальных проходов.
+Схема `att_files` — структурных делт для С-3 (investigation hold) не требуется:
+условия purge используют `expires_at` и guards (§3.8).
 
 ## 4. Инварианты и настройки
 

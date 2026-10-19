@@ -1,7 +1,0 @@
-{
-  "status": "green",
-  "current_workspace_views": "checked",
-  "terminal_receipt": "verified",
-  "plan_lint": "green; two pre-existing P0 warnings only",
-  "staged_projections": "committed baseline + P2.5; foreign live baseline preserved"
-}

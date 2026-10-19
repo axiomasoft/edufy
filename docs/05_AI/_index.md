@@ -16,3 +16,23 @@ created: 2026-05-30
 | `guidelines/` | ✅ | Руководства поведения агента |
 
 > Заполняется при старте разработки. Содержимое `skills/` и `guidelines/` копируется в `edufy-app/.ai/`.
+
+## Domain assertion and predicate maps
+
+Current criteria and immutable source pins live in these documents. Partial component proofs and pending owner obligations retain their recorded limits.
+
+- [homework-owner-boundary-assertions.json](homework-owner-boundary-assertions.json)
+- [homework-owner-boundary-assertion-map.md](homework-owner-boundary-assertion-map.md)
+- [homework-acceptance-predicates.json](homework-acceptance-predicates.json)
+- [homework-acceptance-predicates.md](homework-acceptance-predicates.md)
+- [interactive-acceptance-predicates.md](interactive-acceptance-predicates.md)
+- [interactive-retention-assertions.json](interactive-retention-assertions.json)
+- [interactive-retention-assertion-map.md](interactive-retention-assertion-map.md)
+- [knowledge-map-material-binding-assertions.json](knowledge-map-material-binding-assertions.json)
+- [knowledge-map-material-binding-assertion-map.md](knowledge-map-material-binding-assertion-map.md)
+- [paid-admission-policy-metrics.md](paid-admission-policy-metrics.md)
+- [personal-data-review-assertions.json](personal-data-review-assertions.json)
+- [personal-data-review-assertion-map.md](personal-data-review-assertion-map.md)
+- [crisis-delivery-predicates.json](crisis-delivery-predicates.json)
+- [crisis-delivery-predicates.md](crisis-delivery-predicates.md)
+- [paid-settlement-invariant-assertion-map.md](paid-settlement-invariant-assertion-map.md)

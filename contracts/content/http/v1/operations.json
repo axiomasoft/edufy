@@ -1,0 +1,159 @@
+{
+  "$comment": "Owner-controlled wire contract (contracts/README.md). status=draft: shape derived from the existing consumer ports/DTOs or the minimal catalog; implemented_in identifies the owning implementation obligation, not proof of endpoint availability.",
+  "owner": "content",
+  "version": "v1",
+  "operations": [
+    {
+      "id": "content.publications.status",
+      "method": "POST",
+      "path": "/internal/v1/publications/status",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "publications.status.request.schema.json",
+      "responses": {
+        "200": "publications.status.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "catalog",
+      "status": "draft",
+      "implemented_in": "contract:content.publications.status",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "content",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "publications.status"
+          },
+          "reason": null,
+          "payload": {
+            "publication_id": "01920000-0000-7000-8000-000000000001"
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "publication_id": "01920000-0000-7000-8000-000000000001",
+              "state": "example",
+              "gates": []
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "content.versions.read",
+      "method": "POST",
+      "path": "/internal/v1/versions/read",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "versions.read.request.schema.json",
+      "responses": {
+        "200": "versions.read.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "catalog",
+      "status": "draft",
+      "implemented_in": "contract:content.versions.read",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "content",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "versions.read"
+          },
+          "reason": null,
+          "payload": {
+            "version_id": "01920000-0000-7000-8000-000000000001"
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "version_id": "01920000-0000-7000-8000-000000000001",
+              "revision": 1,
+              "published": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "content.visibility.check",
+      "method": "POST",
+      "path": "/internal/v1/visibility/check",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "visibility.check.request.schema.json",
+      "responses": {
+        "200": "visibility.check.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "catalog",
+      "status": "draft",
+      "implemented_in": "contract:content.visibility.check",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "content",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "visibility.check"
+          },
+          "reason": null,
+          "payload": {
+            "object_type": "example",
+            "object_id": "01920000-0000-7000-8000-000000000001",
+            "account_id": "01920000-0000-7000-8000-000000000001"
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "visible": true,
+              "revision": 1
+            }
+          }
+        }
+      }
+    }
+  ],
+  "breaking_changes": [
+    {
+      "operation": "content.visibility.check",
+      "change_id": "draft-compatibility:content.visibility.check",
+      "reason": "C1.2: Files resolves the account itself and sends account_id (uuid, required); the owner scope id carries the object's tenant (school: the file's school). No credential is forwarded to the owner (the files-audience token is not valid for the owner)."
+    }
+  ]
+}

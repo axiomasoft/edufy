@@ -1,0 +1,59 @@
+{
+  "id": "files",
+  "kind": "owner",
+  "modules": [
+    "Files"
+  ],
+  "skeleton_modules": [],
+  "suites_absent": [
+    "Files:unit"
+  ],
+  "db": {
+    "schema": "files",
+    "sql_capabilities": [
+      "K2"
+    ]
+  },
+  "processes": {
+    "http": {},
+    "worker": {
+      "queues": [
+        "files"
+      ]
+    },
+    "scheduler": {},
+    "console": {}
+  },
+  "provides": {
+    "http": [
+      "files.archive_attachments.archive",
+      "files.archive_attachments.archive_file_if_archived",
+      "files.archive_attachments.release_expired",
+      "files.attach_file.attach",
+      "files.attachments.prepare",
+      "files.attachments.status",
+      "files.downloads.authorize",
+      "files.has_attachment.has_attachment",
+      "files.replace_attachments.replace",
+      "files.uploads.create"
+    ],
+    "events": [
+      "files.binding.revoked"
+    ]
+  },
+  "consumes": {
+    "http": [
+      "academy.visibility.check",
+      "content.visibility.check",
+      "government.visibility.check",
+      "identity.principals.validate",
+      "platform.data_lifecycle_registry.erasure_handlers",
+      "platform.data_lifecycle_registry.policies",
+      "platform.data_lifecycle_registry.register",
+      "platform.data_lifecycle_registry.register_erasure",
+      "platform.retention_days.days",
+      "school.visibility.check"
+    ],
+    "events": []
+  }
+}

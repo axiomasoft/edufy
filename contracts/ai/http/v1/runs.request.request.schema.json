@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/ai/http/v1/runs.request.request.schema.json",
+  "title": "ai.runs.request request",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/command.schema.json"
+    }
+  ],
+  "properties": {
+    "payload": {
+      "type": "object",
+      "required": [
+        "request"
+      ],
+      "properties": {
+        "request": {
+          "type": "object",
+          "title": "AgentRunRequest",
+          "properties": {
+            "agent_code": {
+              "type": "string"
+            },
+            "school_id": {
+              "type": "string"
+            },
+            "input": {
+              "type": "array",
+              "items": {}
+            },
+            "subject_type": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "subject_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "student_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "initiated_by": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "credit_account_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "external_session_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "estimate": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "agent_code",
+            "school_id",
+            "input"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "unevaluatedProperties": false
+}

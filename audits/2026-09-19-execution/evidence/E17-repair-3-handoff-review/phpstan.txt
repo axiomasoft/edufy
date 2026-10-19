@@ -1,8 +1,0 @@
-Note: Using configuration file /var/www/html/phpstan.neon.
-Result cache cleared from directory:
-/tmp/phpstan
-Note: Using configuration file /var/www/html/phpstan.neon.
-
- [OK] No errors                                                                 
-
-EXIT:0

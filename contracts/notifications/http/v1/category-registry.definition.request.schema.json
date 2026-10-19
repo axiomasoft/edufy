@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/notifications/http/v1/category-registry.definition.request.schema.json",
+  "title": "notifications.category_registry.definition request",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/command.schema.json"
+    }
+  ],
+  "properties": {
+    "payload": {
+      "type": "object",
+      "required": [
+        "category"
+      ],
+      "properties": {
+        "category": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "grades",
+                "homework",
+                "attendance",
+                "behavior",
+                "messages",
+                "social",
+                "billing",
+                "ai_summaries",
+                "crisis",
+                "enrollment",
+                "schedule",
+                "moderation"
+              ],
+              "title": "NotificationCategory"
+            },
+            {
+              "type": "object",
+              "title": "CategoryKey",
+              "properties": {
+                "value": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "value"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "unevaluatedProperties": false
+}

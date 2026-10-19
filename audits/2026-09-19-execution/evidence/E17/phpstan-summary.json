@@ -1,9 +1,0 @@
-{
-  "captured_at": "2026-09-20T17:01Z",
-  "exit": 0,
-  "totals": {
-    "errors": 0,
-    "file_errors": 0
-  },
-  "notes": "PAO_DISABLE=1 docker phpstan --memory-limit=1G; [OK] No errors (result cache likely; ~1.1s)"
-}

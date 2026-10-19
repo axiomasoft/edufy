@@ -1,0 +1,71 @@
+{
+  "id": "content",
+  "kind": "owner",
+  "modules": [
+    "ContentStudio",
+    "Library"
+  ],
+  "skeleton_modules": [
+    "Library"
+  ],
+  "suites_absent": [],
+  "db": {
+    "schema": "content",
+    "sql_capabilities": []
+  },
+  "processes": {
+    "http": {},
+    "worker": {
+      "queues": [
+        "content"
+      ]
+    },
+    "scheduler": {},
+    "console": {}
+  },
+  "provides": {
+    "http": [
+      "content.publications.status",
+      "content.versions.read",
+      "content.visibility.check"
+    ],
+    "events": []
+  },
+  "consumes": {
+    "http": [
+      "ai.agent_task_reader.is_attested",
+      "ai.agent_task_reader.is_awaiting_confirmation",
+      "ai.agent_task_reader.is_cancellable",
+      "ai.agent_task_reader.output",
+      "ai.production_provenance.agent_credit_price",
+      "ai.production_provenance.prompt_hashes",
+      "ai.production_provenance.task_summaries",
+      "ai.runs.request",
+      "ai.runs.status",
+      "commerce.credit_reservations.reserve",
+      "commerce.entitlement_port.credit_grant",
+      "commerce.entitlements.check",
+      "identity.anonymized_actors.first_or_create_by_email",
+      "moderation.held_prescreen_queue.enqueue",
+      "moderation.prescreen.request",
+      "moderation.prescreen.status",
+      "platform.data_lifecycle_registry.erasure_handlers",
+      "platform.data_lifecycle_registry.policies",
+      "platform.data_lifecycle_registry.register",
+      "platform.data_lifecycle_registry.register_erasure",
+      "platform.retention_days.days",
+      "platform.scope_level_registry.active_levels_for",
+      "platform.settings_catalog_sync.synchronize",
+      "platform.settings_port.explain",
+      "platform.settings_port.forget",
+      "platform.settings_port.put",
+      "platform.settings_port.resolve",
+      "platform.settings_port.resolve_many",
+      "school.class_directory.school_id_of_class",
+      "school.prescreen_port.start"
+    ],
+    "events": [
+      "moderation.verdict.revoked"
+    ]
+  }
+}

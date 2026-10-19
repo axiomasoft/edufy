@@ -1,0 +1,44 @@
+{
+    "name": "edufy/runtime",
+    "description": "Service chassis: builds a thin Laravel application for one Edufy service (health, JSON errors, CapabilityUnavailable, service-prefixed defaults). No business rules.",
+    "type": "library",
+    "license": "proprietary",
+    "require": {
+        "php": "^8.4",
+        "edufy/kernel": "dev-main",
+        "laravel/framework": "^13.8"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^13.2",
+        "symfony/console": "^8.0",
+        "symfony/http-foundation": "^8.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Edufy\\Runtime\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Edufy\\Runtime\\Tests\\": "tests/",
+            "Edufy\\Runtime\\TestsPgsql\\": "tests-pgsql/"
+        }
+    },
+    "repositories": [
+        {
+            "type": "path",
+            "url": "../kernel",
+            "options": {
+                "reference": "config",
+                "versions": {
+                    "edufy/kernel": "dev-main"
+                }
+            }
+        }
+    ],
+    "config": {
+        "sort-packages": true
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}

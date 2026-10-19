@@ -1,0 +1,171 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+/**
+ * tools/bin/new-module <service> <Name> [--short=<prefix>] [--description=<text>]
+ *
+ * Scaffolds modules/<service>/<Name> (Service_Monorepo_Standard §2/§13): composer package edufy/<kebab>
+ * (requires only php + laravel/framework; chassis/same-service modules are added by hand when used),
+ * extra.edufy {service, module, short, depends_on: [], packages: []}, extra.laravel.providers,
+ * src/<Name>ServiceProvider.php, src/{Contracts,Application,Domain,Infrastructure,Presentation}/,
+ * CONTEXT.md passport, tests/Unit/<Name>ServiceProviderTest.php; appends <Name> to
+ * apps/<service>/service.json modules. Never overwrites: an existing module of that name in ANY
+ * service is an error (a module belongs to exactly one service).
+ * Then: tools/bin/new-service <service> --force; composer -d apps/<service> update edufy/<kebab>;
+ * tools/bin/workspace manifest --write; tools/bin/workspace check.
+ * Exit: 0 ok, 1 error, 64 usage.
+ */
+
+namespace EdufyTools;
+
+require __DIR__.'/lib/workspace.php';
+
+[$args, $opts] = parseArgs($argv);
+if (isset($opts['help']) || count($args) !== 2) {
+    fwrite(STDOUT, "Usage: tools/bin/new-module <service> <Name> [--short=<prefix>] [--description=<text>]\n");
+    exit(isset($opts['help']) ? 0 : 64);
+}
+[$service, $name] = $args;
+if (preg_match(SERVICE_ID, $service) !== 1 || preg_match(MODULE_NAME, $name) !== 1) {
+    fail('new-module: expected <service> [a-z][a-z0-9]* and <Name> [A-Z][A-Za-z0-9]*', 64);
+}
+$serviceFile = root()."/apps/{$service}/service.json";
+if (! is_file($serviceFile)) {
+    fail("new-module: apps/{$service}/service.json not found (create the service with tools/bin/new-service first)");
+}
+$manifest = readJson($serviceFile);
+if (($manifest['kind'] ?? 'owner') === 'bff') {
+    fail("new-module: service '{$service}' is a bff and owns no modules");
+}
+$existing = modules();
+if (isset($existing[$name])) {
+    fail("new-module: module {$name} already exists in service '{$existing[$name]['service']}' ({$existing[$name]['dir']})");
+}
+$kebab = kebab($name);
+foreach ($existing as $m) {
+    if ($m['name'] === "edufy/{$kebab}") {
+        fail("new-module: package edufy/{$kebab} already used by {$m['dir']}");
+    }
+}
+$short = (string) ($opts['short'] ?? strtolower(preg_replace('/[^A-Za-z0-9]/', '', $name)));
+$description = (string) ($opts['description'] ?? "{$name} module of the {$service} service (ADR-006).");
+$dir = root()."/modules/{$service}/{$name}";
+
+$composer = [
+    'name' => "edufy/{$kebab}",
+    'description' => $description,
+    'type' => 'library',
+    'license' => 'proprietary',
+    'require' => ['php' => '^8.4', 'laravel/framework' => '^13.8'],
+    'autoload' => ['psr-4' => ["{$name}\\" => 'src/']],
+    'autoload-dev' => ['psr-4' => ["{$name}\\Tests\\" => 'tests/']],
+    'extra' => [
+        'edufy' => ['service' => $service, 'module' => $name, 'short' => $short, 'depends_on' => [], 'packages' => []],
+        'laravel' => ['providers' => ["{$name}\\{$name}ServiceProvider"]],
+    ],
+    'config' => ['sort-packages' => true],
+];
+
+// Pint-clean test imports (laravel preset ordered_imports: case-insensitive alphabetical).
+$testUses = ['Illuminate\\Support\\ServiceProvider', "{$name}\\{$name}ServiceProvider", 'PHPUnit\\Framework\\TestCase'];
+usort($testUses, static fn (string $a, string $b): int => strcasecmp($a, $b));
+$testImports = implode("\n", array_map(static fn (string $use): string => "use {$use};", $testUses));
+$files = [
+    'composer.json' => encodeJson($composer),
+    "src/{$name}ServiceProvider.php" => <<<PHP
+        <?php
+
+        declare(strict_types=1);
+
+        namespace {$name};
+
+        use Illuminate\\Support\\ServiceProvider;
+
+        // Contracts is the only public module surface; other services reach this module through
+        // contracts/{$service} (API/events), never through its classes.
+        final class {$name}ServiceProvider extends ServiceProvider
+        {
+            public function register(): void {}
+
+            public function boot(): void
+            {
+                \$modulePath = dirname(__DIR__);
+
+                if (is_file(\$modulePath.'/routes.php')) {
+                    \$this->loadRoutesFrom(\$modulePath.'/routes.php');
+                }
+
+                if (is_dir(\$modulePath.'/database/migrations')) {
+                    \$this->loadMigrationsFrom(\$modulePath.'/database/migrations');
+                }
+            }
+        }
+
+        PHP,
+    "tests/Unit/{$name}ServiceProviderTest.php" => <<<PHP
+        <?php
+
+        declare(strict_types=1);
+
+        namespace {$name}\\Tests\\Unit;
+
+        {$testImports}
+
+        final class {$name}ServiceProviderTest extends TestCase
+        {
+            public function test_provider_is_a_laravel_service_provider(): void
+            {
+                self::assertTrue(is_subclass_of({$name}ServiceProvider::class, ServiceProvider::class));
+            }
+        }
+
+        PHP,
+    'CONTEXT.md' => <<<MD
+        # {$name} — паспорт модуля
+
+        **Registry:** `{$name}` · `{$short}` · `{$name}\\` · `modules/{$service}/{$name}/src/`
+
+        **Registry dependencies:** —
+
+        ## Назначение
+
+        TODO: ответственность модуля в сервисе `{$service}`.
+
+        ## Термины
+
+        ## Данные
+
+        TODO: таблицы/префиксы в schema сервиса `{$service}` (architecture/manifests/data-ownership.json).
+
+        ## Публичные порты
+
+        `modules/{$service}/{$name}/src/Contracts/` — пока пусто. Другие сервисы — только через `contracts/{$service}`.
+
+        ## Зависимости
+
+        Только chassis (`edufy/kernel`, `edufy/runtime`) и модули сервиса `{$service}`.
+
+        ## Инварианты
+
+        MD,
+];
+foreach (['Contracts', 'Application', 'Domain', 'Infrastructure', 'Presentation'] as $layer) {
+    $files["src/{$layer}/.gitkeep"] = '';
+}
+foreach ($files as $rel => $content) {
+    $path = "{$dir}/{$rel}";
+    if (! is_dir(dirname($path)) && ! mkdir(dirname($path), 0777, true)) {
+        fail('new-module: cannot create '.dirname($path));
+    }
+    file_put_contents($path, $content);
+}
+// Decode as objects so empty maps ({}) in service.json survive the rewrite.
+$raw = json_decode((string) file_get_contents($serviceFile), false, 512, JSON_THROW_ON_ERROR);
+$raw->modules = array_values(array_unique(array_merge((array) $raw->modules, [$name])));
+writeJson($serviceFile, $raw, 2);
+fwrite(STDOUT, "modules/{$service}/{$name}: edufy/{$kebab} created; apps/{$service}/service.json updated\n"
+    ."next: tools/bin/new-service {$service} --force && composer -d apps/{$service} update edufy/{$kebab}"
+    ." && tools/bin/workspace manifest --write && tools/bin/workspace check\n");
+exit(0);

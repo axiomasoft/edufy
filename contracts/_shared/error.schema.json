@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/_shared/error.schema.json",
+  "title": "Error envelope",
+  "$comment": "details carry no secrets/PII: JSON pointers and reason codes only.",
+  "type": "object",
+  "required": [
+    "code",
+    "operation_id",
+    "correlation_id",
+    "retryable",
+    "outcome",
+    "details"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "code": {
+      "enum": [
+        "unauthenticated",
+        "forbidden",
+        "not_found",
+        "conflict",
+        "stale_revision",
+        "idempotency_conflict",
+        "invalid",
+        "rate_limited",
+        "unavailable",
+        "not_implemented"
+      ]
+    },
+    "operation_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uuid"
+    },
+    "correlation_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uuid"
+    },
+    "retryable": {
+      "type": "boolean"
+    },
+    "outcome": {
+      "enum": [
+        "not_applied",
+        "applied",
+        "unknown"
+      ]
+    },
+    "details": {
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+        "type": "object",
+        "required": [
+          "reason"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "pointer": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_.]*$"
+          }
+        }
+      }
+    }
+  }
+}

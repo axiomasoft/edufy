@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/government/http/v1/vetting.approve.request.schema.json",
+  "title": "government.vetting.approve request",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/command.schema.json"
+    }
+  ],
+  "required": [
+    "expected_revision",
+    "reason"
+  ],
+  "properties": {
+    "actor_credential": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096,
+      "writeOnly": true
+    },
+    "scope": {
+      "properties": {
+        "type": {
+          "const": "government"
+        },
+        "owner": {
+          "const": "government"
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "purpose": {
+          "const": "vetting.approve"
+        }
+      }
+    },
+    "reason": {
+      "type": "null"
+    },
+    "expected_revision": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "payload": {
+      "type": "object",
+      "required": [
+        "verification_id",
+        "basis_verified",
+        "review_notes"
+      ],
+      "properties": {
+        "verification_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "basis_verified": {
+          "const": true
+        },
+        "review_notes": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 2000
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "unevaluatedProperties": false
+}

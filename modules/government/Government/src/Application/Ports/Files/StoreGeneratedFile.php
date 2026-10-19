@@ -1,0 +1,23 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Government\Application\Ports\Files;
+
+/**
+ * Hands bytes Government generated (an export) to Files and binds them to a Government object. Files accepts and stores
+ * immutable bytes; every download asks Government again (government.visibility.check), so the binding grants nothing.
+ */
+interface StoreGeneratedFile
+{
+    public function create(string $schoolId, string $purpose, string $contentType, string $sha256, int $sizeBytes, string $operationId): string;
+
+    /**
+     * The immutable upload resource is the byte intake's idempotency key.
+     *
+     * @throws UploadUnavailable when Files definitively refuses a missing/expired upload without applying bytes
+     */
+    public function write(string $fileId, string $bytes): void;
+
+    public function attach(string $schoolId, string $fileId, string $attachableType, string $attachableId, string $actorCredential, string $operationId): void;
+}

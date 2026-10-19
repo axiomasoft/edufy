@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "catalog_version": 1,
+  "authority": "canonical_module_metadata",
+  "boundary_input": {
+    "path": "apps/*/service.json + modules/*/*/composer.json",
+    "revision": 2,
+    "sha256": "1ad304893ad6571dff986707df2688033cc2cf0c2666ab812b99d998518d7109",
+    "purpose": "permanent_service_and_module_manifest_source_set; sha256 covers sorted path/sha256 JSON"
+  },
+  "version": 1,
+  "frozen_by": "P0.9",
+  "module_root": "modules/",
+  "namespace_wrapper": null,
+  "attribution_status": "partial",
+  "modules": [
+    {
+      "name": "Social",
+      "module_short": "social",
+      "namespace": "Social\\",
+      "path": "modules/community/Social/src/",
+      "depends_on": [
+        "Platform",
+        "Identity",
+        "SchoolOrg",
+        "Contingent",
+        "Moderation",
+        "AiCore"
+      ],
+      "owns_prefixes": [],
+      "owns_tables": [
+        "soc_consent_review_resolutions",
+        "soc_post_meta",
+        "soc_post_promotions",
+        "soc_polls",
+        "soc_poll_votes",
+        "soc_class_surfaces"
+      ],
+      "not_owned": [],
+      "packages": [
+        "SocKit"
+      ],
+      "service": "community",
+      "schema": "community",
+      "process_roles": [
+        "http",
+        "worker",
+        "realtime",
+        "scheduler",
+        "console"
+      ],
+      "skeleton": false,
+      "provider": {
+        "class": "Social\\SocialServiceProvider",
+        "path": "modules/community/Social/src/SocialServiceProvider.php"
+      },
+      "passport": "modules/community/Social/CONTEXT.md"
+    },
+    {
+      "name": "Messenger",
+      "module_short": "messenger",
+      "namespace": "Messenger\\",
+      "path": "modules/community/Messenger/src/",
+      "depends_on": [
+        "Platform",
+        "Identity",
+        "SchoolOrg",
+        "Contingent",
+        "Moderation",
+        "Social",
+        "Clubs"
+      ],
+      "owns_prefixes": [
+        "msg_"
+      ],
+      "owns_tables": [],
+      "not_owned": [],
+      "packages": [
+        "Chatom"
+      ],
+      "service": "community",
+      "schema": "community",
+      "process_roles": [
+        "http",
+        "worker",
+        "realtime",
+        "scheduler",
+        "console"
+      ],
+      "skeleton": false,
+      "provider": {
+        "class": "Messenger\\MessengerServiceProvider",
+        "path": "modules/community/Messenger/src/MessengerServiceProvider.php"
+      },
+      "passport": "modules/community/Messenger/CONTEXT.md"
+    }
+  ],
+  "table_access_mode": "explicit",
+  "table_ownership_manifest": "data-ownership.json",
+  "generated_by": "tools/bin/workspace manifest --write (slice of architecture/manifests/modules.json for service community)"
+}

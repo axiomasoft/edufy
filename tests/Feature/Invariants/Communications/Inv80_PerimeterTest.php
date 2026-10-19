@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
+use Edufy\Kernel\Tenancy\TenantContext;
 use Government\Infrastructure\Isolation\GovernmentPerimeterModelList;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\File;
 use Messenger\Domain\Models\ChannelMeta;
 use Moderation\Domain\Models\Report;
-use Platform\Contracts\TenantContext;
 use Platform\Infrastructure\Isolation\CommunicationsPerimeterModelList;
 use Social\Domain\Models\PostMeta;
 
@@ -30,7 +30,7 @@ describe('CommunicationsInvariants inv 80', function (): void {
     it('keeps government contour code free of communications perimeter model references', function (): void {
         $violations = [];
         $enforcementPath = (new ReflectionClass(GovernmentPerimeterModelList::class))->getFileName();
-        foreach (File::allFiles(base_path('Modules/Government')) as $file) {
+        foreach (File::allFiles(base_path('modules/government/Government')) as $file) {
             if ($file->getExtension() !== 'php' || $file->getRealPath() === $enforcementPath) {
                 continue;
             }

@@ -6,12 +6,13 @@ use ContentStudio\Application\Knowledge\Publication\PublishEntry;
 use ContentStudio\Application\Knowledge\Publication\SubmitEntry;
 use ContentStudio\Domain\Knowledge\Enums\KbEntryStatus;
 use ContentStudio\Domain\Knowledge\Models\KbEntry;
+use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\User;
-use Platform\Contracts\TenantContext;
 
 function kbRunDetector(callable $operation): mixed
 {
-    return app(TenantContext::class)->runPlatform(operation: $operation);
+    return app(TenantContext::class)->runFor(TenantKey::platform(), operation: $operation);
 }
 
 /** @param array<string, mixed> $overrides */

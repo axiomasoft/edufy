@@ -21,6 +21,12 @@ moved-from: plans/EDUFY-2/root/10_design/adr/ADR-mega-portal-architecture.md
 `Contracts` (не чужой `Application`), суффиксы DTO и eligibility `readonly`.
 **Amended** — 2026-09-20 (аудит E14b): переносы `*Action` → verb+object,
 `StateMachines` → `Domain/Fsm`, HTTP/CLI transport в `Presentation/`.
+**Amended** — 2026-10-08: [ADR-005](ADR-005_hybrid_service_architecture.md)
+задаёт самостоятельные сервисные профили и owner schemas. Конвенция
+`Modules/<Domain>/` и доменные слои сохраняются. Канон modules/profiles
+переносится в машинные manifests `architecture/`; JSON в module map —
+генерируемое представление. Утверждения ниже об обязательном одном runtime,
+общем deployment и отсрочке сервисов относятся к прежней topology.
 Основания решения: reuse-вердикт P5.1 (`findings/P5-reuse-gate-architecture.md`,
 закрыл отложенный D4) + карта кодовых модулей P5.2 (`10_design/19_MODULE_MAP.md`).
 ADR фиксирует уже вынесенный вердикт и принятую карту, не изобретает заново.
@@ -74,7 +80,7 @@ module-per-bounded-context + DDD-слои внутри модуля + верти
    namespace-корень модуля — **голое `<Name>\`** (например `Identity\...`,
    `SchoolOrg\...`), БЕЗ префикса `Modules\` (правка D18, см. ниже) — НЕ
    внутри `app/`. Почему: (а) 21 отдельная PSR-4-запись в `composer.json`
-   (`"Identity\\": "Modules/Identity/src/"` и т.д.) — Deptrac/Pest-правило
+   (`"Identity\\": "modules/identity/Identity/src/"` и т.д.) — Deptrac/Pest-правило
    границы формулируется по списку namespace-корней (список из 21, не один
    wildcard `Modules\*`) — минимальный оверхед конфигурации, полностью
    инструментально enforce'ится так же строго; (б) `app/` остаётся тонким

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Analytics\Domain\Models\ParentDigest;
+use Edufy\Kernel\Support\ModulePath;
 use Illuminate\Support\Facades\File;
 use Messenger\Domain\Models\HeldMessage;
 use Moderation\Domain\Models\Report;
@@ -42,7 +43,7 @@ describe('Communications perimeter lint inv 89', function (): void {
         $matches = [];
 
         foreach (['Social/src', 'Clubs/src', 'Showcase/src', 'Messenger/src', 'Moderation/src'] as $modulePath) {
-            foreach (File::allFiles(base_path('Modules/'.$modulePath)) as $file) {
+            foreach (File::allFiles(ModulePath::resolve(base_path(), $modulePath)) as $file) {
                 if ($file->getExtension() !== 'php') {
                     continue;
                 }

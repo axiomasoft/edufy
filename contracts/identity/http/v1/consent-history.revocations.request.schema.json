@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/identity/http/v1/consent-history.revocations.request.schema.json",
+  "title": "identity.consent_history.revocations request",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/command.schema.json"
+    }
+  ],
+  "properties": {
+    "payload": {
+      "type": "object",
+      "required": [
+        "student_id",
+        "type",
+        "school_id"
+      ],
+      "properties": {
+        "student_id": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "school_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "unevaluatedProperties": false
+}

@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<testsuites>
-  <testsuite name="CLI Arguments" tests="2" assertions="352" errors="0" failures="0" skipped="0" time="0.099284">
-    <testsuite name="Tests\Arch\ModuleRegistryConsistencyTest" file="tests/Arch/ModuleRegistryConsistencyTest.php" tests="2" assertions="352" errors="0" failures="0" skipped="0" time="0.099284">
-      <testcase name="it keeps deptrac module edges aligned with the registry depends_on plus documented shared layers" file="tests/Arch/ModuleRegistryConsistencyTest.php::it keeps deptrac module edges aligned with the registry depends_on plus documented shared layers" class="Tests\Arch\ModuleRegistryConsistencyTest" classname="Tests.Arch.ModuleRegistryConsistencyTest" assertions="121" time="0.081817"/>
-      <testcase name="it keeps one registry-bound context passport for every module" file="tests/Arch/ModuleRegistryConsistencyTest.php::it keeps one registry-bound context passport for every module" class="Tests\Arch\ModuleRegistryConsistencyTest" classname="Tests.Arch.ModuleRegistryConsistencyTest" assertions="231" time="0.017467"/>
-    </testsuite>
-  </testsuite>
-</testsuites>

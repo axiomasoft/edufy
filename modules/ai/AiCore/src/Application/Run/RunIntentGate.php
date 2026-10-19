@@ -1,0 +1,46 @@
+<?php
+
+declare(strict_types=1);
+
+namespace AiCore\Application\Run;
+
+use AiCore\Domain\Models\AiRunIntent;
+use Illuminate\Validation\ValidationException;
+
+/** Paid runs always use the durable Commerce protocol; missing configuration fails closed. */
+final readonly class RunIntentGate
+{
+    /** Credits carry 4 decimals; commerce amounts are XCR minor units. */
+    private const MINOR_PER_CREDIT = '10000';
+
+    public function __construct(
+        private RecordRunIntent $record,
+        private ReserveRunIntent $reserve,
+    ) {}
+
+    /** Returns the reserved intent, or null for a free run; throws on refusal or an undecided reservation. */
+    public function admit(string $schoolId, string $agentCode, string $estimate, ?string $operationId = null, ?string $requestHash = null, ?string $consentRef = null): ?AiRunIntent
+    {
+        $amountMinor = (int) bcmul($estimate, self::MINOR_PER_CREDIT, 0);
+        if ($amountMinor <= 0) {
+            return null;
+        }
+
+        $intent = $this->record->execute($schoolId, $agentCode, 'school:'.$schoolId, $amountMinor, consentRef: $consentRef, dataRef: $requestHash, operationId: $operationId);
+        $intent = $this->reserve->execute($schoolId, $intent->id);
+
+        return match ($intent->state) {
+            AiRunIntent::RESERVED => $intent,
+            AiRunIntent::REJECTED => throw ValidationException::withMessages(['credits' => ['Недостаточно кредитов для запуска прогона.']]),
+            default => throw ValidationException::withMessages(['credits' => ['Резервирование кредитов не подтверждено; повторите запуск позже.']]),
+        };
+    }
+
+    public function link(AiRunIntent $intent, string $taskId): void
+    {
+        $updated = AiRunIntent::query()->where('ai_run_intents.school_id', $intent->school_id)->whereKey($intent->id)
+            ->where('state', AiRunIntent::RESERVED)->whereNull('settlement_action')->whereNull('task_id')
+            ->update(['task_id' => $taskId, 'updated_at' => now()]);
+        $updated === 1 || throw new \LogicException('Intent already linked or selected for compensation.');
+    }
+}

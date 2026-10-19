@@ -1,0 +1,131 @@
+{
+  "schema_version": 1,
+  "generated_by": "tools/bin/workspace manifest --write (slice of architecture/manifests/capabilities.json for service notifications)",
+  "capabilities": {
+    "government.notifications.category": {
+      "available": false,
+      "owner": "notifications",
+      "reason": "B_C_category_registration_protocol_pending"
+    },
+    "notifications.business": {
+      "available": false,
+      "owner": "notifications",
+      "reason": "Owner business protocols and integration acceptance pending."
+    },
+    "notifications.categories.synchronize": {
+      "available": false,
+      "owner": "notifications",
+      "reason": "Durable notification, producer-intent and owner-contract integration pending."
+    },
+    "notifications.channels.email": {
+      "available": false,
+      "owner": "notifications",
+      "reason": "Real external email channel provider is unconfigured."
+    },
+    "notifications.channels.push": {
+      "available": false,
+      "owner": "notifications",
+      "reason": "Real external push channel provider is unconfigured."
+    },
+    "notifications.channels.sms": {
+      "available": false,
+      "owner": "notifications",
+      "reason": "Real external sms channel provider is unconfigured."
+    },
+    "notifications.crisis.inbox.deliver": {
+      "available": true,
+      "owner": "notifications",
+      "reason": "Native mandatory inbox and owner E1 receipt; configured Identity facts, local atomic effects"
+    },
+    "notifications.crisis.inbox.recipients": {
+      "available": true,
+      "owner": "notifications",
+      "reason": "Native mandatory inbox and owner E1 receipt; configured Identity facts, local atomic effects"
+    },
+    "notifications.crisis.inbox.record": {
+      "available": true,
+      "owner": "notifications",
+      "reason": "Native mandatory inbox and owner E1 receipt; configured Identity facts, local atomic effects"
+    },
+    "notifications.delivery.parent": {
+      "available": false,
+      "owner": "notifications",
+      "reason": "Durable notification, producer-intent and owner-contract integration pending."
+    },
+    "notifications.delivery.send": {
+      "available": false,
+      "owner": "notifications",
+      "reason": "Durable notification, producer-intent and owner-contract integration pending."
+    },
+    "notifications.delivery.transfer": {
+      "available": false,
+      "owner": "notifications",
+      "reason": "Durable notification, producer-intent and owner-contract integration pending."
+    },
+    "notifications.detectors.source_audit": {
+      "available": false,
+      "owner": "notifications",
+      "reason": "Closed source audit requires admitted artifact inventory; global shell scanning pending."
+    },
+    "notifications.digest.enqueue": {
+      "available": false,
+      "owner": "notifications",
+      "reason": "Durable notification, producer-intent and owner-contract integration pending."
+    },
+    "notifications.digest.prepare": {
+      "available": false,
+      "owner": "notifications",
+      "reason": "Durable notification, producer-intent and owner-contract integration pending."
+    },
+    "notifications.digest.relay": {
+      "available": false,
+      "owner": "notifications",
+      "reason": "Durable notification, producer-intent and owner-contract integration pending."
+    },
+    "notifications.events.attest": {
+      "available": true,
+      "owner": "notifications",
+      "reason": "Local EventRegistry for transport envelope validation; no foreign catalog."
+    },
+    "notifications.events.route": {
+      "available": false,
+      "owner": "notifications",
+      "reason": "Durable notification, producer-intent and owner-contract integration pending."
+    },
+    "notifications.migrations.execute": {
+      "available": true,
+      "owner": "notifications",
+      "reason": "Owner schema installed by tools/bin/db migrate as <service>_migrator (search_path = own schema)"
+    },
+    "notifications.moderation_crisis.inbox.deliver": {
+      "available": true,
+      "owner": "notifications",
+      "reason": "Current staff/contact facts before atomic native floor"
+    },
+    "notifications.moderation_crisis.inbox.recipients": {
+      "available": true,
+      "owner": "notifications",
+      "reason": "Current staff/contact facts before atomic native floor"
+    },
+    "notifications.moderation_crisis.inbox.record": {
+      "available": true,
+      "owner": "notifications",
+      "reason": "Authenticated producer declaration and retained native staff inbox intent"
+    },
+    "notifications.queue.delivery": {
+      "available": false,
+      "owner": "notifications",
+      "reason": "json_dispatcher_pending"
+    },
+    "notifications.recipients.resolve": {
+      "available": true,
+      "owner": "notifications",
+      "reason": "Recipient ids come from the owner payload. Journal, Clubs and School are not read."
+    },
+    "notifications.view.render": {
+      "available": false,
+      "owner": "notifications",
+      "reason": "compiled_view_seal_pending"
+    }
+  }
+}

@@ -1,5 +1,0 @@
-{
-  "Modules/Platform/src/PlatformServiceProvider.php": "c5dfb7aa93c5d43de9de45b727e4b0dc3aa37e9fe48c2d5d46b5951d1c330307",
-  "tests/Feature/Platform/SettingsSeedTest.php": "9123f737fdae70ac0c5fc2761e31200b9c9daee01b9daa69318bf7b3571596c7",
-  "tests/Arch/AppIsBootstrapOnlyTest.php": "284eb4f2376fd4bd66e64f7f597258a3b181cb91333fb7babfc3307cb3ca4bef"
-}

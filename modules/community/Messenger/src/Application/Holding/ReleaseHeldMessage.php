@@ -1,0 +1,51 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Messenger\Application\Holding;
+
+use Edufy\Kernel\Support\ModelSnapshot;
+use Messenger\Application\Gate\MessengerGate;
+use Messenger\Contracts\MessengerChannelRef;
+use Messenger\Domain\Models\HeldMessage;
+use Messenger\Infrastructure\Composition\OwnerAdmission;
+use Messenger\Infrastructure\Persistence\HeldMessageStoreRepository;
+
+final readonly class ReleaseHeldMessage
+{
+    public function __construct(private MessengerGate|false|null $gate = null, private HeldMessageStoreRepository|false|null $store = null) {}
+
+    public function execute(HeldMessage $held): HeldMessage
+    {
+        $messageRef = OwnerAdmission::resolve($this->gate, MessengerGate::class)->send(
+            channelRef: new MessengerChannelRef(ref: $held->chatom_channel_ref),
+            senderId: $held->sender_id,
+            body: $held->body,
+            attachments: $this->attachments($held->attachments),
+            clientMessageId: $held->client_message_id,
+        );
+
+        return OwnerAdmission::resolve($this->store, HeldMessageStoreRepository::class)->markReleased(held: $held, releasedMessageRef: $messageRef->ref);
+    }
+
+    /**
+     * @param  array<string, mixed>|null  $attachments
+     * @return list<array<string, mixed>>|null
+     */
+    private function attachments(?array $attachments): ?array
+    {
+        if ($attachments === null) {
+            return null;
+        }
+
+        $normalized = [];
+        foreach ($attachments as $attachment) {
+            if (! is_array($attachment)) {
+                throw new \InvalidArgumentException('Held message attachments must be arrays.');
+            }
+            $normalized[] = ModelSnapshot::assertStringKeys($attachment);
+        }
+
+        return $normalized;
+    }
+}

@@ -7,10 +7,10 @@ use PhpParser\ParserFactory;
 
 it('allows tenancy bypass and raw settings access only at named Platform write sites', function (): void {
     $allowlist = [
-        'Modules/Platform/src/Infrastructure/Tenancy/BelongsToSchoolScope.php' => ['getQuery'],
-        'Modules/Platform/src/Infrastructure/StateMachine/NamedStateMachine.php' => ['toBase'],
+        'modules/platform/Platform/src/Infrastructure/Tenancy/BelongsToTenantScope.php' => ['getQuery'],
+        'modules/platform/Platform/src/Infrastructure/StateMachine/NamedStateMachine.php' => ['toBase'],
     ];
-    $settingsWriter = 'Modules/Platform/src/Infrastructure/Settings/CachedSettingsRepository.php';
+    $settingsWriter = 'modules/platform/Platform/src/Infrastructure/Settings/CachedSettingsRepository.php';
     $parser = (new ParserFactory)->createForNewestSupportedVersion();
     $finder = new NodeFinder;
     $violations = [];

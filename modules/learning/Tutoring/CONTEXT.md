@@ -1,0 +1,65 @@
+# Tutoring — паспорт модуля
+
+**Registry:** `Tutoring` · `tutoring` · `Tutoring\` · `modules/learning/Tutoring/src/`
+
+**Registry dependencies:** `Platform`, `Identity`, `Billing`, `Library`, `AiCore`
+
+## Назначение
+
+B2C tutoring/course boundary and live/video lesson orchestration; AI sessions and
+knowledge state remain owned by AiCore.
+
+## Термины
+
+- Tutoring session is the commercial learning interaction; AI session is an AiCore concern.
+
+## Данные
+
+Owns `tut_*`, `crs_*` and `lsn_*` except `lsn_assignments`; does not own AiCore session/map tables.
+
+## Статус
+
+`structure_ready`; `behavior_status=skeleton_not_implemented`. Served: `learning.capabilities.discover` only (product operations not_implemented). Foreign ports (Identity/Commerce/Content/Ai) bound to unavailable adapters.
+
+## Публичные порты
+
+`modules/learning/Tutoring/src/Contracts/` currently contains no stable public port beyond its placeholder.
+
+## Зависимости
+
+Uses Platform, Identity, Billing, Library and AiCore Contracts; Loqum is accessed only through AiCore.
+
+## Инварианты
+
+- B2C tutoring data is isolated from school tenancy where specified.
+- Entitlement and billing checks precede paid session effects.
+- Tutoring does not write AiCore-owned knowledge/session tables.
+
+## Точки входа
+
+`modules/learning/Tutoring/src/TutoringServiceProvider.php` and tutoring/course application services.
+
+## Тесты
+
+Canonical host runner: `php tools/bin/test learning [filter]`.
+
+Verified native C3.2 receipts establish the following skeleton scope:
+
+- C3.2#1 (`cnd-20261017T104108Z-4a8cbd`): independent boot (3 tests / 8 assertions),
+  component checks (7 / 44), cold/cached discovery and production testing-credential
+  denial. The component run used `learning_runtime`, with 0 Tutoring domain
+  migrations and 7 chassis migrations.
+- C3.2#2 (`cnd-20261017T105149Z-644b93`):
+  `php tools/bin/test learning ForeignPortsUnavailableTest` passed (4 / 28),
+  checking exact unavailable metadata for all four foreign ports and refusal
+  before SQL or HTTP.
+- C3.2#3 (`cnd-20261017T110012Z-0e4154`):
+  `php tools/bin/test commerce CourseListingGateTest` passed for Marketplace
+  (3 / 7). Missing Learning course capability remains explicitly blocked;
+  positive named CourseReader fixtures do not establish actual course publication.
+
+`TutorSessionEconomyTest` remains deferred (`pending:cross-owner.runtime-scenario-acceptance`). Filtered Billing
+`no-tests` / exit 3 remains NOT RUN. No tutoring/university product is implemented.
+These receipts support `structure_ready` and `behavior_status=skeleton_not_implemented`
+only; independent review and mandatory original-closing `--full` remain
+required. Original iteration and full C/D acceptance are not claimed here.

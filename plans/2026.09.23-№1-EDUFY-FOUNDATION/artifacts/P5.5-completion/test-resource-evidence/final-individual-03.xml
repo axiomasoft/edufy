@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<testsuites>
-  <testsuite name="Tests\Feature\Marketplace\PurchaseGuardTest" file="tests/Feature/Marketplace/PurchaseGuardTest.php" tests="1" assertions="2" errors="0" failures="0" skipped="0" time="8.809741">
-    <testcase name="it INV98 records payment on the buyers eighteenth birthday using payment time" file="tests/Feature/Marketplace/PurchaseGuardTest.php::it INV98 records payment on the buyers eighteenth birthday using payment time" class="Tests\Feature\Marketplace\PurchaseGuardTest" classname="Tests.Feature.Marketplace.PurchaseGuardTest" assertions="2" time="8.809741"/>
-  </testsuite>
-</testsuites>
