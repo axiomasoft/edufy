@@ -1311,5 +1311,95 @@
     "iteration": "A4.2",
     "note": "A4.1-3: same-service FK migrations moved to the module owning the referenced table (SchoolOrg -> Contingent 020140 FK-only + SchoolOrg 020139 column; SchoolOrg -> Journal 040109). Object owners unchanged; paths keep the A1 Modules/<Module>/ notation."
   },
+  "blocked_foreign_sql": [
+    {
+      "kind": "blocked",
+      "consumer_service": "academy",
+      "owner_service": "school",
+      "blocked_by": [
+        "residual_foreign_sql"
+      ],
+      "sql_sites": [
+        {
+          "site": "modules/academy/Clubs/src/Domain/Detectors/OrphanSchoolMembershipDetector.php:24",
+          "table": "idt_school_enrollments",
+          "offset": 776,
+          "sha256": "fc55e0d2c6d386d67d819dddd01ffd9c7df8e8252683084868d411923f43a0da"
+        }
+      ]
+    },
+    {
+      "kind": "blocked",
+      "consumer_service": "ai",
+      "owner_service": "school",
+      "blocked_by": [
+        "residual_foreign_sql"
+      ],
+      "sql_sites": [
+        {
+          "site": "modules/ai/AiCore/src/Infrastructure/Detectors/WithdrawnSubjectActiveRunDetector.php:25",
+          "table": "jrn_submissions",
+          "offset": 780,
+          "sha256": "8d40b54efddd8bcfc2757f4d80e91bc7284e7b09ebb01b49e3d2a7c6eaa8055b"
+        },
+        {
+          "site": "modules/ai/AiCore/src/Infrastructure/Detectors/WithdrawnSubjectActiveRunDetector.php:29",
+          "table": "jrn_submissions",
+          "offset": 977,
+          "sha256": "e2385863db8d97acaca3952090e8df7467917acd418e98edc2a42b267c80b741"
+        }
+      ]
+    },
+    {
+      "kind": "blocked",
+      "consumer_service": "commerce",
+      "owner_service": "ai",
+      "blocked_by": [
+        "residual_foreign_sql"
+      ],
+      "sql_sites": [
+        {
+          "site": "modules/commerce/Billing/src/Infrastructure/Detectors/OrphanConsumeEntryDetector.php:28",
+          "table": "ai_tasks",
+          "offset": 935,
+          "sha256": "7e54650eb5fd14131b933316e09cb1272785c43aee8877b9092767950b196b33"
+        }
+      ]
+    },
+    {
+      "kind": "blocked",
+      "consumer_service": "school",
+      "owner_service": "ai",
+      "blocked_by": [
+        "residual_foreign_sql"
+      ],
+      "sql_sites": [
+        {
+          "site": "modules/school/Journal/src/Domain/Detectors/AiConfirmedMarkDetector.php:35",
+          "table": "ai_tasks",
+          "offset": 1170,
+          "sha256": "c6e97d5766be452ae397f2d94bc43bd967e3bd47328b271e4b72fa0a1dfcd86a"
+        },
+        {
+          "site": "modules/school/Journal/src/Domain/Detectors/AiConfirmedMarkDetector.php:36",
+          "table": "ai_tasks",
+          "offset": 1216,
+          "sha256": "a38dd70b242b6f40990fb0e758d9248381280a82bfe63430d7d475618b7772b9"
+        },
+        {
+          "site": "modules/school/Journal/src/Domain/Detectors/AiConfirmedMarkDetector.php:37",
+          "table": "ai_tasks",
+          "offset": 1283,
+          "sha256": "1f081c2013f18cd65eb5a6b252ab6556cbef4bf17b8fcb3a4bf34801972bcd91"
+        },
+        {
+          "site": "modules/school/Journal/src/Domain/Detectors/AiConfirmedMarkDetector.php:38",
+          "table": "ai_tasks",
+          "offset": 1346,
+          "sha256": "4d181eb1a6fca0203da1c871f6ca54ba1978c21dfc9d3c6597b781a16dcc1ce1"
+        }
+      ]
+    }
+  ],
   "generated_by": "tools/bin/workspace manifest --write (slice of architecture/manifests/data-ownership.json for service moderation)"
 }

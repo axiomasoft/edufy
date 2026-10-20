@@ -65,8 +65,8 @@ const TECHNICAL_SCHEMAS = ['integration'];
 const ROLE_ATTRIBUTES = 'NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOREPLICATION NOBYPASSRLS';
 
 /**
- * Services that own a registered new canonical reference (data-links target K1, mechanism foreign_key,
- * column still present). Not every runtime LOGIN. identity_runtime is always included.
+ * Services that own a registered canonical reference (foreign-key column still present).
+ * Not every runtime LOGIN. identity_runtime is always included.
  *
  * @var list<string>
  */

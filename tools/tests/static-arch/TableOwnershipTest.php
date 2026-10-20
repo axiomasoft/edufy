@@ -14,12 +14,13 @@ use PhpParser\ParserFactory;
 /*
  * Owner TableOwnership. A table in architecture/manifests/data-ownership.json whose owner_service is neither
  * runtime nor null, named from modules/<service>/<Module> PHP by a SQL relation or by DB::table() / query-builder
- * table|from|join, is a finding when that service is not an owner. Ledger rows disposition blocked / blocked:<reason>
- * (a5_1 stores the same mark as kind=blocked + blocked_by=residual_foreign_sql) exclude only their pinned literal (file, line, AST offset, table and SHA-256), not other SQL in that file. The baseline is the exact finding set and is shrink-only: more than 19 entries fails, and so does a
+ * table|from|join, is a finding when that service is not an owner. data-ownership.json blocked_foreign_sql rows
+ * exclude only their pinned literal (file, line, AST offset, table and SHA-256), not other SQL in that file.
+ * The baseline is the exact finding set and is shrink-only: more than 19 entries fails, and so does a
  * baseline that is not identical to the current set. A scan that loaded no tables or no PHP is an error, not a pass.
  */
 
-it('flags a foreign owned table in a SQL string or DB::table() unless ledger-blocked and baseline-pinned', function (): void {
+it('flags a foreign owned table in a SQL string or DB::table() unless ownership-blocked and baseline-pinned', function (): void {
     expect((new TableOwnershipGate(base_path()))->problems())->toBe([]);
 });
 
@@ -32,16 +33,15 @@ it('detects new foreign SQL in a blocked file and preserves only the registered 
     $source = "<?php\nDB::table('ai_tasks')->get();\n";
     try {
         file_put_contents($root.'/'.$path, $source);
+        $pin = ['site' => $path.':2', 'table' => 'ai_tasks', 'offset' => strpos($source, "'ai_tasks'"), 'sha256' => hash('sha256', 'ai_tasks')];
         file_put_contents($root.'/architecture/manifests/data-ownership.json', json_encode(['objects' => [
             ['kind' => 'table', 'name' => 'ai_tasks', 'owner_service' => 'ai'],
             ['kind' => 'table', 'name' => 'ai_agents', 'owner_service' => 'ai'],
-        ]]));
+        ], 'blocked_foreign_sql' => [[
+            'kind' => 'blocked', 'consumer_service' => 'commerce', 'owner_service' => 'ai',
+            'blocked_by' => ['residual_foreign_sql'], 'sql_sites' => [$pin],
+        ]]]));
         file_put_contents($root.'/architecture/ledger/table-ownership-baseline.json', json_encode(['entries' => []]));
-        $pin = ['site' => $path.':2', 'table' => 'ai_tasks', 'offset' => strpos($source, "'ai_tasks'"), 'sha256' => hash('sha256', 'ai_tasks')];
-        file_put_contents($root.'/architecture/ledger/hybrid-progress.json', json_encode([
-            'id' => 'registered-history', 'kind' => 'blocked', 'consumer_service' => 'commerce', 'owner_service' => 'ai',
-            'blocked_by' => ['residual_foreign_sql'], 'sites' => [$path.':2'], 'sql_sites' => [$pin],
-        ]));
         expect((new TableOwnershipGate($root))->problems())->toBe([]);
         foreach (["DB::table('ai_agents')->get();", "DB::table('ai_tasks')->get();"] as $extra) {
             file_put_contents($root.'/'.$path, $source.$extra."\n");
@@ -205,7 +205,7 @@ final class TableOwnershipGate
     private function blockedForeignSql(): array
     {
         $blocked = [];
-        $this->walkBlocked($this->readJson('architecture/ledger/hybrid-progress.json'), $blocked);
+        $this->walkBlocked($this->readJson('architecture/manifests/data-ownership.json')['blocked_foreign_sql'] ?? [], $blocked);
 
         return $blocked;
     }

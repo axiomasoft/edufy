@@ -10,11 +10,9 @@ declare(strict_types=1);
  * Wire-contract and service-boundary gate:
  *  check   — contracts/_shared + every contracts/<owner>/http/v1/operations.json and events schema compile (JSON Schema 2020-12,
  *            opis), ids/paths/files/examples are consistent; apps/<s>/service.json provides == owner contract, consumes ⊆ owners'
- *            provides; EVERY cross-service ledger link (code-links without test_fixture, data-links, synthetic boundaries) is marked in
- *            hybrid-progress runtime_links.current with kind api|event|K1|K2|removed|blocked, its own implementation obligation
- *            and existing contract ids; every
- *            consumer CapabilityUnavailable operation and every Infrastructure/Clients call names a declared contract op.
- *            An unknown/unmarked link is an error.
+ *            provides; every operation's consumer ports resolve through their module's PSR-4 map to an interface and
+ *            declared method, and any unavailable_adapter resolves to a file. Unreferenced unavailable adapters are
+ *            reported, while every Infrastructure/Clients call must name a declared contract op.
  *  doubles — every owner operation × 6 scenarios (success, reject, unavailable, timeout, stale, duplicate) through the real
  *            Edufy\Wire client over HTTP against a ContractDouble (php -S) that validates against the owner schema.
  * Exit: 0 ok, 1 findings, 64 usage. Runs in the tools container (PHP 8.5) or CI; needs composer -d tools install.
@@ -43,7 +41,6 @@ if (! in_array($cmd, ['check', 'doubles', 'compat'], true) || count($args) !== 1
 $root = root();
 $contracts = isset($opts['dir']) ? rtrim((string) $opts['dir'], '/') : $root.'/contracts';
 is_dir($contracts) || fail("contracts: {$contracts} is not a directory", 64);
-const KINDS = ['api', 'event', 'K1', 'K2', 'removed', 'blocked'];
 
 $errors = [];
 $err = static function (string $m) use (&$errors): void {
@@ -72,6 +69,7 @@ if ($cmd === 'check') {
         }
     }
     $opsByOwner = [];
+    $operationPorts = [];
     $opCount = 0;
     foreach ($catalog->owners() as $owner) {
         $raw = readJson("{$contracts}/{$owner}/http/v1/operations.json");
@@ -89,6 +87,7 @@ if ($cmd === 'check') {
             $id = (string) $o['id'];
             $op = $ops[$id];
             $opCount++;
+            $operationPorts[$id] = $o['ports'] ?? [];
             preg_match('#^/internal/v1/[a-z0-9]+(-[a-z0-9]+)*/[a-z0-9]+(-[a-z0-9]+)*$#D', $op->path) === 1 || $err("{$id}: path {$op->path} outside /internal/v1/<resource>/<operation>");
             isset($paths[$op->path]) && $err("{$id}: duplicate path {$op->path}");
             $paths[$op->path] = true;
@@ -164,85 +163,79 @@ if ($cmd === 'check') {
             $found || $err("apps/{$s}: consumes event {$e} that no other owner publishes");
         }
     }
-    // 4. ledger
-    $hp = readJson($root.'/architecture/ledger/hybrid-progress.json')['runtime_links']['current'] ?? null;
-    if ($hp === null) {
-        $err('hybrid-progress runtime_links.current missing');
-        $hp = ['links' => [], 'ports' => ['by_operation' => []]];
-    } elseif (($hp['schema_version'] ?? null) !== '1') {
-        $err('hybrid-progress runtime_links.current invalid schema_version');
-    }
-    $marked = [];
-    foreach ($hp['links'] as $l) {
-        $marked[$l['id']] = $l;
-        in_array($l['kind'], KINDS, true) || $err("ledger {$l['id']}: kind {$l['kind']}");
-        ($l['implementation_obligation'] ?? null) === 'link:'.$l['id'] || $err("ledger {$l['id']}: implementation_obligation must equal link:{$l['id']}");
-        if ($l['kind'] === 'api') {
-            $caller = ($l['direction'] ?? null) === 'producer_calls_notifications' ? $l['owner_service'] : $l['consumer_service'];
-            foreach ($l['contract'] ?? [] as $c) {
-                $o = explode('.', $c)[0];
-                in_array($c, $opsByOwner[$o] ?? [], true) || $err("ledger {$l['id']}: unknown contract op {$c}");
-                isset($services[$caller]) && ! in_array($c, $services[$caller]['consumes']['http'] ?? [], true) && $err("ledger {$l['id']}: {$c} not in apps/{$caller} consumes");
-            }
-            ($l['contract'] ?? []) !== [] || $err("ledger {$l['id']}: api without contract");
-        }
-        if ($l['kind'] === 'event') {
-            foreach ($l['contract'] ?? [] as $c) {
-                is_file($root.'/'.$c) || $err("ledger {$l['id']}: missing event contract {$c}");
-            }
-        }
-    }
-    $expected = [];
-    $code = readJson($root.'/architecture/ledger/code-links.json')['links'];
-    foreach ($code as $l) {
-        if ($l['consumer_service'] !== $l['owner_service'] && ($l['execution_context'] ?? null) !== 'test_fixture') {
-            $expected[$l['id']] = true;
-        }
-    }
-    foreach (readJson($root.'/architecture/ledger/data-links.json')['links'] as $l) {
-        if ($l['consumer_service'] !== $l['owner_service']) {
-            $expected[$l['id']] = true;
-        }
-    }
-    $unmarked = array_diff_key($expected, $marked);
-    foreach (array_slice(array_keys($unmarked), 0, 20) as $id) {
-        $err("ledger link {$id} is not marked in current");
-    }
-    count($unmarked) > 20 && $err('... '.(count($unmarked) - 20).' more unmarked ledger links');
-    // 5. ports: every consumer Unavailable op is marked, client calls are declared
-    $ports = $hp['ports']['by_operation'] ?? [];
-    foreach ($ports as $op => $p) {
-        ($p['implementation_obligation'] ?? null) === 'port:'.$op || $err("port {$op}: implementation_obligation must equal port:{$op}");
-        if (isset($p['kind'])) {
-            in_array($p['kind'], KINDS, true) || $err("port {$op}: kind {$p['kind']}");
-        }
-        if (isset($p['contract'])) {
-            $owner = explode('.', $p['contract'])[0];
-            in_array($p['contract'], $opsByOwner[$owner] ?? [], true) || $err("port {$op}: unknown contract op {$p['contract']}");
-        }
-    }
+    // 4. Consumer ports are derived from operations.json and the owning module's production PSR-4 map.
     $portCount = 0;
-    foreach (glob($root.'/modules/*/*/src/Infrastructure/Unavailable/*.php') ?: [] as $file) {
-        $svc = explode('/', substr($file, strlen($root) + 1))[1];
-        preg_match_all("/new CapabilityUnavailable\\('([^']+)', '([a-z_]+)', '([^']+)'\\)/", (string) file_get_contents($file), $m, PREG_SET_ORDER);
-        foreach ($m as [, $op, $owner]) {
-            if ($owner === $svc) {
+    $unavailableAdapters = [];
+    foreach ($operationPorts as $op => $ports) {
+        if (! is_array($ports) || ! array_is_list($ports)) {
+            $err("{$op}: ports must be a list");
+
+            continue;
+        }
+        foreach ($ports as $i => $port) {
+            $label = "{$op} ports[{$i}]";
+            $portCount++;
+            if (! is_array($port)) {
+                $err("{$label}: port entry must be an object");
+
                 continue;
             }
-            $portCount++;
-            $p = $ports[$op] ?? null;
-            if ($p === null) {
-                $err("unmarked consumer port {$op} (".substr($file, strlen($root) + 1).')');
-            } elseif (isset($p['contract']) && ! in_array($p['contract'], $services[$svc]['consumes']['http'] ?? [], true)) {
-                $err("port {$op}: {$p['contract']} not in apps/{$svc} consumes");
+            $consumer = $port['consumer_service'] ?? null;
+            if (! is_string($consumer) || ! isset($services[$consumer])) {
+                $err("{$label}: consumer_service must name an existing service");
+
+                continue;
+            }
+            $module = $port['consumer_module'] ?? null;
+            if (! is_string($module) || ! in_array($module, $services[$consumer]['modules'] ?? [], true)) {
+                $err("{$label}: consumer_module must belong to apps/{$consumer}/service.json modules");
+
+                continue;
+            }
+            $moduleDir = "{$root}/modules/{$consumer}/{$module}";
+            try {
+                $psr4 = readJson($moduleDir.'/composer.json')['autoload']['psr-4'] ?? [];
+            } catch (\Throwable $e) {
+                $err("{$label}: cannot read module composer.json: ".$e->getMessage());
+
+                continue;
+            }
+            if (! is_array($psr4)) {
+                $err("{$label}: module autoload.psr-4 must be an object");
+
+                continue;
+            }
+            $class = $port['port'] ?? '';
+            $file = is_string($class) ? moduleClassFile($moduleDir, $psr4, $class) : null;
+            if ($file === null) {
+                $err("{$label}: port must resolve to an interface file through module PSR-4");
+            } else {
+                $methods = portInterfaceMethods($file, $class);
+                $method = $port['method'] ?? null;
+                if ($methods === null) {
+                    $err("{$label}: port {$class} is not an interface");
+                } elseif (! is_string($method) || ! in_array($method, $methods, true)) {
+                    $err("{$label}: method must be declared in interface {$class}");
+                }
+            }
+            if (array_key_exists('unavailable_adapter', $port)) {
+                $adapter = $port['unavailable_adapter'];
+                $file = is_string($adapter) ? moduleClassFile($moduleDir, $psr4, $adapter) : null;
+                if ($file === null) {
+                    $err("{$label}: unavailable_adapter must resolve to an existing file through module PSR-4");
+                } else {
+                    $unavailableAdapters[$file] = true;
+                }
             }
         }
     }
-    // 5b. required consumer obligations may stay unavailable only within frozen debt (tools/bin/lib/closed-refs.php)
-    require_once __DIR__.'/lib/closed-refs.php';
-    foreach (closedIterationRefErrors($root) as $e) {
-        $err($e);
+    $unreferencedAdapters = 0;
+    foreach (glob($root.'/modules/*/*/src/Infrastructure/Unavailable/*.php') ?: [] as $file) {
+        if (preg_match('/\bthrow\s+new\s+CapabilityUnavailable\b/', (string) file_get_contents($file)) === 1 && ! isset($unavailableAdapters[$file])) {
+            $unreferencedAdapters++;
+        }
     }
+    // 5. Client calls must still name operations declared in the consumer service.
     $clientCalls = 0;
     foreach (glob($root.'/modules/*/*/src/Infrastructure/Clients/*/*.php') ?: [] as $file) {
         $rel = substr($file, strlen($root) + 1);
@@ -255,9 +248,8 @@ if ($cmd === 'check') {
             in_array($op, $services[$svc]['consumes']['http'] ?? [], true) || $err("{$rel}: calls {$op} which apps/{$svc} does not declare in consumes");
         }
     }
-    $report += ['operations' => $opCount, 'owners' => count($opsByOwner), 'events' => $eventCount, 'ledger_links' => count($expected),
-        'ledger_marked' => count($marked), 'unmarked' => count($unmarked), 'consumer_port_operations' => $portCount, 'client_calls' => $clientCalls,
-        'kinds' => array_count_values(array_column($hp['links'], 'kind'))];
+    $report += ['operations' => $opCount, 'owners' => count($opsByOwner), 'events' => $eventCount, 'consumer_ports' => $portCount,
+        'unreferenced_unavailable_adapters' => $unreferencedAdapters, 'client_calls' => $clientCalls];
 }
 
 if ($cmd === 'doubles') {
@@ -346,6 +338,76 @@ foreach (array_slice($errors, 0, 50) as $e) {
 unset($report['findings']);
 echo json_encode($report, JSON_UNESCAPED_SLASHES)."\n";
 exit($errors === [] ? 0 : 1);
+
+/** Resolve without loading module code or its runtime dependencies. */
+function moduleClassFile(string $moduleDir, array $psr4, string $class): ?string
+{
+    if (preg_match('/^[A-Za-z_][A-Za-z0-9_]*(?:\\\\[A-Za-z_][A-Za-z0-9_]*)*$/D', $class) !== 1) {
+        return null;
+    }
+    // Composer tries the most specific prefix first, then every directory and shorter matching prefix.
+    uksort($psr4, static fn (string $a, string $b): int => strlen($b) <=> strlen($a) ?: strcmp($a, $b));
+    foreach ($psr4 as $prefix => $directories) {
+        if (! str_starts_with($class, $prefix)) {
+            continue;
+        }
+        foreach ((array) $directories as $directory) {
+            if (! is_string($directory)) {
+                continue;
+            }
+            $file = $moduleDir.'/'.trim($directory, '/').'/'.str_replace('\\', '/', substr($class, strlen($prefix))).'.php';
+            if (is_file($file)) {
+                return realpath($file) ?: $file;
+            }
+        }
+    }
+
+    return null;
+}
+
+/** @return list<string>|null Declared methods, or null when the PSR-4 class is not an interface. */
+function portInterfaceMethods(string $file, string $class): ?array
+{
+    $tokens = array_values(array_filter(token_get_all((string) file_get_contents($file)),
+        static fn ($token): bool => ! is_array($token) || ! in_array($token[0], [T_WHITESPACE, T_COMMENT, T_DOC_COMMENT], true)));
+    $namespace = '';
+    $count = count($tokens);
+    for ($i = 0; $i < $count; $i++) {
+        $token = $tokens[$i];
+        if (is_array($token) && $token[0] === T_NAMESPACE) {
+            $namespace = '';
+            while (++$i < $count && $tokens[$i] !== ';' && $tokens[$i] !== '{') {
+                $namespace .= is_array($tokens[$i]) ? $tokens[$i][1] : $tokens[$i];
+            }
+        } elseif (is_array($token) && $token[0] === T_INTERFACE
+            && ($tokens[$i + 1][0] ?? null) === T_STRING
+            && ltrim($namespace.'\\'.$tokens[$i + 1][1], '\\') === $class) {
+            while (++$i < $count && $tokens[$i] !== '{') {
+                // Skip the name and any parent interfaces; inherited methods are not declarations here.
+            }
+            $depth = 0;
+            $methods = [];
+            for (; $i < $count; $i++) {
+                $token = $tokens[$i];
+                if ($token === '{') {
+                    $depth++;
+                } elseif ($token === '}' && --$depth === 0) {
+                    return $methods;
+                } elseif ($depth === 1 && is_array($token) && $token[0] === T_FUNCTION) {
+                    $next = $i + 1;
+                    if (($tokens[$next][1] ?? $tokens[$next] ?? null) === '&') {
+                        $next++;
+                    }
+                    if (($tokens[$next][0] ?? null) === T_STRING) {
+                        $methods[] = $tokens[$next][1];
+                    }
+                }
+            }
+        }
+    }
+
+    return null;
+}
 
 /** @param callable(string): void $err */
 function compat(string $baseDir, string $headDir, callable $err): array

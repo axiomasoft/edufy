@@ -16,9 +16,13 @@ contracts/
 * `status: draft` — the shape comes from the existing consumer ports/DTOs or the original minimal catalog;
   the owner fixes semantics and binds the endpoint in `implemented_in` with a producer test. An implementation obligation is not an availability claim.
 * `apps/<s>/service.json` `provides` must equal the owner's operations/events; `consumes` must be provided by the owner.
-* Every cross-service ledger link is marked in `architecture/ledger/hybrid-progress.json` → `runtime_links.current`
-  (api | event | K1 | K2 | removed | blocked) and every consumer `CapabilityUnavailable` operation in `runtime_links.current.ports`.
-* Gates: `php tools/bin/contracts check` (schemas, examples, provides/consumes, ledger marking, client calls),
+* For each operation's `ports[]`, `consumer_service` must exist and `consumer_module` must belong to that service.
+  The module's `composer.json` production PSR-4 map must resolve `port` to an interface declaring `method` and,
+  when present, `unavailable_adapter` to an existing file. No module code is loaded during this check.
+* `contracts check` reports `unreferenced_unavailable_adapters`: the number of `Infrastructure/Unavailable/*.php`
+  classes throwing `CapabilityUnavailable` that no operation references through `ports[].unavailable_adapter`.
+  This count is informational, not an error; client calls must still name operations declared in `consumes.http`.
+* Gates: `php tools/bin/contracts check` (schemas, examples, provides/consumes, consumer ports, client calls),
   `php tools/bin/contracts doubles` (every op × success/reject/unavailable/timeout/stale/duplicate over HTTP),
   `bash tools/tests/contracts-negatives.sh`; CI job `contracts`.
 * Images carry `_shared`, the service's own contract and the contracts of the owners it consumes (tools/bin/image).

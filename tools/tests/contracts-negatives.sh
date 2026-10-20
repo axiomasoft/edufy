@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Negatives for tools/bin/contracts check: each mutation of a disposable copy of contracts/, service.json,
-# ledgers and consumer adapter sources must fail with a precise message; the unmodified copy must pass.
+# consumer port declarations and adapter sources must fail with a precise message; the unmodified copy must pass.
 # Never mutates the repository. Needs tools/vendor (composer -d tools install); run in the tools container or CI.
 set -uo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -8,11 +8,13 @@ TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 pass=0; fail=0
 
-BASE="$TMP/base"; mkdir -p "$BASE/tools" "$BASE/architecture/ledger"
+BASE="$TMP/base"; mkdir -p "$BASE/tools"
 (cd "$ROOT" && cp -r --parents contracts packages/wire/src tools/bin architecture/schemas/cutover.schema.json \
     docs/03_Dev/ADR/ADR-007_service_cells_target_architecture.md "$BASE"/ \
   && find apps -maxdepth 2 -name service.json -print0 | xargs -0 -I{} cp --parents {} "$BASE"/ \
-  && cp architecture/ledger/code-links.json architecture/ledger/data-links.json architecture/ledger/hybrid-progress.json architecture/ledger/closed-iteration-debt.json "$BASE/architecture/ledger/" \
+  && find modules -mindepth 3 -maxdepth 3 -name composer.json -print0 | xargs -0 -I{} cp --parents {} "$BASE"/ \
+  && find modules -path 'modules/*/*/src/Application/Ports/*.php' -print0 | xargs -0 -I{} cp --parents {} "$BASE"/ \
+  && find modules -path 'modules/*/*/src/Contracts/*.php' -print0 | xargs -0 -I{} cp --parents {} "$BASE"/ \
   && find modules -path 'modules/*/*/src/Infrastructure/Unavailable/*.php' -print0 | xargs -0 -I{} cp --parents {} "$BASE"/ \
   && { find modules -path 'modules/*/*/src/Infrastructure/Clients/*/*.php' -print0 | xargs -0 -r -I{} cp --parents {} "$BASE"/; true; })
 ln -s "$ROOT/tools/vendor" "$BASE/tools/vendor"
@@ -21,6 +23,7 @@ copy() { local d="$TMP/ws"; rm -rf "$d"; cp -a "$BASE" "$d"; echo "$d"; }
 expect() { # name, expected exit, regex, workspace dir
   local name="$1" want="$2" re="$3" d="$4" out code
   out="$(php "$d/tools/bin/contracts" check 2>&1)"; code=$?
+  last_check_output="$out"
   if [ "$code" = "$want" ] && grep -Eq -- "$re" <<<"$out"; then
     pass=$((pass+1)); echo "PASS $name (exit $code)"
   else
@@ -30,9 +33,9 @@ expect() { # name, expected exit, regex, workspace dir
 jq_edit() { # file, php expression on $j (writes a new inode)
   php -r '$f=$argv[1]; $j=json_decode(file_get_contents($f),true); '"$2"'; $t=$f.".tmp"; file_put_contents($t, json_encode($j, JSON_PRETTY_PRINT|JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE)."\n"); rename($t,$f);' "$1"
 }
-HP=architecture/ledger/hybrid-progress.json
 
 d=$(copy); expect "baseline copy passes" 0 '"errors":0' "$d"
+baseline_unreferenced=$(php -r '$j=json_decode($argv[1],true,flags:JSON_THROW_ON_ERROR); echo $j["unreferenced_unavailable_adapters"];' "$last_check_output")
 
 d=$(copy); expect "domain metadata accepted" 0 '"operations":223,.*"errors":0' "$d"
 
@@ -48,55 +51,65 @@ expect "unknown contract reference" 1 "government.territories.read: implemented_
 d=$(copy); jq_edit "$d/contracts/government/http/v1/operations.json" '$i=array_search("government.territories.read", array_column($j["operations"], "id"), true); if($i===false)exit(1); $j["operations"][$i]["implemented_in"]="contract:identity.account_reader.exists";'
 expect "foreign operation reference" 1 "government.territories.read: implemented_in must equal contract:government.territories.read" "$d"
 
-d=$(copy); jq_edit "$d/$HP" 'unset($j["runtime_links"]["current"]);'
-expect "current boundary input missing" 1 "hybrid-progress runtime_links.current missing" "$d"
+# ---- Derived consumer ports (no migration inputs) --------------------------------------------------------------
+edit_port() { # disposable workspace, PHP expression on the real SchoolOrg consumer port
+  jq_edit "$1/contracts/government/http/v1/operations.json" '$i=array_search("government.territories.read", array_column($j["operations"], "id"), true); if($i===false)exit(1); $p=&$j["operations"][$i]["ports"][0]; '"$2"
+}
+PORT=modules/school/SchoolOrg/src/Application/Ports/Government/TerritoryReader.php
+COMPOSER=modules/school/SchoolOrg/composer.json
 
-d=$(copy); jq_edit "$d/$HP" '$j["runtime_links"]["current"]["schema_version"]="unknown";'
-expect "unsupported current boundary schema" 1 "runtime_links.current invalid schema_version" "$d"
+d=$(copy); [ ! -e "$d/architecture/ledger" ] && [ ! -e "$d/architecture/archive" ] && [ ! -e "$d/plans" ] || exit 1
+expect "consumer checks need no migration or plan tree" 0 '"consumer_ports":[1-9][0-9]*,.*"errors":0' "$d"
 
-d=$(copy); jq_edit "$d/$HP" 'array_shift($j["runtime_links"]["current"]["links"]);'
-expect "cross-service ledger link not marked" 1 "ledger link .* is not marked in current" "$d"
-
-d=$(copy); jq_edit "$d/$HP" '$j["runtime_links"]["current"]["links"][0]["kind"]="later";'
-expect "unknown link kind" 1 "kind later" "$d"
-
-d=$(copy); jq_edit "$d/$HP" 'foreach($j["runtime_links"]["current"]["links"] as $i=>$l){ if($l["kind"]==="api"){ $j["runtime_links"]["current"]["links"][$i]["contract"]=["school.anything.goes"]; break; } }'
-expect "api link with an undeclared contract op" 1 "unknown contract op school.anything.goes" "$d"
-
-d=$(copy); jq_edit "$d/$HP" 'foreach($j["runtime_links"]["current"]["links"] as $i=>$l){ if($l["kind"]==="api"){ unset($j["runtime_links"]["current"]["links"][$i]["contract"]); break; } }'
-expect "api link without a contract" 1 "api without contract" "$d"
-
-d=$(copy); jq_edit "$d/$HP" 'foreach($j["runtime_links"]["current"]["links"] as $i=>$l){ if($l["kind"]==="event"){ $j["runtime_links"]["current"]["links"][$i]["contract"]=["contracts/school/events/unknown/v1.schema.json"]; break; } }'
-expect "event link with a missing contract" 1 "missing event contract contracts/school/events/unknown/v1.schema.json" "$d"
-
-for kind in api event K1 K2 removed blocked; do
-  for mutation in missing empty wrong; do
-    d=$(copy); jq_edit "$d/$HP" 'foreach($j["runtime_links"]["current"]["links"] as $i=>$l){ if($l["kind"]==="'"$kind"'"){ if("'"$mutation"'"==="missing"){unset($j["runtime_links"]["current"]["links"][$i]["implementation_obligation"]);}else{$j["runtime_links"]["current"]["links"][$i]["implementation_obligation"]="'"$mutation"'"==="empty"?" ":"link:another-edge";} break; } }'
-    expect "$kind link $mutation obligation" 1 "implementation_obligation must equal link:" "$d"
-  done
+for field in consumer_service consumer_module port method; do
+  d=$(copy); edit_port "$d" 'unset($p["'"$field"'"]);'
+  expect "consumer port requires $field" 1 "government.territories.read ports\\[0\\]: $field" "$d"
 done
 
-for kind in contract blocked removed; do
-  for mutation in missing empty wrong; do
-    d=$(copy); jq_edit "$d/$HP" 'foreach($j["runtime_links"]["current"]["ports"]["by_operation"] as $op=>$p){ if(($p["kind"]??"contract")==="'"$kind"'"){ if("'"$mutation"'"==="missing"){unset($j["runtime_links"]["current"]["ports"]["by_operation"][$op]["implementation_obligation"]);}else{$j["runtime_links"]["current"]["ports"]["by_operation"][$op]["implementation_obligation"]="'"$mutation"'"==="empty"?" ":"port:another-operation";} break; } }'
-    expect "$kind port $mutation obligation" 1 "implementation_obligation must equal port:" "$d"
-  done
+d=$(copy); edit_port "$d" '$p["consumer_service"]="nosuch";'
+expect "consumer service must exist" 1 "consumer_service must name an existing service" "$d"
+
+d=$(copy); edit_port "$d" '$p["consumer_module"]="AiCore";'
+expect "module must belong to its consumer service" 1 "consumer_module must belong to apps/school/service.json modules" "$d"
+
+d=$(copy); rm "$d/$COMPOSER"
+expect "consumer module requires composer metadata" 1 "cannot read module composer.json" "$d"
+
+d=$(copy); jq_edit "$d/$COMPOSER" '$j["autoload"]["psr-4"]=[];'
+expect "port must resolve through production PSR-4" 1 "port must resolve to an interface file through module PSR-4" "$d"
+
+d=$(copy); rm "$d/$PORT"
+expect "port interface file must exist" 1 "port must resolve to an interface file through module PSR-4" "$d"
+
+d=$(copy); php -r '$f=$argv[1]; file_put_contents($f,str_replace("interface TerritoryReader","class TerritoryReader",file_get_contents($f)));' "$d/$PORT"
+expect "port file must declare the named interface" 1 "is not an interface" "$d"
+
+d=$(copy); edit_port "$d" '$p["method"]="read";'
+expect "method must be declared in the interface" 1 "method must be declared in interface" "$d"
+
+d=$(copy); printf '<?php\nnamespace SchoolOrg\\Application\\Ports\\Government;\ninterface TerritoryReader {\n/** public function activePair(); */\npublic const NOTE = "function activePair(";\n}\n' > "$d/$PORT"
+expect "comments and strings cannot declare a port method" 1 "method must be declared in interface" "$d"
+
+d=$(copy); mkdir "$d/modules/school/SchoolOrg/ports"
+mv "$d/$PORT" "$d/modules/school/SchoolOrg/ports/TerritoryReader.php"
+jq_edit "$d/$COMPOSER" '$j["autoload"]["psr-4"]["SchoolOrg\\Application\\Ports\\Government\\"]=["missing/","ports/"];'
+expect "specific PSR-4 prefix and directory arrays resolve without loading code" 0 '"errors":0' "$d"
+
+for adapter in '"SchoolOrg\\Infrastructure\\Unavailable\\TerritoryReader"' '""' 'null'; do
+  d=$(copy); edit_port "$d" '$p["unavailable_adapter"]='"$adapter"';'
+  expect "unavailable adapter must resolve ($adapter)" 1 "unavailable_adapter must resolve to an existing file through module PSR-4" "$d"
 done
 
-d=$(copy); jq_edit "$d/$HP" 'unset($j["runtime_links"]["current"]["ports"]["by_operation"]["learning.ai.tutor_sessions.start"]);'
-expect "required consumer port marking missing" 1 "unmarked consumer port learning.ai.tutor_sessions.start" "$d"
+d=$(copy); printf '<?php\nclass Rogue { public function first() { throw new CapabilityUnavailable("school.government.secret_port.read", "government", "wire_not_configured"); } public function second() { throw new CapabilityUnavailable("school.government.secret_port.read", "government", "wire_not_configured"); } }\n' > "$d/modules/school/SchoolOrg/src/Infrastructure/Unavailable/Rogue.php"
+expect "unreferenced unavailable adapters count classes, not throws, without failing" 0 '"unreferenced_unavailable_adapters":'"$((baseline_unreferenced+1))"',.*"errors":0' "$d"
 
-d=$(copy); jq_edit "$d/$HP" '$j["runtime_links"]["current"]["ports"]["by_operation"]["learning.ai.tutor_sessions.start"]["kind"]="later";'
-expect "unknown port kind" 1 "port learning.ai.tutor_sessions.start: kind later" "$d"
+d=$(copy); jq_edit "$d/contracts/government/http/v1/operations.json" '$j["operations"][0]["ports"]="invalid";'
+expect "ports must be a list" 1 "ports must be a list" "$d"
 
-d=$(copy); jq_edit "$d/$HP" '$j["runtime_links"]["current"]["ports"]["by_operation"]["school.government.territory_reader.activePair"]["contract"]="school.anything.goes";'
-expect "port with an undeclared contract op" 1 "unknown contract op school.anything.goes" "$d"
+d=$(copy); jq_edit "$d/contracts/government/http/v1/operations.json" '$j["operations"][0]["ports"]=[null];'
+expect "port entries must be objects" 1 "port entry must be an object" "$d"
 
-d=$(copy); jq_edit "$d/$HP" '$j["runtime_links"]=array_reverse($j["runtime_links"],true); $j["runtime_links"]["historical_appendix"]=["links"=>[["id"=>"historical-only","kind"=>"later"]],"ports"=>["by_operation"=>[]]];'
-expect "history ordering and additions cannot override current" 0 '"errors":0' "$d"
-
-d=$(copy); jq_edit "$d/$HP" '$j["runtime_links"]=["current"=>$j["runtime_links"]["current"]];'
-expect "current boundary input is independent of history" 0 '"errors":0' "$d"
+# ---- Service declarations and wire schemas ---------------------------------------------------------------------
 
 d=$(copy); jq_edit "$d/apps/school/service.json" '$j["consumes"]["http"][]="government.jurisdictions.purge";'
 expect "consumes an op the owner does not provide" 1 "consumes government.jurisdictions.purge which government does not provide" "$d"
@@ -109,68 +122,6 @@ expect "example outside the owner schema" 1 "request example invalid" "$d"
 
 d=$(copy); jq_edit "$d/contracts/government/http/v1/operations.json" '$j["operations"][0]["path"]="/rpc/Government/TerritoryReader::activePair";'
 expect "operation path outside /internal/v1 (no RPC by class/method)" 1 "outside /internal/v1" "$d"
-
-d=$(copy); mkdir -p "$d/modules/school/SchoolOrg/src/Infrastructure/Unavailable"
-printf "<?php\nthrow new CapabilityUnavailable('school.government.secret_port.read', 'government', 'pending:C2.1');\n" > "$d/modules/school/SchoolOrg/src/Infrastructure/Unavailable/Rogue.php"
-expect "consumer port without ledger marking" 1 "unmarked consumer port school.government.secret_port.read" "$d"
-
-DEBT=architecture/ledger/closed-iteration-debt.json
-pending_entitlement() { # only the disposable fixture: production's wire_not_configured refusal stays unchanged
-  jq_edit "$1/$DEBT" '$j["obligations"]["ai.commerce.entitlement_port.isAgentEnabled"]=["consumer"=>"ai","owner"=>"commerce","required"=>false];'
-  php -r '$p=$argv[1]."/modules/ai/AiCore/src/Infrastructure/Unavailable/CommerceEntitlementPort.php"; $s=str_replace("\x27wire_not_configured\x27", "\x27pending:ai.commerce.entitlement_port.isAgentEnabled\x27", file_get_contents($p),$n); if($n!==1)exit(1); file_put_contents($p,$s);' "$1" || exit 1
-}
-d=$(copy); [ ! -e "$d/plans" ] || exit 1
-expect "no temporary plan tree" 0 '"errors":0' "$d"
-
-d=$(copy); rm "$d/$DEBT"
-expect "missing permanent input" 1 "closed-refs: missing $DEBT" "$d"
-
-d=$(copy); pending_entitlement "$d"; jq_edit "$d/$DEBT" '$j["obligations"]["ai.commerce.entitlement_port.isAgentEnabled"]["required"]=true;'
-expect "required unavailable outside frozen debt" 1 "closed-refs: ai.commerce.entitlement_port.isAgentEnabled is unavailable for required obligation" "$d"
-
-d=$(copy); jq_edit "$d/$DEBT" '$j["ops"]["ai.ghost.port.read"]=["obligation"=>"ai.ghost.port.read"];'
-expect "stale exception without literal" 1 "debt entry ai.ghost.port.read no longer matches" "$d"
-
-d=$(copy); pending_entitlement "$d"; jq_edit "$d/$DEBT" '$op="ai.commerce.entitlement_port.isAgentEnabled"; $j["obligations"][$op]["required"]=true; $j["ops"][$op]=["obligation"=>$op];'
-expect "no growing debt" 1 "outside frozen debt baseline" "$d"
-
-d=$(copy); pending_entitlement "$d"; jq_edit "$d/$DEBT" '$op="ai.commerce.entitlement_port.isAgentEnabled"; $j["obligations"][$op]["required"]=true; $j["ops"][$op]=["obligation"=>$op]; $j["baseline_ops"][]=$op; sort($j["baseline_ops"]);'
-expect "registry cannot extend its own frozen baseline" 1 "outside frozen debt baseline" "$d"
-
-d=$(copy); rm "$d/modules/academy/Clubs/src/Infrastructure/Unavailable/FilesReplaceAttachments.php"
-expect "resolved literal with stale exception" 1 "debt entry academy.files.replace_attachments.replace no longer matches" "$d"
-
-replace_pending() { # workspace, replacement reason; exact literal identity must occur once
-  php -r '$p=$argv[1]."/modules/ai/AiCore/src/Infrastructure/Unavailable/CommerceEntitlementPort.php"; $s=file_get_contents($p); $old="\x27pending:ai.commerce.entitlement_port.isAgentEnabled\x27"; $s=str_replace($old,"\x27".$argv[2]."\x27",$s,$n); if($n!==1)exit(1); file_put_contents($p,$s);' "$1" "$2" || exit 1
-}
-d=$(copy); pending_entitlement "$d"; replace_pending "$d" 'pending:ai.commerce.entitlement_port.isVerificationEnabled'
-expect "wrong pending obligation cannot bypass required debt" 1 "pending obligation does not match operation" "$d"
-
-for reason in 'pending:' 'pending:C4.1' 'available' 'done'; do
-  d=$(copy); pending_entitlement "$d"; replace_pending "$d" "$reason"
-  expect "unsupported pending reason $reason" 1 "pending obligation does not match operation" "$d"
-done
-
-d=$(copy); pending_entitlement "$d"; expect "open pending remains unavailable, not accepted debt" 0 '"errors":0' "$d"
-
-for mutation in \
-  'unset($j["obligations"]["ai.commerce.entitlement_port.isAgentEnabled"]["required"]);' \
-  '$j["obligations"]["ai.commerce.entitlement_port.isAgentEnabled"]["required"]="false";' \
-  '$j["obligations"]["ai.commerce.entitlement_port.isAgentEnabled"]["owner"]="school";' \
-  '$j["obligations"]["ai.commerce.entitlement_port.isAgentEnabled"]["consumer"]="content";' \
-  'unset($j["obligations"]["ai.commerce.entitlement_port.isAgentEnabled"]);' \
-  '$j["schema_version"]="1";' \
-  '$j["ops"]["academy.files.replace_attachments.replace"]["obligation"]="ai.commerce.entitlement_port.isAgentEnabled";' \
-  '$j["obligations"]["academy.files.replace_attachments.replace"]["required"]=false; unset($j["ops"]["academy.files.replace_attachments.replace"]);'; do
-  d=$(copy); pending_entitlement "$d"; jq_edit "$d/$DEBT" "$mutation"
-  expect "malformed permanent input: $mutation" 1 "closed-refs: invalid" "$d"
-done
-
-d=$(copy); pending_entitlement "$d"; php -r '$p=$argv[1]; $s=file_get_contents($p); $s=preg_replace("/(\x22ai[.]commerce[.]entitlement_port[.]isAgentEnabled\x22\\s*:\\s*\\{)/", "\x22ai.commerce.entitlement_port.isAgentEnabled\x22: {},$1", $s, 1, $n); if($n!==1)exit(1); file_put_contents($p,$s);' "$d/$DEBT" || exit 1
-expect "duplicate obligation identity" 1 "closed-refs: invalid duplicate registry key" "$d"
-
-d=$(copy); printf '{broken' > "$d/$DEBT"
-expect "invalid permanent JSON" 1 "closed-refs: invalid debt registry JSON" "$d"
 
 d=$(copy); mkdir -p "$d/modules/school/SchoolOrg/src/Infrastructure/Clients/Government"
 printf "<?php\n\$client->call('government.jurisdictions.change', [], \$ctx);\n" > "$d/modules/school/SchoolOrg/src/Infrastructure/Clients/Government/Rogue.php"

@@ -125,8 +125,6 @@ if [ "${#services[@]}" -eq 0 ] && ! grep -qvE '^(docs/|plans/|audits/|[^/]+\.md$
   while read -r f; do
     case "$f" in *.json) [ -f "$f" ] && { php -r 'json_decode(file_get_contents($argv[1]), flags: JSON_THROW_ON_ERROR);' "$f" 2>/dev/null || { echo "   FAIL invalid JSON: $f"; rc=1; }; } ;; esac
   done <"$OUT/changed.txt"
-  # Closing an iteration is a plans-only change: ports still unavailable on it must fail here, not at the next code unit.
-  if grep -q 'status\.json$' "$OUT/changed.txt"; then php tools/bin/lib/closed-refs.php || rc=1; fi
   [ "$rc" = 0 ] && echo "gate: PASS (docs fast path)"; exit $rc
 fi
 if [ -n "$only" ]; then

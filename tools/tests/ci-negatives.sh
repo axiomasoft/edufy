@@ -123,10 +123,12 @@ check "B3 unresolvable base fails closed" 2 $rc 'impact: (ref .* is not a commit
 out=$(printf '' | php tools/bin/impact --files=- 2>&1); rc=$?
 check "B3 empty change list fails closed" 2 $rc 'never assumed' "$out"
 # a consumer that calls an owner op without declaring it would escape impact selection -> contracts check refuses it
-mkdir -p "$TMP/cc/tools" "$TMP/cc/architecture/ledger"
-cp -r --parents contracts packages/wire/src tools/bin "$TMP/cc"/
+mkdir -p "$TMP/cc/tools"
+cp -r --parents contracts packages/wire/src tools/bin architecture/schemas/cutover.schema.json \
+  docs/03_Dev/ADR/ADR-007_service_cells_target_architecture.md "$TMP/cc"/
 find apps -maxdepth 2 -name service.json -exec cp --parents {} "$TMP/cc"/ \;
-cp architecture/ledger/code-links.json architecture/ledger/data-links.json architecture/ledger/hybrid-progress.json architecture/ledger/closed-iteration-debt.json "$TMP/cc/architecture/ledger/"
+find modules -mindepth 3 -maxdepth 3 -name composer.json -exec cp --parents {} "$TMP/cc"/ \;
+find modules \( -path 'modules/*/*/src/Application/Ports/*.php' -o -path 'modules/*/*/src/Contracts/*.php' \) -exec cp --parents {} "$TMP/cc"/ \;
 find modules -path 'modules/*/*/src/Infrastructure/Unavailable/*.php' -exec cp --parents {} "$TMP/cc"/ \;
 find modules -path 'modules/*/*/src/Infrastructure/Clients/*/*.php' -exec cp --parents {} "$TMP/cc"/ \;
 ln -s "$ROOT/tools/vendor" "$TMP/cc/tools/vendor"
@@ -154,7 +156,7 @@ mkdir -p "$TMP/sa"
 find modules -mindepth 2 -maxdepth 2 -type d -exec cp -r --parents {} "$TMP/sa"/ \;
 cp -r --parents packages/kernel/src packages/runtime/src "$TMP/sa"/
 cp -r --parents tools/bin/capabilities architecture/manifests/capabilities.json "$TMP/sa"/
-cp -r --parents architecture/manifests/data-ownership.json architecture/ledger/hybrid-progress.json architecture/ledger/table-ownership-baseline.json architecture/ledger/test-migration.json "$TMP/sa"/
+cp -r --parents architecture/manifests/data-ownership.json architecture/ledger/table-ownership-baseline.json architecture/ledger/test-migration.json "$TMP/sa"/
 cp --parents docs/03_Dev/design/19_MODULE_MAP.md deptrac.yaml "$TMP/sa"/
 out=$(STATIC_ARCH_ROOT="$TMP/sa" php tools/tests/static-arch/run.php 2>&1); rc=$?
 check "B6 static-arch copy passes" 0 $rc 'static-arch: [0-9]+ rules, 0 failed, 0 errors' "$out"

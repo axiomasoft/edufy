@@ -257,14 +257,14 @@
           "consumer_module": "Contingent",
           "port": "Contingent\\Application\\Ports\\Identity\\AccountReader",
           "method": "exists",
-          "unavailable_adapter": "Contingent\\Infrastructure\\Unavailable\\IdentityAccountReader"
+          "adapter": "Contingent\\Infrastructure\\Identity\\CanonicalAccountReader"
         },
         {
           "consumer_service": "school",
           "consumer_module": "Journal",
           "port": "Journal\\Application\\Ports\\Identity\\AccountReader",
           "method": "exists",
-          "unavailable_adapter": "Journal\\Infrastructure\\Unavailable\\IdentityAccountReader"
+          "adapter": "Journal\\Infrastructure\\Identity\\CanonicalAccountReader"
         }
       ],
       "examples": {
@@ -337,14 +337,14 @@
           "consumer_module": "Contingent",
           "port": "Contingent\\Application\\Ports\\Identity\\AccountReader",
           "method": "isPlatformAdministrator",
-          "unavailable_adapter": "Contingent\\Infrastructure\\Unavailable\\IdentityAccountReader"
+          "adapter": "Contingent\\Infrastructure\\Identity\\CanonicalAccountReader"
         },
         {
           "consumer_service": "school",
           "consumer_module": "Journal",
           "port": "Journal\\Application\\Ports\\Identity\\AccountReader",
           "method": "isPlatformAdministrator",
-          "unavailable_adapter": "Journal\\Infrastructure\\Unavailable\\IdentityAccountReader"
+          "adapter": "Journal\\Infrastructure\\Identity\\CanonicalAccountReader"
         }
       ],
       "examples": {
@@ -417,14 +417,14 @@
           "consumer_module": "Contingent",
           "port": "Contingent\\Application\\Ports\\Identity\\AccountReader",
           "method": "notificationRecipientIds",
-          "unavailable_adapter": "Contingent\\Infrastructure\\Unavailable\\IdentityAccountReader"
+          "adapter": "Contingent\\Infrastructure\\Identity\\CanonicalAccountReader"
         },
         {
           "consumer_service": "school",
           "consumer_module": "Journal",
           "port": "Journal\\Application\\Ports\\Identity\\AccountReader",
           "method": "notificationRecipientIds",
-          "unavailable_adapter": "Journal\\Infrastructure\\Unavailable\\IdentityAccountReader"
+          "adapter": "Journal\\Infrastructure\\Identity\\CanonicalAccountReader"
         }
       ],
       "examples": {

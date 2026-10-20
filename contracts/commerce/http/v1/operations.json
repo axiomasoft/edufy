@@ -19,15 +19,7 @@
       "source": "consumer_port",
       "status": "draft",
       "implemented_in": "contract:commerce.billing_metrics.record_bijection_repair",
-      "ports": [
-        {
-          "consumer_service": "ai",
-          "consumer_module": "AiCore",
-          "port": "AiCore\\Application\\Ports\\Commerce\\BillingMetrics",
-          "method": "recordBijectionRepair",
-          "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\CommerceBillingMetrics"
-        }
-      ],
+      "ports": [],
       "examples": {
         "request": {
           "operation_id": "01920000-0000-7000-8000-00000000a001",
@@ -122,15 +114,7 @@
       "source": "consumer_port",
       "status": "draft",
       "implemented_in": "contract:commerce.credit_gate.release",
-      "ports": [
-        {
-          "consumer_service": "ai",
-          "consumer_module": "AiCore",
-          "port": "AiCore\\Application\\Ports\\Commerce\\CreditGate",
-          "method": "release",
-          "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\CommerceCreditGate"
-        }
-      ],
+      "ports": [],
       "examples": {
         "request": {
           "operation_id": "01920000-0000-7000-8000-00000000a001",
@@ -173,15 +157,7 @@
       "source": "consumer_port",
       "status": "draft",
       "implemented_in": "contract:commerce.credit_gate.reserve",
-      "ports": [
-        {
-          "consumer_service": "ai",
-          "consumer_module": "AiCore",
-          "port": "AiCore\\Application\\Ports\\Commerce\\CreditGate",
-          "method": "reserve",
-          "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\CommerceCreditGate"
-        }
-      ],
+      "ports": [],
       "examples": {
         "request": {
           "operation_id": "01920000-0000-7000-8000-00000000a001",
@@ -230,15 +206,7 @@
       "source": "consumer_port",
       "status": "draft",
       "implemented_in": "contract:commerce.credit_ledger.adjustment",
-      "ports": [
-        {
-          "consumer_service": "ai",
-          "consumer_module": "AiCore",
-          "port": "AiCore\\Application\\Ports\\Commerce\\CreditLedger",
-          "method": "adjustment",
-          "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\CommerceCreditLedger"
-        }
-      ],
+      "ports": [],
       "examples": {
         "request": {
           "operation_id": "01920000-0000-7000-8000-00000000a001",
@@ -352,15 +320,7 @@
       "source": "consumer_port",
       "status": "draft",
       "implemented_in": "contract:commerce.credit_ledger.consume",
-      "ports": [
-        {
-          "consumer_service": "ai",
-          "consumer_module": "AiCore",
-          "port": "AiCore\\Application\\Ports\\Commerce\\CreditLedger",
-          "method": "consume",
-          "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\CommerceCreditLedger"
-        }
-      ],
+      "ports": [],
       "examples": {
         "request": {
           "operation_id": "01920000-0000-7000-8000-00000000a001",
@@ -686,15 +646,7 @@
       "source": "consumer_port",
       "status": "draft",
       "implemented_in": "contract:commerce.credit_ledger_query.consume_entry_id",
-      "ports": [
-        {
-          "consumer_service": "ai",
-          "consumer_module": "AiCore",
-          "port": "AiCore\\Application\\Ports\\Commerce\\CreditLedgerQuery",
-          "method": "consumeEntryId",
-          "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\CommerceCreditLedgerQuery"
-        }
-      ],
+      "ports": [],
       "examples": {
         "request": {
           "operation_id": "01920000-0000-7000-8000-00000000a001",
@@ -859,15 +811,7 @@
       "source": "consumer_port",
       "status": "draft",
       "implemented_in": "contract:commerce.credit_ledger_query.school_holder_id",
-      "ports": [
-        {
-          "consumer_service": "ai",
-          "consumer_module": "AiCore",
-          "port": "AiCore\\Application\\Ports\\Commerce\\CreditLedgerQuery",
-          "method": "schoolHolderId",
-          "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\CommerceCreditLedgerQuery"
-        }
-      ],
+      "ports": [],
       "examples": {
         "request": {
           "operation_id": "01920000-0000-7000-8000-00000000a001",
@@ -955,15 +899,7 @@
       "source": "consumer_port",
       "status": "draft",
       "implemented_in": "contract:commerce.credit_reservations.release",
-      "ports": [
-        {
-          "consumer_service": "ai",
-          "consumer_module": "AiCore",
-          "port": "AiCore\\Application\\Ports\\Commerce\\CreditReservations",
-          "method": "release",
-          "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\CommerceCreditReservations"
-        }
-      ],
+      "ports": [],
       "examples": {
         "request": {
           "operation_id": "01920000-0000-7000-8000-00000000a001",
@@ -1007,13 +943,6 @@
       "status": "draft",
       "implemented_in": "contract:commerce.credit_reservations.reserve",
       "ports": [
-        {
-          "consumer_service": "ai",
-          "consumer_module": "AiCore",
-          "port": "AiCore\\Application\\Ports\\Commerce\\CreditReservations",
-          "method": "reserve",
-          "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\CommerceCreditReservations"
-        },
         {
           "consumer_service": "content",
           "consumer_module": "ContentStudio",
