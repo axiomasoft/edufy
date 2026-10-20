@@ -34,7 +34,33 @@ that no longer accepts what N−1 sent (new required field, removed property, na
 format/$ref) or a response/event that emits something N−1 does not accept (dropped required field, new property in a closed
 object, widened type/enum). N−1 request examples are validated against N and N response examples against N−1. A draft
 operation may break only when its owner lists it in `operations.json` → `"breaking_changes": [{"operation": "<operation>", "reason": "<reason>",
-"change_id": "draft-compatibility:<operation>"}]` (reviewed in the diff); a released operation never — publish `v<N+1>` instead.
+"change_id": "draft-compatibility:<operation>"}]` (reviewed in the diff). Released operations normally require `v<N+1>`.
+
+The one-time pre-launch [ADR-007 cutover](_cutover/adr-007.json) is the explicit exception for retiring draft or active
+operations, moving/removing event schemas, and removing the `academy`/`learning` contract owners. Every JSON file in
+`_cutover/` must satisfy [cutover.schema.json](../architecture/schemas/cutover.schema.json):
+
+```json
+{
+  "adr": "docs/03_Dev/ADR/ADR-007_service_cells_target_architecture.md",
+  "owners_removed": [],
+  "operations": [],
+  "events": []
+}
+```
+
+Add each removal in the same commit: `operations[]` entries have `operation`, `replacement` (an existing operation ID
+or `null`) and a nonblank `reason`; `events[]` entries have `from`, `to` (an existing owner-relative event schema path
+or `null`) and `reason`. An owner removal also needs entries for every removed operation and event. Other owners cannot
+be retired through this registry. Existing `breaking_changes` draft waivers keep their previous behavior.
+
+`contracts check` rejects entries whose operation, source event, or owner directory still exists, missing replacements
+or event targets, duplicate identities (including across files), invalid registry shapes, and an ADR that is missing
+or does not mention `contracts/_cutover/adr-007.json`. `_cutover` is metadata, not a service.
+`contracts compat` applies a cutover waiver only to the listed identity. For a moved event, canonical JSON must match
+the old file after excluding its location `$id`, the envelope's `properties.producer.const`, and example envelope
+`producer` values. Object key order does not matter; payloads, other constraints, examples and array order must match.
+Unlisted removals and all other compatibility checks remain enforced.
 
 ## Provenance
 

@@ -9,7 +9,8 @@ trap 'rm -rf "$TMP"' EXIT
 pass=0; fail=0
 
 BASE="$TMP/base"; mkdir -p "$BASE/tools" "$BASE/architecture/ledger"
-(cd "$ROOT" && cp -r --parents contracts packages/wire/src tools/bin "$BASE"/ \
+(cd "$ROOT" && cp -r --parents contracts packages/wire/src tools/bin architecture/schemas/cutover.schema.json \
+    docs/03_Dev/ADR/ADR-007_service_cells_target_architecture.md "$BASE"/ \
   && find apps -maxdepth 2 -name service.json -print0 | xargs -0 -I{} cp --parents {} "$BASE"/ \
   && cp architecture/ledger/code-links.json architecture/ledger/data-links.json architecture/ledger/hybrid-progress.json architecture/ledger/closed-iteration-debt.json "$BASE/architecture/ledger/" \
   && find modules -path 'modules/*/*/src/Infrastructure/Unavailable/*.php' -print0 | xargs -0 -I{} cp --parents {} "$BASE"/ \
@@ -224,6 +225,117 @@ d=$(copy); jq_edit "$d/contracts/school/events/contingent.class_enrollment.reass
 compat "event payload format changed" 1 "event school/events/contingent.class_enrollment.reassigned/v1.schema.json .*format changed" "$d"
 d=$(copy); jq_edit "$d/contracts/_shared/command.schema.json" '$j["required"][]="tenant";'
 compat "shared command envelope gains a required field" 1 "_shared/command.schema.json .*tenant became required" "$d"
+
+# ---- ADR-007 cutover: exact identities, reverse checks, and lossless event moves --------------------------------
+CUTOVER=contracts/_cutover/adr-007.json
+cutover_operation() {
+  jq_edit "$1/$CUTOVER" '$j["operations"][]=["operation"=>"government.territories.read","replacement"=>null,"reason"=>"cutover probe"];'
+}
+remove_cutover_operation() {
+  jq_edit "$1/$GV/operations.json" '$j["operations"]=array_values(array_filter($j["operations"], fn($o)=>$o["id"]!=="government.territories.read"));'
+}
+ACTIVE="$TMP/active"; cp -a "$BASE/contracts" "$ACTIVE"
+jq_edit "$ACTIVE/government/http/v1/operations.json" 'foreach ($j["operations"] as &$op) { if ($op["id"]==="government.territories.read") { $op["status"]="active"; } }'
+d=$(copy); remove_cutover_operation "$d"
+compat "active operation removal requires a cutover entry" 1 "government.territories.read: operation removed" "$d" "$ACTIVE"
+d=$(copy); remove_cutover_operation "$d"; cutover_operation "$d"
+compat "active operation removal with a cutover entry" 0 '"waived":1' "$d" "$ACTIVE"
+d=$(copy); remove_cutover_operation "$d"; cutover_operation "$d"
+compat "draft operation removal with a cutover entry" 0 '"waived":1' "$d"
+d=$(copy); cutover_operation "$d"
+expect "cutover entry cannot name a surviving operation" 1 "cutover operation government.territories.read still exists" "$d"
+compat "cutover cannot waive changes to a surviving active operation" 1 "cutover operation government.territories.read still exists" "$d" "$ACTIVE"
+d=$(copy); remove_cutover_operation "$d"; cutover_operation "$d"
+jq_edit "$d/$CUTOVER" '$j["operations"][0]["replacement"]="government.territories.read";'
+expect "cutover replacement must exist" 1 "cutover replacement government.territories.read does not exist" "$d"
+d=$(copy); remove_cutover_operation "$d"; cutover_operation "$d"
+jq_edit "$d/$CUTOVER" '$j["operations"][0]["replacement"]="government.jurisdictions.change";'
+compat "cutover accepts an existing replacement" 0 '"waived":1' "$d" "$ACTIVE"
+d=$(copy); remove_cutover_operation "$d"; cutover_operation "$d"
+jq_edit "$d/$CUTOVER" '$j["operations"][]=["operation"=>"government.territories.read","replacement"=>null,"reason"=>"different reason"];'
+expect "cutover rejects duplicate operation identities" 1 "duplicate cutover operations entry government.territories.read" "$d"
+compat "duplicate cutover operation cannot bypass compat" 1 "duplicate cutover operations entry government.territories.read" "$d" "$ACTIVE"
+d=$(copy); remove_cutover_operation "$d"; cutover_operation "$d"
+cp "$d/$CUTOVER" "$d/contracts/_cutover/duplicate.json"
+expect "cutover rejects duplicate identities across registry files" 1 "duplicate cutover operations entry government.territories.read" "$d"
+d=$(copy); remove_cutover_operation "$d"; cutover_operation "$d"
+mv "$d/$CUTOVER" "$d/contracts/_cutover/extra.json"
+compat "cutover loads every registry file" 0 '"waived":1' "$d" "$ACTIVE"
+
+for mutation in \
+  '$j["unexpected"]=true;' \
+  'unset($j["events"]);' \
+  '$j["operations"]=(object)[];' \
+  '$j["owners_removed"]=["school"];' \
+  '$j["operations"]=[["operation"=>"government.territories.read","replacement"=>null,"reason"=>" "]];' \
+  '$j["operations"]=[["operation"=>"government.territories.read","replacement"=>null,"reason"=>"probe","unexpected"=>true]];' \
+  '$j["events"]=[["from"=>"../school/events/contingent.class_enrollment.reassigned/v1.schema.json","to"=>null,"reason"=>"probe"]];' \
+  '$j["events"]=[["from"=>"school/events/contingent.class_enrollment.reassigned/v1.schema.json","to"=>null,"reason"=>"probe","unexpected"=>true]];'; do
+  d=$(copy); jq_edit "$d/$CUTOVER" "$mutation"
+  expect "cutover schema rejects $mutation" 1 "invalid cutover registry" "$d"
+done
+d=$(copy); printf '{broken' > "$d/$CUTOVER"
+expect "cutover rejects invalid JSON" 1 "invalid cutover registry" "$d"
+for adr in missing unlinked; do
+  d=$(copy)
+  if [ "$adr" = missing ]; then
+    rm "$d/docs/03_Dev/ADR/ADR-007_service_cells_target_architecture.md"
+  else
+    printf 'ADR-007\n' > "$d/docs/03_Dev/ADR/ADR-007_service_cells_target_architecture.md"
+  fi
+  expect "cutover requires a linked ADR ($adr)" 1 "ADR missing or does not reference" "$d"
+done
+
+EVENT_FROM=school/events/contingent.class_enrollment.reassigned/v1.schema.json
+EVENT_TO=academy/events/contingent.class_enrollment.reassigned/v1.schema.json
+cutover_event() {
+  php -r '$p=$argv[1]; $j=json_decode(file_get_contents($p),true); $j["events"][]=["from"=>$argv[2],"to"=>$argv[3]==="null"?null:$argv[3],"reason"=>"cutover probe"]; file_put_contents($p,json_encode($j,JSON_PRETTY_PRINT|JSON_UNESCAPED_SLASHES)."\n");' "$1/$CUTOVER" "$EVENT_FROM" "$2"
+}
+move_cutover_event() {
+  mkdir -p "$(dirname "$1/contracts/$EVENT_TO")"
+  mv "$1/contracts/$EVENT_FROM" "$1/contracts/$EVENT_TO"
+  jq_edit "$1/contracts/$EVENT_TO" '$j["\$id"]="https://contracts.edufy.internal/academy/events/contingent.class_enrollment.reassigned/v1.schema.json"; $j["properties"]["producer"]["const"]="academy"; foreach ($j["examples"] as &$ex) { $ex["producer"]="academy"; }'
+  cutover_event "$1" "$EVENT_TO"
+}
+d=$(copy); rm "$d/contracts/$EVENT_FROM"
+compat "event removal requires a cutover entry" 1 "event $EVENT_FROM removed" "$d"
+d=$(copy); rm "$d/contracts/$EVENT_FROM"; cutover_event "$d" null
+compat "event removal with an exact cutover entry" 0 '"waived":1' "$d"
+d=$(copy); move_cutover_event "$d"
+jq_edit "$d/contracts/$EVENT_TO" '$j["properties"]["payload"]["properties"]["student_id"]["format"]="date";'
+compat "cutover move rejects changed event payload" 1 "schema differs beyond producer" "$d"
+d=$(copy); move_cutover_event "$d"
+compat "cutover move permits only producer and location changes" 0 '"waived":1' "$d"
+d=$(copy); move_cutover_event "$d"
+jq_edit "$d/contracts/$EVENT_TO" '$j=array_reverse($j,true); $j["properties"]=array_reverse($j["properties"],true); $j["examples"][0]=array_reverse($j["examples"][0],true);'
+compat "cutover event comparison canonicalizes object keys" 0 '"waived":1' "$d"
+d=$(copy); move_cutover_event "$d"
+jq_edit "$d/contracts/$EVENT_TO" '$j["examples"][0]["payload"]["student_id"]="01920000-0000-7000-8000-000000000002";'
+compat "cutover move preserves example payloads" 1 "schema differs beyond producer" "$d"
+d=$(copy); move_cutover_event "$d"
+jq_edit "$d/contracts/$EVENT_TO" '$j["properties"]["payload"]["properties"]["producer"]=["type"=>"string"];'
+compat "cutover does not ignore payload producer fields" 1 "schema differs beyond producer" "$d"
+d=$(copy); cutover_event "$d" null
+expect "cutover source event must be removed" 1 "cutover event $EVENT_FROM still exists" "$d"
+d=$(copy); move_cutover_event "$d"; rm "$d/contracts/$EVENT_TO"
+expect "cutover event target must exist" 1 "cutover event target $EVENT_TO does not exist" "$d"
+compat "cutover missing target cannot waive event removal" 1 "cutover event target $EVENT_TO does not exist" "$d"
+d=$(copy); rm "$d/contracts/$EVENT_FROM"; cutover_event "$d" null
+jq_edit "$d/$CUTOVER" '$j["events"][]=$j["events"][0]; $j["events"][1]["reason"]="different reason";'
+expect "cutover rejects duplicate source event identities" 1 "duplicate cutover events entry $EVENT_FROM" "$d"
+
+d=$(copy); jq_edit "$d/$CUTOVER" '$j["owners_removed"]=["learning"];'
+expect "cutover owner must be removed" 1 "cutover owner learning still exists" "$d"
+d=$(copy); jq_edit "$d/$CUTOVER" '$j["owners_removed"]=["learning","learning"];'
+expect "cutover rejects duplicate owner entries" 1 "invalid cutover registry" "$d"
+d=$(copy); rm -rf "$d/contracts/learning"
+jq_edit "$d/$CUTOVER" '$j["operations"][]=["operation"=>"learning.capabilities.discover","replacement"=>null,"reason"=>"cutover probe"];'
+compat "operation entry alone cannot retire an owner" 1 "owner learning removed" "$d"
+jq_edit "$d/$CUTOVER" '$j["owners_removed"]=["learning"];'
+compat "cutover permits a listed owner and its listed operation" 0 '"waived":2' "$d"
+d=$(copy); rm -rf "$d/contracts/learning"
+jq_edit "$d/$CUTOVER" '$j["owners_removed"]=["learning"];'
+compat "owner entry alone cannot retire its operations" 1 "learning.capabilities.discover: operation removed" "$d"
 
 echo "contracts negatives: $pass pass, $fail fail"
 [ "$fail" = 0 ]

@@ -29,6 +29,7 @@ use Edufy\Wire\Contracts\SchemaValidator;
 use Edufy\Wire\ErrorCode;
 use Edufy\Wire\Outcome;
 use Edufy\Wire\Testing\DoubleServer;
+use Opis\JsonSchema\Validator;
 
 require __DIR__.'/lib/workspace.php';
 require __DIR__.'/lib/wire-autoload.php';
@@ -66,7 +67,7 @@ if ($cmd === 'check') {
     $codes === $enum || $err('_shared/errors.json codes differ from Edufy\\Wire\\ErrorCode');
     foreach (glob("{$contracts}/*", GLOB_ONLYDIR) ?: [] as $dir) {
         $o = basename($dir);
-        if ($o !== '_shared' && ! isset($services[$o])) {
+        if (! in_array($o, ['_shared', '_cutover'], true) && ! isset($services[$o])) {
             $err("contracts/{$o}: not a service");
         }
     }
@@ -123,6 +124,7 @@ if ($cmd === 'check') {
         }
         $opsByOwner[$owner] = array_keys($ops);
     }
+    cutoverRegistry($catalog, $err);
     // 2. events
     $eventsByOwner = [];
     $eventCount = 0;
@@ -350,6 +352,7 @@ function compat(string $baseDir, string $headDir, callable $err): array
 {
     $base = new ContractCatalog($baseDir);
     $head = new ContractCatalog($headDir);
+    $cutover = cutoverRegistry($head, $err);
     $bv = $base->validator();
     $hv = $head->validator();
     $stats = ['base_operations' => 0, 'compared_operations' => 0, 'added_operations' => 0, 'base_events' => 0, 'compared_events' => 0,
@@ -380,14 +383,18 @@ function compat(string $baseDir, string $headDir, callable $err): array
     foreach ($base->owners() as $owner) {
         $bOps = $base->operations($owner);
         $hOps = in_array($owner, $head->owners(), true) ? $head->operations($owner) : [];
+        if (! in_array($owner, $head->owners(), true)) {
+            $finding("owner {$owner} removed", isset($cutover['owners'][$owner]));
+        }
         $hRaw = is_file("{$headDir}/{$owner}/http/v1/operations.json") ? json_decode((string) file_get_contents("{$headDir}/{$owner}/http/v1/operations.json"), true) : [];
         $waivers = array_column($hRaw['breaking_changes'] ?? [], null, 'operation');
         $bRaw = json_decode((string) file_get_contents("{$baseDir}/{$owner}/http/v1/operations.json"), true);
         $draft = array_column(array_map(static fn (array $o): array => ['id' => $o['id'], 'draft' => ($o['status'] ?? null) === 'draft'], $bRaw['operations']), 'draft', 'id');
         foreach ($bOps as $id => $old) {
             $stats['base_operations']++;
-            $w = isset($waivers[$id]) && ($draft[$id] ?? false) && ($waivers[$id]['reason'] ?? '') !== ''
+            $draftWaiver = isset($waivers[$id]) && ($draft[$id] ?? false) && ($waivers[$id]['reason'] ?? '') !== ''
                 && ($waivers[$id]['change_id'] ?? null) === 'draft-compatibility:'.$id;
+            $w = $draftWaiver || isset($cutover['operations'][$id]);
             $new = $hOps[$id] ?? null;
             if ($new === null) {
                 $finding("{$id}: operation removed (N-1 consumers still call it)", $w);
@@ -417,7 +424,22 @@ function compat(string $baseDir, string $headDir, callable $err): array
         $stats['base_events']++;
         $nf = "{$headDir}/{$rel}";
         if (! is_file($nf)) {
-            $finding("event {$rel} removed (publish vN+1 next to vN instead)", false);
+            $entry = $cutover['events'][$rel] ?? null;
+            if ($entry !== null && $entry['to'] !== null) {
+                $target = "{$headDir}/{$entry['to']}";
+                try {
+                    if (cutoverEvent($file) !== cutoverEvent($target)) {
+                        $finding("event {$rel} cutover to {$entry['to']}: schema differs beyond producer", false);
+
+                        continue;
+                    }
+                } catch (\Throwable $e) {
+                    $finding("event {$rel} cutover to {$entry['to']}: ".$e->getMessage(), false);
+
+                    continue;
+                }
+            }
+            $finding("event {$rel} removed (publish vN+1 next to vN instead)", $entry !== null);
 
             continue;
         }
@@ -428,6 +450,128 @@ function compat(string $baseDir, string $headDir, callable $err): array
     }
 
     return $stats;
+}
+
+/**
+ * Load all cutover files, rejecting stale entries before they can waive compatibility findings.
+ *
+ * @param  callable(string): void  $err
+ * @return array{owners: array<string, bool>, operations: array<string, array>, events: array<string, array>}
+ */
+function cutoverRegistry(ContractCatalog $catalog, callable $err): array
+{
+    $dir = $catalog->contractsDir;
+    $out = ['owners' => [], 'operations' => [], 'events' => []];
+    $files = glob("{$dir}/_cutover/*.json") ?: [];
+    if ($files === []) {
+        return $out;
+    }
+    try {
+        $schema = json_decode((string) file_get_contents(root().'/architecture/schemas/cutover.schema.json'), false, 512, JSON_THROW_ON_ERROR);
+        $validator = new Validator;
+        $operations = [];
+        foreach ($catalog->owners() as $owner) {
+            $operations += $catalog->operations($owner);
+        }
+    } catch (\Throwable $e) {
+        $err('cutover: cannot validate registry: '.$e->getMessage());
+
+        return $out;
+    }
+    $seen = [];
+    foreach ($files as $file) {
+        $rel = '_cutover/'.basename($file);
+        try {
+            $doc = json_decode((string) file_get_contents($file), false, 512, JSON_THROW_ON_ERROR);
+            if (! $validator->validate($doc, $schema)->isValid()) {
+                $err("{$rel}: invalid cutover registry (architecture/schemas/cutover.schema.json)");
+
+                continue;
+            }
+        } catch (\Throwable $e) {
+            $err("{$rel}: invalid cutover registry: ".$e->getMessage());
+
+            continue;
+        }
+        $adr = root().'/'.$doc->adr;
+        if (! is_file($adr) || ! str_contains((string) file_get_contents($adr), 'contracts/_cutover/adr-007.json')) {
+            $err("{$rel}: ADR missing or does not reference contracts/_cutover/adr-007.json");
+
+            continue;
+        }
+        foreach (['owners_removed' => 'owners', 'operations' => 'operations', 'events' => 'events'] as $field => $kind) {
+            foreach ($doc->{$field} as $entry) {
+                $key = match ($kind) {
+                    'owners' => $entry,
+                    'operations' => $entry->operation,
+                    'events' => $entry->from,
+                };
+                $identity = $kind.':'.$key;
+                if (isset($seen[$identity])) {
+                    $err("{$rel}: duplicate cutover {$kind} entry {$key}");
+
+                    continue;
+                }
+                $seen[$identity] = true;
+                if ($kind === 'owners') {
+                    if (is_dir("{$dir}/{$key}")) {
+                        $err("{$rel}: cutover owner {$key} still exists");
+
+                        continue;
+                    }
+                    $out['owners'][$key] = true;
+                } elseif ($kind === 'operations') {
+                    if (isset($operations[$key])) {
+                        $err("{$rel}: cutover operation {$key} still exists");
+
+                        continue;
+                    }
+                    if ($entry->replacement !== null && ! isset($operations[$entry->replacement])) {
+                        $err("{$rel}: cutover replacement {$entry->replacement} does not exist");
+
+                        continue;
+                    }
+                    $out['operations'][$key] = (array) $entry;
+                } else {
+                    if (is_file("{$dir}/{$key}")) {
+                        $err("{$rel}: cutover event {$key} still exists");
+
+                        continue;
+                    }
+                    if ($entry->to !== null && ! is_file("{$dir}/{$entry->to}")) {
+                        $err("{$rel}: cutover event target {$entry->to} does not exist");
+
+                        continue;
+                    }
+                    $out['events'][$key] = (array) $entry;
+                }
+            }
+        }
+    }
+
+    return $out;
+}
+
+/** Canonical event JSON, ignoring its location ($id) and only the envelope producer values. */
+function cutoverEvent(string $file): string
+{
+    $schema = json_decode((string) file_get_contents($file), false, 512, JSON_THROW_ON_ERROR);
+    unset($schema->{'$id'}, $schema->properties->producer->const);
+    foreach ($schema->examples ?? [] as $example) {
+        unset($example->producer);
+    }
+    $sort = static function (mixed $value) use (&$sort): mixed {
+        if ($value instanceof \stdClass) {
+            $properties = get_object_vars($value);
+            ksort($properties, SORT_STRING);
+
+            return (object) array_map($sort, $properties);
+        }
+
+        return is_array($value) ? array_map($sort, $value) : $value;
+    };
+
+    return json_encode($sort($schema), JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
 }
 
 function schemaFile(string $dir, string $id): string

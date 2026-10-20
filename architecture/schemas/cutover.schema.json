@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["adr", "owners_removed", "operations", "events"],
+  "properties": {
+    "adr": {
+      "const": "docs/03_Dev/ADR/ADR-007_service_cells_target_architecture.md"
+    },
+    "owners_removed": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"enum": ["academy", "learning"]}
+    },
+    "operations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["operation", "replacement", "reason"],
+        "properties": {
+          "operation": {"$ref": "#/$defs/operation"},
+          "replacement": {
+            "anyOf": [{"$ref": "#/$defs/operation"}, {"type": "null"}]
+          },
+          "reason": {"$ref": "#/$defs/reason"}
+        }
+      }
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["from", "to", "reason"],
+        "properties": {
+          "from": {"$ref": "#/$defs/event"},
+          "to": {
+            "anyOf": [{"$ref": "#/$defs/event"}, {"type": "null"}]
+          },
+          "reason": {"$ref": "#/$defs/reason"}
+        }
+      }
+    }
+  },
+  "$defs": {
+    "operation": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*$"
+    },
+    "event": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*/events/[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*/v[1-9][0-9]*\\.schema\\.json$"
+    },
+    "reason": {
+      "type": "string",
+      "pattern": "\\S"
+    }
+  }
+}
