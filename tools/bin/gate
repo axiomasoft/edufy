@@ -99,7 +99,7 @@ step() { # name, command...
   case "$name" in suites-*|db) limit=$((STEP_TIMEOUT*2)) ;; esac
   if [ "$dry" = 1 ]; then printf '== %-10s (dry-run, limit %ss)\n' "$name" "$limit"; return 0; fi
   printf '== %-10s %s\n' "$name" "$*"
-  if timed "$limit" "$@" >"$OUT/$name.log" 2>&1; then
+  if timed "$limit" "$@" </dev/null >"$OUT/$name.log" 2>&1; then
     took[$name]=$((SECONDS-t0)); printf '   PASS %ss\n' "${took[$name]}"
   else
     local rc=$?; failed+=("$name"); printf '   FAIL exit=%s (%s)\n' "$rc" "$OUT/$name.log"; tail -n 25 "$OUT/$name.log" | sed 's/^/   | /'
