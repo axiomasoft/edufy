@@ -1,0 +1,119 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+// Assemble a module slice without Composer, a database, or an application boot.
+
+namespace EdufyTools;
+
+require __DIR__.'/lib/workspace.php';
+
+[$positional, $options] = parseArgs($argv);
+$usage = 'Usage: tools/bin/context-pack <Module> [--task=<id>] [--out=<dir>]';
+if ($positional === [] && $options === ['help' => true]) {
+    fwrite(STDOUT, $usage.PHP_EOL
+        ."Default output: .context/<task|Module>/ in the workspace; relative --out uses the current directory.\n"
+        ."Run tools/bin/workspace manifest --write after changing module sources or metadata.\n"
+        ."Writes module.json, service.json, contracts.json, dependencies.json, context.md, tests.txt,\n"
+        ."owned-tables.json, migrations.txt and entrypoints.txt. Schema and source paths are workspace-relative.\n"
+        ."Module dependencies include local Composer requirements and remote HTTP ports.\n"
+        ."Event consumption is attributed to services only in the full generated graph.\n");
+    exit(0);
+}
+if (count($positional) !== 1 || preg_match(MODULE_NAME, $positional[0]) !== 1
+    || array_diff(array_keys($options), ['task', 'out']) !== []) {
+    fail($usage, 64);
+}
+foreach ($options as $key => $value) {
+    if (! is_string($value) || $value === '' || str_contains($value, "\0")) {
+        fail('context-pack: --'.$key.' requires a value'.PHP_EOL.$usage, 64);
+    }
+}
+if (isset($options['task']) && preg_match('/^[A-Za-z0-9][A-Za-z0-9_.-]*$/D', $options['task']) !== 1) {
+    fail('context-pack: invalid task id', 64);
+}
+$module = $positional[0];
+$root = root();
+$cardPath = $root.'/architecture/generated/modules/'.$module.'.json';
+if (! is_file($cardPath)) {
+    fail('context-pack: unknown module or missing card '.$module.' (run tools/bin/workspace manifest --write)', 64);
+}
+
+try {
+    $card = readJson($cardPath);
+    $service = readJson($root.'/apps/'.$card['service'].'/service.json');
+    $graph = readJson($root.'/architecture/generated/dependencies.json');
+    $node = $graph['modules'][$module] ?? null;
+    if ($card['module'] !== $module || $node === null || $node['service'] !== $card['service']
+        || ! in_array($module, $service['modules'], true)) {
+        throw new \RuntimeException('inconsistent generated module; run tools/bin/workspace manifest --write');
+    }
+    $directory = dirname(rtrim($card['path'], '/'));
+    $passport = @file_get_contents($root.'/'.$card['passport']);
+    if ($passport === false) {
+        throw new \RuntimeException('cannot read '.$card['passport']);
+    }
+
+    $selected = contextStrings([...$card['handlers'], ...array_column($node['remote'], 'operation')]);
+    $catalog = contextOperations($root);
+    $contracts = [];
+    foreach ($selected as $id) {
+        if (! isset($catalog[$id])) {
+            throw new \RuntimeException('operation missing from contracts: '.$id);
+        }
+        $record = $catalog[$id];
+        $operation = $record['operation'];
+        $schemaPath = static function (string $path) use ($root, $record): string {
+            $absolute = realpath($root.'/'.dirname($record['catalog']).'/'.$path);
+            if ($absolute === false || ! str_starts_with($absolute, $root.'/contracts/')) {
+                throw new \RuntimeException('missing or invalid schema '.$record['catalog'].': '.$path);
+            }
+
+            return substr($absolute, strlen($root) + 1);
+        };
+        $operation['request'] = $schemaPath($operation['request']);
+        $operation['responses'] = (object) array_map($schemaPath, $operation['responses']);
+        $contracts[] = ['owner' => $record['owner'], 'catalog' => $record['catalog'], ...$operation];
+    }
+
+    // Service event consumption has no module attribution; the module graph supplies local and HTTP edges.
+    $outgoing = [];
+    foreach ($node['remote'] as $remote) {
+        $outgoing[$remote['owner']][] = $remote['operation'];
+    }
+    ksort($outgoing, SORT_STRING);
+    $edges = [];
+    foreach ($outgoing as $owner => $operations) {
+        $edges[] = ['from' => $card['service'], 'to' => $owner, 'kind' => 'http', 'count' => count(contextStrings($operations))];
+    }
+    $entrypoints = glob($root.'/'.$directory.'/routes/*.php') ?: [];
+    $entrypoints = array_map(static fn (string $path): string => substr($path, strlen($root) + 1), $entrypoints);
+    foreach (contextFiles($root, $card['path'], '.php') as $path) {
+        if (str_contains($path, '/Console/') || str_contains($path, '/Presentation/Internal/')) {
+            $entrypoints[] = $path;
+        }
+    }
+    $lines = static fn (array $values): string => $values === [] ? '' : implode(PHP_EOL, $values).PHP_EOL;
+    $tests = array_map(static fn (string $suite): string => 'tools/bin/suite '.$card['service'].' '.$module.' '.$suite, ['unit', 'application', 'integration']);
+    // Preserve source JSON object types, including the empty process objects in service.json.
+    $serviceDocument = json_decode((string) file_get_contents($root.'/apps/'.$card['service'].'/service.json'), false, 512, JSON_THROW_ON_ERROR);
+    $files = [
+        'module.json' => contextJson($card),
+        'service.json' => contextJson($serviceDocument),
+        'contracts.json' => contextJson(['operations' => $contracts]),
+        'dependencies.json' => contextJson(['module' => $module, ...$node, 'edges' => $edges]),
+        'context.md' => $passport,
+        'tests.txt' => $lines($tests),
+        'owned-tables.json' => contextJson($card['owns_tables']),
+        'migrations.txt' => $lines(contextFiles($root, $directory.'/database/migrations', '.php')),
+        'entrypoints.txt' => $lines(contextStrings($entrypoints)),
+    ];
+    $out = $options['out'] ?? $root.'/.context/'.($options['task'] ?? $module);
+    foreach ($files as $name => $contents) {
+        writeContextFile(rtrim($out, '/').'/'.$name, $contents);
+    }
+    fwrite(STDOUT, 'context-pack: '.$module.' -> '.$out.PHP_EOL);
+} catch (\RuntimeException|\JsonException $exception) {
+    fail('context-pack: '.$exception->getMessage());
+}

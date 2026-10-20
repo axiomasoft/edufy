@@ -308,6 +308,207 @@ function services(): array
     return $out;
 }
 
+/** Recursively sorted workspace-relative files; absent optional module directories are empty. */
+function contextFiles(string $root, string $directory, ?string $suffix = null): array
+{
+    if (! is_dir($root.'/'.$directory)) {
+        return [];
+    }
+    $files = [];
+    $iterator = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($root.'/'.$directory, \FilesystemIterator::SKIP_DOTS));
+    foreach ($iterator as $file) {
+        if ($file->isFile() && ($suffix === null || str_ends_with($file->getFilename(), $suffix))) {
+            $files[] = substr($file->getPathname(), strlen($root) + 1);
+        }
+    }
+    sort($files, SORT_STRING);
+
+    return $files;
+}
+
+/** Stable object keys, preserving list order and the distinction between {} and []. */
+function contextSorted(mixed $value): mixed
+{
+    if ($value instanceof \stdClass) {
+        $properties = get_object_vars($value);
+        ksort($properties, SORT_STRING);
+        foreach ($properties as &$property) {
+            $property = contextSorted($property);
+        }
+
+        return (object) $properties;
+    }
+    if (is_array($value)) {
+        if (! array_is_list($value)) {
+            ksort($value, SORT_STRING);
+        }
+
+        return array_map(__NAMESPACE__.'\\contextSorted', $value);
+    }
+
+    return $value;
+}
+
+function contextJson(mixed $value): string
+{
+    return encodeJson(contextSorted($value), 2);
+}
+
+/** @return list<string> */
+function contextStrings(array $values): array
+{
+    $values = array_values(array_unique($values));
+    sort($values, SORT_STRING);
+
+    return $values;
+}
+
+/** Literal operation registrations, ignoring comments, strings containing PHP, and container class bindings. */
+function contextHandlers(string $root, string $directory): array
+{
+    $handlers = [];
+    foreach (contextFiles($root, $directory, '.php') as $file) {
+        $tokens = array_values(array_filter(token_get_all((string) file_get_contents($root.'/'.$file)),
+            static fn (mixed $token): bool => ! is_array($token) || ! in_array($token[0], [T_WHITESPACE, T_COMMENT, T_DOC_COMMENT], true)));
+        foreach ($tokens as $index => $token) {
+            $operator = $tokens[$index - 1] ?? null;
+            $literal = $tokens[$index + 2] ?? null;
+            if (is_array($token) && $token[0] === T_STRING && strtolower($token[1]) === 'bind'
+                && is_array($operator) && in_array($operator[0], [T_OBJECT_OPERATOR, T_NULLSAFE_OBJECT_OPERATOR, T_DOUBLE_COLON], true)
+                && ($tokens[$index + 1] ?? null) === '(' && is_array($literal) && $literal[0] === T_CONSTANT_ENCAPSED_STRING) {
+                $operation = substr($literal[1], 1, -1);
+                if (preg_match('/^[a-z][a-z0-9_]*(?:\.[a-z][a-z0-9_]*)+$/D', $operation) === 1) {
+                    $handlers[] = $operation;
+                }
+            }
+        }
+    }
+
+    return contextStrings($handlers);
+}
+
+/** @return array<string, array{owner: string, catalog: string, operation: array}> */
+function contextOperations(string $root): array
+{
+    $operations = [];
+    foreach (glob($root.'/contracts/*/http/v1/operations.json') ?: [] as $path) {
+        $catalog = readJson($path);
+        foreach ($catalog['operations'] as $operation) {
+            $operations[$operation['id']] = ['owner' => $catalog['owner'],
+                'catalog' => substr($path, strlen($root) + 1), 'operation' => $operation];
+        }
+    }
+    ksort($operations, SORT_STRING);
+
+    return $operations;
+}
+
+/** Derived graph and module cards. Only existing manifests, module sources and contract ports supply facts. */
+function contextArtifacts(string $root, array $services, array $modules, array $records): array
+{
+    $operations = contextOperations($root);
+    $providers = ['http' => [], 'events' => []];
+    foreach ($services as $id => $service) {
+        foreach (['http', 'events'] as $kind) {
+            foreach ($service['provides'][$kind] ?? [] as $name) {
+                $providers[$kind][$name] = $id;
+            }
+        }
+    }
+    $graph = ['services' => [], 'edges' => [], 'modules' => []];
+    foreach ($services as $id => $service) {
+        $node = ['modules' => contextStrings($service['modules']), 'provides' => [], 'consumes' => []];
+        foreach (['http', 'events'] as $kind) {
+            $node['provides'][$kind] = contextStrings($service['provides'][$kind] ?? []);
+            $consumes = [];
+            foreach ($service['consumes'][$kind] ?? [] as $name) {
+                $owner = $providers[$kind][$name] ?? null;
+                if ($owner === null) {
+                    throw new \RuntimeException("context: {$id} consumes {$kind} {$name} without a provider");
+                }
+                $consumes[$owner][] = $name;
+            }
+            ksort($consumes, SORT_STRING);
+            foreach ($consumes as $owner => &$names) {
+                $names = contextStrings($names);
+                $graph['edges'][] = ['from' => $id, 'to' => $owner, 'kind' => $kind === 'http' ? 'http' : 'event', 'count' => count($names)];
+            }
+            unset($names);
+            $node['consumes'][$kind] = (object) $consumes;
+        }
+        $graph['services'][$id] = $node;
+    }
+    usort($graph['edges'], static fn (array $a, array $b): int => [$a['from'], $a['to'], $a['kind']] <=> [$b['from'], $b['to'], $b['kind']]);
+    $byPackage = [];
+    foreach ($modules as $name => $module) {
+        $byPackage[$module['name']] = $name;
+    }
+    $remote = [];
+    foreach ($operations as $id => $record) {
+        foreach ($record['operation']['ports'] ?? [] as $port) {
+            if ($port['consumer_service'] !== $record['owner']) {
+                $edge = ['owner' => $record['owner'], 'operation' => $id, 'port' => $port['port'], 'method' => $port['method']];
+                $remote[$port['consumer_module']][contextJson($edge)] = $edge;
+            }
+        }
+    }
+    $cards = [];
+    foreach ($records as $record) {
+        $name = $record['name'];
+        $module = $modules[$name];
+        $local = [];
+        foreach (array_keys($module['composer']['require'] ?? []) as $package) {
+            $dependency = $byPackage[$package] ?? null;
+            if ($dependency !== null && $modules[$dependency]['service'] === $module['service']) {
+                $local[] = $dependency;
+            }
+        }
+        $ports = array_values($remote[$name] ?? []);
+        usort($ports, static fn (array $a, array $b): int => [$a['owner'], $a['operation'], $a['port'], $a['method']] <=> [$b['owner'], $b['operation'], $b['port'], $b['method']]);
+        $graph['modules'][$name] = ['service' => $module['service'], 'local' => contextStrings($local), 'remote' => $ports];
+        $tests = [];
+        foreach (['Unit', 'Feature', 'Integration'] as $suite) {
+            $tests[$suite] = count(contextFiles($root, $module['dir'].'/tests/'.$suite));
+        }
+        $cards[$name] = ['module' => $name, 'service' => $module['service'], 'namespace' => $record['namespace'],
+            'path' => $record['path'], 'provider' => $record['provider'], 'owns_tables' => contextStrings($record['owns_tables']),
+            'handlers' => contextHandlers($root, $record['path']), 'consumes_http' => $ports,
+            'events_produced' => contextStrings(array_values(array_filter($services[$module['service']]['provides']['events'] ?? [],
+                static fn (string $event): bool => str_starts_with($event, $record['module_short'].'.')))),
+            'tests' => $tests, 'passport' => $record['passport']];
+    }
+    $graph['services'] = (object) $graph['services'];
+    $graph['modules'] = (object) $graph['modules'];
+    ksort($cards, SORT_STRING);
+
+    return ['dependencies' => $graph, 'modules' => $cards];
+}
+
+/** Extra cards left behind after a module was removed or renamed are also drift. */
+function obsoleteContextCards(string $root, array $generated): array
+{
+    $obsolete = [];
+    foreach (glob($root.'/architecture/generated/modules/*.json') ?: [] as $path) {
+        $relative = substr($path, strlen($root) + 1);
+        if (! array_key_exists($relative, $generated)) {
+            $obsolete[] = $relative;
+        }
+    }
+
+    return $obsolete;
+}
+
+/** A failed write must never be reported as a successful generation. */
+function writeContextFile(string $path, string $contents): void
+{
+    if (! is_dir(dirname($path)) && ! @mkdir(dirname($path), 0777, true) && ! is_dir(dirname($path))) {
+        throw new \RuntimeException('cannot create directory '.dirname($path));
+    }
+    if (@file_put_contents($path, $contents) !== strlen($contents)) {
+        throw new \RuntimeException('cannot write '.$path);
+    }
+}
+
 /** Topological order of a service's modules by extra.edufy.depends_on (same-service edges), stable by name. */
 function orderModules(array $names, array $modules): array
 {

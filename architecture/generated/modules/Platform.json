@@ -1,0 +1,38 @@
+{
+  "consumes_http": [],
+  "events_produced": [],
+  "handlers": [
+    "platform.audit_read_feed.for_action",
+    "platform.lifecycle.ack",
+    "platform.lifecycle.status",
+    "platform.lifecycle.submit",
+    "platform.lifecycle_school_directory.school_ids",
+    "platform.scope_level_registry.active_levels_for",
+    "platform.settings.snapshot",
+    "platform.settings_catalog_sync.synchronize"
+  ],
+  "module": "Platform",
+  "namespace": "Platform\\",
+  "owns_tables": [
+    "audit_log",
+    "domain_event_inbox",
+    "domain_event_outbox",
+    "erasure_requests",
+    "retention_partition_steps",
+    "set_definitions",
+    "set_scope_levels",
+    "set_values"
+  ],
+  "passport": "modules/platform/Platform/CONTEXT.md",
+  "path": "modules/platform/Platform/src/",
+  "provider": {
+    "class": "Platform\\PlatformServiceProvider",
+    "path": "modules/platform/Platform/src/PlatformServiceProvider.php"
+  },
+  "service": "platform",
+  "tests": {
+    "Feature": 20,
+    "Integration": 0,
+    "Unit": 4
+  }
+}

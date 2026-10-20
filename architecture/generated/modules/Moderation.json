@@ -1,0 +1,240 @@
+{
+  "consumes_http": [
+    {
+      "method": "isAttested",
+      "operation": "ai.agent_task_reader.is_attested",
+      "owner": "ai",
+      "port": "Moderation\\Application\\Ports\\Ai\\AgentTaskReader"
+    },
+    {
+      "method": "isAwaitingConfirmation",
+      "operation": "ai.agent_task_reader.is_awaiting_confirmation",
+      "owner": "ai",
+      "port": "Moderation\\Application\\Ports\\Ai\\AgentTaskReader"
+    },
+    {
+      "method": "isCancellable",
+      "operation": "ai.agent_task_reader.is_cancellable",
+      "owner": "ai",
+      "port": "Moderation\\Application\\Ports\\Ai\\AgentTaskReader"
+    },
+    {
+      "method": "output",
+      "operation": "ai.agent_task_reader.output",
+      "owner": "ai",
+      "port": "Moderation\\Application\\Ports\\Ai\\AgentTaskReader"
+    },
+    {
+      "method": "parse",
+      "operation": "ai.crisis_detection_parser.parse",
+      "owner": "ai",
+      "port": "Moderation\\Application\\Ports\\Ai\\CrisisDetectionParser"
+    },
+    {
+      "method": "report",
+      "operation": "ai.crisis_reporter.report",
+      "owner": "ai",
+      "port": "Moderation\\Application\\Ports\\Ai\\CrisisReporter"
+    },
+    {
+      "method": "run",
+      "operation": "ai.runs.request",
+      "owner": "ai",
+      "port": "Moderation\\Application\\Ports\\Ai\\AgentRunner"
+    },
+    {
+      "method": "status",
+      "operation": "ai.runs.status",
+      "owner": "ai",
+      "port": "Moderation\\Application\\Ports\\Ai\\AgentTaskReader"
+    },
+    {
+      "method": "creditGrant",
+      "operation": "commerce.entitlement_port.credit_grant",
+      "owner": "commerce",
+      "port": "Moderation\\Application\\Ports\\Commerce\\EntitlementPort"
+    },
+    {
+      "method": "isAgentEnabled",
+      "operation": "commerce.entitlements.check",
+      "owner": "commerce",
+      "port": "Moderation\\Application\\Ports\\Commerce\\EntitlementPort"
+    },
+    {
+      "method": "actorIdsForClubVetting",
+      "operation": "identity.platform_moderation_reader.actor_ids_for_club_vetting",
+      "owner": "identity",
+      "port": "Moderation\\Application\\Ports\\Identity\\PlatformModerationReader"
+    },
+    {
+      "method": "canReviewClubVetting",
+      "operation": "identity.platform_moderation_reader.can_review_club_vetting",
+      "owner": "identity",
+      "port": "Moderation\\Application\\Ports\\Identity\\PlatformModerationReader"
+    },
+    {
+      "method": "authorize",
+      "operation": "identity.privacy_review_authority.authorize",
+      "owner": "identity",
+      "port": "Moderation\\Application\\Ports\\Identity\\PrivacyReviewAuthority"
+    },
+    {
+      "method": "actorIdsFor",
+      "operation": "identity.school_permission_reader.actor_ids_for",
+      "owner": "identity",
+      "port": "Moderation\\Application\\Ports\\Identity\\SchoolPermissionReader"
+    },
+    {
+      "method": "roleFor",
+      "operation": "identity.school_permission_reader.role_for",
+      "owner": "identity",
+      "port": "Moderation\\Application\\Ports\\Identity\\SchoolPermissionReader"
+    },
+    {
+      "method": "assertEmitter",
+      "operation": "notifications.category_registry.assert_emitter",
+      "owner": "notifications",
+      "port": "Moderation\\Application\\Ports\\Notifications\\CategoryRegistry"
+    },
+    {
+      "method": "definition",
+      "operation": "notifications.category_registry.definition",
+      "owner": "notifications",
+      "port": "Moderation\\Application\\Ports\\Notifications\\CategoryRegistry"
+    },
+    {
+      "method": "register",
+      "operation": "notifications.category_registry.register",
+      "owner": "notifications",
+      "port": "Moderation\\Application\\Ports\\Notifications\\CategoryRegistry"
+    },
+    {
+      "method": "forAction",
+      "operation": "platform.audit_read_feed.for_action",
+      "owner": "platform",
+      "port": "Moderation\\Application\\Ports\\Platform\\AuditReadFeed"
+    },
+    {
+      "method": "erasureHandlers",
+      "operation": "platform.data_lifecycle_registry.erasure_handlers",
+      "owner": "platform",
+      "port": "Moderation\\Application\\Ports\\Platform\\DataLifecycleRegistry"
+    },
+    {
+      "method": "policies",
+      "operation": "platform.data_lifecycle_registry.policies",
+      "owner": "platform",
+      "port": "Moderation\\Application\\Ports\\Platform\\DataLifecycleRegistry"
+    },
+    {
+      "method": "register",
+      "operation": "platform.data_lifecycle_registry.register",
+      "owner": "platform",
+      "port": "Moderation\\Application\\Ports\\Platform\\DataLifecycleRegistry"
+    },
+    {
+      "method": "registerErasure",
+      "operation": "platform.data_lifecycle_registry.register_erasure",
+      "owner": "platform",
+      "port": "Moderation\\Application\\Ports\\Platform\\DataLifecycleRegistry"
+    },
+    {
+      "method": "explain",
+      "operation": "platform.settings_port.explain",
+      "owner": "platform",
+      "port": "Moderation\\Application\\Ports\\Platform\\SettingsPort"
+    },
+    {
+      "method": "forget",
+      "operation": "platform.settings_port.forget",
+      "owner": "platform",
+      "port": "Moderation\\Application\\Ports\\Platform\\SettingsPort"
+    },
+    {
+      "method": "put",
+      "operation": "platform.settings_port.put",
+      "owner": "platform",
+      "port": "Moderation\\Application\\Ports\\Platform\\SettingsPort"
+    },
+    {
+      "method": "resolve",
+      "operation": "platform.settings_port.resolve",
+      "owner": "platform",
+      "port": "Moderation\\Application\\Ports\\Platform\\SettingsPort"
+    },
+    {
+      "method": "resolveMany",
+      "operation": "platform.settings_port.resolve_many",
+      "owner": "platform",
+      "port": "Moderation\\Application\\Ports\\Platform\\SettingsPort"
+    },
+    {
+      "method": "deactivateAllForUser",
+      "operation": "school.platform_ban_staff_membership.deactivate_all_for_user",
+      "owner": "school",
+      "port": "Moderation\\Application\\Ports\\School\\PlatformBanStaffMembership"
+    },
+    {
+      "method": "deactivateForSchool",
+      "operation": "school.platform_ban_staff_membership.deactivate_for_school",
+      "owner": "school",
+      "port": "Moderation\\Application\\Ports\\School\\PlatformBanStaffMembership"
+    },
+    {
+      "method": "restoreAllForUser",
+      "operation": "school.platform_ban_staff_membership.restore_all_for_user",
+      "owner": "school",
+      "port": "Moderation\\Application\\Ports\\School\\PlatformBanStaffMembership"
+    },
+    {
+      "method": "restoreForSchool",
+      "operation": "school.platform_ban_staff_membership.restore_for_school",
+      "owner": "school",
+      "port": "Moderation\\Application\\Ports\\School\\PlatformBanStaffMembership"
+    },
+    {
+      "method": "isStaff",
+      "operation": "school.school_staff_directory.is_staff",
+      "owner": "school",
+      "port": "Moderation\\Application\\Ports\\School\\SchoolStaffDirectory"
+    }
+  ],
+  "events_produced": [
+    "moderation.appeal.resolved",
+    "moderation.complaint.reported",
+    "moderation.crisis.fork_failed",
+    "moderation.crisis.manual_required",
+    "moderation.provider.unconfigured",
+    "moderation.sanction.issued",
+    "moderation.verdict.revoked"
+  ],
+  "handlers": [
+    "moderation.active_complaint_reader.is_active",
+    "moderation.held_message_reports.open",
+    "moderation.held_prescreen_queue.enqueue",
+    "moderation.listing_report_status.has_confirmed_violation",
+    "moderation.listing_report_status.has_open_report",
+    "moderation.prescreen.request",
+    "moderation.prescreen.status",
+    "moderation.prescreen_gate.resolve_held",
+    "moderation.reports.submit",
+    "moderation.school_moderation_analytics_reader.open_report_count",
+    "moderation.teaching_sanction_lookup.has_blocking_sanction",
+    "moderation.verdicts.revoke"
+  ],
+  "module": "Moderation",
+  "namespace": "Moderation\\",
+  "owns_tables": [],
+  "passport": "modules/moderation/Moderation/CONTEXT.md",
+  "path": "modules/moderation/Moderation/src/",
+  "provider": {
+    "class": "Moderation\\ModerationServiceProvider",
+    "path": "modules/moderation/Moderation/src/ModerationServiceProvider.php"
+  },
+  "service": "moderation",
+  "tests": {
+    "Feature": 19,
+    "Integration": 0,
+    "Unit": 0
+  }
+}

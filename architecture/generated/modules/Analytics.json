@@ -1,0 +1,144 @@
+{
+  "consumes_http": [
+    {
+      "method": "countBelowThreshold",
+      "operation": "ai.at_risk_students_reader.count_below_threshold",
+      "owner": "ai",
+      "port": "Analytics\\Application\\Ports\\Ai\\AtRiskStudentsReader"
+    },
+    {
+      "method": "forTask",
+      "operation": "ai.parent_digest_artifact_reader.for_task",
+      "owner": "ai",
+      "port": "Analytics\\Application\\Ports\\Ai\\ParentDigestArtifactReader"
+    },
+    {
+      "method": "resolve",
+      "operation": "commerce.credit_account_resolver.resolve",
+      "owner": "commerce",
+      "port": "Analytics\\Application\\Ports\\Commerce\\CreditAccountResolver"
+    },
+    {
+      "method": "entriesFor",
+      "operation": "commerce.credit_ledger_query.entries_for",
+      "owner": "commerce",
+      "port": "Analytics\\Application\\Ports\\Commerce\\CreditLedgerQuery"
+    },
+    {
+      "method": "childrenAmong",
+      "operation": "identity.parent_relationship_reader.children_among",
+      "owner": "identity",
+      "port": "Analytics\\Application\\Ports\\Identity\\ParentRelationshipReader"
+    },
+    {
+      "method": "linksParentToStudent",
+      "operation": "identity.parent_relationship_reader.links_parent_to_student",
+      "owner": "identity",
+      "port": "Analytics\\Application\\Ports\\Identity\\ParentRelationshipReader"
+    },
+    {
+      "method": "parentsForStudents",
+      "operation": "identity.parent_relationship_reader.parents_for_students",
+      "owner": "identity",
+      "port": "Analytics\\Application\\Ports\\Identity\\ParentRelationshipReader"
+    },
+    {
+      "method": "studentIdsForParent",
+      "operation": "identity.parent_relationship_reader.student_ids_for_parent",
+      "owner": "identity",
+      "port": "Analytics\\Application\\Ports\\Identity\\ParentRelationshipReader"
+    },
+    {
+      "method": "activeStaffUserIds",
+      "operation": "identity.school_membership_reader.active_staff_user_ids",
+      "owner": "identity",
+      "port": "Analytics\\Application\\Ports\\Identity\\SchoolMembershipReader"
+    },
+    {
+      "method": "adminDirectorStaffUserIds",
+      "operation": "identity.school_membership_reader.admin_director_staff_user_ids",
+      "owner": "identity",
+      "port": "Analytics\\Application\\Ports\\Identity\\SchoolMembershipReader"
+    },
+    {
+      "method": "inSchool",
+      "operation": "identity.school_membership_reader.in_school",
+      "owner": "identity",
+      "port": "Analytics\\Application\\Ports\\Identity\\SchoolMembershipReader"
+    },
+    {
+      "method": "schoolIds",
+      "operation": "identity.school_membership_reader.school_ids",
+      "owner": "identity",
+      "port": "Analytics\\Application\\Ports\\Identity\\SchoolMembershipReader"
+    },
+    {
+      "method": "openReportCount",
+      "operation": "moderation.school_moderation_analytics_reader.open_report_count",
+      "owner": "moderation",
+      "port": "Analytics\\Application\\Ports\\Moderation\\SchoolModerationAnalyticsReader"
+    },
+    {
+      "method": "explain",
+      "operation": "platform.settings_port.explain",
+      "owner": "platform",
+      "port": "Analytics\\Application\\Ports\\Platform\\SettingsPort"
+    },
+    {
+      "method": "forget",
+      "operation": "platform.settings_port.forget",
+      "owner": "platform",
+      "port": "Analytics\\Application\\Ports\\Platform\\SettingsPort"
+    },
+    {
+      "method": "put",
+      "operation": "platform.settings_port.put",
+      "owner": "platform",
+      "port": "Analytics\\Application\\Ports\\Platform\\SettingsPort"
+    },
+    {
+      "method": "resolve",
+      "operation": "platform.settings_port.resolve",
+      "owner": "platform",
+      "port": "Analytics\\Application\\Ports\\Platform\\SettingsPort"
+    },
+    {
+      "method": "resolveMany",
+      "operation": "platform.settings_port.resolve_many",
+      "owner": "platform",
+      "port": "Analytics\\Application\\Ports\\Platform\\SettingsPort"
+    },
+    {
+      "method": "pendingRequestCount",
+      "operation": "public.enrollment_funnel_reader.pending_request_count",
+      "owner": "public",
+      "port": "Analytics\\Application\\Ports\\Public\\EnrollmentFunnelReader"
+    }
+  ],
+  "events_produced": [],
+  "handlers": [
+    "school.government_school_facts.academic_year_on",
+    "school.government_school_facts.contingent_counts",
+    "school.government_school_facts.daily_facts",
+    "school.government_school_facts.report_counts"
+  ],
+  "module": "Analytics",
+  "namespace": "Analytics\\",
+  "owns_tables": [
+    "jrn_parent_digest",
+    "jrn_school_analytics_daily",
+    "parent_dashboards"
+  ],
+  "passport": "modules/school/Analytics/CONTEXT.md",
+  "path": "modules/school/Analytics/src/",
+  "provider": {
+    "class": "Analytics\\AnalyticsServiceProvider",
+    "path": "modules/school/Analytics/src/AnalyticsServiceProvider.php"
+  },
+  "service": "school",
+  "tests": {
+    "Feature": 6,
+    "Integration": 0,
+    "Unit": 2
+  }
+}

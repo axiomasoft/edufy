@@ -1,0 +1,22 @@
+{
+  "consumes_http": [],
+  "events_produced": [],
+  "handlers": [
+    "learning.capabilities.discover"
+  ],
+  "module": "Tutoring",
+  "namespace": "Tutoring\\",
+  "owns_tables": [],
+  "passport": "modules/learning/Tutoring/CONTEXT.md",
+  "path": "modules/learning/Tutoring/src/",
+  "provider": {
+    "class": "Tutoring\\TutoringServiceProvider",
+    "path": "modules/learning/Tutoring/src/TutoringServiceProvider.php"
+  },
+  "service": "learning",
+  "tests": {
+    "Feature": 3,
+    "Integration": 0,
+    "Unit": 0
+  }
+}

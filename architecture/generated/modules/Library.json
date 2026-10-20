@@ -1,0 +1,20 @@
+{
+  "consumes_http": [],
+  "events_produced": [],
+  "handlers": [],
+  "module": "Library",
+  "namespace": "Library\\",
+  "owns_tables": [],
+  "passport": "modules/content/Library/CONTEXT.md",
+  "path": "modules/content/Library/src/",
+  "provider": {
+    "class": "Library\\LibraryServiceProvider",
+    "path": "modules/content/Library/src/LibraryServiceProvider.php"
+  },
+  "service": "content",
+  "tests": {
+    "Feature": 1,
+    "Integration": 0,
+    "Unit": 0
+  }
+}

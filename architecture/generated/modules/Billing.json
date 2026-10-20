@@ -1,0 +1,107 @@
+{
+  "consumes_http": [
+    {
+      "method": "assertEmitter",
+      "operation": "notifications.category_registry.assert_emitter",
+      "owner": "notifications",
+      "port": "Billing\\Application\\Ports\\Notifications\\CategoryRegistry"
+    },
+    {
+      "method": "definition",
+      "operation": "notifications.category_registry.definition",
+      "owner": "notifications",
+      "port": "Billing\\Application\\Ports\\Notifications\\CategoryRegistry"
+    },
+    {
+      "method": "register",
+      "operation": "notifications.category_registry.register",
+      "owner": "notifications",
+      "port": "Billing\\Application\\Ports\\Notifications\\CategoryRegistry"
+    },
+    {
+      "method": "erasureHandlers",
+      "operation": "platform.data_lifecycle_registry.erasure_handlers",
+      "owner": "platform",
+      "port": "Billing\\Application\\Ports\\Platform\\DataLifecycleRegistry"
+    },
+    {
+      "method": "policies",
+      "operation": "platform.data_lifecycle_registry.policies",
+      "owner": "platform",
+      "port": "Billing\\Application\\Ports\\Platform\\DataLifecycleRegistry"
+    },
+    {
+      "method": "register",
+      "operation": "platform.data_lifecycle_registry.register",
+      "owner": "platform",
+      "port": "Billing\\Application\\Ports\\Platform\\DataLifecycleRegistry"
+    },
+    {
+      "method": "registerErasure",
+      "operation": "platform.data_lifecycle_registry.register_erasure",
+      "owner": "platform",
+      "port": "Billing\\Application\\Ports\\Platform\\DataLifecycleRegistry"
+    },
+    {
+      "method": "explain",
+      "operation": "platform.settings_port.explain",
+      "owner": "platform",
+      "port": "Billing\\Application\\Ports\\Platform\\SettingsPort"
+    },
+    {
+      "method": "forget",
+      "operation": "platform.settings_port.forget",
+      "owner": "platform",
+      "port": "Billing\\Application\\Ports\\Platform\\SettingsPort"
+    },
+    {
+      "method": "put",
+      "operation": "platform.settings_port.put",
+      "owner": "platform",
+      "port": "Billing\\Application\\Ports\\Platform\\SettingsPort"
+    },
+    {
+      "method": "resolve",
+      "operation": "platform.settings_port.resolve",
+      "owner": "platform",
+      "port": "Billing\\Application\\Ports\\Platform\\SettingsPort"
+    },
+    {
+      "method": "resolveMany",
+      "operation": "platform.settings_port.resolve_many",
+      "owner": "platform",
+      "port": "Billing\\Application\\Ports\\Platform\\SettingsPort"
+    }
+  ],
+  "events_produced": [
+    "billing.balance.low",
+    "billing.burn.threshold",
+    "billing.chain.break",
+    "billing.reservation.expired"
+  ],
+  "handlers": [
+    "commerce.credit_account_resolver.resolve",
+    "commerce.credit_ledger_query.entries_for",
+    "commerce.entitlements.check",
+    "commerce.reservations.capture",
+    "commerce.reservations.release",
+    "commerce.reservations.renew",
+    "commerce.reservations.reserve",
+    "commerce.reservations.status"
+  ],
+  "module": "Billing",
+  "namespace": "Billing\\",
+  "owns_tables": [],
+  "passport": "modules/commerce/Billing/CONTEXT.md",
+  "path": "modules/commerce/Billing/src/",
+  "provider": {
+    "class": "Billing\\BillingServiceProvider",
+    "path": "modules/commerce/Billing/src/BillingServiceProvider.php"
+  },
+  "service": "commerce",
+  "tests": {
+    "Feature": 48,
+    "Integration": 0,
+    "Unit": 0
+  }
+}

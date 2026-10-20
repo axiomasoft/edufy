@@ -1,0 +1,232 @@
+{
+  "consumes_http": [
+    {
+      "method": "exists",
+      "operation": "identity.account_facts.exists",
+      "owner": "identity",
+      "port": "Social\\Application\\Ports\\Identity\\AccountFacts"
+    },
+    {
+      "method": "revocations",
+      "operation": "identity.consent_history.revocations",
+      "owner": "identity",
+      "port": "Social\\Application\\Ports\\Identity\\ConsentHistory"
+    },
+    {
+      "method": "current",
+      "operation": "identity.consent_service.current",
+      "owner": "identity",
+      "port": "Social\\Application\\Ports\\Identity\\ConsentService"
+    },
+    {
+      "method": "currentScoped",
+      "operation": "identity.consent_service.current_scoped",
+      "owner": "identity",
+      "port": "Social\\Application\\Ports\\Identity\\ConsentService"
+    },
+    {
+      "method": "grant",
+      "operation": "identity.consent_service.grant",
+      "owner": "identity",
+      "port": "Social\\Application\\Ports\\Identity\\ConsentService"
+    },
+    {
+      "method": "isGranted",
+      "operation": "identity.consent_service.is_granted",
+      "owner": "identity",
+      "port": "Social\\Application\\Ports\\Identity\\ConsentService"
+    },
+    {
+      "method": "revoke",
+      "operation": "identity.consent_service.revoke",
+      "owner": "identity",
+      "port": "Social\\Application\\Ports\\Identity\\ConsentService"
+    },
+    {
+      "method": "childrenAmong",
+      "operation": "identity.parent_relationship_reader.children_among",
+      "owner": "identity",
+      "port": "Social\\Application\\Ports\\Identity\\ParentRelationshipReader"
+    },
+    {
+      "method": "linksParentToStudent",
+      "operation": "identity.parent_relationship_reader.links_parent_to_student",
+      "owner": "identity",
+      "port": "Social\\Application\\Ports\\Identity\\ParentRelationshipReader"
+    },
+    {
+      "method": "parentsForStudents",
+      "operation": "identity.parent_relationship_reader.parents_for_students",
+      "owner": "identity",
+      "port": "Social\\Application\\Ports\\Identity\\ParentRelationshipReader"
+    },
+    {
+      "method": "studentIdsForParent",
+      "operation": "identity.parent_relationship_reader.student_ids_for_parent",
+      "owner": "identity",
+      "port": "Social\\Application\\Ports\\Identity\\ParentRelationshipReader"
+    },
+    {
+      "method": "authorize",
+      "operation": "identity.privacy_review_authority.authorize",
+      "owner": "identity",
+      "port": "Social\\Application\\Ports\\Identity\\PrivacyReviewAuthority"
+    },
+    {
+      "method": "activeStaffUserIds",
+      "operation": "identity.school_membership_reader.active_staff_user_ids",
+      "owner": "identity",
+      "port": "Social\\Application\\Ports\\Identity\\SchoolMembershipReader"
+    },
+    {
+      "method": "adminDirectorStaffUserIds",
+      "operation": "identity.school_membership_reader.admin_director_staff_user_ids",
+      "owner": "identity",
+      "port": "Social\\Application\\Ports\\Identity\\SchoolMembershipReader"
+    },
+    {
+      "method": "inSchool",
+      "operation": "identity.school_membership_reader.in_school",
+      "owner": "identity",
+      "port": "Social\\Application\\Ports\\Identity\\SchoolMembershipReader"
+    },
+    {
+      "method": "schoolIds",
+      "operation": "identity.school_membership_reader.school_ids",
+      "owner": "identity",
+      "port": "Social\\Application\\Ports\\Identity\\SchoolMembershipReader"
+    },
+    {
+      "method": "ageBand",
+      "operation": "identity.student_age_reader.age_band",
+      "owner": "identity",
+      "port": "Social\\Application\\Ports\\Identity\\StudentAgeReader"
+    },
+    {
+      "method": "ageYears",
+      "operation": "identity.student_age_reader.age_years",
+      "owner": "identity",
+      "port": "Social\\Application\\Ports\\Identity\\StudentAgeReader"
+    },
+    {
+      "method": "isMinor",
+      "operation": "identity.student_age_reader.is_minor",
+      "owner": "identity",
+      "port": "Social\\Application\\Ports\\Identity\\StudentAgeReader"
+    },
+    {
+      "method": "assertEmitter",
+      "operation": "notifications.category_registry.assert_emitter",
+      "owner": "notifications",
+      "port": "Social\\Application\\Ports\\Notifications\\CategoryRegistry"
+    },
+    {
+      "method": "definition",
+      "operation": "notifications.category_registry.definition",
+      "owner": "notifications",
+      "port": "Social\\Application\\Ports\\Notifications\\CategoryRegistry"
+    },
+    {
+      "method": "register",
+      "operation": "notifications.category_registry.register",
+      "owner": "notifications",
+      "port": "Social\\Application\\Ports\\Notifications\\CategoryRegistry"
+    },
+    {
+      "method": "schoolIds",
+      "operation": "platform.lifecycle_school_directory.school_ids",
+      "owner": "platform",
+      "port": "Social\\Application\\Ports\\Platform\\LifecycleSchoolDirectory"
+    },
+    {
+      "method": "explain",
+      "operation": "platform.settings_port.explain",
+      "owner": "platform",
+      "port": "Social\\Application\\Ports\\Platform\\SettingsPort"
+    },
+    {
+      "method": "forget",
+      "operation": "platform.settings_port.forget",
+      "owner": "platform",
+      "port": "Social\\Application\\Ports\\Platform\\SettingsPort"
+    },
+    {
+      "method": "put",
+      "operation": "platform.settings_port.put",
+      "owner": "platform",
+      "port": "Social\\Application\\Ports\\Platform\\SettingsPort"
+    },
+    {
+      "method": "resolve",
+      "operation": "platform.settings_port.resolve",
+      "owner": "platform",
+      "port": "Social\\Application\\Ports\\Platform\\SettingsPort"
+    },
+    {
+      "method": "resolveMany",
+      "operation": "platform.settings_port.resolve_many",
+      "owner": "platform",
+      "port": "Social\\Application\\Ports\\Platform\\SettingsPort"
+    },
+    {
+      "method": "classArchiveFacts",
+      "operation": "school.school_audience.class_archive_facts",
+      "owner": "school",
+      "port": "Social\\Application\\Ports\\School\\SchoolAudience"
+    },
+    {
+      "method": "classStudentIds",
+      "operation": "school.school_audience.class_student_ids",
+      "owner": "school",
+      "port": "Social\\Application\\Ports\\School\\SchoolAudience"
+    },
+    {
+      "method": "classTeacherUserIds",
+      "operation": "school.school_audience.class_teacher_user_ids",
+      "owner": "school",
+      "port": "Social\\Application\\Ports\\School\\SchoolAudience"
+    },
+    {
+      "method": "isStudentEnrolled",
+      "operation": "school.school_audience.is_student_enrolled",
+      "owner": "school",
+      "port": "Social\\Application\\Ports\\School\\SchoolAudience"
+    },
+    {
+      "method": "schoolStaffUserIds",
+      "operation": "school.school_audience.school_staff_user_ids",
+      "owner": "school",
+      "port": "Social\\Application\\Ports\\School\\SchoolAudience"
+    },
+    {
+      "method": "schoolStudentIds",
+      "operation": "school.school_audience.school_student_ids",
+      "owner": "school",
+      "port": "Social\\Application\\Ports\\School\\SchoolAudience"
+    }
+  ],
+  "events_produced": [],
+  "handlers": [],
+  "module": "Social",
+  "namespace": "Social\\",
+  "owns_tables": [
+    "soc_class_surfaces",
+    "soc_consent_review_resolutions",
+    "soc_poll_votes",
+    "soc_polls",
+    "soc_post_meta",
+    "soc_post_promotions"
+  ],
+  "passport": "modules/community/Social/CONTEXT.md",
+  "path": "modules/community/Social/src/",
+  "provider": {
+    "class": "Social\\SocialServiceProvider",
+    "path": "modules/community/Social/src/SocialServiceProvider.php"
+  },
+  "service": "community",
+  "tests": {
+    "Feature": 8,
+    "Integration": 0,
+    "Unit": 2
+  }
+}

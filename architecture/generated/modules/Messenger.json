@@ -1,0 +1,231 @@
+{
+  "consumes_http": [
+    {
+      "method": "canLead",
+      "operation": "academy.club_leadership.can_lead",
+      "owner": "academy",
+      "port": "Messenger\\Application\\Ports\\Academy\\ClubLeadership"
+    },
+    {
+      "method": "belongsToSchool",
+      "operation": "academy.club_membership_reader.belongs_to_school",
+      "owner": "academy",
+      "port": "Messenger\\Application\\Ports\\Academy\\ClubMembershipReader"
+    },
+    {
+      "method": "isActiveMember",
+      "operation": "academy.club_membership_reader.is_active_member",
+      "owner": "academy",
+      "port": "Messenger\\Application\\Ports\\Academy\\ClubMembershipReader"
+    },
+    {
+      "method": "birthDate",
+      "operation": "identity.account_facts.birth_date",
+      "owner": "identity",
+      "port": "Messenger\\Application\\Ports\\Identity\\AccountFacts"
+    },
+    {
+      "method": "childrenAmong",
+      "operation": "identity.parent_relationship_reader.children_among",
+      "owner": "identity",
+      "port": "Messenger\\Application\\Ports\\Identity\\ParentRelationshipReader"
+    },
+    {
+      "method": "linksParentToStudent",
+      "operation": "identity.parent_relationship_reader.links_parent_to_student",
+      "owner": "identity",
+      "port": "Messenger\\Application\\Ports\\Identity\\ParentRelationshipReader"
+    },
+    {
+      "method": "parentsForStudents",
+      "operation": "identity.parent_relationship_reader.parents_for_students",
+      "owner": "identity",
+      "port": "Messenger\\Application\\Ports\\Identity\\ParentRelationshipReader"
+    },
+    {
+      "method": "studentIdsForParent",
+      "operation": "identity.parent_relationship_reader.student_ids_for_parent",
+      "owner": "identity",
+      "port": "Messenger\\Application\\Ports\\Identity\\ParentRelationshipReader"
+    },
+    {
+      "method": "activeStaffUserIds",
+      "operation": "identity.school_membership_reader.active_staff_user_ids",
+      "owner": "identity",
+      "port": "Messenger\\Application\\Ports\\Identity\\SchoolMembershipReader"
+    },
+    {
+      "method": "adminDirectorStaffUserIds",
+      "operation": "identity.school_membership_reader.admin_director_staff_user_ids",
+      "owner": "identity",
+      "port": "Messenger\\Application\\Ports\\Identity\\SchoolMembershipReader"
+    },
+    {
+      "method": "inSchool",
+      "operation": "identity.school_membership_reader.in_school",
+      "owner": "identity",
+      "port": "Messenger\\Application\\Ports\\Identity\\SchoolMembershipReader"
+    },
+    {
+      "method": "schoolIds",
+      "operation": "identity.school_membership_reader.school_ids",
+      "owner": "identity",
+      "port": "Messenger\\Application\\Ports\\Identity\\SchoolMembershipReader"
+    },
+    {
+      "method": "ageBand",
+      "operation": "identity.student_age_reader.age_band",
+      "owner": "identity",
+      "port": "Messenger\\Application\\Ports\\Identity\\StudentAgeReader"
+    },
+    {
+      "method": "ageYears",
+      "operation": "identity.student_age_reader.age_years",
+      "owner": "identity",
+      "port": "Messenger\\Application\\Ports\\Identity\\StudentAgeReader"
+    },
+    {
+      "method": "isMinor",
+      "operation": "identity.student_age_reader.is_minor",
+      "owner": "identity",
+      "port": "Messenger\\Application\\Ports\\Identity\\StudentAgeReader"
+    },
+    {
+      "method": "isActive",
+      "operation": "moderation.active_complaint_reader.is_active",
+      "owner": "moderation",
+      "port": "Messenger\\Application\\Ports\\Moderation\\ActiveComplaintReader"
+    },
+    {
+      "method": "open",
+      "operation": "moderation.held_message_reports.open",
+      "owner": "moderation",
+      "port": "Messenger\\Application\\Ports\\Moderation\\HeldMessageReports"
+    },
+    {
+      "method": "screen",
+      "operation": "moderation.prescreen.request",
+      "owner": "moderation",
+      "port": "Messenger\\Application\\Ports\\Moderation\\PrescreenGate"
+    },
+    {
+      "method": "resolveHeld",
+      "operation": "moderation.prescreen_gate.resolve_held",
+      "owner": "moderation",
+      "port": "Messenger\\Application\\Ports\\Moderation\\PrescreenGate"
+    },
+    {
+      "method": "assertEmitter",
+      "operation": "notifications.category_registry.assert_emitter",
+      "owner": "notifications",
+      "port": "Messenger\\Application\\Ports\\Notifications\\CategoryRegistry"
+    },
+    {
+      "method": "definition",
+      "operation": "notifications.category_registry.definition",
+      "owner": "notifications",
+      "port": "Messenger\\Application\\Ports\\Notifications\\CategoryRegistry"
+    },
+    {
+      "method": "register",
+      "operation": "notifications.category_registry.register",
+      "owner": "notifications",
+      "port": "Messenger\\Application\\Ports\\Notifications\\CategoryRegistry"
+    },
+    {
+      "method": "schoolIds",
+      "operation": "platform.lifecycle_school_directory.school_ids",
+      "owner": "platform",
+      "port": "Messenger\\Application\\Ports\\Platform\\LifecycleSchoolDirectory"
+    },
+    {
+      "method": "explain",
+      "operation": "platform.settings_port.explain",
+      "owner": "platform",
+      "port": "Messenger\\Application\\Ports\\Platform\\SettingsPort"
+    },
+    {
+      "method": "forget",
+      "operation": "platform.settings_port.forget",
+      "owner": "platform",
+      "port": "Messenger\\Application\\Ports\\Platform\\SettingsPort"
+    },
+    {
+      "method": "put",
+      "operation": "platform.settings_port.put",
+      "owner": "platform",
+      "port": "Messenger\\Application\\Ports\\Platform\\SettingsPort"
+    },
+    {
+      "method": "resolve",
+      "operation": "platform.settings_port.resolve",
+      "owner": "platform",
+      "port": "Messenger\\Application\\Ports\\Platform\\SettingsPort"
+    },
+    {
+      "method": "resolveMany",
+      "operation": "platform.settings_port.resolve_many",
+      "owner": "platform",
+      "port": "Messenger\\Application\\Ports\\Platform\\SettingsPort"
+    },
+    {
+      "method": "teaches",
+      "operation": "school.class_teaching_reader.teaches",
+      "owner": "school",
+      "port": "Messenger\\Application\\Ports\\School\\ClassTeachingReader"
+    },
+    {
+      "method": "classIdsOverlapping",
+      "operation": "school.journal_student_reader.class_ids_overlapping",
+      "owner": "school",
+      "port": "Messenger\\Application\\Ports\\School\\JournalStudentReader"
+    },
+    {
+      "method": "enrolled",
+      "operation": "school.journal_student_reader.enrolled",
+      "owner": "school",
+      "port": "Messenger\\Application\\Ports\\School\\JournalStudentReader"
+    },
+    {
+      "method": "enrolledAmong",
+      "operation": "school.journal_student_reader.enrolled_among",
+      "owner": "school",
+      "port": "Messenger\\Application\\Ports\\School\\JournalStudentReader"
+    },
+    {
+      "method": "get",
+      "operation": "school.school_class_reader.get",
+      "owner": "school",
+      "port": "Messenger\\Application\\Ports\\School\\SchoolClassReader"
+    },
+    {
+      "method": "maxActiveGrade",
+      "operation": "school.school_class_reader.max_active_grade",
+      "owner": "school",
+      "port": "Messenger\\Application\\Ports\\School\\SchoolClassReader"
+    },
+    {
+      "method": "nextAcademicYearId",
+      "operation": "school.school_class_reader.next_academic_year_id",
+      "owner": "school",
+      "port": "Messenger\\Application\\Ports\\School\\SchoolClassReader"
+    }
+  ],
+  "events_produced": [],
+  "handlers": [],
+  "module": "Messenger",
+  "namespace": "Messenger\\",
+  "owns_tables": [],
+  "passport": "modules/community/Messenger/CONTEXT.md",
+  "path": "modules/community/Messenger/src/",
+  "provider": {
+    "class": "Messenger\\MessengerServiceProvider",
+    "path": "modules/community/Messenger/src/MessengerServiceProvider.php"
+  },
+  "service": "community",
+  "tests": {
+    "Feature": 12,
+    "Integration": 0,
+    "Unit": 4
+  }
+}

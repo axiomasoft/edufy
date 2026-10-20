@@ -1,0 +1,51 @@
+{
+  "consumes_http": [
+    {
+      "method": "explain",
+      "operation": "platform.settings_port.explain",
+      "owner": "platform",
+      "port": "Timetable\\Application\\Ports\\Platform\\SettingsPort"
+    },
+    {
+      "method": "forget",
+      "operation": "platform.settings_port.forget",
+      "owner": "platform",
+      "port": "Timetable\\Application\\Ports\\Platform\\SettingsPort"
+    },
+    {
+      "method": "put",
+      "operation": "platform.settings_port.put",
+      "owner": "platform",
+      "port": "Timetable\\Application\\Ports\\Platform\\SettingsPort"
+    },
+    {
+      "method": "resolve",
+      "operation": "platform.settings_port.resolve",
+      "owner": "platform",
+      "port": "Timetable\\Application\\Ports\\Platform\\SettingsPort"
+    },
+    {
+      "method": "resolveMany",
+      "operation": "platform.settings_port.resolve_many",
+      "owner": "platform",
+      "port": "Timetable\\Application\\Ports\\Platform\\SettingsPort"
+    }
+  ],
+  "events_produced": [],
+  "handlers": [],
+  "module": "Timetable",
+  "namespace": "Timetable\\",
+  "owns_tables": [],
+  "passport": "modules/school/Timetable/CONTEXT.md",
+  "path": "modules/school/Timetable/src/",
+  "provider": {
+    "class": "Timetable\\TimetableServiceProvider",
+    "path": "modules/school/Timetable/src/TimetableServiceProvider.php"
+  },
+  "service": "school",
+  "tests": {
+    "Feature": 10,
+    "Integration": 3,
+    "Unit": 0
+  }
+}

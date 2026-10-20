@@ -1,0 +1,260 @@
+{
+  "consumes_http": [
+    {
+      "method": "exists",
+      "operation": "identity.account_reader.exists",
+      "owner": "identity",
+      "port": "Marketplace\\Application\\Ports\\Identity\\AccountReader"
+    },
+    {
+      "method": "isPlatformAdministrator",
+      "operation": "identity.account_reader.is_platform_administrator",
+      "owner": "identity",
+      "port": "Marketplace\\Application\\Ports\\Identity\\AccountReader"
+    },
+    {
+      "method": "notificationRecipientIds",
+      "operation": "identity.account_reader.notification_recipient_ids",
+      "owner": "identity",
+      "port": "Marketplace\\Application\\Ports\\Identity\\AccountReader"
+    },
+    {
+      "method": "assertWritable",
+      "operation": "identity.canonical_account_resolver.assert_writable",
+      "owner": "identity",
+      "port": "Marketplace\\Application\\Ports\\Identity\\CanonicalAccountResolver"
+    },
+    {
+      "method": "effectiveId",
+      "operation": "identity.canonical_account_resolver.effective_id",
+      "owner": "identity",
+      "port": "Marketplace\\Application\\Ports\\Identity\\CanonicalAccountResolver"
+    },
+    {
+      "method": "historyIds",
+      "operation": "identity.canonical_account_resolver.history_ids",
+      "owner": "identity",
+      "port": "Marketplace\\Application\\Ports\\Identity\\CanonicalAccountResolver"
+    },
+    {
+      "method": "current",
+      "operation": "identity.consent_service.current",
+      "owner": "identity",
+      "port": "Marketplace\\Application\\Ports\\Identity\\ConsentService"
+    },
+    {
+      "method": "currentScoped",
+      "operation": "identity.consent_service.current_scoped",
+      "owner": "identity",
+      "port": "Marketplace\\Application\\Ports\\Identity\\ConsentService"
+    },
+    {
+      "method": "grant",
+      "operation": "identity.consent_service.grant",
+      "owner": "identity",
+      "port": "Marketplace\\Application\\Ports\\Identity\\ConsentService"
+    },
+    {
+      "method": "isGranted",
+      "operation": "identity.consent_service.is_granted",
+      "owner": "identity",
+      "port": "Marketplace\\Application\\Ports\\Identity\\ConsentService"
+    },
+    {
+      "method": "revoke",
+      "operation": "identity.consent_service.revoke",
+      "owner": "identity",
+      "port": "Marketplace\\Application\\Ports\\Identity\\ConsentService"
+    },
+    {
+      "method": "ensureErasureTombstone",
+      "operation": "identity.erasure_tombstones.ensure_erasure_tombstone",
+      "owner": "identity",
+      "port": "Marketplace\\Application\\Ports\\Identity\\ErasureTombstones"
+    },
+    {
+      "method": "childrenAmong",
+      "operation": "identity.parent_relationship_reader.children_among",
+      "owner": "identity",
+      "port": "Marketplace\\Application\\Ports\\Identity\\ParentRelationshipReader"
+    },
+    {
+      "method": "linksParentToStudent",
+      "operation": "identity.parent_relationship_reader.links_parent_to_student",
+      "owner": "identity",
+      "port": "Marketplace\\Application\\Ports\\Identity\\ParentRelationshipReader"
+    },
+    {
+      "method": "parentsForStudents",
+      "operation": "identity.parent_relationship_reader.parents_for_students",
+      "owner": "identity",
+      "port": "Marketplace\\Application\\Ports\\Identity\\ParentRelationshipReader"
+    },
+    {
+      "method": "studentIdsForParent",
+      "operation": "identity.parent_relationship_reader.student_ids_for_parent",
+      "owner": "identity",
+      "port": "Marketplace\\Application\\Ports\\Identity\\ParentRelationshipReader"
+    },
+    {
+      "method": "actorIdsForClubVetting",
+      "operation": "identity.platform_moderation_reader.actor_ids_for_club_vetting",
+      "owner": "identity",
+      "port": "Marketplace\\Application\\Ports\\Identity\\PlatformModerationReader"
+    },
+    {
+      "method": "canReviewClubVetting",
+      "operation": "identity.platform_moderation_reader.can_review_club_vetting",
+      "owner": "identity",
+      "port": "Marketplace\\Application\\Ports\\Identity\\PlatformModerationReader"
+    },
+    {
+      "method": "ageBand",
+      "operation": "identity.student_age_reader.age_band",
+      "owner": "identity",
+      "port": "Marketplace\\Application\\Ports\\Identity\\StudentAgeReader"
+    },
+    {
+      "method": "ageYears",
+      "operation": "identity.student_age_reader.age_years",
+      "owner": "identity",
+      "port": "Marketplace\\Application\\Ports\\Identity\\StudentAgeReader"
+    },
+    {
+      "method": "isMinor",
+      "operation": "identity.student_age_reader.is_minor",
+      "owner": "identity",
+      "port": "Marketplace\\Application\\Ports\\Identity\\StudentAgeReader"
+    },
+    {
+      "method": "hasConfirmedViolation",
+      "operation": "moderation.listing_report_status.has_confirmed_violation",
+      "owner": "moderation",
+      "port": "Marketplace\\Application\\Ports\\Moderation\\ListingReportStatus"
+    },
+    {
+      "method": "hasOpenReport",
+      "operation": "moderation.listing_report_status.has_open_report",
+      "owner": "moderation",
+      "port": "Marketplace\\Application\\Ports\\Moderation\\ListingReportStatus"
+    },
+    {
+      "method": "hasBlockingSanction",
+      "operation": "moderation.teaching_sanction_lookup.has_blocking_sanction",
+      "owner": "moderation",
+      "port": "Marketplace\\Application\\Ports\\Moderation\\TeachingSanctionLookup"
+    },
+    {
+      "method": "assertEmitter",
+      "operation": "notifications.category_registry.assert_emitter",
+      "owner": "notifications",
+      "port": "Marketplace\\Application\\Ports\\Notifications\\CategoryRegistry"
+    },
+    {
+      "method": "definition",
+      "operation": "notifications.category_registry.definition",
+      "owner": "notifications",
+      "port": "Marketplace\\Application\\Ports\\Notifications\\CategoryRegistry"
+    },
+    {
+      "method": "register",
+      "operation": "notifications.category_registry.register",
+      "owner": "notifications",
+      "port": "Marketplace\\Application\\Ports\\Notifications\\CategoryRegistry"
+    },
+    {
+      "method": "erasureHandlers",
+      "operation": "platform.data_lifecycle_registry.erasure_handlers",
+      "owner": "platform",
+      "port": "Marketplace\\Application\\Ports\\Platform\\DataLifecycleRegistry"
+    },
+    {
+      "method": "policies",
+      "operation": "platform.data_lifecycle_registry.policies",
+      "owner": "platform",
+      "port": "Marketplace\\Application\\Ports\\Platform\\DataLifecycleRegistry"
+    },
+    {
+      "method": "register",
+      "operation": "platform.data_lifecycle_registry.register",
+      "owner": "platform",
+      "port": "Marketplace\\Application\\Ports\\Platform\\DataLifecycleRegistry"
+    },
+    {
+      "method": "registerErasure",
+      "operation": "platform.data_lifecycle_registry.register_erasure",
+      "owner": "platform",
+      "port": "Marketplace\\Application\\Ports\\Platform\\DataLifecycleRegistry"
+    },
+    {
+      "method": "days",
+      "operation": "platform.retention_days.days",
+      "owner": "platform",
+      "port": "Marketplace\\Application\\Ports\\Platform\\RetentionDays"
+    },
+    {
+      "method": "synchronize",
+      "operation": "platform.settings_catalog_sync.synchronize",
+      "owner": "platform",
+      "port": "Marketplace\\Application\\Ports\\Platform\\SettingsCatalogSync"
+    },
+    {
+      "method": "explain",
+      "operation": "platform.settings_port.explain",
+      "owner": "platform",
+      "port": "Marketplace\\Application\\Ports\\Platform\\SettingsPort"
+    },
+    {
+      "method": "forget",
+      "operation": "platform.settings_port.forget",
+      "owner": "platform",
+      "port": "Marketplace\\Application\\Ports\\Platform\\SettingsPort"
+    },
+    {
+      "method": "put",
+      "operation": "platform.settings_port.put",
+      "owner": "platform",
+      "port": "Marketplace\\Application\\Ports\\Platform\\SettingsPort"
+    },
+    {
+      "method": "resolve",
+      "operation": "platform.settings_port.resolve",
+      "owner": "platform",
+      "port": "Marketplace\\Application\\Ports\\Platform\\SettingsPort"
+    },
+    {
+      "method": "resolveMany",
+      "operation": "platform.settings_port.resolve_many",
+      "owner": "platform",
+      "port": "Marketplace\\Application\\Ports\\Platform\\SettingsPort"
+    },
+    {
+      "method": "start",
+      "operation": "school.prescreen_port.start",
+      "owner": "school",
+      "port": "Marketplace\\Application\\Ports\\School\\PrescreenPort"
+    }
+  ],
+  "events_produced": [
+    "marketplace.author.suspended",
+    "marketplace.author.verified",
+    "marketplace.listing.published",
+    "marketplace.moderation.requested"
+  ],
+  "handlers": [],
+  "module": "Marketplace",
+  "namespace": "Marketplace\\",
+  "owns_tables": [],
+  "passport": "modules/commerce/Marketplace/CONTEXT.md",
+  "path": "modules/commerce/Marketplace/src/",
+  "provider": {
+    "class": "Marketplace\\MarketplaceServiceProvider",
+    "path": "modules/commerce/Marketplace/src/MarketplaceServiceProvider.php"
+  },
+  "service": "commerce",
+  "tests": {
+    "Feature": 24,
+    "Integration": 0,
+    "Unit": 1
+  }
+}

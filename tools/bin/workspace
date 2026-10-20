@@ -19,7 +19,7 @@ declare(strict_types=1);
  *   W6 lock freshness: content-hash of composer.json; every path package reference equals
  *      sha1(composer.json . serialize(options + relative)) of the current package (Composer reference=config).
  *   W7 third-party versions aligned across app locks unless listed in architecture/manifests/version-exceptions.json.
- *   W8 architecture/manifests/{profiles,modules}.json (+ 19_MODULE_MAP view) equal `manifest --write` output.
+ *   W8 architecture/manifests/{profiles,modules}.json, architecture/generated/* (+ 19_MODULE_MAP view) equal `manifest --write` output.
  *   W9 module migrations reference only tables created by the module itself or by modules it requires.
  *   W10 apps/<s> generated files (composer.json, bootstrap, config, …) and the compose profiles equal
  *      `tools/bin/new-service --check` output (P13; needs the pinned private checkouts like W4).
@@ -27,6 +27,8 @@ declare(strict_types=1);
  * manifest — generates architecture/manifests/{profiles,modules}.json from apps/<s>/service.json and the module
  *   composer.json files (+ the fenced view in docs/03_Dev/design/19_MODULE_MAP.md). Hand-maintained fields are kept:
  *   profile descriptive status fields, module data-ownership fields (owns_prefixes, owns_tables, not_owned; see data-ownership.json).
+ *   Also generates architecture/generated/dependencies.json and modules/<Module>.json from those records,
+ *   service provides/consumes, contract ports, literal handler bindings and module test file counts.
  * Exit: 0 ok, 1 violations/drift, 64 usage.
  */
 
@@ -55,17 +57,26 @@ if ($command === 'check') {
     exit($errors === [] ? 0 : 1);
 }
 if ($command === 'manifest' && ($flags === ['--write'] || $flags === ['--check'])) {
-    $generated = manifests($root);
-    $drift = [];
-    foreach ($generated as $path => $contents) {
-        $current = is_file($root.'/'.$path) ? file_get_contents($root.'/'.$path) : null;
-        if ($current !== $contents) {
-            $drift[] = $path;
-            if ($flags === ['--write']) {
-                is_dir(dirname($root.'/'.$path)) || mkdir(dirname($root.'/'.$path), 0777, true);
-                file_put_contents($root.'/'.$path, $contents);
+    try {
+        $generated = manifests($root);
+        $drift = [];
+        foreach ($generated as $path => $contents) {
+            $current = is_file($root.'/'.$path) ? file_get_contents($root.'/'.$path) : null;
+            if ($current !== $contents) {
+                $drift[] = $path;
+                if ($flags === ['--write']) {
+                    writeContextFile($root.'/'.$path, $contents);
+                }
             }
         }
+        foreach (obsoleteContextCards($root, $generated) as $path) {
+            $drift[] = $path;
+            if ($flags === ['--write'] && ! @unlink($root.'/'.$path)) {
+                throw new \RuntimeException('cannot remove obsolete card '.$path);
+            }
+        }
+    } catch (\RuntimeException|\JsonException $exception) {
+        fail('workspace manifest: '.$exception->getMessage());
     }
     if ($flags === ['--check'] && $drift !== []) {
         fwrite(STDOUT, 'ERROR generated manifest drift (run tools/bin/workspace manifest --write): '.implode(', ', $drift).PHP_EOL);
@@ -396,10 +407,14 @@ function check(string $root): array
     }
 
     // W8 generated manifests in sync with service.json / module composer.json.
-    foreach (manifests($root) as $path => $contents) {
+    $generated = manifests($root);
+    foreach ($generated as $path => $contents) {
         if (! is_file($root.'/'.$path) || file_get_contents($root.'/'.$path) !== $contents) {
             $errors[] = "W8 {$path} is out of date (run tools/bin/workspace manifest --write)";
         }
+    }
+    foreach (obsoleteContextCards($root, $generated) as $path) {
+        $errors[] = "W8 {$path} is obsolete (run tools/bin/workspace manifest --write)";
     }
 
     return $errors;
@@ -535,6 +550,11 @@ function manifests(string $root): array
         'architecture/manifests/profiles.json' => pyJson($profilesDoc),
         'architecture/manifests/modules.json' => pyJson($modulesDoc),
     ];
+    $context = contextArtifacts($root, $services, $modules, $records);
+    $out['architecture/generated/dependencies.json'] = contextJson($context['dependencies']);
+    foreach ($context['modules'] as $name => $card) {
+        $out['architecture/generated/modules/'.$name.'.json'] = contextJson($card);
+    }
     // Per-app module catalog: the service's own slice of modules.json + data-ownership.json, shipped with
     // apps/<s> (and its image) so runtime readers never need the workspace-wide architecture/ directory.
     $capabilities = json_decode((string) file_get_contents($root.'/architecture/manifests/capabilities.json'), true, 512, JSON_THROW_ON_ERROR);

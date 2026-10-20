@@ -14,6 +14,10 @@ workspace_copy() {
     && cp -r --parents packages/kernel/src packages/runtime/src packages/testing/src "$d"/ \
     && cp --parents architecture/manifests/private-packages.json architecture/manifests/profiles.json architecture/manifests/modules.json architecture/manifests/capabilities.json architecture/manifests/data-ownership.json "$d"/ \
     && cp -r --parents architecture/schemas "$d"/ \
+    && cp -r --parents architecture/generated contracts "$d"/ \
+    && find modules -path '*/vendor' -prune -o -type f \( -path 'modules/*/*/src/*' \
+         -o -path 'modules/*/*/tests/*' -o -path 'modules/*/*/routes/*' -o -name CONTEXT.md \) -print0 \
+      | xargs -0 -r cp --parents -t "$d"/ \
     && { [ -f architecture/manifests/version-exceptions.json ] && cp --parents architecture/manifests/version-exceptions.json "$d"/ || true; } \
     && find .private -path '*/packages/core/composer.json' -print0 | xargs -0 -I{} cp --parents {} "$d"/ \
     && find apps -type f \( -name .gitignore -o \( -not -path '*/vendor/*' -not -path '*/node_modules/*' \

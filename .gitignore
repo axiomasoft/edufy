@@ -28,6 +28,7 @@ Homestead.yaml
 Thumbs.db
 *.bak
 .mcp.json
+/.context/
 
 /.swissknifeman
 .serena

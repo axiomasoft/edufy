@@ -1,0 +1,199 @@
+{
+  "consumes_http": [
+    {
+      "method": "attach",
+      "operation": "files.attach_file.attach",
+      "owner": "files",
+      "port": "Government\\Application\\Ports\\Files\\StoreGeneratedFile"
+    },
+    {
+      "method": "resolve",
+      "operation": "files.downloads.authorize",
+      "owner": "files",
+      "port": "Government\\Application\\Ports\\Files\\ResolveDownload"
+    },
+    {
+      "method": "replace",
+      "operation": "files.replace_attachments.replace",
+      "owner": "files",
+      "port": "Government\\Application\\Ports\\Files\\ReplaceAttachments"
+    },
+    {
+      "method": "create",
+      "operation": "files.uploads.create",
+      "owner": "files",
+      "port": "Government\\Application\\Ports\\Files\\StoreGeneratedFile"
+    },
+    {
+      "method": "exists",
+      "operation": "identity.account_reader.exists",
+      "owner": "identity",
+      "port": "Government\\Application\\Ports\\Identity\\AccountReader"
+    },
+    {
+      "method": "isPlatformAdministrator",
+      "operation": "identity.account_reader.is_platform_administrator",
+      "owner": "identity",
+      "port": "Government\\Application\\Ports\\Identity\\AccountReader"
+    },
+    {
+      "method": "notificationRecipientIds",
+      "operation": "identity.account_reader.notification_recipient_ids",
+      "owner": "identity",
+      "port": "Government\\Application\\Ports\\Identity\\AccountReader"
+    },
+    {
+      "method": "grants",
+      "operation": "identity.ministry_authorization.grants",
+      "owner": "identity",
+      "port": "Government\\Application\\Ports\\Identity\\MinistryAuthorization"
+    },
+    {
+      "method": "isPlatformAdmin",
+      "operation": "identity.ministry_authorization.is_platform_admin",
+      "owner": "identity",
+      "port": "Government\\Application\\Ports\\Identity\\MinistryAuthorization"
+    },
+    {
+      "method": "administratorIds",
+      "operation": "identity.platform_administrator_directory.administrator_ids",
+      "owner": "identity",
+      "port": "Government\\Application\\Ports\\Identity\\PlatformAdministratorDirectory"
+    },
+    {
+      "method": "start",
+      "operation": "moderation.prescreen.request",
+      "owner": "moderation",
+      "port": "Government\\Application\\Ports\\School\\PrescreenPort"
+    },
+    {
+      "method": "current",
+      "operation": "moderation.prescreen.status",
+      "owner": "moderation",
+      "port": "Government\\Application\\Ports\\Moderation\\CurrentPrescreen"
+    },
+    {
+      "method": "assertEmitter",
+      "operation": "notifications.category_registry.assert_emitter",
+      "owner": "notifications",
+      "port": "Government\\Application\\Ports\\Notifications\\CategoryRegistry"
+    },
+    {
+      "method": "definition",
+      "operation": "notifications.category_registry.definition",
+      "owner": "notifications",
+      "port": "Government\\Application\\Ports\\Notifications\\CategoryRegistry"
+    },
+    {
+      "method": "register",
+      "operation": "notifications.category_registry.register",
+      "owner": "notifications",
+      "port": "Government\\Application\\Ports\\Notifications\\CategoryRegistry"
+    },
+    {
+      "method": "schoolIds",
+      "operation": "platform.lifecycle_school_directory.school_ids",
+      "owner": "platform",
+      "port": "Government\\Application\\Ports\\Platform\\LifecycleSchoolDirectory"
+    },
+    {
+      "method": "days",
+      "operation": "platform.retention_days.days",
+      "owner": "platform",
+      "port": "Government\\Application\\Ports\\Platform\\RetentionDays"
+    },
+    {
+      "method": "explain",
+      "operation": "platform.settings_port.explain",
+      "owner": "platform",
+      "port": "Government\\Application\\Ports\\Platform\\SettingsPort"
+    },
+    {
+      "method": "forget",
+      "operation": "platform.settings_port.forget",
+      "owner": "platform",
+      "port": "Government\\Application\\Ports\\Platform\\SettingsPort"
+    },
+    {
+      "method": "put",
+      "operation": "platform.settings_port.put",
+      "owner": "platform",
+      "port": "Government\\Application\\Ports\\Platform\\SettingsPort"
+    },
+    {
+      "method": "resolve",
+      "operation": "platform.settings_port.resolve",
+      "owner": "platform",
+      "port": "Government\\Application\\Ports\\Platform\\SettingsPort"
+    },
+    {
+      "method": "resolveMany",
+      "operation": "platform.settings_port.resolve_many",
+      "owner": "platform",
+      "port": "Government\\Application\\Ports\\Platform\\SettingsPort"
+    },
+    {
+      "method": "academicYearOn",
+      "operation": "school.government_school_facts.academic_year_on",
+      "owner": "school",
+      "port": "Government\\Application\\Ports\\School\\GovernmentSchoolFacts"
+    },
+    {
+      "method": "contingentCounts",
+      "operation": "school.government_school_facts.contingent_counts",
+      "owner": "school",
+      "port": "Government\\Application\\Ports\\School\\GovernmentSchoolFacts"
+    },
+    {
+      "method": "dailyFacts",
+      "operation": "school.government_school_facts.daily_facts",
+      "owner": "school",
+      "port": "Government\\Application\\Ports\\School\\GovernmentSchoolFacts"
+    },
+    {
+      "method": "reportCounts",
+      "operation": "school.government_school_facts.report_counts",
+      "owner": "school",
+      "port": "Government\\Application\\Ports\\School\\GovernmentSchoolFacts"
+    },
+    {
+      "method": "counts",
+      "operation": "school.school_attestation_counts_reader.counts",
+      "owner": "school",
+      "port": "Government\\Application\\Ports\\School\\SchoolAttestationCountsReader"
+    }
+  ],
+  "events_produced": [
+    "gov.school.jurisdiction_changed",
+    "gov.vetting_notification.requested"
+  ],
+  "handlers": [
+    "government.jurisdictions.read",
+    "government.territories.read",
+    "government.vetting.approval_status",
+    "government.vetting.approve",
+    "government.visibility.check"
+  ],
+  "module": "Government",
+  "namespace": "Government\\",
+  "owns_tables": [
+    "idt_ministry_staff",
+    "idt_ministry_staff_verifications",
+    "org_countries",
+    "org_ministries",
+    "org_regions",
+    "org_school_ministry_history"
+  ],
+  "passport": "modules/government/Government/CONTEXT.md",
+  "path": "modules/government/Government/src/",
+  "provider": {
+    "class": "Government\\GovernmentServiceProvider",
+    "path": "modules/government/Government/src/GovernmentServiceProvider.php"
+  },
+  "service": "government",
+  "tests": {
+    "Feature": 35,
+    "Integration": 0,
+    "Unit": 5
+  }
+}

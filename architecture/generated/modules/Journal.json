@@ -1,0 +1,256 @@
+{
+  "consumes_http": [
+    {
+      "method": "cancel",
+      "operation": "ai.agent_run_cancellation.cancel",
+      "owner": "ai",
+      "port": "Journal\\Application\\Ports\\Ai\\AgentRunCancellation"
+    },
+    {
+      "method": "isAttested",
+      "operation": "ai.agent_task_reader.is_attested",
+      "owner": "ai",
+      "port": "Journal\\Application\\Ports\\Ai\\AgentTaskReader"
+    },
+    {
+      "method": "isAwaitingConfirmation",
+      "operation": "ai.agent_task_reader.is_awaiting_confirmation",
+      "owner": "ai",
+      "port": "Journal\\Application\\Ports\\Ai\\AgentTaskReader"
+    },
+    {
+      "method": "isCancellable",
+      "operation": "ai.agent_task_reader.is_cancellable",
+      "owner": "ai",
+      "port": "Journal\\Application\\Ports\\Ai\\AgentTaskReader"
+    },
+    {
+      "method": "output",
+      "operation": "ai.agent_task_reader.output",
+      "owner": "ai",
+      "port": "Journal\\Application\\Ports\\Ai\\AgentTaskReader"
+    },
+    {
+      "method": "run",
+      "operation": "ai.runs.request",
+      "owner": "ai",
+      "port": "Journal\\Application\\Ports\\Ai\\AgentRunner"
+    },
+    {
+      "method": "status",
+      "operation": "ai.runs.status",
+      "owner": "ai",
+      "port": "Journal\\Application\\Ports\\Ai\\AgentTaskReader"
+    },
+    {
+      "method": "confirm",
+      "operation": "ai.task_confirmation.confirm",
+      "owner": "ai",
+      "port": "Journal\\Application\\Ports\\Ai\\TaskConfirmation"
+    },
+    {
+      "method": "reject",
+      "operation": "ai.task_confirmation.reject",
+      "owner": "ai",
+      "port": "Journal\\Application\\Ports\\Ai\\TaskConfirmation"
+    },
+    {
+      "method": "archive",
+      "operation": "files.archive_attachments.archive",
+      "owner": "files",
+      "port": "Journal\\Application\\Ports\\Files\\ArchiveAttachments"
+    },
+    {
+      "method": "archiveFileIfArchived",
+      "operation": "files.archive_attachments.archive_file_if_archived",
+      "owner": "files",
+      "port": "Journal\\Application\\Ports\\Files\\ArchiveAttachments"
+    },
+    {
+      "method": "releaseExpired",
+      "operation": "files.archive_attachments.release_expired",
+      "owner": "files",
+      "port": "Journal\\Application\\Ports\\Files\\ArchiveAttachments"
+    },
+    {
+      "method": "attach",
+      "operation": "files.attach_file.attach",
+      "owner": "files",
+      "port": "Journal\\Application\\Ports\\Files\\AttachFile"
+    },
+    {
+      "method": "hasAttachment",
+      "operation": "files.has_attachment.has_attachment",
+      "owner": "files",
+      "port": "Journal\\Application\\Ports\\Files\\HasAttachment"
+    },
+    {
+      "method": "exists",
+      "operation": "identity.account_reader.exists",
+      "owner": "identity",
+      "port": "Journal\\Application\\Ports\\Identity\\AccountReader"
+    },
+    {
+      "method": "isPlatformAdministrator",
+      "operation": "identity.account_reader.is_platform_administrator",
+      "owner": "identity",
+      "port": "Journal\\Application\\Ports\\Identity\\AccountReader"
+    },
+    {
+      "method": "notificationRecipientIds",
+      "operation": "identity.account_reader.notification_recipient_ids",
+      "owner": "identity",
+      "port": "Journal\\Application\\Ports\\Identity\\AccountReader"
+    },
+    {
+      "method": "assertWritable",
+      "operation": "identity.canonical_account_resolver.assert_writable",
+      "owner": "identity",
+      "port": "Journal\\Application\\Ports\\Identity\\CanonicalAccountResolver"
+    },
+    {
+      "method": "effectiveId",
+      "operation": "identity.canonical_account_resolver.effective_id",
+      "owner": "identity",
+      "port": "Journal\\Application\\Ports\\Identity\\CanonicalAccountResolver"
+    },
+    {
+      "method": "historyIds",
+      "operation": "identity.canonical_account_resolver.history_ids",
+      "owner": "identity",
+      "port": "Journal\\Application\\Ports\\Identity\\CanonicalAccountResolver"
+    },
+    {
+      "method": "childrenAmong",
+      "operation": "identity.parent_relationship_reader.children_among",
+      "owner": "identity",
+      "port": "Journal\\Application\\Ports\\Identity\\ParentRelationshipReader"
+    },
+    {
+      "method": "linksParentToStudent",
+      "operation": "identity.parent_relationship_reader.links_parent_to_student",
+      "owner": "identity",
+      "port": "Journal\\Application\\Ports\\Identity\\ParentRelationshipReader"
+    },
+    {
+      "method": "parentsForStudents",
+      "operation": "identity.parent_relationship_reader.parents_for_students",
+      "owner": "identity",
+      "port": "Journal\\Application\\Ports\\Identity\\ParentRelationshipReader"
+    },
+    {
+      "method": "studentIdsForParent",
+      "operation": "identity.parent_relationship_reader.student_ids_for_parent",
+      "owner": "identity",
+      "port": "Journal\\Application\\Ports\\Identity\\ParentRelationshipReader"
+    },
+    {
+      "method": "activeStaffUserIds",
+      "operation": "identity.school_membership_reader.active_staff_user_ids",
+      "owner": "identity",
+      "port": "Journal\\Application\\Ports\\Identity\\SchoolMembershipReader"
+    },
+    {
+      "method": "adminDirectorStaffUserIds",
+      "operation": "identity.school_membership_reader.admin_director_staff_user_ids",
+      "owner": "identity",
+      "port": "Journal\\Application\\Ports\\Identity\\SchoolMembershipReader"
+    },
+    {
+      "method": "inSchool",
+      "operation": "identity.school_membership_reader.in_school",
+      "owner": "identity",
+      "port": "Journal\\Application\\Ports\\Identity\\SchoolMembershipReader"
+    },
+    {
+      "method": "schoolIds",
+      "operation": "identity.school_membership_reader.school_ids",
+      "owner": "identity",
+      "port": "Journal\\Application\\Ports\\Identity\\SchoolMembershipReader"
+    },
+    {
+      "method": "assertEmitter",
+      "operation": "notifications.category_registry.assert_emitter",
+      "owner": "notifications",
+      "port": "Journal\\Application\\Ports\\Notifications\\CategoryRegistry"
+    },
+    {
+      "method": "definition",
+      "operation": "notifications.category_registry.definition",
+      "owner": "notifications",
+      "port": "Journal\\Application\\Ports\\Notifications\\CategoryRegistry"
+    },
+    {
+      "method": "register",
+      "operation": "notifications.category_registry.register",
+      "owner": "notifications",
+      "port": "Journal\\Application\\Ports\\Notifications\\CategoryRegistry"
+    },
+    {
+      "method": "explain",
+      "operation": "platform.settings_port.explain",
+      "owner": "platform",
+      "port": "Journal\\Application\\Ports\\Platform\\SettingsPort"
+    },
+    {
+      "method": "forget",
+      "operation": "platform.settings_port.forget",
+      "owner": "platform",
+      "port": "Journal\\Application\\Ports\\Platform\\SettingsPort"
+    },
+    {
+      "method": "put",
+      "operation": "platform.settings_port.put",
+      "owner": "platform",
+      "port": "Journal\\Application\\Ports\\Platform\\SettingsPort"
+    },
+    {
+      "method": "resolve",
+      "operation": "platform.settings_port.resolve",
+      "owner": "platform",
+      "port": "Journal\\Application\\Ports\\Platform\\SettingsPort"
+    },
+    {
+      "method": "resolveMany",
+      "operation": "platform.settings_port.resolve_many",
+      "owner": "platform",
+      "port": "Journal\\Application\\Ports\\Platform\\SettingsPort"
+    }
+  ],
+  "events_produced": [
+    "journal.absence.marked",
+    "journal.behavior.recorded",
+    "journal.dispute.resolved",
+    "journal.homework.issued",
+    "journal.homework.returned",
+    "journal.lesson.amended",
+    "journal.lesson.cancelled",
+    "journal.mark.corrected",
+    "journal.mark.published"
+  ],
+  "handlers": [
+    "school.intervals.check",
+    "school.parent_visibility.behavior",
+    "school.parent_visibility.marks",
+    "school.school_attestation_counts_reader.counts",
+    "school.student_lesson_reader.for_interval",
+    "school.visibility.check"
+  ],
+  "module": "Journal",
+  "namespace": "Journal\\",
+  "owns_tables": [
+    "lsn_assignments"
+  ],
+  "passport": "modules/school/Journal/CONTEXT.md",
+  "path": "modules/school/Journal/src/",
+  "provider": {
+    "class": "Journal\\JournalServiceProvider",
+    "path": "modules/school/Journal/src/JournalServiceProvider.php"
+  },
+  "service": "school",
+  "tests": {
+    "Feature": 32,
+    "Integration": 0,
+    "Unit": 3
+  }
+}

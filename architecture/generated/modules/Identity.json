@@ -1,0 +1,93 @@
+{
+  "consumes_http": [
+    {
+      "method": "explain",
+      "operation": "platform.settings_port.explain",
+      "owner": "platform",
+      "port": "Identity\\Application\\Ports\\Platform\\SettingsPort"
+    },
+    {
+      "method": "forget",
+      "operation": "platform.settings_port.forget",
+      "owner": "platform",
+      "port": "Identity\\Application\\Ports\\Platform\\SettingsPort"
+    },
+    {
+      "method": "put",
+      "operation": "platform.settings_port.put",
+      "owner": "platform",
+      "port": "Identity\\Application\\Ports\\Platform\\SettingsPort"
+    },
+    {
+      "method": "resolve",
+      "operation": "platform.settings_port.resolve",
+      "owner": "platform",
+      "port": "Identity\\Application\\Ports\\Platform\\SettingsPort"
+    },
+    {
+      "method": "resolveMany",
+      "operation": "platform.settings_port.resolve_many",
+      "owner": "platform",
+      "port": "Identity\\Application\\Ports\\Platform\\SettingsPort"
+    },
+    {
+      "method": "recipientUserIds",
+      "operation": "school.crisis_stakeholder_reader.recipient_user_ids",
+      "owner": "school",
+      "port": "Identity\\Application\\Ports\\School\\CrisisStakeholderReader"
+    }
+  ],
+  "events_produced": [
+    "identity.biometric_consent.revoked"
+  ],
+  "handlers": [
+    "identity.account_reader.exists",
+    "identity.account_reader.is_platform_administrator",
+    "identity.account_reader.notification_recipient_ids",
+    "identity.consent_history.revocations",
+    "identity.consent_service.current",
+    "identity.consent_service.current_scoped",
+    "identity.consent_service.is_granted",
+    "identity.contacts.resolve",
+    "identity.crisis_stakeholder_reader.recipient_user_ids",
+    "identity.parent_relationship_reader.children_among",
+    "identity.parent_relationship_reader.links_parent_to_student",
+    "identity.parent_relationship_reader.parents_for_students",
+    "identity.parent_relationship_reader.student_ids_for_parent",
+    "identity.platform_administrator_directory.administrator_ids",
+    "identity.principals.exchange",
+    "identity.principals.validate",
+    "identity.privacy_review_authority.authorize",
+    "identity.school_membership_reader.active_staff_user_ids",
+    "identity.school_membership_reader.admin_director_staff_user_ids",
+    "identity.school_membership_reader.in_school",
+    "identity.school_membership_reader.school_ids",
+    "identity.school_permission_reader.actor_ids_for",
+    "identity.school_permission_reader.role_for",
+    "identity.student_age_reader.age_band",
+    "identity.student_age_reader.age_years",
+    "identity.student_age_reader.is_minor"
+  ],
+  "module": "Identity",
+  "namespace": "Identity\\",
+  "owns_tables": [
+    "idt_consents",
+    "idt_parent_links",
+    "idt_student_profiles",
+    "password_reset_tokens",
+    "sessions",
+    "users"
+  ],
+  "passport": "modules/identity/Identity/CONTEXT.md",
+  "path": "modules/identity/Identity/src/",
+  "provider": {
+    "class": "Identity\\IdentityServiceProvider",
+    "path": "modules/identity/Identity/src/IdentityServiceProvider.php"
+  },
+  "service": "identity",
+  "tests": {
+    "Feature": 24,
+    "Integration": 0,
+    "Unit": 0
+  }
+}

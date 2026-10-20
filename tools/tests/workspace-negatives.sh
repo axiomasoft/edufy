@@ -96,6 +96,15 @@ expect "migration references a table of a module it does not require" 1 "W9 modu
 d=$(copy); service_edit "$d/apps/government/service.json" 'unset($j->processes->scheduler);'
 expect "generated manifest drift after service.json change" 1 "W8 architecture/manifests/profiles.json is out of date" "$d"
 
+d=$(copy); jq_edit "$d/architecture/generated/dependencies.json" '$j["edges"]=[];'
+expect "generated dependency graph drift (W8)" 1 "W8 architecture/generated/dependencies.json is out of date" "$d"
+
+d=$(copy); rm "$d/architecture/generated/modules/Journal.json"
+expect "missing module card (W8)" 1 "W8 architecture/generated/modules/Journal.json is out of date" "$d"
+
+d=$(copy); cp "$d/architecture/generated/modules/Journal.json" "$d/architecture/generated/modules/Removed.json"
+expect "obsolete module card (W8)" 1 "W8 architecture/generated/modules/Removed.json is obsolete" "$d"
+
 # P13: a hand edit of a generated app file is W10 drift against tools/bin/new-service.
 d=$(copy); echo "// hand edit" >> "$d/apps/school/bootstrap/app.php"
 expect "generated app file drift (W10)" 1 "W10 apps/school/bootstrap/app.php" "$d"

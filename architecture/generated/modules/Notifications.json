@@ -1,0 +1,201 @@
+{
+  "consumes_http": [
+    {
+      "method": "recipientIds",
+      "operation": "academy.club_vetting_audience_reader.recipient_ids",
+      "owner": "academy",
+      "port": "Notifications\\Application\\Ports\\Academy\\ClubVettingAudienceReader"
+    },
+    {
+      "method": "exists",
+      "operation": "identity.account_reader.exists",
+      "owner": "identity",
+      "port": "Notifications\\Application\\Ports\\Identity\\AccountReader"
+    },
+    {
+      "method": "isPlatformAdministrator",
+      "operation": "identity.account_reader.is_platform_administrator",
+      "owner": "identity",
+      "port": "Notifications\\Application\\Ports\\Identity\\AccountReader"
+    },
+    {
+      "method": "notificationRecipientIds",
+      "operation": "identity.account_reader.notification_recipient_ids",
+      "owner": "identity",
+      "port": "Notifications\\Application\\Ports\\Identity\\AccountReader"
+    },
+    {
+      "method": "recipientUserIds",
+      "operation": "identity.crisis_stakeholder_reader.recipient_user_ids",
+      "owner": "identity",
+      "port": "Notifications\\Application\\Ports\\Identity\\CrisisStakeholderReader"
+    },
+    {
+      "method": "childrenAmong",
+      "operation": "identity.parent_relationship_reader.children_among",
+      "owner": "identity",
+      "port": "Notifications\\Application\\Ports\\Identity\\ParentRelationshipReader"
+    },
+    {
+      "method": "linksParentToStudent",
+      "operation": "identity.parent_relationship_reader.links_parent_to_student",
+      "owner": "identity",
+      "port": "Notifications\\Application\\Ports\\Identity\\ParentRelationshipReader"
+    },
+    {
+      "method": "parentsForStudents",
+      "operation": "identity.parent_relationship_reader.parents_for_students",
+      "owner": "identity",
+      "port": "Notifications\\Application\\Ports\\Identity\\ParentRelationshipReader"
+    },
+    {
+      "method": "studentIdsForParent",
+      "operation": "identity.parent_relationship_reader.student_ids_for_parent",
+      "owner": "identity",
+      "port": "Notifications\\Application\\Ports\\Identity\\ParentRelationshipReader"
+    },
+    {
+      "method": "activeStaffUserIds",
+      "operation": "identity.school_membership_reader.active_staff_user_ids",
+      "owner": "identity",
+      "port": "Notifications\\Application\\Ports\\Identity\\SchoolMembershipReader"
+    },
+    {
+      "method": "adminDirectorStaffUserIds",
+      "operation": "identity.school_membership_reader.admin_director_staff_user_ids",
+      "owner": "identity",
+      "port": "Notifications\\Application\\Ports\\Identity\\SchoolMembershipReader"
+    },
+    {
+      "method": "inSchool",
+      "operation": "identity.school_membership_reader.in_school",
+      "owner": "identity",
+      "port": "Notifications\\Application\\Ports\\Identity\\SchoolMembershipReader"
+    },
+    {
+      "method": "schoolIds",
+      "operation": "identity.school_membership_reader.school_ids",
+      "owner": "identity",
+      "port": "Notifications\\Application\\Ports\\Identity\\SchoolMembershipReader"
+    },
+    {
+      "method": "erasureHandlers",
+      "operation": "platform.data_lifecycle_registry.erasure_handlers",
+      "owner": "platform",
+      "port": "Notifications\\Application\\Ports\\Platform\\DataLifecycleRegistry"
+    },
+    {
+      "method": "policies",
+      "operation": "platform.data_lifecycle_registry.policies",
+      "owner": "platform",
+      "port": "Notifications\\Application\\Ports\\Platform\\DataLifecycleRegistry"
+    },
+    {
+      "method": "register",
+      "operation": "platform.data_lifecycle_registry.register",
+      "owner": "platform",
+      "port": "Notifications\\Application\\Ports\\Platform\\DataLifecycleRegistry"
+    },
+    {
+      "method": "registerErasure",
+      "operation": "platform.data_lifecycle_registry.register_erasure",
+      "owner": "platform",
+      "port": "Notifications\\Application\\Ports\\Platform\\DataLifecycleRegistry"
+    },
+    {
+      "method": "schoolIds",
+      "operation": "platform.lifecycle_school_directory.school_ids",
+      "owner": "platform",
+      "port": "Notifications\\Application\\Ports\\Platform\\LifecycleSchoolDirectory"
+    },
+    {
+      "method": "modules",
+      "operation": "platform.module_catalog.modules",
+      "owner": "platform",
+      "port": "Notifications\\Application\\Ports\\Platform\\ModuleCatalog"
+    },
+    {
+      "method": "accountGroups",
+      "operation": "platform.partition_retention_port.account_groups",
+      "owner": "platform",
+      "port": "Notifications\\Application\\Ports\\Platform\\PartitionRetentionPort"
+    },
+    {
+      "method": "groups",
+      "operation": "platform.partition_retention_port.groups",
+      "owner": "platform",
+      "port": "Notifications\\Application\\Ports\\Platform\\PartitionRetentionPort"
+    },
+    {
+      "method": "days",
+      "operation": "platform.retention_days.days",
+      "owner": "platform",
+      "port": "Notifications\\Application\\Ports\\Platform\\RetentionDays"
+    },
+    {
+      "method": "explain",
+      "operation": "platform.settings_port.explain",
+      "owner": "platform",
+      "port": "Notifications\\Application\\Ports\\Platform\\SettingsPort"
+    },
+    {
+      "method": "forget",
+      "operation": "platform.settings_port.forget",
+      "owner": "platform",
+      "port": "Notifications\\Application\\Ports\\Platform\\SettingsPort"
+    },
+    {
+      "method": "put",
+      "operation": "platform.settings_port.put",
+      "owner": "platform",
+      "port": "Notifications\\Application\\Ports\\Platform\\SettingsPort"
+    },
+    {
+      "method": "resolve",
+      "operation": "platform.settings_port.resolve",
+      "owner": "platform",
+      "port": "Notifications\\Application\\Ports\\Platform\\SettingsPort"
+    },
+    {
+      "method": "resolveMany",
+      "operation": "platform.settings_port.resolve_many",
+      "owner": "platform",
+      "port": "Notifications\\Application\\Ports\\Platform\\SettingsPort"
+    },
+    {
+      "method": "behavior",
+      "operation": "school.parent_visibility.behavior",
+      "owner": "school",
+      "port": "Notifications\\Application\\Ports\\School\\ParentVisibility"
+    },
+    {
+      "method": "marks",
+      "operation": "school.parent_visibility.marks",
+      "owner": "school",
+      "port": "Notifications\\Application\\Ports\\School\\ParentVisibility"
+    }
+  ],
+  "events_produced": [],
+  "handlers": [
+    "notifications.intents.status",
+    "notifications.intents.submit"
+  ],
+  "module": "Notifications",
+  "namespace": "Notifications\\",
+  "owns_tables": [
+    "notification_delivery_intents",
+    "notifications"
+  ],
+  "passport": "modules/notifications/Notifications/CONTEXT.md",
+  "path": "modules/notifications/Notifications/src/",
+  "provider": {
+    "class": "Notifications\\NotificationsServiceProvider",
+    "path": "modules/notifications/Notifications/src/NotificationsServiceProvider.php"
+  },
+  "service": "notifications",
+  "tests": {
+    "Feature": 19,
+    "Integration": 0,
+    "Unit": 2
+  }
+}
