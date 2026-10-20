@@ -1,5 +1,14 @@
 {
   "id": "government",
+  "display_name": "government",
+  "domain": "government",
+  "criticality": "tier-1",
+  "data": {
+    "classifications": [
+      "pii",
+      "aggregated"
+    ]
+  },
   "kind": "owner",
   "modules": [
     "Government"

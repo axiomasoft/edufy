@@ -38,6 +38,165 @@ function readJson(string $path): array
     return $data;
 }
 
+/**
+ * JSON Schema subset used by the service/module manifests, without Composer dependencies.
+ * Decode instances and schemas as objects to distinguish {} from [], including in enum values.
+ *
+ * @return list<string> instance paths and violations
+ */
+function validateJsonSchema(mixed $value, array|\stdClass|bool $schema, string $path = '$'): array
+{
+    if (is_bool($schema)) {
+        return $schema ? [] : [$path.': value is not allowed'];
+    }
+    $schema = (array) $schema;
+    if (isset($schema['type'])) {
+        $types = (array) $schema['type'];
+        $matches = false;
+        foreach ($types as $type) {
+            $matches = $matches || match ($type) {
+                'object' => $value instanceof \stdClass,
+                'array' => is_array($value) && array_is_list($value),
+                'string' => is_string($value),
+                'integer' => is_int($value) || (is_float($value) && is_finite($value) && floor($value) === $value),
+                'number' => is_int($value) || is_float($value),
+                'boolean' => is_bool($value),
+                'null' => $value === null,
+                default => false,
+            };
+        }
+        if (! $matches) {
+            return [$path.': expected type '.implode('|', $types)];
+        }
+    }
+
+    $errors = [];
+    if (isset($schema['enum'])) {
+        $matches = false;
+        foreach ($schema['enum'] as $candidate) {
+            $matches = $matches || jsonSchemaValuesEqual($value, $candidate);
+        }
+        if (! $matches) {
+            $errors[] = $path.': value is not in enum';
+        }
+    }
+    if (is_string($value) && isset($schema['pattern']) && preg_match('~'.str_replace('~', '\\~', $schema['pattern']).'~u', $value) !== 1) {
+        $errors[] = $path.': string does not match pattern '.$schema['pattern'];
+    }
+    if ($value instanceof \stdClass) {
+        foreach ($schema['required'] ?? [] as $name) {
+            if (! property_exists($value, $name)) {
+                $errors[] = $path.'.'.$name.': required property is missing';
+            }
+        }
+        $properties = (array) ($schema['properties'] ?? []);
+        foreach (get_object_vars($value) as $name => $property) {
+            if (array_key_exists($name, $properties)) {
+                $errors = [...$errors, ...validateJsonSchema($property, $properties[$name], $path.'.'.$name)];
+            } elseif (($schema['additionalProperties'] ?? true) === false) {
+                $errors[] = $path.'.'.$name.': additional property is not allowed';
+            } elseif (is_array($schema['additionalProperties'] ?? null) || ($schema['additionalProperties'] ?? null) instanceof \stdClass) {
+                $errors = [...$errors, ...validateJsonSchema($property, $schema['additionalProperties'], $path.'.'.$name)];
+            }
+        }
+    }
+    if (is_array($value)) {
+        if (isset($schema['minItems']) && count($value) < $schema['minItems']) {
+            $errors[] = $path.': expected at least '.$schema['minItems'].' items';
+        }
+        foreach ($value as $index => $item) {
+            if (isset($schema['items'])) {
+                $errors = [...$errors, ...validateJsonSchema($item, $schema['items'], $path.'['.$index.']')];
+            }
+            if (($schema['uniqueItems'] ?? false) === true) {
+                for ($previous = 0; $previous < $index; $previous++) {
+                    if (jsonSchemaValuesEqual($item, $value[$previous])) {
+                        $errors[] = $path.'['.$index.']: duplicate item (uniqueItems)';
+
+                        break;
+                    }
+                }
+            }
+        }
+    }
+
+    return $errors;
+}
+
+/** JSON equality: object key order is irrelevant, numbers compare by value, scalar types remain distinct. */
+function jsonSchemaValuesEqual(mixed $left, mixed $right): bool
+{
+    if ((is_int($left) || is_float($left)) && (is_int($right) || is_float($right))) {
+        return $left == $right;
+    }
+    if ($left instanceof \stdClass && $right instanceof \stdClass) {
+        $left = get_object_vars($left);
+        $right = get_object_vars($right);
+        ksort($left);
+        ksort($right);
+    }
+    if (is_array($left) && is_array($right)) {
+        if (array_keys($left) !== array_keys($right)) {
+            return false;
+        }
+        foreach ($left as $key => $value) {
+            if (! jsonSchemaValuesEqual($value, $right[$key])) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    return $left === $right;
+}
+
+/** @return list<string> W11 schema and JSON errors, before consumers use the manifest data. */
+function manifestSchemaErrors(string $root): array
+{
+    $errors = [];
+    foreach (['service' => 'apps/*/service.json', 'module' => 'modules/*/*/composer.json'] as $kind => $pattern) {
+        $schemaPath = 'architecture/schemas/'.$kind.'.schema.json';
+        try {
+            $raw = @file_get_contents($root.'/'.$schemaPath);
+            if ($raw === false) {
+                throw new \RuntimeException('cannot read schema');
+            }
+            $schema = json_decode($raw, false, 512, JSON_THROW_ON_ERROR);
+            if (! $schema instanceof \stdClass && ! is_bool($schema)) {
+                throw new \RuntimeException('JSON Schema object or boolean expected');
+            }
+        } catch (\JsonException|\RuntimeException $exception) {
+            $errors[] = 'W11 '.$schemaPath.': '.$exception->getMessage();
+
+            continue;
+        }
+        foreach (glob($root.'/'.$pattern) ?: [] as $file) {
+            $relative = substr($file, strlen($root) + 1);
+            $raw = file_get_contents($file);
+            if ($raw === false) {
+                $errors[] = 'W11 '.$relative.': cannot read manifest';
+
+                continue;
+            }
+            try {
+                $document = json_decode($raw, false, 512, JSON_THROW_ON_ERROR);
+            } catch (\JsonException $exception) {
+                $errors[] = 'W11 '.$relative.': invalid JSON: '.$exception->getMessage();
+
+                continue;
+            }
+            $value = $kind === 'module' ? ($document->extra->edufy ?? null) : $document;
+            $path = $kind === 'module' ? '$.extra.edufy' : '$';
+            foreach (validateJsonSchema($value, $schema, $path) as $error) {
+                $errors[] = 'W11 '.$relative.' '.$error;
+            }
+        }
+    }
+
+    return $errors;
+}
+
 function encodeJson(mixed $data, int $indent = 4): string
 {
     $json = json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);

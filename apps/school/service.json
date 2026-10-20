@@ -1,5 +1,15 @@
 {
   "id": "school",
+  "display_name": "school-core",
+  "domain": "education",
+  "criticality": "tier-1",
+  "data": {
+    "classifications": [
+      "pii",
+      "minors",
+      "academic"
+    ]
+  },
   "kind": "owner",
   "modules": [
     "SchoolOrg",

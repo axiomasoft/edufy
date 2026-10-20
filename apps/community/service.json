@@ -1,5 +1,15 @@
 {
   "id": "community",
+  "display_name": "community",
+  "domain": "community",
+  "criticality": "tier-2",
+  "data": {
+    "classifications": [
+      "pii",
+      "minors",
+      "user_content"
+    ]
+  },
   "kind": "owner",
   "modules": [
     "Social",

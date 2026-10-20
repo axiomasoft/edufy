@@ -1,5 +1,13 @@
 {
   "id": "platform",
+  "display_name": "platform-control",
+  "domain": "platform",
+  "criticality": "tier-1",
+  "data": {
+    "classifications": [
+      "operational"
+    ]
+  },
   "kind": "owner",
   "modules": [
     "Platform"

@@ -1,5 +1,14 @@
 {
   "id": "commerce",
+  "display_name": "commerce",
+  "domain": "commerce",
+  "criticality": "tier-1",
+  "data": {
+    "classifications": [
+      "financial",
+      "pii"
+    ]
+  },
   "kind": "owner",
   "modules": [
     "Billing",

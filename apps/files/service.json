@@ -1,5 +1,14 @@
 {
   "id": "files",
+  "display_name": "files",
+  "domain": "storage",
+  "criticality": "tier-1",
+  "data": {
+    "classifications": [
+      "user_content",
+      "pii"
+    ]
+  },
   "kind": "owner",
   "modules": [
     "Files"

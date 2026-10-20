@@ -1,5 +1,15 @@
 {
   "id": "moderation",
+  "display_name": "trust-safety",
+  "domain": "trust",
+  "criticality": "tier-0",
+  "data": {
+    "classifications": [
+      "pii",
+      "minors",
+      "safety"
+    ]
+  },
   "kind": "owner",
   "modules": [
     "Moderation"

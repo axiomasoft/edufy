@@ -1,5 +1,13 @@
 {
   "id": "content",
+  "display_name": "content-learning",
+  "domain": "content",
+  "criticality": "tier-2",
+  "data": {
+    "classifications": [
+      "content"
+    ]
+  },
   "kind": "owner",
   "modules": [
     "ContentStudio",

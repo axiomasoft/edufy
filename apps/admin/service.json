@@ -1,5 +1,11 @@
 {
   "id": "admin",
+  "display_name": "edge-staff",
+  "domain": "edge",
+  "criticality": "tier-2",
+  "data": {
+    "classifications": []
+  },
   "kind": "bff",
   "modules": [],
   "skeleton_modules": [],

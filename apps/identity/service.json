@@ -1,5 +1,14 @@
 {
   "id": "identity",
+  "display_name": "identity",
+  "domain": "identity",
+  "criticality": "tier-0",
+  "data": {
+    "classifications": [
+      "pii",
+      "contact"
+    ]
+  },
   "kind": "owner",
   "modules": [
     "Identity"

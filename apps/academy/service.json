@@ -1,5 +1,14 @@
 {
   "id": "academy",
+  "display_name": "academy (сливается в school-core)",
+  "domain": "education",
+  "criticality": "tier-1",
+  "data": {
+    "classifications": [
+      "pii",
+      "minors"
+    ]
+  },
   "kind": "owner",
   "modules": [
     "Clubs"

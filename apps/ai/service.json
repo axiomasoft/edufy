@@ -1,5 +1,15 @@
 {
   "id": "ai",
+  "display_name": "ai",
+  "domain": "ai",
+  "criticality": "tier-2",
+  "data": {
+    "classifications": [
+      "pii",
+      "minors",
+      "ai_artifacts"
+    ]
+  },
   "kind": "owner",
   "modules": [
     "AiCore"

@@ -27,7 +27,26 @@ jq_edit() { # file, php expression on $j
   php -r '$f=$argv[1]; $j=json_decode(file_get_contents($f),true); '"$2"'; file_put_contents($f, json_encode($j, JSON_PRETTY_PRINT|JSON_UNESCAPED_SLASHES)."\n");' "$1"
 }
 
+service_edit() { # preserve empty process objects: {} is distinct from [] in JSON Schema
+  php -r '$f=$argv[1]; $j=json_decode(file_get_contents($f)); '"$2"'; file_put_contents($f, json_encode($j, JSON_PRETTY_PRINT|JSON_UNESCAPED_SLASHES)."\n");' "$1"
+}
+
 d=$(copy); expect "baseline copy passes" 0 "workspace check: OK" "$d"
+
+d=$(copy); service_edit "$d/apps/school/service.json" '$j->criticality="tier-4";'
+expect "invalid service manifest (W11)" 1 'W11 apps/school/service.json \$.criticality: value is not in enum' "$d"
+
+d=$(copy); service_edit "$d/apps/admin/service.json" 'unset($j->display_name);'
+expect "missing service display name (W11)" 1 'W11 apps/admin/service.json \$.display_name: required property is missing' "$d"
+
+d=$(copy); service_edit "$d/apps/school/service.json" '$j->data->classifications[]="unknown";'
+expect "invalid data classification (W11)" 1 'W11 apps/school/service.json \$.data.classifications\[3\]: value is not in enum' "$d"
+
+d=$(copy); printf '{"id":' > "$d/apps/school/service.json"
+expect "malformed service JSON (W11)" 1 'W11 apps/school/service.json: invalid JSON:' "$d"
+
+d=$(copy); jq_edit "$d/modules/school/Journal/composer.json" '$j["extra"]["edufy"]["short"]="Invalid-Short";'
+expect "invalid module metadata (W11)" 1 'W11 modules/school/Journal/composer.json \$.extra.edufy.short: string does not match pattern' "$d"
 
 d=$(copy); jq_edit "$d/apps/government/composer.json" '$j["require"]["edufy/journal"]="dev-main";'
 expect "module in two apps / app requires foreign module" 1 "W4 apps/government: require names edufy/journal owned by 'school'.*|W5 edufy/journal is required by more than one app" "$d"
@@ -68,13 +87,13 @@ expect "stale lock after app composer.json change" 1 "W6 apps/platform: composer
 d=$(copy); php -r '$f=$argv[1]; $j=json_decode(file_get_contents($f),true); foreach ($j["packages"] as &$p) { if ($p["name"]==="nesbot/carbon") { $p["version"]="3.0.0"; } } file_put_contents($f, json_encode($j, JSON_PRETTY_PRINT|JSON_UNESCAPED_SLASHES)."\n");' "$d/apps/government/composer.lock"
 expect "third-party version mismatch across apps" 1 "W7 nesbot/carbon versions differ across apps: .*3\.0\.0 \(government\)" "$d"
 
-d=$(copy); jq_edit "$d/apps/admin/service.json" '$j["modules"]=["Journal"];'
+d=$(copy); service_edit "$d/apps/admin/service.json" '$j->modules=["Journal"];'
 expect "bff owning a module" 1 "W1 apps/admin: kind bff must not own modules" "$d"
 
 d=$(copy); mv "$d/modules/school/Journal/database/migrations/2026_09_13_040109_add_scale_fk_to_idt_class_subjects_table.php" "$d/modules/school/SchoolOrg/database/migrations/"
 expect "migration references a table of a module it does not require" 1 "W9 modules/school/SchoolOrg/database/migrations/2026_09_13_040109_add_scale_fk_to_idt_class_subjects_table.php: references jrn_grade_scales created by Journal" "$d"
 
-d=$(copy); jq_edit "$d/apps/government/service.json" 'unset($j["processes"]["scheduler"]);'
+d=$(copy); service_edit "$d/apps/government/service.json" 'unset($j->processes->scheduler);'
 expect "generated manifest drift after service.json change" 1 "W8 architecture/manifests/profiles.json is out of date" "$d"
 
 # P13: a hand edit of a generated app file is W10 drift against tools/bin/new-service.

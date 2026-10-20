@@ -1,5 +1,13 @@
 {
   "id": "learning",
+  "display_name": "learning (сливается в content-learning)",
+  "domain": "content",
+  "criticality": "tier-2",
+  "data": {
+    "classifications": [
+      "content"
+    ]
+  },
   "kind": "owner",
   "modules": [
     "Tutoring"

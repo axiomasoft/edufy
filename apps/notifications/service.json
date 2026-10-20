@@ -1,5 +1,14 @@
 {
   "id": "notifications",
+  "display_name": "notifications",
+  "domain": "communication",
+  "criticality": "tier-1",
+  "data": {
+    "classifications": [
+      "pii",
+      "contact"
+    ]
+  },
   "kind": "owner",
   "modules": [
     "Notifications"

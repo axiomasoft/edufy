@@ -1,5 +1,13 @@
 {
   "id": "public",
+  "display_name": "public-showcase",
+  "domain": "public",
+  "criticality": "tier-2",
+  "data": {
+    "classifications": [
+      "public"
+    ]
+  },
   "kind": "owner",
   "modules": [
     "Showcase"

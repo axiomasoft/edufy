@@ -1,0 +1,245 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Edufy service manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "kind",
+    "display_name",
+    "domain",
+    "criticality",
+    "data",
+    "modules",
+    "db",
+    "processes",
+    "provides",
+    "consumes"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*$"
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "owner",
+        "bff"
+      ]
+    },
+    "display_name": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "domain": {
+      "type": "string",
+      "enum": [
+        "platform",
+        "identity",
+        "education",
+        "community",
+        "trust",
+        "communication",
+        "storage",
+        "content",
+        "ai",
+        "commerce",
+        "government",
+        "public",
+        "edge"
+      ]
+    },
+    "criticality": {
+      "type": "string",
+      "enum": [
+        "tier-0",
+        "tier-1",
+        "tier-2",
+        "tier-3"
+      ]
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "classifications"
+      ],
+      "properties": {
+        "classifications": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "pii",
+              "minors",
+              "academic",
+              "financial",
+              "safety",
+              "contact",
+              "user_content",
+              "content",
+              "ai_artifacts",
+              "aggregated",
+              "public",
+              "operational"
+            ]
+          }
+        }
+      }
+    },
+    "modules": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Z][A-Za-z0-9]*$"
+      }
+    },
+    "skeleton_modules": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Z][A-Za-z0-9]*$"
+      }
+    },
+    "suites_absent": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Z][A-Za-z0-9]*:[a-z][a-z0-9_-]*$"
+      }
+    },
+    "db": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "sql_capabilities"
+      ],
+      "properties": {
+        "schema": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "sql_capabilities": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "K1",
+              "K2"
+            ]
+          }
+        }
+      }
+    },
+    "processes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "http",
+        "console"
+      ],
+      "properties": {
+        "http": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {}
+        },
+        "worker": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "queues"
+          ],
+          "properties": {
+            "queues": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]*$"
+              },
+              "minItems": 1
+            }
+          }
+        },
+        "realtime": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {}
+        },
+        "scheduler": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {}
+        },
+        "console": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {}
+        }
+      }
+    },
+    "provides": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "http",
+        "events"
+      ],
+      "properties": {
+        "http": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*$"
+          }
+        },
+        "events": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*$"
+          }
+        }
+      }
+    },
+    "consumes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "http",
+        "events"
+      ],
+      "properties": {
+        "http": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*$"
+          }
+        },
+        "events": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*$"
+          }
+        }
+      }
+    }
+  }
+}
