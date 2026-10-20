@@ -19,7 +19,7 @@
 #   3 workspace  workspace check, manifest --check (W1–W10 incl. new-service --check, generated manifests)
 #   4 locks      composer validate (lock in sync with composer.json) for each impacted app; when a composer.json/lock or
 #                package manifest changed also tools/tests/lock-branch-independence.sh per impacted app
-#   5 contracts  contracts check + compat against <base> (N/N-1)
+#   5 contracts  contracts check + export --check + compat against <base> (N/N-1)
 #   6 ledger     tools/bin/test ledger (test-migration ledger complete)
 #   7 pint       pint --test on changed PHP files and changed tools/bin scripts (CI checks the whole tree)
 #   8 quality    deptrac ratchet + static-arch rules (when PHP changed)
@@ -191,7 +191,9 @@ lockcheck() {
 contracts() {
   local nb="storage/hybrid/gate/$RUN/contracts-base"; mkdir -p "$nb"
   if git cat-file -e "$base:contracts/_shared" 2>/dev/null; then git archive "$base" contracts | tar -x -C "$nb" --strip-components=1; fi
-  tools --entrypoint php tools tools/bin/contracts check && tools --entrypoint php tools tools/bin/contracts compat --base-dir="$nb"
+  tools --entrypoint php tools tools/bin/contracts check \
+    && tools --entrypoint php tools tools/bin/contracts export --check \
+    && tools --entrypoint php tools tools/bin/contracts compat --base-dir="$nb"
 }
 step contracts contracts
 step ledger tools --entrypoint php tools tools/bin/test ledger

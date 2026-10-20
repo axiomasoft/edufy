@@ -1,0 +1,243 @@
+{
+    "asyncapi": "3.0.0",
+    "channels": {
+        "billing.balance.low.v1": {
+            "address": "billing.balance.low",
+            "messages": {
+                "billing.balance.low.v1": {
+                    "contentType": "application/json",
+                    "name": "billing.balance.low",
+                    "payload": {
+                        "schema": {
+                            "$ref": "billing.balance.low/v1.schema.json"
+                        },
+                        "schemaFormat": "application/schema+json;version=draft-2020-12"
+                    }
+                }
+            },
+            "x-edufy-consumers": [
+                "notifications"
+            ]
+        },
+        "billing.burn.threshold.v1": {
+            "address": "billing.burn.threshold",
+            "messages": {
+                "billing.burn.threshold.v1": {
+                    "contentType": "application/json",
+                    "name": "billing.burn.threshold",
+                    "payload": {
+                        "schema": {
+                            "$ref": "billing.burn.threshold/v1.schema.json"
+                        },
+                        "schemaFormat": "application/schema+json;version=draft-2020-12"
+                    }
+                }
+            },
+            "x-edufy-consumers": [
+                "notifications"
+            ]
+        },
+        "billing.chain.break.v1": {
+            "address": "billing.chain.break",
+            "messages": {
+                "billing.chain.break.v1": {
+                    "contentType": "application/json",
+                    "name": "billing.chain.break",
+                    "payload": {
+                        "schema": {
+                            "$ref": "billing.chain.break/v1.schema.json"
+                        },
+                        "schemaFormat": "application/schema+json;version=draft-2020-12"
+                    }
+                }
+            },
+            "x-edufy-consumers": [
+                "notifications"
+            ]
+        },
+        "billing.reservation.expired.v1": {
+            "address": "billing.reservation.expired",
+            "messages": {
+                "billing.reservation.expired.v1": {
+                    "contentType": "application/json",
+                    "name": "billing.reservation.expired",
+                    "payload": {
+                        "schema": {
+                            "$ref": "billing.reservation.expired/v1.schema.json"
+                        },
+                        "schemaFormat": "application/schema+json;version=draft-2020-12"
+                    }
+                }
+            },
+            "x-edufy-consumers": [
+                "notifications"
+            ]
+        },
+        "marketplace.author.suspended.v1": {
+            "address": "marketplace.author.suspended",
+            "messages": {
+                "marketplace.author.suspended.v1": {
+                    "contentType": "application/json",
+                    "name": "marketplace.author.suspended",
+                    "payload": {
+                        "schema": {
+                            "$ref": "marketplace.author.suspended/v1.schema.json"
+                        },
+                        "schemaFormat": "application/schema+json;version=draft-2020-12"
+                    }
+                }
+            },
+            "x-edufy-consumers": [
+                "notifications"
+            ]
+        },
+        "marketplace.author.verified.v1": {
+            "address": "marketplace.author.verified",
+            "messages": {
+                "marketplace.author.verified.v1": {
+                    "contentType": "application/json",
+                    "name": "marketplace.author.verified",
+                    "payload": {
+                        "schema": {
+                            "$ref": "marketplace.author.verified/v1.schema.json"
+                        },
+                        "schemaFormat": "application/schema+json;version=draft-2020-12"
+                    }
+                }
+            },
+            "x-edufy-consumers": [
+                "notifications"
+            ]
+        },
+        "marketplace.listing.published.v1": {
+            "address": "marketplace.listing.published",
+            "messages": {
+                "marketplace.listing.published.v1": {
+                    "contentType": "application/json",
+                    "name": "marketplace.listing.published",
+                    "payload": {
+                        "schema": {
+                            "$ref": "marketplace.listing.published/v1.schema.json"
+                        },
+                        "schemaFormat": "application/schema+json;version=draft-2020-12"
+                    }
+                }
+            },
+            "x-edufy-consumers": [
+                "notifications"
+            ]
+        },
+        "marketplace.moderation.requested.v1": {
+            "address": "marketplace.moderation.requested",
+            "messages": {
+                "marketplace.moderation.requested.v1": {
+                    "contentType": "application/json",
+                    "name": "marketplace.moderation.requested",
+                    "payload": {
+                        "schema": {
+                            "$ref": "marketplace.moderation.requested/v1.schema.json"
+                        },
+                        "schemaFormat": "application/schema+json;version=draft-2020-12"
+                    }
+                }
+            },
+            "x-edufy-consumers": [
+                "notifications"
+            ]
+        }
+    },
+    "info": {
+        "title": "commerce events",
+        "version": "v1"
+    },
+    "operations": {
+        "billing.balance.low.v1": {
+            "action": "send",
+            "channel": {
+                "$ref": "#/channels/billing.balance.low.v1"
+            },
+            "messages": [
+                {
+                    "$ref": "#/channels/billing.balance.low.v1/messages/billing.balance.low.v1"
+                }
+            ]
+        },
+        "billing.burn.threshold.v1": {
+            "action": "send",
+            "channel": {
+                "$ref": "#/channels/billing.burn.threshold.v1"
+            },
+            "messages": [
+                {
+                    "$ref": "#/channels/billing.burn.threshold.v1/messages/billing.burn.threshold.v1"
+                }
+            ]
+        },
+        "billing.chain.break.v1": {
+            "action": "send",
+            "channel": {
+                "$ref": "#/channels/billing.chain.break.v1"
+            },
+            "messages": [
+                {
+                    "$ref": "#/channels/billing.chain.break.v1/messages/billing.chain.break.v1"
+                }
+            ]
+        },
+        "billing.reservation.expired.v1": {
+            "action": "send",
+            "channel": {
+                "$ref": "#/channels/billing.reservation.expired.v1"
+            },
+            "messages": [
+                {
+                    "$ref": "#/channels/billing.reservation.expired.v1/messages/billing.reservation.expired.v1"
+                }
+            ]
+        },
+        "marketplace.author.suspended.v1": {
+            "action": "send",
+            "channel": {
+                "$ref": "#/channels/marketplace.author.suspended.v1"
+            },
+            "messages": [
+                {
+                    "$ref": "#/channels/marketplace.author.suspended.v1/messages/marketplace.author.suspended.v1"
+                }
+            ]
+        },
+        "marketplace.author.verified.v1": {
+            "action": "send",
+            "channel": {
+                "$ref": "#/channels/marketplace.author.verified.v1"
+            },
+            "messages": [
+                {
+                    "$ref": "#/channels/marketplace.author.verified.v1/messages/marketplace.author.verified.v1"
+                }
+            ]
+        },
+        "marketplace.listing.published.v1": {
+            "action": "send",
+            "channel": {
+                "$ref": "#/channels/marketplace.listing.published.v1"
+            },
+            "messages": [
+                {
+                    "$ref": "#/channels/marketplace.listing.published.v1/messages/marketplace.listing.published.v1"
+                }
+            ]
+        },
+        "marketplace.moderation.requested.v1": {
+            "action": "send",
+            "channel": {
+                "$ref": "#/channels/marketplace.moderation.requested.v1"
+            },
+            "messages": [
+                {
+                    "$ref": "#/channels/marketplace.moderation.requested.v1/messages/marketplace.moderation.requested.v1"
+                }
+            ]
+        }
+    }
+}

@@ -1,0 +1,40 @@
+{
+    "asyncapi": "3.0.0",
+    "channels": {
+        "identity.biometric_consent.revoked.v1": {
+            "address": "identity.biometric_consent.revoked",
+            "messages": {
+                "identity.biometric_consent.revoked.v1": {
+                    "contentType": "application/json",
+                    "name": "identity.biometric_consent.revoked",
+                    "payload": {
+                        "schema": {
+                            "$ref": "identity.biometric_consent.revoked/v1.schema.json"
+                        },
+                        "schemaFormat": "application/schema+json;version=draft-2020-12"
+                    }
+                }
+            },
+            "x-edufy-consumers": [
+                "ai"
+            ]
+        }
+    },
+    "info": {
+        "title": "identity events",
+        "version": "v1"
+    },
+    "operations": {
+        "identity.biometric_consent.revoked.v1": {
+            "action": "send",
+            "channel": {
+                "$ref": "#/channels/identity.biometric_consent.revoked.v1"
+            },
+            "messages": [
+                {
+                    "$ref": "#/channels/identity.biometric_consent.revoked.v1/messages/identity.biometric_consent.revoked.v1"
+                }
+            ]
+        }
+    }
+}

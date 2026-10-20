@@ -1,0 +1,1142 @@
+{
+    "info": {
+        "title": "commerce internal API",
+        "version": "v1"
+    },
+    "jsonSchemaDialect": "https://json-schema.org/draft/2020-12/schema",
+    "openapi": "3.1.0",
+    "paths": {
+        "/internal/v1/billing-metrics/record-bijection-repair": {
+            "post": {
+                "operationId": "commerce.billing_metrics.record_bijection_repair",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "billing-metrics.record-bijection-repair.request.schema.json"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "billing-metrics.record-bijection-repair.response.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../_shared/error.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Error"
+                    }
+                },
+                "x-edufy-consumers": [],
+                "x-edufy-idempotency-retention-days": 30,
+                "x-edufy-idempotent": true,
+                "x-edufy-kind": "command",
+                "x-edufy-status": "draft",
+                "x-edufy-timeout-class": "sensitive"
+            }
+        },
+        "/internal/v1/credit-account-resolver/resolve": {
+            "post": {
+                "operationId": "commerce.credit_account_resolver.resolve",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "credit-account-resolver.resolve.request.schema.json"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "credit-account-resolver.resolve.response.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../_shared/error.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Error"
+                    }
+                },
+                "x-edufy-consumers": [
+                    "school/Analytics"
+                ],
+                "x-edufy-idempotency-retention-days": 30,
+                "x-edufy-idempotent": true,
+                "x-edufy-kind": "query",
+                "x-edufy-status": "active",
+                "x-edufy-timeout-class": "default"
+            }
+        },
+        "/internal/v1/credit-gate/release": {
+            "post": {
+                "operationId": "commerce.credit_gate.release",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "credit-gate.release.request.schema.json"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "credit-gate.release.response.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../_shared/error.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Error"
+                    }
+                },
+                "x-edufy-consumers": [],
+                "x-edufy-idempotency-retention-days": 30,
+                "x-edufy-idempotent": true,
+                "x-edufy-kind": "command",
+                "x-edufy-status": "draft",
+                "x-edufy-timeout-class": "sensitive"
+            }
+        },
+        "/internal/v1/credit-gate/reserve": {
+            "post": {
+                "operationId": "commerce.credit_gate.reserve",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "credit-gate.reserve.request.schema.json"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "credit-gate.reserve.response.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../_shared/error.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Error"
+                    }
+                },
+                "x-edufy-consumers": [],
+                "x-edufy-idempotency-retention-days": 30,
+                "x-edufy-idempotent": true,
+                "x-edufy-kind": "command",
+                "x-edufy-status": "draft",
+                "x-edufy-timeout-class": "sensitive"
+            }
+        },
+        "/internal/v1/credit-ledger-query/balance-at": {
+            "post": {
+                "operationId": "commerce.credit_ledger_query.balance_at",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "credit-ledger-query.balance-at.request.schema.json"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "credit-ledger-query.balance-at.response.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../_shared/error.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Error"
+                    }
+                },
+                "x-edufy-consumers": [],
+                "x-edufy-idempotency-retention-days": 30,
+                "x-edufy-idempotent": true,
+                "x-edufy-kind": "query",
+                "x-edufy-status": "draft",
+                "x-edufy-timeout-class": "default"
+            }
+        },
+        "/internal/v1/credit-ledger-query/consume-entry-id": {
+            "post": {
+                "operationId": "commerce.credit_ledger_query.consume_entry_id",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "credit-ledger-query.consume-entry-id.request.schema.json"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "credit-ledger-query.consume-entry-id.response.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../_shared/error.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Error"
+                    }
+                },
+                "x-edufy-consumers": [],
+                "x-edufy-idempotency-retention-days": 30,
+                "x-edufy-idempotent": true,
+                "x-edufy-kind": "command",
+                "x-edufy-status": "draft",
+                "x-edufy-timeout-class": "sensitive"
+            }
+        },
+        "/internal/v1/credit-ledger-query/entries-for": {
+            "post": {
+                "operationId": "commerce.credit_ledger_query.entries_for",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "credit-ledger-query.entries-for.request.schema.json"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "credit-ledger-query.entries-for.response.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../_shared/error.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Error"
+                    }
+                },
+                "x-edufy-consumers": [
+                    "ai/AiCore",
+                    "school/Analytics"
+                ],
+                "x-edufy-idempotency-retention-days": 30,
+                "x-edufy-idempotent": true,
+                "x-edufy-kind": "query",
+                "x-edufy-status": "active",
+                "x-edufy-timeout-class": "default"
+            }
+        },
+        "/internal/v1/credit-ledger-query/last-checkpoint": {
+            "post": {
+                "operationId": "commerce.credit_ledger_query.last_checkpoint",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "credit-ledger-query.last-checkpoint.request.schema.json"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "credit-ledger-query.last-checkpoint.response.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../_shared/error.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Error"
+                    }
+                },
+                "x-edufy-consumers": [],
+                "x-edufy-idempotency-retention-days": 30,
+                "x-edufy-idempotent": true,
+                "x-edufy-kind": "query",
+                "x-edufy-status": "draft",
+                "x-edufy-timeout-class": "default"
+            }
+        },
+        "/internal/v1/credit-ledger-query/school-holder-id": {
+            "post": {
+                "operationId": "commerce.credit_ledger_query.school_holder_id",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "credit-ledger-query.school-holder-id.request.schema.json"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "credit-ledger-query.school-holder-id.response.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../_shared/error.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Error"
+                    }
+                },
+                "x-edufy-consumers": [],
+                "x-edufy-idempotency-retention-days": 30,
+                "x-edufy-idempotent": true,
+                "x-edufy-kind": "query",
+                "x-edufy-status": "draft",
+                "x-edufy-timeout-class": "default"
+            }
+        },
+        "/internal/v1/credit-ledger-query/tail-entry-count": {
+            "post": {
+                "operationId": "commerce.credit_ledger_query.tail_entry_count",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "credit-ledger-query.tail-entry-count.request.schema.json"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "credit-ledger-query.tail-entry-count.response.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../_shared/error.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Error"
+                    }
+                },
+                "x-edufy-consumers": [],
+                "x-edufy-idempotency-retention-days": 30,
+                "x-edufy-idempotent": true,
+                "x-edufy-kind": "query",
+                "x-edufy-status": "draft",
+                "x-edufy-timeout-class": "default"
+            }
+        },
+        "/internal/v1/credit-ledger/adjustment": {
+            "post": {
+                "operationId": "commerce.credit_ledger.adjustment",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "credit-ledger.adjustment.request.schema.json"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "credit-ledger.adjustment.response.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../_shared/error.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Error"
+                    }
+                },
+                "x-edufy-consumers": [],
+                "x-edufy-idempotency-retention-days": 30,
+                "x-edufy-idempotent": true,
+                "x-edufy-kind": "command",
+                "x-edufy-status": "draft",
+                "x-edufy-timeout-class": "sensitive"
+            }
+        },
+        "/internal/v1/credit-ledger/append": {
+            "post": {
+                "operationId": "commerce.credit_ledger.append",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "credit-ledger.append.request.schema.json"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "credit-ledger.append.response.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../_shared/error.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Error"
+                    }
+                },
+                "x-edufy-consumers": [],
+                "x-edufy-idempotency-retention-days": 30,
+                "x-edufy-idempotent": true,
+                "x-edufy-kind": "command",
+                "x-edufy-status": "draft",
+                "x-edufy-timeout-class": "sensitive"
+            }
+        },
+        "/internal/v1/credit-ledger/consume": {
+            "post": {
+                "operationId": "commerce.credit_ledger.consume",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "credit-ledger.consume.request.schema.json"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "credit-ledger.consume.response.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../_shared/error.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Error"
+                    }
+                },
+                "x-edufy-consumers": [],
+                "x-edufy-idempotency-retention-days": 30,
+                "x-edufy-idempotent": true,
+                "x-edufy-kind": "command",
+                "x-edufy-status": "draft",
+                "x-edufy-timeout-class": "sensitive"
+            }
+        },
+        "/internal/v1/credit-ledger/expiry": {
+            "post": {
+                "operationId": "commerce.credit_ledger.expiry",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "credit-ledger.expiry.request.schema.json"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "credit-ledger.expiry.response.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../_shared/error.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Error"
+                    }
+                },
+                "x-edufy-consumers": [],
+                "x-edufy-idempotency-retention-days": 30,
+                "x-edufy-idempotent": true,
+                "x-edufy-kind": "command",
+                "x-edufy-status": "draft",
+                "x-edufy-timeout-class": "sensitive"
+            }
+        },
+        "/internal/v1/credit-ledger/grant": {
+            "post": {
+                "operationId": "commerce.credit_ledger.grant",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "credit-ledger.grant.request.schema.json"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "credit-ledger.grant.response.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../_shared/error.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Error"
+                    }
+                },
+                "x-edufy-consumers": [],
+                "x-edufy-idempotency-retention-days": 30,
+                "x-edufy-idempotent": true,
+                "x-edufy-kind": "command",
+                "x-edufy-status": "draft",
+                "x-edufy-timeout-class": "sensitive"
+            }
+        },
+        "/internal/v1/credit-ledger/purchase": {
+            "post": {
+                "operationId": "commerce.credit_ledger.purchase",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "credit-ledger.purchase.request.schema.json"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "credit-ledger.purchase.response.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../_shared/error.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Error"
+                    }
+                },
+                "x-edufy-consumers": [],
+                "x-edufy-idempotency-retention-days": 30,
+                "x-edufy-idempotent": true,
+                "x-edufy-kind": "command",
+                "x-edufy-status": "draft",
+                "x-edufy-timeout-class": "sensitive"
+            }
+        },
+        "/internal/v1/credit-ledger/refund": {
+            "post": {
+                "operationId": "commerce.credit_ledger.refund",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "credit-ledger.refund.request.schema.json"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "credit-ledger.refund.response.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../_shared/error.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Error"
+                    }
+                },
+                "x-edufy-consumers": [],
+                "x-edufy-idempotency-retention-days": 30,
+                "x-edufy-idempotent": true,
+                "x-edufy-kind": "command",
+                "x-edufy-status": "draft",
+                "x-edufy-timeout-class": "sensitive"
+            }
+        },
+        "/internal/v1/credit-reservations/release": {
+            "post": {
+                "operationId": "commerce.credit_reservations.release",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "credit-reservations.release.request.schema.json"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "credit-reservations.release.response.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../_shared/error.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Error"
+                    }
+                },
+                "x-edufy-consumers": [],
+                "x-edufy-idempotency-retention-days": 30,
+                "x-edufy-idempotent": true,
+                "x-edufy-kind": "command",
+                "x-edufy-status": "draft",
+                "x-edufy-timeout-class": "sensitive"
+            }
+        },
+        "/internal/v1/credit-reservations/reserve": {
+            "post": {
+                "operationId": "commerce.credit_reservations.reserve",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "credit-reservations.reserve.request.schema.json"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "credit-reservations.reserve.response.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../_shared/error.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Error"
+                    }
+                },
+                "x-edufy-consumers": [
+                    "content/ContentStudio"
+                ],
+                "x-edufy-idempotency-retention-days": 30,
+                "x-edufy-idempotent": true,
+                "x-edufy-kind": "command",
+                "x-edufy-status": "draft",
+                "x-edufy-timeout-class": "sensitive"
+            }
+        },
+        "/internal/v1/entitlement-port/credit-grant": {
+            "post": {
+                "operationId": "commerce.entitlement_port.credit_grant",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "entitlement-port.credit-grant.request.schema.json"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "entitlement-port.credit-grant.response.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../_shared/error.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Error"
+                    }
+                },
+                "x-edufy-consumers": [
+                    "content/ContentStudio",
+                    "moderation/Moderation"
+                ],
+                "x-edufy-idempotency-retention-days": 30,
+                "x-edufy-idempotent": true,
+                "x-edufy-kind": "query",
+                "x-edufy-status": "draft",
+                "x-edufy-timeout-class": "default"
+            }
+        },
+        "/internal/v1/entitlements/check": {
+            "post": {
+                "operationId": "commerce.entitlements.check",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "entitlements.check.request.schema.json"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "entitlements.check.response.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../_shared/error.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Error"
+                    }
+                },
+                "x-edufy-consumers": [
+                    "ai/AiCore",
+                    "content/ContentStudio",
+                    "moderation/Moderation"
+                ],
+                "x-edufy-idempotency-retention-days": 30,
+                "x-edufy-idempotent": true,
+                "x-edufy-kind": "query",
+                "x-edufy-status": "draft",
+                "x-edufy-timeout-class": "default"
+            }
+        },
+        "/internal/v1/reservations/capture": {
+            "post": {
+                "operationId": "commerce.reservations.capture",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "reservations.capture.request.schema.json"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "reservations.capture.response.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../_shared/error.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Error"
+                    }
+                },
+                "x-edufy-consumers": [],
+                "x-edufy-idempotency-retention-days": 30,
+                "x-edufy-idempotent": true,
+                "x-edufy-kind": "command",
+                "x-edufy-status": "draft",
+                "x-edufy-timeout-class": "sensitive"
+            }
+        },
+        "/internal/v1/reservations/release": {
+            "post": {
+                "operationId": "commerce.reservations.release",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "reservations.release.request.schema.json"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "reservations.release.response.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../_shared/error.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Error"
+                    }
+                },
+                "x-edufy-consumers": [],
+                "x-edufy-idempotency-retention-days": 30,
+                "x-edufy-idempotent": true,
+                "x-edufy-kind": "command",
+                "x-edufy-status": "draft",
+                "x-edufy-timeout-class": "sensitive"
+            }
+        },
+        "/internal/v1/reservations/renew": {
+            "post": {
+                "operationId": "commerce.reservations.renew",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "reservations.renew.request.schema.json"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "reservations.renew.response.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../_shared/error.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Error"
+                    }
+                },
+                "x-edufy-consumers": [],
+                "x-edufy-idempotency-retention-days": 30,
+                "x-edufy-idempotent": true,
+                "x-edufy-kind": "command",
+                "x-edufy-status": "draft",
+                "x-edufy-timeout-class": "sensitive"
+            }
+        },
+        "/internal/v1/reservations/reserve": {
+            "post": {
+                "operationId": "commerce.reservations.reserve",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "reservations.reserve.request.schema.json"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "reservations.reserve.response.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../_shared/error.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Error"
+                    }
+                },
+                "x-edufy-consumers": [],
+                "x-edufy-idempotency-retention-days": 30,
+                "x-edufy-idempotent": true,
+                "x-edufy-kind": "command",
+                "x-edufy-status": "draft",
+                "x-edufy-timeout-class": "sensitive"
+            }
+        },
+        "/internal/v1/reservations/status": {
+            "post": {
+                "operationId": "commerce.reservations.status",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "reservations.status.request.schema.json"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "reservations.status.response.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../_shared/error.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Error"
+                    }
+                },
+                "x-edufy-consumers": [],
+                "x-edufy-idempotency-retention-days": 30,
+                "x-edufy-idempotent": true,
+                "x-edufy-kind": "query",
+                "x-edufy-status": "draft",
+                "x-edufy-timeout-class": "default"
+            }
+        }
+    }
+}

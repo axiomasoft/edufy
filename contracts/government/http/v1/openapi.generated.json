@@ -1,0 +1,356 @@
+{
+    "info": {
+        "title": "government internal API",
+        "version": "v1"
+    },
+    "jsonSchemaDialect": "https://json-schema.org/draft/2020-12/schema",
+    "openapi": "3.1.0",
+    "paths": {
+        "/internal/v1/jurisdictions/change": {
+            "post": {
+                "operationId": "government.jurisdictions.change",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "jurisdictions.change.request.schema.json"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "jurisdictions.change.response.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../_shared/error.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Error"
+                    }
+                },
+                "x-edufy-consumers": [],
+                "x-edufy-idempotency-retention-days": 7,
+                "x-edufy-idempotent": true,
+                "x-edufy-kind": "command",
+                "x-edufy-status": "draft",
+                "x-edufy-timeout-class": "default"
+            }
+        },
+        "/internal/v1/jurisdictions/read": {
+            "post": {
+                "operationId": "government.jurisdictions.read",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "jurisdictions.read.request.schema.json"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "jurisdictions.read.response.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../_shared/error.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Error"
+                    }
+                },
+                "x-edufy-consumers": [],
+                "x-edufy-idempotency-retention-days": 7,
+                "x-edufy-idempotent": true,
+                "x-edufy-kind": "query",
+                "x-edufy-status": "draft",
+                "x-edufy-timeout-class": "default"
+            }
+        },
+        "/internal/v1/reports/request": {
+            "post": {
+                "operationId": "government.reports.request",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "reports.request.request.schema.json"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "202": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "reports.request.response.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../_shared/error.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Error"
+                    }
+                },
+                "x-edufy-consumers": [],
+                "x-edufy-idempotency-retention-days": 7,
+                "x-edufy-idempotent": true,
+                "x-edufy-kind": "command",
+                "x-edufy-status": "draft",
+                "x-edufy-timeout-class": "default"
+            }
+        },
+        "/internal/v1/reports/status": {
+            "post": {
+                "operationId": "government.reports.status",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "reports.status.request.schema.json"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "reports.status.response.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../_shared/error.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Error"
+                    }
+                },
+                "x-edufy-consumers": [],
+                "x-edufy-idempotency-retention-days": 7,
+                "x-edufy-idempotent": true,
+                "x-edufy-kind": "query",
+                "x-edufy-status": "draft",
+                "x-edufy-timeout-class": "default"
+            }
+        },
+        "/internal/v1/territories/read": {
+            "post": {
+                "operationId": "government.territories.read",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "territories.read.request.schema.json"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "territories.read.response.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../_shared/error.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Error"
+                    }
+                },
+                "x-edufy-consumers": [
+                    "school/SchoolOrg"
+                ],
+                "x-edufy-idempotency-retention-days": 7,
+                "x-edufy-idempotent": true,
+                "x-edufy-kind": "query",
+                "x-edufy-status": "draft",
+                "x-edufy-timeout-class": "default"
+            }
+        },
+        "/internal/v1/vetting/approval-status": {
+            "post": {
+                "operationId": "government.vetting.approval_status",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "vetting.approval_status.request.schema.json"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "vetting.approval_status.response.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../_shared/error.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Error"
+                    }
+                },
+                "x-edufy-consumers": [],
+                "x-edufy-idempotency-retention-days": 7,
+                "x-edufy-idempotent": true,
+                "x-edufy-kind": "query",
+                "x-edufy-status": "draft",
+                "x-edufy-timeout-class": "sensitive"
+            }
+        },
+        "/internal/v1/vetting/approve": {
+            "post": {
+                "operationId": "government.vetting.approve",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "vetting.approve.request.schema.json"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "vetting.approve.response.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../_shared/error.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Error"
+                    }
+                },
+                "x-edufy-consumers": [],
+                "x-edufy-idempotency-retention-days": 7,
+                "x-edufy-idempotent": true,
+                "x-edufy-kind": "command",
+                "x-edufy-status": "draft",
+                "x-edufy-timeout-class": "sensitive"
+            }
+        },
+        "/internal/v1/visibility/check": {
+            "post": {
+                "operationId": "government.visibility.check",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "visibility.check.request.schema.json"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "visibility.check.response.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../_shared/error.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Error"
+                    }
+                },
+                "x-edufy-consumers": [],
+                "x-edufy-idempotency-retention-days": 7,
+                "x-edufy-idempotent": true,
+                "x-edufy-kind": "query",
+                "x-edufy-status": "draft",
+                "x-edufy-timeout-class": "default"
+            }
+        }
+    }
+}

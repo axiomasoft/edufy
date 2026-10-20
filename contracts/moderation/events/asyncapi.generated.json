@@ -1,0 +1,214 @@
+{
+    "asyncapi": "3.0.0",
+    "channels": {
+        "moderation.appeal.resolved.v1": {
+            "address": "moderation.appeal.resolved",
+            "messages": {
+                "moderation.appeal.resolved.v1": {
+                    "contentType": "application/json",
+                    "name": "moderation.appeal.resolved",
+                    "payload": {
+                        "schema": {
+                            "$ref": "moderation.appeal.resolved/v1.schema.json"
+                        },
+                        "schemaFormat": "application/schema+json;version=draft-2020-12"
+                    }
+                }
+            },
+            "x-edufy-consumers": [
+                "notifications"
+            ]
+        },
+        "moderation.complaint.reported.v1": {
+            "address": "moderation.complaint.reported",
+            "messages": {
+                "moderation.complaint.reported.v1": {
+                    "contentType": "application/json",
+                    "name": "moderation.complaint.reported",
+                    "payload": {
+                        "schema": {
+                            "$ref": "moderation.complaint.reported/v1.schema.json"
+                        },
+                        "schemaFormat": "application/schema+json;version=draft-2020-12"
+                    }
+                }
+            },
+            "x-edufy-consumers": [
+                "notifications"
+            ]
+        },
+        "moderation.crisis.fork_failed.v1": {
+            "address": "moderation.crisis.fork_failed",
+            "messages": {
+                "moderation.crisis.fork_failed.v1": {
+                    "contentType": "application/json",
+                    "name": "moderation.crisis.fork_failed",
+                    "payload": {
+                        "schema": {
+                            "$ref": "moderation.crisis.fork_failed/v1.schema.json"
+                        },
+                        "schemaFormat": "application/schema+json;version=draft-2020-12"
+                    }
+                }
+            },
+            "x-edufy-consumers": [
+                "notifications"
+            ]
+        },
+        "moderation.crisis.manual_required.v1": {
+            "address": "moderation.crisis.manual_required",
+            "messages": {
+                "moderation.crisis.manual_required.v1": {
+                    "contentType": "application/json",
+                    "name": "moderation.crisis.manual_required",
+                    "payload": {
+                        "schema": {
+                            "$ref": "moderation.crisis.manual_required/v1.schema.json"
+                        },
+                        "schemaFormat": "application/schema+json;version=draft-2020-12"
+                    }
+                }
+            },
+            "x-edufy-consumers": [
+                "notifications"
+            ]
+        },
+        "moderation.provider.unconfigured.v1": {
+            "address": "moderation.provider.unconfigured",
+            "messages": {
+                "moderation.provider.unconfigured.v1": {
+                    "contentType": "application/json",
+                    "name": "moderation.provider.unconfigured",
+                    "payload": {
+                        "schema": {
+                            "$ref": "moderation.provider.unconfigured/v1.schema.json"
+                        },
+                        "schemaFormat": "application/schema+json;version=draft-2020-12"
+                    }
+                }
+            },
+            "x-edufy-consumers": [
+                "notifications"
+            ]
+        },
+        "moderation.sanction.issued.v1": {
+            "address": "moderation.sanction.issued",
+            "messages": {
+                "moderation.sanction.issued.v1": {
+                    "contentType": "application/json",
+                    "name": "moderation.sanction.issued",
+                    "payload": {
+                        "schema": {
+                            "$ref": "moderation.sanction.issued/v1.schema.json"
+                        },
+                        "schemaFormat": "application/schema+json;version=draft-2020-12"
+                    }
+                }
+            },
+            "x-edufy-consumers": [
+                "notifications"
+            ]
+        },
+        "moderation.verdict.revoked.v1": {
+            "address": "moderation.verdict.revoked",
+            "messages": {
+                "moderation.verdict.revoked.v1": {
+                    "contentType": "application/json",
+                    "name": "moderation.verdict.revoked",
+                    "payload": {
+                        "schema": {
+                            "$ref": "moderation.verdict.revoked/v1.schema.json"
+                        },
+                        "schemaFormat": "application/schema+json;version=draft-2020-12"
+                    }
+                }
+            },
+            "x-edufy-consumers": [
+                "content"
+            ]
+        }
+    },
+    "info": {
+        "title": "moderation events",
+        "version": "v1"
+    },
+    "operations": {
+        "moderation.appeal.resolved.v1": {
+            "action": "send",
+            "channel": {
+                "$ref": "#/channels/moderation.appeal.resolved.v1"
+            },
+            "messages": [
+                {
+                    "$ref": "#/channels/moderation.appeal.resolved.v1/messages/moderation.appeal.resolved.v1"
+                }
+            ]
+        },
+        "moderation.complaint.reported.v1": {
+            "action": "send",
+            "channel": {
+                "$ref": "#/channels/moderation.complaint.reported.v1"
+            },
+            "messages": [
+                {
+                    "$ref": "#/channels/moderation.complaint.reported.v1/messages/moderation.complaint.reported.v1"
+                }
+            ]
+        },
+        "moderation.crisis.fork_failed.v1": {
+            "action": "send",
+            "channel": {
+                "$ref": "#/channels/moderation.crisis.fork_failed.v1"
+            },
+            "messages": [
+                {
+                    "$ref": "#/channels/moderation.crisis.fork_failed.v1/messages/moderation.crisis.fork_failed.v1"
+                }
+            ]
+        },
+        "moderation.crisis.manual_required.v1": {
+            "action": "send",
+            "channel": {
+                "$ref": "#/channels/moderation.crisis.manual_required.v1"
+            },
+            "messages": [
+                {
+                    "$ref": "#/channels/moderation.crisis.manual_required.v1/messages/moderation.crisis.manual_required.v1"
+                }
+            ]
+        },
+        "moderation.provider.unconfigured.v1": {
+            "action": "send",
+            "channel": {
+                "$ref": "#/channels/moderation.provider.unconfigured.v1"
+            },
+            "messages": [
+                {
+                    "$ref": "#/channels/moderation.provider.unconfigured.v1/messages/moderation.provider.unconfigured.v1"
+                }
+            ]
+        },
+        "moderation.sanction.issued.v1": {
+            "action": "send",
+            "channel": {
+                "$ref": "#/channels/moderation.sanction.issued.v1"
+            },
+            "messages": [
+                {
+                    "$ref": "#/channels/moderation.sanction.issued.v1/messages/moderation.sanction.issued.v1"
+                }
+            ]
+        },
+        "moderation.verdict.revoked.v1": {
+            "action": "send",
+            "channel": {
+                "$ref": "#/channels/moderation.verdict.revoked.v1"
+            },
+            "messages": [
+                {
+                    "$ref": "#/channels/moderation.verdict.revoked.v1/messages/moderation.verdict.revoked.v1"
+                }
+            ]
+        }
+    }
+}

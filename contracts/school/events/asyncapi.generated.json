@@ -1,0 +1,591 @@
+{
+    "asyncapi": "3.0.0",
+    "channels": {
+        "contingent.class_enrollment.reassigned.v1": {
+            "address": "contingent.class_enrollment.reassigned",
+            "messages": {
+                "contingent.class_enrollment.reassigned.v1": {
+                    "contentType": "application/json",
+                    "name": "contingent.class_enrollment.reassigned",
+                    "payload": {
+                        "schema": {
+                            "$ref": "contingent.class_enrollment.reassigned/v1.schema.json"
+                        },
+                        "schemaFormat": "application/schema+json;version=draft-2020-12"
+                    }
+                }
+            },
+            "x-edufy-consumers": [
+                "notifications"
+            ]
+        },
+        "contingent.class_group_membership.changed.v1": {
+            "address": "contingent.class_group_membership.changed",
+            "messages": {
+                "contingent.class_group_membership.changed.v1": {
+                    "contentType": "application/json",
+                    "name": "contingent.class_group_membership.changed",
+                    "payload": {
+                        "schema": {
+                            "$ref": "contingent.class_group_membership.changed/v1.schema.json"
+                        },
+                        "schemaFormat": "application/schema+json;version=draft-2020-12"
+                    }
+                }
+            },
+            "x-edufy-consumers": [
+                "notifications"
+            ]
+        },
+        "contingent.education_form.changed.v1": {
+            "address": "contingent.education_form.changed",
+            "messages": {
+                "contingent.education_form.changed.v1": {
+                    "contentType": "application/json",
+                    "name": "contingent.education_form.changed",
+                    "payload": {
+                        "schema": {
+                            "$ref": "contingent.education_form.changed/v1.schema.json"
+                        },
+                        "schemaFormat": "application/schema+json;version=draft-2020-12"
+                    }
+                }
+            },
+            "x-edufy-consumers": [
+                "notifications"
+            ]
+        },
+        "contingent.enrollment.activated.v1": {
+            "address": "contingent.enrollment.activated",
+            "messages": {
+                "contingent.enrollment.activated.v1": {
+                    "contentType": "application/json",
+                    "name": "contingent.enrollment.activated",
+                    "payload": {
+                        "schema": {
+                            "$ref": "contingent.enrollment.activated/v1.schema.json"
+                        },
+                        "schemaFormat": "application/schema+json;version=draft-2020-12"
+                    }
+                }
+            },
+            "x-edufy-consumers": [
+                "notifications"
+            ]
+        },
+        "contingent.leave.granted.v1": {
+            "address": "contingent.leave.granted",
+            "messages": {
+                "contingent.leave.granted.v1": {
+                    "contentType": "application/json",
+                    "name": "contingent.leave.granted",
+                    "payload": {
+                        "schema": {
+                            "$ref": "contingent.leave.granted/v1.schema.json"
+                        },
+                        "schemaFormat": "application/schema+json;version=draft-2020-12"
+                    }
+                }
+            },
+            "x-edufy-consumers": [
+                "notifications"
+            ]
+        },
+        "contingent.leave.returned.v1": {
+            "address": "contingent.leave.returned",
+            "messages": {
+                "contingent.leave.returned.v1": {
+                    "contentType": "application/json",
+                    "name": "contingent.leave.returned",
+                    "payload": {
+                        "schema": {
+                            "$ref": "contingent.leave.returned/v1.schema.json"
+                        },
+                        "schemaFormat": "application/schema+json;version=draft-2020-12"
+                    }
+                }
+            },
+            "x-edufy-consumers": [
+                "notifications"
+            ]
+        },
+        "contingent.promotion.applied.v1": {
+            "address": "contingent.promotion.applied",
+            "messages": {
+                "contingent.promotion.applied.v1": {
+                    "contentType": "application/json",
+                    "name": "contingent.promotion.applied",
+                    "payload": {
+                        "schema": {
+                            "$ref": "contingent.promotion.applied/v1.schema.json"
+                        },
+                        "schemaFormat": "application/schema+json;version=draft-2020-12"
+                    }
+                }
+            },
+            "x-edufy-consumers": [
+                "notifications"
+            ]
+        },
+        "contingent.school_enrollment.closed.v1": {
+            "address": "contingent.school_enrollment.closed",
+            "messages": {
+                "contingent.school_enrollment.closed.v1": {
+                    "contentType": "application/json",
+                    "name": "contingent.school_enrollment.closed",
+                    "payload": {
+                        "schema": {
+                            "$ref": "contingent.school_enrollment.closed/v1.schema.json"
+                        },
+                        "schemaFormat": "application/schema+json;version=draft-2020-12"
+                    }
+                }
+            },
+            "x-edufy-consumers": [
+                "notifications"
+            ]
+        },
+        "contingent.school_enrollment.opened.v1": {
+            "address": "contingent.school_enrollment.opened",
+            "messages": {
+                "contingent.school_enrollment.opened.v1": {
+                    "contentType": "application/json",
+                    "name": "contingent.school_enrollment.opened",
+                    "payload": {
+                        "schema": {
+                            "$ref": "contingent.school_enrollment.opened/v1.schema.json"
+                        },
+                        "schemaFormat": "application/schema+json;version=draft-2020-12"
+                    }
+                }
+            },
+            "x-edufy-consumers": [
+                "notifications"
+            ]
+        },
+        "contingent.staff_verification.resolved.v1": {
+            "address": "contingent.staff_verification.resolved",
+            "messages": {
+                "contingent.staff_verification.resolved.v1": {
+                    "contentType": "application/json",
+                    "name": "contingent.staff_verification.resolved",
+                    "payload": {
+                        "schema": {
+                            "$ref": "contingent.staff_verification.resolved/v1.schema.json"
+                        },
+                        "schemaFormat": "application/schema+json;version=draft-2020-12"
+                    }
+                }
+            },
+            "x-edufy-consumers": [
+                "notifications"
+            ]
+        },
+        "contingent.transfer.completed.v1": {
+            "address": "contingent.transfer.completed",
+            "messages": {
+                "contingent.transfer.completed.v1": {
+                    "contentType": "application/json",
+                    "name": "contingent.transfer.completed",
+                    "payload": {
+                        "schema": {
+                            "$ref": "contingent.transfer.completed/v1.schema.json"
+                        },
+                        "schemaFormat": "application/schema+json;version=draft-2020-12"
+                    }
+                }
+            },
+            "x-edufy-consumers": [
+                "notifications"
+            ]
+        },
+        "journal.absence.marked.v1": {
+            "address": "journal.absence.marked",
+            "messages": {
+                "journal.absence.marked.v1": {
+                    "contentType": "application/json",
+                    "name": "journal.absence.marked",
+                    "payload": {
+                        "schema": {
+                            "$ref": "journal.absence.marked/v1.schema.json"
+                        },
+                        "schemaFormat": "application/schema+json;version=draft-2020-12"
+                    }
+                }
+            },
+            "x-edufy-consumers": [
+                "notifications"
+            ]
+        },
+        "journal.behavior.recorded.v1": {
+            "address": "journal.behavior.recorded",
+            "messages": {
+                "journal.behavior.recorded.v1": {
+                    "contentType": "application/json",
+                    "name": "journal.behavior.recorded",
+                    "payload": {
+                        "schema": {
+                            "$ref": "journal.behavior.recorded/v1.schema.json"
+                        },
+                        "schemaFormat": "application/schema+json;version=draft-2020-12"
+                    }
+                }
+            },
+            "x-edufy-consumers": [
+                "notifications"
+            ]
+        },
+        "journal.dispute.resolved.v1": {
+            "address": "journal.dispute.resolved",
+            "messages": {
+                "journal.dispute.resolved.v1": {
+                    "contentType": "application/json",
+                    "name": "journal.dispute.resolved",
+                    "payload": {
+                        "schema": {
+                            "$ref": "journal.dispute.resolved/v1.schema.json"
+                        },
+                        "schemaFormat": "application/schema+json;version=draft-2020-12"
+                    }
+                }
+            },
+            "x-edufy-consumers": [
+                "notifications"
+            ]
+        },
+        "journal.homework.issued.v1": {
+            "address": "journal.homework.issued",
+            "messages": {
+                "journal.homework.issued.v1": {
+                    "contentType": "application/json",
+                    "name": "journal.homework.issued",
+                    "payload": {
+                        "schema": {
+                            "$ref": "journal.homework.issued/v1.schema.json"
+                        },
+                        "schemaFormat": "application/schema+json;version=draft-2020-12"
+                    }
+                }
+            },
+            "x-edufy-consumers": [
+                "notifications"
+            ]
+        },
+        "journal.homework.returned.v1": {
+            "address": "journal.homework.returned",
+            "messages": {
+                "journal.homework.returned.v1": {
+                    "contentType": "application/json",
+                    "name": "journal.homework.returned",
+                    "payload": {
+                        "schema": {
+                            "$ref": "journal.homework.returned/v1.schema.json"
+                        },
+                        "schemaFormat": "application/schema+json;version=draft-2020-12"
+                    }
+                }
+            },
+            "x-edufy-consumers": [
+                "notifications"
+            ]
+        },
+        "journal.lesson.amended.v1": {
+            "address": "journal.lesson.amended",
+            "messages": {
+                "journal.lesson.amended.v1": {
+                    "contentType": "application/json",
+                    "name": "journal.lesson.amended",
+                    "payload": {
+                        "schema": {
+                            "$ref": "journal.lesson.amended/v1.schema.json"
+                        },
+                        "schemaFormat": "application/schema+json;version=draft-2020-12"
+                    }
+                }
+            },
+            "x-edufy-consumers": [
+                "notifications"
+            ]
+        },
+        "journal.lesson.cancelled.v1": {
+            "address": "journal.lesson.cancelled",
+            "messages": {
+                "journal.lesson.cancelled.v1": {
+                    "contentType": "application/json",
+                    "name": "journal.lesson.cancelled",
+                    "payload": {
+                        "schema": {
+                            "$ref": "journal.lesson.cancelled/v1.schema.json"
+                        },
+                        "schemaFormat": "application/schema+json;version=draft-2020-12"
+                    }
+                }
+            },
+            "x-edufy-consumers": [
+                "notifications"
+            ]
+        },
+        "journal.mark.corrected.v1": {
+            "address": "journal.mark.corrected",
+            "messages": {
+                "journal.mark.corrected.v1": {
+                    "contentType": "application/json",
+                    "name": "journal.mark.corrected",
+                    "payload": {
+                        "schema": {
+                            "$ref": "journal.mark.corrected/v1.schema.json"
+                        },
+                        "schemaFormat": "application/schema+json;version=draft-2020-12"
+                    }
+                }
+            },
+            "x-edufy-consumers": [
+                "notifications"
+            ]
+        },
+        "journal.mark.published.v1": {
+            "address": "journal.mark.published",
+            "messages": {
+                "journal.mark.published.v1": {
+                    "contentType": "application/json",
+                    "name": "journal.mark.published",
+                    "payload": {
+                        "schema": {
+                            "$ref": "journal.mark.published/v1.schema.json"
+                        },
+                        "schemaFormat": "application/schema+json;version=draft-2020-12"
+                    }
+                }
+            },
+            "x-edufy-consumers": [
+                "notifications"
+            ]
+        }
+    },
+    "info": {
+        "title": "school events",
+        "version": "v1"
+    },
+    "operations": {
+        "contingent.class_enrollment.reassigned.v1": {
+            "action": "send",
+            "channel": {
+                "$ref": "#/channels/contingent.class_enrollment.reassigned.v1"
+            },
+            "messages": [
+                {
+                    "$ref": "#/channels/contingent.class_enrollment.reassigned.v1/messages/contingent.class_enrollment.reassigned.v1"
+                }
+            ]
+        },
+        "contingent.class_group_membership.changed.v1": {
+            "action": "send",
+            "channel": {
+                "$ref": "#/channels/contingent.class_group_membership.changed.v1"
+            },
+            "messages": [
+                {
+                    "$ref": "#/channels/contingent.class_group_membership.changed.v1/messages/contingent.class_group_membership.changed.v1"
+                }
+            ]
+        },
+        "contingent.education_form.changed.v1": {
+            "action": "send",
+            "channel": {
+                "$ref": "#/channels/contingent.education_form.changed.v1"
+            },
+            "messages": [
+                {
+                    "$ref": "#/channels/contingent.education_form.changed.v1/messages/contingent.education_form.changed.v1"
+                }
+            ]
+        },
+        "contingent.enrollment.activated.v1": {
+            "action": "send",
+            "channel": {
+                "$ref": "#/channels/contingent.enrollment.activated.v1"
+            },
+            "messages": [
+                {
+                    "$ref": "#/channels/contingent.enrollment.activated.v1/messages/contingent.enrollment.activated.v1"
+                }
+            ]
+        },
+        "contingent.leave.granted.v1": {
+            "action": "send",
+            "channel": {
+                "$ref": "#/channels/contingent.leave.granted.v1"
+            },
+            "messages": [
+                {
+                    "$ref": "#/channels/contingent.leave.granted.v1/messages/contingent.leave.granted.v1"
+                }
+            ]
+        },
+        "contingent.leave.returned.v1": {
+            "action": "send",
+            "channel": {
+                "$ref": "#/channels/contingent.leave.returned.v1"
+            },
+            "messages": [
+                {
+                    "$ref": "#/channels/contingent.leave.returned.v1/messages/contingent.leave.returned.v1"
+                }
+            ]
+        },
+        "contingent.promotion.applied.v1": {
+            "action": "send",
+            "channel": {
+                "$ref": "#/channels/contingent.promotion.applied.v1"
+            },
+            "messages": [
+                {
+                    "$ref": "#/channels/contingent.promotion.applied.v1/messages/contingent.promotion.applied.v1"
+                }
+            ]
+        },
+        "contingent.school_enrollment.closed.v1": {
+            "action": "send",
+            "channel": {
+                "$ref": "#/channels/contingent.school_enrollment.closed.v1"
+            },
+            "messages": [
+                {
+                    "$ref": "#/channels/contingent.school_enrollment.closed.v1/messages/contingent.school_enrollment.closed.v1"
+                }
+            ]
+        },
+        "contingent.school_enrollment.opened.v1": {
+            "action": "send",
+            "channel": {
+                "$ref": "#/channels/contingent.school_enrollment.opened.v1"
+            },
+            "messages": [
+                {
+                    "$ref": "#/channels/contingent.school_enrollment.opened.v1/messages/contingent.school_enrollment.opened.v1"
+                }
+            ]
+        },
+        "contingent.staff_verification.resolved.v1": {
+            "action": "send",
+            "channel": {
+                "$ref": "#/channels/contingent.staff_verification.resolved.v1"
+            },
+            "messages": [
+                {
+                    "$ref": "#/channels/contingent.staff_verification.resolved.v1/messages/contingent.staff_verification.resolved.v1"
+                }
+            ]
+        },
+        "contingent.transfer.completed.v1": {
+            "action": "send",
+            "channel": {
+                "$ref": "#/channels/contingent.transfer.completed.v1"
+            },
+            "messages": [
+                {
+                    "$ref": "#/channels/contingent.transfer.completed.v1/messages/contingent.transfer.completed.v1"
+                }
+            ]
+        },
+        "journal.absence.marked.v1": {
+            "action": "send",
+            "channel": {
+                "$ref": "#/channels/journal.absence.marked.v1"
+            },
+            "messages": [
+                {
+                    "$ref": "#/channels/journal.absence.marked.v1/messages/journal.absence.marked.v1"
+                }
+            ]
+        },
+        "journal.behavior.recorded.v1": {
+            "action": "send",
+            "channel": {
+                "$ref": "#/channels/journal.behavior.recorded.v1"
+            },
+            "messages": [
+                {
+                    "$ref": "#/channels/journal.behavior.recorded.v1/messages/journal.behavior.recorded.v1"
+                }
+            ]
+        },
+        "journal.dispute.resolved.v1": {
+            "action": "send",
+            "channel": {
+                "$ref": "#/channels/journal.dispute.resolved.v1"
+            },
+            "messages": [
+                {
+                    "$ref": "#/channels/journal.dispute.resolved.v1/messages/journal.dispute.resolved.v1"
+                }
+            ]
+        },
+        "journal.homework.issued.v1": {
+            "action": "send",
+            "channel": {
+                "$ref": "#/channels/journal.homework.issued.v1"
+            },
+            "messages": [
+                {
+                    "$ref": "#/channels/journal.homework.issued.v1/messages/journal.homework.issued.v1"
+                }
+            ]
+        },
+        "journal.homework.returned.v1": {
+            "action": "send",
+            "channel": {
+                "$ref": "#/channels/journal.homework.returned.v1"
+            },
+            "messages": [
+                {
+                    "$ref": "#/channels/journal.homework.returned.v1/messages/journal.homework.returned.v1"
+                }
+            ]
+        },
+        "journal.lesson.amended.v1": {
+            "action": "send",
+            "channel": {
+                "$ref": "#/channels/journal.lesson.amended.v1"
+            },
+            "messages": [
+                {
+                    "$ref": "#/channels/journal.lesson.amended.v1/messages/journal.lesson.amended.v1"
+                }
+            ]
+        },
+        "journal.lesson.cancelled.v1": {
+            "action": "send",
+            "channel": {
+                "$ref": "#/channels/journal.lesson.cancelled.v1"
+            },
+            "messages": [
+                {
+                    "$ref": "#/channels/journal.lesson.cancelled.v1/messages/journal.lesson.cancelled.v1"
+                }
+            ]
+        },
+        "journal.mark.corrected.v1": {
+            "action": "send",
+            "channel": {
+                "$ref": "#/channels/journal.mark.corrected.v1"
+            },
+            "messages": [
+                {
+                    "$ref": "#/channels/journal.mark.corrected.v1/messages/journal.mark.corrected.v1"
+                }
+            ]
+        },
+        "journal.mark.published.v1": {
+            "action": "send",
+            "channel": {
+                "$ref": "#/channels/journal.mark.published.v1"
+            },
+            "messages": [
+                {
+                    "$ref": "#/channels/journal.mark.published.v1/messages/journal.mark.published.v1"
+                }
+            ]
+        }
+    }
+}

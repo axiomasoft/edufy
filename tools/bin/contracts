@@ -6,6 +6,7 @@ declare(strict_types=1);
 /**
  * tools/bin/contracts check [--out=<file>]
  * tools/bin/contracts doubles [--owner=<s>] [--out=<file>]
+ * tools/bin/contracts export --write|--check [--dir=<dir>] [--out=<file>]
  *
  * Wire-contract and service-boundary gate:
  *  check   — contracts/_shared + every contracts/<owner>/http/v1/operations.json and events schema compile (JSON Schema 2020-12,
@@ -15,6 +16,8 @@ declare(strict_types=1);
  *            reported, while every Infrastructure/Clients call must name a declared contract op.
  *  doubles — every owner operation × 6 scenarios (success, reject, unavailable, timeout, stale, duplicate) through the real
  *            Edufy\Wire client over HTTP against a ContractDouble (php -S) that validates against the owner schema.
+ *  export  — deterministic OpenAPI 3.1 / AsyncAPI 3.0 documents from owner contracts and service consumers;
+ *            --write updates generated files, --check fails on missing, changed or obsolete generated files.
  * Exit: 0 ok, 1 findings, 64 usage. Runs in the tools container (PHP 8.5) or CI; needs composer -d tools install.
  */
 
@@ -30,13 +33,19 @@ use Edufy\Wire\Testing\DoubleServer;
 use Opis\JsonSchema\Validator;
 
 require __DIR__.'/lib/workspace.php';
-require __DIR__.'/lib/wire-autoload.php';
 
 [$args, $opts] = parseArgs($argv);
 $cmd = $args[0] ?? '';
-if (! in_array($cmd, ['check', 'doubles', 'compat'], true) || count($args) !== 1) {
+if (! in_array($cmd, ['check', 'doubles', 'compat', 'export'], true) || count($args) !== 1) {
     fwrite(STDERR, "Usage: tools/bin/contracts check|doubles|compat [--owner=<s>] [--out=<file>] [--base-dir=<dir>] [--dir=<dir>]\n");
     exit(64);
+}
+if ($cmd === 'export' && (
+    isset($opts['write']) === isset($opts['check'])
+    || ($opts['write'] ?? true) !== true || ($opts['check'] ?? true) !== true
+    || array_diff(array_keys($opts), ['write', 'check', 'dir', 'out']) !== []
+)) {
+    fail('Usage: tools/bin/contracts export --write|--check [--dir=<dir>] [--out=<file>]', 64);
 }
 $root = root();
 $contracts = isset($opts['dir']) ? rtrim((string) $opts['dir'], '/') : $root.'/contracts';
@@ -46,9 +55,20 @@ $errors = [];
 $err = static function (string $m) use (&$errors): void {
     $errors[] = $m;
 };
-$catalog = new ContractCatalog($contracts);
-$validator = $catalog->validator();
+if ($cmd !== 'export') {
+    require __DIR__.'/lib/wire-autoload.php';
+    $catalog = new ContractCatalog($contracts);
+    $validator = $catalog->validator();
+}
 $report = ['command' => $cmd];
+
+if ($cmd === 'export') {
+    try {
+        $report += exportContracts($contracts, isset($opts['write']), $err);
+    } catch (\Throwable $e) {
+        $err('export: '.$e->getMessage());
+    }
+}
 
 if ($cmd === 'check') {
     $services = services();
@@ -338,6 +358,148 @@ foreach (array_slice($errors, 0, 50) as $e) {
 unset($report['findings']);
 echo json_encode($report, JSON_UNESCAPED_SLASHES)."\n";
 exit($errors === [] ? 0 : 1);
+
+/** @return array{openapi: int, asyncapi: int} */
+function exportContracts(string $contracts, bool $write, callable $err): array
+{
+    $documents = [];
+    $counts = ['openapi' => 0, 'asyncapi' => 0];
+    foreach (glob($contracts.'/*/http/v1/operations.json') ?: [] as $file) {
+        $owner = basename(dirname($file, 3));
+        $source = readJson($file);
+        $paths = [];
+        foreach ($source['operations'] as $operation) {
+            $responses = [];
+            foreach ($operation['responses'] as $status => $schema) {
+                $responses[$status === 'error' ? 'default' : $status] = [
+                    'description' => $status === 'error' ? 'Error' : 'Success',
+                    'content' => ['application/json' => ['schema' => ['$ref' => $schema]]],
+                ];
+            }
+            $consumers = array_values(array_unique(array_map(
+                static fn (array $port): string => $port['consumer_service'].'/'.$port['consumer_module'],
+                $operation['ports'],
+            )));
+            sort($consumers, SORT_STRING);
+            if (isset($paths[$operation['path']])) {
+                throw new \RuntimeException("{$operation['id']}: duplicate path {$operation['path']}");
+            }
+            $paths[$operation['path']] = ['post' => [
+                'operationId' => $operation['id'],
+                'requestBody' => [
+                    'required' => true,
+                    'content' => ['application/json' => ['schema' => ['$ref' => $operation['request']]]],
+                ],
+                'responses' => $responses,
+                'x-edufy-kind' => $operation['kind'],
+                'x-edufy-idempotent' => $operation['idempotent'],
+                'x-edufy-timeout-class' => $operation['timeout_class'],
+                'x-edufy-idempotency-retention-days' => $operation['idempotency_retention_days'],
+                'x-edufy-status' => $operation['status'],
+                'x-edufy-consumers' => $consumers,
+            ]];
+        }
+        $documents[$owner.'/http/v1/openapi.generated.json'] = [
+            'openapi' => '3.1.0',
+            'jsonSchemaDialect' => 'https://json-schema.org/draft/2020-12/schema',
+            'info' => ['title' => $owner.' internal API', 'version' => 'v1'],
+            'paths' => (object) $paths,
+        ];
+        $counts['openapi']++;
+    }
+
+    $consumersByEvent = [];
+    foreach (services() as $service => $manifest) {
+        foreach ($manifest['consumes']['events'] ?? [] as $name) {
+            $consumersByEvent[$name][] = $service;
+        }
+    }
+    foreach (glob($contracts.'/*/events/*/v*.schema.json') ?: [] as $file) {
+        $relative = substr($file, strlen($contracts) + 1);
+        [$owner] = explode('/', $relative);
+        $schema = readJson($file);
+        $name = $schema['properties']['name']['const'];
+        $version = $schema['properties']['version']['const'];
+        $key = $name.'.v'.$version;
+        $target = $owner.'/events/asyncapi.generated.json';
+        $documents[$target] ??= [
+            'asyncapi' => '3.0.0',
+            'info' => ['title' => $owner.' events', 'version' => 'v1'],
+            'channels' => [],
+            'operations' => [],
+        ];
+        if (isset($documents[$target]['channels'][$key])) {
+            throw new \RuntimeException("{$relative}: duplicate event {$key}");
+        }
+        $consumers = array_values(array_unique($consumersByEvent[$name] ?? []));
+        sort($consumers, SORT_STRING);
+        $documents[$target]['channels'][$key] = [
+            'address' => $name,
+            'messages' => [$key => [
+                'name' => $name,
+                'contentType' => 'application/json',
+                'payload' => [
+                    'schemaFormat' => 'application/schema+json;version=draft-2020-12',
+                    'schema' => ['$ref' => substr($relative, strlen($owner.'/events/'))],
+                ],
+            ]],
+            'x-edufy-consumers' => $consumers,
+        ];
+        $documents[$target]['operations'][$key] = [
+            'action' => 'send',
+            'channel' => ['$ref' => '#/channels/'.$key],
+            'messages' => [['$ref' => '#/channels/'.$key.'/messages/'.$key]],
+        ];
+    }
+    $counts['asyncapi'] = count($documents) - $counts['openapi'];
+    ksort($documents, SORT_STRING);
+    foreach ($documents as $relative => $document) {
+        $file = $contracts.'/'.$relative;
+        $content = encodeJson(sortExportKeys($document));
+        if (is_file($file) && file_get_contents($file) === $content) {
+            continue;
+        }
+        if (! $write) {
+            $err("export drift: {$relative}; run php tools/bin/contracts export --write");
+
+            continue;
+        }
+        if ((! is_dir(dirname($file)) && ! mkdir(dirname($file), 0777, true))
+            || file_put_contents($file, $content) !== strlen($content)) {
+            $err("export: cannot write {$relative}");
+        }
+    }
+    $existing = array_merge(
+        glob($contracts.'/*/http/v1/openapi.generated.json') ?: [],
+        glob($contracts.'/*/events/asyncapi.generated.json') ?: [],
+    );
+    sort($existing, SORT_STRING);
+    foreach ($existing as $file) {
+        $relative = substr($file, strlen($contracts) + 1);
+        if (! isset($documents[$relative])) {
+            if (! $write) {
+                $err("export drift: obsolete {$relative}; run php tools/bin/contracts export --write");
+            } elseif (! unlink($file)) {
+                $err("export: cannot remove {$relative}");
+            }
+        }
+    }
+
+    return $counts;
+}
+
+/** Sort object keys recursively, preserving JSON arrays (including empty consumer lists). */
+function sortExportKeys(mixed $value): mixed
+{
+    if ($value instanceof \stdClass || (is_array($value) && ! array_is_list($value))) {
+        $properties = (array) $value;
+        ksort($properties, SORT_STRING);
+
+        return (object) array_map(sortExportKeys(...), $properties);
+    }
+
+    return is_array($value) ? array_map(sortExportKeys(...), $value) : $value;
+}
 
 /** Resolve without loading module code or its runtime dependencies. */
 function moduleClassFile(string $moduleDir, array $psr4, string $class): ?string

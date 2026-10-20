@@ -23,10 +23,23 @@ contracts/
   classes throwing `CapabilityUnavailable` that no operation references through `ports[].unavailable_adapter`.
   This count is informational, not an error; client calls must still name operations declared in `consumes.http`.
 * Gates: `php tools/bin/contracts check` (schemas, examples, provides/consumes, consumer ports, client calls),
+  `php tools/bin/contracts export --check` (generated OpenAPI/AsyncAPI drift),
   `php tools/bin/contracts doubles` (every op × success/reject/unavailable/timeout/stale/duplicate over HTTP),
   `bash tools/tests/contracts-negatives.sh`; CI job `contracts`.
 * Images carry `_shared`, the service's own contract and the contracts of the owners it consumes (tools/bin/image).
 * A new major version goes to `http/v<N+1>/`; `v<N>` stays until the compatibility window closes (D3).
+
+`php tools/bin/contracts export --write` derives `contracts/<owner>/http/v1/openapi.generated.json` (OpenAPI 3.1)
+and, for owners with event schemas, `contracts/<owner>/events/asyncapi.generated.json` (AsyncAPI 3.0).
+Operations, success status codes and schema references come from `operations.json`; event names and versions come
+from the E1 schemas. HTTP `x-edufy-consumers` lists unique `consumer_service/consumer_module` pairs from `ports[]`;
+the AsyncAPI channel extension lists services declaring the event in `service.json` → `consumes.events`.
+AsyncAPI messages reference the full event schema through a draft-2020-12
+[Multi Format Schema Object](https://www.asyncapi.com/docs/reference/specification/v3.0.0#multiFormatSchemaObject).
+Generated JSON has recursively sorted object keys, sorted consumer lists and a final newline. `--check` is read-only
+and rejects missing, changed or obsolete generated documents; `--write` also removes obsolete documents.
+Services without contracts (including `admin`) receive no documents. Export needs no Composer dependencies and
+never rewrites the owner-controlled sources. Regenerate after changing contracts or event consumption metadata.
 
 <a id="compatibility-a52"></a>
 

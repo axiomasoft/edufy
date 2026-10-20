@@ -336,6 +336,12 @@ jobs:
       - name: Contract check (unknown/unmarked link, provides/consumes drift, invalid schema or example = failure)
         run: docker compose -f docker/compose.tools.yaml run --rm -T --entrypoint php tools tools/bin/contracts check
 
+      - name: Generated OpenAPI 3.1 and AsyncAPI 3.0 have no drift
+        run: docker compose -f docker/compose.tools.yaml run --rm -T --entrypoint php tools tools/bin/contracts export --check
+
+      - name: Contract exporter (source mapping, determinism, drift and obsolete documents)
+        run: docker compose -f docker/compose.tools.yaml run --rm -T -e TEST_RUN_ID=ci_export --entrypoint php tools tools/tests/contracts-export.php
+
       - name: Contract compatibility N/N-1 (request may only widen, response/event may only narrow)
         run: docker compose -f docker/compose.tools.yaml run --rm -T --entrypoint php tools tools/bin/contracts compat --base-dir=storage/hybrid/ci/contracts-base
 

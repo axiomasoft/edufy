@@ -1,0 +1,69 @@
+{
+    "asyncapi": "3.0.0",
+    "channels": {
+        "showcase.enrollment_request.created.v1": {
+            "address": "showcase.enrollment_request.created",
+            "messages": {
+                "showcase.enrollment_request.created.v1": {
+                    "contentType": "application/json",
+                    "name": "showcase.enrollment_request.created",
+                    "payload": {
+                        "schema": {
+                            "$ref": "showcase.enrollment_request.created/v1.schema.json"
+                        },
+                        "schemaFormat": "application/schema+json;version=draft-2020-12"
+                    }
+                }
+            },
+            "x-edufy-consumers": [
+                "notifications"
+            ]
+        },
+        "showcase.enrollment_request.decided.v1": {
+            "address": "showcase.enrollment_request.decided",
+            "messages": {
+                "showcase.enrollment_request.decided.v1": {
+                    "contentType": "application/json",
+                    "name": "showcase.enrollment_request.decided",
+                    "payload": {
+                        "schema": {
+                            "$ref": "showcase.enrollment_request.decided/v1.schema.json"
+                        },
+                        "schemaFormat": "application/schema+json;version=draft-2020-12"
+                    }
+                }
+            },
+            "x-edufy-consumers": [
+                "notifications"
+            ]
+        }
+    },
+    "info": {
+        "title": "public events",
+        "version": "v1"
+    },
+    "operations": {
+        "showcase.enrollment_request.created.v1": {
+            "action": "send",
+            "channel": {
+                "$ref": "#/channels/showcase.enrollment_request.created.v1"
+            },
+            "messages": [
+                {
+                    "$ref": "#/channels/showcase.enrollment_request.created.v1/messages/showcase.enrollment_request.created.v1"
+                }
+            ]
+        },
+        "showcase.enrollment_request.decided.v1": {
+            "action": "send",
+            "channel": {
+                "$ref": "#/channels/showcase.enrollment_request.decided.v1"
+            },
+            "messages": [
+                {
+                    "$ref": "#/channels/showcase.enrollment_request.decided.v1/messages/showcase.enrollment_request.decided.v1"
+                }
+            ]
+        }
+    }
+}
