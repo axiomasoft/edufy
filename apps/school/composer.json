@@ -11,6 +11,7 @@
         "ext-pdo": "*",
         "axiomasoft/azguard": "dev-main",
         "edufy/analytics": "dev-main",
+        "edufy/clubs": "dev-main",
         "edufy/contingent": "dev-main",
         "edufy/journal": "dev-main",
         "edufy/kernel": "dev-main",
@@ -57,6 +58,7 @@
                 "reference": "config",
                 "versions": {
                     "edufy/analytics": "dev-main",
+                    "edufy/clubs": "dev-main",
                     "edufy/contingent": "dev-main",
                     "edufy/journal": "dev-main",
                     "edufy/school-org": "dev-main",

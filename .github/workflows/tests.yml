@@ -217,7 +217,7 @@ jobs:
         env:
           COMPOSER_MIRROR_PATH_REPOS: '1'
         run: |
-          for s in platform identity files notifications moderation ai commerce school government academy content community public; do
+          for s in platform identity files notifications moderation ai commerce school government content community public; do
             composer -d apps/$s install --prefer-dist --no-interaction --no-progress
           done
 

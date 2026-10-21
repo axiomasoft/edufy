@@ -16,12 +16,14 @@
     "Contingent",
     "Timetable",
     "Journal",
-    "Analytics"
+    "Analytics",
+    "Clubs"
   ],
   "skeleton_modules": [],
   "suites_absent": [
     "Contingent:unit",
-    "Timetable:unit"
+    "Timetable:unit",
+    "Clubs:unit"
   ],
   "db": {
     "schema": "school",
@@ -43,6 +45,12 @@
       "school.approved_staff_verification_reader.for_user_in_school",
       "school.class_directory.school_id_of_class",
       "school.class_teaching_reader.teaches",
+      "school.club_leadership.can_lead",
+      "school.club_membership_reader.belongs_to_school",
+      "school.club_membership_reader.is_active_member",
+      "school.club_memberships.change",
+      "school.club_memberships.read",
+      "school.club_vetting_audience_reader.recipient_ids",
       "school.crisis_stakeholder_reader.recipient_user_ids",
       "school.enrollment_service.activate",
       "school.enrollment_service.change_education_form",
@@ -100,6 +108,11 @@
       "school.visibility.check"
     ],
     "events": [
+      "clubs.attendance.recorded",
+      "clubs.membership.changed",
+      "clubs.sessions.materialized",
+      "clubs.staff_verification.resolved",
+      "clubs.staff_verification.updated",
       "contingent.class_enrollment.reassigned",
       "contingent.class_group_membership.changed",
       "contingent.education_form.changed",
@@ -156,6 +169,8 @@
       "identity.parent_relationship_reader.links_parent_to_student",
       "identity.parent_relationship_reader.parents_for_students",
       "identity.parent_relationship_reader.student_ids_for_parent",
+      "identity.platform_moderation_reader.actor_ids_for_club_vetting",
+      "identity.platform_moderation_reader.can_review_club_vetting",
       "identity.school_creation_authorizer.assert_allowed",
       "identity.school_membership_reader.active_staff_user_ids",
       "identity.school_membership_reader.admin_director_staff_user_ids",
@@ -163,6 +178,9 @@
       "identity.school_membership_reader.school_ids",
       "identity.school_permission_reader.actor_ids_for",
       "identity.school_permission_reader.role_for",
+      "identity.student_age_reader.age_band",
+      "identity.student_age_reader.age_years",
+      "identity.student_age_reader.is_minor",
       "moderation.prescreen.request",
       "moderation.school_moderation_analytics_reader.open_report_count",
       "moderation.teaching_sanction_lookup.has_blocking_sanction",
@@ -170,6 +188,7 @@
       "notifications.category_registry.definition",
       "notifications.category_registry.register",
       "notifications.intents.submit",
+      "platform.lifecycle_school_directory.school_ids",
       "platform.settings_port.explain",
       "platform.settings_port.forget",
       "platform.settings_port.put",

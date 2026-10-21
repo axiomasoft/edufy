@@ -65,9 +65,9 @@
     {
       "file": "Modules/Clubs/tests/Invariants/Inv01HumanMarkedTest.php",
       "kind": "test",
-      "target": "modules/academy/Clubs/tests/Invariants/Inv01HumanMarkedTest.php",
+      "target": "modules/school/Clubs/tests/Invariants/Inv01HumanMarkedTest.php",
       "module": "Clubs",
-      "service": "academy",
+      "service": "school",
       "status": "moved",
       "verified": false,
       "note": "moved in A2.2 with module dir; not run (root harness unbootable since P0); green run in A4.1"
@@ -75,9 +75,9 @@
     {
       "file": "Modules/Clubs/tests/Invariants/Inv07TenancyClubsTest.php",
       "kind": "test",
-      "target": "modules/academy/Clubs/tests/Invariants/Inv07TenancyClubsTest.php",
+      "target": "modules/school/Clubs/tests/Invariants/Inv07TenancyClubsTest.php",
       "module": "Clubs",
-      "service": "academy",
+      "service": "school",
       "status": "moved",
       "verified": false,
       "note": "moved in A2.2 with module dir; not run (root harness unbootable since P0); green run in A4.1"
@@ -85,9 +85,9 @@
     {
       "file": "Modules/Clubs/tests/Invariants/Inv09CloseOpenTest.php",
       "kind": "test",
-      "target": "modules/academy/Clubs/tests/Invariants/Inv09CloseOpenTest.php",
+      "target": "modules/school/Clubs/tests/Invariants/Inv09CloseOpenTest.php",
       "module": "Clubs",
-      "service": "academy",
+      "service": "school",
       "status": "moved",
       "verified": false,
       "note": "moved in A2.2 with module dir; not run (root harness unbootable since P0); green run in A4.1"
@@ -95,9 +95,9 @@
     {
       "file": "Modules/Clubs/tests/Invariants/Inv85MembershipCloseOpenTest.php",
       "kind": "test",
-      "target": "modules/academy/Clubs/tests/Invariants/Inv85MembershipCloseOpenTest.php",
+      "target": "modules/school/Clubs/tests/Invariants/Inv85MembershipCloseOpenTest.php",
       "module": "Clubs",
-      "service": "academy",
+      "service": "school",
       "status": "moved",
       "verified": false,
       "note": "moved in A2.2 with module dir; not run (root harness unbootable since P0); green run in A4.1"
@@ -105,9 +105,9 @@
     {
       "file": "Modules/Clubs/tests/Invariants/Inv86ParentGateTest.php",
       "kind": "test",
-      "target": "modules/academy/Clubs/tests/Invariants/Inv86ParentGateTest.php",
+      "target": "modules/school/Clubs/tests/Invariants/Inv86ParentGateTest.php",
       "module": "Clubs",
-      "service": "academy",
+      "service": "school",
       "status": "moved",
       "verified": false,
       "note": "moved in A2.2 with module dir; not run (root harness unbootable since P0); green run in A4.1"
@@ -115,9 +115,9 @@
     {
       "file": "Modules/Clubs/tests/Invariants/Inv87LeadershipFromVettedMembershipTest.php",
       "kind": "test",
-      "target": "modules/academy/Clubs/tests/Invariants/Inv87LeadershipFromVettedMembershipTest.php",
+      "target": "modules/school/Clubs/tests/Invariants/Inv87LeadershipFromVettedMembershipTest.php",
       "module": "Clubs",
-      "service": "academy",
+      "service": "school",
       "status": "moved",
       "verified": false,
       "note": "moved in A2.2 with module dir; not run (root harness unbootable since P0); green run in A4.1"
@@ -125,9 +125,9 @@
     {
       "file": "Modules/Clubs/tests/Invariants/Inv88IdempotentMaterializationTest.php",
       "kind": "test",
-      "target": "modules/academy/Clubs/tests/Invariants/Inv88IdempotentMaterializationTest.php",
+      "target": "modules/school/Clubs/tests/Invariants/Inv88IdempotentMaterializationTest.php",
       "module": "Clubs",
-      "service": "academy",
+      "service": "school",
       "status": "moved",
       "verified": false,
       "note": "moved in A2.2 with module dir; not run (root harness unbootable since P0); green run in A4.1"
@@ -135,9 +135,9 @@
     {
       "file": "Modules/Clubs/tests/Invariants/Inv89SocialPerimeterTest.php",
       "kind": "test",
-      "target": "modules/academy/Clubs/tests/Invariants/Inv89SocialPerimeterTest.php",
+      "target": "modules/school/Clubs/tests/Invariants/Inv89SocialPerimeterTest.php",
       "module": "Clubs",
-      "service": "academy",
+      "service": "school",
       "status": "moved",
       "verified": false,
       "note": "moved in A2.2 with module dir; not run (root harness unbootable since P0); green run in A4.1"
@@ -145,9 +145,9 @@
     {
       "file": "Modules/Clubs/tests/Invariants/Inv90NamingAndMappingTest.php",
       "kind": "test",
-      "target": "modules/academy/Clubs/tests/Invariants/Inv90NamingAndMappingTest.php",
+      "target": "modules/school/Clubs/tests/Invariants/Inv90NamingAndMappingTest.php",
       "module": "Clubs",
-      "service": "academy",
+      "service": "school",
       "status": "moved",
       "verified": false,
       "note": "moved in A2.2 with module dir; not run (root harness unbootable since P0); green run in A4.1"
@@ -155,9 +155,9 @@
     {
       "file": "Modules/Clubs/tests/Invariants/bootstrap.php",
       "kind": "support",
-      "target": "modules/academy/Clubs/tests/Invariants/bootstrap.php",
+      "target": "modules/school/Clubs/tests/Invariants/bootstrap.php",
       "module": "Clubs",
-      "service": "academy",
+      "service": "school",
       "status": "moved",
       "verified": false,
       "note": "moved in A2.2 with module dir; not run (root harness unbootable since P0); green run in A4.1"
@@ -1799,9 +1799,9 @@
     {
       "file": "tests/Feature/Clubs/Attendance/ClubAttendancePolicyTest.php",
       "kind": "test",
-      "target": "modules/academy/Clubs/tests/Feature/Attendance/ClubAttendancePolicyTest.php",
+      "target": "modules/school/Clubs/tests/Feature/Attendance/ClubAttendancePolicyTest.php",
       "module": "Clubs",
-      "service": "academy",
+      "service": "school",
       "status": "moved",
       "verified": false,
       "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
@@ -1809,9 +1809,9 @@
     {
       "file": "tests/Feature/Clubs/Invariants/ClubDetectorsTest.php",
       "kind": "test",
-      "target": "modules/academy/Clubs/tests/Feature/Invariants/ClubDetectorsTest.php",
+      "target": "modules/school/Clubs/tests/Feature/Invariants/ClubDetectorsTest.php",
       "module": "Clubs",
-      "service": "academy",
+      "service": "school",
       "status": "moved",
       "verified": false,
       "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
@@ -1819,9 +1819,9 @@
     {
       "file": "tests/Feature/Clubs/Invariants/JournalPerimeterContractTest.php",
       "kind": "test",
-      "target": "modules/academy/Clubs/tests/Feature/Invariants/JournalPerimeterContractTest.php",
+      "target": "modules/school/Clubs/tests/Feature/Invariants/JournalPerimeterContractTest.php",
       "module": "Clubs",
-      "service": "academy",
+      "service": "school",
       "status": "moved",
       "verified": false,
       "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
@@ -1829,9 +1829,9 @@
     {
       "file": "tests/Feature/Clubs/Invariants/LeadershipResolverContractTest.php",
       "kind": "test",
-      "target": "modules/academy/Clubs/tests/Feature/Invariants/LeadershipResolverContractTest.php",
+      "target": "modules/school/Clubs/tests/Feature/Invariants/LeadershipResolverContractTest.php",
       "module": "Clubs",
-      "service": "academy",
+      "service": "school",
       "status": "moved",
       "verified": false,
       "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
@@ -1839,9 +1839,9 @@
     {
       "file": "tests/Feature/Clubs/Invariants/MembershipWritePathContractTest.php",
       "kind": "test",
-      "target": "modules/academy/Clubs/tests/Feature/Invariants/MembershipWritePathContractTest.php",
+      "target": "modules/school/Clubs/tests/Feature/Invariants/MembershipWritePathContractTest.php",
       "module": "Clubs",
-      "service": "academy",
+      "service": "school",
       "status": "moved",
       "verified": false,
       "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
@@ -1849,9 +1849,9 @@
     {
       "file": "tests/Feature/Clubs/Invariants/ModerationPerimeterContractTest.php",
       "kind": "test",
-      "target": "modules/academy/Clubs/tests/Feature/Invariants/ModerationPerimeterContractTest.php",
+      "target": "modules/school/Clubs/tests/Feature/Invariants/ModerationPerimeterContractTest.php",
       "module": "Clubs",
-      "service": "academy",
+      "service": "school",
       "status": "moved",
       "verified": false,
       "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
@@ -1859,9 +1859,9 @@
     {
       "file": "tests/Feature/Clubs/Materialization/CalendarFilterTest.php",
       "kind": "test",
-      "target": "modules/academy/Clubs/tests/Feature/Materialization/CalendarFilterTest.php",
+      "target": "modules/school/Clubs/tests/Feature/Materialization/CalendarFilterTest.php",
       "module": "Clubs",
-      "service": "academy",
+      "service": "school",
       "status": "moved",
       "verified": false,
       "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
@@ -1869,9 +1869,9 @@
     {
       "file": "tests/Feature/Clubs/Materialization/MaterializeClubSessionsJobTest.php",
       "kind": "test",
-      "target": "modules/academy/Clubs/tests/Feature/Materialization/MaterializeClubSessionsJobTest.php",
+      "target": "modules/school/Clubs/tests/Feature/Materialization/MaterializeClubSessionsJobTest.php",
       "module": "Clubs",
-      "service": "academy",
+      "service": "school",
       "status": "moved",
       "verified": false,
       "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
@@ -1879,9 +1879,9 @@
     {
       "file": "tests/Feature/Clubs/Materialization/SessionUpsertTest.php",
       "kind": "test",
-      "target": "modules/academy/Clubs/tests/Feature/Materialization/SessionUpsertTest.php",
+      "target": "modules/school/Clubs/tests/Feature/Materialization/SessionUpsertTest.php",
       "module": "Clubs",
-      "service": "academy",
+      "service": "school",
       "status": "moved",
       "verified": false,
       "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
@@ -1889,9 +1889,9 @@
     {
       "file": "tests/Feature/Clubs/Membership/ClubMembershipProcessTest.php",
       "kind": "test",
-      "target": "modules/academy/Clubs/tests/Feature/Membership/ClubMembershipProcessTest.php",
+      "target": "modules/school/Clubs/tests/Feature/Membership/ClubMembershipProcessTest.php",
       "module": "Clubs",
-      "service": "academy",
+      "service": "school",
       "status": "moved",
       "verified": false,
       "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
@@ -1899,9 +1899,9 @@
     {
       "file": "tests/Feature/Clubs/Membership/TransferClosureConsumerTest.php",
       "kind": "test",
-      "target": "modules/academy/Clubs/tests/Feature/Membership/TransferClosureConsumerTest.php",
+      "target": "modules/school/Clubs/tests/Feature/Membership/TransferClosureConsumerTest.php",
       "module": "Clubs",
-      "service": "academy",
+      "service": "school",
       "status": "moved",
       "verified": false,
       "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
@@ -1909,9 +1909,9 @@
     {
       "file": "tests/Feature/Clubs/Membership/concurrency.php",
       "kind": "support",
-      "target": "modules/academy/Clubs/tests/Feature/Membership/concurrency.php",
+      "target": "modules/school/Clubs/tests/Feature/Membership/concurrency.php",
       "module": "Clubs",
-      "service": "academy",
+      "service": "school",
       "status": "moved",
       "verified": false,
       "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
@@ -1919,9 +1919,9 @@
     {
       "file": "tests/Feature/Clubs/Overlap/LessonOverlapCheckTest.php",
       "kind": "test",
-      "target": "modules/academy/Clubs/tests/Feature/Overlap/LessonOverlapCheckTest.php",
+      "target": "modules/school/Clubs/tests/Feature/Overlap/LessonOverlapCheckTest.php",
       "module": "Clubs",
-      "service": "academy",
+      "service": "school",
       "status": "moved",
       "verified": false,
       "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
@@ -1929,9 +1929,9 @@
     {
       "file": "tests/Feature/Clubs/Schedule/TemporalScheduleMigrationTest.php",
       "kind": "test",
-      "target": "modules/academy/Clubs/tests/Feature/Schedule/TemporalScheduleMigrationTest.php",
+      "target": "modules/school/Clubs/tests/Feature/Schedule/TemporalScheduleMigrationTest.php",
       "module": "Clubs",
-      "service": "academy",
+      "service": "school",
       "status": "moved",
       "verified": false,
       "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
@@ -1939,9 +1939,9 @@
     {
       "file": "tests/Feature/Clubs/Schedule/TemporalScheduleTest.php",
       "kind": "test",
-      "target": "modules/academy/Clubs/tests/Feature/Schedule/TemporalScheduleTest.php",
+      "target": "modules/school/Clubs/tests/Feature/Schedule/TemporalScheduleTest.php",
       "module": "Clubs",
-      "service": "academy",
+      "service": "school",
       "status": "moved",
       "verified": false,
       "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
@@ -1949,9 +1949,9 @@
     {
       "file": "tests/Feature/Clubs/Schema/ClubsSchemaTest.php",
       "kind": "test",
-      "target": "modules/academy/Clubs/tests/Feature/Schema/ClubsSchemaTest.php",
+      "target": "modules/school/Clubs/tests/Feature/Schema/ClubsSchemaTest.php",
       "module": "Clubs",
-      "service": "academy",
+      "service": "school",
       "status": "moved",
       "verified": false,
       "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
@@ -1959,9 +1959,9 @@
     {
       "file": "tests/Feature/Clubs/Schema/ClubsTenancyIsolationTest.php",
       "kind": "test",
-      "target": "modules/academy/Clubs/tests/Feature/Schema/ClubsTenancyIsolationTest.php",
+      "target": "modules/school/Clubs/tests/Feature/Schema/ClubsTenancyIsolationTest.php",
       "module": "Clubs",
-      "service": "academy",
+      "service": "school",
       "status": "moved",
       "verified": false,
       "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
@@ -1969,9 +1969,9 @@
     {
       "file": "tests/Feature/Clubs/Sessions/CreateAdHocSessionTest.php",
       "kind": "test",
-      "target": "modules/academy/Clubs/tests/Feature/Sessions/CreateAdHocSessionTest.php",
+      "target": "modules/school/Clubs/tests/Feature/Sessions/CreateAdHocSessionTest.php",
       "module": "Clubs",
-      "service": "academy",
+      "service": "school",
       "status": "moved",
       "verified": false,
       "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
@@ -1979,9 +1979,9 @@
     {
       "file": "tests/Feature/Clubs/Sessions/HoldCancelSessionTest.php",
       "kind": "test",
-      "target": "modules/academy/Clubs/tests/Feature/Sessions/HoldCancelSessionTest.php",
+      "target": "modules/school/Clubs/tests/Feature/Sessions/HoldCancelSessionTest.php",
       "module": "Clubs",
-      "service": "academy",
+      "service": "school",
       "status": "moved",
       "verified": false,
       "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
@@ -1989,9 +1989,9 @@
     {
       "file": "tests/Feature/Clubs/Vetting/ClubVettingConcurrencyTest.php",
       "kind": "test",
-      "target": "modules/academy/Clubs/tests/Feature/Vetting/ClubVettingConcurrencyTest.php",
+      "target": "modules/school/Clubs/tests/Feature/Vetting/ClubVettingConcurrencyTest.php",
       "module": "Clubs",
-      "service": "academy",
+      "service": "school",
       "status": "moved",
       "verified": false,
       "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
@@ -1999,9 +1999,9 @@
     {
       "file": "tests/Feature/Clubs/Vetting/ClubVettingProcessTest.php",
       "kind": "test",
-      "target": "modules/academy/Clubs/tests/Feature/Vetting/ClubVettingProcessTest.php",
+      "target": "modules/school/Clubs/tests/Feature/Vetting/ClubVettingProcessTest.php",
       "module": "Clubs",
-      "service": "academy",
+      "service": "school",
       "status": "moved",
       "verified": false,
       "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
@@ -2009,9 +2009,9 @@
     {
       "file": "tests/Feature/Clubs/Vetting/Fixtures/club-vetting-worker.php",
       "kind": "support",
-      "target": "modules/academy/Clubs/tests/Feature/Vetting/Fixtures/club-vetting-worker.php",
+      "target": "modules/school/Clubs/tests/Feature/Vetting/Fixtures/club-vetting-worker.php",
       "module": "Clubs",
-      "service": "academy",
+      "service": "school",
       "status": "moved",
       "verified": false,
       "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
@@ -4504,15 +4504,14 @@
         "Tutoring"
       ],
       "services": [
-        "academy",
+        "school",
         "commerce",
         "community",
         "content",
         "files",
         "identity",
         "learning",
-        "moderation",
-        "school"
+        "moderation"
       ],
       "note": "references modules of several services (academy, commerce, community, content, files, identity, learning, moderation, school); system contour, cross-service parts via doubles/contracts (A5.1)"
     },
@@ -4618,26 +4617,26 @@
     {
       "file": "tests/Arch/ClubMembershipContractsTest.php",
       "kind": "test",
-      "target": "modules/academy/Clubs/tests",
+      "target": "modules/school/Clubs/tests",
       "status": "pending:A4.1",
       "referenced_modules": [
         "Clubs"
       ],
       "services": [
-        "academy"
+        "school"
       ],
       "note": "references a single module"
     },
     {
       "file": "tests/Arch/ClubVettingContractsTest.php",
       "kind": "test",
-      "target": "modules/academy/Clubs/tests",
+      "target": "modules/school/Clubs/tests",
       "status": "pending:A4.1",
       "referenced_modules": [
         "Clubs"
       ],
       "services": [
-        "academy"
+        "school"
       ],
       "note": "references a single module"
     },
@@ -4941,9 +4940,8 @@
         "Showcase"
       ],
       "services": [
-        "academy",
-        "public",
-        "school"
+        "school",
+        "public"
       ],
       "note": "references modules of several services (academy, public, school); system contour, cross-service parts via doubles/contracts (A5.1)"
     },
@@ -6376,9 +6374,8 @@
         "SchoolOrg"
       ],
       "services": [
-        "academy",
-        "platform",
-        "school"
+        "school",
+        "platform"
       ],
       "note": "references modules of several services (academy, platform, school); system contour, cross-service parts via doubles/contracts (A5.1)"
     },
@@ -6440,7 +6437,6 @@
         "SchoolOrg"
       ],
       "services": [
-        "academy",
         "school"
       ],
       "note": "references modules of several services (academy, school); system contour, cross-service parts via doubles/contracts (A5.1)"
@@ -6467,7 +6463,7 @@
         "Platform"
       ],
       "services": [
-        "academy",
+        "school",
         "government",
         "identity",
         "platform"
@@ -6698,7 +6694,7 @@
         "note": "class uses trait Identity\\Tests\\Feature\\PrivacyReviewFixtures (identity test fixture, another service): fatal at load in the module app"
       },
       {
-        "file": "modules/academy/Clubs/tests/Feature/Attendance/ClubAttendancePolicyTest.php",
+        "file": "modules/school/Clubs/tests/Feature/Attendance/ClubAttendancePolicyTest.php",
         "kind": "test",
         "result": {
           "integration": {
@@ -6712,7 +6708,7 @@
         "note": "A4.1: red in apps/academy (Error: Class \"Identity\\Domain\\Models\\User\" not found; Error: Class \"SchoolOrg\\Domain\\Models\\School\" not found); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C3.1; assertions kept → C3.1: owner fixtures: canonical accounts + Clubs port doubles; foreign ORM removed (C3.1)"
       },
       {
-        "file": "modules/academy/Clubs/tests/Feature/Invariants/ClubDetectorsTest.php",
+        "file": "modules/school/Clubs/tests/Feature/Invariants/ClubDetectorsTest.php",
         "kind": "test",
         "result": {
           "integration": {
@@ -6726,7 +6722,7 @@
         "note": "A4.1: red in apps/academy (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C3.1; assertions kept → C3.1: owner fixtures: canonical accounts + Clubs port doubles; foreign ORM removed (C3.1)"
       },
       {
-        "file": "modules/academy/Clubs/tests/Feature/Invariants/JournalPerimeterContractTest.php",
+        "file": "modules/school/Clubs/tests/Feature/Invariants/JournalPerimeterContractTest.php",
         "kind": "test",
         "result": {
           "integration": {
@@ -6737,10 +6733,10 @@
           }
         },
         "status": "moved",
-        "note": "A4.1: red in apps/academy (Symfony\\Component\\Finder\\Exception\\DirectoryNotFoundException: The \"/app/apps/academy/modules/academy/Clubs/src\" directory does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C3.1; assertions kept → C3.1: source scan resolved from module dir in academy owner"
+        "note": "A4.1: red in apps/academy (Symfony\\Component\\Finder\\Exception\\DirectoryNotFoundException: The \"/app/apps/academy/modules/school/Clubs/src\" directory does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C3.1; assertions kept → C3.1: source scan resolved from module dir in academy owner"
       },
       {
-        "file": "modules/academy/Clubs/tests/Feature/Invariants/LeadershipResolverContractTest.php",
+        "file": "modules/school/Clubs/tests/Feature/Invariants/LeadershipResolverContractTest.php",
         "kind": "test",
         "result": {
           "integration": {
@@ -6751,10 +6747,10 @@
           }
         },
         "status": "moved",
-        "note": "A4.1: red in apps/academy (ClubLeadershipSymfony\\Component\\Finder\\Exception\\DirectoryNotFoundException: The \"/app/apps/academy/modules/academy/Clubs/src\" directory does not exist.; Illuminate\\Contracts\\Filesystem\\FileNotFoundException: File does not exist at path /app/apps/academy/modules/academy/Clubs/src/Infrastructure/Vetting/ClubLeadershipReader.php.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C3.1; assertions kept → C3.1: source scan resolved from module dir in academy owner"
+        "note": "A4.1: red in apps/academy (ClubLeadershipSymfony\\Component\\Finder\\Exception\\DirectoryNotFoundException: The \"/app/apps/academy/modules/school/Clubs/src\" directory does not exist.; Illuminate\\Contracts\\Filesystem\\FileNotFoundException: File does not exist at path /app/apps/academy/modules/school/Clubs/src/Infrastructure/Vetting/ClubLeadershipReader.php.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C3.1; assertions kept → C3.1: source scan resolved from module dir in academy owner"
       },
       {
-        "file": "modules/academy/Clubs/tests/Feature/Invariants/MembershipWritePathContractTest.php",
+        "file": "modules/school/Clubs/tests/Feature/Invariants/MembershipWritePathContractTest.php",
         "kind": "test",
         "result": {
           "integration": {
@@ -6765,10 +6761,10 @@
           }
         },
         "status": "moved",
-        "note": "A4.1: red in apps/academy (ClubMembershipWriterSymfony\\Component\\Finder\\Exception\\DirectoryNotFoundException: The \"/app/apps/academy/modules/academy/Clubs/src\" directory does not exist.; Illuminate\\Contracts\\Filesystem\\FileNotFoundException: File does not exist at path /app/apps/academy/modules/academy/Clubs/src/Application/Membership/ClubMembershipWriter.php.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C3.1; assertions kept → C3.1: source scan resolved from module dir in academy owner"
+        "note": "A4.1: red in apps/academy (ClubMembershipWriterSymfony\\Component\\Finder\\Exception\\DirectoryNotFoundException: The \"/app/apps/academy/modules/school/Clubs/src\" directory does not exist.; Illuminate\\Contracts\\Filesystem\\FileNotFoundException: File does not exist at path /app/apps/academy/modules/school/Clubs/src/Application/Membership/ClubMembershipWriter.php.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C3.1; assertions kept → C3.1: source scan resolved from module dir in academy owner"
       },
       {
-        "file": "modules/academy/Clubs/tests/Feature/Invariants/ModerationPerimeterContractTest.php",
+        "file": "modules/school/Clubs/tests/Feature/Invariants/ModerationPerimeterContractTest.php",
         "kind": "test",
         "result": {
           "integration": {
@@ -6779,10 +6775,10 @@
           }
         },
         "status": "moved",
-        "note": "A4.1: red in apps/academy (Symfony\\Component\\Finder\\Exception\\DirectoryNotFoundException: The \"/app/apps/academy/modules/academy/Clubs/src\" directory does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C3.1; assertions kept → C3.1: source scan resolved from module dir in academy owner"
+        "note": "A4.1: red in apps/academy (Symfony\\Component\\Finder\\Exception\\DirectoryNotFoundException: The \"/app/apps/academy/modules/school/Clubs/src\" directory does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C3.1; assertions kept → C3.1: source scan resolved from module dir in academy owner"
       },
       {
-        "file": "modules/academy/Clubs/tests/Feature/Materialization/CalendarFilterTest.php",
+        "file": "modules/school/Clubs/tests/Feature/Materialization/CalendarFilterTest.php",
         "kind": "test",
         "result": {
           "integration": {
@@ -6796,7 +6792,7 @@
         "note": "A4.1: red in apps/academy (Edufy\\Runtime\\CapabilityUnavailable: Capability unavailable: academy.sessions.calendar (not_in_service_catalog).); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C3.1; assertions kept → C3.1: owner fixtures: canonical accounts + Clubs port doubles; foreign ORM removed (C3.1)"
       },
       {
-        "file": "modules/academy/Clubs/tests/Feature/Materialization/MaterializeClubSessionsJobTest.php",
+        "file": "modules/school/Clubs/tests/Feature/Materialization/MaterializeClubSessionsJobTest.php",
         "kind": "test",
         "result": {
           "integration": {
@@ -6810,7 +6806,7 @@
         "note": "A4.1: red in apps/academy (Error: Class \"Identity\\Domain\\Models\\User\" not found; Error: Class \"SchoolOrg\\Domain\\Models\\School\" not found); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C3.1; assertions kept → C3.1: owner fixtures: canonical accounts + Clubs port doubles; foreign ORM removed (C3.1)"
       },
       {
-        "file": "modules/academy/Clubs/tests/Feature/Materialization/SessionUpsertTest.php",
+        "file": "modules/school/Clubs/tests/Feature/Materialization/SessionUpsertTest.php",
         "kind": "test",
         "result": {
           "integration": {
@@ -6824,7 +6820,7 @@
         "note": "A4.1: red in apps/academy (Error: Class \"SchoolOrg\\Domain\\Models\\School\" not found); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C3.1; assertions kept → C3.1: owner fixtures: canonical accounts + Clubs port doubles; foreign ORM removed (C3.1)"
       },
       {
-        "file": "modules/academy/Clubs/tests/Feature/Membership/ClubMembershipProcessTest.php",
+        "file": "modules/school/Clubs/tests/Feature/Membership/ClubMembershipProcessTest.php",
         "kind": "test",
         "result": {
           "integration": {
@@ -6838,7 +6834,7 @@
         "note": "A4.1: red in apps/academy (Error: Class \"Identity\\Domain\\Models\\User\" not found; Error: Class \"SchoolOrg\\Domain\\Models\\School\" not found); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C3.1; assertions kept → C3.1: owner fixtures: canonical accounts + Clubs port doubles; foreign ORM removed (C3.1)"
       },
       {
-        "file": "modules/academy/Clubs/tests/Feature/Membership/TransferClosureConsumerTest.php",
+        "file": "modules/school/Clubs/tests/Feature/Membership/TransferClosureConsumerTest.php",
         "kind": "test",
         "result": {
           "application": {
@@ -6858,7 +6854,7 @@
         "note": "A4.1: red in apps/academy (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [DatabaseSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C3.1; assertions kept → C3.1: cross-service transfer world + school->academy contingent.school_enrollment.closed delivery (gap in wave-C-proposals); listener closure case moved here from ClubMembershipProcessTest"
       },
       {
-        "file": "modules/academy/Clubs/tests/Feature/Overlap/LessonOverlapCheckTest.php",
+        "file": "modules/school/Clubs/tests/Feature/Overlap/LessonOverlapCheckTest.php",
         "kind": "test",
         "result": {
           "integration": {
@@ -6872,7 +6868,7 @@
         "note": "A4.1: red in apps/academy (Edufy\\Runtime\\CapabilityUnavailable: Capability unavailable: academy.sessions.lesson_overlap (not_in_service_catalog).); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C3.1; assertions kept → C3.1: owner fixtures: canonical accounts + Clubs port doubles; foreign ORM removed (C3.1)"
       },
       {
-        "file": "modules/academy/Clubs/tests/Feature/Schedule/TemporalScheduleMigrationTest.php",
+        "file": "modules/school/Clubs/tests/Feature/Schedule/TemporalScheduleMigrationTest.php",
         "kind": "test",
         "result": {
           "application": {
@@ -6889,10 +6885,10 @@
           }
         },
         "status": "moved",
-        "note": "A4.1: red in apps/academy (Illuminate\\Contracts\\Filesystem\\FileNotFoundException: File does not exist at path /app/apps/academy/modules/academy/Clubs/database/migrations/2026_09_15_030000_add_temporal_key_to_org_club_schedules.php.; Error: Class \"SchoolOrg\\Domain\\Models\\School\" not found); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C3.1; assertions kept → C3.1: ServiceTestCase; module-relative migration path (C3.1)"
+        "note": "A4.1: red in apps/academy (Illuminate\\Contracts\\Filesystem\\FileNotFoundException: File does not exist at path /app/apps/academy/modules/school/Clubs/database/migrations/2026_09_15_030000_add_temporal_key_to_org_club_schedules.php.; Error: Class \"SchoolOrg\\Domain\\Models\\School\" not found); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C3.1; assertions kept → C3.1: ServiceTestCase; module-relative migration path (C3.1)"
       },
       {
-        "file": "modules/academy/Clubs/tests/Feature/Schedule/TemporalScheduleTest.php",
+        "file": "modules/school/Clubs/tests/Feature/Schedule/TemporalScheduleTest.php",
         "kind": "test",
         "result": {
           "integration": {
@@ -6906,7 +6902,7 @@
         "note": "A4.1: red in apps/academy (Error: Class \"SchoolOrg\\Domain\\Models\\School\" not found); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C3.1; assertions kept → C3.1: owner fixtures: canonical accounts + Clubs port doubles; foreign ORM removed (C3.1)"
       },
       {
-        "file": "modules/academy/Clubs/tests/Feature/Schema/ClubsSchemaTest.php",
+        "file": "modules/school/Clubs/tests/Feature/Schema/ClubsSchemaTest.php",
         "kind": "test",
         "result": {
           "integration": {
@@ -6920,7 +6916,7 @@
         "note": "A4.1: red in apps/academy (Error: Class \"SchoolOrg\\Domain\\Models\\School\" not found; Error: Class \"Identity\\Domain\\Models\\User\" not found); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C3.1; assertions kept → C3.1: owner fixtures: canonical accounts + Clubs port doubles; foreign ORM removed (C3.1)"
       },
       {
-        "file": "modules/academy/Clubs/tests/Feature/Schema/ClubsTenancyIsolationTest.php",
+        "file": "modules/school/Clubs/tests/Feature/Schema/ClubsTenancyIsolationTest.php",
         "kind": "test",
         "result": {
           "integration": {
@@ -6934,7 +6930,7 @@
         "note": "A4.1: red in apps/academy (Error: Class \"SchoolOrg\\Domain\\Models\\School\" not found); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C3.1; assertions kept → C3.1: owner fixtures: canonical accounts + Clubs port doubles; foreign ORM removed (C3.1)"
       },
       {
-        "file": "modules/academy/Clubs/tests/Feature/Sessions/CreateAdHocSessionTest.php",
+        "file": "modules/school/Clubs/tests/Feature/Sessions/CreateAdHocSessionTest.php",
         "kind": "test",
         "result": {
           "integration": {
@@ -6948,7 +6944,7 @@
         "note": "A4.1: red in apps/academy (Error: Class \"Identity\\Domain\\Models\\User\" not found; Error: Class \"SchoolOrg\\Domain\\Models\\School\" not found); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C3.1; assertions kept → C3.1: owner fixtures: canonical accounts + Clubs port doubles; foreign ORM removed (C3.1)"
       },
       {
-        "file": "modules/academy/Clubs/tests/Feature/Sessions/HoldCancelSessionTest.php",
+        "file": "modules/school/Clubs/tests/Feature/Sessions/HoldCancelSessionTest.php",
         "kind": "test",
         "result": {
           "integration": {
@@ -6962,7 +6958,7 @@
         "note": "A4.1: red in apps/academy (Error: Class \"Identity\\Domain\\Models\\User\" not found); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C3.1; assertions kept → C3.1: owner fixtures: canonical accounts + Clubs port doubles; foreign ORM removed (C3.1)"
       },
       {
-        "file": "modules/academy/Clubs/tests/Feature/Vetting/ClubVettingConcurrencyTest.php",
+        "file": "modules/school/Clubs/tests/Feature/Vetting/ClubVettingConcurrencyTest.php",
         "kind": "test",
         "result": {
           "application": {
@@ -6982,7 +6978,7 @@
         "note": "A4.1: red in apps/academy (Error: Class \"SchoolOrg\\Domain\\Models\\School\" not found); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C3.1; assertions kept → C3.1: vetting owner handlers unserved (wave-C-proposals C3.1-G2)"
       },
       {
-        "file": "modules/academy/Clubs/tests/Feature/Vetting/ClubVettingProcessTest.php",
+        "file": "modules/school/Clubs/tests/Feature/Vetting/ClubVettingProcessTest.php",
         "kind": "test",
         "result": {
           "application": {
@@ -7002,7 +6998,7 @@
         "note": "A4.1: red in apps/academy (Error: Class \"SchoolOrg\\Domain\\Models\\School\" not found); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C3.1; assertions kept → C3.1: vetting owner handlers unserved (wave-C-proposals C3.1-G2)"
       },
       {
-        "file": "modules/academy/Clubs/tests/Invariants/Inv01HumanMarkedTest.php",
+        "file": "modules/school/Clubs/tests/Invariants/Inv01HumanMarkedTest.php",
         "kind": "test",
         "result": {
           "integration": {
@@ -7016,7 +7012,7 @@
         "note": "A4.1: red in apps/academy (Error: Class \"Identity\\Database\\Factories\\UserRecords\" not found); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C3.1; assertions kept → C3.1: owner fixtures: canonical accounts (identity owner) + Clubs port doubles; caps wired in C3.1"
       },
       {
-        "file": "modules/academy/Clubs/tests/Invariants/Inv07TenancyClubsTest.php",
+        "file": "modules/school/Clubs/tests/Invariants/Inv07TenancyClubsTest.php",
         "kind": "test",
         "result": {
           "integration": {
@@ -7030,7 +7026,7 @@
         "note": "A4.1: red in apps/academy (Error: Class \"SchoolOrg\\Database\\Factories\\OrgRecords\" not found); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C3.1; assertions kept → C3.1: owner fixtures: canonical accounts (identity owner) + Clubs port doubles; caps wired in C3.1"
       },
       {
-        "file": "modules/academy/Clubs/tests/Invariants/Inv09CloseOpenTest.php",
+        "file": "modules/school/Clubs/tests/Invariants/Inv09CloseOpenTest.php",
         "kind": "test",
         "result": {
           "integration": {
@@ -7044,7 +7040,7 @@
         "note": "A4.1: red in apps/academy (Error: Class \"Identity\\Database\\Factories\\UserRecords\" not found); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C3.1; assertions kept → C3.1: owner fixtures: canonical accounts (identity owner) + Clubs port doubles; caps wired in C3.1"
       },
       {
-        "file": "modules/academy/Clubs/tests/Invariants/Inv85MembershipCloseOpenTest.php",
+        "file": "modules/school/Clubs/tests/Invariants/Inv85MembershipCloseOpenTest.php",
         "kind": "test",
         "result": {
           "integration": {
@@ -7058,7 +7054,7 @@
         "note": "A4.1: red in apps/academy (Error: Class \"Identity\\Database\\Factories\\UserRecords\" not found); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C3.1; assertions kept → C3.1: owner fixtures: canonical accounts (identity owner) + Clubs port doubles; caps wired in C3.1"
       },
       {
-        "file": "modules/academy/Clubs/tests/Invariants/Inv86ParentGateTest.php",
+        "file": "modules/school/Clubs/tests/Invariants/Inv86ParentGateTest.php",
         "kind": "test",
         "result": {
           "integration": {
@@ -7072,7 +7068,7 @@
         "note": "A4.1: red in apps/academy (Error: Class \"Identity\\Database\\Factories\\UserRecords\" not found); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C3.1; assertions kept → C3.1: owner fixtures: canonical accounts (identity owner) + Clubs port doubles; caps wired in C3.1"
       },
       {
-        "file": "modules/academy/Clubs/tests/Invariants/Inv87LeadershipFromVettedMembershipTest.php",
+        "file": "modules/school/Clubs/tests/Invariants/Inv87LeadershipFromVettedMembershipTest.php",
         "kind": "test",
         "result": {
           "integration": {
@@ -7086,7 +7082,7 @@
         "note": "A4.1: red in apps/academy (Error: Class \"SchoolOrg\\Database\\Factories\\OrgRecords\" not found; Illuminate\\Contracts\\Filesystem\\FileNotFoundException: File does not exist at path /app/apps/academy/config/az-guard.php.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C3.1; assertions kept → C3.1: owner fixtures: canonical accounts (identity owner) + Clubs port doubles; caps wired in C3.1"
       },
       {
-        "file": "modules/academy/Clubs/tests/Invariants/Inv88IdempotentMaterializationTest.php",
+        "file": "modules/school/Clubs/tests/Invariants/Inv88IdempotentMaterializationTest.php",
         "kind": "test",
         "result": {
           "integration": {
@@ -7100,7 +7096,7 @@
         "note": "A4.1: red in apps/academy (Error: Class \"Identity\\Database\\Factories\\UserRecords\" not found; Error: Class \"SchoolOrg\\Database\\Factories\\OrgRecords\" not found); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C3.1; assertions kept → C3.1: owner fixtures: canonical accounts (identity owner) + Clubs port doubles; caps wired in C3.1"
       },
       {
-        "file": "modules/academy/Clubs/tests/Invariants/Inv89SocialPerimeterTest.php",
+        "file": "modules/school/Clubs/tests/Invariants/Inv89SocialPerimeterTest.php",
         "kind": "test",
         "result": {
           "integration": {
@@ -7111,10 +7107,10 @@
           }
         },
         "status": "moved",
-        "note": "A4.1: red in apps/academy (Symfony\\Component\\Finder\\Exception\\DirectoryNotFoundException: The \"/app/apps/academy/modules/academy/Clubs/src\" directory does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C3.1; assertions kept → C3.1: source scan resolved from module dir in academy owner"
+        "note": "A4.1: red in apps/academy (Symfony\\Component\\Finder\\Exception\\DirectoryNotFoundException: The \"/app/apps/academy/modules/school/Clubs/src\" directory does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C3.1; assertions kept → C3.1: source scan resolved from module dir in academy owner"
       },
       {
-        "file": "modules/academy/Clubs/tests/Invariants/Inv90NamingAndMappingTest.php",
+        "file": "modules/school/Clubs/tests/Invariants/Inv90NamingAndMappingTest.php",
         "kind": "test",
         "result": {
           "integration": {
@@ -7125,7 +7121,7 @@
           }
         },
         "status": "moved",
-        "note": "A4.1: red in apps/academy (Illuminate\\Contracts\\Filesystem\\FileNotFoundException: File does not exist at path /app/apps/academy/docs/03_Dev/Database_Schema (Edufy).md.; Symfony\\Component\\Finder\\Exception\\DirectoryNotFoundException: The \"/app/apps/academy/modules/academy/Clubs/src\" directory does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C3.1; assertions kept → C3.1: source scan resolved from module dir in academy owner"
+        "note": "A4.1: red in apps/academy (Illuminate\\Contracts\\Filesystem\\FileNotFoundException: File does not exist at path /app/apps/academy/docs/03_Dev/Database_Schema (Edufy).md.; Symfony\\Component\\Finder\\Exception\\DirectoryNotFoundException: The \"/app/apps/academy/modules/school/Clubs/src\" directory does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C3.1; assertions kept → C3.1: source scan resolved from module dir in academy owner"
       },
       {
         "file": "modules/ai/AiCore/tests/Feature/Acceptance/InteractiveEndToEndTest.php",
@@ -12046,20 +12042,20 @@
       {
         "file": "tests/Arch/ClubJournalContractsTest.php",
         "kind": "test",
-        "status": "replaced_by:modules/academy/Clubs/tests/Unit/Clients/School/HttpStudentLessonReaderTest.php + modules/academy/Clubs/tests/Unit/Clients/School/HttpSchoolIntervalsParticipantsTest.php",
+        "status": "replaced_by:modules/school/Clubs/tests/Unit/Clients/School/HttpStudentLessonReaderTest.php + modules/school/Clubs/tests/Unit/Clients/School/HttpSchoolIntervalsParticipantsTest.php",
         "note": "A4.1: school-only contract test; target apps/school/tests/Component or module tests in C1.1 → C1.2: school.student_lesson_reader.for_interval served in C1.2; the Clubs-side arch/contract assertions belong to the Clubs consumer (C3.1) → C3.1: Clubs reaches school only through the school contract clients; foreign namespaces are refused by isolation/static-arch"
       },
       {
         "file": "tests/Arch/ClubMembershipContractsTest.php",
         "kind": "test",
         "status": "pending:D2.1",
-        "note": "A4.1: single-owner test (target modules/academy/Clubs/tests); depends on the removed root harness (base_path(Modules), root seeders/fixtures); relocated and rewritten for apps/academy in the owner iteration; assertions kept → C3.1: cross-service arch (clubs+notifications+docs) (C3.1-G4)"
+        "note": "A4.1: single-owner test (target modules/school/Clubs/tests); depends on the removed root harness (base_path(Modules), root seeders/fixtures); relocated and rewritten for apps/academy in the owner iteration; assertions kept → C3.1: cross-service arch (clubs+notifications+docs) (C3.1-G4)"
       },
       {
         "file": "tests/Arch/ClubVettingContractsTest.php",
         "kind": "test",
         "status": "pending:D2.1",
-        "note": "A4.1: single-owner test (target modules/academy/Clubs/tests); depends on the removed root harness (base_path(Modules), root seeders/fixtures); relocated and rewritten for apps/academy in the owner iteration; assertions kept → C3.1: cross-service arch (clubs+notifications+docs) (C3.1-G4)"
+        "note": "A4.1: single-owner test (target modules/school/Clubs/tests); depends on the removed root harness (base_path(Modules), root seeders/fixtures); relocated and rewritten for apps/academy in the owner iteration; assertions kept → C3.1: cross-service arch (clubs+notifications+docs) (C3.1-G4)"
       },
       {
         "file": "tests/Arch/CompletedTransferDetectorQueryTest.php",
@@ -13571,9 +13567,9 @@
         }
       },
       {
-        "file": "modules/academy/Clubs/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+        "file": "modules/school/Clubs/tests/Unit/Clients/Files/HttpFilesClientTest.php",
         "kind": "test",
-        "service": "academy",
+        "service": "school",
         "status": "moved",
         "note": "B3.1: Clubs wire adapter fails closed. unit b31clubsu: 1 passed, 0 skipped.",
         "result": {
@@ -14075,9 +14071,9 @@
         }
       },
       {
-        "file": "modules/academy/Clubs/tests/Unit/Clients/Notifications/HttpNotificationIntentTest.php",
+        "file": "modules/school/Clubs/tests/Unit/Clients/Notifications/HttpNotificationIntentTest.php",
         "kind": "test",
-        "service": "academy",
+        "service": "school",
         "status": "moved",
         "note": "B5.1 unit run b51clb.",
         "result": {
@@ -15944,7 +15940,7 @@
         "file": "tests/Arch/ClubJournalContractsTest.php",
         "kind": "test",
         "service": "school",
-        "status": "replaced_by:modules/academy/Clubs/tests/Unit/Clients/School/HttpStudentLessonReaderTest.php + modules/academy/Clubs/tests/Unit/Clients/School/HttpSchoolIntervalsParticipantsTest.php",
+        "status": "replaced_by:modules/school/Clubs/tests/Unit/Clients/School/HttpStudentLessonReaderTest.php + modules/school/Clubs/tests/Unit/Clients/School/HttpSchoolIntervalsParticipantsTest.php",
         "note": "C1.2: needs the school producer side (audience intent / visibility endpoint for notifications, intervals for clubs); consumer-owner tests are not changed in C1.1 (owner: academy Clubs) → C1.2: school.student_lesson_reader.for_interval served in C1.2; the Clubs-side arch/contract assertions belong to the Clubs consumer (C3.1) → C3.1: Clubs reaches school only through the school contract clients; foreign namespaces are refused by isolation/static-arch"
       },
       {
@@ -16180,9 +16176,9 @@
         }
       },
       {
-        "file": "modules/academy/Clubs/tests/Unit/Clients/School/HttpStudentLessonReaderTest.php",
+        "file": "modules/school/Clubs/tests/Unit/Clients/School/HttpStudentLessonReaderTest.php",
         "kind": "test",
-        "service": "academy",
+        "service": "school",
         "status": "moved",
         "note": "C1.2 consumer: for_interval against the double; unanswered student → unavailable; no answer fails closed",
         "result": {
@@ -16498,9 +16494,9 @@
         }
       },
       {
-        "file": "modules/academy/Clubs/tests/Unit/Clients/School/HttpSchoolIntervalsParticipantsTest.php",
+        "file": "modules/school/Clubs/tests/Unit/Clients/School/HttpSchoolIntervalsParticipantsTest.php",
         "kind": "test",
-        "service": "academy",
+        "service": "school",
         "status": "moved",
         "note": "C3.1: Clubs consumer adapters",
         "result": {
@@ -16513,9 +16509,9 @@
         }
       },
       {
-        "file": "modules/academy/Clubs/tests/Unit/Clients/Owners/HttpOwnerReadersTest.php",
+        "file": "modules/school/Clubs/tests/Unit/Clients/Owners/HttpOwnerReadersTest.php",
         "kind": "test",
-        "service": "academy",
+        "service": "school",
         "status": "moved",
         "note": "C3.1 Clubs owner-reader adapters vs owner doubles",
         "result": {
@@ -16558,9 +16554,9 @@
         }
       },
       {
-        "file": "modules/academy/Clubs/tests/Feature/Boundary/ClubReaderWireTest.php",
+        "file": "modules/school/Clubs/tests/Feature/Boundary/ClubReaderWireTest.php",
         "kind": "test",
-        "service": "academy",
+        "service": "school",
         "status": "moved",
         "note": "C3.1 academy.club_leadership/club_membership_reader producer boundary",
         "result": {
@@ -18015,10 +18011,10 @@
   "f12_academy_membership_io": {
     "new_or_changed": [
       {
-        "file": "modules/academy/Clubs/tests/Feature/Membership/ClubMembershipIoTest.php",
+        "file": "modules/school/Clubs/tests/Feature/Membership/ClubMembershipIoTest.php",
         "kind": "test",
         "module": "Clubs",
-        "service": "academy",
+        "service": "school",
         "status": "moved",
         "result": {
           "integration": {
@@ -18607,7 +18603,7 @@
     "new_or_changed": [
       {
         "file": "tests/Arch/ClubJournalContractsTest.php",
-        "status": "replaced_by:tools/tests/static-arch/ClubJournalContractsTest.php + modules/school/Journal/tests/Feature/Read/StudentLessonReaderTest.php + modules/academy/Clubs/tests/Unit/Clients/School/HttpStudentLessonReaderTest.php + modules/academy/Clubs/tests/Unit/Clients/School/HttpSchoolIntervalsParticipantsTest.php",
+        "status": "replaced_by:tools/tests/static-arch/ClubJournalContractsTest.php + modules/school/Journal/tests/Feature/Read/StudentLessonReaderTest.php + modules/school/Clubs/tests/Unit/Clients/School/HttpStudentLessonReaderTest.php + modules/school/Clubs/tests/Unit/Clients/School/HttpSchoolIntervalsParticipantsTest.php",
         "note": "Map/deptrac and all original Journal-model/Timetable/foreign-SQL negatives live in static-arch; the actual scoped StudentLessonReader implementation is asserted at its School owner. ADR-006 moves Clubs reads to local School ports over wire, not executable Journal imports. Adapter doubles establish component mapping/outage only; this disposition does not establish actual cross-owner acceptance or close C1.2/C3.1."
       }
     ]
@@ -18777,7 +18773,7 @@
     },
     "files": [
       {
-        "file": "modules/academy/Clubs/tests/Invariants/Inv01HumanMarkedTest.php",
+        "file": "modules/school/Clubs/tests/Invariants/Inv01HumanMarkedTest.php",
         "status": "moved",
         "runner_results": [
           {
@@ -18793,7 +18789,7 @@
         "original_sha256": null
       },
       {
-        "file": "modules/academy/Clubs/tests/Invariants/Inv07TenancyClubsTest.php",
+        "file": "modules/school/Clubs/tests/Invariants/Inv07TenancyClubsTest.php",
         "status": "moved",
         "runner_results": [
           {
@@ -18809,7 +18805,7 @@
         "original_sha256": null
       },
       {
-        "file": "modules/academy/Clubs/tests/Invariants/Inv09CloseOpenTest.php",
+        "file": "modules/school/Clubs/tests/Invariants/Inv09CloseOpenTest.php",
         "status": "moved",
         "runner_results": [
           {
@@ -18825,7 +18821,7 @@
         "original_sha256": null
       },
       {
-        "file": "modules/academy/Clubs/tests/Invariants/Inv85MembershipCloseOpenTest.php",
+        "file": "modules/school/Clubs/tests/Invariants/Inv85MembershipCloseOpenTest.php",
         "status": "moved",
         "runner_results": [
           {
@@ -18841,7 +18837,7 @@
         "original_sha256": null
       },
       {
-        "file": "modules/academy/Clubs/tests/Invariants/Inv86ParentGateTest.php",
+        "file": "modules/school/Clubs/tests/Invariants/Inv86ParentGateTest.php",
         "status": "moved",
         "runner_results": [
           {
@@ -18857,7 +18853,7 @@
         "original_sha256": null
       },
       {
-        "file": "modules/academy/Clubs/tests/Invariants/Inv87LeadershipFromVettedMembershipTest.php",
+        "file": "modules/school/Clubs/tests/Invariants/Inv87LeadershipFromVettedMembershipTest.php",
         "status": "moved",
         "runner_results": [
           {
@@ -18873,7 +18869,7 @@
         "original_sha256": null
       },
       {
-        "file": "modules/academy/Clubs/tests/Invariants/Inv88IdempotentMaterializationTest.php",
+        "file": "modules/school/Clubs/tests/Invariants/Inv88IdempotentMaterializationTest.php",
         "status": "moved",
         "runner_results": [
           {
@@ -18889,7 +18885,7 @@
         "original_sha256": null
       },
       {
-        "file": "modules/academy/Clubs/tests/Invariants/Inv89SocialPerimeterTest.php",
+        "file": "modules/school/Clubs/tests/Invariants/Inv89SocialPerimeterTest.php",
         "status": "moved",
         "runner_results": [
           {
@@ -18905,7 +18901,7 @@
         "original_sha256": null
       },
       {
-        "file": "modules/academy/Clubs/tests/Invariants/Inv90NamingAndMappingTest.php",
+        "file": "modules/school/Clubs/tests/Invariants/Inv90NamingAndMappingTest.php",
         "status": "moved",
         "runner_results": [
           {
@@ -18921,7 +18917,7 @@
         "original_sha256": null
       },
       {
-        "file": "modules/academy/Clubs/tests/Invariants/bootstrap.php",
+        "file": "modules/school/Clubs/tests/Invariants/bootstrap.php",
         "status": "moved",
         "runner_results": [],
         "dependency_scan_exempt": false,
@@ -20939,7 +20935,7 @@
         "original_sha256": null
       },
       {
-        "file": "modules/academy/Clubs/tests/Feature/Attendance/ClubAttendancePolicyTest.php",
+        "file": "modules/school/Clubs/tests/Feature/Attendance/ClubAttendancePolicyTest.php",
         "status": "moved",
         "runner_results": [
           {
@@ -20955,7 +20951,7 @@
         "original_sha256": null
       },
       {
-        "file": "modules/academy/Clubs/tests/Feature/Invariants/ClubDetectorsTest.php",
+        "file": "modules/school/Clubs/tests/Feature/Invariants/ClubDetectorsTest.php",
         "status": "moved",
         "runner_results": [
           {
@@ -20971,7 +20967,7 @@
         "original_sha256": null
       },
       {
-        "file": "modules/academy/Clubs/tests/Feature/Invariants/JournalPerimeterContractTest.php",
+        "file": "modules/school/Clubs/tests/Feature/Invariants/JournalPerimeterContractTest.php",
         "status": "moved",
         "runner_results": [
           {
@@ -20987,7 +20983,7 @@
         "original_sha256": null
       },
       {
-        "file": "modules/academy/Clubs/tests/Feature/Invariants/LeadershipResolverContractTest.php",
+        "file": "modules/school/Clubs/tests/Feature/Invariants/LeadershipResolverContractTest.php",
         "status": "moved",
         "runner_results": [
           {
@@ -21003,7 +20999,7 @@
         "original_sha256": null
       },
       {
-        "file": "modules/academy/Clubs/tests/Feature/Invariants/MembershipWritePathContractTest.php",
+        "file": "modules/school/Clubs/tests/Feature/Invariants/MembershipWritePathContractTest.php",
         "status": "moved",
         "runner_results": [
           {
@@ -21019,7 +21015,7 @@
         "original_sha256": null
       },
       {
-        "file": "modules/academy/Clubs/tests/Feature/Invariants/ModerationPerimeterContractTest.php",
+        "file": "modules/school/Clubs/tests/Feature/Invariants/ModerationPerimeterContractTest.php",
         "status": "moved",
         "runner_results": [
           {
@@ -21035,7 +21031,7 @@
         "original_sha256": null
       },
       {
-        "file": "modules/academy/Clubs/tests/Feature/Materialization/CalendarFilterTest.php",
+        "file": "modules/school/Clubs/tests/Feature/Materialization/CalendarFilterTest.php",
         "status": "moved",
         "runner_results": [
           {
@@ -21051,7 +21047,7 @@
         "original_sha256": null
       },
       {
-        "file": "modules/academy/Clubs/tests/Feature/Materialization/MaterializeClubSessionsJobTest.php",
+        "file": "modules/school/Clubs/tests/Feature/Materialization/MaterializeClubSessionsJobTest.php",
         "status": "moved",
         "runner_results": [
           {
@@ -21067,7 +21063,7 @@
         "original_sha256": null
       },
       {
-        "file": "modules/academy/Clubs/tests/Feature/Materialization/SessionUpsertTest.php",
+        "file": "modules/school/Clubs/tests/Feature/Materialization/SessionUpsertTest.php",
         "status": "moved",
         "runner_results": [
           {
@@ -21083,7 +21079,7 @@
         "original_sha256": null
       },
       {
-        "file": "modules/academy/Clubs/tests/Feature/Membership/ClubMembershipProcessTest.php",
+        "file": "modules/school/Clubs/tests/Feature/Membership/ClubMembershipProcessTest.php",
         "status": "moved",
         "runner_results": [
           {
@@ -21099,7 +21095,7 @@
         "original_sha256": null
       },
       {
-        "file": "modules/academy/Clubs/tests/Feature/Membership/TransferClosureConsumerTest.php",
+        "file": "modules/school/Clubs/tests/Feature/Membership/TransferClosureConsumerTest.php",
         "status": "pending:cross-owner.runtime-scenario-acceptance",
         "runner_results": [
           {
@@ -21121,14 +21117,14 @@
         "original_sha256": "267ce102ec907d7d7ceb30fd82aa2243cd52e977e40f0f4aef4c0f4f697a644e"
       },
       {
-        "file": "modules/academy/Clubs/tests/Feature/Membership/concurrency.php",
+        "file": "modules/school/Clubs/tests/Feature/Membership/concurrency.php",
         "status": "moved",
         "runner_results": [],
         "dependency_scan_exempt": false,
         "original_sha256": null
       },
       {
-        "file": "modules/academy/Clubs/tests/Feature/Overlap/LessonOverlapCheckTest.php",
+        "file": "modules/school/Clubs/tests/Feature/Overlap/LessonOverlapCheckTest.php",
         "status": "moved",
         "runner_results": [
           {
@@ -21144,7 +21140,7 @@
         "original_sha256": null
       },
       {
-        "file": "modules/academy/Clubs/tests/Feature/Schedule/TemporalScheduleMigrationTest.php",
+        "file": "modules/school/Clubs/tests/Feature/Schedule/TemporalScheduleMigrationTest.php",
         "status": "moved",
         "runner_results": [
           {
@@ -21166,7 +21162,7 @@
         "original_sha256": null
       },
       {
-        "file": "modules/academy/Clubs/tests/Feature/Schedule/TemporalScheduleTest.php",
+        "file": "modules/school/Clubs/tests/Feature/Schedule/TemporalScheduleTest.php",
         "status": "moved",
         "runner_results": [
           {
@@ -21182,7 +21178,7 @@
         "original_sha256": null
       },
       {
-        "file": "modules/academy/Clubs/tests/Feature/Schema/ClubsSchemaTest.php",
+        "file": "modules/school/Clubs/tests/Feature/Schema/ClubsSchemaTest.php",
         "status": "moved",
         "runner_results": [
           {
@@ -21198,7 +21194,7 @@
         "original_sha256": null
       },
       {
-        "file": "modules/academy/Clubs/tests/Feature/Schema/ClubsTenancyIsolationTest.php",
+        "file": "modules/school/Clubs/tests/Feature/Schema/ClubsTenancyIsolationTest.php",
         "status": "moved",
         "runner_results": [
           {
@@ -21214,7 +21210,7 @@
         "original_sha256": null
       },
       {
-        "file": "modules/academy/Clubs/tests/Feature/Sessions/CreateAdHocSessionTest.php",
+        "file": "modules/school/Clubs/tests/Feature/Sessions/CreateAdHocSessionTest.php",
         "status": "moved",
         "runner_results": [
           {
@@ -21230,7 +21226,7 @@
         "original_sha256": null
       },
       {
-        "file": "modules/academy/Clubs/tests/Feature/Sessions/HoldCancelSessionTest.php",
+        "file": "modules/school/Clubs/tests/Feature/Sessions/HoldCancelSessionTest.php",
         "status": "moved",
         "runner_results": [
           {
@@ -21246,7 +21242,7 @@
         "original_sha256": null
       },
       {
-        "file": "modules/academy/Clubs/tests/Feature/Vetting/ClubVettingConcurrencyTest.php",
+        "file": "modules/school/Clubs/tests/Feature/Vetting/ClubVettingConcurrencyTest.php",
         "status": "pending:cross-owner.runtime-scenario-acceptance",
         "runner_results": [
           {
@@ -21268,7 +21264,7 @@
         "original_sha256": "35f1e7054838834a0cfb5fecc590392d5c9d3ed57f9743dcc082fa18f6489443"
       },
       {
-        "file": "modules/academy/Clubs/tests/Feature/Vetting/ClubVettingProcessTest.php",
+        "file": "modules/school/Clubs/tests/Feature/Vetting/ClubVettingProcessTest.php",
         "status": "pending:cross-owner.runtime-scenario-acceptance",
         "runner_results": [
           {
@@ -21290,7 +21286,7 @@
         "original_sha256": "63b87029c54b3f5b6f888bf95ca68d346926430cccf19b4ecb7b2e3eea4f89c1"
       },
       {
-        "file": "modules/academy/Clubs/tests/Feature/Vetting/Fixtures/club-vetting-worker.php",
+        "file": "modules/school/Clubs/tests/Feature/Vetting/Fixtures/club-vetting-worker.php",
         "status": "moved",
         "runner_results": [],
         "dependency_scan_exempt": false,
@@ -26197,7 +26193,7 @@
       },
       {
         "file": "tests/Arch/ClubJournalContractsTest.php",
-        "status": "replaced_by:tools/tests/static-arch/ClubJournalContractsTest.php + modules/school/Journal/tests/Feature/Read/StudentLessonReaderTest.php + modules/academy/Clubs/tests/Unit/Clients/School/HttpStudentLessonReaderTest.php + modules/academy/Clubs/tests/Unit/Clients/School/HttpSchoolIntervalsParticipantsTest.php",
+        "status": "replaced_by:tools/tests/static-arch/ClubJournalContractsTest.php + modules/school/Journal/tests/Feature/Read/StudentLessonReaderTest.php + modules/school/Clubs/tests/Unit/Clients/School/HttpStudentLessonReaderTest.php + modules/school/Clubs/tests/Unit/Clients/School/HttpSchoolIntervalsParticipantsTest.php",
         "runner_results": [],
         "dependency_scan_exempt": true,
         "original_sha256": null
@@ -27460,7 +27456,7 @@
         "original_sha256": null
       },
       {
-        "file": "modules/academy/Clubs/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+        "file": "modules/school/Clubs/tests/Unit/Clients/Files/HttpFilesClientTest.php",
         "status": "moved",
         "runner_results": [
           {
@@ -27700,7 +27696,7 @@
         "original_sha256": null
       },
       {
-        "file": "modules/academy/Clubs/tests/Unit/Clients/Notifications/HttpNotificationIntentTest.php",
+        "file": "modules/school/Clubs/tests/Unit/Clients/Notifications/HttpNotificationIntentTest.php",
         "status": "moved",
         "runner_results": [
           {
@@ -28377,7 +28373,7 @@
         "original_sha256": null
       },
       {
-        "file": "modules/academy/Clubs/tests/Unit/Clients/School/HttpStudentLessonReaderTest.php",
+        "file": "modules/school/Clubs/tests/Unit/Clients/School/HttpStudentLessonReaderTest.php",
         "status": "moved",
         "runner_results": [
           {
@@ -28697,7 +28693,7 @@
         "original_sha256": null
       },
       {
-        "file": "modules/academy/Clubs/tests/Unit/Clients/School/HttpSchoolIntervalsParticipantsTest.php",
+        "file": "modules/school/Clubs/tests/Unit/Clients/School/HttpSchoolIntervalsParticipantsTest.php",
         "status": "moved",
         "runner_results": [
           {
@@ -28713,7 +28709,7 @@
         "original_sha256": null
       },
       {
-        "file": "modules/academy/Clubs/tests/Unit/Clients/Owners/HttpOwnerReadersTest.php",
+        "file": "modules/school/Clubs/tests/Unit/Clients/Owners/HttpOwnerReadersTest.php",
         "status": "moved",
         "runner_results": [
           {
@@ -28761,7 +28757,7 @@
         "original_sha256": null
       },
       {
-        "file": "modules/academy/Clubs/tests/Feature/Boundary/ClubReaderWireTest.php",
+        "file": "modules/school/Clubs/tests/Feature/Boundary/ClubReaderWireTest.php",
         "status": "moved",
         "runner_results": [
           {
@@ -30202,7 +30198,7 @@
         "original_sha256": null
       },
       {
-        "file": "modules/academy/Clubs/tests/Feature/Membership/ClubMembershipIoTest.php",
+        "file": "modules/school/Clubs/tests/Feature/Membership/ClubMembershipIoTest.php",
         "status": "moved",
         "runner_results": [
           {
@@ -30691,9 +30687,9 @@
       }
     ],
     "dependency_scan_exempt_files": [
-      "modules/academy/Clubs/tests/Feature/Membership/TransferClosureConsumerTest.php",
-      "modules/academy/Clubs/tests/Feature/Vetting/ClubVettingConcurrencyTest.php",
-      "modules/academy/Clubs/tests/Feature/Vetting/ClubVettingProcessTest.php",
+      "modules/school/Clubs/tests/Feature/Membership/TransferClosureConsumerTest.php",
+      "modules/school/Clubs/tests/Feature/Vetting/ClubVettingConcurrencyTest.php",
+      "modules/school/Clubs/tests/Feature/Vetting/ClubVettingProcessTest.php",
       "modules/ai/AiCore/tests/Feature/HomeworkCheck/HomeworkCheckE2eTest.php",
       "modules/ai/AiCore/tests/Feature/Invariants/Inv01_05_AiCannotWriteMarksTest.php",
       "modules/ai/AiCore/tests/Feature/Invariants/Inv20_AtomicHomeworkMarkTest.php",

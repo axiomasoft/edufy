@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "362d8397ee40f0fc1050a05002736698",
+    "content-hash": "ca29eec1d1a6a71a5f1e8b00e8cf4cd8",
     "packages": [
         {
             "name": "axiomasoft/azguard",
@@ -518,7 +518,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../modules/school/Analytics",
-                "reference": "cdedbb1ec5e29ec62cad970dd8cb5e0e6ea8ae81"
+                "reference": "49350d84989780449fd258a2dcb75ad628aebd6b"
             },
             "require": {
                 "edufy/contingent": "dev-main",
@@ -583,12 +583,78 @@
             }
         },
         {
+            "name": "edufy/clubs",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "../../modules/school/Clubs",
+                "reference": "7389a4cb894ab00c6590965aebe5919c72abcd27"
+            },
+            "require": {
+                "edufy/kernel": "dev-main",
+                "edufy/outbox": "dev-main",
+                "edufy/runtime": "dev-main",
+                "edufy/school-org": "dev-main",
+                "edufy/wire": "dev-main",
+                "ext-pdo": "*",
+                "laravel/framework": "^13.8",
+                "php": "^8.4"
+            },
+            "require-dev": {
+                "mockery/mockery": "^1.6",
+                "pestphp/pest": "^5.0",
+                "phpunit/phpunit": "^13.2.6",
+                "symfony/process": "^8.1"
+            },
+            "type": "library",
+            "extra": {
+                "edufy": {
+                    "service": "school",
+                    "module": "Clubs",
+                    "short": "clubs",
+                    "depends_on": [
+                        "Platform",
+                        "Identity",
+                        "SchoolOrg",
+                        "Contingent",
+                        "Journal",
+                        "Social",
+                        "Files"
+                    ],
+                    "packages": []
+                },
+                "laravel": {
+                    "providers": [
+                        "Clubs\\ClubsServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Clubs\\": "src/",
+                    "Clubs\\Database\\Factories\\": "database/factories/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Clubs\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "proprietary"
+            ],
+            "description": "Clubs module of the school service (ADR-006). Requires only chassis packages, third-party packages and modules of the same service.",
+            "transport-options": {
+                "relative": true
+            }
+        },
+        {
             "name": "edufy/contingent",
             "version": "dev-main",
             "dist": {
                 "type": "path",
                 "url": "../../modules/school/Contingent",
-                "reference": "d18709ab604f98b612a1b5a006ed60763fc672bb"
+                "reference": "dfc3456ebbcd11b1a8a590ccf1d747304f0de5c7"
             },
             "require": {
                 "edufy/kernel": "dev-main",
@@ -652,7 +718,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../modules/school/Journal",
-                "reference": "8a76a59ecced840d0a4f221dbbf5915a327692de"
+                "reference": "208bc8dae7cd74561df36c4b9e88752172a051e2"
             },
             "require": {
                 "edufy/contingent": "dev-main",
@@ -831,7 +897,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../modules/school/SchoolOrg",
-                "reference": "6544ab19aedfa873835104b8587ae9882414c509"
+                "reference": "b9993f9e7e482ac695e4e5d6861a3fd3d1d88ba2"
             },
             "require": {
                 "axiomasoft/azguard": "dev-main",
@@ -890,7 +956,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../modules/school/Timetable",
-                "reference": "156903658ce2a6c708ecb65ffd3355f675eed8df"
+                "reference": "605219d3079f2ee7856f25ef80e7d0cb1ce8d14a"
             },
             "require": {
                 "edufy/kernel": "dev-main",
@@ -10218,6 +10284,7 @@
     "stability-flags": {
         "axiomasoft/azguard": 20,
         "edufy/analytics": 20,
+        "edufy/clubs": 20,
         "edufy/contingent": 20,
         "edufy/journal": 20,
         "edufy/kernel": 20,

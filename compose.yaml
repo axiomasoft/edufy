@@ -143,39 +143,6 @@ services:
   # BEGIN generated service profiles (tools/bin/new-service; do not edit by hand)
   # Run one service: docker compose --profile <id> up (needs pgsql/redis; vendor via
   # composer -d apps/<id> install). Host port is ephemeral: docker compose port svc-<id> 8080.
-  svc-academy:
-    working_dir: /repo/apps/academy
-    ports:
-      - "127.0.0.1::8080"
-    profiles: ["academy", "services"]
-    build:
-      context: .
-      dockerfile: docker/php/Dockerfile
-      target: development
-    volumes:
-      - ./:/repo
-    depends_on:
-      pgsql: { condition: service_healthy }
-      redis: { condition: service_healthy }
-    networks:
-      - edufy_network
-  svc-academy-worker:
-    working_dir: /repo/apps/academy
-    healthcheck:
-      disable: true
-    command: ["php", "artisan", "queue:work", "--queue=academy", "--sleep=3", "--tries=3"]
-    profiles: ["academy", "services"]
-    build:
-      context: .
-      dockerfile: docker/php/Dockerfile
-      target: development
-    volumes:
-      - ./:/repo
-    depends_on:
-      pgsql: { condition: service_healthy }
-      redis: { condition: service_healthy }
-    networks:
-      - edufy_network
   svc-admin:
     working_dir: /repo/apps/admin
     ports:

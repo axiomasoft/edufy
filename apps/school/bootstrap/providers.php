@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Analytics\AnalyticsServiceProvider;
 use AzGuard\AzGuardServiceProvider;
+use Clubs\ClubsServiceProvider;
 use Contingent\ContingentServiceProvider;
 use Edufy\Kernel\KernelServiceProvider;
 use Edufy\Outbox\OutboxServiceProvider;
@@ -22,4 +23,5 @@ return [
     TimetableServiceProvider::class,
     JournalServiceProvider::class,
     AnalyticsServiceProvider::class,
+    ClubsServiceProvider::class,
 ];

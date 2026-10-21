@@ -406,7 +406,7 @@ fi
 # CI job "DB clean install": every owner app installed, all schemas migrated on one disposable database, catalog verified.
 db_clean_install() {
   local s
-  for s in platform identity files notifications moderation ai commerce school government academy content community public; do
+  for s in platform identity files notifications moderation ai commerce school government content community public; do
     install_app "$s" || return 1
   done
   "${DC[@]}" --profile db run --rm --no-deps -T -e TEST_RUN_ID="${RUN}_db" -e EDUFY_DB_HOST=pgsql -e EDUFY_DB_PORT=5432 \

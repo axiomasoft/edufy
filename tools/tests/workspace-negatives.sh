@@ -75,8 +75,8 @@ expect "package source names an owned table (review A F1)" 1 "W3 packages/runtim
 d=$(copy); jq_edit "$d/modules/school/Journal/composer.json" '$j["require"]["edufy/government"]="dev-main";'
 expect "module requires module of other service" 1 "W2 modules/school/Journal: require names edufy/government of service 'government'" "$d"
 
-d=$(copy); jq_edit "$d/modules/school/Journal/composer.json" '$j["extra"]["edufy"]["service"]="academy";'
-expect "module declares wrong owner service" 1 "W1 modules/school/Journal: extra.edufy.service 'academy' != owner directory 'school'" "$d"
+d=$(copy); jq_edit "$d/modules/school/Journal/composer.json" '$j["extra"]["edufy"]["service"]="government";'
+expect "module declares wrong owner service" 1 "W1 modules/school/Journal: extra.edufy.service 'government' != owner directory 'school'" "$d"
 
 d=$(copy); jq_edit "$d/modules/government/Government/composer.json" '$j["require"]["brick/math"]="^0.18";'
 expect "stale lock after module composer.json change" 1 "W6 apps/government: composer.lock is stale for edufy/government" "$d"

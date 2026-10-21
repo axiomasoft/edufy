@@ -36,22 +36,22 @@ rm -rf $run
 # (a renamed tests/ directory must not look like "no tests"); the declaration restores no-tests. Disposable copy of
 # the metadata tools/bin/test reads; the app vendor is only linked.
 w=$(mktemp -d)
-mkdir -p $w/apps/academy $w/modules/academy/Clubs $w/architecture/ledger
+mkdir -p $w/apps/school $w/modules/school/Clubs $w/architecture/ledger
 mkdir -p $w/tools; cp -r tools/bin $w/tools/
-cp apps/academy/service.json apps/academy/composer.json $w/apps/academy/; ln -s "$PWD/apps/academy/vendor" $w/apps/academy/vendor
-cp modules/academy/Clubs/composer.json $w/modules/academy/Clubs/; mkdir -p $w/modules/academy/Clubs/tests/Feature
+cp apps/school/service.json apps/school/composer.json $w/apps/school/; ln -s "$PWD/apps/school/vendor" $w/apps/school/vendor
+cp modules/school/Clubs/composer.json $w/modules/school/Clubs/; mkdir -p $w/modules/school/Clubs/tests/Feature
 cp architecture/ledger/test-migration.json $w/architecture/ledger/
 # N9/N10: the copy has no Unit files, independently of tests later added to Clubs.
-php -r '$f=$argv[1]; $j=json_decode(file_get_contents($f),true); $j["suites_absent"][]="Clubs:unit"; file_put_contents($f, json_encode($j));' $w/apps/academy/service.json
+php -r '$f=$argv[1]; $j=json_decode(file_get_contents($f),true); $j["suites_absent"][]="Clubs:unit"; file_put_contents($f, json_encode($j));' $w/apps/school/service.json
 rc=$(TEST_RUN_ID=${base}_n9 php $w/tools/bin/test module Clubs --suite unit >/tmp/out.$$ 2>&1; echo $?)
 check "N9 empty discovery = no-tests" 3 "$rc" "$(grep -q ': no-tests' /tmp/out.$$ && echo 0 || echo 1)"
 rc=$(TEST_RUN_ID=${base}_n10 php $w/tools/bin/test module Clubs --suite unit --allow-empty >/tmp/out.$$ 2>&1; echo $?)
 check "N10 --allow-empty on non-skeleton refused" 64 "$rc"
 check "N10d --allow-empty on a populated non-skeleton refused" 64 "$(t ${base}_n10d module Clubs --suite unit --allow-empty)"
-php -r '$f=$argv[1]; $j=json_decode(file_get_contents($f),true); $j["suites_absent"]=array_values(array_diff($j["suites_absent"], ["Clubs:unit"])); file_put_contents($f, json_encode($j));' $w/apps/academy/service.json
+php -r '$f=$argv[1]; $j=json_decode(file_get_contents($f),true); $j["suites_absent"]=array_values(array_diff($j["suites_absent"], ["Clubs:unit"])); file_put_contents($f, json_encode($j));' $w/apps/school/service.json
 rc=$(TEST_RUN_ID=${base}_n10b php $w/tools/bin/test module Clubs --suite unit >/tmp/out.$$ 2>&1; echo $?)
 check "N10b empty discovery not declared in suites_absent = failed" 1 "$rc" "$(grep -q 'no test files discovered' /tmp/out.$$ && grep -q ': failed' /tmp/out.$$ && echo 0 || echo 1)"
-php -r '$f=$argv[1]; $j=json_decode(file_get_contents($f),true); $j["suites_absent"][]="Clubs:unit"; file_put_contents($f, json_encode($j));' $w/apps/academy/service.json
+php -r '$f=$argv[1]; $j=json_decode(file_get_contents($f),true); $j["suites_absent"][]="Clubs:unit"; file_put_contents($f, json_encode($j));' $w/apps/school/service.json
 rc=$(TEST_RUN_ID=${base}_n10c php $w/tools/bin/test module Clubs --suite unit >/tmp/out.$$ 2>&1; echo $?)
 check "N10c the same suite declared in suites_absent = no-tests" 3 "$rc" "$(grep -q ': no-tests' /tmp/out.$$ && echo 0 || echo 1)"
 check "P1 skeleton + --allow-empty = skeleton" 0 "$(t ${base}_p1 module Library --suite unit --allow-empty)" "$(grep -q ': skeleton' /tmp/out.$$ && echo 0 || echo 1)"
