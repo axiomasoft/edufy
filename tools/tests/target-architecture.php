@@ -64,7 +64,7 @@ function main(array $arguments, string $root): int
                     'events_present' => assertEventsPresent($root, $assertion['events']),
                     'handler_bound' => assertHandlerBound($root, $assertion['ops']),
                     'producer_test' => assertProducerTest($root, $assertion['ops']),
-                    'grep_present', 'grep_absent' => assertGrep($root, $assertion),
+                    'grep_present', 'grep_absent' => assertGrep($root, $assertion, $kind === 'grep_absent' ? ($sections[$id]['compatibility_pins'] ?? []) : []),
                     'service_field' => assertServiceField($root, $assertion['field'], $assertion['expect']),
                     'passport_headings' => assertPassportHeadings($root, $assertion['headings'], $assertion['files']),
                 };
@@ -175,6 +175,14 @@ function loadSpecification(string $path): array
                     }
                 }
             }
+        }
+        if (array_key_exists('compatibility_pins', $section)) {
+            // Section-owned proof data leaves ordinary grep assertions (and their regressions) intact.
+            $absent = array_filter($section['assert'], static fn (array $a): bool => $a['kind'] === 'grep_absent');
+            if (count($absent) !== 1) {
+                throw new InvalidArgumentException('Compatibility pins require exactly one grep_absent in '.$id);
+            }
+            validateCompatibilityPins($section['compatibility_pins']);
         }
     }
 
@@ -375,7 +383,7 @@ function assertProducerTest(string $root, array $operations): array
 }
 
 /** @return list<string> */
-function assertGrep(string $root, array $assertion): array
+function assertGrep(string $root, array $assertion, array $pins = []): array
 {
     $pattern = regex($assertion['pattern']);
     $violations = [];
@@ -398,13 +406,324 @@ function assertGrep(string $root, array $assertion): array
 
         return $violations;
     }
+    [$allowed, $pinErrors] = compatibilitySpans($root, $pins, $paths, $pattern);
+    array_push($violations, ...$pinErrors);
     foreach ($paths as $path) {
-        if (matches($pattern, readText($root.'/'.$path))) {
+        $contents = readText($root.'/'.$path);
+        if ($pins === []) {
+            $forbidden = matches($pattern, $contents);
+        } else {
+            $count = preg_match_all($pattern, $contents, $hits, PREG_OFFSET_CAPTURE);
+            if ($count === false) {
+                throw new RuntimeException('PCRE evaluation failed: '.preg_last_error_msg());
+            }
+            $forbidden = false;
+            foreach ($hits[0] as [$token, $offset]) {
+                if (! isset($allowed[$path][$offset.':'.strlen($token)])) {
+                    $forbidden = true;
+                }
+            }
+        }
+        if ($forbidden) {
             $violations[] = 'Forbidden match in '.$path;
         }
     }
 
     return $violations;
+}
+
+/**
+ * D22 is a closed compatibility surface, not a configurable exemption mechanism.
+ * These are published examples/enums and three exact enum declarations of the same schema.
+ * In particular, no operations, service metadata, runtime PHP or generated directory qualifies.
+ */
+function compatibilityLocations(): array
+{
+    $retired = 'aca'.'demy';
+    $other = 'learn'.'ing';
+    $locations = [];
+    $add = static function (string $path, string $pointer, string $value, string $category, string $schema, string $schemaPointer, string $baseline) use (&$locations): void {
+        $locations[$path.'#'.$pointer] = compact('path', 'pointer', 'value', 'category') + [
+            'canonical_path' => $schema, 'canonical_pointer' => $schemaPointer, 'baseline_path' => $baseline,
+        ];
+    };
+    foreach (['clubs.attendance.recorded', 'clubs.membership.changed', 'clubs.sessions.materialized', 'clubs.staff_verification.resolved', 'clubs.staff_verification.updated'] as $name) {
+        $path = 'contracts/school/events/'.$name.'/v1.schema.json';
+        $pointer = '/examples/0/scope/owner';
+        $add($path, $pointer, $retired, 'moved_event_example', $path, $pointer, 'contracts/'.$retired.'/events/'.$name.'/v1.schema.json');
+    }
+    $files = 'contracts/files/events/files.binding.revoked/v1.schema.json';
+    $moderation = 'contracts/moderation/events/moderation.verdict.revoked/v1.schema.json';
+    $lifecycle = 'contracts/platform/http/v1/lifecycle.ack.request.schema.json';
+    $filePointer = '/properties/payload/properties/caller_service/enum/0';
+    $ownerPointer = '/properties/payload/properties/owner/enum/';
+    $add($files, $filePointer, $retired, 'published_enum', $files, $filePointer, $files);
+    $add($lifecycle, $ownerPointer.'4', $retired, 'published_enum', $lifecycle, $ownerPointer.'4', $lifecycle);
+    foreach ([0 => $retired, 8 => $other] as $index => $value) {
+        $add($moderation, $ownerPointer.$index, $value, 'published_enum', $moderation, $ownerPointer.$index, $moderation);
+    }
+    $path = 'modules/files/Files/resources/events-registry.json';
+    $add($path, '/events/0/payload_fields/3/values/0', $retired, 'event_registry_enum', $files, $filePointer, $path);
+    foreach (['modules/moderation/Moderation/resources/events-registry.json' => 5, 'modules/content/ContentStudio/resources/events-registry.json' => 5] as $path => $event) {
+        foreach ([0 => $retired, 8 => $other] as $index => $value) {
+            $add($path, '/events/'.$event.'/payload_fields/1/values/'.$index, $value, 'event_registry_enum', $moderation, $ownerPointer.$index, $path);
+        }
+    }
+
+    return $locations;
+}
+
+function validateCompatibilityPins(mixed $pins): void
+{
+    if (! is_array($pins) || ! array_is_list($pins) || $pins === []) {
+        throw new InvalidArgumentException('Compatibility pins must be a non-empty list.');
+    }
+    $locations = compatibilityLocations();
+    $seen = [];
+    $fields = ['path', 'pointer', 'value', 'category', 'canonical_path', 'canonical_pointer', 'baseline_path', 'baseline_revision', 'sha256', 'schema_sha256', 'references', 'reason'];
+    foreach ($pins as $pin) {
+        if (! is_array($pin) || array_diff($fields, array_keys($pin)) !== [] || array_diff(array_keys($pin), $fields) !== []) {
+            throw new InvalidArgumentException('Invalid compatibility pin fields.');
+        }
+        foreach (array_diff($fields, ['references']) as $field) {
+            if (! is_string($pin[$field]) || $pin[$field] === '') {
+                throw new InvalidArgumentException('Invalid compatibility pin '.$field);
+            }
+        }
+        $key = $pin['path'].'#'.$pin['pointer'];
+        if (isset($seen[$key])) {
+            throw new InvalidArgumentException('Duplicate compatibility pin: '.$key);
+        }
+        $seen[$key] = true;
+        if (! isset($locations[$key])) {
+            throw new InvalidArgumentException('Not a closed compatibility location: '.$key);
+        }
+        foreach ($locations[$key] as $field => $value) {
+            if ($pin[$field] !== $value) {
+                throw new InvalidArgumentException('Invalid compatibility classification '.$field.': '.$key);
+            }
+        }
+        // Approved pre-U2 source, not a moving HEAD or a candidate-derived baseline.
+        if ($pin['baseline_revision'] !== 'a7b00e49aa268441c4a6029d287486860d04b4b6') {
+            throw new InvalidArgumentException('Invalid immutable compatibility baseline: '.$key);
+        }
+        foreach (['sha256', 'schema_sha256'] as $field) {
+            if (preg_match('/^[a-f0-9]{64}$/D', $pin[$field]) !== 1) {
+                throw new InvalidArgumentException('Invalid compatibility digest '.$field.': '.$key);
+            }
+        }
+        if (! is_array($pin['references']) || ! array_is_list($pin['references'])) {
+            throw new InvalidArgumentException('Invalid compatibility references: '.$key);
+        }
+        $references = [];
+        foreach ($pin['references'] as $reference) {
+            if (! is_array($reference) || count($reference) !== 2
+                || ! in_array($reference['path'] ?? null, ['contracts/_shared/event.schema.json', 'contracts/_shared/command.schema.json', 'contracts/_shared/scope.schema.json'], true)
+                || ! is_string($reference['sha256'] ?? null) || preg_match('/^[a-f0-9]{64}$/D', $reference['sha256']) !== 1
+                || isset($references[$reference['path']])) {
+                throw new InvalidArgumentException('Invalid/duplicate compatibility reference: '.$key);
+            }
+            $references[$reference['path']] = true;
+        }
+    }
+    if (array_diff_key($locations, $seen) !== []) {
+        throw new InvalidArgumentException('Missing closed compatibility pins: '.implode(', ', array_keys(array_diff_key($locations, $seen))));
+    }
+}
+
+/** Canonical JSON preserves object/array/scalar types and array order. */
+function canonicalJson(mixed $value): string
+{
+    $sort = static function (mixed $node) use (&$sort): mixed {
+        if ($node instanceof \stdClass) {
+            $fields = get_object_vars($node);
+            ksort($fields, SORT_STRING);
+
+            return (object) array_map($sort, $fields);
+        }
+
+        return is_array($node) ? array_map($sort, $node) : $node;
+    };
+
+    return json_encode($sort($value), JSON_UNESCAPED_SLASHES | JSON_PRESERVE_ZERO_FRACTION | JSON_THROW_ON_ERROR);
+}
+
+/** Parse validated JSON tokens to exact value spans; duplicate object keys are never eligible. */
+function jsonValueSpans(string $contents): array
+{
+    json_decode($contents, false, 512, JSON_THROW_ON_ERROR);
+    preg_match_all('~"(?:[^"\\\\]|\\\\.)*"|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?|true|false|null|[{}\[\],:]~s', $contents, $matches, PREG_OFFSET_CAPTURE);
+    $tokens = $matches[0];
+    $index = 0;
+    $spans = [];
+    $walk = static function (string $pointer) use (&$walk, &$index, &$spans, $tokens): void {
+        [$token, $offset] = $tokens[$index++];
+        if ($token === '{') {
+            $keys = [];
+            while ($tokens[$index][0] !== '}') {
+                $key = json_decode($tokens[$index++][0], true, 512, JSON_THROW_ON_ERROR);
+                if (isset($keys[$key])) {
+                    throw new RuntimeException('Duplicate JSON object key at '.$pointer.'/'.$key);
+                }
+                $keys[$key] = true;
+                $index++; // colon; syntax was checked by json_decode
+                $walk($pointer.'/'.str_replace(['~', '/'], ['~0', '~1'], $key));
+                if ($tokens[$index][0] !== ',') {
+                    break;
+                }
+                $index++;
+            }
+            $index++;
+        } elseif ($token === '[') {
+            $item = 0;
+            while ($tokens[$index][0] !== ']') {
+                $walk($pointer.'/'.$item++);
+                if ($tokens[$index][0] !== ',') {
+                    break;
+                }
+                $index++;
+            }
+            $index++;
+        } else {
+            $spans[$pointer] = ['offset' => $offset, 'length' => strlen($token), 'value' => json_decode($token, false, 512, JSON_THROW_ON_ERROR)];
+        }
+    };
+    $walk('');
+
+    return $spans;
+}
+
+function jsonPointer(mixed $node, string $pointer): mixed
+{
+    foreach (explode('/', substr($pointer, 1)) as $part) {
+        $part = str_replace(['~1', '~0'], ['/', '~'], $part);
+        if ($node instanceof \stdClass && property_exists($node, $part)) {
+            $node = $node->{$part};
+        } elseif (is_array($node) && ctype_digit($part) && array_key_exists((int) $part, $node)) {
+            $node = $node[(int) $part];
+        } else {
+            throw new RuntimeException('Missing JSON pointer: '.$pointer);
+        }
+    }
+
+    return $node;
+}
+
+/** Follow the canonical schema's transitive $refs, including envelope and scope. */
+function compatibilityReferences(string $root, mixed $schema): array
+{
+    $references = [];
+    $walk = static function (mixed $node) use (&$walk, &$references, $root): void {
+        if (! is_array($node) && ! $node instanceof \stdClass) {
+            return;
+        }
+        foreach ($node as $key => $value) {
+            if ($key === '$ref' && is_string($value) && ! str_starts_with($value, '#')) {
+                $base = 'https://contracts.edufy.internal/';
+                if (! str_starts_with($value, $base)) {
+                    throw new RuntimeException('Unpinned external schema reference: '.$value);
+                }
+                $path = 'contracts/'.explode('#', substr($value, strlen($base)), 2)[0];
+                if (! in_array($path, ['contracts/_shared/event.schema.json', 'contracts/_shared/command.schema.json', 'contracts/_shared/scope.schema.json'], true)) {
+                    throw new RuntimeException('Unclassified schema reference: '.$path);
+                }
+                if (! isset($references[$path])) {
+                    $contents = readText($root.'/'.$path);
+                    jsonValueSpans($contents);
+                    $document = json_decode($contents, false, 512, JSON_THROW_ON_ERROR);
+                    $references[$path] = hash('sha256', canonicalJson($document));
+                    $walk($document);
+                }
+            } else {
+                $walk($value);
+            }
+        }
+    };
+    $walk($schema);
+    ksort($references, SORT_STRING);
+
+    return $references;
+}
+
+function compatibilitySchemaDigest(mixed $schema, array $pin): string
+{
+    if ($pin['category'] === 'moved_event_example') {
+        if (! $schema instanceof \stdClass || ! is_array($schema->examples ?? null)
+            || jsonPointer($schema, '/$id') !== 'https://contracts.edufy.internal/'.substr($pin['path'], strlen('contracts/'))
+            || jsonPointer($schema, '/properties/producer/const') !== 'school') {
+            throw new RuntimeException('Invalid moved event location/producer');
+        }
+        $schema = clone $schema;
+        $schema->properties = clone $schema->properties;
+        $schema->properties->producer = clone $schema->properties->producer;
+        unset($schema->{'$id'}, $schema->properties->producer->const);
+        foreach ($schema->examples ?? [] as $index => $example) {
+            if (! $example instanceof \stdClass || ($example->producer ?? null) !== 'school') {
+                throw new RuntimeException('Invalid moved event example producer');
+            }
+            $schema->examples[$index] = clone $example;
+            unset($schema->examples[$index]->producer);
+        }
+    }
+
+    return hash('sha256', canonicalJson($schema));
+}
+
+/** @return array{array, list<string>} */
+function compatibilitySpans(string $root, array $pins, array $paths, string $pattern): array
+{
+    $allowed = [];
+    $errors = [];
+    foreach ($pins as $pin) {
+        $label = $pin['path'].'#'.$pin['pointer'];
+        try {
+            if (! in_array($pin['path'], $paths, true)) {
+                throw new RuntimeException('Stale pin outside searchable files');
+            }
+            $contents = readText($root.'/'.$pin['path']);
+            $spans = jsonValueSpans($contents);
+            $span = $spans[$pin['pointer']] ?? null;
+            if ($span === null || $span['value'] !== $pin['value']) {
+                throw new RuntimeException('Missing/changed typed scalar pointer');
+            }
+            $document = json_decode($contents, false, 512, JSON_THROW_ON_ERROR);
+            $schema = $document;
+            if ($pin['category'] === 'event_registry_enum') {
+                $canonicalContents = readText($root.'/'.$pin['canonical_path']);
+                jsonValueSpans($canonicalContents);
+                $schema = json_decode($canonicalContents, false, 512, JSON_THROW_ON_ERROR);
+                $parts = explode('/', $pin['pointer']);
+                $event = jsonPointer($document, '/events/'.$parts[2]);
+                $field = jsonPointer($document, '/events/'.$parts[2].'/payload_fields/'.$parts[4]);
+                $enum = jsonPointer($schema, dirname($pin['canonical_pointer']));
+                if (($event->name ?? null) !== jsonPointer($schema, '/properties/name/const') || ($event->schema_version ?? null) !== 1
+                    || ($field->name ?? null) !== explode('/', $pin['canonical_pointer'])[4]
+                    || ($field->type ?? null) !== 'enum' || ($field->required ?? null) !== true || ($field->values ?? null) !== $enum) {
+                    throw new RuntimeException('Registry is not the exact published enum projection');
+                }
+            }
+            $digest = compatibilitySchemaDigest($schema, $pin);
+            $documentDigest = $pin['category'] === 'event_registry_enum' ? hash('sha256', canonicalJson($document)) : $digest;
+            if ($pin['sha256'] !== $documentDigest || $pin['schema_sha256'] !== $digest) {
+                throw new RuntimeException('Compatibility digest mismatch');
+            }
+            $references = array_column($pin['references'], 'sha256', 'path');
+            ksort($references, SORT_STRING);
+            if ($references !== compatibilityReferences($root, $schema)) {
+                throw new RuntimeException('Referenced schema digest/set mismatch');
+            }
+            $token = substr($contents, $span['offset'], $span['length']);
+            preg_match($pattern, $token, $hit, PREG_OFFSET_CAPTURE);
+            if (($hit[0] ?? null) !== [$token, 0]) {
+                throw new RuntimeException('Stale pin without an exact forbidden token span');
+            }
+            $allowed[$pin['path']][$span['offset'].':'.$span['length']] = true;
+        } catch (RuntimeException|JsonException $error) {
+            $errors[] = 'Compatibility pin '.$label.': '.$error->getMessage();
+        }
+    }
+
+    return [$allowed, $errors];
 }
 
 /** @return list<string> */

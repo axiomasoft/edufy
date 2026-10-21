@@ -221,6 +221,330 @@
       "tools/tests/target-architecture.json"
      ]
     }
+   ],
+   "compatibility_pins": [
+    {
+     "path": "contracts/school/events/clubs.attendance.recorded/v1.schema.json",
+     "pointer": "/examples/0/scope/owner",
+     "value": "academy",
+     "category": "moved_event_example",
+     "canonical_path": "contracts/school/events/clubs.attendance.recorded/v1.schema.json",
+     "canonical_pointer": "/examples/0/scope/owner",
+     "baseline_revision": "a7b00e49aa268441c4a6029d287486860d04b4b6",
+     "baseline_path": "contracts/academy/events/clubs.attendance.recorded/v1.schema.json",
+     "sha256": "c70602d8605cdb22a4ebbd55ffd2a23db1910f5fe684a9b3510a32f445f72ce4",
+     "schema_sha256": "c70602d8605cdb22a4ebbd55ffd2a23db1910f5fe684a9b3510a32f445f72ce4",
+     "references": [
+      {
+       "path": "contracts/_shared/event.schema.json",
+       "sha256": "5ad11cded7ef41e7915cfba33b6917d1fb7f9814229e691c8b938039a4e3579e"
+      },
+      {
+       "path": "contracts/_shared/scope.schema.json",
+       "sha256": "570d8f2e2b85947059da3ecb60a8b746259ffa98c8a5e23aed89b5e296cf860b"
+      }
+     ],
+     "reason": "D22: published v1 scope owner example retained; only schema location and envelope producers move to school. Full pre-U2 schema and transitive references pinned."
+    },
+    {
+     "path": "contracts/school/events/clubs.membership.changed/v1.schema.json",
+     "pointer": "/examples/0/scope/owner",
+     "value": "academy",
+     "category": "moved_event_example",
+     "canonical_path": "contracts/school/events/clubs.membership.changed/v1.schema.json",
+     "canonical_pointer": "/examples/0/scope/owner",
+     "baseline_revision": "a7b00e49aa268441c4a6029d287486860d04b4b6",
+     "baseline_path": "contracts/academy/events/clubs.membership.changed/v1.schema.json",
+     "sha256": "e7ccdbffe4cff367f8778f2324de5c66dfe0a6885a08d369b95b41b27471a725",
+     "schema_sha256": "e7ccdbffe4cff367f8778f2324de5c66dfe0a6885a08d369b95b41b27471a725",
+     "references": [
+      {
+       "path": "contracts/_shared/event.schema.json",
+       "sha256": "5ad11cded7ef41e7915cfba33b6917d1fb7f9814229e691c8b938039a4e3579e"
+      },
+      {
+       "path": "contracts/_shared/scope.schema.json",
+       "sha256": "570d8f2e2b85947059da3ecb60a8b746259ffa98c8a5e23aed89b5e296cf860b"
+      }
+     ],
+     "reason": "D22: published v1 scope owner example retained; only schema location and envelope producers move to school. Full pre-U2 schema and transitive references pinned."
+    },
+    {
+     "path": "contracts/school/events/clubs.sessions.materialized/v1.schema.json",
+     "pointer": "/examples/0/scope/owner",
+     "value": "academy",
+     "category": "moved_event_example",
+     "canonical_path": "contracts/school/events/clubs.sessions.materialized/v1.schema.json",
+     "canonical_pointer": "/examples/0/scope/owner",
+     "baseline_revision": "a7b00e49aa268441c4a6029d287486860d04b4b6",
+     "baseline_path": "contracts/academy/events/clubs.sessions.materialized/v1.schema.json",
+     "sha256": "8ddc5eeff4a9ebe1b1249e7d5d8794ce237e61dde83b069f309720e7cedb0915",
+     "schema_sha256": "8ddc5eeff4a9ebe1b1249e7d5d8794ce237e61dde83b069f309720e7cedb0915",
+     "references": [
+      {
+       "path": "contracts/_shared/event.schema.json",
+       "sha256": "5ad11cded7ef41e7915cfba33b6917d1fb7f9814229e691c8b938039a4e3579e"
+      },
+      {
+       "path": "contracts/_shared/scope.schema.json",
+       "sha256": "570d8f2e2b85947059da3ecb60a8b746259ffa98c8a5e23aed89b5e296cf860b"
+      }
+     ],
+     "reason": "D22: published v1 scope owner example retained; only schema location and envelope producers move to school. Full pre-U2 schema and transitive references pinned."
+    },
+    {
+     "path": "contracts/school/events/clubs.staff_verification.resolved/v1.schema.json",
+     "pointer": "/examples/0/scope/owner",
+     "value": "academy",
+     "category": "moved_event_example",
+     "canonical_path": "contracts/school/events/clubs.staff_verification.resolved/v1.schema.json",
+     "canonical_pointer": "/examples/0/scope/owner",
+     "baseline_revision": "a7b00e49aa268441c4a6029d287486860d04b4b6",
+     "baseline_path": "contracts/academy/events/clubs.staff_verification.resolved/v1.schema.json",
+     "sha256": "1adea8c45528f51c8dc9f789b633b7e28f3df8dbfd8d897d48bf19ddcb498913",
+     "schema_sha256": "1adea8c45528f51c8dc9f789b633b7e28f3df8dbfd8d897d48bf19ddcb498913",
+     "references": [
+      {
+       "path": "contracts/_shared/event.schema.json",
+       "sha256": "5ad11cded7ef41e7915cfba33b6917d1fb7f9814229e691c8b938039a4e3579e"
+      },
+      {
+       "path": "contracts/_shared/scope.schema.json",
+       "sha256": "570d8f2e2b85947059da3ecb60a8b746259ffa98c8a5e23aed89b5e296cf860b"
+      }
+     ],
+     "reason": "D22: published v1 scope owner example retained; only schema location and envelope producers move to school. Full pre-U2 schema and transitive references pinned."
+    },
+    {
+     "path": "contracts/school/events/clubs.staff_verification.updated/v1.schema.json",
+     "pointer": "/examples/0/scope/owner",
+     "value": "academy",
+     "category": "moved_event_example",
+     "canonical_path": "contracts/school/events/clubs.staff_verification.updated/v1.schema.json",
+     "canonical_pointer": "/examples/0/scope/owner",
+     "baseline_revision": "a7b00e49aa268441c4a6029d287486860d04b4b6",
+     "baseline_path": "contracts/academy/events/clubs.staff_verification.updated/v1.schema.json",
+     "sha256": "984d6af648195547f5f5a317f5326ca337afd55458152707ad2f7ae6bd8fbb66",
+     "schema_sha256": "984d6af648195547f5f5a317f5326ca337afd55458152707ad2f7ae6bd8fbb66",
+     "references": [
+      {
+       "path": "contracts/_shared/event.schema.json",
+       "sha256": "5ad11cded7ef41e7915cfba33b6917d1fb7f9814229e691c8b938039a4e3579e"
+      },
+      {
+       "path": "contracts/_shared/scope.schema.json",
+       "sha256": "570d8f2e2b85947059da3ecb60a8b746259ffa98c8a5e23aed89b5e296cf860b"
+      }
+     ],
+     "reason": "D22: published v1 scope owner example retained; only schema location and envelope producers move to school. Full pre-U2 schema and transitive references pinned."
+    },
+    {
+     "path": "contracts/files/events/files.binding.revoked/v1.schema.json",
+     "pointer": "/properties/payload/properties/caller_service/enum/0",
+     "value": "academy",
+     "category": "published_enum",
+     "canonical_path": "contracts/files/events/files.binding.revoked/v1.schema.json",
+     "canonical_pointer": "/properties/payload/properties/caller_service/enum/0",
+     "baseline_revision": "a7b00e49aa268441c4a6029d287486860d04b4b6",
+     "baseline_path": "contracts/files/events/files.binding.revoked/v1.schema.json",
+     "sha256": "fde5c848b835a377c88397de21b3494bfb14c643aca8b261c99228b6f1eed4ba",
+     "schema_sha256": "fde5c848b835a377c88397de21b3494bfb14c643aca8b261c99228b6f1eed4ba",
+     "references": [
+      {
+       "path": "contracts/_shared/event.schema.json",
+       "sha256": "5ad11cded7ef41e7915cfba33b6917d1fb7f9814229e691c8b938039a4e3579e"
+      },
+      {
+       "path": "contracts/_shared/scope.schema.json",
+       "sha256": "570d8f2e2b85947059da3ecb60a8b746259ffa98c8a5e23aed89b5e296cf860b"
+      }
+     ],
+     "reason": "D22: unchanged published v1 payload enum vocabulary; this scalar does not establish an active service identity or routing owner."
+    },
+    {
+     "path": "contracts/platform/http/v1/lifecycle.ack.request.schema.json",
+     "pointer": "/properties/payload/properties/owner/enum/4",
+     "value": "academy",
+     "category": "published_enum",
+     "canonical_path": "contracts/platform/http/v1/lifecycle.ack.request.schema.json",
+     "canonical_pointer": "/properties/payload/properties/owner/enum/4",
+     "baseline_revision": "a7b00e49aa268441c4a6029d287486860d04b4b6",
+     "baseline_path": "contracts/platform/http/v1/lifecycle.ack.request.schema.json",
+     "sha256": "c5334b9f8d58965c829705e40323270233f485582ddfea632a1544763e983d02",
+     "schema_sha256": "c5334b9f8d58965c829705e40323270233f485582ddfea632a1544763e983d02",
+     "references": [
+      {
+       "path": "contracts/_shared/command.schema.json",
+       "sha256": "41361b3fb74c5a5e3168aca013ba5cd9fa6346212d8143cc3236e7b9b9d1ecdc"
+      },
+      {
+       "path": "contracts/_shared/scope.schema.json",
+       "sha256": "570d8f2e2b85947059da3ecb60a8b746259ffa98c8a5e23aed89b5e296cf860b"
+      }
+     ],
+     "reason": "D22: unchanged published v1 payload enum vocabulary; this scalar does not establish an active service identity or routing owner."
+    },
+    {
+     "path": "contracts/moderation/events/moderation.verdict.revoked/v1.schema.json",
+     "pointer": "/properties/payload/properties/owner/enum/0",
+     "value": "academy",
+     "category": "published_enum",
+     "canonical_path": "contracts/moderation/events/moderation.verdict.revoked/v1.schema.json",
+     "canonical_pointer": "/properties/payload/properties/owner/enum/0",
+     "baseline_revision": "a7b00e49aa268441c4a6029d287486860d04b4b6",
+     "baseline_path": "contracts/moderation/events/moderation.verdict.revoked/v1.schema.json",
+     "sha256": "f5ea28377a41806e57aa2d0fdbd549e02c932047f8f93666f974e373fff0e477",
+     "schema_sha256": "f5ea28377a41806e57aa2d0fdbd549e02c932047f8f93666f974e373fff0e477",
+     "references": [
+      {
+       "path": "contracts/_shared/event.schema.json",
+       "sha256": "5ad11cded7ef41e7915cfba33b6917d1fb7f9814229e691c8b938039a4e3579e"
+      },
+      {
+       "path": "contracts/_shared/scope.schema.json",
+       "sha256": "570d8f2e2b85947059da3ecb60a8b746259ffa98c8a5e23aed89b5e296cf860b"
+      }
+     ],
+     "reason": "D22: unchanged published v1 payload enum vocabulary; this scalar does not establish an active service identity or routing owner."
+    },
+    {
+     "path": "contracts/moderation/events/moderation.verdict.revoked/v1.schema.json",
+     "pointer": "/properties/payload/properties/owner/enum/8",
+     "value": "learning",
+     "category": "published_enum",
+     "canonical_path": "contracts/moderation/events/moderation.verdict.revoked/v1.schema.json",
+     "canonical_pointer": "/properties/payload/properties/owner/enum/8",
+     "baseline_revision": "a7b00e49aa268441c4a6029d287486860d04b4b6",
+     "baseline_path": "contracts/moderation/events/moderation.verdict.revoked/v1.schema.json",
+     "sha256": "f5ea28377a41806e57aa2d0fdbd549e02c932047f8f93666f974e373fff0e477",
+     "schema_sha256": "f5ea28377a41806e57aa2d0fdbd549e02c932047f8f93666f974e373fff0e477",
+     "references": [
+      {
+       "path": "contracts/_shared/event.schema.json",
+       "sha256": "5ad11cded7ef41e7915cfba33b6917d1fb7f9814229e691c8b938039a4e3579e"
+      },
+      {
+       "path": "contracts/_shared/scope.schema.json",
+       "sha256": "570d8f2e2b85947059da3ecb60a8b746259ffa98c8a5e23aed89b5e296cf860b"
+      }
+     ],
+     "reason": "D22: unchanged published v1 payload enum vocabulary; this scalar does not establish an active service identity or routing owner."
+    },
+    {
+     "path": "modules/files/Files/resources/events-registry.json",
+     "pointer": "/events/0/payload_fields/3/values/0",
+     "value": "academy",
+     "category": "event_registry_enum",
+     "canonical_path": "contracts/files/events/files.binding.revoked/v1.schema.json",
+     "canonical_pointer": "/properties/payload/properties/caller_service/enum/0",
+     "baseline_revision": "a7b00e49aa268441c4a6029d287486860d04b4b6",
+     "baseline_path": "modules/files/Files/resources/events-registry.json",
+     "sha256": "c1580c1a2cfcdc6e6b3edd6010d28165d0c2e1a8350bd0ed2a0539af75e69277",
+     "schema_sha256": "fde5c848b835a377c88397de21b3494bfb14c643aca8b261c99228b6f1eed4ba",
+     "references": [
+      {
+       "path": "contracts/_shared/event.schema.json",
+       "sha256": "5ad11cded7ef41e7915cfba33b6917d1fb7f9814229e691c8b938039a4e3579e"
+      },
+      {
+       "path": "contracts/_shared/scope.schema.json",
+       "sha256": "570d8f2e2b85947059da3ecb60a8b746259ffa98c8a5e23aed89b5e296cf860b"
+      }
+     ],
+     "reason": "D22: exact declaration of the published canonical v1 payload enum; full declaration and canonical schema pinned, event identity and entire ordered enum checked."
+    },
+    {
+     "path": "modules/moderation/Moderation/resources/events-registry.json",
+     "pointer": "/events/5/payload_fields/1/values/0",
+     "value": "academy",
+     "category": "event_registry_enum",
+     "canonical_path": "contracts/moderation/events/moderation.verdict.revoked/v1.schema.json",
+     "canonical_pointer": "/properties/payload/properties/owner/enum/0",
+     "baseline_revision": "a7b00e49aa268441c4a6029d287486860d04b4b6",
+     "baseline_path": "modules/moderation/Moderation/resources/events-registry.json",
+     "sha256": "bc206d3c547b85367f209c773b0ed12c440e4b6778adf5dba5d459eed9e5ce4f",
+     "schema_sha256": "f5ea28377a41806e57aa2d0fdbd549e02c932047f8f93666f974e373fff0e477",
+     "references": [
+      {
+       "path": "contracts/_shared/event.schema.json",
+       "sha256": "5ad11cded7ef41e7915cfba33b6917d1fb7f9814229e691c8b938039a4e3579e"
+      },
+      {
+       "path": "contracts/_shared/scope.schema.json",
+       "sha256": "570d8f2e2b85947059da3ecb60a8b746259ffa98c8a5e23aed89b5e296cf860b"
+      }
+     ],
+     "reason": "D22: exact declaration of the published canonical v1 payload enum; full declaration and canonical schema pinned, event identity and entire ordered enum checked."
+    },
+    {
+     "path": "modules/moderation/Moderation/resources/events-registry.json",
+     "pointer": "/events/5/payload_fields/1/values/8",
+     "value": "learning",
+     "category": "event_registry_enum",
+     "canonical_path": "contracts/moderation/events/moderation.verdict.revoked/v1.schema.json",
+     "canonical_pointer": "/properties/payload/properties/owner/enum/8",
+     "baseline_revision": "a7b00e49aa268441c4a6029d287486860d04b4b6",
+     "baseline_path": "modules/moderation/Moderation/resources/events-registry.json",
+     "sha256": "bc206d3c547b85367f209c773b0ed12c440e4b6778adf5dba5d459eed9e5ce4f",
+     "schema_sha256": "f5ea28377a41806e57aa2d0fdbd549e02c932047f8f93666f974e373fff0e477",
+     "references": [
+      {
+       "path": "contracts/_shared/event.schema.json",
+       "sha256": "5ad11cded7ef41e7915cfba33b6917d1fb7f9814229e691c8b938039a4e3579e"
+      },
+      {
+       "path": "contracts/_shared/scope.schema.json",
+       "sha256": "570d8f2e2b85947059da3ecb60a8b746259ffa98c8a5e23aed89b5e296cf860b"
+      }
+     ],
+     "reason": "D22: exact declaration of the published canonical v1 payload enum; full declaration and canonical schema pinned, event identity and entire ordered enum checked."
+    },
+    {
+     "path": "modules/content/ContentStudio/resources/events-registry.json",
+     "pointer": "/events/5/payload_fields/1/values/0",
+     "value": "academy",
+     "category": "event_registry_enum",
+     "canonical_path": "contracts/moderation/events/moderation.verdict.revoked/v1.schema.json",
+     "canonical_pointer": "/properties/payload/properties/owner/enum/0",
+     "baseline_revision": "a7b00e49aa268441c4a6029d287486860d04b4b6",
+     "baseline_path": "modules/content/ContentStudio/resources/events-registry.json",
+     "sha256": "c5cf271d255c5d32473436ea5b304c5bf9ef6479a9b7f7a45f614824d65fad4e",
+     "schema_sha256": "f5ea28377a41806e57aa2d0fdbd549e02c932047f8f93666f974e373fff0e477",
+     "references": [
+      {
+       "path": "contracts/_shared/event.schema.json",
+       "sha256": "5ad11cded7ef41e7915cfba33b6917d1fb7f9814229e691c8b938039a4e3579e"
+      },
+      {
+       "path": "contracts/_shared/scope.schema.json",
+       "sha256": "570d8f2e2b85947059da3ecb60a8b746259ffa98c8a5e23aed89b5e296cf860b"
+      }
+     ],
+     "reason": "D22: exact declaration of the published canonical v1 payload enum; full declaration and canonical schema pinned, event identity and entire ordered enum checked."
+    },
+    {
+     "path": "modules/content/ContentStudio/resources/events-registry.json",
+     "pointer": "/events/5/payload_fields/1/values/8",
+     "value": "learning",
+     "category": "event_registry_enum",
+     "canonical_path": "contracts/moderation/events/moderation.verdict.revoked/v1.schema.json",
+     "canonical_pointer": "/properties/payload/properties/owner/enum/8",
+     "baseline_revision": "a7b00e49aa268441c4a6029d287486860d04b4b6",
+     "baseline_path": "modules/content/ContentStudio/resources/events-registry.json",
+     "sha256": "c5cf271d255c5d32473436ea5b304c5bf9ef6479a9b7f7a45f614824d65fad4e",
+     "schema_sha256": "f5ea28377a41806e57aa2d0fdbd549e02c932047f8f93666f974e373fff0e477",
+     "references": [
+      {
+       "path": "contracts/_shared/event.schema.json",
+       "sha256": "5ad11cded7ef41e7915cfba33b6917d1fb7f9814229e691c8b938039a4e3579e"
+      },
+      {
+       "path": "contracts/_shared/scope.schema.json",
+       "sha256": "570d8f2e2b85947059da3ecb60a8b746259ffa98c8a5e23aed89b5e296cf860b"
+      }
+     ],
+     "reason": "D22: exact declaration of the published canonical v1 payload enum; full declaration and canonical schema pinned, event identity and entire ordered enum checked."
+    }
    ]
   },
   "school-core": {
