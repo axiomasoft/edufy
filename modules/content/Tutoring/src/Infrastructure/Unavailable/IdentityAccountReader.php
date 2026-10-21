@@ -12,6 +12,6 @@ final class IdentityAccountReader implements AccountReader
 {
     public function exists(string $accountId): bool
     {
-        throw new CapabilityUnavailable('learning.identity.account_reader.exists', 'identity', 'skeleton_not_implemented');
+        throw new CapabilityUnavailable('content.identity.account_reader.exists', 'identity', 'skeleton_not_implemented');
     }
 }

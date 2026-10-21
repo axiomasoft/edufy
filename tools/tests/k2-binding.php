@@ -106,7 +106,7 @@ $school = $pdo('school_runtime', $pass('school_runtime'));
 $academy = $pdo('academy_runtime', $pass('academy_runtime'));
 $government = $pdo('government_runtime', $pass('government_runtime'));
 $files = $pdo('files_runtime', $pass('files_runtime'));
-$learning = $pdo('learning_runtime', $pass('learning_runtime'));
+$content = $pdo('content_runtime', $pass('content_runtime'));
 $identity = $pdo('identity_runtime', $pass('identity_runtime'));
 $actor = $uuid('0000000000a1');
 $otherActor = $uuid('0000000000a2');
@@ -288,22 +288,22 @@ $foreignOp = $uuid('000000000163');
 $foreignObject = $uuid('000000000164');
 $seed($admin, $foreignFile, $foreignPrepared, $foreignOp, $foreignObject, 'academy', $actor, 'school', $uuid('000000000106'), 3, '+15 minutes');
 $foreignRole = $call($files, fn () => $bind($files, $foreignOp, 3, $actor, 'staff_verification', $foreignObject, 'school', '00000000-0000-4000-8000-000000000106', $hash('files-role')));
-$learningRole = $call($learning, fn () => $bind($learning, $foreignOp, 3, $actor, 'staff_verification', $foreignObject, 'school', '00000000-0000-4000-8000-000000000106', $hash('learning-role')));
+$contentRole = $call($content, fn () => $bind($content, $foreignOp, 3, $actor, 'staff_verification', $foreignObject, 'school', '00000000-0000-4000-8000-000000000106', $hash('content-role')));
 $foreignCaller = $call($school, fn () => $bind($school, $foreignOp, 3, $actor, 'staff_verification', $foreignObject, 'school', '00000000-0000-4000-8000-000000000106', $hash('caller')));
 $foreignActor = $call($academy, fn () => $bind($academy, $foreignOp, 3, $otherActor, 'staff_verification', $foreignObject, 'school', '00000000-0000-4000-8000-000000000106', $hash('actor')));
 $foreignObjectCall = $call($academy, fn () => $bind($academy, $foreignOp, 3, $actor, 'staff_verification', $uuid('000000000199'), 'school', '00000000-0000-4000-8000-000000000106', $hash('object')));
 $foreignScope = $call($academy, fn () => $bind($academy, $foreignOp, 3, $actor, 'staff_verification', $foreignObject, 'club', $uuid('000000000106'), $hash('scope')));
-$check($foreignRole[0] === '42501' && $learningRole[0] === '42501', 'files_runtime and learning_runtime are denied');
+$check($foreignRole[0] === '42501' && $contentRole[0] === '42501', 'files_runtime and content_runtime are denied');
 $check($foreignCaller[0] === '42501' && str_contains($foreignCaller[1], 'binding denied')
     && $foreignActor[0] === '42501' && str_contains($foreignActor[1], 'foreign actor')
     && $foreignObjectCall[0] === '42501' && str_contains($foreignObjectCall[1], 'foreign object')
     && $foreignScope[0] === '42501' && str_contains($foreignScope[1], 'foreign scope'), 'foreign caller, actor, object and scope are refused '.implode(' | ', [$foreignCaller[0], $foreignActor[0], $foreignObjectCall[0], $foreignScope[0]]));
 
-$admin->exec('GRANT academy_runtime TO learning_runtime WITH INHERIT FALSE, SET TRUE');
-$learning->exec('SET ROLE academy_runtime');
-$setRole = $call($learning, fn () => $bind($learning, $foreignOp, 3, $actor, 'staff_verification', $foreignObject, 'school', '00000000-0000-4000-8000-000000000106', $hash('set-role')));
-$learning->exec('RESET ROLE');
-$admin->exec('REVOKE academy_runtime FROM learning_runtime');
+$admin->exec('GRANT academy_runtime TO content_runtime WITH INHERIT FALSE, SET TRUE');
+$content->exec('SET ROLE academy_runtime');
+$setRole = $call($content, fn () => $bind($content, $foreignOp, 3, $actor, 'staff_verification', $foreignObject, 'school', '00000000-0000-4000-8000-000000000106', $hash('set-role')));
+$content->exec('RESET ROLE');
+$admin->exec('REVOKE academy_runtime FROM content_runtime');
 $check($setRole[0] === '42501', 'SET ROLE does not pass the session_user allowlist');
 
 $admin->exec('GRANT TEMPORARY ON DATABASE '.str_replace('"', '""', $database).' TO academy_runtime');

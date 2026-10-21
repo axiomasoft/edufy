@@ -6,12 +6,12 @@
   "boundary_input": {
     "path": "apps/*/service.json",
     "revision": 2,
-    "sha256": "2d7ba625e376c75b40aff51bb8f598e70e40f23b08e5dce02cefb2fde6ea1e83",
+    "sha256": "0073c02067675c2f070478e0777bd539a96a834b449851718b7e030146260d43",
     "purpose": "permanent_service_manifest_source_set; sha256 covers sorted path/sha256 JSON, not one file"
   },
   "module_count": 21,
-  "profile_count": 15,
-  "runtime_process_pair_count": 56,
+  "profile_count": 14,
+  "runtime_process_pair_count": 54,
   "profiles": [
     {
       "id": "school",
@@ -87,33 +87,11 @@
       "release_ready": false
     },
     {
-      "id": "learning",
-      "modules": [
-        "Tutoring"
-      ],
-      "schema": "learning",
-      "foundation_slice": "A2",
-      "behavior_slice": "C3",
-      "process_roles": [
-        "http",
-        "console"
-      ],
-      "structure_status": "planned",
-      "behavior_status": "not_implemented_skeleton",
-      "release_status": "planned",
-      "kind": "owner",
-      "skeleton_modules": [
-        "Tutoring"
-      ],
-      "composition_ready": false,
-      "behavior_ready": false,
-      "release_ready": false
-    },
-    {
       "id": "content",
       "modules": [
         "ContentStudio",
-        "Library"
+        "Library",
+        "Tutoring"
       ],
       "schema": "content",
       "foundation_slice": "A2",
@@ -129,7 +107,8 @@
       "release_status": "planned",
       "kind": "owner",
       "skeleton_modules": [
-        "Library"
+        "Library",
+        "Tutoring"
       ],
       "composition_ready": false,
       "behavior_ready": false,

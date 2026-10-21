@@ -1,12 +1,11 @@
 {
     "name": "edufy/tutoring",
-    "description": "Tutoring module of the learning service (ADR-006). Requires only chassis packages, third-party packages and modules of the same service.",
+    "description": "Tutoring module of the content service (ADR-006). Requires only chassis packages, third-party packages and modules of the same service.",
     "type": "library",
     "license": "proprietary",
     "require": {
         "php": "^8.4",
         "edufy/runtime": "dev-main",
-        "edufy/wire": "dev-main",
         "laravel/framework": "^13.8"
     },
     "require-dev": {
@@ -25,7 +24,7 @@
     },
     "extra": {
         "edufy": {
-            "service": "learning",
+            "service": "content",
             "module": "Tutoring",
             "short": "tutoring",
             "depends_on": [

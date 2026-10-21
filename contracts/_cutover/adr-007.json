@@ -1,6 +1,14 @@
 {
   "adr": "docs/03_Dev/ADR/ADR-007_service_cells_target_architecture.md",
-  "owners_removed": [],
-  "operations": [],
+  "owners_removed": [
+    "learning"
+  ],
+  "operations": [
+    {
+      "operation": "learning.capabilities.discover",
+      "replacement": null,
+      "reason": "Tutoring merged into the content cell; the skeleton learning service served only capability discovery and had no consumers (ADR-007 pre-launch cutover)."
+    }
+  ],
   "events": []
 }

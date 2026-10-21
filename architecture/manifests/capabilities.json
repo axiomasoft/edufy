@@ -31,16 +31,6 @@
       "owner": "academy",
       "reason": "compiled_view_seal_pending"
     },
-    "learning.queue.delivery": {
-      "available": false,
-      "owner": "learning",
-      "reason": "json_dispatcher_pending"
-    },
-    "learning.view.render": {
-      "available": false,
-      "owner": "learning",
-      "reason": "compiled_view_seal_pending"
-    },
     "content.queue.delivery": {
       "available": false,
       "owner": "content",
@@ -655,11 +645,6 @@
       "available": false,
       "owner": "academy",
       "reason": "Owner business protocols and integration acceptance pending"
-    },
-    "learning.business": {
-      "available": false,
-      "owner": "learning",
-      "reason": "Owner business protocols and integration acceptance pending."
     },
     "content.business": {
       "available": false,

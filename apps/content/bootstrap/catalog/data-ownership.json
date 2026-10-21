@@ -28,6 +28,74 @@
   },
   "objects": [
     {
+      "id": "absent_table_reference:crs_courses",
+      "name": "crs_courses",
+      "kind": "absent_table_reference",
+      "owner_module": "Tutoring",
+      "owner_service": "content",
+      "schema": "content",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "current": "absent",
+        "target_role": "content_migrator"
+      },
+      "source": {
+        "path": "Modules/Marketplace/src/Domain/Market/Services/ListingPublicationGuard.php",
+        "line": 102,
+        "sha256": "9b220c10e4b85946735393d80abdc7561f67cad52e6340412fc902ca26032e90"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Marketplace/src/Domain/Market/Services/ListingPublicationGuard.php",
+          "line": 102,
+          "sha256": "9b220c10e4b85946735393d80abdc7561f67cad52e6340412fc902ca26032e90"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "docs/03_Dev/design/19_MODULE_MAP.md row 24 / Tutoring skeleton; no migration/model exists",
+      "owning_slice": "C3/C4",
+      "verification": [
+        "missing capability must not produce publication success"
+      ],
+      "status": "blocked_missing_implementation",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "absent_table_reference:crs_steps",
+      "name": "crs_steps",
+      "kind": "absent_table_reference",
+      "owner_module": "Tutoring",
+      "owner_service": "content",
+      "schema": "content",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "current": "absent",
+        "target_role": "content_migrator"
+      },
+      "source": {
+        "path": "Modules/Marketplace/src/Domain/Market/Services/ListingPublicationGuard.php",
+        "line": 108,
+        "sha256": "9b220c10e4b85946735393d80abdc7561f67cad52e6340412fc902ca26032e90"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Marketplace/src/Domain/Market/Services/ListingPublicationGuard.php",
+          "line": 108,
+          "sha256": "9b220c10e4b85946735393d80abdc7561f67cad52e6340412fc902ca26032e90"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "docs/03_Dev/design/19_MODULE_MAP.md row 24 / Tutoring skeleton; no migration/model exists",
+      "owning_slice": "C3/C4",
+      "verification": [
+        "missing capability must not produce publication success"
+      ],
+      "status": "blocked_missing_implementation",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
       "id": "constraint:cnt_modules_age_rating_basis_nonempty",
       "name": "cnt_modules_age_rating_basis_nonempty",
       "kind": "constraint",

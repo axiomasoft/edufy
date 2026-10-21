@@ -241,12 +241,12 @@
       "name": "crs_courses",
       "kind": "absent_table_reference",
       "owner_module": "Tutoring",
-      "owner_service": "learning",
-      "schema": "learning",
+      "owner_service": "content",
+      "schema": "content",
       "current_schema": "connection search_path; no live DB inspected",
       "creator": {
         "current": "absent",
-        "target_role": "learning_migrator"
+        "target_role": "content_migrator"
       },
       "source": {
         "path": "Modules/Marketplace/src/Domain/Market/Services/ListingPublicationGuard.php",
@@ -275,12 +275,12 @@
       "name": "crs_steps",
       "kind": "absent_table_reference",
       "owner_module": "Tutoring",
-      "owner_service": "learning",
-      "schema": "learning",
+      "owner_service": "content",
+      "schema": "content",
       "current_schema": "connection search_path; no live DB inspected",
       "creator": {
         "current": "absent",
-        "target_role": "learning_migrator"
+        "target_role": "content_migrator"
       },
       "source": {
         "path": "Modules/Marketplace/src/Domain/Market/Services/ListingPublicationGuard.php",
@@ -12263,17 +12263,6 @@
           "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
         },
         {
-          "service": "learning",
-          "schema": "learning",
-          "object": "audit_log",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "learning_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
           "service": "content",
           "schema": "content",
           "object": "audit_log",
@@ -13037,17 +13026,6 @@
           "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
         },
         {
-          "service": "learning",
-          "schema": "learning",
-          "object": "cache",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "learning_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
           "service": "content",
           "schema": "content",
           "object": "cache",
@@ -13237,17 +13215,6 @@
           "code_owner": "kernel",
           "migration_owner": "service composition technical migrations",
           "creator_role": "academy_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
-          "service": "learning",
-          "schema": "learning",
-          "object": "cache_locks",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "learning_migrator",
           "state": "planned_A3",
           "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
         },
@@ -14167,17 +14134,6 @@
           "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
         },
         {
-          "service": "learning",
-          "schema": "learning",
-          "object": "domain_event_inbox",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "learning_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
           "service": "content",
           "schema": "content",
           "object": "domain_event_inbox",
@@ -14371,17 +14327,6 @@
           "code_owner": "kernel",
           "migration_owner": "service composition technical migrations",
           "creator_role": "academy_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
-          "service": "learning",
-          "schema": "learning",
-          "object": "domain_event_outbox",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "learning_migrator",
           "state": "planned_A3",
           "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
         },
@@ -14658,17 +14603,6 @@
           "code_owner": "kernel",
           "migration_owner": "service composition technical migrations",
           "creator_role": "academy_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
-          "service": "learning",
-          "schema": "learning",
-          "object": "failed_jobs",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "learning_migrator",
           "state": "planned_A3",
           "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
         },
@@ -15752,17 +15686,6 @@
           "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
         },
         {
-          "service": "learning",
-          "schema": "learning",
-          "object": "job_batches",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "learning_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
           "service": "content",
           "schema": "content",
           "object": "job_batches",
@@ -15941,17 +15864,6 @@
           "code_owner": "kernel",
           "migration_owner": "service composition technical migrations",
           "creator_role": "academy_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
-          "service": "learning",
-          "schema": "learning",
-          "object": "jobs",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "learning_migrator",
           "state": "planned_A3",
           "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
         },
@@ -17251,17 +17163,6 @@
           "code_owner": "kernel",
           "migration_owner": "service composition technical migrations",
           "creator_role": "academy_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
-          "service": "learning",
-          "schema": "learning",
-          "object": "migrations",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "learning_migrator",
           "state": "planned_A3",
           "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
         },

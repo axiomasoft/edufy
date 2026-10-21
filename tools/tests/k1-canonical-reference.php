@@ -89,7 +89,7 @@ $countOf = static function (PDO $connection, string $sql, array $args = []): int
 $admin = $pdo(getenv('EDUFY_DB_ADMIN_USER') ?: '', getenv('EDUFY_DB_ADMIN_PASSWORD') ?: '');
 $school = $pdo('school_runtime', $pass('school_runtime'));
 $identity = $pdo('identity_runtime', $pass('identity_runtime'));
-$learning = $pdo('learning_runtime', $pass('learning_runtime'));
+$content = $pdo('content_runtime', $pass('content_runtime'));
 $low = '00000000-0000-4000-8000-000000000001';
 $high = 'ffffffff-ffff-4000-8000-000000000002';
 $missing = 'aaaaaaaa-aaaa-4000-8000-000000000003';
@@ -132,7 +132,7 @@ $check($absentState === '23503' && ! str_contains($absentMessage, 'account alias
 
 $foreignState = '';
 try {
-    $learning->prepare('SELECT identity.assert_canonical_reference_v1(?::uuid)')->execute([$high]);
+    $content->prepare('SELECT identity.assert_canonical_reference_v1(?::uuid)')->execute([$high]);
 } catch (PDOException $error) {
     $foreignState = $sqlState($error);
 }
@@ -152,16 +152,16 @@ try {
 }
 $check($otherState === '42501' && $usersState === '42501', 'allowlisted LOGIN cannot execute another identity function or read identity rows');
 
-$admin->exec('GRANT school_runtime TO learning_runtime WITH INHERIT FALSE, SET TRUE');
-$learning->exec('SET ROLE school_runtime');
+$admin->exec('GRANT school_runtime TO content_runtime WITH INHERIT FALSE, SET TRUE');
+$content->exec('SET ROLE school_runtime');
 $setRoleState = '';
 try {
-    $learning->prepare('SELECT identity.assert_canonical_reference_v1(?::uuid)')->execute([$high]);
+    $content->prepare('SELECT identity.assert_canonical_reference_v1(?::uuid)')->execute([$high]);
 } catch (PDOException $error) {
     $setRoleState = $sqlState($error);
 }
-$learning->exec('RESET ROLE');
-$admin->exec('REVOKE school_runtime FROM learning_runtime');
+$content->exec('RESET ROLE');
+$admin->exec('REVOKE school_runtime FROM content_runtime');
 $definer = (string) $one($admin, "SELECT prosecdef::text FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname = 'identity' AND p.proname = 'assert_canonical_reference_v1'");
 $direct = false;
 try {

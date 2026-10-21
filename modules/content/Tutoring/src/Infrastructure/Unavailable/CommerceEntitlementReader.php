@@ -12,6 +12,6 @@ final class CommerceEntitlementReader implements EntitlementReader
 {
     public function isEntitled(string $accountId, string $productRef): bool
     {
-        throw new CapabilityUnavailable('learning.commerce.entitlements.check', 'commerce', 'skeleton_not_implemented');
+        throw new CapabilityUnavailable('content.commerce.entitlements.check', 'commerce', 'skeleton_not_implemented');
     }
 }

@@ -5,7 +5,7 @@
   "boundary_input": {
     "path": "apps/*/service.json + modules/*/*/composer.json",
     "revision": 2,
-    "sha256": "2dd92f4d07dd748679c1a52e4ce861cf82a7fe6cd778ade306109d52b7d86615",
+    "sha256": "b02f87b8f05d54d639b022848b632838b65f3785702e5b064c0cbfa0278e4b3d",
     "purpose": "permanent_service_and_module_manifest_source_set; sha256 covers sorted path/sha256 JSON"
   },
   "version": 1,
@@ -43,6 +43,46 @@
         "path": "modules/content/Library/src/LibraryServiceProvider.php"
       },
       "passport": "modules/content/Library/CONTEXT.md"
+    },
+    {
+      "name": "Tutoring",
+      "module_short": "tutoring",
+      "namespace": "Tutoring\\",
+      "path": "modules/content/Tutoring/src/",
+      "depends_on": [
+        "Platform",
+        "Identity",
+        "Billing",
+        "Library",
+        "AiCore"
+      ],
+      "owns_prefixes": [
+        "tut_",
+        "crs_",
+        "lsn_"
+      ],
+      "owns_tables": [],
+      "not_owned": [
+        "lsn_assignments",
+        "ai_sessions",
+        "ai_vlm_results",
+        "idt_knowledge_map"
+      ],
+      "packages": [],
+      "service": "content",
+      "schema": "content",
+      "process_roles": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "skeleton": true,
+      "provider": {
+        "class": "Tutoring\\TutoringServiceProvider",
+        "path": "modules/content/Tutoring/src/TutoringServiceProvider.php"
+      },
+      "passport": "modules/content/Tutoring/CONTEXT.md"
     },
     {
       "name": "ContentStudio",

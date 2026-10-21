@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "46a3905ef9f8c36709b7fb682035416c",
+    "content-hash": "06a4d5059307ff24315d958afde96b87",
     "packages": [
         {
             "name": "brick/math",
@@ -450,7 +450,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../modules/content/ContentStudio",
-                "reference": "1efb1ab20828de54530715c51f935cca99bbf1ab"
+                "reference": "021f8cfb6efed85d3e1333078232ee20e3a758bb"
             },
             "require": {
                 "edufy/kernel": "dev-main",
@@ -556,7 +556,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../modules/content/Library",
-                "reference": "5fff066369132ef60b71a8dfff7c23c6ac9f7cf4"
+                "reference": "3665e6adcfa1009f7d7e51b1ebd75ade32a65433"
             },
             "require": {
                 "laravel/framework": "^13.8",
@@ -668,6 +668,62 @@
                 "proprietary"
             ],
             "description": "Service chassis: builds a thin Laravel application for one Edufy service (health, JSON errors, CapabilityUnavailable, service-prefixed defaults). No business rules.",
+            "transport-options": {
+                "relative": true
+            }
+        },
+        {
+            "name": "edufy/tutoring",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "../../modules/content/Tutoring",
+                "reference": "587feb084ed8424ba3f4353b58698117367cea2f"
+            },
+            "require": {
+                "edufy/runtime": "dev-main",
+                "laravel/framework": "^13.8",
+                "php": "^8.4"
+            },
+            "require-dev": {
+                "edufy/kernel": "dev-main",
+                "pestphp/pest": "^5.0"
+            },
+            "type": "library",
+            "extra": {
+                "edufy": {
+                    "service": "content",
+                    "module": "Tutoring",
+                    "short": "tutoring",
+                    "depends_on": [
+                        "Platform",
+                        "Identity",
+                        "Billing",
+                        "Library",
+                        "AiCore"
+                    ],
+                    "packages": []
+                },
+                "laravel": {
+                    "providers": [
+                        "Tutoring\\TutoringServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Tutoring\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Tutoring\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "proprietary"
+            ],
+            "description": "Tutoring module of the content service (ADR-006). Requires only chassis packages, third-party packages and modules of the same service.",
             "transport-options": {
                 "relative": true
             }
@@ -9950,6 +10006,7 @@
         "edufy/outbox": 20,
         "edufy/runtime": 20,
         "edufy/testing": 20,
+        "edufy/tutoring": 20,
         "edufy/wire": 20
     },
     "prefer-stable": true,

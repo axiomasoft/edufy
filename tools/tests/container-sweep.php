@@ -14,7 +14,7 @@ declare(strict_types=1);
  *   skipped      not instantiable here (abstract/interface/trait/enum/exception) or has a required scalar/array
  *                constructor argument the container cannot know
  *   other        any other Throwable (e.g. a constructor needing a database); counted and reported, never hidden
- * A service without real modules (admin BFF, skeleton-only learning) sweeps the chassis packages instead; an empty
+ * A service without real modules (admin BFF, skeleton-only service) sweeps the chassis packages instead; an empty
  * discovery is a FAIL.
  *
  * Usage: php tools/tests/container-sweep.php <service> [--out=<file>] [--known=<file>]

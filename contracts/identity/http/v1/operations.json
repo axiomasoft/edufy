@@ -267,7 +267,7 @@
           "adapter": "Journal\\Infrastructure\\Identity\\CanonicalAccountReader"
         },
         {
-          "consumer_service": "learning",
+          "consumer_service": "content",
           "consumer_module": "Tutoring",
           "port": "Tutoring\\Application\\Ports\\Identity\\AccountReader",
           "method": "exists",

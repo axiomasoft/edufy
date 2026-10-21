@@ -3,7 +3,8 @@
 # Fake Docker runs a deterministic Composer mirror; no vendor, database or daemon is required.
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-TMP=$(mktemp -d)
+mkdir -p "$ROOT/storage/hybrid"
+TMP=$(mktemp -d "$ROOT/storage/hybrid/gate-vendor-freshness.XXXXXX")
 trap 'rm -rf "$TMP"' EXIT
 export FAKE_ROOT="$TMP/workspace" FAKE_LOG="$TMP/docker.log" FAKE_DOCKER_LOG="$TMP/docker-all.log"
 export FAKE_FORBIDDEN_IO="$TMP/forbidden-io.log"

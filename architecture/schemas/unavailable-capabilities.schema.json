@@ -108,7 +108,7 @@
             "methods": [
               "hasPublishableCourse"
             ],
-            "owner": "learning",
+            "owner": "content",
             "port": "Marketplace\\Application\\Ports\\Learning\\CourseReader",
             "refusals": {
               "hasPublishableCourse": {

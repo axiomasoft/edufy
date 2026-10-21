@@ -11,10 +11,12 @@
   "kind": "owner",
   "modules": [
     "ContentStudio",
-    "Library"
+    "Library",
+    "Tutoring"
   ],
   "skeleton_modules": [
-    "Library"
+    "Library",
+    "Tutoring"
   ],
   "suites_absent": [],
   "db": {

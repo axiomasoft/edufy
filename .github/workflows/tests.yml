@@ -105,6 +105,7 @@ jobs:
         run: |
           bash tools/tests/workspace-copy.sh
           bash tools/tests/suite-cleanup.sh
+          bash tools/tests/gate-vendor-freshness.sh
 
       - name: Negatives (each rule really fails, incl. Composer refusing a foreign module)
         env:
@@ -216,7 +217,7 @@ jobs:
         env:
           COMPOSER_MIRROR_PATH_REPOS: '1'
         run: |
-          for s in platform identity files notifications moderation ai commerce school government academy learning content community public; do
+          for s in platform identity files notifications moderation ai commerce school government academy content community public; do
             composer -d apps/$s install --prefer-dist --no-interaction --no-progress
           done
 

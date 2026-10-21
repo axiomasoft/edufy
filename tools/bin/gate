@@ -378,6 +378,7 @@ negatives() {
     && tools --entrypoint php tools tools/tests/contracts-export.php \
     && tools --entrypoint php tools tools/tests/unavailable-capabilities.php \
     && tools --entrypoint bash tools tools/tests/suite-cleanup.sh \
+    && tools --entrypoint bash tools tools/tests/gate-vendor-freshness.sh \
     && tools --entrypoint bash tools tools/tests/workspace-copy.sh \
     && tools --entrypoint bash tools tools/tests/ci-negatives.sh \
     && tools --entrypoint bash tools tools/tests/workspace-negatives.sh \
@@ -405,7 +406,7 @@ fi
 # CI job "DB clean install": every owner app installed, all schemas migrated on one disposable database, catalog verified.
 db_clean_install() {
   local s
-  for s in platform identity files notifications moderation ai commerce school government academy learning content community public; do
+  for s in platform identity files notifications moderation ai commerce school government academy content community public; do
     install_app "$s" || return 1
   done
   "${DC[@]}" --profile db run --rm --no-deps -T -e TEST_RUN_ID="${RUN}_db" -e EDUFY_DB_HOST=pgsql -e EDUFY_DB_PORT=5432 \

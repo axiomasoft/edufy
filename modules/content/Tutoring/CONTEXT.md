@@ -1,6 +1,6 @@
 # Tutoring — паспорт модуля
 
-**Registry:** `Tutoring` · `tutoring` · `Tutoring\` · `modules/learning/Tutoring/src/`
+**Registry:** `Tutoring` · `tutoring` · `Tutoring\` · `modules/content/Tutoring/src/`
 
 **Registry dependencies:** `Platform`, `Identity`, `Billing`, `Library`, `AiCore`
 
@@ -19,11 +19,11 @@ Owns `tut_*`, `crs_*` and `lsn_*` except `lsn_assignments`; does not own AiCore 
 
 ## Статус
 
-`structure_ready`; `behavior_status=skeleton_not_implemented`. Served: `learning.capabilities.discover` only (product operations not_implemented). Foreign ports (Identity/Commerce/Content/Ai) bound to unavailable adapters.
+`structure_ready`; `behavior_status=skeleton_not_implemented`. No served operations and no wire boundary of its own (merged into the content cell; `learning.capabilities.discover` removed via ADR-007 cutover). Foreign ports (Identity/Commerce/Content/Ai) bound to unavailable adapters.
 
 ## Публичные порты
 
-`modules/learning/Tutoring/src/Contracts/` currently contains no stable public port beyond its placeholder.
+`modules/content/Tutoring/src/Contracts/` currently contains no stable public port beyond its placeholder.
 
 ## Зависимости
 
@@ -37,20 +37,20 @@ Uses Platform, Identity, Billing, Library and AiCore Contracts; Loqum is accesse
 
 ## Точки входа
 
-`modules/learning/Tutoring/src/TutoringServiceProvider.php` and tutoring/course application services.
+`modules/content/Tutoring/src/TutoringServiceProvider.php` and tutoring/course application services.
 
 ## Тесты
 
-Canonical host runner: `php tools/bin/test learning [filter]`.
+Canonical host runner: `php tools/bin/test content [filter]`.
 
 Verified native C3.2 receipts establish the following skeleton scope:
 
 - C3.2#1 (`cnd-20261017T104108Z-4a8cbd`): independent boot (3 tests / 8 assertions),
   component checks (7 / 44), cold/cached discovery and production testing-credential
-  denial. The component run used `learning_runtime`, with 0 Tutoring domain
+  denial. The component run used the former `learning_runtime`, with 0 Tutoring domain
   migrations and 7 chassis migrations.
 - C3.2#2 (`cnd-20261017T105149Z-644b93`):
-  `php tools/bin/test learning ForeignPortsUnavailableTest` passed (4 / 28),
+  `php tools/bin/test content ForeignPortsUnavailableTest` passed (4 / 28),
   checking exact unavailable metadata for all four foreign ports and refusal
   before SQL or HTTP.
 - C3.2#3 (`cnd-20261017T110012Z-0e4154`):

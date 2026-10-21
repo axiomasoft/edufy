@@ -129,32 +129,12 @@
       "status": "hypothesis_unmeasured"
     },
     {
-      "runtime": "learning",
-      "process": "http",
-      "replicas": 1,
-      "max_concurrent_processes": 2,
-      "connections_per_process": 1,
-      "connection_cap": 2,
-      "php_memory_mb": 128,
-      "status": "hypothesis_unmeasured"
-    },
-    {
-      "runtime": "learning",
-      "process": "console",
-      "replicas": 1,
-      "max_concurrent_processes": 1,
-      "connections_per_process": 1,
-      "connection_cap": 1,
-      "php_memory_mb": 256,
-      "status": "hypothesis_unmeasured"
-    },
-    {
       "runtime": "content",
       "process": "http",
       "replicas": 1,
-      "max_concurrent_processes": 2,
+      "max_concurrent_processes": 4,
       "connections_per_process": 1,
-      "connection_cap": 2,
+      "connection_cap": 4,
       "php_memory_mb": 128,
       "status": "hypothesis_unmeasured"
     },
@@ -182,9 +162,9 @@
       "runtime": "content",
       "process": "console",
       "replicas": 1,
-      "max_concurrent_processes": 1,
+      "max_concurrent_processes": 2,
       "connections_per_process": 1,
-      "connection_cap": 1,
+      "connection_cap": 2,
       "php_memory_mb": 256,
       "status": "hypothesis_unmeasured"
     },

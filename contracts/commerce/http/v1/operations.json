@@ -1081,7 +1081,7 @@
           "unavailable_adapter": "Moderation\\Infrastructure\\Unavailable\\CommerceEntitlementPort"
         },
         {
-          "consumer_service": "learning",
+          "consumer_service": "content",
           "consumer_module": "Tutoring",
           "port": "Tutoring\\Application\\Ports\\Commerce\\EntitlementReader",
           "method": "isEntitled",

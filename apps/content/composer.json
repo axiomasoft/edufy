@@ -12,6 +12,7 @@
         "edufy/library": "dev-main",
         "edufy/outbox": "dev-main",
         "edufy/runtime": "dev-main",
+        "edufy/tutoring": "dev-main",
         "edufy/wire": "dev-main",
         "laravel/framework": "^13.8",
         "nesbot/carbon": "^3.13"
@@ -50,7 +51,8 @@
                 "reference": "config",
                 "versions": {
                     "edufy/content-studio": "dev-main",
-                    "edufy/library": "dev-main"
+                    "edufy/library": "dev-main",
+                    "edufy/tutoring": "dev-main"
                 }
             }
         }

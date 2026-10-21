@@ -423,22 +423,6 @@ services:
       redis: { condition: service_healthy }
     networks:
       - edufy_network
-  svc-learning:
-    working_dir: /repo/apps/learning
-    ports:
-      - "127.0.0.1::8080"
-    profiles: ["learning", "services"]
-    build:
-      context: .
-      dockerfile: docker/php/Dockerfile
-      target: development
-    volumes:
-      - ./:/repo
-    depends_on:
-      pgsql: { condition: service_healthy }
-      redis: { condition: service_healthy }
-    networks:
-      - edufy_network
   svc-moderation:
     working_dir: /repo/apps/moderation
     ports:

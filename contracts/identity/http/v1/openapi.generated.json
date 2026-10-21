@@ -223,8 +223,8 @@
                 },
                 "x-edufy-consumers": [
                     "commerce/Marketplace",
+                    "content/Tutoring",
                     "government/Government",
-                    "learning/Tutoring",
                     "notifications/Notifications",
                     "school/Contingent",
                     "school/Journal"

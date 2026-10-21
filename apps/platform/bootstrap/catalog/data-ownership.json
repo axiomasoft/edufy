@@ -1457,17 +1457,6 @@
           "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
         },
         {
-          "service": "learning",
-          "schema": "learning",
-          "object": "audit_log",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "learning_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
           "service": "content",
           "schema": "content",
           "object": "audit_log",
@@ -1910,17 +1899,6 @@
           "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
         },
         {
-          "service": "learning",
-          "schema": "learning",
-          "object": "domain_event_inbox",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "learning_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
           "service": "content",
           "schema": "content",
           "object": "domain_event_inbox",
@@ -2114,17 +2092,6 @@
           "code_owner": "kernel",
           "migration_owner": "service composition technical migrations",
           "creator_role": "academy_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
-          "service": "learning",
-          "schema": "learning",
-          "object": "domain_event_outbox",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "learning_migrator",
           "state": "planned_A3",
           "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
         },

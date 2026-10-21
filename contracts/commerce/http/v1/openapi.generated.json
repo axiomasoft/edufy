@@ -914,7 +914,7 @@
                 "x-edufy-consumers": [
                     "ai/AiCore",
                     "content/ContentStudio",
-                    "learning/Tutoring",
+                    "content/Tutoring",
                     "moderation/Moderation"
                 ],
                 "x-edufy-idempotency-retention-days": 30,

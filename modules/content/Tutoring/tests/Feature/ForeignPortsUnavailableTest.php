@@ -11,7 +11,7 @@ use Tutoring\Application\Ports\Identity\AccountReader;
 use Tutoring\Infrastructure\Unavailable\CommerceEntitlementReader;
 use Tutoring\Infrastructure\Unavailable\IdentityAccountReader;
 
-/** Learning skeleton — every foreign port refuses with its declared reason before SQL or HTTP. */
+/** Tutoring skeleton — every foreign port refuses with its declared reason before SQL or HTTP. */
 it('binds every foreign port to an adapter that refuses before any IO', function (string $port, string $adapter, string $method, string $operation, string $owner): void {
     $queries = [];
     DB::connection()->beforeExecuting(function (string $sql) use (&$queries): never {
@@ -43,6 +43,6 @@ it('binds every foreign port to an adapter that refuses before any IO', function
         ->and($queries)->toBe([]);
     Http::assertNothingSent();
 })->with([
-    'identity' => [AccountReader::class, IdentityAccountReader::class, 'exists', 'learning.identity.account_reader.exists', 'identity'],
-    'commerce' => [EntitlementReader::class, CommerceEntitlementReader::class, 'isEntitled', 'learning.commerce.entitlements.check', 'commerce'],
+    'identity' => [AccountReader::class, IdentityAccountReader::class, 'exists', 'content.identity.account_reader.exists', 'identity'],
+    'commerce' => [EntitlementReader::class, CommerceEntitlementReader::class, 'isEntitled', 'content.commerce.entitlements.check', 'commerce'],
 ]);
