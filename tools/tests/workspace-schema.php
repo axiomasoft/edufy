@@ -56,6 +56,8 @@ $cases = [
     ['enum object key order', '{"b":2,"a":1}', '{"enum":[{"a":1,"b":2}]}', true],
     ['pattern', '"school"', '{"pattern":"^[a-z]+$"}', true],
     ['pattern rejects invalid string', '"School"', '{"pattern":"^[a-z]+$"}', false],
+    ['anchored pattern rejects trailing newline', '"school\\n"', '{"pattern":"^[a-z]+$"}', false],
+    ['unanchored pattern still matches substring', '"school\\n"', '{"pattern":"school"}', true],
     ['pattern applies only to strings', 'null', '{"pattern":"^[a-z]+$"}', true],
     ['pattern supports slash and delimiter', '"a/b~c"', '{"pattern":"^a/b~c$"}', true],
     ['minItems', '[1]', '{"minItems":1}', true],
@@ -72,6 +74,22 @@ foreach ($cases as [$name, $instance, $schema, $valid]) {
     $errors = validateJsonSchema($decode($instance), $decode($schema));
     $expect(($errors === []) === $valid, $name);
 }
+foreach (['$ref', 'oneOf', 'const', 'minimum', 'format', 'allOf', '$defs', 'patternProperties', 'maxItems'] as $keyword) {
+    $errors = validateJsonSchema(null, (object) [$keyword => null]);
+    $expect($errors === ['$schema: unsupported JSON Schema keyword '.$keyword], 'unsupported keyword fails closed: '.$keyword);
+}
+foreach ([
+    ['{}', '{"properties":{"optional":{"minimum":1}}}', '$schema.properties.optional'],
+    ['[]', '{"items":{"oneOf":[]}}', '$schema.items'],
+    ['{}', '{"additionalProperties":{"format":"email"}}', '$schema.additionalProperties'],
+] as [$instance, $schema, $location]) {
+    $errors = validateJsonSchema($decode($instance), $decode($schema));
+    $expect(count($errors) === 1 && str_starts_with($errors[0], $location.': unsupported JSON Schema keyword '), 'unused schema node checked: '.$location);
+}
+$expect(validateJsonSchema($decode('{"minimum":1,"$ref":"name","format":true}'), $decode('{"properties":{"minimum":{"type":"integer"},"$ref":{"type":"string"},"format":{"type":"boolean"}},"additionalProperties":false}')) === [], 'property names are not schema keywords');
+$expect(validateJsonSchema($decode('{"minimum":1}'), $decode('{"enum":[{"minimum":1}]}')) === [], 'enum data is not schema vocabulary');
+$expect(validateJsonSchema(null, $decode('{"title":"Example","description":"Annotation","$comment":"Comment"}')) === [], 'supported annotations remain valid');
+$expect(validateJsonSchema(null, $decode('{"properties":{"optional":{"pattern":"["}}}')) === ['$schema.properties.optional.pattern: invalid regular expression'], 'invalid pattern fails closed even on missing property');
 $errors = validateJsonSchema($decode('{"rows":[{"name":1}]}'), $decode('{"properties":{"rows":{"items":{"properties":{"name":{"type":"string"}}}}}}'));
 $expect($errors === ['$.rows[0].name: expected type string'], 'diagnostic locates nested item and property');
 $errors = manifestSchemaErrors(root());
@@ -103,6 +121,16 @@ try {
     $expect($exit === 1, 'invalid service CLI exits 1 without downstream errors');
     $result = $decode(implode("\n", $output));
     $expect($result->count === 1 && $result->errors === ['W11 apps/school/service.json $.criticality: value is not in enum'], 'CLI JSON identifies manifest and invalid field');
+
+    $put('apps/school/service.json', (string) file_get_contents(root().'/apps/school/service.json'));
+    $schema = $decode((string) file_get_contents($temporary.'/architecture/schemas/service.schema.json'));
+    $schema->properties->optional = (object) ['minimum' => 1];
+    $put('architecture/schemas/service.schema.json', json_encode($schema, JSON_THROW_ON_ERROR));
+    $output = [];
+    exec(escapeshellarg(PHP_BINARY).' '.escapeshellarg($temporary.'/tools/bin/workspace').' check --json 2>&1', $output, $exit);
+    $result = $decode(implode("\n", $output));
+    $expect($exit === 1 && $result->errors === ['W11 architecture/schemas/service.schema.json $schema.properties.optional: unsupported JSON Schema keyword minimum'], 'CLI rejects unsupported schema vocabulary before downstream checks');
+    $put('architecture/schemas/service.schema.json', (string) file_get_contents(root().'/architecture/schemas/service.schema.json'));
 
     $put('apps/school/service.json', '{"id":');
     $errors = manifestSchemaErrors($temporary);

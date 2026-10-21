@@ -90,11 +90,21 @@ jobs:
           php tools/bin/fetch-private --only=azguard-private,chatom
           php tools/bin/fetch-private --check --only=azguard-private,chatom
 
-      - name: workspace check (W1-W10, incl. new-service --check)
+      - name: workspace check (W1-W11, incl. new-service --check)
         run: php tools/bin/workspace check
 
       - name: manifests generated from service.json + module composer.json
         run: php tools/bin/workspace manifest --check
+
+      - name: Workspace schema and context regressions
+        run: |
+          php tools/tests/workspace-schema.php
+          php tools/tests/workspace-context.php
+
+      - name: Disposable workspace copies and suite cleanup (mock Docker)
+        run: |
+          bash tools/tests/workspace-copy.sh
+          bash tools/tests/suite-cleanup.sh
 
       - name: Negatives (each rule really fails, incl. Composer refusing a foreign module)
         env:
@@ -301,7 +311,7 @@ jobs:
   contracts:
     needs: impact
     runs-on: ubuntu-latest
-    name: Wire contracts (schemas, provides/consumes, ledger marking, N/N-1 compatibility, doubles × 6 scenarios)
+    name: Wire contracts (schemas, provides/consumes, consumer ports, N/N-1 compatibility, doubles × 6 scenarios)
     steps:
       - name: Checkout code
         uses: actions/checkout@v6
@@ -333,7 +343,7 @@ jobs:
             docker compose -f docker/compose.tools.yaml run --rm -T --entrypoint composer tools -d $d install --prefer-dist --no-interaction --no-progress
           done
 
-      - name: Contract check (unknown/unmarked link, provides/consumes drift, invalid schema or example = failure)
+      - name: Contract check (invalid consumer port, provides/consumes drift, invalid schema or example = failure)
         run: docker compose -f docker/compose.tools.yaml run --rm -T --entrypoint php tools tools/bin/contracts check
 
       - name: Generated OpenAPI 3.1 and AsyncAPI 3.0 have no drift

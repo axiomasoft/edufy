@@ -46,6 +46,46 @@ function readJson(string $path): array
  */
 function validateJsonSchema(mixed $value, array|\stdClass|bool $schema, string $path = '$'): array
 {
+    // Inspect every schema node, including optional properties and items of an empty array.
+    // Property names and enum values are user data, not schema keywords.
+    $errors = jsonSchemaVocabularyErrors($schema);
+
+    return $errors !== [] ? $errors : validateJsonSchemaValue($value, $schema, $path);
+}
+
+/** @return list<string> */
+function jsonSchemaVocabularyErrors(mixed $schema, string $path = '$schema'): array
+{
+    if (is_bool($schema)) {
+        return [];
+    }
+    if (! is_array($schema) && ! $schema instanceof \stdClass) {
+        return [$path.': expected schema object or boolean'];
+    }
+    $schema = (array) $schema;
+    $supported = ['$schema', '$comment', 'title', 'description', 'type', 'enum', 'pattern',
+        'required', 'properties', 'additionalProperties', 'items', 'minItems', 'uniqueItems'];
+    $errors = [];
+    foreach ($schema as $keyword => $definition) {
+        if (! in_array($keyword, $supported, true)) {
+            $errors[] = $path.': unsupported JSON Schema keyword '.$keyword;
+        } elseif ($keyword === 'properties') {
+            foreach ((array) $definition as $name => $propertySchema) {
+                $errors = [...$errors, ...jsonSchemaVocabularyErrors($propertySchema, $path.'.properties.'.$name)];
+            }
+        } elseif (in_array($keyword, ['items', 'additionalProperties'], true)) {
+            $errors = [...$errors, ...jsonSchemaVocabularyErrors($definition, $path.'.'.$keyword)];
+        } elseif ($keyword === 'pattern' && (! is_string($definition) || @preg_match('~'.str_replace('~', '\\~', $definition).'~uD', '') === false)) {
+            $errors[] = $path.'.pattern: invalid regular expression';
+        }
+    }
+
+    return $errors;
+}
+
+/** @return list<string> */
+function validateJsonSchemaValue(mixed $value, array|\stdClass|bool $schema, string $path): array
+{
     if (is_bool($schema)) {
         return $schema ? [] : [$path.': value is not allowed'];
     }
@@ -80,7 +120,7 @@ function validateJsonSchema(mixed $value, array|\stdClass|bool $schema, string $
             $errors[] = $path.': value is not in enum';
         }
     }
-    if (is_string($value) && isset($schema['pattern']) && preg_match('~'.str_replace('~', '\\~', $schema['pattern']).'~u', $value) !== 1) {
+    if (is_string($value) && isset($schema['pattern']) && preg_match('~'.str_replace('~', '\\~', $schema['pattern']).'~uD', $value) !== 1) {
         $errors[] = $path.': string does not match pattern '.$schema['pattern'];
     }
     if ($value instanceof \stdClass) {
@@ -92,11 +132,11 @@ function validateJsonSchema(mixed $value, array|\stdClass|bool $schema, string $
         $properties = (array) ($schema['properties'] ?? []);
         foreach (get_object_vars($value) as $name => $property) {
             if (array_key_exists($name, $properties)) {
-                $errors = [...$errors, ...validateJsonSchema($property, $properties[$name], $path.'.'.$name)];
+                $errors = [...$errors, ...validateJsonSchemaValue($property, $properties[$name], $path.'.'.$name)];
             } elseif (($schema['additionalProperties'] ?? true) === false) {
                 $errors[] = $path.'.'.$name.': additional property is not allowed';
             } elseif (is_array($schema['additionalProperties'] ?? null) || ($schema['additionalProperties'] ?? null) instanceof \stdClass) {
-                $errors = [...$errors, ...validateJsonSchema($property, $schema['additionalProperties'], $path.'.'.$name)];
+                $errors = [...$errors, ...validateJsonSchemaValue($property, $schema['additionalProperties'], $path.'.'.$name)];
             }
         }
     }
@@ -106,7 +146,7 @@ function validateJsonSchema(mixed $value, array|\stdClass|bool $schema, string $
         }
         foreach ($value as $index => $item) {
             if (isset($schema['items'])) {
-                $errors = [...$errors, ...validateJsonSchema($item, $schema['items'], $path.'['.$index.']')];
+                $errors = [...$errors, ...validateJsonSchemaValue($item, $schema['items'], $path.'['.$index.']')];
             }
             if (($schema['uniqueItems'] ?? false) === true) {
                 for ($previous = 0; $previous < $index; $previous++) {
@@ -168,6 +208,14 @@ function manifestSchemaErrors(string $root): array
             }
         } catch (\JsonException|\RuntimeException $exception) {
             $errors[] = 'W11 '.$schemaPath.': '.$exception->getMessage();
+
+            continue;
+        }
+        $schemaErrors = jsonSchemaVocabularyErrors($schema);
+        if ($schemaErrors !== []) {
+            foreach ($schemaErrors as $error) {
+                $errors[] = 'W11 '.$schemaPath.' '.$error;
+            }
 
             continue;
         }

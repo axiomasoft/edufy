@@ -61,6 +61,7 @@ $T -p edufy-task --profile db run --rm --no-deps -T -e TEST_RUN_ID=$ID --entrypo
 
 # 4. Контракты (если менялись contracts/** или service.json)
 $T run --rm -T --entrypoint php tools tools/bin/contracts check
+$T run --rm -T --entrypoint php tools tools/bin/contracts export --check
 git archive origin/main contracts | (mkdir -p storage/hybrid/task/base && tar -x -C storage/hybrid/task/base --strip-components=1)
 $T run --rm -T --entrypoint php tools tools/bin/contracts compat --base-dir=storage/hybrid/task/base
 $T run --rm -T -e TEST_RUN_ID=$ID --entrypoint php tools tools/bin/contracts doubles --owner=school
@@ -77,7 +78,7 @@ $T -p edufy-task --profile db down -v
 ```
 
 Те же проверки выполняет CI (`.github/workflows/tests.yml`): `impact` выбирает сервисы, `isolation`/`service-suites`
-— только выбранные, `workspace`, `contracts` (check + compat N/N-1 + doubles), `quality` (deptrac + static-arch + pint
+— только выбранные, `workspace`, `contracts` (check + export --check + compat N/N-1 + doubles), `quality` (deptrac + static-arch + pint
 всего кода), `test-contours` (resource guard), `ci-negatives` — всегда. Ни один обязательный job не имеет
 `continue-on-error`.
 
@@ -88,8 +89,9 @@ $T -p edufy-task --profile db down -v
 3. Идемпотентность и неопределённый исход (для новых команд wire: `operation_id`, retention, reconcile).
 4. Tenant/security: scope, авторизация (fail-closed), секреты не в Git/логах.
 5. Проверки: команда → exit → counts. no-tests/skipped/deferred перечислить отдельно, не как PASS. Что не запускалось и почему.
-6. Ledger: новые/изменённые межсервисные связи — запись в `architecture/ledger/hybrid-progress.json`, тесты — в
-   `test-migration.json`.
+6. Межсервисные связи: актуальные `service.json` и `contracts/**/operations.json` (`ports[]`, включая
+   `unavailable_adapter`); производная проверка `contracts check` и отсутствие дрейфа `contracts export --check`.
+   Тесты — в `architecture/ledger/test-migration.json`, проверка `tools/bin/test ledger`.
 7. Откат: `git revert <sha>`; для контракта — восстановить N-1 схему; для миграции — только новой миграцией вперёд в
    установленных базах.
 

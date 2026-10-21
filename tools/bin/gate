@@ -16,7 +16,7 @@
 # image as .github/workflows/tests.yml; it never weakens or replaces CI (ci-gate stays the only required check).
 #   1 disk       tools/bin/doctor disk (EDUFY_MIN_FREE_GB, default 15) — a run must not die on a full disk
 #   2 impact     tools/bin/impact --files (changed + untracked paths) → services, PHP files
-#   3 workspace  workspace check, manifest --check (W1–W10 incl. new-service --check, generated manifests)
+#   3 workspace  workspace check, manifest --check (W1–W11 incl. new-service --check, generated manifests)
 #   4 locks      composer validate (lock in sync with composer.json) for each impacted app; when a composer.json/lock or
 #                package manifest changed also tools/tests/lock-branch-independence.sh per impacted app
 #   5 contracts  contracts check + export --check + compat against <base> (N/N-1)
@@ -231,7 +231,15 @@ suites_one() {
   "${DC[@]}" --profile db run --rm --no-deps -T -e TEST_RUN_ID="${RUN}_$1" -e SUITES_OUT="$OUT/suites" --entrypoint bash test tools/tests/service-suites.sh "$1"
 }
 negatives() {
-  install_app school && tools --entrypoint bash tools tools/tests/ci-negatives.sh && tools --entrypoint bash tools tools/tests/workspace-negatives.sh && tools --entrypoint bash tools tools/tests/contracts-negatives.sh
+  install_app school \
+    && tools --entrypoint php tools tools/tests/workspace-schema.php \
+    && tools --entrypoint php tools tools/tests/workspace-context.php \
+    && tools --entrypoint php tools tools/tests/contracts-export.php \
+    && tools --entrypoint bash tools tools/tests/suite-cleanup.sh \
+    && tools --entrypoint bash tools tools/tests/workspace-copy.sh \
+    && tools --entrypoint bash tools tools/tests/ci-negatives.sh \
+    && tools --entrypoint bash tools tools/tests/workspace-negatives.sh \
+    && tools --entrypoint bash tools tools/tests/contracts-negatives.sh
 }
 # The intentional-breakage suites assert tool diagnostics; a tools/CI change that alters one previously turned CI red.
 # contracts-negatives too (CI runs it): a contracts/ change (an appended operation) broke its compat cases unseen.
