@@ -65,7 +65,10 @@ final class OwnerApplications
             'EDUFY_TEST_SERVICE' => $service, 'PHP_CLI_SERVER_WORKERS' => '4']);
         $address ??= self::address();
         $log = getenv('EDUFY_TEST_APP').'/storage/framework/testing/runs/'.getenv('TEST_RUN_ID').'/owner-'.$service.'.log';
-        $proc = proc_open([PHP_BINARY, '-S', $address, __DIR__.'/owner-app-router.php'],
+        // Every request boots the app; the image's installed OPcache is off for the CLI. Timestamps stay validated on each
+        // request so edited sources and fixtures are never served stale. Only these server children are affected.
+        $proc = proc_open([PHP_BINARY, '-d', 'opcache.enable=1', '-d', 'opcache.enable_cli=1', '-d', 'opcache.validate_timestamps=1', '-d', 'opcache.revalidate_freq=0',
+            '-S', $address, __DIR__.'/owner-app-router.php'],
             [0 => ['pipe', 'r'], 1 => ['file', $log, 'a'], 2 => ['file', $log, 'a']], $pipes, dirname(__DIR__, 2), $env);
         if (! is_resource($proc)) {
             throw new RuntimeException('Cannot start owner HTTP fixture.');

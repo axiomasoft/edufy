@@ -212,8 +212,11 @@ final class ReviewerAdmissionOwnerTest extends ServiceTestCase
             $client->postAsync($url, ['headers' => ['X-CSRF-TOKEN' => $csrf], 'json' => $a]),
             $client->postAsync($url, ['headers' => ['X-CSRF-TOKEN' => $csrf], 'json' => $b]),
         ]);
-        foreach ($responses as $response) {
-            $this->assertSame(503, $response->getStatusCode());
+        foreach ($responses as $index => $response) {
+            $reply = (string) $response->getBody();
+            $this->assertSame(503, $response->getStatusCode(), $reply);
+            // A session-lock timeout is also a 503 but carries no operation id: only the owner's own answer counts here.
+            $this->assertSame([$a, $b][$index]['operation_id'], json_decode($reply, true)['operation_id'] ?? null, $reply);
         }
         $references = $this->fixture('inspect', ['operation_id' => $a['operation_id']])['references'];
         $this->assertCount(2, $references);

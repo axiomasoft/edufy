@@ -294,7 +294,9 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
             }
         });
         $lost = $this->local($pair, $s);
-        $this->assertSame([503, 'unknown'], [$lost['status'], $lost['body']['outcome']]);
+        // The 503 only proves a lost reply when the real Files prepare was reached and its reply dropped by the hook.
+        $this->assertSame(['/internal/v1/attachments/prepare'], $calls, 'lost-reply hook not reached: '.json_encode($lost));
+        $this->assertSame([503, 'unknown'], [$lost['status'], $lost['body']['outcome'] ?? null], json_encode($lost));
         $intent = VettingApprovalIntent::query()->firstOrFail();
         $this->assertSame('prepare_unknown', $intent->state);
         $this->assertCount(1, $this->files('inspect')['receipts']);
@@ -320,7 +322,8 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
         $this->assertSame(SIGKILL, $worker->getTermSignal());
         $crashed = VettingApprovalIntent::query()->where('operation_id', $crashS)->firstOrFail();
         $this->assertSame('prepare_unknown', $crashed->state);
-        $this->assertSame('prepared', $this->send($pair, $crashS, true)['body']['data']['result']['state']);
+        $recovered = $this->send($pair, $crashS, true);
+        $this->assertSame('prepared', $recovered['body']['data']['result']['state'] ?? null, json_encode($recovered));
         $this->assertSame(200, $this->send($pair, $crashS)['status']);
         $this->assertCount(1, $this->files('inspect')['receipts']);
         $this->assertSame(2, $this->counts()['membership']);
@@ -440,19 +443,24 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
     {
         $pair = $this->identity('issue');
         $s = CallContext::uuid();
-        $this->filesTransport(function ($request, $response): void {
+        $hooked = false;
+        $this->filesTransport(function ($request, $response) use (&$hooked): void {
             if (str_ends_with($request->getUri()->getPath(), '/prepare') && $response->getStatusCode() === 200) {
+                $hooked = true;
                 throw new RequestException('Named lost reply.', $request);
             }
         });
-        $this->assertSame(503, $this->local($pair, $s)['status']);
+        $first = $this->local($pair, $s);
+        $this->assertTrue($hooked, 'lost-reply hook not reached: '.json_encode($first));
+        $this->assertSame(503, $first['status'], json_encode($first));
         $intent = VettingApprovalIntent::query()->where('operation_id', $s)->firstOrFail();
         $probe = DB::connection('prepare_probe');
         foreach ([hash('sha256', "files\0government\0".$intent->prepared_operation_id), hash('sha256', "government\0identity\0".$s)] as $key) {
             $probe->beginTransaction();
             try {
                 $probe->select('SELECT pg_advisory_xact_lock(hashtextextended(?, 6051))', [$key]);
-                $this->assertSame('prepare_unknown', $this->send($pair, $s, true)['body']['data']['result']['state']);
+                $fenced = $this->send($pair, $s, true);
+                $this->assertSame('prepare_unknown', $fenced['body']['data']['result']['state'] ?? null, json_encode($fenced));
             } finally {
                 $probe->rollBack();
             }
@@ -673,23 +681,35 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
         $expiry = null;
         $this->filesTransport(function ($request, $response) use (&$expiry): void {
             if (str_ends_with($request->getUri()->getPath(), '/prepare') && $response->getStatusCode() === 200) {
-                $expiry = $this->identity('short_credential')['expires_at'];
+                // The fixture subprocess takes an unpredictable time: pace to the advertised second instead of guessing a
+                // TTL, so the final refresh starts 1.2s before expiry and every other 2s guard stays far from tripping.
+                $expiry = $this->identity('short_credential', ['ttl' => 4])['expires_at'];
+                usleep((int) max(0, ($expiry - 1.2 - microtime(true)) * 1_000_000));
             }
         });
         $http = 0;
-        $this->identityTransport(function () use (&$http): void {
+        $finalStart = null;
+        $this->identityTransport(function () use (&$http, &$finalStart): void {
             $http++;
+            if ($http === 5) {
+                // First read of the final refresh: the observation that the freshness guard measures starts here.
+                $finalStart = microtime(true);
+            }
             $this->assertSame(0, DB::transactionLevel());
         });
         $fault = 'expiry';
         $triggered = false;
-        DB::listen(function ($query) use (&$fault, &$triggered, &$expiry, &$http): void {
+        $liveAtLock = $expiredAfterDelay = $elapsedAfterDelay = null;
+        DB::listen(function ($query) use (&$fault, &$triggered, &$expiry, &$http, &$finalStart, &$liveAtLock, &$expiredAfterDelay, &$elapsedAfterDelay): void {
             if ($fault === null || $triggered || $http < 8 || ! str_contains($query->sql, '"gov_vetting_approval_intents"') || ! str_contains($query->sql, 'for update')) {
                 return;
             }
             $triggered = true;
             if ($fault === 'expiry') {
+                $liveAtLock = time() < $expiry;
                 usleep((int) max(1, ($expiry - microtime(true) + 0.05) * 1_000_000));
+                $expiredAfterDelay = time() >= $expiry;
+                $elapsedAfterDelay = microtime(true) - $finalStart;
             } else {
                 // Independent current local policy update, committed while the final facts are already captured.
                 DB::connection('prepare_probe')->table('carrier_policy_snapshot')->where('scope_type', 'platform')->whereNull('scope_id')
@@ -699,6 +719,10 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
         $this->assertSame(503, $this->local($pair, CallContext::uuid())['status']);
         $this->assertTrue($triggered);
         $this->assertSame(8, $http);
+        // Expiry must be what rejects: live at the final SQL lock, expired when the delay ends, observation still inside 2s.
+        $this->assertTrue($liveAtLock, 'credential already expired before the final SQL lock');
+        $this->assertTrue($expiredAfterDelay, 'credential still live after the delay');
+        $this->assertLessThan(2.0, $elapsedAfterDelay, 'the two-second freshness guard, not expiry, would reject');
         $this->assertSame($this->before, $this->counts());
         $this->filesTransport();
         $pair = $this->identity('issue');
@@ -922,10 +946,12 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
     {
         $envelope = $this->envelope($pair, $s, $status, $notes);
         $envelope['payload'] = (array) $envelope['payload'];
+        $started = hrtime(true);
         $response = (new Client(['http_errors' => false]))->post($this->governmentUrl.'/internal/v1/vetting/'.($status ? 'approval-status' : 'approve'),
             ['headers' => $this->headers($pair), 'json' => array_replace_recursive($envelope, $change)]);
+        $body = json_decode((string) $response->getBody(), true);
 
-        return ['status' => $response->getStatusCode(), 'body' => json_decode((string) $response->getBody(), true)];
+        return ['status' => $response->getStatusCode(), 'body' => $body, 'trace' => $this->trace($s, $status, $started, $body)];
     }
 
     private function local(array $pair, string $s, bool $status = false): array
@@ -934,9 +960,18 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
         foreach ($this->headers($pair) as $key => $value) {
             $request->headers->set($key, $value);
         }
+        $started = hrtime(true);
         $response = app(ReviewerAdmissionController::class)($request);
+        $body = json_decode($response->getContent(), true);
 
-        return ['status' => $response->getStatusCode(), 'body' => json_decode($response->getContent(), true)];
+        return ['status' => $response->getStatusCode(), 'body' => $body, 'trace' => $this->trace($s, $status, $started, $body)];
+    }
+
+    /** Failure context only (never asserted on): fence, operation id, elapsed time and the shape of the reply. */
+    private function trace(string $s, bool $status, int $started, mixed $body): array
+    {
+        return ['fence' => $status ? 'approval-status' : 'approve', 'operation_id' => $s, 'elapsed_ms' => intdiv(hrtime(true) - $started, 1_000_000),
+            'reply_keys' => is_array($body) ? array_keys($body) : null];
     }
 
     private function filesStatus(array $pair, string $p): array

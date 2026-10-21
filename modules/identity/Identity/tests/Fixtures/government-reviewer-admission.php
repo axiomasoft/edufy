@@ -66,7 +66,7 @@ switch ($input['action'] ?? 'setup') {
         DB::table('idt_actor_credentials')->where('account_id', $user->id)->update(['revoked_at' => now()]);
         break;
     case 'short_credential':
-        $expiry = now()->addSeconds(2)->startOfSecond();
+        $expiry = now()->addSeconds((int) ($input['ttl'] ?? 2))->startOfSecond();
         DB::table('idt_actor_credentials')->where('account_id', $user->id)->update(['expires_at' => $expiry]);
         $result['expires_at'] = $expiry->getTimestamp();
         break;

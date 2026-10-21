@@ -14,9 +14,10 @@ Route::middleware([ReviewerRelayController::class, 'web', IdentityLoginCsrf::cla
     Route::post('/identity/logout', [IdentityLoginController::class, 'logout']);
     Route::get('/identity/session', [IdentityLoginController::class, 'session']);
     // The existing session cache lease also fences Laravel's final session save after outbound IO.
-    // It holds no SQL transaction/row lock during the network call.
-    Route::post('/identity/government/vetting/approve', [ReviewerRelayController::class, 'approve'])->block(30, 1);
-    Route::post('/identity/government/vetting/approval-status', [ReviewerRelayController::class, 'status'])->block(30, 1);
+    // It holds no SQL transaction/row lock during the network call. The 30s lease is unchanged; a queued peer waits up
+    // to 10s (above the 8s sensitive owner budget) instead of failing with a lock timeout before its reference is saved.
+    Route::post('/identity/government/vetting/approve', [ReviewerRelayController::class, 'approve'])->block(30, 10);
+    Route::post('/identity/government/vetting/approval-status', [ReviewerRelayController::class, 'status'])->block(30, 10);
 });
 
 Route::middleware(['web', IdentityLoginCsrf::class])->post('/internal/v1/principals/exchange', IdentityWireController::class);
