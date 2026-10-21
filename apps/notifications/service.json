@@ -43,7 +43,6 @@
   },
   "consumes": {
     "http": [
-      "academy.club_vetting_audience_reader.recipient_ids",
       "identity.account_reader.exists",
       "identity.contacts.resolve",
       "identity.account_reader.is_platform_administrator",
@@ -71,6 +70,7 @@
       "platform.settings_port.put",
       "platform.settings_port.resolve",
       "platform.settings_port.resolve_many",
+      "school.club_vetting_audience_reader.recipient_ids",
       "school.parent_visibility.behavior",
       "school.parent_visibility.marks"
     ],

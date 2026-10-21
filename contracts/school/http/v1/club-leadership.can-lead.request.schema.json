@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://contracts.edufy.internal/academy/http/v1/club-membership-reader.belongs-to-school.request.schema.json",
-  "title": "academy.club_membership_reader.belongs_to_school request",
+  "$id": "https://contracts.edufy.internal/school/http/v1/club-leadership.can-lead.request.schema.json",
+  "title": "school.club_leadership.can_lead request",
   "allOf": [
     {
       "$ref": "https://contracts.edufy.internal/_shared/command.schema.json"
@@ -11,14 +11,14 @@
     "payload": {
       "type": "object",
       "required": [
-        "club_id",
-        "school_id"
+        "user_id",
+        "club_id"
       ],
       "properties": {
-        "club_id": {
+        "user_id": {
           "type": "string"
         },
-        "school_id": {
+        "club_id": {
           "type": "string"
         }
       },

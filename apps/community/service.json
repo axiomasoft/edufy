@@ -48,9 +48,6 @@
   },
   "consumes": {
     "http": [
-      "academy.club_leadership.can_lead",
-      "academy.club_membership_reader.belongs_to_school",
-      "academy.club_membership_reader.is_active_member",
       "identity.account_facts.birth_date",
       "identity.account_facts.exists",
       "identity.consent_history.revocations",
@@ -85,6 +82,9 @@
       "platform.settings_port.resolve",
       "platform.settings_port.resolve_many",
       "school.class_teaching_reader.teaches",
+      "school.club_leadership.can_lead",
+      "school.club_membership_reader.belongs_to_school",
+      "school.club_membership_reader.is_active_member",
       "school.journal_student_reader.class_ids_overlapping",
       "school.journal_student_reader.enrolled",
       "school.journal_student_reader.enrolled_among",

@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://contracts.edufy.internal/academy/http/v1/memberships.change.request.schema.json",
-  "title": "academy.memberships.change request",
+  "$id": "https://contracts.edufy.internal/school/http/v1/club-membership-reader.belongs-to-school.request.schema.json",
+  "title": "school.club_membership_reader.belongs_to_school request",
   "allOf": [
     {
       "$ref": "https://contracts.edufy.internal/_shared/command.schema.json"
@@ -12,23 +12,14 @@
       "type": "object",
       "required": [
         "club_id",
-        "student_id",
-        "action"
+        "school_id"
       ],
       "properties": {
         "club_id": {
-          "type": "string",
-          "format": "uuid"
+          "type": "string"
         },
-        "student_id": {
-          "type": "string",
-          "format": "uuid"
-        },
-        "action": {
-          "enum": [
-            "join",
-            "leave"
-          ]
+        "school_id": {
+          "type": "string"
         }
       },
       "additionalProperties": false

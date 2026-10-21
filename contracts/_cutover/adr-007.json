@@ -1,14 +1,76 @@
 {
   "adr": "docs/03_Dev/ADR/ADR-007_service_cells_target_architecture.md",
   "owners_removed": [
-    "learning"
+    "learning",
+    "academy"
   ],
   "operations": [
     {
       "operation": "learning.capabilities.discover",
       "replacement": null,
       "reason": "Tutoring merged into the content cell; the skeleton learning service served only capability discovery and had no consumers (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "academy.club_leadership.can_lead",
+      "replacement": "school.club_leadership.can_lead",
+      "reason": "Clubs merged into the school cell; operation renamed without payload changes (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "academy.club_membership_reader.belongs_to_school",
+      "replacement": "school.club_membership_reader.belongs_to_school",
+      "reason": "Clubs merged into the school cell; operation renamed without payload changes (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "academy.club_membership_reader.is_active_member",
+      "replacement": "school.club_membership_reader.is_active_member",
+      "reason": "Clubs merged into the school cell; operation renamed without payload changes (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "academy.club_vetting_audience_reader.recipient_ids",
+      "replacement": "school.club_vetting_audience_reader.recipient_ids",
+      "reason": "Clubs merged into the school cell; operation renamed without payload changes (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "academy.memberships.change",
+      "replacement": "school.club_memberships.change",
+      "reason": "Clubs merged into the school cell; operation renamed without payload changes (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "academy.memberships.read",
+      "replacement": "school.club_memberships.read",
+      "reason": "Clubs merged into the school cell; operation renamed without payload changes (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "academy.visibility.check",
+      "replacement": "school.visibility.check",
+      "reason": "Clubs merged into the school cell; identical draft visibility metadata merges into the existing school operation (ADR-007 pre-launch cutover)."
     }
   ],
-  "events": []
+  "events": [
+    {
+      "from": "academy/events/clubs.attendance.recorded/v1.schema.json",
+      "to": "school/events/clubs.attendance.recorded/v1.schema.json",
+      "reason": "Clubs merged into the school cell; event name/version and schema preserved except location and envelope producer (ADR-007 pre-launch cutover)."
+    },
+    {
+      "from": "academy/events/clubs.membership.changed/v1.schema.json",
+      "to": "school/events/clubs.membership.changed/v1.schema.json",
+      "reason": "Clubs merged into the school cell; event name/version and schema preserved except location and envelope producer (ADR-007 pre-launch cutover)."
+    },
+    {
+      "from": "academy/events/clubs.sessions.materialized/v1.schema.json",
+      "to": "school/events/clubs.sessions.materialized/v1.schema.json",
+      "reason": "Clubs merged into the school cell; event name/version and schema preserved except location and envelope producer (ADR-007 pre-launch cutover)."
+    },
+    {
+      "from": "academy/events/clubs.staff_verification.resolved/v1.schema.json",
+      "to": "school/events/clubs.staff_verification.resolved/v1.schema.json",
+      "reason": "Clubs merged into the school cell; event name/version and schema preserved except location and envelope producer (ADR-007 pre-launch cutover)."
+    },
+    {
+      "from": "academy/events/clubs.staff_verification.updated/v1.schema.json",
+      "to": "school/events/clubs.staff_verification.updated/v1.schema.json",
+      "reason": "Clubs merged into the school cell; event name/version and schema preserved except location and envelope producer (ADR-007 pre-launch cutover)."
+    }
+  ]
 }

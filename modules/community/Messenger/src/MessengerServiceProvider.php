@@ -109,8 +109,8 @@ final class MessengerServiceProvider extends ServiceProvider
     /** Foreign consumer ports default to named CapabilityUnavailable adapters until their owning protocol is configured. */
     private function registerUnavailableAdapters(): void
     {
-        $this->app->bind(ClubLeadership::class, fn (): ClubLeadership => $this->academyReaders());
-        $this->app->bind(ClubMembershipReader::class, fn (): ClubMembershipReader => $this->academyReaders());
+        $this->app->bind(ClubLeadership::class, fn (): ClubLeadership => $this->schoolClubReaders());
+        $this->app->bind(ClubMembershipReader::class, fn (): ClubMembershipReader => $this->schoolClubReaders());
         $this->app->bind(JournalStudentReader::class, SchoolJournalStudentReader::class);
         $this->app->bind(ParentRelationshipReader::class, IdentityParentRelationshipReader::class);
         $this->app->bind(SchoolMembershipReader::class, IdentitySchoolMembershipReader::class);
@@ -127,30 +127,30 @@ final class MessengerServiceProvider extends ServiceProvider
         $this->app->bind(HeldMessageReports::class, fn (): HeldMessageReports => new HttpHeldMessageReports($this->moderationClient(), $this->moderationContext()));
     }
 
-    /** wire client of the moderation owner (COMMUNITY_MODERATION_URL/_CREDENTIAL); an unset endpoint fails closed. */
-    /** academy club readers (COMMUNITY_ACADEMY_URL/_CREDENTIAL); an unset endpoint fails closed in production. */
-    private function academyReaders(): HttpClubReaders
+    /** School club readers (COMMUNITY_SCHOOL_URL/_CREDENTIAL); an unset endpoint fails closed in production. */
+    private function schoolClubReaders(): HttpClubReaders
     {
-        $secret = getenv('COMMUNITY_ACADEMY_CREDENTIAL');
-        $url = getenv('COMMUNITY_ACADEMY_URL');
+        $secret = getenv('COMMUNITY_SCHOOL_CREDENTIAL');
+        $url = getenv('COMMUNITY_SCHOOL_URL');
         $testing = ! $this->app->environment('production');
         if (! is_string($url) || $url === '' || ! is_string($secret) || strlen($secret) < 32) {
             if (! $testing) {
-                throw new CapabilityUnavailable('community.academy', 'academy', 'wire:unavailable:not_applied');
+                throw new CapabilityUnavailable('community.academy', 'school', 'wire:unavailable:not_applied');
             }
             $url = 'http://127.0.0.1:9';
             $secret = str_repeat('a', 32);
         }
-        $client = new WireClient(new ContractCatalog($this->moderationContractsDir()), new OwnerEndpoint('community', 'academy', $url, $secret, $testing));
+        $client = new WireClient(new ContractCatalog($this->moderationContractsDir()), new OwnerEndpoint('community', 'school', $url, $secret, $testing));
         $context = static fn (string $purpose, ?string $schoolId): CallContext => new CallContext(
             operationId: CallContext::uuid(),
             correlationId: CallContext::uuid(),
-            scope: ['type' => 'school', 'owner' => 'academy', 'id' => $schoolId, 'purpose' => $purpose],
+            scope: ['type' => 'school', 'owner' => 'school', 'id' => $schoolId, 'purpose' => $purpose],
         );
 
         return new HttpClubReaders($client, $context, $this->app->make(TenantContext::class));
     }
 
+    /** Wire client of the moderation owner (COMMUNITY_MODERATION_URL/_CREDENTIAL); an unset endpoint fails closed. */
     private function moderationClient(): WireClient
     {
         $secret = getenv('COMMUNITY_MODERATION_CREDENTIAL');

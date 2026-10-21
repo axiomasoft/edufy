@@ -19,7 +19,6 @@ final readonly class HttpObjectPermission implements ObjectPermission
     /** @var array<string, string> */
     private const array OPERATIONS = [
         'school' => 'school.visibility.check',
-        'academy' => 'academy.visibility.check',
         'content' => 'content.visibility.check',
         'government' => 'government.visibility.check',
     ];

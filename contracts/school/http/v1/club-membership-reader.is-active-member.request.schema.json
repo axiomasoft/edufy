@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://contracts.edufy.internal/academy/http/v1/club-membership-reader.is-active-member.request.schema.json",
-  "title": "academy.club_membership_reader.is_active_member request",
+  "$id": "https://contracts.edufy.internal/school/http/v1/club-membership-reader.is-active-member.request.schema.json",
+  "title": "school.club_membership_reader.is_active_member request",
   "allOf": [
     {
       "$ref": "https://contracts.edufy.internal/_shared/command.schema.json"

@@ -15,7 +15,7 @@ use Edufy\Wire\WireException;
 use Illuminate\Support\Str;
 
 /**
- * academy.club_leadership.can_lead and academy.club_membership_reader.* for the community messenger gate.
+ * school.club_leadership.can_lead and school.club_membership_reader.* for the community messenger gate.
  * Clubs are school rows: every call is school-scoped and runs in that tenant; an unknown club answers false.
  */
 final readonly class ClubReaderHandlers

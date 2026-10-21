@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://contracts.edufy.internal/academy/http/v1/memberships.read.request.schema.json",
-  "title": "academy.memberships.read request",
+  "$id": "https://contracts.edufy.internal/school/http/v1/club-memberships.read.request.schema.json",
+  "title": "school.club_memberships.read request",
   "allOf": [
     {
       "$ref": "https://contracts.edufy.internal/_shared/command.schema.json"

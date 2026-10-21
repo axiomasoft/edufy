@@ -132,10 +132,10 @@ find modules \( -path 'modules/*/*/src/Application/Ports/*.php' -o -path 'module
 find modules -path 'modules/*/*/src/Infrastructure/Unavailable/*.php' -exec cp --parents {} "$TMP/cc"/ \;
 find modules -path 'modules/*/*/src/Infrastructure/Clients/*/*.php' -exec cp --parents {} "$TMP/cc"/ \;
 ln -s "$ROOT/tools/vendor" "$TMP/cc/tools/vendor"
-mkdir -p "$TMP/cc/modules/academy/Clubs/src/Infrastructure/Clients/Government"
-printf "<?php\n\$client->call('government.territories.read', [], \$ctx);\n" > "$TMP/cc/modules/academy/Clubs/src/Infrastructure/Clients/Government/Rogue.php"
+mkdir -p "$TMP/cc/modules/school/Clubs/src/Infrastructure/Clients/Government"
+printf "<?php\n\$client->call('government.jurisdictions.change', [], \$ctx);\n" > "$TMP/cc/modules/school/Clubs/src/Infrastructure/Clients/Government/Rogue.php"
 out=$(php "$TMP/cc/tools/bin/contracts" check 2>&1); rc=$?
-check "B3 undeclared consumer (academy) refused by contracts check" 1 $rc 'calls government.territories.read which apps/academy does not declare' "$out"
+check "B3 undeclared consumer (school) refused by contracts check" 1 $rc 'calls government.jurisdictions.change which apps/school does not declare' "$out"
 
 # ---- B4 stale lock ----------------------------------------------------------------------------------------------
 sel=$(impact apps/school/composer.json | services_of)

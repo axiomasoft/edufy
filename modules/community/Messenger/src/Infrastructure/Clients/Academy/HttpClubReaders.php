@@ -14,7 +14,7 @@ use Messenger\Application\Ports\Academy\ClubMembershipReader;
 use Throwable;
 
 /**
- * Academy club leadership/membership facts for the messenger gate over academy.club_*. Clubs are school rows, so
+ * School club leadership/membership facts for the messenger gate over school.club_*. Clubs are school rows, so
  * every call is school-scoped (the current tenant, or the school asked about). No school or any wire failure throws
  * CapabilityUnavailable: the gate denies, it never guesses.
  */
@@ -25,17 +25,17 @@ final readonly class HttpClubReaders implements ClubLeadership, ClubMembershipRe
 
     public function canLead(string $userId, string $clubId): bool
     {
-        return $this->ask('academy.club_leadership.can_lead', 'club_leadership.can_lead', $this->school(), ['user_id' => $userId, 'club_id' => $clubId]);
+        return $this->ask('school.club_leadership.can_lead', 'club_leadership.can_lead', $this->school(), ['user_id' => $userId, 'club_id' => $clubId]);
     }
 
     public function isActiveMember(string $studentId, string $clubId): bool
     {
-        return $this->ask('academy.club_membership_reader.is_active_member', 'club_membership_reader.is_active_member', $this->school(), ['student_id' => $studentId, 'club_id' => $clubId]);
+        return $this->ask('school.club_membership_reader.is_active_member', 'club_membership_reader.is_active_member', $this->school(), ['student_id' => $studentId, 'club_id' => $clubId]);
     }
 
     public function belongsToSchool(string $clubId, string $schoolId): bool
     {
-        return $this->ask('academy.club_membership_reader.belongs_to_school', 'club_membership_reader.belongs_to_school', $schoolId, ['club_id' => $clubId, 'school_id' => $schoolId]);
+        return $this->ask('school.club_membership_reader.belongs_to_school', 'club_membership_reader.belongs_to_school', $schoolId, ['club_id' => $clubId, 'school_id' => $schoolId]);
     }
 
     /** @param array<string, string> $payload */
@@ -44,7 +44,7 @@ final readonly class HttpClubReaders implements ClubLeadership, ClubMembershipRe
         $result = $this->client->call($operation, $payload, ($this->context)($purpose, $school));
         $answer = $result->ok() ? ($result->data['result'] ?? null) : null;
         if (! is_bool($answer)) {
-            throw new CapabilityUnavailable('community.academy.'.$purpose, 'academy', 'wire:'.($result->error->value ?? 'contract_violation').':'.$result->outcome->value);
+            throw new CapabilityUnavailable('community.academy.'.$purpose, 'school', 'wire:'.($result->error->value ?? 'contract_violation').':'.$result->outcome->value);
         }
 
         return $answer;
@@ -58,7 +58,7 @@ final readonly class HttpClubReaders implements ClubLeadership, ClubMembershipRe
             $school = null;
         }
         if (! is_string($school) || $school === '') {
-            throw new CapabilityUnavailable('community.academy.club_reader.school_scope', 'academy', 'school_scope_required');
+            throw new CapabilityUnavailable('community.academy.club_reader.school_scope', 'school', 'school_scope_required');
         }
 
         return $school;

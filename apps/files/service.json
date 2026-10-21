@@ -52,7 +52,6 @@
   },
   "consumes": {
     "http": [
-      "academy.visibility.check",
       "content.visibility.check",
       "government.visibility.check",
       "identity.principals.validate",

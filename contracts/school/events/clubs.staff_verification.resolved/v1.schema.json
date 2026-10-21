@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://contracts.edufy.internal/academy/events/clubs.staff_verification.updated/v1.schema.json",
-  "title": "clubs.staff_verification.updated",
+  "$id": "https://contracts.edufy.internal/school/events/clubs.staff_verification.resolved/v1.schema.json",
+  "title": "clubs.staff_verification.resolved",
   "$comment": "E1 event; payload from Clubs events-registry; owner outbox and consumer inbox delivery require their own implementation and proof.",
   "allOf": [
     {
@@ -10,13 +10,13 @@
   ],
   "properties": {
     "name": {
-      "const": "clubs.staff_verification.updated"
+      "const": "clubs.staff_verification.resolved"
     },
     "version": {
       "const": 1
     },
     "producer": {
-      "const": "academy"
+      "const": "school"
     },
     "payload": {
       "type": "object",
@@ -25,7 +25,8 @@
         "club_id",
         "club_staff_id",
         "verification_id",
-        "status"
+        "status",
+        "resolution_kind"
       ],
       "properties": {
         "user_id": {
@@ -46,11 +47,17 @@
         },
         "status": {
           "enum": [
-            "submitted",
-            "prescreen",
-            "prescreen_hold",
-            "in_review",
-            "changes_requested"
+            "approved",
+            "rejected",
+            "withdrawn"
+          ]
+        },
+        "resolution_kind": {
+          "enum": [
+            "approved",
+            "rejected",
+            "revoked",
+            "withdrawn"
           ]
         }
       },
@@ -60,9 +67,9 @@
   "examples": [
     {
       "event_id": "01920000-0000-7000-8000-00000000e001",
-      "name": "clubs.staff_verification.updated",
+      "name": "clubs.staff_verification.resolved",
       "version": 1,
-      "producer": "academy",
+      "producer": "school",
       "occurred_at": "2026-10-09T00:00:00Z",
       "correlation_id": null,
       "causation_id": null,
@@ -79,7 +86,8 @@
         "club_id": "01920000-0000-7000-8000-000000000001",
         "club_staff_id": "01920000-0000-7000-8000-000000000001",
         "verification_id": "01920000-0000-7000-8000-000000000001",
-        "status": "submitted"
+        "status": "approved",
+        "resolution_kind": "approved"
       }
     }
   ]

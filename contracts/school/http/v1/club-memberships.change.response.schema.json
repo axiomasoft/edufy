@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://contracts.edufy.internal/academy/http/v1/visibility.check.response.schema.json",
-  "title": "academy.visibility.check response",
+  "$id": "https://contracts.edufy.internal/school/http/v1/club-memberships.change.response.schema.json",
+  "title": "school.club_memberships.change response",
   "allOf": [
     {
       "$ref": "https://contracts.edufy.internal/_shared/success.schema.json"
@@ -17,13 +17,9 @@
         "result": {
           "type": "object",
           "required": [
-            "visible",
             "revision"
           ],
           "properties": {
-            "visible": {
-              "type": "boolean"
-            },
             "revision": {
               "type": "integer",
               "minimum": 0
