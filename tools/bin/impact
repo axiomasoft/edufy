@@ -4,7 +4,7 @@
 declare(strict_types=1);
 
 /**
- * tools/bin/impact <base> [<head>] [--files=<file>|--files=-] [--full] [--out=<file>] [--github-output=<file>]
+ * tools/bin/impact <base> [<head>] [--files=<file>|--files=-] [--ledger-base=<commit-sha>] [--full] [--out=<file>] [--github-output=<file>]
  *
  * Impact selection of a change (Service_Monorepo_Standard §10). Paths changed between <base> and <head>
  * (git diff --name-only --no-renames, deletions included; default head HEAD) — or the list in --files (one path per
@@ -16,6 +16,11 @@ declare(strict_types=1);
  *   docs/**, plans/**, audits/**, root *.md, contracts/*.md                                           → no service
  *   anything else (unknown path, modules/<x>/ or apps/<x>/ of no service)                          → all services
  * Fails closed: an unresolvable base, an empty --files source or git failure is exit 2 (never "nothing changed").
+ * --ledger-base opts into attributing ONLY appended native moved-test dispositions to their actual modules.
+ * It requires a literal full commit SHA ancestral to the candidate (HEAD for --files, otherwise <head>).
+ * --files examines the worktree, including dirty/untracked tests; diff mode examines committed <head> blobs.
+ * Every new test must be in the change list and absent at the baseline. All other ledger data must be unchanged.
+ * Unsupported/unreadable ledger changes stay global. This selection does not replace the canonical ledger gate.
  * --full selects everything (schedule runs, no usable base). Output: JSON summary on stdout (and --out); with
  * --github-output the job outputs services=<json list>, modules=<json list of "service:Module">, full, any, php_files.
  * Exit: 0 ok, 2 cannot determine the change, 64 usage.
@@ -27,7 +32,7 @@ require __DIR__.'/lib/workspace.php';
 
 [$args, $opts] = parseArgs($argv);
 if (count($args) > 2 || (count($args) === 0 && ! isset($opts['files']) && ! isset($opts['full']))) {
-    fwrite(STDERR, "Usage: tools/bin/impact <base> [<head>] [--files=<file>|-] [--full] [--out=<file>] [--github-output=<file>]\n");
+    fwrite(STDERR, "Usage: tools/bin/impact <base> [<head>] [--files=<file>|-] [--ledger-base=<commit-sha>] [--full] [--out=<file>] [--github-output=<file>]\n");
     exit(64);
 }
 $root = root();
@@ -74,8 +79,121 @@ function changedPaths(array $args, array $opts, string $root): array
     return array_values(array_filter($out, static fn (string $p): bool => $p !== ''));
 }
 
+/** Git object reads never consult the index or worktree. */
+function impactGit(string $root, array $args, ?int &$rc = null): string
+{
+    $out = [];
+    exec('git -C '.escapeshellarg($root).' '.implode(' ', array_map('escapeshellarg', $args)).' 2>/dev/null', $out, $rc);
+
+    return implode("\n", $out);
+}
+
+/** @return array{string, ?string}|null baseline and immutable head (null means worktree) */
+function ledgerComparison(array $args, array $opts, string $root): ?array
+{
+    if (! isset($opts['ledger-base'])) {
+        return null;
+    }
+    $base = $opts['ledger-base'];
+    if (! is_string($base) || preg_match('/^[a-f0-9]{40}$/D', $base) !== 1) {
+        impactFail('--ledger-base requires a literal full commit SHA');
+    }
+    if (impactGit($root, ['cat-file', '-t', $base], $rc) !== 'commit' || $rc !== 0) {
+        impactFail('--ledger-base is not a commit here');
+    }
+    $ref = isset($opts['files']) || isset($opts['full']) ? 'HEAD' : ($args[1] ?? 'HEAD');
+    $head = impactGit($root, ['rev-parse', '--verify', '--end-of-options', $ref.'^{commit}'], $rc);
+    $rc === 0 || impactFail('cannot resolve ledger candidate commit');
+    impactGit($root, ['merge-base', '--is-ancestor', $base, $head], $rc);
+    $rc === 0 || impactFail('--ledger-base is not an ancestor of the candidate');
+
+    return [$base, isset($opts['files']) ? null : $head];
+}
+
+/** An exact regular file: reject symlinks, including any symlinked parent directory. */
+function ledgerRegularFile(string $root, ?string $head, string $path): bool
+{
+    if ($head === null) {
+        return realpath($root.'/'.$path) === $root.'/'.$path && is_file($root.'/'.$path) && is_readable($root.'/'.$path);
+    }
+    $entry = impactGit($root, ['ls-tree', $head, '--', $path], $rc);
+
+    return $rc === 0 && preg_match('/^100(?:644|755) blob [a-f0-9]{40}\t'.preg_quote($path, '/').'$/D', $entry) === 1;
+}
+
+/** @return list<array{string, string}>|null null keeps the ledger global */
+function additiveLedgerOwners(string $root, array $comparison, array $paths, array $services): ?array
+{
+    [$base, $head] = $comparison;
+    $ledger = 'architecture/ledger/test-migration.json';
+    if (! ledgerRegularFile($root, $base, $ledger) || ! ledgerRegularFile($root, $head, $ledger)) {
+        return null;
+    }
+    $before = impactGit($root, ['show', $base.':'.$ledger], $rc);
+    if ($rc !== 0) {
+        return null;
+    }
+    $after = $head === null ? @file_get_contents($root.'/'.$ledger) : impactGit($root, ['show', $head.':'.$ledger], $rc);
+    if ($after === false || $rc !== 0) {
+        return null;
+    }
+    require_once __DIR__.'/lib/test-ledger.php';
+    try {
+        $beforeDocument = json_decode($before, false, 512, JSON_THROW_ON_ERROR);
+        $afterDocument = json_decode($after, false, 512, JSON_THROW_ON_ERROR);
+        $before = json_decode($before, true, 512, JSON_THROW_ON_ERROR);
+        $after = json_decode($after, true, 512, JSON_THROW_ON_ERROR);
+        if (! is_array($before) || ! is_array($after)) {
+            return null;
+        }
+        decodeTestLedger($before);
+        decodeTestLedger($after);
+        if (! is_array($beforeDocument->active->files) || ! is_array($afterDocument->active->files)) {
+            return null;
+        }
+    } catch (\JsonException|\RuntimeException $e) {
+        return null;
+    }
+    $oldFiles = $before['active']['files'];
+    $newFiles = $after['active']['files'];
+    $oldRows = $beforeDocument->active->files;
+    $newRows = $afterDocument->active->files;
+    unset($beforeDocument->active->files, $afterDocument->active->files);
+    // Strict comparison deliberately rejects edits to history, obligations, policy, exemptions and schema.
+    if (json_encode($beforeDocument) !== json_encode($afterDocument) || count($newFiles) <= count($oldFiles)
+        || json_encode(array_slice($newRows, 0, count($oldRows))) !== json_encode($oldRows)) {
+        return null;
+    }
+    $owners = [];
+    foreach (array_slice($newFiles, count($oldFiles)) as $row) {
+        $keys = array_keys($row);
+        sort($keys);
+        if ($keys !== ['dependency_scan_exempt', 'file', 'original_sha256', 'runner_results', 'status']
+            || $row['status'] !== 'moved' || $row['dependency_scan_exempt'] !== false || $row['original_sha256'] !== null) {
+            return null;
+        }
+        $path = $row['file'];
+        if (preg_match('#^modules/([a-z][a-z0-9]*)/([A-Z][A-Za-z0-9]*)/tests/(?:[A-Za-z0-9_]+/)*[A-Za-z0-9_]+Test\.php$#D', $path, $match) !== 1
+            || ! isset($services[$match[1]]) || ! in_array($match[2], $services[$match[1]]['modules'] ?? [], true)
+            || ! in_array($path, $paths, true) || ! ledgerRegularFile($root, $head, $path)
+            || ! ledgerRegularFile($root, $head, 'modules/'.$match[1].'/'.$match[2].'/composer.json')) {
+            return null;
+        }
+        $existing = impactGit($root, ['ls-tree', $base, '--', $path], $rc);
+        if ($rc !== 0 || $existing !== '') {
+            return null;
+        }
+        $owners[$match[1].':'.$match[2]] = [$match[1], $match[2]];
+    }
+
+    return array_values($owners);
+}
+
 $full = isset($opts['full']);
 $paths = $full ? [] : changedPaths($args, $opts, $root);
+$comparison = ledgerComparison($args, $opts, $root);
+$ledgerOwners = $comparison !== null && in_array('architecture/ledger/test-migration.json', $paths, true)
+    ? additiveLedgerOwners($root, $comparison, $paths, $services) : null;
 
 // owner => consumers, from service.json consumes
 $eventOwner = [];
@@ -112,6 +230,14 @@ foreach ($paths as $p) {
         $phpFiles[] = $p;
     }
     $seg = explode('/', $p);
+    if ($p === 'architecture/ledger/test-migration.json' && $ledgerOwners !== null) {
+        foreach ($ledgerOwners as [$svc, $module]) {
+            $add($svc, "native-test-ledger:{$p}");
+            $modules[$svc][$module] = true;
+        }
+
+        continue;
+    }
     if (in_array($p, GLOBAL_ROOT_FILES, true) || array_filter(GLOBAL_PREFIXES, static fn (string $g): bool => str_starts_with($p, $g)) !== []) {
         $globalBy[] = $p;
 
