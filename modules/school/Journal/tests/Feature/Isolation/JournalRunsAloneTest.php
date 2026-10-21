@@ -25,7 +25,7 @@ final class JournalRunsAloneTest extends ServiceTestCase
     #[Test]
     public function only_the_module_closure_or_the_whole_school_service_is_composed(): void
     {
-        $expected = $this->isNarrowedComposition() ? self::CLOSURE : ['Analytics', 'Contingent', 'Journal', 'SchoolOrg', 'Timetable'];
+        $expected = $this->isNarrowedComposition() ? self::CLOSURE : ['Analytics', 'Clubs', 'Contingent', 'Journal', 'SchoolOrg', 'Timetable'];
 
         self::assertSame($expected, $this->registeredModules());
     }
