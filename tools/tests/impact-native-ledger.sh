@@ -13,7 +13,8 @@ php -- "$ROOT" "$TMP" "$EVIDENCE" <<'PHP'
 declare(strict_types=1);
 
 [$script, $root, $tmp, $evidence] = $argv;
-$snapshot = '7d86c25d7e4d0ec78f40f767a2de74e7adc444ff';
+$snapshot = trim(shell_exec('git -C '.escapeshellarg($root).' rev-parse --verify HEAD^{commit}') ?? '');
+if (preg_match('/^[a-f0-9]{40}$/D', $snapshot) !== 1) { throw new RuntimeException('cannot freeze HEAD snapshot'); }
 $ledger = 'architecture/ledger/test-migration.json';
 $native = 'modules/school/Clubs/tests/Unit/NativeImpactTest.php';
 $content = 'modules/content/ContentStudio/tests/Unit/NativeImpactTest.php';
@@ -74,7 +75,7 @@ function inventory(string $directory): array {
     ksort($result);
     return $result;
 }
-/** Mutable fixture maps, preserving empty JSON objects in the immutable historical trace. */
+/** Mutable fixture maps, preserving empty JSON objects in the immutable snapshot. */
 function fixtureValue(mixed $value): mixed {
     if ($value instanceof stdClass) {
         $properties = get_object_vars($value);
@@ -281,7 +282,7 @@ $missing = fixture('baseline-without-ledger'); unlink($missing[1].'/'.$ledger); 
 $missingBase = git($missing[1], ['rev-parse', 'HEAD']); $missingDocument = $original; addNative($missing[1], $missingDocument, $native); saveLedger($missing[1], $missingDocument);
 verify($missing, null, ['--ledger-base='.$missingBase]);
 
-// Retain the original B3 assertions, exercising both the original and candidate CLI in isolation.
+// Retain the original B3 assertions, comparing snapshot default CLI and candidate CLI in isolation.
 foreach ([['some/new/top-level/file.txt', null], ['modules/nosuchservice/Foo/src/X.php', null],
     ['packages/wire/src/WireException.php', null], ['docs/03_Dev/Test_Strategy.md', []],
     ['"docs/fixtures/\\342\\204\\226-impact.md"', []], ['modules/school/SchoolOrg/src/Example.php', ['school:SchoolOrg']]] as $i => [$path, $selection]) {

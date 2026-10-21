@@ -96,16 +96,23 @@ jobs:
       - name: manifests generated from service.json + module composer.json
         run: php tools/bin/workspace manifest --check
 
-      - name: Workspace schema and context regressions
+      - name: Workspace schema, context, read-only generator check and retired-id regressions
         run: |
           php tools/tests/workspace-schema.php
           php tools/tests/workspace-context.php
+          php tools/tests/new-service-check-readonly.php
+          php tools/tests/target-architecture-retired-ids.php
 
       - name: Disposable workspace copies and suite cleanup (mock Docker)
         run: |
           bash tools/tests/workspace-copy.sh
           bash tools/tests/suite-cleanup.sh
           bash tools/tests/gate-vendor-freshness.sh
+
+      - name: Gate selection and native ledger impact (controlled immutable CLI fixtures)
+        run: |
+          bash tools/tests/gate-check-selection.sh
+          bash tools/tests/impact-native-ledger.sh
 
       - name: Negatives (each rule really fails, incl. Composer refusing a foreign module)
         env:
