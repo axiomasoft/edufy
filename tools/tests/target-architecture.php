@@ -273,8 +273,12 @@ function assertPathAbsent(string $root, array $paths): array
 /** @return array<string, true> */
 function operationIds(string $root): array
 {
+    $catalogs = files($root, ['contracts/*/http/v1/operations.json']);
+    if ($catalogs === []) {
+        throw new RuntimeException('No operation catalogs discovered.');
+    }
     $ids = [];
-    foreach (files($root, ['contracts/*/http/v1/operations.json']) as $path) {
+    foreach ($catalogs as $path) {
         $catalog = readJson($root.'/'.$path);
         if (! is_array($catalog['operations'] ?? null) || ! array_is_list($catalog['operations'])) {
             throw new RuntimeException('Invalid operations catalog: '.$path);
@@ -285,6 +289,9 @@ function operationIds(string $root): array
             }
             $ids[$operation['id']] = true;
         }
+    }
+    if ($ids === []) {
+        throw new RuntimeException('No operations discovered in operation catalogs.');
     }
 
     return $ids;

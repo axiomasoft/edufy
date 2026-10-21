@@ -146,6 +146,48 @@ try {
     $run('unknown assertion kinds are invalid', [['kind' => 'unknown']], 64, 'Unknown assertion kind');
     $run('invalid PCRE patterns are invalid specifications', [['kind' => 'grep_absent', 'pattern' => '[', 'paths' => ['search']]], 64, 'Invalid PCRE pattern');
 
+    // N1: absence must be proved against a discovered, nonempty operation universe.
+    foreach (['ops_absent', 'ops_present'] as $kind) {
+        $assertion = ['kind' => $kind, 'ops' => ['school.visibility.check']];
+        $run($kind.' rejects missing catalogs', [$assertion], 1, 'No operation catalogs discovered');
+        $json('contracts/school/http/v1/operations.json', ['operations' => []]);
+        $run($kind.' rejects an empty operation universe', [$assertion], 1, 'No operations discovered');
+        $put('contracts/school/http/v1/operations.json', '');
+        $run($kind.' rejects an empty catalog file', [$assertion], 1, 'Invalid JSON');
+        unlink($temporary.'/contracts/school/http/v1/operations.json');
+    }
+    $json('contracts/school/http/v1/operations.json', ['operations' => [['id' => 'school.visibility.check']]]);
+    $run('ops_absent proves absence in a nonempty catalog', [['kind' => 'ops_absent', 'ops' => ['platform.settings.snapshot']]], 0);
+    $run('ops_absent rejects a discovered forbidden operation', [['kind' => 'ops_absent', 'ops' => ['school.visibility.check']]], 1, 'Unexpected operation');
+
+    // The canonical cells search excludes only its own specification, and still finds live references.
+    $canonical = json_decode(file_get_contents(__DIR__.'/target-architecture.json'), true, 512, JSON_THROW_ON_ERROR);
+    $cellSearch = array_values(array_filter($canonical['sections']['cells']['assert'], static fn (array $a): bool => $a['kind'] === 'grep_absent'))[0];
+    $cellSearch['fixture_reference'] = 'apps/'.'learn'.'ing';
+    foreach ($cellSearch['paths'] as $path) {
+        $put($path === 'compose.yaml' ? $path : $path.'/clean.txt', 'clean');
+    }
+    $run('canonical cells search accepts a clean nonempty tree and its own specification', [$cellSearch], 0);
+    $withoutSelfExclusion = $cellSearch;
+    $withoutSelfExclusion['exclude'] = array_values(array_diff($cellSearch['exclude'], ['tools/tests/target-architecture.json']));
+    $run('canonical self exclusion prevents an actual specification self match', [$withoutSelfExclusion], 1, 'Forbidden match in tools/tests/target-architecture.json');
+    foreach (['apps/', 'contracts/', '', '', ''] as $index => $prefix) {
+        foreach (['aca'.'demy', 'learn'.'ing'] as $owner) {
+            $forbidden = match ($index) {
+                0, 1 => $prefix.$owner,
+                2 => $owner.'_runtime',
+                3 => "'".$owner."'",
+                4 => '"'.$owner.'"',
+            };
+            foreach (['packages', 'tools/bin', 'tools/tests', '.github', 'docker', 'modules', 'apps', 'contracts'] as $path) {
+                $put($path.'/live-reference.txt', $forbidden);
+                $run('canonical cells search rejects live '.$index.' reference in '.$path.' ('.$owner.')', [$cellSearch], 1, 'Forbidden match in '.$path.'/live-reference.txt');
+                unlink($temporary.'/'.$path.'/live-reference.txt');
+            }
+        }
+    }
+    $run('canonical cells search is clean after live probes are removed', [$cellSearch], 0);
+
     // Existing assertion semantics remain usable, including school-wide bindings and kebab paths.
     $json('apps/school/service.json', ['display_name' => 'school-core']);
     $json('contracts/school/http/v1/operations.json', ['operations' => [['id' => 'school.visibility.check']]]);

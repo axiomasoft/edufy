@@ -21,6 +21,39 @@ function unavailableClass(string $file, string $class): ?Node\Stmt\ClassLike
         && isset($n->namespacedName) && $n->namespacedName->toString() === $class);
 }
 
+/** Follow nominal class/interface ancestry without executing module code. */
+function unavailableImplements(string $dir, array $psr4, string $class, string $port, array $seen = []): bool
+{
+    if (isset($seen[$class]) || ($file = moduleClassFile($dir, $psr4, $class)) === null) {
+        return false;
+    }
+    $node = unavailableClass($file, $class);
+    if ($seen === [] && ! $node instanceof Node\Stmt\Class_) {
+        return false;
+    }
+    $seen[$class] = true;
+    if ($node instanceof Node\Stmt\Interface_) {
+        if ($class === $port) {
+            return true;
+        }
+        $parents = $node->extends;
+    } elseif ($node instanceof Node\Stmt\Class_) {
+        $parents = $node->implements;
+        if ($node->extends !== null) {
+            $parents[] = $node->extends;
+        }
+    } else {
+        return false;
+    }
+    foreach ($parents as $parent) {
+        if (unavailableImplements($dir, $psr4, $parent->toString(), $port, $seen)) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
 /** A refusal-only class cannot hide IO in its file scope or parameter defaults. */
 function unavailableRefusalFile(string $file): bool
 {

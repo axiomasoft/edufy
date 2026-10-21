@@ -245,7 +245,18 @@ if ($cmd === 'check') {
                 if ($file === null) {
                     $err("{$label}: unavailable_adapter must resolve to an existing file through module PSR-4");
                 } else {
-                    $unavailableAdapters[$file] = true;
+                    try {
+                        $directory = realpath($moduleDir).'/src/Infrastructure/Unavailable';
+                        if (! str_starts_with($file, $directory.'/')) {
+                            throw new \RuntimeException('unavailable_adapter must resolve inside the consumer module src/Infrastructure/Unavailable');
+                        }
+                        if (! is_string($class) || ! unavailableImplements($moduleDir, $psr4, $adapter, $class)) {
+                            throw new \RuntimeException('unavailable_adapter must implement its declared port');
+                        }
+                        $unavailableAdapters[$file] = true;
+                    } catch (\Throwable $e) {
+                        $err("{$label}: ".$e->getMessage());
+                    }
                 }
             }
         }

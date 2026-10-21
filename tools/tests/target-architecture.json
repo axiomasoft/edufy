@@ -217,7 +217,8 @@
       "contracts/_cutover",
       "vendor",
       "storage",
-      "*.lock"
+      "*.lock",
+      "tools/tests/target-architecture.json"
      ]
     }
    ]

@@ -77,7 +77,7 @@ tools() {
   fi
   "${DC[@]}" run --rm --no-deps -T "$@"
 }
-cleanup() { [ "$dry" = 1 ] || { docker rm -f "$TOOLS_KEEP" >/dev/null 2>&1; "${DC[@]}" --profile db down -v --remove-orphans >/dev/null 2>&1; } || true; }
+cleanup() { rm -rf "$OUT/install-app"; [ "$dry" = 1 ] || { docker rm -f "$TOOLS_KEEP" >/dev/null 2>&1; "${DC[@]}" --profile db down -v --remove-orphans >/dev/null 2>&1; } || true; }
 trap cleanup EXIT
 trap 'exit 130' INT TERM
 
@@ -213,13 +213,154 @@ fi
 # install_app: --full (and EDUFY_GATE_FRESH_VENDOR=1) re-mirrors every path package with a real composer install, as CI.
 # Intermediate runs rsync the path packages into the existing vendor (tools/bin/lib/vendor-sync.php: byte-identical
 # mirror; lock/package composer.json change or no vendor → the real install). Saves ~40 s per app.
+# Full/FRESH_VENDOR calls may reuse only a successful setup from this invocation, with unchanged inputs AND installed bytes.
+# Files in OUT survive timed() child shells; neither vendor markers nor records from another gate authorize reuse.
+install_app_fingerprint() {
+  if [ "$full" != 1 ] && [ "${EDUFY_GATE_FRESH_VENDOR:-0}" != 1 ]; then
+    echo "install_app fingerprint: requires full/FRESH_VENDOR mode" >&2; return 1
+  fi
+  local image
+  image=$(docker image inspect -f '{{.Id}}' edufy/tools:local) || return 1
+  php -- "$1" "$2" "$full:${EDUFY_GATE_FRESH_VENDOR:-0}:$EDUFY_TOOLS_UID:$EDUFY_TOOLS_GID:$image" <<'PHP'
+<?php
+// No autoloader or application code: hash the locked path sources and the complete installed tree.
+try {
+    $root = realpath(getcwd());
+    $app = 'apps/'.$argv[1];
+    $hash = hash_init('sha256');
+    hash_update($hash, $argv[3]);
+    $resolve = static function (string $path) use ($root): string {
+        if (basename($path) === '.env') {
+            throw new RuntimeException('environment file in install inputs: '.$path);
+        }
+        $resolved = realpath($path);
+        if ($resolved === false || ! str_starts_with($resolved, $root.'/')) {
+            throw new RuntimeException('install input outside workspace or missing: '.$path);
+        }
+        if (basename($resolved) === '.env') {
+            throw new RuntimeException('environment file in install inputs: '.$path);
+        }
+
+        return $resolved;
+    };
+    $visit = static function (string $path, array $skip = []) use (&$visit, $hash, $resolve): void {
+        $name = basename($path);
+        if (in_array($name, $skip, true)) {
+            return;
+        }
+        // Resolve and reject external/sensitive targets before any stat, directory scan or file read.
+        $resolved = $resolve($path);
+        $stat = lstat($path);
+        if ($stat === false) {
+            throw new RuntimeException('cannot stat '.$path);
+        }
+        hash_update($hash, $path."\0".($stat['mode'] & 07777)."\0");
+        if (is_link($path)) {
+            // Bin links are common, directory links are not fresh Composer mirrors.
+            if (! is_file($resolved)) {
+                throw new RuntimeException('non-file symlink in install inputs: '.$path);
+            }
+            hash_update($hash, readlink($path)."\0");
+        }
+        if (is_dir($resolved)) {
+            $entries = scandir($resolved);
+            if ($entries === false) {
+                throw new RuntimeException('cannot list '.$path);
+            }
+            foreach ($entries as $entry) {
+                if ($entry !== '.' && $entry !== '..') {
+                    $visit($resolved.'/'.$entry, $skip);
+                }
+            }
+        } elseif (! is_file($resolved) || ! hash_update_file($hash, $resolved)) {
+            throw new RuntimeException('cannot hash '.$path);
+        }
+    };
+    $appDirectory = $resolve($app);
+    if ($argv[2] === 'installed') {
+        $resolve($app.'/vendor');
+        foreach (['autoload.php', 'composer/installed.json'] as $required) {
+            if (! is_file($resolve($app.'/vendor/'.$required))) {
+                throw new RuntimeException('incomplete vendor: '.$required);
+            }
+        }
+        $visit($app.'/vendor');
+        if (in_array('bootstrap', scandir($appDirectory), true)) {
+            $bootstrap = $resolve($app.'/bootstrap');
+            if (in_array('cache', scandir($bootstrap), true)) {
+                $visit($app.'/bootstrap/cache');
+            }
+        }
+    } else {
+        $lock = json_decode(file_get_contents($resolve($app.'/composer.lock')), true, flags: JSON_THROW_ON_ERROR);
+        $sources = [];
+        foreach ([...($lock['packages'] ?? []), ...($lock['packages-dev'] ?? [])] as $package) {
+            if (($package['dist']['type'] ?? null) === 'path') {
+                $source = $resolve($app.'/'.$package['dist']['url']);
+                $sources[substr($source, strlen($root) + 1)] = true;
+            }
+        }
+        ksort($sources, SORT_STRING);
+        foreach (array_keys($sources) as $source) {
+            $visit($source, ['.git', 'vendor', 'node_modules', 'storage', '.context']);
+        }
+        // Generated bootstrap caches belong to installed state, not Composer's source inputs.
+        foreach (scandir($appDirectory) as $entry) {
+            if (in_array($entry, ['.', '..', 'vendor', 'storage'], true)) {
+                continue;
+            }
+            $visit($app.'/'.$entry, $entry === 'bootstrap' ? ['cache'] : []);
+        }
+        foreach (scandir($resolve('apps')) as $service) {
+            if ($service === '.' || $service === '..') {
+                continue;
+            }
+            $directory = $resolve('apps/'.$service);
+            if (is_dir($directory) && in_array('service.json', scandir($directory), true)) {
+                $visit('apps/'.$service.'/service.json');
+            }
+        }
+        foreach (['architecture/manifests', 'tools/bin/gate', 'tools/bin/lib/vendor-sync.php', 'docker/compose.tools.yaml'] as $input) {
+            $visit($input);
+        }
+    }
+    echo hash_final($hash);
+} catch (Throwable $error) {
+    fwrite(STDERR, 'install_app fingerprint: '.$error->getMessage()."\n");
+    exit(1);
+}
+PHP
+}
 install_app() {
+  # Keep ordinary vendor-sync calls unchanged, including their fallback and failure codes.
   if [ "$full" = 0 ] && [ "${EDUFY_GATE_FRESH_VENDOR:-0}" != 1 ]; then
     php tools/bin/lib/vendor-sync.php sync "$1" "$(printf '%q ' "${DC[@]}") run --rm --no-deps -T --entrypoint composer tools -d apps/$1 dump-autoload -o -q"
     case $? in 0) echo "install_app $1: vendor synced (rsync)"; return 0 ;; 1) return 1 ;; esac
+    rm -rf "apps/$1/vendor/edufy" "apps/$1/vendor/axiomasoft" && tools --entrypoint composer tools -d "apps/$1" install --prefer-dist --no-interaction --no-progress \
+      && php tools/bin/lib/vendor-sync.php mark "$1"
+    return
   fi
-  rm -rf "apps/$1/vendor/edufy" "apps/$1/vendor/axiomasoft" && tools --entrypoint composer tools -d "apps/$1" install --prefer-dist --no-interaction --no-progress \
-    && php tools/bin/lib/vendor-sync.php mark "$1"
+  local app="$1" state="$OUT/install-app" inputs installed after
+  local record="$OUT/install-app/$1.sha256"
+  mkdir -p "$state" || return 1
+  inputs=$(install_app_fingerprint "$app" sources) || { rm -f "$record"; return 1; }
+  if [ -f "$record" ]; then
+    installed=$(install_app_fingerprint "$app" installed) || { rm -f "$record"; return 1; }
+    if [ "$(<"$record")" = "$inputs $installed" ]; then
+      echo "install_app $app: reusing verified setup from this gate invocation"
+      return 0
+    fi
+  fi
+  # Delete before any mutation: failure, partial install and interruption cannot leave a reusable record.
+  rm -f "$record" || return 1
+  rm -rf "apps/$1/vendor/edufy" "apps/$1/vendor/axiomasoft" \
+    && tools --entrypoint composer tools -d "apps/$1" install --prefer-dist --no-interaction --no-progress \
+    && php tools/bin/lib/vendor-sync.php mark "$1" || return 1
+  after=$(install_app_fingerprint "$app" sources) || return 1
+  [ "$inputs" = "$after" ] || { echo "install_app $app: inputs changed during setup" >&2; return 1; }
+  installed=$(install_app_fingerprint "$app" installed) || return 1
+  printf '%s %s\n' "$inputs" "$installed" >"$record.$BASHPID" \
+    && mv "$record.$BASHPID" "$record"
 }
 isolation_one() {
   install_app "$1" && tools --entrypoint php tools tools/bin/isolation "$1" --out="$OUT/isolation" && php tools/tests/isolation-gate.php "$OUT/isolation/$1.json"

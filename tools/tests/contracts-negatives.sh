@@ -102,6 +102,42 @@ for adapter in '"SchoolOrg\\Infrastructure\\Unavailable\\TerritoryReader"' '""' 
   expect "unavailable adapter must resolve ($adapter)" 1 "unavailable_adapter must resolve to an existing file through module PSR-4" "$d"
 done
 
+# N2: a reference accounts for an adapter only inside this module's Unavailable tree,
+# and only when nominal ancestry reaches the declared interface. No fixture code is loaded.
+ADAPTER=modules/school/SchoolOrg/src/Infrastructure/Unavailable/TerritoryReader.php
+adapter_fixture() {
+  printf '<?php\nnamespace SchoolOrg\\Infrastructure\\Unavailable;\n%s\n' "$2" > "$1/$ADAPTER"
+  edit_port "$1" '$p["unavailable_adapter"]="SchoolOrg\\Infrastructure\\Unavailable\\TerritoryReader";'
+}
+d=$(copy); adapter_fixture "$d" 'final class TerritoryReader implements \SchoolOrg\Application\Ports\Government\TerritoryReader {}'
+expect "operation adapter implements its declared port" 0 '"errors":0' "$d"
+d=$(copy); adapter_fixture "$d" 'final class TerritoryReader implements \SchoolOrg\Application\Ports\Identity\AccountGrants {}'
+expect "operation adapter cannot account for the wrong port" 1 'unavailable_adapter must implement its declared port' "$d"
+d=$(copy); adapter_fixture "$d" 'interface TerritoryReader extends \SchoolOrg\Application\Ports\Government\TerritoryReader {}'
+expect "operation adapter must declare a class" 1 'unavailable_adapter must implement its declared port' "$d"
+d=$(copy); adapter_fixture "$d" 'final class TerritoryReader implements \SchoolOrg\Application\Ports\Government\TerritoryReader {}'
+mkdir -p "$d/modules/school/SchoolOrg/src/Infrastructure/Clients/Government"
+mv "$d/$ADAPTER" "$d/modules/school/SchoolOrg/src/Infrastructure/Clients/Government/TerritoryReader.php"
+jq_edit "$d/$COMPOSER" '$j["autoload"]["psr-4"]["SchoolOrg\\Infrastructure\\Unavailable\\"]="src/Infrastructure/Clients/Government/";'
+expect "PSR-4 cannot move an operation adapter outside Unavailable" 1 'unavailable_adapter must resolve inside the consumer module src/Infrastructure/Unavailable' "$d"
+d=$(copy); adapter_fixture "$d" 'final class TerritoryReader implements \SchoolOrg\Application\Ports\Government\ChildTerritoryReader {}'
+printf '%s\n' '<?php namespace SchoolOrg\Application\Ports\Government; use SchoolOrg\Application\Ports\Government\TerritoryReader as BasePort; interface ChildTerritoryReader extends BasePort {}' > "$d/modules/school/SchoolOrg/src/Application/Ports/Government/ChildTerritoryReader.php"
+expect "adapter inherits its declared port through an aliased child interface" 0 '"errors":0' "$d"
+d=$(copy); adapter_fixture "$d" 'class ParentTerritoryReader implements \SchoolOrg\Application\Ports\Government\TerritoryReader {}'
+mv "$d/$ADAPTER" "$d/modules/school/SchoolOrg/src/Infrastructure/Unavailable/ParentTerritoryReader.php"
+printf '%s\n' '<?php namespace SchoolOrg\Infrastructure\Unavailable; final class TerritoryReader extends ParentTerritoryReader {}' > "$d/$ADAPTER"
+edit_port "$d" '$p["unavailable_adapter"]="SchoolOrg\\Infrastructure\\Unavailable\\ParentTerritoryReader";'
+# Account for both actual files with existing port entries; no operation is fabricated.
+jq_edit "$d/contracts/government/http/v1/operations.json" '$i=array_search("government.territories.read",array_column($j["operations"],"id"),true); $p=$j["operations"][$i]["ports"][0]; $p["unavailable_adapter"]="SchoolOrg\\Infrastructure\\Unavailable\\TerritoryReader"; $j["operations"][$i]["ports"][]=$p;'
+expect "adapter inherits its declared port through a parent class" 0 '"errors":0' "$d"
+d=$(copy); adapter_fixture "$d" 'final class TerritoryReader implements \SchoolOrg\Application\Ports\Government\TerritoryReader {}'
+mv "$d/modules/school/SchoolOrg/src/Infrastructure/Unavailable" "$d/modules/school/SchoolOrg/foreign-unavailable"
+ln -s ../../foreign-unavailable "$d/modules/school/SchoolOrg/src/Infrastructure/Unavailable"
+expect "a symlink cannot move the Unavailable directory outside src" 1 'unavailable_adapter must resolve inside the consumer module src/Infrastructure/Unavailable' "$d"
+d=$(copy); adapter_fixture "$d" 'final class TerritoryReader implements \SchoolOrg\Application\Ports\Government\ChildTerritoryReader {}'
+printf '%s\n' '<?php namespace SchoolOrg\Application\Ports\Government; interface ChildTerritoryReader extends ChildTerritoryReader {}' > "$d/modules/school/SchoolOrg/src/Application/Ports/Government/ChildTerritoryReader.php"
+expect "cyclic interface ancestry cannot satisfy a port" 1 'unavailable_adapter must implement its declared port' "$d"
+
 d=$(copy); printf '<?php\nclass Rogue { public function first() { throw new CapabilityUnavailable("school.government.secret_port.read", "government", "wire_not_configured"); } public function second() { throw new CapabilityUnavailable("school.government.secret_port.read", "government", "wire_not_configured"); } }\n' > "$d/modules/school/SchoolOrg/src/Infrastructure/Unavailable/Rogue.php"
 expect "unreferenced unavailable adapter blocks the gate" 1 'Rogue.php: unavailable adapter is not referenced' "$d"
 
@@ -253,13 +289,14 @@ done
 
 EVENT_FROM=school/events/contingent.class_enrollment.reassigned/v1.schema.json
 EVENT_TO=academy/events/contingent.class_enrollment.reassigned/v1.schema.json
+event_owner=aca""demy
 cutover_event() {
   php -r '$p=$argv[1]; $j=json_decode(file_get_contents($p),true); $j["events"][]=["from"=>$argv[2],"to"=>$argv[3]==="null"?null:$argv[3],"reason"=>"cutover probe"]; file_put_contents($p,json_encode($j,JSON_PRETTY_PRINT|JSON_UNESCAPED_SLASHES)."\n");' "$1/$CUTOVER" "$EVENT_FROM" "$2"
 }
 move_cutover_event() {
   mkdir -p "$(dirname "$1/contracts/$EVENT_TO")"
   mv "$1/contracts/$EVENT_FROM" "$1/contracts/$EVENT_TO"
-  jq_edit "$1/contracts/$EVENT_TO" '$j["\$id"]="https://contracts.edufy.internal/academy/events/contingent.class_enrollment.reassigned/v1.schema.json"; $j["properties"]["producer"]["const"]="academy"; foreach ($j["examples"] as &$ex) { $ex["producer"]="academy"; }'
+  jq_edit "$1/contracts/$EVENT_TO" '$j["\$id"]="https://contracts.edufy.internal/academy/events/contingent.class_enrollment.reassigned/v1.schema.json"; $j["properties"]["producer"]["const"]='"\"$event_owner\""'; foreach ($j["examples"] as &$ex) { $ex["producer"]='"\"$event_owner\""'; }'
   cutover_event "$1" "$EVENT_TO"
 }
 d=$(copy); rm "$d/contracts/$EVENT_FROM"
@@ -289,17 +326,20 @@ d=$(copy); rm "$d/contracts/$EVENT_FROM"; cutover_event "$d" null
 jq_edit "$d/$CUTOVER" '$j["events"][]=$j["events"][0]; $j["events"][1]["reason"]="different reason";'
 expect "cutover rejects duplicate source event identities" 1 "duplicate cutover events entry $EVENT_FROM" "$d"
 
-d=$(copy); jq_edit "$d/$CUTOVER" '$j["owners_removed"]=["learning"];'
+# Historical cutover identities are built inside the disposable copy, keeping the
+# live-source cells search useful after these owners have actually been removed.
+retired_owner=learn""ing
+d=$(copy); jq_edit "$d/$CUTOVER" '$j["owners_removed"]=['"\"$retired_owner\""'];'
 expect "cutover owner must be removed" 1 "cutover owner learning still exists" "$d"
-d=$(copy); jq_edit "$d/$CUTOVER" '$j["owners_removed"]=["learning","learning"];'
+d=$(copy); jq_edit "$d/$CUTOVER" '$j["owners_removed"]=['"\"$retired_owner\""','"\"$retired_owner\""'];'
 expect "cutover rejects duplicate owner entries" 1 "invalid cutover registry" "$d"
-d=$(copy); rm -rf "$d/contracts/learning"
+d=$(copy); rm -rf "$d/contracts/$retired_owner"
 jq_edit "$d/$CUTOVER" '$j["operations"][]=["operation"=>"learning.capabilities.discover","replacement"=>null,"reason"=>"cutover probe"];'
 compat "operation entry alone cannot retire an owner" 1 "owner learning removed" "$d"
-jq_edit "$d/$CUTOVER" '$j["owners_removed"]=["learning"];'
+jq_edit "$d/$CUTOVER" '$j["owners_removed"]=['"\"$retired_owner\""'];'
 compat "cutover permits a listed owner and its listed operation" 0 '"waived":2' "$d"
-d=$(copy); rm -rf "$d/contracts/learning"
-jq_edit "$d/$CUTOVER" '$j["owners_removed"]=["learning"];'
+d=$(copy); rm -rf "$d/contracts/$retired_owner"
+jq_edit "$d/$CUTOVER" '$j["owners_removed"]=['"\"$retired_owner\""'];'
 compat "owner entry alone cannot retire its operations" 1 "learning.capabilities.discover: operation removed" "$d"
 
 echo "contracts negatives: $pass pass, $fail fail"
