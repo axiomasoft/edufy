@@ -42,6 +42,7 @@ use SchoolOrg\Contracts\SchoolClassReader;
 use SchoolOrg\Contracts\SchoolLifecycleContexts;
 use SchoolOrg\Contracts\SchoolMinistryDenormWriter;
 use SchoolOrg\Contracts\SchoolOnboarder;
+use SchoolOrg\Contracts\SchoolPermissionReader as OwnerSchoolPermissionReader;
 use SchoolOrg\Contracts\SchoolReader;
 use SchoolOrg\Domain\Models\CalendarDay;
 use SchoolOrg\Domain\Models\ClassGroupMember;
@@ -90,6 +91,8 @@ final class SchoolOrgServiceProvider extends ServiceProvider
                 return $this->app->build($concrete);
             });
         }
+        // Public owner contract resolves through the existing guarded abstract above, never the concrete.
+        $this->app->alias(SchoolPermissionReader::class, OwnerSchoolPermissionReader::class);
         $this->app->bind(LifecycleSchoolDirectory::class, SchoolLifecycleDirectory::class);
         $this->app->bind(SchoolLifecycleContexts::class, TenantLifecycleContexts::class);
         $this->app->bind(abstract: JournalSubjectReader::class, concrete: Infrastructure\JournalSubjectReader::class);
