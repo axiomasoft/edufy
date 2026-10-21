@@ -145,23 +145,28 @@ function loadSpecification(string $path): array
                 throw new InvalidArgumentException('Unknown assertion kind in '.$id.': '.json_encode($kind));
             }
             if (isset($listFields[$kind])) {
-                requireStringList($assertion[$listFields[$kind]] ?? null, $id.'.'.$kind.'.'.$listFields[$kind]);
+                requireStringList(
+                    $assertion[$listFields[$kind]] ?? null,
+                    $id.'.'.$kind.'.'.$listFields[$kind],
+                    in_array($kind, ['apps_exact', 'modules_exact'], true),
+                );
             }
             if ($kind === 'grep_present' || $kind === 'grep_absent') {
                 if (! is_string($assertion['pattern'] ?? null)) {
                     throw new InvalidArgumentException('Missing pattern in '.$id.'.'.$kind);
                 }
                 regex($assertion['pattern']);
-                requireStringList($assertion['exclude'] ?? [], $id.'.'.$kind.'.exclude');
+                // An empty exclusion list leaves the search intact; empty assertion lists do not.
+                requireStringList($assertion['exclude'] ?? [], $id.'.'.$kind.'.exclude', true);
             }
             if ($kind === 'passport_headings' && ! is_string($assertion['files'] ?? null)) {
                 throw new InvalidArgumentException('Missing files glob in '.$id.'.'.$kind);
             }
-            if ($kind === 'service_field' && (! is_string($assertion['field'] ?? null) || ! is_array($assertion['expect'] ?? null))) {
+            if ($kind === 'service_field' && (! is_string($assertion['field'] ?? null) || ! is_array($assertion['expect'] ?? null) || $assertion['expect'] === [])) {
                 throw new InvalidArgumentException('Invalid field/expect in '.$id.'.'.$kind);
             }
             if ($kind === 'events_present') {
-                if (! is_array($assertion['events'] ?? null) || ! array_is_list($assertion['events'])) {
+                if (! is_array($assertion['events'] ?? null) || ! array_is_list($assertion['events']) || $assertion['events'] === []) {
                     throw new InvalidArgumentException('Invalid events in '.$id.'.'.$kind);
                 }
                 foreach ($assertion['events'] as $event) {
@@ -176,14 +181,17 @@ function loadSpecification(string $path): array
     return $sections;
 }
 
-function requireStringList(mixed $value, string $label): void
+function requireStringList(mixed $value, string $label, bool $allowEmpty = false): void
 {
     if (! is_array($value) || ! array_is_list($value)) {
         throw new InvalidArgumentException('Expected a string list: '.$label);
     }
+    if ($value === [] && ! $allowEmpty) {
+        throw new InvalidArgumentException('Expected a non-empty string list: '.$label);
+    }
     foreach ($value as $entry) {
-        if (! is_string($entry)) {
-            throw new InvalidArgumentException('Expected a string list: '.$label);
+        if (! is_string($entry) || $entry === '') {
+            throw new InvalidArgumentException('Expected non-empty strings in list: '.$label);
         }
     }
 }
@@ -363,11 +371,26 @@ function assertProducerTest(string $root, array $operations): array
 function assertGrep(string $root, array $assertion): array
 {
     $pattern = regex($assertion['pattern']);
-    $paths = files($root, $assertion['paths'], $assertion['exclude'] ?? []);
-    if ($assertion['kind'] === 'grep_present') {
-        return anyMatch($root, $paths, $pattern) ? [] : ['No match for '.$assertion['pattern'].' in '.implode(', ', $assertion['paths'])];
-    }
     $violations = [];
+    $paths = [];
+    foreach ($assertion['paths'] as $search) {
+        $searchable = files($root, [$search], $assertion['exclude'] ?? []);
+        if ($searchable === []) {
+            $violations[] = 'No searchable files for '.$search;
+        }
+        foreach ($searchable as $path) {
+            $paths[$path] = true;
+        }
+    }
+    $paths = array_keys($paths);
+    sort($paths, SORT_STRING);
+    if ($assertion['kind'] === 'grep_present') {
+        if (! anyMatch($root, $paths, $pattern)) {
+            $violations[] = 'No match for '.$assertion['pattern'].' in '.implode(', ', $assertion['paths']);
+        }
+
+        return $violations;
+    }
     foreach ($paths as $path) {
         if (matches($pattern, readText($root.'/'.$path))) {
             $violations[] = 'Forbidden match in '.$path;
