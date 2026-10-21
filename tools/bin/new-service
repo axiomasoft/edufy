@@ -130,6 +130,9 @@ function generate(string $id, ?array $profile, ?string $kind, bool $force, array
     if (is_file($serviceFile)) {
         $service = readJson($serviceFile);
     } else {
+        if (isset($GLOBALS['newServiceCheck'])) {
+            fail("new-service --check: apps/{$id}/service.json is missing (run tools/bin/new-service --all --force)");
+        }
         $roles = $profile['process_roles'] ?? ['http', 'console'];
         $kind ??= $profile['kind'] ?? ($own === [] ? 'bff' : 'owner');
         $order = $profile['modules'] ?? orderModules($own, $modules);
