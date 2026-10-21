@@ -355,6 +355,9 @@ jobs:
       - name: Contract compatibility N/N-1 (request may only widen, response/event may only narrow)
         run: docker compose -f docker/compose.tools.yaml run --rm -T --entrypoint php tools tools/bin/contracts compat --base-dir=storage/hybrid/ci/contracts-base
 
+      - name: D20 exact eight capabilities (registry, bindings and refusal before IO)
+        run: docker compose -f docker/compose.tools.yaml run --rm -T --entrypoint php tools tools/tests/unavailable-capabilities.php
+
       - name: Contract check + compat negatives
         run: docker compose -f docker/compose.tools.yaml run --rm -T --entrypoint bash tools tools/tests/contracts-negatives.sh
 

@@ -12,6 +12,7 @@ workspace_snapshot() (
     && find modules -path 'modules/*/*/database/migrations/*.php' -print0 | xargs -0 -r cp --parents -t "$d"/ \
     && cp -r --parents packages/kernel/src packages/runtime/src packages/testing/src "$d"/ \
     && cp --parents architecture/manifests/private-packages.json architecture/manifests/profiles.json architecture/manifests/modules.json architecture/manifests/capabilities.json architecture/manifests/data-ownership.json "$d"/ \
+    && cp --parents architecture/manifests/unavailable-capabilities.json "$d"/ \
     && cp -r --parents architecture/schemas "$d"/ \
     && cp -r --parents architecture/generated contracts "$d"/ \
     && find modules -path '*/vendor' -prune -o -type f \( -path 'modules/*/*/src/*' \

@@ -10,12 +10,15 @@ pass=0; fail=0
 
 BASE="$TMP/base"; mkdir -p "$BASE/tools"
 (cd "$ROOT" && cp -r --parents contracts packages/wire/src tools/bin architecture/schemas/cutover.schema.json \
+    architecture/schemas/unavailable-capabilities.schema.json architecture/manifests/unavailable-capabilities.json \
     docs/03_Dev/ADR/ADR-007_service_cells_target_architecture.md "$BASE"/ \
   && find apps -maxdepth 2 -name service.json -print0 | xargs -0 -I{} cp --parents {} "$BASE"/ \
   && find modules -mindepth 3 -maxdepth 3 -name composer.json -print0 | xargs -0 -I{} cp --parents {} "$BASE"/ \
   && find modules -path 'modules/*/*/src/Application/Ports/*.php' -print0 | xargs -0 -I{} cp --parents {} "$BASE"/ \
   && find modules -path 'modules/*/*/src/Contracts/*.php' -print0 | xargs -0 -I{} cp --parents {} "$BASE"/ \
   && find modules -path 'modules/*/*/src/Infrastructure/Unavailable/*.php' -print0 | xargs -0 -I{} cp --parents {} "$BASE"/ \
+  && find modules -path 'modules/*/*/src/*ServiceProvider.php' -print0 | xargs -0 -r cp --parents -t "$BASE"/ \
+  && cp --parents modules/commerce/Marketplace/src/Domain/Market/Services/CourseCompleteness.php "$BASE"/ \
   && { find modules -path 'modules/*/*/src/Infrastructure/Clients/*/*.php' -print0 | xargs -0 -r -I{} cp --parents {} "$BASE"/; true; })
 ln -s "$ROOT/tools/vendor" "$BASE/tools/vendor"
 copy() { local d="$TMP/ws"; rm -rf "$d"; cp -a "$BASE" "$d"; echo "$d"; }
@@ -35,7 +38,6 @@ jq_edit() { # file, php expression on $j (writes a new inode)
 }
 
 d=$(copy); expect "baseline copy passes" 0 '"errors":0' "$d"
-baseline_unreferenced=$(php -r '$j=json_decode($argv[1],true,flags:JSON_THROW_ON_ERROR); echo $j["unreferenced_unavailable_adapters"];' "$last_check_output")
 
 d=$(copy); expect "domain metadata accepted" 0 '"operations":223,.*"errors":0' "$d"
 
@@ -101,7 +103,19 @@ for adapter in '"SchoolOrg\\Infrastructure\\Unavailable\\TerritoryReader"' '""' 
 done
 
 d=$(copy); printf '<?php\nclass Rogue { public function first() { throw new CapabilityUnavailable("school.government.secret_port.read", "government", "wire_not_configured"); } public function second() { throw new CapabilityUnavailable("school.government.secret_port.read", "government", "wire_not_configured"); } }\n' > "$d/modules/school/SchoolOrg/src/Infrastructure/Unavailable/Rogue.php"
-expect "unreferenced unavailable adapters count classes, not throws, without failing" 0 '"unreferenced_unavailable_adapters":'"$((baseline_unreferenced+1))"',.*"errors":0' "$d"
+expect "unreferenced unavailable adapter blocks the gate" 1 'Rogue.php: unavailable adapter is not referenced' "$d"
+
+for body in 'throw new \Edufy\Runtime\CapabilityUnavailable("x", "school", "pending");' \
+  'throw new Missing("x");' 'return true;' ''; do
+  d=$(copy); printf '<?php class Rogue { public function read() { %s } }\n' "$body" > "$d/modules/school/SchoolOrg/src/Infrastructure/Unavailable/Rogue.php"
+  expect "orphan blocks regardless of throw syntax ($body)" 1 'Rogue.php: unavailable adapter is not referenced' "$d"
+done
+
+d=$(copy); jq_edit "$d/contracts/government/http/v1/operations.json" '$i=array_search("government.territories.read",array_column($j["operations"],"id"),true); unset($j["operations"][$i]["ports"]);'
+expect "absent ports mean an empty consumer list" 0 '"errors":0' "$d"
+
+d=$(copy); jq_edit "$d/contracts/government/http/v1/operations.json" '$j["operations"][0]["ports"]=null;'
+expect "explicit null ports are invalid" 1 'ports must be a list' "$d"
 
 d=$(copy); jq_edit "$d/contracts/government/http/v1/operations.json" '$j["operations"][0]["ports"]="invalid";'
 expect "ports must be a list" 1 "ports must be a list" "$d"

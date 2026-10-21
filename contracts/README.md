@@ -19,13 +19,20 @@ contracts/
 * For each operation's `ports[]`, `consumer_service` must exist and `consumer_module` must belong to that service.
   The module's `composer.json` production PSR-4 map must resolve `port` to an interface declaring `method` and,
   when present, `unavailable_adapter` to an existing file. No module code is loaded during this check.
-* `contracts check` reports `unreferenced_unavailable_adapters`: the number of `Infrastructure/Unavailable/*.php`
-  classes throwing `CapabilityUnavailable` that no operation references through `ports[].unavailable_adapter`.
-  This count is informational, not an error; client calls must still name operations declared in `consumes.http`.
+* D15: every `Infrastructure/Unavailable/*.php` file must be referenced by an existing operation's
+  `ports[].unavailable_adapter` or one of the exactly eight owner-approved D20 records in
+  [unavailable-capabilities.json](../architecture/manifests/unavailable-capabilities.json).
+  Its [schema](../architecture/schemas/unavailable-capabilities.schema.json) freezes the approved identities;
+  the check verifies consumer/module/owner, PSR-4 interface and methods (including inherited methods), adapter
+  implementation, active provider binding and the original `CapabilityUnavailable` refusal before IO.
+  Unknown, duplicate, stale, altered or operation-overlapping entries and all other orphan files fail the gate,
+  regardless of throw syntax. `unavailable_no_protocol` means pending, never an operation or implemented capability.
+  Client calls must still name operations declared in `consumes.http`. Migration snapshots are archived;
+  no manual ledger markings are required. Absent `ports` means an empty list; explicit `null` is invalid.
 * Gates: `php tools/bin/contracts check` (schemas, examples, provides/consumes, consumer ports, client calls),
   `php tools/bin/contracts export --check` (generated OpenAPI/AsyncAPI drift),
   `php tools/bin/contracts doubles` (every op × success/reject/unavailable/timeout/stale/duplicate over HTTP),
-  `bash tools/tests/contracts-negatives.sh`; CI job `contracts`.
+  `bash tools/tests/contracts-negatives.sh`, `php tools/tests/unavailable-capabilities.php`; CI job `contracts`.
 * Images carry `_shared`, the service's own contract and the contracts of the owners it consumes (tools/bin/image).
 * A new major version goes to `http/v<N+1>/`; `v<N>` stays until the compatibility window closes (D3).
 

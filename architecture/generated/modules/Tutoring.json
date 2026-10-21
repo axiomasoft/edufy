@@ -1,5 +1,18 @@
 {
-  "consumes_http": [],
+  "consumes_http": [
+    {
+      "method": "isEntitled",
+      "operation": "commerce.entitlements.check",
+      "owner": "commerce",
+      "port": "Tutoring\\Application\\Ports\\Commerce\\EntitlementReader"
+    },
+    {
+      "method": "exists",
+      "operation": "identity.account_reader.exists",
+      "owner": "identity",
+      "port": "Tutoring\\Application\\Ports\\Identity\\AccountReader"
+    }
+  ],
   "events_produced": [],
   "handlers": [
     "learning.capabilities.discover"

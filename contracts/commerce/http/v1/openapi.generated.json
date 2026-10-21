@@ -914,6 +914,7 @@
                 "x-edufy-consumers": [
                     "ai/AiCore",
                     "content/ContentStudio",
+                    "learning/Tutoring",
                     "moderation/Moderation"
                 ],
                 "x-edufy-idempotency-retention-days": 30,
@@ -958,7 +959,9 @@
                         "description": "Error"
                     }
                 },
-                "x-edufy-consumers": [],
+                "x-edufy-consumers": [
+                    "ai/AiCore"
+                ],
                 "x-edufy-idempotency-retention-days": 30,
                 "x-edufy-idempotent": true,
                 "x-edufy-kind": "command",
@@ -1001,7 +1004,9 @@
                         "description": "Error"
                     }
                 },
-                "x-edufy-consumers": [],
+                "x-edufy-consumers": [
+                    "ai/AiCore"
+                ],
                 "x-edufy-idempotency-retention-days": 30,
                 "x-edufy-idempotent": true,
                 "x-edufy-kind": "command",
@@ -1044,7 +1049,9 @@
                         "description": "Error"
                     }
                 },
-                "x-edufy-consumers": [],
+                "x-edufy-consumers": [
+                    "ai/AiCore"
+                ],
                 "x-edufy-idempotency-retention-days": 30,
                 "x-edufy-idempotent": true,
                 "x-edufy-kind": "command",
@@ -1087,7 +1094,9 @@
                         "description": "Error"
                     }
                 },
-                "x-edufy-consumers": [],
+                "x-edufy-consumers": [
+                    "ai/AiCore"
+                ],
                 "x-edufy-idempotency-retention-days": 30,
                 "x-edufy-idempotent": true,
                 "x-edufy-kind": "command",
@@ -1130,7 +1139,9 @@
                         "description": "Error"
                     }
                 },
-                "x-edufy-consumers": [],
+                "x-edufy-consumers": [
+                    "ai/AiCore"
+                ],
                 "x-edufy-idempotency-retention-days": 30,
                 "x-edufy-idempotent": true,
                 "x-edufy-kind": "query",

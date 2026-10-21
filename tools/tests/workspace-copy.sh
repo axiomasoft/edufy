@@ -39,8 +39,8 @@ for path in apps/school/{composer.json,composer.lock,service.json,bootstrap/cata
   modules/school/Journal/src/Example.php modules/school/Journal/tests/Example.php \
   modules/school/Journal/routes/web.php modules/school/Journal/CONTEXT.md \
   packages/{kernel,runtime,testing}/src/Example.php packages/kernel/composer.json \
-  architecture/manifests/{private-packages,profiles,modules,capabilities,data-ownership}.json \
-  architecture/schemas/service.schema.json architecture/generated/modules/Journal.json \
+  architecture/manifests/{private-packages,profiles,modules,capabilities,data-ownership,unavailable-capabilities}.json \
+  architecture/schemas/{service,unavailable-capabilities}.schema.json architecture/generated/modules/Journal.json \
   contracts/example/schema.json .private/package/packages/core/composer.json compose.yaml tools/bin/workspace; do
   put "$path" yes
 done
@@ -60,6 +60,8 @@ ok 'complete selected path/content inventory, placeholders, spaces and empty dir
 ok 'copy leaves complete source inventory unchanged'
 # Overwrite an inode in place, remove a file and add a new file: hardlinks and stale copies would fail.
 printf 'mutated\n' > "$d/modules/school/Journal/src/Example.php"
+printf 'mutated D20 registry\n' > "$d/architecture/manifests/unavailable-capabilities.json"
+rm "$d/architecture/schemas/unavailable-capabilities.schema.json"
 rm "$d/apps/school/service.json"
 printf 'extra\n' > "$d/case-only"
 d=$(workspace_copy)

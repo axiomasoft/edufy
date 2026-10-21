@@ -11,7 +11,8 @@
     "moved = file relocated by A2.2; verified=false until it runs green in A4.1 (root harness cannot boot since P0).",
     "Cross-cutting classification is provisional (by referenced module namespaces); A4.1 completes the ledger.",
     "A2.4: per-file app-context results (tools/tests/module-tests-in-app.sh with MODULE_TESTS_EXCLUDE) for platform, identity, files, notifications, moderation, ai, commerce in moved[].a2_4_app_context. blocked = excluded (foreign test dependency), never counted as passing; failed causes are recorded (mostly <svc>.migrations.execute unavailable until A3).",
-    "A2.5: cross_cutting pending:A2.5 resolved (App\\Runtime tests obsolete, CleanInstallTest replaced_by owner command tests + install re-run check, root harness support pending:A4.1); physical removal of legacy files blocked (approval) - see grok/results/A2.5.json blocked."
+    "A2.5: cross_cutting pending:A2.5 resolved (App\\Runtime tests obsolete, CleanInstallTest replaced_by owner command tests + install re-run check, root harness support pending:A4.1); physical removal of legacy files blocked (approval) - see grok/results/A2.5.json blocked.",
+    "PLAN2.D20/P2.2: removed exactly the unused Tutoring Ai/Content placeholder ports, adapters and binds, and their two ForeignPortsUnavailableTest dataset cases (4 -> 2). Identity/Commerce refusal-before-SQL/HTTP cases remain unchanged. Historical results below and audits/target-architecture/baseline.json remain historical: Tutoring application/integration baseline discovery was 6 each; the same discovery now expects 4 each. Evidence and exact 18 orphan dispositions: audits/target-architecture/d15-reconciliation.md."
   ],
   "summary": {
     "moved": 345,

@@ -224,6 +224,7 @@
                 "x-edufy-consumers": [
                     "commerce/Marketplace",
                     "government/Government",
+                    "learning/Tutoring",
                     "notifications/Notifications",
                     "school/Contingent",
                     "school/Journal"

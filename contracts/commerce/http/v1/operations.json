@@ -1059,27 +1059,35 @@
      "status": "draft",
      "implemented_in": "contract:commerce.entitlements.check",
      "ports": [
-      {
-       "consumer_service": "ai",
-       "consumer_module": "AiCore",
-       "port": "AiCore\\Application\\Ports\\Commerce\\EntitlementPort",
-       "method": "isAgentEnabled"
-      },
-      {
-       "consumer_service": "content",
-       "consumer_module": "ContentStudio",
-       "port": "ContentStudio\\Application\\Ports\\Commerce\\EntitlementPort",
-       "method": "isAgentEnabled",
-       "unavailable_adapter": "ContentStudio\\Infrastructure\\Unavailable\\CommerceEntitlementPort"
-      },
-      {
-       "consumer_service": "moderation",
-       "consumer_module": "Moderation",
-       "port": "Moderation\\Application\\Ports\\Commerce\\EntitlementPort",
-       "method": "isAgentEnabled",
-       "unavailable_adapter": "Moderation\\Infrastructure\\Unavailable\\CommerceEntitlementPort"
-      }
-     ],
+        {
+          "consumer_service": "ai",
+          "consumer_module": "AiCore",
+          "port": "AiCore\\Application\\Ports\\Commerce\\EntitlementPort",
+          "method": "isAgentEnabled",
+          "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\CommerceEntitlementPort"
+        },
+        {
+          "consumer_service": "content",
+          "consumer_module": "ContentStudio",
+          "port": "ContentStudio\\Application\\Ports\\Commerce\\EntitlementPort",
+          "method": "isAgentEnabled",
+          "unavailable_adapter": "ContentStudio\\Infrastructure\\Unavailable\\CommerceEntitlementPort"
+        },
+        {
+          "consumer_service": "moderation",
+          "consumer_module": "Moderation",
+          "port": "Moderation\\Application\\Ports\\Commerce\\EntitlementPort",
+          "method": "isAgentEnabled",
+          "unavailable_adapter": "Moderation\\Infrastructure\\Unavailable\\CommerceEntitlementPort"
+        },
+        {
+          "consumer_service": "learning",
+          "consumer_module": "Tutoring",
+          "port": "Tutoring\\Application\\Ports\\Commerce\\EntitlementReader",
+          "method": "isEntitled",
+          "unavailable_adapter": "Tutoring\\Infrastructure\\Unavailable\\CommerceEntitlementReader"
+        }
+      ],
      "examples": {
       "request": {
        "operation_id": "01920000-0000-7000-8000-00000000a001",
@@ -1124,7 +1132,15 @@
       "source": "catalog",
       "status": "draft",
       "implemented_in": "contract:commerce.reservations.capture",
-      "ports": [],
+      "ports": [
+        {
+          "consumer_service": "ai",
+          "consumer_module": "AiCore",
+          "port": "AiCore\\Application\\Ports\\Commerce\\CommerceReservations",
+          "method": "capture",
+          "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\CommerceReservationsUnavailable"
+        }
+      ],
       "examples": {
         "request": {
           "operation_id": "01920000-0000-7000-8000-00000000a001",
@@ -1176,7 +1192,15 @@
       "source": "catalog",
       "status": "draft",
       "implemented_in": "contract:commerce.reservations.release",
-      "ports": [],
+      "ports": [
+        {
+          "consumer_service": "ai",
+          "consumer_module": "AiCore",
+          "port": "AiCore\\Application\\Ports\\Commerce\\CommerceReservations",
+          "method": "release",
+          "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\CommerceReservationsUnavailable"
+        }
+      ],
       "examples": {
         "request": {
           "operation_id": "01920000-0000-7000-8000-00000000a001",
@@ -1224,7 +1248,15 @@
       "source": "catalog",
       "status": "draft",
       "implemented_in": "contract:commerce.reservations.renew",
-      "ports": [],
+      "ports": [
+        {
+          "consumer_service": "ai",
+          "consumer_module": "AiCore",
+          "port": "AiCore\\Application\\Ports\\Commerce\\CommerceReservations",
+          "method": "renew",
+          "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\CommerceReservationsUnavailable"
+        }
+      ],
       "examples": {
         "request": {
           "operation_id": "01920000-0000-7000-8000-00000000a001",
@@ -1273,7 +1305,15 @@
       "source": "catalog",
       "status": "draft",
       "implemented_in": "contract:commerce.reservations.reserve",
-      "ports": [],
+      "ports": [
+        {
+          "consumer_service": "ai",
+          "consumer_module": "AiCore",
+          "port": "AiCore\\Application\\Ports\\Commerce\\CommerceReservations",
+          "method": "reserve",
+          "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\CommerceReservationsUnavailable"
+        }
+      ],
       "examples": {
         "request": {
           "operation_id": "01920000-0000-7000-8000-00000000a001",
@@ -1327,7 +1367,15 @@
       "source": "catalog",
       "status": "draft",
       "implemented_in": "contract:commerce.reservations.status",
-      "ports": [],
+      "ports": [
+        {
+          "consumer_service": "ai",
+          "consumer_module": "AiCore",
+          "port": "AiCore\\Application\\Ports\\Commerce\\CommerceReservations",
+          "method": "status",
+          "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\CommerceReservationsUnavailable"
+        }
+      ],
       "examples": {
         "request": {
           "operation_id": "01920000-0000-7000-8000-00000000a001",

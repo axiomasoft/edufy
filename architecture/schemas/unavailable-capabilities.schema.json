@@ -1,0 +1,202 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "decision": {
+      "const": "PLAN2.D20"
+    },
+    "entries": {
+      "items": {
+        "enum": [
+          {
+            "adapter": "AiCore\\Infrastructure\\Unavailable\\ContentLibrarySegmentUnavailable",
+            "binding": {
+              "method": "bindIf",
+              "provider": "AiCore\\AiCoreServiceProvider"
+            },
+            "consumer_module": "AiCore",
+            "consumer_service": "ai",
+            "methods": [
+              "resolveForTopic"
+            ],
+            "owner": "content",
+            "port": "AiCore\\Contracts\\LibrarySegmentPort",
+            "refusals": {
+              "resolveForTopic": {
+                "operation": "ai.content.library_segment.resolve_for_topic",
+                "reason": "pending:ai.content.library_segment.resolve_for_topic"
+              }
+            },
+            "status": "unavailable_no_protocol"
+          },
+          {
+            "adapter": "AiCore\\Infrastructure\\Unavailable\\ContentSessionKnowledgeUnavailable",
+            "binding": {
+              "method": "bindIf",
+              "provider": "AiCore\\AiCoreServiceProvider"
+            },
+            "consumer_module": "AiCore",
+            "consumer_service": "ai",
+            "methods": [
+              "forTopic"
+            ],
+            "owner": "content",
+            "port": "AiCore\\Contracts\\SessionKnowledgePort",
+            "refusals": {
+              "forTopic": {
+                "operation": "ai.content.session_knowledge.for_topic",
+                "reason": "pending:ai.content.session_knowledge.for_topic"
+              }
+            },
+            "status": "unavailable_no_protocol"
+          },
+          {
+            "adapter": "AiCore\\Infrastructure\\Unavailable\\ContentTopicResolutionUnavailable",
+            "binding": {
+              "method": "bindIf",
+              "provider": "AiCore\\AiCoreServiceProvider"
+            },
+            "consumer_module": "AiCore",
+            "consumer_service": "ai",
+            "methods": [
+              "resolveByKey",
+              "resolveById"
+            ],
+            "owner": "content",
+            "port": "AiCore\\Contracts\\TopicResolutionPort",
+            "refusals": {
+              "resolveById": {
+                "operation": "ai.content.topic_resolution.resolve_by_id",
+                "reason": "pending:ai.content.topic_resolution.resolve_by_id"
+              },
+              "resolveByKey": {
+                "operation": "ai.content.topic_resolution.resolve_by_key",
+                "reason": "pending:ai.content.topic_resolution.resolve_by_key"
+              }
+            },
+            "status": "unavailable_no_protocol"
+          },
+          {
+            "adapter": "Analytics\\Infrastructure\\Unavailable\\PlatformTombstoneRetention",
+            "binding": {
+              "method": "bind",
+              "provider": "Analytics\\AnalyticsServiceProvider"
+            },
+            "consumer_module": "Analytics",
+            "consumer_service": "school",
+            "methods": [
+              "purge"
+            ],
+            "owner": "platform",
+            "port": "Analytics\\Application\\Ports\\Platform\\TombstoneRetention",
+            "refusals": {
+              "purge": {
+                "operation": "school.platform.tombstone_retention.purge",
+                "reason": "pending:school.platform.tombstone_retention.purge"
+              }
+            },
+            "status": "unavailable_no_protocol"
+          },
+          {
+            "adapter": "Marketplace\\Infrastructure\\Unavailable\\LearningCourseReader",
+            "binding": {
+              "method": "bind",
+              "provider": "Marketplace\\MarketplaceServiceProvider"
+            },
+            "consumer_module": "Marketplace",
+            "consumer_service": "commerce",
+            "methods": [
+              "hasPublishableCourse"
+            ],
+            "owner": "learning",
+            "port": "Marketplace\\Application\\Ports\\Learning\\CourseReader",
+            "refusals": {
+              "hasPublishableCourse": {
+                "operation": "commerce.learning.course_reader.has_publishable_course",
+                "reason": "skeleton_not_implemented"
+              }
+            },
+            "status": "unavailable_no_protocol"
+          },
+          {
+            "adapter": "Messenger\\Infrastructure\\Unavailable\\PlatformTombstoneRetention",
+            "binding": {
+              "method": "bind",
+              "provider": "Messenger\\MessengerServiceProvider"
+            },
+            "consumer_module": "Messenger",
+            "consumer_service": "community",
+            "methods": [
+              "purge"
+            ],
+            "owner": "platform",
+            "port": "Messenger\\Application\\Ports\\Platform\\TombstoneRetention",
+            "refusals": {
+              "purge": {
+                "operation": "community.platform.tombstone_retention.purge",
+                "reason": "pending:community.platform.tombstone_retention.purge"
+              }
+            },
+            "status": "unavailable_no_protocol"
+          },
+          {
+            "adapter": "Showcase\\Infrastructure\\Unavailable\\PlatformTombstoneRetention",
+            "binding": {
+              "method": "bind",
+              "provider": "Showcase\\ShowcaseServiceProvider"
+            },
+            "consumer_module": "Showcase",
+            "consumer_service": "public",
+            "methods": [
+              "purge"
+            ],
+            "owner": "platform",
+            "port": "Showcase\\Application\\Ports\\Platform\\TombstoneRetention",
+            "refusals": {
+              "purge": {
+                "operation": "public.platform.tombstone_retention.purge",
+                "reason": "pending:public.platform.tombstone_retention.purge"
+              }
+            },
+            "status": "unavailable_no_protocol"
+          },
+          {
+            "adapter": "Social\\Infrastructure\\Unavailable\\PlatformTombstoneRetention",
+            "binding": {
+              "method": "bind",
+              "provider": "Social\\SocialServiceProvider"
+            },
+            "consumer_module": "Social",
+            "consumer_service": "community",
+            "methods": [
+              "purge"
+            ],
+            "owner": "platform",
+            "port": "Social\\Application\\Ports\\Platform\\TombstoneRetention",
+            "refusals": {
+              "purge": {
+                "operation": "community.platform.tombstone_retention.purge",
+                "reason": "pending:community.platform.tombstone_retention.purge"
+              }
+            },
+            "status": "unavailable_no_protocol"
+          }
+        ]
+      },
+      "maxItems": 8,
+      "minItems": 8,
+      "type": "array",
+      "uniqueItems": true
+    },
+    "schema_version": {
+      "const": 1
+    }
+  },
+  "required": [
+    "schema_version",
+    "decision",
+    "entries"
+  ],
+  "title": "PLAN2.D20 exactly eight owner-approved unavailable capabilities; identity changes require owner approval",
+  "type": "object"
+}

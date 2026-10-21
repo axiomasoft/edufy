@@ -21,9 +21,11 @@ From `architecture/manifests/`:
 
 Current checks use `contracts/*/http/v1/operations.json`, module `composer.json` PSR-4 maps and
 `apps/*/service.json`. `contracts check` validates every declared consumer interface, method and optional
-unavailable-adapter file, and keeps checking client calls against declared operations. Unreferenced
-`CapabilityUnavailable` adapters are counted in its summary, without failing the gate. Frozen pending-capability
-debt and manual runtime-link markings are retired with these snapshots.
+unavailable-adapter file, and keeps checking client calls against declared operations. Every unavailable file
+must belong to an existing operation or one of exactly eight owner-approved D20 records in
+`architecture/manifests/unavailable-capabilities.json`; unaccounted files fail regardless of throw syntax.
+The D20 registry validates live bindings and refusal before IO; it is not an availability claim.
+Manual runtime-link markings are retired with these snapshots.
 
 TableOwnership still uses `architecture/manifests/data-ownership.json` and the unchanged
 `architecture/ledger/table-ownership-baseline.json`. Its eight unique blocked foreign-SQL pins are preserved in

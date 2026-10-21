@@ -265,6 +265,13 @@
           "port": "Journal\\Application\\Ports\\Identity\\AccountReader",
           "method": "exists",
           "adapter": "Journal\\Infrastructure\\Identity\\CanonicalAccountReader"
+        },
+        {
+          "consumer_service": "learning",
+          "consumer_module": "Tutoring",
+          "port": "Tutoring\\Application\\Ports\\Identity\\AccountReader",
+          "method": "exists",
+          "unavailable_adapter": "Tutoring\\Infrastructure\\Unavailable\\IdentityAccountReader"
         }
       ],
       "examples": {

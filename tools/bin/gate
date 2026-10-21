@@ -235,6 +235,7 @@ negatives() {
     && tools --entrypoint php tools tools/tests/workspace-schema.php \
     && tools --entrypoint php tools tools/tests/workspace-context.php \
     && tools --entrypoint php tools tools/tests/contracts-export.php \
+    && tools --entrypoint php tools tools/tests/unavailable-capabilities.php \
     && tools --entrypoint bash tools tools/tests/suite-cleanup.sh \
     && tools --entrypoint bash tools tools/tests/workspace-copy.sh \
     && tools --entrypoint bash tools tools/tests/ci-negatives.sh \

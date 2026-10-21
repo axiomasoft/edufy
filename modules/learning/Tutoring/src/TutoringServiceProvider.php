@@ -10,13 +10,9 @@ use Edufy\Wire\Server\HandlerRegistry;
 use Edufy\Wire\Server\InMemoryIdempotencyRegistry;
 use Edufy\Wire\Server\WireKernel;
 use Illuminate\Support\ServiceProvider;
-use Tutoring\Application\Ports\Ai\TutorSessions;
 use Tutoring\Application\Ports\Commerce\EntitlementReader;
-use Tutoring\Application\Ports\Content\LibraryReader;
 use Tutoring\Application\Ports\Identity\AccountReader;
-use Tutoring\Infrastructure\Unavailable\AiTutorSessions;
 use Tutoring\Infrastructure\Unavailable\CommerceEntitlementReader;
-use Tutoring\Infrastructure\Unavailable\ContentLibraryReader;
 use Tutoring\Infrastructure\Unavailable\IdentityAccountReader;
 use Tutoring\Presentation\Internal\CapabilityHandlers;
 
@@ -29,8 +25,6 @@ final class TutoringServiceProvider extends ServiceProvider
     {
         $this->app->bind(AccountReader::class, IdentityAccountReader::class);
         $this->app->bind(EntitlementReader::class, CommerceEntitlementReader::class);
-        $this->app->bind(LibraryReader::class, ContentLibraryReader::class);
-        $this->app->bind(TutorSessions::class, AiTutorSessions::class);
         $this->registerWire();
     }
 

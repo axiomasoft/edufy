@@ -78,7 +78,7 @@ $cleanup = static function (string $path) use (&$cleanup): void {
 };
 
 try {
-    foreach (['tools/bin/contracts', 'tools/bin/lib/workspace.php',
+    foreach (['tools/bin/contracts', 'tools/bin/lib/workspace.php', 'tools/bin/lib/unavailable-capabilities.php',
         ...glob(root().'/apps/*/service.json'),
         ...glob(root().'/contracts/*/http/v1/operations.json'),
         ...glob(root().'/contracts/*/events/*/v*.schema.json')] as $file) {
@@ -94,6 +94,21 @@ try {
     $expect($exit === 1 && str_contains($output, 'export drift:') && $snapshot() === [], 'missing documents fail without writes');
     [$exit, $output] = $run(['--write']);
     $expect($exit === 0, 'initial export succeeds without vendor: '.$output);
+    $emptyPortsFile = 'contracts/commerce/http/v1/operations.json';
+    $emptyPortsSource = readJson($workspace.'/'.$emptyPortsFile);
+    $emptyPortsIndex = array_search([], array_column($emptyPortsSource['operations'], 'ports'), true);
+    $expect($emptyPortsIndex !== false, 'fixture has an operation with no consumers');
+    $withoutPorts = $emptyPortsSource;
+    unset($withoutPorts['operations'][$emptyPortsIndex]['ports']);
+    $put($emptyPortsFile, encodeJson($withoutPorts));
+    $before = $snapshot();
+    [$exit, $output] = $run(['--check']);
+    $expect($exit === 0 && ! str_contains($output, 'Warning') && $snapshot() === $before, 'absent ports export exactly as an empty consumer list');
+    $withoutPorts['operations'][$emptyPortsIndex]['ports'] = null;
+    $put($emptyPortsFile, encodeJson($withoutPorts));
+    [$exit, $output] = $run(['--write']);
+    $expect($exit === 1 && str_contains($output, 'ports must be a list') && $snapshot() === $before, 'explicit null ports fail before generated writes');
+    $put($emptyPortsFile, encodeJson($emptyPortsSource));
     $first = $snapshot();
     $owners = glob($workspace.'/contracts/*/http/v1/operations.json');
     $eventSources = glob($workspace.'/contracts/*/events/*/v*.schema.json');

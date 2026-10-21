@@ -13,6 +13,36 @@
       "port": "AiCore\\Application\\Ports\\Commerce\\EntitlementPort"
     },
     {
+      "method": "capture",
+      "operation": "commerce.reservations.capture",
+      "owner": "commerce",
+      "port": "AiCore\\Application\\Ports\\Commerce\\CommerceReservations"
+    },
+    {
+      "method": "release",
+      "operation": "commerce.reservations.release",
+      "owner": "commerce",
+      "port": "AiCore\\Application\\Ports\\Commerce\\CommerceReservations"
+    },
+    {
+      "method": "renew",
+      "operation": "commerce.reservations.renew",
+      "owner": "commerce",
+      "port": "AiCore\\Application\\Ports\\Commerce\\CommerceReservations"
+    },
+    {
+      "method": "reserve",
+      "operation": "commerce.reservations.reserve",
+      "owner": "commerce",
+      "port": "AiCore\\Application\\Ports\\Commerce\\CommerceReservations"
+    },
+    {
+      "method": "status",
+      "operation": "commerce.reservations.status",
+      "owner": "commerce",
+      "port": "AiCore\\Application\\Ports\\Commerce\\CommerceReservations"
+    },
+    {
       "method": "revocations",
       "operation": "identity.consent_history.revocations",
       "owner": "identity",
