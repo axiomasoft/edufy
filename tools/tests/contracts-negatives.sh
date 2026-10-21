@@ -3,6 +3,14 @@
 # consumer port declarations and adapter sources must fail with a precise message; the unmodified copy must pass.
 # Never mutates the repository. Needs tools/vendor (composer -d tools install); run in the tools container or CI.
 set -uo pipefail
+only_retirement=false
+if [ "$#" -gt 0 ]; then
+  if [ "$#" -ne 1 ] || [ "$1" != --only-retirement ]; then
+    echo "Usage: $0 [--only-retirement]" >&2
+    exit 64
+  fi
+  only_retirement=true
+fi
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
@@ -37,9 +45,21 @@ jq_edit() { # file, php expression on $j (writes a new inode)
   php -r '$f=$argv[1]; $j=json_decode(file_get_contents($f),true); '"$2"'; $t=$f.".tmp"; file_put_contents($t, json_encode($j, JSON_PRETTY_PRINT|JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE)."\n"); rename($t,$f);' "$1"
 }
 
+compat() { # name, expected exit, regex, workspace dir, optional baseline contracts dir
+  local name="$1" want="$2" re="$3" d="$4" out code
+  out="$(php "$d/tools/bin/contracts" compat --base-dir="${5:-$BASE/contracts}" --dir="$d/contracts" 2>&1)"; code=$?
+  if [ "$code" = "$want" ] && grep -Eq -- "$re" <<<"$out"; then
+    pass=$((pass+1)); echo "PASS compat: $name (exit $code)"
+  else
+    fail=$((fail+1)); echo "FAIL compat: $name: exit $code (want $want), output:"; echo "$out" | head -20
+  fi
+}
+CUTOVER=contracts/_cutover/adr-007.json
+
+if [ "$only_retirement" = false ]; then
 d=$(copy); expect "baseline copy passes" 0 '"errors":0' "$d"
 
-d=$(copy); expect "domain metadata accepted" 0 '"operations":223,.*"errors":0' "$d"
+d=$(copy); expect "domain metadata accepted" 0 '"operations":222,.*"errors":0' "$d"
 
 d=$(copy); jq_edit "$d/contracts/government/http/v1/operations.json" '$i=array_search("government.territories.read", array_column($j["operations"], "id"), true); if($i===false)exit(1); unset($j["operations"][$i]["implemented_in"]);'
 expect "missing implementation reference" 1 "government.territories.read: implemented_in must equal contract:government.territories.read" "$d"
@@ -181,15 +201,6 @@ d=$(copy); jq_edit "$d/contracts/_shared/errors.json" 'array_pop($j["errors"]);'
 expect "error catalogue drift" 1 "errors.json codes differ" "$d"
 
 # ---- N/N-1 compatibility (tools/bin/contracts compat --base-dir=<N-1> --dir=<N>) ----------------------------------
-compat() { # name, expected exit, regex, workspace dir, optional baseline contracts dir
-  local name="$1" want="$2" re="$3" d="$4" out code
-  out="$(php "$d/tools/bin/contracts" compat --base-dir="${5:-$BASE/contracts}" --dir="$d/contracts" 2>&1)"; code=$?
-  if [ "$code" = "$want" ] && grep -Eq -- "$re" <<<"$out"; then
-    pass=$((pass+1)); echo "PASS compat: $name (exit $code)"
-  else
-    fail=$((fail+1)); echo "FAIL compat: $name: exit $code (want $want), output:"; echo "$out" | head -20
-  fi
-}
 GV=contracts/government/http/v1
 d=$(copy); compat "unchanged contracts are compatible" 0 '"breaking":0' "$d"
 d=$(copy); jq_edit "$d/$GV/territories.read.response.schema.json" '$j["properties"]["data"]["properties"]["result"]["required"]=["country_id","region_id","country_code"]; unset($j["properties"]["data"]["properties"]["result"]["properties"]["region_code"]);'
@@ -228,7 +239,6 @@ d=$(copy); jq_edit "$d/contracts/_shared/command.schema.json" '$j["required"][]=
 compat "shared command envelope gains a required field" 1 "_shared/command.schema.json .*tenant became required" "$d"
 
 # ---- ADR-007 cutover: exact identities, reverse checks, and lossless event moves --------------------------------
-CUTOVER=contracts/_cutover/adr-007.json
 cutover_operation() {
   jq_edit "$1/$CUTOVER" '$j["operations"][]=["operation"=>"government.territories.read","replacement"=>null,"reason"=>"cutover probe"];'
 }
@@ -325,22 +335,95 @@ compat "cutover missing target cannot waive event removal" 1 "cutover event targ
 d=$(copy); rm "$d/contracts/$EVENT_FROM"; cutover_event "$d" null
 jq_edit "$d/$CUTOVER" '$j["events"][]=$j["events"][0]; $j["events"][1]["reason"]="different reason";'
 expect "cutover rejects duplicate source event identities" 1 "duplicate cutover events entry $EVENT_FROM" "$d"
+fi
 
 # Historical cutover identities are built inside the disposable copy, keeping the
 # live-source cells search useful after these owners have actually been removed.
 retired_owner=learn""ing
-d=$(copy); jq_edit "$d/$CUTOVER" '$j["owners_removed"]=['"\"$retired_owner\""'];'
+retirement_fixture() {
+  local fixture="$1"
+  cp -a "$BASE" "$fixture" || return 1
+  rm -rf "$fixture/contracts/$retired_owner" "$fixture/contracts/_cutover"
+  mkdir -p "$fixture/contracts/$retired_owner/http/v1" "$fixture/contracts/_cutover" "$fixture/apps/$retired_owner"
+  # PHP source is literal; fixture paths and the historical owner are data arguments.
+  php /dev/stdin "$fixture" "$retired_owner" <<'PHP'
+<?php
+$root = $argv[1];
+$owner = $argv[2];
+$id = $owner.'.capabilities.discover';
+$write = static function (string $path, array $data) use ($root): void {
+    if (file_put_contents($root.'/'.$path, json_encode($data, JSON_PRETTY_PRINT|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR)."\n") === false) {
+        exit(1);
+    }
+};
+$service = 'apps/'.$owner.'/service.json';
+$metadata = is_file($root.'/'.$service) ? json_decode(file_get_contents($root.'/'.$service), true, 512, JSON_THROW_ON_ERROR) : ['id' => $owner, 'modules' => []];
+$metadata['provides'] = ['http' => [$id], 'events' => []];
+$metadata['consumes'] = ['http' => [], 'events' => []];
+$write($service, $metadata);
+$write('contracts/_cutover/adr-007.json', [
+    'adr' => 'docs/03_Dev/ADR/ADR-007_service_cells_target_architecture.md',
+    'owners_removed' => [], 'operations' => [], 'events' => [],
+]);
+$uuid = '01920000-0000-7000-8000-000000000001';
+$write('contracts/'.$owner.'/http/v1/operations.json', [
+    'owner' => $owner, 'version' => 'v1', 'operations' => [[
+        'id' => $id, 'method' => 'POST', 'path' => '/internal/v1/capabilities/discover',
+        'kind' => 'query', 'idempotent' => true, 'idempotency_retention_days' => 7,
+        'timeout_class' => 'default', 'status' => 'active', 'implemented_in' => 'contract:'.$id,
+        'request' => 'capabilities.discover.request.schema.json',
+        'responses' => ['200' => 'capabilities.discover.response.schema.json', 'error' => '../../../_shared/error.schema.json'],
+        'ports' => [], 'examples' => [
+            'request' => ['operation_id' => $uuid, 'correlation_id' => $uuid, 'causation_id' => null,
+                'actor_credential' => null, 'scope' => ['type' => 'school', 'owner' => $owner, 'id' => $uuid, 'purpose' => 'capabilities.discover'],
+                'payload' => new stdClass],
+            'response' => ['operation_id' => $uuid, 'status' => 'done', 'revision' => null, 'data' => new stdClass],
+        ],
+    ]],
+]);
+foreach (['request' => 'command', 'response' => 'success'] as $side => $envelope) {
+    $path = $owner.'/http/v1/capabilities.discover.'.$side.'.schema.json';
+    $write('contracts/'.$path, [
+        '$schema' => 'https://json-schema.org/draft/2020-12/schema',
+        '$id' => 'https://contracts.edufy.internal/'.$path,
+        '$ref' => 'https://contracts.edufy.internal/_shared/'.$envelope.'.schema.json',
+    ]);
+}
+PHP
+}
+retirement_controls() {
+  # Reuse the real assertions, but keep controls out of the original 102-case count.
+  local pass=0 fail=0
+  expect "retirement fixture baseline passes" 0 '"operations":[1-9][0-9]*,.*"errors":0' "$RETIREMENT_BASE"
+  compat "retirement fixture baseline is compatible" 0 '"base_operations":[1-9][0-9]*,.*"breaking":0,"waived":0.*"errors":0' "$RETIREMENT_BASE" "$RETIREMENT_BASE/contracts"
+  echo "retirement fixture controls: $pass pass, $fail fail"
+  [ "$pass" = 2 ] && [ "$fail" = 0 ]
+}
+retirement_copy() {
+  local d="$TMP/retirement-ws"
+  rm -rf "$d"
+  cp -a "$RETIREMENT_BASE" "$d" || return 1
+  echo "$d"
+}
+RETIREMENT_BASE="$TMP/retirement-base"
+retirement_fixture "$RETIREMENT_BASE" || exit 1
+retirement_controls || exit 1
+d=$(retirement_copy) || exit 1
+jq_edit "$d/$CUTOVER" '$j["owners_removed"]=['"\"$retired_owner\""'];'
 expect "cutover owner must be removed" 1 "cutover owner learning still exists" "$d"
-d=$(copy); jq_edit "$d/$CUTOVER" '$j["owners_removed"]=['"\"$retired_owner\""','"\"$retired_owner\""'];'
+d=$(retirement_copy) || exit 1
+jq_edit "$d/$CUTOVER" '$j["owners_removed"]=['"\"$retired_owner\""','"\"$retired_owner\""'];'
 expect "cutover rejects duplicate owner entries" 1 "invalid cutover registry" "$d"
-d=$(copy); rm -rf "$d/contracts/$retired_owner"
+d=$(retirement_copy) || exit 1
+rm -rf "$d/contracts/$retired_owner"
 jq_edit "$d/$CUTOVER" '$j["operations"][]=["operation"=>"learning.capabilities.discover","replacement"=>null,"reason"=>"cutover probe"];'
-compat "operation entry alone cannot retire an owner" 1 "owner learning removed" "$d"
+compat "operation entry alone cannot retire an owner" 1 "owner learning removed" "$d" "$RETIREMENT_BASE/contracts"
 jq_edit "$d/$CUTOVER" '$j["owners_removed"]=['"\"$retired_owner\""'];'
-compat "cutover permits a listed owner and its listed operation" 0 '"waived":2' "$d"
-d=$(copy); rm -rf "$d/contracts/$retired_owner"
+compat "cutover permits a listed owner and its listed operation" 0 '"waived":2' "$d" "$RETIREMENT_BASE/contracts"
+d=$(retirement_copy) || exit 1
+rm -rf "$d/contracts/$retired_owner"
 jq_edit "$d/$CUTOVER" '$j["owners_removed"]=['"\"$retired_owner\""'];'
-compat "owner entry alone cannot retire its operations" 1 "learning.capabilities.discover: operation removed" "$d"
+compat "owner entry alone cannot retire its operations" 1 "learning.capabilities.discover: operation removed" "$d" "$RETIREMENT_BASE/contracts"
 
 echo "contracts negatives: $pass pass, $fail fail"
-[ "$fail" = 0 ]
+[ "$((pass+fail))" -gt 0 ] && [ "$fail" = 0 ]
