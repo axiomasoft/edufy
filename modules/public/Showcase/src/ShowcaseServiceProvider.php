@@ -9,6 +9,7 @@ use Edufy\Kernel\StateMachine\StateMachineRegistrar;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantSqlCarrierPolicies;
 use Edufy\Runtime\CapabilityUnavailable;
+use Edufy\Wire\Client\CallContext;
 use Edufy\Wire\Client\OwnerEndpoint;
 use Edufy\Wire\Client\WireClient;
 use Edufy\Wire\Contracts\ContractCatalog;
@@ -29,12 +30,12 @@ use Showcase\Contracts\EnrollmentFunnelReader;
 use Showcase\Contracts\ShowcaseWriter as ShowcaseWriterContract;
 use Showcase\Domain\Models\EnrollmentRequest;
 use Showcase\Infrastructure\Clients\Community\HttpPublicPosts;
+use Showcase\Infrastructure\Clients\Identity\HttpParentRelationshipReader;
 use Showcase\Infrastructure\Clients\School\HttpEnrollmentService;
 use Showcase\Infrastructure\Clients\School\HttpSchoolMembershipReader;
 use Showcase\Infrastructure\Erasure\ShowcaseErasureHandler;
 use Showcase\Infrastructure\Lifecycle\EnrollmentRequestRetentionPolicy;
 use Showcase\Infrastructure\Tenancy\ShowcaseTenantSqlCarrierRule;
-use Showcase\Infrastructure\Unavailable\IdentityParentRelationshipReader;
 use Showcase\Infrastructure\Unavailable\NotificationsCategoryRegistry;
 use Showcase\Infrastructure\Unavailable\PlatformDataLifecycleRegistry;
 use Showcase\Infrastructure\Unavailable\PlatformTombstoneRetention;
@@ -115,7 +116,7 @@ final class ShowcaseServiceProvider extends ServiceProvider
     /** Foreign consumer ports default to named CapabilityUnavailable adapters until their owning protocol is configured. */
     private function registerUnavailableAdapters(): void
     {
-        $this->app->bind(ParentRelationshipReader::class, IdentityParentRelationshipReader::class);
+        $this->app->bind(ParentRelationshipReader::class, fn (): ParentRelationshipReader => new HttpParentRelationshipReader($this->ownerClient('identity'), static fn (string $purpose): CallContext => new CallContext(CallContext::uuid(), CallContext::uuid(), ['type' => 'platform', 'owner' => 'identity', 'id' => null, 'purpose' => $purpose])));
         $this->app->bind(DataLifecycleRegistry::class, PlatformDataLifecycleRegistry::class);
         $this->app->bind(CategoryRegistry::class, NotificationsCategoryRegistry::class);
         $this->app->bind(TombstoneRetention::class, PlatformTombstoneRetention::class);
@@ -131,7 +132,9 @@ final class ShowcaseServiceProvider extends ServiceProvider
         $url = getenv('PUBLIC_'.strtoupper($owner).'_URL');
         $credential = getenv('PUBLIC_'.strtoupper($owner).'_CREDENTIAL');
         if (! is_string($url) || $url === '' || ! is_string($credential) || strlen($credential) < 32) {
-            throw new CapabilityUnavailable($owner === 'school' ? 'public.school.school_membership_reader' : 'public.community.public_posts', $owner, 'wire:unconfigured');
+            throw new CapabilityUnavailable(match ($owner) {
+                'school' => 'public.school.school_membership_reader', 'identity' => 'public.identity.guardianship.read', default => 'public.community.public_posts'
+            }, $owner, 'wire:unconfigured');
         }
 
         return new WireClient(new ContractCatalog($this->contractsDir()), new OwnerEndpoint(

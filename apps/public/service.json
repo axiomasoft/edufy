@@ -42,6 +42,7 @@
   "consumes": {
     "http": [
       "community.public_posts.read",
+      "identity.guardianship.read",
       "identity.parent_relationship_reader.children_among",
       "identity.parent_relationship_reader.links_parent_to_student",
       "identity.parent_relationship_reader.parents_for_students",
