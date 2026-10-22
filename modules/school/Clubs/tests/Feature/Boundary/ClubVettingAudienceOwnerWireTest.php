@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Clubs\Tests\Feature\Boundary;
 
 use Clubs\Application\Ports\Identity\PlatformModerationReader;
-use Clubs\Infrastructure\Unavailable\IdentityPlatformModerationReader;
+use Clubs\Infrastructure\Clients\Identity\HttpPlatformModerationReader;
 use Clubs\Presentation\Internal\ClubVettingAudienceContribution;
 use Clubs\Tests\Support\ClubVisibilityFixtures;
 use Clubs\Tests\Support\OwnerDoubles;
@@ -151,8 +151,8 @@ final class ClubVettingAudienceOwnerWireTest extends ServiceTestCase
     {
         $applicant = $this->account();
         $platform = $this->verificationOf(null, $applicant, 'in_review');
-        // The platform moderator branch stays on the unavailable identity adapter: this test enables nothing.
-        self::assertInstanceOf(IdentityPlatformModerationReader::class, app(PlatformModerationReader::class));
+        // The platform moderator branch reads identity.global_grants.*; no identity owner answers in this test.
+        self::assertInstanceOf(HttpPlatformModerationReader::class, app(PlatformModerationReader::class));
 
         foreach ([['submitted', null], ['in_review', null], ['rejected', 'revoked']] as [$status, $kind]) {
             $response = $this->resolve($this->selector(null, $platform['verification'], $status, $kind), null);

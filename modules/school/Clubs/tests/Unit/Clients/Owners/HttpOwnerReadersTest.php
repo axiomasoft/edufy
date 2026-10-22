@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Clubs\Infrastructure\Clients\Identity\HttpParentRelationshipReader;
 use Clubs\Infrastructure\Clients\Identity\HttpStudentAgeReader;
+use Clubs\Infrastructure\Clients\Identity\IdentityPrincipals;
 use Clubs\Infrastructure\Clients\Platform\HttpLifecycleSchoolDirectory;
 use Composer\Autoload\ClassLoader;
 use Edufy\Runtime\CapabilityUnavailable;
@@ -45,16 +46,18 @@ it('reads parent links, student age and the lifecycle school list; owner outages
     $this->doubles = [$identity, $platform];
     $platformCtx = fn (string $owner): Closure => fn (string $purpose): CallContext => new CallContext(CallContext::uuid(), CallContext::uuid(), ['type' => 'platform', 'owner' => $owner, 'id' => null, 'purpose' => $purpose]);
 
-    $identity->plan(['identity.parent_relationship_reader.links_parent_to_student' => ['scenario' => 'success', 'data' => ['result' => true]]]);
+    $identity->plan(['identity.guardianship.read' => ['scenario' => 'success', 'data' => ['result' => ['links' => [['parent_id' => OWNERS_A, 'student_id' => OWNERS_B]]]]]]);
     $links = new HttpParentRelationshipReader($identityClient, $platformCtx('identity'));
-    expect($links->linksParentToStudent(OWNERS_A, OWNERS_B))->toBeTrue();
-    $identity->plan(['identity.parent_relationship_reader.links_parent_to_student' => ['scenario' => 'unavailable']]);
-    expect(fn () => $links->linksParentToStudent(OWNERS_A, OWNERS_B))->toThrow(CapabilityUnavailable::class);
+    expect($links->childrenAmong(OWNERS_A, [OWNERS_B]))->toBe([OWNERS_B]);
+    $identity->plan(['identity.guardianship.read' => ['scenario' => 'unavailable']]);
+    expect(fn () => $links->childrenAmong(OWNERS_A, [OWNERS_B]))->toThrow(CapabilityUnavailable::class);
 
-    $identity->plan(['identity.student_age_reader.is_minor' => ['scenario' => 'success', 'data' => ['result' => null]]]);
-    $ages = new HttpStudentAgeReader($identityClient, $platformCtx('identity'));
+    $principal = ['account_id' => OWNERS_B, 'exists' => true, 'canonical_id' => OWNERS_B, 'history_ids' => [OWNERS_B], 'status' => 'active',
+        'writable' => true, 'platform_administrator' => false, 'notifiable' => true, 'age' => ['years' => null, 'band' => null, 'minor' => null]];
+    $identity->plan(['identity.principal.resolve' => ['scenario' => 'success', 'data' => ['result' => ['accounts' => [$principal]]]]]);
+    $ages = new HttpStudentAgeReader(new IdentityPrincipals($identityClient));
     expect($ages->isMinor(OWNERS_B))->toBeNull();
-    $identity->plan(['identity.student_age_reader.is_minor' => ['scenario' => 'success', 'data' => ['result' => 'yes']]]);
+    $identity->plan(['identity.principal.resolve' => ['scenario' => 'unavailable']]);
     expect(fn () => $ages->isMinor(OWNERS_B))->toThrow(CapabilityUnavailable::class);
 
     $platform->plan(['platform.lifecycle_school_directory.school_ids' => ['scenario' => 'success', 'data' => ['result' => [OWNERS_SCHOOL]]]]);
