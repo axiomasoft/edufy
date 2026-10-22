@@ -37,29 +37,31 @@ afterEach(function (): void {
     $this->double->stop();
 });
 
+function govPrincipal(bool $admin): array
+{
+    return ['account_id' => GOV_IDENTITY_USER, 'exists' => true, 'canonical_id' => GOV_IDENTITY_USER, 'history_ids' => [GOV_IDENTITY_USER], 'status' => 'active',
+        'writable' => true, 'platform_administrator' => $admin, 'notifiable' => true, 'age' => ['years' => null, 'band' => null, 'minor' => null]];
+}
+
 it('returns the identity answers', function (): void {
     $this->double->plan([
-        'identity.account_reader.exists' => ['scenario' => 'success', 'data' => ['result' => true]],
-        'identity.account_reader.is_platform_administrator' => ['scenario' => 'success', 'data' => ['result' => false]],
-        'identity.account_reader.notification_recipient_ids' => ['scenario' => 'success', 'data' => ['result' => [GOV_IDENTITY_USER]]],
-        'identity.platform_administrator_directory.administrator_ids' => ['scenario' => 'success', 'data' => ['result' => [GOV_IDENTITY_USER]]],
+        'identity.principal.resolve' => ['scenario' => 'success', 'data' => ['result' => ['accounts' => [govPrincipal(false)]]]],
+        'identity.global_grants.holders' => ['scenario' => 'success', 'data' => ['result' => ['actor_ids' => [GOV_IDENTITY_USER], 'next_after_id' => null]]],
     ]);
 
     expect($this->reader->exists(GOV_IDENTITY_USER))->toBeTrue()
         ->and($this->reader->isPlatformAdministrator(GOV_IDENTITY_USER))->toBeFalse()
-        ->and($this->reader->notificationRecipientIds([GOV_IDENTITY_USER, GOV_IDENTITY_USER]))->toBe([GOV_IDENTITY_USER])
-        ->and($this->reader->administratorIds())->toBe([GOV_IDENTITY_USER])
-        ->and($this->reader->notificationRecipientIds([]))->toBe([]);
+        ->and($this->reader->administratorIds())->toBe([GOV_IDENTITY_USER]);
 });
 
-it('fails closed on a malformed answer', function (): void {
-    $this->double->plan(['identity.platform_administrator_directory.administrator_ids' => ['scenario' => 'success', 'data' => ['result' => [7]]]]);
+it('fails closed on an answer about another account', function (): void {
+    $this->double->plan(['identity.principal.resolve' => ['scenario' => 'success', 'data' => ['result' => ['accounts' => [array_replace(govPrincipal(false), ['account_id' => '01920000-0000-7000-8000-0000000009a2'])]]]]]);
 
-    expect(fn () => $this->reader->administratorIds())->toThrow(CapabilityUnavailable::class);
+    expect(fn () => $this->reader->exists(GOV_IDENTITY_USER))->toThrow(CapabilityUnavailable::class);
 });
 
 it('fails closed when identity does not answer', function (string $scenario, array $extra): void {
-    $this->double->plan(['identity.account_reader.exists' => ['scenario' => $scenario, ...$extra]]);
+    $this->double->plan(['identity.principal.resolve' => ['scenario' => $scenario, ...$extra]]);
 
     try {
         $this->reader->exists(GOV_IDENTITY_USER);
