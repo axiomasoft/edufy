@@ -1,0 +1,13 @@
+# legacy identity ops retired in P4.3/U10 (old handlers, consumers already moved)
+identity.student_age_reader.
+identity.account_reader.
+identity.platform_administrator_directory.
+identity.parent_relationship_reader.
+identity.consent_service.
+identity.consent_history.
+identity.privacy_review_authority.
+identity.account_facts.
+identity.platform_moderation_reader.
+identity.canonical_account_resolver.
+# false positive: authorizer is a named closure variable after a multi-line handler (ReviewerAdmissionHandlers)
+command government.vetting.approve
