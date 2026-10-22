@@ -29,8 +29,9 @@ final class ContractsTest extends WireTestCase
                 $count++;
             }
         }
-        // P4.2/P4.3 consolidation: 162 after P4.2, + 7 consolidated identity operations − 30 retired (ADR-007).
-        self::assertSame(139, $count);
+        // P4.2/P4.3 consolidation: 162 after P4.2, + 7 consolidated identity operations − 30 retired (ADR-007);
+        // P4.5: + platform.settings.snapshot_v2 − 5 retired platform.settings_port.* = 135.
+        self::assertSame(135, $count);
     }
 
     public function test_catalog_reads_legacy_metadata_without_changing_operation_values(): void

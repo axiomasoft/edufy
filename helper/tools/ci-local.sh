@@ -13,12 +13,16 @@ fi
 cd "$CI_LOCAL_SNAPSHOT"
 what=${1:-all}; base=${2:-$(git merge-base HEAD origin/main 2>/dev/null || true)}
 export COMPOSER_DISABLE_ENV_FILE=1 EDUFY_TOOLS_UID=$(id -u) EDUFY_TOOLS_GID=$(id -g)
-L=storage/helper-logs/ci-local; mkdir -p "$L"; : > "$L/summary.txt"
+L=storage/helper-logs/ci-local; mkdir -p "$L"
+# Source of this run in every log header: watchdogs tell WIP-tree failures (dirty=1) from committed ones.
+SRC="ci-local source: head=$(git rev-parse --short HEAD) dirty=$([ -n "$(git status --porcelain --untracked-files=no)" ] && echo 1 || echo 0) at=$(date -u +%FT%TZ)"
+echo "$SRC" > "$L/summary.txt"
 DC=(docker compose -f docker/compose.tools.yaml)
 T() { "${DC[@]}" run --rm -T "$@"; }
 step() { # job name -- command...
   local job=$1 name=$2; shift 2; [[ "$job/$name" =~ ${CI_ONLY:-.} ]] || return 0; local log="$L/${job}--${name//[^A-Za-z0-9_.-]/_}.log"
-  if "$@" >"$log" 2>&1; then echo "CI $job/$name: OK" | tee -a "$L/summary.txt"; else echo "CI $job/$name: FAIL (rc=$?, $log)" | tee -a "$L/summary.txt"; fi
+  echo "$SRC" >"$log"
+  if "$@" >>"$log" 2>&1; then echo "CI $job/$name: OK" | tee -a "$L/summary.txt"; else echo "CI $job/$name: FAIL (rc=$?, $log)" | tee -a "$L/summary.txt"; fi
 }
 sync_app() { php tools/bin/lib/vendor-sync.php sync "$1" "$(printf '%q ' "${DC[@]}") run --rm --no-deps -T --entrypoint composer tools -d apps/$1 dump-autoload -o -q" >/dev/null 2>&1 \
   || T --entrypoint composer tools -d "apps/$1" install --prefer-dist --no-interaction --no-progress -q; }
