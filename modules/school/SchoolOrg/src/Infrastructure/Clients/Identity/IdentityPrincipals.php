@@ -9,7 +9,6 @@ use Edufy\Wire\Client\CallContext;
 use Edufy\Wire\Client\WireClient;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use LogicException;
 
 /**
  * School side of identity.principal.resolve: one batched read of principal facts.
@@ -48,7 +47,7 @@ final class IdentityPrincipals
         $missing = array_values(array_diff(array_unique(array_filter($accountIds, static fn (mixed $id): bool => is_string($id) && Str::isUuid($id))), array_keys($this->known)));
         foreach (array_chunk($missing, 200) as $batch) {
             if (DB::transactionLevel() > 0) {
-                throw new LogicException('identity.principal.resolve must not be called inside a DB transaction.');
+                throw new CapabilityUnavailable(self::PREFIX.$purpose, 'identity', 'prefetch_missing'); // never HTTP under an open transaction (D-22)
             }
             $result = $this->client->call('identity.principal.resolve', ['account_ids' => $batch],
                 new CallContext(CallContext::uuid(), CallContext::uuid(), ['type' => 'platform', 'owner' => 'identity', 'id' => null, 'purpose' => 'principal.resolve']));
