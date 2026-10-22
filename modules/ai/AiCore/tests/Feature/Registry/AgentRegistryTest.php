@@ -117,3 +117,24 @@ it('rejects agent registration when capability slug is missing from api catalog'
         defaultEnabled: false,
     )))->toThrow(LogicException::class, 'не зарегистрирован в каталоге api');
 });
+
+// The policy fixture covers every ai.agent_autonomy.<agent> catalog key with its default (S5: an uncovered key in a
+// test transaction is snapshot_stale_in_transaction, correct in production; V6 v63 report_dictation/school_copilot).
+it('covers every ai.agent_autonomy key of the platform catalog with its default', function (): void {
+    $dir = __DIR__;
+    while (! is_file($dir.'/contracts/ai/platform/v1/settings.json') && $dir !== dirname($dir)) {
+        $dir = dirname($dir);
+    }
+    $catalog = json_decode((string) file_get_contents($dir.'/contracts/ai/platform/v1/settings.json'), true, 512, JSON_THROW_ON_ERROR);
+    $expected = [];
+    foreach ($catalog['definitions'] as $entry) {
+        if (str_starts_with($entry['key'], 'ai.agent_autonomy.')) {
+            $expected[$entry['key']] = $entry['default_value'];
+        }
+    }
+    expect($expected)->not->toBeEmpty();
+    foreach ($expected as $key => $default) {
+        expect(AiPolicy::DEFAULTS)->toHaveKey($key)
+            ->and(AiPolicy::DEFAULTS[$key])->toBe($default);
+    }
+});

@@ -16,6 +16,13 @@ final class AiPolicy
     public const DEFAULTS = [
         'ai.agent_autonomy.homework_check' => 'confirm',
         'ai.agent_autonomy.lesson_summary' => 'auto',
+        'ai.agent_autonomy.report_dictation' => 'confirm',
+        'ai.agent_autonomy.recommendations' => 'auto',
+        'ai.agent_autonomy.moderation' => 'auto',
+        'ai.agent_autonomy.crisis' => 'auto',
+        'ai.agent_autonomy.tutor' => 'auto',
+        'ai.agent_autonomy.tutor_realtime_media' => 'auto',
+        'ai.agent_autonomy.school_copilot' => 'assist',
         'ai.allow_cross_border_interactive' => false,
         'ai.crisis_escalation_sla_minutes' => 5,
         'ai.derived_artifacts_retention_days' => 1095,
