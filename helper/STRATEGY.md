@@ -1,0 +1,62 @@
+# Стратегия исполнения PLAN2 (временная папка `helper/`, удаляется в конце)
+
+Источник плана: `academici/swissknifeman-axioma-workspace` →
+`projects/edufy/plans/2026.10.19-№1-TARGET-ARCH/` (plan.json, phases/P*/P*.json, phases/P4/P4.3/U*.json,
+knowledge/*.json). Инструменты swissknifeman (`planner`, `plan.py commit`, orch) **не используем** — только git,
+`tools/bin/*` этого репозитория и собственные проверки. Пункты и критерии плана не меняем; отличия — в
+`DEVIATIONS` ниже.
+
+## 1. Подход
+1. Каждый unit плана режется на **под-итерации 15–25 мин** (`ITERATIONS.md`). Одна сессия = 1–2 под-итерации,
+   жёсткий потолок ~35 мин (сессии умирают на ~40 мин).
+2. Каждая под-итерация заканчивается **commit + push** в `feat/target-architecture` — прогресс виден сразу.
+   Формат: `<type>(<scope>): <что> (PLAN2.P4.3/U1.2)`.
+3. **Сначала код, потом тесты.** Пишем чистый финальный код по каталогу (`knowledge/remote-api-catalog`,
+   копия identity — `catalog-identity.md`) и рецептам `knowledge/execution-model`. Без «пробных» версий.
+4. Перед кодом unit'а — короткая **инвентаризация call sites** (grep), чтобы не переписывать дважды.
+5. Не трогаем то, что делает интегратор (U10): `contracts/**` в consumer-юнитах, `apps/*/service.json`.
+
+## 2. Что и когда проверять
+| Когда | Проверка | Цена |
+|---|---|---|
+| каждая под-итерация | `php -l` изменённых файлов, `vendor/bin/pint --test <files>` (если есть), `php tools/bin/contracts check` при правке контрактов | секунды |
+| конец группы (отмечено `T*` в ITERATIONS) | `tools/bin/suite <svc> <Module> application --filter=WireTest` / `unit` по затронутым модулям | минуты |
+| конец пункта (1 раз) | `php tools/tests/target-architecture.php --section=selftest,<id>`, V2 contracts в docker, `tools/bin/gate main` (в фоне, один, с логом в `storage/`) | долго |
+| impact (1 раз) | V5: `tools/bin/gate main --suites --only=...` | долго |
+Длинные прогоны: только `nohup … > storage/helper-logs/<id>.log 2>&1 &`, отдельной под-итерацией, результат
+читается следующей сессией. Никогда не два gate параллельно.
+
+## 3. Отклонения от плана
+Любое отличие структуры плана от кода (нет файла, лишний потребитель, конфликт имён) → строка в
+`DEVIATIONS` (ниже) + решение. Технические — решаем сами. Архитектурные (новое имя вне каталога, PII,
+авторизация ниже frontier, деньги/транзакции) — escalation: записать и спросить владельца, обходной код не писать.
+
+## 4. Правила (жёсткие)
+- Только ветка `feat/target-architecture`; обычный `git push`. **Без** force-push, rebase/amend запушенного,
+  merge в `main`, `git add -f`.
+- Токены никогда не печатать и не сохранять (push через helper вне репо с заголовком на одну команду).
+- Не трогать dev `.env` и dev БД; тесты только на одноразовой `_test`-базе (`TEST_RUN_ID`, docker compose tools).
+- Не ослаблять гейты: без `continue-on-error`, без роста baseline, без skip/fake.
+- Нет HTTP внутри DB-транзакции; команды идемпотентны по `operation_id`; timeout = unknown без автоповтора.
+- Удаление операции — только с записью в `contracts/_cutover/adr-007.json` в том же коммите.
+- Не коммитить чужие несвязанные изменения рабочего дерева.
+- Git identity: автор последнего коммита (`Dmitry Vostrikov <vostrikovdv@yandex.ru>`) через `-c user.name/-c user.email`.
+
+## 5. DEVIATIONS (план ↔ код)
+- D-1: `modules/identity/Identity/src/Presentation/Internal/PrincipalHandlers.php` **уже существует**
+  (principals.exchange/validate). План велит «create». Решение: `principal.resolve` добавить в него же,
+  не ломая существующие методы.
+- D-2: `account_reader.exists` (в `ops_absent`) используется в `content/ContentStudio`, `content/Tutoring`,
+  `files/Files`, но у P4.3 нет consumer-юнита для content/files (каталог называет ContentStudio). Решение:
+  доп. под-итерация U5b (content + files) перед U10, иначе V1 `ops_absent` не пройдёт.
+- D-3: `ministry_authorization.*` → по правилу пункта министерские права уходят в локальный
+  `Government\Authorization\MinistryGrantSource`, а не в identity.
+
+## 6. RESUME (промпт для новой сессии)
+```
+Репо edufy, ветка feat/target-architecture: git pull --ff-only. Прочитай helper/STRATEGY.md, helper/STATUS.md,
+helper/ITERATIONS.md. Возьми ПЕРВУЮ неотмеченную `[ ]` под-итерацию (максимум 2 за сессию, ≤35 мин).
+Сделай её по описанию, выполни её cheap check, отметь `[x] — одна фраза` (SHA видно в git log),
+обнови STATUS.md (одна строка «последнее»), commit с суффиксом (PLAN2.P4.3/Ux.y), git push (обычный),
+сверь `git ls-remote`. Отклонение от плана → STRATEGY.md §5. Отчёт по-русски в 5 строк и стоп.
+```
