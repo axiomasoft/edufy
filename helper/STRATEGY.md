@@ -68,7 +68,7 @@ knowledge/*.json). Инструменты swissknifeman (`planner`, `plan.py com
 - D-9: consent.grant/revoke подтверждают актора через `ValidateActorCredential(actor_credential, audience =
   caller->service)`; нет/невалиден → `unauthenticated`, account ≠ request.actor_id → `forbidden`. Дубль
   operation_id обрабатывает WireKernel (IdempotencyRegistry), отдельной дедупликации в handler нет — проверить
-  тестом duplicate в 1.9. Предположение «audience = сервис-вызыватель» сверить с principals.exchange в 1.9.
+  тестом duplicate в 1.9. Предположение «audience = сервис-вызыватель» подтверждено фикстурами (`ExchangeActorCredential(..., 'moderation')`).
 - D-10: `decision_version` = `p<principal_revision актора>`; `club_vetting.review` в identity сейчас привязан к
   UnavailablePlatformModerationReader → evaluate/holders вернут `unavailable` (fail closed), как и прежние операции.
   holders поддерживается только для `platform.administer` и `club_vetting.review`.

@@ -26,7 +26,7 @@
   chk: `php -l`, `php tools/bin/contracts check`.
 - [x] **1.8 WireTests principal/guardianship** — `PrincipalResolveWireTest`, `GuardianshipWireTest` + общий trait `WireTestEnvelope`; php -l, pint ok (не запускались — T1). (20') — `ID/tests/Feature/Boundary/{PrincipalResolve,Guardianship}WireTest.php`
   (happy, scope, validation). chk: `php -l`.
-- [ ] **1.9 WireTests consent/grants** (25') — consent read/grant(duplicate)/revoke, global_grants
+- [x] **1.9 WireTests consent/grants** — `ConsentWireTest` (grant/read/revoke, duplicate operation_id, 401/403), `GlobalGrantsWireTest` (allow/deny, fail closed 5xx, holders cursor, 422); php -l, pint ok (не запускались — T1). (25') — consent read/grant(duplicate)/revoke, global_grants
   evaluate(deny, fail closed)/holders. chk: `php -l`.
 - [ ] **T1** (≤20') — `tools/bin/suite identity Identity application --filter=WireTest`; падения → фиксы
   отдельными под-итерациями.
