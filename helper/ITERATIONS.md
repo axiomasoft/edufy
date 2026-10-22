@@ -95,7 +95,7 @@
 Риски: S2 гонка версий (тест с двумя ответами в обратном порядке); backfill keys на существующих строках; событие должно идти через outbox (не HTTP) — совместимо с P-3.
 
 ## P4.6 Platform: build-time каталоги настроек/lifecycle, platform:catalog:sync, platform.tenants.read (plan: P4.6.json; V1–V5)
-- [ ] **6.1** (20') — прочитать knowledge/remote-api-catalog#platform-registries + port-inventory «## platform <-»: инвентарь runtime-регистраций (кто/что, значения 1:1) → helper/wip/p46-inventory.md.
+- [x] **6.1** (20') — helper/wip/p46-inventory.md; ACTIVE.md (projects/edufy/plans/ACTIVE.md) → PLAN2 через planner next (запрещён); по phases/P4 следующий todo с depends_on P4.5 — P4.6, совпадает. — прочитать knowledge/remote-api-catalog#platform-registries + port-inventory «## platform <-»: инвентарь runtime-регистраций (кто/что, значения 1:1) → helper/wip/p46-inventory.md.
 - [ ] **6.2** — схемы `architecture/schemas/platform-{settings,lifecycle}-catalog.schema.json` + W11-валидация в `workspace check`.
 - [ ] **6.3** — `contracts/<svc>/platform/v1/{settings,lifecycle}.json` по сервисам (значения 1:1 из регистраций).
 - [ ] **6.4** — `CatalogSyncCommand` (`platform:catalog:sync`): идемпотентно, отсутствующие → inactive, release job; тесты CatalogSync.
