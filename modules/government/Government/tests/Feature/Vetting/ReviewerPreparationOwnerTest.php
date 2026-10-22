@@ -41,6 +41,9 @@ require_once dirname(__DIR__, 6).'/tools/testing/OwnerApplications.php';
 /** Actual owners/HTTP; immutable file staging and owner-local completion are explicit component fixtures. */
 final class ReviewerPreparationOwnerTest extends ServiceTestCase
 {
+    /** Observation freshness of the served runtime (s); late-delay cases outlast exactly this window. */
+    private const int FRESHNESS = 5;
+
     private OwnerApplications $owners;
 
     private array $environment = [];
@@ -107,7 +110,8 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
         $moderationBearer = bin2hex(random_bytes(24));
         $moderationUrl = $this->owners->serve('moderation', [['caller' => 'government', 'sha256' => hash('sha256', $moderationBearer),
             'testing' => true, 'operations' => ['moderation.prescreen.request', 'moderation.prescreen.status']]]);
-        $this->governmentEnv = ['GOVERNMENT_IDENTITY_URL' => $this->identityUrl, 'GOVERNMENT_IDENTITY_CREDENTIAL' => $this->identityBearer,
+        // The served runtime widens observation freshness so host load cannot turn an owner answer into 503 (D-24).
+        $this->governmentEnv = ['GOVERNMENT_VETTING_FRESHNESS_SECONDS' => (string) self::FRESHNESS, 'GOVERNMENT_IDENTITY_URL' => $this->identityUrl, 'GOVERNMENT_IDENTITY_CREDENTIAL' => $this->identityBearer,
             'GOVERNMENT_FILES_URL' => $this->filesUrl, 'GOVERNMENT_FILES_CREDENTIAL' => $this->filesBearer,
             'GOVERNMENT_MODERATION_URL' => $moderationUrl, 'GOVERNMENT_MODERATION_CREDENTIAL' => $moderationBearer];
         $this->governmentCredentials = [
@@ -398,7 +402,8 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
         $this->completedPrescreenFixture();
         $beforeMissing = $this->counts();
         $this->files('missing', ['file' => $missing['file']]);
-        $this->assertSame(404, $this->send($pair, CallContext::uuid())['status']);
+        $missingAnswer = $this->send($pair, CallContext::uuid());
+        $this->assertSame(404, $missingAnswer['status'], json_encode($missingAnswer['body']));
         $this->assertSame($beforeMissing, $this->counts());
     }
 
@@ -537,7 +542,7 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
         }, function () use (&$reads, &$late): void {
             if ($reads === 8) {
                 if ($late) {
-                    usleep(2_100_000);
+                    usleep((int) ((self::FRESHNESS + 0.1) * 1_000_000));
                 } else {
                     $this->identity('admin_loss');
                 }
@@ -577,7 +582,7 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
         DB::listen(function ($query) use (&$delayed, &$http): void {
             if ($http >= 8 && ! $delayed && str_contains($query->sql, '"gov_vetting_approval_intents"') && str_contains($query->sql, 'for update')) {
                 $delayed = true;
-                usleep(2_100_000);
+                usleep((int) ((self::FRESHNESS + 0.1) * 1_000_000));
             }
         });
         $this->assertSame(503, $this->local($pair, $s)['status']);

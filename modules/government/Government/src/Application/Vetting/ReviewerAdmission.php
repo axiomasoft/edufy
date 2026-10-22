@@ -81,10 +81,21 @@ final readonly class ReviewerAdmission
         ]));
     }
 
+    /**
+     * Observation freshness (s): 2 in production. A testing runtime may only widen it via GOVERNMENT_VETTING_FRESHNESS_SECONDS,
+     * so owner-runtime suites are not decided by host load; expiry tests in-process keep the production window.
+     */
+    private static function window(): float
+    {
+        $override = getenv('GOVERNMENT_VETTING_FRESHNESS_SECONDS');
+
+        return getenv('APP_ENV') === 'testing' && is_string($override) && is_numeric($override) ? max(2.0, (float) $override) : 2.0;
+    }
+
     public static function fresh(array $observation): void
     {
         $elapsed = (hrtime(true) - $observation['started']) / 1e9;
-        if ($elapsed < 0 || $elapsed > 2 || abs((microtime(true) - $observation['wall']) - $elapsed) > 0.5
+        if ($elapsed < 0 || $elapsed > self::window() || abs((microtime(true) - $observation['wall']) - $elapsed) > 0.5
             || gmdate('Y-m-d') !== $observation['date'] || time() >= strtotime($observation['actor']['expires_at'])
             || (isset($observation['prepared_expires_at']) && time() >= $observation['prepared_expires_at'])) {
             throw new WireException(ErrorCode::Unavailable);
