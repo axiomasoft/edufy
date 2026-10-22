@@ -136,7 +136,10 @@ timed() {
   "$@" & local pid=$!
   ( sleep "$limit"; echo "gate: step exceeded ${limit}s — killed" >&2; touch "$OUT/.timeout.$pid"; killtree "$pid" ) & local dog=$!
   wait "$pid"; local rc=$?
-  killtree "$dog" 2>/dev/null; wait "$dog" 2>/dev/null
+  # Kill the watchdog subshell before its sleep: killing sleep first lets the subshell run on and
+  # mark a false timeout (spurious instant 124 under load).
+  local kids; kids=$(ps -o pid= --ppid "$dog" 2>/dev/null)
+  kill -TERM "$dog" 2>/dev/null; [ -z "$kids" ] || kill -TERM $kids 2>/dev/null; wait "$dog" 2>/dev/null
   if [ -e "$OUT/.timeout.$pid" ]; then rm -f "$OUT/.timeout.$pid"; "${DC[@]}" --profile db kill >/dev/null 2>&1; return 124; fi
   return $rc
 }
