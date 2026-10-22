@@ -17,6 +17,7 @@ use Edufy\Wire\Client\WireClient;
 use Edufy\Wire\Contracts\ContractCatalog;
 use Government\Application\Ports\Moderation\CurrentPrescreen;
 use Government\Application\Ports\School\PrescreenPort;
+use Government\Application\Vetting\ReviewerAdmission;
 use Government\Contracts\MinistryVettingProcess;
 use Government\Domain\Models\Ministry;
 use Government\Domain\Models\MinistryStaff;
@@ -86,6 +87,7 @@ final class CurrentModerationObservationOwnerTest extends ServiceTestCase
             putenv($value === false ? $key : $key.'='.$value);
         }
         OwnerRuntimeFixture::restore();
+        ReviewerAdmission::advanceTestClock(0.0);
         parent::tearDown();
     }
 
@@ -215,7 +217,7 @@ final class CurrentModerationObservationOwnerTest extends ServiceTestCase
             $this->assertSame(1, $calls);
             $v->update(['prescreen_completed' => true]);
             $this->transport(static function (): void {
-                usleep(2_050_000);
+                ReviewerAdmission::advanceTestClock(2.05); // controlled vetting clock, no wall-time budget
             });
             $this->denied(fn () => $this->approve($v));
             $this->assertSame('in_review', $v->fresh()->status);
@@ -248,7 +250,7 @@ final class CurrentModerationObservationOwnerTest extends ServiceTestCase
             DB::connection()->beforeExecuting(function ($sql) use (&$delay, &$afterResponse): void {
                 if ($delay && $afterResponse && str_contains($sql, 'idt_ministry_staff_verifications') && str_contains($sql, 'for update')) {
                     $delay = false;
-                    usleep(2_050_000);
+                    ReviewerAdmission::advanceTestClock(2.05); // controlled vetting clock, no wall-time budget
                 }
             });
             $this->denied(fn () => $this->resolve($v));

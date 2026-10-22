@@ -34,8 +34,8 @@ final readonly class ReviewerAdmission
         if (DB::transactionLevel() !== 0) {
             throw new WireException(ErrorCode::Unavailable);
         }
-        $started = hrtime(true);
-        $wall = microtime(true);
+        $started = VettingClock::hrtime();
+        $wall = VettingClock::microtime();
         $date = gmdate('Y-m-d');
         $scope = $request->scope;
         $purpose = $request->operation->id === 'government.vetting.approve' ? 'vetting.approve' : 'vetting.approval_status';
@@ -98,13 +98,13 @@ final readonly class ReviewerAdmission
         if (getenv('APP_ENV') !== 'testing') {
             throw new \LogicException('The observation clock is injectable only in testing.');
         }
-        ReviewerAdmissionTestClock::$offset = $seconds === 0.0 ? 0.0 : ReviewerAdmissionTestClock::$offset + $seconds;
+        VettingClock::$offset = $seconds === 0.0 ? 0.0 : VettingClock::$offset + $seconds;
     }
 
     public static function fresh(array $observation): void
     {
-        $elapsed = (hrtime(true) - $observation['started']) / 1e9 + ReviewerAdmissionTestClock::$offset;
-        if ($elapsed < 0 || $elapsed > self::window() || abs((microtime(true) + ReviewerAdmissionTestClock::$offset - $observation['wall']) - $elapsed) > 0.5
+        $elapsed = (VettingClock::hrtime() - $observation['started']) / 1e9;
+        if ($elapsed < 0 || $elapsed > self::window() || abs((VettingClock::microtime() - $observation['wall']) - $elapsed) > 0.5
             || gmdate('Y-m-d') !== $observation['date'] || time() >= strtotime($observation['actor']['expires_at'])
             || (isset($observation['prepared_expires_at']) && time() >= $observation['prepared_expires_at'])) {
             throw new WireException(ErrorCode::Unavailable);

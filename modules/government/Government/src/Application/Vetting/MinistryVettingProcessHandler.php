@@ -72,7 +72,7 @@ final readonly class MinistryVettingProcessHandler implements MinistryVettingPro
         }
 
         $observed = MinistryStaffVerification::query()->findOrFail($verificationId)->attributesToArray();
-        $started = hrtime(true);
+        $started = VettingClock::hrtime();
 
         return $this->reads()->run(function () use ($edge, $observed, $payload, $actorId): void {
             if ($edge === 'gov_vetting.resubmit') {
@@ -226,7 +226,7 @@ final readonly class MinistryVettingProcessHandler implements MinistryVettingPro
         if ($observed['status'] !== 'prescreen_hold' || ! $this->guard()->heldCase($observed, $resolution)) {
             throw new LogicException('Resolution does not identify the current held request.');
         }
-        $started = hrtime(true);
+        $started = VettingClock::hrtime();
         // A resolution is only a wake-up hint. Its supplied verdict/reasons never confer authority.
         $current = app(CurrentPrescreen::class)->current($observed);
         $verb = match ($current['verdict']) {
@@ -441,7 +441,7 @@ final readonly class MinistryVettingProcessHandler implements MinistryVettingPro
 
     private static function freshPrescreen(int $started): void
     {
-        $elapsed = (hrtime(true) - $started) / 1e9;
+        $elapsed = (VettingClock::hrtime() - $started) / 1e9;
         if ($elapsed < 0 || $elapsed > 2) {
             throw new LogicException('Current moderation observation expired before the local commit.');
         }

@@ -126,3 +126,10 @@ prefetch вне транзакций (D-22) + sweep, тестовые окна �
 - 5.6 [x]: PolicySnapshotInvariantsTest +P1/P2/P4; Moderation filter 10/10.
 - gdet2 full-1 FAIL: compile fatal — static property со значением в `final readonly class ReviewerAdmission` (01b3942d красный для всего Government application/integration). Исправлено: offset вынесен в `ReviewerAdmissionTestClock`. Системно: precommit делает `php -l` изменённых PHP (фильтр-тесты не грузили класс). gdet2 перезапущен на новом коммите.
 - par-suites: без префикса/с `-x` → usage, exit 2 (раньше `--help` создавал снимок).
+
+## 2026-10-22 ~18:20 — G-DET класс времени
+- 503 из gdet2 (fence approve, elapsed 148 мс): НЕ TTL, а мой баг — offset advanceTestClock копился и старил следующие наблюдения.
+- Единые часы `VettingClock` (hrtime/microtime + offset) для ВСЕХ окон свежести Government vetting (ReviewerAdmission и freshPrescreen в MinistryVettingProcessHandler); наблюдение, начатое после сдвига, им не старится. CurrentModerationObservationOwnerTest: 2× usleep(2.05s) → сдвиг часов.
+- Остаётся реальное время: тест с TTL credential (expires_at выдаёт Identity в другом процессе) — следующий шаг: TTL/clock для Identity в testing.
+- precommit на этом коммите: workspace/compat/lint OK, Government filter 7/7; pint исправлен и перепроверен (OK). Полный Government — gdet2 5× в фоне.
+- D-30 тест и 5.7 не начаты (лимит времени).
