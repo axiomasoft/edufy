@@ -44,49 +44,31 @@
     },
     {
       "method": "revocations",
-      "operation": "identity.consent_history.revocations",
+      "operation": "identity.consent.read",
       "owner": "identity",
       "port": "AiCore\\Application\\Ports\\Identity\\ConsentHistory"
     },
     {
       "method": "current",
-      "operation": "identity.consent_service.current",
-      "owner": "identity",
-      "port": "AiCore\\Application\\Ports\\Identity\\ConsentService"
-    },
-    {
-      "method": "currentScoped",
-      "operation": "identity.consent_service.current_scoped",
+      "operation": "identity.consent.read",
       "owner": "identity",
       "port": "AiCore\\Application\\Ports\\Identity\\ConsentService"
     },
     {
       "method": "isGranted",
-      "operation": "identity.consent_service.is_granted",
+      "operation": "identity.consent.read",
       "owner": "identity",
       "port": "AiCore\\Application\\Ports\\Identity\\ConsentService"
     },
     {
       "method": "authorize",
-      "operation": "identity.privacy_review_authority.authorize",
+      "operation": "identity.global_grants.evaluate",
       "owner": "identity",
       "port": "AiCore\\Application\\Ports\\Identity\\PrivacyReviewAuthority"
     },
     {
-      "method": "ageBand",
-      "operation": "identity.student_age_reader.age_band",
-      "owner": "identity",
-      "port": "AiCore\\Application\\Ports\\Identity\\StudentAgeReader"
-    },
-    {
       "method": "ageYears",
-      "operation": "identity.student_age_reader.age_years",
-      "owner": "identity",
-      "port": "AiCore\\Application\\Ports\\Identity\\StudentAgeReader"
-    },
-    {
-      "method": "isMinor",
-      "operation": "identity.student_age_reader.is_minor",
+      "operation": "identity.principal.resolve",
       "owner": "identity",
       "port": "AiCore\\Application\\Ports\\Identity\\StudentAgeReader"
     },

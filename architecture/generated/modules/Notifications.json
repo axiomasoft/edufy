@@ -1,46 +1,10 @@
 {
   "consumes_http": [
     {
-      "method": "exists",
-      "operation": "identity.account_reader.exists",
-      "owner": "identity",
-      "port": "Notifications\\Application\\Ports\\Identity\\AccountReader"
-    },
-    {
-      "method": "isPlatformAdministrator",
-      "operation": "identity.account_reader.is_platform_administrator",
-      "owner": "identity",
-      "port": "Notifications\\Application\\Ports\\Identity\\AccountReader"
-    },
-    {
       "method": "notificationRecipientIds",
-      "operation": "identity.account_reader.notification_recipient_ids",
+      "operation": "identity.principal.resolve",
       "owner": "identity",
       "port": "Notifications\\Application\\Ports\\Identity\\AccountReader"
-    },
-    {
-      "method": "childrenAmong",
-      "operation": "identity.parent_relationship_reader.children_among",
-      "owner": "identity",
-      "port": "Notifications\\Application\\Ports\\Identity\\ParentRelationshipReader"
-    },
-    {
-      "method": "linksParentToStudent",
-      "operation": "identity.parent_relationship_reader.links_parent_to_student",
-      "owner": "identity",
-      "port": "Notifications\\Application\\Ports\\Identity\\ParentRelationshipReader"
-    },
-    {
-      "method": "parentsForStudents",
-      "operation": "identity.parent_relationship_reader.parents_for_students",
-      "owner": "identity",
-      "port": "Notifications\\Application\\Ports\\Identity\\ParentRelationshipReader"
-    },
-    {
-      "method": "studentIdsForParent",
-      "operation": "identity.parent_relationship_reader.student_ids_for_parent",
-      "owner": "identity",
-      "port": "Notifications\\Application\\Ports\\Identity\\ParentRelationshipReader"
     },
     {
       "method": "erasureHandlers",

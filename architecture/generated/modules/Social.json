@@ -1,92 +1,38 @@
 {
   "consumes_http": [
     {
-      "method": "exists",
-      "operation": "identity.account_facts.exists",
-      "owner": "identity",
-      "port": "Social\\Application\\Ports\\Identity\\AccountFacts"
-    },
-    {
       "method": "revocations",
-      "operation": "identity.consent_history.revocations",
+      "operation": "identity.consent.read",
       "owner": "identity",
       "port": "Social\\Application\\Ports\\Identity\\ConsentHistory"
     },
     {
       "method": "current",
-      "operation": "identity.consent_service.current",
+      "operation": "identity.consent.read",
       "owner": "identity",
       "port": "Social\\Application\\Ports\\Identity\\ConsentService"
-    },
-    {
-      "method": "currentScoped",
-      "operation": "identity.consent_service.current_scoped",
-      "owner": "identity",
-      "port": "Social\\Application\\Ports\\Identity\\ConsentService"
-    },
-    {
-      "method": "grant",
-      "operation": "identity.consent_service.grant",
-      "owner": "identity",
-      "port": "Social\\Application\\Ports\\Identity\\ConsentService"
-    },
-    {
-      "method": "isGranted",
-      "operation": "identity.consent_service.is_granted",
-      "owner": "identity",
-      "port": "Social\\Application\\Ports\\Identity\\ConsentService"
-    },
-    {
-      "method": "revoke",
-      "operation": "identity.consent_service.revoke",
-      "owner": "identity",
-      "port": "Social\\Application\\Ports\\Identity\\ConsentService"
-    },
-    {
-      "method": "childrenAmong",
-      "operation": "identity.parent_relationship_reader.children_among",
-      "owner": "identity",
-      "port": "Social\\Application\\Ports\\Identity\\ParentRelationshipReader"
-    },
-    {
-      "method": "linksParentToStudent",
-      "operation": "identity.parent_relationship_reader.links_parent_to_student",
-      "owner": "identity",
-      "port": "Social\\Application\\Ports\\Identity\\ParentRelationshipReader"
-    },
-    {
-      "method": "parentsForStudents",
-      "operation": "identity.parent_relationship_reader.parents_for_students",
-      "owner": "identity",
-      "port": "Social\\Application\\Ports\\Identity\\ParentRelationshipReader"
-    },
-    {
-      "method": "studentIdsForParent",
-      "operation": "identity.parent_relationship_reader.student_ids_for_parent",
-      "owner": "identity",
-      "port": "Social\\Application\\Ports\\Identity\\ParentRelationshipReader"
     },
     {
       "method": "authorize",
-      "operation": "identity.privacy_review_authority.authorize",
+      "operation": "identity.global_grants.evaluate",
       "owner": "identity",
       "port": "Social\\Application\\Ports\\Identity\\PrivacyReviewAuthority"
     },
     {
+      "method": "parentsForStudents",
+      "operation": "identity.guardianship.read",
+      "owner": "identity",
+      "port": "Social\\Application\\Ports\\Identity\\ParentRelationshipReader"
+    },
+    {
+      "method": "exists",
+      "operation": "identity.principal.resolve",
+      "owner": "identity",
+      "port": "Social\\Application\\Ports\\Identity\\AccountFacts"
+    },
+    {
       "method": "ageBand",
-      "operation": "identity.student_age_reader.age_band",
-      "owner": "identity",
-      "port": "Social\\Application\\Ports\\Identity\\StudentAgeReader"
-    },
-    {
-      "method": "ageYears",
-      "operation": "identity.student_age_reader.age_years",
-      "owner": "identity",
-      "port": "Social\\Application\\Ports\\Identity\\StudentAgeReader"
-    },
-    {
-      "method": "isMinor",
-      "operation": "identity.student_age_reader.is_minor",
+      "operation": "identity.principal.resolve",
       "owner": "identity",
       "port": "Social\\Application\\Ports\\Identity\\StudentAgeReader"
     },

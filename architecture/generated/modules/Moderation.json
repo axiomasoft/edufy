@@ -61,20 +61,14 @@
       "port": "Moderation\\Application\\Ports\\Commerce\\EntitlementPort"
     },
     {
-      "method": "actorIdsForClubVetting",
-      "operation": "identity.platform_moderation_reader.actor_ids_for_club_vetting",
-      "owner": "identity",
-      "port": "Moderation\\Application\\Ports\\Identity\\PlatformModerationReader"
-    },
-    {
       "method": "canReviewClubVetting",
-      "operation": "identity.platform_moderation_reader.can_review_club_vetting",
+      "operation": "identity.global_grants.evaluate",
       "owner": "identity",
       "port": "Moderation\\Application\\Ports\\Identity\\PlatformModerationReader"
     },
     {
       "method": "authorize",
-      "operation": "identity.privacy_review_authority.authorize",
+      "operation": "identity.global_grants.evaluate",
       "owner": "identity",
       "port": "Moderation\\Application\\Ports\\Identity\\PrivacyReviewAuthority"
     },

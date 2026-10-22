@@ -7,20 +7,8 @@
       "port": "SchoolOrg\\Application\\Ports\\Government\\TerritoryReader"
     },
     {
-      "method": "grants",
-      "operation": "identity.account_grants.grants",
-      "owner": "identity",
-      "port": "SchoolOrg\\Application\\Ports\\Identity\\AccountGrants"
-    },
-    {
-      "method": "isMerged",
-      "operation": "identity.account_grants.is_merged",
-      "owner": "identity",
-      "port": "SchoolOrg\\Application\\Ports\\Identity\\AccountGrants"
-    },
-    {
       "method": "assertAllowed",
-      "operation": "identity.school_creation_authorizer.assert_allowed",
+      "operation": "identity.global_grants.evaluate",
       "owner": "identity",
       "port": "SchoolOrg\\Application\\Ports\\Identity\\SchoolCreationAuthorizer"
     }

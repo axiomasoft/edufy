@@ -7,56 +7,32 @@
       "port": "Clubs\\Application\\Ports\\Files\\ReplaceAttachments"
     },
     {
-      "method": "childrenAmong",
-      "operation": "identity.parent_relationship_reader.children_among",
+      "method": "canReviewClubVetting",
+      "operation": "identity.global_grants.evaluate",
       "owner": "identity",
-      "port": "Clubs\\Application\\Ports\\Identity\\ParentRelationshipReader"
+      "port": "Clubs\\Application\\Ports\\Identity\\PlatformModerationReader"
     },
     {
-      "method": "linksParentToStudent",
-      "operation": "identity.parent_relationship_reader.links_parent_to_student",
+      "method": "actorIdsForClubVetting",
+      "operation": "identity.global_grants.holders",
+      "owner": "identity",
+      "port": "Clubs\\Application\\Ports\\Identity\\PlatformModerationReader"
+    },
+    {
+      "method": "childrenAmong",
+      "operation": "identity.guardianship.read",
       "owner": "identity",
       "port": "Clubs\\Application\\Ports\\Identity\\ParentRelationshipReader"
     },
     {
       "method": "parentsForStudents",
-      "operation": "identity.parent_relationship_reader.parents_for_students",
+      "operation": "identity.guardianship.read",
       "owner": "identity",
       "port": "Clubs\\Application\\Ports\\Identity\\ParentRelationshipReader"
-    },
-    {
-      "method": "studentIdsForParent",
-      "operation": "identity.parent_relationship_reader.student_ids_for_parent",
-      "owner": "identity",
-      "port": "Clubs\\Application\\Ports\\Identity\\ParentRelationshipReader"
-    },
-    {
-      "method": "actorIdsForClubVetting",
-      "operation": "identity.platform_moderation_reader.actor_ids_for_club_vetting",
-      "owner": "identity",
-      "port": "Clubs\\Application\\Ports\\Identity\\PlatformModerationReader"
-    },
-    {
-      "method": "canReviewClubVetting",
-      "operation": "identity.platform_moderation_reader.can_review_club_vetting",
-      "owner": "identity",
-      "port": "Clubs\\Application\\Ports\\Identity\\PlatformModerationReader"
-    },
-    {
-      "method": "ageBand",
-      "operation": "identity.student_age_reader.age_band",
-      "owner": "identity",
-      "port": "Clubs\\Application\\Ports\\Identity\\StudentAgeReader"
-    },
-    {
-      "method": "ageYears",
-      "operation": "identity.student_age_reader.age_years",
-      "owner": "identity",
-      "port": "Clubs\\Application\\Ports\\Identity\\StudentAgeReader"
     },
     {
       "method": "isMinor",
-      "operation": "identity.student_age_reader.is_minor",
+      "operation": "identity.principal.resolve",
       "owner": "identity",
       "port": "Clubs\\Application\\Ports\\Identity\\StudentAgeReader"
     },

@@ -13,7 +13,7 @@
       "to": "identity"
     },
     {
-      "count": 8,
+      "count": 3,
       "from": "ai",
       "kind": "http",
       "to": "identity"
@@ -43,7 +43,7 @@
       "to": "school"
     },
     {
-      "count": 21,
+      "count": 6,
       "from": "commerce",
       "kind": "http",
       "to": "identity"
@@ -73,7 +73,7 @@
       "to": "school"
     },
     {
-      "count": 16,
+      "count": 4,
       "from": "community",
       "kind": "http",
       "to": "identity"
@@ -181,7 +181,7 @@
       "to": "files"
     },
     {
-      "count": 7,
+      "count": 3,
       "from": "government",
       "kind": "http",
       "to": "identity"
@@ -241,7 +241,7 @@
       "to": "commerce"
     },
     {
-      "count": 4,
+      "count": 2,
       "from": "moderation",
       "kind": "http",
       "to": "identity"
@@ -283,7 +283,7 @@
       "to": "government"
     },
     {
-      "count": 8,
+      "count": 2,
       "from": "notifications",
       "kind": "http",
       "to": "identity"
@@ -325,7 +325,7 @@
       "to": "community"
     },
     {
-      "count": 4,
+      "count": 1,
       "from": "public",
       "kind": "http",
       "to": "identity"
@@ -379,7 +379,7 @@
       "to": "government"
     },
     {
-      "count": 18,
+      "count": 4,
       "from": "school",
       "kind": "http",
       "to": "identity"
@@ -457,49 +457,31 @@
         },
         {
           "method": "revocations",
-          "operation": "identity.consent_history.revocations",
+          "operation": "identity.consent.read",
           "owner": "identity",
           "port": "AiCore\\Application\\Ports\\Identity\\ConsentHistory"
         },
         {
           "method": "current",
-          "operation": "identity.consent_service.current",
-          "owner": "identity",
-          "port": "AiCore\\Application\\Ports\\Identity\\ConsentService"
-        },
-        {
-          "method": "currentScoped",
-          "operation": "identity.consent_service.current_scoped",
+          "operation": "identity.consent.read",
           "owner": "identity",
           "port": "AiCore\\Application\\Ports\\Identity\\ConsentService"
         },
         {
           "method": "isGranted",
-          "operation": "identity.consent_service.is_granted",
+          "operation": "identity.consent.read",
           "owner": "identity",
           "port": "AiCore\\Application\\Ports\\Identity\\ConsentService"
         },
         {
           "method": "authorize",
-          "operation": "identity.privacy_review_authority.authorize",
+          "operation": "identity.global_grants.evaluate",
           "owner": "identity",
           "port": "AiCore\\Application\\Ports\\Identity\\PrivacyReviewAuthority"
         },
         {
-          "method": "ageBand",
-          "operation": "identity.student_age_reader.age_band",
-          "owner": "identity",
-          "port": "AiCore\\Application\\Ports\\Identity\\StudentAgeReader"
-        },
-        {
           "method": "ageYears",
-          "operation": "identity.student_age_reader.age_years",
-          "owner": "identity",
-          "port": "AiCore\\Application\\Ports\\Identity\\StudentAgeReader"
-        },
-        {
-          "method": "isMinor",
-          "operation": "identity.student_age_reader.is_minor",
+          "operation": "identity.principal.resolve",
           "owner": "identity",
           "port": "AiCore\\Application\\Ports\\Identity\\StudentAgeReader"
         },
@@ -670,26 +652,8 @@
           "port": "Analytics\\Application\\Ports\\Commerce\\CreditLedgerQuery"
         },
         {
-          "method": "childrenAmong",
-          "operation": "identity.parent_relationship_reader.children_among",
-          "owner": "identity",
-          "port": "Analytics\\Application\\Ports\\Identity\\ParentRelationshipReader"
-        },
-        {
-          "method": "linksParentToStudent",
-          "operation": "identity.parent_relationship_reader.links_parent_to_student",
-          "owner": "identity",
-          "port": "Analytics\\Application\\Ports\\Identity\\ParentRelationshipReader"
-        },
-        {
           "method": "parentsForStudents",
-          "operation": "identity.parent_relationship_reader.parents_for_students",
-          "owner": "identity",
-          "port": "Analytics\\Application\\Ports\\Identity\\ParentRelationshipReader"
-        },
-        {
-          "method": "studentIdsForParent",
-          "operation": "identity.parent_relationship_reader.student_ids_for_parent",
+          "operation": "identity.guardianship.read",
           "owner": "identity",
           "port": "Analytics\\Application\\Ports\\Identity\\ParentRelationshipReader"
         },
@@ -830,56 +794,32 @@
           "port": "Clubs\\Application\\Ports\\Files\\ReplaceAttachments"
         },
         {
-          "method": "childrenAmong",
-          "operation": "identity.parent_relationship_reader.children_among",
+          "method": "canReviewClubVetting",
+          "operation": "identity.global_grants.evaluate",
           "owner": "identity",
-          "port": "Clubs\\Application\\Ports\\Identity\\ParentRelationshipReader"
+          "port": "Clubs\\Application\\Ports\\Identity\\PlatformModerationReader"
         },
         {
-          "method": "linksParentToStudent",
-          "operation": "identity.parent_relationship_reader.links_parent_to_student",
+          "method": "actorIdsForClubVetting",
+          "operation": "identity.global_grants.holders",
+          "owner": "identity",
+          "port": "Clubs\\Application\\Ports\\Identity\\PlatformModerationReader"
+        },
+        {
+          "method": "childrenAmong",
+          "operation": "identity.guardianship.read",
           "owner": "identity",
           "port": "Clubs\\Application\\Ports\\Identity\\ParentRelationshipReader"
         },
         {
           "method": "parentsForStudents",
-          "operation": "identity.parent_relationship_reader.parents_for_students",
+          "operation": "identity.guardianship.read",
           "owner": "identity",
           "port": "Clubs\\Application\\Ports\\Identity\\ParentRelationshipReader"
-        },
-        {
-          "method": "studentIdsForParent",
-          "operation": "identity.parent_relationship_reader.student_ids_for_parent",
-          "owner": "identity",
-          "port": "Clubs\\Application\\Ports\\Identity\\ParentRelationshipReader"
-        },
-        {
-          "method": "actorIdsForClubVetting",
-          "operation": "identity.platform_moderation_reader.actor_ids_for_club_vetting",
-          "owner": "identity",
-          "port": "Clubs\\Application\\Ports\\Identity\\PlatformModerationReader"
-        },
-        {
-          "method": "canReviewClubVetting",
-          "operation": "identity.platform_moderation_reader.can_review_club_vetting",
-          "owner": "identity",
-          "port": "Clubs\\Application\\Ports\\Identity\\PlatformModerationReader"
-        },
-        {
-          "method": "ageBand",
-          "operation": "identity.student_age_reader.age_band",
-          "owner": "identity",
-          "port": "Clubs\\Application\\Ports\\Identity\\StudentAgeReader"
-        },
-        {
-          "method": "ageYears",
-          "operation": "identity.student_age_reader.age_years",
-          "owner": "identity",
-          "port": "Clubs\\Application\\Ports\\Identity\\StudentAgeReader"
         },
         {
           "method": "isMinor",
-          "operation": "identity.student_age_reader.is_minor",
+          "operation": "identity.principal.resolve",
           "owner": "identity",
           "port": "Clubs\\Application\\Ports\\Identity\\StudentAgeReader"
         },
@@ -1132,64 +1072,40 @@
           "port": "Contingent\\Application\\Ports\\Files\\ReplaceAttachments"
         },
         {
-          "method": "exists",
-          "operation": "identity.account_reader.exists",
-          "owner": "identity",
-          "port": "Contingent\\Application\\Ports\\Identity\\AccountReader"
-        },
-        {
-          "method": "isPlatformAdministrator",
-          "operation": "identity.account_reader.is_platform_administrator",
-          "owner": "identity",
-          "port": "Contingent\\Application\\Ports\\Identity\\AccountReader"
-        },
-        {
-          "method": "notificationRecipientIds",
-          "operation": "identity.account_reader.notification_recipient_ids",
-          "owner": "identity",
-          "port": "Contingent\\Application\\Ports\\Identity\\AccountReader"
-        },
-        {
-          "method": "assertWritable",
-          "operation": "identity.canonical_account_resolver.assert_writable",
-          "owner": "identity",
-          "port": "Contingent\\Application\\Ports\\Identity\\CanonicalAccountResolver"
-        },
-        {
-          "method": "effectiveId",
-          "operation": "identity.canonical_account_resolver.effective_id",
-          "owner": "identity",
-          "port": "Contingent\\Application\\Ports\\Identity\\CanonicalAccountResolver"
-        },
-        {
-          "method": "historyIds",
-          "operation": "identity.canonical_account_resolver.history_ids",
-          "owner": "identity",
-          "port": "Contingent\\Application\\Ports\\Identity\\CanonicalAccountResolver"
-        },
-        {
           "method": "childrenAmong",
-          "operation": "identity.parent_relationship_reader.children_among",
+          "operation": "identity.guardianship.read",
           "owner": "identity",
           "port": "Contingent\\Application\\Ports\\Identity\\ParentRelationshipReader"
         },
         {
           "method": "linksParentToStudent",
-          "operation": "identity.parent_relationship_reader.links_parent_to_student",
+          "operation": "identity.guardianship.read",
           "owner": "identity",
           "port": "Contingent\\Application\\Ports\\Identity\\ParentRelationshipReader"
         },
         {
           "method": "parentsForStudents",
-          "operation": "identity.parent_relationship_reader.parents_for_students",
+          "operation": "identity.guardianship.read",
           "owner": "identity",
           "port": "Contingent\\Application\\Ports\\Identity\\ParentRelationshipReader"
         },
         {
           "method": "studentIdsForParent",
-          "operation": "identity.parent_relationship_reader.student_ids_for_parent",
+          "operation": "identity.guardianship.read",
           "owner": "identity",
           "port": "Contingent\\Application\\Ports\\Identity\\ParentRelationshipReader"
+        },
+        {
+          "method": "isPlatformAdministrator",
+          "operation": "identity.principal.resolve",
+          "owner": "identity",
+          "port": "Contingent\\Application\\Ports\\Identity\\AccountReader"
+        },
+        {
+          "method": "historyIds",
+          "operation": "identity.principal.resolve",
+          "owner": "identity",
+          "port": "Contingent\\Application\\Ports\\Identity\\CanonicalAccountResolver"
         },
         {
           "method": "start",
@@ -1330,40 +1246,22 @@
           "port": "Government\\Application\\Ports\\Files\\StoreGeneratedFile"
         },
         {
+          "method": "administratorIds",
+          "operation": "identity.global_grants.holders",
+          "owner": "identity",
+          "port": "Government\\Application\\Ports\\Identity\\PlatformAdministratorDirectory"
+        },
+        {
           "method": "exists",
-          "operation": "identity.account_reader.exists",
+          "operation": "identity.principal.resolve",
           "owner": "identity",
           "port": "Government\\Application\\Ports\\Identity\\AccountReader"
         },
         {
           "method": "isPlatformAdministrator",
-          "operation": "identity.account_reader.is_platform_administrator",
+          "operation": "identity.principal.resolve",
           "owner": "identity",
           "port": "Government\\Application\\Ports\\Identity\\AccountReader"
-        },
-        {
-          "method": "notificationRecipientIds",
-          "operation": "identity.account_reader.notification_recipient_ids",
-          "owner": "identity",
-          "port": "Government\\Application\\Ports\\Identity\\AccountReader"
-        },
-        {
-          "method": "grants",
-          "operation": "identity.ministry_authorization.grants",
-          "owner": "identity",
-          "port": "Government\\Application\\Ports\\Identity\\MinistryAuthorization"
-        },
-        {
-          "method": "isPlatformAdmin",
-          "operation": "identity.ministry_authorization.is_platform_admin",
-          "owner": "identity",
-          "port": "Government\\Application\\Ports\\Identity\\MinistryAuthorization"
-        },
-        {
-          "method": "administratorIds",
-          "operation": "identity.platform_administrator_directory.administrator_ids",
-          "owner": "identity",
-          "port": "Government\\Application\\Ports\\Identity\\PlatformAdministratorDirectory"
         },
         {
           "method": "start",
@@ -1610,64 +1508,22 @@
           "port": "Journal\\Application\\Ports\\Files\\HasAttachment"
         },
         {
-          "method": "exists",
-          "operation": "identity.account_reader.exists",
-          "owner": "identity",
-          "port": "Journal\\Application\\Ports\\Identity\\AccountReader"
-        },
-        {
-          "method": "isPlatformAdministrator",
-          "operation": "identity.account_reader.is_platform_administrator",
-          "owner": "identity",
-          "port": "Journal\\Application\\Ports\\Identity\\AccountReader"
-        },
-        {
-          "method": "notificationRecipientIds",
-          "operation": "identity.account_reader.notification_recipient_ids",
-          "owner": "identity",
-          "port": "Journal\\Application\\Ports\\Identity\\AccountReader"
-        },
-        {
-          "method": "assertWritable",
-          "operation": "identity.canonical_account_resolver.assert_writable",
-          "owner": "identity",
-          "port": "Journal\\Application\\Ports\\Identity\\CanonicalAccountResolver"
-        },
-        {
-          "method": "effectiveId",
-          "operation": "identity.canonical_account_resolver.effective_id",
-          "owner": "identity",
-          "port": "Journal\\Application\\Ports\\Identity\\CanonicalAccountResolver"
-        },
-        {
-          "method": "historyIds",
-          "operation": "identity.canonical_account_resolver.history_ids",
-          "owner": "identity",
-          "port": "Journal\\Application\\Ports\\Identity\\CanonicalAccountResolver"
-        },
-        {
           "method": "childrenAmong",
-          "operation": "identity.parent_relationship_reader.children_among",
+          "operation": "identity.guardianship.read",
           "owner": "identity",
           "port": "Journal\\Application\\Ports\\Identity\\ParentRelationshipReader"
         },
         {
           "method": "linksParentToStudent",
-          "operation": "identity.parent_relationship_reader.links_parent_to_student",
+          "operation": "identity.guardianship.read",
           "owner": "identity",
           "port": "Journal\\Application\\Ports\\Identity\\ParentRelationshipReader"
         },
         {
-          "method": "parentsForStudents",
-          "operation": "identity.parent_relationship_reader.parents_for_students",
+          "method": "historyIds",
+          "operation": "identity.principal.resolve",
           "owner": "identity",
-          "port": "Journal\\Application\\Ports\\Identity\\ParentRelationshipReader"
-        },
-        {
-          "method": "studentIdsForParent",
-          "operation": "identity.parent_relationship_reader.student_ids_for_parent",
-          "owner": "identity",
-          "port": "Journal\\Application\\Ports\\Identity\\ParentRelationshipReader"
+          "port": "Journal\\Application\\Ports\\Identity\\CanonicalAccountResolver"
         },
         {
           "method": "assertEmitter",
@@ -1731,68 +1587,8 @@
       ],
       "remote": [
         {
-          "method": "exists",
-          "operation": "identity.account_reader.exists",
-          "owner": "identity",
-          "port": "Marketplace\\Application\\Ports\\Identity\\AccountReader"
-        },
-        {
-          "method": "isPlatformAdministrator",
-          "operation": "identity.account_reader.is_platform_administrator",
-          "owner": "identity",
-          "port": "Marketplace\\Application\\Ports\\Identity\\AccountReader"
-        },
-        {
-          "method": "notificationRecipientIds",
-          "operation": "identity.account_reader.notification_recipient_ids",
-          "owner": "identity",
-          "port": "Marketplace\\Application\\Ports\\Identity\\AccountReader"
-        },
-        {
-          "method": "assertWritable",
-          "operation": "identity.canonical_account_resolver.assert_writable",
-          "owner": "identity",
-          "port": "Marketplace\\Application\\Ports\\Identity\\CanonicalAccountResolver"
-        },
-        {
-          "method": "effectiveId",
-          "operation": "identity.canonical_account_resolver.effective_id",
-          "owner": "identity",
-          "port": "Marketplace\\Application\\Ports\\Identity\\CanonicalAccountResolver"
-        },
-        {
-          "method": "historyIds",
-          "operation": "identity.canonical_account_resolver.history_ids",
-          "owner": "identity",
-          "port": "Marketplace\\Application\\Ports\\Identity\\CanonicalAccountResolver"
-        },
-        {
-          "method": "current",
-          "operation": "identity.consent_service.current",
-          "owner": "identity",
-          "port": "Marketplace\\Application\\Ports\\Identity\\ConsentService"
-        },
-        {
           "method": "currentScoped",
-          "operation": "identity.consent_service.current_scoped",
-          "owner": "identity",
-          "port": "Marketplace\\Application\\Ports\\Identity\\ConsentService"
-        },
-        {
-          "method": "grant",
-          "operation": "identity.consent_service.grant",
-          "owner": "identity",
-          "port": "Marketplace\\Application\\Ports\\Identity\\ConsentService"
-        },
-        {
-          "method": "isGranted",
-          "operation": "identity.consent_service.is_granted",
-          "owner": "identity",
-          "port": "Marketplace\\Application\\Ports\\Identity\\ConsentService"
-        },
-        {
-          "method": "revoke",
-          "operation": "identity.consent_service.revoke",
+          "operation": "identity.consent.read",
           "owner": "identity",
           "port": "Marketplace\\Application\\Ports\\Identity\\ConsentService"
         },
@@ -1803,56 +1599,50 @@
           "port": "Marketplace\\Application\\Ports\\Identity\\ErasureTombstones"
         },
         {
-          "method": "childrenAmong",
-          "operation": "identity.parent_relationship_reader.children_among",
+          "method": "canReviewClubVetting",
+          "operation": "identity.global_grants.evaluate",
           "owner": "identity",
-          "port": "Marketplace\\Application\\Ports\\Identity\\ParentRelationshipReader"
-        },
-        {
-          "method": "linksParentToStudent",
-          "operation": "identity.parent_relationship_reader.links_parent_to_student",
-          "owner": "identity",
-          "port": "Marketplace\\Application\\Ports\\Identity\\ParentRelationshipReader"
-        },
-        {
-          "method": "parentsForStudents",
-          "operation": "identity.parent_relationship_reader.parents_for_students",
-          "owner": "identity",
-          "port": "Marketplace\\Application\\Ports\\Identity\\ParentRelationshipReader"
-        },
-        {
-          "method": "studentIdsForParent",
-          "operation": "identity.parent_relationship_reader.student_ids_for_parent",
-          "owner": "identity",
-          "port": "Marketplace\\Application\\Ports\\Identity\\ParentRelationshipReader"
+          "port": "Marketplace\\Application\\Ports\\Identity\\PlatformModerationReader"
         },
         {
           "method": "actorIdsForClubVetting",
-          "operation": "identity.platform_moderation_reader.actor_ids_for_club_vetting",
+          "operation": "identity.global_grants.holders",
           "owner": "identity",
           "port": "Marketplace\\Application\\Ports\\Identity\\PlatformModerationReader"
         },
         {
-          "method": "canReviewClubVetting",
-          "operation": "identity.platform_moderation_reader.can_review_club_vetting",
+          "method": "linksParentToStudent",
+          "operation": "identity.guardianship.read",
           "owner": "identity",
-          "port": "Marketplace\\Application\\Ports\\Identity\\PlatformModerationReader"
+          "port": "Marketplace\\Application\\Ports\\Identity\\ParentRelationshipReader"
         },
         {
-          "method": "ageBand",
-          "operation": "identity.student_age_reader.age_band",
+          "method": "exists",
+          "operation": "identity.principal.resolve",
           "owner": "identity",
-          "port": "Marketplace\\Application\\Ports\\Identity\\StudentAgeReader"
+          "port": "Marketplace\\Application\\Ports\\Identity\\AccountReader"
+        },
+        {
+          "method": "isPlatformAdministrator",
+          "operation": "identity.principal.resolve",
+          "owner": "identity",
+          "port": "Marketplace\\Application\\Ports\\Identity\\AccountReader"
+        },
+        {
+          "method": "effectiveId",
+          "operation": "identity.principal.resolve",
+          "owner": "identity",
+          "port": "Marketplace\\Application\\Ports\\Identity\\CanonicalAccountResolver"
         },
         {
           "method": "ageYears",
-          "operation": "identity.student_age_reader.age_years",
+          "operation": "identity.principal.resolve",
           "owner": "identity",
           "port": "Marketplace\\Application\\Ports\\Identity\\StudentAgeReader"
         },
         {
           "method": "isMinor",
-          "operation": "identity.student_age_reader.is_minor",
+          "operation": "identity.principal.resolve",
           "owner": "identity",
           "port": "Marketplace\\Application\\Ports\\Identity\\StudentAgeReader"
         },
@@ -1971,50 +1761,26 @@
       "local": [],
       "remote": [
         {
-          "method": "birthDate",
-          "operation": "identity.account_facts.birth_date",
-          "owner": "identity",
-          "port": "Messenger\\Application\\Ports\\Identity\\AccountFacts"
-        },
-        {
           "method": "childrenAmong",
-          "operation": "identity.parent_relationship_reader.children_among",
-          "owner": "identity",
-          "port": "Messenger\\Application\\Ports\\Identity\\ParentRelationshipReader"
-        },
-        {
-          "method": "linksParentToStudent",
-          "operation": "identity.parent_relationship_reader.links_parent_to_student",
+          "operation": "identity.guardianship.read",
           "owner": "identity",
           "port": "Messenger\\Application\\Ports\\Identity\\ParentRelationshipReader"
         },
         {
           "method": "parentsForStudents",
-          "operation": "identity.parent_relationship_reader.parents_for_students",
+          "operation": "identity.guardianship.read",
           "owner": "identity",
           "port": "Messenger\\Application\\Ports\\Identity\\ParentRelationshipReader"
-        },
-        {
-          "method": "studentIdsForParent",
-          "operation": "identity.parent_relationship_reader.student_ids_for_parent",
-          "owner": "identity",
-          "port": "Messenger\\Application\\Ports\\Identity\\ParentRelationshipReader"
-        },
-        {
-          "method": "ageBand",
-          "operation": "identity.student_age_reader.age_band",
-          "owner": "identity",
-          "port": "Messenger\\Application\\Ports\\Identity\\StudentAgeReader"
         },
         {
           "method": "ageYears",
-          "operation": "identity.student_age_reader.age_years",
+          "operation": "identity.principal.resolve",
           "owner": "identity",
-          "port": "Messenger\\Application\\Ports\\Identity\\StudentAgeReader"
+          "port": "Messenger\\Application\\Ports\\Identity\\AccountFacts"
         },
         {
-          "method": "isMinor",
-          "operation": "identity.student_age_reader.is_minor",
+          "method": "ageBand",
+          "operation": "identity.principal.resolve",
           "owner": "identity",
           "port": "Messenger\\Application\\Ports\\Identity\\StudentAgeReader"
         },
@@ -2205,20 +1971,14 @@
           "port": "Moderation\\Application\\Ports\\Commerce\\EntitlementPort"
         },
         {
-          "method": "actorIdsForClubVetting",
-          "operation": "identity.platform_moderation_reader.actor_ids_for_club_vetting",
-          "owner": "identity",
-          "port": "Moderation\\Application\\Ports\\Identity\\PlatformModerationReader"
-        },
-        {
           "method": "canReviewClubVetting",
-          "operation": "identity.platform_moderation_reader.can_review_club_vetting",
+          "operation": "identity.global_grants.evaluate",
           "owner": "identity",
           "port": "Moderation\\Application\\Ports\\Identity\\PlatformModerationReader"
         },
         {
           "method": "authorize",
-          "operation": "identity.privacy_review_authority.authorize",
+          "operation": "identity.global_grants.evaluate",
           "owner": "identity",
           "port": "Moderation\\Application\\Ports\\Identity\\PrivacyReviewAuthority"
         },
@@ -2349,46 +2109,10 @@
       "local": [],
       "remote": [
         {
-          "method": "exists",
-          "operation": "identity.account_reader.exists",
-          "owner": "identity",
-          "port": "Notifications\\Application\\Ports\\Identity\\AccountReader"
-        },
-        {
-          "method": "isPlatformAdministrator",
-          "operation": "identity.account_reader.is_platform_administrator",
-          "owner": "identity",
-          "port": "Notifications\\Application\\Ports\\Identity\\AccountReader"
-        },
-        {
           "method": "notificationRecipientIds",
-          "operation": "identity.account_reader.notification_recipient_ids",
+          "operation": "identity.principal.resolve",
           "owner": "identity",
           "port": "Notifications\\Application\\Ports\\Identity\\AccountReader"
-        },
-        {
-          "method": "childrenAmong",
-          "operation": "identity.parent_relationship_reader.children_among",
-          "owner": "identity",
-          "port": "Notifications\\Application\\Ports\\Identity\\ParentRelationshipReader"
-        },
-        {
-          "method": "linksParentToStudent",
-          "operation": "identity.parent_relationship_reader.links_parent_to_student",
-          "owner": "identity",
-          "port": "Notifications\\Application\\Ports\\Identity\\ParentRelationshipReader"
-        },
-        {
-          "method": "parentsForStudents",
-          "operation": "identity.parent_relationship_reader.parents_for_students",
-          "owner": "identity",
-          "port": "Notifications\\Application\\Ports\\Identity\\ParentRelationshipReader"
-        },
-        {
-          "method": "studentIdsForParent",
-          "operation": "identity.parent_relationship_reader.student_ids_for_parent",
-          "owner": "identity",
-          "port": "Notifications\\Application\\Ports\\Identity\\ParentRelationshipReader"
         },
         {
           "method": "erasureHandlers",
@@ -2530,20 +2254,8 @@
           "port": "SchoolOrg\\Application\\Ports\\Government\\TerritoryReader"
         },
         {
-          "method": "grants",
-          "operation": "identity.account_grants.grants",
-          "owner": "identity",
-          "port": "SchoolOrg\\Application\\Ports\\Identity\\AccountGrants"
-        },
-        {
-          "method": "isMerged",
-          "operation": "identity.account_grants.is_merged",
-          "owner": "identity",
-          "port": "SchoolOrg\\Application\\Ports\\Identity\\AccountGrants"
-        },
-        {
           "method": "assertAllowed",
-          "operation": "identity.school_creation_authorizer.assert_allowed",
+          "operation": "identity.global_grants.evaluate",
           "owner": "identity",
           "port": "SchoolOrg\\Application\\Ports\\Identity\\SchoolCreationAuthorizer"
         }
@@ -2573,25 +2285,7 @@
         },
         {
           "method": "childrenAmong",
-          "operation": "identity.parent_relationship_reader.children_among",
-          "owner": "identity",
-          "port": "Showcase\\Application\\Ports\\Identity\\ParentRelationshipReader"
-        },
-        {
-          "method": "linksParentToStudent",
-          "operation": "identity.parent_relationship_reader.links_parent_to_student",
-          "owner": "identity",
-          "port": "Showcase\\Application\\Ports\\Identity\\ParentRelationshipReader"
-        },
-        {
-          "method": "parentsForStudents",
-          "operation": "identity.parent_relationship_reader.parents_for_students",
-          "owner": "identity",
-          "port": "Showcase\\Application\\Ports\\Identity\\ParentRelationshipReader"
-        },
-        {
-          "method": "studentIdsForParent",
-          "operation": "identity.parent_relationship_reader.student_ids_for_parent",
+          "operation": "identity.guardianship.read",
           "owner": "identity",
           "port": "Showcase\\Application\\Ports\\Identity\\ParentRelationshipReader"
         },
@@ -2656,92 +2350,38 @@
       "local": [],
       "remote": [
         {
-          "method": "exists",
-          "operation": "identity.account_facts.exists",
-          "owner": "identity",
-          "port": "Social\\Application\\Ports\\Identity\\AccountFacts"
-        },
-        {
           "method": "revocations",
-          "operation": "identity.consent_history.revocations",
+          "operation": "identity.consent.read",
           "owner": "identity",
           "port": "Social\\Application\\Ports\\Identity\\ConsentHistory"
         },
         {
           "method": "current",
-          "operation": "identity.consent_service.current",
+          "operation": "identity.consent.read",
           "owner": "identity",
           "port": "Social\\Application\\Ports\\Identity\\ConsentService"
-        },
-        {
-          "method": "currentScoped",
-          "operation": "identity.consent_service.current_scoped",
-          "owner": "identity",
-          "port": "Social\\Application\\Ports\\Identity\\ConsentService"
-        },
-        {
-          "method": "grant",
-          "operation": "identity.consent_service.grant",
-          "owner": "identity",
-          "port": "Social\\Application\\Ports\\Identity\\ConsentService"
-        },
-        {
-          "method": "isGranted",
-          "operation": "identity.consent_service.is_granted",
-          "owner": "identity",
-          "port": "Social\\Application\\Ports\\Identity\\ConsentService"
-        },
-        {
-          "method": "revoke",
-          "operation": "identity.consent_service.revoke",
-          "owner": "identity",
-          "port": "Social\\Application\\Ports\\Identity\\ConsentService"
-        },
-        {
-          "method": "childrenAmong",
-          "operation": "identity.parent_relationship_reader.children_among",
-          "owner": "identity",
-          "port": "Social\\Application\\Ports\\Identity\\ParentRelationshipReader"
-        },
-        {
-          "method": "linksParentToStudent",
-          "operation": "identity.parent_relationship_reader.links_parent_to_student",
-          "owner": "identity",
-          "port": "Social\\Application\\Ports\\Identity\\ParentRelationshipReader"
-        },
-        {
-          "method": "parentsForStudents",
-          "operation": "identity.parent_relationship_reader.parents_for_students",
-          "owner": "identity",
-          "port": "Social\\Application\\Ports\\Identity\\ParentRelationshipReader"
-        },
-        {
-          "method": "studentIdsForParent",
-          "operation": "identity.parent_relationship_reader.student_ids_for_parent",
-          "owner": "identity",
-          "port": "Social\\Application\\Ports\\Identity\\ParentRelationshipReader"
         },
         {
           "method": "authorize",
-          "operation": "identity.privacy_review_authority.authorize",
+          "operation": "identity.global_grants.evaluate",
           "owner": "identity",
           "port": "Social\\Application\\Ports\\Identity\\PrivacyReviewAuthority"
         },
         {
+          "method": "parentsForStudents",
+          "operation": "identity.guardianship.read",
+          "owner": "identity",
+          "port": "Social\\Application\\Ports\\Identity\\ParentRelationshipReader"
+        },
+        {
+          "method": "exists",
+          "operation": "identity.principal.resolve",
+          "owner": "identity",
+          "port": "Social\\Application\\Ports\\Identity\\AccountFacts"
+        },
+        {
           "method": "ageBand",
-          "operation": "identity.student_age_reader.age_band",
-          "owner": "identity",
-          "port": "Social\\Application\\Ports\\Identity\\StudentAgeReader"
-        },
-        {
-          "method": "ageYears",
-          "operation": "identity.student_age_reader.age_years",
-          "owner": "identity",
-          "port": "Social\\Application\\Ports\\Identity\\StudentAgeReader"
-        },
-        {
-          "method": "isMinor",
-          "operation": "identity.student_age_reader.is_minor",
+          "operation": "identity.principal.resolve",
           "owner": "identity",
           "port": "Social\\Application\\Ports\\Identity\\StudentAgeReader"
         },
@@ -2890,12 +2530,6 @@
           "operation": "commerce.entitlements.check",
           "owner": "commerce",
           "port": "Tutoring\\Application\\Ports\\Commerce\\EntitlementReader"
-        },
-        {
-          "method": "exists",
-          "operation": "identity.account_reader.exists",
-          "owner": "identity",
-          "port": "Tutoring\\Application\\Ports\\Identity\\AccountReader"
         }
       ],
       "service": "content"
@@ -2934,14 +2568,9 @@
             "commerce.reservations.status"
           ],
           "identity": [
-            "identity.consent_history.revocations",
-            "identity.consent_service.current",
-            "identity.consent_service.current_scoped",
-            "identity.consent_service.is_granted",
-            "identity.privacy_review_authority.authorize",
-            "identity.student_age_reader.age_band",
-            "identity.student_age_reader.age_years",
-            "identity.student_age_reader.is_minor"
+            "identity.consent.read",
+            "identity.global_grants.evaluate",
+            "identity.principal.resolve"
           ],
           "notifications": [
             "notifications.category_registry.assert_emitter",
@@ -3005,27 +2634,12 @@
         "events": {},
         "http": {
           "identity": [
-            "identity.account_reader.exists",
-            "identity.account_reader.is_platform_administrator",
-            "identity.account_reader.notification_recipient_ids",
-            "identity.canonical_account_resolver.assert_writable",
-            "identity.canonical_account_resolver.effective_id",
-            "identity.canonical_account_resolver.history_ids",
-            "identity.consent_service.current",
-            "identity.consent_service.current_scoped",
-            "identity.consent_service.grant",
-            "identity.consent_service.is_granted",
-            "identity.consent_service.revoke",
+            "identity.consent.read",
             "identity.erasure_tombstones.ensure_erasure_tombstone",
-            "identity.parent_relationship_reader.children_among",
-            "identity.parent_relationship_reader.links_parent_to_student",
-            "identity.parent_relationship_reader.parents_for_students",
-            "identity.parent_relationship_reader.student_ids_for_parent",
-            "identity.platform_moderation_reader.actor_ids_for_club_vetting",
-            "identity.platform_moderation_reader.can_review_club_vetting",
-            "identity.student_age_reader.age_band",
-            "identity.student_age_reader.age_years",
-            "identity.student_age_reader.is_minor"
+            "identity.global_grants.evaluate",
+            "identity.global_grants.holders",
+            "identity.guardianship.read",
+            "identity.principal.resolve"
           ],
           "moderation": [
             "moderation.listing_report_status.has_confirmed_violation",
@@ -3105,22 +2719,10 @@
         "events": {},
         "http": {
           "identity": [
-            "identity.account_facts.birth_date",
-            "identity.account_facts.exists",
-            "identity.consent_history.revocations",
-            "identity.consent_service.current",
-            "identity.consent_service.current_scoped",
-            "identity.consent_service.grant",
-            "identity.consent_service.is_granted",
-            "identity.consent_service.revoke",
-            "identity.parent_relationship_reader.children_among",
-            "identity.parent_relationship_reader.links_parent_to_student",
-            "identity.parent_relationship_reader.parents_for_students",
-            "identity.parent_relationship_reader.student_ids_for_parent",
-            "identity.privacy_review_authority.authorize",
-            "identity.student_age_reader.age_band",
-            "identity.student_age_reader.age_years",
-            "identity.student_age_reader.is_minor"
+            "identity.consent.read",
+            "identity.global_grants.evaluate",
+            "identity.guardianship.read",
+            "identity.principal.resolve"
           ],
           "moderation": [
             "moderation.active_complaint_reader.is_active",
@@ -3286,12 +2888,8 @@
             "files.uploads.create"
           ],
           "identity": [
-            "identity.account_reader.exists",
-            "identity.account_reader.is_platform_administrator",
-            "identity.account_reader.notification_recipient_ids",
-            "identity.ministry_authorization.grants",
-            "identity.ministry_authorization.is_platform_admin",
-            "identity.platform_administrator_directory.administrator_ids",
+            "identity.global_grants.holders",
+            "identity.principal.resolve",
             "identity.principals.validate"
           ],
           "moderation": [
@@ -3371,41 +2969,18 @@
           "identity.biometric_consent.revoked"
         ],
         "http": [
-          "identity.account_facts.birth_date",
-          "identity.account_facts.exists",
-          "identity.account_grants.grants",
-          "identity.account_grants.is_merged",
-          "identity.account_reader.exists",
-          "identity.account_reader.is_platform_administrator",
-          "identity.account_reader.notification_recipient_ids",
           "identity.anonymized_actors.first_or_create_by_email",
-          "identity.canonical_account_resolver.assert_writable",
-          "identity.canonical_account_resolver.effective_id",
-          "identity.canonical_account_resolver.history_ids",
-          "identity.consent_history.revocations",
-          "identity.consent_service.current",
-          "identity.consent_service.current_scoped",
-          "identity.consent_service.grant",
-          "identity.consent_service.is_granted",
-          "identity.consent_service.revoke",
+          "identity.consent.grant",
+          "identity.consent.read",
+          "identity.consent.revoke",
           "identity.contacts.resolve",
           "identity.erasure_tombstones.ensure_erasure_tombstone",
-          "identity.ministry_authorization.grants",
-          "identity.ministry_authorization.is_platform_admin",
-          "identity.parent_relationship_reader.children_among",
-          "identity.parent_relationship_reader.links_parent_to_student",
-          "identity.parent_relationship_reader.parents_for_students",
-          "identity.parent_relationship_reader.student_ids_for_parent",
-          "identity.platform_administrator_directory.administrator_ids",
-          "identity.platform_moderation_reader.actor_ids_for_club_vetting",
-          "identity.platform_moderation_reader.can_review_club_vetting",
+          "identity.global_grants.evaluate",
+          "identity.global_grants.holders",
+          "identity.guardianship.read",
+          "identity.principal.resolve",
           "identity.principals.exchange",
-          "identity.principals.validate",
-          "identity.privacy_review_authority.authorize",
-          "identity.school_creation_authorizer.assert_allowed",
-          "identity.student_age_reader.age_band",
-          "identity.student_age_reader.age_years",
-          "identity.student_age_reader.is_minor"
+          "identity.principals.validate"
         ]
       }
     },
@@ -3428,10 +3003,8 @@
             "commerce.entitlements.check"
           ],
           "identity": [
-            "identity.platform_moderation_reader.actor_ids_for_club_vetting",
-            "identity.platform_moderation_reader.can_review_club_vetting",
-            "identity.principals.validate",
-            "identity.privacy_review_authority.authorize"
+            "identity.global_grants.evaluate",
+            "identity.principals.validate"
           ],
           "notifications": [
             "notifications.category_registry.assert_emitter",
@@ -3551,14 +3124,8 @@
         },
         "http": {
           "identity": [
-            "identity.account_reader.exists",
-            "identity.account_reader.is_platform_administrator",
-            "identity.account_reader.notification_recipient_ids",
             "identity.contacts.resolve",
-            "identity.parent_relationship_reader.children_among",
-            "identity.parent_relationship_reader.links_parent_to_student",
-            "identity.parent_relationship_reader.parents_for_students",
-            "identity.parent_relationship_reader.student_ids_for_parent"
+            "identity.principal.resolve"
           ],
           "platform": [
             "platform.data_lifecycle_registry.erasure_handlers",
@@ -3644,10 +3211,7 @@
             "community.public_posts.read"
           ],
           "identity": [
-            "identity.parent_relationship_reader.children_among",
-            "identity.parent_relationship_reader.links_parent_to_student",
-            "identity.parent_relationship_reader.parents_for_students",
-            "identity.parent_relationship_reader.student_ids_for_parent"
+            "identity.guardianship.read"
           ],
           "notifications": [
             "notifications.category_registry.assert_emitter",
@@ -3717,24 +3281,10 @@
             "government.territories.read"
           ],
           "identity": [
-            "identity.account_grants.grants",
-            "identity.account_grants.is_merged",
-            "identity.account_reader.exists",
-            "identity.account_reader.is_platform_administrator",
-            "identity.account_reader.notification_recipient_ids",
-            "identity.canonical_account_resolver.assert_writable",
-            "identity.canonical_account_resolver.effective_id",
-            "identity.canonical_account_resolver.history_ids",
-            "identity.parent_relationship_reader.children_among",
-            "identity.parent_relationship_reader.links_parent_to_student",
-            "identity.parent_relationship_reader.parents_for_students",
-            "identity.parent_relationship_reader.student_ids_for_parent",
-            "identity.platform_moderation_reader.actor_ids_for_club_vetting",
-            "identity.platform_moderation_reader.can_review_club_vetting",
-            "identity.school_creation_authorizer.assert_allowed",
-            "identity.student_age_reader.age_band",
-            "identity.student_age_reader.age_years",
-            "identity.student_age_reader.is_minor"
+            "identity.global_grants.evaluate",
+            "identity.global_grants.holders",
+            "identity.guardianship.read",
+            "identity.principal.resolve"
           ],
           "moderation": [
             "moderation.prescreen.request",

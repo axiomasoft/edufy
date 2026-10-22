@@ -85,64 +85,22 @@
       "port": "Journal\\Application\\Ports\\Files\\HasAttachment"
     },
     {
-      "method": "exists",
-      "operation": "identity.account_reader.exists",
-      "owner": "identity",
-      "port": "Journal\\Application\\Ports\\Identity\\AccountReader"
-    },
-    {
-      "method": "isPlatformAdministrator",
-      "operation": "identity.account_reader.is_platform_administrator",
-      "owner": "identity",
-      "port": "Journal\\Application\\Ports\\Identity\\AccountReader"
-    },
-    {
-      "method": "notificationRecipientIds",
-      "operation": "identity.account_reader.notification_recipient_ids",
-      "owner": "identity",
-      "port": "Journal\\Application\\Ports\\Identity\\AccountReader"
-    },
-    {
-      "method": "assertWritable",
-      "operation": "identity.canonical_account_resolver.assert_writable",
-      "owner": "identity",
-      "port": "Journal\\Application\\Ports\\Identity\\CanonicalAccountResolver"
-    },
-    {
-      "method": "effectiveId",
-      "operation": "identity.canonical_account_resolver.effective_id",
-      "owner": "identity",
-      "port": "Journal\\Application\\Ports\\Identity\\CanonicalAccountResolver"
-    },
-    {
-      "method": "historyIds",
-      "operation": "identity.canonical_account_resolver.history_ids",
-      "owner": "identity",
-      "port": "Journal\\Application\\Ports\\Identity\\CanonicalAccountResolver"
-    },
-    {
       "method": "childrenAmong",
-      "operation": "identity.parent_relationship_reader.children_among",
+      "operation": "identity.guardianship.read",
       "owner": "identity",
       "port": "Journal\\Application\\Ports\\Identity\\ParentRelationshipReader"
     },
     {
       "method": "linksParentToStudent",
-      "operation": "identity.parent_relationship_reader.links_parent_to_student",
+      "operation": "identity.guardianship.read",
       "owner": "identity",
       "port": "Journal\\Application\\Ports\\Identity\\ParentRelationshipReader"
     },
     {
-      "method": "parentsForStudents",
-      "operation": "identity.parent_relationship_reader.parents_for_students",
+      "method": "historyIds",
+      "operation": "identity.principal.resolve",
       "owner": "identity",
-      "port": "Journal\\Application\\Ports\\Identity\\ParentRelationshipReader"
-    },
-    {
-      "method": "studentIdsForParent",
-      "operation": "identity.parent_relationship_reader.student_ids_for_parent",
-      "owner": "identity",
-      "port": "Journal\\Application\\Ports\\Identity\\ParentRelationshipReader"
+      "port": "Journal\\Application\\Ports\\Identity\\CanonicalAccountResolver"
     },
     {
       "method": "assertEmitter",

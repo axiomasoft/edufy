@@ -25,40 +25,22 @@
       "port": "Government\\Application\\Ports\\Files\\StoreGeneratedFile"
     },
     {
+      "method": "administratorIds",
+      "operation": "identity.global_grants.holders",
+      "owner": "identity",
+      "port": "Government\\Application\\Ports\\Identity\\PlatformAdministratorDirectory"
+    },
+    {
       "method": "exists",
-      "operation": "identity.account_reader.exists",
+      "operation": "identity.principal.resolve",
       "owner": "identity",
       "port": "Government\\Application\\Ports\\Identity\\AccountReader"
     },
     {
       "method": "isPlatformAdministrator",
-      "operation": "identity.account_reader.is_platform_administrator",
+      "operation": "identity.principal.resolve",
       "owner": "identity",
       "port": "Government\\Application\\Ports\\Identity\\AccountReader"
-    },
-    {
-      "method": "notificationRecipientIds",
-      "operation": "identity.account_reader.notification_recipient_ids",
-      "owner": "identity",
-      "port": "Government\\Application\\Ports\\Identity\\AccountReader"
-    },
-    {
-      "method": "grants",
-      "operation": "identity.ministry_authorization.grants",
-      "owner": "identity",
-      "port": "Government\\Application\\Ports\\Identity\\MinistryAuthorization"
-    },
-    {
-      "method": "isPlatformAdmin",
-      "operation": "identity.ministry_authorization.is_platform_admin",
-      "owner": "identity",
-      "port": "Government\\Application\\Ports\\Identity\\MinistryAuthorization"
-    },
-    {
-      "method": "administratorIds",
-      "operation": "identity.platform_administrator_directory.administrator_ids",
-      "owner": "identity",
-      "port": "Government\\Application\\Ports\\Identity\\PlatformAdministratorDirectory"
     },
     {
       "method": "start",

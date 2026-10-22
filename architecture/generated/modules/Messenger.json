@@ -1,50 +1,26 @@
 {
   "consumes_http": [
     {
-      "method": "birthDate",
-      "operation": "identity.account_facts.birth_date",
-      "owner": "identity",
-      "port": "Messenger\\Application\\Ports\\Identity\\AccountFacts"
-    },
-    {
       "method": "childrenAmong",
-      "operation": "identity.parent_relationship_reader.children_among",
-      "owner": "identity",
-      "port": "Messenger\\Application\\Ports\\Identity\\ParentRelationshipReader"
-    },
-    {
-      "method": "linksParentToStudent",
-      "operation": "identity.parent_relationship_reader.links_parent_to_student",
+      "operation": "identity.guardianship.read",
       "owner": "identity",
       "port": "Messenger\\Application\\Ports\\Identity\\ParentRelationshipReader"
     },
     {
       "method": "parentsForStudents",
-      "operation": "identity.parent_relationship_reader.parents_for_students",
+      "operation": "identity.guardianship.read",
       "owner": "identity",
       "port": "Messenger\\Application\\Ports\\Identity\\ParentRelationshipReader"
-    },
-    {
-      "method": "studentIdsForParent",
-      "operation": "identity.parent_relationship_reader.student_ids_for_parent",
-      "owner": "identity",
-      "port": "Messenger\\Application\\Ports\\Identity\\ParentRelationshipReader"
-    },
-    {
-      "method": "ageBand",
-      "operation": "identity.student_age_reader.age_band",
-      "owner": "identity",
-      "port": "Messenger\\Application\\Ports\\Identity\\StudentAgeReader"
     },
     {
       "method": "ageYears",
-      "operation": "identity.student_age_reader.age_years",
+      "operation": "identity.principal.resolve",
       "owner": "identity",
-      "port": "Messenger\\Application\\Ports\\Identity\\StudentAgeReader"
+      "port": "Messenger\\Application\\Ports\\Identity\\AccountFacts"
     },
     {
-      "method": "isMinor",
-      "operation": "identity.student_age_reader.is_minor",
+      "method": "ageBand",
+      "operation": "identity.principal.resolve",
       "owner": "identity",
       "port": "Messenger\\Application\\Ports\\Identity\\StudentAgeReader"
     },

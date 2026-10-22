@@ -20,25 +20,7 @@
     },
     {
       "method": "childrenAmong",
-      "operation": "identity.parent_relationship_reader.children_among",
-      "owner": "identity",
-      "port": "Showcase\\Application\\Ports\\Identity\\ParentRelationshipReader"
-    },
-    {
-      "method": "linksParentToStudent",
-      "operation": "identity.parent_relationship_reader.links_parent_to_student",
-      "owner": "identity",
-      "port": "Showcase\\Application\\Ports\\Identity\\ParentRelationshipReader"
-    },
-    {
-      "method": "parentsForStudents",
-      "operation": "identity.parent_relationship_reader.parents_for_students",
-      "owner": "identity",
-      "port": "Showcase\\Application\\Ports\\Identity\\ParentRelationshipReader"
-    },
-    {
-      "method": "studentIdsForParent",
-      "operation": "identity.parent_relationship_reader.student_ids_for_parent",
+      "operation": "identity.guardianship.read",
       "owner": "identity",
       "port": "Showcase\\Application\\Ports\\Identity\\ParentRelationshipReader"
     },

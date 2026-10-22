@@ -6,7 +6,7 @@
   "boundary_input": {
     "path": "apps/*/service.json",
     "revision": 2,
-    "sha256": "c7904cc5a74fdefec3b90f82ea3cffc1b0f65b3ae2564e67976d71d1684daaa6",
+    "sha256": "0b08a81dedf425c4df3a87c6452c06d78a4a89918b6f03d80663e8b1f2a9c014",
     "purpose": "permanent_service_manifest_source_set; sha256 covers sorted path/sha256 JSON, not one file"
   },
   "module_count": 21,
