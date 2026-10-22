@@ -510,7 +510,7 @@ jobs:
 
       - name: Pint on the whole codebase (root pint.json, laravel preset) and the extensionless tools/bin scripts
         run: |
-          docker compose -f docker/compose.tools.yaml run --rm -T --entrypoint bash tools -c 'tools/vendor/bin/pint --test && tools/vendor/bin/pint --test $(grep -l "^<?php" tools/bin/* 2>/dev/null)'
+          docker compose -f docker/compose.tools.yaml run --rm -T --entrypoint bash tools -c 'tools/vendor/bin/pint --test && tools/vendor/bin/pint --test $(for f in tools/bin/*; do [ -f "$f" ] && head -1 "$f" | grep -Eq "^(#!.*php|<\?php)" && echo "$f"; done)'
 
   # Intentional breakages stop the right gate (foreign import, response schema, impact attribution, lock,
   # formatting). Independent of the impact selection.

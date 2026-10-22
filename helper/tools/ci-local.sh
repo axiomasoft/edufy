@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Local mirror of .github/workflows/tests.yml jobs (same commands, same tools image), so a mirror push is a confirmation only.
 # Usage: helper/tools/ci-local.sh [static|isolation|suites|all] [<base-sha for N-1 compat>]   (default: all, base = merge-base origin/main)
+# CI_ONLY=<regex on job/step> runs a subset (e.g. CI_ONLY='^contours/runner$' helper/tools/ci-local.sh static).
 # Every step runs (keep-going); summary lines "CI <job>/<step>: OK|FAIL" in storage/helper-logs/ci-local/summary.txt.
 set -u
 cd "$(dirname "$0")/../.."
@@ -10,7 +11,7 @@ L=storage/helper-logs/ci-local; mkdir -p "$L"; : > "$L/summary.txt"
 DC=(docker compose -f docker/compose.tools.yaml)
 T() { "${DC[@]}" run --rm -T "$@"; }
 step() { # job name -- command...
-  local job=$1 name=$2; shift 2; local log="$L/${job}--${name//[^A-Za-z0-9_.-]/_}.log"
+  local job=$1 name=$2; shift 2; [[ "$job/$name" =~ ${CI_ONLY:-.} ]] || return 0; local log="$L/${job}--${name//[^A-Za-z0-9_.-]/_}.log"
   if "$@" >"$log" 2>&1; then echo "CI $job/$name: OK" | tee -a "$L/summary.txt"; else echo "CI $job/$name: FAIL (rc=$?, $log)" | tee -a "$L/summary.txt"; fi
 }
 sync_app() { php tools/bin/lib/vendor-sync.php sync "$1" "$(printf '%q ' "${DC[@]}") run --rm --no-deps -T --entrypoint composer tools -d apps/$1 dump-autoload -o -q" >/dev/null 2>&1 \
@@ -25,7 +26,8 @@ static_jobs() {
   step workspace selection bash -c 'bash tools/tests/gate-check-selection.sh && bash tools/tests/impact-native-ledger.sh'
   step workspace negatives bash tools/tests/workspace-negatives.sh
   step workspace install-rerun bash tools/tests/install-rerun.sh
-  step workspace locks bash -c 'bash tools/tests/lock-branch-independence.sh government && bash tools/tests/lock-branch-independence.sh admin'
+  # CI runner has composer+git; locally git is on the host and Composer runs in the tools image (the script's documented COMPOSER_CMD).
+  step workspace locks env COMPOSER_CMD="$(printf '%q ' "${DC[@]}") run --rm -T --entrypoint composer tools" bash -c 'bash tools/tests/lock-branch-independence.sh government && bash tools/tests/lock-branch-independence.sh admin'
   # contracts
   rm -rf storage/hybrid/ci/contracts-base; mkdir -p storage/hybrid/ci/contracts-base
   [ -n "$base" ] && git archive "$base" contracts | tar -x -C storage/hybrid/ci/contracts-base --strip-components=1
@@ -40,7 +42,7 @@ static_jobs() {
   # quality
   step quality deptrac T --entrypoint bash tools -c 'cd tools/deptrac && ../vendor/bin/deptrac analyse --config-file=layers.yaml --no-progress'
   step quality static-arch T --entrypoint php tools tools/tests/static-arch/run.php
-  step quality pint T --entrypoint bash tools -c 'tools/vendor/bin/pint --test && tools/vendor/bin/pint --test $(grep -l "^<?php" tools/bin/* 2>/dev/null)'
+  step quality pint T --entrypoint bash tools -c 'tools/vendor/bin/pint --test && tools/vendor/bin/pint --test $(for f in tools/bin/*; do [ -f "$f" ] && head -1 "$f" | grep -Eq "^(#!.*php|<\?php)" && echo "$f"; done)'
   # ci-negatives + test contours (own pgsql project)
   sync_app school
   step ci-negatives breakages T --entrypoint bash tools tools/tests/ci-negatives.sh
@@ -54,8 +56,17 @@ static_jobs() {
   done
   step contours pkg-pgsql bash -c "$(printf '%q ' "${DC[@]}" "${P[@]}") run --rm --no-deps -T -e TEST_RUN_ID=ci_pkg_runtime test package runtime --suite pgsql && $(printf '%q ' "${DC[@]}" "${P[@]}") run --rm --no-deps -T -e TEST_RUN_ID=ci_pkg_testing test package testing --suite pgsql"
   "${DC[@]}" "${P[@]}" down -v --remove-orphans >/dev/null 2>&1
-  step db-clean-install install bash tools/tests/db-clean-install.sh
-  step db-clean-install outbox bash tools/tests/outbox-transport.sh
+  # Same service container as the CI job (image digest, admin user), attached to the tools network; env copied from tests.yml.
+  local pg=ci-local-pg-$$ img; img=$(grep -m1 -o 'pgvector/pgvector:pg16@sha256:[0-9a-f]*' .github/workflows/tests.yml)
+  docker run -d --rm --name "$pg" --network docker_tools -e POSTGRES_USER=edufy_ci_admin -e POSTGRES_PASSWORD=disposable-ci-only -e POSTGRES_DB=postgres "$img" >/dev/null
+  until docker exec "$pg" pg_isready -U edufy_ci_admin -d postgres >/dev/null 2>&1; do sleep 1; done
+  local E=(-e EDUFY_DB_HOST="$pg" -e EDUFY_DB_PORT=5432 -e EDUFY_DB_ADMIN_USER=edufy_ci_admin -e EDUFY_DB_ADMIN_PASSWORD=disposable-ci-only)
+  step db-clean-install apps T -e COMPOSER_MIRROR_PATH_REPOS=1 --entrypoint bash tools -c 'for s in platform identity files notifications moderation ai commerce school government content community public; do composer -d apps/$s install --prefer-dist --no-interaction --no-progress -q || exit 1; done'
+  step db-clean-install install T "${E[@]}" -e TEST_RUN_ID=ci_local -e DB_TEST_OUT=storage/helper-logs/ci-local/db-clean-install -e APP_ENV=production -e APP_DEBUG=false \
+    -e APP_KEY=base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA= -e CACHE_STORE=array -e SESSION_DRIVER=array -e QUEUE_CONNECTION=sync -e LOG_CHANNEL=stderr \
+    --entrypoint bash tools tools/tests/db-clean-install.sh
+  step db-clean-install outbox T "${E[@]}" -e TEST_RUN_ID=ci_local_tr --entrypoint bash tools tools/tests/outbox-transport.sh
+  docker rm -f "$pg" >/dev/null 2>&1
 }
 isolation_jobs() {
   for s in $(ls apps); do
