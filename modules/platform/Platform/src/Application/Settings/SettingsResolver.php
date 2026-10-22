@@ -228,19 +228,36 @@ final readonly class SettingsResolver implements SettingsPort
      */
     public function snapshot(array $keys, array $scopeIds = []): array
     {
+        $keys = array_values(array_unique($keys));
         $values = [];
-        $version = 0;
-        foreach (array_values(array_unique($keys)) as $key) {
-            $explained = $this->explain(key: $key, scopeIds: $scopeIds, authoritative: true);
-            $values[$key] = $explained['value'];
-            $version = max($version, (int) ($explained['source']['revision'] ?? 0));
-            $floor = $explained['floor'] ?? null;
-            if (is_array($floor) && $explained['value'] !== $explained['raw_value']) {
-                $version = max($version, (int) ($floor['source']['revision'] ?? 0));
-            }
+        foreach ($keys as $key) {
+            $values[$key] = $this->explain(key: $key, scopeIds: $scopeIds, authoritative: true)['value'];
         }
 
-        return ['version' => $version, 'values' => $values];
+        return ['version' => $this->changeSeq(keys: $keys), 'values' => $values];
+    }
+
+    /**
+     * S3: max(change_seq) over the definitions, values and forgotten values of the keys and their floors. Any
+     * change that can alter an effective value of the keys raises it; changes of other keys do not. Values of
+     * every scope count (a safe over-approximation of the scope chain: an unrelated scope may only re-invalidate).
+     *
+     * @param  list<string>  $keys
+     */
+    private function changeSeq(array $keys): int
+    {
+        if ($keys === []) {
+            return 0;
+        }
+        $floors = SetDefinition::query()->whereIn('key', $keys)->whereNotNull('minimum_key')->pluck('minimum_key')->all();
+        $all = array_values(array_unique([...$keys, ...$floors]));
+        $marks = implode(',', array_fill(0, count($all), '?'));
+        $row = DB::selectOne("SELECT GREATEST(
+            (SELECT max(change_seq) FROM set_definitions WHERE key IN ({$marks})),
+            (SELECT max(change_seq) FROM set_values WHERE definition_key IN ({$marks})),
+            (SELECT max(change_seq) FROM set_value_tombstones WHERE definition_key IN ({$marks}))) AS version", [...$all, ...$all, ...$all]);
+
+        return (int) ($row->version ?? 0);
     }
 
     public function resolveMany(array $keys, array $scopeIds = []): array

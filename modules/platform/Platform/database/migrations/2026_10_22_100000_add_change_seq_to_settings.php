@@ -17,6 +17,8 @@ return new class extends Migration
     {
         OwnerAdmission::require('platform.migrations.execute');
         DB::statement('CREATE SEQUENCE set_change_seq');
+        // Snapshot versions were revisions of set_value_revisions: continue above them so stored consumer versions never regress.
+        DB::statement("SELECT setval('set_change_seq', GREATEST((SELECT last_value FROM set_value_revisions), 1))");
         DB::statement('ALTER TABLE set_values ADD COLUMN change_seq bigint');
         DB::statement('ALTER TABLE set_definitions ADD COLUMN change_seq bigint');
         DB::statement("UPDATE set_values SET change_seq = nextval('set_change_seq')");
