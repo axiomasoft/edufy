@@ -31031,28 +31031,64 @@
       {
         "file": "modules/identity/Identity/tests/Feature/Boundary/ConsentWireTest.php",
         "status": "moved",
-        "runner_results": [],
+        "runner_results": [
+          {
+            "application": {
+              "passed": 3,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            }
+          }
+        ],
         "dependency_scan_exempt": false,
         "original_sha256": null
       },
       {
         "file": "modules/identity/Identity/tests/Feature/Boundary/GlobalGrantsWireTest.php",
         "status": "moved",
-        "runner_results": [],
+        "runner_results": [
+          {
+            "application": {
+              "passed": 3,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            }
+          }
+        ],
         "dependency_scan_exempt": false,
         "original_sha256": null
       },
       {
         "file": "modules/identity/Identity/tests/Feature/Boundary/GuardianshipWireTest.php",
         "status": "moved",
-        "runner_results": [],
+        "runner_results": [
+          {
+            "application": {
+              "passed": 3,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            }
+          }
+        ],
         "dependency_scan_exempt": false,
         "original_sha256": null
       },
       {
         "file": "modules/identity/Identity/tests/Feature/Boundary/PrincipalResolveWireTest.php",
         "status": "moved",
-        "runner_results": [],
+        "runner_results": [
+          {
+            "application": {
+              "passed": 4,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            }
+          }
+        ],
         "dependency_scan_exempt": false,
         "original_sha256": null
       }
