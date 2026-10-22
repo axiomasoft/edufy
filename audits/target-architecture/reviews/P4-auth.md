@@ -1,10 +1,10 @@
 # P4-auth review (P4.1–P4.3), rounds 1–2
 
 ## Verdict
-Round 2: APPROVED_WITH_NOTES. Every round-1 finding is closed or has its own decision:
+Round 2: APPROVED (notes: F-5). Every round-1 finding is closed or has its own decision:
 - F-1, F-2 and F-4 are fixed.
 - F-3 is triaged, with no new defects.
-- F-7 is fixed by P-3 (the chassis guard `ce733f8e`). Verification of the Government suite after P-3 is pending; it is the only blocker to a clean APPROVED. Two tests failed after P-3 (ReviewerPreparationOwnerTest:819, AnnualDurableWorkerTest:548) and are being checked.
+- F-7 is fixed by P-3 (the chassis guard `ce733f8e`). Government after P-3: application 18/18, integration 18/18 on rerun; the two earlier failures were timing flakes (D-24), the guard did not fire server-side (vetting prepare/observe already run outside the tx, `VettingOwnerReads::outsideTransaction`).
 - F-5 (coverage under pending:C4.2) is left as a note.
 
 ## Findings

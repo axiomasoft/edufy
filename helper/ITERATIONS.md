@@ -64,11 +64,19 @@
 ## P4.4 Review P4.1–P4.3 (read-only) → `audits/target-architecture/reviews/P4-auth.md`
 - [x] **4.4.1** (25') — diff P4.1–P4.3 по school: чужой school_id в payload, actor_context при school_id=null, audience вне class/школы, нет self-HTTP внутри cell, цепочки ≤2 hops.
 - [x] **4.4.2** (25') — identity: consent.grant duplicate, global_grants fail closed, birth_date нигде не возвращается, PII в ответах.
-- [~] **4.4.3** (раунд 2: APPROVED_WITH_NOTES, ждём Government после P-3) (15') — свести `## Verdict / ## Findings / ## Checked`; CHANGES_REQUIRED → фиксы отдельными под-итерациями, затем раунд 2 (макс. 2). chk: V1 python-проверка формата.
+- [x] **4.4.3** (раунд 2: APPROVED; Government после P-3 зелёный 18/18 + 18/18) (15') — свести `## Verdict / ## Findings / ## Checked`; CHANGES_REQUIRED → фиксы отдельными под-итерациями, затем раунд 2 (макс. 2). chk: V1 python-проверка формата.
 
 ## P4.5 Settings snapshot (plan: P4.5.json + U1–U4; S1–S8 из knowledge/settings-invariants, тесты T1–T7)
 Подготовка: прочитать knowledge/settings-invariants (#model, #enforcement, #tests) и remote-api-catalog#platform-settings (через GitHub MCP, read-only) → STRATEGY «P4.5 карта инвариантов».
-- [ ] **5.0** (15') — чтение knowledge + текущих `PolicySnapshot.php`, `ReadsPolicySnapshot.php`, `SettingsResolver::snapshot()` (стр. 200–260); таблица S1–S8 → файл/защита/тест; baseline-прогон V3/V4-фильтров (ожидаемо no-tests).
+- [~] **5.0** (15') — чтение knowledge + текущих `PolicySnapshot.php`, `ReadsPolicySnapshot.php`, `SettingsResolver::snapshot()` (стр. 200–260); таблица S1–S8 → файл/защита/тест; baseline-прогон V3/V4-фильтров (ожидаемо no-tests).
+  - 5.0 заметки (код прочитан; S3/S7/S8 из knowledge — следующая сессия):
+    | S | где сейчас | защита | тест |
+    |---|---|---|---|
+    | S1 покрытие keyset | `ReadsPolicySnapshot::resolveMany` берёт fresh-строку целиком, ключ вне values → **null** (дыра) | нет | 5.4 |
+    | S2 монотонность | `PolicySnapshot::remember` перезаписывает version без CAS (дыра) | нет | 5.4 |
+    | S4 stale/unavailable | `pull` → LogicException «недоступен», значений не выдумывает; stale → null-строка → pull | есть | 5.5 |
+    | S5 HTTP вне транзакции | `pull` внутри tx теперь отклоняется chassis-guard P-3 (`wire.in_transaction`) → fail closed | P-3 | 5.5 (явный тест) |
+    | S6 version | Platform `snapshot()` = max(revision) по ключам — не монотонна при удалении (дыра → change_seq) | нет | 5.1–5.3 |
 - [ ] **5.1 U1a** (25') — Platform: additive-миграция `*_add_change_seq_to_settings` (sequence, backfill), инкремент в транзакции записи; монотонная `version`.
 - [ ] **5.2 U1b** (25') — snapshot: все запрошенные ключи, `missing[]`, `keyset_hash`; контракт `settings.snapshot.*` (additive) + событие `contracts/platform/events/platform.settings.snapshot_changed/v1.schema.json`, публикация через outbox в той же транзакции.
 - [ ] **5.3 U1c** (20') — `SnapshotVersionTest` (T3: монотонность, событие в транзакции, rollback без события); V4.
