@@ -71,3 +71,8 @@ U1–U4 плана: инварианты S1–S8 + additive миграции `ca
 `platform.settings.snapshot_changed` + инвалидация у потребителей; удаление `platform.settings_port.*`;
 переименование `Infrastructure/Unavailable/PlatformSettingsPort` → `Infrastructure/Settings/PolicySnapshotSettings`;
 тесты T1–T7. Будет разбито на ~8–10 под-итераций в начале P4.5.
+
+
+## Правило для оставшихся шагов (из журнала эффективности)
+- Каждый consumer-шаг: `rg` старых op-id и URL-путей в `modules/*/*/tests` и обновить их в том же коммите; precheck + tx_identity_sweep перед `php -l`.
+- После зелёного T2: шаблон БД (migrate-once) и параллельные модули — делать сразу, до шага 10 (правило пользователя).

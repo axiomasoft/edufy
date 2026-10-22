@@ -41,3 +41,14 @@ P4.3 identity → P4.4 review P4.1–P4.3 (read-only) → P4.5 settings snapshot
 - 2026-10-22: 3.1 Government account reader → следующий 3.2.
 - 2026-10-22: 3.2 Government ministry (локально, удалён Unavailable) → следующий 4.1 Notifications.
 - 2026-10-22: PROPOSALS.md (P-1); 4.1 Notifications → следующий 5.1.
+
+## Журнал эффективности (план vs факт, перезапуски)
+| Шаг | План, мин | Факт, мин | Перезапуски / причина |
+|---|---|---|---|
+| U1.x identity-операции | 20–25 каждый | ~8–12 | 0 |
+| U5–U9 потребители | 15–25 | ~6–12 | 0 (кодом), ошибки всплыли в T1/T2 |
+| T1 identity wire | 15 | ~180 (окружение) | 6: docker build сеть (D-16), composer (D-17), права vendor/rsync (D-18), iptables FORWARD (D-20b), 5 багов кода (authorizer, scope ×2, тест-данные ×2) |
+| T2 (1-й проход) | 30 | ~60 | allowlists старых op (A), HTTP в транзакции (D-22), тесты старых путей |
+| T2r/T2s перепрогон | 20 | ~25 | prefetch LogicException в RefreshDatabase-транзакции; scoped memo в Clubs IoTest; стаб старого пути Government |
+
+**Паттерны → корректировки ITERATIONS:** (1) каждый шаг-потребитель сразу ищет тестовые allowlists/стабы по старым op-id и путям (`rg "<old op>|<old path>" modules/*/*/tests`) — иначе это всплывает в T2; (2) precheck R1/R2/R3 + `tx_identity_sweep.py` до `php -l`; (3) новые клиенты с памятью — сразу тест на «смену фактов = новый запрос».
