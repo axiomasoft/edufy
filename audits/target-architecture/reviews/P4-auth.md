@@ -1,18 +1,22 @@
-# P4-auth review (P4.1–P4.3), round 1
+# P4-auth review (P4.1–P4.3), rounds 1–2
 
 ## Verdict
-CHANGES_REQUIRED (round 1 in progress). F-1 and F-2 (D-22 class) are fixed. F-3 (triage of the widened sweep) is in progress in U12.2. F-4 needs an owner decision.
+Round 2: APPROVED_WITH_NOTES. Every round-1 finding is closed or has its own decision:
+- F-1, F-2 and F-4 are fixed.
+- F-3 is triaged, with no new defects.
+- F-7 is fixed by P-3 (the chassis guard `ce733f8e`). Verification of the Government suite after P-3 is pending; it is the only blocker to a clean APPROVED. Two tests failed after P-3 (ReviewerPreparationOwnerTest:819, AnnualDurableWorkerTest:548) and are being checked.
+- F-5 (coverage under pending:C4.2) is left as a note.
 
 ## Findings
 | # | Sev | Where | Finding | Status |
 |---|---|---|---|---|
 | F-1 | High | `Social\Application\Privacy\ConsentRevocationReview::resolve` | `pending()` → `identity.consent.read` (wire) ran inside `synchronized()`, which is a DB transaction plus an advisory lock (the D-19 wrapper). That is a network call in a transaction (D-22 class). | FIXED U12.1. The pending row is read before the lock. Under the lock the existing-decision check runs first, so the call is idempotent and a conflicting decision is still caught. |
 | F-2 | High | `AiCore\Application\Profile\ConsentExclusionReview::resolve` | Same pattern: `targets()` (consent history + erasure source) ran inside `SerializePersonalArtifacts::synchronized`. | FIXED U12.1, same fix as F-1 |
-| F-3 | Med | `helper/tools/tx_identity_sweep.py` | The D-22 sweep missed four cases: union-typed properties (`Port\|false\|null`, the OwnerAdmission style), ports passed as an argument (`OwnerAdmission::resolve($this->x, …)`), a hop into the class's own method, and `synchronized()` wrappers. With these added, the sweep reports 25 hits; triage is in U12.2. | IN PROGRESS |
+| F-3 | Med | `helper/tools/tx_identity_sweep.py` | The D-22 sweep missed four cases: union-typed properties (`Port\|false\|null`, the OwnerAdmission style), ports passed as an argument (`OwnerAdmission::resolve($this->x, …)`), a hop into the class's own method, and `synchronized()` wrappers. With these added, the sweep reports 25 hits; triage is in U12.2. | TRIAGED U12.2 (25 hits, all safe) |
 | F-4 | Med (decision) | D-8 `principal.resolve` | `suspended` (blocked_at) stays `writable=true`, so a consumer that checks only `writable` will write for a blocked account. Options: make `writable` true for active accounts only, or require consumers to check `status`. | FIXED U12.3 (writable = active only; contract description; WireTest suspended→false; no consumer reads `writable`, writes are guarded by K1 SQL) |
 | F-5 | Low (coverage) | ledger `pending:C4.2` | `ConsentRevocationReviewTest` and `ConsentExclusionReviewTest` are deferred. F-1 and F-2 are covered only indirectly (AiCore application 480/480 incl. NativePersonalDataReviewTest; Social application 21/21 and integration 21/21). | RECORD (C4.2) |
 | F-6 | Info | consent.grant | A duplicate operation_id is deduplicated durably (D-11, ConsentWireTest). A repeated grant with a new operation_id appends a record (append-only by design). | OK |
-| F-7 | Med | raw identity wire clients | 17 clients call identity over WireClient with no in-transaction guard (Government HttpIdentityAccountReader / ReviewerPrincipalValidator, AiCore HttpPrivacyReviewAuthority / IdentityConsents / HttpStudentAgeReader, Notifications HttpIdentityContacts, Moderation HttpActorPrincipals, the 7 HttpParentRelationshipReader copies, Identity → School/Government clients). The current call sites are safe (see triage), but nothing prevents a future call under a lock. Proposal: one guard at the chassis level (a WireClient decorator in packages/runtime: transactionLevel>0 → CapabilityUnavailable `in_transaction`, opt-out only for owner-local calls) instead of 17 copies. | PROPOSAL P-3 (owner) |
+| F-7 | Med | raw identity wire clients | 17 clients call identity over WireClient with no in-transaction guard (Government HttpIdentityAccountReader / ReviewerPrincipalValidator, AiCore HttpPrivacyReviewAuthority / IdentityConsents / HttpStudentAgeReader, Notifications HttpIdentityContacts, Moderation HttpActorPrincipals, the 7 HttpParentRelationshipReader copies, Identity → School/Government clients). The current call sites are safe (see triage), but nothing prevents a future call under a lock. Proposal: one guard at the chassis level (a WireClient decorator in packages/runtime: transactionLevel>0 → CapabilityUnavailable `in_transaction`, opt-out only for owner-local calls) instead of 17 copies. | FIXED U12.4 (P-3: `WireClient::refuseInsideTransaction`, probe in OutboxServiceProvider, RefreshDatabase baseline in ServiceTestCase; TransactionGuardTest) |
 
 ### U12.2 triage of the widened sweep (25 hits)
 - **Guarded by design (IdentityPrincipals memo, D-22: in-transaction miss → CapabilityUnavailable, no HTTP):** Marketplace Complete/Schedule/StartLiveSession (LiveSessionGuard), RecordAuthorPayout (actor and author are prefetched before the transaction by isPlatformAdministrator/effectiveId; assertWritable is served from the memo), Messenger HideMessage, Social Promote/PublishPost (ActorResolver/PostMeta/ScopeProjector via the memo), SchoolOrg EnsureSchool.

@@ -64,7 +64,7 @@
 ## P4.4 Review P4.1–P4.3 (read-only) → `audits/target-architecture/reviews/P4-auth.md`
 - [x] **4.4.1** (25') — diff P4.1–P4.3 по school: чужой school_id в payload, actor_context при school_id=null, audience вне class/школы, нет self-HTTP внутри cell, цепочки ≤2 hops.
 - [x] **4.4.2** (25') — identity: consent.grant duplicate, global_grants fail closed, birth_date нигде не возвращается, PII в ответах.
-- [ ] **4.4.3** (15') — свести `## Verdict / ## Findings / ## Checked`; CHANGES_REQUIRED → фиксы отдельными под-итерациями, затем раунд 2 (макс. 2). chk: V1 python-проверка формата.
+- [~] **4.4.3** (раунд 2: APPROVED_WITH_NOTES, ждём Government после P-3) (15') — свести `## Verdict / ## Findings / ## Checked`; CHANGES_REQUIRED → фиксы отдельными под-итерациями, затем раунд 2 (макс. 2). chk: V1 python-проверка формата.
 
 ## P4.5 Settings snapshot (plan: P4.5.json + U1–U4; S1–S8 из knowledge/settings-invariants, тесты T1–T7)
 Подготовка: прочитать knowledge/settings-invariants (#model, #enforcement, #tests) и remote-api-catalog#platform-settings (через GitHub MCP, read-only) → STRATEGY «P4.5 карта инвариантов».
