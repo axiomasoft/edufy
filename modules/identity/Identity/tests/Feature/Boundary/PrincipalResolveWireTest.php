@@ -56,6 +56,8 @@ final class PrincipalResolveWireTest extends TestCase
         $this->assertSame($active->id, $accounts[$alias->id]['canonical_id']);
 
         $this->assertSame('suspended', $accounts[$blocked->id]['status']);
+        $this->assertFalse($accounts[$blocked->id]['writable'], 'F-4: a suspended account is never writable');
+        $this->assertTrue($accounts[$blocked->id]['notifiable']);
         $this->assertSame('erased', $accounts[$erased->id]['status']);
         $this->assertFalse($accounts[$erased->id]['notifiable']);
         $this->assertFalse($accounts[$erased->id]['writable']);

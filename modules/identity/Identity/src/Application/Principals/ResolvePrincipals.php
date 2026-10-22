@@ -63,7 +63,7 @@ final readonly class ResolvePrincipals
                 'canonical_id' => $canonicalId,
                 'history_ids' => $history,
                 'status' => $status,
-                'writable' => $live,
+                'writable' => $status === 'active', // F-4: suspended, merged and erased accounts are never writable
                 'platform_administrator' => $live && $user->is_platform_admin,
                 'notifiable' => ! $erased,
                 'age' => $live ? $this->age($id) : ['years' => null, 'band' => null, 'minor' => null],
