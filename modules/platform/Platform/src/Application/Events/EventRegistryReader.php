@@ -138,12 +138,13 @@ final readonly class EventRegistryReader implements EventRegistry
         $payloadFields = $entry['payload_fields'] ?? null;
         $emitters = $entry['emitters'] ?? null;
         $subscribers = $entry['subscribers'] ?? null;
+        $scope = $entry['scope'] ?? 'school';
 
         if (! is_int($schemaVersion) || ! is_bool($cancellable)
             || ! is_string($status) || ! in_array($status, ['active', 'deprecated', 'removed'], true)
             || ! is_subclass_of($class, DomainEvent::class)
             || ! is_array($payloadFields) || ! array_is_list($payloadFields)
-            || ! is_array($emitters) || ! is_array($subscribers)) {
+            || ! is_array($emitters) || ! is_array($subscribers) || ! in_array($scope, ['school', 'platform'], true)) {
             throw new LogicException('Некорректные типы записи реестра событий.');
         }
 
@@ -167,6 +168,7 @@ final readonly class EventRegistryReader implements EventRegistry
             'status' => $status,
             'deprecated_since' => $deprecatedSince,
             'replaced_by' => $replacedBy,
+            'scope' => $scope,
         ];
     }
 

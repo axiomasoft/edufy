@@ -27,7 +27,13 @@ final readonly class OutboxWriter
         if (DB::connection()->transactionLevel() < 1 || $event instanceof NotDurable) {
             throw new LogicException('Outbox требует транзакцию доменной записи и свершившийся факт.');
         }
-        TenantKey::assertColumn($this->tenant, $event->schoolId);
+        if (($this->registry->definition(name: $event::name(), version: $event->schemaVersion)['scope'] ?? 'school') === 'platform') {
+            if ($event->schoolId !== null) {
+                throw new LogicException('Platform-событие не несёт school_id.');
+            }
+        } else {
+            TenantKey::assertColumn($this->tenant, $event->schoolId);
+        }
         $payload = $this->registry->validate($event);
         $row = [
             'id' => $event->eventId,

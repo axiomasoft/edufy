@@ -65,3 +65,9 @@ prefetch вне транзакций (D-22) + sweep, тестовые окна �
 полностью зелёного `ci-local.sh all`; локальный прогон ≈ 45 мин против ~40 мин CI и без риска красного прогона.
 
 **P4.3 DONE (2026-10-22).** Зеркало: прогон 39799787382 на 388898bd — completed/success, 33/33 job'ов зелёные (первый же прогон после ci-local, 0 перезапусков; запись «Isolation ai in_progress» — зависшая финализация на стороне GitHub, все шаги завершены). Следующий: P4.4 review (4.4.1).
+
+## 2026-10-22 ~17:12 UTC — 5.2 event WIP
+- DomainEvent/OutboxWriter: registry `scope` (school|platform, default school); platform → school_id null; school path unchanged.
+- Event class + registry entry (scope=platform) restored; publish in mutate tx.
+- Tests fixed: EventRegistryIntegrityTest module_short, DomainEventsTest expected names.
+- OPEN: SettingsHierarchyTest still hits assertColumn/storedId → registry definition apparently без scope в рантайме; разобрать. Тесты на оба случая scope ещё не добавлены.

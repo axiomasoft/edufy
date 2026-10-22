@@ -159,6 +159,8 @@ final readonly class LocalEventRegistry implements EventRegistry
             'status' => is_string($entry['status'] ?? null) ? $entry['status'] : 'active',
             'deprecated_since' => is_string($entry['deprecated_since'] ?? null) ? $entry['deprecated_since'] : null,
             'replaced_by' => is_string($entry['replaced_by'] ?? null) ? $entry['replaced_by'] : null,
+            'scope' => in_array($entry['scope'] ?? 'school', ['school', 'platform'], true) ? ($entry['scope'] ?? 'school')
+                : throw new LogicException('Некорректный scope события.'),
         ];
     }
 }

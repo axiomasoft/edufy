@@ -40,8 +40,11 @@ abstract class DomainEvent implements JsonSerializable
     ) {
         $this->eventId = $eventId ?? self::uuid7();
         $this->occurredAt = $occurredAt ?? new DateTimeImmutable;
-        $this->schoolId = $tenant->key()->storedId();
         $this->schemaVersion = static::version();
+        // Only an event the registry declares platform-scoped carries no school_id; every other event keeps the
+        // tenant's stored school_id (a non-school, non-platform tenant still fails in storedId()).
+        $this->schoolId = ($registry->definition(name: static::name(), version: $this->schemaVersion)['scope'] ?? 'school') === 'platform'
+            ? null : $tenant->key()->storedId();
 
         $actor = self::normalizeActor($actor);
         if (! preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i', $this->eventId)

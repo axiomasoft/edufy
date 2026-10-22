@@ -20,7 +20,7 @@ final class EventRegistryIntegrityTest extends TestCase
         }
         self::assertFileExists($path);
         $document = json_decode((string) file_get_contents($path), true, flags: JSON_THROW_ON_ERROR);
-        $modules = [['name' => 'Platform']];
+        $modules = [['name' => 'Platform', 'module_short' => 'platform']];
         $registry = new EventRegistryReader(container: $this->app, documents: ['Platform' => $document], modules: $modules);
         $registered = array_column($registry->all(), 'class');
         foreach ($registered as $class) {

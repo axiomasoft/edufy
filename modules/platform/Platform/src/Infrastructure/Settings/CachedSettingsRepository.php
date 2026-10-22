@@ -15,7 +15,10 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use LogicException;
 use Platform\Domain\Models\SetDefinition;
+use Edufy\Kernel\Events\EventRegistry;
+use Platform\Domain\Events\SettingsSnapshotChanged;
 use Platform\Domain\Models\SetScopeLevel;
+use Platform\Infrastructure\Outbox\OutboxWriter;
 use Platform\Domain\Settings\SettingsJsonCast;
 use Platform\Domain\Settings\SettingsScopeRegistry;
 use Platform\Domain\Settings\SettingsValueValidator;
@@ -232,6 +235,13 @@ final readonly class CachedSettingsRepository
                 schoolId: $this->tenant->key()->type === 'school' ? $this->tenant->key()->id : null, objectType: 'set_values', objectId: $id, scopeType: $scope->carrier_table,
                 scopeId: $scopeId, payload: ['key' => $key, 'level' => $level, 'previous_revision' => $existing === null ? 0 : (int) $existing->revision,
                     'revision' => $revision, 'schema_version' => $definition->schema_version]));
+
+            // S4: the change notice commits or rolls back with the value (outbox, never HTTP in the transaction).
+            app(OutboxWriter::class)->append(new SettingsSnapshotChanged(tenant: $this->tenant, registry: app(EventRegistry::class),
+                payload: ['scope_level' => $level, ...($scopeId === null ? [] : ['scope_id' => $scopeId]),
+                    'revision' => (int) DB::table($forget ? 'set_value_tombstones' : 'set_values')->where('definition_key', $key)
+                        ->where('scope_type', $this->scopeType($scope))->where('scope_id', $scopeId)->value('change_seq'),
+                    'changed_keys' => [$key]]));
 
             $scopeKey = $this->keys->scope(key: $key, level: $level, scopeId: $scopeId);
             // Callback регистрируется внутри той же транзакции, откат его отменяет.
