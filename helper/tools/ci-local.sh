@@ -29,7 +29,7 @@ if [ -z "${CI_LOCAL_SNAPSHOT:-}" ]; then
   echo "ci-local: snapshot $rev of $CI_LOCAL_SRC_HEAD (dirty=$CI_LOCAL_SRC_DIRTY) in $snap, logs $rel"
   (cd "$snap" && CI_LOCAL_SNAPSHOT=$snap bash "$snap/helper/tools/ci-local.sh" "$@"); rc=$?
   rm -f "$main/$rel"; mv "$snap/$rel" "$main/$rel"
-  git worktree remove --force "$snap"; exit $rc
+  . "$main/helper/tools/lib/snap-cleanup.sh"; snap_remove "$main" "$snap" "ci-local-$(basename "$snap")" || true; exit $rc
 fi
 cd "$CI_LOCAL_SNAPSHOT"
 # Heavy runs never overlap (watchdog @7c4c245f: gdet2 + gate + ci-local together exhausted pgsql connections and

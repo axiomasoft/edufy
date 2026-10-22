@@ -12,7 +12,7 @@ stop_run() {
   local f; f=$(pgfile "$1"); [ -f "$f" ] || return 0
   while read -r g; do [ -n "$g" ] && kill -TERM -- "-$g" 2>/dev/null; done <"$f"; sleep 3
   while read -r g; do [ -n "$g" ] && kill -KILL -- "-$g" 2>/dev/null; done <"$f"
-  rm -f "$f"; git worktree remove --force "/workspace/.par-snap/$1" 2>/dev/null; rm -rf "/workspace/.par-snap/$1"
+  rm -f "$f"; . "$(git rev-parse --show-toplevel)/helper/tools/lib/snap-cleanup.sh"; snap_remove "$(git rev-parse --show-toplevel)" "/workspace/.par-snap/$1" "par-$1" || true
   echo "par-suites: stopped $1"
 }
 if [ "${1:-}" = "--stop" ]; then stop_run "$2"; exit 0; fi
@@ -48,7 +48,7 @@ if [ -z "${EDUFY_PAR_INPLACE:-}" ] && [ -z "${EDUFY_PAR_SNAPSHOT:-}" ]; then
   mkdir -p storage/helper-logs; rm -rf "$snap/storage/helper-logs"; mkdir -p "$snap/storage"; ln -s "$main/storage/helper-logs" "$snap/storage/helper-logs"
   echo "par-suites: snapshot $rev in $snap"
   (cd "$snap" && EDUFY_PAR_SNAPSHOT=1 bash "$snap/helper/tools/par-suites.sh" "$prefix" "$@"); rc=$?
-  git worktree remove --force "$snap"; rm -f "$(pgfile "$prefix")"; exit $rc
+  . "$main/helper/tools/lib/snap-cleanup.sh"; snap_remove "$main" "$snap" "par-$prefix" || true; rm -f "$(pgfile "$prefix")"; exit $rc
 fi
 export COMPOSER_DISABLE_ENV_FILE=1 EDUFY_TOOLS_UID=$(id -u) EDUFY_TOOLS_GID=$(id -g)
 mkdir -p storage/helper-logs
