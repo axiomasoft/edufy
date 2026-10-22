@@ -28148,24 +28148,9 @@
         "original_sha256": null
       },
       {
-        "file": "modules/school/Journal/tests/Feature/Identity/AccountHistoryOwnerGapTest.php",
+        "file": "modules/school/Journal/tests/Feature/Identity/AccountHistoryOwnerBindingTest.php",
         "status": "moved",
-        "runner_results": [
-          {
-            "application": {
-              "passed": 1,
-              "failed": 0,
-              "errors": 0,
-              "skipped": 0
-            },
-            "integration": {
-              "passed": 1,
-              "failed": 0,
-              "errors": 0,
-              "skipped": 0
-            }
-          }
-        ],
+        "runner_results": [],
         "dependency_scan_exempt": false,
         "original_sha256": null
       },
@@ -31040,6 +31025,34 @@
             }
           }
         ],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/identity/Identity/tests/Feature/Boundary/ConsentWireTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/identity/Identity/tests/Feature/Boundary/GlobalGrantsWireTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/identity/Identity/tests/Feature/Boundary/GuardianshipWireTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/identity/Identity/tests/Feature/Boundary/PrincipalResolveWireTest.php",
+        "status": "moved",
+        "runner_results": [],
         "dependency_scan_exempt": false,
         "original_sha256": null
       }
