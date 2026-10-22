@@ -2,6 +2,7 @@
 FROM serversideup/php:8.5-fpm-nginx@sha256:185968e90401e65990a6f822225c46f1c79658e43bdf602f9cd13188f7af6295 AS runtime
 USER root
 RUN echo 'Acquire::ForceIPv4 "true";' > /etc/apt/apt.conf.d/99force-ipv4 \
+    && sed -i 's#http://nginx.org/#https://nginx.org/#' /etc/apt/sources.list.d/nginx.list \
     && install-php-extensions intl bcmath gd exif sockets pcntl pdo_pgsql pgsql zip
 WORKDIR /var/www/html
 COPY docker/nginx/default.conf /etc/nginx/conf.d/default.conf

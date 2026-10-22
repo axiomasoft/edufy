@@ -98,4 +98,4 @@ helper/ITERATIONS.md. Возьми ПЕРВУЮ неотмеченную `[ ]` �
 ```
 
 - **D-15:** school `AccountReader::exists` = K1 `identity.assert_canonical_reference_v1` (не wire-операция, вызывается внутри транзакций) — остаётся как есть, аналог D-13.
-- **D-16 (T1 env):** сборка `edufy/tools:local` падает: из box http://nginx.org:80 недоступен (https работает), deb.debian.org дал 500. Не баг кода; фикс — окружение (прокси для :80 / готовый образ) или Dockerfile на https-источники (требует решения).
+- **D-16 (T1 env):** сборка `edufy/tools:local` падает: из box http://nginx.org:80 недоступен (https работает), deb.debian.org дал 500. Не баг кода; фикс — окружение (прокси для :80 / готовый образ) → решение (c): `docker/php/Dockerfile` переводит базовый `nginx.list` на https (отдельный коммит); deb.debian.org — один повтор при транзиентной ошибке.
