@@ -10,10 +10,11 @@ use Edufy\Outbox\PolicySnapshot;
 use Edufy\Outbox\PolicySnapshotInvalidator;
 use Edufy\Runtime\CapabilityUnavailable;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Moderation\Infrastructure\Settings\PolicySnapshotSettings;
 
-// settings-invariants: T1 (S1 keyset coverage), T2 (S2 monotonic remember). T4–T6 follow in 5.5/5.6.
+// settings-invariants: T1, T2, T4–T6 and the #enforcement conflicting pairs (P1 remember vs remember, P2 remember vs invalidation, P4 pull inside a transaction).
 function policyRow(): object
 {
     return DB::table('carrier_policy_snapshot')->where('scope_type', 'platform')->whereNull('scope_id')->first();
@@ -122,4 +123,49 @@ it('S4: a consumer service registers the snapshot_changed invalidator as a local
     $handler = app(EventRegistry::class)->subscriber(PolicySnapshotInvalidator::CONSUMER_KEY);
 
     expect($handler[0] ?? null)->toBeInstanceOf(PolicySnapshotInvalidator::class);
+});
+
+it('P1: concurrent remember() of one scope serialises on FOR UPDATE; a same-version value conflict is logged and rejected', function (): void {
+    $store = app(PolicySnapshot::class);
+    $store->remember('platform', null, 5, ['a.key' => 1], [], keys: ['a.key']);
+    $sql = [];
+    DB::listen(function ($query) use (&$sql): void {
+        $sql[] = strtolower($query->sql);
+    });
+    Log::spy();
+
+    expect(fn () => $store->remember('platform', null, 5, ['a.key' => 2], [], keys: ['a.key']))->toThrow(LogicException::class);
+
+    expect(collect($sql)->contains(fn (string $q): bool => str_contains($q, 'carrier_policy_snapshot') && str_contains($q, 'for update')))->toBeTrue()
+        ->and(json_decode(policyRow()->values, true))->toBe(['a.key' => 1]);
+    Log::shouldHaveReceived('warning')->withArgs(fn (string $message): bool => $message === 'settings_snapshot_conflict')->once();
+});
+
+it('P2: remember() and invalidation in either order never lose a newer change', function (): void {
+    $store = app(PolicySnapshot::class);
+    $store->remember('platform', null, 9, ['a.key' => 1], [], keys: ['a.key']);
+    expect($store->markStale(['a.key'], 9))->toBe(0)
+        ->and($store->fresh('platform', null, ['a.key']))->not->toBeNull();
+
+    expect($store->markStale(['a.key'], 10))->toBe(1);
+    $store->remember('platform', null, 9, ['a.key' => 1], [], keys: ['a.key']);
+    expect($store->fresh('platform', null, ['a.key']))->toBeNull()
+        ->and((int) policyRow()->stale_revision)->toBe(10);
+});
+
+it('P4: inside a business transaction a stale strict key fails before any pull with snapshot_stale_in_transaction', function (): void {
+    config(['wire.platform.url' => 'http://127.0.0.1:9']);
+    $store = app(PolicySnapshot::class);
+    $store->remember('platform', null, 5, ['mod.held_sla_hours' => 24], [], keys: ['mod.held_sla_hours'], strictKeys: ['mod.held_sla_hours']);
+    $store->markStale(['mod.held_sla_hours'], 6);
+    $settings = app(PolicySnapshotSettings::class);
+
+    try {
+        app(TenantContext::class)->runFor(TenantKey::platform(),
+            fn () => DB::transaction(fn () => $settings->resolve('mod.held_sla_hours', ['platform' => null])));
+        $this->fail('strict stale key served inside a transaction');
+    } catch (CapabilityUnavailable $e) {
+        expect($e->reason)->toBe('snapshot_stale_in_transaction')
+            ->and($e->operation)->toBe('settings');
+    }
 });

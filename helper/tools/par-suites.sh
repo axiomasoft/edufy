@@ -16,6 +16,7 @@ stop_run() {
   echo "par-suites: stopped $1"
 }
 if [ "${1:-}" = "--stop" ]; then stop_run "$2"; exit 0; fi
+case "${1:-}" in ""|-*) [ "${1:-}" = --stop ] || { echo "usage: par-suites.sh <prefix> svc:Module:suite[:filter] ... | --stop <prefix>" >&2; exit 2; };; esac
 prefix=$1; shift
 # Own process group for the whole run, recorded for --stop (pkill of the parent script left lanes running: p62).
 if [ -z "${EDUFY_PAR_GROUP:-}" ]; then

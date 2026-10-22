@@ -92,22 +92,19 @@ final readonly class ReviewerAdmission
         return getenv('APP_ENV') === 'testing' && is_string($override) && is_numeric($override) ? max(2.0, (float) $override) : 2.0;
     }
 
-    /** Testing-only injected clock: seconds added to both the monotonic and the wall view of observation age. */
-    private static float $testClockOffset = 0.0;
-
     /** Expiry tests advance the observation clock instead of sleeping past the window (no wall-time budget). */
     public static function advanceTestClock(float $seconds): void
     {
         if (getenv('APP_ENV') !== 'testing') {
             throw new \LogicException('The observation clock is injectable only in testing.');
         }
-        self::$testClockOffset = $seconds === 0.0 ? 0.0 : self::$testClockOffset + $seconds;
+        ReviewerAdmissionTestClock::$offset = $seconds === 0.0 ? 0.0 : ReviewerAdmissionTestClock::$offset + $seconds;
     }
 
     public static function fresh(array $observation): void
     {
-        $elapsed = (hrtime(true) - $observation['started']) / 1e9 + self::$testClockOffset;
-        if ($elapsed < 0 || $elapsed > self::window() || abs((microtime(true) + self::$testClockOffset - $observation['wall']) - $elapsed) > 0.5
+        $elapsed = (hrtime(true) - $observation['started']) / 1e9 + ReviewerAdmissionTestClock::$offset;
+        if ($elapsed < 0 || $elapsed > self::window() || abs((microtime(true) + ReviewerAdmissionTestClock::$offset - $observation['wall']) - $elapsed) > 0.5
             || gmdate('Y-m-d') !== $observation['date'] || time() >= strtotime($observation['actor']['expires_at'])
             || (isset($observation['prepared_expires_at']) && time() >= $observation['prepared_expires_at'])) {
             throw new WireException(ErrorCode::Unavailable);

@@ -43,7 +43,7 @@ knowledge/*.json). Инструменты swissknifeman (`planner`, `plan.py com
 - Detached/долгие прогоны — только из неизменяемого снимка: `par-suites.sh` сам делает worktree из коммита временного индекса (HEAD + отслеживаемые и `add -N` правки)
   (`/workspace/.par-snap/<prefix>`), ci-local — из снимка скрипта. Правки дерева во время прогона не должны
   влиять на него; `EDUFY_PAR_INPLACE=1` — только если дерево не трогается. Новые файлы до запуска: commit или `git add -N`.
-- Перед КАЖДЫМ коммитом: `helper/tools/precommit.sh` (workspace check + pint + contracts compat).
+- Перед КАЖДЫМ коммитом: `helper/tools/precommit.sh` (workspace check + pint + contracts compat + php -l изменённых PHP + фильтр-тесты модулей).
 - Git identity: автор последнего коммита (`Dmitry Vostrikov <vostrikovdv@yandex.ru>`) через `-c user.name/-c user.email`.
 
 ## 5. DEVIATIONS (план ↔ код)
@@ -91,6 +91,9 @@ knowledge/*.json). Инструменты swissknifeman (`planner`, `plan.py com
 - D-14: `workspace check` W8 (generated catalogs/MODULE_MAP устарели) — ожидаемо до 10.3 (генерация в U10);
   W10 падает без `.private/azguard-private` на боксе — окружение, не код.
 - P-1 → `helper/PROPOSALS.md`.
+
+- D-29 (review note, G-DET): `Government\Application\Vetting\ReviewerAdmission::advanceTestClock(float)` — тестовый хук в prod-коде (static offset mono+wall, сброс в tearDown ReviewerPreparationOwnerTest). На code review заменить на injected `Clock` (контракт времени в Runtime/Kernel, тест подменяет реализацию через контейнер), хук удалить.
+- D-30 (5.6, #enforcement пара 3): `SettingsResolver::snapshot()` не открывает REPEATABLE READ транзакцию — значения и version читаются без общего снимка. Защита из таблицы пар не реализована; закрыть в Platform (5.7/5.8) + тест в SnapshotVersionTest.
 
 ## 6. RESUME (промпт для новой сессии)
 ```

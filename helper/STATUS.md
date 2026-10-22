@@ -120,3 +120,9 @@ prefetch вне транзакций (D-22) + sweep, тестовые окна �
 - Диагностика: единый assertStatus() (status+body+trace) для всех 37 вызовов send/local/filesStatus.
 - Остаток класса: TTL actor credential 60 c (identity) — если тест > 60 c, увидим по диагностике.
 - Проверка: 5× полный `suite government` detached из снимка (gdet worktree на новом коммите).
+
+## 2026-10-22 ~18:10 — 5.6, gdet2
+- pint на 01b3942d: OK. D-29 (advanceTestClock → injected Clock на ревью), D-30 (Platform snapshot без REPEATABLE READ, пара 3 #enforcement).
+- 5.6 [x]: PolicySnapshotInvariantsTest +P1/P2/P4; Moderation filter 10/10.
+- gdet2 full-1 FAIL: compile fatal — static property со значением в `final readonly class ReviewerAdmission` (01b3942d красный для всего Government application/integration). Исправлено: offset вынесен в `ReviewerAdmissionTestClock`. Системно: precommit делает `php -l` изменённых PHP (фильтр-тесты не грузили класс). gdet2 перезапущен на новом коммите.
+- par-suites: без префикса/с `-x` → usage, exit 2 (раньше `--help` создавал снимок).
