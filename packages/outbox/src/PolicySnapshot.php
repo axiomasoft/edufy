@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Edufy\Outbox;
 
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use LogicException;
 
 /** Owner-local required policy snapshot. A platform failure does not invent a value or delete the row. */
@@ -22,12 +23,12 @@ final class PolicySnapshot
      * @param  array<string, mixed>  $floors
      * @param  list<string>  $keys
      */
-    public function remember(string $scopeType, ?string $scopeId, int $version, array $values, array $floors, int $freshSeconds = self::FRESH_SECONDS, array $keys = []): void
+    public function remember(string $scopeType, ?string $scopeId, int $version, array $values, array $floors, int $freshSeconds = self::FRESH_SECONDS, array $keys = [], array $strictKeys = []): void
     {
         $this->assertScope($scopeType, $scopeId);
         $covered = array_values(array_unique([...array_map('strval', array_keys($values)), ...$keys]));
         sort($covered);
-        DB::transaction(function () use ($scopeType, $scopeId, $version, $values, $floors, $freshSeconds, $covered): void {
+        DB::transaction(function () use ($scopeType, $scopeId, $version, $values, $floors, $freshSeconds, $covered, $strictKeys): void {
             DB::table('carrier_policy_snapshot')->insertOrIgnore([
                 'scope_type' => $scopeType, 'scope_id' => $scopeId, 'version' => 0, 'values' => '{}', 'floors' => '{}',
                 'keys' => '[]', 'fetched_at' => now(), 'fresh_until' => now(),
@@ -41,16 +42,24 @@ final class PolicySnapshot
                 $known = $this->decode($row->values);
                 foreach ($values as $key => $value) {
                     if (array_key_exists($key, $known) && $known[$key] !== $value) {
+                        Log::warning('settings_snapshot_conflict', ['scope_type' => $scopeType, 'scope_id' => $scopeId, 'version' => $version, 'key' => $key]);
                         throw new LogicException('Снимок политики одной версии содержит разные значения ключа.');
                     }
                 }
                 $values += $known;
                 $floors += $this->decode($row->floors);
+                $strictKeys = [...$strictKeys, ...array_map('strval', $this->decode($row->strict_keys))];
                 $covered = array_values(array_unique([...$covered, ...array_map('strval', $this->decode($row->keys))]));
                 sort($covered);
             }
             $now = now();
+            $strict = array_values(array_unique(array_intersect($strictKeys, $covered)));
+            sort($strict);
+            // A snapshot_changed revision newer than this answer keeps the row stale (remember vs inbox invalidation).
+            $staleRevision = $row->stale_revision !== null && (int) $row->stale_revision > $version ? (int) $row->stale_revision : null;
             DB::table('carrier_policy_snapshot')->where('id', $row->id)->update([
+                'stale_revision' => $staleRevision,
+                'strict_keys' => json_encode($strict, JSON_THROW_ON_ERROR),
                 'version' => $version,
                 'values' => json_encode((object) $values, JSON_THROW_ON_ERROR),
                 'floors' => json_encode((object) $floors, JSON_THROW_ON_ERROR),
@@ -69,7 +78,7 @@ final class PolicySnapshot
     public function fresh(string $scopeType, ?string $scopeId, array $keys = []): ?object
     {
         $row = $this->row($scopeType, $scopeId);
-        if ($row === null || strtotime((string) $row->fresh_until) < time()) {
+        if ($row === null || ! $this->isFresh($row)) {
             return null;
         }
         if (array_diff($keys, array_map('strval', $this->decode($row->keys))) !== []) {
@@ -77,6 +86,52 @@ final class PolicySnapshot
         }
 
         return $row;
+    }
+
+    /** S4: fresh = before fresh_until and not invalidated by a newer snapshot_changed revision. */
+    public function isFresh(object $row): bool
+    {
+        return strtotime((string) $row->fresh_until) >= time()
+            && ($row->stale_revision === null || (int) $row->stale_revision <= (int) $row->version);
+    }
+
+    /** The stored row regardless of freshness (last known value for S5/S6). */
+    public function lastKnown(string $scopeType, ?string $scopeId): ?object
+    {
+        $this->assertScope($scopeType, $scopeId);
+
+        return $this->row($scopeType, $scopeId);
+    }
+
+    /** @return list<string> */
+    public function coveredKeys(object $row): array
+    {
+        return array_values(array_map('strval', $this->decode($row->keys)));
+    }
+
+    /** @return list<string> */
+    public function strictKeys(object $row): array
+    {
+        return array_values(array_map('strval', $this->decode($row->strict_keys)));
+    }
+
+    /**
+     * S4: platform.settings.snapshot_changed marks every row whose keyset meets changed_keys stale (no hierarchy
+     * evaluation: safe over-invalidation). Monotonic, so a duplicate or older event changes nothing.
+     *
+     * @param  list<string>  $changedKeys
+     */
+    public function markStale(array $changedKeys, int $revision): int
+    {
+        if ($changedKeys === []) {
+            return 0;
+        }
+
+        return DB::table('carrier_policy_snapshot')
+            ->whereRaw('jsonb_exists_any(keys, ?::text[])', ['{'.implode(',', array_map(fn (string $key): string => '"'.$key.'"', $changedKeys)).'}'])
+            ->whereRaw('(stale_revision IS NULL OR stale_revision < ?)', [$revision])
+            ->whereRaw('version < ?', [$revision])
+            ->update(['stale_revision' => $revision]);
     }
 
     public function assertCurrent(string $scopeType, ?string $scopeId, int $version): object

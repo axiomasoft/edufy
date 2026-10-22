@@ -78,3 +78,8 @@ prefetch вне транзакций (D-22) + sweep, тестовые окна �
 - Tooling: `vendor-sync.php check` + `tools/bin/suite` check_app — rsync -nc сверка vendor/edufy/* с path-источниками для сервиса и owner-приложений перед тестами; drift = hard stop.
 - Тесты: DomainEventsTest (platform scope без school_id из school/person tenant; школьное событие требует school_id; неизвестный scope отвергается); SnapshotVersionTest T3 чужой scope + payload события.
 - Контракт contracts/platform/events/platform.settings.snapshot_changed/v1.schema.json.
+
+## 2026-10-22 17:20 — p56 / Clubs red / 5.5 (часть)
+- p56: Moderation int/app 107/107, Platform int 109/109; Clubs int 4 err: mock definition() ×2 vs ×4 — реальная причина: DomainEvent и OutboxWriter читали реестр повторно. Fix: definition один раз в конструкторе, `DomainEvent::$platformScoped`, writer использует его. Clubs filter 5/5.
+- 5.5: миграция stale_revision + strict_keys; PolicySnapshot::markStale (монотонно, jsonb_exists_any — `?|` ломает PDO), isFresh, lastKnown; remember сохраняет stale_revision > version, лог settings_snapshot_conflict (S2). ReadsPolicySnapshot: S1 pull K∪keys, S5 в транзакции, S6 fail-closed / stale-served + лог. T4–T6 зелёные.
+- Осталось 5.5: Platform `freshness` в каталоге + `strict_keys` в ответе snapshot; доставка snapshot_changed потребителям (handler + inbox dedup).

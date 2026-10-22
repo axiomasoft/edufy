@@ -27,7 +27,7 @@ final readonly class OutboxWriter
         if (DB::connection()->transactionLevel() < 1 || $event instanceof NotDurable) {
             throw new LogicException('Outbox требует транзакцию доменной записи и свершившийся факт.');
         }
-        $platform = ($this->registry->definition(name: $event::name(), version: $event->schemaVersion)['scope'] ?? 'school') === 'platform';
+        $platform = $event->platformScoped;
         if ($platform && $event->schoolId !== null) {
             throw new LogicException('Platform-событие не несёт school_id.');
         }

@@ -26,6 +26,9 @@ abstract class DomainEvent implements JsonSerializable
     /** @var array<string, mixed> */
     private readonly array $body;
 
+    /** Registry scope resolved once at construction: platform events carry no school_id. */
+    public readonly bool $platformScoped;
+
     /**
      * @param  array<mixed, mixed>  $actor
      * @param  array<string, mixed>  $payload
@@ -43,7 +46,9 @@ abstract class DomainEvent implements JsonSerializable
         $this->schemaVersion = static::version();
         // Only an event the registry declares platform-scoped carries no school_id; every other event keeps the
         // tenant's stored school_id (a non-school, non-platform tenant still fails in storedId()).
-        $this->schoolId = ($registry->definition(name: static::name(), version: $this->schemaVersion)['scope'] ?? 'school') === 'platform'
+        $definition = $registry->definition(name: static::name(), version: $this->schemaVersion);
+        $this->platformScoped = ($definition['scope'] ?? 'school') === 'platform';
+        $this->schoolId = $this->platformScoped
             ? null : $tenant->key()->storedId();
 
         $actor = self::normalizeActor($actor);
@@ -55,7 +60,7 @@ abstract class DomainEvent implements JsonSerializable
         }
 
         $this->actor = $actor;
-        foreach ($registry->definition(name: static::name(), version: $this->schemaVersion)['payload_fields'] as $field) {
+        foreach ($definition['payload_fields'] as $field) {
             if (($field['sensitive'] ?? false) && array_key_exists($field['name'], $payload)) {
                 $payload[$field['name']] = '••••••';
             }

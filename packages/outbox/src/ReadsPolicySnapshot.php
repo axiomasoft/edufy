@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace Edufy\Outbox;
 
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Runtime\CapabilityUnavailable;
 use Edufy\Wire\Client\CallContext;
 use Edufy\Wire\Client\OwnerEndpoint;
 use Edufy\Wire\Client\WireClient;
 use Edufy\Wire\Contracts\ContractCatalog;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use LogicException;
 
@@ -26,8 +28,7 @@ trait ReadsPolicySnapshot
     public function resolveMany(array $keys, array $scopeIds = []): array
     {
         [$type, $id] = $this->scope($scopeIds);
-        $local = app(PolicySnapshot::class)->fresh($type, $id, array_values(array_map('strval', $keys)));
-        $values = $local !== null ? app(PolicySnapshot::class)->values($local) : $this->pull($type, $id, array_values($keys));
+        $values = $this->snapshotValues($type, $id, array_values(array_map('strval', $keys)));
         $picked = [];
         foreach ($keys as $key) {
             $picked[$key] = $values[$key] ?? null;
@@ -42,6 +43,46 @@ trait ReadsPolicySnapshot
         }
 
         return $picked;
+    }
+
+    /**
+     * S1/S4–S6 (settings-invariants), decided before any network call:
+     * - a fresh row covering the keys answers locally;
+     * - inside a DB transaction there is no pull (S5): a strict key or an uncovered key → CapabilityUnavailable,
+     *   otherwise the last known value;
+     * - outside a transaction pull K ∪ keys (S1 keeps the row's coverage); if Platform cannot answer, a covered,
+     *   non-strict last known value is served and logged, anything else → CapabilityUnavailable (S6, never a default).
+     *
+     * @param  list<string>  $keys
+     * @return array<string, mixed>
+     */
+    private function snapshotValues(string $type, ?string $id, array $keys): array
+    {
+        $store = app(PolicySnapshot::class);
+        $row = $store->lastKnown($type, $id);
+        $covered = $row !== null ? $store->coveredKeys($row) : [];
+        $uncovered = array_diff($keys, $covered);
+        if ($row !== null && $uncovered === [] && $store->isFresh($row)) {
+            return $store->values($row);
+        }
+        $strict = $row !== null ? array_intersect($keys, $store->strictKeys($row)) : [];
+        if (DB::transactionLevel() > 0) {
+            if ($row === null || $uncovered !== [] || $strict !== []) {
+                throw new CapabilityUnavailable('settings', 'platform', 'snapshot_stale_in_transaction');
+            }
+
+            return $store->values($row);
+        }
+        try {
+            return $this->pull($type, $id, array_values(array_unique([...$covered, ...$keys])));
+        } catch (LogicException $unavailable) {
+            if ($row === null || $uncovered !== [] || $strict !== []) {
+                throw new CapabilityUnavailable('settings', 'platform', 'snapshot_unavailable');
+            }
+            Log::warning('settings_snapshot_stale_served', ['scope_type' => $type, 'scope_id' => $id, 'version' => (int) $row->version, 'keys' => $keys]);
+
+            return $store->values($row);
+        }
     }
 
     private function isContour(string $level): bool
@@ -184,7 +225,8 @@ trait ReadsPolicySnapshot
                 $floors[$key] = $value;
             }
         }
-        $store->remember($scopeType, $scopeId, (int) $data['version'], $data['values'], $floors, keys: $keys);
+        $strict = array_values(array_filter(is_array($data['strict_keys'] ?? null) ? $data['strict_keys'] : [], 'is_string'));
+        $store->remember($scopeType, $scopeId, (int) $data['version'], $data['values'], $floors, keys: $keys, strictKeys: $strict);
 
         return $data['values'];
     }
