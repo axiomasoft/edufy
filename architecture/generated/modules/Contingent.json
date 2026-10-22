@@ -172,7 +172,6 @@
   ],
   "handlers": [
     "school.crisis_stakeholder_reader.recipient_user_ids",
-    "school.participants.read",
     "school.platform_ban_staff_membership.deactivate_all_for_user",
     "school.platform_ban_staff_membership.deactivate_for_school",
     "school.platform_ban_staff_membership.restore_all_for_user",

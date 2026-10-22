@@ -31,7 +31,7 @@ beforeEach(function (): void {
     putenv('IDENTITY_SCHOOL_URL='.$endpoint->baseUrl);
     putenv('IDENTITY_SCHOOL_CREDENTIAL='.substr($endpoint->authorization(), 7));
     app()->forgetInstance(SchoolPermissionReader::class);
-    config()->set('identity.wire.credentials', [['caller' => 'academy', 'sha256' => hash('sha256', PRIVACY_REVIEW_BEARER), 'testing' => true,
+    config()->set('identity.wire.credentials', [['caller' => 'school', 'sha256' => hash('sha256', PRIVACY_REVIEW_BEARER), 'testing' => true,
         'operations' => ['identity.privacy_review_authority.authorize', 'identity.school_permission_reader.role_for', 'identity.school_permission_reader.actor_ids_for']]]);
     app()->forgetInstance(WireKernel::class);
     $this->school = (string) Str::uuid7();

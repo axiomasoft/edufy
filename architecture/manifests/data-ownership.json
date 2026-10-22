@@ -7766,12 +7766,12 @@
       "name": "org_club_attendance_status_domain",
       "kind": "constraint",
       "owner_module": "Clubs",
-      "owner_service": "academy",
-      "schema": "academy",
+      "owner_service": "school",
+      "schema": "school",
       "current_schema": "connection search_path; no live DB inspected",
       "creator": {
         "migration_owner": "Clubs",
-        "target_role": "academy_migrator"
+        "target_role": "school_migrator"
       },
       "source": {
         "path": "Modules/Clubs/database/migrations/2026_09_15_010050_create_org_club_attendance_table.php",
@@ -7803,12 +7803,12 @@
       "name": "org_club_members_parent_approval_sync",
       "kind": "constraint",
       "owner_module": "Clubs",
-      "owner_service": "academy",
-      "schema": "academy",
+      "owner_service": "school",
+      "schema": "school",
       "current_schema": "connection search_path; no live DB inspected",
       "creator": {
         "migration_owner": "Clubs",
-        "target_role": "academy_migrator"
+        "target_role": "school_migrator"
       },
       "source": {
         "path": "Modules/Clubs/database/migrations/2026_09_15_010020_create_org_club_members_table.php",
@@ -7840,12 +7840,12 @@
       "name": "org_club_members_status_domain",
       "kind": "constraint",
       "owner_module": "Clubs",
-      "owner_service": "academy",
-      "schema": "academy",
+      "owner_service": "school",
+      "schema": "school",
       "current_schema": "connection search_path; no live DB inspected",
       "creator": {
         "migration_owner": "Clubs",
-        "target_role": "academy_migrator"
+        "target_role": "school_migrator"
       },
       "source": {
         "path": "Modules/Clubs/database/migrations/2026_09_15_010020_create_org_club_members_table.php",
@@ -7877,12 +7877,12 @@
       "name": "org_club_schedules_no_overlap",
       "kind": "constraint",
       "owner_module": "Clubs",
-      "owner_service": "academy",
-      "schema": "academy",
+      "owner_service": "school",
+      "schema": "school",
       "current_schema": "connection search_path; no live DB inspected",
       "creator": {
         "migration_owner": "Clubs",
-        "target_role": "academy_migrator"
+        "target_role": "school_migrator"
       },
       "source": {
         "path": "Modules/Clubs/database/migrations/2026_09_15_010030_create_org_club_schedules_table.php",
@@ -7919,12 +7919,12 @@
       "name": "org_club_schedules_range",
       "kind": "constraint",
       "owner_module": "Clubs",
-      "owner_service": "academy",
-      "schema": "academy",
+      "owner_service": "school",
+      "schema": "school",
       "current_schema": "connection search_path; no live DB inspected",
       "creator": {
         "migration_owner": "Clubs",
-        "target_role": "academy_migrator"
+        "target_role": "school_migrator"
       },
       "source": {
         "path": "Modules/Clubs/database/migrations/2026_09_15_010030_create_org_club_schedules_table.php",
@@ -7956,12 +7956,12 @@
       "name": "org_club_schedules_time",
       "kind": "constraint",
       "owner_module": "Clubs",
-      "owner_service": "academy",
-      "schema": "academy",
+      "owner_service": "school",
+      "schema": "school",
       "current_schema": "connection search_path; no live DB inspected",
       "creator": {
         "migration_owner": "Clubs",
-        "target_role": "academy_migrator"
+        "target_role": "school_migrator"
       },
       "source": {
         "path": "Modules/Clubs/database/migrations/2026_09_15_010030_create_org_club_schedules_table.php",
@@ -7993,12 +7993,12 @@
       "name": "org_club_schedules_weekday",
       "kind": "constraint",
       "owner_module": "Clubs",
-      "owner_service": "academy",
-      "schema": "academy",
+      "owner_service": "school",
+      "schema": "school",
       "current_schema": "connection search_path; no live DB inspected",
       "creator": {
         "migration_owner": "Clubs",
-        "target_role": "academy_migrator"
+        "target_role": "school_migrator"
       },
       "source": {
         "path": "Modules/Clubs/database/migrations/2026_09_15_010030_create_org_club_schedules_table.php",
@@ -8030,12 +8030,12 @@
       "name": "org_club_sessions_status_domain",
       "kind": "constraint",
       "owner_module": "Clubs",
-      "owner_service": "academy",
-      "schema": "academy",
+      "owner_service": "school",
+      "schema": "school",
       "current_schema": "connection search_path; no live DB inspected",
       "creator": {
         "migration_owner": "Clubs",
-        "target_role": "academy_migrator"
+        "target_role": "school_migrator"
       },
       "source": {
         "path": "Modules/Clubs/database/migrations/2026_09_15_010040_create_org_club_sessions_table.php",
@@ -8067,12 +8067,12 @@
       "name": "org_club_sessions_time",
       "kind": "constraint",
       "owner_module": "Clubs",
-      "owner_service": "academy",
-      "schema": "academy",
+      "owner_service": "school",
+      "schema": "school",
       "current_schema": "connection search_path; no live DB inspected",
       "creator": {
         "migration_owner": "Clubs",
-        "target_role": "academy_migrator"
+        "target_role": "school_migrator"
       },
       "source": {
         "path": "Modules/Clubs/database/migrations/2026_09_15_010040_create_org_club_sessions_table.php",
@@ -8104,12 +8104,12 @@
       "name": "org_club_staff_role_domain",
       "kind": "constraint",
       "owner_module": "Clubs",
-      "owner_service": "academy",
-      "schema": "academy",
+      "owner_service": "school",
+      "schema": "school",
       "current_schema": "connection search_path; no live DB inspected",
       "creator": {
         "migration_owner": "Clubs",
-        "target_role": "academy_migrator"
+        "target_role": "school_migrator"
       },
       "source": {
         "path": "Modules/Clubs/database/migrations/2026_09_15_010010_create_org_club_staff_table.php",
@@ -8141,12 +8141,12 @@
       "name": "org_club_staff_state_sync",
       "kind": "constraint",
       "owner_module": "Clubs",
-      "owner_service": "academy",
-      "schema": "academy",
+      "owner_service": "school",
+      "schema": "school",
       "current_schema": "connection search_path; no live DB inspected",
       "creator": {
         "migration_owner": "Clubs",
-        "target_role": "academy_migrator"
+        "target_role": "school_migrator"
       },
       "source": {
         "path": "Modules/Clubs/database/migrations/2026_09_15_010010_create_org_club_staff_table.php",
@@ -8178,12 +8178,12 @@
       "name": "org_club_vetting_one_reuse",
       "kind": "constraint",
       "owner_module": "Clubs",
-      "owner_service": "academy",
-      "schema": "academy",
+      "owner_service": "school",
+      "schema": "school",
       "current_schema": "connection search_path; no live DB inspected",
       "creator": {
         "migration_owner": "Clubs",
-        "target_role": "academy_migrator"
+        "target_role": "school_migrator"
       },
       "source": {
         "path": "Modules/Clubs/database/migrations/2026_09_15_020000_create_org_club_staff_verifications_table.php",
@@ -8215,12 +8215,12 @@
       "name": "org_club_vetting_status_domain",
       "kind": "constraint",
       "owner_module": "Clubs",
-      "owner_service": "academy",
-      "schema": "academy",
+      "owner_service": "school",
+      "schema": "school",
       "current_schema": "connection search_path; no live DB inspected",
       "creator": {
         "migration_owner": "Clubs",
-        "target_role": "academy_migrator"
+        "target_role": "school_migrator"
       },
       "source": {
         "path": "Modules/Clubs/database/migrations/2026_09_15_020000_create_org_club_staff_verifications_table.php",
@@ -8252,12 +8252,12 @@
       "name": "org_clubs_kind_domain",
       "kind": "constraint",
       "owner_module": "Clubs",
-      "owner_service": "academy",
-      "schema": "academy",
+      "owner_service": "school",
+      "schema": "school",
       "current_schema": "connection search_path; no live DB inspected",
       "creator": {
         "migration_owner": "Clubs",
-        "target_role": "academy_migrator"
+        "target_role": "school_migrator"
       },
       "source": {
         "path": "Modules/Clubs/database/migrations/2026_09_15_010000_create_org_clubs_table.php",
@@ -10195,7 +10195,6 @@
       "namespace_policy": "A3 deploy-time extension namespace decision; no runtime CREATE or extension ownership",
       "availability": "source-declared object; existence/applied migration state not queried",
       "users": [
-        "academy",
         "government",
         "school"
       ]
@@ -10578,16 +10577,6 @@
       "owner_service": "files",
       "schema": "files",
       "ownership_basis": "committed file bindings",
-      "status": "installed"
-    },
-    {
-      "id": "function:k1_guard_canonical_reference:academy",
-      "name": "k1_guard_canonical_reference",
-      "kind": "function",
-      "owner_module": "Clubs",
-      "owner_service": "academy",
-      "schema": "academy",
-      "ownership_basis": "local trigger function for new canonical account references",
       "status": "installed"
     },
     {
@@ -12252,17 +12241,6 @@
           "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
         },
         {
-          "service": "academy",
-          "schema": "academy",
-          "object": "audit_log",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "academy_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
           "service": "content",
           "schema": "content",
           "object": "audit_log",
@@ -13015,17 +12993,6 @@
           "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
         },
         {
-          "service": "academy",
-          "schema": "academy",
-          "object": "cache",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "academy_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
           "service": "content",
           "schema": "content",
           "object": "cache",
@@ -13204,17 +13171,6 @@
           "code_owner": "kernel",
           "migration_owner": "service composition technical migrations",
           "creator_role": "government_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
-          "service": "academy",
-          "schema": "academy",
-          "object": "cache_locks",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "academy_migrator",
           "state": "planned_A3",
           "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
         },
@@ -14123,17 +14079,6 @@
           "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
         },
         {
-          "service": "academy",
-          "schema": "academy",
-          "object": "domain_event_inbox",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "academy_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
           "service": "content",
           "schema": "content",
           "object": "domain_event_inbox",
@@ -14316,17 +14261,6 @@
           "code_owner": "kernel",
           "migration_owner": "service composition technical migrations",
           "creator_role": "government_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
-          "service": "academy",
-          "schema": "academy",
-          "object": "domain_event_outbox",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "academy_migrator",
           "state": "planned_A3",
           "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
         },
@@ -14592,17 +14526,6 @@
           "code_owner": "kernel",
           "migration_owner": "service composition technical migrations",
           "creator_role": "government_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
-          "service": "academy",
-          "schema": "academy",
-          "object": "failed_jobs",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "academy_migrator",
           "state": "planned_A3",
           "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
         },
@@ -15675,17 +15598,6 @@
           "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
         },
         {
-          "service": "academy",
-          "schema": "academy",
-          "object": "job_batches",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "academy_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
           "service": "content",
           "schema": "content",
           "object": "job_batches",
@@ -15853,17 +15765,6 @@
           "code_owner": "kernel",
           "migration_owner": "service composition technical migrations",
           "creator_role": "government_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
-          "service": "academy",
-          "schema": "academy",
-          "object": "jobs",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "academy_migrator",
           "state": "planned_A3",
           "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
         },
@@ -17152,17 +17053,6 @@
           "code_owner": "kernel",
           "migration_owner": "service composition technical migrations",
           "creator_role": "government_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
-          "service": "academy",
-          "schema": "academy",
-          "object": "migrations",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "academy_migrator",
           "state": "planned_A3",
           "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
         },
@@ -18895,12 +18785,12 @@
       "name": "org_club_attendance",
       "kind": "table",
       "owner_module": "Clubs",
-      "owner_service": "academy",
-      "schema": "academy",
+      "owner_service": "school",
+      "schema": "school",
       "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "Clubs",
-        "target_role": "academy_migrator"
+        "target_role": "school_migrator"
       },
       "source": {
         "path": "Modules/Clubs/database/migrations/2026_09_15_010050_create_org_club_attendance_table.php",
@@ -18942,12 +18832,12 @@
       "name": "org_club_members",
       "kind": "table",
       "owner_module": "Clubs",
-      "owner_service": "academy",
-      "schema": "academy",
+      "owner_service": "school",
+      "schema": "school",
       "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "Clubs",
-        "target_role": "academy_migrator"
+        "target_role": "school_migrator"
       },
       "source": {
         "path": "Modules/Clubs/database/migrations/2026_09_15_010020_create_org_club_members_table.php",
@@ -18989,12 +18879,12 @@
       "name": "org_club_schedules",
       "kind": "table",
       "owner_module": "Clubs",
-      "owner_service": "academy",
-      "schema": "academy",
+      "owner_service": "school",
+      "schema": "school",
       "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "Clubs",
-        "target_role": "academy_migrator"
+        "target_role": "school_migrator"
       },
       "source": {
         "path": "Modules/Clubs/database/migrations/2026_09_15_010030_create_org_club_schedules_table.php",
@@ -19040,12 +18930,12 @@
       "name": "org_club_sessions",
       "kind": "table",
       "owner_module": "Clubs",
-      "owner_service": "academy",
-      "schema": "academy",
+      "owner_service": "school",
+      "schema": "school",
       "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "Clubs",
-        "target_role": "academy_migrator"
+        "target_role": "school_migrator"
       },
       "source": {
         "path": "Modules/Clubs/database/migrations/2026_09_15_010040_create_org_club_sessions_table.php",
@@ -19087,12 +18977,12 @@
       "name": "org_club_staff",
       "kind": "table",
       "owner_module": "Clubs",
-      "owner_service": "academy",
-      "schema": "academy",
+      "owner_service": "school",
+      "schema": "school",
       "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "Clubs",
-        "target_role": "academy_migrator"
+        "target_role": "school_migrator"
       },
       "source": {
         "path": "Modules/Clubs/database/migrations/2026_09_15_010010_create_org_club_staff_table.php",
@@ -19138,12 +19028,12 @@
       "name": "org_club_staff_verifications",
       "kind": "table",
       "owner_module": "Clubs",
-      "owner_service": "academy",
-      "schema": "academy",
+      "owner_service": "school",
+      "schema": "school",
       "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "Clubs",
-        "target_role": "academy_migrator"
+        "target_role": "school_migrator"
       },
       "source": {
         "path": "Modules/Clubs/database/migrations/2026_09_15_020000_create_org_club_staff_verifications_table.php",
@@ -19185,12 +19075,12 @@
       "name": "org_clubs",
       "kind": "table",
       "owner_module": "Clubs",
-      "owner_service": "academy",
-      "schema": "academy",
+      "owner_service": "school",
+      "schema": "school",
       "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 16",
       "creator": {
         "migration_owner": "Clubs",
-        "target_role": "academy_migrator"
+        "target_role": "school_migrator"
       },
       "source": {
         "path": "Modules/Clubs/database/migrations/2026_09_15_010000_create_org_clubs_table.php",
@@ -24055,12 +23945,12 @@
       "name": "org_club_attendance.idt_canonical_reference",
       "kind": "trigger",
       "owner_module": "Clubs",
-      "owner_service": "academy",
-      "schema": "academy",
+      "owner_service": "school",
+      "schema": "school",
       "current_schema": "connection search_path; no live DB inspected",
       "creator": {
         "migration_owner": "Identity",
-        "target_role": "academy_migrator"
+        "target_role": "school_migrator"
       },
       "source": {
         "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
@@ -24095,12 +23985,12 @@
       "name": "org_club_members.idt_canonical_reference",
       "kind": "trigger",
       "owner_module": "Clubs",
-      "owner_service": "academy",
-      "schema": "academy",
+      "owner_service": "school",
+      "schema": "school",
       "current_schema": "connection search_path; no live DB inspected",
       "creator": {
         "migration_owner": "Identity",
-        "target_role": "academy_migrator"
+        "target_role": "school_migrator"
       },
       "source": {
         "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
@@ -24135,12 +24025,12 @@
       "name": "org_club_sessions.idt_canonical_reference",
       "kind": "trigger",
       "owner_module": "Clubs",
-      "owner_service": "academy",
-      "schema": "academy",
+      "owner_service": "school",
+      "schema": "school",
       "current_schema": "connection search_path; no live DB inspected",
       "creator": {
         "migration_owner": "Identity",
-        "target_role": "academy_migrator"
+        "target_role": "school_migrator"
       },
       "source": {
         "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
@@ -24175,12 +24065,12 @@
       "name": "org_club_staff.idt_canonical_reference",
       "kind": "trigger",
       "owner_module": "Clubs",
-      "owner_service": "academy",
-      "schema": "academy",
+      "owner_service": "school",
+      "schema": "school",
       "current_schema": "connection search_path; no live DB inspected",
       "creator": {
         "migration_owner": "Identity",
-        "target_role": "academy_migrator"
+        "target_role": "school_migrator"
       },
       "source": {
         "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
@@ -24215,12 +24105,12 @@
       "name": "org_club_staff_verifications.idt_canonical_reference",
       "kind": "trigger",
       "owner_module": "Clubs",
-      "owner_service": "academy",
-      "schema": "academy",
+      "owner_service": "school",
+      "schema": "school",
       "current_schema": "connection search_path; no live DB inspected",
       "creator": {
         "migration_owner": "Identity",
-        "target_role": "academy_migrator"
+        "target_role": "school_migrator"
       },
       "source": {
         "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
@@ -24249,6 +24139,32 @@
       "function_owner": "Identity",
       "function_object": "function:idt_guard_canonical_reference",
       "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "trigger:org_club_staff_verifications.club_verification_revision",
+      "name": "org_club_staff_verifications.club_verification_revision",
+      "kind": "trigger",
+      "owner_module": "Clubs",
+      "owner_service": "school",
+      "schema": "school",
+      "ownership_basis": "D21 persisted monotonic owner revision of the verification",
+      "status": "installed",
+      "parent_object": "table:org_club_staff_verifications",
+      "function_owner": "Clubs",
+      "function_object": "function:club_verification_revision_guard:school"
+    },
+    {
+      "id": "trigger:org_club_staff.club_staff_revision",
+      "name": "org_club_staff.club_staff_revision",
+      "kind": "trigger",
+      "owner_module": "Clubs",
+      "owner_service": "school",
+      "schema": "school",
+      "ownership_basis": "D21 linked staff identity/school change advances the verification revision",
+      "status": "installed",
+      "parent_object": "table:org_club_staff",
+      "function_owner": "Clubs",
+      "function_object": "function:club_staff_revision_cascade:school"
     },
     {
       "id": "trigger:org_school_event_participants.idt_canonical_reference",
@@ -26644,6 +26560,26 @@
       ]
     },
     {
+      "id": "function:club_verification_revision_guard:school",
+      "name": "club_verification_revision_guard",
+      "kind": "function",
+      "owner_module": "Clubs",
+      "owner_service": "school",
+      "schema": "school",
+      "ownership_basis": "D21 owner revision: BEFORE INSERT/UPDATE guard that stores 1 on insert and previous + 1 on every update of org_club_staff_verifications",
+      "status": "installed"
+    },
+    {
+      "id": "function:club_staff_revision_cascade:school",
+      "name": "club_staff_revision_cascade",
+      "kind": "function",
+      "owner_module": "Clubs",
+      "owner_service": "school",
+      "schema": "school",
+      "ownership_basis": "D21 owner revision: touches the linked org_club_staff_verifications rows when ClubStaff user_id or school_id changes",
+      "status": "installed"
+    },
+    {
       "id": "trigger:org_wire_commands.org_wire_command_custody",
       "name": "org_wire_commands.org_wire_command_custody",
       "kind": "trigger",
@@ -29015,7 +28951,7 @@
       "path": "Modules/Clubs/database/migrations/2026_09_15_010000_create_org_clubs_table.php",
       "sha256": "7828f4a46837d8ec11e3a82e0e5120dd77d374ce91f26462cfb15cde06d13b0b",
       "module": "Clubs",
-      "service": "academy",
+      "service": "school",
       "origin": "module",
       "load_state": "module_or_root_discovery",
       "creates": [
@@ -29041,7 +28977,7 @@
       "path": "Modules/Clubs/database/migrations/2026_09_15_010010_create_org_club_staff_table.php",
       "sha256": "29334d8e4dc97f88421b20c3aab41b922847c0d7f9a0c4f5e162a141776ad654",
       "module": "Clubs",
-      "service": "academy",
+      "service": "school",
       "origin": "module",
       "load_state": "module_or_root_discovery",
       "creates": [
@@ -29070,7 +29006,7 @@
       "path": "Modules/Clubs/database/migrations/2026_09_15_010020_create_org_club_members_table.php",
       "sha256": "45d5e8c416b0abfd566a392f75a0eea5cc07af615d1f0b14e3861d1725ccdcf3",
       "module": "Clubs",
-      "service": "academy",
+      "service": "school",
       "origin": "module",
       "load_state": "module_or_root_discovery",
       "creates": [
@@ -29099,7 +29035,7 @@
       "path": "Modules/Clubs/database/migrations/2026_09_15_010030_create_org_club_schedules_table.php",
       "sha256": "9d71c2c9d017c6febfa09933897d80614e8ea4f1b8b66d26ede9f115d9c70e08",
       "module": "Clubs",
-      "service": "academy",
+      "service": "school",
       "origin": "module",
       "load_state": "module_or_root_discovery",
       "creates": [
@@ -29130,7 +29066,7 @@
       "path": "Modules/Clubs/database/migrations/2026_09_15_010040_create_org_club_sessions_table.php",
       "sha256": "0dfc3680cef2a4d6bec8be0fc5e91a3c5cee59a90d8b031c74c649c133b6544a",
       "module": "Clubs",
-      "service": "academy",
+      "service": "school",
       "origin": "module",
       "load_state": "module_or_root_discovery",
       "creates": [
@@ -29161,7 +29097,7 @@
       "path": "Modules/Clubs/database/migrations/2026_09_15_010050_create_org_club_attendance_table.php",
       "sha256": "5382161115c85a90cd213e571d305296e9367cdab228e0b49f5e65964ac50aa5",
       "module": "Clubs",
-      "service": "academy",
+      "service": "school",
       "origin": "module",
       "load_state": "module_or_root_discovery",
       "creates": [
@@ -29189,7 +29125,7 @@
       "path": "Modules/Clubs/database/migrations/2026_09_15_020000_create_org_club_staff_verifications_table.php",
       "sha256": "72901f5945aa626071961cc4b264be45c5e3122e5afcc0011de9916aff727cc7",
       "module": "Clubs",
-      "service": "academy",
+      "service": "school",
       "origin": "module",
       "load_state": "module_or_root_discovery",
       "creates": [
@@ -29217,7 +29153,7 @@
       "path": "Modules/Clubs/database/migrations/2026_09_15_020010_add_verification_id_to_org_club_staff_table.php",
       "sha256": "335217ce19c63cbaf91f27fb9a95b38f7b906268f03448d0f5551b96f6205bad",
       "module": "Clubs",
-      "service": "academy",
+      "service": "school",
       "origin": "module",
       "load_state": "module_or_root_discovery",
       "creates": [],
@@ -29237,7 +29173,7 @@
       "path": "Modules/Clubs/database/migrations/2026_09_15_030000_add_temporal_key_to_org_club_schedules.php",
       "sha256": "9fb8aa26206e4df477c0f97dd6e3931af404da97bc3abd20e5e160ad22d2b428",
       "module": "Clubs",
-      "service": "academy",
+      "service": "school",
       "origin": "module",
       "load_state": "module_or_root_discovery",
       "creates": [
@@ -34464,22 +34400,6 @@
     "note": "A4.1-3: same-service FK migrations moved to the module owning the referenced table (SchoolOrg -> Contingent 020140 FK-only + SchoolOrg 020139 column; SchoolOrg -> Journal 040109). Object owners unchanged; paths keep the A1 Modules/<Module>/ notation."
   },
   "blocked_foreign_sql": [
-    {
-      "kind": "blocked",
-      "consumer_service": "academy",
-      "owner_service": "school",
-      "blocked_by": [
-        "residual_foreign_sql"
-      ],
-      "sql_sites": [
-        {
-          "site": "modules/academy/Clubs/src/Domain/Detectors/OrphanSchoolMembershipDetector.php:24",
-          "table": "idt_school_enrollments",
-          "offset": 776,
-          "sha256": "fc55e0d2c6d386d67d819dddd01ffd9c7df8e8252683084868d411923f43a0da"
-        }
-      ]
-    },
     {
       "kind": "blocked",
       "consumer_service": "ai",

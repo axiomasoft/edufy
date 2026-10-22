@@ -33,6 +33,7 @@ use Contingent\Contracts\PlatformBanStaffMembership;
 use Contingent\Contracts\PreparedFileBinding;
 use Contingent\Contracts\PromotionProcess;
 use Contingent\Contracts\SchoolMembershipReader;
+use Contingent\Contracts\SchoolParticipantsReader;
 use Contingent\Contracts\SchoolStudentReader;
 use Contingent\Contracts\StudentEducationLifecycle;
 use Contingent\Contracts\StudentFileExport;
@@ -74,6 +75,7 @@ use Contingent\Infrastructure\Erasure\ContingentRetainHandler;
 use Contingent\Infrastructure\Files\K2Binding;
 use Contingent\Infrastructure\Identity\CanonicalAccountReader;
 use Contingent\Infrastructure\SchoolMembershipEloquentReader;
+use Contingent\Infrastructure\SchoolParticipantsEloquentReader;
 use Contingent\Infrastructure\StudentEducationLifecycleReader;
 use Contingent\Infrastructure\Tenancy\ContingentTenantSqlCarrierRule;
 use Contingent\Infrastructure\Tenancy\ContingentTenantSqlExemption;
@@ -122,7 +124,6 @@ final class ContingentServiceProvider extends ServiceProvider
             $audience = fn (): SchoolAudienceWireHandlers => $this->app->make(SchoolAudienceWireHandlers::class);
             $handlers->bind('school.school_audience.is_student_enrolled', fn (OperationRequest $r): HandlerResult => $audience()->isStudentEnrolled($r));
             $handlers->bind('school.school_audience.class_student_ids', fn (OperationRequest $r): HandlerResult => $audience()->classStudentIds($r));
-            $handlers->bind('school.participants.read', fn (OperationRequest $r): HandlerResult => $this->app->make(Presentation\Internal\ParticipantsWireHandlers::class)->read($r));
             $handlers->bind('school.crisis_stakeholder_reader.recipient_user_ids', fn (OperationRequest $r): HandlerResult => $this->app->make(Presentation\Internal\CrisisStakeholderWireHandler::class)->recipientUserIds($r));
             $handlers->bind('school.school_audience.class_teacher_user_ids', fn (OperationRequest $r): HandlerResult => $audience()->classTeacherUserIds($r));
             $handlers->bind('school.school_audience.school_student_ids', fn (OperationRequest $r): HandlerResult => $audience()->schoolStudentIds($r));
@@ -151,6 +152,7 @@ final class ContingentServiceProvider extends ServiceProvider
         $this->app->bind(abstract: SchoolMembershipReader::class, concrete: SchoolMembershipEloquentReader::class);
         $this->app->alias(SchoolMembershipReader::class, 'Contingent\\Application\\Ports\\Identity\\SchoolMembershipReader');
         $this->app->bind(abstract: CrisisStakeholderReader::class, concrete: Infrastructure\CrisisStakeholderEloquentReader::class);
+        $this->app->bind(abstract: SchoolParticipantsReader::class, concrete: SchoolParticipantsEloquentReader::class);
         $this->app->bind(abstract: SchoolStudentReader::class, concrete: Infrastructure\SchoolStudentEloquentReader::class);
     }
 

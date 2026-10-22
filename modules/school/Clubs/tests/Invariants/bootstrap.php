@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\DB;
 
 require_once __DIR__.'/../Support/functions.php';
 
-// Owner boundary (tests/owner-boundaries.json): fresh academy schema, academy runtime LOGIN, canonical accounts by identity.
+// Owner boundary (tests/owner-boundaries.json): fresh school schema, school runtime LOGIN, canonical accounts by identity.
 uses()->beforeEach(function (): void {
     $this->artisan('migrate:fresh')->assertSuccessful();
     OwnerRuntimeFixture::connect();

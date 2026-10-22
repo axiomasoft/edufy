@@ -22,7 +22,7 @@ final class StudentAgeWireTest extends TestCase
     {
         parent::setUp();
         config()->set('identity.wire.credentials', [[
-            'caller' => 'academy',
+            'caller' => 'school',
             'sha256' => hash('sha256', $this->secret),
             'operations' => ['identity.student_age_reader.is_minor', 'identity.student_age_reader.age_band', 'identity.student_age_reader.age_years'],
             'testing' => true,

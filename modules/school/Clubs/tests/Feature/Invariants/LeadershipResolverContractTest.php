@@ -10,9 +10,9 @@ it('Inv87 resolves club leadership only through ClubLeadership', function (): vo
     foreach (File::allFiles((dirname(__DIR__, 3).'/src')) as $file) {
         $path = str_replace(dirname(__DIR__, 6).'/', '', $file->getPathname());
         if (in_array($path, [
-            'modules/academy/Clubs/src/Infrastructure/Vetting/ClubLeadershipReader.php',
-            'modules/academy/Clubs/src/Infrastructure/Vetting/ApprovedClubVerificationReader.php',
-            'modules/academy/Clubs/src/Contracts/ClubLeadership.php',
+            'modules/school/Clubs/src/Infrastructure/Vetting/ClubLeadershipReader.php',
+            'modules/school/Clubs/src/Infrastructure/Vetting/ApprovedClubVerificationReader.php',
+            'modules/school/Clubs/src/Contracts/ClubLeadership.php',
         ], true)) {
             continue;
         }

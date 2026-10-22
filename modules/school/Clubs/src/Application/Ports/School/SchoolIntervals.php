@@ -6,7 +6,7 @@ namespace Clubs\Application\Ports\School;
 
 use DateTimeImmutable;
 
-/** school.intervals.check — per student interval, whether the school has a protected lesson overlapping it. */
+/** Local Journal projection — per student interval, whether the school has a protected lesson overlapping it. */
 interface SchoolIntervals
 {
     /**

@@ -31,6 +31,7 @@ use Illuminate\Support\Carbon;
  * @property CarbonImmutable|null $resolved_at
  * @property string|null $reused_from_verification_id
  * @property string|null $reused_from_staff_verification_id
+ * @property int $revision Persisted owner revision (D21): 1 at insert, advanced by the database on every change of the row or of its linked ClubStaff identity/school.
  * @property Carbon $created_at
  * @property Carbon $updated_at
  */
@@ -50,7 +51,7 @@ final class ClubStaffVerification extends Model
 
     protected function casts(): array
     {
-        return ['status' => ClubStaffVerificationStatus::class, 'documents' => 'array', 'resolved_at' => 'immutable_datetime'];
+        return ['status' => ClubStaffVerificationStatus::class, 'documents' => 'array', 'resolved_at' => 'immutable_datetime', 'revision' => 'integer'];
     }
 
     protected static function newFactory(): ClubStaffVerificationFactory

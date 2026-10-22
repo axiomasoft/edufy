@@ -43,42 +43,6 @@
       "port": "Clubs\\Application\\Ports\\Identity\\PlatformModerationReader"
     },
     {
-      "method": "activeStaffUserIds",
-      "operation": "identity.school_membership_reader.active_staff_user_ids",
-      "owner": "identity",
-      "port": "Clubs\\Application\\Ports\\Identity\\SchoolMembershipReader"
-    },
-    {
-      "method": "adminDirectorStaffUserIds",
-      "operation": "identity.school_membership_reader.admin_director_staff_user_ids",
-      "owner": "identity",
-      "port": "Clubs\\Application\\Ports\\Identity\\SchoolMembershipReader"
-    },
-    {
-      "method": "inSchool",
-      "operation": "identity.school_membership_reader.in_school",
-      "owner": "identity",
-      "port": "Clubs\\Application\\Ports\\Identity\\SchoolMembershipReader"
-    },
-    {
-      "method": "schoolIds",
-      "operation": "identity.school_membership_reader.school_ids",
-      "owner": "identity",
-      "port": "Clubs\\Application\\Ports\\Identity\\SchoolMembershipReader"
-    },
-    {
-      "method": "actorIdsFor",
-      "operation": "identity.school_permission_reader.actor_ids_for",
-      "owner": "identity",
-      "port": "Clubs\\Application\\Ports\\Identity\\SchoolPermissionReader"
-    },
-    {
-      "method": "roleFor",
-      "operation": "identity.school_permission_reader.role_for",
-      "owner": "identity",
-      "port": "Clubs\\Application\\Ports\\Identity\\SchoolPermissionReader"
-    },
-    {
       "method": "ageBand",
       "operation": "identity.student_age_reader.age_band",
       "owner": "identity",
@@ -149,84 +113,6 @@
       "operation": "platform.settings_port.resolve_many",
       "owner": "platform",
       "port": "Clubs\\Application\\Ports\\Platform\\SettingsPort"
-    },
-    {
-      "method": "forUserInSchool",
-      "operation": "school.approved_staff_verification_reader.for_user_in_school",
-      "owner": "school",
-      "port": "Clubs\\Application\\Ports\\School\\ApprovedStaffVerificationReader"
-    },
-    {
-      "method": "overlaps",
-      "operation": "school.intervals.check",
-      "owner": "school",
-      "port": "Clubs\\Application\\Ports\\School\\SchoolIntervals"
-    },
-    {
-      "method": "page",
-      "operation": "school.participants.read",
-      "owner": "school",
-      "port": "Clubs\\Application\\Ports\\School\\SchoolParticipants"
-    },
-    {
-      "method": "start",
-      "operation": "school.prescreen_port.start",
-      "owner": "school",
-      "port": "Clubs\\Application\\Ports\\School\\PrescreenPort"
-    },
-    {
-      "method": "permitsFastTrack",
-      "operation": "school.sanction_gate.permits_fast_track",
-      "owner": "school",
-      "port": "Clubs\\Application\\Ports\\School\\SanctionGate"
-    },
-    {
-      "method": "activeSchoolIds",
-      "operation": "school.schedule_source.active_school_ids",
-      "owner": "school",
-      "port": "Clubs\\Application\\Ports\\School\\ScheduleSource"
-    },
-    {
-      "method": "assertRooms",
-      "operation": "school.schedule_source.assert_rooms",
-      "owner": "school",
-      "port": "Clubs\\Application\\Ports\\School\\ScheduleSource"
-    },
-    {
-      "method": "audiences",
-      "operation": "school.schedule_source.audiences",
-      "owner": "school",
-      "port": "Clubs\\Application\\Ports\\School\\ScheduleSource"
-    },
-    {
-      "method": "calendar",
-      "operation": "school.schedule_source.calendar",
-      "owner": "school",
-      "port": "Clubs\\Application\\Ports\\School\\ScheduleSource"
-    },
-    {
-      "method": "termStartsOn",
-      "operation": "school.schedule_source.term_starts_on",
-      "owner": "school",
-      "port": "Clubs\\Application\\Ports\\School\\ScheduleSource"
-    },
-    {
-      "method": "get",
-      "operation": "school.school_reader.get",
-      "owner": "school",
-      "port": "Clubs\\Application\\Ports\\School\\SchoolReader"
-    },
-    {
-      "method": "forInterval",
-      "operation": "school.student_lesson_reader.for_interval",
-      "owner": "school",
-      "port": "Clubs\\Application\\Ports\\School\\StudentLessonReader"
-    },
-    {
-      "method": "hasNoActiveTeachingSanction",
-      "operation": "school.teaching_sanction_reader.has_no_active_teaching_sanction",
-      "owner": "school",
-      "port": "Clubs\\Application\\Ports\\School\\TeachingSanctionReader"
     }
   ],
   "events_produced": [
@@ -237,9 +123,9 @@
     "clubs.staff_verification.updated"
   ],
   "handlers": [
-    "academy.club_leadership.can_lead",
-    "academy.club_membership_reader.belongs_to_school",
-    "academy.club_membership_reader.is_active_member"
+    "school.club_leadership.can_lead",
+    "school.club_membership_reader.belongs_to_school",
+    "school.club_membership_reader.is_active_member"
   ],
   "module": "Clubs",
   "namespace": "Clubs\\",
@@ -252,16 +138,16 @@
     "org_club_staff_verifications",
     "org_clubs"
   ],
-  "passport": "modules/academy/Clubs/CONTEXT.md",
-  "path": "modules/academy/Clubs/src/",
+  "passport": "modules/school/Clubs/CONTEXT.md",
+  "path": "modules/school/Clubs/src/",
   "provider": {
     "class": "Clubs\\ClubsServiceProvider",
-    "path": "modules/academy/Clubs/src/ClubsServiceProvider.php"
+    "path": "modules/school/Clubs/src/ClubsServiceProvider.php"
   },
-  "service": "academy",
+  "service": "school",
   "tests": {
-    "Feature": 24,
+    "Feature": 27,
     "Integration": 0,
-    "Unit": 5
+    "Unit": 4
   }
 }

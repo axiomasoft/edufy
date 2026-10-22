@@ -70,8 +70,7 @@ use SchoolOrg\Infrastructure\SchoolMinistryDenormEloquentWriter;
 use SchoolOrg\Infrastructure\Tenancy\SchoolOrgTenantSqlCarrierRule;
 use SchoolOrg\Infrastructure\Unavailable\IdentityAccountGrants;
 use SchoolOrg\Infrastructure\Unavailable\IdentitySchoolCreationAuthorizer;
-use SchoolOrg\Presentation\Internal\ScheduleSourceHandlers;
-use SchoolOrg\Presentation\Internal\SchoolReaderHandlers;
+use SchoolOrg\Presentation\Internal\VisibilityDispatcher;
 
 // Contracts is the only public module surface. Neighbor modules depend on Contracts,
 // not this module's Application. Operations are verb+object without an Action suffix; Services stay internal.
@@ -177,20 +176,17 @@ final class SchoolOrgServiceProvider extends ServiceProvider
     private function registerWire(): void
     {
         $this->mergeConfigFrom(dirname(__DIR__).'/config/wire.php', 'school.wire');
+        $this->app->singleton(VisibilityDispatcher::class);
         $this->app->singleton(self::WIRE_HANDLERS, function (): HandlerRegistry {
             $handlers = new HandlerRegistry(new ContractCatalog($this->wireContractsDir()), 'school');
-            $handlers->bind('school.school_reader.get', fn (OperationRequest $r): HandlerResult => $this->app->make(SchoolReaderHandlers::class)->get($r));
+            // one operation, per-object-type resolvers contributed by the owning modules (Journal, Clubs).
+            $handlers->bind('school.visibility.check', fn (OperationRequest $r): HandlerResult => $this->app->make(VisibilityDispatcher::class)->check($r));
             $handlers->bind('school.school_membership_reader.school_ids', fn ($request) => $this->app->make(Presentation\Internal\SchoolMembershipHandlers::class)->schoolIds($request));
             $handlers->bind('school.school_permission_reader.role_for', fn ($request) => $this->app->make(Presentation\Internal\SchoolPermissionHandlers::class)->roleFor($request));
             $handlers->bind('school.school_permission_reader.actor_ids_for', fn ($request) => $this->app->make(Presentation\Internal\SchoolPermissionHandlers::class)->actorIdsFor($request));
             $handlers->bind('school.school_membership_reader.in_school', fn ($request) => $this->app->make(Presentation\Internal\SchoolMembershipHandlers::class)->inSchool($request));
             $handlers->bind('school.school_membership_reader.active_staff_user_ids', fn ($request) => $this->app->make(Presentation\Internal\SchoolMembershipHandlers::class)->activeStaffUserIds($request));
             $handlers->bind('school.school_membership_reader.admin_director_staff_user_ids', fn ($request) => $this->app->make(Presentation\Internal\SchoolMembershipHandlers::class)->adminDirectorStaffUserIds($request));
-            $handlers->bind('school.schedule_source.active_school_ids', fn (OperationRequest $r): HandlerResult => $this->app->make(ScheduleSourceHandlers::class)->activeSchoolIds($r));
-            $handlers->bind('school.schedule_source.audiences', fn (OperationRequest $r): HandlerResult => $this->app->make(ScheduleSourceHandlers::class)->audiences($r));
-            $handlers->bind('school.schedule_source.calendar', fn (OperationRequest $r): HandlerResult => $this->app->make(ScheduleSourceHandlers::class)->calendar($r));
-            $handlers->bind('school.schedule_source.assert_rooms', fn (OperationRequest $r): HandlerResult => $this->app->make(ScheduleSourceHandlers::class)->assertRooms($r));
-            $handlers->bind('school.schedule_source.term_starts_on', fn (OperationRequest $r): HandlerResult => $this->app->make(ScheduleSourceHandlers::class)->termStartsOn($r));
 
             return $handlers;
         });

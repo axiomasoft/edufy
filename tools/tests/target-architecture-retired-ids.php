@@ -167,7 +167,9 @@ try {
     $run('an event producer is never an eligible pin', 64, 'Not a closed compatibility location', $candidate);
 
     $event = $pins[0]['path'];
-    $mutate($event, static function (array &$d): void { unset($d['examples'][0]['scope']['owner']); });
+    $mutate($event, static function (array &$d): void {
+        unset($d['examples'][0]['scope']['owner']);
+    });
     $run('a missing JSON scalar pointer fails closed', 1, 'Missing/changed typed scalar pointer');
     $restore();
     foreach (['schema location', 'schema producer', 'example producer', 'scope pointer', 'typed scope', 'payload', 'schema dialect', 'object type'] as $case) {
@@ -187,7 +189,9 @@ try {
         $restore();
     }
     foreach (['contracts/_shared/event.schema.json', 'contracts/_shared/command.schema.json', 'contracts/_shared/scope.schema.json'] as $path) {
-        $mutate($path, static function (array &$d): void { $d['description'] = 'changed dependency'; });
+        $mutate($path, static function (array &$d): void {
+            $d['description'] = 'changed dependency';
+        });
         $run('transitive dependency drift '.$path, 1, 'Referenced schema digest/set mismatch');
         $restore();
         unlink($temporary.'/'.$path);
@@ -195,7 +199,9 @@ try {
         $restore();
     }
     foreach ([$pins[5]['path'], $pins[6]['path'], $pins[7]['path']] as $path) {
-        $mutate($path, static function (array &$d): void { $d['title'] .= ' changed'; });
+        $mutate($path, static function (array &$d): void {
+            $d['title'] .= ' changed';
+        });
         $run('published schema surrounding content is immutable '.$path, 1, 'Compatibility digest mismatch');
         $restore();
     }
@@ -211,7 +217,9 @@ try {
         $run('registry projection rejects changed '.$field, 1, 'Registry is not the exact published enum projection');
         $restore();
     }
-    $mutate($registry, static function (array &$d): void { $d['events'][0]['emitters'][] = 'Extra'; });
+    $mutate($registry, static function (array &$d): void {
+        $d['events'][0]['emitters'][] = 'Extra';
+    });
     $run('registry surrounding active metadata is pinned too', 1, 'Compatibility digest mismatch');
     $restore();
 
@@ -227,8 +235,10 @@ try {
                 if (! array_is_list($node)) {
                     ksort($node, SORT_STRING);
                 }
+
                 return array_map($sort, $node);
             }
+
             return $node;
         };
         $json($lifecycle, $document);

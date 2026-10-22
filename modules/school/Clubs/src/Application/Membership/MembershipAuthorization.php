@@ -191,7 +191,7 @@ final class MembershipAuthorization implements ClubMembershipObservation
     {
         $resolved = $dependency instanceof Closure ? $dependency() : ($dependency ?? app($contract));
         if (! $resolved instanceof $contract) {
-            throw new LogicException('Academy collaborator does not implement '.$contract);
+            throw new LogicException('School collaborator does not implement '.$contract);
         }
 
         return $resolved;

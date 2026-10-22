@@ -13,13 +13,13 @@ use Illuminate\Testing\TestResponse;
 
 require_once dirname(__DIR__, 2).'/Support/functions.php';
 
-/** Academy producer boundary: academy.club_leadership.can_lead and academy.club_membership_reader.* for the community gate. */
-const CLUB_READER_BEARER = 'academy-club-reader-bearer-0000001';
+/** School producer boundary: school.club_leadership.can_lead and school.club_membership_reader.* for the community gate. */
+const CLUB_READER_BEARER = 'school-club-reader-bearer-0000001';
 
 beforeEach(function (): void {
     clubsOwnerWorld($this);
-    config()->set('academy.wire.credentials', [['caller' => 'community', 'sha256' => hash('sha256', CLUB_READER_BEARER), 'testing' => true,
-        'operations' => ['academy.club_leadership.can_lead', 'academy.club_membership_reader.is_active_member', 'academy.club_membership_reader.belongs_to_school']]]);
+    config()->set('school.wire.credentials', [['caller' => 'community', 'sha256' => hash('sha256', CLUB_READER_BEARER), 'testing' => true,
+        'operations' => ['school.club_leadership.can_lead', 'school.club_membership_reader.is_active_member', 'school.club_membership_reader.belongs_to_school']]]);
     app()->forgetInstance(WireKernel::class);
     app()->forgetInstance(CredentialStore::class);
 });
@@ -32,7 +32,7 @@ function clubReaderWire(string $path, string $purpose, string $type, ?string $sc
 {
     return test()->withToken(CLUB_READER_BEARER)->postJson('/internal/v1/'.$path, [
         'operation_id' => (string) Str::uuid7(), 'correlation_id' => (string) Str::uuid7(), 'causation_id' => null, 'actor_credential' => null,
-        'scope' => ['type' => $type, 'owner' => 'academy', 'id' => $scope, 'purpose' => $purpose],
+        'scope' => ['type' => $type, 'owner' => 'school', 'id' => $scope, 'purpose' => $purpose],
         'reason' => null, 'payload' => $payload, 'expected_revision' => null,
     ]);
 }

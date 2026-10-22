@@ -2,11 +2,6 @@
   "schema_version": 1,
   "generated_by": "tools/bin/workspace manifest --write (slice of architecture/manifests/capabilities.json for service commerce)",
   "capabilities": {
-    "academy.commerce.entitlement": {
-      "available": false,
-      "owner": "commerce",
-      "reason": "Readiness metadata only; no current executable entrypoint."
-    },
     "commerce.application.alerts.burnratealerts.afterConsume": {
       "available": true,
       "owner": "commerce",
@@ -971,6 +966,11 @@
       "available": false,
       "owner": "commerce",
       "reason": "compiled_view_seal_pending"
+    },
+    "school.commerce.entitlement": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "Readiness metadata only; no current executable entrypoint."
     }
   }
 }

@@ -1059,13 +1059,13 @@
                     }
                 },
                 "x-edufy-consumers": [
-                    "academy/Clubs",
                     "commerce/Marketplace",
                     "community/Messenger",
                     "community/Social",
                     "notifications/Notifications",
                     "public/Showcase",
                     "school/Analytics",
+                    "school/Clubs",
                     "school/Contingent",
                     "school/Journal"
                 ],
@@ -1112,13 +1112,13 @@
                     }
                 },
                 "x-edufy-consumers": [
-                    "academy/Clubs",
                     "commerce/Marketplace",
                     "community/Messenger",
                     "community/Social",
                     "notifications/Notifications",
                     "public/Showcase",
                     "school/Analytics",
+                    "school/Clubs",
                     "school/Contingent",
                     "school/Journal"
                 ],
@@ -1165,13 +1165,13 @@
                     }
                 },
                 "x-edufy-consumers": [
-                    "academy/Clubs",
                     "commerce/Marketplace",
                     "community/Messenger",
                     "community/Social",
                     "notifications/Notifications",
                     "public/Showcase",
                     "school/Analytics",
+                    "school/Clubs",
                     "school/Contingent",
                     "school/Journal"
                 ],
@@ -1218,13 +1218,13 @@
                     }
                 },
                 "x-edufy-consumers": [
-                    "academy/Clubs",
                     "commerce/Marketplace",
                     "community/Messenger",
                     "community/Social",
                     "notifications/Notifications",
                     "public/Showcase",
                     "school/Analytics",
+                    "school/Clubs",
                     "school/Contingent",
                     "school/Journal"
                 ],
@@ -1316,9 +1316,9 @@
                     }
                 },
                 "x-edufy-consumers": [
-                    "academy/Clubs",
                     "commerce/Marketplace",
-                    "moderation/Moderation"
+                    "moderation/Moderation",
+                    "school/Clubs"
                 ],
                 "x-edufy-idempotency-retention-days": 7,
                 "x-edufy-idempotent": true,
@@ -1363,9 +1363,9 @@
                     }
                 },
                 "x-edufy-consumers": [
-                    "academy/Clubs",
                     "commerce/Marketplace",
-                    "moderation/Moderation"
+                    "moderation/Moderation",
+                    "school/Clubs"
                 ],
                 "x-edufy-idempotency-retention-days": 7,
                 "x-edufy-idempotent": true,
@@ -1588,7 +1588,6 @@
                     }
                 },
                 "x-edufy-consumers": [
-                    "academy/Clubs",
                     "community/Messenger",
                     "community/Social",
                     "notifications/Notifications",
@@ -1640,7 +1639,6 @@
                     }
                 },
                 "x-edufy-consumers": [
-                    "academy/Clubs",
                     "community/Messenger",
                     "community/Social",
                     "notifications/Notifications",
@@ -1692,7 +1690,6 @@
                     }
                 },
                 "x-edufy-consumers": [
-                    "academy/Clubs",
                     "ai/AiCore",
                     "community/Messenger",
                     "community/Social",
@@ -1745,7 +1742,6 @@
                     }
                 },
                 "x-edufy-consumers": [
-                    "academy/Clubs",
                     "ai/AiCore",
                     "community/Messenger",
                     "community/Social",
@@ -1798,7 +1794,6 @@
                     }
                 },
                 "x-edufy-consumers": [
-                    "academy/Clubs",
                     "moderation/Moderation",
                     "school/Contingent"
                 ],
@@ -1845,7 +1840,6 @@
                     }
                 },
                 "x-edufy-consumers": [
-                    "academy/Clubs",
                     "moderation/Moderation",
                     "school/Contingent"
                 ],
@@ -1892,11 +1886,11 @@
                     }
                 },
                 "x-edufy-consumers": [
-                    "academy/Clubs",
                     "ai/AiCore",
                     "commerce/Marketplace",
                     "community/Messenger",
-                    "community/Social"
+                    "community/Social",
+                    "school/Clubs"
                 ],
                 "x-edufy-idempotency-retention-days": 7,
                 "x-edufy-idempotent": true,
@@ -1941,11 +1935,11 @@
                     }
                 },
                 "x-edufy-consumers": [
-                    "academy/Clubs",
                     "ai/AiCore",
                     "commerce/Marketplace",
                     "community/Messenger",
-                    "community/Social"
+                    "community/Social",
+                    "school/Clubs"
                 ],
                 "x-edufy-idempotency-retention-days": 7,
                 "x-edufy-idempotent": true,
@@ -1990,11 +1984,11 @@
                     }
                 },
                 "x-edufy-consumers": [
-                    "academy/Clubs",
                     "ai/AiCore",
                     "commerce/Marketplace",
                     "community/Messenger",
-                    "community/Social"
+                    "community/Social",
+                    "school/Clubs"
                 ],
                 "x-edufy-idempotency-retention-days": 7,
                 "x-edufy-idempotent": true,

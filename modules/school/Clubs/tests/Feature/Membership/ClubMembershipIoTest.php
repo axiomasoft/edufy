@@ -65,7 +65,7 @@ final class ClubMembershipIoTest extends ServiceTestCase
         OwnerRuntimeFixture::connect();
         $this->facts = OwnerDoubles::bind();
         $this->facts->settings = ['clubs.student_self_enroll' => true, 'clubs.enrollment_parent_approval' => true];
-        self::assertSame('academy_runtime', DB::selectOne('SELECT session_user AS login')->login);
+        self::assertSame('school_runtime', DB::selectOne('SELECT session_user AS login')->login);
         $this->accounts = json_decode(getenv('EDUFY_TEST_CANONICAL_ACCOUNTS'), true, flags: JSON_THROW_ON_ERROR);
         $this->facts->linkParent($this->accounts[1], $this->accounts[0]);
         $this->platform(function (): void {
@@ -209,7 +209,7 @@ final class ClubMembershipIoTest extends ServiceTestCase
                 };
                 $pdo = $this->independent();
                 $set = implode(', ', array_map(fn ($key) => '"'.$key.'" = ?', array_keys($values)));
-                $pdo->prepare('UPDATE academy.'.$table.' SET '.$set.' WHERE id = ?')->execute([...array_values(array_map(fn ($v) => is_bool($v) ? ($v ? 'true' : 'false') : $v, $values)), $row]);
+                $pdo->prepare('UPDATE school.'.$table.' SET '.$set.' WHERE id = ?')->execute([...array_values(array_map(fn ($v) => is_bool($v) ? ($v ? 'true' : 'false') : $v, $values)), $row]);
             };
             $this->deny(fn () => app(ClubMembershipService::class)->activate($id, $this->accounts[2]));
             app()->instance(TenantContext::class, $context);
@@ -225,7 +225,7 @@ final class ClubMembershipIoTest extends ServiceTestCase
             $this->onOwner = function (string $call) use ($id): void {
                 if ($call === 'children') {
                     $this->onOwner = null;
-                    $this->independent()->prepare('UPDATE academy.org_club_members SET student_id = ? WHERE id = ?')->execute([$this->accounts[3], $id]);
+                    $this->independent()->prepare('UPDATE school.org_club_members SET student_id = ? WHERE id = ?')->execute([$this->accounts[3], $id]);
                 }
             };
             $this->deny(fn () => app(ClubMembershipService::class)->recordParentApproval($id, $this->accounts[1]));
@@ -240,7 +240,7 @@ final class ClubMembershipIoTest extends ServiceTestCase
             $this->onOwner = function (string $call): void {
                 if ($call === 'children') {
                     $this->onOwner = null;
-                    $this->independent()->prepare('UPDATE academy.org_clubs SET school_id = ? WHERE id = ?')->execute([$this->facts->school()->id, $this->club->id]);
+                    $this->independent()->prepare('UPDATE school.org_clubs SET school_id = ? WHERE id = ?')->execute([$this->facts->school()->id, $this->club->id]);
                 }
             };
             $this->deny(fn () => $this->request(parent: true));
@@ -271,7 +271,7 @@ final class ClubMembershipIoTest extends ServiceTestCase
                 $pdo = $this->independent();
                 $pdo->beginTransaction();
                 foreach (['org_clubs' => $this->club->id, 'org_club_members' => $id, 'org_club_staff' => $this->staff->id, 'org_club_staff_verifications' => $this->verification->id] as $table => $row) {
-                    $query = $pdo->prepare('SELECT id FROM academy.'.$table.' WHERE id = ? FOR UPDATE NOWAIT');
+                    $query = $pdo->prepare('SELECT id FROM school.'.$table.' WHERE id = ? FOR UPDATE NOWAIT');
                     $query->execute([$row]);
                     self::assertSame($row, $query->fetchColumn());
                 }
@@ -387,11 +387,11 @@ final class ClubMembershipIoTest extends ServiceTestCase
     {
         $owners = new OwnerApplications;
         $secret = bin2hex(random_bytes(24));
-        $url = $owners->serve('identity', [['caller' => 'academy', 'sha256' => hash('sha256', $secret), 'testing' => true,
+        $url = $owners->serve('identity', [['caller' => 'school', 'sha256' => hash('sha256', $secret), 'testing' => true,
             'operations' => ['identity.parent_relationship_reader.children_among', 'identity.parent_relationship_reader.parents_for_students', 'identity.student_age_reader.is_minor']]]);
-        $before = ['ACADEMY_IDENTITY_URL' => getenv('ACADEMY_IDENTITY_URL'), 'ACADEMY_IDENTITY_CREDENTIAL' => getenv('ACADEMY_IDENTITY_CREDENTIAL')];
-        putenv('ACADEMY_IDENTITY_URL='.$url);
-        putenv('ACADEMY_IDENTITY_CREDENTIAL='.$secret);
+        $before = ['SCHOOL_IDENTITY_URL' => getenv('SCHOOL_IDENTITY_URL'), 'SCHOOL_IDENTITY_CREDENTIAL' => getenv('SCHOOL_IDENTITY_CREDENTIAL')];
+        putenv('SCHOOL_IDENTITY_URL='.$url);
+        putenv('SCHOOL_IDENTITY_CREDENTIAL='.$secret);
         app()->forgetInstance(ParentRelationshipReader::class);
         app()->forgetInstance(StudentAgeReader::class);
         $facts = function (?string $parent, ?string $birthDate) use ($owners): void {
@@ -539,7 +539,7 @@ final class ClubMembershipIoTest extends ServiceTestCase
 
     private function auditCount(?string $action = null): int
     {
-        $query = $this->independent()->prepare('SELECT count(*) FROM academy.carrier_audit'.($action === null ? '' : ' WHERE action = ?'));
+        $query = $this->independent()->prepare('SELECT count(*) FROM school.carrier_audit'.($action === null ? '' : ' WHERE action = ?'));
         $query->execute($action === null ? [] : [$action]);
 
         return (int) $query->fetchColumn();
@@ -549,7 +549,7 @@ final class ClubMembershipIoTest extends ServiceTestCase
     {
         $config = DB::connection()->getConfig();
         $pdo = new PDO('pgsql:host='.$config['host'].';port='.$config['port'].';dbname='.$config['database'], $config['username'], $config['password'], [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
-        self::assertSame('academy_runtime', $pdo->query('SELECT session_user')->fetchColumn());
+        self::assertSame('school_runtime', $pdo->query('SELECT session_user')->fetchColumn());
 
         return $pdo;
     }

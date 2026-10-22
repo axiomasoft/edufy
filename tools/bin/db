@@ -21,7 +21,7 @@ declare(strict_types=1);
  *   identity_k1       NOLOGIN; owns only identity.assert_canonical_reference_v1. No membership, no password,
  *                    no connection cap. SELECT (id, merged_into_id) and UPDATE (id) on identity.users so FOR SHARE is legal.
  *   files_k2          NOLOGIN; owns only files.commit_binding_v1. No membership, no password, no connection cap.
- *                    Column locks and inserts for the binding only. EXECUTE for academy_runtime, school_runtime and
+ *                    Column locks and inserts for the binding only. EXECUTE for school_runtime and
  *                    government_runtime. files_runtime and content_runtime are not on that list.
  * PUBLIC: no CONNECT/TEMPORARY on the database, no USAGE/CREATE on public or any service schema, no EXECUTE on
  * service functions, no USAGE on service types (default privileges of every owner revoke them).
@@ -70,7 +70,7 @@ const ROLE_ATTRIBUTES = 'NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOREPLICA
  *
  * @var list<string>
  */
-const K1_REFERENCE_SERVICES = ['academy', 'ai', 'commerce', 'community', 'content', 'files', 'government', 'moderation', 'notifications', 'platform', 'public', 'school'];
+const K1_REFERENCE_SERVICES = ['ai', 'commerce', 'community', 'content', 'files', 'government', 'moderation', 'notifications', 'platform', 'public', 'school'];
 
 function env(string $name, ?string $default = null): string
 {
@@ -196,7 +196,7 @@ function k2Allowlist(): array
 {
     $schemas = schemas();
     $roles = [];
-    foreach (['academy', 'school', 'government'] as $service) {
+    foreach (['school', 'government'] as $service) {
         $schema = $schemas[$service] ?? fail("db: K2 allowlist service {$service} has no schema");
         $roles[] = role($schema, 'runtime');
     }
@@ -831,7 +831,6 @@ DECLARE
     school uuid;
 BEGIN
     v_caller := CASE session_user::text
-        WHEN 'academy_runtime' THEN 'academy'
         WHEN 'school_runtime' THEN 'school'
         WHEN 'government_runtime' THEN 'government'
         ELSE NULL

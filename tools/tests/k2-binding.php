@@ -103,7 +103,6 @@ $uuid = static function (string $suffix): string {
 
 $admin = $pdo(getenv('EDUFY_DB_ADMIN_USER') ?: '', getenv('EDUFY_DB_ADMIN_PASSWORD') ?: '');
 $school = $pdo('school_runtime', $pass('school_runtime'));
-$academy = $pdo('academy_runtime', $pass('academy_runtime'));
 $government = $pdo('government_runtime', $pass('government_runtime'));
 $files = $pdo('files_runtime', $pass('files_runtime'));
 $content = $pdo('content_runtime', $pass('content_runtime'));
@@ -197,10 +196,10 @@ $check($again[0] === '' && $reuse[0] === '22023' && str_contains($reuse[1], 'reu
 $namespacedFile = $uuid('000000000701');
 $namespacedPrepared = $uuid('000000000702');
 $namespacedObject = $uuid('000000000703');
-$seed($admin, $namespacedFile, $namespacedPrepared, $operationId, $namespacedObject, 'academy', $actor, 'school', $uuid('000000000106'), 3, '+15 minutes');
-$namespaced = $call($academy, fn () => $bind($academy, $operationId, 3, $actor, 'staff_verification', $namespacedObject, 'school', '00000000-0000-4000-8000-000000000106', $hash('academy-same-operation')));
+$seed($admin, $namespacedFile, $namespacedPrepared, $operationId, $namespacedObject, 'government', $actor, 'school', $uuid('000000000106'), 3, '+15 minutes');
+$namespaced = $call($government, fn () => $bind($government, $operationId, 3, $actor, 'staff_verification', $namespacedObject, 'school', '00000000-0000-4000-8000-000000000106', $hash('government-same-operation')));
 $check($namespaced[0] === ''
-    && $countOf($admin, 'SELECT count(*) FROM files.att_bindings WHERE prepared_id = ?::uuid AND caller_service = ?', [$namespacedPrepared, 'academy']) === 1
+    && $countOf($admin, 'SELECT count(*) FROM files.att_bindings WHERE prepared_id = ?::uuid AND caller_service = ?', [$namespacedPrepared, 'government']) === 1
     && $countOf($admin, 'SELECT count(*) FROM files.att_bindings WHERE prepared_id = ?::uuid AND caller_service = ?', [$preparedId, 'school']) === 1,
     'equal operation UUIDs bind only the prepared receipt of the actual SQL caller');
 
@@ -286,32 +285,32 @@ $foreignFile = $uuid('000000000161');
 $foreignPrepared = $uuid('000000000162');
 $foreignOp = $uuid('000000000163');
 $foreignObject = $uuid('000000000164');
-$seed($admin, $foreignFile, $foreignPrepared, $foreignOp, $foreignObject, 'academy', $actor, 'school', $uuid('000000000106'), 3, '+15 minutes');
+$seed($admin, $foreignFile, $foreignPrepared, $foreignOp, $foreignObject, 'government', $actor, 'school', $uuid('000000000106'), 3, '+15 minutes');
 $foreignRole = $call($files, fn () => $bind($files, $foreignOp, 3, $actor, 'staff_verification', $foreignObject, 'school', '00000000-0000-4000-8000-000000000106', $hash('files-role')));
 $contentRole = $call($content, fn () => $bind($content, $foreignOp, 3, $actor, 'staff_verification', $foreignObject, 'school', '00000000-0000-4000-8000-000000000106', $hash('content-role')));
 $foreignCaller = $call($school, fn () => $bind($school, $foreignOp, 3, $actor, 'staff_verification', $foreignObject, 'school', '00000000-0000-4000-8000-000000000106', $hash('caller')));
-$foreignActor = $call($academy, fn () => $bind($academy, $foreignOp, 3, $otherActor, 'staff_verification', $foreignObject, 'school', '00000000-0000-4000-8000-000000000106', $hash('actor')));
-$foreignObjectCall = $call($academy, fn () => $bind($academy, $foreignOp, 3, $actor, 'staff_verification', $uuid('000000000199'), 'school', '00000000-0000-4000-8000-000000000106', $hash('object')));
-$foreignScope = $call($academy, fn () => $bind($academy, $foreignOp, 3, $actor, 'staff_verification', $foreignObject, 'club', $uuid('000000000106'), $hash('scope')));
+$foreignActor = $call($government, fn () => $bind($government, $foreignOp, 3, $otherActor, 'staff_verification', $foreignObject, 'school', '00000000-0000-4000-8000-000000000106', $hash('actor')));
+$foreignObjectCall = $call($government, fn () => $bind($government, $foreignOp, 3, $actor, 'staff_verification', $uuid('000000000199'), 'school', '00000000-0000-4000-8000-000000000106', $hash('object')));
+$foreignScope = $call($government, fn () => $bind($government, $foreignOp, 3, $actor, 'staff_verification', $foreignObject, 'club', $uuid('000000000106'), $hash('scope')));
 $check($foreignRole[0] === '42501' && $contentRole[0] === '42501', 'files_runtime and content_runtime are denied');
 $check($foreignCaller[0] === '42501' && str_contains($foreignCaller[1], 'binding denied')
     && $foreignActor[0] === '42501' && str_contains($foreignActor[1], 'foreign actor')
     && $foreignObjectCall[0] === '42501' && str_contains($foreignObjectCall[1], 'foreign object')
     && $foreignScope[0] === '42501' && str_contains($foreignScope[1], 'foreign scope'), 'foreign caller, actor, object and scope are refused '.implode(' | ', [$foreignCaller[0], $foreignActor[0], $foreignObjectCall[0], $foreignScope[0]]));
 
-$admin->exec('GRANT academy_runtime TO content_runtime WITH INHERIT FALSE, SET TRUE');
-$content->exec('SET ROLE academy_runtime');
+$admin->exec('GRANT government_runtime TO content_runtime WITH INHERIT FALSE, SET TRUE');
+$content->exec('SET ROLE government_runtime');
 $setRole = $call($content, fn () => $bind($content, $foreignOp, 3, $actor, 'staff_verification', $foreignObject, 'school', '00000000-0000-4000-8000-000000000106', $hash('set-role')));
 $content->exec('RESET ROLE');
-$admin->exec('REVOKE academy_runtime FROM content_runtime');
+$admin->exec('REVOKE government_runtime FROM content_runtime');
 $check($setRole[0] === '42501', 'SET ROLE does not pass the session_user allowlist');
 
-$admin->exec('GRANT TEMPORARY ON DATABASE '.str_replace('"', '""', $database).' TO academy_runtime');
-$academy->exec("CREATE FUNCTION pg_temp.commit_binding_v1(prepared_operation_id uuid, expected_revision integer) RETURNS void LANGUAGE plpgsql AS \$fn\$ BEGIN RAISE EXCEPTION 'spoofed'; END \$fn\$");
-$academy->exec('SET search_path = pg_temp, public');
-$temp = $call($academy, fn () => $bind($academy, $foreignOp, 3, $actor, 'staff_verification', $foreignObject, 'school', '00000000-0000-4000-8000-000000000106', $hash('temp')));
-$academy->exec('RESET search_path');
-$admin->exec('REVOKE TEMPORARY ON DATABASE '.str_replace('"', '""', $database).' FROM academy_runtime');
+$admin->exec('GRANT TEMPORARY ON DATABASE '.str_replace('"', '""', $database).' TO government_runtime');
+$government->exec("CREATE FUNCTION pg_temp.commit_binding_v1(prepared_operation_id uuid, expected_revision integer) RETURNS void LANGUAGE plpgsql AS \$fn\$ BEGIN RAISE EXCEPTION 'spoofed'; END \$fn\$");
+$government->exec('SET search_path = pg_temp, public');
+$temp = $call($government, fn () => $bind($government, $foreignOp, 3, $actor, 'staff_verification', $foreignObject, 'school', '00000000-0000-4000-8000-000000000106', $hash('temp')));
+$government->exec('RESET search_path');
+$admin->exec('REVOKE TEMPORARY ON DATABASE '.str_replace('"', '""', $database).' FROM government_runtime');
 $check($temp[0] === '' && ! str_contains($temp[1], 'spoofed')
     && $countOf($admin, 'SELECT count(*) FROM files.att_bindings WHERE prepared_id = ?::uuid', [$foreignPrepared]) === 1, 'a temp function does not intercept the schema-qualified call');
 

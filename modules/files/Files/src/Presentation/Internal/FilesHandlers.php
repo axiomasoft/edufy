@@ -318,6 +318,11 @@ final readonly class FilesHandlers
 
     private function objectPurpose(OperationRequest $request, string $type): string
     {
+        if ($request->caller->service === 'school' && $type === ObjectPermission::CLUB_VERIFICATION && str_starts_with($request->operation->id, 'files.')) {
+            // The owner separates view from attach by purpose. A command is always asked as its own operation, so a
+            // caller label cannot turn a mutation into a view (a reviewer's view right never carries to attach).
+            return substr($request->operation->id, strlen('files.'));
+        }
         if ($request->caller->service !== 'government' || $type !== 'contingent_export') {
             return $request->scope['purpose'];
         }

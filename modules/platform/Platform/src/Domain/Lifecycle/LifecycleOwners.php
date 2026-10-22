@@ -13,7 +13,6 @@ final class LifecycleOwners
         'files',
         'notifications',
         'school',
-        'academy',
         'government',
         'community',
         'commerce',

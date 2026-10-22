@@ -21,7 +21,7 @@
       "implemented_in": "contract:notifications.category_registry.assert_emitter",
       "ports": [
         {
-          "consumer_service": "academy",
+          "consumer_service": "school",
           "consumer_module": "Clubs",
           "port": "Clubs\\Application\\Ports\\Notifications\\CategoryRegistry",
           "method": "assertEmitter",
@@ -142,7 +142,7 @@
       "implemented_in": "contract:notifications.category_registry.definition",
       "ports": [
         {
-          "consumer_service": "academy",
+          "consumer_service": "school",
           "consumer_module": "Clubs",
           "port": "Clubs\\Application\\Ports\\Notifications\\CategoryRegistry",
           "method": "definition",
@@ -270,7 +270,7 @@
       "implemented_in": "contract:notifications.category_registry.register",
       "ports": [
         {
-          "consumer_service": "academy",
+          "consumer_service": "school",
           "consumer_module": "Clubs",
           "port": "Clubs\\Application\\Ports\\Notifications\\CategoryRegistry",
           "method": "register",

@@ -13,6 +13,12 @@ use Throwable;
  * Object permission is an existing visibility.check. Files resolves the account itself (CanonicalActor) and sends
  * account_id plus the owner scope id (school, and for government: the file's school); no credential is forwarded to the owner. visible=false, a revision mismatch, an unbound owner,
  * or any wire error denies. visibility.check is a query, so the expected revision is compared to the returned revision.
+ * The purpose always travels in the scope, so the owner decides view, attach and publish separately; the expected
+ * revision is never sent to the owner.
+ *
+ * The school Clubs verification object (exact discriminator ObjectPermission::CLUB_VERIFICATION) also exists for platform clubs, whose
+ * file and object have no school: for that type alone an absent scope id is sent as the platform scope. Every other
+ * school object still requires a school scope id. The owner revision of that type must be present as an integer.
  */
 final readonly class HttpObjectPermission implements ObjectPermission
 {
@@ -39,7 +45,9 @@ final readonly class HttpObjectPermission implements ObjectPermission
             return false;
         }
         $client = $this->wire->client($ownerService);
-        if ($client === null || $accountId === null || $accountId === '' || (in_array($ownerService, ['school', 'government'], true) && ($scopeId === null || $scopeId === ''))) {
+        $club = $ownerService === 'school' && $objectType === ObjectPermission::CLUB_VERIFICATION;
+        $platform = $club && ($scopeId === null || $scopeId === '');
+        if ($client === null || $accountId === null || $accountId === '' || (! $platform && in_array($ownerService, ['school', 'government'], true) && ($scopeId === null || $scopeId === ''))) {
             return false;
         }
         try {
@@ -50,7 +58,9 @@ final readonly class HttpObjectPermission implements ObjectPermission
             ], new CallContext(
                 operationId: CallContext::uuid(),
                 correlationId: CallContext::uuid(),
-                scope: ['type' => $ownerService, 'owner' => $ownerService, 'id' => $scopeId, 'purpose' => $purpose],
+                scope: $platform
+                    ? ['type' => 'platform', 'owner' => $ownerService, 'id' => null, 'purpose' => $purpose]
+                    : ['type' => $ownerService, 'owner' => $ownerService, 'id' => $scopeId, 'purpose' => $purpose],
             ));
         } catch (Throwable) {
             return false;
@@ -60,6 +70,9 @@ final readonly class HttpObjectPermission implements ObjectPermission
         }
         $body = $result->data['result'] ?? null;
         if (! is_array($body) || ($body['visible'] ?? null) !== true) {
+            return false;
+        }
+        if ($club && ! is_int($body['revision'] ?? null)) {
             return false;
         }
         if ($expectedRevision !== null && ($body['revision'] ?? null) !== $expectedRevision) {

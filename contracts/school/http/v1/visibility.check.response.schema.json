@@ -26,7 +26,8 @@
             },
             "revision": {
               "type": "integer",
-              "minimum": 0
+              "minimum": 0,
+              "description": "Persisted owner revision of the checked object: stored by the owner, advanced on every change of the object state, never derived from the request. Authorization is re-evaluated on every call and is not part of the revision."
             }
           },
           "additionalProperties": false

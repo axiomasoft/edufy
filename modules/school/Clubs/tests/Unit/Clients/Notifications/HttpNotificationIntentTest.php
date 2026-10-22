@@ -24,7 +24,7 @@ beforeEach(function (): void {
     $run = getenv('TEST_RUN_ID') ?: 'local';
     $autoload = dirname((new ReflectionClass(ClassLoader::class))->getFileName(), 2).'/autoload.php';
     $this->catalog = new ContractCatalog(clubsNotificationContracts());
-    $this->double = (new DoubleServer($this->catalog->contractsDir, 'notifications', 'academy',
+    $this->double = (new DoubleServer($this->catalog->contractsDir, 'notifications', 'school',
         sys_get_temp_dir().'/edufy-wire-'.$run.'/clubs-ntf-'.bin2hex(random_bytes(4)), $autoload))->start();
     $this->client = new WireClient($this->catalog, $this->double->endpoint());
     $this->context = fn (string $purpose): CallContext => new CallContext(CallContext::uuid(), CallContext::uuid(), [

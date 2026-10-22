@@ -63,7 +63,7 @@ CUTOVER=contracts/_cutover/adr-007.json
 if [ "$selection" = all ]; then
 d=$(copy); expect "baseline copy passes" 0 '"errors":0' "$d"
 
-d=$(copy); expect "domain metadata accepted" 0 '"operations":222,.*"errors":0' "$d"
+d=$(copy); expect "domain metadata accepted" 0 '"operations":209,.*"errors":0' "$d"
 
 d=$(copy); jq_edit "$d/contracts/government/http/v1/operations.json" '$i=array_search("government.territories.read", array_column($j["operations"], "id"), true); if($i===false)exit(1); unset($j["operations"][$i]["implemented_in"]);'
 expect "missing implementation reference" 1 "government.territories.read: implemented_in must equal contract:government.territories.read" "$d"

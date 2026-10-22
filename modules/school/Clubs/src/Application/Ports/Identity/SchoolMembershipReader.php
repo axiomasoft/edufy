@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Clubs\Application\Ports\Identity;
 
-/** Local consumer copy of Identity/Contracts/SchoolMembershipReader (owner: identity); owning Identity protocol pending. */
+/** Local consumer copy of Contingent/Contracts/SchoolMembershipReader (owner: school); delegated locally inside cell school. */
 interface SchoolMembershipReader
 {
     /** @return list<string> Список для переключателя; не выбирает школу. */

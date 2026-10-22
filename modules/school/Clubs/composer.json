@@ -4,6 +4,8 @@
     "type": "library",
     "license": "proprietary",
     "require": {
+        "edufy/contingent": "dev-main",
+        "edufy/journal": "dev-main",
         "edufy/kernel": "dev-main",
         "edufy/outbox": "dev-main",
         "edufy/runtime": "dev-main",

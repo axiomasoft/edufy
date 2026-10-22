@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\File;
 
 require_once __DIR__.'/bootstrap.php';
 
-it('Inv89 keeps modules/academy/Clubs outside SocKit carriers and Social implementations', function (): void {
+it('Inv89 keeps modules/school/Clubs outside SocKit carriers and Social implementations', function (): void {
     $matches = [];
 
     foreach (File::allFiles((dirname(__DIR__, 2).'/src')) as $file) {

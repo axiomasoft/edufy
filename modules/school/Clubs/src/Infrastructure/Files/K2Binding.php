@@ -14,7 +14,7 @@ use LogicException;
 use PDOException;
 use Throwable;
 
-/** Calls files.commit_binding_v1 on the open academy connection. No attachment list is sent. */
+/** Calls files.commit_binding_v1 on the open school connection. No attachment list is sent. */
 final readonly class K2Binding implements PreparedFileBinding
 {
     public function stored(string $objectType, string $objectId, string $operationId, string $requestHash): ?string

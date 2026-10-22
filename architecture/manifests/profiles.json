@@ -6,12 +6,12 @@
   "boundary_input": {
     "path": "apps/*/service.json",
     "revision": 2,
-    "sha256": "0073c02067675c2f070478e0777bd539a96a834b449851718b7e030146260d43",
+    "sha256": "79acc393a674b1bd274ae9616d0a1bb44dd7e89c978eee3769a375fb49fedddc",
     "purpose": "permanent_service_manifest_source_set; sha256 covers sorted path/sha256 JSON, not one file"
   },
   "module_count": 21,
-  "profile_count": 14,
-  "runtime_process_pair_count": 54,
+  "profile_count": 13,
+  "runtime_process_pair_count": 50,
   "profiles": [
     {
       "id": "school",
@@ -20,7 +20,8 @@
         "Contingent",
         "Timetable",
         "Journal",
-        "Analytics"
+        "Analytics",
+        "Clubs"
       ],
       "schema": "school",
       "foundation_slice": "A2",
@@ -48,29 +49,6 @@
       "schema": "government",
       "foundation_slice": "A2",
       "behavior_slice": "C2",
-      "process_roles": [
-        "http",
-        "worker",
-        "scheduler",
-        "console"
-      ],
-      "structure_status": "planned",
-      "behavior_status": "planned",
-      "release_status": "planned",
-      "kind": "owner",
-      "skeleton_modules": [],
-      "composition_ready": false,
-      "behavior_ready": false,
-      "release_ready": false
-    },
-    {
-      "id": "academy",
-      "modules": [
-        "Clubs"
-      ],
-      "schema": "academy",
-      "foundation_slice": "A2",
-      "behavior_slice": "C3",
       "process_roles": [
         "http",
         "worker",

@@ -42,7 +42,6 @@
                     }
                 },
                 "x-edufy-consumers": [
-                    "academy/Clubs",
                     "ai/AiCore",
                     "commerce/Billing",
                     "commerce/Marketplace",
@@ -51,6 +50,7 @@
                     "government/Government",
                     "moderation/Moderation",
                     "public/Showcase",
+                    "school/Clubs",
                     "school/Contingent",
                     "school/Journal"
                 ],
@@ -97,7 +97,6 @@
                     }
                 },
                 "x-edufy-consumers": [
-                    "academy/Clubs",
                     "ai/AiCore",
                     "commerce/Billing",
                     "commerce/Marketplace",
@@ -106,6 +105,7 @@
                     "government/Government",
                     "moderation/Moderation",
                     "public/Showcase",
+                    "school/Clubs",
                     "school/Contingent",
                     "school/Journal"
                 ],
@@ -152,7 +152,6 @@
                     }
                 },
                 "x-edufy-consumers": [
-                    "academy/Clubs",
                     "ai/AiCore",
                     "commerce/Billing",
                     "commerce/Marketplace",
@@ -161,6 +160,7 @@
                     "government/Government",
                     "moderation/Moderation",
                     "public/Showcase",
+                    "school/Clubs",
                     "school/Contingent",
                     "school/Journal"
                 ],

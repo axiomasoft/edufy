@@ -30,7 +30,7 @@ it('keeps module queries conjunctive so TenantSqlGuard can verify the school sco
     // Findings when the rule landed (2026-10-15), exact "path: method" pins; the list may only shrink. Owners convert
     // them to conjunctive SQL or justify them (non-carrier table) when the item that owns the file touches it.
     $baseline = [
-        'modules/academy/Clubs/src/Domain/Detectors/StatusFlagMismatchDetector.php: orWhere',
+        'modules/school/Clubs/src/Domain/Detectors/StatusFlagMismatchDetector.php: orWhere',
         'modules/ai/AiCore/src/Infrastructure/Detectors/AwaitingConfirmationSweepViolationDetector.php: orWhereNotNull',
         'modules/ai/AiCore/src/Infrastructure/Detectors/WithdrawnSubjectActiveRunDetector.php: orWhereColumn',
         'modules/commerce/Billing/src/Infrastructure/Detectors/ConsumeWithoutReferenceDetector.php: orWhereNull',

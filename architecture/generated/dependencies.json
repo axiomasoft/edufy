@@ -1,36 +1,6 @@
 {
   "edges": [
     {
-      "count": 1,
-      "from": "academy",
-      "kind": "http",
-      "to": "files"
-    },
-    {
-      "count": 15,
-      "from": "academy",
-      "kind": "http",
-      "to": "identity"
-    },
-    {
-      "count": 4,
-      "from": "academy",
-      "kind": "http",
-      "to": "notifications"
-    },
-    {
-      "count": 6,
-      "from": "academy",
-      "kind": "http",
-      "to": "platform"
-    },
-    {
-      "count": 13,
-      "from": "academy",
-      "kind": "http",
-      "to": "school"
-    },
-    {
       "count": 7,
       "from": "ai",
       "kind": "http",
@@ -97,12 +67,6 @@
       "to": "school"
     },
     {
-      "count": 3,
-      "from": "community",
-      "kind": "http",
-      "to": "academy"
-    },
-    {
       "count": 20,
       "from": "community",
       "kind": "http",
@@ -127,7 +91,7 @@
       "to": "platform"
     },
     {
-      "count": 13,
+      "count": 16,
       "from": "community",
       "kind": "http",
       "to": "school"
@@ -173,12 +137,6 @@
       "from": "content",
       "kind": "http",
       "to": "school"
-    },
-    {
-      "count": 1,
-      "from": "files",
-      "kind": "http",
-      "to": "academy"
     },
     {
       "count": 1,
@@ -301,18 +259,6 @@
       "to": "school"
     },
     {
-      "count": 5,
-      "from": "notifications",
-      "kind": "event",
-      "to": "academy"
-    },
-    {
-      "count": 1,
-      "from": "notifications",
-      "kind": "http",
-      "to": "academy"
-    },
-    {
       "count": 2,
       "from": "notifications",
       "kind": "event",
@@ -355,13 +301,13 @@
       "to": "public"
     },
     {
-      "count": 20,
+      "count": 25,
       "from": "notifications",
       "kind": "event",
       "to": "school"
     },
     {
-      "count": 2,
+      "count": 3,
       "from": "notifications",
       "kind": "http",
       "to": "school"
@@ -427,7 +373,7 @@
       "to": "government"
     },
     {
-      "count": 19,
+      "count": 24,
       "from": "school",
       "kind": "http",
       "to": "identity"
@@ -445,7 +391,7 @@
       "to": "notifications"
     },
     {
-      "count": 5,
+      "count": 6,
       "from": "school",
       "kind": "http",
       "to": "platform"
@@ -889,7 +835,11 @@
       "service": "commerce"
     },
     "Clubs": {
-      "local": [],
+      "local": [
+        "Contingent",
+        "Journal",
+        "SchoolOrg"
+      ],
       "remote": [
         {
           "method": "replace",
@@ -932,42 +882,6 @@
           "operation": "identity.platform_moderation_reader.can_review_club_vetting",
           "owner": "identity",
           "port": "Clubs\\Application\\Ports\\Identity\\PlatformModerationReader"
-        },
-        {
-          "method": "activeStaffUserIds",
-          "operation": "identity.school_membership_reader.active_staff_user_ids",
-          "owner": "identity",
-          "port": "Clubs\\Application\\Ports\\Identity\\SchoolMembershipReader"
-        },
-        {
-          "method": "adminDirectorStaffUserIds",
-          "operation": "identity.school_membership_reader.admin_director_staff_user_ids",
-          "owner": "identity",
-          "port": "Clubs\\Application\\Ports\\Identity\\SchoolMembershipReader"
-        },
-        {
-          "method": "inSchool",
-          "operation": "identity.school_membership_reader.in_school",
-          "owner": "identity",
-          "port": "Clubs\\Application\\Ports\\Identity\\SchoolMembershipReader"
-        },
-        {
-          "method": "schoolIds",
-          "operation": "identity.school_membership_reader.school_ids",
-          "owner": "identity",
-          "port": "Clubs\\Application\\Ports\\Identity\\SchoolMembershipReader"
-        },
-        {
-          "method": "actorIdsFor",
-          "operation": "identity.school_permission_reader.actor_ids_for",
-          "owner": "identity",
-          "port": "Clubs\\Application\\Ports\\Identity\\SchoolPermissionReader"
-        },
-        {
-          "method": "roleFor",
-          "operation": "identity.school_permission_reader.role_for",
-          "owner": "identity",
-          "port": "Clubs\\Application\\Ports\\Identity\\SchoolPermissionReader"
         },
         {
           "method": "ageBand",
@@ -1040,87 +954,9 @@
           "operation": "platform.settings_port.resolve_many",
           "owner": "platform",
           "port": "Clubs\\Application\\Ports\\Platform\\SettingsPort"
-        },
-        {
-          "method": "forUserInSchool",
-          "operation": "school.approved_staff_verification_reader.for_user_in_school",
-          "owner": "school",
-          "port": "Clubs\\Application\\Ports\\School\\ApprovedStaffVerificationReader"
-        },
-        {
-          "method": "overlaps",
-          "operation": "school.intervals.check",
-          "owner": "school",
-          "port": "Clubs\\Application\\Ports\\School\\SchoolIntervals"
-        },
-        {
-          "method": "page",
-          "operation": "school.participants.read",
-          "owner": "school",
-          "port": "Clubs\\Application\\Ports\\School\\SchoolParticipants"
-        },
-        {
-          "method": "start",
-          "operation": "school.prescreen_port.start",
-          "owner": "school",
-          "port": "Clubs\\Application\\Ports\\School\\PrescreenPort"
-        },
-        {
-          "method": "permitsFastTrack",
-          "operation": "school.sanction_gate.permits_fast_track",
-          "owner": "school",
-          "port": "Clubs\\Application\\Ports\\School\\SanctionGate"
-        },
-        {
-          "method": "activeSchoolIds",
-          "operation": "school.schedule_source.active_school_ids",
-          "owner": "school",
-          "port": "Clubs\\Application\\Ports\\School\\ScheduleSource"
-        },
-        {
-          "method": "assertRooms",
-          "operation": "school.schedule_source.assert_rooms",
-          "owner": "school",
-          "port": "Clubs\\Application\\Ports\\School\\ScheduleSource"
-        },
-        {
-          "method": "audiences",
-          "operation": "school.schedule_source.audiences",
-          "owner": "school",
-          "port": "Clubs\\Application\\Ports\\School\\ScheduleSource"
-        },
-        {
-          "method": "calendar",
-          "operation": "school.schedule_source.calendar",
-          "owner": "school",
-          "port": "Clubs\\Application\\Ports\\School\\ScheduleSource"
-        },
-        {
-          "method": "termStartsOn",
-          "operation": "school.schedule_source.term_starts_on",
-          "owner": "school",
-          "port": "Clubs\\Application\\Ports\\School\\ScheduleSource"
-        },
-        {
-          "method": "get",
-          "operation": "school.school_reader.get",
-          "owner": "school",
-          "port": "Clubs\\Application\\Ports\\School\\SchoolReader"
-        },
-        {
-          "method": "forInterval",
-          "operation": "school.student_lesson_reader.for_interval",
-          "owner": "school",
-          "port": "Clubs\\Application\\Ports\\School\\StudentLessonReader"
-        },
-        {
-          "method": "hasNoActiveTeachingSanction",
-          "operation": "school.teaching_sanction_reader.has_no_active_teaching_sanction",
-          "owner": "school",
-          "port": "Clubs\\Application\\Ports\\School\\TeachingSanctionReader"
         }
       ],
-      "service": "academy"
+      "service": "school"
     },
     "ContentStudio": {
       "local": [],
@@ -2183,24 +2019,6 @@
       "local": [],
       "remote": [
         {
-          "method": "canLead",
-          "operation": "academy.club_leadership.can_lead",
-          "owner": "academy",
-          "port": "Messenger\\Application\\Ports\\Academy\\ClubLeadership"
-        },
-        {
-          "method": "belongsToSchool",
-          "operation": "academy.club_membership_reader.belongs_to_school",
-          "owner": "academy",
-          "port": "Messenger\\Application\\Ports\\Academy\\ClubMembershipReader"
-        },
-        {
-          "method": "isActiveMember",
-          "operation": "academy.club_membership_reader.is_active_member",
-          "owner": "academy",
-          "port": "Messenger\\Application\\Ports\\Academy\\ClubMembershipReader"
-        },
-        {
           "method": "birthDate",
           "operation": "identity.account_facts.birth_date",
           "owner": "identity",
@@ -2355,6 +2173,24 @@
           "operation": "school.class_teaching_reader.teaches",
           "owner": "school",
           "port": "Messenger\\Application\\Ports\\School\\ClassTeachingReader"
+        },
+        {
+          "method": "canLead",
+          "operation": "school.club_leadership.can_lead",
+          "owner": "school",
+          "port": "Messenger\\Application\\Ports\\Academy\\ClubLeadership"
+        },
+        {
+          "method": "belongsToSchool",
+          "operation": "school.club_membership_reader.belongs_to_school",
+          "owner": "school",
+          "port": "Messenger\\Application\\Ports\\Academy\\ClubMembershipReader"
+        },
+        {
+          "method": "isActiveMember",
+          "operation": "school.club_membership_reader.is_active_member",
+          "owner": "school",
+          "port": "Messenger\\Application\\Ports\\Academy\\ClubMembershipReader"
         },
         {
           "method": "classIdsOverlapping",
@@ -2603,12 +2439,6 @@
       "local": [],
       "remote": [
         {
-          "method": "recipientIds",
-          "operation": "academy.club_vetting_audience_reader.recipient_ids",
-          "owner": "academy",
-          "port": "Notifications\\Application\\Ports\\Academy\\ClubVettingAudienceReader"
-        },
-        {
           "method": "exists",
           "operation": "identity.account_reader.exists",
           "owner": "identity",
@@ -2763,6 +2593,12 @@
           "operation": "platform.settings_port.resolve_many",
           "owner": "platform",
           "port": "Notifications\\Application\\Ports\\Platform\\SettingsPort"
+        },
+        {
+          "method": "recipientIds",
+          "operation": "school.club_vetting_audience_reader.recipient_ids",
+          "owner": "school",
+          "port": "Notifications\\Application\\Ports\\Academy\\ClubVettingAudienceReader"
         },
         {
           "method": "behavior",
@@ -3318,83 +3154,6 @@
     }
   },
   "services": {
-    "academy": {
-      "consumes": {
-        "events": {},
-        "http": {
-          "files": [
-            "files.replace_attachments.replace"
-          ],
-          "identity": [
-            "identity.parent_relationship_reader.children_among",
-            "identity.parent_relationship_reader.links_parent_to_student",
-            "identity.parent_relationship_reader.parents_for_students",
-            "identity.parent_relationship_reader.student_ids_for_parent",
-            "identity.platform_moderation_reader.actor_ids_for_club_vetting",
-            "identity.platform_moderation_reader.can_review_club_vetting",
-            "identity.school_membership_reader.active_staff_user_ids",
-            "identity.school_membership_reader.admin_director_staff_user_ids",
-            "identity.school_membership_reader.in_school",
-            "identity.school_membership_reader.school_ids",
-            "identity.school_permission_reader.actor_ids_for",
-            "identity.school_permission_reader.role_for",
-            "identity.student_age_reader.age_band",
-            "identity.student_age_reader.age_years",
-            "identity.student_age_reader.is_minor"
-          ],
-          "notifications": [
-            "notifications.category_registry.assert_emitter",
-            "notifications.category_registry.definition",
-            "notifications.category_registry.register",
-            "notifications.intents.submit"
-          ],
-          "platform": [
-            "platform.lifecycle_school_directory.school_ids",
-            "platform.settings_port.explain",
-            "platform.settings_port.forget",
-            "platform.settings_port.put",
-            "platform.settings_port.resolve",
-            "platform.settings_port.resolve_many"
-          ],
-          "school": [
-            "school.approved_staff_verification_reader.for_user_in_school",
-            "school.intervals.check",
-            "school.participants.read",
-            "school.prescreen_port.start",
-            "school.sanction_gate.permits_fast_track",
-            "school.schedule_source.active_school_ids",
-            "school.schedule_source.assert_rooms",
-            "school.schedule_source.audiences",
-            "school.schedule_source.calendar",
-            "school.schedule_source.term_starts_on",
-            "school.school_reader.get",
-            "school.student_lesson_reader.for_interval",
-            "school.teaching_sanction_reader.has_no_active_teaching_sanction"
-          ]
-        }
-      },
-      "modules": [
-        "Clubs"
-      ],
-      "provides": {
-        "events": [
-          "clubs.attendance.recorded",
-          "clubs.membership.changed",
-          "clubs.sessions.materialized",
-          "clubs.staff_verification.resolved",
-          "clubs.staff_verification.updated"
-        ],
-        "http": [
-          "academy.club_leadership.can_lead",
-          "academy.club_membership_reader.belongs_to_school",
-          "academy.club_membership_reader.is_active_member",
-          "academy.club_vetting_audience_reader.recipient_ids",
-          "academy.memberships.change",
-          "academy.memberships.read",
-          "academy.visibility.check"
-        ]
-      }
-    },
     "admin": {
       "consumes": {
         "events": {},
@@ -3596,11 +3355,6 @@
       "consumes": {
         "events": {},
         "http": {
-          "academy": [
-            "academy.club_leadership.can_lead",
-            "academy.club_membership_reader.belongs_to_school",
-            "academy.club_membership_reader.is_active_member"
-          ],
           "identity": [
             "identity.account_facts.birth_date",
             "identity.account_facts.exists",
@@ -3644,6 +3398,9 @@
           ],
           "school": [
             "school.class_teaching_reader.teaches",
+            "school.club_leadership.can_lead",
+            "school.club_membership_reader.belongs_to_school",
+            "school.club_membership_reader.is_active_member",
             "school.journal_student_reader.class_ids_overlapping",
             "school.journal_student_reader.enrolled",
             "school.journal_student_reader.enrolled_among",
@@ -3748,9 +3505,6 @@
       "consumes": {
         "events": {},
         "http": {
-          "academy": [
-            "academy.visibility.check"
-          ],
           "content": [
             "content.visibility.check"
           ],
@@ -4026,13 +3780,6 @@
     "notifications": {
       "consumes": {
         "events": {
-          "academy": [
-            "clubs.attendance.recorded",
-            "clubs.membership.changed",
-            "clubs.sessions.materialized",
-            "clubs.staff_verification.resolved",
-            "clubs.staff_verification.updated"
-          ],
           "ai": [
             "aicore.credit.bijection_repair",
             "aicore.crisis.detected"
@@ -4063,6 +3810,11 @@
             "showcase.enrollment_request.decided"
           ],
           "school": [
+            "clubs.attendance.recorded",
+            "clubs.membership.changed",
+            "clubs.sessions.materialized",
+            "clubs.staff_verification.resolved",
+            "clubs.staff_verification.updated",
             "contingent.class_enrollment.reassigned",
             "contingent.class_group_membership.changed",
             "contingent.education_form.changed",
@@ -4086,9 +3838,6 @@
           ]
         },
         "http": {
-          "academy": [
-            "academy.club_vetting_audience_reader.recipient_ids"
-          ],
           "identity": [
             "identity.account_reader.exists",
             "identity.account_reader.is_platform_administrator",
@@ -4121,6 +3870,7 @@
             "platform.settings_port.resolve_many"
           ],
           "school": [
+            "school.club_vetting_audience_reader.recipient_ids",
             "school.parent_visibility.behavior",
             "school.parent_visibility.marks"
           ]
@@ -4292,13 +4042,18 @@
             "identity.parent_relationship_reader.links_parent_to_student",
             "identity.parent_relationship_reader.parents_for_students",
             "identity.parent_relationship_reader.student_ids_for_parent",
+            "identity.platform_moderation_reader.actor_ids_for_club_vetting",
+            "identity.platform_moderation_reader.can_review_club_vetting",
             "identity.school_creation_authorizer.assert_allowed",
             "identity.school_membership_reader.active_staff_user_ids",
             "identity.school_membership_reader.admin_director_staff_user_ids",
             "identity.school_membership_reader.in_school",
             "identity.school_membership_reader.school_ids",
             "identity.school_permission_reader.actor_ids_for",
-            "identity.school_permission_reader.role_for"
+            "identity.school_permission_reader.role_for",
+            "identity.student_age_reader.age_band",
+            "identity.student_age_reader.age_years",
+            "identity.student_age_reader.is_minor"
           ],
           "moderation": [
             "moderation.prescreen.request",
@@ -4312,6 +4067,7 @@
             "notifications.intents.submit"
           ],
           "platform": [
+            "platform.lifecycle_school_directory.school_ids",
             "platform.settings_port.explain",
             "platform.settings_port.forget",
             "platform.settings_port.put",
@@ -4325,6 +4081,7 @@
       },
       "modules": [
         "Analytics",
+        "Clubs",
         "Contingent",
         "Journal",
         "SchoolOrg",
@@ -4332,6 +4089,11 @@
       ],
       "provides": {
         "events": [
+          "clubs.attendance.recorded",
+          "clubs.membership.changed",
+          "clubs.sessions.materialized",
+          "clubs.staff_verification.resolved",
+          "clubs.staff_verification.updated",
           "contingent.class_enrollment.reassigned",
           "contingent.class_group_membership.changed",
           "contingent.education_form.changed",
@@ -4355,9 +4117,14 @@
         ],
         "http": [
           "school.aggregates.read",
-          "school.approved_staff_verification_reader.for_user_in_school",
           "school.class_directory.school_id_of_class",
           "school.class_teaching_reader.teaches",
+          "school.club_leadership.can_lead",
+          "school.club_membership_reader.belongs_to_school",
+          "school.club_membership_reader.is_active_member",
+          "school.club_memberships.change",
+          "school.club_memberships.read",
+          "school.club_vetting_audience_reader.recipient_ids",
           "school.crisis_stakeholder_reader.recipient_user_ids",
           "school.enrollment_service.activate",
           "school.enrollment_service.change_education_form",
@@ -4373,24 +4140,16 @@
           "school.government_school_facts.contingent_counts",
           "school.government_school_facts.daily_facts",
           "school.government_school_facts.report_counts",
-          "school.intervals.check",
           "school.journal_student_reader.class_ids_overlapping",
           "school.journal_student_reader.enrolled",
           "school.journal_student_reader.enrolled_among",
           "school.parent_visibility.behavior",
           "school.parent_visibility.marks",
-          "school.participants.read",
           "school.platform_ban_staff_membership.deactivate_all_for_user",
           "school.platform_ban_staff_membership.deactivate_for_school",
           "school.platform_ban_staff_membership.restore_all_for_user",
           "school.platform_ban_staff_membership.restore_for_school",
           "school.prescreen_port.start",
-          "school.sanction_gate.permits_fast_track",
-          "school.schedule_source.active_school_ids",
-          "school.schedule_source.assert_rooms",
-          "school.schedule_source.audiences",
-          "school.schedule_source.calendar",
-          "school.schedule_source.term_starts_on",
           "school.school_attestation_counts_reader.counts",
           "school.school_audience.class_archive_facts",
           "school.school_audience.class_student_ids",
@@ -4408,10 +4167,7 @@
           "school.school_ministry_denorm_writer.update_ministry",
           "school.school_permission_reader.actor_ids_for",
           "school.school_permission_reader.role_for",
-          "school.school_reader.get",
           "school.school_staff_directory.is_staff",
-          "school.student_lesson_reader.for_interval",
-          "school.teaching_sanction_reader.has_no_active_teaching_sanction",
           "school.visibility.check"
         ]
       }

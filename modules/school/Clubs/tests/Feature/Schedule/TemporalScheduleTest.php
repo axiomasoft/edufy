@@ -62,8 +62,8 @@ it('permits close then open at the temporal boundary and never reopens a closed 
 it('leaves close schedule semantics unchanged while materialization reconciles stale planned slots', function (): void {
     $school = clubsSchool();
     $tenant = app(TenantContext::class);
-    $day = now()->toDateString();
-    $weekday = (int) now()->isoWeekday();
+    $day = now('Europe/Moscow')->toDateString();
+    $weekday = (int) now('Europe/Moscow')->isoWeekday();
 
     $tenant->runFor(new TenantKey('school', $school->id), function () use ($school, $day, $weekday): void {
         $club = Club::factory()->create(['school_id' => $school->id]);

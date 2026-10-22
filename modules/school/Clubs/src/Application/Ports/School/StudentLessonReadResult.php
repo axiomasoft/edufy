@@ -7,7 +7,7 @@ namespace Clubs\Application\Ports\School;
 use DateTimeImmutable;
 use LogicException;
 
-/** Local consumer copy of Journal/Contracts/StudentLessonReadResult (owner: school); owning School protocol pending. */
+/** Local consumer copy of Journal/Contracts/StudentLessonReadResult (owner: school); delegated locally inside cell school. */
 final readonly class StudentLessonReadResult
 {
     /** @param list<StudentLessonData> $lessons */

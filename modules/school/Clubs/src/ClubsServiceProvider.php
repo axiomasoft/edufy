@@ -39,30 +39,30 @@ use Clubs\Infrastructure\Clients\Files\HttpFilesReplaceAttachments;
 use Clubs\Infrastructure\Clients\Identity\HttpParentRelationshipReader;
 use Clubs\Infrastructure\Clients\Identity\HttpStudentAgeReader;
 use Clubs\Infrastructure\Clients\Platform\HttpLifecycleSchoolDirectory;
-use Clubs\Infrastructure\Clients\School\HttpScheduleSource;
-use Clubs\Infrastructure\Clients\School\HttpSchoolIntervals;
-use Clubs\Infrastructure\Clients\School\HttpSchoolParticipants;
-use Clubs\Infrastructure\Clients\School\HttpSchoolReader;
-use Clubs\Infrastructure\Clients\School\HttpStudentLessonReader;
 use Clubs\Infrastructure\Composition\AcademyAdmission;
 use Clubs\Infrastructure\Composition\AcademyOperations;
 use Clubs\Infrastructure\Erasure\ClubRetainHandler;
 use Clubs\Infrastructure\Files\K2Binding;
+use Clubs\Infrastructure\School\LocalApprovedStaffVerificationReader;
+use Clubs\Infrastructure\School\LocalPrescreenPort;
+use Clubs\Infrastructure\School\LocalSanctionGate;
+use Clubs\Infrastructure\School\LocalScheduleSource;
+use Clubs\Infrastructure\School\LocalSchoolIntervals;
+use Clubs\Infrastructure\School\LocalSchoolMembershipReader;
+use Clubs\Infrastructure\School\LocalSchoolParticipants;
+use Clubs\Infrastructure\School\LocalSchoolPermissionReader;
+use Clubs\Infrastructure\School\LocalSchoolReader;
+use Clubs\Infrastructure\School\LocalStudentLessonReader;
+use Clubs\Infrastructure\School\LocalTeachingSanctionReader;
 use Clubs\Infrastructure\Settings\PolicySnapshotSettings;
 use Clubs\Infrastructure\Tenancy\ClubsTenantSqlExemption;
 use Clubs\Infrastructure\Unavailable\IdentityPlatformModerationReader;
-use Clubs\Infrastructure\Unavailable\IdentitySchoolMembershipReader;
-use Clubs\Infrastructure\Unavailable\IdentitySchoolPermissionReader;
 use Clubs\Infrastructure\Unavailable\NotificationsCategoryRegistry;
-use Clubs\Infrastructure\Unavailable\SchoolApprovedStaffVerificationReader;
-use Clubs\Infrastructure\Unavailable\SchoolPrescreenPort;
-use Clubs\Infrastructure\Unavailable\SchoolSanctionGate;
-use Clubs\Infrastructure\Unavailable\SchoolTeachingSanctionReader;
 use Clubs\Presentation\Internal\ClubReaderHandlers;
+use Clubs\Presentation\Internal\ClubVisibilityHandler;
 use Edufy\Kernel\Attachments\AttachmentRegistrar;
 use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
 use Edufy\Kernel\StateMachine\StateMachineRegistrar;
-use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantSqlCarrierPolicies;
 use Edufy\Kernel\Tenancy\TenantSqlOwnerExemptions;
 use Edufy\Runtime\CapabilityUnavailable;
@@ -71,12 +71,15 @@ use Edufy\Wire\Client\OwnerEndpoint;
 use Edufy\Wire\Client\WireClient;
 use Edufy\Wire\Contracts\ContractCatalog;
 use Edufy\Wire\Server\HandlerRegistry;
+use Edufy\Wire\Server\HandlerResult;
+use Edufy\Wire\Server\OperationRequest;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Events\ConnectionEstablished;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
+use SchoolOrg\Presentation\Internal\VisibilityDispatcher;
 use SchoolOrg\SchoolOrgServiceProvider;
 
 // Contracts is the only public module surface. Neighbor modules depend on Contracts,
@@ -93,7 +96,7 @@ final class ClubsServiceProvider extends ServiceProvider
             config()->set('wire.platform.caller', 'school');
         }
         $this->app->bind(PreparedFileBinding::class, K2Binding::class);
-        $this->registerUnavailableAdapters();
+        $this->registerConsumerAdapters();
         $pending = AcademyOperations::pending();
         $this->app->beforeResolving(static function (string $target) use ($pending): void {
             if (isset($pending[$target])) {
@@ -175,32 +178,26 @@ final class ClubsServiceProvider extends ServiceProvider
         $this->guardedConnections[$connection] = true;
     }
 
-    /** Foreign consumer ports default to named CapabilityUnavailable adapters until their owning protocol is configured. */
-    private function registerUnavailableAdapters(): void
+    /** School ports delegate locally; external owner ports retain their configured consumer adapters. */
+    private function registerConsumerAdapters(): void
     {
-        $this->app->bind(ScheduleSource::class, fn (): ScheduleSource => new HttpScheduleSource($this->schoolClient(), function (string $purpose): CallContext {
-            $key = $this->app->make(TenantContext::class)->key();
-            $school = $key->type === 'school' ? $key->id : null;
-
-            return new CallContext(CallContext::uuid(), CallContext::uuid(), ['type' => $school === null ? 'platform' : 'school', 'owner' => 'school', 'id' => $school, 'purpose' => $purpose]);
-        }));
+        $this->app->bind(ApprovedStaffVerificationReader::class, LocalApprovedStaffVerificationReader::class);
+        $this->app->bind(PrescreenPort::class, LocalPrescreenPort::class);
+        $this->app->bind(SanctionGate::class, LocalSanctionGate::class);
+        $this->app->bind(ScheduleSource::class, LocalScheduleSource::class);
+        $this->app->bind(SchoolIntervals::class, LocalSchoolIntervals::class);
+        $this->app->bind(SchoolParticipants::class, LocalSchoolParticipants::class);
+        $this->app->bind(SchoolReader::class, LocalSchoolReader::class);
+        $this->app->bind(StudentLessonReader::class, LocalStudentLessonReader::class);
+        $this->app->bind(TeachingSanctionReader::class, LocalTeachingSanctionReader::class);
+        $this->app->bind(SchoolMembershipReader::class, LocalSchoolMembershipReader::class);
+        $this->app->bind(SchoolPermissionReader::class, LocalSchoolPermissionReader::class);
         $this->app->bind(SettingsPort::class, PolicySnapshotSettings::class);
-        $this->app->bind(SchoolReader::class, fn (): SchoolReader => new HttpSchoolReader($this->schoolClient(), $this->schoolContext()));
         $this->app->bind(ParentRelationshipReader::class, fn (): ParentRelationshipReader => new HttpParentRelationshipReader($this->ownerClient('identity'), $this->platformContext('identity')));
-        $this->app->bind(StudentLessonReader::class, fn (): StudentLessonReader => new HttpStudentLessonReader($this->schoolClient(),
-            fn (string $schoolId, string $purpose): CallContext => new CallContext(CallContext::uuid(), CallContext::uuid(), ['type' => 'school', 'owner' => 'school', 'id' => $schoolId, 'purpose' => $purpose])));
-        $this->app->bind(SchoolIntervals::class, fn (): SchoolIntervals => new HttpSchoolIntervals($this->schoolClient(), fn (string $schoolId, string $purpose): CallContext => new CallContext(CallContext::uuid(), CallContext::uuid(), ['type' => 'school', 'owner' => 'school', 'id' => $schoolId, 'purpose' => $purpose])));
-        $this->app->bind(SchoolParticipants::class, fn (): SchoolParticipants => new HttpSchoolParticipants($this->schoolClient(), fn (string $schoolId, string $purpose): CallContext => new CallContext(CallContext::uuid(), CallContext::uuid(), ['type' => 'school', 'owner' => 'school', 'id' => $schoolId, 'purpose' => $purpose])));
-        $this->app->bind(ApprovedStaffVerificationReader::class, SchoolApprovedStaffVerificationReader::class);
-        $this->app->bind(PrescreenPort::class, SchoolPrescreenPort::class);
         $this->app->bind(ReplaceAttachments::class, fn (): ReplaceAttachments => new HttpFilesReplaceAttachments($this->filesClient(), $this->filesContext()));
-        $this->app->bind(SanctionGate::class, SchoolSanctionGate::class);
-        $this->app->bind(TeachingSanctionReader::class, SchoolTeachingSanctionReader::class);
         $this->app->bind(PlatformModerationReader::class, IdentityPlatformModerationReader::class);
-        $this->app->bind(SchoolPermissionReader::class, IdentitySchoolPermissionReader::class);
         $this->app->bind(StudentAgeReader::class, fn (): StudentAgeReader => new HttpStudentAgeReader($this->ownerClient('identity'), $this->platformContext('identity')));
         $this->app->bind(CategoryRegistry::class, NotificationsCategoryRegistry::class);
-        $this->app->bind(SchoolMembershipReader::class, IdentitySchoolMembershipReader::class);
         $this->app->bind(LifecycleSchoolDirectory::class, fn (): LifecycleSchoolDirectory => new HttpLifecycleSchoolDirectory($this->ownerClient('platform'), $this->platformContext('platform')));
     }
 
@@ -218,23 +215,6 @@ final class ClubsServiceProvider extends ServiceProvider
         }
 
         return new WireClient(new ContractCatalog($this->contractsDir()), new OwnerEndpoint('school', 'files', $url, $secret, $testing));
-    }
-
-    /** wire client of the school owner (SCHOOL_SCHOOL_URL/_CREDENTIAL); an unset endpoint fails closed in production. */
-    private function schoolClient(): WireClient
-    {
-        $secret = getenv('SCHOOL_SCHOOL_CREDENTIAL');
-        $url = getenv('SCHOOL_SCHOOL_URL');
-        $testing = ! $this->app->environment('production');
-        if (! is_string($url) || $url === '' || ! is_string($secret) || strlen($secret) < 32) {
-            if (! $testing) {
-                throw new CapabilityUnavailable('school.school', 'school', 'wire:unavailable:not_applied');
-            }
-            $url = 'http://127.0.0.1:9';
-            $secret = str_repeat('a', 32);
-        }
-
-        return new WireClient(new ContractCatalog($this->contractsDir()), new OwnerEndpoint('school', 'school', $url, $secret, $testing));
     }
 
     /** wire client of an owner (SCHOOL_<OWNER>_URL/_CREDENTIAL); an unset endpoint fails closed in production. */
@@ -261,12 +241,6 @@ final class ClubsServiceProvider extends ServiceProvider
         return static fn (string $purpose): CallContext => new CallContext(CallContext::uuid(), CallContext::uuid(), ['type' => 'platform', 'owner' => $owner, 'id' => null, 'purpose' => $purpose]);
     }
 
-    /** @return \Closure(string, string): CallContext */
-    private function schoolContext(): \Closure
-    {
-        return static fn (string $schoolId, string $purpose): CallContext => new CallContext(CallContext::uuid(), CallContext::uuid(), ['type' => 'school', 'owner' => 'school', 'id' => $schoolId, 'purpose' => $purpose]);
-    }
-
     /** @return \Closure(string): CallContext */
     private function filesContext(): \Closure
     {
@@ -291,6 +265,10 @@ final class ClubsServiceProvider extends ServiceProvider
             $handlers->bind('school.club_leadership.can_lead', fn ($r) => $this->app->make(ClubReaderHandlers::class)->canLead($r));
             $handlers->bind('school.club_membership_reader.is_active_member', fn ($r) => $this->app->make(ClubReaderHandlers::class)->isActiveMember($r));
             $handlers->bind('school.club_membership_reader.belongs_to_school', fn ($r) => $this->app->make(ClubReaderHandlers::class)->belongsToSchool($r));
+        });
+        // school.visibility.check is one operation owned by SchoolOrg; Clubs resolves its exact verification object type.
+        $this->callAfterResolving(VisibilityDispatcher::class, function (VisibilityDispatcher $dispatcher): void {
+            $dispatcher->register(ClubVisibilityHandler::OBJECT_TYPE, fn (OperationRequest $r): HandlerResult => $this->app->make(ClubVisibilityHandler::class)->check($r));
         });
     }
 }

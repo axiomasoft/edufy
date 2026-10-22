@@ -229,12 +229,9 @@
     "journal.mark.published"
   ],
   "handlers": [
-    "school.intervals.check",
     "school.parent_visibility.behavior",
     "school.parent_visibility.marks",
-    "school.school_attestation_counts_reader.counts",
-    "school.student_lesson_reader.for_interval",
-    "school.visibility.check"
+    "school.school_attestation_counts_reader.counts"
   ],
   "module": "Journal",
   "namespace": "Journal\\",
@@ -249,7 +246,7 @@
   },
   "service": "school",
   "tests": {
-    "Feature": 32,
+    "Feature": 30,
     "Integration": 0,
     "Unit": 3
   }

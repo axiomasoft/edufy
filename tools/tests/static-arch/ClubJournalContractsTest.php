@@ -37,17 +37,17 @@ it('retains the Clubs Journal dependency and Timetable exclusions in the module 
         expect(in_array($forbidden, $layers, true))->toBe(false);
     }
 
-    // The map describes logical edges; ADR-006 does not permit executable School packages in Academy.
-    $composer = json_decode(File::get(base_path('modules/academy/Clubs/composer.json')), true, flags: JSON_THROW_ON_ERROR);
-    foreach (['edufy/journal', 'edufy/timetable'] as $foreignPackage) {
-        expect(array_key_exists($foreignPackage, $composer['require']))->toBe(false);
-    }
+    // Clubs joined the school service: Journal is a same-service package the local ports read through its contracts;
+    // Timetable stays outside the Clubs package boundary.
+    $composer = json_decode(File::get(base_path('modules/school/Clubs/composer.json')), true, flags: JSON_THROW_ON_ERROR);
+    expect(array_key_exists('edufy/journal', $composer['require']))->toBe(true);
+    expect(array_key_exists('edufy/timetable', $composer['require']))->toBe(false);
 });
 
 it('keeps every Clubs source free of Journal models Timetable namespaces and foreign school SQL', function (): void {
     $scanned = 0;
     $violations = [];
-    foreach (File::allFiles(base_path('modules/academy/Clubs/src')) as $file) {
+    foreach (File::allFiles(base_path('modules/school/Clubs/src')) as $file) {
         if ($file->getExtension() !== 'php') {
             continue;
         }
@@ -60,8 +60,8 @@ it('keeps every Clubs source free of Journal models Timetable namespaces and for
 });
 
 it('routes overlap and materialization through the local school ports and overlap policy', function (): void {
-    $overlap = File::get(base_path('modules/academy/Clubs/src/Application/Overlap/LessonOverlapCheck.php'));
-    $materializer = File::get(base_path('modules/academy/Clubs/src/Application/Materialization/MaterializeClubSessionsJob.php'));
+    $overlap = File::get(base_path('modules/school/Clubs/src/Application/Overlap/LessonOverlapCheck.php'));
+    $materializer = File::get(base_path('modules/school/Clubs/src/Application/Materialization/MaterializeClubSessionsJob.php'));
     expect($overlap)->toContain('Clubs\Application\Ports\School\StudentLessonReader')
         ->and($overlap)->toContain('Clubs\Application\Ports\School\SchoolIntervals');
     expect($materializer)->toContain('Clubs\Application\Overlap\LessonOverlapCheck');

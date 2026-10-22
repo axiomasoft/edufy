@@ -49,51 +49,6 @@
                 "x-edufy-timeout-class": "default"
             }
         },
-        "/internal/v1/approved-staff-verification-reader/for-user-in-school": {
-            "post": {
-                "operationId": "school.approved_staff_verification_reader.for_user_in_school",
-                "requestBody": {
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "approved-staff-verification-reader.for-user-in-school.request.schema.json"
-                            }
-                        }
-                    },
-                    "required": true
-                },
-                "responses": {
-                    "200": {
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "approved-staff-verification-reader.for-user-in-school.response.schema.json"
-                                }
-                            }
-                        },
-                        "description": "Success"
-                    },
-                    "default": {
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "../../../_shared/error.schema.json"
-                                }
-                            }
-                        },
-                        "description": "Error"
-                    }
-                },
-                "x-edufy-consumers": [
-                    "academy/Clubs"
-                ],
-                "x-edufy-idempotency-retention-days": 7,
-                "x-edufy-idempotent": true,
-                "x-edufy-kind": "query",
-                "x-edufy-status": "draft",
-                "x-edufy-timeout-class": "default"
-            }
-        },
         "/internal/v1/class-directory/school-id-of-class": {
             "post": {
                 "operationId": "school.class_directory.school_id_of_class",
@@ -176,6 +131,272 @@
                 },
                 "x-edufy-consumers": [
                     "community/Messenger"
+                ],
+                "x-edufy-idempotency-retention-days": 7,
+                "x-edufy-idempotent": true,
+                "x-edufy-kind": "query",
+                "x-edufy-status": "draft",
+                "x-edufy-timeout-class": "default"
+            }
+        },
+        "/internal/v1/club-leadership/can-lead": {
+            "post": {
+                "operationId": "school.club_leadership.can_lead",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "club-leadership.can-lead.request.schema.json"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "club-leadership.can-lead.response.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../_shared/error.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Error"
+                    }
+                },
+                "x-edufy-consumers": [
+                    "community/Messenger"
+                ],
+                "x-edufy-idempotency-retention-days": 7,
+                "x-edufy-idempotent": true,
+                "x-edufy-kind": "query",
+                "x-edufy-status": "draft",
+                "x-edufy-timeout-class": "default"
+            }
+        },
+        "/internal/v1/club-membership-reader/belongs-to-school": {
+            "post": {
+                "operationId": "school.club_membership_reader.belongs_to_school",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "club-membership-reader.belongs-to-school.request.schema.json"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "club-membership-reader.belongs-to-school.response.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../_shared/error.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Error"
+                    }
+                },
+                "x-edufy-consumers": [
+                    "community/Messenger"
+                ],
+                "x-edufy-idempotency-retention-days": 7,
+                "x-edufy-idempotent": true,
+                "x-edufy-kind": "query",
+                "x-edufy-status": "draft",
+                "x-edufy-timeout-class": "default"
+            }
+        },
+        "/internal/v1/club-membership-reader/is-active-member": {
+            "post": {
+                "operationId": "school.club_membership_reader.is_active_member",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "club-membership-reader.is-active-member.request.schema.json"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "club-membership-reader.is-active-member.response.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../_shared/error.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Error"
+                    }
+                },
+                "x-edufy-consumers": [
+                    "community/Messenger"
+                ],
+                "x-edufy-idempotency-retention-days": 7,
+                "x-edufy-idempotent": true,
+                "x-edufy-kind": "query",
+                "x-edufy-status": "draft",
+                "x-edufy-timeout-class": "default"
+            }
+        },
+        "/internal/v1/club-memberships/change": {
+            "post": {
+                "operationId": "school.club_memberships.change",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "club-memberships.change.request.schema.json"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "club-memberships.change.response.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../_shared/error.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Error"
+                    }
+                },
+                "x-edufy-consumers": [],
+                "x-edufy-idempotency-retention-days": 7,
+                "x-edufy-idempotent": true,
+                "x-edufy-kind": "command",
+                "x-edufy-status": "draft",
+                "x-edufy-timeout-class": "default"
+            }
+        },
+        "/internal/v1/club-memberships/read": {
+            "post": {
+                "operationId": "school.club_memberships.read",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "club-memberships.read.request.schema.json"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "club-memberships.read.response.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../_shared/error.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Error"
+                    }
+                },
+                "x-edufy-consumers": [],
+                "x-edufy-idempotency-retention-days": 7,
+                "x-edufy-idempotent": true,
+                "x-edufy-kind": "query",
+                "x-edufy-status": "draft",
+                "x-edufy-timeout-class": "default"
+            }
+        },
+        "/internal/v1/club-vetting-audience-reader/recipient-ids": {
+            "post": {
+                "operationId": "school.club_vetting_audience_reader.recipient_ids",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "club-vetting-audience-reader.recipient-ids.request.schema.json"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "club-vetting-audience-reader.recipient-ids.response.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../_shared/error.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Error"
+                    }
+                },
+                "x-edufy-consumers": [
+                    "notifications/Notifications"
                 ],
                 "x-edufy-idempotency-retention-days": 7,
                 "x-edufy-idempotent": true,
@@ -859,51 +1080,6 @@
                 "x-edufy-timeout-class": "default"
             }
         },
-        "/internal/v1/intervals/check": {
-            "post": {
-                "operationId": "school.intervals.check",
-                "requestBody": {
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "intervals.check.request.schema.json"
-                            }
-                        }
-                    },
-                    "required": true
-                },
-                "responses": {
-                    "200": {
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "intervals.check.response.schema.json"
-                                }
-                            }
-                        },
-                        "description": "Success"
-                    },
-                    "default": {
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "../../../_shared/error.schema.json"
-                                }
-                            }
-                        },
-                        "description": "Error"
-                    }
-                },
-                "x-edufy-consumers": [
-                    "academy/Clubs"
-                ],
-                "x-edufy-idempotency-retention-days": 7,
-                "x-edufy-idempotent": true,
-                "x-edufy-kind": "query",
-                "x-edufy-status": "draft",
-                "x-edufy-timeout-class": "default"
-            }
-        },
         "/internal/v1/journal-student-reader/class-ids-overlapping": {
             "post": {
                 "operationId": "school.journal_student_reader.class_ids_overlapping",
@@ -1129,51 +1305,6 @@
                 "x-edufy-timeout-class": "default"
             }
         },
-        "/internal/v1/participants/read": {
-            "post": {
-                "operationId": "school.participants.read",
-                "requestBody": {
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "participants.read.request.schema.json"
-                            }
-                        }
-                    },
-                    "required": true
-                },
-                "responses": {
-                    "200": {
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "participants.read.response.schema.json"
-                                }
-                            }
-                        },
-                        "description": "Success"
-                    },
-                    "default": {
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "../../../_shared/error.schema.json"
-                                }
-                            }
-                        },
-                        "description": "Error"
-                    }
-                },
-                "x-edufy-consumers": [
-                    "academy/Clubs"
-                ],
-                "x-edufy-idempotency-retention-days": 7,
-                "x-edufy-idempotent": true,
-                "x-edufy-kind": "query",
-                "x-edufy-status": "draft",
-                "x-edufy-timeout-class": "default"
-            }
-        },
         "/internal/v1/platform-ban-staff-membership/deactivate-all-for-user": {
             "post": {
                 "operationId": "school.platform_ban_staff_membership.deactivate_all_for_user",
@@ -1390,283 +1521,12 @@
                     }
                 },
                 "x-edufy-consumers": [
-                    "academy/Clubs",
                     "commerce/Marketplace",
                     "content/ContentStudio"
                 ],
                 "x-edufy-idempotency-retention-days": 7,
                 "x-edufy-idempotent": true,
                 "x-edufy-kind": "command",
-                "x-edufy-status": "draft",
-                "x-edufy-timeout-class": "default"
-            }
-        },
-        "/internal/v1/sanction-gate/permits-fast-track": {
-            "post": {
-                "operationId": "school.sanction_gate.permits_fast_track",
-                "requestBody": {
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "sanction-gate.permits-fast-track.request.schema.json"
-                            }
-                        }
-                    },
-                    "required": true
-                },
-                "responses": {
-                    "200": {
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "sanction-gate.permits-fast-track.response.schema.json"
-                                }
-                            }
-                        },
-                        "description": "Success"
-                    },
-                    "default": {
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "../../../_shared/error.schema.json"
-                                }
-                            }
-                        },
-                        "description": "Error"
-                    }
-                },
-                "x-edufy-consumers": [
-                    "academy/Clubs"
-                ],
-                "x-edufy-idempotency-retention-days": 7,
-                "x-edufy-idempotent": true,
-                "x-edufy-kind": "query",
-                "x-edufy-status": "draft",
-                "x-edufy-timeout-class": "default"
-            }
-        },
-        "/internal/v1/schedule-source/active-school-ids": {
-            "post": {
-                "operationId": "school.schedule_source.active_school_ids",
-                "requestBody": {
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "schedule-source.active-school-ids.request.schema.json"
-                            }
-                        }
-                    },
-                    "required": true
-                },
-                "responses": {
-                    "200": {
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "schedule-source.active-school-ids.response.schema.json"
-                                }
-                            }
-                        },
-                        "description": "Success"
-                    },
-                    "default": {
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "../../../_shared/error.schema.json"
-                                }
-                            }
-                        },
-                        "description": "Error"
-                    }
-                },
-                "x-edufy-consumers": [
-                    "academy/Clubs"
-                ],
-                "x-edufy-idempotency-retention-days": 7,
-                "x-edufy-idempotent": true,
-                "x-edufy-kind": "query",
-                "x-edufy-status": "draft",
-                "x-edufy-timeout-class": "default"
-            }
-        },
-        "/internal/v1/schedule-source/assert-rooms": {
-            "post": {
-                "operationId": "school.schedule_source.assert_rooms",
-                "requestBody": {
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "schedule-source.assert-rooms.request.schema.json"
-                            }
-                        }
-                    },
-                    "required": true
-                },
-                "responses": {
-                    "200": {
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "schedule-source.assert-rooms.response.schema.json"
-                                }
-                            }
-                        },
-                        "description": "Success"
-                    },
-                    "default": {
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "../../../_shared/error.schema.json"
-                                }
-                            }
-                        },
-                        "description": "Error"
-                    }
-                },
-                "x-edufy-consumers": [
-                    "academy/Clubs"
-                ],
-                "x-edufy-idempotency-retention-days": 7,
-                "x-edufy-idempotent": true,
-                "x-edufy-kind": "query",
-                "x-edufy-status": "draft",
-                "x-edufy-timeout-class": "default"
-            }
-        },
-        "/internal/v1/schedule-source/audiences": {
-            "post": {
-                "operationId": "school.schedule_source.audiences",
-                "requestBody": {
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "schedule-source.audiences.request.schema.json"
-                            }
-                        }
-                    },
-                    "required": true
-                },
-                "responses": {
-                    "200": {
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "schedule-source.audiences.response.schema.json"
-                                }
-                            }
-                        },
-                        "description": "Success"
-                    },
-                    "default": {
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "../../../_shared/error.schema.json"
-                                }
-                            }
-                        },
-                        "description": "Error"
-                    }
-                },
-                "x-edufy-consumers": [
-                    "academy/Clubs"
-                ],
-                "x-edufy-idempotency-retention-days": 7,
-                "x-edufy-idempotent": true,
-                "x-edufy-kind": "query",
-                "x-edufy-status": "draft",
-                "x-edufy-timeout-class": "default"
-            }
-        },
-        "/internal/v1/schedule-source/calendar": {
-            "post": {
-                "operationId": "school.schedule_source.calendar",
-                "requestBody": {
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "schedule-source.calendar.request.schema.json"
-                            }
-                        }
-                    },
-                    "required": true
-                },
-                "responses": {
-                    "200": {
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "schedule-source.calendar.response.schema.json"
-                                }
-                            }
-                        },
-                        "description": "Success"
-                    },
-                    "default": {
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "../../../_shared/error.schema.json"
-                                }
-                            }
-                        },
-                        "description": "Error"
-                    }
-                },
-                "x-edufy-consumers": [
-                    "academy/Clubs"
-                ],
-                "x-edufy-idempotency-retention-days": 7,
-                "x-edufy-idempotent": true,
-                "x-edufy-kind": "query",
-                "x-edufy-status": "draft",
-                "x-edufy-timeout-class": "default"
-            }
-        },
-        "/internal/v1/schedule-source/term-starts-on": {
-            "post": {
-                "operationId": "school.schedule_source.term_starts_on",
-                "requestBody": {
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "schedule-source.term-starts-on.request.schema.json"
-                            }
-                        }
-                    },
-                    "required": true
-                },
-                "responses": {
-                    "200": {
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "schedule-source.term-starts-on.response.schema.json"
-                                }
-                            }
-                        },
-                        "description": "Success"
-                    },
-                    "default": {
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "../../../_shared/error.schema.json"
-                                }
-                            }
-                        },
-                        "description": "Error"
-                    }
-                },
-                "x-edufy-consumers": [
-                    "academy/Clubs"
-                ],
-                "x-edufy-idempotency-retention-days": 7,
-                "x-edufy-idempotent": true,
-                "x-edufy-kind": "query",
                 "x-edufy-status": "draft",
                 "x-edufy-timeout-class": "default"
             }
@@ -2422,51 +2282,6 @@
                 "x-edufy-timeout-class": "default"
             }
         },
-        "/internal/v1/school-reader/get": {
-            "post": {
-                "operationId": "school.school_reader.get",
-                "requestBody": {
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "school-reader.get.request.schema.json"
-                            }
-                        }
-                    },
-                    "required": true
-                },
-                "responses": {
-                    "200": {
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "school-reader.get.response.schema.json"
-                                }
-                            }
-                        },
-                        "description": "Success"
-                    },
-                    "default": {
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "../../../_shared/error.schema.json"
-                                }
-                            }
-                        },
-                        "description": "Error"
-                    }
-                },
-                "x-edufy-consumers": [
-                    "academy/Clubs"
-                ],
-                "x-edufy-idempotency-retention-days": 7,
-                "x-edufy-idempotent": true,
-                "x-edufy-kind": "query",
-                "x-edufy-status": "draft",
-                "x-edufy-timeout-class": "default"
-            }
-        },
         "/internal/v1/school-staff-directory/is-staff": {
             "post": {
                 "operationId": "school.school_staff_directory.is_staff",
@@ -2504,96 +2319,6 @@
                 },
                 "x-edufy-consumers": [
                     "moderation/Moderation"
-                ],
-                "x-edufy-idempotency-retention-days": 7,
-                "x-edufy-idempotent": true,
-                "x-edufy-kind": "query",
-                "x-edufy-status": "draft",
-                "x-edufy-timeout-class": "default"
-            }
-        },
-        "/internal/v1/student-lesson-reader/for-interval": {
-            "post": {
-                "operationId": "school.student_lesson_reader.for_interval",
-                "requestBody": {
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "student-lesson-reader.for-interval.request.schema.json"
-                            }
-                        }
-                    },
-                    "required": true
-                },
-                "responses": {
-                    "200": {
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "student-lesson-reader.for-interval.response.schema.json"
-                                }
-                            }
-                        },
-                        "description": "Success"
-                    },
-                    "default": {
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "../../../_shared/error.schema.json"
-                                }
-                            }
-                        },
-                        "description": "Error"
-                    }
-                },
-                "x-edufy-consumers": [
-                    "academy/Clubs"
-                ],
-                "x-edufy-idempotency-retention-days": 7,
-                "x-edufy-idempotent": true,
-                "x-edufy-kind": "query",
-                "x-edufy-status": "draft",
-                "x-edufy-timeout-class": "default"
-            }
-        },
-        "/internal/v1/teaching-sanction-reader/has-no-active-teaching-sanction": {
-            "post": {
-                "operationId": "school.teaching_sanction_reader.has_no_active_teaching_sanction",
-                "requestBody": {
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "teaching-sanction-reader.has-no-active-teaching-sanction.request.schema.json"
-                            }
-                        }
-                    },
-                    "required": true
-                },
-                "responses": {
-                    "200": {
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "teaching-sanction-reader.has-no-active-teaching-sanction.response.schema.json"
-                                }
-                            }
-                        },
-                        "description": "Success"
-                    },
-                    "default": {
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "../../../_shared/error.schema.json"
-                                }
-                            }
-                        },
-                        "description": "Error"
-                    }
-                },
-                "x-edufy-consumers": [
-                    "academy/Clubs"
                 ],
                 "x-edufy-idempotency-retention-days": 7,
                 "x-edufy-idempotent": true,

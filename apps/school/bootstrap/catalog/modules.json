@@ -5,7 +5,7 @@
   "boundary_input": {
     "path": "apps/*/service.json + modules/*/*/composer.json",
     "revision": 2,
-    "sha256": "b02f87b8f05d54d639b022848b632838b65f3785702e5b064c0cbfa0278e4b3d",
+    "sha256": "5fac320155a278f65474bb1edc3b98210d64d254cab197983e8d292bb0768441",
     "purpose": "permanent_service_and_module_manifest_source_set; sha256 covers sorted path/sha256 JSON"
   },
   "version": 1,
@@ -182,6 +182,47 @@
         "path": "modules/school/Journal/src/JournalServiceProvider.php"
       },
       "passport": "modules/school/Journal/CONTEXT.md"
+    },
+    {
+      "name": "Clubs",
+      "module_short": "clubs",
+      "namespace": "Clubs\\",
+      "path": "modules/school/Clubs/src/",
+      "depends_on": [
+        "Platform",
+        "Identity",
+        "SchoolOrg",
+        "Contingent",
+        "Journal",
+        "Social",
+        "Files"
+      ],
+      "owns_prefixes": [],
+      "owns_tables": [
+        "org_clubs",
+        "org_club_staff",
+        "org_club_members",
+        "org_club_schedules",
+        "org_club_sessions",
+        "org_club_attendance",
+        "org_club_staff_verifications"
+      ],
+      "not_owned": [],
+      "packages": [],
+      "service": "school",
+      "schema": "school",
+      "process_roles": [
+        "http",
+        "worker",
+        "scheduler",
+        "console"
+      ],
+      "skeleton": false,
+      "provider": {
+        "class": "Clubs\\ClubsServiceProvider",
+        "path": "modules/school/Clubs/src/ClubsServiceProvider.php"
+      },
+      "passport": "modules/school/Clubs/CONTEXT.md"
     },
     {
       "name": "Analytics",

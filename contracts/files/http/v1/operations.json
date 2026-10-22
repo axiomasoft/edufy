@@ -491,7 +491,7 @@
       "implemented_in": "contract:files.replace_attachments.replace",
       "ports": [
         {
-          "consumer_service": "academy",
+          "consumer_service": "school",
           "consumer_module": "Clubs",
           "port": "Clubs\\Application\\Ports\\Files\\ReplaceAttachments",
           "method": "replace",

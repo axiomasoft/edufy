@@ -12,26 +12,17 @@ use Clubs\Domain\Models\ClubStaffVerification;
 use Contingent\Domain\Models\SchoolStaff;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Illuminate\Contracts\Console\Kernel;
+use Edufy\Testing\ServiceWorker;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
-use Tests\Support\TestResourceGuard;
 
-$root = dirname(__DIR__, 7);
-require_once $root.'/tests/Support/TestResourceGuard.php';
-TestResourceGuard::configure();
-$expectedDatabase = TestResourceGuard::databaseName();
-
-if (getenv('APP_ENV') !== 'testing' || getenv('DB_DATABASE') !== $expectedDatabase || getenv('FILESYSTEM_DISK') !== 'testing') {
-    throw new LogicException('Unsafe club vetting worker environment');
-}
-
-require $root.'/vendor/autoload.php';
-$app = require $root.'/bootstrap/app.php';
-$app->make(Kernel::class)->bootstrap();
-TestResourceGuard::assertSafe($app);
-if (! $app->environment('testing') || DB::selectOne('SELECT current_database() AS name')->name !== $expectedDatabase || config('filesystems.default') !== 'testing') {
-    throw new LogicException('Unsafe club vetting worker configuration');
+require getenv('EDUFY_TEST_APP').'/vendor/autoload.php';
+$app = ServiceWorker::boot();
+config()->set('database.connections.pgsql.username', getenv('EDUFY_TEST_OWNER_RUNTIME'));
+config()->set('database.connections.pgsql.password', getenv('EDUFY_TEST_OWNER_PASSWORD'));
+DB::purge('pgsql');
+if (DB::selectOne('SELECT session_user AS login')->login !== 'school_runtime') {
+    throw new RuntimeException('Vetting worker requires the actual school_runtime LOGIN.');
 }
 
 $input = json_decode(file_get_contents($argv[1]), true, flags: JSON_THROW_ON_ERROR);

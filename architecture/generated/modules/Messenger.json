@@ -1,24 +1,6 @@
 {
   "consumes_http": [
     {
-      "method": "canLead",
-      "operation": "academy.club_leadership.can_lead",
-      "owner": "academy",
-      "port": "Messenger\\Application\\Ports\\Academy\\ClubLeadership"
-    },
-    {
-      "method": "belongsToSchool",
-      "operation": "academy.club_membership_reader.belongs_to_school",
-      "owner": "academy",
-      "port": "Messenger\\Application\\Ports\\Academy\\ClubMembershipReader"
-    },
-    {
-      "method": "isActiveMember",
-      "operation": "academy.club_membership_reader.is_active_member",
-      "owner": "academy",
-      "port": "Messenger\\Application\\Ports\\Academy\\ClubMembershipReader"
-    },
-    {
       "method": "birthDate",
       "operation": "identity.account_facts.birth_date",
       "owner": "identity",
@@ -173,6 +155,24 @@
       "operation": "school.class_teaching_reader.teaches",
       "owner": "school",
       "port": "Messenger\\Application\\Ports\\School\\ClassTeachingReader"
+    },
+    {
+      "method": "canLead",
+      "operation": "school.club_leadership.can_lead",
+      "owner": "school",
+      "port": "Messenger\\Application\\Ports\\Academy\\ClubLeadership"
+    },
+    {
+      "method": "belongsToSchool",
+      "operation": "school.club_membership_reader.belongs_to_school",
+      "owner": "school",
+      "port": "Messenger\\Application\\Ports\\Academy\\ClubMembershipReader"
+    },
+    {
+      "method": "isActiveMember",
+      "operation": "school.club_membership_reader.is_active_member",
+      "owner": "school",
+      "port": "Messenger\\Application\\Ports\\Academy\\ClubMembershipReader"
     },
     {
       "method": "classIdsOverlapping",

@@ -16,9 +16,9 @@ use Illuminate\Testing\TestResponse;
 use SchoolOrg\Domain\Models\School;
 
 /**
- * Producer boundary of the school service over the real HTTP kernel: the selected endpoints for existing use
- * cases (school.school_reader.get for academy, school.platform_ban_staff_membership.* for moderation). Component
- * result only; the consumers switch their adapters in their own iterations.
+ * Producer boundary of the school service over the real HTTP kernel: the selected endpoint for an existing use
+ * case (school.platform_ban_staff_membership.* for moderation). Component result only; the consumers switch their
+ * adapters in their own iterations.
  */
 final class SchoolWireBoundaryTest extends ServiceTestCase
 {
@@ -30,7 +30,6 @@ final class SchoolWireBoundaryTest extends ServiceTestCase
     {
         parent::setUp();
         config()->set('school.wire.credentials', [
-            ['caller' => 'academy', 'sha256' => hash('sha256', self::SCHOOL_WIRE_BEARER), 'operations' => ['school.school_reader.get'], 'testing' => true],
             ['caller' => 'moderation', 'sha256' => hash('sha256', self::SCHOOL_WIRE_BEARER.'-moderation'), 'testing' => true, 'operations' => [
                 'school.platform_ban_staff_membership.deactivate_all_for_user', 'school.platform_ban_staff_membership.deactivate_for_school',
                 'school.platform_ban_staff_membership.restore_all_for_user', 'school.platform_ban_staff_membership.restore_for_school']],
@@ -54,26 +53,6 @@ final class SchoolWireBoundaryTest extends ServiceTestCase
             'payload' => $payload,
             'expected_revision' => null,
         ]);
-    }
-
-    public function test_school_reader_scope_and_current_caller_authorization(): void
-    {
-        $school = School::factory()->create();
-        $other = School::factory()->create();
-
-        $ok = $this->schoolWire('school-reader/get', ['school_id' => $school->id], $school->id);
-        expect($ok->status())->toBe(200, (string) $ok->getContent())
-            ->and($ok->json('data.result.id'))->toBe($school->id)
-            ->and($ok->json('data.result.is_active'))->toBeBool();
-
-        $leak = $this->schoolWire('school-reader/get', ['school_id' => $other->id], $school->id);
-        expect($leak->status())->toBe(403)->and($leak->json('code'))->toBe('forbidden');
-
-        $anonymous = $this->schoolWire('school-reader/get', ['school_id' => $school->id], $school->id, null);
-        expect($anonymous->status())->toBe(401);
-
-        $wrongCaller = $this->schoolWire('school-reader/get', ['school_id' => $school->id], $school->id, self::SCHOOL_WIRE_BEARER.'-moderation');
-        expect($wrongCaller->status())->toBe(403);
     }
 
     public function test_scoped_membership_deactivation_and_restoration(): void

@@ -16494,6 +16494,21 @@
         }
       },
       {
+        "file": "modules/school/Contingent/tests/Feature/Boundary/SchoolParticipantsOwnerReaderTest.php",
+        "kind": "test",
+        "service": "school",
+        "status": "moved",
+        "note": "PLAN2.P3.2/U10: owner-public SchoolParticipantsReader extraction",
+        "result": {
+          "application": {
+            "passed": 5,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
         "file": "modules/school/Clubs/tests/Unit/Clients/School/HttpSchoolIntervalsParticipantsTest.php",
         "kind": "test",
         "service": "school",
@@ -21199,6 +21214,22 @@
         "runner_results": [
           {
             "integration": {
+              "passed": 1,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            }
+          }
+        ],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/school/Clubs/tests/Feature/Schema/ClubVerificationPointerOwnerTest.php",
+        "status": "moved",
+        "runner_results": [
+          {
+            "application": {
               "passed": 1,
               "failed": 0,
               "errors": 0,
@@ -27893,13 +27924,7 @@
         "runner_results": [
           {
             "application": {
-              "passed": 2,
-              "failed": 0,
-              "errors": 0,
-              "skipped": 0
-            },
-            "integration": {
-              "passed": 2,
+              "passed": 1,
               "failed": 0,
               "errors": 0,
               "skipped": 0
@@ -28358,33 +28383,15 @@
       },
       {
         "file": "modules/school/Journal/tests/Feature/Boundary/StudentLessonWireTest.php",
-        "status": "moved",
-        "runner_results": [
-          {
-            "application": {
-              "passed": 2,
-              "failed": 0,
-              "errors": 0,
-              "skipped": 0
-            }
-          }
-        ],
+        "status": "obsolete:PLAN2.P3.2/U3 school.student_lesson_reader.for_interval left the wire (Clubs reads the Journal contract in-process)",
+        "runner_results": [],
         "dependency_scan_exempt": false,
         "original_sha256": null
       },
       {
         "file": "modules/school/Clubs/tests/Unit/Clients/School/HttpStudentLessonReaderTest.php",
-        "status": "moved",
-        "runner_results": [
-          {
-            "unit": {
-              "passed": 3,
-              "failed": 0,
-              "errors": 0,
-              "skipped": 0
-            }
-          }
-        ],
+        "status": "obsolete:PLAN2.P3.2/U3 the HTTP consumer adapter HttpStudentLessonReader was removed with its wire operation",
+        "runner_results": [],
         "dependency_scan_exempt": false,
         "original_sha256": null
       },
@@ -28662,27 +28669,25 @@
       },
       {
         "file": "modules/school/Journal/tests/Feature/Boundary/IntervalsWireTest.php",
-        "status": "moved",
-        "runner_results": [
-          {
-            "integration": {
-              "passed": 2,
-              "failed": 0,
-              "errors": 0,
-              "skipped": 0
-            }
-          }
-        ],
+        "status": "obsolete:PLAN2.P3.2/U3 school.intervals.check left the wire (Clubs reads the Journal contract in-process)",
+        "runner_results": [],
         "dependency_scan_exempt": false,
         "original_sha256": null
       },
       {
         "file": "modules/school/Contingent/tests/Feature/Boundary/ParticipantsWireTest.php",
+        "status": "obsolete:PLAN2.P3.2/U3 school.participants.read left the wire (its only consumer, Clubs, reads Contingent\\Contracts\\SchoolParticipantsReader in-process)",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/school/Contingent/tests/Feature/Boundary/SchoolParticipantsOwnerReaderTest.php",
         "status": "moved",
         "runner_results": [
           {
-            "integration": {
-              "passed": 1,
+            "application": {
+              "passed": 5,
               "failed": 0,
               "errors": 0,
               "skipped": 0
@@ -28694,17 +28699,8 @@
       },
       {
         "file": "modules/school/Clubs/tests/Unit/Clients/School/HttpSchoolIntervalsParticipantsTest.php",
-        "status": "moved",
-        "runner_results": [
-          {
-            "unit": {
-              "passed": 2,
-              "failed": 0,
-              "errors": 0,
-              "skipped": 0
-            }
-          }
-        ],
+        "status": "obsolete:PLAN2.P3.2/U3 the HTTP consumer adapters HttpSchoolIntervals/HttpSchoolParticipants were removed with their wire operations",
+        "runner_results": [],
         "dependency_scan_exempt": false,
         "original_sha256": null
       },
@@ -28714,7 +28710,7 @@
         "runner_results": [
           {
             "unit": {
-              "passed": 2,
+              "passed": 1,
               "failed": 0,
               "errors": 0,
               "skipped": 0
@@ -28726,17 +28722,8 @@
       },
       {
         "file": "modules/school/SchoolOrg/tests/Feature/Boundary/ScheduleSourceWireTest.php",
-        "status": "moved",
-        "runner_results": [
-          {
-            "integration": {
-              "passed": 1,
-              "failed": 0,
-              "errors": 0,
-              "skipped": 0
-            }
-          }
-        ],
+        "status": "obsolete:PLAN2.P3.2/U3 school.schedule_source.* left the wire (Clubs reads SchoolOrg contracts in-process)",
+        "runner_results": [],
         "dependency_scan_exempt": false,
         "original_sha256": null
       },
@@ -30688,15 +30675,92 @@
       {
         "file": "modules/school/SchoolOrg/tests/Unit/SchoolPermissionContractAliasTest.php",
         "status": "moved",
+        "runner_results": [
+          {
+            "unit": {
+              "passed": 4,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            }
+          }
+        ],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/school/Clubs/tests/Unit/School/LocalSchoolPortsTest.php",
+        "status": "moved",
+        "runner_results": [
+          {
+            "unit": {
+              "passed": 61,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            }
+          }
+        ],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/school/Clubs/tests/Feature/Visibility/ClubVisibilityOwnerTest.php",
+        "status": "moved",
+        "runner_results": [
+          {
+            "application": {
+              "passed": 20,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            }
+          }
+        ],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/school/Clubs/tests/Feature/Visibility/ClubVisibilityConcurrencyTest.php",
+        "status": "moved",
+        "runner_results": [
+          {
+            "integration": {
+              "passed": 3,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            }
+          }
+        ],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/files/Files/tests/Feature/ClubVisibilityBridgeTest.php",
+        "status": "moved",
+        "runner_results": [
+          {
+            "application": {
+              "passed": 10,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            }
+          }
+        ],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/school/Clubs/tests/Support/TransferWorld.php",
+        "status": "moved",
         "runner_results": [],
         "dependency_scan_exempt": false,
         "original_sha256": null
       }
     ],
     "dependency_scan_exempt_files": [
-      "modules/school/Clubs/tests/Feature/Membership/TransferClosureConsumerTest.php",
-      "modules/school/Clubs/tests/Feature/Vetting/ClubVettingConcurrencyTest.php",
-      "modules/school/Clubs/tests/Feature/Vetting/ClubVettingProcessTest.php",
       "modules/ai/AiCore/tests/Feature/HomeworkCheck/HomeworkCheckE2eTest.php",
       "modules/ai/AiCore/tests/Feature/Invariants/Inv01_05_AiCannotWriteMarksTest.php",
       "modules/ai/AiCore/tests/Feature/Invariants/Inv20_AtomicHomeworkMarkTest.php",
@@ -31002,7 +31066,169 @@
       "tests/Unit/Arch/TableOwnershipResolverTest.php",
       "tests/Unit/Arch/TableOwnershipRuleTest.php",
       "tests/Unit/Testing/ModuleTestSelectionTest.php",
-      "tests/bootstrap.php"
+      "tests/bootstrap.php",
+      "modules/school/Clubs/tests/Feature/Membership/TransferClosureConsumerTest.php",
+      "modules/school/Clubs/tests/Feature/Vetting/ClubVettingConcurrencyTest.php",
+      "modules/school/Clubs/tests/Feature/Vetting/ClubVettingProcessTest.php"
+    ]
+  },
+  "p3_2_u3_obsolete_tests": {
+    "note": "PLAN2.P3.2/U3: wire operations that became in-process school calls lost their producer boundary tests; retained coverage is named per row. No still-valid authority test was deleted.",
+    "files": [
+      {
+        "file": "modules/school/Contingent/tests/Feature/Boundary/ParticipantsWireTest.php",
+        "kind": "test",
+        "service": "school",
+        "status": "obsolete",
+        "reason": "school.participants.read left the wire (its only consumer, Clubs, reads Contingent\\Contracts\\SchoolParticipantsReader in-process)",
+        "replaced_by_coverage": "modules/school/Contingent/tests/Feature/Boundary/SchoolParticipantsOwnerReaderTest.php"
+      },
+      {
+        "file": "modules/school/Journal/tests/Feature/Boundary/StudentLessonWireTest.php",
+        "kind": "test",
+        "service": "school",
+        "status": "obsolete",
+        "reason": "school.student_lesson_reader.for_interval left the wire (Clubs reads the Journal contract in-process)",
+        "replaced_by_coverage": "modules/school/Clubs/tests/Unit/School/LocalSchoolPortsTest.php"
+      },
+      {
+        "file": "modules/school/Journal/tests/Feature/Boundary/IntervalsWireTest.php",
+        "kind": "test",
+        "service": "school",
+        "status": "obsolete",
+        "reason": "school.intervals.check left the wire (Clubs reads the Journal contract in-process)",
+        "replaced_by_coverage": "modules/school/Clubs/tests/Unit/School/LocalSchoolPortsTest.php"
+      },
+      {
+        "file": "modules/school/SchoolOrg/tests/Feature/Boundary/ScheduleSourceWireTest.php",
+        "kind": "test",
+        "service": "school",
+        "status": "obsolete",
+        "reason": "school.schedule_source.* left the wire (Clubs reads SchoolOrg contracts in-process)",
+        "replaced_by_coverage": "modules/school/Clubs/tests/Unit/School/LocalSchoolPortsTest.php"
+      },
+      {
+        "file": "modules/school/Clubs/tests/Unit/Clients/School/HttpSchoolIntervalsParticipantsTest.php",
+        "kind": "test",
+        "service": "school",
+        "status": "obsolete",
+        "reason": "the HTTP consumer adapters HttpSchoolIntervals/HttpSchoolParticipants were removed with their wire operations",
+        "replaced_by_coverage": "modules/school/Clubs/tests/Unit/School/LocalSchoolPortsTest.php"
+      },
+      {
+        "file": "modules/school/Clubs/tests/Unit/Clients/School/HttpStudentLessonReaderTest.php",
+        "kind": "test",
+        "service": "school",
+        "status": "obsolete",
+        "reason": "the HTTP consumer adapter HttpStudentLessonReader was removed with its wire operation",
+        "replaced_by_coverage": "modules/school/Clubs/tests/Unit/School/LocalSchoolPortsTest.php"
+      },
+      {
+        "file": "modules/school/Contingent/tests/Feature/Boundary/SchoolWireBoundaryTest.php",
+        "kind": "test",
+        "service": "school",
+        "status": "moved",
+        "obsolete_tests": [
+          "test_school_reader_scope_and_current_caller_authorization (school.school_reader.get left the wire; the remaining test_scoped_membership_deactivation_and_restoration keeps the moderation boundary)"
+        ],
+        "result": {
+          "application": {
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/school/Clubs/tests/Unit/Clients/Owners/HttpOwnerReadersTest.php",
+        "kind": "test",
+        "service": "school",
+        "status": "moved",
+        "obsolete_tests": [
+          "reads schedule facts in the school scope and fails closed on a malformed or missing answer (HttpScheduleSource removed)",
+          "school reader branch of 'reads school facts, parent links and the lifecycle school list' (HttpSchoolReader removed; the test is now 'reads parent links, student age and the lifecycle school list')"
+        ],
+        "result": {
+          "unit": {
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/school/Clubs/tests/Feature/Visibility/ClubVisibilityOwnerTest.php",
+        "kind": "test",
+        "service": "school",
+        "status": "moved",
+        "note": "PLAN2.P3.2/U3 D21 owner behavior of school.visibility.check",
+        "result": {
+          "application": {
+            "passed": 20,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/school/Clubs/tests/Feature/Visibility/ClubVisibilityConcurrencyTest.php",
+        "kind": "test",
+        "service": "school",
+        "status": "moved",
+        "note": "PLAN2.P3.2/U3 D21 real concurrent writers, no lost increment, migration baseline",
+        "result": {
+          "integration": {
+            "passed": 3,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/files/Files/tests/Feature/ClubVisibilityBridgeTest.php",
+        "kind": "test",
+        "service": "files",
+        "status": "moved",
+        "note": "PLAN2.P3.2/U3 D21 Files permission bridge",
+        "result": {
+          "application": {
+            "passed": 10,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      }
+    ]
+  },
+  "p3_2_u5": {
+    "note": "Exactly three inherited deferred test files reactivated; all original test identities retained. No retired test or behavior deviation. U5 receipts record actual outcomes, including any source capability blockers.",
+    "files": [
+      {
+        "file": "modules/school/Clubs/tests/Feature/Membership/TransferClosureConsumerTest.php",
+        "previous_status": "pending:cross-owner.runtime-scenario-acceptance",
+        "previous_original_sha256": "267ce102ec907d7d7ceb30fd82aa2243cd52e977e40f0f4aef4c0f4f697a644e",
+        "status": "moved",
+        "note": "PLAN2.P3.2/U5: applicable behavior retained and selected for real school suites; no waiver. Acceptance depends on actual final receipts; source admission failures remain failures."
+      },
+      {
+        "file": "modules/school/Clubs/tests/Feature/Vetting/ClubVettingConcurrencyTest.php",
+        "previous_status": "pending:cross-owner.runtime-scenario-acceptance",
+        "previous_original_sha256": "35f1e7054838834a0cfb5fecc590392d5c9d3ed57f9743dcc082fa18f6489443",
+        "status": "moved",
+        "note": "PLAN2.P3.2/U5: applicable behavior retained and selected for real school suites; no waiver. Acceptance depends on actual final receipts; source admission failures remain failures."
+      },
+      {
+        "file": "modules/school/Clubs/tests/Feature/Vetting/ClubVettingProcessTest.php",
+        "previous_status": "pending:cross-owner.runtime-scenario-acceptance",
+        "previous_original_sha256": "63b87029c54b3f5b6f888bf95ca68d346926430cccf19b4ecb7b2e3eea4f89c1",
+        "status": "moved",
+        "note": "PLAN2.P3.2/U5: applicable behavior retained and selected for real school suites; no waiver. Acceptance depends on actual final receipts; source admission failures remain failures."
+      }
     ]
   }
 }

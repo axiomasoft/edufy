@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 /*
- * Clubs owner-test helpers (global functions for Pest files). Foreign facts are canonical uuids and in-memory
- * doubles of the Clubs consumer ports (Support/owner.php); the academy schema is fresh per test and the test runs as
- * the academy runtime LOGIN so K1 canonical-reference triggers check accounts seeded by the identity owner.
+ * Clubs owner-test helpers (global functions for Pest files). School facts use native SchoolOrg factories and local bindings; foreign facts use
+ * canonical Identity uuids and consumer doubles (Support/owner.php); the school schema is fresh per test and the test runs as
+ * the school runtime LOGIN so K1 canonical-reference triggers check accounts seeded by the identity owner.
  */
 
 use Clubs\Tests\Support\OwnerDoubles;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Clubs\Application\Ports\Identity;
 
-/** Local consumer copy of Identity/Contracts/SchoolPermissionReader (owner: identity); owning Identity protocol pending. */
+/** Local consumer copy of SchoolOrg/Contracts/SchoolPermissionReader (owner: school); delegated locally inside cell school. */
 interface SchoolPermissionReader
 {
     /** Actual granting role in the explicit school context, or null when access is denied. */

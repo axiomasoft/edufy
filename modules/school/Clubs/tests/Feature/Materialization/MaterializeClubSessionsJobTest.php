@@ -124,8 +124,8 @@ it('cancels obsolete planned sessions after schedule close and reopen at a new t
 
 it('cancels planned schedule sessions on a school holiday without touching ad-hoc or held sessions', function (): void {
     $tenant = app(TenantContext::class);
-    $day = now()->toDateString();
-    $weekday = (int) now()->isoWeekday();
+    $day = now('Europe/Moscow')->toDateString();
+    $weekday = (int) now('Europe/Moscow')->isoWeekday();
     $school = clubsSchool();
     $club = $tenant->runFor(new TenantKey('school', $school->id), fn (): Club => Club::factory()->create(['school_id' => $school->id]));
     $student = clubsAccount();

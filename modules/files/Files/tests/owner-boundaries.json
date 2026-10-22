@@ -1,7 +1,7 @@
 {
   "isolated_tests": [
     "AcademicArchiveLifecycleTest", "ClubVettingAttachmentsTest", "FileLifecycleTest",
-    "FilesTest", "FilesDetectorsTest", "UploadProtocolTest", "FilesCommandMigrationTest"
+    "FilesTest", "FilesDetectorsTest", "UploadProtocolTest", "FilesCommandMigrationTest", "ClubVisibilityBridgeTest"
   ],
   "tests": [
     {

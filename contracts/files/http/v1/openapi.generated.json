@@ -400,8 +400,8 @@
                     }
                 },
                 "x-edufy-consumers": [
-                    "academy/Clubs",
                     "government/Government",
+                    "school/Clubs",
                     "school/Contingent"
                 ],
                 "x-edufy-idempotency-retention-days": 30,

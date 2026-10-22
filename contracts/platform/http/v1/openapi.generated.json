@@ -340,12 +340,12 @@
                     }
                 },
                 "x-edufy-consumers": [
-                    "academy/Clubs",
                     "ai/AiCore",
                     "community/Messenger",
                     "community/Social",
                     "government/Government",
-                    "notifications/Notifications"
+                    "notifications/Notifications",
+                    "school/Clubs"
                 ],
                 "x-edufy-idempotency-retention-days": 7,
                 "x-edufy-idempotent": true,
@@ -843,7 +843,6 @@
                     }
                 },
                 "x-edufy-consumers": [
-                    "academy/Clubs",
                     "ai/AiCore",
                     "commerce/Billing",
                     "commerce/Marketplace",
@@ -855,6 +854,7 @@
                     "moderation/Moderation",
                     "notifications/Notifications",
                     "school/Analytics",
+                    "school/Clubs",
                     "school/Contingent",
                     "school/Journal",
                     "school/Timetable"
@@ -902,7 +902,6 @@
                     }
                 },
                 "x-edufy-consumers": [
-                    "academy/Clubs",
                     "ai/AiCore",
                     "commerce/Billing",
                     "commerce/Marketplace",
@@ -914,6 +913,7 @@
                     "moderation/Moderation",
                     "notifications/Notifications",
                     "school/Analytics",
+                    "school/Clubs",
                     "school/Contingent",
                     "school/Journal",
                     "school/Timetable"
@@ -961,7 +961,6 @@
                     }
                 },
                 "x-edufy-consumers": [
-                    "academy/Clubs",
                     "ai/AiCore",
                     "commerce/Billing",
                     "commerce/Marketplace",
@@ -973,6 +972,7 @@
                     "moderation/Moderation",
                     "notifications/Notifications",
                     "school/Analytics",
+                    "school/Clubs",
                     "school/Contingent",
                     "school/Journal",
                     "school/Timetable"
@@ -1020,7 +1020,6 @@
                     }
                 },
                 "x-edufy-consumers": [
-                    "academy/Clubs",
                     "ai/AiCore",
                     "commerce/Billing",
                     "commerce/Marketplace",
@@ -1032,6 +1031,7 @@
                     "moderation/Moderation",
                     "notifications/Notifications",
                     "school/Analytics",
+                    "school/Clubs",
                     "school/Contingent",
                     "school/Journal",
                     "school/Timetable"
@@ -1079,7 +1079,6 @@
                     }
                 },
                 "x-edufy-consumers": [
-                    "academy/Clubs",
                     "ai/AiCore",
                     "commerce/Billing",
                     "commerce/Marketplace",
@@ -1091,6 +1090,7 @@
                     "moderation/Moderation",
                     "notifications/Notifications",
                     "school/Analytics",
+                    "school/Clubs",
                     "school/Contingent",
                     "school/Journal",
                     "school/Timetable"

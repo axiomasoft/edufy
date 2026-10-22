@@ -56,9 +56,9 @@ final class FilesCommandRuntimeTest extends ServiceTestCase
         $this->bearer = bin2hex(random_bytes(24));
         $operations = array_column(json_decode(file_get_contents(dirname(base_path(), 2).'/contracts/files/http/v1/operations.json'), true, flags: JSON_THROW_ON_ERROR)['operations'], 'id');
         $credentials = array_map(fn (string $caller): array => ['caller' => $caller, 'sha256' => hash('sha256', $this->bearer),
-            'testing' => true, 'operations' => $operations], ['school', 'academy']);
+            'testing' => true, 'operations' => $operations], ['school', 'content']);
         // Callers use different bearer digests; the caller namespace is authenticated, never taken from fixture payload.
-        $credentials[1]['sha256'] = hash('sha256', $this->bearer.'academy');
+        $credentials[1]['sha256'] = hash('sha256', $this->bearer.'content');
         $this->workerEnv = [
             'EDUFY_TEST_WIRE_CREDENTIALS' => json_encode($credentials, JSON_THROW_ON_ERROR),
             'FILES_WIRE_IDENTITY_URL' => $identity, 'FILES_WIRE_IDENTITY_CREDENTIAL' => $identitySecret,
@@ -133,8 +133,8 @@ final class FilesCommandRuntimeTest extends ServiceTestCase
             $conflict = $this->invoke($changed);
             $this->assertSame([409, 'idempotency_conflict'], [$conflict['status'], $conflict['body']['code']]);
             $other = $input;
-            $other['caller'] = 'academy';
-            $other['bearer'] = $this->bearer.'academy';
+            $other['caller'] = 'content';
+            $other['bearer'] = $this->bearer.'content';
             $result = $this->invoke($other);
             $this->assertSame(200, $result['status'], json_encode($result));
             $this->assertArrayNotHasKey('Edufy-Idempotent-Replay', $result['headers']);

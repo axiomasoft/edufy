@@ -12,13 +12,15 @@ use Clubs\Contracts\ClubVettingProcess;
 use Clubs\Domain\Models\Club;
 use Clubs\Domain\Models\ClubStaff;
 use Clubs\Domain\Models\ClubStaffVerification;
+use Clubs\Tests\Support\OwnerDoubles;
 use Contingent\Domain\Models\SchoolStaff;
 use Contingent\Domain\Models\StaffVerification;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Testing\CommittedDatabase;
+use Edufy\Testing\OwnerRuntimeFixture;
+use Edufy\Testing\ServiceTestCase;
 use Files\Domain\Models\File;
-use Identity\Contracts\SchoolContextResolver;
-use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
@@ -31,12 +33,27 @@ use Platform\Domain\Models\DomainEventInbox;
 use Platform\Domain\Models\DomainEventOutbox;
 use Platform\Infrastructure\Outbox\DomainEventDeliveryJob;
 use Platform\Infrastructure\Outbox\OutboxRelay;
+use SchoolOrg\Tests\Support\SchoolContextResolver;
 use Symfony\Component\Process\Process;
-use Tests\TestCase;
 
-final class ClubVettingConcurrencyTest extends TestCase
+require_once dirname(__DIR__, 2).'/Support/functions.php';
+
+final class ClubVettingConcurrencyTest extends ServiceTestCase
 {
-    use DatabaseMigrations;
+    use CommittedDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        OwnerRuntimeFixture::connect();
+        OwnerDoubles::bind();
+    }
+
+    protected function tearDown(): void
+    {
+        OwnerRuntimeFixture::restore();
+        parent::tearDown();
+    }
 
     public function test_concurrent_first_submissions_have_one_staff_and_one_nonterminal_verification(): void
     {
@@ -205,7 +222,7 @@ final class ClubVettingConcurrencyTest extends TestCase
     {
         $barrier = storage_path('framework/testing/club-vetting-'.Str::uuid());
         file_put_contents($barrier.'.json', json_encode([...$fixture, 'scenario' => $scenario, 'barrier' => $barrier], JSON_THROW_ON_ERROR));
-        $worker = base_path('modules/academy/Clubs/tests/Feature/Vetting/Fixtures/club-vetting-worker.php');
+        $worker = __DIR__.'/Fixtures/club-vetting-worker.php';
         $first = new Process([PHP_BINARY, $worker, $barrier.'.json', 'first'], base_path(), timeout: 25);
         $second = new Process([PHP_BINARY, $worker, $barrier.'.json', 'second'], base_path(), timeout: 25);
         try {

@@ -15,8 +15,8 @@ ServiceWorker::boot();
 config()->set('database.connections.pgsql.username', getenv('EDUFY_TEST_OWNER_RUNTIME'));
 config()->set('database.connections.pgsql.password', getenv('EDUFY_TEST_OWNER_PASSWORD'));
 DB::purge('pgsql');
-if (DB::selectOne('SELECT session_user AS login')->login !== 'academy_runtime') {
-    throw new RuntimeException('Membership worker requires the actual academy_runtime LOGIN.');
+if (DB::selectOne('SELECT session_user AS login')->login !== 'school_runtime') {
+    throw new RuntimeException('Membership worker requires the actual school_runtime LOGIN.');
 }
 $input = json_decode($argv[1], true, flags: JSON_THROW_ON_ERROR);
 $barrier = function () use ($input): void {

@@ -2837,22 +2837,6 @@
   "blocked_foreign_sql": [
     {
       "kind": "blocked",
-      "consumer_service": "academy",
-      "owner_service": "school",
-      "blocked_by": [
-        "residual_foreign_sql"
-      ],
-      "sql_sites": [
-        {
-          "site": "modules/academy/Clubs/src/Domain/Detectors/OrphanSchoolMembershipDetector.php:24",
-          "table": "idt_school_enrollments",
-          "offset": 776,
-          "sha256": "fc55e0d2c6d386d67d819dddd01ffd9c7df8e8252683084868d411923f43a0da"
-        }
-      ]
-    },
-    {
-      "kind": "blocked",
       "consumer_service": "ai",
       "owner_service": "school",
       "blocked_by": [

@@ -47,7 +47,7 @@ Verified native C3.2 receipts establish the following skeleton scope:
 
 - C3.2#1 (`cnd-20261017T104108Z-4a8cbd`): independent boot (3 tests / 8 assertions),
   component checks (7 / 44), cold/cached discovery and production testing-credential
-  denial. The component run used the former `learning_runtime`, with 0 Tutoring domain
+  denial. The component run used the former learning service runtime LOGIN, with 0 Tutoring domain
   migrations and 7 chassis migrations.
 - C3.2#2 (`cnd-20261017T105149Z-644b93`):
   `php tools/bin/test content ForeignPortsUnavailableTest` passed (4 / 28),

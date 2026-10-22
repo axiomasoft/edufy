@@ -5,7 +5,7 @@
   "boundary_input": {
     "path": "apps/*/service.json + modules/*/*/composer.json",
     "revision": 2,
-    "sha256": "b02f87b8f05d54d639b022848b632838b65f3785702e5b064c0cbfa0278e4b3d",
+    "sha256": "5fac320155a278f65474bb1edc3b98210d64d254cab197983e8d292bb0768441",
     "purpose": "permanent_service_and_module_manifest_source_set; sha256 covers sorted path/sha256 JSON"
   },
   "version": 1,
@@ -521,7 +521,7 @@
       "name": "Clubs",
       "module_short": "clubs",
       "namespace": "Clubs\\",
-      "path": "modules/academy/Clubs/src/",
+      "path": "modules/school/Clubs/src/",
       "depends_on": [
         "Platform",
         "Identity",
@@ -543,8 +543,8 @@
       ],
       "not_owned": [],
       "packages": [],
-      "service": "academy",
-      "schema": "academy",
+      "service": "school",
+      "schema": "school",
       "process_roles": [
         "http",
         "worker",
@@ -554,9 +554,9 @@
       "skeleton": false,
       "provider": {
         "class": "Clubs\\ClubsServiceProvider",
-        "path": "modules/academy/Clubs/src/ClubsServiceProvider.php"
+        "path": "modules/school/Clubs/src/ClubsServiceProvider.php"
       },
-      "passport": "modules/academy/Clubs/CONTEXT.md"
+      "passport": "modules/school/Clubs/CONTEXT.md"
     },
     {
       "name": "Messenger",

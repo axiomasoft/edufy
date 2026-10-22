@@ -4,30 +4,31 @@ declare(strict_types=1);
 
 use Carbon\Carbon;
 use Carbon\CarbonImmutable;
-use Clubs\Application\Ports\Notifications\NotificationChannel;
 use Clubs\Domain\Models\Club;
 use Clubs\Domain\Models\ClubMember;
 use Clubs\Infrastructure\Listeners\SchoolEnrollmentClosedListener;
+use Clubs\Tests\Support\TransferWorld;
 use Contingent\Contracts\TransferProcess;
-use Database\Seeders\DatabaseSeeder;
+use Contingent\Domain\Models\EnrollmentOrder;
+use Contingent\Tests\Support\ScriptedTransferNotifications;
 use Edufy\Kernel\Events\EventEnvelopeData;
 use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Notifications\Domain\Models\NotificationPreference;
-use Platform\Domain\Models\DomainEventInbox;
-use Platform\Domain\Models\DomainEventOutbox;
-use Platform\Infrastructure\Outbox\InboxDeduplicator;
-use Tests\Support\EnrollmentOrderFixture;
-use Tests\Support\Scenarios\TransferWorld;
-use Tests\TestCase;
+use Edufy\Outbox\InboxDeduplicator;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use SchoolOrg\Tests\Support\EnrollmentOrderFixture;
+use SchoolOrg\Tests\Support\OutboxEvent as DomainEventOutbox;
+use SchoolOrg\Tests\Support\SchoolPolicy;
 
 require_once dirname(__DIR__, 2).'/Support/functions.php';
+require_once dirname(__DIR__, 2).'/Support/TransferWorld.php';
 
 beforeEach(function (): void {
     clubsOwnerWorld($this);
-    /** @var TestCase $this */
-    $this->seed(DatabaseSeeder::class);
+    SchoolPolicy::forEverySchool();
+    ScriptedTransferNotifications::bind();
 });
 
 afterEach(function (): void {
@@ -39,17 +40,6 @@ afterEach(function (): void {
 it('SC-TRANSFER-014 closes only the donor school club through the registered consumer', function (): void {
     $world = TransferWorld::withSchools('A', 'B', 'C');
     $tenant = app(TenantContext::class);
-    foreach ([$world->student, $world->school('A')->actor, $world->school('B')->actor, $world->school('C')->actor] as $user) {
-        foreach (NotificationChannel::cases() as $channel) {
-            NotificationPreference::factory()->create([
-                'user_id' => $user->id,
-                'category' => 'enrollment',
-                'channel' => $channel,
-                'is_enabled' => $channel === NotificationChannel::InApp,
-            ]);
-        }
-    }
-
     $schoolMember = $world->school('A')->run(function () use ($world): ClubMember {
         $club = Club::factory()->create(['school_id' => $world->schoolIds['A']]);
 
@@ -124,7 +114,7 @@ it('SC-TRANSFER-014 closes only the donor school club through the registered con
         $closed = ClubMember::query()->findOrFail($schoolMember->id);
         expect($closed->status->value)->toBe('left')
             ->and($closed->reason)->toBe('закрыто процессом contingent.school_enrollment.closed')
-            ->and(DomainEventInbox::query()
+            ->and(DB::table('carrier_inbox')
                 ->where('event_id', $event->eventId)
                 ->where('consumer_key', 'clubs.close_school_memberships')
                 ->count())->toBe(1);
@@ -144,19 +134,19 @@ function p52CompleteClubTransfer(TransferWorld $world): void
             'to_school_id' => $world->schoolIds['B'],
         ], $world->actorIds['A']);
         $process->fire('transfer.submit', $id, [], $world->actorIds['A']);
-        $process->fire('transfer.donor_release', $id, EnrollmentOrderFixture::payload(['agreed_exit_date' => '2026-09-15'], edge: 'transfer.donor_release', subjectId: $id), $world->actorIds['A']);
+        $process->fire('transfer.donor_release', $id, EnrollmentOrderFixture::payload(['agreed_exit_date' => '2026-09-15', 'order_id' => EnrollmentOrder::factory()->create(['school_id' => $world->schoolIds['A'], 'signed_by' => $world->actorIds['A']])->id], edge: 'transfer.donor_release', subjectId: $id), $world->actorIds['A']);
 
         return $id;
     });
 
     $world->school('B')->run(function () use ($transferId, $world): void {
         $process = app(TransferProcess::class);
-        $process->fire('transfer.accept', $transferId, EnrollmentOrderFixture::payload([], edge: 'transfer.accept', subjectId: $transferId), $world->actorIds['B']);
+        $process->fire('transfer.accept', $transferId, EnrollmentOrderFixture::payload(['order_id' => EnrollmentOrder::factory()->create(['school_id' => $world->schoolIds['B'], 'signed_by' => $world->actorIds['B']])->id], edge: 'transfer.accept', subjectId: $transferId), $world->actorIds['B']);
         $process->fire('transfer.complete', $transferId, [], $world->actorIds['B']);
     });
 }
 
-// Membership consumer: moved from ClubMembershipProcessTest; runs with the school->academy enrollment-closed event delivery.
+// Membership consumer: moved from ClubMembershipProcessTest; runs with the school enrollment-closed event delivery.
 it('closes only school memberships when a school enrollment is closed', function (): void {
     $tenant = app(TenantContext::class);
     $school = clubsSchool();

@@ -8,7 +8,6 @@ use SchoolOrg\Presentation\Internal\SchoolWireController;
 // The school wire operations served so far (contracts/school/http/v1/operations.json); one POST
 // path each. Operations not listed here are not served yet and answer 404 like any unknown route.
 foreach ([
-    '/internal/v1/school-reader/get',
     '/internal/v1/crisis-stakeholder-reader/recipient-user-ids',
     '/internal/v1/school-membership-reader/school-ids',
     '/internal/v1/school-permission-reader/role-for',
@@ -32,16 +31,8 @@ foreach ([
     '/internal/v1/government-school-facts/academic-year-on',
     '/internal/v1/government-school-facts/contingent-counts',
     '/internal/v1/government-school-facts/report-counts',
-    '/internal/v1/student-lesson-reader/for-interval',
     '/internal/v1/visibility/check',
     '/internal/v1/school-attestation-counts-reader/counts',
-    '/internal/v1/intervals/check',
-    '/internal/v1/participants/read',
-    '/internal/v1/schedule-source/active-school-ids',
-    '/internal/v1/schedule-source/audiences',
-    '/internal/v1/schedule-source/calendar',
-    '/internal/v1/schedule-source/assert-rooms',
-    '/internal/v1/schedule-source/term-starts-on',
 ] as $path) {
     Route::post($path, SchoolWireController::class);
 }

@@ -51,18 +51,13 @@
   ],
   "events_produced": [],
   "handlers": [
-    "school.schedule_source.active_school_ids",
-    "school.schedule_source.assert_rooms",
-    "school.schedule_source.audiences",
-    "school.schedule_source.calendar",
-    "school.schedule_source.term_starts_on",
     "school.school_membership_reader.active_staff_user_ids",
     "school.school_membership_reader.admin_director_staff_user_ids",
     "school.school_membership_reader.in_school",
     "school.school_membership_reader.school_ids",
     "school.school_permission_reader.actor_ids_for",
     "school.school_permission_reader.role_for",
-    "school.school_reader.get"
+    "school.visibility.check"
   ],
   "module": "SchoolOrg",
   "namespace": "SchoolOrg\\",
@@ -88,8 +83,8 @@
   },
   "service": "school",
   "tests": {
-    "Feature": 13,
+    "Feature": 12,
     "Integration": 0,
-    "Unit": 1
+    "Unit": 2
   }
 }

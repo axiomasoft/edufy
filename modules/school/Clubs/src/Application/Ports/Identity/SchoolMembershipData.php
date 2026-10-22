@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Clubs\Application\Ports\Identity;
 
-/** Local consumer copy of Identity/Contracts/SchoolMembershipData (owner: identity); owning Identity protocol pending. */
+/** Local consumer copy of Contingent/Contracts/SchoolMembershipData (owner: school); delegated locally inside cell school. */
 final readonly class SchoolMembershipData
 {
     /**

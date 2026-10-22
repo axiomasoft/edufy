@@ -44,7 +44,7 @@ final readonly class WithdrawKbRevision
             || ! is_string($payload['verdict_id'] ?? null) || ! Str::isUuid($payload['verdict_id'])
             || ! is_int($payload['object_revision'] ?? null) || $payload['object_revision'] < 0
             || ($payload['school_id'] ?? null) !== $event->schoolId
-            || ! in_array($payload['owner'] ?? null, ['academy', 'ai', 'commerce', 'community', 'content', 'files', 'government', 'identity', 'learning', 'notifications', 'platform', 'public', 'school'], true)) {
+            || ! in_array($payload['owner'] ?? null, ['ai', 'commerce', 'community', 'content', 'files', 'government', 'identity', 'notifications', 'platform', 'public', 'school'], true)) {
             throw new LogicException('Invalid scoped KB withdrawal event.');
         }
         if ($payload['owner'] !== 'content') {

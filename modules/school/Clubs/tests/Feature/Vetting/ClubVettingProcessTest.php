@@ -13,24 +13,27 @@ use Clubs\Contracts\ClubVettingProcess;
 use Clubs\Domain\Models\Club;
 use Clubs\Domain\Models\ClubStaff;
 use Clubs\Domain\Models\ClubStaffVerification;
+use Clubs\Tests\Support\OwnerDoubles;
 use Contingent\Domain\Models\SchoolStaff;
 use Contingent\Domain\Models\StaffVerification;
-use Database\Seeders\SetDefinitionsSeeder;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Identity\Contracts\SchoolContextResolver;
+use Edufy\Testing\CommittedDatabase;
+use Edufy\Testing\OwnerRuntimeFixture;
+use Edufy\Testing\ServiceTestCase;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use LogicException;
-use Platform\Database\Seeders\SetScopeLevelsSeeder;
-use Tests\TestCase;
+use SchoolOrg\Tests\Support\SchoolContextResolver;
 
-final class ClubVettingProcessTest extends TestCase
+require_once dirname(__DIR__, 2).'/Support/functions.php';
+
+final class ClubVettingProcessTest extends ServiceTestCase
 {
-    use RefreshDatabase;
+    use CommittedDatabase;
 
     private string $school;
 
@@ -43,6 +46,8 @@ final class ClubVettingProcessTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        OwnerRuntimeFixture::connect();
+        OwnerDoubles::bind();
         $this->school = clubsSchool()->id;
         $this->applicant = clubsAccount()->id;
         $this->reviewer = clubsAccount()->id;
@@ -51,6 +56,12 @@ final class ClubVettingProcessTest extends TestCase
 
             return Club::factory()->create(['school_id' => $this->school])->id;
         });
+    }
+
+    protected function tearDown(): void
+    {
+        OwnerRuntimeFixture::restore();
+        parent::tearDown();
     }
 
     public function test_approved_own_pointer_grants_leadership_and_revoke_preserves_membership(): void
@@ -191,7 +202,7 @@ final class ClubVettingProcessTest extends TestCase
 
     public function test_hold_timeout_is_scheduled_and_cleans_context_without_granting_approval(): void
     {
-        $this->seed([SetScopeLevelsSeeder::class, SetDefinitionsSeeder::class]);
+        OwnerDoubles::current()->settings['ai.vetting_prescreen_hold_timeout_minutes'] = 60;
         $id = $this->inSchool(function (): string {
             $id = $this->submit();
             $this->fire('start_prescreen', $id, null, ['request_id' => 'r']);
@@ -200,7 +211,7 @@ final class ClubVettingProcessTest extends TestCase
 
             return $id;
         });
-        $this->assertSame(0, Artisan::call('clubs:expire-prescreen-holds'));
+        $this->assertSame(0, Artisan::call('clubs:expire-prescreen-holds', ['schoolId' => $this->school]));
         $this->inSchool(function () use ($id): void {
             $v = ClubStaffVerification::query()->findOrFail($id);
             $this->assertSame('in_review', $v->status->value);
@@ -261,29 +272,6 @@ final class ClubVettingProcessTest extends TestCase
             StaffVerification::factory()->create(['school_id' => $other, 'school_staff_id' => $staff->id, 'status' => 'approved']);
         });
         $this->inSchool(fn () => $this->rejected(fn () => app(ClubVettingProcess::class)->fastTrack(payload: ['club_id' => $this->club, 'user_id' => $this->applicant], actorId: $this->applicant)));
-    }
-
-    public function test_wrong_pointer_is_rejected_by_fk_and_resolver_even_without_fk(): void
-    {
-        $this->inSchool(function (): void {
-            $own = ClubStaff::factory()->create(['school_id' => $this->school, 'club_id' => $this->club, 'user_id' => $this->applicant]);
-            $foreign = ClubStaff::factory()->create(['school_id' => $this->school, 'club_id' => $this->club, 'user_id' => $this->reviewer]);
-            $v = ClubStaffVerification::factory()->create(['school_id' => $this->school, 'club_staff_id' => $foreign->id, 'status' => 'approved']);
-            try {
-                DB::transaction(fn () => $own->forceFill(['verification_id' => $v->id])->save());
-                $this->fail('Composite pointer FK did not reject foreign staff.');
-            } catch (QueryException $error) {
-                $this->assertSame('23503', $error->getCode());
-            }
-            DB::beginTransaction();
-            try {
-                DB::statement('ALTER TABLE org_club_staff DROP CONSTRAINT org_club_staff_own_verification_fk');
-                $own->forceFill(['verification_id' => $v->id])->save();
-                $this->assertFalse(app(ClubLeadership::class)->canLead(userId: $this->applicant, clubId: $this->club));
-            } finally {
-                DB::rollBack();
-            }
-        });
     }
 
     public function test_ended_membership_is_never_revived_by_new_approval_and_other_user_club_have_no_rights(): void

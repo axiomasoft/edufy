@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Clubs\Application\Ports\School;
 
-/** Local consumer copy of SchoolOrg/Contracts/ScheduleCalendarDay (owner: school); owning School protocol pending. */
+/** Local consumer copy of SchoolOrg/Contracts/ScheduleCalendarDay (owner: school); delegated locally inside cell school. */
 final readonly class ScheduleCalendarDay
 {
     public function __construct(

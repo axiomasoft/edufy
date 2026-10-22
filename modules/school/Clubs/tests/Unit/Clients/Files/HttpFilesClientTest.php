@@ -24,11 +24,11 @@ beforeEach(function (): void {
     $run = getenv('TEST_RUN_ID') ?: 'local';
     $autoload = dirname((new ReflectionClass(ClassLoader::class))->getFileName(), 2).'/autoload.php';
     $this->catalog = new ContractCatalog(clubsFilesContracts());
-    $this->double = (new DoubleServer($this->catalog->contractsDir, 'files', 'academy',
+    $this->double = (new DoubleServer($this->catalog->contractsDir, 'files', 'school',
         sys_get_temp_dir().'/edufy-wire-'.$run.'/clubs-files-'.bin2hex(random_bytes(4)), $autoload))->start();
     $this->client = new WireClient($this->catalog, $this->double->endpoint());
     $this->context = fn (string $purpose): CallContext => new CallContext(CallContext::uuid(), CallContext::uuid(), [
-        'type' => 'academy', 'owner' => 'files', 'id' => null, 'purpose' => $purpose,
+        'type' => 'school', 'owner' => 'files', 'id' => null, 'purpose' => $purpose,
     ]);
 });
 

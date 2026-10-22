@@ -21,7 +21,7 @@ it('permits club membership writes only through ClubMembershipWriter', function 
         $traverser = new NodeTraverser(new NameResolver);
         $nodes = $traverser->traverse($parser->parse(File::get($file->getPathname())));
         foreach ($finder->findInstanceOf($nodes, Node\Stmt\ClassMethod::class) as $method) {
-            if ($path === 'modules/academy/Clubs/src/Application/Membership/ClubMembershipWriter.php' && in_array($method->name->toString(), ['requestAction', 'transitionAction', 'recordParentApproval'], true)) {
+            if ($path === 'modules/school/Clubs/src/Application/Membership/ClubMembershipWriter.php' && in_array($method->name->toString(), ['requestAction', 'transitionAction', 'recordParentApproval'], true)) {
                 continue;
             }
             foreach ($finder->findInstanceOf($method->stmts ?? [], Node\Expr::class) as $call) {

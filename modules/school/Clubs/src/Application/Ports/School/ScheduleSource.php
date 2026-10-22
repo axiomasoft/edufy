@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Clubs\Application\Ports\School;
 
-/** Local consumer copy of SchoolOrg/Contracts/ScheduleSource (owner: school); owning School protocol pending. */
+/** Local consumer copy of SchoolOrg/Contracts/ScheduleSource (owner: school); delegated locally inside cell school. */
 interface ScheduleSource
 {
     /** @return list<string> */

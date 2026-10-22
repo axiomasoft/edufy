@@ -1446,17 +1446,6 @@
           "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
         },
         {
-          "service": "academy",
-          "schema": "academy",
-          "object": "audit_log",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "academy_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
           "service": "content",
           "schema": "content",
           "object": "audit_log",
@@ -1888,17 +1877,6 @@
           "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
         },
         {
-          "service": "academy",
-          "schema": "academy",
-          "object": "domain_event_inbox",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "academy_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
           "service": "content",
           "schema": "content",
           "object": "domain_event_inbox",
@@ -2081,17 +2059,6 @@
           "code_owner": "kernel",
           "migration_owner": "service composition technical migrations",
           "creator_role": "government_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
-          "service": "academy",
-          "schema": "academy",
-          "object": "domain_event_outbox",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "academy_migrator",
           "state": "planned_A3",
           "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
         },
@@ -3569,22 +3536,6 @@
     "note": "A4.1-3: same-service FK migrations moved to the module owning the referenced table (SchoolOrg -> Contingent 020140 FK-only + SchoolOrg 020139 column; SchoolOrg -> Journal 040109). Object owners unchanged; paths keep the A1 Modules/<Module>/ notation."
   },
   "blocked_foreign_sql": [
-    {
-      "kind": "blocked",
-      "consumer_service": "academy",
-      "owner_service": "school",
-      "blocked_by": [
-        "residual_foreign_sql"
-      ],
-      "sql_sites": [
-        {
-          "site": "modules/academy/Clubs/src/Domain/Detectors/OrphanSchoolMembershipDetector.php:24",
-          "table": "idt_school_enrollments",
-          "offset": 776,
-          "sha256": "fc55e0d2c6d386d67d819dddd01ffd9c7df8e8252683084868d411923f43a0da"
-        }
-      ]
-    },
     {
       "kind": "blocked",
       "consumer_service": "ai",

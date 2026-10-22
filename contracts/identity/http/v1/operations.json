@@ -1441,7 +1441,7 @@
       "implemented_in": "contract:identity.parent_relationship_reader.children_among",
       "ports": [
         {
-          "consumer_service": "academy",
+          "consumer_service": "school",
           "consumer_module": "Clubs",
           "port": "Clubs\\Application\\Ports\\Identity\\ParentRelationshipReader",
           "method": "childrenAmong",
@@ -1550,7 +1550,7 @@
       "implemented_in": "contract:identity.parent_relationship_reader.links_parent_to_student",
       "ports": [
         {
-          "consumer_service": "academy",
+          "consumer_service": "school",
           "consumer_module": "Clubs",
           "port": "Clubs\\Application\\Ports\\Identity\\ParentRelationshipReader",
           "method": "linksParentToStudent",
@@ -1659,7 +1659,7 @@
       "implemented_in": "contract:identity.parent_relationship_reader.parents_for_students",
       "ports": [
         {
-          "consumer_service": "academy",
+          "consumer_service": "school",
           "consumer_module": "Clubs",
           "port": "Clubs\\Application\\Ports\\Identity\\ParentRelationshipReader",
           "method": "parentsForStudents",
@@ -1767,7 +1767,7 @@
       "implemented_in": "contract:identity.parent_relationship_reader.student_ids_for_parent",
       "ports": [
         {
-          "consumer_service": "academy",
+          "consumer_service": "school",
           "consumer_module": "Clubs",
           "port": "Clubs\\Application\\Ports\\Identity\\ParentRelationshipReader",
           "method": "studentIdsForParent",
@@ -1925,7 +1925,7 @@
       "implemented_in": "contract:identity.platform_moderation_reader.actor_ids_for_club_vetting",
       "ports": [
         {
-          "consumer_service": "academy",
+          "consumer_service": "school",
           "consumer_module": "Clubs",
           "port": "Clubs\\Application\\Ports\\Identity\\PlatformModerationReader",
           "method": "actorIdsForClubVetting",
@@ -1989,7 +1989,7 @@
       "implemented_in": "contract:identity.platform_moderation_reader.can_review_club_vetting",
       "ports": [
         {
-          "consumer_service": "academy",
+          "consumer_service": "school",
           "consumer_module": "Clubs",
           "port": "Clubs\\Application\\Ports\\Identity\\PlatformModerationReader",
           "method": "canReviewClubVetting",
@@ -2268,13 +2268,6 @@
       "implemented_in": "contract:identity.school_membership_reader.active_staff_user_ids",
       "ports": [
         {
-          "consumer_service": "academy",
-          "consumer_module": "Clubs",
-          "port": "Clubs\\Application\\Ports\\Identity\\SchoolMembershipReader",
-          "method": "activeStaffUserIds",
-          "unavailable_adapter": "Clubs\\Infrastructure\\Unavailable\\IdentitySchoolMembershipReader"
-        },
-        {
           "consumer_service": "community",
           "consumer_module": "Social",
           "port": "Social\\Application\\Ports\\Identity\\SchoolMembershipReader",
@@ -2367,13 +2360,6 @@
       "implemented_in": "contract:identity.school_membership_reader.admin_director_staff_user_ids",
       "ports": [
         {
-          "consumer_service": "academy",
-          "consumer_module": "Clubs",
-          "port": "Clubs\\Application\\Ports\\Identity\\SchoolMembershipReader",
-          "method": "adminDirectorStaffUserIds",
-          "unavailable_adapter": "Clubs\\Infrastructure\\Unavailable\\IdentitySchoolMembershipReader"
-        },
-        {
           "consumer_service": "community",
           "consumer_module": "Social",
           "port": "Social\\Application\\Ports\\Identity\\SchoolMembershipReader",
@@ -2465,13 +2451,6 @@
       "status": "active",
       "implemented_in": "contract:identity.school_membership_reader.in_school",
       "ports": [
-        {
-          "consumer_service": "academy",
-          "consumer_module": "Clubs",
-          "port": "Clubs\\Application\\Ports\\Identity\\SchoolMembershipReader",
-          "method": "inSchool",
-          "unavailable_adapter": "Clubs\\Infrastructure\\Unavailable\\IdentitySchoolMembershipReader"
-        },
         {
           "consumer_service": "ai",
           "consumer_module": "AiCore",
@@ -2580,13 +2559,6 @@
       "implemented_in": "contract:identity.school_membership_reader.school_ids",
       "ports": [
         {
-          "consumer_service": "academy",
-          "consumer_module": "Clubs",
-          "port": "Clubs\\Application\\Ports\\Identity\\SchoolMembershipReader",
-          "method": "schoolIds",
-          "unavailable_adapter": "Clubs\\Infrastructure\\Unavailable\\IdentitySchoolMembershipReader"
-        },
-        {
           "consumer_service": "ai",
           "consumer_module": "AiCore",
           "port": "AiCore\\Application\\Ports\\Identity\\SchoolMembershipReader",
@@ -2688,13 +2660,6 @@
       "implemented_in": "contract:identity.school_permission_reader.actor_ids_for",
       "ports": [
         {
-          "consumer_service": "academy",
-          "consumer_module": "Clubs",
-          "port": "Clubs\\Application\\Ports\\Identity\\SchoolPermissionReader",
-          "method": "actorIdsFor",
-          "unavailable_adapter": "Clubs\\Infrastructure\\Unavailable\\IdentitySchoolPermissionReader"
-        },
-        {
           "consumer_service": "moderation",
           "consumer_module": "Moderation",
           "port": "Moderation\\Application\\Ports\\Identity\\SchoolPermissionReader",
@@ -2753,13 +2718,6 @@
       "status": "active",
       "implemented_in": "contract:identity.school_permission_reader.role_for",
       "ports": [
-        {
-          "consumer_service": "academy",
-          "consumer_module": "Clubs",
-          "port": "Clubs\\Application\\Ports\\Identity\\SchoolPermissionReader",
-          "method": "roleFor",
-          "unavailable_adapter": "Clubs\\Infrastructure\\Unavailable\\IdentitySchoolPermissionReader"
-        },
         {
           "consumer_service": "moderation",
           "consumer_module": "Moderation",
@@ -2821,7 +2779,7 @@
       "implemented_in": "contract:identity.student_age_reader.age_band",
       "ports": [
         {
-          "consumer_service": "academy",
+          "consumer_service": "school",
           "consumer_module": "Clubs",
           "port": "Clubs\\Application\\Ports\\Identity\\StudentAgeReader",
           "method": "ageBand",
@@ -2901,7 +2859,7 @@
       "implemented_in": "contract:identity.student_age_reader.age_years",
       "ports": [
         {
-          "consumer_service": "academy",
+          "consumer_service": "school",
           "consumer_module": "Clubs",
           "port": "Clubs\\Application\\Ports\\Identity\\StudentAgeReader",
           "method": "ageYears",
@@ -2981,7 +2939,7 @@
       "implemented_in": "contract:identity.student_age_reader.is_minor",
       "ports": [
         {
-          "consumer_service": "academy",
+          "consumer_service": "school",
           "consumer_module": "Clubs",
           "port": "Clubs\\Application\\Ports\\Identity\\StudentAgeReader",
           "method": "isMinor",
