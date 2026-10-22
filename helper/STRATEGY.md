@@ -72,6 +72,9 @@ knowledge/*.json). Инструменты swissknifeman (`planner`, `plan.py com
 - D-10: `decision_version` = `p<principal_revision актора>`; `club_vetting.review` в identity сейчас привязан к
   UnavailablePlatformModerationReader → evaluate/holders вернут `unavailable` (fail closed), как и прежние операции.
   holders поддерживается только для `platform.administer` и `club_vetting.review`.
+- D-11 (РИСК, для P4.4/владельца): identity WireKernel создан с `InMemoryIdempotencyRegistry` — дубль
+  operation_id для consent.grant/revoke ловится только в пределах процесса. Durable-идемпотентность
+  (`PostgresIdempotencyRegistry`) — вне scope P4.3 без решения; тест duplicate в 1.9 проверяет in-process поведение.
 
 ## 6. RESUME (промпт для новой сессии)
 ```

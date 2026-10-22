@@ -31,3 +31,4 @@ P4.3 identity → P4.4 review P4.1–P4.3 (read-only) → P4.5 settings snapshot
 - 2026-10-22: 1.4 consent.read (код) → следующий 1.5 consent.grant/revoke.
 - 2026-10-22: 1.5 consent.grant/revoke (код) → следующий 1.6 global_grants.
 - 2026-10-22: 1.6 global_grants (код) → следующий 1.7 регистрация.
+- 2026-10-22: 1.7 регистрация → следующий 1.8 WireTests.

@@ -36,3 +36,11 @@ Route::post('/internal/v1/account-reader/{operation}', IdentityWireController::c
 Route::post('/internal/v1/platform-administrator-directory/administrator-ids', IdentityWireController::class);
 
 Route::post('/internal/v1/privacy-review-authority/authorize', IdentityWireController::class);
+
+// PLAN2.P4.3 consolidated identity operations (the retired mirrors above are removed in U10).
+Route::post('/internal/v1/principal/resolve', IdentityWireController::class);
+Route::post('/internal/v1/guardianship/read', IdentityWireController::class);
+Route::post('/internal/v1/consent/{operation}', IdentityWireController::class)
+    ->whereIn('operation', ['read', 'grant', 'revoke']);
+Route::post('/internal/v1/global-grants/{operation}', IdentityWireController::class)
+    ->whereIn('operation', ['evaluate', 'holders']);

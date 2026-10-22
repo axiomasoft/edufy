@@ -40,10 +40,9 @@ final readonly class GlobalGrantsHandlers
         private AccountReader $accounts,
         private PlatformAdministratorDirectory $administrators,
         private PlatformModerationReader $moderation,
-        private PrivacyReviewAuthority $privacy,
     ) {}
 
-    /** SchoolCreationAuthorizer is resolved lazily: its binding requires the identity.school_creation capability. */
+    /** PrivacyReviewAuthority and SchoolCreationAuthorizer are resolved lazily: their bindings require capabilities. */
     public function evaluate(OperationRequest $request): HandlerResult
     {
         $actor = self::uuid($request->payload['actor_id'] ?? null, '/payload/actor_id');
@@ -55,7 +54,7 @@ final readonly class GlobalGrantsHandlers
             [$allowed, $basis] = match ($permission) {
                 self::PLATFORM_ADMINISTER => $this->accounts->isPlatformAdministrator($actor) ? [true, 'platform_admin'] : [false, null],
                 self::CLUB_VETTING_REVIEW => $this->moderation->canReviewClubVetting($actor) ? [true, 'platform_moderator'] : [false, null],
-                self::PRIVACY_REVIEW => $this->denyAsAnswer(fn (): string => $this->privacy->authorize($actor, ($context['platform_only'] ?? false) === true)),
+                self::PRIVACY_REVIEW => $this->denyAsAnswer(fn (): string => app(PrivacyReviewAuthority::class)->authorize($actor, ($context['platform_only'] ?? false) === true)),
                 self::SCHOOL_CREATE => $this->denyAsAnswer(function () use ($actor, $context): string {
                     app(SchoolCreationAuthorizer::class)->assertAllowed($actor, self::uuid($context['country_id'] ?? null, '/payload/context/country_id'));
 

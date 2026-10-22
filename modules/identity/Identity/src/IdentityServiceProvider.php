@@ -125,6 +125,14 @@ final class IdentityServiceProvider extends ServiceProvider
             $handlers->bind('identity.account_reader.notification_recipient_ids', fn ($request) => app(AccountReaderHandlers::class)->notificationRecipientIds($request));
             $handlers->bind('identity.platform_administrator_directory.administrator_ids', fn ($request) => app(AccountReaderHandlers::class)->administratorIds($request));
 
+            $handlers->bind('identity.principal.resolve', fn ($request) => app(PrincipalHandlers::class)->resolve($request));
+            $handlers->bind('identity.guardianship.read', fn ($request) => app(Presentation\Internal\GuardianshipHandlers::class)->read($request));
+            $handlers->bind('identity.consent.read', fn ($request) => app(Presentation\Internal\ConsentHandlers::class)->read($request));
+            $handlers->bind('identity.consent.grant', fn ($request) => app(Presentation\Internal\ConsentHandlers::class)->grant($request));
+            $handlers->bind('identity.consent.revoke', fn ($request) => app(Presentation\Internal\ConsentHandlers::class)->revoke($request));
+            $handlers->bind('identity.global_grants.evaluate', fn ($request) => app(Presentation\Internal\GlobalGrantsHandlers::class)->evaluate($request));
+            $handlers->bind('identity.global_grants.holders', fn ($request) => app(Presentation\Internal\GlobalGrantsHandlers::class)->holders($request));
+
             $handlers->bind('identity.privacy_review_authority.authorize', fn ($request) => app(Presentation\Internal\PrivacyReviewHandlers::class)->authorize($request));
 
             return new WireKernel($catalog, 'identity', $store, $handlers, new InMemoryIdempotencyRegistry);
