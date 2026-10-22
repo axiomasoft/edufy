@@ -24,7 +24,7 @@
   источника → wire error (fail closed); holders с курсором `after_id`. chk: `php -l`.
 - [x] **1.7 Регистрация** — 7 bind в WireKernel + маршруты; PrivacyReview/SchoolCreation в GlobalGrants резолвятся лениво; php -l, pint, contracts check ok. (15') — `IdentityServiceProvider.php` + `ID/routes.php` (сохранить живые маршруты).
   chk: `php -l`, `php tools/bin/contracts check`.
-- [ ] **1.8 WireTests principal/guardianship** (20') — `ID/tests/Feature/Boundary/{PrincipalResolve,Guardianship}WireTest.php`
+- [x] **1.8 WireTests principal/guardianship** — `PrincipalResolveWireTest`, `GuardianshipWireTest` + общий trait `WireTestEnvelope`; php -l, pint ok (не запускались — T1). (20') — `ID/tests/Feature/Boundary/{PrincipalResolve,Guardianship}WireTest.php`
   (happy, scope, validation). chk: `php -l`.
 - [ ] **1.9 WireTests consent/grants** (25') — consent read/grant(duplicate)/revoke, global_grants
   evaluate(deny, fail closed)/holders. chk: `php -l`.
