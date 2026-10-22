@@ -33,7 +33,9 @@ $drift = [];
 foreach (glob($root.'/contracts/*/platform/v1/settings.json') ?: [] as $file) {
     if (! isset($byService[basename(dirname($file, 3))])) {
         $drift[] = substr($file, strlen($root) + 1).' (stale)';
-        $check || unlink($file);
+        if (! $check) {
+            unlink($file);
+        }
     }
 }
 foreach ($byService as $service => $entries) {
@@ -48,7 +50,7 @@ foreach ($byService as $service => $entries) {
     }
 }
 if ($check && $drift !== []) {
-    fwrite(STDERR, "platform-catalogs --check: drift: ".implode(', ', $drift)."\nrun tools/bin/platform-catalogs\n");
+    fwrite(STDERR, 'platform-catalogs --check: drift: '.implode(', ', $drift)."\nrun tools/bin/platform-catalogs\n");
     exit(1);
 }
 echo 'platform-catalogs: '.count($byService).' services, '.count($config['definitions']).' definitions'.($check ? ', no drift' : ', written')."\n";
