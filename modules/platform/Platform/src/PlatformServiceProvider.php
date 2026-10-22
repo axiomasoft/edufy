@@ -61,6 +61,7 @@ use Platform\Infrastructure\Settings\EloquentScopeLevelRegistry;
 use Platform\Infrastructure\Tenancy\PlatformTenantSqlCarrierRule;
 use Platform\Infrastructure\Tenancy\PlatformTenantSqlExemption;
 use Platform\Presentation\Console\MakeModuleCommand;
+use Platform\Presentation\Console\CatalogSyncCommand;
 use Platform\Presentation\Console\RelaySweepCommand;
 use Platform\Presentation\Console\RetentionPurgeCommand;
 use Platform\Presentation\Console\RunErasureCommand;
@@ -172,7 +173,7 @@ final class PlatformServiceProvider extends ServiceProvider
         // ADR-006: one application per service; every role of the image registers the service's own surface.
         // Routes/migrations/schedules are inert outside their role; commands only exist in the console.
         if ($this->app->runningInConsole()) {
-            $this->commands([RetentionPurgeCommand::class, RunErasureCommand::class, MakeModuleCommand::class, RelaySweepCommand::class]);
+            $this->commands([RetentionPurgeCommand::class, RunErasureCommand::class, MakeModuleCommand::class, RelaySweepCommand::class, CatalogSyncCommand::class]);
         }
         $this->callAfterResolving(Schedule::class, static function (Schedule $schedule): void {
             $schedule->command('erasure:run')->everyFiveMinutes()->withoutOverlapping();

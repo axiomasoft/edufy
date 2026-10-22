@@ -3551,6 +3551,11 @@
       "owner": "platform",
       "reason": "Console operation unavailable until owner schema and business protocol integration."
     },
+    "platform.console.catalogsynccommand": {
+      "available": true,
+      "owner": "platform",
+      "reason": "Catalog sync is the release-job owner command; idempotent, absent definitions become inactive."
+    },
     "platform.console.relaysweepcommand": {
       "available": true,
       "owner": "platform",

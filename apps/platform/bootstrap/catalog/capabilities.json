@@ -57,6 +57,11 @@
       "owner": "platform",
       "reason": "Owner business protocols and integration acceptance pending."
     },
+    "platform.console.catalogsynccommand": {
+      "available": true,
+      "owner": "platform",
+      "reason": "Catalog sync is the release-job owner command; idempotent, absent definitions become inactive."
+    },
     "platform.console.makemodulecommand": {
       "available": false,
       "owner": "platform",
