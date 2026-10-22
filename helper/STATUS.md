@@ -27,3 +27,4 @@ P4.3 identity → P4.4 review P4.1–P4.3 (read-only) → P4.5 settings snapshot
 - 2026-10-22: 0.1 инвентаризация готова → следующий 1.1 контракты.
 - 2026-10-22: 1.1 контракты (7 draft ops) → следующий 1.2 principal.resolve.
 - 2026-10-22: 1.2 principal.resolve (код, без регистрации — 1.7) → следующий 1.3 guardianship.read.
+- 2026-10-22: 1.3 guardianship.read (код) → следующий 1.4 consent.read.
