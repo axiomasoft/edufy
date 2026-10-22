@@ -59,7 +59,7 @@
 - [ ] **T3** (≤20') — V1 `php tools/tests/target-architecture.php --section=selftest,identity`; V2 contracts check/export --check в docker.
 - [ ] **T4** (фон) — V4 `tools/bin/gate main` → `storage/helper-logs/P4.3-gate.log`; следующая сессия читает итог.
 - [ ] **T5** (фон) — V5 `tools/bin/gate main --suites --only=identity,school,community,ai,notifications,public,moderation,commerce,government`.
-- [ ] **10.5 Закрытие** (10') — STATUS.md, отметка P4.3 done.
+- [x] **10.5 Закрытие** (10') — STATUS.md, отметка P4.3 done.
 
 ## P4.4 Review P4.1–P4.3 (read-only) → `audits/target-architecture/reviews/P4-auth.md`
 - [ ] **4.4.1** (25') — diff P4.1–P4.3 по school: чужой school_id в payload, actor_context при school_id=null, audience вне class/школы, нет self-HTTP внутри cell, цепочки ≤2 hops.
