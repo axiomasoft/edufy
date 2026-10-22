@@ -201,6 +201,13 @@ final class LifecycleCoordinationTest extends TestCase
         ];
     }
 
+    private static function rolePassword(): string
+    {
+        $provisioned = getenv('EDUFY_TEST_OWNER_PASSWORD');
+
+        return is_string($provisioned) && $provisioned !== '' ? $provisioned : 'lifecycle-test-secret';
+    }
+
     private function ensurePlatformRoles(): void
     {
         DB::unprepared(<<<'SQL'
@@ -210,8 +217,10 @@ DO $$ BEGIN
     IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'platform_runtime') THEN CREATE ROLE platform_runtime LOGIN PASSWORD 'lifecycle-test-secret'; END IF;
 END $$;
 SQL);
-        DB::unprepared("ALTER ROLE platform_runtime PASSWORD 'lifecycle-test-secret'");
-        DB::unprepared("ALTER ROLE platform_maintenance PASSWORD 'lifecycle-test-secret'");
+        // Keep the provisioned runtime secret: rotating a shared LOGIN role breaks every later test of the run (cf. 990b6917).
+        $secret = DB::getPdo()->quote(self::rolePassword());
+        DB::unprepared("ALTER ROLE platform_runtime PASSWORD {$secret}");
+        DB::unprepared("ALTER ROLE platform_maintenance PASSWORD {$secret}");
         $database = (string) config('database.connections.pgsql.database');
         DB::unprepared('GRANT CONNECT ON DATABASE "'.$database.'" TO platform_maintenance, platform_runtime');
         DB::unprepared('GRANT platform_owner TO platform_maintenance WITH INHERIT FALSE, SET TRUE');
@@ -233,7 +242,7 @@ SQL);
     {
         $connection = config('database.connections.pgsql');
         $username = $role ?? (string) env('DB_USERNAME', $connection['username']);
-        $password = $role === null ? (string) env('DB_PASSWORD', $connection['password']) : 'lifecycle-test-secret';
+        $password = $role === null ? (string) env('DB_PASSWORD', $connection['password']) : self::rolePassword();
         if ($role === null && ! isset($this->originalUser)) {
             return;
         }
