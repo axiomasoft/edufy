@@ -746,7 +746,15 @@
       "source": "catalog",
       "status": "draft",
       "implemented_in": "contract:identity.consent.read",
-      "ports": [],
+      "ports": [
+        {
+          "consumer_service": "commerce",
+          "consumer_module": "Marketplace",
+          "port": "Marketplace\\Application\\Ports\\Identity\\ConsentService",
+          "method": "currentScoped",
+          "adapter": "Marketplace\\Infrastructure\\Clients\\Identity\\HttpConsentService"
+        }
+      ],
       "examples": {
         "request": {
           "operation_id": "01920000-0000-7000-8000-00000000a001",
@@ -935,13 +943,6 @@
           "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\IdentityConsentService"
         },
         {
-          "consumer_service": "commerce",
-          "consumer_module": "Marketplace",
-          "port": "Marketplace\\Application\\Ports\\Identity\\ConsentService",
-          "method": "current",
-          "unavailable_adapter": "Marketplace\\Infrastructure\\Unavailable\\IdentityConsentService"
-        },
-        {
           "consumer_service": "community",
           "consumer_module": "Social",
           "port": "Social\\Application\\Ports\\Identity\\ConsentService",
@@ -1013,13 +1014,6 @@
           "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\IdentityConsentService"
         },
         {
-          "consumer_service": "commerce",
-          "consumer_module": "Marketplace",
-          "port": "Marketplace\\Application\\Ports\\Identity\\ConsentService",
-          "method": "currentScoped",
-          "unavailable_adapter": "Marketplace\\Infrastructure\\Unavailable\\IdentityConsentService"
-        },
-        {
           "consumer_service": "community",
           "consumer_module": "Social",
           "port": "Social\\Application\\Ports\\Identity\\ConsentService",
@@ -1083,13 +1077,6 @@
       "status": "draft",
       "implemented_in": "contract:identity.consent_service.grant",
       "ports": [
-        {
-          "consumer_service": "commerce",
-          "consumer_module": "Marketplace",
-          "port": "Marketplace\\Application\\Ports\\Identity\\ConsentService",
-          "method": "grant",
-          "unavailable_adapter": "Marketplace\\Infrastructure\\Unavailable\\IdentityConsentService"
-        },
         {
           "consumer_service": "community",
           "consumer_module": "Social",
@@ -1167,13 +1154,6 @@
           "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\IdentityConsentService"
         },
         {
-          "consumer_service": "commerce",
-          "consumer_module": "Marketplace",
-          "port": "Marketplace\\Application\\Ports\\Identity\\ConsentService",
-          "method": "isGranted",
-          "unavailable_adapter": "Marketplace\\Infrastructure\\Unavailable\\IdentityConsentService"
-        },
-        {
           "consumer_service": "community",
           "consumer_module": "Social",
           "port": "Social\\Application\\Ports\\Identity\\ConsentService",
@@ -1226,13 +1206,6 @@
       "status": "draft",
       "implemented_in": "contract:identity.consent_service.revoke",
       "ports": [
-        {
-          "consumer_service": "commerce",
-          "consumer_module": "Marketplace",
-          "port": "Marketplace\\Application\\Ports\\Identity\\ConsentService",
-          "method": "revoke",
-          "unavailable_adapter": "Marketplace\\Infrastructure\\Unavailable\\IdentityConsentService"
-        },
         {
           "consumer_service": "community",
           "consumer_module": "Social",
@@ -1410,7 +1383,15 @@
       "source": "catalog",
       "status": "draft",
       "implemented_in": "contract:identity.global_grants.evaluate",
-      "ports": [],
+      "ports": [
+        {
+          "consumer_service": "commerce",
+          "consumer_module": "Marketplace",
+          "port": "Marketplace\\Application\\Ports\\Identity\\PlatformModerationReader",
+          "method": "canReviewClubVetting",
+          "adapter": "Marketplace\\Infrastructure\\Clients\\Identity\\HttpPlatformModerationReader"
+        }
+      ],
       "examples": {
         "request": {
           "operation_id": "01920000-0000-7000-8000-00000000a001",
@@ -1461,7 +1442,15 @@
       "source": "catalog",
       "status": "draft",
       "implemented_in": "contract:identity.global_grants.holders",
-      "ports": [],
+      "ports": [
+        {
+          "consumer_service": "commerce",
+          "consumer_module": "Marketplace",
+          "port": "Marketplace\\Application\\Ports\\Identity\\PlatformModerationReader",
+          "method": "actorIdsForClubVetting",
+          "adapter": "Marketplace\\Infrastructure\\Clients\\Identity\\HttpPlatformModerationReader"
+        }
+      ],
       "examples": {
         "request": {
           "operation_id": "01920000-0000-7000-8000-00000000a001",
@@ -1511,7 +1500,15 @@
       "source": "catalog",
       "status": "draft",
       "implemented_in": "contract:identity.guardianship.read",
-      "ports": [],
+      "ports": [
+        {
+          "consumer_service": "commerce",
+          "consumer_module": "Marketplace",
+          "port": "Marketplace\\Application\\Ports\\Identity\\ParentRelationshipReader",
+          "method": "linksParentToStudent",
+          "adapter": "Marketplace\\Infrastructure\\Clients\\Identity\\HttpParentRelationshipReader"
+        }
+      ],
       "examples": {
         "request": {
           "operation_id": "01920000-0000-7000-8000-00000000a001",
@@ -1674,13 +1671,6 @@
           "adapter": "Clubs\\Infrastructure\\Clients\\Identity\\HttpParentRelationshipReader"
         },
         {
-          "consumer_service": "commerce",
-          "consumer_module": "Marketplace",
-          "port": "Marketplace\\Application\\Ports\\Identity\\ParentRelationshipReader",
-          "method": "childrenAmong",
-          "unavailable_adapter": "Marketplace\\Infrastructure\\Unavailable\\IdentityParentRelationshipReader"
-        },
-        {
           "consumer_service": "community",
           "consumer_module": "Social",
           "port": "Social\\Application\\Ports\\Identity\\ParentRelationshipReader",
@@ -1781,13 +1771,6 @@
           "port": "Clubs\\Application\\Ports\\Identity\\ParentRelationshipReader",
           "method": "linksParentToStudent",
           "adapter": "Clubs\\Infrastructure\\Clients\\Identity\\HttpParentRelationshipReader"
-        },
-        {
-          "consumer_service": "commerce",
-          "consumer_module": "Marketplace",
-          "port": "Marketplace\\Application\\Ports\\Identity\\ParentRelationshipReader",
-          "method": "linksParentToStudent",
-          "unavailable_adapter": "Marketplace\\Infrastructure\\Unavailable\\IdentityParentRelationshipReader"
         },
         {
           "consumer_service": "community",
@@ -1892,13 +1875,6 @@
           "adapter": "Clubs\\Infrastructure\\Clients\\Identity\\HttpParentRelationshipReader"
         },
         {
-          "consumer_service": "commerce",
-          "consumer_module": "Marketplace",
-          "port": "Marketplace\\Application\\Ports\\Identity\\ParentRelationshipReader",
-          "method": "parentsForStudents",
-          "unavailable_adapter": "Marketplace\\Infrastructure\\Unavailable\\IdentityParentRelationshipReader"
-        },
-        {
           "consumer_service": "community",
           "consumer_module": "Social",
           "port": "Social\\Application\\Ports\\Identity\\ParentRelationshipReader",
@@ -1998,13 +1974,6 @@
           "port": "Clubs\\Application\\Ports\\Identity\\ParentRelationshipReader",
           "method": "studentIdsForParent",
           "adapter": "Clubs\\Infrastructure\\Clients\\Identity\\HttpParentRelationshipReader"
-        },
-        {
-          "consumer_service": "commerce",
-          "consumer_module": "Marketplace",
-          "port": "Marketplace\\Application\\Ports\\Identity\\ParentRelationshipReader",
-          "method": "studentIdsForParent",
-          "unavailable_adapter": "Marketplace\\Infrastructure\\Unavailable\\IdentityParentRelationshipReader"
         },
         {
           "consumer_service": "community",
@@ -2158,13 +2127,6 @@
           "unavailable_adapter": "Clubs\\Infrastructure\\Unavailable\\IdentityPlatformModerationReader"
         },
         {
-          "consumer_service": "commerce",
-          "consumer_module": "Marketplace",
-          "port": "Marketplace\\Application\\Ports\\Identity\\PlatformModerationReader",
-          "method": "actorIdsForClubVetting",
-          "unavailable_adapter": "Marketplace\\Infrastructure\\Unavailable\\IdentityPlatformModerationReader"
-        },
-        {
           "consumer_service": "moderation",
           "consumer_module": "Moderation",
           "port": "Moderation\\Application\\Ports\\Identity\\PlatformModerationReader",
@@ -2220,13 +2182,6 @@
           "port": "Clubs\\Application\\Ports\\Identity\\PlatformModerationReader",
           "method": "canReviewClubVetting",
           "unavailable_adapter": "Clubs\\Infrastructure\\Unavailable\\IdentityPlatformModerationReader"
-        },
-        {
-          "consumer_service": "commerce",
-          "consumer_module": "Marketplace",
-          "port": "Marketplace\\Application\\Ports\\Identity\\PlatformModerationReader",
-          "method": "canReviewClubVetting",
-          "unavailable_adapter": "Marketplace\\Infrastructure\\Unavailable\\IdentityPlatformModerationReader"
         },
         {
           "consumer_service": "moderation",

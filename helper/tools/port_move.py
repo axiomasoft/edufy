@@ -12,8 +12,9 @@ owner = new_op.split('.')[0]
 p = f'contracts/{owner}/http/v1/operations.json'
 d = json.load(open(p), object_pairs_hook=collections.OrderedDict)
 fq = f'{mod}\\Application\\Ports\\{owner.capitalize()}\\{port}'
+# Only retired mirrors lose entries; consolidated (catalog) ops keep what earlier moves added.
 for o in d['operations']:
-    if o['id'] == new_op:
+    if o['id'] == new_op or o.get('source') == 'catalog':
         continue
     o['ports'] = [x for x in o['ports'] if not (x['consumer_module'] == mod and x['port'] == fq)]
 for o in d['operations']:

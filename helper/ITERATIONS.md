@@ -34,7 +34,7 @@
 ### U2–U9 Потребители (рецепт consumer-adapter: меняется только `Infrastructure/Clients/Identity/Http*`,
 порт на языке потребителя, методы без call sites удалить, `Unavailable` удалить при привязке к HTTP)
 - [x] **2.1 commerce/Marketplace** — Http{AccountReader,CanonicalAccountResolver,StudentAgeReader} поверх `IdentityPrincipals`; 3 Unavailable удалены, методы без call sites убраны, effectiveId вынесен из транзакции; contracts check errors:0. (25') — AccountReader, CanonicalAccountResolver (writable=false → прежнее исключение), StudentAgeReader.
-- [ ] **2.2 commerce/Marketplace** (20') — ConsentService, ParentRelationshipReader, PlatformModerationReader. chk: `php -l`.
+- [x] **2.2 commerce/Marketplace** — Http{ConsentService(currentScoped),ParentRelationshipReader(linksParentToStudent),PlatformModerationReader(evaluate/holders)}; 3 Unavailable удалены; port_move исправлен (не трогает catalog-op); contracts check errors:0. (20') — ConsentService, ParentRelationshipReader, PlatformModerationReader. chk: `php -l`.
 - [ ] **3.1 government/Government** (20') — AccountReader, PlatformAdministratorDirectory → principal.resolve / global_grants.holders.
 - [ ] **3.2 government/Government** (20') — MinistryAuthorization → локальный `MinistryGrantSource` (D-3). chk: `php -l`.
 - [ ] **4.1 notifications/Notifications** (20') — AccountReader (notifiable), ParentRelationshipReader. chk: `php -l`.
