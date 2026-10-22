@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Clubs\Infrastructure\Listeners;
 
 use Clubs\Contracts\ClubMembershipService;
-use Clubs\Infrastructure\Composition\AcademyAdmission;
+use Clubs\Infrastructure\Composition\SchoolAdmission;
 use Edufy\Kernel\Events\EventEnvelopeData;
 use LogicException;
 
@@ -20,7 +20,7 @@ final readonly class SchoolEnrollmentClosedListener
             throw new LogicException('Invalid school enrollment closure event.');
         }
 
-        AcademyAdmission::require('school.events.school_enrollment_closed');
-        AcademyAdmission::resolve($this->memberships, ClubMembershipService::class)->closeByProcess(studentId: $studentId, schoolId: $event->schoolId, eventName: $event->name);
+        SchoolAdmission::require('school.events.school_enrollment_closed');
+        SchoolAdmission::resolve($this->memberships, ClubMembershipService::class)->closeByProcess(studentId: $studentId, schoolId: $event->schoolId, eventName: $event->name);
     }
 }

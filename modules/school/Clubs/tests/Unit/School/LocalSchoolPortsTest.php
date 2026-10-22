@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use Clubs\Application\Ports\Identity\SchoolMembershipReader;
-use Clubs\Application\Ports\Identity\SchoolPermissionReader;
 use Clubs\Application\Ports\School as Ports;
+use Clubs\Application\Ports\School\SchoolMembershipReader;
+use Clubs\Application\Ports\School\SchoolPermissionReader;
 use Clubs\Infrastructure\School as Local;
 use Contingent\Contracts as Contingent;
 use Edufy\Kernel\Tenancy\TenantContext;

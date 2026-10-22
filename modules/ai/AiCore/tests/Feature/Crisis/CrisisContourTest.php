@@ -51,8 +51,8 @@ beforeEach(function (): void {
 
 afterEach(function (): void {
     $this->owners?->stop();
-    putenv('AI_IDENTITY_URL');
-    putenv('AI_IDENTITY_CREDENTIAL');
+    putenv('AI_SCHOOL_URL');
+    putenv('AI_SCHOOL_CREDENTIAL');
     app(TenantContext::class)->clear();
     OwnerRuntimeFixture::restore();
 });
@@ -76,19 +76,21 @@ function contourOwners(): array
     $schoolAddress = OwnerApplications::address();
     $notifySecret = bin2hex(random_bytes(24));
     $schoolSecret = bin2hex(random_bytes(24));
-    $identitySecret = bin2hex(random_bytes(24));
+    $notifySchoolSecret = bin2hex(random_bytes(24));
     $aiSecret = bin2hex(random_bytes(24));
     $credential = fn (string $caller, string $secret, array $ops): array => ['caller' => $caller, 'sha256' => hash('sha256', $secret), 'operations' => $ops, 'testing' => true];
     $owners->serve('identity', [
-        $credential('notifications', $notifySecret, ['identity.contacts.resolve', 'identity.crisis_stakeholder_reader.recipient_user_ids']),
+        $credential('notifications', $notifySecret, ['identity.contacts.resolve']),
         $credential('school', $schoolSecret, ['identity.parent_relationship_reader.parents_for_students', 'identity.parent_relationship_reader.student_ids_for_parent']),
-        $credential('ai', $aiSecret, ['identity.school_membership_reader.in_school', 'identity.crisis_stakeholder_reader.recipient_user_ids']),
-    ], ['IDENTITY_SCHOOL_URL' => 'http://'.$schoolAddress, 'IDENTITY_SCHOOL_CREDENTIAL' => $identitySecret], $identityAddress);
-    $owners->serve('school', [$credential('identity', $identitySecret, ['school.crisis_stakeholder_reader.recipient_user_ids', 'school.school_membership_reader.in_school'])],
-        ['SCHOOL_IDENTITY_URL' => 'http://'.$identityAddress, 'SCHOOL_IDENTITY_CREDENTIAL' => $schoolSecret], $schoolAddress);
-    $env = ['NOTIFICATIONS_IDENTITY_URL' => 'http://'.$identityAddress, 'NOTIFICATIONS_IDENTITY_CREDENTIAL' => $notifySecret];
-    putenv('AI_IDENTITY_URL=http://'.$identityAddress);
-    putenv('AI_IDENTITY_CREDENTIAL='.$aiSecret);
+    ], [], $identityAddress);
+    $owners->serve('school', [
+        $credential('notifications', $notifySchoolSecret, ['school.audience.resolve']),
+        $credential('ai', $aiSecret, ['school.actor_context.resolve', 'school.audience.resolve']),
+    ], ['SCHOOL_IDENTITY_URL' => 'http://'.$identityAddress, 'SCHOOL_IDENTITY_CREDENTIAL' => $schoolSecret], $schoolAddress);
+    $env = ['NOTIFICATIONS_IDENTITY_URL' => 'http://'.$identityAddress, 'NOTIFICATIONS_IDENTITY_CREDENTIAL' => $notifySecret,
+        'NOTIFICATIONS_SCHOOL_URL' => 'http://'.$schoolAddress, 'NOTIFICATIONS_SCHOOL_CREDENTIAL' => $notifySchoolSecret];
+    putenv('AI_SCHOOL_URL=http://'.$schoolAddress);
+    putenv('AI_SCHOOL_CREDENTIAL='.$aiSecret);
     expect($owners->run('notifications', 'modules/notifications/Notifications/tests/Fixtures/crisis-inbox.php',
         ['action' => 'configure', 'school' => test()->school, 'parents' => CONTOUR_PARENTS], $env)['configured'])->toBeTrue();
 

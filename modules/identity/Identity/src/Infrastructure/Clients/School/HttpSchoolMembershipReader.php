@@ -4,62 +4,44 @@ declare(strict_types=1);
 
 namespace Identity\Infrastructure\Clients\School;
 
-use Edufy\Kernel\Tenancy\TenantContext;
-use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Runtime\CapabilityUnavailable;
 use Edufy\Wire\Client\CallContext;
 use Edufy\Wire\Client\WireClient;
-use Identity\Contracts\SchoolMembershipData;
-use Identity\Contracts\SchoolMembershipReader;
+use Identity\Application\Ports\School\SchoolMembershipReader;
 
-/** Membership truth stays in School; this adapter preserves Identity's existing public reader. */
+/** A fresh actor context supplies the school selector, without an Identity membership facade. */
 final readonly class HttpSchoolMembershipReader implements SchoolMembershipReader
 {
-    public function __construct(private WireClient $client, private TenantContext $tenant) {}
+    public function __construct(private ?WireClient $client) {}
 
     public function schoolIds(string $userId): array
     {
-        return $this->read('school_ids', ['user_id' => $userId], null);
-    }
-
-    public function inSchool(string $userId, string $schoolId): SchoolMembershipData
-    {
-        TenantKey::assertColumn($this->tenant, $schoolId);
-        $facts = $this->read('in_school', ['user_id' => $userId, 'school_id' => $schoolId], $schoolId);
-
-        return new SchoolMembershipData($facts['student'], $facts['parent'], $facts['positions'], $facts['homeroom_class_ids']);
-    }
-
-    public function activeStaffUserIds(): array
-    {
-        return $this->read('active_staff_user_ids', [], $this->school());
-    }
-
-    public function adminDirectorStaffUserIds(): array
-    {
-        return $this->read('admin_director_staff_user_ids', [], $this->school());
-    }
-
-    private function school(): string
-    {
-        $key = $this->tenant->key();
-        if ($key->type !== 'school') {
-            throw new CapabilityUnavailable('identity.school_memberships', 'school', 'explicit_school_required');
+        if ($this->client === null) {
+            throw new CapabilityUnavailable('identity.school_memberships', 'school', 'school_wire_not_configured');
         }
-
-        return $key->storedId();
-    }
-
-    private function read(string $operation, array $payload, ?string $school): array
-    {
-        $result = $this->client->call('school.school_membership_reader.'.$operation, $payload, new CallContext(
-            CallContext::uuid(), CallContext::uuid(), ['type' => $school === null ? 'platform' : 'school', 'owner' => 'school', 'id' => $school,
-                'purpose' => 'school_membership_reader.'.$operation],
+        $purpose = 'school_membership_reader.school_ids';
+        // The selector enumerates this actor's schools even when a school tenant is already active.
+        $reply = $this->client->call('school.actor_context.resolve', [
+            'actor_id' => $userId, 'school_id' => null, 'permissions' => [], 'purpose' => $purpose,
+        ], new CallContext(
+            CallContext::uuid(), CallContext::uuid(), ['type' => 'platform', 'owner' => 'school', 'id' => null, 'purpose' => 'actor_context.resolve'],
         ));
-        if (! $result->ok() || ! is_array($result->data['result'] ?? null)) {
-            throw new CapabilityUnavailable('identity.school_memberships', 'school', 'wire:'.($result->error->value ?? 'contract_violation'));
+        $facts = $reply->ok() ? ($reply->data['result'] ?? null) : null;
+        if (! is_array($facts) || $facts['actor_id'] !== $userId || $facts['roles'] !== []) {
+            throw new CapabilityUnavailable('identity.school_memberships', 'school', 'wire:'.($reply->error->value ?? 'contract_violation'));
+        }
+        $schools = [];
+        foreach ($facts['memberships'] as $membership) {
+            $school = $membership['school_id'];
+            if (in_array($school, $schools, true)
+                || $membership['staff'] !== ($membership['positions'] !== [])
+                || ($membership['staff_verified'] && ! $membership['staff'])
+                || (! $membership['student'] && ! $membership['parent'] && ! $membership['staff'])) {
+                throw new CapabilityUnavailable('identity.school_memberships', 'school', 'wire:contract_violation');
+            }
+            $schools[] = $school;
         }
 
-        return $result->data['result'];
+        return $schools;
     }
 }

@@ -19397,7 +19397,7 @@
         "runner_results": [
           {
             "integration": {
-              "passed": 8,
+              "passed": 11,
               "failed": 0,
               "errors": 0,
               "skipped": 0
@@ -28271,19 +28271,10 @@
       },
       {
         "file": "modules/school/Contingent/tests/Feature/Boundary/SchoolAudienceWireTest.php",
-        "status": "moved",
-        "runner_results": [
-          {
-            "application": {
-              "passed": 2,
-              "failed": 0,
-              "errors": 0,
-              "skipped": 0
-            }
-          }
-        ],
-        "dependency_scan_exempt": false,
-        "original_sha256": null
+        "status": "replaced_by:modules/school/Contingent/tests/Feature/Boundary/AudienceWireTest.php + modules/school/Contingent/tests/Feature/Boundary/EnrollmentVerifyWireTest.php + modules/school/SchoolOrg/tests/Feature/Boundary/StructureWireTest.php",
+        "runner_results": [],
+        "dependency_scan_exempt": true,
+        "original_sha256": "238f889ddf6579dacccc4b137167de0320532b9d19b0c411b57d00854084f615"
       },
       {
         "file": "modules/community/Social/tests/Unit/Clients/HttpSchoolAudienceTest.php",
@@ -29158,19 +29149,10 @@
       },
       {
         "file": "modules/school/SchoolOrg/tests/Feature/Boundary/SchoolMembershipWireTest.php",
-        "status": "moved",
-        "runner_results": [
-          {
-            "integration": {
-              "passed": 6,
-              "failed": 0,
-              "errors": 0,
-              "skipped": 0
-            }
-          }
-        ],
-        "dependency_scan_exempt": false,
-        "original_sha256": null
+        "status": "replaced_by:modules/school/Contingent/tests/Feature/Boundary/ActorContextWireTest.php",
+        "runner_results": [],
+        "dependency_scan_exempt": true,
+        "original_sha256": "bdf877a1f87bc381ba0887fbae3bc80c34b7fd878d0b4c028402f55d63bb307c"
       },
       {
         "file": "modules/identity/Identity/tests/Feature/SchoolMembershipWireTest.php",
@@ -29206,19 +29188,10 @@
       },
       {
         "file": "modules/school/SchoolOrg/tests/Feature/Boundary/SchoolPermissionWireTest.php",
-        "status": "moved",
-        "runner_results": [
-          {
-            "integration": {
-              "passed": 5,
-              "failed": 0,
-              "errors": 0,
-              "skipped": 0
-            }
-          }
-        ],
-        "dependency_scan_exempt": false,
-        "original_sha256": null
+        "status": "replaced_by:modules/school/Contingent/tests/Feature/Boundary/ActorContextWireTest.php + modules/school/Contingent/tests/Feature/Boundary/AudienceWireTest.php",
+        "runner_results": [],
+        "dependency_scan_exempt": true,
+        "original_sha256": "7823c5e729d6335a667c3ad93a01c1c3c78152961b694cfdb71b2c441f262518"
       },
       {
         "file": "modules/identity/Identity/tests/Feature/PrivacyReviewWireTest.php",
@@ -29226,7 +29199,7 @@
         "runner_results": [
           {
             "integration": {
-              "passed": 10,
+              "passed": 13,
               "failed": 0,
               "errors": 0,
               "skipped": 0
@@ -29254,19 +29227,10 @@
       },
       {
         "file": "modules/school/Contingent/tests/Feature/Boundary/CrisisStakeholderWireTest.php",
-        "status": "moved",
-        "runner_results": [
-          {
-            "integration": {
-              "passed": 7,
-              "failed": 0,
-              "errors": 0,
-              "skipped": 0
-            }
-          }
-        ],
-        "dependency_scan_exempt": false,
-        "original_sha256": null
+        "status": "replaced_by:modules/school/Contingent/tests/Feature/Boundary/AudienceWireTest.php",
+        "runner_results": [],
+        "dependency_scan_exempt": true,
+        "original_sha256": "f8116b4d03e493bf94983b0d513cd99437e7cf57791d489e9dd1de4c5e620f02"
       },
       {
         "file": "modules/identity/Identity/tests/Feature/CrisisStakeholderWireTest.php",
@@ -29274,7 +29238,7 @@
         "runner_results": [
           {
             "integration": {
-              "passed": 8,
+              "passed": 7,
               "failed": 0,
               "errors": 0,
               "skipped": 0
@@ -30758,6 +30722,246 @@
         "runner_results": [],
         "dependency_scan_exempt": false,
         "original_sha256": null
+      },
+      {
+        "file": "modules/school/Clubs/tests/Feature/Boundary/ClubVettingAudienceOwnerWireTest.php",
+        "status": "moved",
+        "runner_results": [
+          {
+            "application": {
+              "passed": 9,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            }
+          }
+        ],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/school/Contingent/tests/Feature/Boundary/ActorContextWireTest.php",
+        "status": "moved",
+        "runner_results": [
+          {
+            "application": {
+              "passed": 10,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            }
+          }
+        ],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/school/Contingent/tests/Feature/Boundary/AudienceWireTest.php",
+        "status": "moved",
+        "runner_results": [
+          {
+            "application": {
+              "passed": 6,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            }
+          }
+        ],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/school/Contingent/tests/Feature/Boundary/EnrollmentVerifyWireTest.php",
+        "status": "moved",
+        "runner_results": [
+          {
+            "application": {
+              "passed": 6,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            }
+          }
+        ],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/school/SchoolOrg/tests/Feature/Boundary/StructureWireTest.php",
+        "status": "moved",
+        "runner_results": [
+          {
+            "application": {
+              "passed": 6,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            }
+          }
+        ],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/community/Messenger/tests/Unit/Clients/School/SchoolCoreAdaptersTest.php",
+        "status": "moved",
+        "runner_results": [
+          {
+            "unit": {
+              "passed": 20,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            }
+          }
+        ],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/community/Social/tests/Unit/Clients/SchoolCoreAdaptersTest.php",
+        "status": "moved",
+        "runner_results": [
+          {
+            "unit": {
+              "passed": 16,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            }
+          }
+        ],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/content/ContentStudio/tests/Unit/Clients/School/SchoolCoreAdaptersTest.php",
+        "status": "moved",
+        "runner_results": [
+          {
+            "unit": {
+              "passed": 12,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            }
+          }
+        ],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/identity/Identity/tests/Feature/SchoolCoreAdaptersTest.php",
+        "status": "moved",
+        "runner_results": [
+          {
+            "application": {
+              "passed": 20,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            }
+          }
+        ],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/moderation/Moderation/tests/Unit/Clients/SchoolCoreAdaptersTest.php",
+        "status": "moved",
+        "runner_results": [
+          {
+            "unit": {
+              "passed": 45,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            }
+          }
+        ],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/notifications/Notifications/tests/Unit/Clients/SchoolCoreAdaptersTest.php",
+        "status": "moved",
+        "runner_results": [
+          {
+            "unit": {
+              "passed": 32,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            }
+          }
+        ],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/public/Showcase/tests/Application/SchoolCoreAdaptersTest.php",
+        "status": "moved",
+        "runner_results": [
+          {
+            "application": {
+              "passed": 22,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            }
+          }
+        ],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/school/Clubs/tests/Unit/School/SchoolCoreLocalPortsTest.php",
+        "status": "moved",
+        "runner_results": [
+          {
+            "unit": {
+              "passed": 4,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            }
+          }
+        ],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/school/SchoolOrg/tests/Unit/SchoolCoreLocalPortsTest.php",
+        "status": "moved",
+        "runner_results": [
+          {
+            "unit": {
+              "passed": 18,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            }
+          }
+        ],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/identity/Identity/tests/Feature/SchoolCoreContextOwnerTest.php",
+        "status": "moved",
+        "runner_results": [
+          {
+            "application": {
+              "passed": 1,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            }
+          }
+        ],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
       }
     ],
     "dependency_scan_exempt_files": [
@@ -31069,7 +31273,11 @@
       "tests/bootstrap.php",
       "modules/school/Clubs/tests/Feature/Membership/TransferClosureConsumerTest.php",
       "modules/school/Clubs/tests/Feature/Vetting/ClubVettingConcurrencyTest.php",
-      "modules/school/Clubs/tests/Feature/Vetting/ClubVettingProcessTest.php"
+      "modules/school/Clubs/tests/Feature/Vetting/ClubVettingProcessTest.php",
+      "modules/school/Contingent/tests/Feature/Boundary/SchoolAudienceWireTest.php",
+      "modules/school/SchoolOrg/tests/Feature/Boundary/SchoolMembershipWireTest.php",
+      "modules/school/SchoolOrg/tests/Feature/Boundary/SchoolPermissionWireTest.php",
+      "modules/school/Contingent/tests/Feature/Boundary/CrisisStakeholderWireTest.php"
     ]
   },
   "p3_2_u3_obsolete_tests": {
@@ -31228,6 +31436,346 @@
         "previous_original_sha256": "63b87029c54b3f5b6f888bf95ca68d346926430cccf19b4ecb7b2e3eea4f89c1",
         "status": "moved",
         "note": "PLAN2.P3.2/U5: applicable behavior retained and selected for real school suites; no waiver. Acceptance depends on actual final receipts; source admission failures remain failures."
+      }
+    ]
+  },
+  "p4_1_u10": {
+    "retired_tests": [
+      {
+        "file": "modules/school/Contingent/tests/Feature/Boundary/SchoolAudienceWireTest.php",
+        "before": {
+          "file": "modules/school/Contingent/tests/Feature/Boundary/SchoolAudienceWireTest.php",
+          "status": "moved",
+          "runner_results": [
+            {
+              "application": {
+                "passed": 2,
+                "failed": 0,
+                "errors": 0,
+                "skipped": 0
+              }
+            }
+          ],
+          "dependency_scan_exempt": false,
+          "original_sha256": null
+        },
+        "replacements": [
+          "modules/school/Contingent/tests/Feature/Boundary/AudienceWireTest.php",
+          "modules/school/Contingent/tests/Feature/Boundary/EnrollmentVerifyWireTest.php",
+          "modules/school/SchoolOrg/tests/Feature/Boundary/StructureWireTest.php"
+        ],
+        "reason": "P4.1 retires the old HTTP operation; the consolidated owner producer tests cover its surviving behavior."
+      },
+      {
+        "file": "modules/school/SchoolOrg/tests/Feature/Boundary/SchoolMembershipWireTest.php",
+        "before": {
+          "file": "modules/school/SchoolOrg/tests/Feature/Boundary/SchoolMembershipWireTest.php",
+          "status": "moved",
+          "runner_results": [
+            {
+              "integration": {
+                "passed": 6,
+                "failed": 0,
+                "errors": 0,
+                "skipped": 0
+              }
+            }
+          ],
+          "dependency_scan_exempt": false,
+          "original_sha256": null
+        },
+        "replacements": [
+          "modules/school/Contingent/tests/Feature/Boundary/ActorContextWireTest.php"
+        ],
+        "reason": "P4.1 retires the old HTTP operation; the consolidated owner producer tests cover its surviving behavior."
+      },
+      {
+        "file": "modules/school/SchoolOrg/tests/Feature/Boundary/SchoolPermissionWireTest.php",
+        "before": {
+          "file": "modules/school/SchoolOrg/tests/Feature/Boundary/SchoolPermissionWireTest.php",
+          "status": "moved",
+          "runner_results": [
+            {
+              "integration": {
+                "passed": 5,
+                "failed": 0,
+                "errors": 0,
+                "skipped": 0
+              }
+            }
+          ],
+          "dependency_scan_exempt": false,
+          "original_sha256": null
+        },
+        "replacements": [
+          "modules/school/Contingent/tests/Feature/Boundary/ActorContextWireTest.php",
+          "modules/school/Contingent/tests/Feature/Boundary/AudienceWireTest.php"
+        ],
+        "reason": "P4.1 retires the old HTTP operation; the consolidated owner producer tests cover its surviving behavior."
+      },
+      {
+        "file": "modules/school/Contingent/tests/Feature/Boundary/CrisisStakeholderWireTest.php",
+        "before": {
+          "file": "modules/school/Contingent/tests/Feature/Boundary/CrisisStakeholderWireTest.php",
+          "status": "moved",
+          "runner_results": [
+            {
+              "integration": {
+                "passed": 7,
+                "failed": 0,
+                "errors": 0,
+                "skipped": 0
+              }
+            }
+          ],
+          "dependency_scan_exempt": false,
+          "original_sha256": null
+        },
+        "replacements": [
+          "modules/school/Contingent/tests/Feature/Boundary/AudienceWireTest.php"
+        ],
+        "reason": "P4.1 retires the old HTTP operation; the consolidated owner producer tests cover its surviving behavior."
+      }
+    ],
+    "recorded_source_receipts": [
+      {
+        "file": "modules/community/Messenger/tests/Unit/Clients/School/SchoolCoreAdaptersTest.php",
+        "receipt": "storage/hybrid/suite/s0625581778978.json",
+        "suite": "unit",
+        "result": {
+          "passed": 20,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      },
+      {
+        "file": "modules/community/Social/tests/Unit/Clients/SchoolCoreAdaptersTest.php",
+        "receipt": "storage/hybrid/suite/s0625501778036.json",
+        "suite": "unit",
+        "result": {
+          "passed": 16,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      },
+      {
+        "file": "modules/content/ContentStudio/tests/Unit/Clients/School/SchoolCoreAdaptersTest.php",
+        "receipt": "storage/hybrid/suite/s0637031803653.json",
+        "suite": "unit",
+        "result": {
+          "passed": 12,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      },
+      {
+        "file": "modules/identity/Identity/tests/Feature/SchoolCoreAdaptersTest.php",
+        "receipt": "storage/hybrid/suite/s0646011829201.json",
+        "suite": "application",
+        "result": {
+          "passed": 20,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      },
+      {
+        "file": "modules/moderation/Moderation/tests/Unit/Clients/SchoolCoreAdaptersTest.php",
+        "receipt": "storage/hybrid/suite/s0636481801931.json",
+        "suite": "unit",
+        "result": {
+          "passed": 45,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      },
+      {
+        "file": "modules/notifications/Notifications/tests/Unit/Clients/SchoolCoreAdaptersTest.php",
+        "receipt": "storage/hybrid/suite/s0626301782172.json",
+        "suite": "unit",
+        "result": {
+          "passed": 24,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      },
+      {
+        "file": "modules/public/Showcase/tests/Application/SchoolCoreAdaptersTest.php",
+        "receipt": "storage/hybrid/suite/s0634051796977.json",
+        "suite": "application",
+        "result": {
+          "passed": 22,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      },
+      {
+        "file": "modules/school/Clubs/tests/Unit/School/SchoolCoreLocalPortsTest.php",
+        "receipt": "storage/hybrid/suite/s0640511813540.json",
+        "suite": "unit",
+        "result": {
+          "passed": 4,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      },
+      {
+        "file": "modules/school/SchoolOrg/tests/Unit/SchoolCoreLocalPortsTest.php",
+        "receipt": "storage/hybrid/suite/s0640441812579.json",
+        "suite": "unit",
+        "result": {
+          "passed": 18,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      },
+      {
+        "file": "modules/identity/Identity/tests/Feature/SchoolCoreContextOwnerTest.php",
+        "receipt": "storage/hybrid/suite/s0646011829201.json",
+        "suite": "application",
+        "result": {
+          "passed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      }
+    ],
+    "note": "Per-file counts come from actual successful native runner JSON. These accounting records do not replace final-candidate acceptance. D23 pending scenarios and historical sections remain unchanged.",
+    "final_candidate_receipts": [
+      {
+        "file": "modules/identity/Identity/tests/Feature/CrisisStakeholderWireTest.php",
+        "before_runner_results": [
+          {
+            "integration": {
+              "passed": 8,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            }
+          }
+        ],
+        "receipt": "storage/hybrid/suite/s0736092099964.json",
+        "suite": "integration",
+        "result": {
+          "passed": 7,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      },
+      {
+        "file": "modules/identity/Identity/tests/Feature/PrivacyReviewWireTest.php",
+        "before_runner_results": [
+          {
+            "integration": {
+              "passed": 10,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            }
+          }
+        ],
+        "receipt": "storage/hybrid/suite/s0736092099964.json",
+        "suite": "integration",
+        "result": {
+          "passed": 13,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      },
+      {
+        "file": "modules/identity/Identity/tests/Feature/SchoolMembershipWireTest.php",
+        "before_runner_results": [
+          {
+            "integration": {
+              "passed": 8,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            }
+          }
+        ],
+        "receipt": "storage/hybrid/suite/s0736092099964.json",
+        "suite": "integration",
+        "result": {
+          "passed": 11,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      },
+      {
+        "file": "modules/notifications/Notifications/tests/Unit/Clients/SchoolCoreAdaptersTest.php",
+        "before_runner_results": [
+          {
+            "unit": {
+              "passed": 24,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            }
+          }
+        ],
+        "receipt": "storage/hybrid/suite/s0736572102338.json",
+        "suite": "unit",
+        "result": {
+          "passed": 32,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      },
+      {
+        "file": "modules/ai/AiCore/tests/Feature/Crisis/CrisisContourTest.php",
+        "before_runner_results": [
+          {
+            "integration": {
+              "passed": 4,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            }
+          }
+        ],
+        "receipt": "storage/hybrid/suite/s0737432104642.json",
+        "suite": "integration",
+        "result": {
+          "passed": 4,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      },
+      {
+        "file": "modules/moderation/Moderation/tests/Feature/ManualCrisisContourTest.php",
+        "before_runner_results": [
+          {
+            "integration": {
+              "passed": 2,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            }
+          }
+        ],
+        "receipt": "storage/hybrid/suite/s0738352107763.json",
+        "suite": "integration",
+        "result": {
+          "passed": 2,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        }
       }
     ]
   }

@@ -69,10 +69,7 @@
       "identity.consent_service.current",
       "identity.consent_service.current_scoped",
       "identity.consent_service.is_granted",
-      "identity.crisis_stakeholder_reader.recipient_user_ids",
       "identity.privacy_review_authority.authorize",
-      "identity.school_membership_reader.in_school",
-      "identity.school_membership_reader.school_ids",
       "identity.student_age_reader.age_band",
       "identity.student_age_reader.age_years",
       "identity.student_age_reader.is_minor",
@@ -94,7 +91,9 @@
       "platform.settings_port.forget",
       "platform.settings_port.put",
       "platform.settings_port.resolve",
-      "platform.settings_port.resolve_many"
+      "platform.settings_port.resolve_many",
+      "school.actor_context.resolve",
+      "school.audience.resolve"
     ],
     "events": [
       "identity.biometric_consent.revoked",

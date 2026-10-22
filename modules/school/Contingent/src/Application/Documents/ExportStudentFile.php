@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Contingent\Application\Documents;
 
-use Contingent\Application\Ports\Identity\SchoolPermissionReader;
+use Contingent\Application\Ports\School\SchoolPermissionReader;
 use Contingent\Contracts\StudentAcademicRecordReader;
 use Contingent\Contracts\StudentFile;
 use Contingent\Contracts\StudentFileExport;

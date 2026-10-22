@@ -10,7 +10,7 @@ use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Testing\ServiceTestCase;
 use Illuminate\Support\Facades\DB;
 use LogicException;
-use SchoolOrg\Application\Ports\Identity\SchoolMembershipReader;
+use SchoolOrg\Application\Ports\School\SchoolMembershipReader;
 use SchoolOrg\Domain\Models\School;
 
 final class MembershipCatalogTest extends ServiceTestCase

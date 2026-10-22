@@ -6,14 +6,14 @@ namespace Clubs\Infrastructure\Detectors;
 
 use Clubs\Application\Ports\School\SchoolParticipants;
 use Clubs\Domain\Models\ClubMember;
-use Clubs\Infrastructure\Composition\AcademyAdmission;
+use Clubs\Infrastructure\Composition\SchoolAdmission;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Support\Facades\DB;
 
 /**
  * Active school-club memberships whose student is no longer a participant of that school. The participant set
- * comes from school.participants.read (school owns enrollment); no foreign table is read. A school that cannot answer
+ * comes from the local Contingent participant reader (school owns enrollment); no foreign table is read. A school that cannot answer
  * fails the run (CapabilityUnavailable) instead of reporting every member as an orphan.
  */
 final readonly class OrphanSchoolMembershipDetector
@@ -26,12 +26,12 @@ final readonly class OrphanSchoolMembershipDetector
     /** @return list<string> */
     public function memberIds(): array
     {
-        AcademyAdmission::require('school.detectors.school_enrollment');
+        SchoolAdmission::require('school.detectors.school_enrollment');
         $orphans = [];
         // Read-only detector frame (ClubsTenantSqlExemption): the school list spans tenants; members are read per school.
         $schools = DB::table('org_club_members')->where('org_club_members.status', 'active')->whereNotNull('org_club_members.school_id')
             ->distinct()->orderBy('org_club_members.school_id')->pluck('org_club_members.school_id')->all();
-        $tenant = AcademyAdmission::resolve($this->tenant, TenantContext::class);
+        $tenant = SchoolAdmission::resolve($this->tenant, TenantContext::class);
         foreach ($schools as $schoolId) {
             $schoolId = (string) $schoolId;
             $enrolled = $this->participantsOf($schoolId);
@@ -53,7 +53,7 @@ final readonly class OrphanSchoolMembershipDetector
     /** @return array<string, true> */
     private function participantsOf(string $schoolId): array
     {
-        $port = AcademyAdmission::resolve($this->participants, SchoolParticipants::class);
+        $port = SchoolAdmission::resolve($this->participants, SchoolParticipants::class);
         $set = [];
         $cursor = null;
         do {

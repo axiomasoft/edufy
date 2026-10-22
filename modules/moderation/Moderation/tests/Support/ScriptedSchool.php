@@ -6,12 +6,12 @@ namespace Moderation\Tests\Support;
 
 use Edufy\Kernel\Tenancy\TenantContext;
 use Moderation\Application\Ports\Identity\PlatformModerationReader;
-use Moderation\Application\Ports\Identity\SchoolPermissionReader;
 use Moderation\Application\Ports\School\PlatformBanStaffMembership;
+use Moderation\Application\Ports\School\SchoolPermissionReader;
 use Moderation\Application\Ports\School\SchoolStaffDirectory;
 
 /**
- * module-local doubles of the School (staff membership) and Identity (permissions, platform moderators) owners.
+ * module-local doubles of the School (staff membership, permissions) and Identity (platform moderators) owners.
  * They keep the business assertions of the legacy tests (SchoolStaff rows, school admins, platform moderators) without
  * loading foreign ORM; the real owners are checked against their contract doubles and in their own iterations.
  */

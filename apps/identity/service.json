@@ -53,7 +53,6 @@
       "identity.consent_service.is_granted",
       "identity.consent_service.revoke",
       "identity.contacts.resolve",
-      "identity.crisis_stakeholder_reader.recipient_user_ids",
       "identity.erasure_tombstones.ensure_erasure_tombstone",
       "identity.ministry_authorization.grants",
       "identity.ministry_authorization.is_platform_admin",
@@ -68,12 +67,6 @@
       "identity.principals.validate",
       "identity.privacy_review_authority.authorize",
       "identity.school_creation_authorizer.assert_allowed",
-      "identity.school_membership_reader.active_staff_user_ids",
-      "identity.school_membership_reader.admin_director_staff_user_ids",
-      "identity.school_membership_reader.in_school",
-      "identity.school_membership_reader.school_ids",
-      "identity.school_permission_reader.actor_ids_for",
-      "identity.school_permission_reader.role_for",
       "identity.student_age_reader.age_band",
       "identity.student_age_reader.age_years",
       "identity.student_age_reader.is_minor"
@@ -91,13 +84,7 @@
       "platform.settings_port.put",
       "platform.settings_port.resolve",
       "platform.settings_port.resolve_many",
-      "school.crisis_stakeholder_reader.recipient_user_ids",
-      "school.school_membership_reader.active_staff_user_ids",
-      "school.school_membership_reader.admin_director_staff_user_ids",
-      "school.school_membership_reader.in_school",
-      "school.school_membership_reader.school_ids",
-      "school.school_permission_reader.actor_ids_for",
-      "school.school_permission_reader.role_for"
+      "school.actor_context.resolve"
     ],
     "events": []
   }

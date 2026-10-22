@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Contingent\Infrastructure\Authorization;
 
-use Contingent\Application\Ports\Identity\SchoolPermissionReader;
-use SchoolOrg\Application\Ports\Identity\SchoolPermissionReader as SchoolOrgPermissions;
+use Contingent\Application\Ports\School\SchoolPermissionReader;
+use SchoolOrg\Contracts\SchoolPermissionReader as SchoolOrgPermissions;
 
 /** School permission is the staff role in school tables, not an Identity grant. */
 final readonly class LocalSchoolPermissionReader implements SchoolPermissionReader

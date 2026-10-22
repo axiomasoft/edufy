@@ -9,7 +9,7 @@ use Edufy\Runtime\CapabilityUnavailable;
 use Journal\Contracts\StudentLessonReader;
 use Journal\Contracts\StudentLessonReadState;
 
-/** The interval projection formerly performed by school.intervals.check, over the same Journal contract. */
+/** Projects local Journal lesson intervals into overlap decisions; unavailable lessons refuse the whole answer. */
 final readonly class LocalSchoolIntervals implements SchoolIntervals
 {
     public function __construct(private StudentLessonReader $reader) {}

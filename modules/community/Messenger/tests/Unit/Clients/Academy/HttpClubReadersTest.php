@@ -13,7 +13,7 @@ use Edufy\Wire\Testing\DoubleServer;
 use Messenger\Infrastructure\Clients\School\HttpClubReaders;
 
 /** School club-reader consumer adapter against the school contract double: school scope always, any failure is CapabilityUnavailable. */
-function messengerAcademyContracts(): string
+function messengerSchoolContracts(): string
 {
     for ($dir = __DIR__; $dir !== dirname($dir); $dir = dirname($dir)) {
         if (is_dir($dir.'/contracts/_shared') && is_dir($dir.'/contracts/school')) {
@@ -23,7 +23,7 @@ function messengerAcademyContracts(): string
     throw new RuntimeException('contracts/ not found above the test');
 }
 
-function messengerAcademyTenant(?string $school): TenantContext
+function messengerSchoolTenant(?string $school): TenantContext
 {
     return new class($school) implements TenantContext
     {
@@ -53,9 +53,9 @@ function messengerAcademyTenant(?string $school): TenantContext
 beforeEach(function (): void {
     $run = getenv('TEST_RUN_ID') ?: 'local';
     $autoload = dirname((new ReflectionClass(ClassLoader::class))->getFileName(), 2).'/autoload.php';
-    $catalog = new ContractCatalog(messengerAcademyContracts());
+    $catalog = new ContractCatalog(messengerSchoolContracts());
     $this->double = (new DoubleServer($catalog->contractsDir, 'school', 'community',
-        sys_get_temp_dir().'/edufy-wire-'.$run.'/msg-acad-'.bin2hex(random_bytes(4)), $autoload))->start();
+        sys_get_temp_dir().'/edufy-wire-'.$run.'/msg-school-'.bin2hex(random_bytes(4)), $autoload))->start();
     $this->client = new WireClient($catalog, $this->double->endpoint());
     $this->scopes = [];
     $this->context = function (string $purpose, ?string $schoolId): CallContext {
@@ -73,7 +73,7 @@ it('asks school in the school scope and fails closed on outage or without a scho
     $school = '01920000-0000-7000-8000-0000000000a1';
     $club = '01920000-0000-7000-8000-0000000000c1';
     $user = '01920000-0000-7000-8000-0000000000b1';
-    $readers = new HttpClubReaders($this->client, $this->context, messengerAcademyTenant($school));
+    $readers = new HttpClubReaders($this->client, $this->context, messengerSchoolTenant($school));
     $this->double->plan([
         'school.club_leadership.can_lead' => ['scenario' => 'success', 'data' => ['result' => true]],
         'school.club_membership_reader.is_active_member' => ['scenario' => 'success', 'data' => ['result' => false]],
@@ -88,6 +88,6 @@ it('asks school in the school scope and fails closed on outage or without a scho
         $this->double->plan(['school.club_leadership.can_lead' => ['scenario' => $scenario]]);
         expect(fn () => $readers->canLead($user, $club))->toThrow(CapabilityUnavailable::class);
     }
-    $platform = new HttpClubReaders($this->client, $this->context, messengerAcademyTenant(null));
+    $platform = new HttpClubReaders($this->client, $this->context, messengerSchoolTenant(null));
     expect(fn () => $platform->canLead($user, $club))->toThrow(CapabilityUnavailable::class);
 });

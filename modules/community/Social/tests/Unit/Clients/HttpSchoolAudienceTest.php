@@ -47,26 +47,30 @@ afterEach(function (): void {
 
 it('maps every roster read from the school owner in the school scope', function (): void {
     $this->double->plan([
-        'school.school_audience.is_student_enrolled' => ['scenario' => 'success', 'data' => ['result' => true]],
-        'school.school_audience.class_student_ids' => ['scenario' => 'success', 'data' => ['result' => [SOCIAL_STUDENT]]],
-        'school.school_audience.class_teacher_user_ids' => ['scenario' => 'success', 'data' => ['result' => []]],
-        'school.school_audience.school_student_ids' => ['scenario' => 'success', 'data' => ['result' => [SOCIAL_STUDENT]]],
-        'school.school_audience.school_staff_user_ids' => ['scenario' => 'success', 'data' => ['result' => []]],
-        'school.school_audience.class_archive_facts' => ['scenario' => 'success', 'data' => ['result' => [
-            'school_id' => SOCIAL_SCHOOL, 'class_id' => SOCIAL_CLASS, 'year_is_current' => false]]],
+        'school.enrollment.verify' => ['scenario' => 'success', 'data' => ['result' => ['students' => [
+            ['student_id' => SOCIAL_STUDENT, 'enrolled' => true, 'class_ids' => [SOCIAL_CLASS]],
+        ]]]],
+        'school.audience.resolve' => ['scenario' => 'success', 'data' => ['result' => ['actor_ids' => [SOCIAL_STUDENT], 'complete' => true]]],
+        'school.structure.read' => ['scenario' => 'success', 'data' => ['result' => [
+            'school' => null, 'academic_year' => null, 'max_active_grade' => null,
+            'classes' => [['id' => SOCIAL_CLASS, 'school_id' => SOCIAL_SCHOOL, 'academic_year_id' => SOCIAL_SCHOOL,
+                'grade' => 7, 'is_active' => true, 'year_is_current' => false]],
+        ]]],
     ]);
 
     expect($this->audience->isStudentEnrolled(SOCIAL_STUDENT, SOCIAL_SCHOOL))->toBeTrue()
         ->and($this->audience->classStudentIds(SOCIAL_CLASS, true))->toBe([SOCIAL_STUDENT])
-        ->and($this->audience->classTeacherUserIds(SOCIAL_CLASS))->toBe([])
         ->and($this->audience->schoolStudentIds(SOCIAL_SCHOOL))->toBe([SOCIAL_STUDENT])
+        ->and($this->audience->classArchiveFacts(SOCIAL_CLASS))->toBe(['school_id' => SOCIAL_SCHOOL, 'class_id' => SOCIAL_CLASS, 'year_is_current' => false]);
+
+    $this->double->plan(['school.audience.resolve' => ['scenario' => 'success', 'data' => ['result' => ['actor_ids' => [], 'complete' => true]]]]);
+    expect($this->audience->classTeacherUserIds(SOCIAL_CLASS))->toBe([])
         ->and($this->audience->schoolStaffUserIds(SOCIAL_SCHOOL))->toBe([])
-        ->and($this->audience->classArchiveFacts(SOCIAL_CLASS))->toBe(['school_id' => SOCIAL_SCHOOL, 'class_id' => SOCIAL_CLASS, 'year_is_current' => false])
-        ->and($this->scopes)->toBe([SOCIAL_SCHOOL, null, null, SOCIAL_SCHOOL, SOCIAL_SCHOOL, null]);
+        ->and($this->scopes)->toBe([SOCIAL_SCHOOL, null, SOCIAL_SCHOOL, null, null, SOCIAL_SCHOOL]);
 });
 
 it('fails closed when the school owner does not answer', function (string $scenario, array $extra): void {
-    $this->double->plan(['school.school_audience.class_student_ids' => ['scenario' => $scenario, ...$extra]]);
+    $this->double->plan(['school.audience.resolve' => ['scenario' => $scenario, ...$extra]]);
 
     try {
         $this->audience->classStudentIds(SOCIAL_CLASS, false);
@@ -81,7 +85,23 @@ it('fails closed when the school owner does not answer', function (string $scena
 ]);
 
 it('reports a class the school does not answer for as not found', function (): void {
-    $this->double->plan(['school.school_audience.class_archive_facts' => ['scenario' => 'not_found']]);
+    $this->double->plan(['school.structure.read' => ['scenario' => 'not_found']]);
 
     expect(fn () => $this->audience->classArchiveFacts(SOCIAL_CLASS))->toThrow(ModelNotFoundException::class);
+});
+
+it('treats an omitted foreign or missing class as not found', function (): void {
+    $this->double->plan(['school.structure.read' => ['scenario' => 'success', 'data' => ['result' => [
+        'school' => null, 'classes' => [], 'academic_year' => null, 'max_active_grade' => null,
+    ]]]]);
+
+    expect(fn () => $this->audience->classArchiveFacts(SOCIAL_CLASS))->toThrow(ModelNotFoundException::class);
+});
+
+it('refuses an incomplete audience instead of returning partial recipient ids', function (): void {
+    $this->double->plan(['school.audience.resolve' => ['scenario' => 'success', 'data' => ['result' => [
+        'actor_ids' => [SOCIAL_STUDENT], 'complete' => false,
+    ]]]]);
+
+    expect(fn () => $this->audience->classStudentIds(SOCIAL_CLASS, false))->toThrow(CapabilityUnavailable::class);
 });

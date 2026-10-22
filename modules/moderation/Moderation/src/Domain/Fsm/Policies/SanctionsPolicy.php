@@ -7,7 +7,7 @@ namespace Moderation\Domain\Fsm\Policies;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Contracts\Container\Container;
 use Moderation\Application\Ports\Identity\PlatformModerationReader;
-use Moderation\Application\Ports\Identity\SchoolPermissionReader;
+use Moderation\Application\Ports\School\SchoolPermissionReader;
 use Moderation\Domain\Enums\SanctionKind;
 use Moderation\Domain\Models\Appeal;
 use Moderation\Domain\Models\Sanction;

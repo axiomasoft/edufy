@@ -9,7 +9,7 @@ use Closure;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Runtime\CapabilityUnavailable;
 use SchoolOrg\Application\Ports\Identity\AccountGrants;
-use SchoolOrg\Application\Ports\Identity\SchoolMembershipReader;
+use SchoolOrg\Application\Ports\School\SchoolMembershipReader;
 
 final readonly class MembershipRoleSource
 {

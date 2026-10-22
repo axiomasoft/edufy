@@ -6,14 +6,14 @@ namespace Messenger\Application\Gate;
 
 use Messenger\Application\Policies\AgeGate;
 use Messenger\Application\Policies\ConnectionPolicyResolver;
-use Messenger\Application\Ports\Academy\ClubLeadership;
-use Messenger\Application\Ports\Academy\ClubMembershipReader;
 use Messenger\Application\Ports\Identity\ParentRelationshipReader;
-use Messenger\Application\Ports\Identity\SchoolMembershipReader;
 use Messenger\Application\Ports\Identity\StudentAgeReader;
 use Messenger\Application\Ports\School\ClassTeachingReader;
+use Messenger\Application\Ports\School\ClubLeadership;
+use Messenger\Application\Ports\School\ClubMembershipReader;
 use Messenger\Application\Ports\School\JournalStudentReader;
 use Messenger\Application\Ports\School\SchoolClassReader;
+use Messenger\Application\Ports\School\SchoolMembershipReader;
 use Messenger\Contracts\ChannelKind;
 use Messenger\Contracts\GateDecision;
 use Messenger\Contracts\GateDenyCode;
@@ -314,7 +314,7 @@ final readonly class MessengerGate
             return false;
         }
 
-        $class = OwnerAdmission::resolve($this->classes, SchoolClassReader::class)->get(classId: $context->classId);
+        $class = OwnerAdmission::resolve($this->classes, SchoolClassReader::class)->get(classId: $context->classId, schoolId: $context->schoolId);
 
         if ($class === null || $class->schoolId !== $context->schoolId) {
             return false;
@@ -323,12 +323,13 @@ final readonly class MessengerGate
         if (! OwnerAdmission::resolve($this->students, JournalStudentReader::class)->enrolled(
             studentId: $context->targetUserId,
             date: now()->toDateString(),
+            schoolId: $context->schoolId,
             classId: $context->classId,
         )) {
             return false;
         }
 
-        if (OwnerAdmission::resolve($this->classTeaching, ClassTeachingReader::class)->teaches(userId: $context->actorUserId, classId: $context->classId)) {
+        if (OwnerAdmission::resolve($this->classTeaching, ClassTeachingReader::class)->teaches(userId: $context->actorUserId, classId: $context->classId, schoolId: $context->schoolId)) {
             return true;
         }
 

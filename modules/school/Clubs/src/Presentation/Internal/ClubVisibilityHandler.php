@@ -6,7 +6,7 @@ namespace Clubs\Presentation\Internal;
 
 use Clubs\Domain\Fsm\Policies\ClubVettingPolicy;
 use Clubs\Domain\Models\ClubStaffVerification;
-use Clubs\Infrastructure\Composition\AcademyAdmission;
+use Clubs\Infrastructure\Composition\SchoolAdmission;
 use Edufy\Runtime\CapabilityUnavailable;
 use Edufy\Wire\ErrorCode;
 use Edufy\Wire\Server\HandlerResult;
@@ -43,7 +43,7 @@ final readonly class ClubVisibilityHandler
     {
         // Admission is decided before any lookup or SQL of this owner.
         try {
-            AcademyAdmission::require(self::ADMISSION);
+            SchoolAdmission::require(self::ADMISSION);
         } catch (CapabilityUnavailable) {
             throw new WireException(ErrorCode::Unavailable, [['reason' => 'school.dependency_unavailable']]);
         }

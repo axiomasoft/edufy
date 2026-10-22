@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Notifications\Application\Ports\Academy;
 
-/** Local consumer copy of Clubs/Contracts/ClubVettingAudienceReader (owner: school); school.club_vetting_audience_reader.recipient_ids remains unavailable until configured. */
+/** Club verification recipients resolved by school.audience.resolve in the explicit current contour. */
 interface ClubVettingAudienceReader
 {
     /** @return list<string> */

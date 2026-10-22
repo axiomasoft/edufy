@@ -115,9 +115,9 @@ deptrac:
       - AiCore\Application\Interactive\CloseSession
       - AiCore\Application\Interactive\StartSession
     Analytics\Domain\Policies\ParentDigestPolicy:
-      - Analytics\Application\Ports\Identity\SchoolMembershipReader
+      - Analytics\Application\Ports\School\SchoolMembershipReader
     Analytics\Domain\Policies\SchoolAnalyticsPolicy:
-      - Analytics\Application\Ports\Identity\SchoolMembershipReader
+      - Analytics\Application\Ports\School\SchoolMembershipReader
     Billing\Application\Alerts\BurnRateAlerts:
       - Billing\Infrastructure\Composition\OwnerAdmission
     Billing\Application\Alerts\LowBalanceAlerts:
@@ -210,19 +210,19 @@ deptrac:
     Billing\Domain\Fsm\PaymentMachine:
       - Billing\Application\Payments\PaymentTransitionWriter
     Clubs\Application\Materialization\CalendarFilter:
-      - Clubs\Infrastructure\Composition\AcademyAdmission
+      - Clubs\Infrastructure\Composition\SchoolAdmission
     Clubs\Application\Materialization\MaterializeClubSessionsJob:
-      - Clubs\Infrastructure\Composition\AcademyAdmission
+      - Clubs\Infrastructure\Composition\SchoolAdmission
     Clubs\Application\Membership\ClubMembershipWriter:
-      - Clubs\Infrastructure\Composition\AcademyAdmission
+      - Clubs\Infrastructure\Composition\SchoolAdmission
     Clubs\Application\Overlap\LessonOverlapCheck:
-      - Clubs\Infrastructure\Composition\AcademyAdmission
+      - Clubs\Infrastructure\Composition\SchoolAdmission
     Clubs\Application\Sessions\CreateAdHocSession:
-      - Clubs\Infrastructure\Composition\AcademyAdmission
+      - Clubs\Infrastructure\Composition\SchoolAdmission
     Clubs\Application\Sessions\MarkAttendance:
-      - Clubs\Infrastructure\Composition\AcademyAdmission
+      - Clubs\Infrastructure\Composition\SchoolAdmission
     Clubs\Application\Vetting\ClubVettingProcessHandler:
-      - Clubs\Infrastructure\Composition\AcademyAdmission
+      - Clubs\Infrastructure\Composition\SchoolAdmission
       - Clubs\Infrastructure\Vetting\ApprovedClubVerificationReader
     Clubs\Domain\Fsm\ClubMembershipMachine:
       - Clubs\Application\Membership\ClubMembershipWriter
@@ -232,26 +232,26 @@ deptrac:
       - Clubs\Application\Membership\ClubMembershipWriter
       - Clubs\Application\Ports\Identity\ParentRelationshipReader
       - Clubs\Application\Ports\Platform\SettingsPort
-      - Clubs\Infrastructure\Composition\AcademyAdmission
+      - Clubs\Infrastructure\Composition\SchoolAdmission
     Clubs\Domain\Fsm\Guards\ClubVettingGuard:
       - Clubs\Application\Ports\School\SanctionGate
       - Clubs\Application\Ports\School\TeachingSanctionReader
-      - Clubs\Infrastructure\Composition\AcademyAdmission
+      - Clubs\Infrastructure\Composition\SchoolAdmission
     Clubs\Domain\Fsm\Policies\ClubMembershipPolicy:
       - Clubs\Application\Ports\Identity\ParentRelationshipReader
       - Clubs\Application\Ports\Platform\SettingsPort
-      - Clubs\Infrastructure\Composition\AcademyAdmission
+      - Clubs\Infrastructure\Composition\SchoolAdmission
     Clubs\Domain\Fsm\Policies\ClubVettingPolicy:
       - Clubs\Application\Ports\Identity\PlatformModerationReader
-      - Clubs\Application\Ports\Identity\SchoolPermissionReader
-      - Clubs\Infrastructure\Composition\AcademyAdmission
+      - Clubs\Application\Ports\School\SchoolPermissionReader
+      - Clubs\Infrastructure\Composition\SchoolAdmission
     Clubs\Domain\Models\ClubMember:
       - Clubs\Application\Membership\ClubMembershipWriteGuard
     Clubs\Domain\Models\Concerns\HasClubMembershipWritePath:
       - Clubs\Application\Membership\ClubMembershipWriteGuard
     Clubs\Domain\Predicates\IsMinorStudent:
       - Clubs\Application\Ports\Identity\StudentAgeReader
-      - Clubs\Infrastructure\Composition\AcademyAdmission
+      - Clubs\Infrastructure\Composition\SchoolAdmission
     ContentStudio\Application\Content\Classification\ClassifyModuleAge:
       - ContentStudio\Infrastructure\Composition\OwnerAdmission
     ContentStudio\Application\Content\Classification\CourseAgeRating:
@@ -416,7 +416,7 @@ deptrac:
       - Contingent\Application\Ports\Identity\AccountReader
       - Contingent\Application\Ports\Identity\ParentRelationshipReader
     Contingent\Domain\Fsm\Policies\VettingPolicy:
-      - Contingent\Application\Ports\Identity\SchoolPermissionReader
+      - Contingent\Application\Ports\School\SchoolPermissionReader
     Contingent\Domain\Fsm\PromotionMachine:
       - Contingent\Application\Promotion\PromotionProcessHandler
     Contingent\Domain\Fsm\TransferMachine:
@@ -683,7 +683,7 @@ deptrac:
       - Moderation\Infrastructure\Composition\OwnerAdmission
     Moderation\Domain\Fsm\Policies\SanctionsPolicy:
       - Moderation\Application\Ports\Identity\PlatformModerationReader
-      - Moderation\Application\Ports\Identity\SchoolPermissionReader
+      - Moderation\Application\Ports\School\SchoolPermissionReader
       - Moderation\Infrastructure\Composition\OwnerAdmission
     Moderation\Domain\Fsm\SanctionMachine:
       - Moderation\Application\Processes\SanctionsProcessHandler
@@ -732,7 +732,7 @@ deptrac:
       - Showcase\Application\ShowcaseWriter
     Showcase\Domain\Fsm\Policies\EnrollmentRequestPolicy:
       - Showcase\Application\Ports\Identity\ParentRelationshipReader
-      - Showcase\Application\Ports\Identity\SchoolMembershipReader
+      - Showcase\Application\Ports\School\SchoolMembershipReader
     Showcase\Domain\Models\Concerns\HasEnrollmentRequestWritePath:
       - Showcase\Application\ShowcaseWriteGuard
     Showcase\Domain\Models\EnrollmentRequest:

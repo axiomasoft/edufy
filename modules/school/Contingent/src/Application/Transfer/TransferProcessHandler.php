@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Contingent\Application\Transfer;
 
-use Contingent\Application\Ports\Identity\SchoolPermissionReader;
+use Contingent\Application\Ports\School\SchoolPermissionReader;
 use Contingent\Application\Support\TypedArray;
 use Contingent\Contracts\EnrollmentService;
 use Contingent\Contracts\TransferNotifier;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Analytics\Domain\Policies;
 
-use Analytics\Application\Ports\Identity\SchoolMembershipReader;
+use Analytics\Application\Ports\School\SchoolMembershipReader;
 use Analytics\Domain\Models\ParentDigest;
 use Edufy\Kernel\Tenancy\TenantContext;
 

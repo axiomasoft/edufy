@@ -16,7 +16,7 @@ use Moderation\Application\Ports\Ai\CrisisReporter;
 use Moderation\Application\Ports\Commerce\EntitlementPort;
 use Moderation\Application\Ports\Identity\ActorPrincipals;
 use Moderation\Application\Ports\Identity\PlatformModerationReader;
-use Moderation\Application\Ports\Identity\SchoolPermissionReader;
+use Moderation\Application\Ports\School\SchoolPermissionReader;
 use Moderation\Application\Prescreen\PrescreenVerdictExtractor;
 use Moderation\Domain\Models\Report;
 

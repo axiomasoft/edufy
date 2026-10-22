@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Clubs\Application\Materialization;
 
 use Clubs\Application\Ports\School\ScheduleSource;
-use Clubs\Infrastructure\Composition\AcademyAdmission;
+use Clubs\Infrastructure\Composition\SchoolAdmission;
 
 final readonly class CalendarFilter
 {
@@ -17,9 +17,9 @@ final readonly class CalendarFilter
             return false;
         }
 
-        AcademyAdmission::require('school.sessions.calendar');
+        SchoolAdmission::require('school.sessions.calendar');
 
-        foreach (AcademyAdmission::resolve($this->calendar, ScheduleSource::class)->calendar(date: $date) as $day) {
+        foreach (SchoolAdmission::resolve($this->calendar, ScheduleSource::class)->calendar(date: $date) as $day) {
             if ($day->classId === null && $day->grade === null && in_array($day->type, ['holiday', 'vacation'], true)) {
                 return true;
             }

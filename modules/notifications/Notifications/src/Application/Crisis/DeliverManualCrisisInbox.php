@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use LogicException;
 use Notifications\Application\Ports\Identity\ContactDirectory;
-use Notifications\Application\Ports\Identity\ManualCrisisStaffAudience;
+use Notifications\Application\Ports\School\ManualCrisisStaffAudience;
 use Notifications\Contracts\CategoryKey;
 use Notifications\Contracts\CategoryRegistry;
 use Notifications\Contracts\NotificationChannel;

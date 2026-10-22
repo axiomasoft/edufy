@@ -79,18 +79,6 @@
       "port": "Moderation\\Application\\Ports\\Identity\\PrivacyReviewAuthority"
     },
     {
-      "method": "actorIdsFor",
-      "operation": "identity.school_permission_reader.actor_ids_for",
-      "owner": "identity",
-      "port": "Moderation\\Application\\Ports\\Identity\\SchoolPermissionReader"
-    },
-    {
-      "method": "roleFor",
-      "operation": "identity.school_permission_reader.role_for",
-      "owner": "identity",
-      "port": "Moderation\\Application\\Ports\\Identity\\SchoolPermissionReader"
-    },
-    {
       "method": "assertEmitter",
       "operation": "notifications.category_registry.assert_emitter",
       "owner": "notifications",
@@ -169,6 +157,24 @@
       "port": "Moderation\\Application\\Ports\\Platform\\SettingsPort"
     },
     {
+      "method": "roleFor",
+      "operation": "school.actor_context.resolve",
+      "owner": "school",
+      "port": "Moderation\\Application\\Ports\\School\\SchoolPermissionReader"
+    },
+    {
+      "method": "isStaff",
+      "operation": "school.actor_context.resolve",
+      "owner": "school",
+      "port": "Moderation\\Application\\Ports\\School\\SchoolStaffDirectory"
+    },
+    {
+      "method": "actorIdsFor",
+      "operation": "school.audience.resolve",
+      "owner": "school",
+      "port": "Moderation\\Application\\Ports\\School\\SchoolPermissionReader"
+    },
+    {
       "method": "deactivateAllForUser",
       "operation": "school.platform_ban_staff_membership.deactivate_all_for_user",
       "owner": "school",
@@ -191,12 +197,6 @@
       "operation": "school.platform_ban_staff_membership.restore_for_school",
       "owner": "school",
       "port": "Moderation\\Application\\Ports\\School\\PlatformBanStaffMembership"
-    },
-    {
-      "method": "isStaff",
-      "operation": "school.school_staff_directory.is_staff",
-      "owner": "school",
-      "port": "Moderation\\Application\\Ports\\School\\SchoolStaffDirectory"
     }
   ],
   "events_produced": [
@@ -235,6 +235,6 @@
   "tests": {
     "Feature": 19,
     "Integration": 0,
-    "Unit": 0
+    "Unit": 1
   }
 }

@@ -31,30 +31,6 @@
       "port": "Messenger\\Application\\Ports\\Identity\\ParentRelationshipReader"
     },
     {
-      "method": "activeStaffUserIds",
-      "operation": "identity.school_membership_reader.active_staff_user_ids",
-      "owner": "identity",
-      "port": "Messenger\\Application\\Ports\\Identity\\SchoolMembershipReader"
-    },
-    {
-      "method": "adminDirectorStaffUserIds",
-      "operation": "identity.school_membership_reader.admin_director_staff_user_ids",
-      "owner": "identity",
-      "port": "Messenger\\Application\\Ports\\Identity\\SchoolMembershipReader"
-    },
-    {
-      "method": "inSchool",
-      "operation": "identity.school_membership_reader.in_school",
-      "owner": "identity",
-      "port": "Messenger\\Application\\Ports\\Identity\\SchoolMembershipReader"
-    },
-    {
-      "method": "schoolIds",
-      "operation": "identity.school_membership_reader.school_ids",
-      "owner": "identity",
-      "port": "Messenger\\Application\\Ports\\Identity\\SchoolMembershipReader"
-    },
-    {
       "method": "ageBand",
       "operation": "identity.student_age_reader.age_band",
       "owner": "identity",
@@ -152,61 +128,43 @@
     },
     {
       "method": "teaches",
-      "operation": "school.class_teaching_reader.teaches",
+      "operation": "school.actor_context.resolve",
       "owner": "school",
       "port": "Messenger\\Application\\Ports\\School\\ClassTeachingReader"
+    },
+    {
+      "method": "inSchool",
+      "operation": "school.actor_context.resolve",
+      "owner": "school",
+      "port": "Messenger\\Application\\Ports\\School\\SchoolMembershipReader"
     },
     {
       "method": "canLead",
       "operation": "school.club_leadership.can_lead",
       "owner": "school",
-      "port": "Messenger\\Application\\Ports\\Academy\\ClubLeadership"
+      "port": "Messenger\\Application\\Ports\\School\\ClubLeadership"
     },
     {
       "method": "belongsToSchool",
       "operation": "school.club_membership_reader.belongs_to_school",
       "owner": "school",
-      "port": "Messenger\\Application\\Ports\\Academy\\ClubMembershipReader"
+      "port": "Messenger\\Application\\Ports\\School\\ClubMembershipReader"
     },
     {
       "method": "isActiveMember",
       "operation": "school.club_membership_reader.is_active_member",
       "owner": "school",
-      "port": "Messenger\\Application\\Ports\\Academy\\ClubMembershipReader"
-    },
-    {
-      "method": "classIdsOverlapping",
-      "operation": "school.journal_student_reader.class_ids_overlapping",
-      "owner": "school",
-      "port": "Messenger\\Application\\Ports\\School\\JournalStudentReader"
+      "port": "Messenger\\Application\\Ports\\School\\ClubMembershipReader"
     },
     {
       "method": "enrolled",
-      "operation": "school.journal_student_reader.enrolled",
-      "owner": "school",
-      "port": "Messenger\\Application\\Ports\\School\\JournalStudentReader"
-    },
-    {
-      "method": "enrolledAmong",
-      "operation": "school.journal_student_reader.enrolled_among",
+      "operation": "school.enrollment.verify",
       "owner": "school",
       "port": "Messenger\\Application\\Ports\\School\\JournalStudentReader"
     },
     {
       "method": "get",
-      "operation": "school.school_class_reader.get",
-      "owner": "school",
-      "port": "Messenger\\Application\\Ports\\School\\SchoolClassReader"
-    },
-    {
-      "method": "maxActiveGrade",
-      "operation": "school.school_class_reader.max_active_grade",
-      "owner": "school",
-      "port": "Messenger\\Application\\Ports\\School\\SchoolClassReader"
-    },
-    {
-      "method": "nextAcademicYearId",
-      "operation": "school.school_class_reader.next_academic_year_id",
+      "operation": "school.structure.read",
       "owner": "school",
       "port": "Messenger\\Application\\Ports\\School\\SchoolClassReader"
     }
@@ -226,6 +184,6 @@
   "tests": {
     "Feature": 12,
     "Integration": 0,
-    "Unit": 4
+    "Unit": 5
   }
 }

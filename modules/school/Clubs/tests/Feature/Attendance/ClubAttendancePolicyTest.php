@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Clubs\Application\Ports\Identity\SchoolMembershipData;
-use Clubs\Application\Ports\Identity\SchoolMembershipReader;
+use Clubs\Application\Ports\School\SchoolMembershipData;
+use Clubs\Application\Ports\School\SchoolMembershipReader;
 use Clubs\Application\Ports\School\SchoolReader;
 use Clubs\Contracts\ClubLeadership;
 use Clubs\Domain\Models\Club;

@@ -31,10 +31,16 @@
       "port": "Identity\\Application\\Ports\\Platform\\SettingsPort"
     },
     {
-      "method": "recipientUserIds",
-      "operation": "school.crisis_stakeholder_reader.recipient_user_ids",
+      "method": "schoolIds",
+      "operation": "school.actor_context.resolve",
       "owner": "school",
-      "port": "Identity\\Application\\Ports\\School\\CrisisStakeholderReader"
+      "port": "Identity\\Application\\Ports\\School\\SchoolMembershipReader"
+    },
+    {
+      "method": "roleFor",
+      "operation": "school.actor_context.resolve",
+      "owner": "school",
+      "port": "Identity\\Contracts\\SchoolPermissionReader"
     }
   ],
   "events_produced": [
@@ -49,7 +55,6 @@
     "identity.consent_service.current_scoped",
     "identity.consent_service.is_granted",
     "identity.contacts.resolve",
-    "identity.crisis_stakeholder_reader.recipient_user_ids",
     "identity.parent_relationship_reader.children_among",
     "identity.parent_relationship_reader.links_parent_to_student",
     "identity.parent_relationship_reader.parents_for_students",
@@ -58,12 +63,6 @@
     "identity.principals.exchange",
     "identity.principals.validate",
     "identity.privacy_review_authority.authorize",
-    "identity.school_membership_reader.active_staff_user_ids",
-    "identity.school_membership_reader.admin_director_staff_user_ids",
-    "identity.school_membership_reader.in_school",
-    "identity.school_membership_reader.school_ids",
-    "identity.school_permission_reader.actor_ids_for",
-    "identity.school_permission_reader.role_for",
     "identity.student_age_reader.age_band",
     "identity.student_age_reader.age_years",
     "identity.student_age_reader.is_minor"
@@ -86,7 +85,7 @@
   },
   "service": "identity",
   "tests": {
-    "Feature": 24,
+    "Feature": 26,
     "Integration": 0,
     "Unit": 0
   }

@@ -19,12 +19,6 @@
       "port": "Notifications\\Application\\Ports\\Identity\\AccountReader"
     },
     {
-      "method": "recipientUserIds",
-      "operation": "identity.crisis_stakeholder_reader.recipient_user_ids",
-      "owner": "identity",
-      "port": "Notifications\\Application\\Ports\\Identity\\CrisisStakeholderReader"
-    },
-    {
       "method": "childrenAmong",
       "operation": "identity.parent_relationship_reader.children_among",
       "owner": "identity",
@@ -47,30 +41,6 @@
       "operation": "identity.parent_relationship_reader.student_ids_for_parent",
       "owner": "identity",
       "port": "Notifications\\Application\\Ports\\Identity\\ParentRelationshipReader"
-    },
-    {
-      "method": "activeStaffUserIds",
-      "operation": "identity.school_membership_reader.active_staff_user_ids",
-      "owner": "identity",
-      "port": "Notifications\\Application\\Ports\\Identity\\SchoolMembershipReader"
-    },
-    {
-      "method": "adminDirectorStaffUserIds",
-      "operation": "identity.school_membership_reader.admin_director_staff_user_ids",
-      "owner": "identity",
-      "port": "Notifications\\Application\\Ports\\Identity\\SchoolMembershipReader"
-    },
-    {
-      "method": "inSchool",
-      "operation": "identity.school_membership_reader.in_school",
-      "owner": "identity",
-      "port": "Notifications\\Application\\Ports\\Identity\\SchoolMembershipReader"
-    },
-    {
-      "method": "schoolIds",
-      "operation": "identity.school_membership_reader.school_ids",
-      "owner": "identity",
-      "port": "Notifications\\Application\\Ports\\Identity\\SchoolMembershipReader"
     },
     {
       "method": "erasureHandlers",
@@ -157,10 +127,28 @@
       "port": "Notifications\\Application\\Ports\\Platform\\SettingsPort"
     },
     {
+      "method": "schoolIds",
+      "operation": "school.actor_context.resolve",
+      "owner": "school",
+      "port": "Notifications\\Application\\Ports\\School\\SchoolMembershipReader"
+    },
+    {
       "method": "recipientIds",
-      "operation": "school.club_vetting_audience_reader.recipient_ids",
+      "operation": "school.audience.resolve",
       "owner": "school",
       "port": "Notifications\\Application\\Ports\\Academy\\ClubVettingAudienceReader"
+    },
+    {
+      "method": "recipientUserIds",
+      "operation": "school.audience.resolve",
+      "owner": "school",
+      "port": "Notifications\\Application\\Ports\\School\\CrisisStakeholderReader"
+    },
+    {
+      "method": "currentAdminIds",
+      "operation": "school.audience.resolve",
+      "owner": "school",
+      "port": "Notifications\\Application\\Ports\\School\\ManualCrisisStaffAudience"
     },
     {
       "method": "behavior",
@@ -196,6 +184,6 @@
   "tests": {
     "Feature": 19,
     "Integration": 0,
-    "Unit": 2
+    "Unit": 3
   }
 }

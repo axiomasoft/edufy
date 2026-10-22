@@ -7,7 +7,7 @@ namespace SchoolOrg\Infrastructure\Authorization;
 use Closure;
 use Edufy\Kernel\Tenancy\TenantContext;
 use LogicException;
-use SchoolOrg\Application\Ports\Identity\SchoolPermissionReader;
+use SchoolOrg\Application\Ports\School\SchoolPermissionReader;
 
 final readonly class MembershipPermissionReader implements SchoolPermissionReader
 {

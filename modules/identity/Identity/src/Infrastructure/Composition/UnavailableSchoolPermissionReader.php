@@ -14,9 +14,4 @@ final readonly class UnavailableSchoolPermissionReader implements SchoolPermissi
     {
         throw new CapabilityUnavailable('identity.school_permissions', 'school', 'school_wire_not_configured');
     }
-
-    public function actorIdsFor(string $permission): array
-    {
-        throw new CapabilityUnavailable('identity.school_permissions', 'school', 'school_wire_not_configured');
-    }
 }

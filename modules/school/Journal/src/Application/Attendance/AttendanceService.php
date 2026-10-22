@@ -9,7 +9,7 @@ use Contingent\Contracts\JournalStudentReader;
 use Edufy\Kernel\Support\ModelSnapshot;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Support\Facades\DB;
-use Journal\Application\Ports\Identity\SchoolMembershipReader;
+use Journal\Application\Ports\School\SchoolMembershipReader;
 use Journal\Contracts\AttendanceInput;
 use Journal\Contracts\JournalException;
 use Journal\Domain\Enums\AttendanceStatus;

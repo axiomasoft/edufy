@@ -28,9 +28,7 @@ use AiCore\Application\Ports\Commerce\EntitlementPort;
 use AiCore\Application\Ports\Commerce\SlotReservationRepository;
 use AiCore\Application\Ports\Identity\ConsentHistory;
 use AiCore\Application\Ports\Identity\ConsentService;
-use AiCore\Application\Ports\Identity\CrisisStakeholderReader;
 use AiCore\Application\Ports\Identity\PrivacyReviewAuthority;
-use AiCore\Application\Ports\Identity\SchoolMembershipReader;
 use AiCore\Application\Ports\Identity\StudentAgeReader;
 use AiCore\Application\Ports\Notifications\CategoryRegistry;
 use AiCore\Application\Ports\Platform\DataLifecycleRegistry;
@@ -41,6 +39,8 @@ use AiCore\Application\Ports\Platform\RetentionDays;
 use AiCore\Application\Ports\Platform\RetentionHoldFacts;
 use AiCore\Application\Ports\Platform\SettingsCatalogSync;
 use AiCore\Application\Ports\Platform\SettingsPort;
+use AiCore\Application\Ports\School\CrisisStakeholderReader;
+use AiCore\Application\Ports\School\SchoolMembershipReader;
 use AiCore\Application\Profile\ReadKnowledgeAggregate;
 use AiCore\Application\Profile\SerializePersonalArtifacts;
 use AiCore\Application\Profile\UpdateKnowledgeMap;
@@ -98,11 +98,11 @@ use AiCore\Infrastructure\Clients\Commerce\HttpAgentEntitlements;
 use AiCore\Infrastructure\Clients\Commerce\HttpCommerceReservations;
 use AiCore\Infrastructure\Clients\Identity\HttpConsentHistory;
 use AiCore\Infrastructure\Clients\Identity\HttpConsentService;
-use AiCore\Infrastructure\Clients\Identity\HttpCrisisStakeholderReader;
 use AiCore\Infrastructure\Clients\Identity\HttpPrivacyReviewAuthority;
-use AiCore\Infrastructure\Clients\Identity\HttpSchoolMembershipReader;
 use AiCore\Infrastructure\Clients\Identity\HttpStudentAgeReader;
 use AiCore\Infrastructure\Clients\Platform\HttpLifecycleSchoolDirectory;
+use AiCore\Infrastructure\Clients\School\HttpCrisisStakeholderReader;
+use AiCore\Infrastructure\Clients\School\HttpSchoolMembershipReader;
 use AiCore\Infrastructure\Compliance\RecordingInteractiveTransfer;
 use AiCore\Infrastructure\Crisis\CrisisAuditReader;
 use AiCore\Infrastructure\Crisis\CrisisReporterImpl;
@@ -146,9 +146,7 @@ use AiCore\Infrastructure\Unavailable\ContentSessionKnowledgeUnavailable;
 use AiCore\Infrastructure\Unavailable\ContentTopicResolutionUnavailable;
 use AiCore\Infrastructure\Unavailable\IdentityConsentHistory;
 use AiCore\Infrastructure\Unavailable\IdentityConsentService;
-use AiCore\Infrastructure\Unavailable\IdentityCrisisStakeholderReader;
 use AiCore\Infrastructure\Unavailable\IdentityPrivacyReviewAuthority;
-use AiCore\Infrastructure\Unavailable\IdentitySchoolMembershipReader;
 use AiCore\Infrastructure\Unavailable\IdentityStudentAgeReader;
 use AiCore\Infrastructure\Unavailable\NotificationsCategoryRegistry;
 use AiCore\Infrastructure\Unavailable\PlatformDataLifecycleRegistry;
@@ -159,6 +157,8 @@ use AiCore\Infrastructure\Unavailable\PlatformRetentionDays;
 use AiCore\Infrastructure\Unavailable\PlatformRetentionHoldFacts;
 use AiCore\Infrastructure\Unavailable\PlatformSettingsCatalogSync;
 use AiCore\Infrastructure\Unavailable\PlatformSettingsPort;
+use AiCore\Infrastructure\Unavailable\SchoolCrisisStakeholderReader;
+use AiCore\Infrastructure\Unavailable\SchoolSchoolMembershipReader;
 use AiCore\Infrastructure\Voice\FakeVoiceSessionDriver;
 use AiCore\Infrastructure\Voice\VoiceDriverManager;
 use AiCore\Policies\CrisisEventPolicy;
@@ -398,9 +398,9 @@ final class AiCoreServiceProvider extends ServiceProvider
         });
         $this->app->bind(SettingsPort::class, PlatformSettingsPort::class);
         $this->app->bind(SchoolMembershipReader::class, function (Application $app): SchoolMembershipReader {
-            $client = $this->identityClient($app);
+            $client = $this->schoolClient($app);
 
-            return $client === null ? new IdentitySchoolMembershipReader : new HttpSchoolMembershipReader($client, $app->make(TenantContext::class));
+            return $client === null ? new SchoolSchoolMembershipReader : new HttpSchoolMembershipReader($client, $app->make(TenantContext::class));
         });
         $this->app->bind(StudentAgeReader::class, function (Application $app): StudentAgeReader {
             $client = $this->identityClient($app);
@@ -455,9 +455,9 @@ final class AiCoreServiceProvider extends ServiceProvider
         $this->app->bind(RetentionDays::class, PlatformRetentionDays::class);
         $this->app->bind(CategoryRegistry::class, NotificationsCategoryRegistry::class);
         $this->app->bind(CrisisStakeholderReader::class, function (Application $app): CrisisStakeholderReader {
-            $client = $this->identityClient($app);
+            $client = $this->schoolClient($app);
 
-            return $client === null ? new IdentityCrisisStakeholderReader : new HttpCrisisStakeholderReader($client, $app->make(TenantContext::class));
+            return $client === null ? new SchoolCrisisStakeholderReader : new HttpCrisisStakeholderReader($client, $app->make(TenantContext::class));
         });
         // commerce.reservations.* over the wire when AI_COMMERCE_URL/_CREDENTIAL are set; otherwise the named
         // Unavailable adapter (fails closed before any IO).
@@ -486,6 +486,17 @@ final class AiCoreServiceProvider extends ServiceProvider
         $secret = getenv('AI_COMMERCE_CREDENTIAL');
 
         return is_string($url) && $url !== '' && is_string($secret) && strlen($secret) >= 32 ? [$url, $secret] : [null, null];
+    }
+
+    private function schoolClient(Application $app): ?WireClient
+    {
+        $url = getenv('AI_SCHOOL_URL');
+        $secret = getenv('AI_SCHOOL_CREDENTIAL');
+        if (! is_string($url) || $url === '' || ! is_string($secret) || strlen($secret) < 32) {
+            return null;
+        }
+
+        return new WireClient(new ContractCatalog($this->wireContractsDir()), new OwnerEndpoint('ai', 'school', $url, $secret, ! $app->environment('production')));
     }
 
     private function identityClient(Application $app): ?WireClient

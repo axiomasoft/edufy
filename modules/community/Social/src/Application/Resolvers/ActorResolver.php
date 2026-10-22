@@ -6,8 +6,8 @@ namespace Social\Application\Resolvers;
 
 use InvalidArgumentException;
 use Social\Application\Ports\Identity\AccountFacts;
-use Social\Application\Ports\Identity\SchoolMembershipReader;
 use Social\Application\Ports\Identity\StudentAgeReader;
+use Social\Application\Ports\School\SchoolMembershipReader;
 use Social\Domain\Enums\AgeBand;
 use Social\Infrastructure\Composition\OwnerAdmission;
 

@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use LogicException;
 use Notifications\Application\Ports\Identity\ContactDirectory;
-use Notifications\Application\Ports\Identity\CrisisStakeholderReader;
+use Notifications\Application\Ports\School\CrisisStakeholderReader;
 use Notifications\Contracts\CategoryRegistry;
 use Notifications\Contracts\NotificationCategory;
 use Notifications\Contracts\NotificationChannel;

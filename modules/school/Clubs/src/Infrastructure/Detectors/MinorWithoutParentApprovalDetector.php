@@ -6,7 +6,7 @@ namespace Clubs\Infrastructure\Detectors;
 
 use Clubs\Application\Ports\Identity\StudentAgeReader;
 use Clubs\Application\Ports\Platform\SettingsPort;
-use Clubs\Infrastructure\Composition\AcademyAdmission;
+use Clubs\Infrastructure\Composition\SchoolAdmission;
 use Edufy\Kernel\Support\ModelSnapshot;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
@@ -28,7 +28,7 @@ final readonly class MinorWithoutParentApprovalDetector
     /** @return list<string> */
     public function memberIds(): array
     {
-        AcademyAdmission::require('school.detectors.parent_age');
+        SchoolAdmission::require('school.detectors.parent_age');
         $ids = [];
         $enabled = [];
         $minor = [];
@@ -46,7 +46,7 @@ final readonly class MinorWithoutParentApprovalDetector
             if (! $enabled[$schoolId ?? '']) {
                 continue;
             }
-            $minor[$row->student_id] ??= AcademyAdmission::resolve($this->ages, StudentAgeReader::class)->isMinor($row->student_id) !== false;
+            $minor[$row->student_id] ??= SchoolAdmission::resolve($this->ages, StudentAgeReader::class)->isMinor($row->student_id) !== false;
             if ($minor[$row->student_id]) {
                 $ids[] = $row->membership_id;
             }
@@ -57,13 +57,13 @@ final readonly class MinorWithoutParentApprovalDetector
 
     private function parentApprovalEnabled(?string $schoolId): bool
     {
-        $resolve = fn (): mixed => AcademyAdmission::resolve($this->settings, SettingsPort::class)->resolve(
+        $resolve = fn (): mixed => SchoolAdmission::resolve($this->settings, SettingsPort::class)->resolve(
             key: 'clubs.enrollment_parent_approval',
             scopeIds: $schoolId === null ? [] : ['school' => $schoolId],
         );
 
         return $schoolId === null
-            ? AcademyAdmission::resolve($this->tenant, TenantContext::class)->runFor(TenantKey::platform(), operation: $resolve) === true
-            : AcademyAdmission::resolve($this->tenant, TenantContext::class)->runFor(new TenantKey('school', $schoolId), $resolve) === true;
+            ? SchoolAdmission::resolve($this->tenant, TenantContext::class)->runFor(TenantKey::platform(), operation: $resolve) === true
+            : SchoolAdmission::resolve($this->tenant, TenantContext::class)->runFor(new TenantKey('school', $schoolId), $resolve) === true;
     }
 }

@@ -73,30 +73,6 @@
       "port": "Social\\Application\\Ports\\Identity\\PrivacyReviewAuthority"
     },
     {
-      "method": "activeStaffUserIds",
-      "operation": "identity.school_membership_reader.active_staff_user_ids",
-      "owner": "identity",
-      "port": "Social\\Application\\Ports\\Identity\\SchoolMembershipReader"
-    },
-    {
-      "method": "adminDirectorStaffUserIds",
-      "operation": "identity.school_membership_reader.admin_director_staff_user_ids",
-      "owner": "identity",
-      "port": "Social\\Application\\Ports\\Identity\\SchoolMembershipReader"
-    },
-    {
-      "method": "inSchool",
-      "operation": "identity.school_membership_reader.in_school",
-      "owner": "identity",
-      "port": "Social\\Application\\Ports\\Identity\\SchoolMembershipReader"
-    },
-    {
-      "method": "schoolIds",
-      "operation": "identity.school_membership_reader.school_ids",
-      "owner": "identity",
-      "port": "Social\\Application\\Ports\\Identity\\SchoolMembershipReader"
-    },
-    {
       "method": "ageBand",
       "operation": "identity.student_age_reader.age_band",
       "owner": "identity",
@@ -169,38 +145,44 @@
       "port": "Social\\Application\\Ports\\Platform\\SettingsPort"
     },
     {
-      "method": "classArchiveFacts",
-      "operation": "school.school_audience.class_archive_facts",
+      "method": "inSchool",
+      "operation": "school.actor_context.resolve",
       "owner": "school",
-      "port": "Social\\Application\\Ports\\School\\SchoolAudience"
+      "port": "Social\\Application\\Ports\\School\\SchoolMembershipReader"
     },
     {
       "method": "classStudentIds",
-      "operation": "school.school_audience.class_student_ids",
+      "operation": "school.audience.resolve",
       "owner": "school",
       "port": "Social\\Application\\Ports\\School\\SchoolAudience"
     },
     {
       "method": "classTeacherUserIds",
-      "operation": "school.school_audience.class_teacher_user_ids",
-      "owner": "school",
-      "port": "Social\\Application\\Ports\\School\\SchoolAudience"
-    },
-    {
-      "method": "isStudentEnrolled",
-      "operation": "school.school_audience.is_student_enrolled",
+      "operation": "school.audience.resolve",
       "owner": "school",
       "port": "Social\\Application\\Ports\\School\\SchoolAudience"
     },
     {
       "method": "schoolStaffUserIds",
-      "operation": "school.school_audience.school_staff_user_ids",
+      "operation": "school.audience.resolve",
       "owner": "school",
       "port": "Social\\Application\\Ports\\School\\SchoolAudience"
     },
     {
       "method": "schoolStudentIds",
-      "operation": "school.school_audience.school_student_ids",
+      "operation": "school.audience.resolve",
+      "owner": "school",
+      "port": "Social\\Application\\Ports\\School\\SchoolAudience"
+    },
+    {
+      "method": "isStudentEnrolled",
+      "operation": "school.enrollment.verify",
+      "owner": "school",
+      "port": "Social\\Application\\Ports\\School\\SchoolAudience"
+    },
+    {
+      "method": "classArchiveFacts",
+      "operation": "school.structure.read",
       "owner": "school",
       "port": "Social\\Application\\Ports\\School\\SchoolAudience"
     }
@@ -227,6 +209,6 @@
   "tests": {
     "Feature": 8,
     "Integration": 0,
-    "Unit": 2
+    "Unit": 3
   }
 }

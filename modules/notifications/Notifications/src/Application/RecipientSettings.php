@@ -6,8 +6,8 @@ namespace Notifications\Application;
 
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Notifications\Application\Ports\Identity\SchoolMembershipReader;
 use Notifications\Application\Ports\Platform\SettingsPort;
+use Notifications\Application\Ports\School\SchoolMembershipReader;
 use Notifications\Infrastructure\Composition\NotificationsAdmission;
 
 /** Исторический адресат получает системные defaults; чужой user scope не обходится. */

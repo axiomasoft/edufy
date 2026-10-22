@@ -9,7 +9,7 @@ use Contingent\Application\Ports\Files\FileData;
 use Contingent\Application\Ports\Files\FileVisibility;
 use Contingent\Application\Ports\Identity\AccountReader;
 use Contingent\Application\Ports\Identity\ParentRelationshipReader;
-use Contingent\Application\Ports\Identity\SchoolPermissionReader;
+use Contingent\Application\Ports\School\SchoolPermissionReader;
 use Contingent\Domain\Models\EducationDocument;
 use Contingent\Domain\Models\EnrollmentOrder;
 

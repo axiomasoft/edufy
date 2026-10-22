@@ -7,9 +7,8 @@ use Edufy\Runtime\CapabilityUnavailable;
 use Identity\Application\Authorization\ExplicitSchoolContextResolver;
 use Identity\Application\Authorization\SchoolContextException;
 use Identity\Application\Ports\Authorization\AuthorizationEngine;
+use Identity\Application\Ports\School\SchoolMembershipReader;
 use Identity\Contracts\SchoolContextResolver;
-use Identity\Contracts\SchoolMembershipData;
-use Identity\Contracts\SchoolMembershipReader;
 use Identity\Domain\Models\User;
 use Identity\Infrastructure\Authorization\AdminPermission;
 use Illuminate\Support\Str;
@@ -30,21 +29,6 @@ it('requires an explicit school and refuses one the membership double does not l
         {
             return $this->schools;
         }
-
-        public function inSchool(string $userId, string $schoolId): SchoolMembershipData
-        {
-            return new SchoolMembershipData(false, false, [], []);
-        }
-
-        public function activeStaffUserIds(): array
-        {
-            return [];
-        }
-
-        public function adminDirectorStaffUserIds(): array
-        {
-            return [];
-        }
     };
     $resolver = new ExplicitSchoolContextResolver(memberships: $reader, tenant: app(TenantContext::class), authorization: app(AuthorizationEngine::class));
     expect($resolver->availableSchools($student->id))->toEqualCanonicalizing($schools);
@@ -55,21 +39,6 @@ it('requires an explicit school and refuses one the membership double does not l
         memberships: new class implements SchoolMembershipReader
         {
             public function schoolIds(string $userId): array
-            {
-                return [];
-            }
-
-            public function inSchool(string $userId, string $schoolId): SchoolMembershipData
-            {
-                return new SchoolMembershipData(false, false, [], []);
-            }
-
-            public function activeStaffUserIds(): array
-            {
-                return [];
-            }
-
-            public function adminDirectorStaffUserIds(): array
             {
                 return [];
             }

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Clubs\Infrastructure\School;
 
-use Clubs\Application\Ports\Identity\SchoolMembershipData;
-use Clubs\Application\Ports\Identity\SchoolMembershipReader;
+use Clubs\Application\Ports\School\SchoolMembershipData;
+use Clubs\Application\Ports\School\SchoolMembershipReader;
 use Contingent\Contracts\SchoolMembershipReader as OwnerReader;
 
 final readonly class LocalSchoolMembershipReader implements SchoolMembershipReader

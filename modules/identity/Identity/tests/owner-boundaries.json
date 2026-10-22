@@ -6,6 +6,13 @@
         "identity"
       ],
       "runtime_apps": []
+    },
+    {
+      "class": "SchoolCoreContextOwnerTest",
+      "owners": [
+        "identity"
+      ],
+      "runtime_apps": []
     }
   ]
 }

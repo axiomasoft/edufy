@@ -8,8 +8,8 @@ use Closure;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Application\Ports\Authorization\AuthorizationEngine;
+use Identity\Application\Ports\School\SchoolMembershipReader;
 use Identity\Contracts\SchoolContextResolver;
-use Identity\Contracts\SchoolMembershipReader;
 use Identity\Domain\Models\User;
 
 final readonly class ExplicitSchoolContextResolver implements SchoolContextResolver

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Journal\Infrastructure\Authorization;
 
 use Contingent\Contracts\SchoolMembershipReader as ContingentMemberships;
-use Journal\Application\Ports\Identity\SchoolMembershipData;
-use Journal\Application\Ports\Identity\SchoolMembershipReader;
+use Journal\Application\Ports\School\SchoolMembershipData;
+use Journal\Application\Ports\School\SchoolMembershipReader;
 
 /** School membership is read from school tables (Contingent), not from Identity. */
 final readonly class LocalSchoolMembershipReader implements SchoolMembershipReader

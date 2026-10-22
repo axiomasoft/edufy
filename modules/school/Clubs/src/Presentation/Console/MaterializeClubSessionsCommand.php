@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Clubs\Presentation\Console;
 
 use Clubs\Application\Materialization\MaterializeClubSessionsJob;
-use Clubs\Infrastructure\Composition\AcademyAdmission;
+use Clubs\Infrastructure\Composition\SchoolAdmission;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Console\Command;
@@ -19,9 +19,9 @@ final class MaterializeClubSessionsCommand extends Command
 
     public function handle(MaterializeClubSessionsJob|\Closure|null $materializer = null, TenantContext|\Closure|null $tenant = null): int
     {
-        AcademyAdmission::require('school.sessions.materialize');
-        $materializer = AcademyAdmission::resolve($materializer, MaterializeClubSessionsJob::class);
-        $tenant = AcademyAdmission::resolve($tenant, TenantContext::class);
+        SchoolAdmission::require('school.sessions.materialize');
+        $materializer = SchoolAdmission::resolve($materializer, MaterializeClubSessionsJob::class);
+        $tenant = SchoolAdmission::resolve($tenant, TenantContext::class);
         $clubId = (string) $this->argument('clubId');
         if ($clubId === '' || ! $tenant->isPlatform()) {
             $this->error('Команда требует platform-контекст и UUID секции.');

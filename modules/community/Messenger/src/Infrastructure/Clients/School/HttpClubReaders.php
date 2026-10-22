@@ -9,8 +9,8 @@ use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Runtime\CapabilityUnavailable;
 use Edufy\Wire\Client\CallContext;
 use Edufy\Wire\Client\WireClient;
-use Messenger\Application\Ports\Academy\ClubLeadership;
-use Messenger\Application\Ports\Academy\ClubMembershipReader;
+use Messenger\Application\Ports\School\ClubLeadership;
+use Messenger\Application\Ports\School\ClubMembershipReader;
 use Throwable;
 
 /**
@@ -44,7 +44,7 @@ final readonly class HttpClubReaders implements ClubLeadership, ClubMembershipRe
         $result = $this->client->call($operation, $payload, ($this->context)($purpose, $school));
         $answer = $result->ok() ? ($result->data['result'] ?? null) : null;
         if (! is_bool($answer)) {
-            throw new CapabilityUnavailable('community.academy.'.$purpose, 'school', 'wire:'.($result->error->value ?? 'contract_violation').':'.$result->outcome->value);
+            throw new CapabilityUnavailable('community.school.'.$purpose, 'school', 'wire:'.($result->error->value ?? 'contract_violation').':'.$result->outcome->value);
         }
 
         return $answer;
@@ -58,7 +58,7 @@ final readonly class HttpClubReaders implements ClubLeadership, ClubMembershipRe
             $school = null;
         }
         if (! is_string($school) || $school === '') {
-            throw new CapabilityUnavailable('community.academy.club_reader.school_scope', 'school', 'school_scope_required');
+            throw new CapabilityUnavailable('community.school.club_reader.school_scope', 'school', 'school_scope_required');
         }
 
         return $school;

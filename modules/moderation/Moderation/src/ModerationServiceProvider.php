@@ -8,6 +8,7 @@ use Edufy\Kernel\Attachments\AttachmentRegistrar;
 use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
 use Edufy\Kernel\Lifecycle\RetentionReaderRegistrar;
 use Edufy\Kernel\StateMachine\StateMachineRegistrar;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantSqlCarrierPolicies;
 use Edufy\Kernel\Tenancy\TenantSqlOwnerExemptions;
 use Edufy\Runtime\CapabilityUnavailable;
@@ -32,7 +33,6 @@ use Moderation\Application\Ports\Commerce\EntitlementPort;
 use Moderation\Application\Ports\Identity\ActorPrincipals;
 use Moderation\Application\Ports\Identity\PlatformModerationReader;
 use Moderation\Application\Ports\Identity\PrivacyReviewAuthority;
-use Moderation\Application\Ports\Identity\SchoolPermissionReader;
 use Moderation\Application\Ports\Notifications\CategoryRegistry;
 use Moderation\Application\Ports\Platform\AuditReadFeed;
 use Moderation\Application\Ports\Platform\DataLifecycleRegistry;
@@ -42,6 +42,7 @@ use Moderation\Application\Ports\SanctionGateAdapter;
 use Moderation\Application\Ports\School\PlatformBanStaffMembership;
 use Moderation\Application\Ports\School\PrescreenPort;
 use Moderation\Application\Ports\School\SanctionGate;
+use Moderation\Application\Ports\School\SchoolPermissionReader;
 use Moderation\Application\Ports\School\SchoolStaffDirectory;
 use Moderation\Application\Ports\School\TeachingSanctionReader;
 use Moderation\Application\Ports\TeachingSanctionReaderAdapter;
@@ -60,6 +61,8 @@ use Moderation\Domain\Models\Sanction;
 use Moderation\Domain\Models\WireCommand;
 use Moderation\Infrastructure\Audit\LocalAuditReadFeed;
 use Moderation\Infrastructure\Clients\Identity\HttpActorPrincipals;
+use Moderation\Infrastructure\Clients\School\HttpSchoolPermissionReader;
+use Moderation\Infrastructure\Clients\School\HttpSchoolStaffDirectory;
 use Moderation\Infrastructure\Composition\OwnerAdmission;
 use Moderation\Infrastructure\Erasure\ModerationErasureHandler;
 use Moderation\Infrastructure\Files\ReportAttachmentVisibility;
@@ -73,11 +76,9 @@ use Moderation\Infrastructure\Unavailable\AiCrisisReporter;
 use Moderation\Infrastructure\Unavailable\CommerceEntitlementPort;
 use Moderation\Infrastructure\Unavailable\IdentityPlatformModerationReader;
 use Moderation\Infrastructure\Unavailable\IdentityPrivacyReviewAuthority;
-use Moderation\Infrastructure\Unavailable\IdentitySchoolPermissionReader;
 use Moderation\Infrastructure\Unavailable\NotificationsCategoryRegistry;
 use Moderation\Infrastructure\Unavailable\PlatformDataLifecycleRegistry;
 use Moderation\Infrastructure\Unavailable\SchoolPlatformBanStaffMembership;
-use Moderation\Infrastructure\Unavailable\SchoolSchoolStaffDirectory;
 use Moderation\Presentation\Console\ReconcileOrphansCommand;
 use Moderation\Presentation\Internal\ModerationHandlers;
 
@@ -89,6 +90,8 @@ final class ModerationServiceProvider extends ServiceProvider
         $this->registerUnavailableAdapters();
         $this->registerWire();
         $this->app->bind(ActorPrincipals::class, fn (): ActorPrincipals => new HttpActorPrincipals($this->identityClient()));
+        $this->app->bind(SchoolPermissionReader::class, fn (): SchoolPermissionReader => new HttpSchoolPermissionReader($this->schoolClient(), $this->app->make(TenantContext::class)));
+        $this->app->bind(SchoolStaffDirectory::class, fn (): SchoolStaffDirectory => new HttpSchoolStaffDirectory($this->schoolClient(), $this->app->make(TenantContext::class)));
         // owner-local adapters (carriers) replace the former Platform consumer adapters.
         $this->app->bind(SettingsPort::class, PolicySnapshotSettings::class);
         $this->app->bind(AuditReadFeed::class, LocalAuditReadFeed::class);
@@ -159,11 +162,9 @@ final class ModerationServiceProvider extends ServiceProvider
         $this->app->bind(CrisisReporter::class, AiCrisisReporter::class);
         $this->app->bind(EntitlementPort::class, CommerceEntitlementPort::class);
         $this->app->bind(PrivacyReviewAuthority::class, IdentityPrivacyReviewAuthority::class);
-        $this->app->bind(SchoolPermissionReader::class, IdentitySchoolPermissionReader::class);
         $this->app->bind(DataLifecycleRegistry::class, PlatformDataLifecycleRegistry::class);
         $this->app->bind(CategoryRegistry::class, NotificationsCategoryRegistry::class);
         $this->app->bind(PlatformBanStaffMembership::class, SchoolPlatformBanStaffMembership::class);
-        $this->app->bind(SchoolStaffDirectory::class, SchoolSchoolStaffDirectory::class);
         $this->app->bind(PlatformModerationReader::class, IdentityPlatformModerationReader::class);
     }
 
@@ -223,6 +224,18 @@ final class ModerationServiceProvider extends ServiceProvider
         }
 
         return new WireClient(new ContractCatalog($this->contractsDir()), new OwnerEndpoint('moderation', 'identity', $url, $secret, $testing));
+    }
+
+    private function schoolClient(): WireClient
+    {
+        $secret = getenv('MODERATION_SCHOOL_CREDENTIAL');
+        $url = getenv('MODERATION_SCHOOL_URL');
+        $testing = ! $this->app->environment('production');
+        if (! is_string($url) || $url === '' || ! is_string($secret) || strlen($secret) < 32) {
+            throw new CapabilityUnavailable('moderation.school', 'school', 'wire:unavailable:not_applied');
+        }
+
+        return new WireClient(new ContractCatalog($this->contractsDir()), new OwnerEndpoint('moderation', 'school', $url, $secret, $testing));
     }
 
     private function contractsDir(): string

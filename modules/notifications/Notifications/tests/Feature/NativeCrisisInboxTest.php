@@ -19,14 +19,14 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Notifications\Application\Crisis\DeliverCrisisInbox;
 use Notifications\Application\Crisis\RecordCrisisInbox;
-use Notifications\Application\Ports\Identity\CrisisStakeholderReader;
+use Notifications\Application\Ports\School\CrisisStakeholderReader;
 use Notifications\Contracts\NotificationCategory;
 use Notifications\Contracts\NotificationChannel;
 use Notifications\Domain\Models\Notification;
 use Notifications\Domain\Models\NotificationDeliveryIntent;
 use Notifications\Domain\Models\NotificationPreference;
-use Notifications\Infrastructure\Clients\Identity\HttpCrisisStakeholderReader;
-use Notifications\Infrastructure\Unavailable\IdentityCrisisStakeholderReader;
+use Notifications\Infrastructure\Clients\School\HttpCrisisStakeholderReader;
+use Notifications\Infrastructure\Unavailable\SchoolCrisisStakeholderReader;
 
 uses(ServiceTestCase::class, CommittedDatabase::class);
 
@@ -49,21 +49,29 @@ beforeEach(function (): void {
     $endpoint = $this->double->endpoint();
     putenv('NOTIFICATIONS_IDENTITY_URL='.$endpoint->baseUrl);
     putenv('NOTIFICATIONS_IDENTITY_CREDENTIAL='.substr($endpoint->authorization(), 7));
+    $this->schoolDouble = (new DoubleServer($catalog->contractsDir, 'school', 'notifications',
+        sys_get_temp_dir().'/edufy-wire-'.getenv('TEST_RUN_ID').'/nativeCrisis-school-'.bin2hex(random_bytes(4)), $autoload))->start();
+    $schoolEndpoint = $this->schoolDouble->endpoint();
+    putenv('NOTIFICATIONS_SCHOOL_URL='.$schoolEndpoint->baseUrl);
+    putenv('NOTIFICATIONS_SCHOOL_CREDENTIAL='.substr($schoolEndpoint->authorization(), 7));
     $this->school = (string) Str::uuid7();
     $this->student = (string) Str::uuid7();
     $this->crisis = (string) Str::uuid7();
-    nativeCrisisPlan($this->double);
+    nativeCrisisPlan($this->double, $this->schoolDouble);
 });
 
 afterEach(function (): void {
     $this->double->stop();
+    $this->schoolDouble->stop();
     putenv('NOTIFICATIONS_IDENTITY_URL');
     putenv('NOTIFICATIONS_IDENTITY_CREDENTIAL');
+    putenv('NOTIFICATIONS_SCHOOL_URL');
+    putenv('NOTIFICATIONS_SCHOOL_CREDENTIAL');
     app(TenantContext::class)->clear();
     OwnerRuntimeFixture::restore();
 });
 
-function nativeCrisisPlan(DoubleServer $double, array $parents = CRISIS_INBOX_PARENTS, string $scenario = 'success', string $contacts = 'active'): void
+function nativeCrisisPlan(DoubleServer $double, DoubleServer $schoolDouble, array $parents = CRISIS_INBOX_PARENTS, string $scenario = 'success', string $contacts = 'active'): void
 {
     $rows = [];
     $refusals = [];
@@ -76,8 +84,10 @@ function nativeCrisisPlan(DoubleServer $double, array $parents = CRISIS_INBOX_PA
         $rows[] = ['account_id' => $parent, 'canonical_account_id' => $contacts === 'merged' && $index === 1 ? $parents[0] : $parent,
             'channel' => 'in_app', 'disposition' => $contacts === 'merged' && $index === 1 ? 'merged' : 'active', 'revision' => 1];
     }
+    $schoolDouble->plan([
+        'school.audience.resolve' => ['scenario' => $scenario, 'data' => ['result' => ['actor_ids' => $parents, 'complete' => true]]],
+    ]);
     $double->plan([
-        'identity.crisis_stakeholder_reader.recipient_user_ids' => ['scenario' => $scenario, 'data' => ['result' => $parents]],
         'identity.contacts.resolve' => ['scenario' => 'success', 'data' => ['result' => ['contacts' => $rows, 'refusals' => $refusals]]],
     ]);
 }
@@ -159,21 +169,21 @@ it('persists mandatory native inboxes despite disabled optional channels and dai
 
 it('retains missing parent proof or owner outage and resolves current parents again on recovery', function (string $scenario): void {
     nativeCrisisReceive();
-    nativeCrisisPlan($this->double, parents: [], scenario: $scenario);
+    nativeCrisisPlan($this->double, $this->schoolDouble, parents: [], scenario: $scenario);
     expect(app(DeliverCrisisInbox::class)->execute())->toBe(['delivered' => 0, 'unresolved' => 1])
         ->and(DB::table('carrier_intents')->sole()->state)->toBe('uncertain')
         ->and(nativeCrisisRows())->toBe([])->and(nativeCrisisReceipts())->toBe([]);
-    nativeCrisisPlan($this->double, parents: [CRISIS_INBOX_PARENTS[1]]);
+    nativeCrisisPlan($this->double, $this->schoolDouble, parents: [CRISIS_INBOX_PARENTS[1]]);
     expect(app(DeliverCrisisInbox::class)->execute())->toBe(['delivered' => 1, 'unresolved' => 0])
         ->and(array_map(fn (Notification $row): string => $row->notifiable_id, nativeCrisisRows()))->toBe([CRISIS_INBOX_PARENTS[1]]);
 })->with(['success', 'unavailable']);
 
 it('requires a current native inbox for every mandatory parent without partial effects or alias guessing', function (string $contacts): void {
     nativeCrisisReceive();
-    nativeCrisisPlan($this->double, contacts: $contacts);
+    nativeCrisisPlan($this->double, $this->schoolDouble, contacts: $contacts);
     expect(app(DeliverCrisisInbox::class)->execute())->toBe(['delivered' => 0, 'unresolved' => 1])
         ->and(nativeCrisisRows())->toBe([])->and(nativeCrisisReceipts())->toBe([]);
-    nativeCrisisPlan($this->double);
+    nativeCrisisPlan($this->double, $this->schoolDouble);
     expect(app(DeliverCrisisInbox::class)->execute())->toBe(['delivered' => 1, 'unresolved' => 0])
         ->and(nativeCrisisRows())->toHaveCount(2)->and(nativeCrisisReceipts())->toHaveCount(1);
 })->with(['revoked', 'merged']);
@@ -239,11 +249,11 @@ it('refuses owner reads inside an open SQL transaction and preserves the deferre
     expect(DB::table('carrier_intents')->sole()->state)->toBe('pending')->and(nativeCrisisRows())->toBe([])->and(nativeCrisisReceipts())->toBe([]);
 });
 
-it('keeps an unconfigured Identity reader unavailable without a fake parent or receipt', function (): void {
+it('keeps an unconfigured School reader unavailable without a fake parent or receipt', function (): void {
     nativeCrisisReceive();
-    putenv('NOTIFICATIONS_IDENTITY_URL');
-    putenv('NOTIFICATIONS_IDENTITY_CREDENTIAL');
-    expect(app(CrisisStakeholderReader::class))->toBeInstanceOf(IdentityCrisisStakeholderReader::class)
+    putenv('NOTIFICATIONS_SCHOOL_URL');
+    putenv('NOTIFICATIONS_SCHOOL_CREDENTIAL');
+    expect(app(CrisisStakeholderReader::class))->toBeInstanceOf(SchoolCrisisStakeholderReader::class)
         ->and(app(DeliverCrisisInbox::class)->execute())->toBe(['delivered' => 0, 'unresolved' => 1])
         ->and(nativeCrisisRows())->toBe([])->and(nativeCrisisReceipts())->toBe([]);
 });

@@ -79,30 +79,6 @@
       "port": "Showcase\\Application\\Ports\\Identity\\ParentRelationshipReader"
     },
     {
-      "method": "activeStaffUserIds",
-      "operation": "identity.school_membership_reader.active_staff_user_ids",
-      "owner": "identity",
-      "port": "Showcase\\Application\\Ports\\Identity\\SchoolMembershipReader"
-    },
-    {
-      "method": "adminDirectorStaffUserIds",
-      "operation": "identity.school_membership_reader.admin_director_staff_user_ids",
-      "owner": "identity",
-      "port": "Showcase\\Application\\Ports\\Identity\\SchoolMembershipReader"
-    },
-    {
-      "method": "inSchool",
-      "operation": "identity.school_membership_reader.in_school",
-      "owner": "identity",
-      "port": "Showcase\\Application\\Ports\\Identity\\SchoolMembershipReader"
-    },
-    {
-      "method": "schoolIds",
-      "operation": "identity.school_membership_reader.school_ids",
-      "owner": "identity",
-      "port": "Showcase\\Application\\Ports\\Identity\\SchoolMembershipReader"
-    },
-    {
       "method": "assertEmitter",
       "operation": "notifications.category_registry.assert_emitter",
       "owner": "notifications",
@@ -143,6 +119,12 @@
       "operation": "platform.data_lifecycle_registry.register_erasure",
       "owner": "platform",
       "port": "Showcase\\Application\\Ports\\Platform\\DataLifecycleRegistry"
+    },
+    {
+      "method": "inSchool",
+      "operation": "school.actor_context.resolve",
+      "owner": "school",
+      "port": "Showcase\\Application\\Ports\\School\\SchoolMembershipReader"
     },
     {
       "method": "activate",

@@ -6,7 +6,7 @@ namespace AiCore\Application\Interactive;
 
 use AiCore\Application\Interactive\Consent\InteractiveConsentGate;
 use AiCore\Application\Interactive\Media\ResolveStartMode;
-use AiCore\Application\Ports\Identity\SchoolMembershipReader;
+use AiCore\Application\Ports\School\SchoolMembershipReader;
 use AiCore\Contracts\PublishedModuleReader;
 use AiCore\Contracts\TopicResolutionPort;
 use AiCore\Domain\Events\AiSessionStarted;

@@ -7,7 +7,7 @@ namespace Clubs\Infrastructure\Vetting;
 use Clubs\Contracts\ClubVettingAudienceReader;
 use Clubs\Domain\Fsm\Policies\ClubVettingPolicy;
 use Clubs\Domain\Models\ClubStaffVerification;
-use Clubs\Infrastructure\Composition\AcademyAdmission;
+use Clubs\Infrastructure\Composition\SchoolAdmission;
 use LogicException;
 
 final readonly class ClubVettingAudienceReaderImpl implements ClubVettingAudienceReader
@@ -22,7 +22,7 @@ final readonly class ClubVettingAudienceReaderImpl implements ClubVettingAudienc
             throw new LogicException('Некорректная пара status/resolution_kind допуска секции.');
         }
         if (in_array($status, ['submitted', 'in_review', 'approved'], true) || $resolutionKind === 'revoked') {
-            AcademyAdmission::require('school.vetting.review_authority');
+            SchoolAdmission::require('school.vetting.review_authority');
         }
         // Status is the immutable event snapshot: current status may already have advanced.
         $verification = ClubStaffVerification::query()->with('clubStaff')->findOrFail($verificationId);
@@ -33,7 +33,7 @@ final readonly class ClubVettingAudienceReaderImpl implements ClubVettingAudienc
         $ids = [$staff->user_id];
         if (in_array($status, ['submitted', 'in_review'], true) || $resolutionKind === 'revoked'
             || $status === 'approved' && $staff->school_id !== null) {
-            $ids = [...$ids, ...AcademyAdmission::resolve($this->policy, ClubVettingPolicy::class)->reviewerIds(schoolId: $staff->school_id)];
+            $ids = [...$ids, ...SchoolAdmission::resolve($this->policy, ClubVettingPolicy::class)->reviewerIds(schoolId: $staff->school_id)];
         }
 
         return array_values(array_unique($ids));

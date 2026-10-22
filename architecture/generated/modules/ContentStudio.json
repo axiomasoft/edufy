@@ -157,16 +157,16 @@
       "port": "ContentStudio\\Application\\Ports\\Platform\\SettingsPort"
     },
     {
-      "method": "schoolIdOfClass",
-      "operation": "school.class_directory.school_id_of_class",
-      "owner": "school",
-      "port": "ContentStudio\\Application\\Ports\\School\\ClassDirectory"
-    },
-    {
       "method": "start",
       "operation": "school.prescreen_port.start",
       "owner": "school",
       "port": "ContentStudio\\Application\\Ports\\School\\PrescreenPort"
+    },
+    {
+      "method": "schoolIdOfClass",
+      "operation": "school.structure.read",
+      "owner": "school",
+      "port": "ContentStudio\\Application\\Ports\\School\\ClassDirectory"
     }
   ],
   "events_produced": [],
@@ -184,6 +184,6 @@
   "tests": {
     "Feature": 41,
     "Integration": 0,
-    "Unit": 2
+    "Unit": 3
   }
 }

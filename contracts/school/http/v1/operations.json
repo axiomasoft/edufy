@@ -56,111 +56,6 @@
       }
     },
     {
-      "id": "school.class_directory.school_id_of_class",
-      "method": "POST",
-      "path": "/internal/v1/class-directory/school-id-of-class",
-      "kind": "query",
-      "idempotent": true,
-      "idempotency_retention_days": 7,
-      "timeout_class": "default",
-      "request": "class-directory.school-id-of-class.request.schema.json",
-      "responses": {
-        "200": "class-directory.school-id-of-class.response.schema.json",
-        "error": "../../../_shared/error.schema.json"
-      },
-      "source": "consumer_port",
-      "status": "draft",
-      "implemented_in": "contract:school.class_directory.school_id_of_class",
-      "ports": [
-        {
-          "consumer_service": "content",
-          "consumer_module": "ContentStudio",
-          "port": "ContentStudio\\Application\\Ports\\School\\ClassDirectory",
-          "method": "schoolIdOfClass",
-          "unavailable_adapter": "ContentStudio\\Infrastructure\\Unavailable\\SchoolClassDirectory"
-        }
-      ],
-      "examples": {
-        "request": {
-          "operation_id": "01920000-0000-7000-8000-00000000a001",
-          "correlation_id": "01920000-0000-7000-8000-00000000c001",
-          "causation_id": null,
-          "actor_credential": null,
-          "scope": {
-            "type": "school",
-            "owner": "school",
-            "id": "01920000-0000-7000-8000-000000000001",
-            "purpose": "class_directory.school_id_of_class"
-          },
-          "reason": null,
-          "payload": {
-            "class_id": "01920000-0000-7000-8000-000000000001"
-          }
-        },
-        "response": {
-          "operation_id": "01920000-0000-7000-8000-00000000a001",
-          "status": "done",
-          "revision": null,
-          "data": {
-            "result": "example"
-          }
-        }
-      }
-    },
-    {
-      "id": "school.class_teaching_reader.teaches",
-      "method": "POST",
-      "path": "/internal/v1/class-teaching-reader/teaches",
-      "kind": "query",
-      "idempotent": true,
-      "idempotency_retention_days": 7,
-      "timeout_class": "default",
-      "request": "class-teaching-reader.teaches.request.schema.json",
-      "responses": {
-        "200": "class-teaching-reader.teaches.response.schema.json",
-        "error": "../../../_shared/error.schema.json"
-      },
-      "source": "consumer_port",
-      "status": "draft",
-      "implemented_in": "contract:school.class_teaching_reader.teaches",
-      "ports": [
-        {
-          "consumer_service": "community",
-          "consumer_module": "Messenger",
-          "port": "Messenger\\Application\\Ports\\School\\ClassTeachingReader",
-          "method": "teaches",
-          "unavailable_adapter": "Messenger\\Infrastructure\\Unavailable\\SchoolClassTeachingReader"
-        }
-      ],
-      "examples": {
-        "request": {
-          "operation_id": "01920000-0000-7000-8000-00000000a001",
-          "correlation_id": "01920000-0000-7000-8000-00000000c001",
-          "causation_id": null,
-          "actor_credential": null,
-          "scope": {
-            "type": "school",
-            "owner": "school",
-            "id": "01920000-0000-7000-8000-000000000001",
-            "purpose": "class_teaching_reader.teaches"
-          },
-          "reason": null,
-          "payload": {
-            "user_id": "01920000-0000-7000-8000-000000000001",
-            "class_id": "01920000-0000-7000-8000-000000000001"
-          }
-        },
-        "response": {
-          "operation_id": "01920000-0000-7000-8000-00000000a001",
-          "status": "done",
-          "revision": null,
-          "data": {
-            "result": true
-          }
-        }
-      }
-    },
-    {
       "id": "school.club_leadership.can_lead",
       "method": "POST",
       "path": "/internal/v1/club-leadership/can-lead",
@@ -180,7 +75,7 @@
         {
           "consumer_service": "community",
           "consumer_module": "Messenger",
-          "port": "Messenger\\Application\\Ports\\Academy\\ClubLeadership",
+          "port": "Messenger\\Application\\Ports\\School\\ClubLeadership",
           "method": "canLead",
           "adapter": "Messenger\\Infrastructure\\Clients\\Academy\\HttpClubReaders"
         }
@@ -233,7 +128,7 @@
         {
           "consumer_service": "community",
           "consumer_module": "Messenger",
-          "port": "Messenger\\Application\\Ports\\Academy\\ClubMembershipReader",
+          "port": "Messenger\\Application\\Ports\\School\\ClubMembershipReader",
           "method": "belongsToSchool",
           "adapter": "Messenger\\Infrastructure\\Clients\\Academy\\HttpClubReaders"
         }
@@ -286,7 +181,7 @@
         {
           "consumer_service": "community",
           "consumer_module": "Messenger",
-          "port": "Messenger\\Application\\Ports\\Academy\\ClubMembershipReader",
+          "port": "Messenger\\Application\\Ports\\School\\ClubMembershipReader",
           "method": "isActiveMember",
           "adapter": "Messenger\\Infrastructure\\Clients\\Academy\\HttpClubReaders"
         }
@@ -412,116 +307,6 @@
               "active": true,
               "revision": 1
             }
-          }
-        }
-      }
-    },
-    {
-      "id": "school.club_vetting_audience_reader.recipient_ids",
-      "method": "POST",
-      "path": "/internal/v1/club-vetting-audience-reader/recipient-ids",
-      "kind": "query",
-      "idempotent": true,
-      "idempotency_retention_days": 7,
-      "timeout_class": "default",
-      "request": "club-vetting-audience-reader.recipient-ids.request.schema.json",
-      "responses": {
-        "200": "club-vetting-audience-reader.recipient-ids.response.schema.json",
-        "error": "../../../_shared/error.schema.json"
-      },
-      "source": "consumer_port",
-      "status": "draft",
-      "implemented_in": "contract:school.club_vetting_audience_reader.recipient_ids",
-      "ports": [
-        {
-          "consumer_service": "notifications",
-          "consumer_module": "Notifications",
-          "port": "Notifications\\Application\\Ports\\Academy\\ClubVettingAudienceReader",
-          "method": "recipientIds",
-          "unavailable_adapter": "Notifications\\Infrastructure\\Unavailable\\AcademyClubVettingAudienceReader"
-        }
-      ],
-      "examples": {
-        "request": {
-          "operation_id": "01920000-0000-7000-8000-00000000a001",
-          "correlation_id": "01920000-0000-7000-8000-00000000c001",
-          "causation_id": null,
-          "actor_credential": null,
-          "scope": {
-            "type": "school",
-            "owner": "school",
-            "id": "01920000-0000-7000-8000-000000000001",
-            "purpose": "club_vetting_audience_reader.recipient_ids"
-          },
-          "reason": null,
-          "payload": {
-            "verification_id": "01920000-0000-7000-8000-000000000001",
-            "status": "example"
-          }
-        },
-        "response": {
-          "operation_id": "01920000-0000-7000-8000-00000000a001",
-          "status": "done",
-          "revision": null,
-          "data": {
-            "result": []
-          }
-        }
-      }
-    },
-    {
-      "id": "school.crisis_stakeholder_reader.recipient_user_ids",
-      "method": "POST",
-      "path": "/internal/v1/crisis-stakeholder-reader/recipient-user-ids",
-      "kind": "query",
-      "idempotent": true,
-      "idempotency_retention_days": 7,
-      "timeout_class": "default",
-      "request": "crisis-stakeholder-reader.recipient-user-ids.request.schema.json",
-      "responses": {
-        "200": "crisis-stakeholder-reader.recipient-user-ids.response.schema.json",
-        "error": "../../../_shared/error.schema.json"
-      },
-      "source": "owner_protocol",
-      "status": "active",
-      "implemented_in": "contract:school.crisis_stakeholder_reader.recipient_user_ids",
-      "ports": [
-        {
-          "consumer_service": "identity",
-          "consumer_module": "Identity",
-          "port": "Identity\\Application\\Ports\\School\\CrisisStakeholderReader",
-          "method": "recipientUserIds",
-          "unavailable_adapter": "Identity\\Infrastructure\\Unavailable\\SchoolCrisisStakeholderReader"
-        }
-      ],
-      "examples": {
-        "request": {
-          "operation_id": "01920000-0000-7000-8000-00000000a001",
-          "correlation_id": "01920000-0000-7000-8000-00000000c001",
-          "causation_id": null,
-          "actor_credential": null,
-          "scope": {
-            "type": "school",
-            "owner": "school",
-            "id": "01920000-0000-7000-8000-000000000001",
-            "purpose": "crisis_stakeholder_reader.recipient_user_ids"
-          },
-          "reason": null,
-          "payload": {
-            "student_id": "01920000-0000-7000-8000-000000000001",
-            "roles": [
-              "legal_representative",
-              "homeroom_teacher",
-              "director"
-            ]
-          }
-        },
-        "response": {
-          "operation_id": "01920000-0000-7000-8000-00000000a001",
-          "status": "done",
-          "revision": null,
-          "data": {
-            "result": []
           }
         }
       }
@@ -1404,166 +1189,6 @@
       }
     },
     {
-      "id": "school.journal_student_reader.class_ids_overlapping",
-      "method": "POST",
-      "path": "/internal/v1/journal-student-reader/class-ids-overlapping",
-      "kind": "query",
-      "idempotent": true,
-      "idempotency_retention_days": 7,
-      "timeout_class": "default",
-      "request": "journal-student-reader.class-ids-overlapping.request.schema.json",
-      "responses": {
-        "200": "journal-student-reader.class-ids-overlapping.response.schema.json",
-        "error": "../../../_shared/error.schema.json"
-      },
-      "source": "consumer_port",
-      "status": "draft",
-      "implemented_in": "contract:school.journal_student_reader.class_ids_overlapping",
-      "ports": [
-        {
-          "consumer_service": "community",
-          "consumer_module": "Messenger",
-          "port": "Messenger\\Application\\Ports\\School\\JournalStudentReader",
-          "method": "classIdsOverlapping",
-          "unavailable_adapter": "Messenger\\Infrastructure\\Unavailable\\SchoolJournalStudentReader"
-        }
-      ],
-      "examples": {
-        "request": {
-          "operation_id": "01920000-0000-7000-8000-00000000a001",
-          "correlation_id": "01920000-0000-7000-8000-00000000c001",
-          "causation_id": null,
-          "actor_credential": null,
-          "scope": {
-            "type": "school",
-            "owner": "school",
-            "id": "01920000-0000-7000-8000-000000000001",
-            "purpose": "journal_student_reader.class_ids_overlapping"
-          },
-          "reason": null,
-          "payload": {
-            "student_id": "01920000-0000-7000-8000-000000000001",
-            "starts_on": "example",
-            "ends_on": "example"
-          }
-        },
-        "response": {
-          "operation_id": "01920000-0000-7000-8000-00000000a001",
-          "status": "done",
-          "revision": null,
-          "data": {
-            "result": []
-          }
-        }
-      }
-    },
-    {
-      "id": "school.journal_student_reader.enrolled",
-      "method": "POST",
-      "path": "/internal/v1/journal-student-reader/enrolled",
-      "kind": "query",
-      "idempotent": true,
-      "idempotency_retention_days": 7,
-      "timeout_class": "default",
-      "request": "journal-student-reader.enrolled.request.schema.json",
-      "responses": {
-        "200": "journal-student-reader.enrolled.response.schema.json",
-        "error": "../../../_shared/error.schema.json"
-      },
-      "source": "consumer_port",
-      "status": "draft",
-      "implemented_in": "contract:school.journal_student_reader.enrolled",
-      "ports": [
-        {
-          "consumer_service": "community",
-          "consumer_module": "Messenger",
-          "port": "Messenger\\Application\\Ports\\School\\JournalStudentReader",
-          "method": "enrolled",
-          "unavailable_adapter": "Messenger\\Infrastructure\\Unavailable\\SchoolJournalStudentReader"
-        }
-      ],
-      "examples": {
-        "request": {
-          "operation_id": "01920000-0000-7000-8000-00000000a001",
-          "correlation_id": "01920000-0000-7000-8000-00000000c001",
-          "causation_id": null,
-          "actor_credential": null,
-          "scope": {
-            "type": "school",
-            "owner": "school",
-            "id": "01920000-0000-7000-8000-000000000001",
-            "purpose": "journal_student_reader.enrolled"
-          },
-          "reason": null,
-          "payload": {
-            "student_id": "01920000-0000-7000-8000-000000000001",
-            "date": "example"
-          }
-        },
-        "response": {
-          "operation_id": "01920000-0000-7000-8000-00000000a001",
-          "status": "done",
-          "revision": null,
-          "data": {
-            "result": true
-          }
-        }
-      }
-    },
-    {
-      "id": "school.journal_student_reader.enrolled_among",
-      "method": "POST",
-      "path": "/internal/v1/journal-student-reader/enrolled-among",
-      "kind": "query",
-      "idempotent": true,
-      "idempotency_retention_days": 7,
-      "timeout_class": "default",
-      "request": "journal-student-reader.enrolled-among.request.schema.json",
-      "responses": {
-        "200": "journal-student-reader.enrolled-among.response.schema.json",
-        "error": "../../../_shared/error.schema.json"
-      },
-      "source": "consumer_port",
-      "status": "draft",
-      "implemented_in": "contract:school.journal_student_reader.enrolled_among",
-      "ports": [
-        {
-          "consumer_service": "community",
-          "consumer_module": "Messenger",
-          "port": "Messenger\\Application\\Ports\\School\\JournalStudentReader",
-          "method": "enrolledAmong",
-          "unavailable_adapter": "Messenger\\Infrastructure\\Unavailable\\SchoolJournalStudentReader"
-        }
-      ],
-      "examples": {
-        "request": {
-          "operation_id": "01920000-0000-7000-8000-00000000a001",
-          "correlation_id": "01920000-0000-7000-8000-00000000c001",
-          "causation_id": null,
-          "actor_credential": null,
-          "scope": {
-            "type": "school",
-            "owner": "school",
-            "id": "01920000-0000-7000-8000-000000000001",
-            "purpose": "journal_student_reader.enrolled_among"
-          },
-          "reason": null,
-          "payload": {
-            "student_ids": [],
-            "date": "example"
-          }
-        },
-        "response": {
-          "operation_id": "01920000-0000-7000-8000-00000000a001",
-          "status": "done",
-          "revision": null,
-          "data": {
-            "result": []
-          }
-        }
-      }
-    },
-    {
       "id": "school.parent_visibility.behavior",
       "method": "POST",
       "path": "/internal/v1/parent-visibility/behavior",
@@ -1997,664 +1622,6 @@
       }
     },
     {
-      "id": "school.school_audience.class_archive_facts",
-      "method": "POST",
-      "path": "/internal/v1/school-audience/class-archive-facts",
-      "kind": "query",
-      "idempotent": true,
-      "idempotency_retention_days": 7,
-      "timeout_class": "default",
-      "request": "school-audience.class-archive-facts.request.schema.json",
-      "responses": {
-        "200": "school-audience.class-archive-facts.response.schema.json",
-        "error": "../../../_shared/error.schema.json"
-      },
-      "source": "consumer_port",
-      "status": "draft",
-      "implemented_in": "contract:school.school_audience.class_archive_facts",
-      "ports": [
-        {
-          "consumer_service": "community",
-          "consumer_module": "Social",
-          "port": "Social\\Application\\Ports\\School\\SchoolAudience",
-          "method": "classArchiveFacts",
-          "adapter": "Social\\Infrastructure\\Clients\\School\\HttpSchoolAudience"
-        }
-      ],
-      "examples": {
-        "request": {
-          "operation_id": "01920000-0000-7000-8000-00000000a001",
-          "correlation_id": "01920000-0000-7000-8000-00000000c001",
-          "causation_id": null,
-          "actor_credential": null,
-          "scope": {
-            "type": "school",
-            "owner": "school",
-            "id": "01920000-0000-7000-8000-000000000001",
-            "purpose": "school_audience.class_archive_facts"
-          },
-          "reason": null,
-          "payload": {
-            "class_id": "01920000-0000-7000-8000-000000000001"
-          }
-        },
-        "response": {
-          "operation_id": "01920000-0000-7000-8000-00000000a001",
-          "status": "done",
-          "revision": null,
-          "data": {
-            "result": {
-              "school_id": "01920000-0000-7000-8000-000000000001",
-              "class_id": "01920000-0000-7000-8000-000000000002",
-              "year_is_current": false
-            }
-          }
-        }
-      }
-    },
-    {
-      "id": "school.school_audience.class_student_ids",
-      "method": "POST",
-      "path": "/internal/v1/school-audience/class-student-ids",
-      "kind": "query",
-      "idempotent": true,
-      "idempotency_retention_days": 7,
-      "timeout_class": "default",
-      "request": "school-audience.class-student-ids.request.schema.json",
-      "responses": {
-        "200": "school-audience.class-student-ids.response.schema.json",
-        "error": "../../../_shared/error.schema.json"
-      },
-      "source": "consumer_port",
-      "status": "draft",
-      "implemented_in": "contract:school.school_audience.class_student_ids",
-      "ports": [
-        {
-          "consumer_service": "community",
-          "consumer_module": "Social",
-          "port": "Social\\Application\\Ports\\School\\SchoolAudience",
-          "method": "classStudentIds",
-          "adapter": "Social\\Infrastructure\\Clients\\School\\HttpSchoolAudience"
-        }
-      ],
-      "examples": {
-        "request": {
-          "operation_id": "01920000-0000-7000-8000-00000000a001",
-          "correlation_id": "01920000-0000-7000-8000-00000000c001",
-          "causation_id": null,
-          "actor_credential": null,
-          "scope": {
-            "type": "school",
-            "owner": "school",
-            "id": "01920000-0000-7000-8000-000000000001",
-            "purpose": "school_audience.class_student_ids"
-          },
-          "reason": null,
-          "payload": {
-            "class_id": "01920000-0000-7000-8000-000000000001",
-            "include_historical": true
-          }
-        },
-        "response": {
-          "operation_id": "01920000-0000-7000-8000-00000000a001",
-          "status": "done",
-          "revision": null,
-          "data": {
-            "result": []
-          }
-        }
-      }
-    },
-    {
-      "id": "school.school_audience.class_teacher_user_ids",
-      "method": "POST",
-      "path": "/internal/v1/school-audience/class-teacher-user-ids",
-      "kind": "query",
-      "idempotent": true,
-      "idempotency_retention_days": 7,
-      "timeout_class": "default",
-      "request": "school-audience.class-teacher-user-ids.request.schema.json",
-      "responses": {
-        "200": "school-audience.class-teacher-user-ids.response.schema.json",
-        "error": "../../../_shared/error.schema.json"
-      },
-      "source": "consumer_port",
-      "status": "draft",
-      "implemented_in": "contract:school.school_audience.class_teacher_user_ids",
-      "ports": [
-        {
-          "consumer_service": "community",
-          "consumer_module": "Social",
-          "port": "Social\\Application\\Ports\\School\\SchoolAudience",
-          "method": "classTeacherUserIds",
-          "adapter": "Social\\Infrastructure\\Clients\\School\\HttpSchoolAudience"
-        }
-      ],
-      "examples": {
-        "request": {
-          "operation_id": "01920000-0000-7000-8000-00000000a001",
-          "correlation_id": "01920000-0000-7000-8000-00000000c001",
-          "causation_id": null,
-          "actor_credential": null,
-          "scope": {
-            "type": "school",
-            "owner": "school",
-            "id": "01920000-0000-7000-8000-000000000001",
-            "purpose": "school_audience.class_teacher_user_ids"
-          },
-          "reason": null,
-          "payload": {
-            "class_id": "01920000-0000-7000-8000-000000000001"
-          }
-        },
-        "response": {
-          "operation_id": "01920000-0000-7000-8000-00000000a001",
-          "status": "done",
-          "revision": null,
-          "data": {
-            "result": []
-          }
-        }
-      }
-    },
-    {
-      "id": "school.school_audience.is_student_enrolled",
-      "method": "POST",
-      "path": "/internal/v1/school-audience/is-student-enrolled",
-      "kind": "query",
-      "idempotent": true,
-      "idempotency_retention_days": 7,
-      "timeout_class": "default",
-      "request": "school-audience.is-student-enrolled.request.schema.json",
-      "responses": {
-        "200": "school-audience.is-student-enrolled.response.schema.json",
-        "error": "../../../_shared/error.schema.json"
-      },
-      "source": "consumer_port",
-      "status": "draft",
-      "implemented_in": "contract:school.school_audience.is_student_enrolled",
-      "ports": [
-        {
-          "consumer_service": "community",
-          "consumer_module": "Social",
-          "port": "Social\\Application\\Ports\\School\\SchoolAudience",
-          "method": "isStudentEnrolled",
-          "adapter": "Social\\Infrastructure\\Clients\\School\\HttpSchoolAudience"
-        }
-      ],
-      "examples": {
-        "request": {
-          "operation_id": "01920000-0000-7000-8000-00000000a001",
-          "correlation_id": "01920000-0000-7000-8000-00000000c001",
-          "causation_id": null,
-          "actor_credential": null,
-          "scope": {
-            "type": "school",
-            "owner": "school",
-            "id": "01920000-0000-7000-8000-000000000001",
-            "purpose": "school_audience.is_student_enrolled"
-          },
-          "reason": null,
-          "payload": {
-            "student_id": "01920000-0000-7000-8000-000000000001",
-            "school_id": "01920000-0000-7000-8000-000000000001"
-          }
-        },
-        "response": {
-          "operation_id": "01920000-0000-7000-8000-00000000a001",
-          "status": "done",
-          "revision": null,
-          "data": {
-            "result": true
-          }
-        }
-      }
-    },
-    {
-      "id": "school.school_audience.school_staff_user_ids",
-      "method": "POST",
-      "path": "/internal/v1/school-audience/school-staff-user-ids",
-      "kind": "query",
-      "idempotent": true,
-      "idempotency_retention_days": 7,
-      "timeout_class": "default",
-      "request": "school-audience.school-staff-user-ids.request.schema.json",
-      "responses": {
-        "200": "school-audience.school-staff-user-ids.response.schema.json",
-        "error": "../../../_shared/error.schema.json"
-      },
-      "source": "consumer_port",
-      "status": "draft",
-      "implemented_in": "contract:school.school_audience.school_staff_user_ids",
-      "ports": [
-        {
-          "consumer_service": "community",
-          "consumer_module": "Social",
-          "port": "Social\\Application\\Ports\\School\\SchoolAudience",
-          "method": "schoolStaffUserIds",
-          "adapter": "Social\\Infrastructure\\Clients\\School\\HttpSchoolAudience"
-        }
-      ],
-      "examples": {
-        "request": {
-          "operation_id": "01920000-0000-7000-8000-00000000a001",
-          "correlation_id": "01920000-0000-7000-8000-00000000c001",
-          "causation_id": null,
-          "actor_credential": null,
-          "scope": {
-            "type": "school",
-            "owner": "school",
-            "id": "01920000-0000-7000-8000-000000000001",
-            "purpose": "school_audience.school_staff_user_ids"
-          },
-          "reason": null,
-          "payload": {
-            "school_id": "01920000-0000-7000-8000-000000000001"
-          }
-        },
-        "response": {
-          "operation_id": "01920000-0000-7000-8000-00000000a001",
-          "status": "done",
-          "revision": null,
-          "data": {
-            "result": []
-          }
-        }
-      }
-    },
-    {
-      "id": "school.school_audience.school_student_ids",
-      "method": "POST",
-      "path": "/internal/v1/school-audience/school-student-ids",
-      "kind": "query",
-      "idempotent": true,
-      "idempotency_retention_days": 7,
-      "timeout_class": "default",
-      "request": "school-audience.school-student-ids.request.schema.json",
-      "responses": {
-        "200": "school-audience.school-student-ids.response.schema.json",
-        "error": "../../../_shared/error.schema.json"
-      },
-      "source": "consumer_port",
-      "status": "draft",
-      "implemented_in": "contract:school.school_audience.school_student_ids",
-      "ports": [
-        {
-          "consumer_service": "community",
-          "consumer_module": "Social",
-          "port": "Social\\Application\\Ports\\School\\SchoolAudience",
-          "method": "schoolStudentIds",
-          "adapter": "Social\\Infrastructure\\Clients\\School\\HttpSchoolAudience"
-        }
-      ],
-      "examples": {
-        "request": {
-          "operation_id": "01920000-0000-7000-8000-00000000a001",
-          "correlation_id": "01920000-0000-7000-8000-00000000c001",
-          "causation_id": null,
-          "actor_credential": null,
-          "scope": {
-            "type": "school",
-            "owner": "school",
-            "id": "01920000-0000-7000-8000-000000000001",
-            "purpose": "school_audience.school_student_ids"
-          },
-          "reason": null,
-          "payload": {
-            "school_id": "01920000-0000-7000-8000-000000000001"
-          }
-        },
-        "response": {
-          "operation_id": "01920000-0000-7000-8000-00000000a001",
-          "status": "done",
-          "revision": null,
-          "data": {
-            "result": []
-          }
-        }
-      }
-    },
-    {
-      "id": "school.school_class_reader.get",
-      "method": "POST",
-      "path": "/internal/v1/school-class-reader/get",
-      "kind": "query",
-      "idempotent": true,
-      "idempotency_retention_days": 7,
-      "timeout_class": "default",
-      "request": "school-class-reader.get.request.schema.json",
-      "responses": {
-        "200": "school-class-reader.get.response.schema.json",
-        "error": "../../../_shared/error.schema.json"
-      },
-      "source": "consumer_port",
-      "status": "draft",
-      "implemented_in": "contract:school.school_class_reader.get",
-      "ports": [
-        {
-          "consumer_service": "community",
-          "consumer_module": "Messenger",
-          "port": "Messenger\\Application\\Ports\\School\\SchoolClassReader",
-          "method": "get",
-          "unavailable_adapter": "Messenger\\Infrastructure\\Unavailable\\SchoolSchoolClassReader"
-        }
-      ],
-      "examples": {
-        "request": {
-          "operation_id": "01920000-0000-7000-8000-00000000a001",
-          "correlation_id": "01920000-0000-7000-8000-00000000c001",
-          "causation_id": null,
-          "actor_credential": null,
-          "scope": {
-            "type": "school",
-            "owner": "school",
-            "id": "01920000-0000-7000-8000-000000000001",
-            "purpose": "school_class_reader.get"
-          },
-          "reason": null,
-          "payload": {
-            "class_id": "01920000-0000-7000-8000-000000000001"
-          }
-        },
-        "response": {
-          "operation_id": "01920000-0000-7000-8000-00000000a001",
-          "status": "done",
-          "revision": null,
-          "data": {
-            "result": {
-              "id": "01920000-0000-7000-8000-000000000001",
-              "school_id": "01920000-0000-7000-8000-000000000001",
-              "academic_year_id": "01920000-0000-7000-8000-000000000001",
-              "grade": 1,
-              "is_active": true
-            }
-          }
-        }
-      }
-    },
-    {
-      "id": "school.school_class_reader.max_active_grade",
-      "method": "POST",
-      "path": "/internal/v1/school-class-reader/max-active-grade",
-      "kind": "query",
-      "idempotent": true,
-      "idempotency_retention_days": 7,
-      "timeout_class": "default",
-      "request": "school-class-reader.max-active-grade.request.schema.json",
-      "responses": {
-        "200": "school-class-reader.max-active-grade.response.schema.json",
-        "error": "../../../_shared/error.schema.json"
-      },
-      "source": "consumer_port",
-      "status": "draft",
-      "implemented_in": "contract:school.school_class_reader.max_active_grade",
-      "ports": [
-        {
-          "consumer_service": "community",
-          "consumer_module": "Messenger",
-          "port": "Messenger\\Application\\Ports\\School\\SchoolClassReader",
-          "method": "maxActiveGrade",
-          "unavailable_adapter": "Messenger\\Infrastructure\\Unavailable\\SchoolSchoolClassReader"
-        }
-      ],
-      "examples": {
-        "request": {
-          "operation_id": "01920000-0000-7000-8000-00000000a001",
-          "correlation_id": "01920000-0000-7000-8000-00000000c001",
-          "causation_id": null,
-          "actor_credential": null,
-          "scope": {
-            "type": "school",
-            "owner": "school",
-            "id": "01920000-0000-7000-8000-000000000001",
-            "purpose": "school_class_reader.max_active_grade"
-          },
-          "reason": null,
-          "payload": {
-            "school_id": "01920000-0000-7000-8000-000000000001"
-          }
-        },
-        "response": {
-          "operation_id": "01920000-0000-7000-8000-00000000a001",
-          "status": "done",
-          "revision": null,
-          "data": {
-            "result": 1
-          }
-        }
-      }
-    },
-    {
-      "id": "school.school_class_reader.next_academic_year_id",
-      "method": "POST",
-      "path": "/internal/v1/school-class-reader/next-academic-year-id",
-      "kind": "query",
-      "idempotent": true,
-      "idempotency_retention_days": 7,
-      "timeout_class": "default",
-      "request": "school-class-reader.next-academic-year-id.request.schema.json",
-      "responses": {
-        "200": "school-class-reader.next-academic-year-id.response.schema.json",
-        "error": "../../../_shared/error.schema.json"
-      },
-      "source": "consumer_port",
-      "status": "draft",
-      "implemented_in": "contract:school.school_class_reader.next_academic_year_id",
-      "ports": [
-        {
-          "consumer_service": "community",
-          "consumer_module": "Messenger",
-          "port": "Messenger\\Application\\Ports\\School\\SchoolClassReader",
-          "method": "nextAcademicYearId",
-          "unavailable_adapter": "Messenger\\Infrastructure\\Unavailable\\SchoolSchoolClassReader"
-        }
-      ],
-      "examples": {
-        "request": {
-          "operation_id": "01920000-0000-7000-8000-00000000a001",
-          "correlation_id": "01920000-0000-7000-8000-00000000c001",
-          "causation_id": null,
-          "actor_credential": null,
-          "scope": {
-            "type": "school",
-            "owner": "school",
-            "id": "01920000-0000-7000-8000-000000000001",
-            "purpose": "school_class_reader.next_academic_year_id"
-          },
-          "reason": null,
-          "payload": {
-            "academic_year_id": "01920000-0000-7000-8000-000000000001"
-          }
-        },
-        "response": {
-          "operation_id": "01920000-0000-7000-8000-00000000a001",
-          "status": "done",
-          "revision": null,
-          "data": {
-            "result": "example"
-          }
-        }
-      }
-    },
-    {
-      "id": "school.school_membership_reader.active_staff_user_ids",
-      "method": "POST",
-      "path": "/internal/v1/school-membership-reader/active-staff-user-ids",
-      "kind": "query",
-      "idempotent": true,
-      "idempotency_retention_days": 7,
-      "timeout_class": "default",
-      "request": "school-membership-reader.active-staff-user-ids.request.schema.json",
-      "responses": {
-        "200": "school-membership-reader.active-staff-user-ids.response.schema.json",
-        "error": "../../../_shared/error.schema.json"
-      },
-      "source": "owner_protocol",
-      "status": "active",
-      "implemented_in": "contract:school.school_membership_reader.active_staff_user_ids",
-      "ports": [],
-      "examples": {
-        "request": {
-          "operation_id": "01920000-0000-7000-8000-00000000a001",
-          "correlation_id": "01920000-0000-7000-8000-00000000c001",
-          "causation_id": null,
-          "actor_credential": null,
-          "scope": {
-            "type": "school",
-            "owner": "school",
-            "id": "01920000-0000-7000-8000-000000000001",
-            "purpose": "school_membership_reader.active_staff_user_ids"
-          },
-          "reason": null,
-          "payload": {}
-        },
-        "response": {
-          "operation_id": "01920000-0000-7000-8000-00000000a001",
-          "status": "done",
-          "revision": null,
-          "data": {
-            "result": []
-          }
-        }
-      }
-    },
-    {
-      "id": "school.school_membership_reader.admin_director_staff_user_ids",
-      "method": "POST",
-      "path": "/internal/v1/school-membership-reader/admin-director-staff-user-ids",
-      "kind": "query",
-      "idempotent": true,
-      "idempotency_retention_days": 7,
-      "timeout_class": "default",
-      "request": "school-membership-reader.admin-director-staff-user-ids.request.schema.json",
-      "responses": {
-        "200": "school-membership-reader.admin-director-staff-user-ids.response.schema.json",
-        "error": "../../../_shared/error.schema.json"
-      },
-      "source": "owner_protocol",
-      "status": "active",
-      "implemented_in": "contract:school.school_membership_reader.admin_director_staff_user_ids",
-      "ports": [],
-      "examples": {
-        "request": {
-          "operation_id": "01920000-0000-7000-8000-00000000a001",
-          "correlation_id": "01920000-0000-7000-8000-00000000c001",
-          "causation_id": null,
-          "actor_credential": null,
-          "scope": {
-            "type": "school",
-            "owner": "school",
-            "id": "01920000-0000-7000-8000-000000000001",
-            "purpose": "school_membership_reader.admin_director_staff_user_ids"
-          },
-          "reason": null,
-          "payload": {}
-        },
-        "response": {
-          "operation_id": "01920000-0000-7000-8000-00000000a001",
-          "status": "done",
-          "revision": null,
-          "data": {
-            "result": []
-          }
-        }
-      }
-    },
-    {
-      "id": "school.school_membership_reader.in_school",
-      "method": "POST",
-      "path": "/internal/v1/school-membership-reader/in-school",
-      "kind": "query",
-      "idempotent": true,
-      "idempotency_retention_days": 7,
-      "timeout_class": "default",
-      "request": "school-membership-reader.in-school.request.schema.json",
-      "responses": {
-        "200": "school-membership-reader.in-school.response.schema.json",
-        "error": "../../../_shared/error.schema.json"
-      },
-      "source": "owner_protocol",
-      "status": "active",
-      "implemented_in": "contract:school.school_membership_reader.in_school",
-      "ports": [],
-      "examples": {
-        "request": {
-          "operation_id": "01920000-0000-7000-8000-00000000a001",
-          "correlation_id": "01920000-0000-7000-8000-00000000c001",
-          "causation_id": null,
-          "actor_credential": null,
-          "scope": {
-            "type": "school",
-            "owner": "school",
-            "id": "01920000-0000-7000-8000-000000000001",
-            "purpose": "school_membership_reader.in_school"
-          },
-          "reason": null,
-          "payload": {
-            "user_id": "01920000-0000-7000-8000-000000000001",
-            "school_id": "01920000-0000-7000-8000-000000000001"
-          }
-        },
-        "response": {
-          "operation_id": "01920000-0000-7000-8000-00000000a001",
-          "status": "done",
-          "revision": null,
-          "data": {
-            "result": {
-              "student": false,
-              "parent": false,
-              "positions": [],
-              "homeroom_class_ids": []
-            }
-          }
-        }
-      }
-    },
-    {
-      "id": "school.school_membership_reader.school_ids",
-      "method": "POST",
-      "path": "/internal/v1/school-membership-reader/school-ids",
-      "kind": "query",
-      "idempotent": true,
-      "idempotency_retention_days": 7,
-      "timeout_class": "default",
-      "request": "school-membership-reader.school-ids.request.schema.json",
-      "responses": {
-        "200": "school-membership-reader.school-ids.response.schema.json",
-        "error": "../../../_shared/error.schema.json"
-      },
-      "source": "owner_protocol",
-      "status": "active",
-      "implemented_in": "contract:school.school_membership_reader.school_ids",
-      "ports": [],
-      "examples": {
-        "request": {
-          "operation_id": "01920000-0000-7000-8000-00000000a001",
-          "correlation_id": "01920000-0000-7000-8000-00000000c001",
-          "causation_id": null,
-          "actor_credential": null,
-          "scope": {
-            "type": "platform",
-            "owner": "school",
-            "id": null,
-            "purpose": "school_membership_reader.school_ids"
-          },
-          "reason": null,
-          "payload": {
-            "user_id": "01920000-0000-7000-8000-000000000001"
-          }
-        },
-        "response": {
-          "operation_id": "01920000-0000-7000-8000-00000000a001",
-          "status": "done",
-          "revision": null,
-          "data": {
-            "result": []
-          }
-        }
-      }
-    },
-    {
       "id": "school.school_ministry_denorm_writer.update_ministry",
       "method": "POST",
       "path": "/internal/v1/school-ministry-denorm-writer/update-ministry",
@@ -2695,147 +1662,6 @@
           "status": "done",
           "revision": null,
           "data": {}
-        }
-      }
-    },
-    {
-      "id": "school.school_permission_reader.actor_ids_for",
-      "method": "POST",
-      "path": "/internal/v1/school-permission-reader/actor-ids-for",
-      "kind": "query",
-      "idempotent": true,
-      "idempotency_retention_days": 7,
-      "timeout_class": "default",
-      "request": "school-permission-reader.actor-ids-for.request.schema.json",
-      "responses": {
-        "200": "school-permission-reader.actor-ids-for.response.schema.json",
-        "error": "../../../_shared/error.schema.json"
-      },
-      "source": "owner_protocol",
-      "status": "active",
-      "implemented_in": "contract:school.school_permission_reader.actor_ids_for",
-      "ports": [],
-      "examples": {
-        "request": {
-          "operation_id": "01920000-0000-7000-8000-00000000a001",
-          "correlation_id": "01920000-0000-7000-8000-00000000c001",
-          "causation_id": null,
-          "actor_credential": null,
-          "scope": {
-            "type": "school",
-            "owner": "school",
-            "id": "01920000-0000-7000-8000-000000000001",
-            "purpose": "school_permission_reader.actor_ids_for"
-          },
-          "reason": null,
-          "payload": {
-            "permission": "app.contingent.vetting.review"
-          }
-        },
-        "response": {
-          "operation_id": "01920000-0000-7000-8000-00000000a001",
-          "status": "done",
-          "revision": null,
-          "data": {
-            "result": []
-          }
-        }
-      }
-    },
-    {
-      "id": "school.school_permission_reader.role_for",
-      "method": "POST",
-      "path": "/internal/v1/school-permission-reader/role-for",
-      "kind": "query",
-      "idempotent": true,
-      "idempotency_retention_days": 7,
-      "timeout_class": "default",
-      "request": "school-permission-reader.role-for.request.schema.json",
-      "responses": {
-        "200": "school-permission-reader.role-for.response.schema.json",
-        "error": "../../../_shared/error.schema.json"
-      },
-      "source": "owner_protocol",
-      "status": "active",
-      "implemented_in": "contract:school.school_permission_reader.role_for",
-      "ports": [],
-      "examples": {
-        "request": {
-          "operation_id": "01920000-0000-7000-8000-00000000a001",
-          "correlation_id": "01920000-0000-7000-8000-00000000c001",
-          "causation_id": null,
-          "actor_credential": null,
-          "scope": {
-            "type": "school",
-            "owner": "school",
-            "id": "01920000-0000-7000-8000-000000000001",
-            "purpose": "school_permission_reader.role_for"
-          },
-          "reason": null,
-          "payload": {
-            "actor_id": "01920000-0000-7000-8000-000000000001",
-            "permission": "app.contingent.vetting.review"
-          }
-        },
-        "response": {
-          "operation_id": "01920000-0000-7000-8000-00000000a001",
-          "status": "done",
-          "revision": null,
-          "data": {
-            "result": "director"
-          }
-        }
-      }
-    },
-    {
-      "id": "school.school_staff_directory.is_staff",
-      "method": "POST",
-      "path": "/internal/v1/school-staff-directory/is-staff",
-      "kind": "query",
-      "idempotent": true,
-      "idempotency_retention_days": 7,
-      "timeout_class": "default",
-      "request": "school-staff-directory.is-staff.request.schema.json",
-      "responses": {
-        "200": "school-staff-directory.is-staff.response.schema.json",
-        "error": "../../../_shared/error.schema.json"
-      },
-      "source": "consumer_port",
-      "status": "draft",
-      "implemented_in": "contract:school.school_staff_directory.is_staff",
-      "ports": [
-        {
-          "consumer_service": "moderation",
-          "consumer_module": "Moderation",
-          "port": "Moderation\\Application\\Ports\\School\\SchoolStaffDirectory",
-          "method": "isStaff",
-          "unavailable_adapter": "Moderation\\Infrastructure\\Unavailable\\SchoolSchoolStaffDirectory"
-        }
-      ],
-      "examples": {
-        "request": {
-          "operation_id": "01920000-0000-7000-8000-00000000a001",
-          "correlation_id": "01920000-0000-7000-8000-00000000c001",
-          "causation_id": null,
-          "actor_credential": null,
-          "scope": {
-            "type": "school",
-            "owner": "school",
-            "id": "01920000-0000-7000-8000-000000000001",
-            "purpose": "school_staff_directory.is_staff"
-          },
-          "reason": null,
-          "payload": {
-            "user_id": "01920000-0000-7000-8000-000000000001"
-          }
-        },
-        "response": {
-          "operation_id": "01920000-0000-7000-8000-00000000a001",
-          "status": "done",
-          "revision": null,
-          "data": {
-            "result": true
-          }
         }
       }
     },
@@ -2887,39 +1713,401 @@
           }
         }
       }
+    },
+    {
+      "id": "school.actor_context.resolve",
+      "method": "POST",
+      "path": "/internal/v1/actor-context/resolve",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "actor-context.resolve.request.schema.json",
+      "responses": {
+        "200": "actor-context.resolve.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "draft",
+      "implemented_in": "contract:school.actor_context.resolve",
+      "ports": [
+        {
+          "consumer_service": "ai",
+          "consumer_module": "AiCore",
+          "port": "AiCore\\Application\\Ports\\School\\SchoolMembershipReader",
+          "method": "inSchool",
+          "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\SchoolSchoolMembershipReader"
+        },
+        {
+          "consumer_service": "ai",
+          "consumer_module": "AiCore",
+          "port": "AiCore\\Application\\Ports\\School\\SchoolMembershipReader",
+          "method": "schoolIds",
+          "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\SchoolSchoolMembershipReader"
+        },
+        {
+          "consumer_service": "community",
+          "consumer_module": "Messenger",
+          "port": "Messenger\\Application\\Ports\\School\\ClassTeachingReader",
+          "method": "teaches"
+        },
+        {
+          "consumer_service": "community",
+          "consumer_module": "Messenger",
+          "port": "Messenger\\Application\\Ports\\School\\SchoolMembershipReader",
+          "method": "inSchool"
+        },
+        {
+          "consumer_service": "community",
+          "consumer_module": "Social",
+          "port": "Social\\Application\\Ports\\School\\SchoolMembershipReader",
+          "method": "inSchool"
+        },
+        {
+          "consumer_service": "identity",
+          "consumer_module": "Identity",
+          "port": "Identity\\Application\\Ports\\School\\SchoolMembershipReader",
+          "method": "schoolIds"
+        },
+        {
+          "consumer_service": "identity",
+          "consumer_module": "Identity",
+          "port": "Identity\\Contracts\\SchoolPermissionReader",
+          "method": "roleFor"
+        },
+        {
+          "consumer_service": "moderation",
+          "consumer_module": "Moderation",
+          "port": "Moderation\\Application\\Ports\\School\\SchoolPermissionReader",
+          "method": "roleFor"
+        },
+        {
+          "consumer_service": "moderation",
+          "consumer_module": "Moderation",
+          "port": "Moderation\\Application\\Ports\\School\\SchoolStaffDirectory",
+          "method": "isStaff"
+        },
+        {
+          "consumer_service": "notifications",
+          "consumer_module": "Notifications",
+          "port": "Notifications\\Application\\Ports\\School\\SchoolMembershipReader",
+          "method": "schoolIds"
+        },
+        {
+          "consumer_service": "public",
+          "consumer_module": "Showcase",
+          "port": "Showcase\\Application\\Ports\\School\\SchoolMembershipReader",
+          "method": "inSchool"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "school",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "actor_context.resolve"
+          },
+          "reason": null,
+          "payload": {
+            "actor_id": "01920000-0000-7000-8000-000000000002",
+            "school_id": "01920000-0000-7000-8000-000000000001",
+            "permissions": [
+              "school.manage"
+            ],
+            "purpose": "authorization"
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "actor_id": "01920000-0000-7000-8000-000000000002",
+              "memberships": [],
+              "roles": [
+                {
+                  "permission": "school.manage",
+                  "role": null
+                }
+              ],
+              "decision_version": "v1:0000000000000000000000000000000000000000000000000000000000000000"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "school.audience.resolve",
+      "method": "POST",
+      "path": "/internal/v1/audience/resolve",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "audience.resolve.request.schema.json",
+      "responses": {
+        "200": "audience.resolve.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "draft",
+      "implemented_in": "contract:school.audience.resolve",
+      "ports": [
+        {
+          "consumer_service": "ai",
+          "consumer_module": "AiCore",
+          "port": "AiCore\\Application\\Ports\\School\\CrisisStakeholderReader",
+          "method": "recipientUserIds",
+          "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\SchoolCrisisStakeholderReader"
+        },
+        {
+          "consumer_service": "community",
+          "consumer_module": "Social",
+          "port": "Social\\Application\\Ports\\School\\SchoolAudience",
+          "method": "classStudentIds"
+        },
+        {
+          "consumer_service": "community",
+          "consumer_module": "Social",
+          "port": "Social\\Application\\Ports\\School\\SchoolAudience",
+          "method": "classTeacherUserIds"
+        },
+        {
+          "consumer_service": "community",
+          "consumer_module": "Social",
+          "port": "Social\\Application\\Ports\\School\\SchoolAudience",
+          "method": "schoolStaffUserIds"
+        },
+        {
+          "consumer_service": "community",
+          "consumer_module": "Social",
+          "port": "Social\\Application\\Ports\\School\\SchoolAudience",
+          "method": "schoolStudentIds"
+        },
+        {
+          "consumer_service": "moderation",
+          "consumer_module": "Moderation",
+          "port": "Moderation\\Application\\Ports\\School\\SchoolPermissionReader",
+          "method": "actorIdsFor"
+        },
+        {
+          "consumer_service": "notifications",
+          "consumer_module": "Notifications",
+          "port": "Notifications\\Application\\Ports\\Academy\\ClubVettingAudienceReader",
+          "method": "recipientIds"
+        },
+        {
+          "consumer_service": "notifications",
+          "consumer_module": "Notifications",
+          "port": "Notifications\\Application\\Ports\\School\\CrisisStakeholderReader",
+          "method": "recipientUserIds",
+          "unavailable_adapter": "Notifications\\Infrastructure\\Unavailable\\SchoolCrisisStakeholderReader"
+        },
+        {
+          "consumer_service": "notifications",
+          "consumer_module": "Notifications",
+          "port": "Notifications\\Application\\Ports\\School\\ManualCrisisStaffAudience",
+          "method": "currentAdminIds"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "school",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "audience.resolve"
+          },
+          "reason": null,
+          "payload": {
+            "school_id": "01920000-0000-7000-8000-000000000001",
+            "selector": "class_students",
+            "class_id": "01920000-0000-7000-8000-000000000001",
+            "student_id": null,
+            "permission": null,
+            "roles": [],
+            "include_historical": false
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "actor_ids": [],
+              "complete": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "school.enrollment.verify",
+      "method": "POST",
+      "path": "/internal/v1/enrollment/verify",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "enrollment.verify.request.schema.json",
+      "responses": {
+        "200": "enrollment.verify.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "draft",
+      "implemented_in": "contract:school.enrollment.verify",
+      "ports": [
+        {
+          "consumer_service": "community",
+          "consumer_module": "Messenger",
+          "port": "Messenger\\Application\\Ports\\School\\JournalStudentReader",
+          "method": "enrolled"
+        },
+        {
+          "consumer_service": "community",
+          "consumer_module": "Social",
+          "port": "Social\\Application\\Ports\\School\\SchoolAudience",
+          "method": "isStudentEnrolled"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "school",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "enrollment.verify"
+          },
+          "reason": null,
+          "payload": {
+            "school_id": "01920000-0000-7000-8000-000000000001",
+            "student_ids": [
+              "01920000-0000-7000-8000-000000000001"
+            ],
+            "class_id": null,
+            "on_date": "2026-10-01",
+            "period": null
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "students": [
+                {
+                  "student_id": "01920000-0000-7000-8000-000000000001",
+                  "enrolled": false,
+                  "class_ids": []
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "school.structure.read",
+      "method": "POST",
+      "path": "/internal/v1/structure/read",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "structure.read.request.schema.json",
+      "responses": {
+        "200": "structure.read.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "draft",
+      "implemented_in": "contract:school.structure.read",
+      "ports": [
+        {
+          "consumer_service": "community",
+          "consumer_module": "Messenger",
+          "port": "Messenger\\Application\\Ports\\School\\SchoolClassReader",
+          "method": "get"
+        },
+        {
+          "consumer_service": "community",
+          "consumer_module": "Social",
+          "port": "Social\\Application\\Ports\\School\\SchoolAudience",
+          "method": "classArchiveFacts"
+        },
+        {
+          "consumer_service": "content",
+          "consumer_module": "ContentStudio",
+          "port": "ContentStudio\\Application\\Ports\\School\\ClassDirectory",
+          "method": "schoolIdOfClass"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "school",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "structure.read"
+          },
+          "reason": null,
+          "payload": {
+            "school_id": "01920000-0000-7000-8000-000000000001",
+            "class_ids": [
+              "01920000-0000-7000-8000-000000000001"
+            ],
+            "academic_year_id": null,
+            "include": [
+              "school",
+              "classes",
+              "max_active_grade"
+            ]
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "school": {
+                "id": "01920000-0000-7000-8000-000000000001",
+                "timezone": "UTC",
+                "is_active": true,
+                "country_id": null,
+                "region_id": null
+              },
+              "classes": [],
+              "academic_year": null,
+              "max_active_grade": null
+            }
+          }
+        }
+      }
     }
   ],
   "breaking_changes": [
-    {
-      "operation": "school.school_audience.is_student_enrolled",
-      "change_id": "draft-compatibility:school.school_audience.is_student_enrolled",
-      "reason": "C1.2 binds the school handler (draft, unbound before). Ids are uuid strings; results are typed (id lists; class_archive_facts is an object, not an untyped array). Class reads require a school scope."
-    },
-    {
-      "operation": "school.school_audience.class_student_ids",
-      "change_id": "draft-compatibility:school.school_audience.class_student_ids",
-      "reason": "C1.2 binds the school handler (draft, unbound before). Ids are uuid strings; results are typed (id lists; class_archive_facts is an object, not an untyped array). Class reads require a school scope."
-    },
-    {
-      "operation": "school.school_audience.class_teacher_user_ids",
-      "change_id": "draft-compatibility:school.school_audience.class_teacher_user_ids",
-      "reason": "C1.2 binds the school handler (draft, unbound before). Ids are uuid strings; results are typed (id lists; class_archive_facts is an object, not an untyped array). Class reads require a school scope."
-    },
-    {
-      "operation": "school.school_audience.school_student_ids",
-      "change_id": "draft-compatibility:school.school_audience.school_student_ids",
-      "reason": "C1.2 binds the school handler (draft, unbound before). Ids are uuid strings; results are typed (id lists; class_archive_facts is an object, not an untyped array). Class reads require a school scope."
-    },
-    {
-      "operation": "school.school_audience.school_staff_user_ids",
-      "change_id": "draft-compatibility:school.school_audience.school_staff_user_ids",
-      "reason": "C1.2 binds the school handler (draft, unbound before). Ids are uuid strings; results are typed (id lists; class_archive_facts is an object, not an untyped array). Class reads require a school scope."
-    },
-    {
-      "operation": "school.school_audience.class_archive_facts",
-      "change_id": "draft-compatibility:school.school_audience.class_archive_facts",
-      "reason": "C1.2 binds the school handler (draft, unbound before). Ids are uuid strings; results are typed (id lists; class_archive_facts is an object, not an untyped array). Class reads require a school scope."
-    },
     {
       "operation": "school.notification_audience_reader.parent_visibility_due_at",
       "change_id": "draft-compatibility:school.notification_audience_reader.parent_visibility_due_at",

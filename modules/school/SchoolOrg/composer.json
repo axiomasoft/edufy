@@ -10,6 +10,7 @@
         "edufy/runtime": "dev-main",
         "edufy/wire": "dev-main",
         "laravel/framework": "^13.8",
+        "nesbot/carbon": "^3.13",
         "php": "^8.4"
     },
     "require-dev": {

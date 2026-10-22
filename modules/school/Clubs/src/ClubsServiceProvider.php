@@ -8,8 +8,6 @@ use Clubs\Application\Membership\MembershipAuthorization;
 use Clubs\Application\Ports\Files\ReplaceAttachments;
 use Clubs\Application\Ports\Identity\ParentRelationshipReader;
 use Clubs\Application\Ports\Identity\PlatformModerationReader;
-use Clubs\Application\Ports\Identity\SchoolMembershipReader;
-use Clubs\Application\Ports\Identity\SchoolPermissionReader;
 use Clubs\Application\Ports\Identity\StudentAgeReader;
 use Clubs\Application\Ports\Notifications\CategoryRegistry;
 use Clubs\Application\Ports\Platform\LifecycleSchoolDirectory;
@@ -19,7 +17,9 @@ use Clubs\Application\Ports\School\PrescreenPort;
 use Clubs\Application\Ports\School\SanctionGate;
 use Clubs\Application\Ports\School\ScheduleSource;
 use Clubs\Application\Ports\School\SchoolIntervals;
+use Clubs\Application\Ports\School\SchoolMembershipReader;
 use Clubs\Application\Ports\School\SchoolParticipants;
+use Clubs\Application\Ports\School\SchoolPermissionReader;
 use Clubs\Application\Ports\School\SchoolReader;
 use Clubs\Application\Ports\School\StudentLessonReader;
 use Clubs\Application\Ports\School\TeachingSanctionReader;
@@ -39,8 +39,8 @@ use Clubs\Infrastructure\Clients\Files\HttpFilesReplaceAttachments;
 use Clubs\Infrastructure\Clients\Identity\HttpParentRelationshipReader;
 use Clubs\Infrastructure\Clients\Identity\HttpStudentAgeReader;
 use Clubs\Infrastructure\Clients\Platform\HttpLifecycleSchoolDirectory;
-use Clubs\Infrastructure\Composition\AcademyAdmission;
-use Clubs\Infrastructure\Composition\AcademyOperations;
+use Clubs\Infrastructure\Composition\SchoolAdmission;
+use Clubs\Infrastructure\Composition\SchoolOperations;
 use Clubs\Infrastructure\Erasure\ClubRetainHandler;
 use Clubs\Infrastructure\Files\K2Binding;
 use Clubs\Infrastructure\School\LocalApprovedStaffVerificationReader;
@@ -59,7 +59,9 @@ use Clubs\Infrastructure\Tenancy\ClubsTenantSqlExemption;
 use Clubs\Infrastructure\Unavailable\IdentityPlatformModerationReader;
 use Clubs\Infrastructure\Unavailable\NotificationsCategoryRegistry;
 use Clubs\Presentation\Internal\ClubReaderHandlers;
+use Clubs\Presentation\Internal\ClubVettingAudienceContribution;
 use Clubs\Presentation\Internal\ClubVisibilityHandler;
+use Contingent\Presentation\Internal\AudienceContributions;
 use Edufy\Kernel\Attachments\AttachmentRegistrar;
 use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
 use Edufy\Kernel\StateMachine\StateMachineRegistrar;
@@ -97,10 +99,10 @@ final class ClubsServiceProvider extends ServiceProvider
         }
         $this->app->bind(PreparedFileBinding::class, K2Binding::class);
         $this->registerConsumerAdapters();
-        $pending = AcademyOperations::pending();
+        $pending = SchoolOperations::pending();
         $this->app->beforeResolving(static function (string $target) use ($pending): void {
             if (isset($pending[$target])) {
-                AcademyAdmission::require($pending[$target]);
+                SchoolAdmission::require($pending[$target]);
             }
         });
         $this->app->scoped(abstract: Contracts\ClubVettingProcess::class, concrete: Application\Vetting\ClubVettingProcessHandler::class);
@@ -128,7 +130,7 @@ final class ClubsServiceProvider extends ServiceProvider
         }
         $this->callAfterResolving(Schedule::class, static function (Schedule $schedule): void {
             $schedule->command('clubs:expire-prescreen-holds')->everyMinute()->withoutOverlapping()
-                ->before(fn () => AcademyAdmission::require('school.vetting.expire_holds'));
+                ->before(fn () => SchoolAdmission::require('school.vetting.expire_holds'));
         });
         $machines = $this->app->make(StateMachineRegistrar::class);
         $machines->register(subjectType: 'club_vetting', modelClass: Domain\Models\ClubStaffVerification::class, edges: $this->app->make(Domain\Fsm\ClubVettingMachine::class)->transitions());
@@ -137,7 +139,7 @@ final class ClubsServiceProvider extends ServiceProvider
         $machines->register(subjectType: 'club', modelClass: ClubMember::class, edges: $this->app->make(Domain\Fsm\ClubMembershipMachine::class)->transitions());
         $machines->registerCreation(subjectType: 'club', edge: 'club.request', transitionFactory: fn () => $this->app->make(Domain\Fsm\ClubMembershipMachine::class)->creation());
         $this->app->make(AttachmentRegistrar::class)->register(attachableType: Domain\Models\ClubStaffVerification::class, visibility: function () {
-            AcademyAdmission::require('school.files.verification_visibility');
+            SchoolAdmission::require('school.files.verification_visibility');
 
             return $this->app->make(Infrastructure\Files\ClubVerificationAttachable::class);
         });
@@ -265,6 +267,10 @@ final class ClubsServiceProvider extends ServiceProvider
             $handlers->bind('school.club_leadership.can_lead', fn ($r) => $this->app->make(ClubReaderHandlers::class)->canLead($r));
             $handlers->bind('school.club_membership_reader.is_active_member', fn ($r) => $this->app->make(ClubReaderHandlers::class)->isActiveMember($r));
             $handlers->bind('school.club_membership_reader.belongs_to_school', fn ($r) => $this->app->make(ClubReaderHandlers::class)->belongsToSchool($r));
+        });
+        // school.audience.resolve is owned by Contingent; Clubs contributes its own selector without Contingent depending on Clubs.
+        $this->callAfterResolving(AudienceContributions::class, function (AudienceContributions $contributions): void {
+            $contributions->register(ClubVettingAudienceContribution::SELECTOR, fn (OperationRequest $r, ?string $schoolId): array => $this->app->make(ClubVettingAudienceContribution::class)->resolve($r, $schoolId));
         });
         // school.visibility.check is one operation owned by SchoolOrg; Clubs resolves its exact verification object type.
         $this->callAfterResolving(VisibilityDispatcher::class, function (VisibilityDispatcher $dispatcher): void {

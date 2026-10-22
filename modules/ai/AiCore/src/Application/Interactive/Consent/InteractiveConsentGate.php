@@ -6,7 +6,7 @@ namespace AiCore\Application\Interactive\Consent;
 
 use AiCore\Application\Ports\Identity\ConsentScope;
 use AiCore\Application\Ports\Identity\ConsentService;
-use AiCore\Application\Ports\Identity\SchoolMembershipReader;
+use AiCore\Application\Ports\School\SchoolMembershipReader;
 use AiCore\Domain\Sessions\Enums\AiSessionStatus;
 use AiCore\Domain\Sessions\Enums\RealtimeMediaMode;
 use AiCore\Domain\Sessions\Models\AiSession;

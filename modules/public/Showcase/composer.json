@@ -7,6 +7,7 @@
         "php": "^8.4",
         "edufy/kernel": "dev-main",
         "edufy/runtime": "dev-main",
+        "edufy/wire": "dev-main",
         "laravel/framework": "^13.8",
         "nesbot/carbon": "^3.13",
         "symfony/http-foundation": "^8.1"

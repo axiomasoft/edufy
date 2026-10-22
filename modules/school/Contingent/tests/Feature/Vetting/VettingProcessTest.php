@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Contingent\Application\Ports\Identity\SchoolPermissionReader;
 use Contingent\Application\Ports\Platform\SettingsPort;
+use Contingent\Application\Ports\School\SchoolPermissionReader;
 use Contingent\Contracts\PrescreenPort;
 use Contingent\Contracts\SanctionGate;
 use Contingent\Contracts\VettingProcess;

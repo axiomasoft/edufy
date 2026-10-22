@@ -67,28 +67,10 @@
       "port": "AiCore\\Application\\Ports\\Identity\\ConsentService"
     },
     {
-      "method": "recipientUserIds",
-      "operation": "identity.crisis_stakeholder_reader.recipient_user_ids",
-      "owner": "identity",
-      "port": "AiCore\\Application\\Ports\\Identity\\CrisisStakeholderReader"
-    },
-    {
       "method": "authorize",
       "operation": "identity.privacy_review_authority.authorize",
       "owner": "identity",
       "port": "AiCore\\Application\\Ports\\Identity\\PrivacyReviewAuthority"
-    },
-    {
-      "method": "inSchool",
-      "operation": "identity.school_membership_reader.in_school",
-      "owner": "identity",
-      "port": "AiCore\\Application\\Ports\\Identity\\SchoolMembershipReader"
-    },
-    {
-      "method": "schoolIds",
-      "operation": "identity.school_membership_reader.school_ids",
-      "owner": "identity",
-      "port": "AiCore\\Application\\Ports\\Identity\\SchoolMembershipReader"
     },
     {
       "method": "ageBand",
@@ -221,6 +203,24 @@
       "operation": "platform.settings_port.resolve_many",
       "owner": "platform",
       "port": "AiCore\\Application\\Ports\\Platform\\SettingsPort"
+    },
+    {
+      "method": "inSchool",
+      "operation": "school.actor_context.resolve",
+      "owner": "school",
+      "port": "AiCore\\Application\\Ports\\School\\SchoolMembershipReader"
+    },
+    {
+      "method": "schoolIds",
+      "operation": "school.actor_context.resolve",
+      "owner": "school",
+      "port": "AiCore\\Application\\Ports\\School\\SchoolMembershipReader"
+    },
+    {
+      "method": "recipientUserIds",
+      "operation": "school.audience.resolve",
+      "owner": "school",
+      "port": "AiCore\\Application\\Ports\\School\\CrisisStakeholderReader"
     }
   ],
   "events_produced": [

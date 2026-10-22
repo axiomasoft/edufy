@@ -16,27 +16,26 @@ final readonly class HttpSchoolPermissionReader implements SchoolPermissionReade
 
     public function roleFor(string $actorId, string $permission): ?string
     {
-        return $this->read('role_for', ['actor_id' => $actorId, 'permission' => $permission]);
-    }
-
-    public function actorIdsFor(string $permission): array
-    {
-        return $this->read('actor_ids_for', ['permission' => $permission]);
-    }
-
-    private function read(string $operation, array $payload): mixed
-    {
         $scope = $this->tenant->key();
         if ($scope->type !== 'school') {
             throw new CapabilityUnavailable('identity.school_permissions', 'school', 'explicit_school_required');
         }
-        $result = $this->client->call('school.school_permission_reader.'.$operation, $payload, new CallContext(
-            CallContext::uuid(), CallContext::uuid(), ['type' => 'school', 'owner' => 'school', 'id' => $scope->id, 'purpose' => 'school_permission_reader.'.$operation],
+        $result = $this->client->call('school.actor_context.resolve', [
+            'actor_id' => $actorId, 'school_id' => $scope->id, 'permissions' => [$permission], 'purpose' => 'school_permission_reader.role_for',
+        ], new CallContext(
+            CallContext::uuid(), CallContext::uuid(), ['type' => 'school', 'owner' => 'school', 'id' => $scope->id, 'purpose' => 'actor_context.resolve'],
         ));
-        if (! $result->ok() || $result->pending() || ! is_array($result->data) || ! array_key_exists('result', $result->data)) {
+        $facts = $result->data['result'] ?? null;
+        if (! $result->ok() || $result->pending() || ! is_array($facts)
+            || ($facts['actor_id'] ?? null) !== $actorId || ! is_string($facts['decision_version'] ?? null) || $facts['decision_version'] === ''
+            || ! is_array($facts['memberships'] ?? null) || ! array_is_list($facts['memberships']) || count($facts['memberships']) > 1
+            || (isset($facts['memberships'][0]) && ($facts['memberships'][0]['school_id'] ?? null) !== $scope->id)
+            || ! is_array($facts['roles'] ?? null) || ! array_is_list($facts['roles']) || count($facts['roles']) !== 1
+            || ($facts['roles'][0]['permission'] ?? null) !== $permission || ! array_key_exists('role', $facts['roles'][0])
+            || ($facts['roles'][0]['role'] !== null && (! is_string($facts['roles'][0]['role']) || $facts['roles'][0]['role'] === ''))) {
             throw new CapabilityUnavailable('identity.school_permissions', 'school', 'wire:'.($result->error->value ?? 'contract_violation'));
         }
 
-        return $result->data['result'];
+        return $facts['roles'][0]['role'];
     }
 }

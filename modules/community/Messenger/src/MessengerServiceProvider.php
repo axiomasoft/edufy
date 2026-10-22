@@ -16,11 +16,8 @@ use Edufy\Wire\Client\WireClient;
 use Edufy\Wire\Contracts\ContractCatalog;
 use Illuminate\Contracts\Routing\Registrar;
 use Illuminate\Support\ServiceProvider;
-use Messenger\Application\Ports\Academy\ClubLeadership;
-use Messenger\Application\Ports\Academy\ClubMembershipReader;
 use Messenger\Application\Ports\Identity\AccountFacts;
 use Messenger\Application\Ports\Identity\ParentRelationshipReader;
-use Messenger\Application\Ports\Identity\SchoolMembershipReader;
 use Messenger\Application\Ports\Identity\StudentAgeReader;
 use Messenger\Application\Ports\Moderation\ActiveComplaintReader;
 use Messenger\Application\Ports\Moderation\HeldMessageReports;
@@ -30,8 +27,11 @@ use Messenger\Application\Ports\Platform\LifecycleSchoolDirectory;
 use Messenger\Application\Ports\Platform\SettingsPort;
 use Messenger\Application\Ports\Platform\TombstoneRetention;
 use Messenger\Application\Ports\School\ClassTeachingReader;
+use Messenger\Application\Ports\School\ClubLeadership;
+use Messenger\Application\Ports\School\ClubMembershipReader;
 use Messenger\Application\Ports\School\JournalStudentReader;
 use Messenger\Application\Ports\School\SchoolClassReader;
+use Messenger\Application\Ports\School\SchoolMembershipReader;
 use Messenger\Domain\Models\BridgeEvent;
 use Messenger\Domain\Models\ChannelMeta;
 use Messenger\Domain\Models\HeldMessage;
@@ -40,6 +40,7 @@ use Messenger\Infrastructure\Clients\Moderation\HttpActiveComplaintReader;
 use Messenger\Infrastructure\Clients\Moderation\HttpHeldMessageReports;
 use Messenger\Infrastructure\Clients\Moderation\HttpPrescreenGate;
 use Messenger\Infrastructure\Clients\School\HttpClubReaders;
+use Messenger\Infrastructure\Clients\School\HttpSchoolCoreReaders;
 use Messenger\Infrastructure\Erasure\MessengerErasureHandler;
 use Messenger\Infrastructure\Lifecycle\BridgeEventRetentionPolicy;
 use Messenger\Infrastructure\Lifecycle\ChannelMetaRetentionPolicy;
@@ -50,15 +51,11 @@ use Messenger\Infrastructure\MessengerServiceBindings;
 use Messenger\Infrastructure\Tenancy\MessengerTenantSqlExemption;
 use Messenger\Infrastructure\Unavailable\IdentityAccountFacts;
 use Messenger\Infrastructure\Unavailable\IdentityParentRelationshipReader;
-use Messenger\Infrastructure\Unavailable\IdentitySchoolMembershipReader;
 use Messenger\Infrastructure\Unavailable\IdentityStudentAgeReader;
 use Messenger\Infrastructure\Unavailable\NotificationsCategoryRegistry;
 use Messenger\Infrastructure\Unavailable\PlatformLifecycleSchoolDirectory;
 use Messenger\Infrastructure\Unavailable\PlatformSettingsPort;
 use Messenger\Infrastructure\Unavailable\PlatformTombstoneRetention;
-use Messenger\Infrastructure\Unavailable\SchoolClassTeachingReader;
-use Messenger\Infrastructure\Unavailable\SchoolJournalStudentReader;
-use Messenger\Infrastructure\Unavailable\SchoolSchoolClassReader;
 use Messenger\Presentation\Http\Middleware\BlockPackageRoutes;
 
 // Contracts is the only public module surface. Neighbor modules depend on Contracts,
@@ -111,12 +108,12 @@ final class MessengerServiceProvider extends ServiceProvider
     {
         $this->app->bind(ClubLeadership::class, fn (): ClubLeadership => $this->schoolClubReaders());
         $this->app->bind(ClubMembershipReader::class, fn (): ClubMembershipReader => $this->schoolClubReaders());
-        $this->app->bind(JournalStudentReader::class, SchoolJournalStudentReader::class);
+        $this->app->bind(JournalStudentReader::class, fn (): JournalStudentReader => new HttpSchoolCoreReaders($this->schoolClient(), $this->schoolContext()));
         $this->app->bind(ParentRelationshipReader::class, IdentityParentRelationshipReader::class);
-        $this->app->bind(SchoolMembershipReader::class, IdentitySchoolMembershipReader::class);
+        $this->app->bind(SchoolMembershipReader::class, fn (): SchoolMembershipReader => new HttpSchoolCoreReaders($this->schoolClient(), $this->schoolContext()));
         $this->app->bind(StudentAgeReader::class, IdentityStudentAgeReader::class);
-        $this->app->bind(ClassTeachingReader::class, SchoolClassTeachingReader::class);
-        $this->app->bind(SchoolClassReader::class, SchoolSchoolClassReader::class);
+        $this->app->bind(ClassTeachingReader::class, fn (): ClassTeachingReader => new HttpSchoolCoreReaders($this->schoolClient(), $this->schoolContext()));
+        $this->app->bind(SchoolClassReader::class, fn (): SchoolClassReader => new HttpSchoolCoreReaders($this->schoolClient(), $this->schoolContext()));
         $this->app->bind(SettingsPort::class, PlatformSettingsPort::class);
         $this->app->bind(PrescreenGate::class, fn (): PrescreenGate => new HttpPrescreenGate($this->moderationClient(), $this->moderationContext()));
         $this->app->bind(LifecycleSchoolDirectory::class, PlatformLifecycleSchoolDirectory::class);
@@ -128,26 +125,35 @@ final class MessengerServiceProvider extends ServiceProvider
     }
 
     /** School club readers (COMMUNITY_SCHOOL_URL/_CREDENTIAL); an unset endpoint fails closed in production. */
-    private function schoolClubReaders(): HttpClubReaders
+    private function schoolClient(): WireClient
     {
         $secret = getenv('COMMUNITY_SCHOOL_CREDENTIAL');
         $url = getenv('COMMUNITY_SCHOOL_URL');
         $testing = ! $this->app->environment('production');
         if (! is_string($url) || $url === '' || ! is_string($secret) || strlen($secret) < 32) {
             if (! $testing) {
-                throw new CapabilityUnavailable('community.academy', 'school', 'wire:unavailable:not_applied');
+                throw new CapabilityUnavailable('community.school', 'school', 'wire:unavailable:not_applied');
             }
             $url = 'http://127.0.0.1:9';
             $secret = str_repeat('a', 32);
         }
-        $client = new WireClient(new ContractCatalog($this->moderationContractsDir()), new OwnerEndpoint('community', 'school', $url, $secret, $testing));
-        $context = static fn (string $purpose, ?string $schoolId): CallContext => new CallContext(
+
+        return new WireClient(new ContractCatalog($this->moderationContractsDir()), new OwnerEndpoint('community', 'school', $url, $secret, $testing));
+    }
+
+    /** Explicit school scope supplied by the gate context or club reader. */
+    private function schoolContext(): \Closure
+    {
+        return static fn (string $purpose, ?string $schoolId): CallContext => new CallContext(
             operationId: CallContext::uuid(),
             correlationId: CallContext::uuid(),
             scope: ['type' => 'school', 'owner' => 'school', 'id' => $schoolId, 'purpose' => $purpose],
         );
+    }
 
-        return new HttpClubReaders($client, $context, $this->app->make(TenantContext::class));
+    private function schoolClubReaders(): HttpClubReaders
+    {
+        return new HttpClubReaders($this->schoolClient(), $this->schoolContext(), $this->app->make(TenantContext::class));
     }
 
     /** Wire client of the moderation owner (COMMUNITY_MODERATION_URL/_CREDENTIAL); an unset endpoint fails closed. */

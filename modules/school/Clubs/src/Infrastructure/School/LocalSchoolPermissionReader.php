@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Clubs\Infrastructure\School;
 
-use Clubs\Application\Ports\Identity\SchoolPermissionReader;
+use Clubs\Application\Ports\School\SchoolPermissionReader;
 use SchoolOrg\Contracts\SchoolPermissionReader as OwnerReader;
 
 final readonly class LocalSchoolPermissionReader implements SchoolPermissionReader

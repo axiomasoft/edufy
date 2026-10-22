@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Contingent\Domain\Fsm\Policies;
 
-use Contingent\Application\Ports\Identity\SchoolPermissionReader;
+use Contingent\Application\Ports\School\SchoolPermissionReader;
 use Contingent\Domain\Models\SchoolStaff;
 use Contingent\Domain\Models\StaffVerification;
 use Illuminate\Contracts\Container\Container;

@@ -28,13 +28,15 @@ use SchoolOrg\Application\Onboarding\EnsureSchool;
 use SchoolOrg\Application\Ports\Government\TerritoryReader;
 use SchoolOrg\Application\Ports\Identity\AccountGrants;
 use SchoolOrg\Application\Ports\Identity\SchoolCreationAuthorizer;
-use SchoolOrg\Application\Ports\Identity\SchoolMembershipReader;
-use SchoolOrg\Application\Ports\Identity\SchoolPermissionReader;
 use SchoolOrg\Application\Ports\Platform\LifecycleSchoolDirectory;
+use SchoolOrg\Application\Ports\School\SchoolMembershipReader;
+use SchoolOrg\Application\Ports\School\SchoolPermissionReader;
 use SchoolOrg\Contracts\ClassGroupMembershipWriter;
 use SchoolOrg\Contracts\ClassSubjectStudentReader;
+use SchoolOrg\Contracts\ClassTeachingEnumerator;
 use SchoolOrg\Contracts\ClassTeachingReader;
 use SchoolOrg\Contracts\HomeroomClassReader;
+use SchoolOrg\Contracts\HomeroomClassRevisionReader;
 use SchoolOrg\Contracts\JournalSubjectReader;
 use SchoolOrg\Contracts\ScheduleRecalculator;
 use SchoolOrg\Contracts\ScheduleSource;
@@ -99,7 +101,9 @@ final class SchoolOrgServiceProvider extends ServiceProvider
         $this->app->bind(abstract: ClassSubjectStudentReader::class, concrete: ClassSubjectStudentEloquentReader::class);
         $this->app->bind(abstract: ClassGroupMembershipWriter::class, concrete: ClassGroupMembershipEloquentWriter::class);
         $this->app->bind(abstract: HomeroomClassReader::class, concrete: HomeroomClassEloquentReader::class);
+        $this->app->bind(abstract: HomeroomClassRevisionReader::class, concrete: HomeroomClassEloquentReader::class);
         $this->app->bind(abstract: ClassTeachingReader::class, concrete: ClassTeachingEloquentReader::class);
+        $this->app->bind(abstract: ClassTeachingEnumerator::class, concrete: ClassTeachingEloquentReader::class);
         $this->app->bind(abstract: SchoolReader::class, concrete: SchoolEloquentReader::class);
         $this->app->bind(abstract: SchoolOnboarder::class, concrete: EnsureSchool::class);
         $this->app->bind(abstract: SchoolMinistryDenormWriter::class, concrete: SchoolMinistryDenormEloquentWriter::class);
@@ -181,12 +185,7 @@ final class SchoolOrgServiceProvider extends ServiceProvider
             $handlers = new HandlerRegistry(new ContractCatalog($this->wireContractsDir()), 'school');
             // one operation, per-object-type resolvers contributed by the owning modules (Journal, Clubs).
             $handlers->bind('school.visibility.check', fn (OperationRequest $r): HandlerResult => $this->app->make(VisibilityDispatcher::class)->check($r));
-            $handlers->bind('school.school_membership_reader.school_ids', fn ($request) => $this->app->make(Presentation\Internal\SchoolMembershipHandlers::class)->schoolIds($request));
-            $handlers->bind('school.school_permission_reader.role_for', fn ($request) => $this->app->make(Presentation\Internal\SchoolPermissionHandlers::class)->roleFor($request));
-            $handlers->bind('school.school_permission_reader.actor_ids_for', fn ($request) => $this->app->make(Presentation\Internal\SchoolPermissionHandlers::class)->actorIdsFor($request));
-            $handlers->bind('school.school_membership_reader.in_school', fn ($request) => $this->app->make(Presentation\Internal\SchoolMembershipHandlers::class)->inSchool($request));
-            $handlers->bind('school.school_membership_reader.active_staff_user_ids', fn ($request) => $this->app->make(Presentation\Internal\SchoolMembershipHandlers::class)->activeStaffUserIds($request));
-            $handlers->bind('school.school_membership_reader.admin_director_staff_user_ids', fn ($request) => $this->app->make(Presentation\Internal\SchoolMembershipHandlers::class)->adminDirectorStaffUserIds($request));
+            $handlers->bind('school.structure.read', fn ($request) => $this->app->make(Presentation\Internal\StructureHandlers::class)->read($request));
 
             return $handlers;
         });

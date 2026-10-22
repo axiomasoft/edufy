@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace AiCore\Tests\Support;
 
-use AiCore\Application\Ports\Identity\CrisisStakeholderReader;
-use AiCore\Application\Ports\Identity\SchoolMembershipData;
-use AiCore\Application\Ports\Identity\SchoolMembershipReader;
+use AiCore\Application\Ports\School\CrisisStakeholderReader;
+use AiCore\Application\Ports\School\SchoolMembershipData;
+use AiCore\Application\Ports\School\SchoolMembershipReader;
 use Edufy\Kernel\Tenancy\TenantContext;
 
 /** Current owner facts for isolated AI access tests; no foreign model or persistence. */

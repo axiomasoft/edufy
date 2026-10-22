@@ -9,7 +9,7 @@ use Clubs\Domain\Detectors\DuplicateSessionDetector;
 use Clubs\Domain\Detectors\OverlappingScheduleDetector;
 use Clubs\Domain\Detectors\StatusFlagMismatchDetector;
 use Clubs\Domain\Detectors\WrongVerificationPointerDetector;
-use Clubs\Infrastructure\Composition\AcademyAdmission;
+use Clubs\Infrastructure\Composition\SchoolAdmission;
 use Clubs\Infrastructure\Detectors\MinorWithoutParentApprovalDetector;
 use Clubs\Infrastructure\Detectors\OrphanSchoolMembershipDetector;
 use Clubs\Infrastructure\Detectors\SessionOnExcludedDayDetector;
@@ -34,16 +34,16 @@ final class RunClubDetectorsCommand extends Command
         OrphanSchoolMembershipDetector|\Closure|null $orphanSchoolMembership = null,
         TenantContext|\Closure|null $tenant = null,
     ): int {
-        AcademyAdmission::require('school.detectors.run');
-        $doubleActiveMembership = AcademyAdmission::resolve($doubleActiveMembership, DoubleActiveMembershipDetector::class);
-        $statusFlagMismatch = AcademyAdmission::resolve($statusFlagMismatch, StatusFlagMismatchDetector::class);
-        $minorWithoutParentApproval = AcademyAdmission::resolve($minorWithoutParentApproval, MinorWithoutParentApprovalDetector::class);
-        $wrongVerificationPointer = AcademyAdmission::resolve($wrongVerificationPointer, WrongVerificationPointerDetector::class);
-        $duplicateSessions = AcademyAdmission::resolve($duplicateSessions, DuplicateSessionDetector::class);
-        $sessionsOnExcludedDays = AcademyAdmission::resolve($sessionsOnExcludedDays, SessionOnExcludedDayDetector::class);
-        $overlappingSchedules = AcademyAdmission::resolve($overlappingSchedules, OverlappingScheduleDetector::class);
-        $orphanSchoolMembership = AcademyAdmission::resolve($orphanSchoolMembership, OrphanSchoolMembershipDetector::class);
-        $tenant = AcademyAdmission::resolve($tenant, TenantContext::class);
+        SchoolAdmission::require('school.detectors.run');
+        $doubleActiveMembership = SchoolAdmission::resolve($doubleActiveMembership, DoubleActiveMembershipDetector::class);
+        $statusFlagMismatch = SchoolAdmission::resolve($statusFlagMismatch, StatusFlagMismatchDetector::class);
+        $minorWithoutParentApproval = SchoolAdmission::resolve($minorWithoutParentApproval, MinorWithoutParentApprovalDetector::class);
+        $wrongVerificationPointer = SchoolAdmission::resolve($wrongVerificationPointer, WrongVerificationPointerDetector::class);
+        $duplicateSessions = SchoolAdmission::resolve($duplicateSessions, DuplicateSessionDetector::class);
+        $sessionsOnExcludedDays = SchoolAdmission::resolve($sessionsOnExcludedDays, SessionOnExcludedDayDetector::class);
+        $overlappingSchedules = SchoolAdmission::resolve($overlappingSchedules, OverlappingScheduleDetector::class);
+        $orphanSchoolMembership = SchoolAdmission::resolve($orphanSchoolMembership, OrphanSchoolMembershipDetector::class);
+        $tenant = SchoolAdmission::resolve($tenant, TenantContext::class);
         $findings = $tenant->runFor(TenantKey::platform(), operation: fn (): array => [
             'double_active_memberships' => $doubleActiveMembership->ids(),
             'status_flag_mismatch_members' => $statusFlagMismatch->memberIds(),

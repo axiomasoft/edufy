@@ -90,6 +90,7 @@ use ContentStudio\Infrastructure\Clients\Ai\HttpAgentTaskReader;
 use ContentStudio\Infrastructure\Clients\Commerce\HttpEntitlementPort;
 use ContentStudio\Infrastructure\Clients\Moderation\HttpHeldPrescreenQueue;
 use ContentStudio\Infrastructure\Clients\Moderation\HttpPublicationPrescreen;
+use ContentStudio\Infrastructure\Clients\School\HttpClassDirectory;
 use ContentStudio\Infrastructure\Composition\OwnerAdmission;
 use ContentStudio\Infrastructure\Content\PublishedModuleEloquentReader;
 use ContentStudio\Infrastructure\Knowledge\CachedKbResolver;
@@ -118,7 +119,6 @@ use ContentStudio\Infrastructure\Unavailable\PlatformRetentionDays;
 use ContentStudio\Infrastructure\Unavailable\PlatformScopeLevelRegistry;
 use ContentStudio\Infrastructure\Unavailable\PlatformSettingsCatalogSync;
 use ContentStudio\Infrastructure\Unavailable\PlatformSettingsPort;
-use ContentStudio\Infrastructure\Unavailable\SchoolClassDirectory;
 use ContentStudio\Infrastructure\Unavailable\SchoolPrescreenPort;
 use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
 use Edufy\Kernel\Lifecycle\PersonalDataSubjectResolvers;
@@ -342,7 +342,19 @@ final class ContentStudioServiceProvider extends ServiceProvider
         $this->app->bind(AnonymizedActors::class, IdentityAnonymizedActors::class);
         $this->app->bind(HeldPrescreenQueue::class, fn (): HeldPrescreenQueue => new HttpHeldPrescreenQueue($this->moderationClient(), $this->moderationContext()));
         $this->app->bind(PublicationPrescreen::class, fn (): PublicationPrescreen => new HttpPublicationPrescreen($this->moderationClient(), $this->moderationContext()));
-        $this->app->bind(ClassDirectory::class, SchoolClassDirectory::class);
+        $this->app->bind(ClassDirectory::class, function (Application $app): ClassDirectory {
+            $url = getenv('CONTENT_SCHOOL_URL');
+            $secret = getenv('CONTENT_SCHOOL_CREDENTIAL');
+            if (! is_string($url) || $url === '' || ! is_string($secret) || strlen($secret) < 32) {
+                return new HttpClassDirectory(null, $app->make(TenantContext::class));
+            }
+
+            return new HttpClassDirectory(
+                new WireClient(new ContractCatalog($this->wireContractsDir()),
+                    new OwnerEndpoint('content', 'school', $url, $secret, ! $app->environment('production'))),
+                $app->make(TenantContext::class),
+            );
+        });
         $this->app->bind(EventOutboxReader::class, OwnEventOutboxReader::class);
         $this->app->bind(SettingsCatalogSync::class, PlatformSettingsCatalogSync::class);
     }

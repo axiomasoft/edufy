@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Contingent\Infrastructure;
 
+use Carbon\CarbonImmutable;
 use Closure;
 use Contingent\Application\Ports\Identity\ParentRelationshipReader;
 use Contingent\Application\Support\TypedArray;
@@ -17,6 +18,7 @@ use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Runtime\CapabilityUnavailable;
 use Illuminate\Support\Facades\DB;
 use SchoolOrg\Contracts\HomeroomClassReader;
+use SchoolOrg\Contracts\HomeroomClassRevisionReader;
 
 final readonly class SchoolMembershipEloquentReader implements SchoolMembershipReader
 {
@@ -51,17 +53,55 @@ final readonly class SchoolMembershipEloquentReader implements SchoolMembershipR
     public function inSchool(string $userId, string $schoolId): SchoolMembershipData
     {
         TenantKey::assertColumn($this->resolveTenant(), $schoolId);
-        $student = SchoolEnrollment::query()->where(column: 'student_id', operator: '=', value: $userId)->whereIn(column: 'status', values: ['active', 'academic_leave'])->exists()
-            || StudentEnrollment::query()->where(column: 'student_id', operator: '=', value: $userId)->where(column: 'is_active', operator: '=', value: true)->exists();
+        $latest = null;
+        $own = [
+            SchoolEnrollment::query()->where(column: 'student_id', operator: '=', value: $userId)->whereIn(column: 'status', values: ['active', 'academic_leave']),
+            StudentEnrollment::query()->where(column: 'student_id', operator: '=', value: $userId)->where(column: 'is_active', operator: '=', value: true),
+        ];
+        $student = false;
+        foreach ($own as $query) {
+            $student = $this->observe($query->get(['updated_at']), $latest) || $student;
+        }
         $children = $this->childrenOf(parentId: $userId);
-        $parent = $children !== [] && (SchoolEnrollment::query()->whereIn(column: 'student_id', values: $children)->whereIn(column: 'status', values: ['active', 'academic_leave'])->exists()
-            || StudentEnrollment::query()->whereIn(column: 'student_id', values: $children)->where(column: 'is_active', operator: '=', value: true)->exists());
-        $staff = SchoolStaff::query()->where(column: 'user_id', operator: '=', value: $userId)->where(column: 'is_active', operator: '=', value: true)->get(['id', 'position']);
+        $parent = false;
+        if ($children !== []) {
+            foreach ([
+                SchoolEnrollment::query()->whereIn(column: 'student_id', values: $children)->whereIn(column: 'status', values: ['active', 'academic_leave']),
+                StudentEnrollment::query()->whereIn(column: 'student_id', values: $children)->where(column: 'is_active', operator: '=', value: true),
+            ] as $query) {
+                $parent = $this->observe($query->get(['updated_at']), $latest) || $parent;
+            }
+        }
+        $staff = SchoolStaff::query()->where(column: 'user_id', operator: '=', value: $userId)->where(column: 'is_active', operator: '=', value: true)->get(['id', 'position', 'updated_at']);
+        $this->observe($staff, $latest);
         // Даже неизвестная должность — членство; она не даёт fallback платформенной роли.
         $positions = array_values($staff->map(fn ($row): string => strtolower((string) $row->position))->all());
         $teacherIds = TypedArray::stringList($staff->filter(fn ($row): bool => strtolower((string) $row->position) === 'teacher')->pluck('id'));
+        $homeroom = [];
+        if ($teacherIds !== []) {
+            $classes = $this->resolveClasses();
+            $homeroom = $classes->forStaff(staffIds: $teacherIds);
+            $moment = $classes instanceof HomeroomClassRevisionReader ? $classes->latestUpdateForStaff($teacherIds) : null;
+            $latest = $moment !== null && ($latest === null || $moment->greaterThan($latest)) ? $moment : $latest;
+        }
 
-        return new SchoolMembershipData(student: $student, parent: $parent, positions: $positions, homeroomClassIds: $teacherIds === [] ? [] : $this->resolveClasses()->forStaff(staffIds: $teacherIds));
+        return new SchoolMembershipData(student: $student, parent: $parent, positions: $positions, homeroomClassIds: $homeroom, latestUpdate: $latest);
+    }
+
+    /** Folds the newest updated_at of the rows into $latest; returns whether any row exists. */
+    private function observe(iterable $rows, ?CarbonImmutable &$latest): bool
+    {
+        $any = false;
+        foreach ($rows as $row) {
+            $any = true;
+            $updated = $row->getAttribute('updated_at');
+            if ($updated !== null) {
+                $moment = CarbonImmutable::instance($updated);
+                $latest = $latest === null || $moment->greaterThan($latest) ? $moment : $latest;
+            }
+        }
+
+        return $any;
     }
 
     /** @return list<string> */

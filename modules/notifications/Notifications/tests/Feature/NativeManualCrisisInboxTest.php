@@ -19,7 +19,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Notifications\Application\Crisis\DeliverManualCrisisInbox;
 use Notifications\Application\Crisis\RecordManualCrisisInbox;
-use Notifications\Application\Ports\Identity\ManualCrisisStaffAudience;
+use Notifications\Application\Ports\School\ManualCrisisStaffAudience;
 use Notifications\Contracts\CategoryKey;
 use Notifications\Contracts\NotificationChannel;
 use Notifications\Domain\Models\Notification;
@@ -42,20 +42,28 @@ beforeEach(function (): void {
     $endpoint = $this->double->endpoint();
     putenv('NOTIFICATIONS_IDENTITY_URL='.$endpoint->baseUrl);
     putenv('NOTIFICATIONS_IDENTITY_CREDENTIAL='.substr($endpoint->authorization(), 7));
+    $this->schoolDouble = (new DoubleServer($catalog->contractsDir, 'school', 'notifications',
+        sys_get_temp_dir().'/edufy-wire-'.getenv('TEST_RUN_ID').'/manualCrisis-school-'.bin2hex(random_bytes(4)), $autoload))->start();
+    $schoolEndpoint = $this->schoolDouble->endpoint();
+    putenv('NOTIFICATIONS_SCHOOL_URL='.$schoolEndpoint->baseUrl);
+    putenv('NOTIFICATIONS_SCHOOL_CREDENTIAL='.substr($schoolEndpoint->authorization(), 7));
     $this->school = (string) Str::uuid7();
     $this->report = (string) Str::uuid7();
-    manualCrisisPlan($this->double);
+    manualCrisisPlan($this->double, $this->schoolDouble);
 });
 
 afterEach(function (): void {
     $this->double->stop();
+    $this->schoolDouble->stop();
     putenv('NOTIFICATIONS_IDENTITY_URL');
     putenv('NOTIFICATIONS_IDENTITY_CREDENTIAL');
+    putenv('NOTIFICATIONS_SCHOOL_URL');
+    putenv('NOTIFICATIONS_SCHOOL_CREDENTIAL');
     app(TenantContext::class)->clear();
     OwnerRuntimeFixture::restore();
 });
 
-function manualCrisisPlan(DoubleServer $double, string $scenario = 'success', bool $revoked = false, array $staff = MANUAL_CRISIS_STAFF): void
+function manualCrisisPlan(DoubleServer $double, DoubleServer $schoolDouble, string $scenario = 'success', bool $revoked = false, array $staff = MANUAL_CRISIS_STAFF): void
 {
     $rows = [];
     $refusals = [];
@@ -66,8 +74,10 @@ function manualCrisisPlan(DoubleServer $double, string $scenario = 'success', bo
             $rows[] = ['account_id' => $id, 'canonical_account_id' => $id, 'channel' => 'in_app', 'disposition' => 'active', 'revision' => 1];
         }
     }
+    $schoolDouble->plan([
+        'school.audience.resolve' => ['scenario' => $scenario, 'data' => ['result' => ['actor_ids' => $staff, 'complete' => true]]],
+    ]);
     $double->plan([
-        'identity.school_membership_reader.admin_director_staff_user_ids' => ['scenario' => $scenario, 'data' => ['result' => $staff]],
         'identity.contacts.resolve' => ['scenario' => 'success', 'data' => ['result' => ['contacts' => $rows, 'refusals' => $refusals]]],
     ]);
 }
@@ -113,13 +123,13 @@ it('records only local declaration and intent under the delivery fence then comm
 
 it('retains uncertainty without partial delivery on audience outage, missing staff and revoked contacts', function (): void {
     manualCrisisReceive();
-    manualCrisisPlan($this->double, scenario: 'unavailable');
+    manualCrisisPlan($this->double, $this->schoolDouble, scenario: 'unavailable');
     expect(app(DeliverManualCrisisInbox::class)->execute())->toBe(['delivered' => 0, 'unresolved' => 1])->and(manualCrisisRows())->toBe([]);
-    manualCrisisPlan($this->double, staff: []);
+    manualCrisisPlan($this->double, $this->schoolDouble, staff: []);
     expect(app(DeliverManualCrisisInbox::class)->execute())->toBe(['delivered' => 0, 'unresolved' => 1])->and(manualCrisisRows())->toBe([]);
-    manualCrisisPlan($this->double, revoked: true);
+    manualCrisisPlan($this->double, $this->schoolDouble, revoked: true);
     expect(app(DeliverManualCrisisInbox::class)->execute())->toBe(['delivered' => 0, 'unresolved' => 1])->and(manualCrisisRows())->toBe([]);
-    manualCrisisPlan($this->double);
+    manualCrisisPlan($this->double, $this->schoolDouble);
     expect(app(DeliverManualCrisisInbox::class)->execute())->toBe(['delivered' => 1, 'unresolved' => 0])->and(manualCrisisRows())->toHaveCount(2);
 });
 

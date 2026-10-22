@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace AiCore\Policies;
 
-use AiCore\Application\Ports\Identity\CrisisStakeholderReader;
-use AiCore\Application\Ports\Identity\SchoolMembershipReader;
 use AiCore\Application\Ports\Platform\SettingsPort;
+use AiCore\Application\Ports\School\CrisisStakeholderReader;
+use AiCore\Application\Ports\School\SchoolMembershipReader;
 use AiCore\Domain\Enums\CrisisSourceType;
 use AiCore\Domain\Models\AiCrisisEvent;
 use AiCore\Infrastructure\Composition\OwnerAdmission;

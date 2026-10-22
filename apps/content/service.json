@@ -71,8 +71,8 @@
       "platform.settings_port.put",
       "platform.settings_port.resolve",
       "platform.settings_port.resolve_many",
-      "school.class_directory.school_id_of_class",
-      "school.prescreen_port.start"
+      "school.prescreen_port.start",
+      "school.structure.read"
     ],
     "events": [
       "moderation.verdict.revoked"

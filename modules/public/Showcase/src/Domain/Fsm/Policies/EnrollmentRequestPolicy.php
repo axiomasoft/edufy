@@ -7,7 +7,7 @@ namespace Showcase\Domain\Fsm\Policies;
 use Closure;
 use Edufy\Runtime\ServiceCatalog;
 use Showcase\Application\Ports\Identity\ParentRelationshipReader;
-use Showcase\Application\Ports\Identity\SchoolMembershipReader;
+use Showcase\Application\Ports\School\SchoolMembershipReader;
 use Showcase\Domain\Models\Site;
 
 final readonly class EnrollmentRequestPolicy

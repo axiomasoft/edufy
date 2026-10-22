@@ -656,7 +656,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../modules/school/Contingent",
-                "reference": "dfc3456ebbcd11b1a8a590ccf1d747304f0de5c7"
+                "reference": "1be0f257bbf385a57ba3f00528dcbf3972092300"
             },
             "require": {
                 "edufy/kernel": "dev-main",
@@ -667,6 +667,7 @@
                 "ext-mbstring": "*",
                 "ext-pdo": "*",
                 "laravel/framework": "^13.8",
+                "nesbot/carbon": "^3.13",
                 "php": "^8.4"
             },
             "require-dev": {
@@ -899,7 +900,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../modules/school/SchoolOrg",
-                "reference": "b9993f9e7e482ac695e4e5d6861a3fd3d1d88ba2"
+                "reference": "e64ff6583ecdbf974a589565f534af524559bdd9"
             },
             "require": {
                 "axiomasoft/azguard": "dev-main",
@@ -908,6 +909,7 @@
                 "edufy/runtime": "dev-main",
                 "edufy/wire": "dev-main",
                 "laravel/framework": "^13.8",
+                "nesbot/carbon": "^3.13",
                 "php": "^8.4"
             },
             "require-dev": {

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Analytics\Infrastructure\Authorization;
 
-use Analytics\Application\Ports\Identity\SchoolMembershipData;
-use Analytics\Application\Ports\Identity\SchoolMembershipReader;
+use Analytics\Application\Ports\School\SchoolMembershipData;
+use Analytics\Application\Ports\School\SchoolMembershipReader;
 use Contingent\Contracts\SchoolMembershipReader as ContingentMemberships;
 
 /** School membership is read from school tables (Contingent), not from Identity. */

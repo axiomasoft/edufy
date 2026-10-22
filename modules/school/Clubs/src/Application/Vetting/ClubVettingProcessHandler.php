@@ -14,7 +14,7 @@ use Clubs\Domain\Events\ClubStaffVerificationUpdated;
 use Clubs\Domain\Models\Club;
 use Clubs\Domain\Models\ClubStaff;
 use Clubs\Domain\Models\ClubStaffVerification;
-use Clubs\Infrastructure\Composition\AcademyAdmission;
+use Clubs\Infrastructure\Composition\SchoolAdmission;
 use Clubs\Infrastructure\Vetting\ApprovedClubVerificationReader;
 use Edufy\Kernel\Events\EventBus;
 use Edufy\Kernel\Events\EventRegistry;
@@ -45,9 +45,9 @@ final readonly class ClubVettingProcessHandler implements ClubVettingProcess
      */
     public function submit(array $payload, string $actorId): string
     {
-        AcademyAdmission::require('school.vetting.execute');
+        SchoolAdmission::require('school.vetting.execute');
 
-        return AcademyAdmission::resolve($this->machines, StateMachinePort::class)->create(edge: 'club_vetting.submit', subjectType: 'club_vetting', payload: $payload, actorId: $actorId);
+        return SchoolAdmission::resolve($this->machines, StateMachinePort::class)->create(edge: 'club_vetting.submit', subjectType: 'club_vetting', payload: $payload, actorId: $actorId);
     }
 
     /**
@@ -55,23 +55,23 @@ final readonly class ClubVettingProcessHandler implements ClubVettingProcess
      */
     public function fastTrack(array $payload, string $actorId): string
     {
-        AcademyAdmission::require('school.vetting.execute');
-        AcademyAdmission::require('school.vetting.school_sanctions');
+        SchoolAdmission::require('school.vetting.execute');
+        SchoolAdmission::require('school.vetting.school_sanctions');
 
-        return AcademyAdmission::resolve($this->machines, StateMachinePort::class)->create(edge: 'club_vetting.fast_track_from_existing', subjectType: 'club_vetting', payload: $payload, actorId: $actorId);
+        return SchoolAdmission::resolve($this->machines, StateMachinePort::class)->create(edge: 'club_vetting.fast_track_from_existing', subjectType: 'club_vetting', payload: $payload, actorId: $actorId);
     }
 
     public function startPrescreen(string $verificationId): string
     {
-        AcademyAdmission::require('school.vetting.execute');
-        AcademyAdmission::require('school.vetting.prescreen');
+        SchoolAdmission::require('school.vetting.execute');
+        SchoolAdmission::require('school.vetting.prescreen');
         // Reserve a generation before provider work, without holding the DB lock
         // across the call. An old response cannot match a subsequent resubmission.
         $generation = (string) Str::uuid7();
         $this->fire(edge: 'club_vetting.start_prescreen', verificationId: $verificationId, payload: ['request_id' => $generation], actorId: null);
         $verification = ClubStaffVerification::query()->findOrFail($verificationId);
         try {
-            $result = AcademyAdmission::resolve($this->prescreen, PrescreenPort::class)->start(verification: $verification->attributesToArray());
+            $result = SchoolAdmission::resolve($this->prescreen, PrescreenPort::class)->start(verification: $verification->attributesToArray());
         } catch (CapabilityUnavailable $exception) {
             throw $exception;
         } catch (Throwable) {
@@ -97,8 +97,8 @@ final readonly class ClubVettingProcessHandler implements ClubVettingProcess
      */
     public function applyModerationResolution(string $verificationId, array $resolution): string
     {
-        AcademyAdmission::require('school.vetting.execute');
-        AcademyAdmission::require('school.vetting.prescreen');
+        SchoolAdmission::require('school.vetting.execute');
+        SchoolAdmission::require('school.vetting.prescreen');
 
         return match ($resolution['verdict'] ?? null) {
             'allow' => $this->fire(edge: 'club_vetting.prescreen_resolved_allow', verificationId: $verificationId, payload: $resolution, actorId: null),
@@ -112,12 +112,12 @@ final readonly class ClubVettingProcessHandler implements ClubVettingProcess
      */
     public function fire(string $edge, string $verificationId, array $payload, ?string $actorId): string
     {
-        AcademyAdmission::require('school.vetting.execute');
+        SchoolAdmission::require('school.vetting.execute');
         if ($edge === 'club_vetting.approve') {
             return $this->approveWithBinding($verificationId, $payload, $actorId);
         }
 
-        return AcademyAdmission::resolve($this->machines, StateMachinePort::class)->fire(edge: $edge, subjectType: 'club_vetting', subjectId: $verificationId, actorId: $actorId, payload: [...$payload, '_actor_id' => $actorId]);
+        return SchoolAdmission::resolve($this->machines, StateMachinePort::class)->fire(edge: $edge, subjectType: 'club_vetting', subjectId: $verificationId, actorId: $actorId, payload: [...$payload, '_actor_id' => $actorId]);
     }
 
     /**
@@ -125,11 +125,11 @@ final readonly class ClubVettingProcessHandler implements ClubVettingProcess
      */
     public function submitAction(array $payload, ?string $actorId): string
     {
-        AcademyAdmission::require('school.vetting.execute');
-        AcademyAdmission::require('school.files.replacement');
+        SchoolAdmission::require('school.vetting.execute');
+        SchoolAdmission::require('school.files.replacement');
         $staff = $this->staffForSubmission($payload);
         $verification = ClubStaffVerification::query()->create(['school_id' => $staff->school_id, 'club_staff_id' => $staff->id, 'documents' => $this->documents($payload)]);
-        AcademyAdmission::resolve($this->files, ReplaceAttachments::class)->replace(attachableType: ClubStaffVerification::class, attachableId: $verification->id, fileIds: $this->fileIds($payload));
+        SchoolAdmission::resolve($this->files, ReplaceAttachments::class)->replace(attachableType: ClubStaffVerification::class, attachableId: $verification->id, fileIds: $this->fileIds($payload));
         $this->emit(subject: $verification->attributesToArray(), status: 'submitted', actorId: $actorId);
 
         return $verification->id;
@@ -140,12 +140,12 @@ final readonly class ClubVettingProcessHandler implements ClubVettingProcess
      */
     public function fastTrackAction(array $payload, ?string $actorId): string
     {
-        AcademyAdmission::require('school.vetting.execute');
-        AcademyAdmission::require('school.vetting.school_sanctions');
+        SchoolAdmission::require('school.vetting.execute');
+        SchoolAdmission::require('school.vetting.school_sanctions');
         $staff = $this->staffForSubmission($payload);
-        $clubSource = AcademyAdmission::resolve($this->clubs, ApprovedClubVerificationReader::class)->forApplicantOutsideClub(userId: $staff->user_id, clubId: $staff->club_id);
+        $clubSource = SchoolAdmission::resolve($this->clubs, ApprovedClubVerificationReader::class)->forApplicantOutsideClub(userId: $staff->user_id, clubId: $staff->club_id);
         $teacherSource = $clubSource === null && $staff->school_id !== null
-            ? AcademyAdmission::resolve($this->teachers, ApprovedStaffVerificationReader::class)->forUserInSchool(userId: $staff->user_id, schoolId: $staff->school_id) : null;
+            ? SchoolAdmission::resolve($this->teachers, ApprovedStaffVerificationReader::class)->forUserInSchool(userId: $staff->user_id, schoolId: $staff->school_id) : null;
         if ($clubSource === null && $teacherSource === null) {
             throw new LogicException('Нет approved-источника другой секции или учителя своей школы.');
         }
@@ -164,7 +164,7 @@ final readonly class ClubVettingProcessHandler implements ClubVettingProcess
      */
     public function startPrescreenAction(array $subject, array $payload): void
     {
-        AcademyAdmission::require('school.vetting.execute');
+        SchoolAdmission::require('school.vetting.execute');
         ClubStaffVerification::query()->whereKey($subject['id'])->update(['request_id' => $payload['request_id'] ?? null, 'case_id' => null]);
         $this->emit(subject: $subject, status: 'prescreen', actorId: null);
     }
@@ -175,7 +175,7 @@ final readonly class ClubVettingProcessHandler implements ClubVettingProcess
      */
     public function hold(array $subject, array $payload): void
     {
-        AcademyAdmission::require('school.vetting.execute');
+        SchoolAdmission::require('school.vetting.execute');
         ClubStaffVerification::query()->whereKey($subject['id'])->update(['case_id' => $payload['case_id'], 'request_id' => $payload['request_id'] ?? $subject['request_id']]);
         $this->emit(subject: $subject, status: 'prescreen_hold', actorId: null);
     }
@@ -186,7 +186,7 @@ final readonly class ClubVettingProcessHandler implements ClubVettingProcess
      */
     public function notes(array $subject, array $payload, string $status): void
     {
-        AcademyAdmission::require('school.vetting.execute');
+        SchoolAdmission::require('school.vetting.execute');
         $notes = $payload['review_notes'] ?? null;
         if (! is_string($notes) && is_array($payload['reasons'] ?? null)) {
             $notes = implode("\n", array_filter($payload['reasons'], 'is_string')) ?: null;
@@ -208,14 +208,14 @@ final readonly class ClubVettingProcessHandler implements ClubVettingProcess
      */
     public function resubmit(array $subject, array $payload): void
     {
-        AcademyAdmission::require('school.vetting.execute');
-        AcademyAdmission::require('school.files.replacement');
+        SchoolAdmission::require('school.vetting.execute');
+        SchoolAdmission::require('school.files.replacement');
         $updates = ['request_id' => null, 'case_id' => null, 'prescreen_content' => null, 'review_notes' => null];
         if (array_key_exists('documents', $payload)) {
             $updates['documents'] = $this->documents($payload);
         }
         ClubStaffVerification::query()->whereKey($subject['id'])->update($updates);
-        AcademyAdmission::resolve($this->files, ReplaceAttachments::class)->replace(attachableType: ClubStaffVerification::class, attachableId: $this->requiredString($subject, 'id'), fileIds: $this->fileIds($payload));
+        SchoolAdmission::resolve($this->files, ReplaceAttachments::class)->replace(attachableType: ClubStaffVerification::class, attachableId: $this->requiredString($subject, 'id'), fileIds: $this->fileIds($payload));
         $this->emit(subject: $subject, status: 'submitted', actorId: $this->actorId($payload));
     }
 
@@ -225,7 +225,7 @@ final readonly class ClubVettingProcessHandler implements ClubVettingProcess
      */
     public function resolve(array $subject, array $payload, string $status, string $kind): void
     {
-        AcademyAdmission::require('school.vetting.execute');
+        SchoolAdmission::require('school.vetting.execute');
         $staff = ClubStaff::query()->whereKey($subject['club_staff_id'])->lockForUpdate()->firstOrFail();
         $actorId = $this->actorId($payload);
         if ($status === 'approved') {
@@ -245,7 +245,7 @@ final readonly class ClubVettingProcessHandler implements ClubVettingProcess
     {
         $operationId = $payload['prepared_operation_id'] ?? null;
         if (! is_string($operationId) || $operationId === '') {
-            return AcademyAdmission::resolve($this->machines, StateMachinePort::class)->fire(edge: 'club_vetting.approve', subjectType: 'club_vetting', subjectId: $verificationId, actorId: $actorId, payload: [...$payload, '_actor_id' => $actorId]);
+            return SchoolAdmission::resolve($this->machines, StateMachinePort::class)->fire(edge: 'club_vetting.approve', subjectType: 'club_vetting', subjectId: $verificationId, actorId: $actorId, payload: [...$payload, '_actor_id' => $actorId]);
         }
         $binding = $this->binding ?? app(PreparedFileBinding::class);
         $hash = $this->requestHash($payload, $verificationId, $operationId, $actorId);
@@ -254,7 +254,7 @@ final readonly class ClubVettingProcessHandler implements ClubVettingProcess
             return $stored;
         }
         try {
-            return $binding->retry(fn (): string => AcademyAdmission::resolve($this->machines, StateMachinePort::class)->fire(
+            return $binding->retry(fn (): string => SchoolAdmission::resolve($this->machines, StateMachinePort::class)->fire(
                 edge: 'club_vetting.approve',
                 subjectType: 'club_vetting',
                 subjectId: $verificationId,
@@ -319,7 +319,7 @@ final readonly class ClubVettingProcessHandler implements ClubVettingProcess
         if ($schoolId !== null && ! is_string($schoolId)) {
             throw new LogicException('Секция не содержит корректный school UUID.');
         }
-        TenantKey::assertColumn(AcademyAdmission::resolve($this->tenant, TenantContext::class), $schoolId);
+        TenantKey::assertColumn(SchoolAdmission::resolve($this->tenant, TenantContext::class), $schoolId);
         $staff = ClubStaff::query()->where('club_id', $club->id)->where('user_id', $payload['user_id'])->orderByDesc('is_active')->orderByDesc('id')->lockForUpdate()->first();
         if ($staff === null) {
             $staff = ClubStaff::query()->create(['school_id' => $schoolId, 'club_id' => $club->id, 'user_id' => $payload['user_id'], 'role' => 'leader', 'is_active' => true, 'started_at' => now()->toDateString(), 'ended_at' => null]);
@@ -372,13 +372,13 @@ final readonly class ClubVettingProcessHandler implements ClubVettingProcess
     private function emit(array $subject, string $status, ?string $actorId, ?string $resolutionKind = null): void
     {
         $staff = ClubStaff::query()->whereKey($subject['club_staff_id'])->firstOrFail();
-        TenantKey::assertColumn(AcademyAdmission::resolve($this->tenant, TenantContext::class), $staff->school_id);
+        TenantKey::assertColumn(SchoolAdmission::resolve($this->tenant, TenantContext::class), $staff->school_id);
         $payload = ['user_id' => $staff->user_id, 'club_id' => $staff->club_id, 'club_staff_id' => $staff->id, 'verification_id' => $subject['id'], 'status' => $status];
         $actor = $actorId === null || $actorId === 'system' ? ['type' => 'system', 'id' => null] : ['type' => 'user', 'id' => $actorId];
         $event = $resolutionKind === null
-            ? new ClubStaffVerificationUpdated(tenant: AcademyAdmission::resolve($this->tenant, TenantContext::class), registry: AcademyAdmission::resolve($this->registry, EventRegistry::class), payload: $payload, actor: $actor)
-            : new ClubStaffVerificationResolved(tenant: AcademyAdmission::resolve($this->tenant, TenantContext::class), registry: AcademyAdmission::resolve($this->registry, EventRegistry::class), payload: [...$payload, 'resolution_kind' => $resolutionKind], actor: $actor);
-        AcademyAdmission::resolve($this->events, EventBus::class)->publish($event);
+            ? new ClubStaffVerificationUpdated(tenant: SchoolAdmission::resolve($this->tenant, TenantContext::class), registry: SchoolAdmission::resolve($this->registry, EventRegistry::class), payload: $payload, actor: $actor)
+            : new ClubStaffVerificationResolved(tenant: SchoolAdmission::resolve($this->tenant, TenantContext::class), registry: SchoolAdmission::resolve($this->registry, EventRegistry::class), payload: [...$payload, 'resolution_kind' => $resolutionKind], actor: $actor);
+        SchoolAdmission::resolve($this->events, EventBus::class)->publish($event);
     }
 
     /** @param array<array-key, mixed> $payload */

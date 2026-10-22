@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Moderation\Application\Ports\School;
 
-/** School consumer port: is the user an active school staff member; owner integration pending (replaces a foreign SchoolStaff ORM query). */
+/** School-owned active staff membership in the explicit school context. */
 interface SchoolStaffDirectory
 {
     public function isStaff(string $userId): bool;

@@ -7,7 +7,7 @@ namespace Journal\Policies;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Journal\Application\Ports\Identity\ParentRelationshipReader;
-use Journal\Application\Ports\Identity\SchoolMembershipReader;
+use Journal\Application\Ports\School\SchoolMembershipReader;
 use Journal\Contracts\JournalException;
 use Journal\Domain\Models\ClassSession;
 use SchoolOrg\Contracts\JournalSubjectData;

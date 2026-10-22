@@ -6,13 +6,8 @@ use Contingent\Contracts\SchoolParticipantsReader;
 use Contingent\Domain\Models\SchoolEnrollment;
 use Contingent\Domain\Models\StudentEnrollment;
 use Contingent\Infrastructure\SchoolParticipantsEloquentReader;
-use Contingent\Presentation\Internal\ParticipantsWireHandlers;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Edufy\Wire\Contracts\Operation;
-use Edufy\Wire\Server\CallerIdentity;
-use Edufy\Wire\Server\OperationRequest;
-use Edufy\Wire\WireException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
 use SchoolOrg\Domain\Models\AcademicYear;
@@ -38,17 +33,6 @@ function seedParticipants(string $school, int $count): array
     sort($ids, SORT_STRING);
 
     return $ids;
-}
-
-function participantsRequest(string $school, ?string $scope, ?string $cursor): OperationRequest
-{
-    return new OperationRequest(
-        new Operation('school.participants.read', 'school', 'v1', 'POST', '/internal/v1/participants/read', 'query', 'fast', 0, 'participants.read.request', 'participants.read.response', 200, 'school', []),
-        new CallerIdentity('school', 'school', ['school.participants.read']),
-        (string) Str::uuid7(), (string) Str::uuid7(), null, null,
-        ['type' => 'school', 'owner' => 'school', 'id' => $scope, 'purpose' => 'participants.read'],
-        null, null, ['school_id' => $school, 'cursor' => $cursor],
-    );
 }
 
 it('binds the owner contract to the concrete Eloquent reader', function (): void {
@@ -99,15 +83,24 @@ it('does not union legacy StudentEnrollment rows and isolates schools', function
     expect($ownPage['participant_ids'])->toBe($otherIds);
 });
 
-it('delegates the existing wire handler to the owner contract with unchanged shape and scope refusal', function (): void {
+it('reads the public owner pages with unchanged shape, rejects foreign school context and denies platform access to school rows', function (): void {
     $school = School::factory()->create()->id;
     $other = School::factory()->create()->id;
     $ids = seedParticipants($school, 101);
-    $handler = app(ParticipantsWireHandlers::class);
+    $otherIds = seedParticipants($other, 2);
+    $reader = app(SchoolParticipantsReader::class);
+    $tenant = app(TenantContext::class);
 
-    expect($handler->read(participantsRequest($school, $school, null))->data)
-        ->toBe(['result' => ['participant_ids' => array_slice($ids, 0, 100), 'next_cursor' => $ids[99]]]);
-    expect($handler->read(participantsRequest($school, $school, $ids[99]))->data)
-        ->toBe(['result' => ['participant_ids' => [$ids[100]], 'next_cursor' => null]]);
-    expect(fn () => $handler->read(participantsRequest($school, $other, null)))->toThrow(WireException::class);
+    expect($tenant->runFor(new TenantKey('school', $school), fn () => $reader->page($school, null)))
+        ->toBe(['participant_ids' => array_slice($ids, 0, 100), 'next_cursor' => $ids[99]]);
+    expect($tenant->runFor(new TenantKey('school', $school), fn () => $reader->page($school, $ids[99])))
+        ->toBe(['participant_ids' => [$ids[100]], 'next_cursor' => null]);
+    expect(fn () => $tenant->runFor(new TenantKey('school', $other), fn () => $reader->page($school, null)))
+        ->toThrow(LogicException::class);
+    expect($tenant->runFor(TenantKey::platform(), fn () => $reader->page($school, null)))
+        ->toBe(['participant_ids' => [], 'next_cursor' => null]);
+    expect($tenant->runFor(TenantKey::platform(), fn () => $reader->page($school, $ids[99])))
+        ->toBe(['participant_ids' => [], 'next_cursor' => null]);
+    expect($tenant->runFor(TenantKey::platform(), fn () => $reader->page($other, null)))
+        ->toBe(['participant_ids' => [], 'next_cursor' => null]);
 });

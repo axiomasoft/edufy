@@ -12,8 +12,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Moderation\Application\Ports\Commerce\EntitlementPort;
 use Moderation\Application\Ports\Identity\PlatformModerationReader;
-use Moderation\Application\Ports\Identity\SchoolPermissionReader;
 use Moderation\Application\Ports\School\PlatformBanStaffMembership;
+use Moderation\Application\Ports\School\SchoolPermissionReader;
 use Moderation\Application\Ports\School\SchoolStaffDirectory;
 
 /**

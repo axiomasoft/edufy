@@ -8,7 +8,7 @@ use Clubs\Application\Ports\Platform\LifecycleSchoolDirectory;
 use Clubs\Application\Ports\Platform\SettingsPort;
 use Clubs\Contracts\ClubVettingProcess;
 use Clubs\Domain\Models\ClubStaffVerification;
-use Clubs\Infrastructure\Composition\AcademyAdmission;
+use Clubs\Infrastructure\Composition\SchoolAdmission;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Console\Command;
@@ -23,11 +23,11 @@ final class ExpireClubPrescreenHoldCommand extends Command
 
     public function handle(TenantContext|\Closure|null $tenant = null, SettingsPort|\Closure|null $settings = null, LifecycleSchoolDirectory|\Closure|null $schools = null, ClubVettingProcess|\Closure|null $process = null): int
     {
-        AcademyAdmission::require('school.vetting.expire_holds');
-        $tenant = AcademyAdmission::resolve($tenant, TenantContext::class);
-        $settings = AcademyAdmission::resolve($settings, SettingsPort::class);
-        $schools = AcademyAdmission::resolve($schools, LifecycleSchoolDirectory::class);
-        $process = AcademyAdmission::resolve($process, ClubVettingProcess::class);
+        SchoolAdmission::require('school.vetting.expire_holds');
+        $tenant = SchoolAdmission::resolve($tenant, TenantContext::class);
+        $settings = SchoolAdmission::resolve($settings, SettingsPort::class);
+        $schools = SchoolAdmission::resolve($schools, LifecycleSchoolDirectory::class);
+        $process = SchoolAdmission::resolve($process, ClubVettingProcess::class);
         $schoolId = $this->argument('schoolId');
         if ($schoolId !== null && $this->option('platform')) {
             return self::INVALID;

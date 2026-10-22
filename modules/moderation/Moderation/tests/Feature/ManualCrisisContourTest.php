@@ -49,15 +49,14 @@ function manualContourOwners(): array
     $identityAddress = OwnerApplications::address();
     $schoolAddress = OwnerApplications::address();
     $notifySecret = bin2hex(random_bytes(24));
-    $identitySecret = bin2hex(random_bytes(24));
+    $schoolSecret = bin2hex(random_bytes(24));
     $credential = fn (string $caller, string $secret, array $ops): array => ['caller' => $caller, 'sha256' => hash('sha256', $secret),
         'operations' => $ops, 'testing' => true];
-    $owners->serve('identity', [$credential('notifications', $notifySecret, ['identity.contacts.resolve',
-        'identity.school_membership_reader.admin_director_staff_user_ids'])],
-        ['IDENTITY_SCHOOL_URL' => 'http://'.$schoolAddress, 'IDENTITY_SCHOOL_CREDENTIAL' => $identitySecret], $identityAddress);
-    $owners->serve('school', [$credential('identity', $identitySecret, ['school.school_membership_reader.admin_director_staff_user_ids'])], [], $schoolAddress);
+    $owners->serve('identity', [$credential('notifications', $notifySecret, ['identity.contacts.resolve'])], [], $identityAddress);
+    $owners->serve('school', [$credential('notifications', $schoolSecret, ['school.audience.resolve'])], [], $schoolAddress);
 
-    return ['NOTIFICATIONS_IDENTITY_URL' => 'http://'.$identityAddress, 'NOTIFICATIONS_IDENTITY_CREDENTIAL' => $notifySecret];
+    return ['NOTIFICATIONS_IDENTITY_URL' => 'http://'.$identityAddress, 'NOTIFICATIONS_IDENTITY_CREDENTIAL' => $notifySecret,
+        'NOTIFICATIONS_SCHOOL_URL' => 'http://'.$schoolAddress, 'NOTIFICATIONS_SCHOOL_CREDENTIAL' => $schoolSecret];
 }
 
 function manualContourSignal(bool $moderator = false): Report

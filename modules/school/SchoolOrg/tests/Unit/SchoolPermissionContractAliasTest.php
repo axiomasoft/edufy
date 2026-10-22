@@ -5,13 +5,13 @@ declare(strict_types=1);
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Testing\ServiceTestCase;
-use SchoolOrg\Application\Ports\Identity\SchoolPermissionReader as GuardedReader;
+use SchoolOrg\Application\Ports\School\SchoolPermissionReader as GuardedReader;
 use SchoolOrg\Contracts\SchoolPermissionReader as PublicReader;
 use SchoolOrg\Infrastructure\Authorization\MembershipPermissionReader;
 
 uses(ServiceTestCase::class);
 
-it('keeps the legacy port a compatible extension of the public owner contract', function (): void {
+it('keeps the local School port a compatible extension of the public owner contract', function (): void {
     expect(is_subclass_of(GuardedReader::class, PublicReader::class))->toBeTrue()
         ->and((new ReflectionMethod(PublicReader::class, 'roleFor'))->getNumberOfRequiredParameters())->toBe(2)
         ->and((string) (new ReflectionMethod(PublicReader::class, 'roleFor'))->getReturnType())->toBe('?string')

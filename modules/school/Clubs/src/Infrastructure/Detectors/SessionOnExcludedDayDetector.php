@@ -6,7 +6,7 @@ namespace Clubs\Infrastructure\Detectors;
 
 use Clubs\Application\Ports\Platform\SettingsPort;
 use Clubs\Application\Ports\School\ScheduleSource;
-use Clubs\Infrastructure\Composition\AcademyAdmission;
+use Clubs\Infrastructure\Composition\SchoolAdmission;
 use Edufy\Kernel\Support\ModelSnapshot;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * School club sessions on a whole-school holiday or vacation. Calendar days are school-owned facts read through
- * school.schedule_source.calendar in each school's own scope (no foreign SQL); schools that do not follow the school
+ * the local SchoolOrg schedule source in each school's own scope (no foreign SQL); schools that do not follow the school
  * calendar are skipped. An unavailable school fails the run (CapabilityUnavailable), never reports "no rows".
  */
 final readonly class SessionOnExcludedDayDetector
@@ -30,8 +30,8 @@ final readonly class SessionOnExcludedDayDetector
     /** @return list<string> */
     public function sessionIds(): array
     {
-        AcademyAdmission::require('school.detectors.school_calendar');
-        $tenant = AcademyAdmission::resolve($this->tenant, TenantContext::class);
+        SchoolAdmission::require('school.detectors.school_calendar');
+        $tenant = SchoolAdmission::resolve($this->tenant, TenantContext::class);
         $ids = [];
         $enabled = [];
         $excluded = [];
@@ -42,13 +42,13 @@ final readonly class SessionOnExcludedDayDetector
             }
             $school = $row->school_id;
             $date = substr($row->date, 0, 10);
-            $enabled[$school] ??= $tenant->runFor(new TenantKey('school', $school), fn (): mixed => AcademyAdmission::resolve($this->settings, SettingsPort::class)
+            $enabled[$school] ??= $tenant->runFor(new TenantKey('school', $school), fn (): mixed => SchoolAdmission::resolve($this->settings, SettingsPort::class)
                 ->resolve(key: 'clubs.follow_school_calendar', scopeIds: ['school' => $school])) === true;
             if (! $enabled[$school]) {
                 continue;
             }
             $excluded[$school][$date] ??= $tenant->runFor(new TenantKey('school', $school), function () use ($date): bool {
-                foreach (AcademyAdmission::resolve($this->schedule, ScheduleSource::class)->calendar($date) as $day) {
+                foreach (SchoolAdmission::resolve($this->schedule, ScheduleSource::class)->calendar($date) as $day) {
                     if ($day->grade === null && $day->classId === null && in_array($day->type, self::EXCLUDED, true)) {
                         return true;
                     }

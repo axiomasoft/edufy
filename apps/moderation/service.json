@@ -73,8 +73,6 @@
       "identity.platform_moderation_reader.can_review_club_vetting",
       "identity.principals.validate",
       "identity.privacy_review_authority.authorize",
-      "identity.school_permission_reader.actor_ids_for",
-      "identity.school_permission_reader.role_for",
       "notifications.category_registry.assert_emitter",
       "notifications.category_registry.definition",
       "notifications.category_registry.register",
@@ -88,11 +86,12 @@
       "platform.settings_port.put",
       "platform.settings_port.resolve",
       "platform.settings_port.resolve_many",
+      "school.actor_context.resolve",
+      "school.audience.resolve",
       "school.platform_ban_staff_membership.deactivate_all_for_user",
       "school.platform_ban_staff_membership.deactivate_for_school",
       "school.platform_ban_staff_membership.restore_all_for_user",
-      "school.platform_ban_staff_membership.restore_for_school",
-      "school.school_staff_directory.is_staff"
+      "school.platform_ban_staff_membership.restore_for_school"
     ],
     "events": []
   }
