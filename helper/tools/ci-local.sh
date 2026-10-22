@@ -4,7 +4,13 @@
 # CI_ONLY=<regex on job/step> runs a subset (e.g. CI_ONLY='^contours/runner$' helper/tools/ci-local.sh static).
 # Every step runs (keep-going); summary lines "CI <job>/<step>: OK|FAIL" in storage/helper-logs/ci-local/summary.txt.
 set -u
-cd "$(dirname "$0")/../.."
+# Bash reads a script lazily: editing this file during a run corrupted the running copy (observed "syntax error" at the
+# wait loop). Run from an immutable snapshot instead.
+if [ -z "${CI_LOCAL_SNAPSHOT:-}" ]; then
+  cd "$(dirname "$0")/../.."; snap=$(mktemp /tmp/ci-local.XXXXXX.sh); cp helper/tools/ci-local.sh "$snap"
+  CI_LOCAL_SNAPSHOT=$PWD exec bash "$snap" "$@"
+fi
+cd "$CI_LOCAL_SNAPSHOT"
 what=${1:-all}; base=${2:-$(git merge-base HEAD origin/main 2>/dev/null || true)}
 export COMPOSER_DISABLE_ENV_FILE=1 EDUFY_TOOLS_UID=$(id -u) EDUFY_TOOLS_GID=$(id -g)
 L=storage/helper-logs/ci-local; mkdir -p "$L"; : > "$L/summary.txt"
@@ -18,6 +24,8 @@ sync_app() { php tools/bin/lib/vendor-sync.php sync "$1" "$(printf '%q ' "${DC[@
   || T --entrypoint composer tools -d "apps/$1" install --prefer-dist --no-interaction --no-progress -q; }
 
 static_jobs() {
+  # impact (CI job 'impact': selection must compute against the mirror base)
+  step impact select bash -c "php tools/bin/impact ${base:-HEAD~1} HEAD --out=$L/impact.json >/dev/null"
   # workspace
   step workspace check php tools/bin/workspace check
   step workspace manifest php tools/bin/workspace manifest --check
@@ -57,9 +65,11 @@ static_jobs() {
   step contours pkg-pgsql bash -c "$(printf '%q ' "${DC[@]}" "${P[@]}") run --rm --no-deps -T -e TEST_RUN_ID=ci_pkg_runtime test package runtime --suite pgsql && $(printf '%q ' "${DC[@]}" "${P[@]}") run --rm --no-deps -T -e TEST_RUN_ID=ci_pkg_testing test package testing --suite pgsql"
   "${DC[@]}" "${P[@]}" down -v --remove-orphans >/dev/null 2>&1
   # Same service container as the CI job (image digest, admin user), attached to the tools network; env copied from tests.yml.
+  [[ -z "${CI_ONLY:-}" || "db-clean-install/install" =~ $CI_ONLY || "db-clean-install/outbox" =~ $CI_ONLY ]] || return 0
   local pg=ci-local-pg-$$ img; img=$(grep -m1 -o 'pgvector/pgvector:pg16@sha256:[0-9a-f]*' .github/workflows/tests.yml)
   docker run -d --rm --name "$pg" --network docker_tools -e POSTGRES_USER=edufy_ci_admin -e POSTGRES_PASSWORD=disposable-ci-only -e POSTGRES_DB=postgres "$img" >/dev/null
-  until docker exec "$pg" pg_isready -U edufy_ci_admin -d postgres >/dev/null 2>&1; do sleep 1; done
+  local i=0; until docker exec "$pg" pg_isready -U edufy_ci_admin -d postgres >/dev/null 2>&1; do
+    i=$((i+1)); [ $i -lt 120 ] || { echo "CI db-clean-install/pgsql: FAIL (not ready in 120s)" | tee -a "$L/summary.txt"; docker rm -f "$pg" >/dev/null 2>&1; return 0; }; sleep 1; done
   local E=(-e EDUFY_DB_HOST="$pg" -e EDUFY_DB_PORT=5432 -e EDUFY_DB_ADMIN_USER=edufy_ci_admin -e EDUFY_DB_ADMIN_PASSWORD=disposable-ci-only)
   step db-clean-install apps T -e COMPOSER_MIRROR_PATH_REPOS=1 --entrypoint bash tools -c 'for s in platform identity files notifications moderation ai commerce school government content community public; do composer -d apps/$s install --prefer-dist --no-interaction --no-progress -q || exit 1; done'
   step db-clean-install install T "${E[@]}" -e TEST_RUN_ID=ci_local -e DB_TEST_OUT=storage/helper-logs/ci-local/db-clean-install -e APP_ENV=production -e APP_DEBUG=false \
