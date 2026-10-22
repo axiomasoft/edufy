@@ -11,8 +11,6 @@ on:
       - 'docs/**'
       - 'plans/**'
       - '**/*.md'
-  schedule:
-    - cron: '0 0 * * *'
 
 permissions:
   contents: read
