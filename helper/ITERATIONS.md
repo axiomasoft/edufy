@@ -66,18 +66,23 @@
 - [x] **4.4.2** (25') — identity: consent.grant duplicate, global_grants fail closed, birth_date нигде не возвращается, PII в ответах.
 - [x] **4.4.3** (раунд 2: APPROVED; Government после P-3 зелёный 18/18 + 18/18) (15') — свести `## Verdict / ## Findings / ## Checked`; CHANGES_REQUIRED → фиксы отдельными под-итерациями, затем раунд 2 (макс. 2). chk: V1 python-проверка формата.
 
+- [ ] **G-DET** (до следующего mirror-чекпоинта или при первом касании Government) — сделать детерминированными `ReviewerPreparationOwnerTest:819` (повтор approve → нет `data`) и `AnnualDurableWorkerTest:548` («Production console barrier failed»): найти зависимость от времени (lease/fresh_until/lock_timeout 200ms/barrier wait), заменить на injected clock / явные ожидания по событию; «flaky» не принимается. chk: 20× прогон каждого фильтра detached, 0 падений.
+
 ## P4.5 Settings snapshot (plan: P4.5.json + U1–U4; S1–S8 из knowledge/settings-invariants, тесты T1–T7)
 Подготовка: прочитать knowledge/settings-invariants (#model, #enforcement, #tests) и remote-api-catalog#platform-settings (через GitHub MCP, read-only) → STRATEGY «P4.5 карта инвариантов».
-- [~] **5.0** (15') — чтение knowledge + текущих `PolicySnapshot.php`, `ReadsPolicySnapshot.php`, `SettingsResolver::snapshot()` (стр. 200–260); таблица S1–S8 → файл/защита/тест; baseline-прогон V3/V4-фильтров (ожидаемо no-tests).
-  - 5.0 заметки (код прочитан; S3/S7/S8 из knowledge — следующая сессия):
-    | S | где сейчас | защита | тест |
+- [x] **5.0** (15') — чтение knowledge + текущих `PolicySnapshot.php`, `ReadsPolicySnapshot.php`, `SettingsResolver::snapshot()` (стр. 200–260); таблица S1–S8 → файл/защита/тест; baseline-прогон V3/V4-фильтров (ожидаемо no-tests).
+  - 5.0 карта S1–S8 (knowledge/settings-invariants прочитан):
+    | S | сейчас | цель / где | тест |
     |---|---|---|---|
-    | S1 покрытие keyset | `ReadsPolicySnapshot::resolveMany` берёт fresh-строку целиком, ключ вне values → **null** (дыра) | нет | 5.4 |
-    | S2 монотонность | `PolicySnapshot::remember` перезаписывает version без CAS (дыра) | нет | 5.4 |
-    | S4 stale/unavailable | `pull` → LogicException «недоступен», значений не выдумывает; stale → null-строка → pull | есть | 5.5 |
-    | S5 HTTP вне транзакции | `pull` внутри tx теперь отклоняется chassis-guard P-3 (`wire.in_transaction`) → fail closed | P-3 | 5.5 (явный тест) |
-    | S6 version | Platform `snapshot()` = max(revision) по ключам — не монотонна при удалении (дыра → change_seq) | нет | 5.1–5.3 |
-- [ ] **5.1 U1a** (25') — Platform: additive-миграция `*_add_change_seq_to_settings` (sequence, backfill), инкремент в транзакции записи; монотонная `version`.
+    | S1 покрытие | fresh-строка без ключа → null | `keys jsonb`, pull по K∪keys (5.4) | T1 |
+    | S2 монотонность | `remember` перезаписывает | FOR UPDATE + v_new<v → no-op, == → union, конфликт → LogicException (5.4) | T2 |
+    | S3 версия | max(revision) выбранных ключей | `set_change_seq` + `change_seq` в set_values/set_definitions (5.1–5.3) | T3 |
+    | S4 свежесть | только fresh_until | stale по событию snapshot_changed, `stale_revision` (5.5) | T4 |
+    | S5 нет сети в tx | P-3 guard → pull падает LogicException | до pull: strict → CapabilityUnavailable, иначе last known (5.5) | T5 |
+    | S6 Platform недоступна | LogicException | CapabilityUnavailable; stale+нестрогий → last known + лог (5.5) | T6 |
+    | S7 floors | `assertOverride` | без изменений | T7 |
+    | S8 нет удалённой записи | put/forget локальные | удалить `settings_port.*` (U3/U4) | — |
+- [~] **5.1 U1a** (миграция `2026_10_22_100000_add_change_seq_to_settings`: sequence `set_change_seq`, триггеры на set_values/set_definitions — bump только при реальном изменении, tombstones для forget; проверка — detached p51) (25') — Platform: additive-миграция `*_add_change_seq_to_settings` (sequence, backfill), инкремент в транзакции записи; монотонная `version`.
 - [ ] **5.2 U1b** (25') — snapshot: все запрошенные ключи, `missing[]`, `keyset_hash`; контракт `settings.snapshot.*` (additive) + событие `contracts/platform/events/platform.settings.snapshot_changed/v1.schema.json`, публикация через outbox в той же транзакции.
 - [ ] **5.3 U1c** (20') — `SnapshotVersionTest` (T3: монотонность, событие в транзакции, rollback без события); V4.
 - [ ] **5.4 U2a** (25') — outbox: миграция `*_add_keys_to_policy_snapshot` (backfill keys из values); S1 покрытие (ключ вне keyset → перечитать, не null), S2 монотонность (поздний ответ не откатывает версию: compare-and-set по version).
