@@ -2,13 +2,28 @@
 # Local mirror of .github/workflows/tests.yml jobs (same commands, same tools image), so a mirror push is a confirmation only.
 # Usage: helper/tools/ci-local.sh [static|isolation|suites|all] [<base-sha for N-1 compat>]   (default: all, base = merge-base origin/main)
 # CI_ONLY=<regex on job/step> runs a subset (e.g. CI_ONLY='^contours/runner$' helper/tools/ci-local.sh static).
-# Every step runs (keep-going); summary lines "CI <job>/<step>: OK|FAIL" in storage/helper-logs/ci-local/summary.txt.
+# Every step runs (keep-going); summary lines "CI <job>/<step>: OK|FAIL" in storage/helper-logs/ci-local/<what>-<head>-<run>/summary.txt (latest -> newest).
 set -u
-# Bash reads a script lazily: editing this file during a run corrupted the running copy (observed "syntax error" at the
-# wait loop). Run from an immutable snapshot instead.
+# Runs from an immutable snapshot of the tree (HEAD + tracked changes via a temporary index) in a throw-away
+# worktree, so the tree stays editable during a run (v59 @a060565f read the live tree and a commit mid-run
+# contaminated it). The script itself comes from the snapshot too (bash reads scripts lazily). Untracked files are not
+# in the snapshot. Vendors are hard-linked (vendor-sync rsync replaces files, never writes through the link).
 if [ -z "${CI_LOCAL_SNAPSHOT:-}" ]; then
-  cd "$(dirname "$0")/../.."; snap=$(mktemp /tmp/ci-local.XXXXXX.sh); cp helper/tools/ci-local.sh "$snap"
-  CI_LOCAL_SNAPSHOT=$PWD exec bash "$snap" "$@"
+  cd "$(dirname "$0")/../.."; main=$PWD
+  export CI_LOCAL_SRC_HEAD=$(git rev-parse --short HEAD)
+  export CI_LOCAL_SRC_DIRTY=$([ -n "$(git status --porcelain --untracked-files=no)" ] && echo 1 || echo 0)
+  idx=$(mktemp); cp "$(git rev-parse --git-dir)/index" "$idx"
+  GIT_INDEX_FILE=$idx git add -u . && tree=$(GIT_INDEX_FILE=$idx git write-tree) \
+    && rev=$(git commit-tree "$tree" -p HEAD -m "ci-local snapshot") || { echo "ci-local: snapshot failed" >&2; rm -f "$idx"; exit 1; }
+  rm -f "$idx"
+  snap=/workspace/.ci-snap/${1:-all}-$$; mkdir -p /workspace/.ci-snap; rm -rf "$snap"
+  git worktree add -q --detach "$snap" "$rev" || exit 1
+  cp -a .private "$snap/" 2>/dev/null
+  for v in apps/*/vendor tools/vendor packages/*/vendor; do [ -d "$v" ] && [ ! -e "$snap/$v" ] && cp -al "$v" "$snap/$v"; done
+  mkdir -p storage/helper-logs; rm -rf "$snap/storage/helper-logs"; mkdir -p "$snap/storage"; ln -s "$main/storage/helper-logs" "$snap/storage/helper-logs"
+  echo "ci-local: snapshot $rev of $CI_LOCAL_SRC_HEAD (dirty=$CI_LOCAL_SRC_DIRTY) in $snap"
+  (cd "$snap" && CI_LOCAL_SNAPSHOT=$snap bash "$snap/helper/tools/ci-local.sh" "$@"); rc=$?
+  git worktree remove --force "$snap"; exit $rc
 fi
 cd "$CI_LOCAL_SNAPSHOT"
 # Heavy runs never overlap (watchdog @7c4c245f: gdet2 + gate + ci-local together exhausted pgsql connections and
@@ -21,10 +36,13 @@ if [ -z "${EDUFY_HEAVY_LOCK_HELD:-}" ]; then
 fi
 what=${1:-all}; base=${2:-$(git merge-base HEAD origin/main 2>/dev/null || true)}
 export COMPOSER_DISABLE_ENV_FILE=1 EDUFY_TOOLS_UID=$(id -u) EDUFY_TOOLS_GID=$(id -g)
-L=storage/helper-logs/ci-local; mkdir -p "$L"
 R=$(printf %x $(( $(date +%s) % 16777216 )))  # per-run id suffix
+# Per-run log dir (a concurrent precommit overwrote the shared summary.txt during v59); CI_LOCAL_DIR overrides it
+# (precommit uses its own). storage/helper-logs/ci-local/latest -> the newest default run.
+L=${CI_LOCAL_DIR:-storage/helper-logs/ci-local/$what-${CI_LOCAL_SRC_HEAD:-x}-$R}; mkdir -p "$L"
+[ -z "${CI_LOCAL_DIR:-}" ] && ln -sfn "$(basename "$L")" storage/helper-logs/ci-local/latest
 # Source of this run in every log header: watchdogs tell WIP-tree failures (dirty=1) from committed ones.
-SRC="ci-local source: head=$(git rev-parse --short HEAD) dirty=$([ -n "$(git status --porcelain --untracked-files=no)" ] && echo 1 || echo 0) at=$(date -u +%FT%TZ)"
+SRC="ci-local source: head=${CI_LOCAL_SRC_HEAD:-?} dirty=${CI_LOCAL_SRC_DIRTY:-?} run=$R at=$(date -u +%FT%TZ)"
 echo "$SRC" > "$L/summary.txt"
 DC=(docker compose -f docker/compose.tools.yaml)
 T() { "${DC[@]}" run --rm -T "$@"; }
@@ -88,7 +106,7 @@ static_jobs() {
     i=$((i+1)); [ $i -lt 120 ] || { echo "CI db-clean-install/pgsql: FAIL (not ready in 120s)" | tee -a "$L/summary.txt"; docker rm -f "$pg" >/dev/null 2>&1; return 0; }; sleep 1; done
   local E=(-e EDUFY_DB_HOST="$pg" -e EDUFY_DB_PORT=5432 -e EDUFY_DB_ADMIN_USER=edufy_ci_admin -e EDUFY_DB_ADMIN_PASSWORD=disposable-ci-only)
   step db-clean-install apps T -e COMPOSER_MIRROR_PATH_REPOS=1 --entrypoint bash tools -c 'for s in platform identity files notifications moderation ai commerce school government content community public; do composer -d apps/$s install --prefer-dist --no-interaction --no-progress -q || exit 1; done'
-  step db-clean-install install T "${E[@]}" -e TEST_RUN_ID=ci_local_$R -e DB_TEST_OUT=storage/helper-logs/ci-local/db-clean-install -e APP_ENV=production -e APP_DEBUG=false \
+  step db-clean-install install T "${E[@]}" -e TEST_RUN_ID=ci_local_$R -e DB_TEST_OUT=$L/db-clean-install -e APP_ENV=production -e APP_DEBUG=false \
     -e APP_KEY=base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA= -e CACHE_STORE=array -e SESSION_DRIVER=array -e QUEUE_CONNECTION=sync -e LOG_CHANNEL=stderr \
     --entrypoint bash tools tools/tests/db-clean-install.sh
   step db-clean-install outbox T "${E[@]}" -e TEST_RUN_ID=ci_local_tr_$R --entrypoint bash tools tools/tests/outbox-transport.sh
