@@ -19,6 +19,14 @@ final class NotificationPartitionTest extends TestCase
 
     private const PASSWORD = 'partition-test-secret';
 
+    /** The provisioned owner/runtime test secret when present: rotating a shared login role's password here broke later tests on the same run (notifications_runtime). */
+    private static function password(): string
+    {
+        $provisioned = getenv('EDUFY_TEST_OWNER_PASSWORD');
+
+        return is_string($provisioned) && $provisioned !== '' ? $provisioned : self::PASSWORD;
+    }
+
     /** @var array{username: string, password: string} */
     private array $admin;
 
@@ -166,8 +174,9 @@ DO $$ BEGIN
     END IF;
 END $$;
 SQL);
-        DB::unprepared("ALTER ROLE notifications_runtime PASSWORD 'partition-test-secret'");
-        DB::unprepared("ALTER ROLE notifications_maintenance PASSWORD 'partition-test-secret'");
+        $secret = DB::getPdo()->quote(self::password());
+        DB::unprepared("ALTER ROLE notifications_runtime PASSWORD {$secret}");
+        DB::unprepared("ALTER ROLE notifications_maintenance PASSWORD {$secret}");
         $database = (string) config('database.connections.pgsql.database');
         DB::unprepared('GRANT CONNECT ON DATABASE "'.$database.'" TO notifications_maintenance, notifications_runtime');
         DB::unprepared('GRANT notifications_owner TO notifications_maintenance WITH INHERIT FALSE, SET TRUE');
@@ -189,7 +198,7 @@ SQL);
     private function switch(?string $role): void
     {
         $username = $role ?? $this->admin['username'];
-        $password = $role === null ? $this->admin['password'] : self::PASSWORD;
+        $password = $role === null ? $this->admin['password'] : self::password();
         config([
             'database.connections.pgsql.username' => $username,
             'database.connections.pgsql.password' => $password,
@@ -236,7 +245,7 @@ PHP;
         $env = [
             'PARTITION_MAINTENANCE_DSN' => 'pgsql:host='.$connection['host'].';port='.$connection['port'].';dbname='.$connection['database'],
             'PARTITION_MAINTENANCE_USER' => 'notifications_maintenance',
-            'PARTITION_MAINTENANCE_PASS' => self::PASSWORD,
+            'PARTITION_MAINTENANCE_PASS' => self::password(),
         ];
         $process = proc_open($command, [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes, null, $env);
         if (! is_resource($process)) {
