@@ -17,7 +17,7 @@
 - [x] **1.2 principal.resolve** — `Application/Principals/ResolvePrincipals` (3 запроса на пакет) + `PrincipalHandlers::resolve`; php -l, pint ok. (25') — `ID/src/Presentation/Internal/PrincipalHandlers.php` (+метод, D-1):
   пакет ≤200, status/writable/canonical/history/notifiable/age без birth_date. chk: `php -l`.
 - [x] **1.3 guardianship.read** — `GuardianshipHandlers::read` поверх контракта ParentRelationshipReader; php -l, pint ok. (15') — `GuardianshipHandlers.php`. chk: `php -l`.
-- [ ] **1.4 consent.read** (20') — `ConsentHandlers.php::read` (current по types + scope + revocations_since). chk: `php -l`.
+- [x] **1.4 consent.read** — `ConsentHandlers::read` (current/currentScoped по types, revocations с фильтром since, tenant из envelope); php -l, pint ok. (20') — `ConsentHandlers.php::read` (current по types + scope + revocations_since). chk: `php -l`.
 - [ ] **1.5 consent.grant/revoke** (25') — команды: authorizer (actor = principal credential),
   идемпотентность по `operation_id`, append-only `idt_consents`. chk: `php -l`.
 - [ ] **1.6 global_grants.evaluate/holders** (25') — `GlobalGrantsHandlers.php`; deny≠error, ошибка
