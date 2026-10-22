@@ -25,7 +25,7 @@ final class PrincipalResolveWireTest extends TestCase
     {
         $active = User::factory()->create(['name' => 'Hidden Name', 'birth_date' => '2014-05-17']);
         $alias = User::factory()->create();
-        User::query()->whereKey($alias->id)->update(['merged_into_id' => $active->id]);
+        User::query()->whereKey($alias->id)->update(['merged_into_id' => $active->id, 'merged_at' => now()]);
         $blocked = User::factory()->create();
         User::query()->whereKey($blocked->id)->update(['blocked_at' => now()]);
         $erased = User::factory()->create();

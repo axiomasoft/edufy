@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Identity\Tests\Feature\Boundary;
 
+use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Application\Principals\ExchangeActorCredential;
 use Identity\Application\Sessions\IdentitySessionGate;
 use Identity\Domain\Models\Consent;
@@ -35,12 +37,12 @@ final class ConsentWireTest extends TestCase
         $grant = $this->wire('identity.consent.grant', ['request' => $this->request($parent, $student)], null, $operationId, $credential);
         $this->assertSame(200, $grant->status(), (string) $grant->getContent());
         $this->assertTrue($grant->json('data.result.granted'));
-        $rows = Consent::query()->count();
+        $rows = $this->consents();
 
         $duplicate = $this->wire('identity.consent.grant', ['request' => $this->request($parent, $student)], null, $operationId, $credential);
         $this->assertSame(200, $duplicate->status());
         $this->assertSame($grant->json('data.result.id'), $duplicate->json('data.result.id'));
-        $this->assertSame($rows, Consent::query()->count());
+        $this->assertSame($rows, $this->consents());
 
         $read = $this->wire('identity.consent.read', ['student_id' => $student->id, 'types' => ['personal_data']]);
         $this->assertSame(200, $read->status(), (string) $read->getContent());
@@ -49,7 +51,7 @@ final class ConsentWireTest extends TestCase
         $revoke = $this->wire('identity.consent.revoke', ['request' => $this->request($parent, $student)], null, null, $credential);
         $this->assertSame(200, $revoke->status(), (string) $revoke->getContent());
         $this->assertFalse($revoke->json('data.result.granted'));
-        $this->assertGreaterThan($rows, Consent::query()->count(), 'consents are append-only');
+        $this->assertGreaterThan($rows, $this->consents(), 'consents are append-only');
 
         $after = $this->wire('identity.consent.read', ['student_id' => $student->id, 'types' => ['personal_data'], 'revocations_since' => '2000-01-01T00:00:00Z']);
         $this->assertSame($revoke->json('data.result.id'), $after->json('data.result.revocations.0.id'));
@@ -64,7 +66,7 @@ final class ConsentWireTest extends TestCase
         $this->assertSame(403, $this->wire('identity.consent.grant', ['request' => $this->request($parent, $student)], null, null, $this->credential($stranger, 'social'))->status());
         $this->assertSame(403, $this->wire('identity.consent.grant', ['request' => $this->request($stranger, $student)], null, null, $this->credential($stranger, 'social'))->status());
         $this->assertSame(401, $this->wire('identity.consent.grant', ['request' => $this->request($parent, $student)], null, null, $this->credential($parent, 'ai'))->status());
-        $this->assertSame(0, Consent::query()->count());
+        $this->assertSame(0, $this->consents());
     }
 
     public function test_read_validates_types_and_tenant_scope(): void
@@ -75,6 +77,11 @@ final class ConsentWireTest extends TestCase
     }
 
     /** @return array<string, mixed> */
+    private function consents(): int
+    {
+        return app(TenantContext::class)->runFor(TenantKey::platform(), static fn (): int => Consent::query()->count());
+    }
+
     private function request(User $actor, User $student): array
     {
         return ['actor_id' => $actor->id, 'student_id' => $student->id, 'type' => 'personal_data', 'scope' => 'platform', 'school_id' => null, 'policy_version' => 'v1'];

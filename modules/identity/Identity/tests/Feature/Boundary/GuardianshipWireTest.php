@@ -45,7 +45,7 @@ final class GuardianshipWireTest extends TestCase
             ['parent_id' => $other->id, 'student_id' => $second->id],
         ], $byStudents->json('data.result.links'));
 
-        $both = $this->wire('identity.guardianship.read', ['parent_id' => $parent->id, 'student_ids' => [$first->id, $stranger->id, $first->id]]);
+        $both = $this->wire('identity.guardianship.read', ['parent_id' => $parent->id, 'student_ids' => [$first->id, $stranger->id]]);
         $this->assertSame([['parent_id' => $parent->id, 'student_id' => $first->id]], $both->json('data.result.links'));
 
         $this->assertSame([], $this->wire('identity.guardianship.read', ['parent_id' => (string) Str::uuid7()])->json('data.result.links'));

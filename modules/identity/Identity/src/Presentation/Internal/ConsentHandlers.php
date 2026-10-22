@@ -78,10 +78,16 @@ final readonly class ConsentHandlers
         return $this->write($request, fn (ConsentRequest $consent): ConsentRecord => $this->consents->revoke($consent));
     }
 
-    /** @param  Closure(ConsentRequest): ConsentRecord  $write */
-    private function write(OperationRequest $request, Closure $write): HandlerResult
+    /** Command authority binding: the principal credential must prove request.actor_id for this caller service. */
+    public function authorizeCommand(OperationRequest $request): string
     {
         $consent = self::consentRequest($request->payload['request'] ?? null);
+
+        return 'consent:'.$this->principal($request, $consent).':'.$request->caller->service;
+    }
+
+    private function principal(OperationRequest $request, ConsentRequest $consent): string
+    {
         $principal = is_string($request->actorCredential) ? $this->credentials->execute($request->actorCredential, $request->caller->service) : null;
         if ($principal === null) {
             throw new WireException(ErrorCode::Unauthenticated);
@@ -89,6 +95,15 @@ final readonly class ConsentHandlers
         if (! hash_equals($principal['account_id'], $consent->actorId)) {
             throw new WireException(ErrorCode::Forbidden, [['pointer' => '/payload/request/actor_id', 'reason' => 'identity.actor_not_principal']]);
         }
+
+        return $principal['account_id'];
+    }
+
+    /** @param  Closure(ConsentRequest): ConsentRecord  $write */
+    private function write(OperationRequest $request, Closure $write): HandlerResult
+    {
+        $consent = self::consentRequest($request->payload['request'] ?? null);
+        $this->principal($request, $consent);
 
         return $this->within($request, $consent->schoolId, static function () use ($write, $consent): array {
             try {

@@ -60,6 +60,10 @@ final readonly class PrincipalHandlers
 
     public function resolve(OperationRequest $request): HandlerResult
     {
+        // Platform facts only: a foreign or school envelope is refused before any read.
+        if (($request->scope['owner'] ?? null) !== 'identity' || ($request->scope['type'] ?? null) !== 'platform' || ($request->scope['id'] ?? null) !== null) {
+            throw new WireException(ErrorCode::Forbidden, [['pointer' => '/scope', 'reason' => 'identity.platform_scope_required']]);
+        }
         $ids = $request->payload['account_ids'] ?? null;
         if (! is_array($ids) || ! array_is_list($ids) || $ids === [] || count($ids) > ResolvePrincipals::MAX_IDS) {
             throw new WireException(ErrorCode::Invalid, [['pointer' => '/payload/account_ids', 'reason' => 'identity.account_ids_1_200']]);

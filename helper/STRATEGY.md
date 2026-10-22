@@ -90,7 +90,7 @@ knowledge/*.json). Инструменты swissknifeman (`planner`, `plan.py com
 
 ## 6. RESUME (промпт для новой сессии)
 ```
-Репо edufy, ветка feat/target-architecture: git pull --ff-only. Docker (для T*): `pgrep dockerd || sudo sh -c 'nohup dockerd >/var/log/dockerd.log 2>&1 &'`; после dockerd — правила D-20b (iptables-legacy FORWARD для docker0/br-+); тест-пакеты — только `nohup … > storage/helper-logs/<id>.log &`; новый/переименованный тест → строка в architecture/ledger/test-migration.json. Прочитай helper/STRATEGY.md, helper/STATUS.md,
+Репо edufy, ветка feat/target-architecture: git pull --ff-only. Docker (для T*): `pgrep dockerd || sudo sh -c 'nohup dockerd >/var/log/dockerd.log 2>&1 &'`; CI-зеркало — только на чекпоинтах (D-21); после dockerd — правила D-20b (iptables-legacy FORWARD для docker0/br-+); тест-пакеты — только `nohup … > storage/helper-logs/<id>.log &`; новый/переименованный тест → строка в architecture/ledger/test-migration.json. Прочитай helper/STRATEGY.md, helper/STATUS.md,
 helper/ITERATIONS.md. Возьми ПЕРВУЮ неотмеченную `[ ]` под-итерацию (максимум 2 за сессию, ≤35 мин).
 Сделай её по описанию, выполни её cheap check, отметь `[x] — одна фраза` (SHA видно в git log),
 обнови STATUS.md (одна строка «последнее»), commit с суффиксом (PLAN2.P4.3/Ux.y), git push (обычный),
@@ -107,3 +107,5 @@ helper/ITERATIONS.md. Возьми ПЕРВУЮ неотмеченную `[ ]` �
 - **D-20b (сеть контейнеров):** stale iptables-legacy `FORWARD DROP` резал трафик между контейнерами (pgsql timeout). Глобальную политику не трогаем; узкие правила (исчезают при перезагрузке, как dockerd):
   `for r in "-i docker0" "-o docker0" "-i br-+" "-o br-+"; do sudo iptables-legacy -C FORWARD $r -j ACCEPT 2>/dev/null || sudo iptables-legacy -I FORWARD 1 $r -j ACCEPT; done`
   Откат: `for r in "-i docker0" "-o docker0" "-i br-+" "-o br-+"; do sudo iptables-legacy -D FORWARD $r -j ACCEPT; done`. На хосте нужен rsync (vendor-sync).
+- **D-21 (CI-зеркало):** `cordbox/edufy-mirror` (private). Пуш — `/workspace/bin/gtm.sh push https://github.com/cordbox/edufy-mirror.git feat/target-architecture:feat/target-architecture` (токен GITHUB_TOKEN_MIRROR только через header, не печатать, без force). **Правило: зеркало пушим только на чекпоинтах (T2, T3–T5 / конец P4.3), как тяжёлые прогоны; обычные шаги — только axiomasoft.** Первичный пуш сделан. `tests.yml` триггерится только на push в `main`/`*.x`, pull_request и cron → пуш фича-ветки run не запускает (0 runs); нужен PR в зеркале или ветка `main` там + секрет `CHATOM_TOKEN` (используется в 5 jobs). Права на Actions-настройки у токена нет (403).
+- **Системный вывод T1:** для каждой новой wire-команды — authorizer в `HandlerRegistry::bind` (иначе 501), для query — явная проверка scope в handler. Добавлено как чек-пункт при ревью owner-шагов.
