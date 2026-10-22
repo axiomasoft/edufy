@@ -16044,7 +16044,7 @@
         "file": "modules/identity/Identity/tests/Feature/ParentRelationshipWireTest.php",
         "kind": "test",
         "service": "identity",
-        "status": "moved",
+        "status": "replaced_by:modules/identity/Identity/tests/Feature/Boundary/GuardianshipWireTest.php",
         "note": "C1.2 new: identity.parent_relationship_reader.* owner handlers over HTTP + PostgreSQL (ids only, uuid validation 422, caller without the operation 403).",
         "result": {
           "application": {
@@ -16275,7 +16275,7 @@
         "file": "modules/identity/Identity/tests/Feature/AccountReaderWireTest.php",
         "kind": "test",
         "service": "identity",
-        "status": "moved",
+        "status": "replaced_by:modules/identity/Identity/tests/Feature/Boundary/PrincipalResolveWireTest.php + modules/identity/Identity/tests/Feature/Boundary/GlobalGrantsWireTest.php",
         "note": "C2.1: identity.account_reader.* / platform_administrator_directory served by the owner",
         "result": {
           "application": {
@@ -16557,7 +16557,7 @@
         "file": "modules/identity/Identity/tests/Feature/StudentAgeWireTest.php",
         "kind": "test",
         "service": "identity",
-        "status": "moved",
+        "status": "replaced_by:modules/identity/Identity/tests/Feature/Boundary/PrincipalResolveWireTest.php",
         "note": "C3.1 identity.student_age_reader.* producer boundary",
         "result": {
           "integration": {
@@ -16849,7 +16849,7 @@
         "file": "modules/identity/Identity/tests/Feature/ConsentReadWireTest.php",
         "kind": "test",
         "service": "identity",
-        "status": "moved",
+        "status": "replaced_by:modules/identity/Identity/tests/Feature/Boundary/ConsentWireTest.php",
         "note": "C4.2 DEBT-ai B2a: actual owner consent reads, tenant mismatch/absence/allowlist and active HTTP route coverage",
         "result": {
           "integration": {
@@ -17014,7 +17014,7 @@
         "file": "modules/identity/Identity/tests/Feature/PrivacyReviewWireTest.php",
         "kind": "test",
         "service": "identity",
-        "status": "moved",
+        "status": "replaced_by:modules/identity/Identity/tests/Feature/Boundary/GlobalGrantsWireTest.php",
         "note": "C4.2 B2c-privacy-identity: native privacy authorizer backed by actual School wire adapter; current role withdrawal, typed refusal, unavailable platform source",
         "result": {
           "integration": {
@@ -28150,7 +28150,16 @@
       {
         "file": "modules/school/Journal/tests/Feature/Identity/AccountHistoryOwnerBindingTest.php",
         "status": "moved",
-        "runner_results": [],
+        "runner_results": [
+          {
+            "application": {
+              "passed": 1,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            }
+          }
+        ],
         "dependency_scan_exempt": false,
         "original_sha256": null
       },
@@ -28240,7 +28249,7 @@
       },
       {
         "file": "modules/identity/Identity/tests/Feature/ParentRelationshipWireTest.php",
-        "status": "moved",
+        "status": "replaced_by:modules/identity/Identity/tests/Feature/Boundary/GuardianshipWireTest.php",
         "runner_results": [
           {
             "application": {
@@ -28453,7 +28462,7 @@
       },
       {
         "file": "modules/identity/Identity/tests/Feature/AccountReaderWireTest.php",
-        "status": "moved",
+        "status": "replaced_by:modules/identity/Identity/tests/Feature/Boundary/PrincipalResolveWireTest.php + modules/identity/Identity/tests/Feature/Boundary/GlobalGrantsWireTest.php",
         "runner_results": [
           {
             "application": {
@@ -28705,7 +28714,7 @@
       },
       {
         "file": "modules/identity/Identity/tests/Feature/StudentAgeWireTest.php",
-        "status": "moved",
+        "status": "replaced_by:modules/identity/Identity/tests/Feature/Boundary/PrincipalResolveWireTest.php",
         "runner_results": [
           {
             "integration": {
@@ -29022,7 +29031,7 @@
       },
       {
         "file": "modules/identity/Identity/tests/Feature/ConsentReadWireTest.php",
-        "status": "moved",
+        "status": "replaced_by:modules/identity/Identity/tests/Feature/Boundary/ConsentWireTest.php",
         "runner_results": [
           {
             "integration": {
@@ -29180,7 +29189,7 @@
       },
       {
         "file": "modules/identity/Identity/tests/Feature/PrivacyReviewWireTest.php",
-        "status": "moved",
+        "status": "replaced_by:modules/identity/Identity/tests/Feature/Boundary/GlobalGrantsWireTest.php",
         "runner_results": [
           {
             "integration": {

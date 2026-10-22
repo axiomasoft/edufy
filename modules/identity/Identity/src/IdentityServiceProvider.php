@@ -61,12 +61,8 @@ use Identity\Infrastructure\Erasure\IdentityErasureHandler;
 use Identity\Infrastructure\Principals\LocalPrincipalDirectory;
 use Identity\Infrastructure\StudentAgeReader as EloquentStudentAgeReader;
 use Identity\Infrastructure\Unavailable\PlatformSettingsPort;
-use Identity\Presentation\Internal\AccountReaderHandlers;
-use Identity\Presentation\Internal\ConsentReadHandlers;
 use Identity\Presentation\Internal\ContactHandlers;
-use Identity\Presentation\Internal\ParentRelationshipHandlers;
 use Identity\Presentation\Internal\PrincipalHandlers;
-use Identity\Presentation\Internal\StudentAgeHandlers;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\ServiceProvider;
 
@@ -110,21 +106,6 @@ final class IdentityServiceProvider extends ServiceProvider
             });
             $handlers->bind('identity.principals.validate', fn ($request) => app(PrincipalHandlers::class)->validate($request));
             $handlers->bind('identity.contacts.resolve', fn ($request) => app(ContactHandlers::class)->resolve($request));
-            $handlers->bind('identity.consent_service.current', fn ($request) => app(ConsentReadHandlers::class)->current($request));
-            $handlers->bind('identity.consent_service.current_scoped', fn ($request) => app(ConsentReadHandlers::class)->currentScoped($request));
-            $handlers->bind('identity.consent_service.is_granted', fn ($request) => app(ConsentReadHandlers::class)->isGranted($request));
-            $handlers->bind('identity.consent_history.revocations', fn ($request) => app(ConsentReadHandlers::class)->revocations($request));
-            $handlers->bind('identity.parent_relationship_reader.children_among', fn ($request) => app(ParentRelationshipHandlers::class)->childrenAmong($request));
-            $handlers->bind('identity.parent_relationship_reader.parents_for_students', fn ($request) => app(ParentRelationshipHandlers::class)->parentsForStudents($request));
-            $handlers->bind('identity.parent_relationship_reader.student_ids_for_parent', fn ($request) => app(ParentRelationshipHandlers::class)->studentIdsForParent($request));
-            $handlers->bind('identity.parent_relationship_reader.links_parent_to_student', fn ($request) => app(ParentRelationshipHandlers::class)->linksParentToStudent($request));
-            $handlers->bind('identity.student_age_reader.is_minor', fn ($request) => app(StudentAgeHandlers::class)->isMinor($request));
-            $handlers->bind('identity.student_age_reader.age_band', fn ($request) => app(StudentAgeHandlers::class)->ageBand($request));
-            $handlers->bind('identity.student_age_reader.age_years', fn ($request) => app(StudentAgeHandlers::class)->ageYears($request));
-            $handlers->bind('identity.account_reader.exists', fn ($request) => app(AccountReaderHandlers::class)->exists($request));
-            $handlers->bind('identity.account_reader.is_platform_administrator', fn ($request) => app(AccountReaderHandlers::class)->isPlatformAdministrator($request));
-            $handlers->bind('identity.account_reader.notification_recipient_ids', fn ($request) => app(AccountReaderHandlers::class)->notificationRecipientIds($request));
-            $handlers->bind('identity.platform_administrator_directory.administrator_ids', fn ($request) => app(AccountReaderHandlers::class)->administratorIds($request));
 
             $handlers->bind('identity.principal.resolve', fn ($request) => app(PrincipalHandlers::class)->resolve($request));
             $handlers->bind('identity.guardianship.read', fn ($request) => app(Presentation\Internal\GuardianshipHandlers::class)->read($request));
@@ -133,8 +114,6 @@ final class IdentityServiceProvider extends ServiceProvider
             $handlers->bind('identity.consent.revoke', fn ($request) => app(Presentation\Internal\ConsentHandlers::class)->revoke($request), fn ($request): string => app(Presentation\Internal\ConsentHandlers::class)->authorizeCommand($request));
             $handlers->bind('identity.global_grants.evaluate', fn ($request) => app(Presentation\Internal\GlobalGrantsHandlers::class)->evaluate($request));
             $handlers->bind('identity.global_grants.holders', fn ($request) => app(Presentation\Internal\GlobalGrantsHandlers::class)->holders($request));
-
-            $handlers->bind('identity.privacy_review_authority.authorize', fn ($request) => app(Presentation\Internal\PrivacyReviewHandlers::class)->authorize($request));
 
             return new WireKernel($catalog, 'identity', $store, $handlers, new PostgresIdempotencyRegistry(
                 query: static fn (string $sql, array $bindings): array => DB::select($sql, $bindings),

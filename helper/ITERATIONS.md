@@ -52,7 +52,7 @@
 - [ ] **T2** (≤25') — `php -l` всех изменённых + `tools/bin/suite <svc> <Module> unit` по каждому затронутому модулю (последовательно).
 
 ### U10 Интегратор
-- [ ] **10.1 Cutover** (20') — удалить 30 операций из `ops_absent` + записи `contracts/_cutover/adr-007.json` (replacement по каталогу) в одном коммите; новые → не draft.
+- [x] **10.1 Cutover** (20') — удалить 30 операций из `ops_absent` + записи `contracts/_cutover/adr-007.json` (replacement по каталогу) в одном коммите; новые → не draft.
 - [ ] **10.2 Манифесты** (20') — `apps/*/service.json` ports/consumes/provides; удалить ставшие лишними `Infrastructure/Unavailable/Identity*`.
 - [ ] **10.3 Генерация** (15') — `php tools/bin/contracts export --write`, `php tools/bin/workspace manifest --write` (обновит hash в `docs/03_Dev/design/19_MODULE_MAP.md`, руками не править).
 - [ ] **10.4 contracts-negatives** (15') — точный счёт positive-control в `tools/tests/contracts-negatives.sh` = baseline + 7 − 30; затем один focused прогон этого suite в docker tools.

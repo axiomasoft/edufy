@@ -223,10 +223,10 @@ final class SchoolCommandRuntimeTest extends ServiceTestCase
     {
         $secret = bin2hex(random_bytes(24));
         $url = $this->owners->serve('identity', [['caller' => 'school', 'sha256' => hash('sha256', $secret), 'testing' => true,
-            'operations' => ['identity.account_reader.exists']]]);
+            'operations' => ['identity.principal.resolve']]]);
         $client = new WireClient(new ContractCatalog(dirname(base_path(), 2).'/contracts'), new OwnerEndpoint('school', 'identity', $url, $secret, true));
-        $context = new CallContext(CallContext::uuid(), CallContext::uuid(), ['type' => 'platform', 'owner' => 'identity', 'id' => null, 'purpose' => 'account_reader.exists']);
-        self::assertTrue(($client->call('identity.account_reader.exists', ['user_id' => $this->user], $context)->data['result'] ?? null));
+        $context = new CallContext(CallContext::uuid(), CallContext::uuid(), ['type' => 'platform', 'owner' => 'identity', 'id' => null, 'purpose' => 'principal.resolve']);
+        self::assertTrue(($client->call('identity.principal.resolve', ['account_ids' => [$this->user]], $context)->data['result']['accounts'][0]['exists'] ?? null));
         foreach ($this->operations() as $operation) {
             $input = $this->input($operation);
             self::assertNull($input['envelope']['actor_credential']);

@@ -384,6 +384,156 @@
       "operation": "school.parent_visibility.marks",
       "replacement": "school.parent_visibility.check",
       "reason": "P4.2 consolidates the consumer port into the approved owner operation (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "identity.account_facts.birth_date",
+      "replacement": "identity.principal.resolve",
+      "reason": "P4.3 consolidates the identity consumer port into the approved owner operation: age facts without birth_date on the wire (age.years/band/minor) (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "identity.account_facts.exists",
+      "replacement": "identity.principal.resolve",
+      "reason": "P4.3 consolidates the identity consumer port into the approved owner operation (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "identity.account_grants.grants",
+      "replacement": null,
+      "reason": "P4.3 retires the identity consumer port without a wire replacement: no call sites; the port method was removed (P4.3 U5.2) (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "identity.account_grants.is_merged",
+      "replacement": "identity.principal.resolve",
+      "reason": "P4.3 consolidates the identity consumer port into the approved owner operation: status=merged; SchoolOrg membership roles use the K1 guard (U5.2b) (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "identity.account_reader.exists",
+      "replacement": "identity.principal.resolve",
+      "reason": "P4.3 consolidates the identity consumer port into the approved owner operation: school modules keep the K1 SQL check identity.assert_canonical_reference_v1 (D-15) (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "identity.account_reader.is_platform_administrator",
+      "replacement": "identity.principal.resolve",
+      "reason": "P4.3 consolidates the identity consumer port into the approved owner operation (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "identity.account_reader.notification_recipient_ids",
+      "replacement": "identity.principal.resolve",
+      "reason": "P4.3 consolidates the identity consumer port into the approved owner operation: notifiable flag; Journal keeps the K1 SQL check (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "identity.canonical_account_resolver.assert_writable",
+      "replacement": null,
+      "reason": "P4.3 retires the identity consumer port without a wire replacement: remains the K1 SQL write guard (D-13); no wire operation (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "identity.canonical_account_resolver.effective_id",
+      "replacement": "identity.principal.resolve",
+      "reason": "P4.3 consolidates the identity consumer port into the approved owner operation: canonical_id; no remaining call sites (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "identity.canonical_account_resolver.history_ids",
+      "replacement": "identity.principal.resolve",
+      "reason": "P4.3 consolidates the identity consumer port into the approved owner operation (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "identity.consent_history.revocations",
+      "replacement": "identity.consent.read",
+      "reason": "P4.3 consolidates the identity consumer port into the approved owner operation: revocations_since (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "identity.consent_service.current",
+      "replacement": "identity.consent.read",
+      "reason": "P4.3 consolidates the identity consumer port into the approved owner operation (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "identity.consent_service.current_scoped",
+      "replacement": "identity.consent.read",
+      "reason": "P4.3 consolidates the identity consumer port into the approved owner operation (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "identity.consent_service.grant",
+      "replacement": "identity.consent.grant",
+      "reason": "P4.3 consolidates the identity consumer port into the approved owner operation (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "identity.consent_service.is_granted",
+      "replacement": "identity.consent.read",
+      "reason": "P4.3 consolidates the identity consumer port into the approved owner operation (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "identity.consent_service.revoke",
+      "replacement": "identity.consent.revoke",
+      "reason": "P4.3 consolidates the identity consumer port into the approved owner operation (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "identity.ministry_authorization.grants",
+      "replacement": null,
+      "reason": "P4.3 retires the identity consumer port without a wire replacement: ministry grants are Government-local (MinistryGrantSource, D-3) (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "identity.ministry_authorization.is_platform_admin",
+      "replacement": "identity.principal.resolve",
+      "reason": "P4.3 consolidates the identity consumer port into the approved owner operation (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "identity.parent_relationship_reader.children_among",
+      "replacement": "identity.guardianship.read",
+      "reason": "P4.3 consolidates the identity consumer port into the approved owner operation (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "identity.parent_relationship_reader.links_parent_to_student",
+      "replacement": "identity.guardianship.read",
+      "reason": "P4.3 consolidates the identity consumer port into the approved owner operation (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "identity.parent_relationship_reader.parents_for_students",
+      "replacement": "identity.guardianship.read",
+      "reason": "P4.3 consolidates the identity consumer port into the approved owner operation (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "identity.parent_relationship_reader.student_ids_for_parent",
+      "replacement": "identity.guardianship.read",
+      "reason": "P4.3 consolidates the identity consumer port into the approved owner operation (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "identity.platform_administrator_directory.administrator_ids",
+      "replacement": "identity.global_grants.holders",
+      "reason": "P4.3 consolidates the identity consumer port into the approved owner operation: permission platform.administer (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "identity.platform_moderation_reader.actor_ids_for_club_vetting",
+      "replacement": "identity.global_grants.holders",
+      "reason": "P4.3 consolidates the identity consumer port into the approved owner operation: permission club_vetting.review (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "identity.platform_moderation_reader.can_review_club_vetting",
+      "replacement": "identity.global_grants.evaluate",
+      "reason": "P4.3 consolidates the identity consumer port into the approved owner operation: permission club_vetting.review (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "identity.privacy_review_authority.authorize",
+      "replacement": "identity.global_grants.evaluate",
+      "reason": "P4.3 consolidates the identity consumer port into the approved owner operation: permission privacy_review.authorize (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "identity.school_creation_authorizer.assert_allowed",
+      "replacement": "identity.global_grants.evaluate",
+      "reason": "P4.3 consolidates the identity consumer port into the approved owner operation: permission school.create with context.country_id (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "identity.student_age_reader.age_band",
+      "replacement": "identity.principal.resolve",
+      "reason": "P4.3 consolidates the identity consumer port into the approved owner operation: age.years/band/minor (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "identity.student_age_reader.age_years",
+      "replacement": "identity.principal.resolve",
+      "reason": "P4.3 consolidates the identity consumer port into the approved owner operation: age.years/band/minor (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "identity.student_age_reader.is_minor",
+      "replacement": "identity.principal.resolve",
+      "reason": "P4.3 consolidates the identity consumer port into the approved owner operation: age.years/band/minor (ADR-007 pre-launch cutover)."
     }
   ],
   "events": [

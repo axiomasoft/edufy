@@ -43,10 +43,6 @@
     "http": [
       "community.public_posts.read",
       "identity.guardianship.read",
-      "identity.parent_relationship_reader.children_among",
-      "identity.parent_relationship_reader.links_parent_to_student",
-      "identity.parent_relationship_reader.parents_for_students",
-      "identity.parent_relationship_reader.student_ids_for_parent",
       "notifications.category_registry.assert_emitter",
       "notifications.category_registry.definition",
       "notifications.category_registry.register",
