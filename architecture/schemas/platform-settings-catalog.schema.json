@@ -13,11 +13,11 @@
         "additionalProperties": false,
         "required": ["key", "type", "default", "levels", "description"],
         "properties": {
-          "key": {"type": "string", "pattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9_]+)+$", "maxLength": 80},
-          "type": {"type": "string", "minLength": 1},
+          "key": {"type": "string", "pattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9_]+)+$"},
+          "type": {"type": "string", "pattern": "\\S"},
           "default": true,
-          "levels": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
-          "description": {"type": "string", "minLength": 1}
+          "levels": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "pattern": "\\S"}},
+          "description": {"type": "string", "pattern": "\\S"}
         }
       }
     }

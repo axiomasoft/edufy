@@ -96,7 +96,7 @@
 
 ## P4.6 Platform: build-time каталоги настроек/lifecycle, platform:catalog:sync, platform.tenants.read (plan: P4.6.json; V1–V5)
 - [x] **6.1** (20') — helper/wip/p46-inventory.md; ACTIVE.md (projects/edufy/plans/ACTIVE.md) → PLAN2 через planner next (запрещён); по phases/P4 следующий todo с depends_on P4.5 — P4.6, совпадает. — прочитать knowledge/remote-api-catalog#platform-registries + port-inventory «## platform <-»: инвентарь runtime-регистраций (кто/что, значения 1:1) → helper/wip/p46-inventory.md.
-- [~] **6.2** — схемы созданы (по remote-api-catalog#platform-registries); W11 в workspace check — не сделано. — схемы `architecture/schemas/platform-{settings,lifecycle}-catalog.schema.json` + W11-валидация в `workspace check`.
+- [~] **6.2** — схемы созданы (по remote-api-catalog#platform-registries); W11 подключена (tools/bin/lib/workspace.php: обе схемы + $.service == каталог), тесты workspace-schema 76 pass; [x] после V1/V2 плана. — схемы `architecture/schemas/platform-{settings,lifecycle}-catalog.schema.json` + W11-валидация в `workspace check`.
 - [ ] **6.3** — `contracts/<svc>/platform/v1/{settings,lifecycle}.json` по сервисам (значения 1:1 из регистраций).
 - [ ] **6.4** — `CatalogSyncCommand` (`platform:catalog:sync`): идемпотентно, отсутствующие → inactive, release job; тесты CatalogSync.
 - [ ] **6.5** — `platform.tenants.read` (TenantsHandlers) вместо `lifecycle_school_directory`; потребители; тесты TenantsWire.

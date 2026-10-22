@@ -195,7 +195,10 @@ function jsonSchemaValuesEqual(mixed $left, mixed $right): bool
 function manifestSchemaErrors(string $root): array
 {
     $errors = [];
-    foreach (['service' => 'apps/*/service.json', 'module' => 'modules/*/*/composer.json'] as $kind => $pattern) {
+    // P4.6: per-service Platform catalogs (settings/lifecycle) are validated like manifests.
+    foreach (['service' => 'apps/*/service.json', 'module' => 'modules/*/*/composer.json',
+        'platform-settings-catalog' => 'contracts/*/platform/v1/settings.json',
+        'platform-lifecycle-catalog' => 'contracts/*/platform/v1/lifecycle.json'] as $kind => $pattern) {
         $schemaPath = 'architecture/schemas/'.$kind.'.schema.json';
         try {
             $raw = @file_get_contents($root.'/'.$schemaPath);
@@ -238,6 +241,9 @@ function manifestSchemaErrors(string $root): array
             $path = $kind === 'module' ? '$.extra.edufy' : '$';
             foreach (validateJsonSchema($value, $schema, $path) as $error) {
                 $errors[] = 'W11 '.$relative.' '.$error;
+            }
+            if (str_starts_with($kind, 'platform-') && isset($document->service) && $document->service !== explode('/', $relative)[1]) {
+                $errors[] = 'W11 '.$relative.' $.service: must equal the owning contracts/<service> directory';
             }
         }
     }

@@ -12,7 +12,7 @@
         "type": "object",
         "additionalProperties": false,
         "required": ["model", "policy"],
-        "properties": {"model": {"type": "string", "minLength": 1}, "policy": {"type": "string", "minLength": 1}}
+        "properties": {"model": {"type": "string", "pattern": "\\S"}, "policy": {"type": "string", "pattern": "\\S"}}
       }
     },
     "erasure": {
@@ -22,9 +22,9 @@
         "additionalProperties": false,
         "required": ["contour", "handler", "models", "retention_basis"],
         "properties": {
-          "contour": {"type": "string", "minLength": 1},
-          "handler": {"type": "string", "minLength": 1},
-          "models": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+          "contour": {"type": "string", "pattern": "\\S"},
+          "handler": {"type": "string", "pattern": "\\S"},
+          "models": {"type": "array", "uniqueItems": true, "items": {"type": "string", "pattern": "\\S"}},
           "retention_basis": {"type": ["string", "null"]}
         }
       }

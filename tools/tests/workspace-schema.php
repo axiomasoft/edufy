@@ -105,7 +105,7 @@ $put = static function (string $path, string $contents) use ($temporary): void {
     file_put_contents($path, $contents);
 };
 try {
-    foreach (['service', 'module'] as $kind) {
+    foreach (['service', 'module', 'platform-settings-catalog', 'platform-lifecycle-catalog'] as $kind) {
         $path = 'architecture/schemas/'.$kind.'.schema.json';
         $put($path, (string) file_get_contents(root().'/'.$path));
     }
@@ -140,6 +140,18 @@ try {
     unset($module->extra->edufy->short);
     $put('modules/school/Journal/composer.json', json_encode($module, JSON_THROW_ON_ERROR));
     $expect(manifestSchemaErrors($temporary) === ['W11 modules/school/Journal/composer.json $.extra.edufy.short: required property is missing'], 'module extra.edufy is validated');
+    $put('modules/school/Journal/composer.json', (string) file_get_contents(root().'/modules/school/Journal/composer.json'));
+    // P4.6 Platform catalogs: valid passes, schema violation and foreign service id fail W11.
+    $put('contracts/school/platform/v1/settings.json', '{"service":"school","definitions":[{"key":"school.journal.week_start","type":"int","default":1,"levels":["school"],"description":"First weekday"}]}');
+    $put('contracts/school/platform/v1/lifecycle.json', '{"service":"school","policies":[{"model":"Journal\\\\Grade","policy":"retain"}],"erasure":[{"contour":"school","handler":"Journal\\\\Eraser","models":["Journal\\\\Grade"],"retention_basis":null}]}');
+    $expect(manifestSchemaErrors($temporary) === [], 'valid platform catalogs conform: '.implode('; ', manifestSchemaErrors($temporary)));
+    $put('contracts/school/platform/v1/settings.json', '{"service":"school","definitions":[{"key":"Bad Key","type":"int","default":1,"levels":[],"description":"x"}]}');
+    $errors = manifestSchemaErrors($temporary);
+    $expect($errors === ['W11 contracts/school/platform/v1/settings.json $.definitions[0].key: string does not match pattern ^[a-z][a-z0-9_]*(\\.[a-z0-9_]+)+$', 'W11 contracts/school/platform/v1/settings.json $.definitions[0].levels: expected at least 1 items'], 'invalid settings catalog reports W11: '.implode('; ', $errors));
+    $put('contracts/school/platform/v1/settings.json', '{"service":"content","definitions":[]}');
+    $expect(manifestSchemaErrors($temporary) === ['W11 contracts/school/platform/v1/settings.json $.service: must equal the owning contracts/<service> directory'], 'catalog service must match directory');
+    unlink($temporary.'/contracts/school/platform/v1/settings.json');
+    unlink($temporary.'/contracts/school/platform/v1/lifecycle.json');
     unlink($temporary.'/architecture/schemas/service.schema.json');
     $errors = manifestSchemaErrors($temporary);
     $expect(str_starts_with($errors[0], 'W11 architecture/schemas/service.schema.json: cannot read schema'), 'missing schema fails closed');
