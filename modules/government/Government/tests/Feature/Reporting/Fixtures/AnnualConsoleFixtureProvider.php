@@ -48,10 +48,11 @@ final class AnnualConsoleFixtureProvider extends ServiceProvider
                     return;
                 }
                 touch($fixture['barrier'].'/'.$fixture['slot'].'.paused');
-                $until = microtime(true) + 25;
+                // Released by the test, never by a clock; a removed barrier dir means the test ended (the parent's Process
+                // timeout is the hang guard).
                 while (! is_file($fixture['barrier'].'/'.$fixture['slot'].'.release')) {
-                    if (microtime(true) > $until) {
-                        throw new \RuntimeException('Annual console barrier timeout.');
+                    if (! is_dir($fixture['barrier'])) {
+                        throw new \RuntimeException('Annual console barrier abandoned.');
                     }
                     usleep(10_000);
                 }

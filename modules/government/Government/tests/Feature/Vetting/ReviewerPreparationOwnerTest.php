@@ -173,7 +173,9 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
         $this->assertSame([$s, $this->reviewer, $this->v->id, $this->v->ministry_id, 0, [$this->v->basis_file_id], 'approved'],
             [$intent->operation_id, $intent->actor_account_id, $intent->verification_id, $intent->ministry_id, $intent->basis_revision, $intent->file_version_ids, $intent->state]);
         $this->assertSame($this->v->request_id, $intent->snapshot['request_id']);
-        $this->assertSame('approved', $this->send($pair, $s, true)['body']['data']['result']['state']);
+        $replay = $this->send($pair, $s, true);
+        $this->assertSame(200, $replay['status'], json_encode($replay['trace'], JSON_THROW_ON_ERROR));
+        $this->assertSame('approved', $replay['body']['data']['result']['state']);
         $approvedCounts = $this->counts();
         $this->assertSame(200, $this->send($pair, $s, notes: $body['review_notes'])['status']);
         $this->assertSame($approvedCounts, $this->counts());
@@ -795,6 +797,10 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
         $fault = null;
         $this->assertSame(6, $k2, 'K2 executed on the same open Government PDO in every rollback case.');
         $this->record('rollback-ready-for-http', ['counts' => $this->counts(), 'intent' => VettingApprovalIntent::query()->where('operation_id', $s)->firstOrFail()->state]);
+        // G-DET: the six rollback cases above can outlast the 60 s actor-credential TTL on a loaded runner, after which the
+        // status replay is denied without `data`. The HTTP phase gets its own credentials for the same reviewer (the intent is
+        // keyed by operation and account), so the outcome no longer depends on how long the rollback phase took.
+        $pair = $this->identity('issue');
         $stack = HandlerStack::create();
         $lost = false;
         $received = null;

@@ -500,7 +500,7 @@ final class AnnualDurableWorkerTest extends ServiceTestCase
         file_put_contents($fixture, json_encode($options + ['slot' => $slot, 'barrier' => $this->barrier, 'schools' => $this->schools], JSON_THROW_ON_ERROR));
         $app = getenv('EDUFY_TEST_APP');
         $process = new Process([PHP_BINARY, '-d', 'auto_prepend_file='.__DIR__.'/Fixtures/annual-console-bootstrap.php', $app.'/artisan', ...$arguments], $app,
-            ['ANNUAL_CONSOLE_FIXTURE' => $fixture, ...$env], timeout: 30);
+            ['ANNUAL_CONSOLE_FIXTURE' => $fixture, ...$env], timeout: 180);
         $process->start();
         $this->processes[] = $process;
 
@@ -536,15 +536,23 @@ final class AnnualDurableWorkerTest extends ServiceTestCase
 
     private function await(\Closure $condition, Process ...$processes): void
     {
-        $until = microtime(true) + 20;
+        // G-DET: wait on the barrier event itself, not on a wall-clock deadline (a cold artisan boot on a loaded runner took
+        // longer than the old 20 s). Fail only on a real cause: every process exited without reaching the barrier, or a
+        // process exceeded its own hang guard (Process timeout → ProcessTimedOutException).
         while (! $condition()) {
-            $output = '';
             $running = false;
             foreach ($processes as $process) {
+                $process->checkTimeout();
                 $running = $process->isRunning() || $running;
-                $output .= $process->getOutput().$process->getErrorOutput();
             }
-            if (! $running || microtime(true) > $until) {
+            if (! $running) {
+                if ($condition()) {
+                    return;
+                }
+                $output = '';
+                foreach ($processes as $process) {
+                    $output .= '[exit '.$process->getExitCode().'] '.$process->getOutput().$process->getErrorOutput();
+                }
                 $this->fail('Production console barrier failed: '.$output);
             }
             usleep(10_000);
