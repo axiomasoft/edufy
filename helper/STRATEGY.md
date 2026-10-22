@@ -60,6 +60,11 @@ knowledge/*.json). Инструменты swissknifeman (`planner`, `plan.py com
 - D-7: окружение бокса: php8.4-cli + composer поставлены (tools/vendor, git-ignored); **docker нет** —
   `tools/bin/suite`/`gate` (docker compose tools) на этом боксе не запустить. Тест-пакеты T1–T5 гонять на
   локальной машине владельца или поставить docker отдельным решением.
+- D-8: статусы principal.resolve берутся из полей User внутри identity (одобрено): `deleted_at`→erased,
+  `merged_into_id`→merged, `blocked_at`→suspended, иначе active; нет строки → missing. `writable` = не erased и не
+  merged (прежний assertWritable проверял только merge; suspended остаётся writable — вопрос для P4.4).
+  `notifiable` = не erased (как прежний notification_recipient_ids). Возраст — через контракт StudentAgeReader;
+  band `unknown` → null.
 
 ## 6. RESUME (промпт для новой сессии)
 ```

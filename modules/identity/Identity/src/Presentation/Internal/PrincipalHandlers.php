@@ -9,17 +9,20 @@ use Edufy\Wire\Server\HandlerResult;
 use Edufy\Wire\Server\OperationRequest;
 use Edufy\Wire\WireException;
 use Identity\Application\Principals\ExchangeActorCredential;
+use Identity\Application\Principals\ResolvePrincipals;
 use Identity\Application\Principals\ValidateActorCredential;
 use Identity\Application\Sessions\IdentitySessionGate;
 use Identity\Domain\Models\LoginSession;
+use Illuminate\Support\Str;
 
-/** Owner handlers for identity.principals.exchange and identity.principals.validate. */
+/** Owner handlers for identity.principals.exchange, identity.principals.validate and identity.principal.resolve. */
 final readonly class PrincipalHandlers
 {
     public function __construct(
         private IdentitySessionGate $sessions,
         private ExchangeActorCredential $exchange,
         private ValidateActorCredential $validate,
+        private ResolvePrincipals $resolve,
     ) {}
 
     public function exchange(OperationRequest $request, ?string $sessionId, ?string $accountId): HandlerResult
@@ -53,5 +56,20 @@ final readonly class PrincipalHandlers
         }
 
         return new HandlerResult(['result' => $result]);
+    }
+
+    public function resolve(OperationRequest $request): HandlerResult
+    {
+        $ids = $request->payload['account_ids'] ?? null;
+        if (! is_array($ids) || ! array_is_list($ids) || $ids === [] || count($ids) > ResolvePrincipals::MAX_IDS) {
+            throw new WireException(ErrorCode::Invalid, [['pointer' => '/payload/account_ids', 'reason' => 'identity.account_ids_1_200']]);
+        }
+        foreach ($ids as $i => $id) {
+            if (! is_string($id) || ! Str::isUuid($id)) {
+                throw new WireException(ErrorCode::Invalid, [['pointer' => '/payload/account_ids/'.$i, 'reason' => 'identity.uuid_required']]);
+            }
+        }
+
+        return new HandlerResult(['result' => ['accounts' => $this->resolve->execute(array_values(array_unique($ids)))]]);
     }
 }

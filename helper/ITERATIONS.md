@@ -14,7 +14,7 @@
 - [x] **1.1 Контракты** — 7 draft-операций + 14 схем, `contracts check` errors:0. (20') — `contracts/identity/http/v1/operations.json`: 7 операций `status: draft`,
   kind/idempotent/timeout_class/retention; JSON Schema request/response по `catalog-identity.md`;
   `permission` enum из 0.1. Старые не удалять. chk: `php tools/bin/contracts check`.
-- [ ] **1.2 principal.resolve** (25') — `ID/src/Presentation/Internal/PrincipalHandlers.php` (+метод, D-1):
+- [x] **1.2 principal.resolve** — `Application/Principals/ResolvePrincipals` (3 запроса на пакет) + `PrincipalHandlers::resolve`; php -l, pint ok. (25') — `ID/src/Presentation/Internal/PrincipalHandlers.php` (+метод, D-1):
   пакет ≤200, status/writable/canonical/history/notifiable/age без birth_date. chk: `php -l`.
 - [ ] **1.3 guardianship.read** (15') — `GuardianshipHandlers.php`. chk: `php -l`.
 - [ ] **1.4 consent.read** (20') — `ConsentHandlers.php::read` (current по types + scope + revocations_since). chk: `php -l`.
