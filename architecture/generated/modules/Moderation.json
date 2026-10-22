@@ -227,7 +227,7 @@
   },
   "service": "moderation",
   "tests": {
-    "Feature": 19,
+    "Feature": 20,
     "Integration": 0,
     "Unit": 1
   }

@@ -26,7 +26,7 @@ trait ReadsPolicySnapshot
     public function resolveMany(array $keys, array $scopeIds = []): array
     {
         [$type, $id] = $this->scope($scopeIds);
-        $local = app(PolicySnapshot::class)->fresh($type, $id);
+        $local = app(PolicySnapshot::class)->fresh($type, $id, array_values(array_map('strval', $keys)));
         $values = $local !== null ? app(PolicySnapshot::class)->values($local) : $this->pull($type, $id, array_values($keys));
         $picked = [];
         foreach ($keys as $key) {
@@ -184,7 +184,7 @@ trait ReadsPolicySnapshot
                 $floors[$key] = $value;
             }
         }
-        $store->remember($scopeType, $scopeId, (int) $data['version'], $data['values'], $floors);
+        $store->remember($scopeType, $scopeId, (int) $data['version'], $data['values'], $floors, keys: $keys);
 
         return $data['values'];
     }

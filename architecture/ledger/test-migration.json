@@ -31107,6 +31107,13 @@
         "original_sha256": null,
         "file": "modules/platform/Platform/tests/Feature/Settings/SnapshotVersionTest.php",
         "runner_results": []
+      },
+      {
+        "status": "moved",
+        "dependency_scan_exempt": false,
+        "original_sha256": null,
+        "file": "modules/moderation/Moderation/tests/Feature/Settings/PolicySnapshotInvariantsTest.php",
+        "runner_results": []
       }
     ],
     "dependency_scan_exempt_files": [

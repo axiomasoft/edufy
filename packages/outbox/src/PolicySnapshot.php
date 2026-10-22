@@ -13,39 +13,66 @@ final class PolicySnapshot
     public const FRESH_SECONDS = 300;
 
     /**
+     * S1/S2 (settings-invariants): the row covers `keys` (the requested keys and the returned value keys, so a key the
+     * Platform answered without a value is known-null, not missing). Under FOR UPDATE: an older version than the stored
+     * one is a late reply and changes nothing; the same version merges keysets (one version cannot carry two values for
+     * a key, so a differing value is a contract violation); a newer version replaces the row.
+     *
      * @param  array<string, mixed>  $values
      * @param  array<string, mixed>  $floors
+     * @param  list<string>  $keys
      */
-    public function remember(string $scopeType, ?string $scopeId, int $version, array $values, array $floors, int $freshSeconds = self::FRESH_SECONDS): void
+    public function remember(string $scopeType, ?string $scopeId, int $version, array $values, array $floors, int $freshSeconds = self::FRESH_SECONDS, array $keys = []): void
     {
         $this->assertScope($scopeType, $scopeId);
-        $now = now();
-        $payload = [
-            'version' => $version,
-            'values' => json_encode($values, JSON_THROW_ON_ERROR),
-            'floors' => json_encode($floors, JSON_THROW_ON_ERROR),
-            'fetched_at' => $now,
-            'fresh_until' => $now->copy()->addSeconds($freshSeconds),
-        ];
-        $existing = $this->row($scopeType, $scopeId);
-        if ($existing === null) {
-            DB::table('carrier_policy_snapshot')->insert($payload + [
-                'scope_type' => $scopeType,
-                'scope_id' => $scopeId,
+        $covered = array_values(array_unique([...array_map('strval', array_keys($values)), ...$keys]));
+        sort($covered);
+        DB::transaction(function () use ($scopeType, $scopeId, $version, $values, $floors, $freshSeconds, $covered): void {
+            DB::table('carrier_policy_snapshot')->insertOrIgnore([
+                'scope_type' => $scopeType, 'scope_id' => $scopeId, 'version' => 0, 'values' => '{}', 'floors' => '{}',
+                'keys' => '[]', 'fetched_at' => now(), 'fresh_until' => now(),
             ]);
-
-            return;
-        }
-        DB::table('carrier_policy_snapshot')->where('id', $existing->id)->update($payload);
+            $row = $this->row($scopeType, $scopeId, lock: true) ?? throw new LogicException('Требуемый снимок политики отсутствует.');
+            $stored = (int) $row->version;
+            if ($version < $stored) {
+                return;
+            }
+            if ($version === $stored) {
+                $known = $this->decode($row->values);
+                foreach ($values as $key => $value) {
+                    if (array_key_exists($key, $known) && $known[$key] !== $value) {
+                        throw new LogicException('Снимок политики одной версии содержит разные значения ключа.');
+                    }
+                }
+                $values += $known;
+                $floors += $this->decode($row->floors);
+                $covered = array_values(array_unique([...$covered, ...array_map('strval', $this->decode($row->keys))]));
+                sort($covered);
+            }
+            $now = now();
+            DB::table('carrier_policy_snapshot')->where('id', $row->id)->update([
+                'version' => $version,
+                'values' => json_encode((object) $values, JSON_THROW_ON_ERROR),
+                'floors' => json_encode((object) $floors, JSON_THROW_ON_ERROR),
+                'keys' => json_encode($covered, JSON_THROW_ON_ERROR),
+                'fetched_at' => $now,
+                'fresh_until' => $now->copy()->addSeconds($freshSeconds),
+            ]);
+        });
     }
 
-    public function fresh(string $scopeType, ?string $scopeId): ?object
+    /**
+     * A fresh row that covers every requested key (S1); a key outside the covered keyset is a miss, never a null value.
+     *
+     * @param  list<string>  $keys
+     */
+    public function fresh(string $scopeType, ?string $scopeId, array $keys = []): ?object
     {
         $row = $this->row($scopeType, $scopeId);
-        if ($row === null) {
+        if ($row === null || strtotime((string) $row->fresh_until) < time()) {
             return null;
         }
-        if (strtotime((string) $row->fresh_until) < time()) {
+        if (array_diff($keys, array_map('strval', $this->decode($row->keys))) !== []) {
             return null;
         }
 
@@ -125,11 +152,11 @@ final class PolicySnapshot
         return $this->row($scopeType, $scopeId) ?? throw new LogicException('Требуемый снимок политики отсутствует.');
     }
 
-    private function row(string $scopeType, ?string $scopeId): ?object
+    private function row(string $scopeType, ?string $scopeId, bool $lock = false): ?object
     {
         $query = DB::table('carrier_policy_snapshot')->where('scope_type', $scopeType);
         $query = $scopeId === null ? $query->whereNull('scope_id') : $query->where('scope_id', $scopeId);
-        $row = $query->first();
+        $row = ($lock ? $query->lockForUpdate() : $query)->first();
 
         return is_object($row) ? $row : null;
     }
