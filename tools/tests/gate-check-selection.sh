@@ -8,6 +8,7 @@ TMP="$(mktemp -d "${TMPDIR:-/tmp}/edufy-gate-selection.XXXXXX")"
 trap 'rm -rf "$TMP"' EXIT
 EVIDENCE="${GATE_TEST_EVIDENCE_DIR:-$TMP/evidence}"
 mkdir "$EVIDENCE"
+EVIDENCE="$(cd "$EVIDENCE" && pwd)"
 php -- "$ROOT" "$TMP" "$EVIDENCE" <<'PHP'
 <?php
 declare(strict_types=1);
@@ -70,6 +71,7 @@ put($seed.'/tools/bin/gate', file_get_contents($root.'/tools/bin/gate'));
 put($seed.'/tools/bin/impact', file_get_contents($root.'/tools/bin/impact'));
 $gateHash = hash_file('sha256', $seed.'/tools/bin/gate');
 $impactHash = hash_file('sha256', $seed.'/tools/bin/impact');
+$testHash = hash_file('sha256', $root.'/tools/tests/gate-check-selection.sh');
 put($seed.'/.gitignore', "/storage/\n/tools/vendor/\n");
 put($seed.'/contracts/_shared/marker.json', '{"base":"main"}');
 put($seed.'/tools/vendor/autoload.php', '<?php // control-flow fixture only');
@@ -235,12 +237,107 @@ foreach ([['--only=school'], ['--only='], ['--item-base='.$item], ['--item-base=
 $r = gate('full-main', $module, ['--full', '--dry-run']); selection($r, $all, $allModules, true, true);
 $old = gate('full-main-before', $module, ['--full', '--dry-run'], true); selection($old, $all, $allModules, true, true);
 $a = $r['stages']; $b = $old['stages']; sort($a); sort($b); need($a === $b && count(array_filter($a, fn ($s) => str_starts_with($s, 'suites-'))) === count($all), 'full stages lost or duplicated'); ok('original final main full coverage retained, all service suites/negatives/DB');
+need(count($a) === 37 && count($all) === 13, 'full main must retain 37 stages and 13 services'); ok('full main retains 37 stages and 13 services');
 $clean = fixture('clean');
 foreach ([$clean, $docs] as $i => $d) {
     // main points at the item baseline in this isolated control, removing all prior branch work.
     git($d, ['update-ref', 'refs/heads/main', $item]);
     $r = gate('full-empty-docs-'.$i, $d, ['--full', '--dry-run']); selection($r, $all, $allModules, true, true); ok('full cannot take empty/docs shortcut '.$i);
+    $oldFull = gate('full-empty-docs-before-'.$i, $d, ['--full', '--dry-run'], true);
+    need($r['stages'] === $oldFull['stages'] && $r['impact'] === $oldFull['impact'], 'full shortcut coverage changed'); ok('full empty/docs snapshot parity '.$i);
 }
+// G1 is the broad item gate; G2 adds suites with --only. Compare both original CLIs and the combined CLI
+// on exactly the same frozen candidate. These are selection traces, not executions of product checks.
+function serviceStages(array $r, string $prefix): array {
+    return array_values(array_map(fn ($s) => substr($s, strlen($prefix)), array_filter($r['stages'], fn ($s) => str_starts_with($s, $prefix))));
+}
+function scope(array $r): array {
+    preg_match('/gate: services \[([^]]*)\]/', $r['stdout'], $services);
+    preg_match('/lock validation \[([^]]*)\]/', $r['stdout'], $locks);
+    return ['services' => $services[1] ?? '', 'locks' => $locks[1] ?? '', 'probes' => $r['branch_probe_services'],
+        'isolation' => serviceStages($r, 'isolation-'), 'suites' => serviceStages($r, 'suites-')];
+}
+$unionFixtures = [
+    'local' => fixture('union-local', function ($d) {
+        put($d.'/modules/school/Clubs/composer.json', file_get_contents($d.'/modules/school/Clubs/composer.json')."\n");
+        put($d.'/modules/content/ContentStudio/src/Union.php', '<?php // another impacted service');
+    }),
+    'global' => fixture('union-global', function ($d) {
+        put($d.'/tools/tests/union-tool.sh', '# global negatives');
+        put($d.'/modules/school/Clubs/composer.json', file_get_contents($d.'/modules/school/Clubs/composer.json')."\n");
+    }),
+    'local-db' => fixture('union-local-db', function ($d) {
+        put($d.'/modules/school/Clubs/database/migrations/union.php', '<?php // school schema');
+        put($d.'/modules/content/ContentStudio/database/migrations/union.php', '<?php // content schema');
+        put($d.'/modules/school/Clubs/composer.json', file_get_contents($d.'/modules/school/Clubs/composer.json')."\n");
+    }),
+    'global-db' => fixture('union-global-db', function ($d) {
+        put($d.'/packages/wire/src/Union.php', '<?php // all-owner DB input');
+        put($d.'/composer.json', '{}');
+    }),
+];
+$unionTraces = [];
+foreach ($unionFixtures as $name => $d) {
+    $opts = ['--item-base='.$item, '--dry-run'];
+    $g1 = gate('union-'.$name.'-g1-before', $d, $opts, true);
+    $g2 = gate('union-'.$name.'-g2-before', $d, [...$opts, '--suites', '--only=school'], true);
+    foreach ([['g1', $g1, []], ['g2', $g2, ['--suites', '--only=school']]] as [$part, $original, $extra]) {
+        $current = gate('union-'.$name.'-'.$part.'-after', $d, [...$opts, ...$extra]);
+        need($original['stages'] === $current['stages'] && scope($original) === scope($current)
+            && $original['impact'] === $current['impact'] && $original['changed_paths'] === $current['changed_paths'], 'legacy mode drift '.$name.' '.$part);
+    }
+    $union = gate('union-'.$name.'-combined', $d, [...$opts, '--suites', '--suites-for=school']);
+    $expected = array_values(array_unique([...$g1['stages'], ...$g2['stages']])); sort($expected);
+    $actual = $union['stages']; sort($actual);
+    need($actual === $expected && count($union['stages']) === count(array_unique($union['stages'])), 'union stages omitted or repeated '.$name);
+    $broadScope = scope($g1); $unionScope = scope($union);
+    need(array_diff_key($broadScope, ['suites' => true]) === array_diff_key($unionScope, ['suites' => true])
+        && $unionScope['suites'] === scope($g2)['suites'] && $unionScope['suites'] === ['school'], 'union narrowed non-suite scope '.$name);
+    need($g1['fixture_sha256'] === $g2['fixture_sha256'] && $g1['fixture_sha256'] === $union['fixture_sha256']
+        && $g1['impact'] === $union['impact'] && $g1['changed_paths'] === $union['changed_paths'], 'union candidate/impact drift '.$name);
+    $common = array_values(array_intersect($g1['stages'], $g2['stages']));
+    $unionTraces[$name] = ['g1' => $g1, 'g2' => $g2, 'combined' => $union, 'common_stages_run_once' => $common,
+        'scope' => ['g1' => $broadScope, 'g2' => scope($g2), 'combined' => $unionScope]];
+    printf("UNION %s original_stages=%d+%d combined_stages=%d common_once=%d selection_ms=%.3f+%.3f->%.3f\n",
+        $name, count($g1['stages']), count($g2['stages']), count($union['stages']), count($common), $g1['elapsed_ms'], $g2['elapsed_ms'], $union['elapsed_ms']);
+    ok('union equivalence, complete non-suite scope and legacy parity '.$name);
+    // Without the opt-in selector, --suites still covers the entire impact, in manifest order.
+    $oldSuites = gate('union-'.$name.'-all-suites-before', $d, [...$opts, '--suites'], true);
+    $allSuites = gate('union-'.$name.'-all-suites-after', $d, [...$opts, '--suites']);
+    need($oldSuites['stages'] === $allSuites['stages'] && scope($oldSuites) === scope($allSuites)
+        && serviceStages($allSuites, 'suites-') === $allSuites['impact']['services'], 'unfiltered suites changed '.$name);
+    ok('unfiltered suites unchanged '.$name);
+}
+foreach ([$clean, $docs, $unionFixtures['local']] as $i => $d) {
+    $oldDefault = gate('default-parity-before-'.$i, $d, ['--dry-run'], true);
+    $default = gate('default-parity-after-'.$i, $d, ['--dry-run']);
+    need($oldDefault['stages'] === $default['stages'] && $oldDefault['impact'] === $default['impact']
+        && scope($oldDefault) === scope($default), 'default behavior changed'); ok('default snapshot parity '.$i);
+}
+$invalidSuitesFor = [
+    ['--suites-for=school'], ['--suites-for='], ['--suites', '--suites-for='],
+    ['--suites', '--suites-for=unknown'], ['--suites', '--suites-for=school,unknown'],
+    ['--suites', '--suites-for=school,'], ['--suites', '--suites-for=,school'], ['--suites', '--suites-for=school,,content'],
+    ['--suites', '--suites-for=school content'], ['--suites', '--suites-for=School'], ['--suites', '--suites-for=../school'],
+    ['--suites', '--suites-for=school', '--only=school'], ['--only=', '--suites-for=school', '--suites'],
+    ['--full', '--suites-for=school'], ['--suites-for=', '--full'], ['--full', '--suites', '--suites-for=school'],
+    ['--suites', '--suites-for'], ['--suites', '--suites-for=school;content'],
+];
+foreach ([$clean, $docs] as $shortcut => $d) {
+    foreach ($invalidSuitesFor as $i => $opts) {
+        $r = gate('suites-for-invalid-'.$shortcut.'-'.$i, $d, [...$opts, '--dry-run'], exit: 64);
+        need($r['stages'] === [] && $r['out'] === null && str_contains($r['stderr'], 'gate:'), 'invalid suite selector reached shortcut/work');
+        ok('suites-for usage64 before empty/docs shortcut '.$shortcut.' '.$i);
+    }
+}
+foreach ([$clean, $docs, $module] as $i => $d) {
+    $r = gate('suites-for-absent-'.$i, $d, ['--item-base='.$item, '--suites', '--suites-for=identity', '--dry-run']);
+    need(serviceStages($r, 'suites-') === [] && ! in_array('pgsql', $r['stages'], true)
+        && str_contains($r['stdout'], 'suites: skipped, no impacted services match --suites-for [identity]'), 'absent impact misreported');
+    ok('absent suite intersection explicitly skipped '.$i);
+}
+$r = gate('suites-for-manifest-list', $unionFixtures['global'], ['--item-base='.$item, '--suites-for='.implode(',', [...array_reverse($all), $all[0]]), '--suites', '--dry-run']);
+need(serviceStages($r, 'suites-') === $all, 'valid manifests/order/duplicate selector failed'); ok('all manifest IDs accepted, canonical order, duplicate suites avoided');
 // Controlled external commands: real gate CLI/functions and real Git/impact; no checks are stubbed in production.
 $bin = $tmp.'/bin'; mkdir($bin); $realPhp = PHP_BINARY;
 put($bin.'/php', '#!/bin/sh'."\n".'case "$1" in tools/bin/doctor|tools/bin/workspace) exit 0 ;; esac'."\n".'exec '.escapeshellarg($realPhp).' "$@"'."\n");
@@ -283,26 +380,156 @@ foreach (['contracts', 'ledger', 'pint', 'deptrac', 'static-arch', 'locks'] as $
     if ($failure !== 'locks') { need(! in_array('locks', $r['stages'], true), 'locks executed before cheap failure'); }
     if ($failure !== 'contracts') { need(file_get_contents($r['out'].'/contracts-base/_shared/marker.json') === '{"base":"main"}', 'contracts compatibility used item baseline'); }
     $controlOrders[$failure] = $r['stages']; ok('control-flow failure '.$failure.' before costly probes');
+    $unionEnv = $env; $unionEnv['CONTROL_LOG'] = $evidence.'/control-union-'.$failure.'.log';
+    $combinedFailure = gate('fail-fast-union-'.$failure, $control, ['--item-base='.$item, '--suites', '--suites-for=school'], exit: 1, env: $unionEnv);
+    need($combinedFailure['stages'] === $r['stages'] && str_contains($combinedFailure['stdout'], 'FAILED at '.$failure)
+        && str_contains($combinedFailure['stdout'], 'FAIL exit='.($failure === 'locks' ? '1' : '42')), 'suite selector suppressed a cheap failure '.$combinedFailure['log']);
+    $cleanupTrace = file_get_contents($unionEnv['CONTROL_LOG']);
+    need(str_contains($cleanupTrace, '"rm","-f"') && str_contains($cleanupTrace, '"down","-v","--remove-orphans"'), 'failure cleanup lost');
+    ok('union retains cheap failure and cleanup '.$failure);
 }
 $env = ['PATH' => $bin.':'.getenv('PATH'), 'CONTROL_LOG' => $evidence.'/control-before.log', 'CONTROL_FAIL' => 'pint', 'GATE_MIN_MEM_MB' => '0'];
 $old = gate('fail-fast-before', $control, [], true, 1, $env);
 if ($before) {
-    need(in_array('locks', $old['stages'], true) && array_search('locks', $old['stages'], true) < array_search('pint', $old['stages'], true)
-        && str_contains(file_get_contents($env['CONTROL_LOG']), 'probe '), 'original expensive-before-cheap order not observed');
+    // Operators may supply either the original P3 snapshot or a later immutable cheap-first baseline.
+    $snapshotSource = file_get_contents($seed.'/tools/bin/gate-before');
+    if (strpos($snapshotSource, 'step locks lockcheck') < strpos($snapshotSource, 'step pint ')) {
+        need(in_array('locks', $old['stages'], true) && array_search('locks', $old['stages'], true) < array_search('pint', $old['stages'], true)
+            && str_contains(file_get_contents($env['CONTROL_LOG']), 'probe '), 'original expensive-before-cheap order not observed');
+    } else {
+        need($old['stages'] === $controlOrders['pint'] && ! str_contains(file_get_contents($env['CONTROL_LOG']), 'probe '), 'cheap-first snapshot order changed');
+    }
 }
 need(in_array('pint', $old['stages'], true), 'snapshot control did not reach its Pint failure');
 ok('actual snapshot default command order recorded');
+// Late-stage command doubles expose the real CLI's complete stage/scope control flow without executing
+// vendor, service, DB or Docker checks. Successful controls are evidence about orchestration only.
+$unionBin = $tmp.'/union-bin'; mkdir($unionBin);
+put($unionBin.'/php', '#!/bin/sh'."\n". <<<'SH'
+case "$1" in
+  tools/bin/doctor)
+    printf 'doctor\n' >> "$CONTROL_LOG"
+    if [ "${CONTROL_FAIL:-}" = disk ] && [ -f "$CONTROL_LOG.disk" ]; then exit 75; fi
+    touch "$CONTROL_LOG.disk"; exit 0 ;;
+  tools/bin/workspace|tools/bin/lib/vendor-sync.php|tools/tests/isolation-gate.php)
+    printf 'CONTROL php %s\n' "$*"; exit 0 ;;
+  tools/tests/owner-fixture-apps.php)
+    printf 'fixture-owners %s\n' "$2" >> "$CONTROL_LOG"
+    printf 'platform identity\n'; exit 0 ;;
+esac
+SH
+."\n".'exec '.escapeshellarg($realPhp).' "$@"'."\n");
+put($unionBin.'/bash', <<<'SH'
+#!/bin/sh
+case "$1" in
+  tools/tests/lock-branch-independence.sh|tools/tests/gate-check-selection.sh|tools/tests/impact-native-ledger.sh)
+    printf 'CONTROL bash %s\n' "$*"; exit 0 ;;
+esac
+exec /bin/bash "$@"
+SH);
+put($unionBin.'/docker', '#!'.$realPhp."\n". <<<'DOUBLE'
+<?php
+$a = array_slice($argv, 1); $line = implode(' ', $a); $fail = getenv('CONTROL_FAIL');
+file_put_contents(getenv('CONTROL_LOG'), json_encode($a)."\n", FILE_APPEND);
+if (($a[0] ?? '') === 'inspect') { echo "true\n"; exit(0); }
+if (($a[0] ?? '') === 'image') { exit(0); }
+echo 'CONTROL docker '.json_encode($a, JSON_UNESCAPED_SLASHES)."\n";
+if (($fail === 'negatives' && str_contains($line, 'tools/tests/workspace-schema.php'))
+    || ($fail === 'isolation' && str_contains($line, 'tools/bin/isolation school'))
+    || ($fail === 'suites' && str_contains($line, 'tools/tests/service-suites.sh school'))
+    || ($fail === 'db' && str_contains($line, 'tools/tests/db-clean-install.sh'))) { exit(42); }
+if ($fail === 'timeout-suites' && str_contains($line, 'tools/tests/service-suites.sh school')) { sleep(5); }
+DOUBLE);
+foreach (['php', 'bash', 'docker'] as $name) { chmod($unionBin.'/'.$name, 0755); }
+function normalizeTrace(string $trace): string {
+    $trace = preg_replace('#storage/hybrid/gate/g[0-9]+#', 'storage/hybrid/gate/RUN', $trace);
+    $trace = preg_replace('#edufy-gate-g[0-9]+#', 'edufy-gate-RUN', $trace);
+    return preg_replace('#TEST_RUN_ID=g[0-9]+_#', 'TEST_RUN_ID=RUN_', $trace);
+}
+function stageTrace(array $r, string $stage): string {
+    $lines = file($r['out'].'/'.$stage.'.log', FILE_IGNORE_NEW_LINES);
+    return normalizeTrace(implode("\n", array_filter($lines, fn ($s) => str_starts_with($s, 'CONTROL '))));
+}
+function unionControlEnv(string $name, string $failure = ''): array {
+    global $unionBin, $evidence;
+    return ['PATH' => $unionBin.':'.getenv('PATH'), 'CONTROL_LOG' => $evidence.'/control-union-'.$name.'.log',
+        'CONTROL_FAIL' => $failure, 'GATE_MIN_MEM_MB' => '0', 'EDUFY_GATE_FRESH_VENDOR' => '0',
+        'EDUFY_GATE_REUSE_TOOLS' => '1', 'DB_ROLLBACK_SERVICES' => ''];
+}
+$controlledTraces = [];
+foreach ($unionFixtures as $name => $d) {
+    $g1 = gate('control-union-'.$name.'-g1', $d, ['--item-base='.$item], true, env: unionControlEnv($name.'-g1'));
+    $g2 = gate('control-union-'.$name.'-g2', $d, ['--item-base='.$item, '--suites', '--only=school'], true, env: unionControlEnv($name.'-g2'));
+    $union = gate('control-union-'.$name.'-combined', $d, ['--item-base='.$item, '--suites', '--suites-for=school'], env: unionControlEnv($name.'-combined'));
+    need($union['stages'] === $unionTraces[$name]['combined']['stages'] && $g1['stages'] === $unionTraces[$name]['g1']['stages']
+        && $g2['stages'] === $unionTraces[$name]['g2']['stages'], 'controlled execution differs from CLI discovery');
+    $traces = [];
+    foreach ($union['stages'] as $stage) {
+        $actual = stageTrace($union, $stage);
+        $reference = stageTrace(str_starts_with($stage, 'suites-') || $stage === 'pgsql' ? $g2 : $g1, $stage);
+        need($actual !== '' && $actual === $reference, 'actual stage/scope mismatch '.$name.' '.$stage);
+        $traces[$stage] = $actual;
+    }
+    need($g1['fixture_sha256'] === $g2['fixture_sha256'] && $g1['fixture_sha256'] === $union['fixture_sha256'], 'controlled candidate differs');
+    need(file_get_contents($union['out'].'/contracts-base/_shared/marker.json') === '{"base":"main"}', 'union used item baseline for compat');
+    $suiteTrace = $traces['suites-school'];
+    need(str_contains($suiteTrace, 'sync platform ') && str_contains($suiteTrace, 'sync identity '), 'fixture-owner setup narrowed');
+    $cleanupTrace = file_get_contents($evidence.'/control-union-'.$name.'-combined.log');
+    need(str_contains($cleanupTrace, '"rm","-f"') && str_contains($cleanupTrace, '"down","-v","--remove-orphans"'), 'successful union cleanup lost');
+    if (in_array('db', $union['stages'], true)) {
+        preg_match_all('#^CONTROL php tools/bin/lib/vendor-sync.php sync ([a-z-]+) #m', $traces['db'], $owners);
+        need($owners[1] === ['platform', 'identity', 'files', 'notifications', 'moderation', 'ai', 'commerce', 'school', 'government', 'content', 'community', 'public'], 'DB owner setup narrowed');
+        foreach (['DB_ROLLBACK_SERVICES=', 'EDUFY_DB_ADMIN_USER=edufy_baseline', 'EDUFY_DB_ADMIN_PASSWORD=disposable-baseline-only', 'APP_ENV=production'] as $arg) {
+            need(str_contains($traces['db'], '"'.$arg.'"'), 'DB privileges/all-owner rollback changed '.$arg);
+        }
+        if ($name === 'local-db') { need(str_contains(stageTrace($g2, 'db'), '"DB_ROLLBACK_SERVICES=school"'), 'local DB subset control did not narrow rollback'); }
+    }
+    $controlledTraces[$name] = ['g1' => $g1, 'g2' => $g2, 'combined' => $union, 'matched_stage_scope_traces' => $traces];
+    ok('controlled CLI scope union, compat baseline, fixture owners and cleanup '.$name);
+}
+$lateControl = fixture('union-late-control', function ($d) {
+    put($d.'/modules/school/Clubs/database/migrations/union.php', '<?php // DB stage');
+    put($d.'/tools/tests/union-tool.sh', '# negatives stage');
+});
+foreach (['negatives', 'isolation', 'suites', 'db'] as $failure) {
+    $opts = ['--item-base='.$item, '--suites', '--suites-for=school'];
+    $r = gate('union-late-failure-'.$failure, $lateControl, $opts, exit: 1, env: unionControlEnv('fail-'.$failure, $failure));
+    $stage = ['isolation' => 'isolation-school', 'suites' => 'suites-school'][$failure] ?? $failure;
+    need(end($r['stages']) === $stage && str_contains($r['stdout'], 'FAILED at '.$stage) && str_contains($r['stdout'], 'FAIL exit=42'), 'late fail-fast changed');
+    $keep = gate('union-keep-going-'.$failure, $lateControl, [...$opts, '--keep-going'], exit: 1, env: unionControlEnv('keep-'.$failure, $failure));
+    need(end($keep['stages']) === 'db' && str_contains($keep['stdout'], 'gate: FAILED ['.$stage.']'), 'keep-going lost failure or later stages');
+    foreach (['fail-', 'keep-'] as $prefix) {
+        $cleanupTrace = file_get_contents($evidence.'/control-union-'.$prefix.$failure.'.log');
+        need(str_contains($cleanupTrace, '"rm","-f"') && str_contains($cleanupTrace, '"down","-v","--remove-orphans"'), 'late failure cleanup lost');
+    }
+    ok('union late fail-fast, keep-going and cleanup '.$failure);
+}
+$timeoutEnv = unionControlEnv('timeout', 'timeout-suites'); $timeoutEnv['EDUFY_GATE_STEP_TIMEOUT'] = '1';
+$r = gate('union-suite-timeout', $control, ['--item-base='.$item, '--suites', '--suites-for=school'], exit: 1, env: $timeoutEnv);
+need(end($r['stages']) === 'suites-school' && str_contains($r['stdout'], 'FAIL exit=124') && str_contains($r['stdout'], 'step exceeded 2s'), 'suite timeout lost');
+$cleanupTrace = file_get_contents($timeoutEnv['CONTROL_LOG']);
+need(str_contains($cleanupTrace, '"kill"') && str_contains($cleanupTrace, '"down","-v","--remove-orphans"'), 'timeout cleanup lost');
+ok('union suite timeout doubled, exit124 retained, cleanup executed');
+$r = gate('union-disk-guard', $control, ['--item-base='.$item, '--suites', '--suites-for=school'], exit: 1, env: unionControlEnv('disk', 'disk'));
+need(serviceStages($r, 'suites-') === [] && str_contains($r['stdout'], 'disk-before-suites-school'), 'suite disk guard lost'); ok('union retains pre-suite disk failure');
+$r = gate('union-absent-control', $control, ['--item-base='.$item, '--suites', '--suites-for=identity'], env: unionControlEnv('absent'));
+need(serviceStages($r, 'suites-') === [] && ! in_array('pgsql', $r['stages'], true)
+    && str_contains($r['stdout'], 'PASS (non-suite checks only; no impacted service suites matched --suites-for;'), 'empty suite intersection claimed suite success');
+ok('successful shared checks explicitly report no matching suites');
 // Each standalone regression is registered once per gate and once in CI; no nested invocation of either.
 foreach (['tools/tests/gate-check-selection.sh', 'tools/tests/impact-native-ledger.sh', 'tools/tests/gate-vendor-freshness.sh'] as $test) {
     need(substr_count(file_get_contents($root.'/tools/bin/gate'), $test) === 1, 'gate registration count '.$test);
     need(substr_count(file_get_contents($root.'/.github/workflows/tests.yml'), $test) === 1, 'CI registration count '.$test);
 }
 ok('standalone regression wiring exactly once, U3 freshness registration retained');
-need(hash_file('sha256', $root.'/tools/bin/gate') === $gateHash && hash_file('sha256', $root.'/tools/bin/impact') === $impactHash, 'candidate drift');
+need(hash_file('sha256', $root.'/tools/bin/gate') === $gateHash && hash_file('sha256', $root.'/tools/bin/impact') === $impactHash
+    && hash_file('sha256', $root.'/tools/tests/gate-check-selection.sh') === $testHash, 'candidate drift');
 file_put_contents($evidence.'/measurements.json', json_encode(['scope' => 'Actual gate dry-run selection/setup/discovery only, one paired sample per identical fixture; planned stages/probes are not executed tests or speed estimates.', 'cases' => $measurements], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES)."\n");
+file_put_contents($evidence.'/union-traces.json', json_encode(['scope' => 'Actual CLI discovery plus controlled external-command stage/scope traces; no product, vendor, DB or Docker checks executed, no full wall-time speedup claim.',
+    'discovery' => $unionTraces, 'controlled' => $controlledTraces], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES)."\n");
 file_put_contents($evidence.'/fixtures.json', json_encode(['source_commit' => $snapshot, 'source_files_sha256' => $sourceHashes,
-    'gate_sha256' => $gateHash, 'impact_sha256' => $impactHash, 'before_gate_sha256' => hash_file('sha256', $seed.'/tools/bin/gate-before'),
+    'gate_sha256' => $gateHash, 'impact_sha256' => $impactHash, 'test_sha256' => $testHash, 'before_gate_sha256' => hash_file('sha256', $seed.'/tools/bin/gate-before'),
     'main_commit' => $main, 'item_commit' => $item, 'seed_files' => inventory($seed), 'cases' => $cases,
-    'control_orders' => $controlOrders, 'original_control_order' => $old['stages']], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES)."\n");
+    'assertions' => $count, 'control_orders' => $controlOrders, 'original_control_order' => $old['stages']], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES)."\n");
 printf("gate-check-selection: %d assertions PASS; source=%s candidate=%s evidence=%s\n", $count, $snapshot, $gateHash, $evidence);
 PHP

@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
-# tools/bin/gate [<base>] [--suites] [--full] [--only=<s1,s2>] [--item-base=<commit-sha>] [--dry-run] [--keep-going]
+# tools/bin/gate [<base>] [--suites [--suites-for=<s1,s2>]] [--full] [--only=<s1,s2>] [--item-base=<commit-sha>] [--dry-run] [--keep-going]
 #
 # Modes (Service_Monorepo_Standard §10; mandatory CI checks):
 #   default      impact-scoped static steps for the change; no suites — use while working
 #   --suites     + service suites of impacted services (behaviour change of a service)
+#   --suites-for=a,b  with --suites only: intersect suite selection with a,b; all other steps keep the full impact.
+#                Cannot be combined with --full or --only. An empty intersection explicitly skips suites.
 #   --full       = --suites + negatives + db for the impacted set: ONE run per iteration, right before its final push
 #   --only=a,b   narrow the impacted services to a,b (intermediate runs only; never for the final pre-push run)
 #   --item-base=<full SHA>  immutable item selection base captured before its first dispatched unit;
@@ -40,12 +42,14 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT"
 
 base=""; suites=0; keep=0; full=0; only=""; dry=0; item_base=""; item_requested=0
+suites_for=""; suites_for_requested=0; only_requested=0
 for a in "$@"; do
   case "$a" in
     --suites) suites=1 ;;
+    --suites-for=*) suites_for="${a#--suites-for=}"; suites_for_requested=1 ;;
     --full) suites=1; full=1 ;;
     --item-base=*) item_base="${a#--item-base=}"; item_requested=1 ;;
-    --only=*) only="${a#--only=}" ;;
+    --only=*) only="${a#--only=}"; only_requested=1 ;;
     --dry-run) dry=1 ;;
     --keep-going) keep=1 ;;
     --help) sed -n '2,/^set -uo pipefail/{ /^#/p; }' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
@@ -56,8 +60,32 @@ done
 # Validate before empty/docs shortcuts, including an explicitly empty --only.
 if [ "$full" = 1 ]; then
   for a in "$@"; do
-    case "$a" in --only=*|--item-base=*) echo "gate: --full cannot be combined with --only or --item-base" >&2; exit 64 ;; esac
+    case "$a" in
+      --only=*|--item-base=*) echo "gate: --full cannot be combined with --only or --item-base" >&2; exit 64 ;;
+      --suites-for=*) echo "gate: --full cannot be combined with --suites-for" >&2; exit 64 ;;
+    esac
   done
+fi
+if [ "$suites_for_requested" = 1 ]; then
+  [ "$suites" = 1 ] && [ "$only_requested" = 0 ] \
+    || { echo "gate: --suites-for requires --suites and cannot be combined with --only" >&2; exit 64; }
+  [[ "$suites_for" =~ ^[a-z][a-z0-9-]*(,[a-z][a-z0-9-]*)*$ ]] \
+    || { echo "gate: --suites-for requires a nonempty comma-separated service list" >&2; exit 64; }
+  # Read only service manifests: validation precedes empty/docs shortcuts, without vendor or environment loads.
+  php -r '
+    try {
+        $known = [];
+        foreach (glob("apps/*/service.json") as $file) {
+            $service = json_decode(file_get_contents($file), true, flags: JSON_THROW_ON_ERROR);
+            $known[$service["id"]] = true;
+        }
+        foreach (explode(",", $argv[1]) as $service) {
+            if (! isset($known[$service])) { throw new RuntimeException("unknown service ".$service); }
+        }
+    } catch (Throwable $error) {
+        fwrite(STDERR, "gate: invalid --suites-for: ".$error->getMessage()."\n"); exit(64);
+    }
+  ' "$suites_for" || exit 64
 fi
 if [ "$item_requested" = 1 ]; then
   [[ "$item_base" =~ ^[a-f0-9]{40}$ ]] \
@@ -137,7 +165,10 @@ if [ "${#unstaged_records[@]}" -gt 0 ]; then
   echo "gate: FAIL unstaged record files (git add them with the unit): ${unstaged_records[*]}"; exit 1
 fi
 echo "gate: base $(git rev-parse --short "$base"), selection base $selection_base, $(wc -l <"$OUT/changed.txt") changed paths, run $RUN"
-if [ "$full" = 0 ] && [ ! -s "$OUT/changed.txt" ]; then echo "gate: nothing changed against the base"; exit 0; fi
+if [ "$full" = 0 ] && [ ! -s "$OUT/changed.txt" ]; then
+  [ "$suites_for_requested" = 0 ] || echo "suites: skipped, no impacted services match --suites-for [$suites_for]"
+  echo "gate: nothing changed against the base"; exit 0
+fi
 # Full mode never bypasses suites for empty/docs-only changes.
 if [ "$full" = 1 ] && [ ! -s "$OUT/changed.txt" ]; then impact_options+=(--full); fi
 php tools/bin/impact --files="$OUT/changed.txt" "${impact_options[@]}" --out="$OUT/impact.json" >/dev/null || { echo "gate: impact failed (exit $?)"; exit 1; }
@@ -145,6 +176,14 @@ read -r -a services <<<"$(php -r '$j=json_decode(file_get_contents($argv[1]),tru
 if [ "$full" = 1 ] && [ "${#services[@]}" -eq 0 ]; then
   php tools/bin/impact --full --out="$OUT/impact.json" >/dev/null || exit 1
   read -r -a services <<<"$(php -r '$j=json_decode(file_get_contents($argv[1]),true); echo implode(" ", $j["services"]);' "$OUT/impact.json")"
+fi
+suite_services=()
+if [ "$suites_for_requested" = 1 ]; then
+  for s in "${services[@]}"; do
+    [[ ",$suites_for," == *",$s,"* ]] && suite_services+=("$s")
+  done
+  echo "gate: --suites-for selects [${suite_services[*]:-}] from impact [${services[*]:-}]"
+  [ "${#suite_services[@]}" -gt 0 ] || echo "suites: skipped, no impacted services match --suites-for [$suites_for]"
 fi
 
 # Docs/plan fast path: impact selected no service and nothing outside docs/plans/audits/*.md changed.
@@ -161,6 +200,7 @@ if [ -n "$only" ]; then
   read -r -a services <<<"$(for s in "${services[@]}"; do [[ ",$only," == *",$s,"* ]] && printf '%s ' "$s"; done)"
   echo "gate: --only narrowed services to [${services[*]:-}] (intermediate run; not valid as the final pre-push gate)"
 fi
+[ "$suites_for_requested" = 1 ] || suite_services=("${services[@]}")
 
 [ "$dry" = 1 ] || php tools/bin/doctor disk || exit 75
 # Overload guard: on a box shared with other runs, Docker steps under load >2×nproc or <1.5 GB available memory
@@ -215,7 +255,7 @@ if [ "${#php_files[@]}" -gt 0 ]; then
   step static-arch tools --entrypoint php tools tools/tests/static-arch/run.php
 fi
 
-# Preserve all default/full probes. Item mode can intersect only provably local Composer inputs.
+# Item-mode owner-only probes cover provably local Composer inputs; final full/default runs still require all impact probes.
 lock_services=()
 if grep -qE '(^|/)composer\.(json|lock)$' "$OUT/changed.txt"; then
   lock_services=("${services[@]}")
@@ -446,9 +486,9 @@ neg_since="$OUT/changed.txt"
 if [ "$full" = 1 ] || grep -qE '^(tools/|\.github/|docker/|contracts/)' "$neg_since"; then step negatives negatives; fi
 for s in "${services[@]}"; do step "isolation-$s" isolation_one "$s"; done
 
-if [ "$suites" = 1 ] && [ "${#services[@]}" -gt 0 ]; then
+if [ "$suites" = 1 ] && [ "${#suite_services[@]}" -gt 0 ]; then
   step pgsql "${DC[@]}" --profile db up -d --wait pgsql
-  for s in "${services[@]}"; do
+  for s in "${suite_services[@]}"; do
     [ "$dry" = 1 ] || php tools/bin/doctor disk >/dev/null || { failed+=("disk-before-suites-$s"); echo "gate: disk below minimum before suites $s"; break; }
     step "suites-$s" suites_one "$s"
   done
@@ -489,4 +529,7 @@ fi
 
 if [ "${#failed[@]}" -gt 0 ]; then echo "gate: FAILED [${failed[*]}] — logs in $OUT"; exit 1; fi
 [ "$dry" = 0 ] || { echo "gate: dry-run — nothing executed"; exit 0; }
+if [ "$suites_for_requested" = 1 ] && [ "${#suite_services[@]}" -eq 0 ]; then
+  echo "gate: PASS (non-suite checks only; no impacted service suites matched --suites-for; logs in $OUT; CI on push remains the authority)"; exit 0
+fi
 echo "gate: PASS (logs in $OUT; CI on push remains the authority)"
