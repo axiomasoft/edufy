@@ -43,6 +43,22 @@ while read -r f; do
     packages/*) filt[platform:Platform]=${filt[platform:Platform]:-$base}; filt[moderation:Moderation]=${filt[moderation:Moderation]:-$base|PolicySnapshotInvariantsTest};;
   esac
 done <<<"$changed"
+# Shared carrier code (policy snapshot + its test fixture) is consumed by most services; a 5.4 change passed every
+# narrow filter and broke 30 AiCore tests in V6. Changing it selects, in every consumer module, the tests that touch
+# the snapshot directly or through a module policy fixture (tests/Support/*Policy).
+if echo "$changed" | grep -qE '^packages/outbox/src/(PolicySnapshot|ReadsPolicySnapshot|PolicySnapshotInvalidator)\.php$|^packages/testing/src/PolicySnapshotFixture\.php$'; then
+  for m in modules/*/*; do
+    [ -d "$m/tests" ] || continue
+    sup=$(rg -l 'PolicySnapshotFixture|PolicySnapshot::class' "$m/tests/Support" 2>/dev/null | xargs -r -n1 basename | sed 's/\.php$//' | paste -sd'|')
+    # one transitive level: support helpers that seed through a policy fixture (AiCore SchoolRef -> AiPolicy)
+    [ -n "$sup" ] && sup=$( { echo "$sup" | tr '|' '\n'; rg -l "\\b($sup)::" "$m/tests/Support" 2>/dev/null | xargs -r -n1 basename | sed 's/\.php$//'; } | sort -u | paste -sd'|')
+    pat='PolicySnapshotFixture|ReadsPolicySnapshot|PolicySnapshot::class'; [ -n "$sup" ] && pat="$pat|\\b($sup)::"
+    t=$(rg -l "$pat" "$m/tests" -g '*Test.php' 2>/dev/null | xargs -r -n1 basename | sed 's/\.php$//' | sort -u | paste -sd'|')
+    [ -n "$t" ] || continue
+    IFS=/ read -r _ svc mod <<<"$m"; k="$svc:$mod"; filt[$k]="${filt[$k]:-$base}|$t"
+  done
+  echo "precommit: shared policy-snapshot change -> consumer modules: $(printf '%s ' "${!filt[@]}")"
+fi
 specs=(); for k in "${!filt[@]}"; do [ -d "apps/${k%%:*}" ] && specs+=("$k:integration:${filt[$k]}"); done
 if [ ${#specs[@]} -gt 0 ]; then
   res=$(helper/tools/par-suites.sh precommit "${specs[@]}" 2>&1 | grep '^RESULT')

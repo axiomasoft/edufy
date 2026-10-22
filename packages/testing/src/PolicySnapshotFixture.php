@@ -7,6 +7,7 @@ namespace Edufy\Testing;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Outbox\PolicySnapshot;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Test infrastructure: the platform owns the settings; a service reads them from its local policy snapshot
@@ -36,6 +37,13 @@ final class PolicySnapshotFixture
     /** @param array<string, mixed> $values */
     private static function remember(TenantKey $key, array $values): void
     {
-        app(TenantContext::class)->runFor($key, fn () => app(PolicySnapshot::class)->remember($key->type, $key->id, 1, $values, [], self::FRESH_SECONDS));
+        // Like the owner, a re-seed with different values is a new snapshot version: same-version answers must agree
+        // (PolicySnapshot S2), so the fixture never reuses the stored version.
+        app(TenantContext::class)->runFor($key, function () use ($key, $values): void {
+            $stored = DB::table('carrier_policy_snapshot')->where('scope_type', $key->type)
+                ->where(fn ($query) => $key->id === null ? $query->whereNull('scope_id') : $query->where('scope_id', $key->id))
+                ->max('version');
+            app(PolicySnapshot::class)->remember($key->type, $key->id, (int) $stored + 1, $values, [], self::FRESH_SECONDS);
+        });
     }
 }
