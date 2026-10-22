@@ -69,6 +69,7 @@
       "ai.runs.status",
       "commerce.entitlement_port.credit_grant",
       "commerce.entitlements.check",
+      "identity.global_grants.evaluate",
       "identity.platform_moderation_reader.actor_ids_for_club_vetting",
       "identity.platform_moderation_reader.can_review_club_vetting",
       "identity.principals.validate",

@@ -55,14 +55,12 @@ final class ClubVettingDriversTest extends TestCase
     {
         $admin = $this->uuid();
         self::assertFalse(app(PlatformModerationReader::class)->canReviewClubVetting(userId: $admin));
-        self::assertNotContains($admin, app(PlatformModerationReader::class)->actorIdsForClubVetting());
     }
 
-    public function test_configured_moderator_is_authorized_and_listed(): void
+    public function test_configured_moderator_is_authorized(): void
     {
         $moderator = $this->uuid();
         $this->school->platformModerators[] = $moderator;
         self::assertTrue(app(PlatformModerationReader::class)->canReviewClubVetting(userId: $moderator));
-        self::assertSame([$moderator], app(PlatformModerationReader::class)->actorIdsForClubVetting());
     }
 }

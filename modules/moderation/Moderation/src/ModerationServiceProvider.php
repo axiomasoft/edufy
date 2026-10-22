@@ -61,6 +61,9 @@ use Moderation\Domain\Models\Sanction;
 use Moderation\Domain\Models\WireCommand;
 use Moderation\Infrastructure\Audit\LocalAuditReadFeed;
 use Moderation\Infrastructure\Clients\Identity\HttpActorPrincipals;
+use Moderation\Infrastructure\Clients\Identity\HttpPlatformModerationReader;
+use Moderation\Infrastructure\Clients\Identity\HttpPrivacyReviewAuthority;
+use Moderation\Infrastructure\Clients\Identity\IdentityPrincipals;
 use Moderation\Infrastructure\Clients\School\HttpSchoolPermissionReader;
 use Moderation\Infrastructure\Clients\School\HttpSchoolStaffDirectory;
 use Moderation\Infrastructure\Composition\OwnerAdmission;
@@ -74,8 +77,6 @@ use Moderation\Infrastructure\Unavailable\AiAgentTaskReader;
 use Moderation\Infrastructure\Unavailable\AiCrisisDetectionParser;
 use Moderation\Infrastructure\Unavailable\AiCrisisReporter;
 use Moderation\Infrastructure\Unavailable\CommerceEntitlementPort;
-use Moderation\Infrastructure\Unavailable\IdentityPlatformModerationReader;
-use Moderation\Infrastructure\Unavailable\IdentityPrivacyReviewAuthority;
 use Moderation\Infrastructure\Unavailable\NotificationsCategoryRegistry;
 use Moderation\Infrastructure\Unavailable\PlatformDataLifecycleRegistry;
 use Moderation\Infrastructure\Unavailable\SchoolPlatformBanStaffMembership;
@@ -161,11 +162,12 @@ final class ModerationServiceProvider extends ServiceProvider
         $this->app->bind(CrisisDetectionParser::class, AiCrisisDetectionParser::class);
         $this->app->bind(CrisisReporter::class, AiCrisisReporter::class);
         $this->app->bind(EntitlementPort::class, CommerceEntitlementPort::class);
-        $this->app->bind(PrivacyReviewAuthority::class, IdentityPrivacyReviewAuthority::class);
+        $this->app->bind(PrivacyReviewAuthority::class, HttpPrivacyReviewAuthority::class);
         $this->app->bind(DataLifecycleRegistry::class, PlatformDataLifecycleRegistry::class);
         $this->app->bind(CategoryRegistry::class, NotificationsCategoryRegistry::class);
         $this->app->bind(PlatformBanStaffMembership::class, SchoolPlatformBanStaffMembership::class);
-        $this->app->bind(PlatformModerationReader::class, IdentityPlatformModerationReader::class);
+        $this->app->bind(PlatformModerationReader::class, HttpPlatformModerationReader::class);
+        $this->app->bind(IdentityPrincipals::class, fn (): IdentityPrincipals => new IdentityPrincipals($this->identityClient()));
     }
 
     /** the moderation owner boundary (contracts/moderation/http/v1); one handler per operation. */

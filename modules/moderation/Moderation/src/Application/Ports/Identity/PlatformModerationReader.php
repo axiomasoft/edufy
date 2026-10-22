@@ -8,7 +8,4 @@ namespace Moderation\Application\Ports\Identity;
 interface PlatformModerationReader
 {
     public function canReviewClubVetting(string $userId): bool;
-
-    /** @return list<string> */
-    public function actorIdsForClubVetting(): array;
 }
