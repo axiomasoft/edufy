@@ -34,11 +34,14 @@ fi
 cd "$CI_LOCAL_SNAPSHOT"
 # Heavy runs never overlap (watchdog @7c4c245f: gdet2 + gate + ci-local together exhausted pgsql connections and
 # broke contour DNS). One host-wide lock for ci-local, par-suites and detached gate/loop runs (wrap: flock <lock> cmd).
-EDUFY_HEAVY_LOCK=${EDUFY_HEAVY_LOCK:-/workspace/.edufy-heavy.lock}
-if [ -z "${EDUFY_HEAVY_LOCK_HELD:-}" ]; then
-  exec 9>"$EDUFY_HEAVY_LOCK"
-  flock -n 9 || { echo "heavy-lock: busy ($EDUFY_HEAVY_LOCK), waiting" >&2; flock 9; }
-  export EDUFY_HEAVY_LOCK_HELD=1
+source helper/tools/lib/heavy-lock.sh
+if [ -n "${CI_LIGHT:-}" ]; then
+  # Light mode (precommit): only steps without shared resources may be selected.
+  for c in contours/ledger db-clean-install/install suites/x isolation/x ci-negatives/breakages; do
+    [[ "$c" =~ ${CI_ONLY:-.} ]] && { echo "ci-local: CI_LIGHT with a heavy step ($c) selected" >&2; exit 2; }
+  done
+else
+  heavy_lock
 fi
 what=${1:-all}; base=${2:-$(git merge-base HEAD origin/main 2>/dev/null || true)}
 export COMPOSER_DISABLE_ENV_FILE=1 EDUFY_TOOLS_UID=$(id -u) EDUFY_TOOLS_GID=$(id -g)

@@ -148,7 +148,7 @@ prefetch вне транзакций (D-22) + sweep, тестовые окна �
 - static: ci-negatives B6 красный — static-arch копия без apps/*/tests (NoSharedRolePasswordRotationTest из 8bdd6e79). Исправлено в ci-negatives.sh, проверено (45 rules, 0 failed). Остальной static пока зелёный.
 - Впереди: isolation, затем V5 (gate origin/main), затем V6 (список из плана, вкл. platform = T7).
 - Нужно: ci-local сейчас запускает из снимка только сам скрипт, а дерево берёт как есть (CI_LOCAL_SNAPSHOT=$PWD). Черновик снимка через worktree: /tmp/p510/ci-local-snapshot.patch.txt — внедрить после v59.
-- precommit во время v59 шёл с EDUFY_HEAVY_LOCK_HELD=1 (лёгкие проверки, осознанное исключение).
+- (снято 19:30) обход lock в precommit удалён: CI_LIGHT + свой compose-проект; БД — только под lock.
 
 ## 2026-10-22 ~19:20 — 5.10 закрытие P4.5 (черновик; [x] после цепочки v62)
 - Харнесс: ci-local из worktree-снапшота (763604fd), run-dir внутри снапшота + preflight записи из контейнера (c4bf6bea), heavy-lock, уникальные TEST_RUN_ID, preflight pgsql; precommit — свой summary, wire-unit/negatives при изменении контрактов.

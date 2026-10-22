@@ -16,7 +16,7 @@ steps='workspace/check|quality/pint|contracts/compat'
 if echo "$changed" | grep -qE '^contracts/|/service\.json$|/contracts/|^packages/wire/|^tools/tests/contracts-negatives\.sh$|^tools/bin/contracts'; then
   steps="$steps|contracts/wire-unit|contracts/negatives"
 fi
-out=$(CI_LOCAL_DIR=storage/helper-logs/precommit CI_ONLY="^($steps)\$" helper/tools/ci-local.sh static 2>&1)
+out=$(CI_LIGHT=1 COMPOSE_PROJECT_NAME=edufy-precommit-$$ CI_LOCAL_DIR=storage/helper-logs/precommit CI_ONLY="^($steps)\$" helper/tools/ci-local.sh static 2>&1)
 echo "$out" | grep '^CI '
 rc=0; echo "$out" | grep -q '^CI .*: FAIL' && rc=1
 # Compile-time fatals (e.g. a static property in a readonly class, gdet2) only surface when a test loads the class:
