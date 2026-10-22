@@ -29,7 +29,7 @@ final readonly class BuildAnnualContingentSnapshotJob
     {
         $override = getenv('GOVERNMENT_REPORTING_LEASE_SECONDS');
 
-        return is_string($override) && ctype_digit($override) && (int) $override >= 1 ? (int) $override : self::LEASE_SECONDS;
+        return is_string($override) && preg_match('/^[0-9]+$/', $override) === 1 && (int) $override >= 1 ? (int) $override : self::LEASE_SECONDS;
     }
 
     public function __construct(

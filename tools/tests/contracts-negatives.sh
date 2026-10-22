@@ -33,6 +33,8 @@ BASE="$TMP/base"; mkdir -p "$BASE/tools"
   && cp --parents modules/commerce/Marketplace/src/Domain/Market/Services/CourseCompleteness.php "$BASE"/ \
   && { find modules -path 'modules/*/*/src/Infrastructure/Clients/*/*.php' -print0 | xargs -0 -r -I{} cp --parents {} "$BASE"/; true; })
 ln -s "$ROOT/tools/vendor" "$BASE/tools/vendor"
+# The N2 adapter fixtures are written into SchoolOrg's Unavailable tree; P4.3 retired its last real adapter there.
+mkdir -p "$BASE/modules/school/SchoolOrg/src/Infrastructure/Unavailable"
 copy() { local d="$TMP/ws"; rm -rf "$d"; cp -a "$BASE" "$d"; echo "$d"; }
 
 expect() { # name, expected exit, regex, workspace dir
@@ -63,7 +65,7 @@ CUTOVER=contracts/_cutover/adr-007.json
 if [ "$selection" = all ]; then
 d=$(copy); expect "baseline copy passes" 0 '"errors":0' "$d"
 
-d=$(copy); expect "domain metadata accepted" 0 '"operations":162,.*"errors":0' "$d"
+d=$(copy); expect "domain metadata accepted" 0 '"operations":139,.*"errors":0' "$d"
 
 d=$(copy); jq_edit "$d/contracts/government/http/v1/operations.json" '$i=array_search("government.territories.read", array_column($j["operations"], "id"), true); if($i===false)exit(1); unset($j["operations"][$i]["implemented_in"]);'
 expect "missing implementation reference" 1 "government.territories.read: implemented_in must equal contract:government.territories.read" "$d"

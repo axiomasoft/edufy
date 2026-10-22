@@ -16,6 +16,7 @@ use Clubs\Domain\Models\Club;
 use Clubs\Domain\Models\ClubMember;
 use Clubs\Domain\Models\ClubStaff;
 use Clubs\Domain\Models\ClubStaffVerification;
+use Clubs\Infrastructure\Clients\Identity\IdentityPrincipals;
 use Clubs\Infrastructure\Vetting\ClubLeadershipReader;
 use Clubs\Tests\Support\OwnerDoubles;
 use Edufy\Kernel\Audit\AuditPort;
@@ -398,7 +399,7 @@ final class ClubMembershipIoTest extends ServiceTestCase
             $result = $owners->run('identity', 'modules/identity/Identity/tests/Fixtures/academy-membership-facts.php', ['student' => $this->accounts[0], 'parent' => $parent, 'birth_date' => $birthDate]);
             self::assertSame('identity_runtime', $result['login']);
             // Identity facts are memoized per request (scoped, D-22); a fact change starts a new request here.
-            app()->forgetInstance(\Clubs\Infrastructure\Clients\Identity\IdentityPrincipals::class);
+            app()->forgetInstance(IdentityPrincipals::class);
         };
         try {
             $this->platform(function () use ($facts): void {
