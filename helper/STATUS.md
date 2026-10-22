@@ -105,3 +105,4 @@ prefetch вне транзакций (D-22) + sweep, тестовые окна �
 - Найдено p61: маршрут /internal/v1/settings/snapshot-v2 не был в routes.php (v2 давал 404) → добавлен; тест v1/v2 — registerScope country.
 - p60: Moderation 111/111; Platform 110/111 (этот тест). p62 (Platform/Moderation/Clubs) — проверка.
 - G-DET: 20/20 annual, full 1/5 OK.
+- FIX красного 3877cb98 (не прогнал Platform до коммита): EventRegistryReader требует handler для subscriber и ключ с префиксом модуля → handler объявлен в Platform registry, ключ platform.policy_snapshot_invalidator. p63 filtered: Platform 54/54, Moderation 6/6. Полный p64 запущен.

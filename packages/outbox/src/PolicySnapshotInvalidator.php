@@ -14,7 +14,7 @@ use LogicException;
  */
 final readonly class PolicySnapshotInvalidator
 {
-    public const CONSUMER_KEY = 'outbox.policy_snapshot_invalidator';
+    public const CONSUMER_KEY = 'platform.policy_snapshot_invalidator';
 
     public function __construct(private PolicySnapshot $snapshot, private InboxDeduplicator $inbox) {}
 

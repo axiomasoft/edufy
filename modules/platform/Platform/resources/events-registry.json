@@ -46,7 +46,7 @@
                 "Platform"
             ],
             "subscribers": [
-                "outbox.policy_snapshot_invalidator"
+                "platform.policy_snapshot_invalidator"
             ],
             "cancellable": false,
             "status": "active",
@@ -54,5 +54,7 @@
             "replaced_by": null
         }
     ],
-    "handlers": {}
+    "handlers": {
+        "platform.policy_snapshot_invalidator": "Edufy\\Outbox\\PolicySnapshotInvalidator"
+    }
 }
