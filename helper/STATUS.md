@@ -143,3 +143,9 @@ prefetch вне транзакций (D-22) + sweep, тестовые окна �
 - vendor-sync check/sync покрывает ВСЕ path-пакеты installed.json, включая модули (проверено: check commerce видит edufy/billing, marketplace). Устаревшая копия в vendor дерева — только потому, что suites идут в снимке; suite синхронизирует перед прогоном. Правки не нужны.
 - Watchdog compat red: это незакоммиченная работа 5.8 в дереве (58b444f3 ops не удалял, его precommit compat = тот же шаг ci-local). Исправлено retirement-записями adr-007 (как P4.3). В precommit добавлен `contracts check`+`export --check`: compat не ловил расхождение service.json provides.events (snapshot_changed с 5.5).
 - gdet2 на 6b5870a7: full 1–3 rc=0, идут 4–5.
+
+## 5.9 (v59 @a060565f, dirty=0, под heavy-lock)
+- static: ci-negatives B6 красный — static-arch копия без apps/*/tests (NoSharedRolePasswordRotationTest из 8bdd6e79). Исправлено в ci-negatives.sh, проверено (45 rules, 0 failed). Остальной static пока зелёный.
+- Впереди: isolation, затем V5 (gate origin/main), затем V6 (список из плана, вкл. platform = T7).
+- Нужно: ci-local сейчас запускает из снимка только сам скрипт, а дерево берёт как есть (CI_LOCAL_SNAPSHOT=$PWD). Черновик снимка через worktree: /tmp/p510/ci-local-snapshot.patch.txt — внедрить после v59.
+- precommit во время v59 шёл с EDUFY_HEAVY_LOCK_HELD=1 (лёгкие проверки, осознанное исключение).

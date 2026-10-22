@@ -155,6 +155,8 @@ check "B5 pint --test fails on a badly formatted changed file" 1 $rc 'FAIL|"tool
 mkdir -p "$TMP/sa"
 find modules -mindepth 2 -maxdepth 2 -type d -exec cp -r --parents {} "$TMP/sa"/ \;
 cp -r --parents packages/kernel/src packages/runtime/src "$TMP/sa"/
+# NoSharedRolePasswordRotationTest (8bdd6e79) scans apps/*/tests too; an absent apps/ root is an error by design.
+for d in apps/*/tests; do [ -d "$d" ] && cp -r --parents "$d" "$TMP/sa"/; done
 cp -r --parents tools/bin/capabilities architecture/manifests/capabilities.json "$TMP/sa"/
 cp -r --parents architecture/manifests/data-ownership.json architecture/ledger/table-ownership-baseline.json architecture/ledger/test-migration.json "$TMP/sa"/
 cp --parents docs/03_Dev/design/19_MODULE_MAP.md deptrac.yaml "$TMP/sa"/
