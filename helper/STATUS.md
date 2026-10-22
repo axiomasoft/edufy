@@ -34,3 +34,4 @@ P4.3 identity → P4.4 review P4.1–P4.3 (read-only) → P4.5 settings snapshot
 - 2026-10-22: 1.7 регистрация → следующий 1.8 WireTests.
 - 2026-10-22: 1.8 WireTests principal/guardianship (написаны) → следующий 1.9.
 - 2026-10-22: 1.9 WireTests consent/grants (написаны). U1 код готов → следующий T1 (нужен docker), параллельно можно 2.1.
+- 2026-10-22: D-11 → ревью P4.4; 2.1 Marketplace principal-адаптеры → следующий 2.2.

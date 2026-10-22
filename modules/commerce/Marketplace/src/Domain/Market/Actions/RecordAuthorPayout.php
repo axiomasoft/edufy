@@ -41,14 +41,16 @@ final readonly class RecordAuthorPayout implements RecordAuthorPayoutContract
             throw new AuthorizationException('Only a trusted platform finance actor may record a payout.');
         }
 
+        // Identity read happens before the transaction (no HTTP under SQL locks); assertWritable re-checks inside.
+        if (OwnerAdmission::resolve($this->canonical, CanonicalAccountResolver::class)->effectiveId(userId: $authorId) !== $authorId) {
+            throw new DomainException('Payout receiver must be a canonical account.');
+        }
+
         return DB::transaction(function () use ($actorId, $authorId, $referenceKey, $reference, $currency, $amount): string {
             $subjects = array_values(array_unique([$actorId, $authorId]));
             sort($subjects);
             foreach ($subjects as $subjectId) {
                 OwnerAdmission::resolve($this->canonical, CanonicalAccountResolver::class)->assertWritable(userId: $subjectId);
-            }
-            if (OwnerAdmission::resolve($this->canonical, CanonicalAccountResolver::class)->effectiveId(userId: $authorId) !== $authorId) {
-                throw new DomainException('Payout receiver must be a canonical account.');
             }
 
             // AuthorLedger owns the author+currency serialization lock. Taking a

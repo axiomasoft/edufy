@@ -232,13 +232,6 @@
       "implemented_in": "contract:identity.account_reader.exists",
       "ports": [
         {
-          "consumer_service": "commerce",
-          "consumer_module": "Marketplace",
-          "port": "Marketplace\\Application\\Ports\\Identity\\AccountReader",
-          "method": "exists",
-          "unavailable_adapter": "Marketplace\\Infrastructure\\Unavailable\\IdentityAccountReader"
-        },
-        {
           "consumer_service": "government",
           "consumer_module": "Government",
           "port": "Government\\Application\\Ports\\Identity\\AccountReader",
@@ -319,13 +312,6 @@
       "implemented_in": "contract:identity.account_reader.is_platform_administrator",
       "ports": [
         {
-          "consumer_service": "commerce",
-          "consumer_module": "Marketplace",
-          "port": "Marketplace\\Application\\Ports\\Identity\\AccountReader",
-          "method": "isPlatformAdministrator",
-          "unavailable_adapter": "Marketplace\\Infrastructure\\Unavailable\\IdentityAccountReader"
-        },
-        {
           "consumer_service": "government",
           "consumer_module": "Government",
           "port": "Government\\Application\\Ports\\Identity\\AccountReader",
@@ -398,13 +384,6 @@
       "status": "draft",
       "implemented_in": "contract:identity.account_reader.notification_recipient_ids",
       "ports": [
-        {
-          "consumer_service": "commerce",
-          "consumer_module": "Marketplace",
-          "port": "Marketplace\\Application\\Ports\\Identity\\AccountReader",
-          "method": "notificationRecipientIds",
-          "unavailable_adapter": "Marketplace\\Infrastructure\\Unavailable\\IdentityAccountReader"
-        },
         {
           "consumer_service": "government",
           "consumer_module": "Government",
@@ -533,13 +512,6 @@
       "implemented_in": "contract:identity.canonical_account_resolver.assert_writable",
       "ports": [
         {
-          "consumer_service": "commerce",
-          "consumer_module": "Marketplace",
-          "port": "Marketplace\\Application\\Ports\\Identity\\CanonicalAccountResolver",
-          "method": "assertWritable",
-          "unavailable_adapter": "Marketplace\\Infrastructure\\Unavailable\\IdentityCanonicalAccountResolver"
-        },
-        {
           "consumer_service": "school",
           "consumer_module": "Contingent",
           "port": "Contingent\\Application\\Ports\\Identity\\CanonicalAccountResolver",
@@ -596,13 +568,6 @@
       "status": "draft",
       "implemented_in": "contract:identity.canonical_account_resolver.effective_id",
       "ports": [
-        {
-          "consumer_service": "commerce",
-          "consumer_module": "Marketplace",
-          "port": "Marketplace\\Application\\Ports\\Identity\\CanonicalAccountResolver",
-          "method": "effectiveId",
-          "unavailable_adapter": "Marketplace\\Infrastructure\\Unavailable\\IdentityCanonicalAccountResolver"
-        },
         {
           "consumer_service": "school",
           "consumer_module": "Contingent",
@@ -662,13 +627,6 @@
       "status": "draft",
       "implemented_in": "contract:identity.canonical_account_resolver.history_ids",
       "ports": [
-        {
-          "consumer_service": "commerce",
-          "consumer_module": "Marketplace",
-          "port": "Marketplace\\Application\\Ports\\Identity\\CanonicalAccountResolver",
-          "method": "historyIds",
-          "unavailable_adapter": "Marketplace\\Infrastructure\\Unavailable\\IdentityCanonicalAccountResolver"
-        },
         {
           "consumer_service": "school",
           "consumer_module": "Contingent",
@@ -2321,7 +2279,43 @@
       "source": "catalog",
       "status": "draft",
       "implemented_in": "contract:identity.principal.resolve",
-      "ports": [],
+      "ports": [
+        {
+          "consumer_service": "commerce",
+          "consumer_module": "Marketplace",
+          "port": "Marketplace\\Application\\Ports\\Identity\\AccountReader",
+          "method": "exists",
+          "adapter": "Marketplace\\Infrastructure\\Clients\\Identity\\HttpAccountReader"
+        },
+        {
+          "consumer_service": "commerce",
+          "consumer_module": "Marketplace",
+          "port": "Marketplace\\Application\\Ports\\Identity\\AccountReader",
+          "method": "isPlatformAdministrator",
+          "adapter": "Marketplace\\Infrastructure\\Clients\\Identity\\HttpAccountReader"
+        },
+        {
+          "consumer_service": "commerce",
+          "consumer_module": "Marketplace",
+          "port": "Marketplace\\Application\\Ports\\Identity\\CanonicalAccountResolver",
+          "method": "effectiveId",
+          "adapter": "Marketplace\\Infrastructure\\Clients\\Identity\\HttpCanonicalAccountResolver"
+        },
+        {
+          "consumer_service": "commerce",
+          "consumer_module": "Marketplace",
+          "port": "Marketplace\\Application\\Ports\\Identity\\StudentAgeReader",
+          "method": "ageYears",
+          "adapter": "Marketplace\\Infrastructure\\Clients\\Identity\\HttpStudentAgeReader"
+        },
+        {
+          "consumer_service": "commerce",
+          "consumer_module": "Marketplace",
+          "port": "Marketplace\\Application\\Ports\\Identity\\StudentAgeReader",
+          "method": "isMinor",
+          "adapter": "Marketplace\\Infrastructure\\Clients\\Identity\\HttpStudentAgeReader"
+        }
+      ],
       "examples": {
         "request": {
           "operation_id": "01920000-0000-7000-8000-00000000a001",
@@ -2614,13 +2608,6 @@
           "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\IdentityStudentAgeReader"
         },
         {
-          "consumer_service": "commerce",
-          "consumer_module": "Marketplace",
-          "port": "Marketplace\\Application\\Ports\\Identity\\StudentAgeReader",
-          "method": "ageBand",
-          "unavailable_adapter": "Marketplace\\Infrastructure\\Unavailable\\IdentityStudentAgeReader"
-        },
-        {
           "consumer_service": "community",
           "consumer_module": "Social",
           "port": "Social\\Application\\Ports\\Identity\\StudentAgeReader",
@@ -2694,13 +2681,6 @@
           "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\IdentityStudentAgeReader"
         },
         {
-          "consumer_service": "commerce",
-          "consumer_module": "Marketplace",
-          "port": "Marketplace\\Application\\Ports\\Identity\\StudentAgeReader",
-          "method": "ageYears",
-          "unavailable_adapter": "Marketplace\\Infrastructure\\Unavailable\\IdentityStudentAgeReader"
-        },
-        {
           "consumer_service": "community",
           "consumer_module": "Social",
           "port": "Social\\Application\\Ports\\Identity\\StudentAgeReader",
@@ -2772,13 +2752,6 @@
           "port": "AiCore\\Application\\Ports\\Identity\\StudentAgeReader",
           "method": "isMinor",
           "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\IdentityStudentAgeReader"
-        },
-        {
-          "consumer_service": "commerce",
-          "consumer_module": "Marketplace",
-          "port": "Marketplace\\Application\\Ports\\Identity\\StudentAgeReader",
-          "method": "isMinor",
-          "unavailable_adapter": "Marketplace\\Infrastructure\\Unavailable\\IdentityStudentAgeReader"
         },
         {
           "consumer_service": "community",

@@ -61,13 +61,10 @@ use Marketplace\Infrastructure\Lifecycle\LiveSessionStudentSubjectResolver;
 use Marketplace\Infrastructure\Live\NullLiveConferenceProvider;
 use Marketplace\Infrastructure\Market\AuthorStandingReader;
 use Marketplace\Infrastructure\Market\SettlementStatementReader;
-use Marketplace\Infrastructure\Unavailable\IdentityAccountReader;
-use Marketplace\Infrastructure\Unavailable\IdentityCanonicalAccountResolver;
 use Marketplace\Infrastructure\Unavailable\IdentityConsentService;
 use Marketplace\Infrastructure\Unavailable\IdentityErasureTombstones;
 use Marketplace\Infrastructure\Unavailable\IdentityParentRelationshipReader;
 use Marketplace\Infrastructure\Unavailable\IdentityPlatformModerationReader;
-use Marketplace\Infrastructure\Unavailable\IdentityStudentAgeReader;
 use Marketplace\Infrastructure\Unavailable\LearningCourseReader;
 use Marketplace\Infrastructure\Unavailable\NotificationsCategoryRegistry;
 use Marketplace\Infrastructure\Unavailable\PlatformDataLifecycleRegistry;
@@ -155,11 +152,11 @@ final class MarketplaceServiceProvider extends ServiceProvider
     {
         $this->app->bind(DataLifecycleRegistry::class, PlatformDataLifecycleRegistry::class);
         $this->app->bind(RetentionDays::class, PlatformRetentionDays::class);
-        $this->app->bind(StudentAgeReader::class, IdentityStudentAgeReader::class);
+        $this->app->bind(StudentAgeReader::class, Infrastructure\Clients\Identity\HttpStudentAgeReader::class);
         $this->app->bind(CourseReader::class, LearningCourseReader::class);
         $this->app->bind(CourseCompleteness::class, fn ($app): CourseCompleteness => $app->make(CourseReader::class));
-        $this->app->bind(AccountReader::class, IdentityAccountReader::class);
-        $this->app->bind(CanonicalAccountResolver::class, IdentityCanonicalAccountResolver::class);
+        $this->app->bind(AccountReader::class, Infrastructure\Clients\Identity\HttpAccountReader::class);
+        $this->app->bind(CanonicalAccountResolver::class, Infrastructure\Clients\Identity\HttpCanonicalAccountResolver::class);
         $this->app->bind(PlatformModerationReader::class, IdentityPlatformModerationReader::class);
         $this->app->bind(ConsentService::class, IdentityConsentService::class);
         $this->app->bind(PrescreenPort::class, SchoolPrescreenPort::class);
@@ -168,6 +165,7 @@ final class MarketplaceServiceProvider extends ServiceProvider
         $this->app->bind(CategoryRegistry::class, NotificationsCategoryRegistry::class);
         $this->app->bind(ListingReportStatus::class, fn (): ListingReportStatus => new HttpListingReportStatus($this->moderationClient(), $this->moderationContext()));
         $this->app->bind(TeachingSanctionLookup::class, fn (): TeachingSanctionLookup => new HttpTeachingSanctionLookup($this->moderationClient(), $this->moderationContext()));
+        $this->app->bind(Infrastructure\Clients\Identity\IdentityPrincipals::class, fn (): Infrastructure\Clients\Identity\IdentityPrincipals => new Infrastructure\Clients\Identity\IdentityPrincipals($this->ownerClient('identity')));
         $this->app->bind(ErasureTombstones::class, IdentityErasureTombstones::class);
         $this->app->bind(SettingsCatalogSync::class, PlatformSettingsCatalogSync::class);
     }
@@ -175,12 +173,18 @@ final class MarketplaceServiceProvider extends ServiceProvider
     /** wire client of the moderation owner (COMMERCE_MODERATION_URL/_CREDENTIAL); an unset endpoint fails closed. */
     private function moderationClient(): WireClient
     {
-        $secret = getenv('COMMERCE_MODERATION_CREDENTIAL');
-        $url = getenv('COMMERCE_MODERATION_URL');
+        return $this->ownerClient('moderation');
+    }
+
+    /** wire client of an owner (COMMERCE_<OWNER>_URL/_CREDENTIAL); an unset endpoint fails closed outside testing. */
+    private function ownerClient(string $owner): WireClient
+    {
+        $secret = getenv('COMMERCE_'.strtoupper($owner).'_CREDENTIAL');
+        $url = getenv('COMMERCE_'.strtoupper($owner).'_URL');
         $testing = ! $this->app->environment('production');
         if (! is_string($url) || $url === '' || ! is_string($secret) || strlen($secret) < 32) {
             if (! $testing) {
-                throw new CapabilityUnavailable('commerce.moderation', 'moderation', 'wire:unavailable:not_applied');
+                throw new CapabilityUnavailable('commerce.'.$owner, $owner, 'wire:unavailable:not_applied');
             }
             $url = 'http://127.0.0.1:9';
             $secret = str_repeat('a', 32);
@@ -188,7 +192,7 @@ final class MarketplaceServiceProvider extends ServiceProvider
 
         return new WireClient(
             new ContractCatalog($this->moderationContractsDir()),
-            new OwnerEndpoint('commerce', 'moderation', $url, $secret, $testing),
+            new OwnerEndpoint('commerce', $owner, $url, $secret, $testing),
         );
     }
 

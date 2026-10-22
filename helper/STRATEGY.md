@@ -72,9 +72,16 @@ knowledge/*.json). Инструменты swissknifeman (`planner`, `plan.py com
 - D-10: `decision_version` = `p<principal_revision актора>`; `club_vetting.review` в identity сейчас привязан к
   UnavailablePlatformModerationReader → evaluate/holders вернут `unavailable` (fail closed), как и прежние операции.
   holders поддерживается только для `platform.administer` и `club_vetting.review`.
-- D-11 (РИСК, для P4.4/владельца): identity WireKernel создан с `InMemoryIdempotencyRegistry` — дубль
-  operation_id для consent.grant/revoke ловится только в пределах процесса. Durable-идемпотентность
-  (`PostgresIdempotencyRegistry`) — вне scope P4.3 без решения; тест duplicate в 1.9 проверяет in-process поведение.
+- D-11 (решено владельцем → пункт ревью P4.4): `PostgresIdempotencyRegistry` в chassis есть, но таблица
+  команд — модульная (у school: своя миграция `org_wire_commands` + модель `WireCommand`), chassis миграции не
+  даёт. По решению не строим: identity остаётся на `InMemoryIdempotencyRegistry`; durable-дедуп
+  consent.grant/revoke — обязательный пункт ревью P4.4.
+- D-12: consumer-шаги сразу переносят свои ports[] в контракте (со старых op на новую) и добавляют новую op в
+  `apps/<svc>/service.json` consumes — иначе `contracts check` красный до U10. Инструмент:
+  `helper/tools/port_move.py`. U10 остаётся удаление старых op + cutover + генерация.
+- D-13: `assertWritable` у потребителей остаётся K1 SQL-guard внутри транзакции (не wire): HTTP под транзакцией
+  запрещён правилами плана. Вызовы principal.resolve внутри транзакции запрещены guard'ом в адаптере; call sites,
+  делавшие чтение внутри транзакции, переносятся до неё (Marketplace RecordAuthorPayout.effectiveId).
 
 ## 6. RESUME (промпт для новой сессии)
 ```
