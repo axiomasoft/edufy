@@ -94,8 +94,11 @@ static_jobs() {
   # ci-negatives + test contours (own pgsql project)
   sync_app school
   step ci-negatives breakages T --entrypoint bash tools tools/tests/ci-negatives.sh
-  local P=(-p edufy-ci-local --profile db)
-  "${DC[@]}" "${P[@]}" up -d --wait pgsql >/dev/null 2>&1
+  # Per-run compose project, brought up only when a contour step is selected: a CI_ONLY precommit run tore down the
+  # shared edufy-ci-local project (network removed) under a running v61 (contours/runner rc=137, independence).
+  local P=(-p "edufy-ci-local-$R" --profile db) contours=0 c
+  for c in pgsql-preflight ledger runner independence pkg-kernel pkg-runtime pkg-testing pkg-pgsql; do [[ "contours/$c" =~ ${CI_ONLY:-.} ]] && contours=1; done
+  [ $contours = 1 ] && "${DC[@]}" "${P[@]}" up -d --wait pgsql >/dev/null 2>&1
   # pgsql must resolve inside the compose network (198.18.x = host DNS proxy: container outside the network or pgsql
   # down -> PDO timeouts and cascades); fail the contours preflight loudly instead.
   step contours pgsql-preflight "${DC[@]}" "${P[@]}" run --rm --no-deps -T --entrypoint php test -r '$ip = gethostbyname("pgsql"); echo "pgsql=$ip\n"; exit (str_starts_with($ip, "198.18.") || $ip === "pgsql" || ! @fsockopen($ip, 5432, $e, $m, 5)) ? 1 : 0;'
@@ -106,7 +109,7 @@ static_jobs() {
     step contours "pkg-$p" T -e TEST_RUN_ID=ci_pkg_${p}_$R --entrypoint bash tools -c "cd packages/$p && (test -d vendor || composer install -q --no-interaction) && vendor/bin/phpunit"
   done
   step contours pkg-pgsql bash -c "$(printf '%q ' "${DC[@]}" "${P[@]}") run --rm --no-deps -T -e TEST_RUN_ID=ci_pkg_runtime_$R test package runtime --suite pgsql && $(printf '%q ' "${DC[@]}" "${P[@]}") run --rm --no-deps -T -e TEST_RUN_ID=ci_pkg_testing_$R test package testing --suite pgsql"
-  "${DC[@]}" "${P[@]}" down -v --remove-orphans >/dev/null 2>&1
+  [ $contours = 1 ] && "${DC[@]}" "${P[@]}" down -v --remove-orphans >/dev/null 2>&1
   # Same service container as the CI job (image digest, admin user), attached to the tools network; env copied from tests.yml.
   [[ -z "${CI_ONLY:-}" || "db-clean-install/install" =~ $CI_ONLY || "db-clean-install/outbox" =~ $CI_ONLY ]] || return 0
   local pg=ci-local-pg-$$ img; img=$(grep -m1 -o 'pgvector/pgvector:pg16@sha256:[0-9a-f]*' .github/workflows/tests.yml)
