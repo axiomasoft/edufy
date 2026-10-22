@@ -59,6 +59,44 @@ final readonly class CachedSettingsRepository
         return $values;
     }
 
+    /**
+     * S3: max(change_seq) of the keys' definitions and of their values/tombstones along the requested scope chain
+     * only (platform + the chain's own levels); no other tenant's rows are read.
+     *
+     * @param  list<string>  $keys
+     * @param  iterable<SetScopeLevel>  $levels
+     * @param  array<string, string>  $scopeIds
+     */
+    public function changeSeq(array $keys, iterable $levels, array $scopeIds): int
+    {
+        if ($keys === []) {
+            return 0;
+        }
+        $pairs = [];
+        foreach ($levels as $level) {
+            if ($level->key === 'platform' || isset($scopeIds[$level->key])) {
+                $pairs[] = [$level->key, $this->scopeType($level), $level->key === 'platform' ? null : $scopeIds[$level->key]];
+            }
+        }
+        $version = (int) DB::table('set_definitions')->whereIn('key', $keys)->max('change_seq');
+        foreach (['set_values' => true, 'set_value_tombstones' => false] as $table => $byLevel) {
+            $query = DB::table($table)->whereIn('definition_key', $keys)->where(function (Builder $query) use ($pairs, $byLevel): void {
+                foreach ($pairs as [$level, $type, $id]) {
+                    $query->orWhere(function (Builder $query) use ($level, $type, $id, $byLevel): void {
+                        if ($byLevel) {
+                            $query->where('scope_level', $level);
+                        }
+                        $type === null ? $query->whereNull('scope_type') : $query->where('scope_type', $type);
+                        $id === null ? $query->whereNull('scope_id') : $query->where('scope_id', $id);
+                    });
+                }
+            });
+            $version = max($version, (int) $query->max('change_seq'));
+        }
+
+        return $version;
+    }
+
     /** @param list<array<string, mixed>> $entries */
     public function assertCompatible(array $entries): void
     {

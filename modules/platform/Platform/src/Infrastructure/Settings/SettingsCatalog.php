@@ -45,9 +45,12 @@ final readonly class SettingsCatalog
         DB::transaction(function () use ($entries, $byKey): void {
             DB::select(query: 'SELECT pg_advisory_xact_lock(hashtextextended(?, 0))', bindings: ['settings-catalog']);
             app(CachedSettingsRepository::class)->assertCompatible(entries: $entries);
+            $known = SetDefinition::query()->pluck('key')->flip()->all();
             foreach ($entries as $entry) {
                 $values = $entry;
-                $values['minimum_key'] = null; // Support forward references without replacing definition IDs.
+                // Forward references are completed below; a known target is written at once so an unchanged
+                // catalog sync is a no-op for the change_seq triggers (S3).
+                $values['minimum_key'] = isset($known[$entry['minimum_key'] ?? '']) ? $entry['minimum_key'] : null;
                 SetDefinition::query()->updateOrCreate(attributes: ['key' => $entry['key']], values: $values + [
                     'catalog_hash' => self::hash(entry: $entry), 'description' => "Каноническая настройка {$entry['key']}.", 'is_active' => true,
                 ]);

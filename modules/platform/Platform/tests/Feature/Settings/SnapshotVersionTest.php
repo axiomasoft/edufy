@@ -18,7 +18,7 @@ beforeEach(function (): void {
 
 function snapshotVersion(): int
 {
-    return app(SettingsPort::class)->snapshot(['privacy.att_retention_days'])['version'];
+    return app(TenantContext::class)->runFor(TenantKey::platform(), fn (): int => app(SettingsPort::class)->snapshot(['privacy.att_retention_days'])['version']);
 }
 
 it('raises the version on put and forget of the key, not on another key or an unchanged catalog sync', function (): void {

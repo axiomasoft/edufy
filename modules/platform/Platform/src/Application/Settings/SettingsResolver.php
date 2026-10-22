@@ -234,30 +234,26 @@ final readonly class SettingsResolver implements SettingsPort
             $values[$key] = $this->explain(key: $key, scopeIds: $scopeIds, authoritative: true)['value'];
         }
 
-        return ['version' => $this->changeSeq(keys: $keys), 'values' => $values];
+        return ['version' => $this->changeSeq(keys: $keys, scopeIds: $scopeIds), 'values' => $values];
     }
 
     /**
-     * S3: max(change_seq) over the definitions, values and forgotten values of the keys and their floors. Any
-     * change that can alter an effective value of the keys raises it; changes of other keys do not. Values of
-     * every scope count (a safe over-approximation of the scope chain: an unrelated scope may only re-invalidate).
+     * S3: max(change_seq) of the keys and their floors along the requested scope chain (incl. tombstones), in the
+     * explicit tenant context: any change of an effective value raises it; other keys and other tenants do not.
      *
      * @param  list<string>  $keys
+     * @param  array<string, string>  $scopeIds
      */
-    private function changeSeq(array $keys): int
+    private function changeSeq(array $keys, array $scopeIds): int
     {
         if ($keys === []) {
             return 0;
         }
+        $chain = $this->scopes->chain(ids: $scopeIds, tenant: $this->tenant);
         $floors = SetDefinition::query()->whereIn('key', $keys)->whereNotNull('minimum_key')->pluck('minimum_key')->all();
-        $all = array_values(array_unique([...$keys, ...$floors]));
-        $marks = implode(',', array_fill(0, count($all), '?'));
-        $row = DB::selectOne("SELECT GREATEST(
-            (SELECT max(change_seq) FROM set_definitions WHERE key IN ({$marks})),
-            (SELECT max(change_seq) FROM set_values WHERE definition_key IN ({$marks})),
-            (SELECT max(change_seq) FROM set_value_tombstones WHERE definition_key IN ({$marks}))) AS version", [...$all, ...$all, ...$all]);
+        $levels = SetScopeLevel::query()->where('is_active', true)->whereJsonContains('resolvers', 'set')->get();
 
-        return (int) ($row->version ?? 0);
+        return $this->repository->changeSeq(keys: array_values(array_unique([...$keys, ...$floors])), levels: $levels, scopeIds: $chain);
     }
 
     public function resolveMany(array $keys, array $scopeIds = []): array
