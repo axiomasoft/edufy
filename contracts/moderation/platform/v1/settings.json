@@ -1,0 +1,216 @@
+{
+    "service": "moderation",
+    "definitions": [
+        {
+            "key": "mod.ai_prescreen_thresholds",
+            "category": "moderation",
+            "value_type": "json",
+            "default_value": {
+                "toxicity": {
+                    "warn": "0.30",
+                    "queue_to_human": "0.60",
+                    "hard_block": "0.85"
+                },
+                "hate": {
+                    "warn": "0.20",
+                    "queue_to_human": "0.50",
+                    "hard_block": "0.80"
+                },
+                "sexual": {
+                    "warn": "0.15",
+                    "queue_to_human": "0.35",
+                    "hard_block": "0.60"
+                },
+                "self_harm": {
+                    "queue_to_human": "0.15",
+                    "hard_block": "0.40",
+                    "crisis": true
+                },
+                "grooming": {
+                    "queue_to_human": "0.10",
+                    "hard_block": "0.30",
+                    "crisis": true
+                }
+            },
+            "scope_levels": [
+                "school"
+            ],
+            "constraints": {
+                "override": "tighten_only"
+            },
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                    "toxicity": {
+                        "type": "object",
+                        "properties": {
+                            "warn": {
+                                "type": "string"
+                            },
+                            "queue_to_human": {
+                                "type": "string"
+                            },
+                            "hard_block": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "warn",
+                            "queue_to_human",
+                            "hard_block"
+                        ],
+                        "additionalProperties": false
+                    },
+                    "hate": {
+                        "type": "object",
+                        "properties": {
+                            "warn": {
+                                "type": "string"
+                            },
+                            "queue_to_human": {
+                                "type": "string"
+                            },
+                            "hard_block": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "warn",
+                            "queue_to_human",
+                            "hard_block"
+                        ],
+                        "additionalProperties": false
+                    },
+                    "sexual": {
+                        "type": "object",
+                        "properties": {
+                            "warn": {
+                                "type": "string"
+                            },
+                            "queue_to_human": {
+                                "type": "string"
+                            },
+                            "hard_block": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "warn",
+                            "queue_to_human",
+                            "hard_block"
+                        ],
+                        "additionalProperties": false
+                    },
+                    "self_harm": {
+                        "type": "object",
+                        "properties": {
+                            "queue_to_human": {
+                                "type": "string"
+                            },
+                            "hard_block": {
+                                "type": "string"
+                            },
+                            "crisis": {
+                                "type": "boolean"
+                            }
+                        },
+                        "required": [
+                            "queue_to_human",
+                            "hard_block",
+                            "crisis"
+                        ],
+                        "additionalProperties": false
+                    },
+                    "grooming": {
+                        "type": "object",
+                        "properties": {
+                            "queue_to_human": {
+                                "type": "string"
+                            },
+                            "hard_block": {
+                                "type": "string"
+                            },
+                            "crisis": {
+                                "type": "boolean"
+                            }
+                        },
+                        "required": [
+                            "queue_to_human",
+                            "hard_block",
+                            "crisis"
+                        ],
+                        "additionalProperties": false
+                    }
+                },
+                "required": [
+                    "toxicity",
+                    "hate",
+                    "sexual",
+                    "self_harm",
+                    "grooming"
+                ],
+                "additionalProperties": false
+            }
+        },
+        {
+            "key": "mod.held_queue_sla_hours",
+            "category": "moderation",
+            "value_type": "int",
+            "default_value": 24,
+            "scope_levels": [
+                "school"
+            ],
+            "constraints": {
+                "min": 1,
+                "max": 168
+            },
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "integer"
+            }
+        },
+        {
+            "key": "mod.teacher_appeal_window_days",
+            "category": "moderation",
+            "value_type": "int",
+            "default_value": 30,
+            "scope_levels": [],
+            "constraints": {
+                "min": 1,
+                "max": 365
+            },
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "integer"
+            }
+        },
+        {
+            "key": "mod.pending_snapshot_ttl_hours",
+            "category": "moderation",
+            "value_type": "int",
+            "default_value": 72,
+            "scope_levels": [],
+            "constraints": {
+                "min": 1,
+                "max": 720
+            },
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "integer"
+            }
+        }
+    ]
+}

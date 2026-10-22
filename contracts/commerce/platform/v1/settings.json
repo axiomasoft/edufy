@@ -1,0 +1,253 @@
+{
+    "service": "commerce",
+    "definitions": [
+        {
+            "key": "marketplace.adult_age_years",
+            "category": "platform",
+            "value_type": "int",
+            "default_value": 18,
+            "scope_levels": [
+                "platform"
+            ],
+            "constraints": {
+                "min": 1,
+                "max": 120
+            },
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "integer"
+            }
+        },
+        {
+            "key": "billing.grant_rollover",
+            "category": "billing",
+            "value_type": "enum",
+            "default_value": "none",
+            "scope_levels": [
+                "school"
+            ],
+            "constraints": {
+                "enum": [
+                    "none",
+                    "full"
+                ]
+            },
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "string",
+                "enum": [
+                    "none",
+                    "full"
+                ]
+            }
+        },
+        {
+            "key": "billing.purchased_expiry_months",
+            "category": "billing",
+            "value_type": "int",
+            "default_value": 0,
+            "scope_levels": [],
+            "constraints": {
+                "min": 0
+            },
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "integer"
+            }
+        },
+        {
+            "key": "billing.overdraft_buffer_credits",
+            "category": "billing",
+            "value_type": "decimal",
+            "default_value": "0",
+            "scope_levels": [
+                "school"
+            ],
+            "constraints": {
+                "min": "0"
+            },
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "string",
+                "pattern": "^-?[0-9]+(?:\\.[0-9]+)?$"
+            }
+        },
+        {
+            "key": "billing.plan_change_grant_mode",
+            "category": "billing",
+            "value_type": "enum",
+            "default_value": "upgrade_immediate_delta",
+            "scope_levels": [],
+            "constraints": {
+                "enum": [
+                    "upgrade_immediate_delta",
+                    "next_reset_only"
+                ]
+            },
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "string",
+                "enum": [
+                    "upgrade_immediate_delta",
+                    "next_reset_only"
+                ]
+            }
+        },
+        {
+            "key": "billing.burn_alert_thresholds",
+            "category": "billing",
+            "value_type": "json",
+            "default_value": [
+                75,
+                90,
+                100
+            ],
+            "scope_levels": [
+                "school"
+            ],
+            "constraints": null,
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "array",
+                "items": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100
+                },
+                "uniqueItems": true
+            }
+        },
+        {
+            "key": "billing.postpaid_invoicing",
+            "category": "billing",
+            "value_type": "bool",
+            "default_value": false,
+            "scope_levels": [
+                "school"
+            ],
+            "constraints": null,
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "boolean"
+            }
+        },
+        {
+            "key": "billing.overdue_policy",
+            "category": "billing",
+            "value_type": "enum",
+            "default_value": "block_topup",
+            "scope_levels": [],
+            "constraints": {
+                "enum": [
+                    "block_topup",
+                    "block_new_ai",
+                    "none"
+                ]
+            },
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "string",
+                "enum": [
+                    "block_topup",
+                    "block_new_ai",
+                    "none"
+                ]
+            }
+        },
+        {
+            "key": "billing.auto_topup_allowed",
+            "category": "billing",
+            "value_type": "bool",
+            "default_value": true,
+            "scope_levels": [
+                "school"
+            ],
+            "constraints": null,
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "boolean"
+            }
+        },
+        {
+            "key": "billing.ledger_write_max_retries",
+            "category": "billing",
+            "value_type": "int",
+            "default_value": 5,
+            "scope_levels": [],
+            "constraints": {
+                "min": 1,
+                "max": 10
+            },
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "integer"
+            }
+        },
+        {
+            "key": "billing.reservation_ttl_minutes",
+            "category": "billing",
+            "value_type": "int",
+            "default_value": 60,
+            "scope_levels": [],
+            "constraints": {
+                "min": 1,
+                "max": 1440
+            },
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "integer"
+            }
+        },
+        {
+            "key": "billing.checkpoint_cadence_hours",
+            "category": "billing",
+            "value_type": "int",
+            "default_value": 24,
+            "scope_levels": [],
+            "constraints": {
+                "min": 1,
+                "max": 168
+            },
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "integer"
+            }
+        }
+    ]
+}

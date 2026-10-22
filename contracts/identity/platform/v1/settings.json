@@ -1,0 +1,67 @@
+{
+    "service": "identity",
+    "definitions": [
+        {
+            "key": "idt.child_account_creation_mode",
+            "category": "identity",
+            "value_type": "enum",
+            "default_value": "hybrid",
+            "scope_levels": [
+                "school"
+            ],
+            "constraints": {
+                "enum": [
+                    "admin_only",
+                    "parent_self_service",
+                    "hybrid"
+                ]
+            },
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "string",
+                "enum": [
+                    "admin_only",
+                    "parent_self_service",
+                    "hybrid"
+                ]
+            }
+        },
+        {
+            "key": "idt.enrollment_auto_close_on_archive",
+            "category": "identity",
+            "value_type": "bool",
+            "default_value": true,
+            "scope_levels": [
+                "school"
+            ],
+            "constraints": null,
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "boolean"
+            }
+        },
+        {
+            "key": "idt.staff_termination_unassigns_subjects",
+            "category": "identity",
+            "value_type": "bool",
+            "default_value": false,
+            "scope_levels": [
+                "school"
+            ],
+            "constraints": null,
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "boolean"
+            }
+        }
+    ]
+}

@@ -1,0 +1,54 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+// PLAN2.P4.6 6.3: per-service Platform settings catalogs, 1:1 with SettingsCatalog entries
+// (modules/platform/Platform/config/settings.php). Writes contracts/<service>/platform/v1/settings.json;
+// --check fails on drift without writing. Ownership is by key prefix (OWNERS); an unmapped prefix fails.
+const OWNERS = [
+    'ai' => 'ai', 'realtime_tutor' => 'ai', 'kb' => 'ai',
+    'jrn' => 'school', 'sch' => 'school', 'clubs' => 'school',
+    'msg' => 'community', 'soc' => 'community',
+    'mod' => 'moderation', 'pub' => 'public', 'ntf' => 'notifications',
+    'audit' => 'platform', 'platform' => 'platform', 'privacy' => 'platform',
+    'marketplace' => 'commerce', 'billing' => 'commerce',
+    'att' => 'files', 'idt' => 'identity', 'gov' => 'government', 'content' => 'content',
+];
+$root = dirname(__DIR__, 2);
+$check = in_array('--check', $argv, true);
+$config = require $root.'/modules/platform/Platform/config/settings.php';
+$byService = [];
+foreach ($config['definitions'] as $entry) {
+    $prefix = explode('.', $entry['key'])[0];
+    $service = OWNERS[$prefix] ?? null;
+    if ($service === null) {
+        fwrite(STDERR, "platform-catalogs: no owner for settings prefix {$prefix} ({$entry['key']})\n");
+        exit(1);
+    }
+    $byService[$service][] = $entry;
+}
+ksort($byService);
+$drift = [];
+foreach (glob($root.'/contracts/*/platform/v1/settings.json') ?: [] as $file) {
+    if (! isset($byService[basename(dirname($file, 3))])) {
+        $drift[] = substr($file, strlen($root) + 1).' (stale)';
+        $check || unlink($file);
+    }
+}
+foreach ($byService as $service => $entries) {
+    $path = "contracts/{$service}/platform/v1/settings.json";
+    $json = json_encode(['service' => $service, 'definitions' => $entries], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRESERVE_ZERO_FRACTION | JSON_THROW_ON_ERROR)."\n";
+    if (@file_get_contents($root.'/'.$path) !== $json) {
+        $drift[] = $path;
+        if (! $check) {
+            @mkdir(dirname($root.'/'.$path), 0777, true);
+            file_put_contents($root.'/'.$path, $json);
+        }
+    }
+}
+if ($check && $drift !== []) {
+    fwrite(STDERR, "platform-catalogs --check: drift: ".implode(', ', $drift)."\nrun tools/bin/platform-catalogs\n");
+    exit(1);
+}
+echo 'platform-catalogs: '.count($byService).' services, '.count($config['definitions']).' definitions'.($check ? ', no drift' : ', written')."\n";

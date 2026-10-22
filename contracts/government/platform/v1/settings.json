@@ -1,0 +1,139 @@
+{
+    "service": "government",
+    "definitions": [
+        {
+            "key": "gov.appointment_max_months",
+            "category": "gov",
+            "value_type": "int",
+            "default_value": 12,
+            "scope_levels": [],
+            "constraints": {
+                "min": 1,
+                "max": 60
+            },
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "integer"
+            }
+        },
+        {
+            "key": "gov.contingent_wave_rollout_date",
+            "category": "gov",
+            "value_type": "string",
+            "default_value": "2026-09-19",
+            "scope_levels": [],
+            "constraints": null,
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "string"
+            }
+        },
+        {
+            "key": "gov.contingent_submission_deadline_mmdd",
+            "category": "gov",
+            "value_type": "string",
+            "default_value": "10-15",
+            "scope_levels": [
+                "region",
+                "country"
+            ],
+            "constraints": null,
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "string"
+            }
+        },
+        {
+            "key": "gov.contingent_export_format",
+            "category": "gov",
+            "value_type": "enum",
+            "default_value": "json",
+            "scope_levels": [
+                "region",
+                "country"
+            ],
+            "constraints": {
+                "enum": [
+                    "json",
+                    "csv"
+                ]
+            },
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "string",
+                "enum": [
+                    "json",
+                    "csv"
+                ]
+            }
+        },
+        {
+            "key": "gov.ministry_staff_retention_days",
+            "category": "gov",
+            "value_type": "int",
+            "default_value": 0,
+            "scope_levels": [],
+            "constraints": {
+                "min": 0,
+                "max": 36500,
+                "platform_minimum": 0
+            },
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "integer"
+            }
+        },
+        {
+            "key": "gov.aggregate_suppression_k",
+            "category": "gov",
+            "value_type": "int",
+            "default_value": 5,
+            "scope_levels": [],
+            "constraints": {
+                "min": 5,
+                "platform_minimum": 5
+            },
+            "minimum_key": "gov.aggregate_suppression_k_floor",
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "integer",
+                "minimum": 5
+            },
+            "schema_version": 1,
+            "resolution": "replace"
+        },
+        {
+            "key": "gov.aggregate_suppression_k_floor",
+            "category": "gov",
+            "value_type": "int",
+            "default_value": 5,
+            "scope_levels": [],
+            "constraints": {
+                "min": 5
+            },
+            "resolution": "maximum",
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "integer",
+                "minimum": 5
+            },
+            "schema_version": 1,
+            "minimum_key": null
+        }
+    ]
+}

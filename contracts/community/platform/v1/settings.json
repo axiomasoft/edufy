@@ -1,0 +1,339 @@
+{
+    "service": "community",
+    "definitions": [
+        {
+            "key": "msg.student_dm_enabled",
+            "category": "messaging",
+            "value_type": "bool",
+            "default_value": true,
+            "scope_levels": [
+                "school",
+                "class"
+            ],
+            "constraints": null,
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "boolean"
+            }
+        },
+        {
+            "key": "msg.parent_teacher_hours",
+            "category": "messaging",
+            "value_type": "json",
+            "default_value": {
+                "from": "08:00",
+                "to": "20:00"
+            },
+            "scope_levels": [
+                "school",
+                "user"
+            ],
+            "constraints": null,
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                    "from": {
+                        "type": "string",
+                        "pattern": "^(?:[01][0-9]|2[0-3]):[0-5][0-9]$"
+                    },
+                    "to": {
+                        "type": "string",
+                        "pattern": "^(?:[01][0-9]|2[0-3]):[0-5][0-9]$"
+                    }
+                },
+                "required": [
+                    "from",
+                    "to"
+                ],
+                "additionalProperties": false
+            }
+        },
+        {
+            "key": "msg.parent_teacher_hours_enforcement",
+            "category": "messaging",
+            "value_type": "enum",
+            "default_value": "advisory",
+            "scope_levels": [
+                "school"
+            ],
+            "constraints": {
+                "enum": [
+                    "advisory",
+                    "blocking"
+                ]
+            },
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "string",
+                "enum": [
+                    "advisory",
+                    "blocking"
+                ]
+            }
+        },
+        {
+            "key": "msg.parent_to_parent_enabled",
+            "category": "messaging",
+            "value_type": "bool",
+            "default_value": false,
+            "scope_levels": [
+                "school",
+                "class"
+            ],
+            "constraints": null,
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "boolean"
+            }
+        },
+        {
+            "key": "msg.parent_visibility_of_child_dm",
+            "category": "messaging",
+            "value_type": "enum",
+            "default_value": "off",
+            "scope_levels": [
+                "school"
+            ],
+            "constraints": {
+                "enum": [
+                    "off",
+                    "on_request",
+                    "always"
+                ]
+            },
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "string",
+                "enum": [
+                    "off",
+                    "on_request",
+                    "always"
+                ]
+            }
+        },
+        {
+            "key": "msg.pending_review_hides_content",
+            "category": "messaging",
+            "value_type": "bool",
+            "default_value": true,
+            "scope_levels": [
+                "school"
+            ],
+            "constraints": null,
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "boolean"
+            }
+        },
+        {
+            "key": "soc.student_posting",
+            "category": "social",
+            "value_type": "enum",
+            "default_value": "premoderated",
+            "scope_levels": [
+                "school",
+                "class"
+            ],
+            "constraints": {
+                "enum": [
+                    "free",
+                    "premoderated",
+                    "off"
+                ]
+            },
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "string",
+                "enum": [
+                    "free",
+                    "premoderated",
+                    "off"
+                ]
+            }
+        },
+        {
+            "key": "soc.ai_moderation_enabled",
+            "category": "social",
+            "value_type": "bool",
+            "default_value": true,
+            "scope_levels": [
+                "school"
+            ],
+            "constraints": null,
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "boolean"
+            }
+        },
+        {
+            "key": "soc.achievement_publish_role",
+            "category": "social",
+            "value_type": "enum",
+            "default_value": "teacher_of_student",
+            "scope_levels": [
+                "school"
+            ],
+            "constraints": {
+                "enum": [
+                    "teacher_of_student",
+                    "homeroom_only",
+                    "any_staff"
+                ]
+            },
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "string",
+                "enum": [
+                    "teacher_of_student",
+                    "homeroom_only",
+                    "any_staff"
+                ]
+            }
+        },
+        {
+            "key": "soc.showcase_promotion_role",
+            "category": "social",
+            "value_type": "enum",
+            "default_value": "admin_only",
+            "scope_levels": [
+                "school"
+            ],
+            "constraints": {
+                "enum": [
+                    "admin_only",
+                    "any_staff"
+                ]
+            },
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "string",
+                "enum": [
+                    "admin_only",
+                    "any_staff"
+                ]
+            }
+        },
+        {
+            "key": "soc.student_created_communities_enabled",
+            "category": "social",
+            "value_type": "bool",
+            "default_value": false,
+            "scope_levels": [
+                "school"
+            ],
+            "constraints": null,
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "boolean"
+            }
+        },
+        {
+            "key": "soc.club_default_join_policy",
+            "category": "social",
+            "value_type": "enum",
+            "default_value": "approval",
+            "scope_levels": [
+                "school"
+            ],
+            "constraints": {
+                "enum": [
+                    "auto",
+                    "approval",
+                    "invite"
+                ]
+            },
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "string",
+                "enum": [
+                    "auto",
+                    "approval",
+                    "invite"
+                ]
+            }
+        },
+        {
+            "key": "soc.graduation_archive_mode",
+            "category": "social",
+            "value_type": "enum",
+            "default_value": "auto_on_year_end",
+            "scope_levels": [
+                "school"
+            ],
+            "constraints": {
+                "enum": [
+                    "auto_on_year_end",
+                    "manual"
+                ]
+            },
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "string",
+                "enum": [
+                    "auto_on_year_end",
+                    "manual"
+                ]
+            }
+        },
+        {
+            "key": "soc.consent_revocation_review_sla_hours",
+            "category": "social",
+            "value_type": "int",
+            "default_value": 72,
+            "scope_levels": [
+                "school"
+            ],
+            "constraints": {
+                "min": 1,
+                "max": 720
+            },
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "integer"
+            }
+        }
+    ]
+}

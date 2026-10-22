@@ -1,0 +1,377 @@
+{
+    "service": "notifications",
+    "definitions": [
+        {
+            "key": "ntf.digest_mode",
+            "category": "notifications",
+            "value_type": "enum",
+            "default_value": "realtime",
+            "scope_levels": [
+                "user"
+            ],
+            "constraints": {
+                "enum": [
+                    "realtime",
+                    "daily_digest"
+                ]
+            },
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "string",
+                "enum": [
+                    "realtime",
+                    "daily_digest"
+                ]
+            }
+        },
+        {
+            "key": "ntf.digest_send_hour",
+            "category": "notifications",
+            "value_type": "int",
+            "default_value": 8,
+            "scope_levels": [
+                "user"
+            ],
+            "constraints": {
+                "min": 0,
+                "max": 23
+            },
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "integer"
+            }
+        },
+        {
+            "key": "ntf.digest_window_hours",
+            "category": "notifications",
+            "value_type": "int",
+            "default_value": 24,
+            "scope_levels": [
+                "user"
+            ],
+            "constraints": {
+                "min": 1,
+                "max": 168
+            },
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "integer"
+            }
+        },
+        {
+            "key": "ntf.digest_send_jitter_minutes",
+            "category": "notifications",
+            "value_type": "int",
+            "default_value": 30,
+            "scope_levels": [
+                "user"
+            ],
+            "constraints": {
+                "min": 0,
+                "max": 59
+            },
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "integer"
+            }
+        },
+        {
+            "key": "ntf.channel_allowlist",
+            "category": "notifications",
+            "value_type": "json",
+            "default_value": {
+                "grades": [
+                    "inapp",
+                    "push",
+                    "email"
+                ],
+                "homework": [
+                    "inapp",
+                    "push",
+                    "email"
+                ],
+                "attendance": [
+                    "inapp",
+                    "push",
+                    "email"
+                ],
+                "behavior": [
+                    "inapp",
+                    "push",
+                    "email"
+                ],
+                "messages": [
+                    "inapp",
+                    "push"
+                ],
+                "social": [
+                    "inapp",
+                    "push"
+                ],
+                "billing": [
+                    "inapp",
+                    "email"
+                ],
+                "ai_summaries": [
+                    "inapp",
+                    "email"
+                ],
+                "crisis": [
+                    "inapp",
+                    "push",
+                    "email",
+                    "sms"
+                ],
+                "enrollment": [
+                    "inapp",
+                    "push",
+                    "email"
+                ],
+                "schedule": [
+                    "inapp",
+                    "push",
+                    "email"
+                ],
+                "moderation": [
+                    "inapp",
+                    "email"
+                ]
+            },
+            "scope_levels": [],
+            "constraints": null,
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                    "grades": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "enum": [
+                                "inapp",
+                                "push",
+                                "email",
+                                "sms"
+                            ]
+                        },
+                        "uniqueItems": true
+                    },
+                    "homework": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "enum": [
+                                "inapp",
+                                "push",
+                                "email",
+                                "sms"
+                            ]
+                        },
+                        "uniqueItems": true
+                    },
+                    "attendance": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "enum": [
+                                "inapp",
+                                "push",
+                                "email",
+                                "sms"
+                            ]
+                        },
+                        "uniqueItems": true
+                    },
+                    "behavior": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "enum": [
+                                "inapp",
+                                "push",
+                                "email",
+                                "sms"
+                            ]
+                        },
+                        "uniqueItems": true
+                    },
+                    "messages": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "enum": [
+                                "inapp",
+                                "push",
+                                "email",
+                                "sms"
+                            ]
+                        },
+                        "uniqueItems": true
+                    },
+                    "social": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "enum": [
+                                "inapp",
+                                "push",
+                                "email",
+                                "sms"
+                            ]
+                        },
+                        "uniqueItems": true
+                    },
+                    "billing": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "enum": [
+                                "inapp",
+                                "push",
+                                "email",
+                                "sms"
+                            ]
+                        },
+                        "uniqueItems": true
+                    },
+                    "ai_summaries": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "enum": [
+                                "inapp",
+                                "push",
+                                "email",
+                                "sms"
+                            ]
+                        },
+                        "uniqueItems": true
+                    },
+                    "crisis": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "enum": [
+                                "inapp",
+                                "push",
+                                "email",
+                                "sms"
+                            ]
+                        },
+                        "uniqueItems": true
+                    },
+                    "enrollment": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "enum": [
+                                "inapp",
+                                "push",
+                                "email",
+                                "sms"
+                            ]
+                        },
+                        "uniqueItems": true
+                    },
+                    "schedule": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "enum": [
+                                "inapp",
+                                "push",
+                                "email",
+                                "sms"
+                            ]
+                        },
+                        "uniqueItems": true
+                    },
+                    "moderation": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "enum": [
+                                "inapp",
+                                "push",
+                                "email",
+                                "sms"
+                            ]
+                        },
+                        "uniqueItems": true
+                    }
+                },
+                "required": [
+                    "grades",
+                    "homework",
+                    "attendance",
+                    "behavior",
+                    "messages",
+                    "social",
+                    "billing",
+                    "ai_summaries",
+                    "crisis",
+                    "enrollment",
+                    "schedule",
+                    "moderation"
+                ],
+                "additionalProperties": false
+            }
+        },
+        {
+            "key": "ntf.crisis_recipient_roles",
+            "category": "notifications",
+            "value_type": "json",
+            "default_value": [
+                "legal_representative",
+                "homeroom_teacher",
+                "director"
+            ],
+            "scope_levels": [],
+            "constraints": null,
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "array",
+                "items": {
+                    "type": "string"
+                }
+            }
+        },
+        {
+            "key": "ntf.retention_days",
+            "category": "notifications",
+            "value_type": "int",
+            "default_value": 365,
+            "scope_levels": [
+                "school"
+            ],
+            "constraints": {
+                "min": 1
+            },
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "integer"
+            }
+        }
+    ]
+}

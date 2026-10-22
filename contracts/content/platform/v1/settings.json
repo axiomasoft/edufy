@@ -1,0 +1,140 @@
+{
+    "service": "content",
+    "definitions": [
+        {
+            "key": "content.template_rotation_window",
+            "category": "content",
+            "value_type": "int",
+            "default_value": 5,
+            "scope_levels": [
+                "school"
+            ],
+            "constraints": {
+                "min": 1
+            },
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "integer"
+            }
+        },
+        {
+            "key": "content.max_job_attempts",
+            "category": "content",
+            "value_type": "int",
+            "default_value": 3,
+            "scope_levels": [
+                "school"
+            ],
+            "constraints": {
+                "min": 1,
+                "max": 10
+            },
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "integer"
+            }
+        },
+        {
+            "key": "content.default_video_provider",
+            "category": "content",
+            "value_type": "string",
+            "default_value": "",
+            "scope_levels": [
+                "school"
+            ],
+            "constraints": null,
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "string"
+            }
+        },
+        {
+            "key": "content.default_tts_provider",
+            "category": "content",
+            "value_type": "string",
+            "default_value": "",
+            "scope_levels": [
+                "school"
+            ],
+            "constraints": null,
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "string"
+            }
+        },
+        {
+            "key": "content.allow_cross_border_generation",
+            "category": "content",
+            "value_type": "bool",
+            "default_value": false,
+            "scope_levels": [
+                "school"
+            ],
+            "constraints": null,
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "boolean"
+            }
+        },
+        {
+            "key": "content.production_priority_scope",
+            "category": "content",
+            "value_type": "enum",
+            "default_value": "platform_first",
+            "scope_levels": [
+                "school"
+            ],
+            "constraints": {
+                "enum": [
+                    "platform_first",
+                    "fifo"
+                ]
+            },
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "string",
+                "enum": [
+                    "platform_first",
+                    "fifo"
+                ]
+            }
+        },
+        {
+            "key": "content.rejected_assets_retention_days",
+            "category": "content",
+            "value_type": "int",
+            "default_value": 0,
+            "scope_levels": [],
+            "constraints": {
+                "min": 0,
+                "max": 1825,
+                "platform_minimum": 0
+            },
+            "schema_version": 1,
+            "resolution": "replace",
+            "minimum_key": null,
+            "value_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "integer"
+            }
+        }
+    ]
+}
