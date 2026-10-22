@@ -64,10 +64,10 @@ use Billing\Infrastructure\Payments\InvoiceNumberGenerator;
 use Billing\Infrastructure\Payments\ManualPaymentProvider;
 use Billing\Infrastructure\Payments\NullPaymentProvider;
 use Billing\Infrastructure\Payments\PaymentProviderManager;
+use Billing\Infrastructure\Settings\PolicySnapshotSettings;
 use Billing\Infrastructure\Tenancy\BillingTenantSqlExemption;
 use Billing\Infrastructure\Unavailable\NotificationsCategoryRegistry;
 use Billing\Infrastructure\Unavailable\PlatformDataLifecycleRegistry;
-use Billing\Infrastructure\Unavailable\PlatformSettingsPort;
 use Billing\Presentation\Console\AssignEntitlementCommand;
 use Billing\Presentation\Console\BackfillLedgerSeqCommand;
 use Billing\Presentation\Console\EscalateReservationsCommand;
@@ -228,7 +228,7 @@ final class BillingServiceProvider extends ServiceProvider
     /** Foreign consumer ports default to named CapabilityUnavailable adapters until their owning protocol is configured. */
     private function registerUnavailableAdapters(): void
     {
-        $this->app->bind(SettingsPort::class, PlatformSettingsPort::class);
+        $this->app->bind(SettingsPort::class, PolicySnapshotSettings::class);
         $this->app->bind(DataLifecycleRegistry::class, PlatformDataLifecycleRegistry::class);
         $this->app->bind(CategoryRegistry::class, NotificationsCategoryRegistry::class);
     }

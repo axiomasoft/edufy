@@ -61,13 +61,13 @@ use Marketplace\Infrastructure\Lifecycle\LiveSessionStudentSubjectResolver;
 use Marketplace\Infrastructure\Live\NullLiveConferenceProvider;
 use Marketplace\Infrastructure\Market\AuthorStandingReader;
 use Marketplace\Infrastructure\Market\SettlementStatementReader;
+use Marketplace\Infrastructure\Settings\PolicySnapshotSettings;
 use Marketplace\Infrastructure\Unavailable\IdentityErasureTombstones;
 use Marketplace\Infrastructure\Unavailable\LearningCourseReader;
 use Marketplace\Infrastructure\Unavailable\NotificationsCategoryRegistry;
 use Marketplace\Infrastructure\Unavailable\PlatformDataLifecycleRegistry;
 use Marketplace\Infrastructure\Unavailable\PlatformRetentionDays;
 use Marketplace\Infrastructure\Unavailable\PlatformSettingsCatalogSync;
-use Marketplace\Infrastructure\Unavailable\PlatformSettingsPort;
 use Marketplace\Infrastructure\Unavailable\SchoolPrescreenPort;
 
 // Contracts is the only public module surface. Neighbor modules depend on Contracts,
@@ -158,7 +158,7 @@ final class MarketplaceServiceProvider extends ServiceProvider
         $this->app->bind(ConsentService::class, Infrastructure\Clients\Identity\HttpConsentService::class);
         $this->app->bind(PrescreenPort::class, SchoolPrescreenPort::class);
         $this->app->bind(ParentRelationshipReader::class, Infrastructure\Clients\Identity\HttpParentRelationshipReader::class);
-        $this->app->bind(SettingsPort::class, PlatformSettingsPort::class);
+        $this->app->bind(SettingsPort::class, PolicySnapshotSettings::class);
         $this->app->bind(CategoryRegistry::class, NotificationsCategoryRegistry::class);
         $this->app->bind(ListingReportStatus::class, fn (): ListingReportStatus => new HttpListingReportStatus($this->moderationClient(), $this->moderationContext()));
         $this->app->bind(TeachingSanctionLookup::class, fn (): TeachingSanctionLookup => new HttpTeachingSanctionLookup($this->moderationClient(), $this->moderationContext()));

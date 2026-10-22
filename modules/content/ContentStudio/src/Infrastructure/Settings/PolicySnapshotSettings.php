@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Notifications\Infrastructure\Unavailable;
+namespace ContentStudio\Infrastructure\Settings;
 
+use ContentStudio\Application\Ports\Platform\SettingsPort;
 use Edufy\Outbox\ReadsPolicySnapshot;
-use Notifications\Application\Ports\Platform\SettingsPort;
 
 /** Local required policy snapshot. A fresh row is used without calling platform. */
-final class PlatformSettingsPort implements SettingsPort
+final class PolicySnapshotSettings implements SettingsPort
 {
     use ReadsPolicySnapshot;
 }

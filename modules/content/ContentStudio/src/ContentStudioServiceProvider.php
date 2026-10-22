@@ -105,6 +105,7 @@ use ContentStudio\Infrastructure\Outbox\OwnEventOutboxReader;
 use ContentStudio\Infrastructure\Pipeline\AgentRunnerGateway;
 use ContentStudio\Infrastructure\Providers\ContentProviderBootstrap;
 use ContentStudio\Infrastructure\Providers\ProviderRegistry;
+use ContentStudio\Infrastructure\Settings\PolicySnapshotSettings;
 use ContentStudio\Infrastructure\StateMachine\KbEntryStatusMachine;
 use ContentStudio\Infrastructure\StateMachine\KbSourceLegalMachine;
 use ContentStudio\Infrastructure\Tenancy\ContentStudioTenantSqlExemption;
@@ -118,7 +119,6 @@ use ContentStudio\Infrastructure\Unavailable\PlatformDataLifecycleRegistry;
 use ContentStudio\Infrastructure\Unavailable\PlatformRetentionDays;
 use ContentStudio\Infrastructure\Unavailable\PlatformScopeLevelRegistry;
 use ContentStudio\Infrastructure\Unavailable\PlatformSettingsCatalogSync;
-use ContentStudio\Infrastructure\Unavailable\PlatformSettingsPort;
 use ContentStudio\Infrastructure\Unavailable\SchoolPrescreenPort;
 use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
 use Edufy\Kernel\Lifecycle\PersonalDataSubjectResolvers;
@@ -318,7 +318,7 @@ final class ContentStudioServiceProvider extends ServiceProvider
                 $app->make(TenantContext::class),
             );
         });
-        $this->app->bind(SettingsPort::class, PlatformSettingsPort::class);
+        $this->app->bind(SettingsPort::class, PolicySnapshotSettings::class);
         $this->app->bind(EntitlementPort::class, function (Application $app): EntitlementPort {
             $url = getenv('CONTENT_COMMERCE_URL');
             $secret = getenv('CONTENT_COMMERCE_CREDENTIAL');

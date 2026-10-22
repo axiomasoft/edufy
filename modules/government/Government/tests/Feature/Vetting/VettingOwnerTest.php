@@ -35,7 +35,7 @@ use Government\Domain\Models\MinistryStaff;
 use Government\Domain\Models\MinistryStaffVerification;
 use Government\Infrastructure\Clients\Files\HttpFilesReplaceAttachments;
 use Government\Infrastructure\Clients\Moderation\HttpPrescreenPort;
-use Government\Infrastructure\Unavailable\PlatformSettingsPort;
+use Government\Infrastructure\Settings\PolicySnapshotSettings;
 use GuzzleHttp\ClientInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -727,7 +727,7 @@ final class VettingOwnerTest extends ServiceTestCase
             $store = app(PolicySnapshot::class);
             $freshFor = max(600, time() - now()->getTimestamp() + 600);
             $store->remember('platform', null, 1, ['gov.appointment_max_months' => 18], [], freshSeconds: $freshFor);
-            $this->app->instance(SettingsPort::class, new PlatformSettingsPort);
+            $this->app->instance(SettingsPort::class, new PolicySnapshotSettings);
             $this->ownerReadHook = function (string $owner) use ($store, $freshFor): void {
                 if ($owner === 'reviewer') {
                     $this->ownerReadHook = null;

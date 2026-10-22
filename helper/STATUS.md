@@ -133,3 +133,8 @@ prefetch вне транзакций (D-22) + sweep, тестовые окна �
 - Остаётся реальное время: тест с TTL credential (expires_at выдаёт Identity в другом процессе) — следующий шаг: TTL/clock для Identity в testing.
 - precommit на этом коммите: workspace/compat/lint OK, Government filter 7/7; pint исправлен и перепроверен (OK). Полный Government — gdet2 5× в фоне.
 - D-30 тест и 5.7 не начаты (лимит времени).
+
+## ~18:30 — D-30 тест, 5.7
+- D-30: тест вне обёрточной транзакции (rollBack(0) → snapshot([]) → beginTransaction): SET TRANSACTION RR READ ONLY первым, затем чтения; SnapshotVersion 5/5. Вложенный вызов — без гарантии (review item).
+- 5.7 [~]: см. ITERATIONS. precommit: smoke грузит классы модуля из рабочего дерева (vendor — install-time копия), docker без stdin (иначе съедал цикл).
+- Review item: Identity credential TTL на реальном времени — делать только если gdet2 покажет TTL-падение.

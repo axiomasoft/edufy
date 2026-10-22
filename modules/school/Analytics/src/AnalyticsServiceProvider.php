@@ -39,11 +39,11 @@ use Analytics\Infrastructure\Government\GovernmentSchoolFactsReader;
 use Analytics\Infrastructure\Lifecycle\ParentDigestRetentionPolicy;
 use Analytics\Infrastructure\Lifecycle\SchoolDataLifecycleRegistry;
 use Analytics\Infrastructure\Lifecycle\SchoolOrgLifecycleDirectory;
+use Analytics\Infrastructure\Settings\PolicySnapshotSettings;
 use Analytics\Infrastructure\Unavailable\AiAtRiskStudentsReader;
 use Analytics\Infrastructure\Unavailable\AiParentDigestArtifactReader;
 use Analytics\Infrastructure\Unavailable\CommerceCreditAccountResolver;
 use Analytics\Infrastructure\Unavailable\CommerceCreditLedgerQuery;
-use Analytics\Infrastructure\Unavailable\PlatformSettingsPort;
 use Analytics\Infrastructure\Unavailable\PlatformTombstoneRetention;
 use Analytics\Infrastructure\Unavailable\PublicEnrollmentFunnelReader;
 use Analytics\Presentation\Console\BackfillCommand;
@@ -122,7 +122,7 @@ final class AnalyticsServiceProvider extends ServiceProvider
     private function registerUnavailableAdapters(): void
     {
         $this->app->bind(LifecycleSchoolDirectory::class, SchoolOrgLifecycleDirectory::class); // C1.1: SchoolOrg directory after B4.2
-        $this->app->bind(SettingsPort::class, PlatformSettingsPort::class);
+        $this->app->bind(SettingsPort::class, PolicySnapshotSettings::class);
         $this->app->bind(ParentDigestArtifactReader::class, AiParentDigestArtifactReader::class);
         $this->app->bind(ParentRelationshipReader::class, fn (): ParentRelationshipReader => new HttpParentRelationshipReader($this->identityParentClient(), $this->identityParentContext()));
         $this->app->bind(AtRiskStudentsReader::class, AiAtRiskStudentsReader::class);

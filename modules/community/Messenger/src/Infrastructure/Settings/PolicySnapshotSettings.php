@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace ContentStudio\Infrastructure\Unavailable;
+namespace Messenger\Infrastructure\Settings;
 
-use ContentStudio\Application\Ports\Platform\SettingsPort;
 use Edufy\Outbox\ReadsPolicySnapshot;
+use Messenger\Application\Ports\Platform\SettingsPort;
 
 /** Local required policy snapshot. A fresh row is used without calling platform. */
-final class PlatformSettingsPort implements SettingsPort
+final class PolicySnapshotSettings implements SettingsPort
 {
     use ReadsPolicySnapshot;
 }

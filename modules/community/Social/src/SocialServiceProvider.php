@@ -50,11 +50,11 @@ use Social\Infrastructure\Lifecycle\PollVoteRetentionPolicy;
 use Social\Infrastructure\Lifecycle\PostMetaRetentionPolicy;
 use Social\Infrastructure\Lifecycle\PostPromotionRetentionPolicy;
 use Social\Infrastructure\PostMetaNewsFeed;
+use Social\Infrastructure\Settings\PolicySnapshotSettings;
 use Social\Infrastructure\SocialServiceBindings;
 use Social\Infrastructure\Tenancy\SocialTenantSqlExemption;
 use Social\Infrastructure\Unavailable\NotificationsCategoryRegistry;
 use Social\Infrastructure\Unavailable\PlatformLifecycleSchoolDirectory;
-use Social\Infrastructure\Unavailable\PlatformSettingsPort;
 use Social\Infrastructure\Unavailable\PlatformTombstoneRetention;
 
 // Contracts is the only public module surface. Neighbor modules depend on Contracts,
@@ -132,7 +132,7 @@ final class SocialServiceProvider extends ServiceProvider
         $this->app->bind(ConsentService::class, HttpConsentService::class);
         $this->app->bind(ConsentHistory::class, HttpConsentHistory::class);
         $this->app->bind(PrivacyReviewAuthority::class, HttpPrivacyReviewAuthority::class);
-        $this->app->bind(SettingsPort::class, PlatformSettingsPort::class);
+        $this->app->bind(SettingsPort::class, PolicySnapshotSettings::class);
         $this->app->bind(SchoolMembershipReader::class, fn (): SchoolMembershipReader => new HttpSchoolMembershipReader($this->schoolClient(), $this->schoolContext()));
         $this->app->bind(StudentAgeReader::class, HttpStudentAgeReader::class);
         $this->app->bind(ParentRelationshipReader::class, fn (): ParentRelationshipReader => new HttpParentRelationshipReader($this->identityClient(), static fn (string $purpose): CallContext => new CallContext(CallContext::uuid(), CallContext::uuid(), ['type' => 'platform', 'owner' => 'identity', 'id' => null, 'purpose' => $purpose])));

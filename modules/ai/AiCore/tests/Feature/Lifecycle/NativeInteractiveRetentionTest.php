@@ -24,7 +24,7 @@ use AiCore\Infrastructure\Lifecycle\AiSessionRetentionPolicy;
 use AiCore\Infrastructure\Lifecycle\AiVlmResultRetentionPolicy;
 use AiCore\Infrastructure\Lifecycle\CrisisRetentionPolicy;
 use AiCore\Infrastructure\Lifecycle\CrossBorderEvidenceRetentionPolicy;
-use AiCore\Infrastructure\Unavailable\PlatformSettingsPort;
+use AiCore\Infrastructure\Settings\PolicySnapshotSettings;
 use AiCore\Tests\Support\AiPolicy;
 use AiCore\Tests\Support\SchoolRef;
 use AiCore\Tests\Support\UserRef;
@@ -81,7 +81,7 @@ final class NativeInteractiveRetentionTest extends ServiceTestCase
         self::assertSame(0, DB::transactionLevel());
 
         // Use the installed local snapshot/override API; only upstream policy answers are fixture facts.
-        self::assertInstanceOf(PlatformSettingsPort::class, app(SettingsPort::class));
+        self::assertInstanceOf(PolicySnapshotSettings::class, app(SettingsPort::class));
         // Explicit traversal answers, not school discovery or a purge scheduler.
         $registry = \Mockery::mock(DataLifecycleRegistry::class);
         $registry->shouldReceive('forEachContext')->andReturnUsing(function (callable $operation): void {

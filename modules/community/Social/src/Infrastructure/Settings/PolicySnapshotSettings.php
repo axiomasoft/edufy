@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Identity\Infrastructure\Unavailable;
+namespace Social\Infrastructure\Settings;
 
 use Edufy\Outbox\ReadsPolicySnapshot;
-use Identity\Application\Ports\Platform\SettingsPort;
+use Social\Application\Ports\Platform\SettingsPort;
 
 /** Local required policy snapshot. A fresh row is used without calling platform. */
-final class PlatformSettingsPort implements SettingsPort
+final class PolicySnapshotSettings implements SettingsPort
 {
     use ReadsPolicySnapshot;
 }

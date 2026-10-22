@@ -19,7 +19,7 @@ use Timetable\Contracts\TimetableWriter as TimetableWriterContract;
 use Timetable\Domain\Models\LessonChange;
 use Timetable\Domain\Models\TimetableEntry;
 use Timetable\Infrastructure\Erasure\TimetableRetainHandler;
-use Timetable\Infrastructure\Unavailable\PlatformSettingsPort;
+use Timetable\Infrastructure\Settings\PolicySnapshotSettings;
 
 // Contracts is the only public module surface. Neighbor modules depend on Contracts,
 // not this module's Application. Operations are verb+object without an Action suffix; Services stay internal.
@@ -81,6 +81,6 @@ final class TimetableServiceProvider extends ServiceProvider
     /** Foreign consumer ports default to named CapabilityUnavailable adapters until their owning protocol is configured. */
     private function registerUnavailableAdapters(): void
     {
-        $this->app->bind(SettingsPort::class, PlatformSettingsPort::class);
+        $this->app->bind(SettingsPort::class, PolicySnapshotSettings::class);
     }
 }

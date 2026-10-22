@@ -59,8 +59,8 @@ use Identity\Infrastructure\Composition\UnavailablePlatformModerationReader;
 use Identity\Infrastructure\Composition\UnavailableSchoolPermissionReader;
 use Identity\Infrastructure\Erasure\IdentityErasureHandler;
 use Identity\Infrastructure\Principals\LocalPrincipalDirectory;
+use Identity\Infrastructure\Settings\PolicySnapshotSettings;
 use Identity\Infrastructure\StudentAgeReader as EloquentStudentAgeReader;
-use Identity\Infrastructure\Unavailable\PlatformSettingsPort;
 use Identity\Presentation\Internal\ContactHandlers;
 use Identity\Presentation\Internal\PrincipalHandlers;
 use Illuminate\Support\Facades\DB;
@@ -282,7 +282,7 @@ final class IdentityServiceProvider extends ServiceProvider
     /** Foreign consumer ports default to named CapabilityUnavailable adapters until their owning protocol is configured. */
     private function registerUnavailableAdapters(): void
     {
-        $this->app->bind(SettingsPort::class, PlatformSettingsPort::class);
+        $this->app->bind(SettingsPort::class, PolicySnapshotSettings::class);
 
     }
 }

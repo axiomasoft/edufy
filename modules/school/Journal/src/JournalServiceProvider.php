@@ -99,12 +99,12 @@ use Journal\Infrastructure\Lifecycle\JournalRowRetention;
 use Journal\Infrastructure\Lifecycle\SchoolDataLifecycleRegistry;
 use Journal\Infrastructure\Lifecycle\StatementRetentionPolicy;
 use Journal\Infrastructure\Lifecycle\StatementWriteGuard;
+use Journal\Infrastructure\Settings\PolicySnapshotSettings;
 use Journal\Infrastructure\Unavailable\AiAgentRunCancellation;
 use Journal\Infrastructure\Unavailable\AiAgentRunner;
 use Journal\Infrastructure\Unavailable\AiAgentTaskReader;
 use Journal\Infrastructure\Unavailable\AiTaskConfirmation;
 use Journal\Infrastructure\Unavailable\NotificationsCategoryRegistry;
-use Journal\Infrastructure\Unavailable\PlatformSettingsPort;
 use Journal\Policies\AuthorOrHomeroomDisputeResolver;
 use Journal\Presentation\Internal\AttestationCountsWireHandlers;
 use Journal\Presentation\Internal\ParentVisibilityWireHandlers;
@@ -213,7 +213,7 @@ final class JournalServiceProvider extends ServiceProvider
     {
         $this->app->bind(AttachFile::class, fn (): AttachFile => new HttpFilesAttachFile($this->filesClient(), $this->filesContext()));
         $this->app->bind(HasAttachment::class, fn (): HasAttachment => new HttpFilesHasAttachment($this->filesClient(), $this->filesContext()));
-        $this->app->bind(SettingsPort::class, PlatformSettingsPort::class);
+        $this->app->bind(SettingsPort::class, PolicySnapshotSettings::class);
         $this->app->bind(SchoolMembershipReader::class, LocalSchoolMembershipReader::class);
         $this->app->bind(ArchiveAttachments::class, fn (): ArchiveAttachments => new HttpFilesArchiveAttachments($this->filesClient(), $this->filesContext()));
         $this->app->bind(AgentRunCancellation::class, AiAgentRunCancellation::class);

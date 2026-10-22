@@ -52,10 +52,10 @@ use Messenger\Infrastructure\Lifecycle\HeldMessageRetentionPolicy;
 use Messenger\Infrastructure\Lifecycle\MessengerRetentionHoldReader;
 use Messenger\Infrastructure\Lifecycle\ModerationRecordRetentionPolicy;
 use Messenger\Infrastructure\MessengerServiceBindings;
+use Messenger\Infrastructure\Settings\PolicySnapshotSettings;
 use Messenger\Infrastructure\Tenancy\MessengerTenantSqlExemption;
 use Messenger\Infrastructure\Unavailable\NotificationsCategoryRegistry;
 use Messenger\Infrastructure\Unavailable\PlatformLifecycleSchoolDirectory;
-use Messenger\Infrastructure\Unavailable\PlatformSettingsPort;
 use Messenger\Infrastructure\Unavailable\PlatformTombstoneRetention;
 use Messenger\Presentation\Http\Middleware\BlockPackageRoutes;
 
@@ -116,7 +116,7 @@ final class MessengerServiceProvider extends ServiceProvider
         $this->app->bind(StudentAgeReader::class, HttpStudentAgeReader::class);
         $this->app->bind(ClassTeachingReader::class, fn (): ClassTeachingReader => new HttpSchoolCoreReaders($this->schoolClient(), $this->schoolContext()));
         $this->app->bind(SchoolClassReader::class, fn (): SchoolClassReader => new HttpSchoolCoreReaders($this->schoolClient(), $this->schoolContext()));
-        $this->app->bind(SettingsPort::class, PlatformSettingsPort::class);
+        $this->app->bind(SettingsPort::class, PolicySnapshotSettings::class);
         $this->app->bind(PrescreenGate::class, fn (): PrescreenGate => new HttpPrescreenGate($this->moderationClient(), $this->moderationContext()));
         $this->app->bind(LifecycleSchoolDirectory::class, PlatformLifecycleSchoolDirectory::class);
         $this->app->bind(ActiveComplaintReader::class, fn (): ActiveComplaintReader => new HttpActiveComplaintReader($this->moderationClient(), $this->moderationContext(), $this->app->make(TenantContext::class)));

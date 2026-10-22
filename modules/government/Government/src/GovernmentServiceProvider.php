@@ -69,9 +69,9 @@ use Government\Infrastructure\Composition\GovernmentAdmission;
 use Government\Infrastructure\Composition\GovernmentOperations;
 use Government\Infrastructure\EloquentTerritoryReader;
 use Government\Infrastructure\Files\K2Binding;
+use Government\Infrastructure\Settings\PolicySnapshotSettings;
 use Government\Infrastructure\Unavailable\NotificationsCategoryRegistry;
 use Government\Infrastructure\Unavailable\PlatformRetentionDays;
-use Government\Infrastructure\Unavailable\PlatformSettingsPort;
 use Government\Presentation\Internal\ReferenceWireHandlers;
 use Government\Presentation\Internal\VisibilityWireHandlers;
 use Illuminate\Console\Scheduling\Schedule;
@@ -200,7 +200,7 @@ final class GovernmentServiceProvider extends ServiceProvider
             fn (string $schoolId, string $purpose, ?string $actor): CallContext => new CallContext(CallContext::uuid(), CallContext::uuid(), ['type' => 'school', 'owner' => 'files', 'id' => $schoolId, 'purpose' => $purpose], $actor)));
         $this->app->bind(AccountReader::class, fn (): AccountReader => $this->identityReader());
         $this->app->bind(PlatformAdministratorDirectory::class, fn (): PlatformAdministratorDirectory => $this->identityReader());
-        $this->app->bind(SettingsPort::class, PlatformSettingsPort::class);
+        $this->app->bind(SettingsPort::class, PolicySnapshotSettings::class);
         $this->app->bind(RetentionDays::class, PlatformRetentionDays::class);
         $this->app->bind(SchoolAttestationCountsReader::class, fn (): SchoolAttestationCountsReader => new HttpSchoolAttestationCounts($this->schoolClient(),
             fn (string $schoolId, string $purpose): CallContext => new CallContext(CallContext::uuid(), CallContext::uuid(), ['type' => 'school', 'owner' => 'school', 'id' => $schoolId, 'purpose' => $purpose])));

@@ -16,7 +16,7 @@ changed=$( { git diff --name-only '@{push}' 2>/dev/null; git diff --name-only HE
 # Compile-time fatals (e.g. a static property in a readonly class, gdet2) only surface when a test loads the class:
 # lint every changed PHP file so they cannot pass a narrow test filter.
 # Host php is 8.4, the apps require 8.5: lint and class-load run in the tools container.
-phpt() { COMPOSE_DISABLE_ENV_FILE=1 docker compose -f docker/compose.tools.yaml run --rm -T --no-deps --entrypoint php tools "$@"; }
+phpt() { COMPOSE_DISABLE_ENV_FILE=1 docker compose -f docker/compose.tools.yaml run --rm -T --no-deps --entrypoint php tools "$@" </dev/null; }
 lint=0
 php_files=$(for f in $(echo "$changed" | grep '\.php$'); do [ -f "$f" ] && echo "$f"; done)
 if [ -n "$php_files" ]; then
@@ -48,8 +48,10 @@ if [ ${#specs[@]} -gt 0 ]; then
     [ -n "$classes" ] || classes="$k\\${k}ServiceProvider"
     if out=$(phpt -d display_errors=stderr -r '
       require $argv[1]; $bad = 0;
-      foreach (array_slice($argv, 2) as $c) { if (!class_exists($c) && !interface_exists($c) && !trait_exists($c) && !enum_exists($c)) { fwrite(STDERR, "missing $c\n"); $bad = 1; } }
-      exit($bad);' "apps/$svc/vendor/autoload.php" $classes 2>&1); then
+      // The app vendor holds an install-time copy/classmap of the module: load its classes from the working tree.
+      spl_autoload_register(function (string $c) use ($argv): void { $p = $argv[2]."\\"; if (str_starts_with($c, $p)) { $f = $argv[3]."/".str_replace("\\", "/", substr($c, strlen($p))).".php"; if (is_file($f)) { require $f; } } }, true, true);
+      foreach (array_slice($argv, 4) as $c) { if (!class_exists($c) && !interface_exists($c) && !trait_exists($c) && !enum_exists($c)) { fwrite(STDERR, "missing $c\n"); $bad = 1; } }
+      exit($bad);' "apps/$svc/vendor/autoload.php" "$k" "modules/$svc/$k/src" $classes 2>&1); then
       echo "CI smoke/$k: OK (class-load $(echo $classes | wc -w))"
     else echo "CI smoke/$k: FAIL"; echo "$out" | head -3; rc=1; fi
   done < <(echo "$res" | awk '/ rc=3 /{print $2, $3}' | sort -u)

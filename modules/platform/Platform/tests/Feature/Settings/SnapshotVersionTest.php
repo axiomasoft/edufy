@@ -99,3 +99,27 @@ it('S5: the snapshot answer names the requested keys the catalog declares freshn
     SetDefinition::query()->where('key', 'privacy.att_retention_days')->update(['freshness' => 'strict']);
     expect($snapshot()['strict_keys'])->toBe(['privacy.att_retention_days']);
 });
+
+it('D-30: outside any transaction snapshot() reads values and version in one REPEATABLE READ read-only transaction', function (): void {
+    // The suite wraps each test in a transaction; leave it (discarding this test's seeds) so the top-level path runs,
+    // read only, then reopen it for the framework's rollback.
+    DB::rollBack(0);
+    $sql = [];
+    try {
+        expect(DB::transactionLevel())->toBe(0);
+        $result = app(TenantContext::class)->runFor(TenantKey::platform(), function () use (&$sql): array {
+            DB::listen(function ($query) use (&$sql): void {
+                $sql[] = strtolower($query->sql);
+            });
+
+            return app(SettingsPort::class)->snapshot([]);
+        });
+    } finally {
+        DB::beginTransaction();
+    }
+    $first = array_search('set transaction isolation level repeatable read, read only', $sql, true);
+
+    expect($result['version'])->toBe(0)
+        ->and($first)->not->toBeFalse()
+        ->and(collect($sql)->filter(fn (string $q): bool => str_contains($q, 'set_definitions'))->keys()->min())->toBeGreaterThan($first);
+});

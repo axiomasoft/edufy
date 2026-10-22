@@ -138,6 +138,7 @@ use AiCore\Infrastructure\Persistence\AiTaskWriteGuard;
 use AiCore\Infrastructure\Persistence\KnowledgeMapStoreRepository;
 use AiCore\Infrastructure\Registry\AgentDefinitions;
 use AiCore\Infrastructure\Run\AgentRunCancellationImpl;
+use AiCore\Infrastructure\Settings\PolicySnapshotSettings;
 use AiCore\Infrastructure\Tenancy\AiCoreTenantSqlExemption;
 use AiCore\Infrastructure\Unavailable\CommerceCreditLedgerQuery;
 use AiCore\Infrastructure\Unavailable\CommerceEntitlementPort;
@@ -157,7 +158,6 @@ use AiCore\Infrastructure\Unavailable\PlatformPartitionRetentionPort;
 use AiCore\Infrastructure\Unavailable\PlatformRetentionDays;
 use AiCore\Infrastructure\Unavailable\PlatformRetentionHoldFacts;
 use AiCore\Infrastructure\Unavailable\PlatformSettingsCatalogSync;
-use AiCore\Infrastructure\Unavailable\PlatformSettingsPort;
 use AiCore\Infrastructure\Unavailable\SchoolCrisisStakeholderReader;
 use AiCore\Infrastructure\Unavailable\SchoolSchoolMembershipReader;
 use AiCore\Infrastructure\Voice\FakeVoiceSessionDriver;
@@ -396,7 +396,7 @@ final class AiCoreServiceProvider extends ServiceProvider
 
             return new HttpConsentService(new IdentityConsents($client));
         });
-        $this->app->bind(SettingsPort::class, PlatformSettingsPort::class);
+        $this->app->bind(SettingsPort::class, PolicySnapshotSettings::class);
         $this->app->bind(SchoolMembershipReader::class, function (Application $app): SchoolMembershipReader {
             $client = $this->schoolClient($app);
 

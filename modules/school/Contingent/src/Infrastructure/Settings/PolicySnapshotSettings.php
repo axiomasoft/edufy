@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Analytics\Infrastructure\Unavailable;
+namespace Contingent\Infrastructure\Settings;
 
-use Analytics\Application\Ports\Platform\SettingsPort;
+use Contingent\Application\Ports\Platform\SettingsPort;
 use Edufy\Outbox\ReadsPolicySnapshot;
 
 /** local required policy snapshot. A fresh row is used without calling platform. */
-final class PlatformSettingsPort implements SettingsPort
+final class PolicySnapshotSettings implements SettingsPort
 {
     use ReadsPolicySnapshot;
 }
