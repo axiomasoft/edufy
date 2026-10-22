@@ -59,6 +59,9 @@ install_app() {
   php tools/bin/lib/vendor-sync.php mark "$1"
 }
 
+# Tests must run against the current packages/* and modules/*: a drifted vendor copy is a hard stop, never a silent pass.
+check_app() { php tools/bin/lib/vendor-sync.php check "$1" || { echo "vendor-check $1: vendor/edufy differs from path sources" >&2; exit 1; }; }
+
 # Concurrent suites share apps/<svc>/vendor (own app and owner-fixture apps): installs are serialized by one lock.
 mkdir -p storage/hybrid
 exec 9>storage/hybrid/.suite-install.lock
@@ -67,6 +70,8 @@ install_app "$service"
 owners=$(php tools/tests/owner-fixture-apps.php "$service")
 read -r -a owner_apps <<<"$owners"
 for owner in "${owner_apps[@]}"; do install_app "$owner"; done
+check_app "$service"
+for owner in "${owner_apps[@]}"; do check_app "$owner"; done
 flock -u 9
 mkdir -p storage/hybrid/suite
 "${DC[@]}" --profile db up -d --wait pgsql

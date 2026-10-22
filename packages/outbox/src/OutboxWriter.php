@@ -27,11 +27,11 @@ final readonly class OutboxWriter
         if (DB::connection()->transactionLevel() < 1 || $event instanceof NotDurable) {
             throw new LogicException('Outbox требует транзакцию доменной записи и свершившийся факт.');
         }
-        if (($this->registry->definition(name: $event::name(), version: $event->schemaVersion)['scope'] ?? 'school') === 'platform') {
-            if ($event->schoolId !== null) {
-                throw new LogicException('Platform-событие не несёт school_id.');
-            }
-        } else {
+        $platform = ($this->registry->definition(name: $event::name(), version: $event->schemaVersion)['scope'] ?? 'school') === 'platform';
+        if ($platform && $event->schoolId !== null) {
+            throw new LogicException('Platform-событие не несёт school_id.');
+        }
+        if (! $platform) {
             TenantKey::assertColumn($this->tenant, $event->schoolId);
         }
         $payload = $this->registry->validate($event);
@@ -53,6 +53,10 @@ final readonly class OutboxWriter
         } else {
             $row += CarrierScope::columns($this->tenant->key());
         }
-        DB::table($this->table)->insert($row);
+        // A registry-declared platform event is a platform row: it is written in an explicit platform context, so
+        // the SQL tenant guard checks it as such instead of being loosened for a school/person caller.
+        $platform
+            ? $this->tenant->runFor(TenantKey::platform(), fn () => DB::table($this->table)->insert($row))
+            : DB::table($this->table)->insert($row);
     }
 }

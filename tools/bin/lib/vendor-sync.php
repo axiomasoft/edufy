@@ -91,10 +91,43 @@ function vendorMarkInstalled(string $root, string $service): void
     }
 }
 
+/** Cheap pre-test check: every path package's vendor copy is identical to its source (rsync dry-run). 0 ok, 1 drift. */
+function vendorCheck(string $root, string $service): int
+{
+    $app = "{$root}/apps/{$service}";
+    $installed = "{$app}/vendor/composer/installed.json";
+    if (! is_file($installed)) {
+        return 1;
+    }
+    $drift = 0;
+    foreach (json_decode((string) file_get_contents($installed), true, flags: JSON_THROW_ON_ERROR)['packages'] ?? [] as $package) {
+        if (($package['dist']['type'] ?? null) !== 'path') {
+            continue;
+        }
+        $source = realpath("{$app}/".$package['dist']['url']);
+        $excludes = '';
+        foreach (vendorMirrorExcludes((string) $source) as $pattern) {
+            $excludes .= ' --exclude='.escapeshellarg($pattern);
+        }
+        $out = [];
+        exec('rsync -anc --delete -i --exclude=/vendor/ --exclude=/node_modules/'.$excludes.' '.escapeshellarg($source.'/').' '.escapeshellarg("{$app}/vendor/{$package['name']}/").' 2>&1', $out, $rc);
+        $out = array_values(array_filter($out, fn (string $line): bool => ! preg_match('/^\.d/', $line)));
+        if ($rc !== 0 || $out !== []) {
+            fwrite(STDERR, "vendor-check {$service}: {$package['name']} differs from source: ".implode('; ', array_slice($out, 0, 5))."\n");
+            $drift = 1;
+        }
+    }
+
+    return $drift;
+}
+
 if (PHP_SAPI === 'cli' && realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) {
     // vendor-sync.php sync|mark <service> [dump-command]  (used by tools/bin/gate install_app)
     [$_, $mode, $service] = $argv + [null, null, null];
     $root = dirname(__DIR__, 3);
+    if ($mode === 'check') {
+        exit(vendorCheck($root, (string) $service));
+    }
     if ($mode === 'mark') {
         vendorMarkInstalled($root, (string) $service);
         exit(0);

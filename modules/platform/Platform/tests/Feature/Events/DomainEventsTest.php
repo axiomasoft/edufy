@@ -443,6 +443,39 @@ final class DomainEventsTest extends TestCase
         }
     }
 
+    public function test_platform_scoped_event_carries_no_school_id_from_any_tenant(): void
+    {
+        $this->registry([$this->definition + ['scope' => 'platform']]);
+        $school = (string) Str::uuid7();
+        $event = app(TenantContext::class)->runFor(new TenantKey('school', $school), function (): FixtureEvent {
+            $event = $this->event();
+            DB::transaction(fn () => app(EventBus::class)->publish($event));
+
+            return $event;
+        });
+        self::assertNull($event->schoolId);
+        $person = app(TenantContext::class)->runFor(new TenantKey('person', (string) Str::uuid7()), fn (): FixtureEvent => $this->event());
+        self::assertNull($person->schoolId);
+        $row = app(TenantContext::class)->runFor(TenantKey::platform(), fn () => DomainEventOutbox::query()->whereKey($event->eventId)->first());
+        self::assertNotNull($row);
+        self::assertNull($row->school_id);
+    }
+
+    public function test_school_scoped_event_still_requires_school_id(): void
+    {
+        $school = (string) Str::uuid7();
+        $event = app(TenantContext::class)->runFor(new TenantKey('school', $school), fn (): FixtureEvent => $this->event());
+        self::assertSame($school, $event->schoolId);
+        $this->expectExceptionMessage('Контур не хранит school_id.');
+        app(TenantContext::class)->runFor(new TenantKey('person', (string) Str::uuid7()), fn (): FixtureEvent => $this->event());
+    }
+
+    public function test_registry_rejects_unknown_event_scope(): void
+    {
+        $this->expectException(LogicException::class);
+        $this->registry([$this->definition + ['scope' => 'everywhere']]);
+    }
+
     public function test_cancellable_cannot_be_written_to_outbox(): void
     {
         $entry = $this->definition;

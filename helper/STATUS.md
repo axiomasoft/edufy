@@ -71,3 +71,10 @@ prefetch вне транзакций (D-22) + sweep, тестовые окна �
 - Event class + registry entry (scope=platform) restored; publish in mutate tx.
 - Tests fixed: EventRegistryIntegrityTest module_short, DomainEventsTest expected names.
 - OPEN: SettingsHierarchyTest still hits assertColumn/storedId → registry definition apparently без scope в рантайме; разобрать. Тесты на оба случая scope ещё не добавлены.
+
+## 2026-10-22 — 5.2 событие закрыто
+- Корень прошлого падения НЕ stale vendor (diff -rq vendor==packages; ошибочное чтение grep -c): TenantSqlGuard отверг INSERT строки outbox с school_id=null под школьным tenant.
+  Фикс: OutboxWriter пишет platform-событие (registry scope=platform) в явном TenantKey::platform() контексте; guard не ослаблен.
+- Tooling: `vendor-sync.php check` + `tools/bin/suite` check_app — rsync -nc сверка vendor/edufy/* с path-источниками для сервиса и owner-приложений перед тестами; drift = hard stop.
+- Тесты: DomainEventsTest (platform scope без school_id из school/person tenant; школьное событие требует school_id; неизвестный scope отвергается); SnapshotVersionTest T3 чужой scope + payload события.
+- Контракт contracts/platform/events/platform.settings.snapshot_changed/v1.schema.json.

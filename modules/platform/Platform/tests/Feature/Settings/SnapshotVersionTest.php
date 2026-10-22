@@ -6,8 +6,11 @@ use Database\Seeders\SetDefinitionsSeeder;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Platform\Contracts\SettingsPort;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
+use Platform\Domain\Models\DomainEventOutbox;
+use Platform\Domain\Models\SetScopeLevel;
 
 // T3 (settings-invariants S3): version = max(change_seq) of the keys; monotonic, forget raises it, other keys do not.
 beforeEach(function (): void {
@@ -56,4 +59,32 @@ it('does not raise the version when the writing transaction rolls back', functio
         }
     });
     expect(snapshotVersion())->toBe($start);
+});
+
+it('does not raise a school version for a write in a foreign school scope, and the own write emits snapshot_changed', function (): void {
+    $entry = ['key' => 'platform.test_school_version', 'category' => 'platform', 'value_type' => 'int',
+        'default_value' => 200, 'scope_levels' => ['school'], 'constraints' => ['min' => 1, 'max' => 1000],
+        'value_schema' => ['type' => 'integer'], 'schema_version' => 1, 'resolution' => 'replace', 'minimum_key' => null];
+    config(['settings.definitions' => [...config('settings.definitions'), $entry]]);
+    $this->seed(SetDefinitionsSeeder::class);
+    SetScopeLevel::query()->where('key', 'school')->update(['is_active' => true]);
+    [$own, $foreign] = [(string) Str::uuid(), (string) Str::uuid()];
+    $settings = app(SettingsPort::class);
+    $settings->registerParents('school', fn (string $id): array => []);
+    $tenant = app(TenantContext::class);
+    $version = fn (): int => $tenant->runFor(new TenantKey('school', $own), fn (): int => $settings->snapshot(['platform.test_school_version'])['version']);
+    $start = $version();
+
+    $tenant->runFor(new TenantKey('school', $foreign), fn () => $settings->put(key: 'platform.test_school_version', level: 'school', scopeId: $foreign, value: 300));
+    expect($version())->toBe($start);
+
+    $tenant->runFor(new TenantKey('school', $own), fn () => $settings->put(key: 'platform.test_school_version', level: 'school', scopeId: $own, value: 400));
+    expect($version())->toBeGreaterThan($start);
+
+    $events = $tenant->runFor(TenantKey::platform(), fn () => DomainEventOutbox::query()->where('name', 'platform.settings.snapshot_changed')->orderBy('created_at')->get());
+    $last = $events->last()->payload;
+    $last = is_array($last) ? $last : json_decode((string) $last, true);
+    expect($events->last()->school_id)->toBeNull()
+        ->and($last)->toMatchArray(['scope_level' => 'school', 'scope_id' => $own, 'changed_keys' => ['platform.test_school_version']])
+        ->and($last['revision'])->toBe($version());
 });
