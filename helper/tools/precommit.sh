@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Gate before EVERY commit (STRATEGY §4):
-#  1. workspace check + pint + contracts compat (ci-local steps) + php -l of changed PHP files;
+#  1. workspace check + pint + contracts compat (+ wire-unit/negatives when contracts/operations change) (ci-local steps) + php -l of changed PHP files;
 #  2. filtered integration tests of every touched module: registry/boot/provider tests + the changed test files
 #     (a registry-load breakage fails every test of the module, so a small filter catches it). Touched packages/*
 #     add the Platform and Moderation registry/boot filters. Runs through par-suites (snapshot, own groups).
@@ -9,10 +9,16 @@
 set -u
 cd "$(dirname "$0")/../.."
 php tools/bin/workspace manifest --write >/dev/null 2>&1
-out=$(CI_ONLY='^(workspace/check|quality/pint|contracts/compat)$' helper/tools/ci-local.sh static 2>&1)
+changed=$( { git diff --name-only '@{push}' 2>/dev/null; git diff --name-only HEAD; git ls-files --others --exclude-standard; } | sort -u)
+steps='workspace/check|quality/pint|contracts/compat'
+# The operation count is pinned on purpose (wire ContractsTest, contracts-negatives) and broke twice (139, 135):
+# any change to contracts, operation metadata or the wire package runs both guards.
+if echo "$changed" | grep -qE '^contracts/|/service\.json$|/contracts/|^packages/wire/|^tools/tests/contracts-negatives\.sh$|^tools/bin/contracts'; then
+  steps="$steps|contracts/wire-unit|contracts/negatives"
+fi
+out=$(CI_ONLY="^($steps)\$" helper/tools/ci-local.sh static 2>&1)
 echo "$out" | grep '^CI '
 rc=0; echo "$out" | grep -q '^CI .*: FAIL' && rc=1
-changed=$( { git diff --name-only '@{push}' 2>/dev/null; git diff --name-only HEAD; git ls-files --others --exclude-standard; } | sort -u)
 # Compile-time fatals (e.g. a static property in a readonly class, gdet2) only surface when a test loads the class:
 # lint every changed PHP file so they cannot pass a narrow test filter.
 # Host php is 8.4, the apps require 8.5: lint and class-load run in the tools container.
