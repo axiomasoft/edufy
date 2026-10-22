@@ -21,6 +21,7 @@ use Platform\Contracts\SettingsPort;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
 use Platform\Domain\Models\AuditLog;
 use Platform\Domain\Models\DomainEventOutbox;
+use Platform\Domain\Models\SetDefinition;
 use Platform\Domain\Settings\SettingsScopeRegistry;
 use Platform\Infrastructure\Audit\AuditProjector;
 use Platform\Infrastructure\Outbox\OutboxWriter;
@@ -95,10 +96,11 @@ it('returns effective values after the floor and keeps the version stable', func
 });
 
 it('serves strict_keys only on snapshot_v2 and keeps the v1 answer unchanged', function (): void {
-    Platform\Domain\Models\SetDefinition::query()->where('key', 'privacy.att_retention_days')->update(['freshness' => 'strict']);
+    SetDefinition::query()->where('key', 'privacy.att_retention_days')->update(['freshness' => 'strict']);
     $school = (string) Str::uuid();
     DB::table('set_scope_ancestry')->insert(['id' => (string) Str::uuid(), 'child_level' => 'school', 'child_id' => $school,
         'parent_level' => 'country', 'parent_id' => (string) Str::uuid(), 'created_at' => now(), 'updated_at' => now()]);
+    app(SettingsPort::class)->registerScope('country', fn (?string $id, ?string $schoolId, bool $platform): bool => true);
     $payload = ['keys' => ['privacy.att_retention_days'], 'scope_type' => 'school', 'scope_id' => $school];
 
     $v1 = $this->withToken(SNAPSHOT_BEARER)->postJson('/internal/v1/settings/snapshot', snapshotEnvelope($payload));

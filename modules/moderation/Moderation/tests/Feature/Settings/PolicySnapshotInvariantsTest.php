@@ -2,9 +2,11 @@
 
 declare(strict_types=1);
 
+use Edufy\Kernel\Events\EventEnvelopeData;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Outbox\PolicySnapshot;
+use Edufy\Outbox\PolicySnapshotInvalidator;
 use Edufy\Runtime\CapabilityUnavailable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -99,13 +101,13 @@ it('T6: Platform unavailable and no row fails closed with CapabilityUnavailable,
 it('T4: the snapshot_changed consumer marks rows stale once per event id (inbox dedup)', function (): void {
     $store = app(PolicySnapshot::class);
     $store->remember('platform', null, 5, ['mod.appeal_window_days' => 14], [], keys: ['mod.appeal_window_days']);
-    $event = fn (string $id, int $revision): Edufy\Kernel\Events\EventEnvelopeData => new Edufy\Kernel\Events\EventEnvelopeData(
+    $event = fn (string $id, int $revision): EventEnvelopeData => new EventEnvelopeData(
         eventId: $id, name: 'platform.settings.snapshot_changed', schemaVersion: 1, occurredAt: new DateTimeImmutable,
         schoolId: null, actor: ['type' => 'system', 'id' => null],
         payload: ['scope_level' => 'platform', 'scope_id' => null, 'revision' => $revision, 'changed_keys' => ['mod.appeal_window_days']],
     );
-    $handler = app(Edufy\Outbox\PolicySnapshotInvalidator::class);
-    $id = (string) Illuminate\Support\Str::uuid7();
+    $handler = app(PolicySnapshotInvalidator::class);
+    $id = (string) Str::uuid7();
 
     $handler->handle($event($id, 7));
     $handler->handle($event($id, 7));

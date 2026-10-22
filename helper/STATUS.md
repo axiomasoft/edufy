@@ -98,3 +98,10 @@ prefetch вне транзакций (D-22) + sweep, тестовые окна �
 - PolicySnapshotInvalidator (consumer_key outbox.policy_snapshot_invalidator, carrier_inbox dedup, markStale) + тест: Moderation 6/6.
 - Platform v1/v2 тест упал 503 (школа без ancestry) — поправлен, проверка в p60.
 - Осталось 5.5: регистрация invalidator как подписчика snapshot_changed во всех carrier-сервисах (subscribers + handlers map).
+
+## 2026-10-22 18:05 — precommit / подписка invalidator
+- helper/tools/precommit.sh (workspace check + pint + contracts compat) — правило в STRATEGY §4. Для b532483d: check/compat OK, pint FAIL (2 теста) → исправлено.
+- Подписка: Platform registry subscribers += outbox.policy_snapshot_invalidator; OutboxServiceProvider регистрирует handler во всех сервисах, кроме владельца Platform.
+- Найдено p61: маршрут /internal/v1/settings/snapshot-v2 не был в routes.php (v2 давал 404) → добавлен; тест v1/v2 — registerScope country.
+- p60: Moderation 111/111; Platform 110/111 (этот тест). p62 (Platform/Moderation/Clubs) — проверка.
+- G-DET: 20/20 annual, full 1/5 OK.

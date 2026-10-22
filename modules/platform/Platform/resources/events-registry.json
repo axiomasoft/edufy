@@ -45,7 +45,9 @@
             "emitters": [
                 "Platform"
             ],
-            "subscribers": [],
+            "subscribers": [
+                "outbox.policy_snapshot_invalidator"
+            ],
             "cancellable": false,
             "status": "active",
             "deprecated_since": null,
