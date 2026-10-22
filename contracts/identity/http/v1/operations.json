@@ -232,13 +232,6 @@
       "implemented_in": "contract:identity.account_reader.exists",
       "ports": [
         {
-          "consumer_service": "government",
-          "consumer_module": "Government",
-          "port": "Government\\Application\\Ports\\Identity\\AccountReader",
-          "method": "exists",
-          "adapter": "Government\\Infrastructure\\Clients\\Identity\\HttpIdentityAccountReader"
-        },
-        {
           "consumer_service": "notifications",
           "consumer_module": "Notifications",
           "port": "Notifications\\Application\\Ports\\Identity\\AccountReader",
@@ -312,13 +305,6 @@
       "implemented_in": "contract:identity.account_reader.is_platform_administrator",
       "ports": [
         {
-          "consumer_service": "government",
-          "consumer_module": "Government",
-          "port": "Government\\Application\\Ports\\Identity\\AccountReader",
-          "method": "isPlatformAdministrator",
-          "adapter": "Government\\Infrastructure\\Clients\\Identity\\HttpIdentityAccountReader"
-        },
-        {
           "consumer_service": "notifications",
           "consumer_module": "Notifications",
           "port": "Notifications\\Application\\Ports\\Identity\\AccountReader",
@@ -384,13 +370,6 @@
       "status": "draft",
       "implemented_in": "contract:identity.account_reader.notification_recipient_ids",
       "ports": [
-        {
-          "consumer_service": "government",
-          "consumer_module": "Government",
-          "port": "Government\\Application\\Ports\\Identity\\AccountReader",
-          "method": "notificationRecipientIds",
-          "adapter": "Government\\Infrastructure\\Clients\\Identity\\HttpIdentityAccountReader"
-        },
         {
           "consumer_service": "notifications",
           "consumer_module": "Notifications",
@@ -1449,6 +1428,13 @@
           "port": "Marketplace\\Application\\Ports\\Identity\\PlatformModerationReader",
           "method": "actorIdsForClubVetting",
           "adapter": "Marketplace\\Infrastructure\\Clients\\Identity\\HttpPlatformModerationReader"
+        },
+        {
+          "consumer_service": "government",
+          "consumer_module": "Government",
+          "port": "Government\\Application\\Ports\\Identity\\PlatformAdministratorDirectory",
+          "method": "administratorIds",
+          "adapter": "Government\\Infrastructure\\Clients\\Identity\\HttpIdentityAccountReader"
         }
       ],
       "examples": {
@@ -2068,15 +2054,7 @@
       "source": "consumer_port",
       "status": "draft",
       "implemented_in": "contract:identity.platform_administrator_directory.administrator_ids",
-      "ports": [
-        {
-          "consumer_service": "government",
-          "consumer_module": "Government",
-          "port": "Government\\Application\\Ports\\Identity\\PlatformAdministratorDirectory",
-          "method": "administratorIds",
-          "adapter": "Government\\Infrastructure\\Clients\\Identity\\HttpIdentityAccountReader"
-        }
-      ],
+      "ports": [],
       "examples": {
         "request": {
           "operation_id": "01920000-0000-7000-8000-00000000a001",
@@ -2269,6 +2247,20 @@
           "port": "Marketplace\\Application\\Ports\\Identity\\StudentAgeReader",
           "method": "isMinor",
           "adapter": "Marketplace\\Infrastructure\\Clients\\Identity\\HttpStudentAgeReader"
+        },
+        {
+          "consumer_service": "government",
+          "consumer_module": "Government",
+          "port": "Government\\Application\\Ports\\Identity\\AccountReader",
+          "method": "exists",
+          "adapter": "Government\\Infrastructure\\Clients\\Identity\\HttpIdentityAccountReader"
+        },
+        {
+          "consumer_service": "government",
+          "consumer_module": "Government",
+          "port": "Government\\Application\\Ports\\Identity\\AccountReader",
+          "method": "isPlatformAdministrator",
+          "adapter": "Government\\Infrastructure\\Clients\\Identity\\HttpIdentityAccountReader"
         }
       ],
       "examples": {

@@ -37,7 +37,7 @@
 порт на языке потребителя, методы без call sites удалить, `Unavailable` удалить при привязке к HTTP)
 - [x] **2.1 commerce/Marketplace** — Http{AccountReader,CanonicalAccountResolver,StudentAgeReader} поверх `IdentityPrincipals`; 3 Unavailable удалены, методы без call sites убраны, effectiveId вынесен из транзакции; contracts check errors:0. (25') — AccountReader, CanonicalAccountResolver (writable=false → прежнее исключение), StudentAgeReader.
 - [x] **2.2 commerce/Marketplace** — Http{ConsentService(currentScoped),ParentRelationshipReader(linksParentToStudent),PlatformModerationReader(evaluate/holders)}; 3 Unavailable удалены; port_move исправлен (не трогает catalog-op); contracts check errors:0. (20') — ConsentService, ParentRelationshipReader, PlatformModerationReader. chk: `php -l`.
-- [ ] **3.1 government/Government** (20') — AccountReader, PlatformAdministratorDirectory → principal.resolve / global_grants.holders.
+- [x] **3.1 government/Government** — HttpIdentityAccountReader: exists/isPlatformAdministrator → principal.resolve, administratorIds → holders `platform.administer` (пагинация); notificationRecipientIds удалён (нет call sites); contracts check errors:0. ⚠ тесты `HttpIdentityAccountReaderTest` и Vetting/*OwnerTest используют старые op — правка в T2. (20') — AccountReader, PlatformAdministratorDirectory → principal.resolve / global_grants.holders.
 - [ ] **3.2 government/Government** (20') — MinistryAuthorization → локальный `MinistryGrantSource` (D-3). chk: `php -l`.
 - [ ] **4.1 notifications/Notifications** (20') — AccountReader (notifiable), ParentRelationshipReader. chk: `php -l`.
 - [ ] **5.1 school/Contingent + Journal** (25') — AccountReader, CanonicalAccountResolver, ParentRelationshipReader, StudentAgeReader.

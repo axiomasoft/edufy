@@ -38,3 +38,4 @@ P4.3 identity → P4.4 review P4.1–P4.3 (read-only) → P4.5 settings snapshot
 - 2026-10-22: 2.2 Marketplace consent/guardianship/grants → следующий 3.1 Government.
 - 2026-10-22: 1.10 durable idempotency identity → далее port_move guard, 3.1.
 - 2026-10-22: guard port_move (post-condition + selftest).
+- 2026-10-22: 3.1 Government account reader → следующий 3.2.

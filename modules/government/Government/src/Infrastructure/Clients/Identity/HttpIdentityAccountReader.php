@@ -12,7 +12,7 @@ use Government\Application\Ports\Identity\AccountReader;
 use Government\Application\Ports\Identity\PlatformAdministratorDirectory;
 
 /**
- * Online Identity facts for ministry vetting (identity.account_reader.*, identity.platform_administrator_directory.*).
+ * Online Identity facts for ministry vetting (identity.principal.resolve, identity.global_grants.holders platform.administer).
  * Ids and booleans only; an unanswered or malformed read fails closed with CapabilityUnavailable, so vetting never
  * creates or approves a verification on doubt.
  */
@@ -21,53 +21,43 @@ final readonly class HttpIdentityAccountReader implements AccountReader, Platfor
     /** @param Closure(string): CallContext $context */
     public function __construct(private WireClient $client, private Closure $context) {}
 
-    public function notificationRecipientIds(array $userIds): array
-    {
-        if ($userIds === []) {
-            return [];
-        }
-
-        return $this->ids('account_reader.notification_recipient_ids', ['user_ids' => array_values(array_unique($userIds))]);
-    }
-
     public function exists(string $userId): bool
     {
-        return $this->bool('account_reader.exists', ['user_id' => $userId]);
+        return $this->principal($userId, 'account_reader.exists')['exists'];
     }
 
     public function isPlatformAdministrator(string $userId): bool
     {
-        return $this->bool('account_reader.is_platform_administrator', ['user_id' => $userId]);
+        return $this->principal($userId, 'account_reader.is_platform_administrator')['platform_administrator'];
     }
 
     public function administratorIds(): array
     {
-        return $this->ids('platform_administrator_directory.administrator_ids', []);
+        $ids = [];
+        $after = null;
+        do {
+            $page = $this->read('global_grants.holders', ['permission' => 'platform.administer', 'panel_id' => null, 'after_id' => $after, 'limit' => 500]);
+            if (! is_array($page) || ! is_array($page['actor_ids'] ?? null) || array_filter($page['actor_ids'], static fn (mixed $id): bool => ! is_string($id)) !== []
+                || ! (($page['next_after_id'] ?? null) === null || is_string($page['next_after_id']))) {
+                throw $this->unavailable('global_grants.holders', 'contract_violation');
+            }
+            array_push($ids, ...array_values($page['actor_ids']));
+            $after = $page['next_after_id'];
+        } while ($after !== null);
+
+        return $ids;
     }
 
-    /** @param array<string, mixed> $payload */
-    private function bool(string $operation, array $payload): bool
+    /** @return array{exists: bool, platform_administrator: bool} */
+    private function principal(string $userId, string $purpose): array
     {
-        $value = $this->read($operation, $payload);
-        if (! is_bool($value)) {
-            throw $this->unavailable($operation, 'contract_violation');
+        $data = $this->read('principal.resolve', ['account_ids' => [$userId]]);
+        $row = is_array($data) && is_array($data['accounts'] ?? null) && count($data['accounts']) === 1 ? $data['accounts'][0] : null;
+        if (! is_array($row) || ($row['account_id'] ?? null) !== $userId || ! is_bool($row['exists'] ?? null) || ! is_bool($row['platform_administrator'] ?? null)) {
+            throw $this->unavailable($purpose, 'contract_violation');
         }
 
-        return $value;
-    }
-
-    /**
-     * @param  array<string, mixed>  $payload
-     * @return list<string>
-     */
-    private function ids(string $operation, array $payload): array
-    {
-        $ids = $this->read($operation, $payload);
-        if (! is_array($ids) || array_filter($ids, static fn (mixed $id): bool => ! is_string($id)) !== []) {
-            throw $this->unavailable($operation, 'contract_violation');
-        }
-
-        return array_values($ids);
+        return $row;
     }
 
     /** @param array<string, mixed> $payload */
