@@ -61,13 +61,13 @@ use SchoolOrg\Infrastructure\ClassGroupMembershipEloquentWriter;
 use SchoolOrg\Infrastructure\ClassSubjectStudentEloquentReader;
 use SchoolOrg\Infrastructure\ClassTeachingEloquentReader;
 use SchoolOrg\Infrastructure\Clients\Government\HttpTerritoryReader;
-use SchoolOrg\Infrastructure\Clients\Identity\HttpAccountGrants;
 use SchoolOrg\Infrastructure\Clients\Identity\HttpSchoolCreationAuthorizer;
 use SchoolOrg\Infrastructure\Clients\Identity\IdentityPrincipals;
 use SchoolOrg\Infrastructure\Erasure\SchoolLifecycleDirectory;
 use SchoolOrg\Infrastructure\Erasure\SchoolOrgRetainHandler;
 use SchoolOrg\Infrastructure\Erasure\TenantLifecycleContexts;
 use SchoolOrg\Infrastructure\HomeroomClassEloquentReader;
+use SchoolOrg\Infrastructure\Identity\CanonicalAccountGrants;
 use SchoolOrg\Infrastructure\ScheduleSourceReader;
 use SchoolOrg\Infrastructure\SchoolClassEloquentReader;
 use SchoolOrg\Infrastructure\SchoolEloquentReader;
@@ -261,6 +261,6 @@ final class SchoolOrgServiceProvider extends ServiceProvider
         $this->app->bind(TerritoryReader::class, fn (): TerritoryReader => new HttpTerritoryReader($this->governmentClient(),
             static fn (): CallContext => new CallContext(CallContext::uuid(), CallContext::uuid(), ['type' => 'platform', 'owner' => 'government', 'id' => null, 'purpose' => 'school.territory.select'])));
         $this->app->bind(SchoolMembershipReader::class, LocalSchoolMembershipReader::class);
-        $this->app->bind(AccountGrants::class, HttpAccountGrants::class);
+        $this->app->bind(AccountGrants::class, CanonicalAccountGrants::class);
     }
 }

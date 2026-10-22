@@ -26,7 +26,7 @@ final readonly class MembershipRoleSource
                 return [];
             }
         } catch (CapabilityUnavailable) {
-            // Merge confirmation stays with identity. School still reads its own membership rows.
+            // Not expected from the K1 guard; school still reads its own membership rows.
         }
         $school = $this->resolveTenant()->key()->storedId();
         if ($school === null) {

@@ -2106,13 +2106,6 @@
           "port": "Journal\\Application\\Ports\\Identity\\CanonicalAccountResolver",
           "method": "historyIds",
           "adapter": "Journal\\Infrastructure\\Clients\\Identity\\HttpCanonicalAccountResolver"
-        },
-        {
-          "consumer_service": "school",
-          "consumer_module": "SchoolOrg",
-          "port": "SchoolOrg\\Application\\Ports\\Identity\\AccountGrants",
-          "method": "isMerged",
-          "adapter": "SchoolOrg\\Infrastructure\\Clients\\Identity\\HttpAccountGrants"
         }
       ],
       "examples": {
