@@ -20,7 +20,6 @@ use Illuminate\Support\Str;
 use LogicException;
 use Mockery;
 use Notifications\Application\Ports\Academy\ClubVettingAudienceReader;
-use Notifications\Application\Ports\Identity\ParentRelationshipReader;
 use Notifications\Application\Routing\EventRoutingRegistry;
 use Notifications\Application\Routing\ResolveRecipients;
 use Notifications\Contracts\CategoryKey;
@@ -181,10 +180,6 @@ final class ClubVettingRoutingTest extends TestCase
         $candidate = User::factory()->create()->id;
         $reviewer = User::factory()->create()->id;
         $parent = User::factory()->create()->id;
-        $parents = Mockery::mock(ParentRelationshipReader::class);
-        $parents->shouldNotReceive('parentsForStudents');
-        $parents->shouldReceive('studentIdsForParent')->andReturn([]);
-        $this->app->instance(ParentRelationshipReader::class, $parents);
 
         return app(TenantContext::class)->runFor(new TenantKey('school', $school), function () use ($school, $candidate, $reviewer, $parent): array {
             SchoolStaff::factory()->create(['school_id' => $school, 'user_id' => $reviewer, 'position' => 'admin', 'is_active' => true]);

@@ -232,13 +232,6 @@
       "implemented_in": "contract:identity.account_reader.exists",
       "ports": [
         {
-          "consumer_service": "notifications",
-          "consumer_module": "Notifications",
-          "port": "Notifications\\Application\\Ports\\Identity\\AccountReader",
-          "method": "exists",
-          "unavailable_adapter": "Notifications\\Infrastructure\\Unavailable\\IdentityAccountReader"
-        },
-        {
           "consumer_service": "school",
           "consumer_module": "Contingent",
           "port": "Contingent\\Application\\Ports\\Identity\\AccountReader",
@@ -305,13 +298,6 @@
       "implemented_in": "contract:identity.account_reader.is_platform_administrator",
       "ports": [
         {
-          "consumer_service": "notifications",
-          "consumer_module": "Notifications",
-          "port": "Notifications\\Application\\Ports\\Identity\\AccountReader",
-          "method": "isPlatformAdministrator",
-          "unavailable_adapter": "Notifications\\Infrastructure\\Unavailable\\IdentityAccountReader"
-        },
-        {
           "consumer_service": "school",
           "consumer_module": "Contingent",
           "port": "Contingent\\Application\\Ports\\Identity\\AccountReader",
@@ -370,13 +356,6 @@
       "status": "draft",
       "implemented_in": "contract:identity.account_reader.notification_recipient_ids",
       "ports": [
-        {
-          "consumer_service": "notifications",
-          "consumer_module": "Notifications",
-          "port": "Notifications\\Application\\Ports\\Identity\\AccountReader",
-          "method": "notificationRecipientIds",
-          "unavailable_adapter": "Notifications\\Infrastructure\\Unavailable\\IdentityAccountReader"
-        },
         {
           "consumer_service": "school",
           "consumer_module": "Contingent",
@@ -1655,13 +1634,6 @@
           "unavailable_adapter": "Messenger\\Infrastructure\\Unavailable\\IdentityParentRelationshipReader"
         },
         {
-          "consumer_service": "notifications",
-          "consumer_module": "Notifications",
-          "port": "Notifications\\Application\\Ports\\Identity\\ParentRelationshipReader",
-          "method": "childrenAmong",
-          "adapter": "Notifications\\Infrastructure\\Clients\\Identity\\HttpParentRelationshipReader"
-        },
-        {
           "consumer_service": "public",
           "consumer_module": "Showcase",
           "port": "Showcase\\Application\\Ports\\Identity\\ParentRelationshipReader",
@@ -1755,13 +1727,6 @@
           "port": "Messenger\\Application\\Ports\\Identity\\ParentRelationshipReader",
           "method": "linksParentToStudent",
           "unavailable_adapter": "Messenger\\Infrastructure\\Unavailable\\IdentityParentRelationshipReader"
-        },
-        {
-          "consumer_service": "notifications",
-          "consumer_module": "Notifications",
-          "port": "Notifications\\Application\\Ports\\Identity\\ParentRelationshipReader",
-          "method": "linksParentToStudent",
-          "adapter": "Notifications\\Infrastructure\\Clients\\Identity\\HttpParentRelationshipReader"
         },
         {
           "consumer_service": "public",
@@ -1859,13 +1824,6 @@
           "unavailable_adapter": "Messenger\\Infrastructure\\Unavailable\\IdentityParentRelationshipReader"
         },
         {
-          "consumer_service": "notifications",
-          "consumer_module": "Notifications",
-          "port": "Notifications\\Application\\Ports\\Identity\\ParentRelationshipReader",
-          "method": "parentsForStudents",
-          "adapter": "Notifications\\Infrastructure\\Clients\\Identity\\HttpParentRelationshipReader"
-        },
-        {
           "consumer_service": "public",
           "consumer_module": "Showcase",
           "port": "Showcase\\Application\\Ports\\Identity\\ParentRelationshipReader",
@@ -1958,13 +1916,6 @@
           "port": "Messenger\\Application\\Ports\\Identity\\ParentRelationshipReader",
           "method": "studentIdsForParent",
           "unavailable_adapter": "Messenger\\Infrastructure\\Unavailable\\IdentityParentRelationshipReader"
-        },
-        {
-          "consumer_service": "notifications",
-          "consumer_module": "Notifications",
-          "port": "Notifications\\Application\\Ports\\Identity\\ParentRelationshipReader",
-          "method": "studentIdsForParent",
-          "adapter": "Notifications\\Infrastructure\\Clients\\Identity\\HttpParentRelationshipReader"
         },
         {
           "consumer_service": "public",
@@ -2245,6 +2196,13 @@
           "port": "Government\\Application\\Ports\\Identity\\AccountReader",
           "method": "isPlatformAdministrator",
           "adapter": "Government\\Infrastructure\\Clients\\Identity\\HttpIdentityAccountReader"
+        },
+        {
+          "consumer_service": "notifications",
+          "consumer_module": "Notifications",
+          "port": "Notifications\\Application\\Ports\\Identity\\AccountReader",
+          "method": "notificationRecipientIds",
+          "adapter": "Notifications\\Infrastructure\\Clients\\Identity\\HttpAccountReader"
         }
       ],
       "examples": {

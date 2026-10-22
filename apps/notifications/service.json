@@ -51,6 +51,7 @@
       "identity.parent_relationship_reader.links_parent_to_student",
       "identity.parent_relationship_reader.parents_for_students",
       "identity.parent_relationship_reader.student_ids_for_parent",
+      "identity.principal.resolve",
       "platform.data_lifecycle_registry.erasure_handlers",
       "platform.data_lifecycle_registry.policies",
       "platform.data_lifecycle_registry.register",

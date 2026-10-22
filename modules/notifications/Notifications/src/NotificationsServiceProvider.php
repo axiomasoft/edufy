@@ -27,7 +27,6 @@ use Notifications\Application\Notify;
 use Notifications\Application\Ports\Academy\ClubVettingAudienceReader;
 use Notifications\Application\Ports\Identity\AccountReader;
 use Notifications\Application\Ports\Identity\ContactDirectory;
-use Notifications\Application\Ports\Identity\ParentRelationshipReader;
 use Notifications\Application\Ports\Platform\DataLifecycleRegistry;
 use Notifications\Application\Ports\Platform\LifecycleSchoolDirectory;
 use Notifications\Application\Ports\Platform\ModuleCatalog;
@@ -51,8 +50,8 @@ use Notifications\Domain\Models\NotificationDeliveryIntent;
 use Notifications\Domain\Models\NotificationPreference;
 use Notifications\Infrastructure\Channels\InAppChannelDriver;
 use Notifications\Infrastructure\Channels\UnconfiguredChannelDriver;
+use Notifications\Infrastructure\Clients\Identity\HttpAccountReader;
 use Notifications\Infrastructure\Clients\Identity\HttpIdentityContacts;
-use Notifications\Infrastructure\Clients\Identity\HttpParentRelationshipReader;
 use Notifications\Infrastructure\Clients\School\HttpClubVettingAudienceReader;
 use Notifications\Infrastructure\Clients\School\HttpCrisisStakeholderReader;
 use Notifications\Infrastructure\Clients\School\HttpManualCrisisStaffAudience;
@@ -65,7 +64,6 @@ use Notifications\Infrastructure\Erasure\NotificationErasureHandler;
 use Notifications\Infrastructure\Lifecycle\NotificationRetentionPolicy;
 use Notifications\Infrastructure\Policy\ChannelAllowlist;
 use Notifications\Infrastructure\Tenancy\NotificationsTenantSqlExemption;
-use Notifications\Infrastructure\Unavailable\IdentityAccountReader;
 use Notifications\Infrastructure\Unavailable\PlatformDataLifecycleRegistry;
 use Notifications\Infrastructure\Unavailable\PlatformLifecycleSchoolDirectory;
 use Notifications\Infrastructure\Unavailable\PlatformModuleCatalog;
@@ -166,7 +164,7 @@ final class NotificationsServiceProvider extends ServiceProvider
     private function registerUnavailableAdapters(): void
     {
         $this->app->bind(ModuleCatalog::class, PlatformModuleCatalog::class);
-        $this->app->bind(AccountReader::class, IdentityAccountReader::class);
+        $this->app->bind(AccountReader::class, fn (): AccountReader => new HttpAccountReader($this->identityParentClient(), $this->identityParentContext()));
         $this->app->bind(LifecycleSchoolDirectory::class, PlatformLifecycleSchoolDirectory::class);
         $this->app->bind(ParentVisibility::class, fn (): ParentVisibility => new HttpParentVisibility($this->schoolClient(), $this->schoolContext()));
         $this->app->bind(DataLifecycleRegistry::class, PlatformDataLifecycleRegistry::class);
@@ -183,7 +181,6 @@ final class NotificationsServiceProvider extends ServiceProvider
 
             return new HttpCrisisStakeholderReader($this->schoolClient(), $this->app->make(TenantContext::class));
         });
-        $this->app->bind(ParentRelationshipReader::class, fn (): ParentRelationshipReader => new HttpParentRelationshipReader($this->identityParentClient(), $this->identityParentContext()));
         $this->app->bind(PartitionRetentionPort::class, PlatformPartitionRetentionPort::class);
         $this->app->bind(RetentionDays::class, PlatformRetentionDays::class);
     }

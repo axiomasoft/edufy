@@ -10,7 +10,6 @@ use Notifications\Application\Digest\DigestJob;
 use Notifications\Application\Notify;
 use Notifications\Application\Ports\Academy\ClubVettingAudienceReader;
 use Notifications\Application\Ports\Identity\AccountReader;
-use Notifications\Application\Ports\Identity\ParentRelationshipReader;
 use Notifications\Application\Ports\Platform\DataLifecycleRegistry;
 use Notifications\Application\Ports\Platform\LifecycleSchoolDirectory;
 use Notifications\Application\Ports\Platform\ModuleCatalog;
@@ -37,7 +36,6 @@ final class NotificationsOperations
             ResolveRecipients::class => 'notifications.recipients.resolve',
             RegisterModuleCategories::class => 'notifications.categories.synchronize',
             AccountReader::class => 'notifications.recipients.identity',
-            ParentRelationshipReader::class => 'notifications.recipients.identity',
             CrisisStakeholderReader::class => 'notifications.crisis.inbox.recipients',
             SchoolMembershipReader::class => 'notifications.recipients.school_membership',
             ParentVisibility::class => 'notifications.recipients.visibility',
