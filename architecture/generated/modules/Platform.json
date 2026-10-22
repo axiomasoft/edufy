@@ -9,6 +9,7 @@
     "platform.lifecycle_school_directory.school_ids",
     "platform.scope_level_registry.active_levels_for",
     "platform.settings.snapshot",
+    "platform.settings.snapshot_v2",
     "platform.settings_catalog_sync.synchronize"
   ],
   "module": "Platform",

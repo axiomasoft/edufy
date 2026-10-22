@@ -198,7 +198,7 @@ trait ReadsPolicySnapshot
     {
         $store = app(PolicySnapshot::class);
         try {
-            $result = $this->client()->call('platform.settings.snapshot', [
+            $result = $this->client()->call('platform.settings.snapshot_v2', [
                 'keys' => $keys,
                 'scope_type' => $scopeType,
                 'scope_id' => $scopeId,
@@ -225,7 +225,10 @@ trait ReadsPolicySnapshot
                 $floors[$key] = $value;
             }
         }
-        $strict = array_values(array_filter(is_array($data['strict_keys'] ?? null) ? $data['strict_keys'] : [], 'is_string'));
+        if (! is_array($data['strict_keys'] ?? null)) {
+            throw new LogicException('Снимок политики недоступен.');
+        }
+        $strict = array_values(array_filter($data['strict_keys'], 'is_string'));
         $store->remember($scopeType, $scopeId, (int) $data['version'], $data['values'], $floors, keys: $keys, strictKeys: $strict);
 
         return $data['values'];

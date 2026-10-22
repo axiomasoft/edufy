@@ -1153,6 +1153,56 @@
       }
     },
     {
+      "id": "platform.settings.snapshot_v2",
+      "method": "POST",
+      "path": "/internal/v1/settings/snapshot-v2",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "settings.snapshot_v2.request.schema.json",
+      "responses": {
+        "200": "settings.snapshot_v2.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "catalog",
+      "status": "draft",
+      "implemented_in": "contract:platform.settings.snapshot_v2",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "platform",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "settings.snapshot"
+          },
+          "reason": null,
+          "payload": {
+            "keys": [],
+            "scope_type": "example",
+            "scope_id": "01920000-0000-7000-8000-000000000001"
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "version": 1,
+              "values": {},
+              "strict_keys": []
+            }
+          }
+        }
+      }
+    },
+    {
       "id": "platform.settings_catalog_sync.synchronize",
       "method": "POST",
       "path": "/internal/v1/settings-catalog-sync/synchronize",

@@ -91,3 +91,10 @@ prefetch вне транзакций (D-22) + sweep, тестовые окна �
 - 5.5: set_definitions.freshness (strict|eventual, из каталога), SettingsResolver::snapshot → strict_keys; тест S5 зелёный.
 - БЛОК: добавить strict_keys в ответ platform.settings.snapshot v1 нельзя — contracts compat: N-1 потребитель (additionalProperties:false) его отвергает. Нужен v2 операции или ослабление схемы v1 → решение пользователя. Хендлер/контракт откатил.
 - Осталось: доставка snapshot_changed потребителям (handler + inbox dedup), затем 5.6.
+
+## 2026-10-22 17:45 — snapshot_v2 / invalidator
+- par-suites первый прогон (p59) выявил баг: `git stash create` падает на `add -N` файлах → тихо брался HEAD. Переделал на коммит из временного индекса; повторный p59 — снимок содержит новые файлы (проверено).
+- platform.settings.snapshot_v2 (= v1 + strict_keys, required), v1 без изменений; carrier (ReadsPolicySnapshot) переключён на v2, отсутствие strict_keys → недоступно.
+- PolicySnapshotInvalidator (consumer_key outbox.policy_snapshot_invalidator, carrier_inbox dedup, markStale) + тест: Moderation 6/6.
+- Platform v1/v2 тест упал 503 (школа без ancestry) — поправлен, проверка в p60.
+- Осталось 5.5: регистрация invalidator как подписчика snapshot_changed во всех carrier-сервисах (subscribers + handlers map).

@@ -40,7 +40,7 @@ knowledge/*.json). Инструменты swissknifeman (`planner`, `plan.py com
 - Нет HTTP внутри DB-транзакции; команды идемпотентны по `operation_id`; timeout = unknown без автоповтора.
 - Удаление операции — только с записью в `contracts/_cutover/adr-007.json` в том же коммите.
 - Не коммитить чужие несвязанные изменения рабочего дерева.
-- Detached/долгие прогоны — только из неизменяемого снимка: `par-suites.sh` сам делает worktree из `git stash create`
+- Detached/долгие прогоны — только из неизменяемого снимка: `par-suites.sh` сам делает worktree из коммита временного индекса (HEAD + отслеживаемые и `add -N` правки)
   (`/workspace/.par-snap/<prefix>`), ci-local — из снимка скрипта. Правки дерева во время прогона не должны
   влиять на него; `EDUFY_PAR_INPLACE=1` — только если дерево не трогается. Новые файлы до запуска: commit или `git add -N`.
 - Git identity: автор последнего коммита (`Dmitry Vostrikov <vostrikovdv@yandex.ru>`) через `-c user.name/-c user.email`.

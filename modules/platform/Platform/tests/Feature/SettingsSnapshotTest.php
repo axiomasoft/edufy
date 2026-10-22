@@ -34,7 +34,7 @@ beforeEach(function (): void {
     config()->set('platform.wire.credentials', [[
         'caller' => 'school',
         'sha256' => hash('sha256', SNAPSHOT_BEARER),
-        'operations' => ['platform.settings.snapshot'],
+        'operations' => ['platform.settings.snapshot', 'platform.settings.snapshot_v2'],
         'testing' => true,
     ]]);
     app()->forgetInstance(WireKernel::class);
@@ -92,6 +92,23 @@ it('returns effective values after the floor and keeps the version stable', func
         ->and($first->json('data.result.values')['privacy.att_retention_days'])->toBe(800)
         ->and($first->json('data.result.version'))->toBe($again->json('data.result.version'))
         ->and($first->json('data.result.version'))->toBeGreaterThan(0);
+});
+
+it('serves strict_keys only on snapshot_v2 and keeps the v1 answer unchanged', function (): void {
+    Platform\Domain\Models\SetDefinition::query()->where('key', 'privacy.att_retention_days')->update(['freshness' => 'strict']);
+    $school = (string) Str::uuid();
+    DB::table('set_scope_ancestry')->insert(['id' => (string) Str::uuid(), 'child_level' => 'school', 'child_id' => $school,
+        'parent_level' => 'country', 'parent_id' => (string) Str::uuid(), 'created_at' => now(), 'updated_at' => now()]);
+    $payload = ['keys' => ['privacy.att_retention_days'], 'scope_type' => 'school', 'scope_id' => $school];
+
+    $v1 = $this->withToken(SNAPSHOT_BEARER)->postJson('/internal/v1/settings/snapshot', snapshotEnvelope($payload));
+    $v2 = $this->withToken(SNAPSHOT_BEARER)->postJson('/internal/v1/settings/snapshot-v2', snapshotEnvelope($payload));
+
+    expect($v1->status())->toBe(200, (string) $v1->getContent())
+        ->and(array_keys($v1->json('data.result')))->toBe(['version', 'values'])
+        ->and($v2->status())->toBe(200)
+        ->and($v2->json('data.result.strict_keys'))->toBe(['privacy.att_retention_days'])
+        ->and($v2->json('data.result.version'))->toBe($v1->json('data.result.version'));
 });
 
 it('denies a school scope inside an explicit platform key and a wrong school id', function (): void {

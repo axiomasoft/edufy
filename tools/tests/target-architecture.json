@@ -773,7 +773,8 @@
     {
      "kind": "ops_present",
      "ops": [
-      "platform.settings.snapshot"
+      "platform.settings.snapshot",
+      "platform.settings.snapshot_v2"
      ]
     },
     {

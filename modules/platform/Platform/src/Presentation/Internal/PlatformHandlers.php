@@ -33,7 +33,7 @@ final readonly class PlatformHandlers
         private LifecycleSchoolDirectory $schools,
     ) {}
 
-    public function snapshot(OperationRequest $request): HandlerResult
+    public function snapshot(OperationRequest $request, bool $withStrictKeys = false): HandlerResult
     {
         $type = $request->payload['scope_type'] ?? null;
         $id = $request->payload['scope_id'] ?? null;
@@ -68,7 +68,13 @@ final readonly class PlatformHandlers
         return new HandlerResult(['result' => [
             'version' => $snapshot['version'],
             'values' => $values === [] ? new \stdClass : $values,
-        ]]);
+        ] + ($withStrictKeys ? ['strict_keys' => $snapshot['strict_keys']] : [])]);
+    }
+
+    /** v2 = v1 + strict_keys (S5); v1 stays byte-compatible for N-1 consumers. */
+    public function snapshotV2(OperationRequest $request): HandlerResult
+    {
+        return $this->snapshot($request, withStrictKeys: true);
     }
 
     public function synchronize(OperationRequest $request): HandlerResult

@@ -95,3 +95,22 @@ it('T6: Platform unavailable and no row fails closed with CapabilityUnavailable,
     app(PolicySnapshot::class)->markStale(['mod.appeal_window_days'], 6);
     expect($read('mod.appeal_window_days'))->toBe(14);
 });
+
+it('T4: the snapshot_changed consumer marks rows stale once per event id (inbox dedup)', function (): void {
+    $store = app(PolicySnapshot::class);
+    $store->remember('platform', null, 5, ['mod.appeal_window_days' => 14], [], keys: ['mod.appeal_window_days']);
+    $event = fn (string $id, int $revision): Edufy\Kernel\Events\EventEnvelopeData => new Edufy\Kernel\Events\EventEnvelopeData(
+        eventId: $id, name: 'platform.settings.snapshot_changed', schemaVersion: 1, occurredAt: new DateTimeImmutable,
+        schoolId: null, actor: ['type' => 'system', 'id' => null],
+        payload: ['scope_level' => 'platform', 'scope_id' => null, 'revision' => $revision, 'changed_keys' => ['mod.appeal_window_days']],
+    );
+    $handler = app(Edufy\Outbox\PolicySnapshotInvalidator::class);
+    $id = (string) Illuminate\Support\Str::uuid7();
+
+    $handler->handle($event($id, 7));
+    $handler->handle($event($id, 7));
+
+    expect($store->fresh('platform', null, ['mod.appeal_window_days']))->toBeNull()
+        ->and((int) policyRow()->stale_revision)->toBe(7)
+        ->and(DB::table('carrier_inbox')->where('event_id', $id)->count())->toBe(1);
+});

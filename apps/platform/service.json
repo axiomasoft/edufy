@@ -49,6 +49,7 @@
       "platform.retention_hold_facts.skip_reason",
       "platform.scope_level_registry.active_levels_for",
       "platform.settings.snapshot",
+      "platform.settings.snapshot_v2",
       "platform.settings_catalog_sync.synchronize",
       "platform.settings_port.explain",
       "platform.settings_port.forget",

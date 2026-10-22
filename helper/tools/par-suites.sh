@@ -6,12 +6,17 @@
 set -u
 cd "$(dirname "$0")/../.."
 prefix=$1; shift
-# Runs execute from an immutable git snapshot (HEAD + uncommitted tracked changes via `git stash create`) in a
+# Runs execute from an immutable git snapshot (HEAD + uncommitted tracked changes, temporary index) in a
 # throw-away worktree, so editing the tree during a detached run cannot contaminate it (observed: packages edited
 # while p56 ran). Vendors are hard-linked (rsync in vendor-sync replaces files, never writes through the link);
 # logs stay in the main tree. Untracked files are NOT in the snapshot: commit or `git add -N` them first.
 if [ -z "${EDUFY_PAR_INPLACE:-}" ] && [ -z "${EDUFY_PAR_SNAPSHOT:-}" ]; then
-  main=$PWD; rev=$(git stash create); rev=${rev:-$(git rev-parse HEAD)}
+  # Snapshot commit from a temporary index (HEAD + every tracked/intent-to-add change). Not `git stash create`: it
+  # fails on intent-to-add files and silently fell back to HEAD on the first run (p59).
+  main=$PWD; idx=$(mktemp); cp .git/index "$idx" 2>/dev/null || cp "$(git rev-parse --git-dir)/index" "$idx"
+  GIT_INDEX_FILE=$idx git add -u . && tree=$(GIT_INDEX_FILE=$idx git write-tree) \
+    && rev=$(git commit-tree "$tree" -p HEAD -m "par-suites snapshot $prefix") || { echo "par-suites: snapshot failed" >&2; rm -f "$idx"; exit 1; }
+  rm -f "$idx"
   untracked=$(git ls-files --others --exclude-standard -- packages modules apps contracts tools architecture | head -5)
   [ -n "$untracked" ] && echo "par-suites: WARNING untracked files not in snapshot: $untracked" >&2
   snap=/workspace/.par-snap/$prefix; git worktree remove --force "$snap" 2>/dev/null; rm -rf "$snap"
