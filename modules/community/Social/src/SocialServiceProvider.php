@@ -35,6 +35,11 @@ use Social\Domain\Models\Poll;
 use Social\Domain\Models\PollVote;
 use Social\Domain\Models\PostMeta;
 use Social\Domain\Models\PostPromotion;
+use Social\Infrastructure\Clients\Identity\HttpAccountFacts;
+use Social\Infrastructure\Clients\Identity\HttpParentRelationshipReader;
+use Social\Infrastructure\Clients\Identity\HttpPrivacyReviewAuthority;
+use Social\Infrastructure\Clients\Identity\HttpStudentAgeReader;
+use Social\Infrastructure\Clients\Identity\IdentityPrincipals;
 use Social\Infrastructure\Clients\School\HttpSchoolAudience;
 use Social\Infrastructure\Clients\School\HttpSchoolMembershipReader;
 use Social\Infrastructure\Erasure\SocialErasureHandler;
@@ -45,12 +50,8 @@ use Social\Infrastructure\Lifecycle\PostPromotionRetentionPolicy;
 use Social\Infrastructure\PostMetaNewsFeed;
 use Social\Infrastructure\SocialServiceBindings;
 use Social\Infrastructure\Tenancy\SocialTenantSqlExemption;
-use Social\Infrastructure\Unavailable\IdentityAccountFacts;
 use Social\Infrastructure\Unavailable\IdentityConsentHistory;
 use Social\Infrastructure\Unavailable\IdentityConsentService;
-use Social\Infrastructure\Unavailable\IdentityParentRelationshipReader;
-use Social\Infrastructure\Unavailable\IdentityPrivacyReviewAuthority;
-use Social\Infrastructure\Unavailable\IdentityStudentAgeReader;
 use Social\Infrastructure\Unavailable\NotificationsCategoryRegistry;
 use Social\Infrastructure\Unavailable\PlatformLifecycleSchoolDirectory;
 use Social\Infrastructure\Unavailable\PlatformSettingsPort;
@@ -130,16 +131,17 @@ final class SocialServiceProvider extends ServiceProvider
     {
         $this->app->bind(ConsentService::class, IdentityConsentService::class);
         $this->app->bind(ConsentHistory::class, IdentityConsentHistory::class);
-        $this->app->bind(PrivacyReviewAuthority::class, IdentityPrivacyReviewAuthority::class);
+        $this->app->bind(PrivacyReviewAuthority::class, HttpPrivacyReviewAuthority::class);
         $this->app->bind(SettingsPort::class, PlatformSettingsPort::class);
         $this->app->bind(SchoolMembershipReader::class, fn (): SchoolMembershipReader => new HttpSchoolMembershipReader($this->schoolClient(), $this->schoolContext()));
-        $this->app->bind(StudentAgeReader::class, IdentityStudentAgeReader::class);
-        $this->app->bind(ParentRelationshipReader::class, IdentityParentRelationshipReader::class);
+        $this->app->bind(StudentAgeReader::class, HttpStudentAgeReader::class);
+        $this->app->bind(ParentRelationshipReader::class, fn (): ParentRelationshipReader => new HttpParentRelationshipReader($this->identityClient(), static fn (string $purpose): CallContext => new CallContext(CallContext::uuid(), CallContext::uuid(), ['type' => 'platform', 'owner' => 'identity', 'id' => null, 'purpose' => $purpose])));
+        $this->app->bind(IdentityPrincipals::class, fn (): IdentityPrincipals => new IdentityPrincipals($this->identityClient()));
         $this->app->bind(LifecycleSchoolDirectory::class, PlatformLifecycleSchoolDirectory::class);
         $this->app->bind(CategoryRegistry::class, NotificationsCategoryRegistry::class);
         $this->app->bind(TombstoneRetention::class, PlatformTombstoneRetention::class);
         $this->app->bind(SchoolAudience::class, fn (): SchoolAudience => new HttpSchoolAudience($this->schoolClient(), $this->schoolContext()));
-        $this->app->bind(AccountFacts::class, IdentityAccountFacts::class);
+        $this->app->bind(AccountFacts::class, HttpAccountFacts::class);
     }
 
     /** wire client of the school owner (COMMUNITY_SCHOOL_URL/_CREDENTIAL); an unset endpoint fails closed in production. */
@@ -157,6 +159,22 @@ final class SocialServiceProvider extends ServiceProvider
         }
 
         return new WireClient(new ContractCatalog($this->contractsDir()), new OwnerEndpoint('community', 'school', $url, $secret, $testing));
+    }
+
+    private function identityClient(): WireClient
+    {
+        $secret = getenv('COMMUNITY_IDENTITY_CREDENTIAL');
+        $url = getenv('COMMUNITY_IDENTITY_URL');
+        $testing = ! $this->app->environment('production');
+        if (! is_string($url) || $url === '' || ! is_string($secret) || strlen($secret) < 32) {
+            if (! $testing) {
+                throw new CapabilityUnavailable('community.identity', 'identity', 'wire:unavailable:not_applied');
+            }
+            $url = 'http://127.0.0.1:9';
+            $secret = str_repeat('i', 32);
+        }
+
+        return new WireClient(new ContractCatalog($this->contractsDir()), new OwnerEndpoint('community', 'identity', $url, $secret, $testing));
     }
 
     /** @return \Closure(string, ?string): CallContext school scope of the given school, else of the current tenant school */
