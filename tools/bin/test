@@ -782,7 +782,10 @@ function ownerBoundaryFixtures(array $manifest, array $opts, array $db, array $s
         return ['EDUFY_TEST_OWNER_RUNTIME' => $runtime,
             'EDUFY_TEST_OWNER_PASSWORD' => $passwords['EDUFY_DB_PASSWORD_'.strtoupper($runtime)],
             'EDUFY_TEST_RUNTIME_APPS' => json_encode($runtimeApps, JSON_THROW_ON_ERROR),
-            'EDUFY_TEST_CANONICAL_ACCOUNTS' => json_encode($accounts, JSON_THROW_ON_ERROR)];
+            'EDUFY_TEST_CANONICAL_ACCOUNTS' => json_encode($accounts, JSON_THROW_ON_ERROR),
+            // Schemas this run installed for declared owner fixtures (and provision's technical schema): the run-isolation
+            // check accepts exactly these besides the service's own schema.
+            'EDUFY_TEST_FIXTURE_SCHEMAS' => json_encode(['integration', ...array_map(static fn (string $owner): string => services()[$owner]['db']['schema'], array_keys($owners))], JSON_THROW_ON_ERROR)];
     } finally {
         $server->exec('SELECT pg_advisory_unlock('.COMPONENT_LOCK.')');
     }

@@ -74,10 +74,12 @@ trait AssertsRunIsolation
         $row = DB::selectOne('SELECT current_database() AS db, current_schema() AS schema');
         self::assertSame(TestResourceGuard::databaseName(), $row->db);
         self::assertSame($schema, $row->schema);
-        // `integration` is the technical schema `tools/bin/db provision` installs (TECHNICAL_SCHEMAS) whenever the run
-        // provisions owner runtimes; it belongs to no service, so it is not another service's table in this run.
+        // Owner-boundary runs migrate their declared owner fixtures (and provision's technical schema `integration`) into
+        // this run database; tools/bin/test lists exactly those schemas. Anything else is a leak.
+        $fixtures = json_decode((string) (getenv('EDUFY_TEST_FIXTURE_SCHEMAS') ?: '[]'), true);
+        $allowed = [$schema, 'pg_catalog', 'information_schema', ...array_values(array_filter(is_array($fixtures) ? $fixtures : [], 'is_string'))];
         $elsewhere = DB::select("SELECT n.nspname || '.' || c.relname AS name FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
-            WHERE c.relkind IN ('r', 'p', 'v', 'm') AND n.nspname NOT IN (?, 'integration', 'pg_catalog', 'information_schema') AND n.nspname NOT LIKE 'pg_toast%'", [$schema]);
+            WHERE c.relkind IN ('r', 'p', 'v', 'm') AND n.nspname <> ALL (?::text[]) AND n.nspname NOT LIKE 'pg_toast%'", ['{'.implode(',', array_map(static fn (string $s): string => '"'.addcslashes($s, '"\\').'"', $allowed)).'}']);
         self::assertSame([], array_column($elsewhere, 'name'), 'tables outside the service schema in the run database');
 
         return $schema;
