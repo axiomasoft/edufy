@@ -149,3 +149,14 @@ prefetch вне транзакций (D-22) + sweep, тестовые окна �
 - Впереди: isolation, затем V5 (gate origin/main), затем V6 (список из плана, вкл. platform = T7).
 - Нужно: ci-local сейчас запускает из снимка только сам скрипт, а дерево берёт как есть (CI_LOCAL_SNAPSHOT=$PWD). Черновик снимка через worktree: /tmp/p510/ci-local-snapshot.patch.txt — внедрить после v59.
 - precommit во время v59 шёл с EDUFY_HEAVY_LOCK_HELD=1 (лёгкие проверки, осознанное исключение).
+
+## 2026-10-22 ~19:20 — 5.10 закрытие P4.5 (черновик; [x] после цепочки v62)
+- Харнесс: ci-local из worktree-снапшота (763604fd), run-dir внутри снапшота + preflight записи из контейнера (c4bf6bea), heavy-lock, уникальные TEST_RUN_ID, preflight pgsql; precommit — свой summary, wire-unit/negatives при изменении контрактов.
+- Цепочка v62 (/workspace/v62-chain.sh, сводка /workspace/v62-chain.summary): V5, V6 (список плана), gdet2 Government ×1 — снапшот c4bf6bea под lock, после v61 static+isolation.
+- Журнал эффективности P4.5:
+  - G-DET: ~8 итераций; корень — реальное время в тестах Government (offset advanceTestClock копился) → VettingClock. Урок: сразу один управляемый clock на класс проблем.
+  - Счётчик операций сломался дважды (139→135) — guard оставлен, precommit теперь его гоняет.
+  - Пересечение тяжёлых прогонов (gdet2+gate+ci-local) дало ложные красные (DNS 198.18.x, too many connections) → heavy-lock.
+  - ci-local читал живое дерево → коммит посреди прогона испортил v59; потом symlink логов не виден в контейнерах (v60). Урок: правка харнесса → smoke одного шага до полного прогона.
+  - Реальные регрессии, найденные checkpoint'ом: V1 (объекты change_seq без классификации), ledger (runner_results), B6 (static-arch копия без apps/*/tests).
+- Review items: Identity TTL clock (G-DET TTL-падений не было); D-29 advanceTestClock → injected Clock.
