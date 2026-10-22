@@ -1541,15 +1541,7 @@
       "source": "consumer_port",
       "status": "draft",
       "implemented_in": "contract:identity.ministry_authorization.grants",
-      "ports": [
-        {
-          "consumer_service": "government",
-          "consumer_module": "Government",
-          "port": "Government\\Application\\Ports\\Identity\\MinistryAuthorization",
-          "method": "grants",
-          "unavailable_adapter": "Government\\Infrastructure\\Unavailable\\IdentityMinistryAuthorization"
-        }
-      ],
+      "ports": [],
       "examples": {
         "request": {
           "operation_id": "01920000-0000-7000-8000-00000000a001",
@@ -1596,15 +1588,7 @@
       "source": "consumer_port",
       "status": "draft",
       "implemented_in": "contract:identity.ministry_authorization.is_platform_admin",
-      "ports": [
-        {
-          "consumer_service": "government",
-          "consumer_module": "Government",
-          "port": "Government\\Application\\Ports\\Identity\\MinistryAuthorization",
-          "method": "isPlatformAdmin",
-          "unavailable_adapter": "Government\\Infrastructure\\Unavailable\\IdentityMinistryAuthorization"
-        }
-      ],
+      "ports": [],
       "examples": {
         "request": {
           "operation_id": "01920000-0000-7000-8000-00000000a001",

@@ -39,3 +39,4 @@ P4.3 identity → P4.4 review P4.1–P4.3 (read-only) → P4.5 settings snapshot
 - 2026-10-22: 1.10 durable idempotency identity → далее port_move guard, 3.1.
 - 2026-10-22: guard port_move (post-condition + selftest).
 - 2026-10-22: 3.1 Government account reader → следующий 3.2.
+- 2026-10-22: 3.2 Government ministry (локально, удалён Unavailable) → следующий 4.1 Notifications.

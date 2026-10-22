@@ -86,6 +86,9 @@ knowledge/*.json). Инструменты swissknifeman (`planner`, `plan.py com
   делавшие чтение внутри транзакции, переносятся до неё (Marketplace RecordAuthorPayout.effectiveId).
 - D-14: `workspace check` W8 (generated catalogs/MODULE_MAP устарели) — ожидаемо до 10.3 (генерация в U10);
   W10 падает без `.private/azguard-private` на боксе — окружение, не код.
+- P-1 (предложение, вне P4.3): порт `Government\Application\Ports\Identity\MinistryAuthorization` локальный
+  (AzGuard), но лежит в namespace `Ports\Identity` (11 ссылок). Перенос в `Government\Authorization` — отдельным
+  рефакторингом после P4.4; сейчас не трогаю. `LocalMinistryAuthorization::isPlatformAdmin()` всегда false.
 
 ## 6. RESUME (промпт для новой сессии)
 ```
