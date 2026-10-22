@@ -15,7 +15,13 @@ $files = [];
 foreach ($it as $f) { $p = $f->getPathname(); if (str_ends_with($p, '.php') && !str_contains($p, '/vendor/') && !str_contains($p, '/tests/')) { $files[] = $p; } }
 // client classes = anything under Infrastructure/Clients (outbound wire calls)
 $clients = [];
-foreach ($files as $p) { if (str_contains($p, '/Infrastructure/Clients/')) { $clients[basename($p, '.php')] = true; } }
+foreach ($files as $p) { if (str_contains($p, '/Infrastructure/Clients/') || str_contains($p, '/Application/Ports/Identity/')) { $clients[basename($p, '.php')] = true; } }
+$methodBody = function (string $src, string $m): string { // one level of $this->method() inside a transaction closure
+    if (!preg_match('/function\s+'.$m.'\s*\(/', $src, $x, PREG_OFFSET_CAPTURE)) { return ''; }
+    $i = strpos($src, '{', $x[0][1]); if ($i === false) { return ''; } $d = 0;
+    for ($j = $i; $j < strlen($src); $j++) { if ($src[$j] === '{') $d++; elseif ($src[$j] === '}' && --$d === 0) { return substr($src, $i, $j - $i); } }
+    return '';
+};
 foreach ($files as $p) {
     $src = file_get_contents($p); $rel = substr($p, strlen($root) + 1);
     // R1/R2: $handlers->bind('op', handler[, authorizer])
@@ -46,7 +52,9 @@ foreach ($files as $p) {
     while (preg_match('/(DB::transaction|->transaction)\s*\(\s*(static\s+)?(function|fn)/', $src, $tm, PREG_OFFSET_CAPTURE, $off)) {
         $start = $tm[0][1]; $off = $start + 1; $depth = 0; $i = strpos($src, '(', $start); $end = strlen($src);
         for (; $i < strlen($src); $i++) { if ($src[$i] === '(') $depth++; elseif ($src[$i] === ')' && --$depth === 0) { $end = $i; break; } }
-        $body = substr($src, $start, $end - $start); $line = substr_count(substr($src, 0, $start), "\n") + 1;
+        $body = substr($src, $start, $end - $start);
+        if (preg_match_all('/\$this->(\w+)\(/', $body, $cm)) { foreach (array_unique($cm[1]) as $cmeth) { $body .= "\n".$methodBody($src, $cmeth); } }
+        $line = substr_count(substr($src, 0, $start), "\n") + 1;
         foreach ($props as $pr) { if (preg_match('/\$this->'.$pr.'->/', $body)) { $warn('R3', "$rel:$line", "outbound client \$this->$pr used inside transaction"); } }
         if (preg_match('/WireClient|Http::|->call\(\s*\'identity\./', $body)) { $warn('R3', "$rel:$line", 'wire/HTTP call inside transaction'); }
     }

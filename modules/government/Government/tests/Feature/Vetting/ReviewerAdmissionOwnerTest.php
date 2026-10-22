@@ -296,7 +296,8 @@ final class ReviewerAdmissionOwnerTest extends ServiceTestCase
                 DB::connection('admission_probe')->transaction(function ($probe): void {
                     $this->assertNotEmpty($probe->select('SELECT id FROM idt_ministry_staff_verifications WHERE id = ? FOR UPDATE NOWAIT', [$this->verification->id]));
                 });
-                if ($loseAdmin && str_ends_with($request->getUri()->getPath(), '/is-platform-administrator')) {
+                if ($loseAdmin && str_ends_with($request->getUri()->getPath(), '/principal/resolve')) {
+                    $loseAdmin = false; // the first current-admin principal read observes the loss once
                     // Mutation commits on the actual Identity connection while the real outgoing owner read is paused.
                     $this->fixture('admin_loss');
                 }
