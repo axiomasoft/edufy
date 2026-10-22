@@ -20,9 +20,15 @@ if [ -z "${CI_LOCAL_SNAPSHOT:-}" ]; then
   git worktree add -q --detach "$snap" "$rev" || exit 1
   cp -a .private "$snap/" 2>/dev/null
   for v in apps/*/vendor tools/vendor packages/*/vendor; do [ -d "$v" ] && [ ! -e "$snap/$v" ] && cp -al "$v" "$snap/$v"; done
-  mkdir -p storage/helper-logs; rm -rf "$snap/storage/helper-logs"; mkdir -p "$snap/storage"; ln -s "$main/storage/helper-logs" "$snap/storage/helper-logs"
-  echo "ci-local: snapshot $rev of $CI_LOCAL_SRC_HEAD (dirty=$CI_LOCAL_SRC_DIRTY) in $snap"
+  # Logs are a REAL dir inside the snapshot: containers mount the snapshot as /app, so a symlink to the main tree
+  # dangles there (v60: db-clean-install ENOENT, isolation files=0). The main tree sees the live run through a
+  # symlink <main>/storage/helper-logs/<dir> -> snapshot; at the end the dir is moved back.
+  rel=${CI_LOCAL_DIR:-storage/helper-logs/ci-local/${1:-all}-$CI_LOCAL_SRC_HEAD-$$}; export CI_LOCAL_DIR=$rel
+  mkdir -p "$snap/$rel" "$(dirname "$main/$rel")"; rm -rf "$main/$rel"; ln -s "$snap/$rel" "$main/$rel"
+  [[ $rel == storage/helper-logs/ci-local/* ]] && ln -sfn "$(basename "$rel")" "$main/storage/helper-logs/ci-local/latest"
+  echo "ci-local: snapshot $rev of $CI_LOCAL_SRC_HEAD (dirty=$CI_LOCAL_SRC_DIRTY) in $snap, logs $rel"
   (cd "$snap" && CI_LOCAL_SNAPSHOT=$snap bash "$snap/helper/tools/ci-local.sh" "$@"); rc=$?
+  rm -f "$main/$rel"; mv "$snap/$rel" "$main/$rel"
   git worktree remove --force "$snap"; exit $rc
 fi
 cd "$CI_LOCAL_SNAPSHOT"
@@ -39,8 +45,11 @@ export COMPOSER_DISABLE_ENV_FILE=1 EDUFY_TOOLS_UID=$(id -u) EDUFY_TOOLS_GID=$(id
 R=$(printf %x $(( $(date +%s) % 16777216 )))  # per-run id suffix
 # Per-run log dir (a concurrent precommit overwrote the shared summary.txt during v59); CI_LOCAL_DIR overrides it
 # (precommit uses its own). storage/helper-logs/ci-local/latest -> the newest default run.
-L=${CI_LOCAL_DIR:-storage/helper-logs/ci-local/$what-${CI_LOCAL_SRC_HEAD:-x}-$R}; mkdir -p "$L"
-[ -z "${CI_LOCAL_DIR:-}" ] && ln -sfn "$(basename "$L")" storage/helper-logs/ci-local/latest
+L=${CI_LOCAL_DIR:-storage/helper-logs/ci-local/$what-x-$R}; mkdir -p "$L"
+# Preflight: the run dir must be writable from inside the tools container (fail fast, not 59 cascades).
+if ! docker compose -f docker/compose.tools.yaml run --rm -T --no-deps --entrypoint sh tools -c "touch '$L/.container-write' && rm '$L/.container-write'" </dev/null >/dev/null 2>&1; then
+  echo "CI harness/run-dir: FAIL ($L not writable from the tools container)" | tee "$L/summary.txt"; echo CI_LOCAL_DONE; exit 1
+fi
 # Source of this run in every log header: watchdogs tell WIP-tree failures (dirty=1) from committed ones.
 SRC="ci-local source: head=${CI_LOCAL_SRC_HEAD:-?} dirty=${CI_LOCAL_SRC_DIRTY:-?} run=$R at=$(date -u +%FT%TZ)"
 echo "$SRC" > "$L/summary.txt"
