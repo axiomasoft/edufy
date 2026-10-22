@@ -20,7 +20,7 @@
 - [x] **1.4 consent.read** — `ConsentHandlers::read` (current/currentScoped по types, revocations с фильтром since, tenant из envelope); php -l, pint ok. (20') — `ConsentHandlers.php::read` (current по types + scope + revocations_since). chk: `php -l`.
 - [x] **1.5 consent.grant/revoke** — `ConsentHandlers::grant|revoke`: credential→actor_id, ConsentWriteAuthorizer→forbidden, idempotency через wire-реестр; php -l, pint ok. (25') — команды: authorizer (actor = principal credential),
   идемпотентность по `operation_id`, append-only `idt_consents`. chk: `php -l`.
-- [ ] **1.6 global_grants.evaluate/holders** (25') — `GlobalGrantsHandlers.php`; deny≠error, ошибка
+- [x] **1.6 global_grants.evaluate/holders** — `GlobalGrantsHandlers`: 4 permission, deny=ответ, CapabilityUnavailable→`unavailable`, holders с курсором; php -l, pint ok. (25') — `GlobalGrantsHandlers.php`; deny≠error, ошибка
   источника → wire error (fail closed); holders с курсором `after_id`. chk: `php -l`.
 - [ ] **1.7 Регистрация** (15') — `IdentityServiceProvider.php` + `ID/routes.php` (сохранить живые маршруты).
   chk: `php -l`, `php tools/bin/contracts check`.
