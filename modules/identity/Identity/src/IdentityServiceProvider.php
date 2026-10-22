@@ -15,7 +15,7 @@ use Edufy\Wire\Contracts\ContractCatalog;
 use Edufy\Wire\ErrorCode;
 use Edufy\Wire\Server\CredentialStore;
 use Edufy\Wire\Server\HandlerRegistry;
-use Edufy\Wire\Server\InMemoryIdempotencyRegistry;
+use Edufy\Wire\Server\PostgresIdempotencyRegistry;
 use Edufy\Wire\Server\WireKernel;
 use Edufy\Wire\WireException;
 use Identity\Application\Authorization\ExplicitSchoolContextResolver;
@@ -67,6 +67,7 @@ use Identity\Presentation\Internal\ContactHandlers;
 use Identity\Presentation\Internal\ParentRelationshipHandlers;
 use Identity\Presentation\Internal\PrincipalHandlers;
 use Identity\Presentation\Internal\StudentAgeHandlers;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\ServiceProvider;
 
 // Contracts is the only public module surface. Neighbor modules depend on Contracts,
@@ -135,7 +136,12 @@ final class IdentityServiceProvider extends ServiceProvider
 
             $handlers->bind('identity.privacy_review_authority.authorize', fn ($request) => app(Presentation\Internal\PrivacyReviewHandlers::class)->authorize($request));
 
-            return new WireKernel($catalog, 'identity', $store, $handlers, new InMemoryIdempotencyRegistry);
+            return new WireKernel($catalog, 'identity', $store, $handlers, new PostgresIdempotencyRegistry(
+                query: static fn (string $sql, array $bindings): array => DB::select($sql, $bindings),
+                inTransaction: static fn (): bool => DB::transactionLevel() > 0,
+                transaction: static fn (callable $operation) => DB::transaction($operation),
+                table: (new Domain\Models\WireCommand)->getTable(), owner: 'identity',
+            ));
         });
         $this->app->bind(Contracts\CanonicalAccountResolver::class, Infrastructure\CanonicalAccountReader::class);
         $this->app->scoped(ConsentHistory::class, ConsentHistoryReader::class);

@@ -72,16 +72,19 @@ knowledge/*.json). Инструменты swissknifeman (`planner`, `plan.py com
 - D-10: `decision_version` = `p<principal_revision актора>`; `club_vetting.review` в identity сейчас привязан к
   UnavailablePlatformModerationReader → evaluate/holders вернут `unavailable` (fail closed), как и прежние операции.
   holders поддерживается только для `platform.administer` и `club_vetting.review`.
-- D-11 (решено владельцем → пункт ревью P4.4): `PostgresIdempotencyRegistry` в chassis есть, но таблица
-  команд — модульная (у school: своя миграция `org_wire_commands` + модель `WireCommand`), chassis миграции не
-  даёт. По решению не строим: identity остаётся на `InMemoryIdempotencyRegistry`; durable-дедуп
-  consent.grant/revoke — обязательный пункт ревью P4.4.
+- D-11 (пересмотрено владельцем): по образцу SchoolOrg identity получил свою таблицу команд
+  `idt_wire_commands` (миграция `2026_10_22_100000_create_idt_wire_commands.php` + модель
+  `Identity\Domain\Models\WireCommand`, immutable custody trigger) и `PostgresIdempotencyRegistry` в WireKernel;
+  data-ownership дополнен 4 объектами + миграцией. Durable-дедуп consent.grant/revoke подтверждается тестом в T1
+  (ConsentWireTest duplicate) — пункт P4.4 «verified-by-test».
 - D-12: consumer-шаги сразу переносят свои ports[] в контракте (со старых op на новую) и добавляют новую op в
   `apps/<svc>/service.json` consumes — иначе `contracts check` красный до U10. Инструмент:
   `helper/tools/port_move.py`. U10 остаётся удаление старых op + cutover + генерация.
 - D-13: `assertWritable` у потребителей остаётся K1 SQL-guard внутри транзакции (не wire): HTTP под транзакцией
   запрещён правилами плана. Вызовы principal.resolve внутри транзакции запрещены guard'ом в адаптере; call sites,
   делавшие чтение внутри транзакции, переносятся до неё (Marketplace RecordAuthorPayout.effectiveId).
+- D-14: `workspace check` W8 (generated catalogs/MODULE_MAP устарели) — ожидаемо до 10.3 (генерация в U10);
+  W10 падает без `.private/azguard-private` на боксе — окружение, не код.
 
 ## 6. RESUME (промпт для новой сессии)
 ```

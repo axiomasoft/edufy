@@ -26622,6 +26622,86 @@
       ]
     },
     {
+      "id": "table:idt_wire_commands",
+      "name": "idt_wire_commands",
+      "kind": "table",
+      "owner_module": "Identity",
+      "owner_service": "identity",
+      "schema": "identity",
+      "creator": {
+        "migration_owner": "Identity",
+        "path": "modules/identity/Identity/database/migrations/2026_10_22_100000_create_idt_wire_commands.php",
+        "target_role": "identity_migrator"
+      },
+      "ownership_basis": "Identity: consent.grant|revoke wire commands, atomic outcomes, immutable minimum seven-day retention and pending/used rollback custody (PLAN2.P4.3 D-11)",
+      "status": "installed",
+      "owning_slice": "PLAN2.P4.3",
+      "verification": [
+        "ConsentWireTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "function:idt_wire_command_custody",
+      "name": "idt_wire_command_custody",
+      "kind": "function",
+      "owner_module": "Identity",
+      "owner_service": "identity",
+      "schema": "identity",
+      "creator": {
+        "migration_owner": "Identity",
+        "path": "modules/identity/Identity/database/migrations/2026_10_22_100000_create_idt_wire_commands.php",
+        "target_role": "identity_migrator"
+      },
+      "ownership_basis": "Identity: consent.grant|revoke wire commands, atomic outcomes, immutable minimum seven-day retention and pending/used rollback custody (PLAN2.P4.3 D-11)",
+      "status": "installed",
+      "owning_slice": "PLAN2.P4.3",
+      "verification": [
+        "ConsentWireTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "trigger:idt_wire_commands.idt_wire_command_custody",
+      "name": "idt_wire_commands.idt_wire_command_custody",
+      "kind": "trigger",
+      "owner_module": "Identity",
+      "owner_service": "identity",
+      "schema": "identity",
+      "creator": {
+        "migration_owner": "Identity",
+        "path": "modules/identity/Identity/database/migrations/2026_10_22_100000_create_idt_wire_commands.php",
+        "target_role": "identity_migrator"
+      },
+      "ownership_basis": "Identity: consent.grant|revoke wire commands, atomic outcomes, immutable minimum seven-day retention and pending/used rollback custody (PLAN2.P4.3 D-11)",
+      "status": "installed",
+      "owning_slice": "PLAN2.P4.3",
+      "verification": [
+        "ConsentWireTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "constraint:idt_wire_commands_terminal",
+      "name": "idt_wire_commands_terminal",
+      "kind": "constraint",
+      "owner_module": "Identity",
+      "owner_service": "identity",
+      "schema": "identity",
+      "creator": {
+        "migration_owner": "Identity",
+        "path": "modules/identity/Identity/database/migrations/2026_10_22_100000_create_idt_wire_commands.php",
+        "target_role": "identity_migrator"
+      },
+      "ownership_basis": "Identity: consent.grant|revoke wire commands, atomic outcomes, immutable minimum seven-day retention and pending/used rollback custody (PLAN2.P4.3 D-11)",
+      "status": "installed",
+      "owning_slice": "PLAN2.P4.3",
+      "verification": [
+        "ConsentWireTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
       "id": "table:kb_publication_bases",
       "name": "kb_publication_bases",
       "kind": "table",
@@ -34359,6 +34439,27 @@
       "references": [
         "function:k1_guard_canonical_reference"
       ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "modules/identity/Identity/database/migrations/2026_10_22_100000_create_idt_wire_commands.php",
+      "sha256": "1d8aa4078682e0fc2e69d141d99bc45fbec5f548a1286c9bfbbc45adb3750f58",
+      "module": "Identity",
+      "service": "identity",
+      "origin": "module",
+      "load_state": "module_discovery",
+      "creates": [
+        "table:idt_wire_commands",
+        "function:idt_wire_command_custody",
+        "trigger:idt_wire_commands.idt_wire_command_custody",
+        "constraint:idt_wire_commands_terminal"
+      ],
+      "alters": [],
+      "references": [],
       "candidates": [],
       "up_reachable_methods": [
         "up"

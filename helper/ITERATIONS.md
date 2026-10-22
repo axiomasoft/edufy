@@ -31,6 +31,8 @@
 - [ ] **T1** (≤20') — `tools/bin/suite identity Identity application --filter=WireTest`; падения → фиксы
   отдельными под-итерациями.
 
+- [x] **1.10 Durable idempotency (D-11)** — `idt_wire_commands` + WireCommand + PostgresIdempotencyRegistry; data-ownership; php -l, pint ok.
+
 ### U2–U9 Потребители (рецепт consumer-adapter: меняется только `Infrastructure/Clients/Identity/Http*`,
 порт на языке потребителя, методы без call sites удалить, `Unavailable` удалить при привязке к HTTP)
 - [x] **2.1 commerce/Marketplace** — Http{AccountReader,CanonicalAccountResolver,StudentAgeReader} поверх `IdentityPrincipals`; 3 Unavailable удалены, методы без call sites убраны, effectiveId вынесен из транзакции; contracts check errors:0. (25') — AccountReader, CanonicalAccountResolver (writable=false → прежнее исключение), StudentAgeReader.
