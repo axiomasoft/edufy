@@ -74,8 +74,10 @@ trait AssertsRunIsolation
         $row = DB::selectOne('SELECT current_database() AS db, current_schema() AS schema');
         self::assertSame(TestResourceGuard::databaseName(), $row->db);
         self::assertSame($schema, $row->schema);
+        // `integration` is the technical schema `tools/bin/db provision` installs (TECHNICAL_SCHEMAS) whenever the run
+        // provisions owner runtimes; it belongs to no service, so it is not another service's table in this run.
         $elsewhere = DB::select("SELECT n.nspname || '.' || c.relname AS name FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
-            WHERE c.relkind IN ('r', 'p', 'v', 'm') AND n.nspname NOT IN (?, 'pg_catalog', 'information_schema') AND n.nspname NOT LIKE 'pg_toast%'", [$schema]);
+            WHERE c.relkind IN ('r', 'p', 'v', 'm') AND n.nspname NOT IN (?, 'integration', 'pg_catalog', 'information_schema') AND n.nspname NOT LIKE 'pg_toast%'", [$schema]);
         self::assertSame([], array_column($elsewhere, 'name'), 'tables outside the service schema in the run database');
 
         return $schema;
