@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Journal\Infrastructure\Identity;
 
-use Edufy\Runtime\CapabilityUnavailable;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -38,10 +37,5 @@ final readonly class CanonicalAccountReader implements AccountReader
         }
 
         return true;
-    }
-
-    public function isPlatformAdministrator(string $userId): bool
-    {
-        throw new CapabilityUnavailable('school.identity.account_reader.is_platform_administrator', 'identity', 'owner_handler_missing:identity.account_reader.is_platform_administrator');
     }
 }

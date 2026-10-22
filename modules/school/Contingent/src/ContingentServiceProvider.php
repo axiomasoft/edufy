@@ -79,7 +79,6 @@ use Contingent\Infrastructure\SchoolParticipantsEloquentReader;
 use Contingent\Infrastructure\StudentEducationLifecycleReader;
 use Contingent\Infrastructure\Tenancy\ContingentTenantSqlCarrierRule;
 use Contingent\Infrastructure\Tenancy\ContingentTenantSqlExemption;
-use Contingent\Infrastructure\Unavailable\IdentityCanonicalAccountResolver;
 use Contingent\Infrastructure\Unavailable\NotificationsCategoryRegistry;
 use Contingent\Infrastructure\Unavailable\PlatformSettingsPort;
 use Contingent\Presentation\Internal\StaffMembershipWireHandlers;
@@ -271,7 +270,8 @@ final class ContingentServiceProvider extends ServiceProvider
         $this->app->bind(AttachFile::class, fn (): AttachFile => new HttpFilesAttachFile($this->filesClient(), $this->filesContext()));
         $this->app->bind(ReplaceAttachments::class, fn (): ReplaceAttachments => new HttpFilesReplaceAttachments($this->filesClient(), $this->filesContext()));
         $this->app->bind(CategoryRegistry::class, NotificationsCategoryRegistry::class);
-        $this->app->bind(CanonicalAccountResolver::class, IdentityCanonicalAccountResolver::class);
+        $this->app->bind(CanonicalAccountResolver::class, Infrastructure\Clients\Identity\HttpCanonicalAccountResolver::class);
+        $this->app->bind(Infrastructure\Clients\Identity\IdentityPrincipals::class, fn (): Infrastructure\Clients\Identity\IdentityPrincipals => new Infrastructure\Clients\Identity\IdentityPrincipals($this->identityParentClient()));
         $this->app->bind(SettingsPort::class, PlatformSettingsPort::class);
         $this->app->bind(Contracts\PrescreenPort::class, fn (): Contracts\PrescreenPort => new HttpPrescreenPort($this->moderationClient(), $this->moderationContext()));
         $this->app->bind(Contracts\SanctionGate::class, fn (): HttpTeachingSanctionLookup => new HttpTeachingSanctionLookup($this->moderationClient(), $this->moderationContext()));

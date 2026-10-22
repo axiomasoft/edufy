@@ -233,13 +233,6 @@
       "ports": [
         {
           "consumer_service": "school",
-          "consumer_module": "Contingent",
-          "port": "Contingent\\Application\\Ports\\Identity\\AccountReader",
-          "method": "exists",
-          "adapter": "Contingent\\Infrastructure\\Identity\\CanonicalAccountReader"
-        },
-        {
-          "consumer_service": "school",
           "consumer_module": "Journal",
           "port": "Journal\\Application\\Ports\\Identity\\AccountReader",
           "method": "exists",
@@ -296,22 +289,7 @@
       "source": "consumer_port",
       "status": "draft",
       "implemented_in": "contract:identity.account_reader.is_platform_administrator",
-      "ports": [
-        {
-          "consumer_service": "school",
-          "consumer_module": "Contingent",
-          "port": "Contingent\\Application\\Ports\\Identity\\AccountReader",
-          "method": "isPlatformAdministrator",
-          "adapter": "Contingent\\Infrastructure\\Identity\\CanonicalAccountReader"
-        },
-        {
-          "consumer_service": "school",
-          "consumer_module": "Journal",
-          "port": "Journal\\Application\\Ports\\Identity\\AccountReader",
-          "method": "isPlatformAdministrator",
-          "adapter": "Journal\\Infrastructure\\Identity\\CanonicalAccountReader"
-        }
-      ],
+      "ports": [],
       "examples": {
         "request": {
           "operation_id": "01920000-0000-7000-8000-00000000a001",
@@ -356,13 +334,6 @@
       "status": "draft",
       "implemented_in": "contract:identity.account_reader.notification_recipient_ids",
       "ports": [
-        {
-          "consumer_service": "school",
-          "consumer_module": "Contingent",
-          "port": "Contingent\\Application\\Ports\\Identity\\AccountReader",
-          "method": "notificationRecipientIds",
-          "adapter": "Contingent\\Infrastructure\\Identity\\CanonicalAccountReader"
-        },
         {
           "consumer_service": "school",
           "consumer_module": "Journal",
@@ -468,22 +439,7 @@
       "source": "consumer_port",
       "status": "draft",
       "implemented_in": "contract:identity.canonical_account_resolver.assert_writable",
-      "ports": [
-        {
-          "consumer_service": "school",
-          "consumer_module": "Contingent",
-          "port": "Contingent\\Application\\Ports\\Identity\\CanonicalAccountResolver",
-          "method": "assertWritable",
-          "unavailable_adapter": "Contingent\\Infrastructure\\Unavailable\\IdentityCanonicalAccountResolver"
-        },
-        {
-          "consumer_service": "school",
-          "consumer_module": "Journal",
-          "port": "Journal\\Application\\Ports\\Identity\\CanonicalAccountResolver",
-          "method": "assertWritable",
-          "unavailable_adapter": "Journal\\Infrastructure\\Unavailable\\IdentityCanonicalAccountResolver"
-        }
-      ],
+      "ports": [],
       "examples": {
         "request": {
           "operation_id": "01920000-0000-7000-8000-00000000a001",
@@ -525,22 +481,7 @@
       "source": "consumer_port",
       "status": "draft",
       "implemented_in": "contract:identity.canonical_account_resolver.effective_id",
-      "ports": [
-        {
-          "consumer_service": "school",
-          "consumer_module": "Contingent",
-          "port": "Contingent\\Application\\Ports\\Identity\\CanonicalAccountResolver",
-          "method": "effectiveId",
-          "unavailable_adapter": "Contingent\\Infrastructure\\Unavailable\\IdentityCanonicalAccountResolver"
-        },
-        {
-          "consumer_service": "school",
-          "consumer_module": "Journal",
-          "port": "Journal\\Application\\Ports\\Identity\\CanonicalAccountResolver",
-          "method": "effectiveId",
-          "unavailable_adapter": "Journal\\Infrastructure\\Unavailable\\IdentityCanonicalAccountResolver"
-        }
-      ],
+      "ports": [],
       "examples": {
         "request": {
           "operation_id": "01920000-0000-7000-8000-00000000a001",
@@ -584,22 +525,7 @@
       "source": "consumer_port",
       "status": "draft",
       "implemented_in": "contract:identity.canonical_account_resolver.history_ids",
-      "ports": [
-        {
-          "consumer_service": "school",
-          "consumer_module": "Contingent",
-          "port": "Contingent\\Application\\Ports\\Identity\\CanonicalAccountResolver",
-          "method": "historyIds",
-          "unavailable_adapter": "Contingent\\Infrastructure\\Unavailable\\IdentityCanonicalAccountResolver"
-        },
-        {
-          "consumer_service": "school",
-          "consumer_module": "Journal",
-          "port": "Journal\\Application\\Ports\\Identity\\CanonicalAccountResolver",
-          "method": "historyIds",
-          "unavailable_adapter": "Journal\\Infrastructure\\Unavailable\\IdentityCanonicalAccountResolver"
-        }
-      ],
+      "ports": [],
       "examples": {
         "request": {
           "operation_id": "01920000-0000-7000-8000-00000000a001",
@@ -2189,6 +2115,27 @@
           "port": "Notifications\\Application\\Ports\\Identity\\AccountReader",
           "method": "notificationRecipientIds",
           "adapter": "Notifications\\Infrastructure\\Clients\\Identity\\HttpAccountReader"
+        },
+        {
+          "consumer_service": "school",
+          "consumer_module": "Contingent",
+          "port": "Contingent\\Application\\Ports\\Identity\\AccountReader",
+          "method": "isPlatformAdministrator",
+          "adapter": "Contingent\\Infrastructure\\Identity\\CanonicalAccountReader"
+        },
+        {
+          "consumer_service": "school",
+          "consumer_module": "Contingent",
+          "port": "Contingent\\Application\\Ports\\Identity\\CanonicalAccountResolver",
+          "method": "historyIds",
+          "adapter": "Contingent\\Infrastructure\\Clients\\Identity\\HttpCanonicalAccountResolver"
+        },
+        {
+          "consumer_service": "school",
+          "consumer_module": "Journal",
+          "port": "Journal\\Application\\Ports\\Identity\\CanonicalAccountResolver",
+          "method": "historyIds",
+          "adapter": "Journal\\Infrastructure\\Clients\\Identity\\HttpCanonicalAccountResolver"
         }
       ],
       "examples": {

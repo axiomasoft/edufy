@@ -14,6 +14,4 @@ interface AccountReader
     public function notificationRecipientIds(array $userIds): array;
 
     public function exists(string $userId): bool;
-
-    public function isPlatformAdministrator(string $userId): bool;
 }

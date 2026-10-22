@@ -103,7 +103,6 @@ use Journal\Infrastructure\Unavailable\AiAgentRunCancellation;
 use Journal\Infrastructure\Unavailable\AiAgentRunner;
 use Journal\Infrastructure\Unavailable\AiAgentTaskReader;
 use Journal\Infrastructure\Unavailable\AiTaskConfirmation;
-use Journal\Infrastructure\Unavailable\IdentityCanonicalAccountResolver;
 use Journal\Infrastructure\Unavailable\NotificationsCategoryRegistry;
 use Journal\Infrastructure\Unavailable\PlatformSettingsPort;
 use Journal\Policies\AuthorOrHomeroomDisputeResolver;
@@ -222,7 +221,8 @@ final class JournalServiceProvider extends ServiceProvider
         $this->app->bind(TaskConfirmation::class, AiTaskConfirmation::class);
         $this->app->bind(ParentRelationshipReader::class, fn (): ParentRelationshipReader => new HttpParentRelationshipReader($this->identityParentClient(), $this->identityParentContext()));
         $this->app->bind(AgentRunner::class, AiAgentRunner::class);
-        $this->app->bind(CanonicalAccountResolver::class, IdentityCanonicalAccountResolver::class);
+        $this->app->bind(CanonicalAccountResolver::class, Infrastructure\Clients\Identity\HttpCanonicalAccountResolver::class);
+        $this->app->bind(Infrastructure\Clients\Identity\IdentityPrincipals::class, fn (): Infrastructure\Clients\Identity\IdentityPrincipals => new Infrastructure\Clients\Identity\IdentityPrincipals($this->identityParentClient()));
         $this->app->bind(DataLifecycleRegistry::class, SchoolDataLifecycleRegistry::class); // C1.1: school-local after B4.2
         $this->app->bind(CategoryRegistry::class, NotificationsCategoryRegistry::class);
         $this->app->bind(AccountReader::class, CanonicalAccountReader::class);

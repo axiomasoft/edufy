@@ -127,6 +127,7 @@
       "identity.parent_relationship_reader.student_ids_for_parent",
       "identity.platform_moderation_reader.actor_ids_for_club_vetting",
       "identity.platform_moderation_reader.can_review_club_vetting",
+      "identity.principal.resolve",
       "identity.school_creation_authorizer.assert_allowed",
       "identity.student_age_reader.age_band",
       "identity.student_age_reader.age_years",

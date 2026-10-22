@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Contingent\Infrastructure\Identity;
 
 use Contingent\Application\Ports\Identity\AccountReader;
-use Edufy\Runtime\CapabilityUnavailable;
+use Contingent\Infrastructure\Clients\Identity\IdentityPrincipals;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -13,10 +13,12 @@ use Illuminate\Support\Str;
 /**
  * Account existence through the Identity-owned K1 function identity.assert_canonical_reference_v1 (granted
  * to school_runtime): an absent or merged account is not canonical. No identity table is read. The platform
- * administrator fact stays an Identity API whose owner handler is not implemented yet, so it fails closed.
+ * administrator fact is identity.principal.resolve (outside transactions).
  */
 final readonly class CanonicalAccountReader implements AccountReader
 {
+    public function __construct(private IdentityPrincipals $principals) {}
+
     public function notificationRecipientIds(array $userIds): array
     {
         return array_values(array_filter(array_values(array_unique($userIds)), fn (string $id): bool => $this->exists($id)));
@@ -42,6 +44,6 @@ final readonly class CanonicalAccountReader implements AccountReader
 
     public function isPlatformAdministrator(string $userId): bool
     {
-        throw new CapabilityUnavailable('school.identity.account_reader.is_platform_administrator', 'identity', 'owner_handler_missing:identity.account_reader.is_platform_administrator');
+        return Str::isUuid($userId) && $this->principals->one($userId, 'account_reader.is_platform_administrator')['platform_administrator'] === true;
     }
 }
