@@ -1472,6 +1472,48 @@
           "port": "Marketplace\\Application\\Ports\\Identity\\ParentRelationshipReader",
           "method": "linksParentToStudent",
           "adapter": "Marketplace\\Infrastructure\\Clients\\Identity\\HttpParentRelationshipReader"
+        },
+        {
+          "consumer_service": "school",
+          "consumer_module": "Contingent",
+          "port": "Contingent\\Application\\Ports\\Identity\\ParentRelationshipReader",
+          "method": "childrenAmong",
+          "adapter": "Contingent\\Infrastructure\\Clients\\Identity\\HttpParentRelationshipReader"
+        },
+        {
+          "consumer_service": "school",
+          "consumer_module": "Contingent",
+          "port": "Contingent\\Application\\Ports\\Identity\\ParentRelationshipReader",
+          "method": "linksParentToStudent",
+          "adapter": "Contingent\\Infrastructure\\Clients\\Identity\\HttpParentRelationshipReader"
+        },
+        {
+          "consumer_service": "school",
+          "consumer_module": "Contingent",
+          "port": "Contingent\\Application\\Ports\\Identity\\ParentRelationshipReader",
+          "method": "parentsForStudents",
+          "adapter": "Contingent\\Infrastructure\\Clients\\Identity\\HttpParentRelationshipReader"
+        },
+        {
+          "consumer_service": "school",
+          "consumer_module": "Contingent",
+          "port": "Contingent\\Application\\Ports\\Identity\\ParentRelationshipReader",
+          "method": "studentIdsForParent",
+          "adapter": "Contingent\\Infrastructure\\Clients\\Identity\\HttpParentRelationshipReader"
+        },
+        {
+          "consumer_service": "school",
+          "consumer_module": "Journal",
+          "port": "Journal\\Application\\Ports\\Identity\\ParentRelationshipReader",
+          "method": "childrenAmong",
+          "adapter": "Journal\\Infrastructure\\Clients\\Identity\\HttpParentRelationshipReader"
+        },
+        {
+          "consumer_service": "school",
+          "consumer_module": "Journal",
+          "port": "Journal\\Application\\Ports\\Identity\\ParentRelationshipReader",
+          "method": "linksParentToStudent",
+          "adapter": "Journal\\Infrastructure\\Clients\\Identity\\HttpParentRelationshipReader"
         }
       ],
       "examples": {
@@ -1646,20 +1688,6 @@
           "port": "Analytics\\Application\\Ports\\Identity\\ParentRelationshipReader",
           "method": "childrenAmong",
           "adapter": "Analytics\\Infrastructure\\Clients\\Identity\\HttpParentRelationshipReader"
-        },
-        {
-          "consumer_service": "school",
-          "consumer_module": "Contingent",
-          "port": "Contingent\\Application\\Ports\\Identity\\ParentRelationshipReader",
-          "method": "childrenAmong",
-          "adapter": "Contingent\\Infrastructure\\Clients\\Identity\\HttpParentRelationshipReader"
-        },
-        {
-          "consumer_service": "school",
-          "consumer_module": "Journal",
-          "port": "Journal\\Application\\Ports\\Identity\\ParentRelationshipReader",
-          "method": "childrenAmong",
-          "adapter": "Journal\\Infrastructure\\Clients\\Identity\\HttpParentRelationshipReader"
         }
       ],
       "examples": {
@@ -1741,20 +1769,6 @@
           "port": "Analytics\\Application\\Ports\\Identity\\ParentRelationshipReader",
           "method": "linksParentToStudent",
           "adapter": "Analytics\\Infrastructure\\Clients\\Identity\\HttpParentRelationshipReader"
-        },
-        {
-          "consumer_service": "school",
-          "consumer_module": "Contingent",
-          "port": "Contingent\\Application\\Ports\\Identity\\ParentRelationshipReader",
-          "method": "linksParentToStudent",
-          "adapter": "Contingent\\Infrastructure\\Clients\\Identity\\HttpParentRelationshipReader"
-        },
-        {
-          "consumer_service": "school",
-          "consumer_module": "Journal",
-          "port": "Journal\\Application\\Ports\\Identity\\ParentRelationshipReader",
-          "method": "linksParentToStudent",
-          "adapter": "Journal\\Infrastructure\\Clients\\Identity\\HttpParentRelationshipReader"
         }
       ],
       "examples": {
@@ -1836,20 +1850,6 @@
           "port": "Analytics\\Application\\Ports\\Identity\\ParentRelationshipReader",
           "method": "parentsForStudents",
           "adapter": "Analytics\\Infrastructure\\Clients\\Identity\\HttpParentRelationshipReader"
-        },
-        {
-          "consumer_service": "school",
-          "consumer_module": "Contingent",
-          "port": "Contingent\\Application\\Ports\\Identity\\ParentRelationshipReader",
-          "method": "parentsForStudents",
-          "adapter": "Contingent\\Infrastructure\\Clients\\Identity\\HttpParentRelationshipReader"
-        },
-        {
-          "consumer_service": "school",
-          "consumer_module": "Journal",
-          "port": "Journal\\Application\\Ports\\Identity\\ParentRelationshipReader",
-          "method": "parentsForStudents",
-          "adapter": "Journal\\Infrastructure\\Clients\\Identity\\HttpParentRelationshipReader"
         }
       ],
       "examples": {
@@ -1930,20 +1930,6 @@
           "port": "Analytics\\Application\\Ports\\Identity\\ParentRelationshipReader",
           "method": "studentIdsForParent",
           "adapter": "Analytics\\Infrastructure\\Clients\\Identity\\HttpParentRelationshipReader"
-        },
-        {
-          "consumer_service": "school",
-          "consumer_module": "Contingent",
-          "port": "Contingent\\Application\\Ports\\Identity\\ParentRelationshipReader",
-          "method": "studentIdsForParent",
-          "adapter": "Contingent\\Infrastructure\\Clients\\Identity\\HttpParentRelationshipReader"
-        },
-        {
-          "consumer_service": "school",
-          "consumer_module": "Journal",
-          "port": "Journal\\Application\\Ports\\Identity\\ParentRelationshipReader",
-          "method": "studentIdsForParent",
-          "adapter": "Journal\\Infrastructure\\Clients\\Identity\\HttpParentRelationshipReader"
         }
       ],
       "examples": {

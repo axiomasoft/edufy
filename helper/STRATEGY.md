@@ -90,9 +90,12 @@ knowledge/*.json). Инструменты swissknifeman (`planner`, `plan.py com
 
 ## 6. RESUME (промпт для новой сессии)
 ```
-Репо edufy, ветка feat/target-architecture: git pull --ff-only. Прочитай helper/STRATEGY.md, helper/STATUS.md,
+Репо edufy, ветка feat/target-architecture: git pull --ff-only. Docker (для T*): `pgrep dockerd || sudo sh -c 'nohup dockerd >/var/log/dockerd.log 2>&1 &'`; тест-пакеты — только `nohup … > storage/helper-logs/<id>.log &`. Прочитай helper/STRATEGY.md, helper/STATUS.md,
 helper/ITERATIONS.md. Возьми ПЕРВУЮ неотмеченную `[ ]` под-итерацию (максимум 2 за сессию, ≤35 мин).
 Сделай её по описанию, выполни её cheap check, отметь `[x] — одна фраза` (SHA видно в git log),
 обнови STATUS.md (одна строка «последнее»), commit с суффиксом (PLAN2.P4.3/Ux.y), git push (обычный),
 сверь `git ls-remote`. Отклонение от плана → STRATEGY.md §5. Отчёт по-русски в 5 строк и стоп.
 ```
+
+- **D-15:** school `AccountReader::exists` = K1 `identity.assert_canonical_reference_v1` (не wire-операция, вызывается внутри транзакций) — остаётся как есть, аналог D-13.
+- **D-16 (T1 env):** сборка `edufy/tools:local` падает: из box http://nginx.org:80 недоступен (https работает), deb.debian.org дал 500. Не баг кода; фикс — окружение (прокси для :80 / готовый образ) или Dockerfile на https-источники (требует решения).

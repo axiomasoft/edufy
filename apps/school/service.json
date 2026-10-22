@@ -120,6 +120,7 @@
       "identity.canonical_account_resolver.assert_writable",
       "identity.canonical_account_resolver.effective_id",
       "identity.canonical_account_resolver.history_ids",
+      "identity.guardianship.read",
       "identity.parent_relationship_reader.children_among",
       "identity.parent_relationship_reader.links_parent_to_student",
       "identity.parent_relationship_reader.parents_for_students",
