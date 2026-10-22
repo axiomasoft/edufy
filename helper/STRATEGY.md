@@ -52,6 +52,10 @@ knowledge/*.json). Инструменты swissknifeman (`planner`, `plan.py com
 - D-3: `ministry_authorization.*` → по правилу пункта министерские права уходят в локальный
   `Government\Authorization\MinistryGrantSource`, а не в identity.
 
+- D-4: enum `permission` = `platform.administer`, `privacy_review.authorize`, `club_vetting.review`,
+  `school.create` (из call sites, inventory-identity.md); `gov.*` остаются в Government.
+- D-5: в `files/Files/src` вызовов identity нет — шаг 5b для Files = только фикстуры тестов.
+
 ## 6. RESUME (промпт для новой сессии)
 ```
 Репо edufy, ветка feat/target-architecture: git pull --ff-only. Прочитай helper/STRATEGY.md, helper/STATUS.md,

@@ -6,7 +6,7 @@
 ## P4.3 identity: 7 укрупнённых операций, 9+ потребителей, −30 операций
 
 ### U0 Подготовка
-- [ ] **0.1 Инвентаризация** (15') — grep call sites 30 старых операций по потребителям + значения
+- [x] **0.1 Инвентаризация** — `helper/inventory-identity.md`; AccountGrants::grants без call sites, 4 permission. (15') — grep call sites 30 старых операций по потребителям + значения
   `permission` для `global_grants.*` → `helper/inventory-identity.md` (op → модуль → файл:строка → новая op).
   chk: каждая op из `ops_absent` найдена или помечена «без call sites».
 
