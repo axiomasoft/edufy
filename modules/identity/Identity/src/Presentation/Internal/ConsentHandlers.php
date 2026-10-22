@@ -13,8 +13,11 @@ use Edufy\Wire\Server\HandlerResult;
 use Edufy\Wire\Server\OperationRequest;
 use Edufy\Wire\WireException;
 use Exception;
+use Identity\Application\Consents\ConsentAuthorizationException;
+use Identity\Application\Principals\ValidateActorCredential;
 use Identity\Contracts\ConsentHistory;
 use Identity\Contracts\ConsentRecord;
+use Identity\Contracts\ConsentRequest;
 use Identity\Contracts\ConsentScope;
 use Identity\Contracts\ConsentService;
 use Illuminate\Support\Str;
@@ -22,12 +25,20 @@ use Illuminate\Support\Str;
 /**
  * Owner handlers for identity.consent.*. Reads are confined to the exact tenant named by the envelope scope
  * (platform when school_id is null, otherwise that school), like the retired consent_service.* handlers.
+ * grant/revoke are commands: the actor must be proven by the principal credential (request.actor_id equals the
+ * credential account), the legal-representative rule stays in ConsentWriteAuthorizer, records are append-only and
+ * a repeated operation_id is answered from the wire idempotency registry.
  */
 final readonly class ConsentHandlers
 {
     public const int MAX_TYPES = 20;
 
-    public function __construct(private ConsentService $consents, private ConsentHistory $history, private TenantContext $tenant) {}
+    public function __construct(
+        private ConsentService $consents,
+        private ConsentHistory $history,
+        private TenantContext $tenant,
+        private ValidateActorCredential $credentials,
+    ) {}
 
     public function read(OperationRequest $request): HandlerResult
     {
@@ -55,6 +66,70 @@ final readonly class ConsentHandlers
 
             return ['consents' => $consents, 'revocations' => $revocations];
         });
+    }
+
+    public function grant(OperationRequest $request): HandlerResult
+    {
+        return $this->write($request, fn (ConsentRequest $consent): ConsentRecord => $this->consents->grant($consent));
+    }
+
+    public function revoke(OperationRequest $request): HandlerResult
+    {
+        return $this->write($request, fn (ConsentRequest $consent): ConsentRecord => $this->consents->revoke($consent));
+    }
+
+    /** @param  Closure(ConsentRequest): ConsentRecord  $write */
+    private function write(OperationRequest $request, Closure $write): HandlerResult
+    {
+        $consent = self::consentRequest($request->payload['request'] ?? null);
+        $principal = is_string($request->actorCredential) ? $this->credentials->execute($request->actorCredential, $request->caller->service) : null;
+        if ($principal === null) {
+            throw new WireException(ErrorCode::Unauthenticated);
+        }
+        if (! hash_equals($principal['account_id'], $consent->actorId)) {
+            throw new WireException(ErrorCode::Forbidden, [['pointer' => '/payload/request/actor_id', 'reason' => 'identity.actor_not_principal']]);
+        }
+
+        return $this->within($request, $consent->schoolId, static function () use ($write, $consent): array {
+            try {
+                return self::record($write($consent)) ?? [];
+            } catch (ConsentAuthorizationException $denied) {
+                throw new WireException(ErrorCode::Forbidden, [['pointer' => '/payload/request', 'reason' => $denied->getMessage()]]);
+            }
+        });
+    }
+
+    private static function consentRequest(mixed $data): ConsentRequest
+    {
+        if (! is_array($data)) {
+            throw new WireException(ErrorCode::Invalid, [['pointer' => '/payload/request', 'reason' => 'identity.request_required']]);
+        }
+        $school = ($data['school_id'] ?? null) === null ? null : self::uuid($data['school_id'], '/payload/request/school_id');
+        $scope = ConsentScope::tryFrom(is_string($data['scope'] ?? null) ? $data['scope'] : '');
+        if ($scope !== ($school === null ? ConsentScope::Platform : ConsentScope::School)) {
+            throw new WireException(ErrorCode::Invalid, [['pointer' => '/payload/request/scope', 'reason' => 'identity.consent_scope_mismatch']]);
+        }
+        foreach (['type', 'policy_version'] as $key) {
+            if (! is_string($data[$key] ?? null) || $data[$key] === '') {
+                throw new WireException(ErrorCode::Invalid, [['pointer' => '/payload/request/'.$key, 'reason' => 'identity.string_required']]);
+            }
+        }
+        $optional = static fn (string $key): ?string => is_string($data[$key] ?? null) ? $data[$key] : null;
+
+        return new ConsentRequest(
+            actorId: self::uuid($data['actor_id'] ?? null, '/payload/request/actor_id'),
+            studentId: self::uuid($data['student_id'] ?? null, '/payload/request/student_id'),
+            type: $data['type'],
+            scope: $scope,
+            schoolId: $school,
+            policyVersion: $data['policy_version'],
+            ip: $optional('ip'),
+            userAgent: $optional('user_agent'),
+            evidenceHash: $optional('evidence_hash'),
+            selfConsentAge: is_int($data['self_consent_age'] ?? null) ? $data['self_consent_age'] : null,
+            scopeType: $optional('scope_type'),
+            scopeId: ($data['scope_id'] ?? null) === null ? null : self::uuid($data['scope_id'], '/payload/request/scope_id'),
+        );
     }
 
     private function within(OperationRequest $request, ?string $school, Closure $operation): HandlerResult

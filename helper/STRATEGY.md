@@ -65,6 +65,10 @@ knowledge/*.json). Инструменты swissknifeman (`planner`, `plan.py com
   merged (прежний assertWritable проверял только merge; suspended остаётся writable — вопрос для P4.4).
   `notifiable` = не erased (как прежний notification_recipient_ids). Возраст — через контракт StudentAgeReader;
   band `unknown` → null.
+- D-9: consent.grant/revoke подтверждают актора через `ValidateActorCredential(actor_credential, audience =
+  caller->service)`; нет/невалиден → `unauthenticated`, account ≠ request.actor_id → `forbidden`. Дубль
+  operation_id обрабатывает WireKernel (IdempotencyRegistry), отдельной дедупликации в handler нет — проверить
+  тестом duplicate в 1.9. Предположение «audience = сервис-вызыватель» сверить с principals.exchange в 1.9.
 
 ## 6. RESUME (промпт для новой сессии)
 ```
