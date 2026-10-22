@@ -167,7 +167,7 @@ final class ModerationServiceProvider extends ServiceProvider
         $this->app->bind(CategoryRegistry::class, NotificationsCategoryRegistry::class);
         $this->app->bind(PlatformBanStaffMembership::class, SchoolPlatformBanStaffMembership::class);
         $this->app->bind(PlatformModerationReader::class, HttpPlatformModerationReader::class);
-        $this->app->bind(IdentityPrincipals::class, fn (): IdentityPrincipals => new IdentityPrincipals($this->identityClient()));
+        $this->app->scoped(IdentityPrincipals::class, fn (): IdentityPrincipals => new IdentityPrincipals($this->identityClient()));
     }
 
     /** the moderation owner boundary (contracts/moderation/http/v1); one handler per operation. */

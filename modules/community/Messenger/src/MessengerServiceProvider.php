@@ -111,7 +111,7 @@ final class MessengerServiceProvider extends ServiceProvider
         $this->app->bind(ClubMembershipReader::class, fn (): ClubMembershipReader => $this->schoolClubReaders());
         $this->app->bind(JournalStudentReader::class, fn (): JournalStudentReader => new HttpSchoolCoreReaders($this->schoolClient(), $this->schoolContext()));
         $this->app->bind(ParentRelationshipReader::class, fn (): ParentRelationshipReader => new HttpParentRelationshipReader($this->identityClient(), static fn (string $purpose): CallContext => new CallContext(CallContext::uuid(), CallContext::uuid(), ['type' => 'platform', 'owner' => 'identity', 'id' => null, 'purpose' => $purpose])));
-        $this->app->bind(IdentityPrincipals::class, fn (): IdentityPrincipals => new IdentityPrincipals($this->identityClient()));
+        $this->app->scoped(IdentityPrincipals::class, fn (): IdentityPrincipals => new IdentityPrincipals($this->identityClient()));
         $this->app->bind(SchoolMembershipReader::class, fn (): SchoolMembershipReader => new HttpSchoolCoreReaders($this->schoolClient(), $this->schoolContext()));
         $this->app->bind(StudentAgeReader::class, HttpStudentAgeReader::class);
         $this->app->bind(ClassTeachingReader::class, fn (): ClassTeachingReader => new HttpSchoolCoreReaders($this->schoolClient(), $this->schoolContext()));

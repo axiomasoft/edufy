@@ -42,6 +42,11 @@ final readonly class CanonicalAccountReader implements AccountReader
         return true;
     }
 
+    public function prefetch(array $userIds): void
+    {
+        $this->principals->prefetch($userIds, 'account_reader.prefetch');
+    }
+
     public function isPlatformAdministrator(string $userId): bool
     {
         return Str::isUuid($userId) && $this->principals->one($userId, 'account_reader.is_platform_administrator')['platform_administrator'] === true;

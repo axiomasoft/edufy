@@ -8,15 +8,62 @@ use Edufy\Runtime\CapabilityUnavailable;
 use Edufy\Wire\Client\CallContext;
 use Edufy\Wire\Client\WireClient;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use LogicException;
 
 /**
  * Commerce side of identity.principal.resolve: one batched read of principal facts.
  * Never called inside a DB transaction (no HTTP under SQL locks); an unclear answer fails closed.
  */
-final readonly class IdentityPrincipals
+final class IdentityPrincipals
 {
-    public function __construct(private WireClient $client) {}
+    /** @var array<string, array<string, mixed>> Query answers already read in this request/job (bound scoped). */
+    private array $answers = [];
+
+    private const string PREFIX = 'commerce.identity.';
+
+    /** @var array<string, array<string, mixed>> Facts read before the transaction, for this request/job only (bound scoped). */
+    private array $known = [];
+
+    public function __construct(private readonly WireClient $client) {}
+
+    /**
+     * Pre-fetch pattern (D-22): read the facts a transaction or state machine will need before it opens, in one batch;
+     * inside the transaction only these facts are served and a miss fails closed (CapabilityUnavailable prefetch_missing) (no HTTP under SQL locks).
+     *
+     * @param  list<string>  $accountIds
+     */
+    public function prefetch(array $accountIds, string $purpose = 'prefetch'): void
+    {
+        try {
+            $this->fetch($accountIds, $purpose);
+        } catch (CapabilityUnavailable) {
+            // Best effort: an unread fact fails closed where it is needed (one() inside the transaction).
+        }
+    }
+
+    /** @param  list<string>  $accountIds */
+    private function fetch(array $accountIds, string $purpose): void
+    {
+        $missing = array_values(array_diff(array_unique(array_filter($accountIds, static fn (mixed $id): bool => is_string($id) && Str::isUuid($id))), array_keys($this->known)));
+        foreach (array_chunk($missing, 200) as $batch) {
+            if (DB::transactionLevel() > 0) {
+                throw new LogicException('identity.principal.resolve must not be called inside a DB transaction.');
+            }
+            $result = $this->client->call('identity.principal.resolve', ['account_ids' => $batch],
+                new CallContext(CallContext::uuid(), CallContext::uuid(), ['type' => 'platform', 'owner' => 'identity', 'id' => null, 'purpose' => 'principal.resolve']));
+            $accounts = $result->data['result']['accounts'] ?? null;
+            if (! $result->ok() || $result->pending() || ! is_array($accounts) || count($accounts) !== count($batch)) {
+                throw new CapabilityUnavailable(self::PREFIX.$purpose, 'identity', 'wire:principal_unavailable');
+            }
+            foreach ($accounts as $row) {
+                if (! is_array($row) || ! in_array($row['account_id'] ?? null, $batch, true)) {
+                    throw new CapabilityUnavailable(self::PREFIX.$purpose, 'identity', 'wire:principal_unavailable');
+                }
+                $this->known[$row['account_id']] = $row;
+            }
+        }
+    }
 
     /**
      * Any identity read with the platform envelope; an unclear answer fails closed.
@@ -26,8 +73,13 @@ final readonly class IdentityPrincipals
      */
     public function call(string $operation, array $payload, string $purpose): array
     {
+        $key = hash('sha256', $operation."\0".json_encode([$payload, func_get_args()[3] ?? null]));
+        if (isset($this->answers[$key])) {
+            return $this->answers[$key];
+        }
         if (DB::transactionLevel() > 0) {
-            throw new LogicException($operation.' must not be called inside a DB transaction.');
+            // Not pre-fetched before the transaction: fail closed, never HTTP under SQL locks (D-22).
+            throw new CapabilityUnavailable('commerce.identity.'.$purpose, 'identity', 'prefetch_missing');
         }
         $result = $this->client->call($operation, $payload,
             new CallContext(CallContext::uuid(), CallContext::uuid(), ['type' => 'platform', 'owner' => 'identity', 'id' => null, 'purpose' => substr($operation, strlen('identity.'))]));
@@ -36,7 +88,7 @@ final readonly class IdentityPrincipals
             throw new CapabilityUnavailable('commerce.identity.'.$purpose, 'identity', 'wire:'.$operation.'_unavailable');
         }
 
-        return $data;
+        return $this->answers[$key] = $data;
     }
 
     /**
@@ -45,8 +97,12 @@ final readonly class IdentityPrincipals
      */
     public function one(string $accountId, string $purpose): array
     {
+        if (isset($this->known[$accountId])) {
+            return $this->known[$accountId];
+        }
         if (DB::transactionLevel() > 0) {
-            throw new LogicException('identity.principal.resolve must not be called inside a DB transaction.');
+            // Not pre-fetched before the transaction: fail closed, never HTTP under SQL locks (D-22).
+            throw new CapabilityUnavailable(self::PREFIX.$purpose, 'identity', 'prefetch_missing');
         }
         $result = $this->client->call('identity.principal.resolve', ['account_ids' => [$accountId]],
             new CallContext(CallContext::uuid(), CallContext::uuid(), ['type' => 'platform', 'owner' => 'identity', 'id' => null, 'purpose' => 'principal.resolve']));
@@ -56,6 +112,6 @@ final readonly class IdentityPrincipals
             throw new CapabilityUnavailable('commerce.identity.'.$purpose, 'identity', 'wire:principal_unavailable');
         }
 
-        return $row;
+        return $this->known[$accountId] = $row;
     }
 }

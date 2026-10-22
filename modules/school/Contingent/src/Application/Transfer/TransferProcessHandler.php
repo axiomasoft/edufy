@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Contingent\Application\Transfer;
 
+use Contingent\Application\Ports\Identity\AccountReader;
 use Contingent\Application\Ports\School\SchoolPermissionReader;
 use Contingent\Application\Support\TypedArray;
 use Contingent\Contracts\EnrollmentService;
@@ -265,6 +266,9 @@ final readonly class TransferProcessHandler implements TransferProcess
     private function attempt(string $edge, ?string $transferId, string $actorId, callable $operation): string
     {
         try {
+            // D-22: the transfer FSM evaluates identity facts under its transaction; read the actor's first.
+            $this->container->make(AccountReader::class)->prefetch([$actorId]);
+
             return $operation();
         } catch (LogicException $error) {
             // the chassis state machine already audits its own policy denial (R2); record each denial once.

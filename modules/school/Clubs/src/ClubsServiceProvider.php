@@ -199,7 +199,7 @@ final class ClubsServiceProvider extends ServiceProvider
         $this->app->bind(ParentRelationshipReader::class, fn (): ParentRelationshipReader => new HttpParentRelationshipReader($this->ownerClient('identity'), $this->platformContext('identity')));
         $this->app->bind(ReplaceAttachments::class, fn (): ReplaceAttachments => new HttpFilesReplaceAttachments($this->filesClient(), $this->filesContext()));
         $this->app->bind(PlatformModerationReader::class, HttpPlatformModerationReader::class);
-        $this->app->bind(IdentityPrincipals::class, fn (): IdentityPrincipals => new IdentityPrincipals($this->ownerClient('identity')));
+        $this->app->scoped(IdentityPrincipals::class, fn (): IdentityPrincipals => new IdentityPrincipals($this->ownerClient('identity')));
         $this->app->bind(StudentAgeReader::class, HttpStudentAgeReader::class);
         $this->app->bind(CategoryRegistry::class, NotificationsCategoryRegistry::class);
         $this->app->bind(LifecycleSchoolDirectory::class, fn (): LifecycleSchoolDirectory => new HttpLifecycleSchoolDirectory($this->ownerClient('platform'), $this->platformContext('platform')));

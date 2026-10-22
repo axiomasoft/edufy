@@ -19,7 +19,7 @@ final readonly class ScriptedPlatformAdministrators implements AccountReader
 
     public static function bind(string ...$administrators): void
     {
-        app()->instance(AccountReader::class, new self(new CanonicalAccountReader, array_values($administrators)));
+        app()->instance(AccountReader::class, new self(app(CanonicalAccountReader::class), array_values($administrators)));
     }
 
     public function notificationRecipientIds(array $userIds): array
@@ -31,6 +31,8 @@ final readonly class ScriptedPlatformAdministrators implements AccountReader
     {
         return $this->accounts->exists($userId);
     }
+
+    public function prefetch(array $userIds): void {}
 
     public function isPlatformAdministrator(string $userId): bool
     {

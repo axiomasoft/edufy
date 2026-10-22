@@ -16,4 +16,11 @@ interface AccountReader
     public function exists(string $userId): bool;
 
     public function isPlatformAdministrator(string $userId): bool;
+
+    /**
+     * Pre-fetch (D-22): read these accounts' identity facts before a transaction or state machine opens.
+     *
+     * @param  list<string>  $userIds
+     */
+    public function prefetch(array $userIds): void;
 }

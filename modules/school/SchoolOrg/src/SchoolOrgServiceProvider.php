@@ -256,7 +256,7 @@ final class SchoolOrgServiceProvider extends ServiceProvider
     /** Foreign consumer ports default to named CapabilityUnavailable adapters until their owning protocol is configured. */
     private function registerUnavailableAdapters(): void
     {
-        $this->app->bind(IdentityPrincipals::class, fn (): IdentityPrincipals => new IdentityPrincipals($this->identityClient()));
+        $this->app->scoped(IdentityPrincipals::class, fn (): IdentityPrincipals => new IdentityPrincipals($this->identityClient()));
         $this->app->bind(SchoolCreationAuthorizer::class, HttpSchoolCreationAuthorizer::class);
         $this->app->bind(TerritoryReader::class, fn (): TerritoryReader => new HttpTerritoryReader($this->governmentClient(),
             static fn (): CallContext => new CallContext(CallContext::uuid(), CallContext::uuid(), ['type' => 'platform', 'owner' => 'government', 'id' => null, 'purpose' => 'school.territory.select'])));

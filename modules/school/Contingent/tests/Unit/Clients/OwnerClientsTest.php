@@ -146,25 +146,21 @@ it('reads parent links from the identity owner and fails closed when it does not
 
     expect($reader->childrenAmong($parent, []))->toBe([])->and($reader->parentsForStudents([]))->toBe([]);
 
-    $double->plan([
-        'identity.parent_relationship_reader.children_among' => ['scenario' => 'success', 'data' => ['result' => [CONTINGENT_USER]]],
-        'identity.parent_relationship_reader.parents_for_students' => ['scenario' => 'success', 'data' => ['result' => [
-            ['student_id' => CONTINGENT_USER, 'parent_ids' => [$parent, $other]]]]],
-        'identity.parent_relationship_reader.student_ids_for_parent' => ['scenario' => 'success', 'data' => ['result' => [CONTINGENT_USER]]],
-        'identity.parent_relationship_reader.links_parent_to_student' => ['scenario' => 'success', 'data' => ['result' => true]],
-    ]);
+    $links = fn (array $rows): array => ['identity.guardianship.read' => ['scenario' => 'success', 'data' => ['result' => ['links' => $rows]]]];
+    $double->plan($links([['parent_id' => $parent, 'student_id' => CONTINGENT_USER]]));
     expect($reader->childrenAmong($parent, [CONTINGENT_USER, CONTINGENT_USER]))->toBe([CONTINGENT_USER])
-        ->and($reader->parentsForStudents([CONTINGENT_USER]))->toBe([CONTINGENT_USER => [$parent, $other]])
         ->and($reader->studentIdsForParent($parent))->toBe([CONTINGENT_USER])
         ->and($reader->linksParentToStudent($parent, CONTINGENT_USER))->toBeTrue();
+    $double->plan($links([['parent_id' => $parent, 'student_id' => CONTINGENT_USER], ['parent_id' => $other, 'student_id' => CONTINGENT_USER]]));
+    expect($reader->parentsForStudents([CONTINGENT_USER]))->toBe([CONTINGENT_USER => [$parent, $other]]);
 
     foreach (['unavailable' => [], 'reject' => [], 'timeout' => ['delay_ms' => 900]] as $scenario => $extra) {
-        $double->plan(['identity.parent_relationship_reader.links_parent_to_student' => ['scenario' => $scenario, ...$extra]]);
+        $double->plan(['identity.guardianship.read' => ['scenario' => $scenario, ...$extra]]);
         try {
             $reader->linksParentToStudent($parent, CONTINGENT_USER);
             $this->fail('expected CapabilityUnavailable on '.$scenario);
         } catch (CapabilityUnavailable $e) {
-            expect($e->owner)->toBe('identity')->and($e->operation)->toBe('school.identity.parent_relationship_reader.links_parent_to_student');
+            expect($e->owner)->toBe('identity')->and($e->operation)->toBe('school.identity.guardianship.read');
         }
     }
 });

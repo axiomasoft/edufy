@@ -242,7 +242,7 @@ it('Transfer rejects duplicate active requests and allows a verified parent to i
     });
 });
 
-it('Transfer fails closed on the platform fallback while Identity has no administrator handler', function (): void {
+it('Transfer fails closed on the platform fallback while the identity owner is unreachable', function (): void {
     ['a' => $a, 'b' => $b, 'enrollment' => $enrollment] = transferFixture();
     $platform = User::factory()->create(['is_platform_admin' => true]);
     app(TenantContext::class)->runFor(new TenantKey('school', $a['school']->id), function () use ($a, $b, $enrollment, $platform): void {
