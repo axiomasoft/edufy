@@ -11,9 +11,18 @@ if [ -z "${CI_LOCAL_SNAPSHOT:-}" ]; then
   CI_LOCAL_SNAPSHOT=$PWD exec bash "$snap" "$@"
 fi
 cd "$CI_LOCAL_SNAPSHOT"
+# Heavy runs never overlap (watchdog @7c4c245f: gdet2 + gate + ci-local together exhausted pgsql connections and
+# broke contour DNS). One host-wide lock for ci-local, par-suites and detached gate/loop runs (wrap: flock <lock> cmd).
+EDUFY_HEAVY_LOCK=${EDUFY_HEAVY_LOCK:-/workspace/.edufy-heavy.lock}
+if [ -z "${EDUFY_HEAVY_LOCK_HELD:-}" ]; then
+  exec 9>"$EDUFY_HEAVY_LOCK"
+  flock -n 9 || { echo "heavy-lock: busy ($EDUFY_HEAVY_LOCK), waiting" >&2; flock 9; }
+  export EDUFY_HEAVY_LOCK_HELD=1
+fi
 what=${1:-all}; base=${2:-$(git merge-base HEAD origin/main 2>/dev/null || true)}
 export COMPOSER_DISABLE_ENV_FILE=1 EDUFY_TOOLS_UID=$(id -u) EDUFY_TOOLS_GID=$(id -g)
 L=storage/helper-logs/ci-local; mkdir -p "$L"
+R=$(printf %x $(( $(date +%s) % 16777216 )))  # per-run id suffix
 # Source of this run in every log header: watchdogs tell WIP-tree failures (dirty=1) from committed ones.
 SRC="ci-local source: head=$(git rev-parse --short HEAD) dirty=$([ -n "$(git status --porcelain --untracked-files=no)" ] && echo 1 || echo 0) at=$(date -u +%FT%TZ)"
 echo "$SRC" > "$L/summary.txt"
@@ -45,12 +54,12 @@ static_jobs() {
   [ -n "$base" ] && git archive "$base" contracts | tar -x -C storage/hybrid/ci/contracts-base --strip-components=1
   step contracts check T --entrypoint php tools tools/bin/contracts check
   step contracts export T --entrypoint php tools tools/bin/contracts export --check
-  step contracts exporter T -e TEST_RUN_ID=ci_export --entrypoint php tools tools/tests/contracts-export.php
+  step contracts exporter T -e TEST_RUN_ID=ci_export_$R --entrypoint php tools tools/tests/contracts-export.php
   step contracts compat T --entrypoint php tools tools/bin/contracts compat --base-dir=storage/hybrid/ci/contracts-base
   step contracts capabilities T --entrypoint php tools tools/tests/unavailable-capabilities.php
   step contracts negatives T --entrypoint bash tools tools/tests/contracts-negatives.sh
-  step contracts wire-unit T -e TEST_RUN_ID=ci_wire --entrypoint bash tools -c 'cd packages/wire && (test -d vendor || composer install -q --no-interaction) && vendor/bin/phpunit'
-  step contracts doubles T -e TEST_RUN_ID=ci_doubles --entrypoint php tools tools/bin/contracts doubles
+  step contracts wire-unit T -e TEST_RUN_ID=ci_wire_$R --entrypoint bash tools -c 'cd packages/wire && (test -d vendor || composer install -q --no-interaction) && vendor/bin/phpunit'
+  step contracts doubles T -e TEST_RUN_ID=ci_doubles_$R --entrypoint php tools tools/bin/contracts doubles
   # quality
   step quality deptrac T --entrypoint bash tools -c 'cd tools/deptrac && ../vendor/bin/deptrac analyse --config-file=layers.yaml --no-progress'
   step quality static-arch T --entrypoint php tools tools/tests/static-arch/run.php
@@ -60,13 +69,16 @@ static_jobs() {
   step ci-negatives breakages T --entrypoint bash tools tools/tests/ci-negatives.sh
   local P=(-p edufy-ci-local --profile db)
   "${DC[@]}" "${P[@]}" up -d --wait pgsql >/dev/null 2>&1
-  step contours ledger "${DC[@]}" "${P[@]}" run --rm --no-deps -T -e TEST_RUN_ID=ci_ledger test ledger
-  step contours runner "${DC[@]}" "${P[@]}" run --rm --no-deps -T -e TEST_RUN_ID=ci_runner --entrypoint bash test tools/tests/test-runner.sh
-  step contours independence "${DC[@]}" "${P[@]}" run --rm --no-deps -T -e TEST_RUN_ID=ci_indep --entrypoint bash test tools/tests/module-independence.sh
+  # pgsql must resolve inside the compose network (198.18.x = host DNS proxy: container outside the network or pgsql
+  # down -> PDO timeouts and cascades); fail the contours preflight loudly instead.
+  step contours pgsql-preflight "${DC[@]}" "${P[@]}" run --rm --no-deps -T --entrypoint php test -r '$ip = gethostbyname("pgsql"); echo "pgsql=$ip\n"; exit (str_starts_with($ip, "198.18.") || $ip === "pgsql" || ! @fsockopen($ip, 5432, $e, $m, 5)) ? 1 : 0;'
+  step contours ledger "${DC[@]}" "${P[@]}" run --rm --no-deps -T -e TEST_RUN_ID=ci_ledger_$R test ledger
+  step contours runner "${DC[@]}" "${P[@]}" run --rm --no-deps -T -e TEST_RUN_ID=ci_runner_$R --entrypoint bash test tools/tests/test-runner.sh
+  step contours independence "${DC[@]}" "${P[@]}" run --rm --no-deps -T -e TEST_RUN_ID=ci_indep_$R --entrypoint bash test tools/tests/module-independence.sh
   for p in kernel runtime testing; do
-    step contours "pkg-$p" T -e TEST_RUN_ID=ci_pkg_$p --entrypoint bash tools -c "cd packages/$p && (test -d vendor || composer install -q --no-interaction) && vendor/bin/phpunit"
+    step contours "pkg-$p" T -e TEST_RUN_ID=ci_pkg_${p}_$R --entrypoint bash tools -c "cd packages/$p && (test -d vendor || composer install -q --no-interaction) && vendor/bin/phpunit"
   done
-  step contours pkg-pgsql bash -c "$(printf '%q ' "${DC[@]}" "${P[@]}") run --rm --no-deps -T -e TEST_RUN_ID=ci_pkg_runtime test package runtime --suite pgsql && $(printf '%q ' "${DC[@]}" "${P[@]}") run --rm --no-deps -T -e TEST_RUN_ID=ci_pkg_testing test package testing --suite pgsql"
+  step contours pkg-pgsql bash -c "$(printf '%q ' "${DC[@]}" "${P[@]}") run --rm --no-deps -T -e TEST_RUN_ID=ci_pkg_runtime_$R test package runtime --suite pgsql && $(printf '%q ' "${DC[@]}" "${P[@]}") run --rm --no-deps -T -e TEST_RUN_ID=ci_pkg_testing_$R test package testing --suite pgsql"
   "${DC[@]}" "${P[@]}" down -v --remove-orphans >/dev/null 2>&1
   # Same service container as the CI job (image digest, admin user), attached to the tools network; env copied from tests.yml.
   [[ -z "${CI_ONLY:-}" || "db-clean-install/install" =~ $CI_ONLY || "db-clean-install/outbox" =~ $CI_ONLY ]] || return 0
@@ -76,10 +88,10 @@ static_jobs() {
     i=$((i+1)); [ $i -lt 120 ] || { echo "CI db-clean-install/pgsql: FAIL (not ready in 120s)" | tee -a "$L/summary.txt"; docker rm -f "$pg" >/dev/null 2>&1; return 0; }; sleep 1; done
   local E=(-e EDUFY_DB_HOST="$pg" -e EDUFY_DB_PORT=5432 -e EDUFY_DB_ADMIN_USER=edufy_ci_admin -e EDUFY_DB_ADMIN_PASSWORD=disposable-ci-only)
   step db-clean-install apps T -e COMPOSER_MIRROR_PATH_REPOS=1 --entrypoint bash tools -c 'for s in platform identity files notifications moderation ai commerce school government content community public; do composer -d apps/$s install --prefer-dist --no-interaction --no-progress -q || exit 1; done'
-  step db-clean-install install T "${E[@]}" -e TEST_RUN_ID=ci_local -e DB_TEST_OUT=storage/helper-logs/ci-local/db-clean-install -e APP_ENV=production -e APP_DEBUG=false \
+  step db-clean-install install T "${E[@]}" -e TEST_RUN_ID=ci_local_$R -e DB_TEST_OUT=storage/helper-logs/ci-local/db-clean-install -e APP_ENV=production -e APP_DEBUG=false \
     -e APP_KEY=base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA= -e CACHE_STORE=array -e SESSION_DRIVER=array -e QUEUE_CONNECTION=sync -e LOG_CHANNEL=stderr \
     --entrypoint bash tools tools/tests/db-clean-install.sh
-  step db-clean-install outbox T "${E[@]}" -e TEST_RUN_ID=ci_local_tr --entrypoint bash tools tools/tests/outbox-transport.sh
+  step db-clean-install outbox T "${E[@]}" -e TEST_RUN_ID=ci_local_tr_$R --entrypoint bash tools tools/tests/outbox-transport.sh
   docker rm -f "$pg" >/dev/null 2>&1
 }
 isolation_jobs() {

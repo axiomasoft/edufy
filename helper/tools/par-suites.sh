@@ -23,6 +23,14 @@ if [ -z "${EDUFY_PAR_GROUP:-}" ]; then
   stop_run "$prefix"; mkdir -p storage/helper-logs
   exec setsid -w env EDUFY_PAR_GROUP=1 bash "$0" "$prefix" "$@"
 fi
+# Heavy runs never overlap (watchdog @7c4c245f: gdet2 + gate + ci-local together exhausted pgsql connections and
+# broke contour DNS). One host-wide lock for ci-local, par-suites and detached gate/loop runs (wrap: flock <lock> cmd).
+EDUFY_HEAVY_LOCK=${EDUFY_HEAVY_LOCK:-/workspace/.edufy-heavy.lock}
+if [ -z "${EDUFY_HEAVY_LOCK_HELD:-}" ]; then
+  exec 9>"$EDUFY_HEAVY_LOCK"
+  flock -n 9 || { echo "heavy-lock: busy ($EDUFY_HEAVY_LOCK), waiting" >&2; flock 9; }
+  export EDUFY_HEAVY_LOCK_HELD=1
+fi
 [ -z "${EDUFY_PAR_SNAPSHOT:-}" ] && echo "$(ps -o pgid= $$ | tr -d ' ')" >>"$(pgfile "$prefix")"
 # Runs execute from an immutable git snapshot (HEAD + uncommitted tracked changes, temporary index) in a
 # throw-away worktree, so editing the tree during a detached run cannot contaminate it (observed: packages edited

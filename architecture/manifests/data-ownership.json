@@ -28136,6 +28136,146 @@
         "tools/bin/db verify V1"
       ],
       "parent_object": "table:gov_vetting_commands"
+    },
+    {
+      "id": "sequence:set_change_seq",
+      "name": "set_change_seq",
+      "kind": "sequence",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_22_100000_add_change_seq_to_settings.php",
+        "target_role": "platform_migrator"
+      },
+      "ownership_basis": "Platform: settings change_seq snapshot version and deletion tombstones (PLAN2.P4.5 S5/T3)",
+      "status": "installed",
+      "owning_slice": "PLAN2.P4.5",
+      "verification": [
+        "SnapshotVersionTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "table:set_value_tombstones",
+      "name": "set_value_tombstones",
+      "kind": "table",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_22_100000_add_change_seq_to_settings.php",
+        "target_role": "platform_migrator"
+      },
+      "ownership_basis": "Platform: settings change_seq snapshot version and deletion tombstones (PLAN2.P4.5 S5/T3)",
+      "status": "installed",
+      "owning_slice": "PLAN2.P4.5",
+      "verification": [
+        "SnapshotVersionTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "function:set_change_seq_bump",
+      "name": "set_change_seq_bump",
+      "kind": "function",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_22_100000_add_change_seq_to_settings.php",
+        "target_role": "platform_migrator"
+      },
+      "ownership_basis": "Platform: settings change_seq snapshot version and deletion tombstones (PLAN2.P4.5 S5/T3)",
+      "status": "installed",
+      "owning_slice": "PLAN2.P4.5",
+      "verification": [
+        "SnapshotVersionTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "function:set_value_tombstone",
+      "name": "set_value_tombstone",
+      "kind": "function",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_22_100000_add_change_seq_to_settings.php",
+        "target_role": "platform_migrator"
+      },
+      "ownership_basis": "Platform: settings change_seq snapshot version and deletion tombstones (PLAN2.P4.5 S5/T3)",
+      "status": "installed",
+      "owning_slice": "PLAN2.P4.5",
+      "verification": [
+        "SnapshotVersionTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "trigger:set_values.set_values_change_seq",
+      "name": "set_values.set_values_change_seq",
+      "kind": "trigger",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_22_100000_add_change_seq_to_settings.php",
+        "target_role": "platform_migrator"
+      },
+      "ownership_basis": "Platform: settings change_seq snapshot version and deletion tombstones (PLAN2.P4.5 S5/T3)",
+      "status": "installed",
+      "owning_slice": "PLAN2.P4.5",
+      "verification": [
+        "SnapshotVersionTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "trigger:set_definitions.set_definitions_change_seq",
+      "name": "set_definitions.set_definitions_change_seq",
+      "kind": "trigger",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_22_100000_add_change_seq_to_settings.php",
+        "target_role": "platform_migrator"
+      },
+      "ownership_basis": "Platform: settings change_seq snapshot version and deletion tombstones (PLAN2.P4.5 S5/T3)",
+      "status": "installed",
+      "owning_slice": "PLAN2.P4.5",
+      "verification": [
+        "SnapshotVersionTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "trigger:set_values.set_values_tombstone",
+      "name": "set_values.set_values_tombstone",
+      "kind": "trigger",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_22_100000_add_change_seq_to_settings.php",
+        "target_role": "platform_migrator"
+      },
+      "ownership_basis": "Platform: settings change_seq snapshot version and deletion tombstones (PLAN2.P4.5 S5/T3)",
+      "status": "installed",
+      "owning_slice": "PLAN2.P4.5",
+      "verification": [
+        "SnapshotVersionTest",
+        "tools/bin/db verify V1"
+      ]
     }
   ],
   "migrations": [
