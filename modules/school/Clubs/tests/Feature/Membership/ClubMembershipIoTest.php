@@ -398,7 +398,7 @@ final class ClubMembershipIoTest extends ServiceTestCase
             $result = $owners->run('identity', 'modules/identity/Identity/tests/Fixtures/academy-membership-facts.php', ['student' => $this->accounts[0], 'parent' => $parent, 'birth_date' => $birthDate]);
             self::assertSame('identity_runtime', $result['login']);
             // Identity facts are memoized per request (scoped, D-22); a fact change starts a new request here.
-            app()->forgetScopedInstances();
+            app()->forgetInstance(\Clubs\Infrastructure\Clients\Identity\IdentityPrincipals::class);
         };
         try {
             $this->platform(function () use ($facts): void {
