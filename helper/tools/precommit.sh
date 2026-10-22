@@ -9,6 +9,8 @@
 set -u
 cd "$(dirname "$0")/../.."
 php tools/bin/workspace manifest --write >/dev/null 2>&1
+# Run as a git hook: git exports GIT_INDEX_FILE/GIT_DIR, which redirect the ci-local snapshot index -> no steps ran.
+unset GIT_INDEX_FILE GIT_DIR GIT_WORK_TREE GIT_PREFIX
 changed=$( { git diff --name-only '@{push}' 2>/dev/null; git diff --name-only HEAD; git ls-files --others --exclude-standard; } | sort -u)
 steps='workspace/check|quality/pint|contracts/compat'
 # The operation count is pinned on purpose (wire ContractsTest, contracts-negatives) and broke twice (139, 135):
@@ -19,6 +21,8 @@ fi
 out=$(CI_LIGHT=1 COMPOSE_PROJECT_NAME=edufy-precommit-$$ CI_LOCAL_DIR=storage/helper-logs/precommit CI_ONLY="^($steps)\$" helper/tools/ci-local.sh static 2>&1)
 echo "$out" | grep '^CI '
 rc=0; echo "$out" | grep -q '^CI .*: FAIL' && rc=1
+# Every selected step must report (a hook env with GIT_INDEX_FILE once produced no step lines = silent PASS).
+for st in ${steps//|/ }; do echo "$out" | grep -q "^CI $st: " || { echo "CI $st: FAIL (no result: step did not run)"; rc=1; }; done
 # Compile-time fatals (e.g. a static property in a readonly class, gdet2) only surface when a test loads the class:
 # lint every changed PHP file so they cannot pass a narrow test filter.
 # Host php is 8.4, the apps require 8.5: lint and class-load run in the tools container.
