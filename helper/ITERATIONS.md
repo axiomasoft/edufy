@@ -94,6 +94,15 @@
 - [~] **5.10** (10') — STATUS/журнал эффективности записаны (STATUS 19:20); [x] после V5/V6 exit 0 в цепочке v62. — закрытие: STATUS, журнал эффективности; mirror push только на чекпоинте (по решению пользователя).
 Риски: S2 гонка версий (тест с двумя ответами в обратном порядке); backfill keys на существующих строках; событие должно идти через outbox (не HTTP) — совместимо с P-3.
 
+## P4.6 Platform: build-time каталоги настроек/lifecycle, platform:catalog:sync, platform.tenants.read (plan: P4.6.json; V1–V5)
+- [ ] **6.1** (20') — прочитать knowledge/remote-api-catalog#platform-registries + port-inventory «## platform <-»: инвентарь runtime-регистраций (кто/что, значения 1:1) → helper/wip/p46-inventory.md.
+- [ ] **6.2** — схемы `architecture/schemas/platform-{settings,lifecycle}-catalog.schema.json` + W11-валидация в `workspace check`.
+- [ ] **6.3** — `contracts/<svc>/platform/v1/{settings,lifecycle}.json` по сервисам (значения 1:1 из регистраций).
+- [ ] **6.4** — `CatalogSyncCommand` (`platform:catalog:sync`): идемпотентно, отсутствующие → inactive, release job; тесты CatalogSync.
+- [ ] **6.5** — `platform.tenants.read` (TenantsHandlers) вместо `lifecycle_school_directory`; потребители; тесты TenantsWire.
+- [ ] **6.6** — удалить registry-операции + adr-007 retirement; `tools/bin/image` копирует каталоги; negatives count.
+- [ ] **6.7 T** — V1–V3, V4 gate, V5 impact (из снапшота под lock).
+
 ## Правило для оставшихся шагов (из журнала эффективности)
 - Каждый consumer-шаг: `rg` старых op-id и URL-путей в `modules/*/*/tests` и обновить их в том же коммите; precheck + tx_identity_sweep перед `php -l`.
 - После зелёного T2: шаблон БД (migrate-once) и параллельные модули — делать сразу, до шага 10 (правило пользователя).
