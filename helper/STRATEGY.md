@@ -79,7 +79,8 @@ knowledge/*.json). Инструменты swissknifeman (`planner`, `plan.py com
   (ConsentWireTest duplicate) — пункт P4.4 «verified-by-test».
 - D-12: consumer-шаги сразу переносят свои ports[] в контракте (со старых op на новую) и добавляют новую op в
   `apps/<svc>/service.json` consumes — иначе `contracts check` красный до U10. Инструмент:
-  `helper/tools/port_move.py`. U10 остаётся удаление старых op + cutover + генерация.
+  `helper/tools/port_move.py` (post-condition: ни одна консолидированная op не теряет потребителей, новая получает
+  перенесённые; self-test `helper/tools/port_move_selftest.sh`). U10 остаётся удаление старых op + cutover + генерация.
 - D-13: `assertWritable` у потребителей остаётся K1 SQL-guard внутри транзакции (не wire): HTTP под транзакцией
   запрещён правилами плана. Вызовы principal.resolve внутри транзакции запрещены guard'ом в адаптере; call sites,
   делавшие чтение внутри транзакции, переносятся до неё (Marketplace RecordAuthorPayout.effectiveId).
