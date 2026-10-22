@@ -18,7 +18,9 @@
     "Library",
     "Tutoring"
   ],
-  "suites_absent": [],
+  "suites_absent": [
+    "Tutoring:unit"
+  ],
   "db": {
     "schema": "content",
     "sql_capabilities": []
