@@ -24,6 +24,9 @@ use Symfony\Component\Process\Process;
 
 final class AnnualDurableWorkerTest extends ServiceTestCase
 {
+    /** The killed worker holds a short lease (env override) so natural expiry is exercised in seconds, not 60s. */
+    private const int KILL_LEASE_SECONDS = 2;
+
     private array $processes = [];
 
     private array $schools = [];
@@ -163,7 +166,7 @@ final class AnnualDurableWorkerTest extends ServiceTestCase
     {
         $this->world();
         $a = $this->dispatch('kill');
-        $old = $this->console('killed', ['government:annual-contingent:work'], ['pause' => 'checkpoint']);
+        $old = $this->console('killed', ['government:annual-contingent:work'], ['pause' => 'checkpoint'], ['GOVERNMENT_REPORTING_LEASE_SECONDS' => (string) self::KILL_LEASE_SECONDS]);
         $this->paused('killed', $old);
         $this->assertSame(['last_school' => $this->schools[0]], $a->refresh()->checkpoint);
         $this->assertSame($this->schools, $a->school_ids_snapshot);
@@ -177,14 +180,14 @@ final class AnnualDurableWorkerTest extends ServiceTestCase
         $this->addSchool($newSchool);
         $this->finished($this->console('busy', ['government:annual-contingent:work', '--once']), 0, 'idle');
         $token = $a->lease_token;
-        $until = microtime(true) + 65;
+        $until = microtime(true) + self::KILL_LEASE_SECONDS + 5;
         while (! DB::selectOne('SELECT lease_expires_at <= clock_timestamp() AS expired FROM gov_projection_generations WHERE id = ?', [$a->id])->expired) {
             if (microtime(true) > $until) {
                 $this->fail('Annual production lease did not expire in 65 seconds.');
             }
             usleep(100_000);
         }
-        fwrite(STDOUT, "Annual contingent worker SIGKILL signal=9; real 60s lease expired naturally.\n");
+        fwrite(STDOUT, "Annual contingent worker SIGKILL signal=9; real (short, env) lease expired naturally.\n");
         $this->finished($this->console('restart', ['government:annual-contingent:work', '--once']), 0, '1 school(s) committed');
         $this->assertSame(['complete', 2, ['last_school' => $this->schools[1]]], [$a->refresh()->status, $a->attempts, $a->checkpoint]);
         $this->assertSame($this->schools, $a->school_ids_snapshot);
@@ -491,13 +494,13 @@ final class AnnualDurableWorkerTest extends ServiceTestCase
         }
     }
 
-    private function console(string $slot, array $arguments, array $options = []): Process
+    private function console(string $slot, array $arguments, array $options = [], array $env = []): Process
     {
         $fixture = $this->barrier.'/'.$slot.'.json';
         file_put_contents($fixture, json_encode($options + ['slot' => $slot, 'barrier' => $this->barrier, 'schools' => $this->schools], JSON_THROW_ON_ERROR));
         $app = getenv('EDUFY_TEST_APP');
         $process = new Process([PHP_BINARY, '-d', 'auto_prepend_file='.__DIR__.'/Fixtures/annual-console-bootstrap.php', $app.'/artisan', ...$arguments], $app,
-            ['ANNUAL_CONSOLE_FIXTURE' => $fixture], timeout: 30);
+            ['ANNUAL_CONSOLE_FIXTURE' => $fixture, ...$env], timeout: 30);
         $process->start();
         $this->processes[] = $process;
 

@@ -24,6 +24,9 @@ use Symfony\Component\Process\Process;
 /** Actual production artisan processes and Government runtime SQL; source IO is an explicit component fixture. */
 final class DailyDurableWorkerTest extends ServiceTestCase
 {
+    /** The killed worker holds a short lease (env override) so natural expiry is exercised in seconds, not 60s. */
+    private const int KILL_LEASE_SECONDS = 2;
+
     private array $processes = [];
 
     private array $schools = [];
@@ -142,7 +145,7 @@ final class DailyDurableWorkerTest extends ServiceTestCase
     {
         $this->world();
         $generation = $this->dispatch('kill', '2026-10-09');
-        $old = $this->console('killed', ['government:daily-stats:work'], ['pause' => 'checkpoint']);
+        $old = $this->console('killed', ['government:daily-stats:work'], ['pause' => 'checkpoint'], ['GOVERNMENT_REPORTING_LEASE_SECONDS' => (string) self::KILL_LEASE_SECONDS]);
         $this->paused('killed', $old);
         $this->assertEquals(['last_school' => null, 'school' => $this->schools[0], 'last_date' => '2026-10-09'], $generation->refresh()->checkpoint);
         $this->assertSame($this->schools, $generation->school_ids_snapshot);
@@ -154,8 +157,8 @@ final class DailyDurableWorkerTest extends ServiceTestCase
         fwrite(STDOUT, "Daily stats production worker SIGKILL: signal=9, committed checkpoint retained.\n");
         $this->finished($this->console('busy', ['government:daily-stats:work', '--once']), 0, 'idle');
         $token = $generation->lease_token;
-        // This kill/restart case waits for the real production 60s lease. Other stale-token cases advance stored expiry.
-        $until = microtime(true) + 65;
+        // This kill/restart case lets the short env-overridden lease (same code path) expire naturally. Other stale-token cases advance stored expiry.
+        $until = microtime(true) + self::KILL_LEASE_SECONDS + 5;
         while (! DB::selectOne('SELECT lease_expires_at <= clock_timestamp() AS expired FROM gov_projection_generations WHERE id = ?', [$generation->id])->expired) {
             if (microtime(true) > $until) {
                 $this->fail('Production database lease did not expire in 65 seconds.');
@@ -378,13 +381,13 @@ final class DailyDurableWorkerTest extends ServiceTestCase
             IncrementalWindow::backfill(new DateTimeImmutable($from), new DateTimeImmutable('2026-10-10')));
     }
 
-    private function console(string $slot, array $arguments, array $options = []): Process
+    private function console(string $slot, array $arguments, array $options = [], array $env = []): Process
     {
         $fixture = $this->barrier.'/'.$slot.'.json';
         file_put_contents($fixture, json_encode($options + ['slot' => $slot, 'barrier' => $this->barrier, 'schools' => $this->schools], JSON_THROW_ON_ERROR));
         $app = getenv('EDUFY_TEST_APP');
         $process = new Process([PHP_BINARY, '-d', 'auto_prepend_file='.__DIR__.'/Fixtures/daily-console-bootstrap.php', $app.'/artisan', ...$arguments], $app,
-            ['DAILY_CONSOLE_FIXTURE' => $fixture], timeout: 30);
+            ['DAILY_CONSOLE_FIXTURE' => $fixture, ...$env], timeout: 30);
         $process->start();
         $this->processes[] = $process;
 

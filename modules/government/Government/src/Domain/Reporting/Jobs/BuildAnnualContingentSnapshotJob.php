@@ -24,6 +24,14 @@ final readonly class BuildAnnualContingentSnapshotJob
 
     private const int LEASE_SECONDS = 60;
 
+    /** Production lease is 60s; GOVERNMENT_REPORTING_LEASE_SECONDS shortens it for kill/restart tests only (>= 1). */
+    private static function leaseSeconds(): int
+    {
+        $override = getenv('GOVERNMENT_REPORTING_LEASE_SECONDS');
+
+        return is_string($override) && ctype_digit($override) && (int) $override >= 1 ? (int) $override : self::LEASE_SECONDS;
+    }
+
     public function __construct(
         private ContingentSnapshotBuilder|\Closure|null $builder = null,
         private JurisdictionFilter|\Closure|null $jurisdiction = null,
@@ -202,7 +210,7 @@ final readonly class BuildAnnualContingentSnapshotJob
 
     private function leaseExpiry(): Expression
     {
-        return DB::raw("clock_timestamp() + interval '".self::LEASE_SECONDS." seconds'");
+        return DB::raw("clock_timestamp() + interval '".self::leaseSeconds()." seconds'");
     }
 
     private function renew(GovProjectionGeneration $generation, ?array $checkpoint = null): void
