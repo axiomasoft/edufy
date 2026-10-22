@@ -64,8 +64,7 @@ final class FilelessVettingStagingOwnerTest extends ServiceTestCase
         $this->assertSame('identity_runtime', $setup['login']);
         $bearer = bin2hex(random_bytes(24));
         $url = $this->owners->serve('identity', [['caller' => 'government', 'sha256' => hash('sha256', $bearer), 'testing' => true,
-            'operations' => ['identity.account_reader.exists', 'identity.account_reader.is_platform_administrator',
-                'identity.platform_administrator_directory.administrator_ids']]]);
+            'operations' => ['identity.principal.resolve', 'identity.global_grants.holders']]]);
         $this->env('GOVERNMENT_IDENTITY_URL', $url);
         $this->env('GOVERNMENT_IDENTITY_CREDENTIAL', $bearer);
         $this->env('GOVERNMENT_FILES_URL', '');

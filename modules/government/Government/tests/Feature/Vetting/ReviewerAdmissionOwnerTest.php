@@ -83,12 +83,11 @@ final class ReviewerAdmissionOwnerTest extends ServiceTestCase
         $this->identityBearer = bin2hex(random_bytes(24));
         $governmentAddress = OwnerApplications::address();
         $this->identityUrl = $this->owners->serve('identity', [['caller' => 'government', 'sha256' => hash('sha256', $this->identityBearer),
-            'testing' => true, 'operations' => ['identity.principals.validate', 'identity.account_reader.is_platform_administrator', 'identity.account_reader.exists',
-                'identity.platform_administrator_directory.administrator_ids']]], [
-                    'IDENTITY_GOVERNMENT_URL' => 'http://'.$governmentAddress, 'IDENTITY_GOVERNMENT_CREDENTIAL' => $this->serviceBearer,
-                    'EDUFY_REVIEWER_RELAY_HTTP' => '1',
-                    'EDUFY_TEST_PROVIDERS' => dirname(base_path(), 2).'/modules/identity/Identity/tests/Fixtures/government-reviewer-admission.php',
-                ]);
+            'testing' => true, 'operations' => ['identity.principals.validate', 'identity.principal.resolve', 'identity.global_grants.holders']]], [
+                'IDENTITY_GOVERNMENT_URL' => 'http://'.$governmentAddress, 'IDENTITY_GOVERNMENT_CREDENTIAL' => $this->serviceBearer,
+                'EDUFY_REVIEWER_RELAY_HTTP' => '1',
+                'EDUFY_TEST_PROVIDERS' => dirname(base_path(), 2).'/modules/identity/Identity/tests/Fixtures/government-reviewer-admission.php',
+            ]);
         $credentials = [];
         foreach (['identity', 'school'] as $caller) {
             $credentials[] = ['caller' => $caller, 'sha256' => hash('sha256', $caller === 'identity' ? $this->serviceBearer : str_repeat('n', 48)),

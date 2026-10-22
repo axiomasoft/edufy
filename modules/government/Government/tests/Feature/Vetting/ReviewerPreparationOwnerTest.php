@@ -94,12 +94,11 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
         $governmentAddress = OwnerApplications::address();
         $this->identityUrl = $this->owners->serve('identity', array_map(fn ($caller) => ['caller' => $caller,
             'sha256' => hash('sha256', $this->identityBearer.($caller === 'files' ? 'files' : '')), 'testing' => true,
-            'operations' => $caller === 'files' ? ['identity.principals.validate'] : ['identity.principals.validate', 'identity.account_reader.exists', 'identity.account_reader.is_platform_administrator',
-                'identity.platform_administrator_directory.administrator_ids']], ['government', 'files']), [
-                    'IDENTITY_GOVERNMENT_URL' => 'http://'.$governmentAddress, 'IDENTITY_GOVERNMENT_CREDENTIAL' => $this->governmentBearer,
-                    'EDUFY_REVIEWER_RELAY_HTTP' => '1',
-                    'EDUFY_TEST_PROVIDERS' => dirname(base_path(), 2).'/modules/identity/Identity/tests/Fixtures/government-reviewer-admission.php',
-                ]);
+            'operations' => $caller === 'files' ? ['identity.principals.validate'] : ['identity.principals.validate', 'identity.principal.resolve', 'identity.global_grants.holders']], ['government', 'files']), [
+                'IDENTITY_GOVERNMENT_URL' => 'http://'.$governmentAddress, 'IDENTITY_GOVERNMENT_CREDENTIAL' => $this->governmentBearer,
+                'EDUFY_REVIEWER_RELAY_HTTP' => '1',
+                'EDUFY_TEST_PROVIDERS' => dirname(base_path(), 2).'/modules/identity/Identity/tests/Fixtures/government-reviewer-admission.php',
+            ]);
         $this->filesEnv = ['FILES_WIRE_IDENTITY_URL' => $this->identityUrl, 'FILES_WIRE_IDENTITY_CREDENTIAL' => $this->identityBearer.'files',
             'FILES_WIRE_GOVERNMENT_URL' => 'http://'.$governmentAddress, 'FILES_WIRE_GOVERNMENT_CREDENTIAL' => $callback];
         $this->filesCredentials = [['caller' => 'government', 'sha256' => hash('sha256', $this->filesBearer), 'testing' => true,

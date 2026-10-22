@@ -388,7 +388,7 @@ final class ClubMembershipIoTest extends ServiceTestCase
         $owners = new OwnerApplications;
         $secret = bin2hex(random_bytes(24));
         $url = $owners->serve('identity', [['caller' => 'school', 'sha256' => hash('sha256', $secret), 'testing' => true,
-            'operations' => ['identity.parent_relationship_reader.children_among', 'identity.parent_relationship_reader.parents_for_students', 'identity.student_age_reader.is_minor']]]);
+            'operations' => ['identity.guardianship.read', 'identity.principal.resolve']]]);
         $before = ['SCHOOL_IDENTITY_URL' => getenv('SCHOOL_IDENTITY_URL'), 'SCHOOL_IDENTITY_CREDENTIAL' => getenv('SCHOOL_IDENTITY_CREDENTIAL')];
         putenv('SCHOOL_IDENTITY_URL='.$url);
         putenv('SCHOOL_IDENTITY_CREDENTIAL='.$secret);

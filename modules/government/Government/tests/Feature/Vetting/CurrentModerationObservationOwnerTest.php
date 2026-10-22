@@ -61,8 +61,7 @@ final class CurrentModerationObservationOwnerTest extends ServiceTestCase
         $this->assertSame('identity_runtime', $setup['login']);
         $identity = bin2hex(random_bytes(24));
         $url = $this->owners->serve('identity', [['caller' => 'government', 'sha256' => hash('sha256', $identity), 'testing' => true,
-            'operations' => ['identity.account_reader.exists', 'identity.account_reader.is_platform_administrator',
-                'identity.platform_administrator_directory.administrator_ids']]]);
+            'operations' => ['identity.principal.resolve', 'identity.global_grants.holders']]]);
         $this->env('GOVERNMENT_IDENTITY_URL', $url);
         $this->env('GOVERNMENT_IDENTITY_CREDENTIAL', $identity);
         $this->bearer = bin2hex(random_bytes(24));

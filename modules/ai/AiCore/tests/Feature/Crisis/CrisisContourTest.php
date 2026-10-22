@@ -81,7 +81,7 @@ function contourOwners(): array
     $credential = fn (string $caller, string $secret, array $ops): array => ['caller' => $caller, 'sha256' => hash('sha256', $secret), 'operations' => $ops, 'testing' => true];
     $owners->serve('identity', [
         $credential('notifications', $notifySecret, ['identity.contacts.resolve']),
-        $credential('school', $schoolSecret, ['identity.parent_relationship_reader.parents_for_students', 'identity.parent_relationship_reader.student_ids_for_parent']),
+        $credential('school', $schoolSecret, ['identity.guardianship.read']),
     ], [], $identityAddress);
     $owners->serve('school', [
         $credential('notifications', $notifySchoolSecret, ['school.audience.resolve']),
