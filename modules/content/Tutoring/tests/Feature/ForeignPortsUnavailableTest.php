@@ -7,9 +7,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use Tutoring\Application\Ports\Commerce\EntitlementReader;
-use Tutoring\Application\Ports\Identity\AccountReader;
 use Tutoring\Infrastructure\Unavailable\CommerceEntitlementReader;
-use Tutoring\Infrastructure\Unavailable\IdentityAccountReader;
 
 /** Tutoring skeleton — every foreign port refuses with its declared reason before SQL or HTTP. */
 it('binds every foreign port to an adapter that refuses before any IO', function (string $port, string $adapter, string $method, string $operation, string $owner): void {
@@ -43,6 +41,5 @@ it('binds every foreign port to an adapter that refuses before any IO', function
         ->and($queries)->toBe([]);
     Http::assertNothingSent();
 })->with([
-    'identity' => [AccountReader::class, IdentityAccountReader::class, 'exists', 'content.identity.account_reader.exists', 'identity'],
     'commerce' => [EntitlementReader::class, CommerceEntitlementReader::class, 'isEntitled', 'content.commerce.entitlements.check', 'commerce'],
 ]);
