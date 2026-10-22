@@ -36,6 +36,10 @@ use Messenger\Domain\Models\BridgeEvent;
 use Messenger\Domain\Models\ChannelMeta;
 use Messenger\Domain\Models\HeldMessage;
 use Messenger\Domain\Models\ModerationRecord;
+use Messenger\Infrastructure\Clients\Identity\HttpAccountFacts;
+use Messenger\Infrastructure\Clients\Identity\HttpParentRelationshipReader;
+use Messenger\Infrastructure\Clients\Identity\HttpStudentAgeReader;
+use Messenger\Infrastructure\Clients\Identity\IdentityPrincipals;
 use Messenger\Infrastructure\Clients\Moderation\HttpActiveComplaintReader;
 use Messenger\Infrastructure\Clients\Moderation\HttpHeldMessageReports;
 use Messenger\Infrastructure\Clients\Moderation\HttpPrescreenGate;
@@ -49,9 +53,6 @@ use Messenger\Infrastructure\Lifecycle\MessengerRetentionHoldReader;
 use Messenger\Infrastructure\Lifecycle\ModerationRecordRetentionPolicy;
 use Messenger\Infrastructure\MessengerServiceBindings;
 use Messenger\Infrastructure\Tenancy\MessengerTenantSqlExemption;
-use Messenger\Infrastructure\Unavailable\IdentityAccountFacts;
-use Messenger\Infrastructure\Unavailable\IdentityParentRelationshipReader;
-use Messenger\Infrastructure\Unavailable\IdentityStudentAgeReader;
 use Messenger\Infrastructure\Unavailable\NotificationsCategoryRegistry;
 use Messenger\Infrastructure\Unavailable\PlatformLifecycleSchoolDirectory;
 use Messenger\Infrastructure\Unavailable\PlatformSettingsPort;
@@ -109,9 +110,10 @@ final class MessengerServiceProvider extends ServiceProvider
         $this->app->bind(ClubLeadership::class, fn (): ClubLeadership => $this->schoolClubReaders());
         $this->app->bind(ClubMembershipReader::class, fn (): ClubMembershipReader => $this->schoolClubReaders());
         $this->app->bind(JournalStudentReader::class, fn (): JournalStudentReader => new HttpSchoolCoreReaders($this->schoolClient(), $this->schoolContext()));
-        $this->app->bind(ParentRelationshipReader::class, IdentityParentRelationshipReader::class);
+        $this->app->bind(ParentRelationshipReader::class, fn (): ParentRelationshipReader => new HttpParentRelationshipReader($this->identityClient(), static fn (string $purpose): CallContext => new CallContext(CallContext::uuid(), CallContext::uuid(), ['type' => 'platform', 'owner' => 'identity', 'id' => null, 'purpose' => $purpose])));
+        $this->app->bind(IdentityPrincipals::class, fn (): IdentityPrincipals => new IdentityPrincipals($this->identityClient()));
         $this->app->bind(SchoolMembershipReader::class, fn (): SchoolMembershipReader => new HttpSchoolCoreReaders($this->schoolClient(), $this->schoolContext()));
-        $this->app->bind(StudentAgeReader::class, IdentityStudentAgeReader::class);
+        $this->app->bind(StudentAgeReader::class, HttpStudentAgeReader::class);
         $this->app->bind(ClassTeachingReader::class, fn (): ClassTeachingReader => new HttpSchoolCoreReaders($this->schoolClient(), $this->schoolContext()));
         $this->app->bind(SchoolClassReader::class, fn (): SchoolClassReader => new HttpSchoolCoreReaders($this->schoolClient(), $this->schoolContext()));
         $this->app->bind(SettingsPort::class, PlatformSettingsPort::class);
@@ -120,7 +122,7 @@ final class MessengerServiceProvider extends ServiceProvider
         $this->app->bind(ActiveComplaintReader::class, fn (): ActiveComplaintReader => new HttpActiveComplaintReader($this->moderationClient(), $this->moderationContext(), $this->app->make(TenantContext::class)));
         $this->app->bind(CategoryRegistry::class, NotificationsCategoryRegistry::class);
         $this->app->bind(TombstoneRetention::class, PlatformTombstoneRetention::class);
-        $this->app->bind(AccountFacts::class, IdentityAccountFacts::class);
+        $this->app->bind(AccountFacts::class, HttpAccountFacts::class);
         $this->app->bind(HeldMessageReports::class, fn (): HeldMessageReports => new HttpHeldMessageReports($this->moderationClient(), $this->moderationContext()));
     }
 
@@ -139,6 +141,22 @@ final class MessengerServiceProvider extends ServiceProvider
         }
 
         return new WireClient(new ContractCatalog($this->moderationContractsDir()), new OwnerEndpoint('community', 'school', $url, $secret, $testing));
+    }
+
+    private function identityClient(): WireClient
+    {
+        $secret = getenv('COMMUNITY_IDENTITY_CREDENTIAL');
+        $url = getenv('COMMUNITY_IDENTITY_URL');
+        $testing = ! $this->app->environment('production');
+        if (! is_string($url) || $url === '' || ! is_string($secret) || strlen($secret) < 32) {
+            if (! $testing) {
+                throw new CapabilityUnavailable('community.identity', 'identity', 'wire:unavailable:not_applied');
+            }
+            $url = 'http://127.0.0.1:9';
+            $secret = str_repeat('a', 32);
+        }
+
+        return new WireClient(new ContractCatalog($this->moderationContractsDir()), new OwnerEndpoint('community', 'identity', $url, $secret, $testing));
     }
 
     /** Explicit school scope supplied by the gate context or club reader. */

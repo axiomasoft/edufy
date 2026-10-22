@@ -19,15 +19,7 @@
       "source": "consumer_port",
       "status": "draft",
       "implemented_in": "contract:identity.account_facts.birth_date",
-      "ports": [
-        {
-          "consumer_service": "community",
-          "consumer_module": "Messenger",
-          "port": "Messenger\\Application\\Ports\\Identity\\AccountFacts",
-          "method": "birthDate",
-          "unavailable_adapter": "Messenger\\Infrastructure\\Unavailable\\IdentityAccountFacts"
-        }
-      ],
+      "ports": [],
       "examples": {
         "request": {
           "operation_id": "01920000-0000-7000-8000-00000000a001",
@@ -1368,6 +1360,20 @@
         },
         {
           "consumer_service": "community",
+          "consumer_module": "Messenger",
+          "port": "Messenger\\Application\\Ports\\Identity\\ParentRelationshipReader",
+          "method": "childrenAmong",
+          "adapter": "Messenger\\Infrastructure\\Clients\\Identity\\HttpParentRelationshipReader"
+        },
+        {
+          "consumer_service": "community",
+          "consumer_module": "Messenger",
+          "port": "Messenger\\Application\\Ports\\Identity\\ParentRelationshipReader",
+          "method": "parentsForStudents",
+          "adapter": "Messenger\\Infrastructure\\Clients\\Identity\\HttpParentRelationshipReader"
+        },
+        {
+          "consumer_service": "community",
           "consumer_module": "Social",
           "port": "Social\\Application\\Ports\\Identity\\ParentRelationshipReader",
           "method": "parentsForStudents",
@@ -1576,13 +1582,6 @@
       "implemented_in": "contract:identity.parent_relationship_reader.children_among",
       "ports": [
         {
-          "consumer_service": "community",
-          "consumer_module": "Messenger",
-          "port": "Messenger\\Application\\Ports\\Identity\\ParentRelationshipReader",
-          "method": "childrenAmong",
-          "unavailable_adapter": "Messenger\\Infrastructure\\Unavailable\\IdentityParentRelationshipReader"
-        },
-        {
           "consumer_service": "public",
           "consumer_module": "Showcase",
           "port": "Showcase\\Application\\Ports\\Identity\\ParentRelationshipReader",
@@ -1635,13 +1634,6 @@
       "status": "draft",
       "implemented_in": "contract:identity.parent_relationship_reader.links_parent_to_student",
       "ports": [
-        {
-          "consumer_service": "community",
-          "consumer_module": "Messenger",
-          "port": "Messenger\\Application\\Ports\\Identity\\ParentRelationshipReader",
-          "method": "linksParentToStudent",
-          "unavailable_adapter": "Messenger\\Infrastructure\\Unavailable\\IdentityParentRelationshipReader"
-        },
         {
           "consumer_service": "public",
           "consumer_module": "Showcase",
@@ -1696,13 +1688,6 @@
       "implemented_in": "contract:identity.parent_relationship_reader.parents_for_students",
       "ports": [
         {
-          "consumer_service": "community",
-          "consumer_module": "Messenger",
-          "port": "Messenger\\Application\\Ports\\Identity\\ParentRelationshipReader",
-          "method": "parentsForStudents",
-          "unavailable_adapter": "Messenger\\Infrastructure\\Unavailable\\IdentityParentRelationshipReader"
-        },
-        {
           "consumer_service": "public",
           "consumer_module": "Showcase",
           "port": "Showcase\\Application\\Ports\\Identity\\ParentRelationshipReader",
@@ -1754,13 +1739,6 @@
       "status": "draft",
       "implemented_in": "contract:identity.parent_relationship_reader.student_ids_for_parent",
       "ports": [
-        {
-          "consumer_service": "community",
-          "consumer_module": "Messenger",
-          "port": "Messenger\\Application\\Ports\\Identity\\ParentRelationshipReader",
-          "method": "studentIdsForParent",
-          "unavailable_adapter": "Messenger\\Infrastructure\\Unavailable\\IdentityParentRelationshipReader"
-        },
         {
           "consumer_service": "public",
           "consumer_module": "Showcase",
@@ -1994,6 +1972,13 @@
         },
         {
           "consumer_service": "community",
+          "consumer_module": "Messenger",
+          "port": "Messenger\\Application\\Ports\\Identity\\StudentAgeReader",
+          "method": "ageBand",
+          "adapter": "Messenger\\Infrastructure\\Clients\\Identity\\HttpStudentAgeReader"
+        },
+        {
+          "consumer_service": "community",
           "consumer_module": "Social",
           "port": "Social\\Application\\Ports\\Identity\\AccountFacts",
           "method": "exists",
@@ -2054,6 +2039,13 @@
           "port": "Journal\\Application\\Ports\\Identity\\CanonicalAccountResolver",
           "method": "historyIds",
           "adapter": "Journal\\Infrastructure\\Clients\\Identity\\HttpCanonicalAccountResolver"
+        },
+        {
+          "consumer_service": "community",
+          "consumer_module": "Messenger",
+          "port": "Messenger\\Application\\Ports\\Identity\\AccountFacts",
+          "method": "ageYears",
+          "adapter": "Messenger\\Infrastructure\\Clients\\Identity\\HttpAccountFacts"
         }
       ],
       "examples": {
@@ -2324,13 +2316,6 @@
           "port": "AiCore\\Application\\Ports\\Identity\\StudentAgeReader",
           "method": "ageBand",
           "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\IdentityStudentAgeReader"
-        },
-        {
-          "consumer_service": "community",
-          "consumer_module": "Messenger",
-          "port": "Messenger\\Application\\Ports\\Identity\\StudentAgeReader",
-          "method": "ageBand",
-          "unavailable_adapter": "Messenger\\Infrastructure\\Unavailable\\IdentityStudentAgeReader"
         }
       ],
       "examples": {
@@ -2383,13 +2368,6 @@
           "port": "AiCore\\Application\\Ports\\Identity\\StudentAgeReader",
           "method": "ageYears",
           "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\IdentityStudentAgeReader"
-        },
-        {
-          "consumer_service": "community",
-          "consumer_module": "Messenger",
-          "port": "Messenger\\Application\\Ports\\Identity\\StudentAgeReader",
-          "method": "ageYears",
-          "unavailable_adapter": "Messenger\\Infrastructure\\Unavailable\\IdentityStudentAgeReader"
         }
       ],
       "examples": {
@@ -2442,13 +2420,6 @@
           "port": "AiCore\\Application\\Ports\\Identity\\StudentAgeReader",
           "method": "isMinor",
           "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\IdentityStudentAgeReader"
-        },
-        {
-          "consumer_service": "community",
-          "consumer_module": "Messenger",
-          "port": "Messenger\\Application\\Ports\\Identity\\StudentAgeReader",
-          "method": "isMinor",
-          "unavailable_adapter": "Messenger\\Infrastructure\\Unavailable\\IdentityStudentAgeReader"
         }
       ],
       "examples": {

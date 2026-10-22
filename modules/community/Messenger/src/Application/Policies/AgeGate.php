@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Messenger\Application\Policies;
 
-use Carbon\CarbonImmutable;
 use Messenger\Application\Ports\Identity\AccountFacts;
 use Messenger\Contracts\GateDecision;
 use Messenger\Contracts\GateDenyCode;
@@ -19,16 +18,11 @@ final readonly class AgeGate
             return GateDecision::allow();
         }
 
-        $birthDate = app(AccountFacts::class)->birthDate($targetUserId);
+        $age = app(AccountFacts::class)->ageYears($targetUserId);
 
-        if ($birthDate === null) {
+        if ($age === null) {
             return GateDecision::deny(code: GateDenyCode::AgeUnknown);
         }
-        if (! is_string($birthDate) && ! $birthDate instanceof \DateTimeInterface) {
-            return GateDecision::deny(code: GateDenyCode::AgeUnknown);
-        }
-
-        $age = CarbonImmutable::parse($birthDate)->age;
 
         if ($age < $minTargetAge) {
             return GateDecision::deny(code: GateDenyCode::AgeGateTarget);

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Messenger\Application\Ports\Identity;
 
-/** Identity consumer port (owning protocol unavailable): birth date of an account for the messenger age gate (replaces a direct Identity User query) */
+/** Identity consumer port: age of an account in whole years for the messenger age gate (identity.principal.resolve, no birth date) */
 interface AccountFacts
 {
-    public function birthDate(string $userId): ?string;
+    public function ageYears(string $userId): ?int;
 }
