@@ -169,8 +169,16 @@ it('fails closed when the school owner connection is lost without retrying', fun
     ($this->plan)($this->facts);
     expect(($this->read)()->hasMembership())->toBeTrue();
     $this->double->stop();
-    expect($this->read)->toThrow(CapabilityUnavailable::class, 'wire:unavailable:not_applied')
-        ->and($this->history)->toHaveCount(2);
+    try {
+        ($this->read)();
+        $this->fail('owner failure must not become cached membership or a negative success');
+    } catch (CapabilityUnavailable $failure) {
+        // A stopped server can refuse a connection or lose the reply on an existing connection.
+        expect($failure->owner)->toBe('school')
+            ->and($failure->operation)->toBe('public.school.school_membership_reader.inSchool')
+            ->and($failure->reason)->toBeIn(['wire:unavailable:not_applied', 'wire:timeout:unknown']);
+    }
+    expect($this->history)->toHaveCount(2);
 });
 
 it('binds the school port to the HTTP adapter and reads from the configured owner', function (): void {

@@ -2,55 +2,19 @@
   "consumes_http": [
     {
       "method": "newsPostRefs",
-      "operation": "community.news_feed.news_post_refs",
+      "operation": "community.public_posts.read",
       "owner": "community",
       "port": "Showcase\\Application\\Ports\\Community\\NewsFeed"
     },
     {
-      "method": "erase",
-      "operation": "community.social_port.erase",
-      "owner": "community",
-      "port": "Showcase\\Application\\Ports\\Community\\SocialPort"
-    },
-    {
-      "method": "hide",
-      "operation": "community.social_port.hide",
-      "owner": "community",
-      "port": "Showcase\\Application\\Ports\\Community\\SocialPort"
-    },
-    {
       "method": "hydrate",
-      "operation": "community.social_port.hydrate",
-      "owner": "community",
-      "port": "Showcase\\Application\\Ports\\Community\\SocialPort"
-    },
-    {
-      "method": "joinGroup",
-      "operation": "community.social_port.join_group",
-      "owner": "community",
-      "port": "Showcase\\Application\\Ports\\Community\\SocialPort"
-    },
-    {
-      "method": "leaveGroup",
-      "operation": "community.social_port.leave_group",
+      "operation": "community.public_posts.read",
       "owner": "community",
       "port": "Showcase\\Application\\Ports\\Community\\SocialPort"
     },
     {
       "method": "publicPostRefs",
-      "operation": "community.social_port.public_post_refs",
-      "owner": "community",
-      "port": "Showcase\\Application\\Ports\\Community\\SocialPort"
-    },
-    {
-      "method": "publish",
-      "operation": "community.social_port.publish",
-      "owner": "community",
-      "port": "Showcase\\Application\\Ports\\Community\\SocialPort"
-    },
-    {
-      "method": "restore",
-      "operation": "community.social_port.restore",
+      "operation": "community.public_posts.read",
       "owner": "community",
       "port": "Showcase\\Application\\Ports\\Community\\SocialPort"
     },
@@ -128,61 +92,7 @@
     },
     {
       "method": "activate",
-      "operation": "school.enrollment_service.activate",
-      "owner": "school",
-      "port": "Showcase\\Application\\Ports\\School\\EnrollmentService"
-    },
-    {
-      "method": "changeEducationForm",
-      "operation": "school.enrollment_service.change_education_form",
-      "owner": "school",
-      "port": "Showcase\\Application\\Ports\\School\\EnrollmentService"
-    },
-    {
-      "method": "closeClassEnrollment",
-      "operation": "school.enrollment_service.close_class_enrollment",
-      "owner": "school",
-      "port": "Showcase\\Application\\Ports\\School\\EnrollmentService"
-    },
-    {
-      "method": "closeLeaveEpisode",
-      "operation": "school.enrollment_service.close_leave_episode",
-      "owner": "school",
-      "port": "Showcase\\Application\\Ports\\School\\EnrollmentService"
-    },
-    {
-      "method": "closeSchoolEpisode",
-      "operation": "school.enrollment_service.close_school_episode",
-      "owner": "school",
-      "port": "Showcase\\Application\\Ports\\School\\EnrollmentService"
-    },
-    {
-      "method": "extendLeaveEpisode",
-      "operation": "school.enrollment_service.extend_leave_episode",
-      "owner": "school",
-      "port": "Showcase\\Application\\Ports\\School\\EnrollmentService"
-    },
-    {
-      "method": "markSchoolStatus",
-      "operation": "school.enrollment_service.mark_school_status",
-      "owner": "school",
-      "port": "Showcase\\Application\\Ports\\School\\EnrollmentService"
-    },
-    {
-      "method": "openClassEnrollment",
-      "operation": "school.enrollment_service.open_class_enrollment",
-      "owner": "school",
-      "port": "Showcase\\Application\\Ports\\School\\EnrollmentService"
-    },
-    {
-      "method": "openLeaveEpisode",
-      "operation": "school.enrollment_service.open_leave_episode",
-      "owner": "school",
-      "port": "Showcase\\Application\\Ports\\School\\EnrollmentService"
-    },
-    {
-      "method": "openSchoolEpisode",
-      "operation": "school.enrollment_service.open_school_episode",
+      "operation": "school.enrollment.activate",
       "owner": "school",
       "port": "Showcase\\Application\\Ports\\School\\EnrollmentService"
     }
@@ -205,6 +115,6 @@
   "tests": {
     "Feature": 3,
     "Integration": 0,
-    "Unit": 0
+    "Unit": 1
   }
 }

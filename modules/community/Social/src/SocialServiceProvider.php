@@ -13,6 +13,10 @@ use Edufy\Wire\Client\CallContext;
 use Edufy\Wire\Client\OwnerEndpoint;
 use Edufy\Wire\Client\WireClient;
 use Edufy\Wire\Contracts\ContractCatalog;
+use Edufy\Wire\Server\CredentialStore;
+use Edufy\Wire\Server\HandlerRegistry;
+use Edufy\Wire\Server\InMemoryIdempotencyRegistry;
+use Edufy\Wire\Server\WireKernel;
 use Illuminate\Support\ServiceProvider;
 use Social\Application\Ports\Identity\AccountFacts;
 use Social\Application\Ports\Identity\ConsentHistory;
@@ -26,6 +30,7 @@ use Social\Application\Ports\Platform\SettingsPort;
 use Social\Application\Ports\Platform\TombstoneRetention;
 use Social\Application\Ports\School\SchoolAudience;
 use Social\Application\Ports\School\SchoolMembershipReader;
+use Social\Contracts\NewsFeed;
 use Social\Domain\Models\Poll;
 use Social\Domain\Models\PollVote;
 use Social\Domain\Models\PostMeta;
@@ -37,6 +42,7 @@ use Social\Infrastructure\Lifecycle\PollRetentionPolicy;
 use Social\Infrastructure\Lifecycle\PollVoteRetentionPolicy;
 use Social\Infrastructure\Lifecycle\PostMetaRetentionPolicy;
 use Social\Infrastructure\Lifecycle\PostPromotionRetentionPolicy;
+use Social\Infrastructure\PostMetaNewsFeed;
 use Social\Infrastructure\SocialServiceBindings;
 use Social\Infrastructure\Tenancy\SocialTenantSqlExemption;
 use Social\Infrastructure\Unavailable\IdentityAccountFacts;
@@ -54,13 +60,18 @@ use Social\Infrastructure\Unavailable\PlatformTombstoneRetention;
 // not this module's Application. Operations are verb+object without an Action suffix; Services stay internal.
 final class SocialServiceProvider extends ServiceProvider
 {
+    /** Other community modules contribute their handlers to this owner registry. */
+    public const string WIRE_HANDLERS = 'community.wire.handlers';
+
     public function register(): void
     {
         $this->registerUnavailableAdapters();
+        $this->registerWire();
         $modulePath = dirname(__DIR__);
         $this->mergeConfigFrom(path: $modulePath.'/config/social.php', key: 'social');
 
         SocialServiceBindings::register(app: $this->app);
+        $this->app->scoped(NewsFeed::class, PostMetaNewsFeed::class);
     }
 
     public function boot(): void
@@ -73,6 +84,7 @@ final class SocialServiceProvider extends ServiceProvider
         if (is_file($modulePath.'/routes.php')) {
             $this->loadRoutesFrom($modulePath.'/routes.php');
         }
+        $this->loadRoutesFrom($modulePath.'/routes/internal.php');
 
         if (is_dir($modulePath.'/database/migrations')) {
             $this->loadMigrationsFrom($modulePath.'/database/migrations');
@@ -88,6 +100,29 @@ final class SocialServiceProvider extends ServiceProvider
             handler: SocialErasureHandler::class,
             models: [PostMeta::class, PostPromotion::class, Poll::class, PollVote::class],
         );
+    }
+
+    private function registerWire(): void
+    {
+        $this->mergeConfigFrom(dirname(__DIR__).'/config/wire.php', 'community.wire');
+        $this->app->singleton(self::WIRE_HANDLERS, function (): HandlerRegistry {
+            $handlers = new HandlerRegistry(new ContractCatalog($this->contractsDir()), 'community');
+            $handlers->bind('community.public_posts.read', fn ($request) => $this->app->make(Presentation\Internal\PublicPostsHandlers::class)->read($request));
+
+            return $handlers;
+        });
+        $this->app->singleton(WireKernel::class, function (): WireKernel {
+            $entries = config('community.wire.credentials');
+
+            return new WireKernel(
+                catalog: new ContractCatalog($this->contractsDir()),
+                owner: 'community',
+                credentials: new CredentialStore('community', is_array($entries) ? $entries : [], $this->app->environment('production')),
+                handlers: $this->app->make(self::WIRE_HANDLERS),
+                // Only queries are served here; they never read or write replay records.
+                registry: new InMemoryIdempotencyRegistry,
+            );
+        });
     }
 
     /** Foreign consumer ports default to named CapabilityUnavailable adapters until their owning protocol is configured. */

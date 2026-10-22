@@ -13,13 +13,13 @@ use Illuminate\Testing\TestResponse;
 
 require_once dirname(__DIR__, 2).'/Support/functions.php';
 
-/** School producer boundary: school.club_leadership.can_lead and school.club_membership_reader.* for the community gate. */
+/** School producer boundary: school.club_membership.read (membership, school and leadership facts) for the community gate. */
 const CLUB_READER_BEARER = 'school-club-reader-bearer-0000001';
 
 beforeEach(function (): void {
     clubsOwnerWorld($this);
     config()->set('school.wire.credentials', [['caller' => 'community', 'sha256' => hash('sha256', CLUB_READER_BEARER), 'testing' => true,
-        'operations' => ['school.club_leadership.can_lead', 'school.club_membership_reader.is_active_member', 'school.club_membership_reader.belongs_to_school']]]);
+        'operations' => ['school.club_membership.read']]]);
     app()->forgetInstance(WireKernel::class);
     app()->forgetInstance(CredentialStore::class);
 });
@@ -48,20 +48,20 @@ it('answers club membership and leadership facts in the scoped school only', fun
         'club_id' => $club->id, 'school_id' => $school->id, 'student_id' => $student->id, 'created_by' => $creator->id, 'status' => 'active', 'joined_at' => now(),
     ]));
 
-    $member = clubReaderWire('club-membership-reader/is-active-member', 'club_membership_reader.is_active_member', 'school', $school->id, ['student_id' => $student->id, 'club_id' => $club->id]);
-    expect($member->status())->toBe(200, (string) $member->getContent())->and($member->json('data.result'))->toBeTrue();
-    expect(clubReaderWire('club-membership-reader/is-active-member', 'club_membership_reader.is_active_member', 'school', $other->id, ['student_id' => $student->id, 'club_id' => $club->id])->json('data.result'))->toBeFalse();
+    $member = clubReaderWire('club-membership/read', 'club_membership.read', 'school', $school->id, ['actor_id' => $student->id, 'club_id' => $club->id]);
+    expect($member->status())->toBe(200, (string) $member->getContent())->and($member->json('data.result.active_member'))->toBeTrue();
+    expect(clubReaderWire('club-membership/read', 'club_membership.read', 'school', $other->id, ['actor_id' => $student->id, 'club_id' => $club->id])->json('data.result.active_member'))->toBeFalse();
 
-    $belongs = clubReaderWire('club-membership-reader/belongs-to-school', 'club_membership_reader.belongs_to_school', 'school', $school->id, ['club_id' => $club->id, 'school_id' => $school->id]);
-    expect($belongs->json('data.result'))->toBeTrue()
-        ->and(clubReaderWire('club-membership-reader/belongs-to-school', 'club_membership_reader.belongs_to_school', 'school', $other->id, ['club_id' => $club->id, 'school_id' => $school->id])->status())->toBe(403);
+    $belongs = clubReaderWire('club-membership/read', 'club_membership.read', 'school', $school->id, ['club_id' => $club->id, 'school_id' => $school->id, 'actor_id' => $student->id]);
+    expect($belongs->json('data.result.belongs_to_school'))->toBeTrue()
+        ->and(clubReaderWire('club-membership/read', 'club_membership.read', 'school', $other->id, ['club_id' => $club->id, 'school_id' => $school->id, 'actor_id' => $student->id])->status())->toBe(403);
 
-    $lead = clubReaderWire('club-leadership/can-lead', 'club_leadership.can_lead', 'school', $school->id, ['user_id' => $creator->id, 'club_id' => $club->id]);
-    expect($lead->status())->toBe(200, (string) $lead->getContent())->and($lead->json('data.result'))->toBeFalse();
+    $lead = clubReaderWire('club-membership/read', 'club_membership.read', 'school', $school->id, ['actor_id' => $creator->id, 'club_id' => $club->id]);
+    expect($lead->status())->toBe(200, (string) $lead->getContent())->and($lead->json('data.result.can_lead'))->toBeFalse();
 });
 
 it('refuses platform scope and malformed ids', function (): void {
     $club = (string) Str::uuid7();
-    expect(clubReaderWire('club-leadership/can-lead', 'club_leadership.can_lead', 'platform', null, ['user_id' => (string) Str::uuid7(), 'club_id' => $club])->status())->toBe(403)
-        ->and(clubReaderWire('club-leadership/can-lead', 'club_leadership.can_lead', 'school', clubsSchool()->id, ['user_id' => 'x', 'club_id' => $club])->status())->toBe(422);
+    expect(clubReaderWire('club-membership/read', 'club_membership.read', 'platform', null, ['actor_id' => (string) Str::uuid7(), 'club_id' => $club])->status())->toBe(403)
+        ->and(clubReaderWire('club-membership/read', 'club_membership.read', 'school', clubsSchool()->id, ['actor_id' => 'x', 'club_id' => $club])->status())->toBe(422);
 });

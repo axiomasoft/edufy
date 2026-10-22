@@ -9,6 +9,7 @@ use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Kernel\Support\ModelSnapshot;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Runtime\CapabilityUnavailable;
 use LogicException;
 use Showcase\Application\Ports\Community\NewsFeed;
 use Showcase\Application\Ports\Community\SocialPort;
@@ -32,15 +33,15 @@ final readonly class PublicNewsReader
     /** @return list<array{ref: string, body: ?string, status: string}> */
     private function hydrateForSchool(string $schoolId): array
     {
-        $refs = ModelSnapshot::stringList(app(NewsFeed::class)->newsPostRefs($schoolId));
-
-        if ($refs === []) {
-            return [];
-        }
-
         try {
+            $refs = ModelSnapshot::stringList(app(NewsFeed::class)->newsPostRefs($schoolId));
+
+            if ($refs === []) {
+                return [];
+            }
+
             return $this->social->hydrate(postRefs: $refs, viewerUserId: '00000000-0000-4000-8000-000000000000');
-        } catch (LogicException) {
+        } catch (LogicException|CapabilityUnavailable) {
             $this->events->publish(new SocialDriverUnavailable(
                 tenant: $this->tenant,
                 registry: $this->registry,

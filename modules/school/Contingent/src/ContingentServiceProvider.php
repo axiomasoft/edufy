@@ -123,6 +123,8 @@ final class ContingentServiceProvider extends ServiceProvider
             $handlers->bind('school.actor_context.resolve', fn (OperationRequest $r): HandlerResult => $this->app->make(Presentation\Internal\ActorContextHandlers::class)->resolve($r));
             $handlers->bind('school.audience.resolve', fn (OperationRequest $r): HandlerResult => $this->app->make(Presentation\Internal\AudienceHandlers::class)->resolve($r));
             $handlers->bind('school.enrollment.verify', fn (OperationRequest $r): HandlerResult => $this->app->make(Presentation\Internal\EnrollmentVerifyHandlers::class)->verify($r));
+            $enrollment = fn (): Presentation\Internal\EnrollmentHandlers => $this->app->make(Presentation\Internal\EnrollmentHandlers::class);
+            $handlers->bind('school.enrollment.activate', fn (OperationRequest $r): HandlerResult => $enrollment()->activate($r), fn (OperationRequest $r): string => $enrollment()->authorizeCommand($r), revalidate: fn (OperationRequest $r): string => $enrollment()->revalidateCommand($r));
         });
         $this->app->bind(PreparedFileBinding::class, K2Binding::class);
         $this->registerUnavailableAdapters();

@@ -41,15 +41,7 @@
   },
   "consumes": {
     "http": [
-      "community.news_feed.news_post_refs",
-      "community.social_port.erase",
-      "community.social_port.hide",
-      "community.social_port.hydrate",
-      "community.social_port.join_group",
-      "community.social_port.leave_group",
-      "community.social_port.public_post_refs",
-      "community.social_port.publish",
-      "community.social_port.restore",
+      "community.public_posts.read",
       "identity.parent_relationship_reader.children_among",
       "identity.parent_relationship_reader.links_parent_to_student",
       "identity.parent_relationship_reader.parents_for_students",
@@ -62,16 +54,7 @@
       "platform.data_lifecycle_registry.register",
       "platform.data_lifecycle_registry.register_erasure",
       "school.actor_context.resolve",
-      "school.enrollment_service.activate",
-      "school.enrollment_service.change_education_form",
-      "school.enrollment_service.close_class_enrollment",
-      "school.enrollment_service.close_leave_episode",
-      "school.enrollment_service.close_school_episode",
-      "school.enrollment_service.extend_leave_episode",
-      "school.enrollment_service.mark_school_status",
-      "school.enrollment_service.open_class_enrollment",
-      "school.enrollment_service.open_leave_episode",
-      "school.enrollment_service.open_school_episode"
+      "school.enrollment.activate"
     ],
     "events": []
   }

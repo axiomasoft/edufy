@@ -161,6 +161,7 @@
   "handlers": [
     "school.actor_context.resolve",
     "school.audience.resolve",
+    "school.enrollment.activate",
     "school.enrollment.verify",
     "school.platform_ban_staff_membership.deactivate_all_for_user",
     "school.platform_ban_staff_membership.deactivate_for_school",
@@ -190,7 +191,7 @@
   },
   "service": "school",
   "tests": {
-    "Feature": 33,
+    "Feature": 34,
     "Integration": 6,
     "Unit": 3
   }

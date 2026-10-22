@@ -148,14 +148,14 @@
                 "x-edufy-timeout-class": "default"
             }
         },
-        "/internal/v1/club-leadership/can-lead": {
+        "/internal/v1/club-membership/change": {
             "post": {
-                "operationId": "school.club_leadership.can_lead",
+                "operationId": "school.club_membership.change",
                 "requestBody": {
                     "content": {
                         "application/json": {
                             "schema": {
-                                "$ref": "club-leadership.can-lead.request.schema.json"
+                                "$ref": "club-membership.change.request.schema.json"
                             }
                         }
                     },
@@ -166,142 +166,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "club-leadership.can-lead.response.schema.json"
-                                }
-                            }
-                        },
-                        "description": "Success"
-                    },
-                    "default": {
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "../../../_shared/error.schema.json"
-                                }
-                            }
-                        },
-                        "description": "Error"
-                    }
-                },
-                "x-edufy-consumers": [
-                    "community/Messenger"
-                ],
-                "x-edufy-idempotency-retention-days": 7,
-                "x-edufy-idempotent": true,
-                "x-edufy-kind": "query",
-                "x-edufy-status": "draft",
-                "x-edufy-timeout-class": "default"
-            }
-        },
-        "/internal/v1/club-membership-reader/belongs-to-school": {
-            "post": {
-                "operationId": "school.club_membership_reader.belongs_to_school",
-                "requestBody": {
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "club-membership-reader.belongs-to-school.request.schema.json"
-                            }
-                        }
-                    },
-                    "required": true
-                },
-                "responses": {
-                    "200": {
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "club-membership-reader.belongs-to-school.response.schema.json"
-                                }
-                            }
-                        },
-                        "description": "Success"
-                    },
-                    "default": {
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "../../../_shared/error.schema.json"
-                                }
-                            }
-                        },
-                        "description": "Error"
-                    }
-                },
-                "x-edufy-consumers": [
-                    "community/Messenger"
-                ],
-                "x-edufy-idempotency-retention-days": 7,
-                "x-edufy-idempotent": true,
-                "x-edufy-kind": "query",
-                "x-edufy-status": "draft",
-                "x-edufy-timeout-class": "default"
-            }
-        },
-        "/internal/v1/club-membership-reader/is-active-member": {
-            "post": {
-                "operationId": "school.club_membership_reader.is_active_member",
-                "requestBody": {
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "club-membership-reader.is-active-member.request.schema.json"
-                            }
-                        }
-                    },
-                    "required": true
-                },
-                "responses": {
-                    "200": {
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "club-membership-reader.is-active-member.response.schema.json"
-                                }
-                            }
-                        },
-                        "description": "Success"
-                    },
-                    "default": {
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "../../../_shared/error.schema.json"
-                                }
-                            }
-                        },
-                        "description": "Error"
-                    }
-                },
-                "x-edufy-consumers": [
-                    "community/Messenger"
-                ],
-                "x-edufy-idempotency-retention-days": 7,
-                "x-edufy-idempotent": true,
-                "x-edufy-kind": "query",
-                "x-edufy-status": "draft",
-                "x-edufy-timeout-class": "default"
-            }
-        },
-        "/internal/v1/club-memberships/change": {
-            "post": {
-                "operationId": "school.club_memberships.change",
-                "requestBody": {
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "club-memberships.change.request.schema.json"
-                            }
-                        }
-                    },
-                    "required": true
-                },
-                "responses": {
-                    "200": {
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "club-memberships.change.response.schema.json"
+                                    "$ref": "club-membership.change.response.schema.json"
                                 }
                             }
                         },
@@ -319,21 +184,21 @@
                     }
                 },
                 "x-edufy-consumers": [],
-                "x-edufy-idempotency-retention-days": 7,
+                "x-edufy-idempotency-retention-days": 30,
                 "x-edufy-idempotent": true,
                 "x-edufy-kind": "command",
                 "x-edufy-status": "draft",
                 "x-edufy-timeout-class": "default"
             }
         },
-        "/internal/v1/club-memberships/read": {
+        "/internal/v1/club-membership/read": {
             "post": {
-                "operationId": "school.club_memberships.read",
+                "operationId": "school.club_membership.read",
                 "requestBody": {
                     "content": {
                         "application/json": {
                             "schema": {
-                                "$ref": "club-memberships.read.request.schema.json"
+                                "$ref": "club-membership.read.request.schema.json"
                             }
                         }
                     },
@@ -344,7 +209,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "club-memberships.read.response.schema.json"
+                                    "$ref": "club-membership.read.response.schema.json"
                                 }
                             }
                         },
@@ -361,7 +226,9 @@
                         "description": "Error"
                     }
                 },
-                "x-edufy-consumers": [],
+                "x-edufy-consumers": [
+                    "community/Messenger"
+                ],
                 "x-edufy-idempotency-retention-days": 7,
                 "x-edufy-idempotent": true,
                 "x-edufy-kind": "query",
@@ -369,14 +236,14 @@
                 "x-edufy-timeout-class": "default"
             }
         },
-        "/internal/v1/enrollment-service/activate": {
+        "/internal/v1/enrollment/activate": {
             "post": {
-                "operationId": "school.enrollment_service.activate",
+                "operationId": "school.enrollment.activate",
                 "requestBody": {
                     "content": {
                         "application/json": {
                             "schema": {
-                                "$ref": "enrollment-service.activate.request.schema.json"
+                                "$ref": "enrollment.activate.request.schema.json"
                             }
                         }
                     },
@@ -387,7 +254,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "enrollment-service.activate.response.schema.json"
+                                    "$ref": "enrollment.activate.response.schema.json"
                                 }
                             }
                         },
@@ -407,412 +274,7 @@
                 "x-edufy-consumers": [
                     "public/Showcase"
                 ],
-                "x-edufy-idempotency-retention-days": 7,
-                "x-edufy-idempotent": true,
-                "x-edufy-kind": "command",
-                "x-edufy-status": "draft",
-                "x-edufy-timeout-class": "default"
-            }
-        },
-        "/internal/v1/enrollment-service/change-education-form": {
-            "post": {
-                "operationId": "school.enrollment_service.change_education_form",
-                "requestBody": {
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "enrollment-service.change-education-form.request.schema.json"
-                            }
-                        }
-                    },
-                    "required": true
-                },
-                "responses": {
-                    "200": {
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "enrollment-service.change-education-form.response.schema.json"
-                                }
-                            }
-                        },
-                        "description": "Success"
-                    },
-                    "default": {
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "../../../_shared/error.schema.json"
-                                }
-                            }
-                        },
-                        "description": "Error"
-                    }
-                },
-                "x-edufy-consumers": [
-                    "public/Showcase"
-                ],
-                "x-edufy-idempotency-retention-days": 7,
-                "x-edufy-idempotent": true,
-                "x-edufy-kind": "command",
-                "x-edufy-status": "draft",
-                "x-edufy-timeout-class": "default"
-            }
-        },
-        "/internal/v1/enrollment-service/close-class-enrollment": {
-            "post": {
-                "operationId": "school.enrollment_service.close_class_enrollment",
-                "requestBody": {
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "enrollment-service.close-class-enrollment.request.schema.json"
-                            }
-                        }
-                    },
-                    "required": true
-                },
-                "responses": {
-                    "200": {
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "enrollment-service.close-class-enrollment.response.schema.json"
-                                }
-                            }
-                        },
-                        "description": "Success"
-                    },
-                    "default": {
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "../../../_shared/error.schema.json"
-                                }
-                            }
-                        },
-                        "description": "Error"
-                    }
-                },
-                "x-edufy-consumers": [
-                    "public/Showcase"
-                ],
-                "x-edufy-idempotency-retention-days": 7,
-                "x-edufy-idempotent": true,
-                "x-edufy-kind": "command",
-                "x-edufy-status": "draft",
-                "x-edufy-timeout-class": "default"
-            }
-        },
-        "/internal/v1/enrollment-service/close-leave-episode": {
-            "post": {
-                "operationId": "school.enrollment_service.close_leave_episode",
-                "requestBody": {
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "enrollment-service.close-leave-episode.request.schema.json"
-                            }
-                        }
-                    },
-                    "required": true
-                },
-                "responses": {
-                    "200": {
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "enrollment-service.close-leave-episode.response.schema.json"
-                                }
-                            }
-                        },
-                        "description": "Success"
-                    },
-                    "default": {
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "../../../_shared/error.schema.json"
-                                }
-                            }
-                        },
-                        "description": "Error"
-                    }
-                },
-                "x-edufy-consumers": [
-                    "public/Showcase"
-                ],
-                "x-edufy-idempotency-retention-days": 7,
-                "x-edufy-idempotent": true,
-                "x-edufy-kind": "command",
-                "x-edufy-status": "draft",
-                "x-edufy-timeout-class": "default"
-            }
-        },
-        "/internal/v1/enrollment-service/close-school-episode": {
-            "post": {
-                "operationId": "school.enrollment_service.close_school_episode",
-                "requestBody": {
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "enrollment-service.close-school-episode.request.schema.json"
-                            }
-                        }
-                    },
-                    "required": true
-                },
-                "responses": {
-                    "200": {
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "enrollment-service.close-school-episode.response.schema.json"
-                                }
-                            }
-                        },
-                        "description": "Success"
-                    },
-                    "default": {
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "../../../_shared/error.schema.json"
-                                }
-                            }
-                        },
-                        "description": "Error"
-                    }
-                },
-                "x-edufy-consumers": [
-                    "public/Showcase"
-                ],
-                "x-edufy-idempotency-retention-days": 7,
-                "x-edufy-idempotent": true,
-                "x-edufy-kind": "command",
-                "x-edufy-status": "draft",
-                "x-edufy-timeout-class": "default"
-            }
-        },
-        "/internal/v1/enrollment-service/extend-leave-episode": {
-            "post": {
-                "operationId": "school.enrollment_service.extend_leave_episode",
-                "requestBody": {
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "enrollment-service.extend-leave-episode.request.schema.json"
-                            }
-                        }
-                    },
-                    "required": true
-                },
-                "responses": {
-                    "200": {
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "enrollment-service.extend-leave-episode.response.schema.json"
-                                }
-                            }
-                        },
-                        "description": "Success"
-                    },
-                    "default": {
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "../../../_shared/error.schema.json"
-                                }
-                            }
-                        },
-                        "description": "Error"
-                    }
-                },
-                "x-edufy-consumers": [
-                    "public/Showcase"
-                ],
-                "x-edufy-idempotency-retention-days": 7,
-                "x-edufy-idempotent": true,
-                "x-edufy-kind": "command",
-                "x-edufy-status": "draft",
-                "x-edufy-timeout-class": "default"
-            }
-        },
-        "/internal/v1/enrollment-service/mark-school-status": {
-            "post": {
-                "operationId": "school.enrollment_service.mark_school_status",
-                "requestBody": {
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "enrollment-service.mark-school-status.request.schema.json"
-                            }
-                        }
-                    },
-                    "required": true
-                },
-                "responses": {
-                    "200": {
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "enrollment-service.mark-school-status.response.schema.json"
-                                }
-                            }
-                        },
-                        "description": "Success"
-                    },
-                    "default": {
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "../../../_shared/error.schema.json"
-                                }
-                            }
-                        },
-                        "description": "Error"
-                    }
-                },
-                "x-edufy-consumers": [
-                    "public/Showcase"
-                ],
-                "x-edufy-idempotency-retention-days": 7,
-                "x-edufy-idempotent": true,
-                "x-edufy-kind": "command",
-                "x-edufy-status": "draft",
-                "x-edufy-timeout-class": "default"
-            }
-        },
-        "/internal/v1/enrollment-service/open-class-enrollment": {
-            "post": {
-                "operationId": "school.enrollment_service.open_class_enrollment",
-                "requestBody": {
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "enrollment-service.open-class-enrollment.request.schema.json"
-                            }
-                        }
-                    },
-                    "required": true
-                },
-                "responses": {
-                    "200": {
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "enrollment-service.open-class-enrollment.response.schema.json"
-                                }
-                            }
-                        },
-                        "description": "Success"
-                    },
-                    "default": {
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "../../../_shared/error.schema.json"
-                                }
-                            }
-                        },
-                        "description": "Error"
-                    }
-                },
-                "x-edufy-consumers": [
-                    "public/Showcase"
-                ],
-                "x-edufy-idempotency-retention-days": 7,
-                "x-edufy-idempotent": true,
-                "x-edufy-kind": "command",
-                "x-edufy-status": "draft",
-                "x-edufy-timeout-class": "default"
-            }
-        },
-        "/internal/v1/enrollment-service/open-leave-episode": {
-            "post": {
-                "operationId": "school.enrollment_service.open_leave_episode",
-                "requestBody": {
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "enrollment-service.open-leave-episode.request.schema.json"
-                            }
-                        }
-                    },
-                    "required": true
-                },
-                "responses": {
-                    "200": {
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "enrollment-service.open-leave-episode.response.schema.json"
-                                }
-                            }
-                        },
-                        "description": "Success"
-                    },
-                    "default": {
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "../../../_shared/error.schema.json"
-                                }
-                            }
-                        },
-                        "description": "Error"
-                    }
-                },
-                "x-edufy-consumers": [
-                    "public/Showcase"
-                ],
-                "x-edufy-idempotency-retention-days": 7,
-                "x-edufy-idempotent": true,
-                "x-edufy-kind": "command",
-                "x-edufy-status": "draft",
-                "x-edufy-timeout-class": "default"
-            }
-        },
-        "/internal/v1/enrollment-service/open-school-episode": {
-            "post": {
-                "operationId": "school.enrollment_service.open_school_episode",
-                "requestBody": {
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "enrollment-service.open-school-episode.request.schema.json"
-                            }
-                        }
-                    },
-                    "required": true
-                },
-                "responses": {
-                    "200": {
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "enrollment-service.open-school-episode.response.schema.json"
-                                }
-                            }
-                        },
-                        "description": "Success"
-                    },
-                    "default": {
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "../../../_shared/error.schema.json"
-                                }
-                            }
-                        },
-                        "description": "Error"
-                    }
-                },
-                "x-edufy-consumers": [
-                    "public/Showcase"
-                ],
-                "x-edufy-idempotency-retention-days": 7,
+                "x-edufy-idempotency-retention-days": 30,
                 "x-edufy-idempotent": true,
                 "x-edufy-kind": "command",
                 "x-edufy-status": "draft",
@@ -1045,14 +507,14 @@
                 "x-edufy-timeout-class": "default"
             }
         },
-        "/internal/v1/parent-visibility/behavior": {
+        "/internal/v1/parent-visibility/check": {
             "post": {
-                "operationId": "school.parent_visibility.behavior",
+                "operationId": "school.parent_visibility.check",
                 "requestBody": {
                     "content": {
                         "application/json": {
                             "schema": {
-                                "$ref": "parent-visibility.behavior.request.schema.json"
+                                "$ref": "parent-visibility.check.request.schema.json"
                             }
                         }
                     },
@@ -1063,52 +525,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "parent-visibility.behavior.response.schema.json"
-                                }
-                            }
-                        },
-                        "description": "Success"
-                    },
-                    "default": {
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "../../../_shared/error.schema.json"
-                                }
-                            }
-                        },
-                        "description": "Error"
-                    }
-                },
-                "x-edufy-consumers": [
-                    "notifications/Notifications"
-                ],
-                "x-edufy-idempotency-retention-days": 7,
-                "x-edufy-idempotent": true,
-                "x-edufy-kind": "query",
-                "x-edufy-status": "draft",
-                "x-edufy-timeout-class": "default"
-            }
-        },
-        "/internal/v1/parent-visibility/marks": {
-            "post": {
-                "operationId": "school.parent_visibility.marks",
-                "requestBody": {
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "parent-visibility.marks.request.schema.json"
-                            }
-                        }
-                    },
-                    "required": true
-                },
-                "responses": {
-                    "200": {
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "parent-visibility.marks.response.schema.json"
+                                    "$ref": "parent-visibility.check.response.schema.json"
                                 }
                             }
                         },

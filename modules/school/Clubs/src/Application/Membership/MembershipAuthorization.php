@@ -27,12 +27,67 @@ final class MembershipAuthorization implements ClubMembershipObservation
 {
     private bool $running = false;
 
+    private ?string $bracket = null;
+
     /** @var array<string, mixed>|null */
     private ?array $current = null;
 
     public function __construct(
         private readonly ParentRelationshipReader|Closure|null $parents = null,
     ) {}
+
+    /** @var array<string, mixed>|null One owner observation made by prepare() at level 0, consumed by the exact matching run(). */
+    private ?array $prepared = null;
+
+    /**
+     * Owner observation (Identity/settings IO included) for a command whose atomic phase is opened by the caller, e.g. the
+     * wire command registry. Requires no transaction now; the matching run() inside that transaction only revalidates
+     * the local bindings under lock and never reads the owner again. Anything else inside a transaction is still refused.
+     *
+     * @param  array<string, mixed>  $payload
+     */
+    public function prepare(string $edge, ?string $membershipId, ?string $actorId, array $payload, ?string $requestKey = null): void
+    {
+        $this->prepared = null;
+        if (DB::connection()->transactionLevel() !== 0 || $this->running) {
+            throw new LogicException('Club membership owner reads require no caller transaction or nested membership operation.');
+        }
+        $this->running = true;
+        try {
+            $this->prepared = $this->observeCurrent($edge, $membershipId, $actorId, $payload) + ['requestKey' => $requestKey];
+        } finally {
+            $this->running = false;
+        }
+    }
+
+    public function discardPrepared(): void
+    {
+        $this->prepared = null;
+    }
+
+    /**
+     * One-shot execution bracket of the admitted request: only inside it, and only for the same request key, the prepared
+     * observation may be adopted by one matching run() under a caller-opened transaction. The bracket and any unconsumed
+     * observation are cleared on every outcome, so a skipped change() (stored replay, conflict) leaves nothing to adopt.
+     *
+     * @template T
+     *
+     * @param  Closure(): T  $operation
+     * @return T
+     */
+    public function adopting(string $requestKey, Closure $operation): mixed
+    {
+        if ($this->bracket !== null) {
+            throw new LogicException('Club membership adoption bracket is not reentrant.');
+        }
+        $this->bracket = $requestKey;
+        try {
+            return $operation();
+        } finally {
+            $this->bracket = null;
+            $this->prepared = null;
+        }
+    }
 
     /**
      * @template T
@@ -43,54 +98,85 @@ final class MembershipAuthorization implements ClubMembershipObservation
      */
     public function run(string $edge, ?string $membershipId, ?string $actorId, array $payload, Closure $operation): mixed
     {
-        if (DB::connection()->transactionLevel() !== 0 || $this->running) {
+        $inTransaction = DB::connection()->transactionLevel() !== 0;
+        $prepared = $this->prepared;
+        $matching = $prepared !== null && $this->bracket !== null && $prepared['requestKey'] === $this->bracket
+            && $prepared['tenant'] == app(TenantContext::class)->key() && $prepared['edge'] === $edge && $prepared['membershipId'] === $membershipId
+            && $prepared['actorId'] === $actorId && $prepared['payload'] === $payload;
+        if ($this->running || ($inTransaction && ! $matching)) {
             throw new LogicException('Club membership owner reads require no caller transaction or nested membership operation.');
         }
+        // Any run() consumes the token: adopted at most once, never left for an unrelated later call.
+        $this->prepared = null;
 
         $this->running = true;
         try {
-            $tenant = app(TenantContext::class)->key();
-            $member = $membershipId === null ? null : ClubMember::query()->findOrFail($membershipId);
-            $clubId = $member?->club_id ?? ($payload['club_id'] ?? null);
-            $club = Club::query()->findOrFail($clubId);
-            $subject = $member === null ? [] : ModelSnapshot::encode($member);
-            $clubFacts = ModelSnapshot::encode($club);
-            // Capture local permission bindings before invoking the collaborator. Its answer must not outlive
-            // a changed staff/verification pointer, even when the current implementation is a local reader.
-            $leaderEdge = in_array($edge, ['club.activate', 'club.reject', 'club.remove'], true);
-            $leadership = $leaderEdge ? $this->leadershipBindings($club->id, $actorId) : [];
-            [$guard, $policy] = $this->observe($edge, $actorId, $subject, $payload, $club);
+            if ($inTransaction) {
+                return $this->commit($prepared, $operation);
+            }
+            $observation = $this->observeCurrent($edge, $membershipId, $actorId, $payload);
 
-            return DB::transaction(function () use ($edge, $membershipId, $actorId, $payload, $operation, $tenant, $subject, $clubFacts, $leaderEdge, $leadership, $guard, $policy): mixed {
-                if ($tenant != app(TenantContext::class)->key()) {
-                    throw new LogicException('Club membership tenant changed after owner observation.');
-                }
-                // All interactive membership writes lock the club first, then the member. Process closure
-                // has no owner IO and retains its existing delivery transaction and member-only lock.
-                $club = Club::query()->lockForUpdate()->find($clubFacts['id']);
-                if ($club === null) {
-                    throw new LogicException('Club binding changed after owner observation.');
-                }
-                $member = $membershipId === null ? null : ClubMember::query()->lockForUpdate()->find($membershipId);
-                if ($membershipId !== null && $member === null) {
-                    throw new LogicException('Membership binding changed after owner observation.');
-                }
-                $currentTenant = app(TenantContext::class)->key();
-                if ($tenant != $currentTenant || ModelSnapshot::encode($club) !== $clubFacts
-                    || ($member === null ? [] : ModelSnapshot::encode($member)) !== $subject
-                    || ($member !== null && $member->school_id !== $club->school_id)
-                    || ($leaderEdge && $this->leadershipBindings($club->id, $actorId, lock: true) !== $leadership)) {
-                    throw new LogicException('Club membership bindings changed after owner observation.');
-                }
-                $this->current = compact('edge', 'actorId', 'payload', 'subject', 'guard', 'policy', 'tenant');
-                try {
-                    return $operation();
-                } finally {
-                    $this->current = null;
-                }
-            });
+            return DB::transaction(fn (): mixed => $this->commit($observation, $operation));
         } finally {
             $this->running = false;
+        }
+    }
+
+    /**
+     * @param  array<string, mixed>  $payload
+     * @return array<string, mixed>
+     */
+    private function observeCurrent(string $edge, ?string $membershipId, ?string $actorId, array $payload): array
+    {
+        $tenant = app(TenantContext::class)->key();
+        $member = $membershipId === null ? null : ClubMember::query()->findOrFail($membershipId);
+        $clubId = $member?->club_id ?? ($payload['club_id'] ?? null);
+        $club = Club::query()->findOrFail($clubId);
+        $subject = $member === null ? [] : ModelSnapshot::encode($member);
+        $clubFacts = ModelSnapshot::encode($club);
+        // Capture local permission bindings before invoking the collaborator. Its answer must not outlive
+        // a changed staff/verification pointer, even when the current implementation is a local reader.
+        $leaderEdge = in_array($edge, ['club.activate', 'club.reject', 'club.remove'], true);
+        $leadership = $leaderEdge ? $this->leadershipBindings($club->id, $actorId) : [];
+        [$guard, $policy] = $this->observe($edge, $actorId, $subject, $payload, $club);
+
+        return compact('edge', 'membershipId', 'actorId', 'payload', 'tenant', 'subject', 'clubFacts', 'leaderEdge', 'leadership', 'guard', 'policy');
+    }
+
+    /**
+     * Local revalidation under lock inside the (caller-opened or own) atomic phase, then the operation. No owner IO here.
+     *
+     * @param  array<string, mixed>  $observed
+     */
+    private function commit(array $observed, Closure $operation): mixed
+    {
+        ['edge' => $edge, 'membershipId' => $membershipId, 'actorId' => $actorId, 'payload' => $payload, 'tenant' => $tenant, 'subject' => $subject,
+            'clubFacts' => $clubFacts, 'leaderEdge' => $leaderEdge, 'leadership' => $leadership, 'guard' => $guard, 'policy' => $policy] = $observed;
+        if ($tenant != app(TenantContext::class)->key()) {
+            throw new LogicException('Club membership tenant changed after owner observation.');
+        }
+        // All interactive membership writes lock the club first, then the member. Process closure
+        // has no owner IO and retains its existing delivery transaction and member-only lock.
+        $club = Club::query()->lockForUpdate()->find($clubFacts['id']);
+        if ($club === null) {
+            throw new LogicException('Club binding changed after owner observation.');
+        }
+        $member = $membershipId === null ? null : ClubMember::query()->lockForUpdate()->find($membershipId);
+        if ($membershipId !== null && $member === null) {
+            throw new LogicException('Membership binding changed after owner observation.');
+        }
+        $currentTenant = app(TenantContext::class)->key();
+        if ($tenant != $currentTenant || ModelSnapshot::encode($club) !== $clubFacts
+            || ($member === null ? [] : ModelSnapshot::encode($member)) !== $subject
+            || ($member !== null && $member->school_id !== $club->school_id)
+            || ($leaderEdge && $this->leadershipBindings($club->id, $actorId, lock: true) !== $leadership)) {
+            throw new LogicException('Club membership bindings changed after owner observation.');
+        }
+        $this->current = compact('edge', 'actorId', 'payload', 'subject', 'guard', 'policy', 'tenant');
+        try {
+            return $operation();
+        } finally {
+            $this->current = null;
         }
     }
 

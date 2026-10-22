@@ -524,7 +524,7 @@
     "school.membership.execute": {
       "available": true,
       "owner": "school",
-      "reason": "Membership FSM, events and audit are academy-local (kernel state machine); parent relationship and settings stay separate capabilities"
+      "reason": "Membership FSM, events and audit are local to Clubs in school (kernel state machine); parent relationship and settings stay separate capabilities"
     },
     "school.membership.parent_relationship": {
       "available": true,
@@ -539,12 +539,12 @@
     "school.vetting.execute": {
       "available": false,
       "owner": "school",
-      "reason": "Owner corrected (platform -> academy, the admission caller); pending owner school/identity vetting readers (approved staff, sanctions, review authority)"
+      "reason": "Clubs admission is school-local; production vetting still depends on admitted Identity, moderation and local school facts and review authority."
     },
     "school.vetting.school_sanctions": {
       "available": false,
       "owner": "school",
-      "reason": "Owner corrected (school -> academy, the admission caller); pending owner school.sanction_gate / teaching_sanction_reader / approved_staff_verification_reader handlers"
+      "reason": "Clubs admission consumes school-local staff verification and sanction facts plus moderation-owned teaching sanctions; complete vetting acceptance remains pending."
     },
     "school.vetting.review_authority": {
       "available": true,
@@ -554,7 +554,7 @@
     "school.vetting.prescreen": {
       "available": false,
       "owner": "school",
-      "reason": "Owner corrected (school -> academy, the admission caller); pending owner school.prescreen_port.start handler"
+      "reason": "Clubs admission is school-local; production prescreen admission through moderation.prescreen.request remains pending."
     },
     "school.files.verification_visibility": {
       "available": true,
@@ -564,7 +564,7 @@
     "school.files.replacement": {
       "available": false,
       "owner": "school",
-      "reason": "Owner corrected (files -> academy, the admission caller); pending owner Clubs approval-attachment K2 flow"
+      "reason": "Clubs owns the school approval-attachment K2 flow; production replacement acceptance remains pending."
     },
     "school.sessions.materialize": {
       "available": true,
@@ -594,7 +594,7 @@
     "school.vetting.expire_holds": {
       "available": false,
       "owner": "school",
-      "reason": "Owner corrected (platform -> academy, the admission caller); pending owner school.prescreen_port.start handler"
+      "reason": "Clubs hold expiry runs in school; production prescreen admission and expiry acceptance remain pending."
     },
     "school.detectors.run": {
       "available": false,
@@ -619,12 +619,12 @@
     "school.events.school_enrollment_closed": {
       "available": false,
       "owner": "school",
-      "reason": "Owner corrected (school -> academy, the admission caller); pending owner school enrollment-closed event delivery"
+      "reason": "Clubs is a school-local consumer; enrollment-closed event delivery acceptance remains pending."
     },
     "school.events.notifications_category": {
       "available": false,
       "owner": "school",
-      "reason": "Owner corrected (notifications -> academy, the admission caller); pending owner notifications.category_registry.* handlers"
+      "reason": "Clubs is a school-local consumer; Notifications category registry protocol admission remains pending."
     },
     "school.commerce.entitlement": {
       "available": false,
@@ -1189,7 +1189,7 @@
     "community.application.gate.messengergate.actorLinkedToStudentClub": {
       "available": true,
       "owner": "community",
-      "reason": "Academy.club_leadership.can_lead + academy.club_membership_reader.* over the wire (school scope)."
+      "reason": "Club leadership and membership facts use school.club_membership.read over the wire (school scope)."
     },
     "community.application.policies.agegate.check": {
       "available": false,

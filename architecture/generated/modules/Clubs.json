@@ -123,9 +123,8 @@
     "clubs.staff_verification.updated"
   ],
   "handlers": [
-    "school.club_leadership.can_lead",
-    "school.club_membership_reader.belongs_to_school",
-    "school.club_membership_reader.is_active_member"
+    "school.club_membership.change",
+    "school.club_membership.read"
   ],
   "module": "Clubs",
   "namespace": "Clubs\\",
@@ -146,7 +145,7 @@
   },
   "service": "school",
   "tests": {
-    "Feature": 28,
+    "Feature": 30,
     "Integration": 0,
     "Unit": 5
   }

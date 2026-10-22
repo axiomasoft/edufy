@@ -152,13 +152,13 @@
     },
     {
       "method": "behavior",
-      "operation": "school.parent_visibility.behavior",
+      "operation": "school.parent_visibility.check",
       "owner": "school",
       "port": "Notifications\\Application\\Ports\\School\\ParentVisibility"
     },
     {
       "method": "marks",
-      "operation": "school.parent_visibility.marks",
+      "operation": "school.parent_visibility.check",
       "owner": "school",
       "port": "Notifications\\Application\\Ports\\School\\ParentVisibility"
     }

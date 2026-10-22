@@ -34,15 +34,7 @@
   },
   "provides": {
     "http": [
-      "community.news_feed.news_post_refs",
-      "community.social_port.erase",
-      "community.social_port.hide",
-      "community.social_port.hydrate",
-      "community.social_port.join_group",
-      "community.social_port.leave_group",
-      "community.social_port.public_post_refs",
-      "community.social_port.publish",
-      "community.social_port.restore"
+      "community.public_posts.read"
     ],
     "events": []
   },
@@ -79,9 +71,7 @@
       "platform.settings_port.resolve_many",
       "school.actor_context.resolve",
       "school.audience.resolve",
-      "school.club_leadership.can_lead",
-      "school.club_membership_reader.belongs_to_school",
-      "school.club_membership_reader.is_active_member",
+      "school.club_membership.read",
       "school.enrollment.verify",
       "school.structure.read"
     ],

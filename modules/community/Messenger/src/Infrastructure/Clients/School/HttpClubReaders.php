@@ -25,24 +25,29 @@ final readonly class HttpClubReaders implements ClubLeadership, ClubMembershipRe
 
     public function canLead(string $userId, string $clubId): bool
     {
-        return $this->ask('school.club_leadership.can_lead', 'club_leadership.can_lead', $this->school(), ['user_id' => $userId, 'club_id' => $clubId]);
+        return $this->ask('can_lead', 'club_leadership.can_lead', $this->school(), ['actor_id' => $userId, 'club_id' => $clubId]);
     }
 
     public function isActiveMember(string $studentId, string $clubId): bool
     {
-        return $this->ask('school.club_membership_reader.is_active_member', 'club_membership_reader.is_active_member', $this->school(), ['student_id' => $studentId, 'club_id' => $clubId]);
+        return $this->ask('active_member', 'club_membership_reader.is_active_member', $this->school(), ['actor_id' => $studentId, 'club_id' => $clubId]);
     }
 
     public function belongsToSchool(string $clubId, string $schoolId): bool
     {
-        return $this->ask('school.club_membership_reader.belongs_to_school', 'club_membership_reader.belongs_to_school', $schoolId, ['club_id' => $clubId, 'school_id' => $schoolId]);
+        // This port asks only about the club's school and has no actor. The nil UUID supplies the required
+        // actor without inventing a user; the actor-dependent facts in the reply are deliberately ignored.
+        return $this->ask('belongs_to_school', 'club_membership_reader.belongs_to_school', $schoolId, [
+            'actor_id' => '00000000-0000-0000-0000-000000000000', 'club_id' => $clubId, 'school_id' => $schoolId,
+        ]);
     }
 
     /** @param array<string, string> $payload */
-    private function ask(string $operation, string $purpose, string $school, array $payload): bool
+    private function ask(string $field, string $purpose, string $school, array $payload): bool
     {
-        $result = $this->client->call($operation, $payload, ($this->context)($purpose, $school));
-        $answer = $result->ok() ? ($result->data['result'] ?? null) : null;
+        $result = $this->client->call('school.club_membership.read', $payload, ($this->context)($purpose, $school));
+        $facts = $result->ok() && ! $result->pending() ? ($result->data['result'] ?? null) : null;
+        $answer = is_array($facts) ? ($facts[$field] ?? null) : null;
         if (! is_bool($answer)) {
             throw new CapabilityUnavailable('community.school.'.$purpose, 'school', 'wire:'.($result->error->value ?? 'contract_violation').':'.$result->outcome->value);
         }

@@ -58,7 +58,7 @@ use Clubs\Infrastructure\Settings\PolicySnapshotSettings;
 use Clubs\Infrastructure\Tenancy\ClubsTenantSqlExemption;
 use Clubs\Infrastructure\Unavailable\IdentityPlatformModerationReader;
 use Clubs\Infrastructure\Unavailable\NotificationsCategoryRegistry;
-use Clubs\Presentation\Internal\ClubReaderHandlers;
+use Clubs\Presentation\Internal\ClubMembershipHandlers;
 use Clubs\Presentation\Internal\ClubVettingAudienceContribution;
 use Clubs\Presentation\Internal\ClubVisibilityHandler;
 use Contingent\Presentation\Internal\AudienceContributions;
@@ -264,9 +264,9 @@ final class ClubsServiceProvider extends ServiceProvider
     private function registerWire(): void
     {
         $this->callAfterResolving(SchoolOrgServiceProvider::WIRE_HANDLERS, function (HandlerRegistry $handlers): void {
-            $handlers->bind('school.club_leadership.can_lead', fn ($r) => $this->app->make(ClubReaderHandlers::class)->canLead($r));
-            $handlers->bind('school.club_membership_reader.is_active_member', fn ($r) => $this->app->make(ClubReaderHandlers::class)->isActiveMember($r));
-            $handlers->bind('school.club_membership_reader.belongs_to_school', fn ($r) => $this->app->make(ClubReaderHandlers::class)->belongsToSchool($r));
+            $membership = fn (): ClubMembershipHandlers => $this->app->make(ClubMembershipHandlers::class);
+            $handlers->bind('school.club_membership.read', fn (OperationRequest $r): HandlerResult => $membership()->read($r));
+            $handlers->bind('school.club_membership.change', fn (OperationRequest $r): HandlerResult => $membership()->change($r), fn (OperationRequest $r): string => $membership()->authorizeCommand($r), prepare: fn (OperationRequest $r, string $h, string $b) => $membership()->prepareCommand($r, $h, $b), revalidate: fn (OperationRequest $r): string => $membership()->revalidateCommand($r));
         });
         // school.audience.resolve is owned by Contingent; Clubs contributes its own selector without Contingent depending on Clubs.
         $this->callAfterResolving(AudienceContributions::class, function (AudienceContributions $contributions): void {

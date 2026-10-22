@@ -12,18 +12,18 @@
     },
     {
       "operation": "academy.club_leadership.can_lead",
-      "replacement": "school.club_leadership.can_lead",
-      "reason": "Clubs merged into the school cell; operation renamed without payload changes (ADR-007 pre-launch cutover)."
+      "replacement": "school.club_membership.read",
+      "reason": "Clubs merged into school; P4.2 consolidates the retired mirror into school.club_membership.read (ADR-007 pre-launch cutover)."
     },
     {
       "operation": "academy.club_membership_reader.belongs_to_school",
-      "replacement": "school.club_membership_reader.belongs_to_school",
-      "reason": "Clubs merged into the school cell; operation renamed without payload changes (ADR-007 pre-launch cutover)."
+      "replacement": "school.club_membership.read",
+      "reason": "Clubs merged into school; P4.2 consolidates the retired mirror into school.club_membership.read (ADR-007 pre-launch cutover)."
     },
     {
       "operation": "academy.club_membership_reader.is_active_member",
-      "replacement": "school.club_membership_reader.is_active_member",
-      "reason": "Clubs merged into the school cell; operation renamed without payload changes (ADR-007 pre-launch cutover)."
+      "replacement": "school.club_membership.read",
+      "reason": "Clubs merged into school; P4.2 consolidates the retired mirror into school.club_membership.read (ADR-007 pre-launch cutover)."
     },
     {
       "operation": "academy.club_vetting_audience_reader.recipient_ids",
@@ -32,13 +32,13 @@
     },
     {
       "operation": "academy.memberships.change",
-      "replacement": "school.club_memberships.change",
-      "reason": "Clubs merged into the school cell; operation renamed without payload changes (ADR-007 pre-launch cutover)."
+      "replacement": "school.club_membership.change",
+      "reason": "Clubs merged into school; P4.2 consolidates the retired mirror into school.club_membership.change (ADR-007 pre-launch cutover)."
     },
     {
       "operation": "academy.memberships.read",
-      "replacement": "school.club_memberships.read",
-      "reason": "Clubs merged into the school cell; operation renamed without payload changes (ADR-007 pre-launch cutover)."
+      "replacement": "school.club_membership.read",
+      "reason": "Clubs merged into school; P4.2 consolidates the retired mirror into school.club_membership.read (ADR-007 pre-launch cutover)."
     },
     {
       "operation": "academy.visibility.check",
@@ -254,6 +254,136 @@
       "operation": "school.school_staff_directory.is_staff",
       "replacement": "school.actor_context.resolve",
       "reason": "School owns these facts; consolidate the retired mirror into school.actor_context.resolve and remove the Identity relay where present (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "community.news_feed.news_post_refs",
+      "replacement": "community.public_posts.read",
+      "reason": "P4.2 consolidates the consumer port into the approved owner operation (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "community.social_port.erase",
+      "replacement": null,
+      "reason": "P4.2 removes an unused Showcase port method with no application call sites (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "community.social_port.hide",
+      "replacement": null,
+      "reason": "P4.2 removes an unused Showcase port method with no application call sites (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "community.social_port.hydrate",
+      "replacement": "community.public_posts.read",
+      "reason": "P4.2 consolidates the consumer port into the approved owner operation (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "community.social_port.join_group",
+      "replacement": null,
+      "reason": "P4.2 removes an unused Showcase port method with no application call sites (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "community.social_port.leave_group",
+      "replacement": null,
+      "reason": "P4.2 removes an unused Showcase port method with no application call sites (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "community.social_port.public_post_refs",
+      "replacement": "community.public_posts.read",
+      "reason": "P4.2 consolidates the consumer port into the approved owner operation (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "community.social_port.publish",
+      "replacement": null,
+      "reason": "P4.2 removes an unused Showcase port method with no application call sites (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "community.social_port.restore",
+      "replacement": null,
+      "reason": "P4.2 removes an unused Showcase port method with no application call sites (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "school.club_leadership.can_lead",
+      "replacement": "school.club_membership.read",
+      "reason": "P4.2 consolidates the consumer port into the approved owner operation (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "school.club_membership_reader.belongs_to_school",
+      "replacement": "school.club_membership.read",
+      "reason": "P4.2 consolidates the consumer port into the approved owner operation (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "school.club_membership_reader.is_active_member",
+      "replacement": "school.club_membership.read",
+      "reason": "P4.2 consolidates the consumer port into the approved owner operation (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "school.club_memberships.change",
+      "replacement": "school.club_membership.change",
+      "reason": "P4.2 consolidates the consumer port into the approved owner operation (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "school.club_memberships.read",
+      "replacement": "school.club_membership.read",
+      "reason": "P4.2 consolidates the consumer port into the approved owner operation (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "school.enrollment_service.activate",
+      "replacement": "school.enrollment.activate",
+      "reason": "P4.2 consolidates the consumer port into the approved owner operation (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "school.enrollment_service.change_education_form",
+      "replacement": null,
+      "reason": "P4.2 removes an unused Showcase port method with no application call sites (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "school.enrollment_service.close_class_enrollment",
+      "replacement": null,
+      "reason": "P4.2 removes an unused Showcase port method with no application call sites (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "school.enrollment_service.close_leave_episode",
+      "replacement": null,
+      "reason": "P4.2 removes an unused Showcase port method with no application call sites (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "school.enrollment_service.close_school_episode",
+      "replacement": null,
+      "reason": "P4.2 removes an unused Showcase port method with no application call sites (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "school.enrollment_service.extend_leave_episode",
+      "replacement": null,
+      "reason": "P4.2 removes an unused Showcase port method with no application call sites (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "school.enrollment_service.mark_school_status",
+      "replacement": null,
+      "reason": "P4.2 removes an unused Showcase port method with no application call sites (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "school.enrollment_service.open_class_enrollment",
+      "replacement": null,
+      "reason": "P4.2 removes an unused Showcase port method with no application call sites (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "school.enrollment_service.open_leave_episode",
+      "replacement": null,
+      "reason": "P4.2 removes an unused Showcase port method with no application call sites (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "school.enrollment_service.open_school_episode",
+      "replacement": null,
+      "reason": "P4.2 removes an unused Showcase port method with no application call sites (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "school.parent_visibility.behavior",
+      "replacement": "school.parent_visibility.check",
+      "reason": "P4.2 consolidates the consumer port into the approved owner operation (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "school.parent_visibility.marks",
+      "replacement": "school.parent_visibility.check",
+      "reason": "P4.2 consolidates the consumer port into the approved owner operation (ADR-007 pre-launch cutover)."
     }
   ],
   "events": [

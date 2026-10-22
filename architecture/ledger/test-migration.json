@@ -21823,7 +21823,7 @@
         "runner_results": [
           {
             "application": {
-              "passed": 5,
+              "passed": 6,
               "failed": 0,
               "errors": 0,
               "skipped": 0
@@ -28298,7 +28298,7 @@
         "runner_results": [
           {
             "application": {
-              "passed": 2,
+              "passed": 4,
               "failed": 0,
               "errors": 0,
               "skipped": 0
@@ -30788,6 +30788,22 @@
         "original_sha256": null
       },
       {
+        "file": "modules/school/Contingent/tests/Feature/Boundary/EnrollmentActivateWireTest.php",
+        "status": "moved",
+        "runner_results": [
+          {
+            "application": {
+              "passed": 5,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            }
+          }
+        ],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
         "file": "modules/school/SchoolOrg/tests/Feature/Boundary/StructureWireTest.php",
         "status": "moved",
         "runner_results": [
@@ -30932,6 +30948,38 @@
         "original_sha256": null
       },
       {
+        "file": "modules/school/Clubs/tests/Feature/Boundary/ClubMembershipWireTest.php",
+        "status": "moved",
+        "runner_results": [
+          {
+            "application": {
+              "passed": 6,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            }
+          }
+        ],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/school/Clubs/tests/Feature/Boundary/LocalSchoolOwnerIntegrationTest.php",
+        "status": "moved",
+        "runner_results": [
+          {
+            "application": {
+              "passed": 1,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            }
+          }
+        ],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
         "file": "modules/school/SchoolOrg/tests/Unit/SchoolCoreLocalPortsTest.php",
         "status": "moved",
         "runner_results": [
@@ -30954,6 +31002,38 @@
           {
             "application": {
               "passed": 1,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            }
+          }
+        ],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/community/Social/tests/Feature/Boundary/PublicPostsWireTest.php",
+        "status": "moved",
+        "runner_results": [
+          {
+            "application": {
+              "passed": 13,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            }
+          }
+        ],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/public/Showcase/tests/Unit/OwnerWireAdaptersTest.php",
+        "status": "moved",
+        "runner_results": [
+          {
+            "unit": {
+              "passed": 50,
               "failed": 0,
               "errors": 0,
               "skipped": 0
@@ -31776,6 +31856,46 @@
           "errors": 0,
           "skipped": 0
         }
+      }
+    ]
+  },
+  "p4_2_u6": {
+    "producer_cutover": [
+      {
+        "file": "modules/school/Clubs/tests/Feature/Boundary/ClubReaderWireTest.php",
+        "previous_runner_results": [
+          {
+            "integration": {
+              "passed": 2,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            }
+          }
+        ],
+        "replacement_operation": "school.club_membership.read",
+        "coverage": "The same membership, school, leadership, foreign-school, platform and malformed-id assertions now use the consolidated response fields."
+      },
+      {
+        "file": "modules/school/Journal/tests/Feature/Boundary/ParentVisibilityWireTest.php",
+        "previous_operations": [
+          "school.parent_visibility.marks",
+          "school.parent_visibility.behavior"
+        ],
+        "replacement_operation": "school.parent_visibility.check",
+        "coverage": "Retains local marks/behavior per-id equivalence, duplicate/default-false mapping, school scope, malformed batch and credential/grant assertions."
+      }
+    ],
+    "receipt_sources": [
+      {
+        "file": "modules/community/Social/tests/Feature/Boundary/PublicPostsWireTest.php",
+        "suite": "application",
+        "receipt": "storage/hybrid/suite/s1054262861402.json"
+      },
+      {
+        "file": "modules/school/Contingent/tests/Feature/Boundary/EnrollmentActivateWireTest.php",
+        "suite": "application",
+        "receipt": "storage/hybrid/suite/s1057372867931.json"
       }
     ]
   }

@@ -272,7 +272,7 @@ final class ClubVisibilityOwnerTest extends ServiceTestCase
         $school = $this->newSchool();
         $candidate = $this->account();
         $ids = $this->verificationOf($school, $candidate);
-        config()->set('school.wire.credentials', [['caller' => 'files', 'sha256' => hash('sha256', 'club-visibility-bearer-0000000001'), 'testing' => true, 'operations' => ['school.parent_visibility.marks']]]);
+        config()->set('school.wire.credentials', [['caller' => 'files', 'sha256' => hash('sha256', 'club-visibility-bearer-0000000001'), 'testing' => true, 'operations' => ['school.parent_visibility.check']]]);
         app()->forgetInstance(WireKernel::class);
         app()->forgetInstance(CredentialStore::class);
 

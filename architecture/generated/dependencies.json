@@ -97,7 +97,7 @@
       "to": "platform"
     },
     {
-      "count": 7,
+      "count": 5,
       "from": "community",
       "kind": "http",
       "to": "school"
@@ -313,13 +313,13 @@
       "to": "school"
     },
     {
-      "count": 4,
+      "count": 3,
       "from": "notifications",
       "kind": "http",
       "to": "school"
     },
     {
-      "count": 9,
+      "count": 1,
       "from": "public",
       "kind": "http",
       "to": "community"
@@ -343,7 +343,7 @@
       "to": "platform"
     },
     {
-      "count": 11,
+      "count": 2,
       "from": "public",
       "kind": "http",
       "to": "school"
@@ -2110,19 +2110,19 @@
         },
         {
           "method": "canLead",
-          "operation": "school.club_leadership.can_lead",
+          "operation": "school.club_membership.read",
           "owner": "school",
           "port": "Messenger\\Application\\Ports\\School\\ClubLeadership"
         },
         {
           "method": "belongsToSchool",
-          "operation": "school.club_membership_reader.belongs_to_school",
+          "operation": "school.club_membership.read",
           "owner": "school",
           "port": "Messenger\\Application\\Ports\\School\\ClubMembershipReader"
         },
         {
           "method": "isActiveMember",
-          "operation": "school.club_membership_reader.is_active_member",
+          "operation": "school.club_membership.read",
           "owner": "school",
           "port": "Messenger\\Application\\Ports\\School\\ClubMembershipReader"
         },
@@ -2500,13 +2500,13 @@
         },
         {
           "method": "behavior",
-          "operation": "school.parent_visibility.behavior",
+          "operation": "school.parent_visibility.check",
           "owner": "school",
           "port": "Notifications\\Application\\Ports\\School\\ParentVisibility"
         },
         {
           "method": "marks",
-          "operation": "school.parent_visibility.marks",
+          "operation": "school.parent_visibility.check",
           "owner": "school",
           "port": "Notifications\\Application\\Ports\\School\\ParentVisibility"
         }
@@ -2555,55 +2555,19 @@
       "remote": [
         {
           "method": "newsPostRefs",
-          "operation": "community.news_feed.news_post_refs",
+          "operation": "community.public_posts.read",
           "owner": "community",
           "port": "Showcase\\Application\\Ports\\Community\\NewsFeed"
         },
         {
-          "method": "erase",
-          "operation": "community.social_port.erase",
-          "owner": "community",
-          "port": "Showcase\\Application\\Ports\\Community\\SocialPort"
-        },
-        {
-          "method": "hide",
-          "operation": "community.social_port.hide",
-          "owner": "community",
-          "port": "Showcase\\Application\\Ports\\Community\\SocialPort"
-        },
-        {
           "method": "hydrate",
-          "operation": "community.social_port.hydrate",
-          "owner": "community",
-          "port": "Showcase\\Application\\Ports\\Community\\SocialPort"
-        },
-        {
-          "method": "joinGroup",
-          "operation": "community.social_port.join_group",
-          "owner": "community",
-          "port": "Showcase\\Application\\Ports\\Community\\SocialPort"
-        },
-        {
-          "method": "leaveGroup",
-          "operation": "community.social_port.leave_group",
+          "operation": "community.public_posts.read",
           "owner": "community",
           "port": "Showcase\\Application\\Ports\\Community\\SocialPort"
         },
         {
           "method": "publicPostRefs",
-          "operation": "community.social_port.public_post_refs",
-          "owner": "community",
-          "port": "Showcase\\Application\\Ports\\Community\\SocialPort"
-        },
-        {
-          "method": "publish",
-          "operation": "community.social_port.publish",
-          "owner": "community",
-          "port": "Showcase\\Application\\Ports\\Community\\SocialPort"
-        },
-        {
-          "method": "restore",
-          "operation": "community.social_port.restore",
+          "operation": "community.public_posts.read",
           "owner": "community",
           "port": "Showcase\\Application\\Ports\\Community\\SocialPort"
         },
@@ -2681,61 +2645,7 @@
         },
         {
           "method": "activate",
-          "operation": "school.enrollment_service.activate",
-          "owner": "school",
-          "port": "Showcase\\Application\\Ports\\School\\EnrollmentService"
-        },
-        {
-          "method": "changeEducationForm",
-          "operation": "school.enrollment_service.change_education_form",
-          "owner": "school",
-          "port": "Showcase\\Application\\Ports\\School\\EnrollmentService"
-        },
-        {
-          "method": "closeClassEnrollment",
-          "operation": "school.enrollment_service.close_class_enrollment",
-          "owner": "school",
-          "port": "Showcase\\Application\\Ports\\School\\EnrollmentService"
-        },
-        {
-          "method": "closeLeaveEpisode",
-          "operation": "school.enrollment_service.close_leave_episode",
-          "owner": "school",
-          "port": "Showcase\\Application\\Ports\\School\\EnrollmentService"
-        },
-        {
-          "method": "closeSchoolEpisode",
-          "operation": "school.enrollment_service.close_school_episode",
-          "owner": "school",
-          "port": "Showcase\\Application\\Ports\\School\\EnrollmentService"
-        },
-        {
-          "method": "extendLeaveEpisode",
-          "operation": "school.enrollment_service.extend_leave_episode",
-          "owner": "school",
-          "port": "Showcase\\Application\\Ports\\School\\EnrollmentService"
-        },
-        {
-          "method": "markSchoolStatus",
-          "operation": "school.enrollment_service.mark_school_status",
-          "owner": "school",
-          "port": "Showcase\\Application\\Ports\\School\\EnrollmentService"
-        },
-        {
-          "method": "openClassEnrollment",
-          "operation": "school.enrollment_service.open_class_enrollment",
-          "owner": "school",
-          "port": "Showcase\\Application\\Ports\\School\\EnrollmentService"
-        },
-        {
-          "method": "openLeaveEpisode",
-          "operation": "school.enrollment_service.open_leave_episode",
-          "owner": "school",
-          "port": "Showcase\\Application\\Ports\\School\\EnrollmentService"
-        },
-        {
-          "method": "openSchoolEpisode",
-          "operation": "school.enrollment_service.open_school_episode",
+          "operation": "school.enrollment.activate",
           "owner": "school",
           "port": "Showcase\\Application\\Ports\\School\\EnrollmentService"
         }
@@ -3234,9 +3144,7 @@
           "school": [
             "school.actor_context.resolve",
             "school.audience.resolve",
-            "school.club_leadership.can_lead",
-            "school.club_membership_reader.belongs_to_school",
-            "school.club_membership_reader.is_active_member",
+            "school.club_membership.read",
             "school.enrollment.verify",
             "school.structure.read"
           ]
@@ -3249,15 +3157,7 @@
       "provides": {
         "events": [],
         "http": [
-          "community.news_feed.news_post_refs",
-          "community.social_port.erase",
-          "community.social_port.hide",
-          "community.social_port.hydrate",
-          "community.social_port.join_group",
-          "community.social_port.leave_group",
-          "community.social_port.public_post_refs",
-          "community.social_port.publish",
-          "community.social_port.restore"
+          "community.public_posts.read"
         ]
       }
     },
@@ -3679,8 +3579,7 @@
           "school": [
             "school.actor_context.resolve",
             "school.audience.resolve",
-            "school.parent_visibility.behavior",
-            "school.parent_visibility.marks"
+            "school.parent_visibility.check"
           ]
         }
       },
@@ -3742,15 +3641,7 @@
         "events": {},
         "http": {
           "community": [
-            "community.news_feed.news_post_refs",
-            "community.social_port.erase",
-            "community.social_port.hide",
-            "community.social_port.hydrate",
-            "community.social_port.join_group",
-            "community.social_port.leave_group",
-            "community.social_port.public_post_refs",
-            "community.social_port.publish",
-            "community.social_port.restore"
+            "community.public_posts.read"
           ],
           "identity": [
             "identity.parent_relationship_reader.children_among",
@@ -3771,16 +3662,7 @@
           ],
           "school": [
             "school.actor_context.resolve",
-            "school.enrollment_service.activate",
-            "school.enrollment_service.change_education_form",
-            "school.enrollment_service.close_class_enrollment",
-            "school.enrollment_service.close_leave_episode",
-            "school.enrollment_service.close_school_episode",
-            "school.enrollment_service.extend_leave_episode",
-            "school.enrollment_service.mark_school_status",
-            "school.enrollment_service.open_class_enrollment",
-            "school.enrollment_service.open_leave_episode",
-            "school.enrollment_service.open_school_episode"
+            "school.enrollment.activate"
           ]
         }
       },
@@ -3918,28 +3800,15 @@
           "school.actor_context.resolve",
           "school.aggregates.read",
           "school.audience.resolve",
-          "school.club_leadership.can_lead",
-          "school.club_membership_reader.belongs_to_school",
-          "school.club_membership_reader.is_active_member",
-          "school.club_memberships.change",
-          "school.club_memberships.read",
+          "school.club_membership.change",
+          "school.club_membership.read",
+          "school.enrollment.activate",
           "school.enrollment.verify",
-          "school.enrollment_service.activate",
-          "school.enrollment_service.change_education_form",
-          "school.enrollment_service.close_class_enrollment",
-          "school.enrollment_service.close_leave_episode",
-          "school.enrollment_service.close_school_episode",
-          "school.enrollment_service.extend_leave_episode",
-          "school.enrollment_service.mark_school_status",
-          "school.enrollment_service.open_class_enrollment",
-          "school.enrollment_service.open_leave_episode",
-          "school.enrollment_service.open_school_episode",
           "school.government_school_facts.academic_year_on",
           "school.government_school_facts.contingent_counts",
           "school.government_school_facts.daily_facts",
           "school.government_school_facts.report_counts",
-          "school.parent_visibility.behavior",
-          "school.parent_visibility.marks",
+          "school.parent_visibility.check",
           "school.platform_ban_staff_membership.deactivate_all_for_user",
           "school.platform_ban_staff_membership.deactivate_for_school",
           "school.platform_ban_staff_membership.restore_all_for_user",

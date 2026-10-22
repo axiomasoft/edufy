@@ -28,23 +28,30 @@ use Showcase\Application\ShowcaseWriter;
 use Showcase\Contracts\EnrollmentFunnelReader;
 use Showcase\Contracts\ShowcaseWriter as ShowcaseWriterContract;
 use Showcase\Domain\Models\EnrollmentRequest;
+use Showcase\Infrastructure\Clients\Community\HttpPublicPosts;
+use Showcase\Infrastructure\Clients\School\HttpEnrollmentService;
 use Showcase\Infrastructure\Clients\School\HttpSchoolMembershipReader;
 use Showcase\Infrastructure\Erasure\ShowcaseErasureHandler;
 use Showcase\Infrastructure\Lifecycle\EnrollmentRequestRetentionPolicy;
 use Showcase\Infrastructure\Tenancy\ShowcaseTenantSqlCarrierRule;
-use Showcase\Infrastructure\Unavailable\CommunityNewsFeed;
-use Showcase\Infrastructure\Unavailable\CommunitySocialPort;
 use Showcase\Infrastructure\Unavailable\IdentityParentRelationshipReader;
 use Showcase\Infrastructure\Unavailable\NotificationsCategoryRegistry;
 use Showcase\Infrastructure\Unavailable\PlatformDataLifecycleRegistry;
 use Showcase\Infrastructure\Unavailable\PlatformTombstoneRetention;
-use Showcase\Infrastructure\Unavailable\SchoolEnrollmentService;
 
 final class ShowcaseServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
         $this->registerUnavailableAdapters();
+        $this->app->bind(EnrollmentService::class, fn (): EnrollmentService => new HttpEnrollmentService(
+            $this->schoolClient(), $this->app->make(TenantContext::class),
+        ));
+        foreach ([SocialPort::class, NewsFeed::class] as $port) {
+            $this->app->bind($port, fn (): HttpPublicPosts => new HttpPublicPosts(
+                $this->ownerClient('community'), $this->app->make(TenantContext::class),
+            ));
+        }
         $this->app->bind(SchoolMembershipReader::class, fn (): SchoolMembershipReader => new HttpSchoolMembershipReader(
             $this->schoolClient(), $this->app->make(TenantContext::class),
         ));
@@ -108,25 +115,27 @@ final class ShowcaseServiceProvider extends ServiceProvider
     /** Foreign consumer ports default to named CapabilityUnavailable adapters until their owning protocol is configured. */
     private function registerUnavailableAdapters(): void
     {
-        $this->app->bind(EnrollmentService::class, SchoolEnrollmentService::class);
-        $this->app->bind(SocialPort::class, CommunitySocialPort::class);
         $this->app->bind(ParentRelationshipReader::class, IdentityParentRelationshipReader::class);
         $this->app->bind(DataLifecycleRegistry::class, PlatformDataLifecycleRegistry::class);
         $this->app->bind(CategoryRegistry::class, NotificationsCategoryRegistry::class);
         $this->app->bind(TombstoneRetention::class, PlatformTombstoneRetention::class);
-        $this->app->bind(NewsFeed::class, CommunityNewsFeed::class);
     }
 
     private function schoolClient(): WireClient
     {
-        $url = getenv('PUBLIC_SCHOOL_URL');
-        $credential = getenv('PUBLIC_SCHOOL_CREDENTIAL');
+        return $this->ownerClient('school');
+    }
+
+    private function ownerClient(string $owner): WireClient
+    {
+        $url = getenv('PUBLIC_'.strtoupper($owner).'_URL');
+        $credential = getenv('PUBLIC_'.strtoupper($owner).'_CREDENTIAL');
         if (! is_string($url) || $url === '' || ! is_string($credential) || strlen($credential) < 32) {
-            throw new CapabilityUnavailable('public.school.school_membership_reader', 'school', 'wire:unconfigured');
+            throw new CapabilityUnavailable($owner === 'school' ? 'public.school.school_membership_reader' : 'public.community.public_posts', $owner, 'wire:unconfigured');
         }
 
         return new WireClient(new ContractCatalog($this->contractsDir()), new OwnerEndpoint(
-            'public', 'school', $url, $credential, ! $this->app->environment('production'),
+            'public', $owner, $url, $credential, ! $this->app->environment('production'),
         ));
     }
 

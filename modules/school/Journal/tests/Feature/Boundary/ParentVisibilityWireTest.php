@@ -13,14 +13,17 @@ use SchoolOrg\Domain\Models\School;
 uses(RefreshDatabase::class);
 
 /**
- * Producer boundary: school.parent_visibility.* over the real HTTP kernel. The decision itself is
+ * Producer boundary: school.parent_visibility.check over the real HTTP kernel. The decision itself is
  * ParentVisibilityPolicy (Journal marks/behavior tests); here: wire mapping, school scope and fail-closed defaults.
  */
 const PARENT_VISIBILITY_BEARER = 'school-parent-visibility-bearer-0001';
 
+const PARENT_VISIBILITY_OTHER_BEARER = 'school-parent-visibility-other-0001';
+
 beforeEach(function (): void {
     config()->set('school.wire.credentials', [['caller' => 'notifications', 'sha256' => hash('sha256', PARENT_VISIBILITY_BEARER), 'testing' => true,
-        'operations' => ['school.parent_visibility.marks', 'school.parent_visibility.behavior']]]);
+        'operations' => ['school.parent_visibility.check']],
+        ['caller' => 'community', 'sha256' => hash('sha256', PARENT_VISIBILITY_OTHER_BEARER), 'testing' => true, 'operations' => ['school.enrollment.verify']]]);
     app()->forgetInstance(WireKernel::class);
     app()->forgetInstance(CredentialStore::class);
     $this->calls = [];
@@ -46,37 +49,78 @@ beforeEach(function (): void {
     });
 });
 
-/** @param array<string, mixed> $payload */
-function visibilityWire(string $op, array $payload, ?string $school): TestResponse
-{
-    return test()->withToken(PARENT_VISIBILITY_BEARER)->postJson('/internal/v1/parent-visibility/'.$op, [
-        'operation_id' => (string) Str::uuid7(), 'correlation_id' => (string) Str::uuid7(), 'causation_id' => null, 'actor_credential' => null,
-        'scope' => ['type' => $school === null ? 'platform' : 'school', 'owner' => 'school', 'id' => $school, 'purpose' => 'parent_visibility.'.$op],
-        'reason' => null, 'payload' => $payload, 'expected_revision' => null,
-    ]);
-}
-
-it('answers each id with the owner decision and false for anything it did not confirm', function (): void {
+it('returns the same per-id decisions as the local marks and behavior contracts for the same ids and time', function (): void {
     $school = School::factory()->create()->id;
     [$first, $second, $parent] = [(string) Str::uuid7(), (string) Str::uuid7(), (string) Str::uuid7()];
+    $at = '2026-10-12T08:00:00+00:00';
+    $owner = app(ParentVisibility::class);
+    $marks = $owner->marks([$first, $second], $parent, new DateTimeImmutable($at));
+    $behavior = $owner->behavior([$first], $parent, new DateTimeImmutable($at));
+    $this->calls = [];
 
-    $marks = visibilityWire('marks', ['mark_ids' => [$first, $second, $first], 'parent_id' => $parent, 'at' => '2026-10-12T08:00:00+00:00'], $school);
-    expect($marks->status())->toBe(200, (string) $marks->getContent())
-        ->and($marks->json('data.result'))->toBe([['id' => $first, 'visible' => true], ['id' => $second, 'visible' => false]])
-        ->and($this->calls[0])->toBe(['marks', [$first, $second], $parent, '2026-10-12T08:00:00+00:00']);
-
-    $behavior = visibilityWire('behavior', ['note_ids' => [$first], 'parent_id' => $parent, 'at' => '2026-10-12T08:00:00+00:00'], $school);
-    expect($behavior->json('data.result'))->toBe([['id' => $first, 'visible' => false]]);
-
-    expect(visibilityWire('marks', ['mark_ids' => [], 'parent_id' => $parent, 'at' => '2026-10-12T08:00:00+00:00'], $school)->json('data.result'))->toBe([])
-        ->and($this->calls)->toHaveCount(2);
+    $response = visibilityCheckWire(['parent_id' => $parent, 'at' => $at, 'items' => [
+        ['kind' => 'mark', 'id' => $first], ['kind' => 'mark', 'id' => $second],
+        ['kind' => 'mark', 'id' => $first], ['kind' => 'behavior', 'id' => $first],
+    ]], $school);
+    expect($response->status())->toBe(200, (string) $response->getContent())
+        ->and($response->json('data.result.items'))->toBe([
+            ['kind' => 'mark', 'id' => $first, 'visible' => ($marks[$first] ?? false) === true],
+            ['kind' => 'mark', 'id' => $second, 'visible' => ($marks[$second] ?? false) === true],
+            ['kind' => 'behavior', 'id' => $first, 'visible' => ($behavior[$first] ?? false) === true],
+        ])
+        ->and($this->calls)->toBe([['marks', [$first, $second], $parent, $at], ['behavior', [$first], $parent, $at]]);
 });
 
 it('answers only in a school scope and rejects malformed ids', function (): void {
     $school = School::factory()->create()->id;
-    $parent = (string) Str::uuid7();
+    $valid = ['parent_id' => (string) Str::uuid7(), 'at' => '2026-10-12T08:00:00+00:00',
+        'items' => [['kind' => 'mark', 'id' => (string) Str::uuid7()]]];
 
-    expect(visibilityWire('marks', ['mark_ids' => [(string) Str::uuid7()], 'parent_id' => $parent, 'at' => '2026-10-12T08:00:00+00:00'], null)->status())->toBe(403)
-        ->and(visibilityWire('marks', ['mark_ids' => ['not-a-uuid'], 'parent_id' => $parent, 'at' => '2026-10-12T08:00:00+00:00'], $school)->status())->toBe(422)
+    expect(visibilityCheckWire($valid, null)->status())->toBe(403)
+        ->and(visibilityCheckWire(['items' => [['kind' => 'mark', 'id' => 'not-a-uuid']]] + $valid, $school)->status())->toBe(422)
+        ->and($this->calls)->toBe([]);
+});
+
+/** @param array<string, mixed> $payload */
+function visibilityCheckWire(array $payload, ?string $school, ?string $bearer = PARENT_VISIBILITY_BEARER): TestResponse
+{
+    $client = $bearer === null ? test()->flushHeaders() : test()->withToken($bearer);
+
+    return $client->postJson('/internal/v1/parent-visibility/check', [
+        'operation_id' => (string) Str::uuid7(), 'correlation_id' => (string) Str::uuid7(), 'causation_id' => null, 'actor_credential' => null,
+        'scope' => ['type' => $school === null ? 'platform' : 'school', 'owner' => 'school', 'id' => $school, 'purpose' => 'parent_visibility.check'],
+        'reason' => null, 'payload' => $payload, 'expected_revision' => null,
+    ]);
+}
+
+it('checks marks and behavior notes in one batch in request order with the owner decision per kind', function (): void {
+    $school = School::factory()->create()->id;
+    [$mark, $second, $note, $parent] = [(string) Str::uuid7(), (string) Str::uuid7(), (string) Str::uuid7(), (string) Str::uuid7()];
+    $at = '2026-10-12T08:00:00+00:00';
+
+    $response = visibilityCheckWire(['parent_id' => $parent, 'at' => $at, 'items' => [
+        ['kind' => 'behavior', 'id' => $note], ['kind' => 'mark', 'id' => $mark], ['kind' => 'mark', 'id' => $second], ['kind' => 'mark', 'id' => $mark],
+    ]], $school);
+    expect($response->status())->toBe(200, (string) $response->getContent())
+        ->and($response->json('data.result.items'))->toBe([
+            ['kind' => 'behavior', 'id' => $note, 'visible' => false],
+            ['kind' => 'mark', 'id' => $mark, 'visible' => true],
+            ['kind' => 'mark', 'id' => $second, 'visible' => false],
+        ])
+        ->and($this->calls)->toBe([['marks', [$mark, $second], $parent, $at], ['behavior', [$note], $parent, $at]]);
+});
+
+it('checks only in a school scope, rejects malformed batches and enforces the bearer and operation grant', function (): void {
+    $school = School::factory()->create()->id;
+    $item = ['kind' => 'mark', 'id' => (string) Str::uuid7()];
+    $valid = ['parent_id' => (string) Str::uuid7(), 'at' => '2026-10-12T08:00:00+00:00', 'items' => [$item]];
+
+    expect(visibilityCheckWire($valid, null)->status())->toBe(403)
+        ->and(visibilityCheckWire(['items' => []] + $valid, $school)->status())->toBe(422)
+        ->and(visibilityCheckWire(['items' => array_fill(0, 201, $item)] + $valid, $school)->status())->toBe(422)
+        ->and(visibilityCheckWire(['items' => [['kind' => 'note', 'id' => $item['id']]]] + $valid, $school)->status())->toBe(422)
+        ->and(visibilityCheckWire(['items' => [['kind' => 'mark', 'id' => 'x']]] + $valid, $school)->status())->toBe(422)
+        ->and(visibilityCheckWire($valid, $school, bearer: null)->status())->toBe(401)
+        ->and(visibilityCheckWire($valid, $school, bearer: PARENT_VISIBILITY_OTHER_BEARER)->status())->toBe(403)
         ->and($this->calls)->toBe([]);
 });

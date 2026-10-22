@@ -15,7 +15,7 @@
     "community.application.gate.messengergate.actorLinkedToStudentClub": {
       "available": true,
       "owner": "community",
-      "reason": "Academy.club_leadership.can_lead + academy.club_membership_reader.* over the wire (school scope)."
+      "reason": "Club leadership and membership facts use school.club_membership.read over the wire (school scope)."
     },
     "community.application.gate.messengergate.authorizeConnection": {
       "available": false,

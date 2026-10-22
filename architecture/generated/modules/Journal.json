@@ -205,8 +205,7 @@
     "journal.mark.published"
   ],
   "handlers": [
-    "school.parent_visibility.behavior",
-    "school.parent_visibility.marks",
+    "school.parent_visibility.check",
     "school.school_attestation_counts_reader.counts"
   ],
   "module": "Journal",

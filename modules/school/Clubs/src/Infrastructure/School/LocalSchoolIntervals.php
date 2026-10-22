@@ -23,7 +23,7 @@ final readonly class LocalSchoolIntervals implements SchoolIntervals
             );
             $result = $results[$interval['student_id']] ?? null;
             if ($result === null || $result->state === StudentLessonReadState::Unavailable) {
-                throw new CapabilityUnavailable('school.school.intervals.check', 'school', 'school.lessons_unavailable');
+                throw new CapabilityUnavailable('school.local.intervals.check', 'school', 'school.lessons_unavailable');
             }
             $overlaps = false;
             foreach ($result->lessons as $lesson) {

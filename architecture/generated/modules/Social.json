@@ -188,7 +188,9 @@
     }
   ],
   "events_produced": [],
-  "handlers": [],
+  "handlers": [
+    "community.public_posts.read"
+  ],
   "module": "Social",
   "namespace": "Social\\",
   "owns_tables": [
@@ -207,7 +209,7 @@
   },
   "service": "community",
   "tests": {
-    "Feature": 8,
+    "Feature": 9,
     "Integration": 0,
     "Unit": 3
   }

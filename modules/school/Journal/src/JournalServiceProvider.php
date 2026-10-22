@@ -122,8 +122,7 @@ final class JournalServiceProvider extends ServiceProvider
         // school.parent_visibility.* served by Journal on the school wire boundary (registry owned by SchoolOrg).
         $this->callAfterResolving(SchoolOrgServiceProvider::WIRE_HANDLERS, function (HandlerRegistry $handlers): void {
             $visibility = fn (): ParentVisibilityWireHandlers => $this->app->make(ParentVisibilityWireHandlers::class);
-            $handlers->bind('school.parent_visibility.marks', fn (OperationRequest $r): HandlerResult => $visibility()->marks($r));
-            $handlers->bind('school.parent_visibility.behavior', fn (OperationRequest $r): HandlerResult => $visibility()->behavior($r));
+            $handlers->bind('school.parent_visibility.check', fn (OperationRequest $r): HandlerResult => $visibility()->check($r));
             $handlers->bind('school.school_attestation_counts_reader.counts', fn (OperationRequest $r): HandlerResult => $this->app->make(AttestationCountsWireHandlers::class)->counts($r));
         });
         // school.visibility.check is one operation owned by SchoolOrg; Journal resolves the submission object type.

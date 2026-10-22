@@ -1,0 +1,11 @@
+{
+  "tests": [
+    {
+      "class": "PublicPostsWireTest",
+      "owners": [
+        "community"
+      ]
+    }
+  ],
+  "canonical_accounts": []
+}
