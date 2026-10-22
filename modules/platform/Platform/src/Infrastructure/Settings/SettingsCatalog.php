@@ -12,7 +12,7 @@ use Platform\Domain\Models\SetScopeLevel;
 use Platform\Domain\Settings\SettingsValueValidator;
 
 /** Config is authoritative; database definitions are a searchable projection. */
-/** @phpstan-type Entry array{key: string, category: string, value_type: string, default_value: mixed, constraints: array<string, mixed>|null, scope_levels: list<string>, value_schema: array<string, mixed>, schema_version: int, resolution: string, minimum_key: string|null} */
+/** @phpstan-type Entry array{key: string, category: string, value_type: string, default_value: mixed, constraints: array<string, mixed>|null, scope_levels: list<string>, value_schema: array<string, mixed>, schema_version: int, resolution: string, minimum_key: string|null, freshness?: 'strict'|'eventual'} */
 final readonly class SettingsCatalog
 {
     public function synchronize(): void
@@ -50,6 +50,8 @@ final readonly class SettingsCatalog
                 $values = $entry;
                 // Forward references are completed below; a known target is written at once so an unchanged
                 // catalog sync is a no-op for the change_seq triggers (S3).
+                // S5: freshness=strict keys are never served stale inside a consumer transaction; absent = eventual.
+                $values['freshness'] = $entry['freshness'] ?? 'eventual';
                 $values['minimum_key'] = isset($known[$entry['minimum_key'] ?? '']) ? $entry['minimum_key'] : null;
                 SetDefinition::query()->updateOrCreate(attributes: ['key' => $entry['key']], values: $values + [
                     'catalog_hash' => self::hash(entry: $entry), 'description' => "Каноническая настройка {$entry['key']}.", 'is_active' => true,
@@ -72,7 +74,8 @@ final readonly class SettingsCatalog
     {
         if (! is_string($entry['key'] ?? null) || ! is_int($entry['schema_version'] ?? null) || $entry['schema_version'] < 1
             || ! is_array($entry['value_schema'] ?? null) || ! is_array($entry['scope_levels'] ?? null)
-            || ! in_array($entry['resolution'] ?? null, ['replace', 'maximum'], true)) {
+            || ! in_array($entry['resolution'] ?? null, ['replace', 'maximum'], true)
+            || ! in_array($entry['freshness'] ?? 'eventual', ['strict', 'eventual'], true)) {
             throw new LogicException('Invalid settings catalog entry.');
         }
         foreach ($entry['scope_levels'] as $level) {

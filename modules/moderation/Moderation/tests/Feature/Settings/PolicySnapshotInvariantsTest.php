@@ -2,8 +2,13 @@
 
 declare(strict_types=1);
 
+use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Outbox\PolicySnapshot;
+use Edufy\Runtime\CapabilityUnavailable;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Moderation\Infrastructure\Settings\PolicySnapshotSettings;
 
 // settings-invariants: T1 (S1 keyset coverage), T2 (S2 monotonic remember). T4–T6 follow in 5.5/5.6.
 function policyRow(): object
@@ -47,7 +52,7 @@ it('T2: a late older reply never rolls the snapshot back; the same version merge
 it('T4: snapshot_changed marks stale only rows meeting changed_keys; a duplicate or older event changes nothing; remember keeps a newer stale revision', function (): void {
     $store = app(PolicySnapshot::class);
     $store->remember('platform', null, 5, ['a.key' => 1], [], keys: ['a.key']);
-    $school = (string) Illuminate\Support\Str::uuid();
+    $school = (string) Str::uuid();
     $store->remember('school', $school, 5, ['b.key' => 1], [], keys: ['b.key']);
 
     expect($store->markStale(['a.key'], 9))->toBe(1)
@@ -69,22 +74,22 @@ it('T5: in an open transaction a stale strict key fails closed, a stale non-stri
     $store = app(PolicySnapshot::class);
     $store->remember('platform', null, 5, ['mod.appeal_window_days' => 14, 'mod.held_sla_hours' => 24], [], keys: ['mod.appeal_window_days', 'mod.held_sla_hours'], strictKeys: ['mod.held_sla_hours']);
     $store->markStale(['mod.appeal_window_days'], 6);
-    $settings = app(Moderation\Infrastructure\Settings\PolicySnapshotSettings::class);
-    $read = fn (string $key) => app(Edufy\Kernel\Tenancy\TenantContext::class)->runFor(Edufy\Kernel\Tenancy\TenantKey::platform(),
+    $settings = app(PolicySnapshotSettings::class);
+    $read = fn (string $key) => app(TenantContext::class)->runFor(TenantKey::platform(),
         fn () => DB::transaction(fn () => $settings->resolve($key, ['platform' => null])));
 
     expect($read('mod.appeal_window_days'))->toBe(14);
-    expect(fn () => $read('mod.held_sla_hours'))->toThrow(Edufy\Runtime\CapabilityUnavailable::class);
-    expect(fn () => $read('mod.pending_ttl_hours'))->toThrow(Edufy\Runtime\CapabilityUnavailable::class);
+    expect(fn () => $read('mod.held_sla_hours'))->toThrow(CapabilityUnavailable::class);
+    expect(fn () => $read('mod.pending_ttl_hours'))->toThrow(CapabilityUnavailable::class);
 });
 
 it('T6: Platform unavailable and no row fails closed with CapabilityUnavailable, never a default; a stale non-strict row is served', function (): void {
     config(['wire.platform.url' => 'http://127.0.0.1:9']);
-    $settings = app(Moderation\Infrastructure\Settings\PolicySnapshotSettings::class);
-    $read = fn (string $key) => app(Edufy\Kernel\Tenancy\TenantContext::class)->runFor(Edufy\Kernel\Tenancy\TenantKey::platform(),
+    $settings = app(PolicySnapshotSettings::class);
+    $read = fn (string $key) => app(TenantContext::class)->runFor(TenantKey::platform(),
         fn () => $settings->resolve($key, ['platform' => null]));
 
-    expect(fn () => $read('mod.appeal_window_days'))->toThrow(Edufy\Runtime\CapabilityUnavailable::class);
+    expect(fn () => $read('mod.appeal_window_days'))->toThrow(CapabilityUnavailable::class);
 
     app(PolicySnapshot::class)->remember('platform', null, 5, ['mod.appeal_window_days' => 14], [], keys: ['mod.appeal_window_days']);
     app(PolicySnapshot::class)->markStale(['mod.appeal_window_days'], 6);

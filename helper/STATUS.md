@@ -83,3 +83,11 @@ prefetch вне транзакций (D-22) + sweep, тестовые окна �
 - p56: Moderation int/app 107/107, Platform int 109/109; Clubs int 4 err: mock definition() ×2 vs ×4 — реальная причина: DomainEvent и OutboxWriter читали реестр повторно. Fix: definition один раз в конструкторе, `DomainEvent::$platformScoped`, writer использует его. Clubs filter 5/5.
 - 5.5: миграция stale_revision + strict_keys; PolicySnapshot::markStale (монотонно, jsonb_exists_any — `?|` ломает PDO), isFresh, lastKnown; remember сохраняет stale_revision > version, лог settings_snapshot_conflict (S2). ReadsPolicySnapshot: S1 pull K∪keys, S5 в транзакции, S6 fail-closed / stale-served + лог. T4–T6 зелёные.
 - Осталось 5.5: Platform `freshness` в каталоге + `strict_keys` в ответе snapshot; доставка snapshot_changed потребителям (handler + inbox dedup).
+
+## 2026-10-22 17:40 — снимок для прогонов / 5.5 (Platform freshness)
+- par-suites.sh: прогоны из worktree-снимка (`git stash create`, vendors hard-link, логи в основном дереве); правило в STRATEGY §4.
+- Проверено: ledger — новые тесты `moved` c original_sha256=null (хеш не нужен). ci-local `CI_ONLY=static` НЕ запускал pint (regex совпал только с static-arch) → pint нашёл 2 стиля в тестах, исправлено; запуск: `CI_ONLY='^quality/pint$' helper/tools/ci-local.sh static`.
+- p58: Clubs 156/156, Moderation 110/110, Platform 109/109. G-DET: 20/20 annual OK, идут 5× government.
+- 5.5: set_definitions.freshness (strict|eventual, из каталога), SettingsResolver::snapshot → strict_keys; тест S5 зелёный.
+- БЛОК: добавить strict_keys в ответ platform.settings.snapshot v1 нельзя — contracts compat: N-1 потребитель (additionalProperties:false) его отвергает. Нужен v2 операции или ослабление схемы v1 → решение пользователя. Хендлер/контракт откатил.
+- Осталось: доставка snapshot_changed потребителям (handler + inbox dedup), затем 5.6.

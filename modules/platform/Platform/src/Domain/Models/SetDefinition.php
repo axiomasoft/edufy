@@ -23,6 +23,7 @@ use Platform\Domain\Settings\SettingsJsonCast;
  * @property string|null $catalog_hash
  * @property string $resolution
  * @property string|null $minimum_key
+ * @property string $freshness
  */
 #[Table(name: 'set_definitions')]
 final class SetDefinition extends Model

@@ -224,7 +224,7 @@ final readonly class SettingsResolver implements SettingsPort
     /**
      * @param  list<string>  $keys
      * @param  array<string, string>  $scopeIds
-     * @return array{version: int, values: array<string, mixed>}
+     * @return array{version: int, values: array<string, mixed>, strict_keys: list<string>}
      */
     public function snapshot(array $keys, array $scopeIds = []): array
     {
@@ -234,7 +234,9 @@ final readonly class SettingsResolver implements SettingsPort
             $values[$key] = $this->explain(key: $key, scopeIds: $scopeIds, authoritative: true)['value'];
         }
 
-        return ['version' => $this->changeSeq(keys: $keys, scopeIds: $scopeIds), 'values' => $values];
+        $strict = SetDefinition::query()->whereIn('key', $keys)->where('freshness', 'strict')->orderBy('key')->pluck('key')->all();
+
+        return ['version' => $this->changeSeq(keys: $keys, scopeIds: $scopeIds), 'values' => $values, 'strict_keys' => array_values(array_map('strval', $strict))];
     }
 
     /**

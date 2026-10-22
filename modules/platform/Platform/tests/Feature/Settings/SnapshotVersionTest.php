@@ -10,6 +10,7 @@ use Illuminate\Support\Str;
 use Platform\Contracts\SettingsPort;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
 use Platform\Domain\Models\DomainEventOutbox;
+use Platform\Domain\Models\SetDefinition;
 use Platform\Domain\Models\SetScopeLevel;
 
 // T3 (settings-invariants S3): version = max(change_seq) of the keys; monotonic, forget raises it, other keys do not.
@@ -59,7 +60,7 @@ it('does not raise the version when the writing transaction rolls back', functio
         }
     });
     expect(snapshotVersion())->toBe($start)
-        ->and(app(TenantContext::class)->runFor(TenantKey::platform(), fn (): int => Platform\Domain\Models\DomainEventOutbox::query()
+        ->and(app(TenantContext::class)->runFor(TenantKey::platform(), fn (): int => DomainEventOutbox::query()
             ->where('name', 'platform.settings.snapshot_changed')->count()))->toBe(0);
 });
 
@@ -89,4 +90,12 @@ it('does not raise a school version for a write in a foreign school scope, and t
     expect($events->last()->school_id)->toBeNull()
         ->and($last)->toMatchArray(['scope_level' => 'school', 'scope_id' => $own, 'changed_keys' => ['platform.test_school_version']])
         ->and($last['revision'])->toBe($version());
+});
+
+it('S5: the snapshot answer names the requested keys the catalog declares freshness=strict', function (): void {
+    $snapshot = fn (): array => app(TenantContext::class)->runFor(TenantKey::platform(), fn (): array => app(SettingsPort::class)->snapshot(['privacy.att_retention_days']));
+    expect($snapshot()['strict_keys'])->toBe([]);
+
+    SetDefinition::query()->where('key', 'privacy.att_retention_days')->update(['freshness' => 'strict']);
+    expect($snapshot()['strict_keys'])->toBe(['privacy.att_retention_days']);
 });
