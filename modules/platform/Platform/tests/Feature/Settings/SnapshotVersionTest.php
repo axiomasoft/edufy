@@ -58,7 +58,9 @@ it('does not raise the version when the writing transaction rolls back', functio
         } catch (RuntimeException) {
         }
     });
-    expect(snapshotVersion())->toBe($start);
+    expect(snapshotVersion())->toBe($start)
+        ->and(app(TenantContext::class)->runFor(TenantKey::platform(), fn (): int => Platform\Domain\Models\DomainEventOutbox::query()
+            ->where('name', 'platform.settings.snapshot_changed')->count()))->toBe(0);
 });
 
 it('does not raise a school version for a write in a foreign school scope, and the own write emits snapshot_changed', function (): void {
