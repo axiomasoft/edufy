@@ -17,9 +17,9 @@ final readonly class ContactHandlers
 
     public function resolve(OperationRequest $request): HandlerResult
     {
-        // Platform facts only: a foreign or school envelope is refused before any read (precheck R2).
-        if (($request->scope['owner'] ?? null) !== 'identity' || ($request->scope['type'] ?? null) !== 'platform' || ($request->scope['id'] ?? null) !== null) {
-            throw new WireException(ErrorCode::Forbidden, [['pointer' => '/scope', 'reason' => 'identity.platform_scope_required']]);
+        // The envelope must address identity itself (precheck R2); platform or school tenancy as the contract leaves it.
+        if (($request->scope['owner'] ?? null) !== 'identity') {
+            throw new WireException(ErrorCode::Forbidden, [['pointer' => '/scope/owner', 'reason' => 'identity.owner_scope_required']]);
         }
         $ids = $request->payload['account_ids'] ?? [];
 

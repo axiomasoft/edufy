@@ -58,6 +58,7 @@ it('reads parent links, student age and the lifecycle school list; owner outages
     $ages = new HttpStudentAgeReader(new IdentityPrincipals($identityClient));
     expect($ages->isMinor(OWNERS_B))->toBeNull();
     $identity->plan(['identity.principal.resolve' => ['scenario' => 'unavailable']]);
+    $ages = new HttpStudentAgeReader(new IdentityPrincipals($identityClient)); // a new request: no memoized answer
     expect(fn () => $ages->isMinor(OWNERS_B))->toThrow(CapabilityUnavailable::class);
 
     $platform->plan(['platform.lifecycle_school_directory.school_ids' => ['scenario' => 'success', 'data' => ['result' => [OWNERS_SCHOOL]]]]);
