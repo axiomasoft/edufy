@@ -182,7 +182,7 @@ final readonly class EventRegistryReader implements EventRegistry
         $required = $field['required'] ?? true;
         $sensitive = $field['sensitive'] ?? false;
         $piiException = $field['pii_exception'] ?? '';
-        if (! in_array($type, ['uuid', 'enum', 'integer', 'number', 'boolean', 'date', 'datetime'], true)
+        if (! in_array($type, ['uuid', 'uuid_list', 'string_list', 'enum', 'integer', 'number', 'boolean', 'date', 'datetime'], true)
             || ! is_array($values) || ! is_bool($required) || ! is_bool($sensitive) || ! is_string($piiException)) {
             throw new LogicException('Некорректные типы поля payload.');
         }
@@ -322,6 +322,9 @@ final readonly class EventRegistryReader implements EventRegistry
                 'number' => is_int($value) || is_float($value),
                 'boolean' => is_bool($value),
                 'date' => is_string($value) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $value),
+                'uuid_list' => is_array($value) && array_is_list($value) && $value !== [] && array_all($value, static fn (mixed $id): bool => is_string($id) && preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i', $id) === 1),
+                'string_list' => is_array($value) && array_is_list($value) && $value !== [] && count($value) <= 100 && count(array_unique($value, SORT_REGULAR)) === count($value)
+                    && array_all($value, static fn (mixed $item): bool => is_string($item) && preg_match('/^[a-z][a-z0-9_.]{0,79}$/', $item) === 1),
                 'datetime' => is_string($value) && preg_match('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/', $value),
             };
             if (! $valid) {
