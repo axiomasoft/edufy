@@ -93,7 +93,7 @@ knowledge/*.json). Инструменты swissknifeman (`planner`, `plan.py com
 - P-1 → `helper/PROPOSALS.md`.
 
 - D-29 (review note, G-DET): `Government\Application\Vetting\ReviewerAdmission::advanceTestClock(float)` — тестовый хук в prod-коде (static offset mono+wall, сброс в tearDown ReviewerPreparationOwnerTest). На code review заменить на injected `Clock` (контракт времени в Runtime/Kernel, тест подменяет реализацию через контейнер), хук удалить.
-- D-30 (5.6, #enforcement пара 3): `SettingsResolver::snapshot()` не открывает REPEATABLE READ транзакцию — значения и version читаются без общего снимка. Защита из таблицы пар не реализована; закрыть в Platform (5.7/5.8) + тест в SnapshotVersionTest.
+- D-30 (5.6, #enforcement пара 3): `SettingsResolver::snapshot()` не открывает REPEATABLE READ транзакцию — значения и version читаются без общего снимка. Защита из таблицы пар не реализована; закрыть в Platform (5.7/5.8) + тест в SnapshotVersionTest. **[~] 5.6+:** вне транзакции `snapshot()` теперь в REPEATABLE READ READ ONLY. Не проверено тестом: тесты Platform идут внутри обёрточной транзакции (level=1), ветка RR не исполняется; во вложенном вызове гарантии нет. Нужен тест без обёртки (DatabaseMigrations/отдельное соединение) — открыто.
 
 ## 6. RESUME (промпт для новой сессии)
 ```

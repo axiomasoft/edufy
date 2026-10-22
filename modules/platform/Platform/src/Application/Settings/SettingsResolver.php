@@ -229,6 +229,27 @@ final readonly class SettingsResolver implements SettingsPort
     public function snapshot(array $keys, array $scopeIds = []): array
     {
         $keys = array_values(array_unique($keys));
+        // #enforcement pair 3 (D-30): values and version come from one REPEATABLE READ snapshot, so a concurrent
+        // change cannot yield values of one revision with the version of another. Inside a caller's transaction the
+        // caller owns the isolation level.
+        if (DB::transactionLevel() === 0) {
+            return DB::transaction(function () use ($keys, $scopeIds): array {
+                DB::statement('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY');
+
+                return $this->snapshotIn($keys, $scopeIds);
+            });
+        }
+
+        return $this->snapshotIn($keys, $scopeIds);
+    }
+
+    /**
+     * @param  list<string>  $keys
+     * @param  array<string, string>  $scopeIds
+     * @return array{version: int, values: array<string, mixed>, strict_keys: list<string>}
+     */
+    private function snapshotIn(array $keys, array $scopeIds): array
+    {
         $values = [];
         foreach ($keys as $key) {
             $values[$key] = $this->explain(key: $key, scopeIds: $scopeIds, authoritative: true)['value'];

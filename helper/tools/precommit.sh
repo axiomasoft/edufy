@@ -4,6 +4,7 @@
 #  2. filtered integration tests of every touched module: registry/boot/provider tests + the changed test files
 #     (a registry-load breakage fails every test of the module, so a small filter catches it). Touched packages/*
 #     add the Platform and Moderation registry/boot filters. Runs through par-suites (snapshot, own groups).
+#  3. a module whose filter finds no tests falls back to class-loading its changed classes (never a silent skip).
 # Changes = HEAD vs @{push} + working tree. Exit 1 on any FAIL.
 set -u
 cd "$(dirname "$0")/../.."
@@ -14,11 +15,13 @@ rc=0; echo "$out" | grep -q '^CI .*: FAIL' && rc=1
 changed=$( { git diff --name-only '@{push}' 2>/dev/null; git diff --name-only HEAD; git ls-files --others --exclude-standard; } | sort -u)
 # Compile-time fatals (e.g. a static property in a readonly class, gdet2) only surface when a test loads the class:
 # lint every changed PHP file so they cannot pass a narrow test filter.
+# Host php is 8.4, the apps require 8.5: lint and class-load run in the tools container.
+phpt() { COMPOSE_DISABLE_ENV_FILE=1 docker compose -f docker/compose.tools.yaml run --rm -T --no-deps --entrypoint php tools "$@"; }
 lint=0
-for f in $(echo "$changed" | grep '\.php$'); do
-  [ -f "$f" ] || continue
-  php -l "$f" >/dev/null 2>&1 || { echo "CI php/lint: FAIL $f"; php -l "$f" 2>&1 | head -2; lint=1; }
-done
+php_files=$(for f in $(echo "$changed" | grep '\.php$'); do [ -f "$f" ] && echo "$f"; done)
+if [ -n "$php_files" ]; then
+  lout=$(phpt -r 'foreach (array_slice($argv, 1) as $f) { exec("php -l ".escapeshellarg($f)." 2>&1", $o, $r); if ($r) { echo "FAIL $f: ".implode(" ", $o)."\n"; $b = 1; } $o = []; } exit($b ?? 0);' $php_files 2>&1) || { echo "CI php/lint: FAIL"; echo "$lout" | grep FAIL | head -3; lint=1; }
+fi
 [ $lint = 0 ] && echo "CI php/lint: OK" || rc=1
 declare -A filt
 # Class-name filters (method-name matches like DomainEventsTest::test_registry_* pull in owner-runtime fixtures that
@@ -36,5 +39,19 @@ if [ ${#specs[@]} -gt 0 ]; then
   res=$(helper/tools/par-suites.sh precommit "${specs[@]}" 2>&1 | grep '^RESULT')
   echo "$res" | cut -c1-200
   echo "$res" | grep -Ev ' rc=(0|3) ' | grep -q . && rc=1
+  # rc=3 (filter found no tests) is never a silent skip: class-load the module's changed src classes (or, with only
+  # test changes, its service provider) through the app autoloader; a fatal or missing class fails the gate.
+  while read -r svc k; do
+    [ -n "$k" ] || continue
+    classes=$(echo "$changed" | grep "^modules/$svc/$k/src/.*\.php$" | while read -r f; do
+      [ -f "$f" ] && echo "$(sed -n 's/^namespace \(.*\);/\1/p' "$f" | head -1)\\$(basename "$f" .php)"; done)
+    [ -n "$classes" ] || classes="$k\\${k}ServiceProvider"
+    if out=$(phpt -d display_errors=stderr -r '
+      require $argv[1]; $bad = 0;
+      foreach (array_slice($argv, 2) as $c) { if (!class_exists($c) && !interface_exists($c) && !trait_exists($c) && !enum_exists($c)) { fwrite(STDERR, "missing $c\n"); $bad = 1; } }
+      exit($bad);' "apps/$svc/vendor/autoload.php" $classes 2>&1); then
+      echo "CI smoke/$k: OK (class-load $(echo $classes | wc -w))"
+    else echo "CI smoke/$k: FAIL"; echo "$out" | head -3; rc=1; fi
+  done < <(echo "$res" | awk '/ rc=3 /{print $2, $3}' | sort -u)
 fi
 exit $rc
