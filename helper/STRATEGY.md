@@ -55,6 +55,11 @@ knowledge/*.json). Инструменты swissknifeman (`planner`, `plan.py com
 - D-4: enum `permission` = `platform.administer`, `privacy_review.authorize`, `club_vetting.review`,
   `school.create` (из call sites, inventory-identity.md); `gov.*` остаются в Government.
 - D-5: в `files/Files/src` вызовов identity нет — шаг 5b для Files = только фикстуры тестов.
+- D-6: `contracts check` требует, чтобы `apps/identity/service.json` provides.http совпадал с operations.json,
+  поэтому 7 новых id добавлены туда уже в 1.1 (план относит service.json к U10; остальное в U10 как было).
+- D-7: окружение бокса: php8.4-cli + composer поставлены (tools/vendor, git-ignored); **docker нет** —
+  `tools/bin/suite`/`gate` (docker compose tools) на этом боксе не запустить. Тест-пакеты T1–T5 гонять на
+  локальной машине владельца или поставить docker отдельным решением.
 
 ## 6. RESUME (промпт для новой сессии)
 ```

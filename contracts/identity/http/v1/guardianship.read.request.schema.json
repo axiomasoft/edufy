@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/identity/http/v1/guardianship.read.request.schema.json",
+  "title": "identity.guardianship.read request",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/command.schema.json"
+    }
+  ],
+  "properties": {
+    "payload": {
+      "type": "object",
+      "properties": {
+        "parent_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uuid"
+        },
+        "student_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "minItems": 0,
+          "maxItems": 200,
+          "uniqueItems": true
+        }
+      },
+      "required": [],
+      "additionalProperties": false,
+      "anyOf": [
+        {
+          "required": [
+            "parent_id"
+          ],
+          "properties": {
+            "parent_id": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        {
+          "required": [
+            "student_ids"
+          ],
+          "properties": {
+            "student_ids": {
+              "minItems": 1
+            }
+          }
+        }
+      ]
+    }
+  },
+  "unevaluatedProperties": false
+}

@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/identity/http/v1/global-grants.evaluate.response.schema.json",
+  "title": "identity.global_grants.evaluate response",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/success.schema.json"
+    }
+  ],
+  "properties": {
+    "data": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "type": "object",
+          "properties": {
+            "allowed": {
+              "type": "boolean"
+            },
+            "basis": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "decision_version": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "allowed",
+            "basis",
+            "decision_version"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "result"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

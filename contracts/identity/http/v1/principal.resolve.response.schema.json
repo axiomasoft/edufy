@@ -1,0 +1,121 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/identity/http/v1/principal.resolve.response.schema.json",
+  "title": "identity.principal.resolve response",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/success.schema.json"
+    }
+  ],
+  "properties": {
+    "data": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "type": "object",
+          "properties": {
+            "accounts": {
+              "type": "array",
+              "maxItems": 200,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "account_id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "exists": {
+                    "type": "boolean"
+                  },
+                  "canonical_id": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "format": "uuid"
+                  },
+                  "history_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "active",
+                      "suspended",
+                      "merged",
+                      "erased",
+                      "missing"
+                    ]
+                  },
+                  "writable": {
+                    "type": "boolean"
+                  },
+                  "platform_administrator": {
+                    "type": "boolean"
+                  },
+                  "notifiable": {
+                    "type": "boolean"
+                  },
+                  "age": {
+                    "type": "object",
+                    "properties": {
+                      "years": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ],
+                        "minimum": 0
+                      },
+                      "band": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "minor": {
+                        "type": [
+                          "boolean",
+                          "null"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "years",
+                      "band",
+                      "minor"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "account_id",
+                  "exists",
+                  "canonical_id",
+                  "history_ids",
+                  "status",
+                  "writable",
+                  "platform_administrator",
+                  "notifiable",
+                  "age"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "accounts"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "result"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

@@ -712,6 +712,186 @@
       }
     },
     {
+      "id": "identity.consent.grant",
+      "method": "POST",
+      "path": "/internal/v1/consent/grant",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "default",
+      "request": "consent.grant.request.schema.json",
+      "responses": {
+        "200": "consent.grant.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "catalog",
+      "status": "draft",
+      "implemented_in": "contract:identity.consent.grant",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "platform",
+            "owner": "identity",
+            "id": null,
+            "purpose": "consent.grant"
+          },
+          "reason": null,
+          "payload": {
+            "request": {
+              "actor_id": "01920000-0000-7000-8000-000000000001",
+              "student_id": "01920000-0000-7000-8000-000000000002",
+              "type": "example",
+              "scope": "platform",
+              "school_id": null,
+              "policy_version": "v1"
+            }
+          },
+          "expected_revision": null
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "id": "01920000-0000-7000-8000-000000000003",
+              "actor_id": "01920000-0000-7000-8000-000000000001",
+              "student_id": "01920000-0000-7000-8000-000000000002",
+              "type": "example",
+              "school_id": null,
+              "policy_version": "v1",
+              "granted": true,
+              "granted_at": "2026-10-22T00:00:00Z"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "identity.consent.read",
+      "method": "POST",
+      "path": "/internal/v1/consent/read",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "consent.read.request.schema.json",
+      "responses": {
+        "200": "consent.read.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "catalog",
+      "status": "draft",
+      "implemented_in": "contract:identity.consent.read",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "platform",
+            "owner": "identity",
+            "id": null,
+            "purpose": "consent.read"
+          },
+          "reason": null,
+          "payload": {
+            "student_id": "01920000-0000-7000-8000-000000000001",
+            "types": [
+              "example"
+            ],
+            "school_id": null,
+            "scope": null,
+            "revocations_since": null
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "consents": [
+                {
+                  "type": "example",
+                  "current": null
+                }
+              ],
+              "revocations": []
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "identity.consent.revoke",
+      "method": "POST",
+      "path": "/internal/v1/consent/revoke",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "default",
+      "request": "consent.revoke.request.schema.json",
+      "responses": {
+        "200": "consent.revoke.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "catalog",
+      "status": "draft",
+      "implemented_in": "contract:identity.consent.revoke",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "platform",
+            "owner": "identity",
+            "id": null,
+            "purpose": "consent.revoke"
+          },
+          "reason": null,
+          "payload": {
+            "request": {
+              "actor_id": "01920000-0000-7000-8000-000000000001",
+              "student_id": "01920000-0000-7000-8000-000000000001",
+              "type": "example",
+              "scope": "platform",
+              "school_id": "01920000-0000-7000-8000-000000000001",
+              "policy_version": "example"
+            }
+          },
+          "expected_revision": null
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "id": "01920000-0000-7000-8000-000000000001",
+              "actor_id": "01920000-0000-7000-8000-000000000001",
+              "student_id": "01920000-0000-7000-8000-000000000001",
+              "type": "example",
+              "school_id": "01920000-0000-7000-8000-000000000001",
+              "policy_version": "example",
+              "granted": true,
+              "granted_at": "example"
+            }
+          }
+        }
+      }
+    },
+    {
       "id": "identity.consent_history.revocations",
       "method": "POST",
       "path": "/internal/v1/consent-history/revocations",
@@ -1253,6 +1433,154 @@
           "status": "done",
           "revision": null,
           "data": {}
+        }
+      }
+    },
+    {
+      "id": "identity.global_grants.evaluate",
+      "method": "POST",
+      "path": "/internal/v1/global-grants/evaluate",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "global-grants.evaluate.request.schema.json",
+      "responses": {
+        "200": "global-grants.evaluate.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "catalog",
+      "status": "draft",
+      "implemented_in": "contract:identity.global_grants.evaluate",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "platform",
+            "owner": "identity",
+            "id": null,
+            "purpose": "global_grants.evaluate"
+          },
+          "reason": null,
+          "payload": {
+            "actor_id": "01920000-0000-7000-8000-000000000001",
+            "permission": "club_vetting.review",
+            "panel_id": null,
+            "context": null
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "allowed": false,
+              "basis": null,
+              "decision_version": "1"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "identity.global_grants.holders",
+      "method": "POST",
+      "path": "/internal/v1/global-grants/holders",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "global-grants.holders.request.schema.json",
+      "responses": {
+        "200": "global-grants.holders.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "catalog",
+      "status": "draft",
+      "implemented_in": "contract:identity.global_grants.holders",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "platform",
+            "owner": "identity",
+            "id": null,
+            "purpose": "global_grants.holders"
+          },
+          "reason": null,
+          "payload": {
+            "permission": "platform.administer",
+            "panel_id": null,
+            "after_id": null,
+            "limit": 100
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "actor_ids": [],
+              "next_after_id": null
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "identity.guardianship.read",
+      "method": "POST",
+      "path": "/internal/v1/guardianship/read",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "guardianship.read.request.schema.json",
+      "responses": {
+        "200": "guardianship.read.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "catalog",
+      "status": "draft",
+      "implemented_in": "contract:identity.guardianship.read",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "platform",
+            "owner": "identity",
+            "id": null,
+            "purpose": "guardianship.read"
+          },
+          "reason": null,
+          "payload": {
+            "parent_id": "01920000-0000-7000-8000-000000000001",
+            "student_ids": []
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "links": []
+            }
+          }
         }
       }
     },
@@ -1973,6 +2301,70 @@
           "revision": null,
           "data": {
             "result": true
+          }
+        }
+      }
+    },
+    {
+      "id": "identity.principal.resolve",
+      "method": "POST",
+      "path": "/internal/v1/principal/resolve",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "principal.resolve.request.schema.json",
+      "responses": {
+        "200": "principal.resolve.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "catalog",
+      "status": "draft",
+      "implemented_in": "contract:identity.principal.resolve",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "platform",
+            "owner": "identity",
+            "id": null,
+            "purpose": "principal.resolve"
+          },
+          "reason": null,
+          "payload": {
+            "account_ids": [
+              "01920000-0000-7000-8000-000000000001"
+            ]
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "accounts": [
+                {
+                  "account_id": "01920000-0000-7000-8000-000000000001",
+                  "exists": true,
+                  "canonical_id": "01920000-0000-7000-8000-000000000001",
+                  "history_ids": [],
+                  "status": "active",
+                  "writable": true,
+                  "platform_administrator": false,
+                  "notifiable": true,
+                  "age": {
+                    "years": 12,
+                    "band": "10-13",
+                    "minor": true
+                  }
+                }
+              ]
+            }
           }
         }
       }

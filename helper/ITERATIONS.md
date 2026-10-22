@@ -11,7 +11,7 @@
   chk: каждая op из `ops_absent` найдена или помечена «без call sites».
 
 ### U1 Владелец (identity)
-- [ ] **1.1 Контракты** (20') — `contracts/identity/http/v1/operations.json`: 7 операций `status: draft`,
+- [x] **1.1 Контракты** — 7 draft-операций + 14 схем, `contracts check` errors:0. (20') — `contracts/identity/http/v1/operations.json`: 7 операций `status: draft`,
   kind/idempotent/timeout_class/retention; JSON Schema request/response по `catalog-identity.md`;
   `permission` enum из 0.1. Старые не удалять. chk: `php tools/bin/contracts check`.
 - [ ] **1.2 principal.resolve** (25') — `ID/src/Presentation/Internal/PrincipalHandlers.php` (+метод, D-1):
