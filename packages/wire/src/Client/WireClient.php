@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Edufy\Wire\Client;
 
+use Closure;
 use Edufy\Wire\Contracts\ContractCatalog;
 use Edufy\Wire\Contracts\SchemaValidator;
 use Edufy\Wire\ErrorCode;
@@ -25,6 +26,26 @@ final class WireClient
 
     private ClientInterface $http;
 
+    /** @var (Closure(): bool)|null Chassis probe: true while a local SQL transaction is open (P-3). */
+    private static ?Closure $insideTransaction = null;
+
+    /**
+     * Registers the chassis transaction probe (one place for every client, P-3): while it answers true no request leaves
+     * the service; call() answers unavailable/not_applied with reason wire.in_transaction and postBytes() answers 0.
+     * Network I/O under SQL locks is never allowed (D-22): read before the transaction, re-check under the lock.
+     *
+     * @param  (Closure(): bool)|null  $probe
+     */
+    public static function refuseInsideTransaction(?Closure $probe): void
+    {
+        self::$insideTransaction = $probe;
+    }
+
+    private static function insideTransaction(): bool
+    {
+        return self::$insideTransaction !== null && (self::$insideTransaction)() === true;
+    }
+
     /** @param array{connect?: float, default?: float, sensitive?: float} $budgets */
     public function __construct(
         private readonly ContractCatalog $catalog,
@@ -43,6 +64,9 @@ final class WireClient
     {
         if (preg_match('#^/internal/v1/[A-Za-z0-9/_.-]+$#', $path) !== 1 || str_contains($path, '..')) {
             throw new InvalidArgumentException('owner byte path must be an /internal/v1/ path');
+        }
+        if (self::insideTransaction()) {
+            return 0;
         }
         $budget = $this->budgets + self::BUDGETS;
         try {
@@ -71,6 +95,9 @@ final class WireClient
         $violations = $validator->validate(json_decode($wire, false, 512, JSON_THROW_ON_ERROR), $op->requestSchemaId);
         if ($violations !== []) {
             return WireResult::failure($context->operationId, null, ErrorCode::Invalid, Outcome::NotApplied, false, $violations);
+        }
+        if (self::insideTransaction()) {
+            return WireResult::failure($context->operationId, null, ErrorCode::Unavailable, Outcome::NotApplied, false, [['reason' => 'wire.in_transaction']]);
         }
         $budget = $this->budgets + self::BUDGETS;
         try {

@@ -8,8 +8,6 @@ use Closure;
 use Edufy\Runtime\CapabilityUnavailable;
 use Edufy\Wire\Client\CallContext;
 use Edufy\Wire\Client\WireClient;
-use Illuminate\Support\Facades\DB;
-use LogicException;
 use Notifications\Application\Ports\Identity\AccountReader;
 
 /**
@@ -25,9 +23,6 @@ final readonly class HttpAccountReader implements AccountReader
 
     public function notificationRecipientIds(array $userIds): array
     {
-        if (DB::transactionLevel() > 0) {
-            throw new LogicException('identity.principal.resolve must not be called inside a DB transaction.');
-        }
         $recipients = [];
         foreach (array_chunk(array_values(array_unique($userIds)), self::BATCH) as $batch) {
             $result = $this->client->call('identity.principal.resolve', ['account_ids' => $batch], ($this->context)('principal.resolve'));

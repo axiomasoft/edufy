@@ -491,11 +491,12 @@
             "dist": {
                 "type": "path",
                 "url": "../../packages/outbox",
-                "reference": "47cc284f3720be2dbff3f819edd60c6d7bc6569a"
+                "reference": "f1bf091a7a97c0059bde7eca2ff40aaef53d5826"
             },
             "require": {
                 "edufy/kernel": "dev-main",
                 "edufy/runtime": "dev-main",
+                "edufy/wire": "dev-main",
                 "laravel/framework": "^13.8",
                 "php": "^8.4"
             },

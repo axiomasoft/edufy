@@ -12,6 +12,8 @@ use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantSqlWriteOwnerRegistry;
 use Edufy\Runtime\ServiceCatalog;
 use Edufy\Runtime\ServiceIdentity;
+use Edufy\Wire\Client\WireClient;
+use Illuminate\Database\DatabaseManager;
 use Illuminate\Support\ServiceProvider;
 use JsonException;
 use RuntimeException;
@@ -54,6 +56,19 @@ final class OutboxServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // P-3 chassis guard: no wire request while any resolved connection holds an open transaction.
+        // A test harness may bind 'edufy.wire.transaction_baseline' (connection => level of its own wrapper transaction).
+        $app = $this->app;
+        WireClient::refuseInsideTransaction(static function () use ($app): bool {
+            $baseline = $app->bound('edufy.wire.transaction_baseline') ? $app->make('edufy.wire.transaction_baseline') : [];
+            foreach ($app->make(DatabaseManager::class)->getConnections() as $name => $connection) {
+                if ($connection->transactionLevel() > (is_array($baseline) && is_int($baseline[$name] ?? null) ? $baseline[$name] : 0)) {
+                    return true;
+                }
+            }
+
+            return false;
+        });
         if ($this->schema() === null) {
             return;
         }

@@ -73,6 +73,13 @@ abstract class ServiceTestCase extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        // P-3: the chassis wire guard refuses requests inside a transaction. RefreshDatabase wraps every test in one;
+        // record that wrapper level per connection so only transactions opened by the code under test count.
+        $baseline = [];
+        foreach ($this->app['db']->getConnections() as $name => $connection) {
+            $baseline[$name] = $connection->transactionLevel();
+        }
+        $this->app->instance('edufy.wire.transaction_baseline', $baseline);
         $this->runSetUpHooks();
         // Registered after the traits' own callbacks (RefreshDatabase rolls back first): close every PDO the test
         // opened, so a run never holds more sessions than one test needs (service LOGINs have connection caps).

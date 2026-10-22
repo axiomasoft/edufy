@@ -66,12 +66,20 @@
 - [x] **4.4.2** (25') — identity: consent.grant duplicate, global_grants fail closed, birth_date нигде не возвращается, PII в ответах.
 - [ ] **4.4.3** (15') — свести `## Verdict / ## Findings / ## Checked`; CHANGES_REQUIRED → фиксы отдельными под-итерациями, затем раунд 2 (макс. 2). chk: V1 python-проверка формата.
 
-## P4.5 Settings snapshot (план; детализация после P4.4)
-U1–U4 плана: инварианты S1–S8 + additive миграции `carrier_policy_snapshot.keys`; событие
-`platform.settings.snapshot_changed` + инвалидация у потребителей; удаление `platform.settings_port.*`;
-переименование `Infrastructure/Unavailable/PlatformSettingsPort` → `Infrastructure/Settings/PolicySnapshotSettings`;
-тесты T1–T7. Будет разбито на ~8–10 под-итераций в начале P4.5.
-
+## P4.5 Settings snapshot (plan: P4.5.json + U1–U4; S1–S8 из knowledge/settings-invariants, тесты T1–T7)
+Подготовка: прочитать knowledge/settings-invariants (#model, #enforcement, #tests) и remote-api-catalog#platform-settings (через GitHub MCP, read-only) → STRATEGY «P4.5 карта инвариантов».
+- [ ] **5.0** (15') — чтение knowledge + текущих `PolicySnapshot.php`, `ReadsPolicySnapshot.php`, `SettingsResolver::snapshot()` (стр. 200–260); таблица S1–S8 → файл/защита/тест; baseline-прогон V3/V4-фильтров (ожидаемо no-tests).
+- [ ] **5.1 U1a** (25') — Platform: additive-миграция `*_add_change_seq_to_settings` (sequence, backfill), инкремент в транзакции записи; монотонная `version`.
+- [ ] **5.2 U1b** (25') — snapshot: все запрошенные ключи, `missing[]`, `keyset_hash`; контракт `settings.snapshot.*` (additive) + событие `contracts/platform/events/platform.settings.snapshot_changed/v1.schema.json`, публикация через outbox в той же транзакции.
+- [ ] **5.3 U1c** (20') — `SnapshotVersionTest` (T3: монотонность, событие в транзакции, rollback без события); V4.
+- [ ] **5.4 U2a** (25') — outbox: миграция `*_add_keys_to_policy_snapshot` (backfill keys из values); S1 покрытие (ключ вне keyset → перечитать, не null), S2 монотонность (поздний ответ не откатывает версию: compare-and-set по version).
+- [ ] **5.5 U2b** (25') — S4–S6: stale/unavailable fail closed (без выдуманных значений), HTTP только вне транзакции (P-3 guard уже в chassis), `Settings\SnapshotChangedHandler` + регистрация в `OutboxServiceProvider` (inbox-дедуп).
+- [ ] **5.6 U2c** (25') — `Moderation/tests/Feature/Settings/PolicySnapshotInvariantsTest` T1,T2,T4–T6 (+ конфликтующие пары из #enforcement); V3.
+- [ ] **5.7 U3** (20') — `rg -l ReadsPolicySnapshot modules/*/*/src/Infrastructure/Unavailable` → перенос в `Infrastructure/Settings/PolicySnapshotSettings`, bind в провайдерах, удалить дубль в Moderation/Clubs; только перенос; precheck + `php -l` + isolation по затронутым сервисам.
+- [ ] **5.8 U4a** (25') — cutover: `ops_absent` секции settings (`tools/tests/target-architecture.json`) → удалить `platform.settings_port.*` + adr-007 записи; provides/consumes событий в service.json; `contracts export --write`, `workspace manifest --write` (19_MODULE_MAP hash), negatives count.
+- [ ] **5.9 T** (25') — `ci-local.sh` static + isolation + затронутые suites (V1, V3, V4, V6 импакт); фиксы.
+- [ ] **5.10** (10') — закрытие: STATUS, журнал эффективности; mirror push только на чекпоинте (по решению пользователя).
+Риски: S2 гонка версий (тест с двумя ответами в обратном порядке); backfill keys на существующих строках; событие должно идти через outbox (не HTTP) — совместимо с P-3.
 
 ## Правило для оставшихся шагов (из журнала эффективности)
 - Каждый consumer-шаг: `rg` старых op-id и URL-путей в `modules/*/*/tests` и обновить их в том же коммите; precheck + tx_identity_sweep перед `php -l`.
