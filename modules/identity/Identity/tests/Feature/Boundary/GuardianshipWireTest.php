@@ -65,4 +65,15 @@ final class GuardianshipWireTest extends TestCase
 
         $this->assertSame(403, $this->wire('identity.guardianship.read', ['parent_id' => (string) Str::uuid7()])->status());
     }
+
+    public function test_rejects_a_foreign_scope_owner(): void
+    {
+        $response = $this->withToken($this->secret)->postJson('/internal/v1/guardianship/read', [
+            'operation_id' => (string) Str::uuid7(), 'correlation_id' => (string) Str::uuid7(), 'causation_id' => null, 'actor_credential' => null,
+            'scope' => ['type' => 'platform', 'owner' => 'school', 'id' => null, 'purpose' => 'guardianship.read'], 'reason' => null,
+            'payload' => ['parent_id' => (string) Str::uuid7()],
+        ]);
+
+        $this->assertContains($response->status(), [403, 422]);
+    }
 }

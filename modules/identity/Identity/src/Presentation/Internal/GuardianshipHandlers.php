@@ -24,6 +24,10 @@ final readonly class GuardianshipHandlers
 
     public function read(OperationRequest $request): HandlerResult
     {
+        // Platform facts only: a foreign or school envelope is refused before any read.
+        if (($request->scope['owner'] ?? null) !== 'identity' || ($request->scope['type'] ?? null) !== 'platform' || ($request->scope['id'] ?? null) !== null) {
+            throw new WireException(ErrorCode::Forbidden, [['pointer' => '/scope', 'reason' => 'identity.platform_scope_required']]);
+        }
         $parentId = self::parentId($request);
         $studentIds = self::studentIds($request);
         if ($parentId === null && $studentIds === []) {

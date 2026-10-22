@@ -31066,7 +31066,7 @@
         "runner_results": [
           {
             "application": {
-              "passed": 3,
+              "passed": 4,
               "failed": 0,
               "errors": 0,
               "skipped": 0
