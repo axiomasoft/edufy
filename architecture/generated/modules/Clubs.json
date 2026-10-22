@@ -59,36 +59,6 @@
       "operation": "platform.lifecycle_school_directory.school_ids",
       "owner": "platform",
       "port": "Clubs\\Application\\Ports\\Platform\\LifecycleSchoolDirectory"
-    },
-    {
-      "method": "explain",
-      "operation": "platform.settings_port.explain",
-      "owner": "platform",
-      "port": "Clubs\\Application\\Ports\\Platform\\SettingsPort"
-    },
-    {
-      "method": "forget",
-      "operation": "platform.settings_port.forget",
-      "owner": "platform",
-      "port": "Clubs\\Application\\Ports\\Platform\\SettingsPort"
-    },
-    {
-      "method": "put",
-      "operation": "platform.settings_port.put",
-      "owner": "platform",
-      "port": "Clubs\\Application\\Ports\\Platform\\SettingsPort"
-    },
-    {
-      "method": "resolve",
-      "operation": "platform.settings_port.resolve",
-      "owner": "platform",
-      "port": "Clubs\\Application\\Ports\\Platform\\SettingsPort"
-    },
-    {
-      "method": "resolveMany",
-      "operation": "platform.settings_port.resolve_many",
-      "owner": "platform",
-      "port": "Clubs\\Application\\Ports\\Platform\\SettingsPort"
     }
   ],
   "events_produced": [

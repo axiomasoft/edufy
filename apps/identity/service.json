@@ -56,11 +56,6 @@
     "http": [
       "government.vetting.approval_status",
       "government.vetting.approve",
-      "platform.settings_port.explain",
-      "platform.settings_port.forget",
-      "platform.settings_port.put",
-      "platform.settings_port.resolve",
-      "platform.settings_port.resolve_many",
       "school.actor_context.resolve"
     ],
     "events": []

@@ -534,6 +534,31 @@
       "operation": "identity.student_age_reader.is_minor",
       "replacement": "identity.principal.resolve",
       "reason": "P4.3 consolidates the identity consumer port into the approved owner operation: age.years/band/minor (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "platform.settings_port.explain",
+      "replacement": "platform.settings.snapshot_v2",
+      "reason": "P4.5 settings-invariants S8: consumers read settings only via the local policy snapshot (platform.settings.snapshot_v2 + snapshot_changed); put/forget are local owner overrides; remote settings_port had no callers (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "platform.settings_port.forget",
+      "replacement": null,
+      "reason": "P4.5 settings-invariants S8: consumers read settings only via the local policy snapshot (platform.settings.snapshot_v2 + snapshot_changed); put/forget are local owner overrides; remote settings_port had no callers (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "platform.settings_port.put",
+      "replacement": null,
+      "reason": "P4.5 settings-invariants S8: consumers read settings only via the local policy snapshot (platform.settings.snapshot_v2 + snapshot_changed); put/forget are local owner overrides; remote settings_port had no callers (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "platform.settings_port.resolve",
+      "replacement": "platform.settings.snapshot_v2",
+      "reason": "P4.5 settings-invariants S8: consumers read settings only via the local policy snapshot (platform.settings.snapshot_v2 + snapshot_changed); put/forget are local owner overrides; remote settings_port had no callers (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "platform.settings_port.resolve_many",
+      "replacement": "platform.settings.snapshot_v2",
+      "reason": "P4.5 settings-invariants S8: consumers read settings only via the local policy snapshot (platform.settings.snapshot_v2 + snapshot_changed); put/forget are local owner overrides; remote settings_port had no callers (ADR-007 pre-launch cutover)."
     }
   ],
   "events": [

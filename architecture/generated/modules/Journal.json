@@ -119,36 +119,6 @@
       "operation": "notifications.category_registry.register",
       "owner": "notifications",
       "port": "Journal\\Application\\Ports\\Notifications\\CategoryRegistry"
-    },
-    {
-      "method": "explain",
-      "operation": "platform.settings_port.explain",
-      "owner": "platform",
-      "port": "Journal\\Application\\Ports\\Platform\\SettingsPort"
-    },
-    {
-      "method": "forget",
-      "operation": "platform.settings_port.forget",
-      "owner": "platform",
-      "port": "Journal\\Application\\Ports\\Platform\\SettingsPort"
-    },
-    {
-      "method": "put",
-      "operation": "platform.settings_port.put",
-      "owner": "platform",
-      "port": "Journal\\Application\\Ports\\Platform\\SettingsPort"
-    },
-    {
-      "method": "resolve",
-      "operation": "platform.settings_port.resolve",
-      "owner": "platform",
-      "port": "Journal\\Application\\Ports\\Platform\\SettingsPort"
-    },
-    {
-      "method": "resolveMany",
-      "operation": "platform.settings_port.resolve_many",
-      "owner": "platform",
-      "port": "Journal\\Application\\Ports\\Platform\\SettingsPort"
     }
   ],
   "events_produced": [

@@ -124,11 +124,6 @@
       "notifications.category_registry.register",
       "notifications.intents.submit",
       "platform.lifecycle_school_directory.school_ids",
-      "platform.settings_port.explain",
-      "platform.settings_port.forget",
-      "platform.settings_port.put",
-      "platform.settings_port.resolve",
-      "platform.settings_port.resolve_many",
       "public.enrollment_funnel_reader.pending_request_count"
     ],
     "events": [

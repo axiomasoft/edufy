@@ -89,36 +89,6 @@
       "operation": "notifications.intents.submit",
       "owner": "notifications",
       "port": "Contingent\\Contracts\\TransferNotifier"
-    },
-    {
-      "method": "explain",
-      "operation": "platform.settings_port.explain",
-      "owner": "platform",
-      "port": "Contingent\\Application\\Ports\\Platform\\SettingsPort"
-    },
-    {
-      "method": "forget",
-      "operation": "platform.settings_port.forget",
-      "owner": "platform",
-      "port": "Contingent\\Application\\Ports\\Platform\\SettingsPort"
-    },
-    {
-      "method": "put",
-      "operation": "platform.settings_port.put",
-      "owner": "platform",
-      "port": "Contingent\\Application\\Ports\\Platform\\SettingsPort"
-    },
-    {
-      "method": "resolve",
-      "operation": "platform.settings_port.resolve",
-      "owner": "platform",
-      "port": "Contingent\\Application\\Ports\\Platform\\SettingsPort"
-    },
-    {
-      "method": "resolveMany",
-      "operation": "platform.settings_port.resolve_many",
-      "owner": "platform",
-      "port": "Contingent\\Application\\Ports\\Platform\\SettingsPort"
     }
   ],
   "events_produced": [

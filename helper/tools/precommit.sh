@@ -17,6 +17,9 @@ changed=$( { git diff --name-only '@{push}' 2>/dev/null; git diff --name-only HE
 # lint every changed PHP file so they cannot pass a narrow test filter.
 # Host php is 8.4, the apps require 8.5: lint and class-load run in the tools container.
 phpt() { COMPOSE_DISABLE_ENV_FILE=1 docker compose -f docker/compose.tools.yaml run --rm -T --no-deps --entrypoint php tools "$@" </dev/null; }
+# V2-class wire checks (contracts check + export --check): compat alone missed service.json provides.events drift.
+cout=$(phpt tools/bin/contracts check 2>&1; phpt tools/bin/contracts export --check 2>&1)
+if echo "$cout" | grep -q '"errors":0' && ! echo "$cout" | grep -qE '^contracts: |"errors":[1-9]'; then echo "CI contracts/check: OK"; else echo "CI contracts/check: FAIL"; echo "$cout" | grep -E '^contracts: |errors' | head -3; rc=1; fi
 lint=0
 php_files=$(for f in $(echo "$changed" | grep '\.php$'); do [ -f "$f" ] && echo "$f"; done)
 if [ -n "$php_files" ]; then

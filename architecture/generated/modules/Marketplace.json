@@ -133,36 +133,6 @@
       "port": "Marketplace\\Application\\Ports\\Platform\\SettingsCatalogSync"
     },
     {
-      "method": "explain",
-      "operation": "platform.settings_port.explain",
-      "owner": "platform",
-      "port": "Marketplace\\Application\\Ports\\Platform\\SettingsPort"
-    },
-    {
-      "method": "forget",
-      "operation": "platform.settings_port.forget",
-      "owner": "platform",
-      "port": "Marketplace\\Application\\Ports\\Platform\\SettingsPort"
-    },
-    {
-      "method": "put",
-      "operation": "platform.settings_port.put",
-      "owner": "platform",
-      "port": "Marketplace\\Application\\Ports\\Platform\\SettingsPort"
-    },
-    {
-      "method": "resolve",
-      "operation": "platform.settings_port.resolve",
-      "owner": "platform",
-      "port": "Marketplace\\Application\\Ports\\Platform\\SettingsPort"
-    },
-    {
-      "method": "resolveMany",
-      "operation": "platform.settings_port.resolve_many",
-      "owner": "platform",
-      "port": "Marketplace\\Application\\Ports\\Platform\\SettingsPort"
-    },
-    {
       "method": "start",
       "operation": "school.prescreen_port.start",
       "owner": "school",

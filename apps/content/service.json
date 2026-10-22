@@ -68,11 +68,6 @@
       "platform.retention_days.days",
       "platform.scope_level_registry.active_levels_for",
       "platform.settings_catalog_sync.synchronize",
-      "platform.settings_port.explain",
-      "platform.settings_port.forget",
-      "platform.settings_port.put",
-      "platform.settings_port.resolve",
-      "platform.settings_port.resolve_many",
       "school.prescreen_port.start",
       "school.structure.read"
     ],

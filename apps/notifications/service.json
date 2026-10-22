@@ -54,11 +54,6 @@
       "platform.partition_retention_port.account_groups",
       "platform.partition_retention_port.groups",
       "platform.retention_days.days",
-      "platform.settings_port.explain",
-      "platform.settings_port.forget",
-      "platform.settings_port.put",
-      "platform.settings_port.resolve",
-      "platform.settings_port.resolve_many",
       "school.actor_context.resolve",
       "school.audience.resolve",
       "school.parent_visibility.check"

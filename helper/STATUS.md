@@ -138,3 +138,8 @@ prefetch вне транзакций (D-22) + sweep, тестовые окна �
 - D-30: тест вне обёрточной транзакции (rollBack(0) → snapshot([]) → beginTransaction): SET TRANSACTION RR READ ONLY первым, затем чтения; SnapshotVersion 5/5. Вложенный вызов — без гарантии (review item).
 - 5.7 [~]: см. ITERATIONS. precommit: smoke грузит классы модуля из рабочего дерева (vendor — install-time копия), docker без stdin (иначе съедал цикл).
 - Review item: Identity credential TTL на реальном времени — делать только если gdet2 покажет TTL-падение.
+
+## ~18:35 — vendor-sync, 5.7 isolation, 5.8
+- vendor-sync check/sync покрывает ВСЕ path-пакеты installed.json, включая модули (проверено: check commerce видит edufy/billing, marketplace). Устаревшая копия в vendor дерева — только потому, что suites идут в снимке; suite синхронизирует перед прогоном. Правки не нужны.
+- Watchdog compat red: это незакоммиченная работа 5.8 в дереве (58b444f3 ops не удалял, его precommit compat = тот же шаг ci-local). Исправлено retirement-записями adr-007 (как P4.3). В precommit добавлен `contracts check`+`export --check`: compat не ловил расхождение service.json provides.events (snapshot_changed с 5.5).
+- gdet2 на 6b5870a7: full 1–3 rc=0, идут 4–5.

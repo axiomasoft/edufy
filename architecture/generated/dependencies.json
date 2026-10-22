@@ -31,7 +31,7 @@
       "to": "notifications"
     },
     {
-      "count": 16,
+      "count": 11,
       "from": "ai",
       "kind": "http",
       "to": "platform"
@@ -61,7 +61,7 @@
       "to": "notifications"
     },
     {
-      "count": 11,
+      "count": 6,
       "from": "commerce",
       "kind": "http",
       "to": "platform"
@@ -91,7 +91,7 @@
       "to": "notifications"
     },
     {
-      "count": 6,
+      "count": 1,
       "from": "community",
       "kind": "http",
       "to": "platform"
@@ -133,7 +133,7 @@
       "to": "moderation"
     },
     {
-      "count": 12,
+      "count": 7,
       "from": "content",
       "kind": "http",
       "to": "platform"
@@ -199,7 +199,7 @@
       "to": "notifications"
     },
     {
-      "count": 7,
+      "count": 2,
       "from": "government",
       "kind": "http",
       "to": "platform"
@@ -215,12 +215,6 @@
       "from": "identity",
       "kind": "http",
       "to": "government"
-    },
-    {
-      "count": 5,
-      "from": "identity",
-      "kind": "http",
-      "to": "platform"
     },
     {
       "count": 1,
@@ -253,7 +247,7 @@
       "to": "notifications"
     },
     {
-      "count": 10,
+      "count": 5,
       "from": "moderation",
       "kind": "http",
       "to": "platform"
@@ -295,7 +289,7 @@
       "to": "moderation"
     },
     {
-      "count": 14,
+      "count": 9,
       "from": "notifications",
       "kind": "http",
       "to": "platform"
@@ -397,7 +391,7 @@
       "to": "notifications"
     },
     {
-      "count": 6,
+      "count": 1,
       "from": "school",
       "kind": "http",
       "to": "platform"
@@ -570,36 +564,6 @@
           "port": "AiCore\\Application\\Ports\\Platform\\SettingsCatalogSync"
         },
         {
-          "method": "explain",
-          "operation": "platform.settings_port.explain",
-          "owner": "platform",
-          "port": "AiCore\\Application\\Ports\\Platform\\SettingsPort"
-        },
-        {
-          "method": "forget",
-          "operation": "platform.settings_port.forget",
-          "owner": "platform",
-          "port": "AiCore\\Application\\Ports\\Platform\\SettingsPort"
-        },
-        {
-          "method": "put",
-          "operation": "platform.settings_port.put",
-          "owner": "platform",
-          "port": "AiCore\\Application\\Ports\\Platform\\SettingsPort"
-        },
-        {
-          "method": "resolve",
-          "operation": "platform.settings_port.resolve",
-          "owner": "platform",
-          "port": "AiCore\\Application\\Ports\\Platform\\SettingsPort"
-        },
-        {
-          "method": "resolveMany",
-          "operation": "platform.settings_port.resolve_many",
-          "owner": "platform",
-          "port": "AiCore\\Application\\Ports\\Platform\\SettingsPort"
-        },
-        {
           "method": "inSchool",
           "operation": "school.actor_context.resolve",
           "owner": "school",
@@ -664,36 +628,6 @@
           "port": "Analytics\\Application\\Ports\\Moderation\\SchoolModerationAnalyticsReader"
         },
         {
-          "method": "explain",
-          "operation": "platform.settings_port.explain",
-          "owner": "platform",
-          "port": "Analytics\\Application\\Ports\\Platform\\SettingsPort"
-        },
-        {
-          "method": "forget",
-          "operation": "platform.settings_port.forget",
-          "owner": "platform",
-          "port": "Analytics\\Application\\Ports\\Platform\\SettingsPort"
-        },
-        {
-          "method": "put",
-          "operation": "platform.settings_port.put",
-          "owner": "platform",
-          "port": "Analytics\\Application\\Ports\\Platform\\SettingsPort"
-        },
-        {
-          "method": "resolve",
-          "operation": "platform.settings_port.resolve",
-          "owner": "platform",
-          "port": "Analytics\\Application\\Ports\\Platform\\SettingsPort"
-        },
-        {
-          "method": "resolveMany",
-          "operation": "platform.settings_port.resolve_many",
-          "owner": "platform",
-          "port": "Analytics\\Application\\Ports\\Platform\\SettingsPort"
-        },
-        {
           "method": "pendingRequestCount",
           "operation": "public.enrollment_funnel_reader.pending_request_count",
           "owner": "public",
@@ -746,36 +680,6 @@
           "operation": "platform.data_lifecycle_registry.register_erasure",
           "owner": "platform",
           "port": "Billing\\Application\\Ports\\Platform\\DataLifecycleRegistry"
-        },
-        {
-          "method": "explain",
-          "operation": "platform.settings_port.explain",
-          "owner": "platform",
-          "port": "Billing\\Application\\Ports\\Platform\\SettingsPort"
-        },
-        {
-          "method": "forget",
-          "operation": "platform.settings_port.forget",
-          "owner": "platform",
-          "port": "Billing\\Application\\Ports\\Platform\\SettingsPort"
-        },
-        {
-          "method": "put",
-          "operation": "platform.settings_port.put",
-          "owner": "platform",
-          "port": "Billing\\Application\\Ports\\Platform\\SettingsPort"
-        },
-        {
-          "method": "resolve",
-          "operation": "platform.settings_port.resolve",
-          "owner": "platform",
-          "port": "Billing\\Application\\Ports\\Platform\\SettingsPort"
-        },
-        {
-          "method": "resolveMany",
-          "operation": "platform.settings_port.resolve_many",
-          "owner": "platform",
-          "port": "Billing\\Application\\Ports\\Platform\\SettingsPort"
         }
       ],
       "service": "commerce"
@@ -846,36 +750,6 @@
           "operation": "platform.lifecycle_school_directory.school_ids",
           "owner": "platform",
           "port": "Clubs\\Application\\Ports\\Platform\\LifecycleSchoolDirectory"
-        },
-        {
-          "method": "explain",
-          "operation": "platform.settings_port.explain",
-          "owner": "platform",
-          "port": "Clubs\\Application\\Ports\\Platform\\SettingsPort"
-        },
-        {
-          "method": "forget",
-          "operation": "platform.settings_port.forget",
-          "owner": "platform",
-          "port": "Clubs\\Application\\Ports\\Platform\\SettingsPort"
-        },
-        {
-          "method": "put",
-          "operation": "platform.settings_port.put",
-          "owner": "platform",
-          "port": "Clubs\\Application\\Ports\\Platform\\SettingsPort"
-        },
-        {
-          "method": "resolve",
-          "operation": "platform.settings_port.resolve",
-          "owner": "platform",
-          "port": "Clubs\\Application\\Ports\\Platform\\SettingsPort"
-        },
-        {
-          "method": "resolveMany",
-          "operation": "platform.settings_port.resolve_many",
-          "owner": "platform",
-          "port": "Clubs\\Application\\Ports\\Platform\\SettingsPort"
         }
       ],
       "service": "school"
@@ -1010,36 +884,6 @@
           "port": "ContentStudio\\Application\\Ports\\Platform\\SettingsCatalogSync"
         },
         {
-          "method": "explain",
-          "operation": "platform.settings_port.explain",
-          "owner": "platform",
-          "port": "ContentStudio\\Application\\Ports\\Platform\\SettingsPort"
-        },
-        {
-          "method": "forget",
-          "operation": "platform.settings_port.forget",
-          "owner": "platform",
-          "port": "ContentStudio\\Application\\Ports\\Platform\\SettingsPort"
-        },
-        {
-          "method": "put",
-          "operation": "platform.settings_port.put",
-          "owner": "platform",
-          "port": "ContentStudio\\Application\\Ports\\Platform\\SettingsPort"
-        },
-        {
-          "method": "resolve",
-          "operation": "platform.settings_port.resolve",
-          "owner": "platform",
-          "port": "ContentStudio\\Application\\Ports\\Platform\\SettingsPort"
-        },
-        {
-          "method": "resolveMany",
-          "operation": "platform.settings_port.resolve_many",
-          "owner": "platform",
-          "port": "ContentStudio\\Application\\Ports\\Platform\\SettingsPort"
-        },
-        {
           "method": "start",
           "operation": "school.prescreen_port.start",
           "owner": "school",
@@ -1148,36 +992,6 @@
           "operation": "notifications.intents.submit",
           "owner": "notifications",
           "port": "Contingent\\Contracts\\TransferNotifier"
-        },
-        {
-          "method": "explain",
-          "operation": "platform.settings_port.explain",
-          "owner": "platform",
-          "port": "Contingent\\Application\\Ports\\Platform\\SettingsPort"
-        },
-        {
-          "method": "forget",
-          "operation": "platform.settings_port.forget",
-          "owner": "platform",
-          "port": "Contingent\\Application\\Ports\\Platform\\SettingsPort"
-        },
-        {
-          "method": "put",
-          "operation": "platform.settings_port.put",
-          "owner": "platform",
-          "port": "Contingent\\Application\\Ports\\Platform\\SettingsPort"
-        },
-        {
-          "method": "resolve",
-          "operation": "platform.settings_port.resolve",
-          "owner": "platform",
-          "port": "Contingent\\Application\\Ports\\Platform\\SettingsPort"
-        },
-        {
-          "method": "resolveMany",
-          "operation": "platform.settings_port.resolve_many",
-          "owner": "platform",
-          "port": "Contingent\\Application\\Ports\\Platform\\SettingsPort"
         }
       ],
       "service": "school"
@@ -1306,36 +1120,6 @@
           "port": "Government\\Application\\Ports\\Platform\\RetentionDays"
         },
         {
-          "method": "explain",
-          "operation": "platform.settings_port.explain",
-          "owner": "platform",
-          "port": "Government\\Application\\Ports\\Platform\\SettingsPort"
-        },
-        {
-          "method": "forget",
-          "operation": "platform.settings_port.forget",
-          "owner": "platform",
-          "port": "Government\\Application\\Ports\\Platform\\SettingsPort"
-        },
-        {
-          "method": "put",
-          "operation": "platform.settings_port.put",
-          "owner": "platform",
-          "port": "Government\\Application\\Ports\\Platform\\SettingsPort"
-        },
-        {
-          "method": "resolve",
-          "operation": "platform.settings_port.resolve",
-          "owner": "platform",
-          "port": "Government\\Application\\Ports\\Platform\\SettingsPort"
-        },
-        {
-          "method": "resolveMany",
-          "operation": "platform.settings_port.resolve_many",
-          "owner": "platform",
-          "port": "Government\\Application\\Ports\\Platform\\SettingsPort"
-        },
-        {
           "method": "academicYearOn",
           "operation": "school.government_school_facts.academic_year_on",
           "owner": "school",
@@ -1371,36 +1155,6 @@
     "Identity": {
       "local": [],
       "remote": [
-        {
-          "method": "explain",
-          "operation": "platform.settings_port.explain",
-          "owner": "platform",
-          "port": "Identity\\Application\\Ports\\Platform\\SettingsPort"
-        },
-        {
-          "method": "forget",
-          "operation": "platform.settings_port.forget",
-          "owner": "platform",
-          "port": "Identity\\Application\\Ports\\Platform\\SettingsPort"
-        },
-        {
-          "method": "put",
-          "operation": "platform.settings_port.put",
-          "owner": "platform",
-          "port": "Identity\\Application\\Ports\\Platform\\SettingsPort"
-        },
-        {
-          "method": "resolve",
-          "operation": "platform.settings_port.resolve",
-          "owner": "platform",
-          "port": "Identity\\Application\\Ports\\Platform\\SettingsPort"
-        },
-        {
-          "method": "resolveMany",
-          "operation": "platform.settings_port.resolve_many",
-          "owner": "platform",
-          "port": "Identity\\Application\\Ports\\Platform\\SettingsPort"
-        },
         {
           "method": "schoolIds",
           "operation": "school.actor_context.resolve",
@@ -1542,36 +1296,6 @@
           "operation": "notifications.category_registry.register",
           "owner": "notifications",
           "port": "Journal\\Application\\Ports\\Notifications\\CategoryRegistry"
-        },
-        {
-          "method": "explain",
-          "operation": "platform.settings_port.explain",
-          "owner": "platform",
-          "port": "Journal\\Application\\Ports\\Platform\\SettingsPort"
-        },
-        {
-          "method": "forget",
-          "operation": "platform.settings_port.forget",
-          "owner": "platform",
-          "port": "Journal\\Application\\Ports\\Platform\\SettingsPort"
-        },
-        {
-          "method": "put",
-          "operation": "platform.settings_port.put",
-          "owner": "platform",
-          "port": "Journal\\Application\\Ports\\Platform\\SettingsPort"
-        },
-        {
-          "method": "resolve",
-          "operation": "platform.settings_port.resolve",
-          "owner": "platform",
-          "port": "Journal\\Application\\Ports\\Platform\\SettingsPort"
-        },
-        {
-          "method": "resolveMany",
-          "operation": "platform.settings_port.resolve_many",
-          "owner": "platform",
-          "port": "Journal\\Application\\Ports\\Platform\\SettingsPort"
         }
       ],
       "service": "school"
@@ -1719,36 +1443,6 @@
           "port": "Marketplace\\Application\\Ports\\Platform\\SettingsCatalogSync"
         },
         {
-          "method": "explain",
-          "operation": "platform.settings_port.explain",
-          "owner": "platform",
-          "port": "Marketplace\\Application\\Ports\\Platform\\SettingsPort"
-        },
-        {
-          "method": "forget",
-          "operation": "platform.settings_port.forget",
-          "owner": "platform",
-          "port": "Marketplace\\Application\\Ports\\Platform\\SettingsPort"
-        },
-        {
-          "method": "put",
-          "operation": "platform.settings_port.put",
-          "owner": "platform",
-          "port": "Marketplace\\Application\\Ports\\Platform\\SettingsPort"
-        },
-        {
-          "method": "resolve",
-          "operation": "platform.settings_port.resolve",
-          "owner": "platform",
-          "port": "Marketplace\\Application\\Ports\\Platform\\SettingsPort"
-        },
-        {
-          "method": "resolveMany",
-          "operation": "platform.settings_port.resolve_many",
-          "owner": "platform",
-          "port": "Marketplace\\Application\\Ports\\Platform\\SettingsPort"
-        },
-        {
           "method": "start",
           "operation": "school.prescreen_port.start",
           "owner": "school",
@@ -1831,36 +1525,6 @@
           "operation": "platform.lifecycle_school_directory.school_ids",
           "owner": "platform",
           "port": "Messenger\\Application\\Ports\\Platform\\LifecycleSchoolDirectory"
-        },
-        {
-          "method": "explain",
-          "operation": "platform.settings_port.explain",
-          "owner": "platform",
-          "port": "Messenger\\Application\\Ports\\Platform\\SettingsPort"
-        },
-        {
-          "method": "forget",
-          "operation": "platform.settings_port.forget",
-          "owner": "platform",
-          "port": "Messenger\\Application\\Ports\\Platform\\SettingsPort"
-        },
-        {
-          "method": "put",
-          "operation": "platform.settings_port.put",
-          "owner": "platform",
-          "port": "Messenger\\Application\\Ports\\Platform\\SettingsPort"
-        },
-        {
-          "method": "resolve",
-          "operation": "platform.settings_port.resolve",
-          "owner": "platform",
-          "port": "Messenger\\Application\\Ports\\Platform\\SettingsPort"
-        },
-        {
-          "method": "resolveMany",
-          "operation": "platform.settings_port.resolve_many",
-          "owner": "platform",
-          "port": "Messenger\\Application\\Ports\\Platform\\SettingsPort"
         },
         {
           "method": "teaches",
@@ -2031,36 +1695,6 @@
           "port": "Moderation\\Application\\Ports\\Platform\\DataLifecycleRegistry"
         },
         {
-          "method": "explain",
-          "operation": "platform.settings_port.explain",
-          "owner": "platform",
-          "port": "Moderation\\Application\\Ports\\Platform\\SettingsPort"
-        },
-        {
-          "method": "forget",
-          "operation": "platform.settings_port.forget",
-          "owner": "platform",
-          "port": "Moderation\\Application\\Ports\\Platform\\SettingsPort"
-        },
-        {
-          "method": "put",
-          "operation": "platform.settings_port.put",
-          "owner": "platform",
-          "port": "Moderation\\Application\\Ports\\Platform\\SettingsPort"
-        },
-        {
-          "method": "resolve",
-          "operation": "platform.settings_port.resolve",
-          "owner": "platform",
-          "port": "Moderation\\Application\\Ports\\Platform\\SettingsPort"
-        },
-        {
-          "method": "resolveMany",
-          "operation": "platform.settings_port.resolve_many",
-          "owner": "platform",
-          "port": "Moderation\\Application\\Ports\\Platform\\SettingsPort"
-        },
-        {
           "method": "roleFor",
           "operation": "school.actor_context.resolve",
           "owner": "school",
@@ -2167,36 +1801,6 @@
           "operation": "platform.retention_days.days",
           "owner": "platform",
           "port": "Notifications\\Application\\Ports\\Platform\\RetentionDays"
-        },
-        {
-          "method": "explain",
-          "operation": "platform.settings_port.explain",
-          "owner": "platform",
-          "port": "Notifications\\Application\\Ports\\Platform\\SettingsPort"
-        },
-        {
-          "method": "forget",
-          "operation": "platform.settings_port.forget",
-          "owner": "platform",
-          "port": "Notifications\\Application\\Ports\\Platform\\SettingsPort"
-        },
-        {
-          "method": "put",
-          "operation": "platform.settings_port.put",
-          "owner": "platform",
-          "port": "Notifications\\Application\\Ports\\Platform\\SettingsPort"
-        },
-        {
-          "method": "resolve",
-          "operation": "platform.settings_port.resolve",
-          "owner": "platform",
-          "port": "Notifications\\Application\\Ports\\Platform\\SettingsPort"
-        },
-        {
-          "method": "resolveMany",
-          "operation": "platform.settings_port.resolve_many",
-          "owner": "platform",
-          "port": "Notifications\\Application\\Ports\\Platform\\SettingsPort"
         },
         {
           "method": "schoolIds",
@@ -2410,36 +2014,6 @@
           "port": "Social\\Application\\Ports\\Platform\\LifecycleSchoolDirectory"
         },
         {
-          "method": "explain",
-          "operation": "platform.settings_port.explain",
-          "owner": "platform",
-          "port": "Social\\Application\\Ports\\Platform\\SettingsPort"
-        },
-        {
-          "method": "forget",
-          "operation": "platform.settings_port.forget",
-          "owner": "platform",
-          "port": "Social\\Application\\Ports\\Platform\\SettingsPort"
-        },
-        {
-          "method": "put",
-          "operation": "platform.settings_port.put",
-          "owner": "platform",
-          "port": "Social\\Application\\Ports\\Platform\\SettingsPort"
-        },
-        {
-          "method": "resolve",
-          "operation": "platform.settings_port.resolve",
-          "owner": "platform",
-          "port": "Social\\Application\\Ports\\Platform\\SettingsPort"
-        },
-        {
-          "method": "resolveMany",
-          "operation": "platform.settings_port.resolve_many",
-          "owner": "platform",
-          "port": "Social\\Application\\Ports\\Platform\\SettingsPort"
-        },
-        {
           "method": "inSchool",
           "operation": "school.actor_context.resolve",
           "owner": "school",
@@ -2488,38 +2062,7 @@
       "local": [
         "SchoolOrg"
       ],
-      "remote": [
-        {
-          "method": "explain",
-          "operation": "platform.settings_port.explain",
-          "owner": "platform",
-          "port": "Timetable\\Application\\Ports\\Platform\\SettingsPort"
-        },
-        {
-          "method": "forget",
-          "operation": "platform.settings_port.forget",
-          "owner": "platform",
-          "port": "Timetable\\Application\\Ports\\Platform\\SettingsPort"
-        },
-        {
-          "method": "put",
-          "operation": "platform.settings_port.put",
-          "owner": "platform",
-          "port": "Timetable\\Application\\Ports\\Platform\\SettingsPort"
-        },
-        {
-          "method": "resolve",
-          "operation": "platform.settings_port.resolve",
-          "owner": "platform",
-          "port": "Timetable\\Application\\Ports\\Platform\\SettingsPort"
-        },
-        {
-          "method": "resolveMany",
-          "operation": "platform.settings_port.resolve_many",
-          "owner": "platform",
-          "port": "Timetable\\Application\\Ports\\Platform\\SettingsPort"
-        }
-      ],
+      "remote": [],
       "service": "school"
     },
     "Tutoring": {
@@ -2588,12 +2131,7 @@
             "platform.partition_retention_port.groups",
             "platform.retention_days.days",
             "platform.retention_hold_facts.skip_reason",
-            "platform.settings_catalog_sync.synchronize",
-            "platform.settings_port.explain",
-            "platform.settings_port.forget",
-            "platform.settings_port.put",
-            "platform.settings_port.resolve",
-            "platform.settings_port.resolve_many"
+            "platform.settings_catalog_sync.synchronize"
           ],
           "school": [
             "school.actor_context.resolve",
@@ -2657,12 +2195,7 @@
             "platform.data_lifecycle_registry.register",
             "platform.data_lifecycle_registry.register_erasure",
             "platform.retention_days.days",
-            "platform.settings_catalog_sync.synchronize",
-            "platform.settings_port.explain",
-            "platform.settings_port.forget",
-            "platform.settings_port.put",
-            "platform.settings_port.resolve",
-            "platform.settings_port.resolve_many"
+            "platform.settings_catalog_sync.synchronize"
           ],
           "school": [
             "school.prescreen_port.start"
@@ -2736,12 +2269,7 @@
             "notifications.category_registry.register"
           ],
           "platform": [
-            "platform.lifecycle_school_directory.school_ids",
-            "platform.settings_port.explain",
-            "platform.settings_port.forget",
-            "platform.settings_port.put",
-            "platform.settings_port.resolve",
-            "platform.settings_port.resolve_many"
+            "platform.lifecycle_school_directory.school_ids"
           ],
           "school": [
             "school.actor_context.resolve",
@@ -2802,12 +2330,7 @@
             "platform.data_lifecycle_registry.register_erasure",
             "platform.retention_days.days",
             "platform.scope_level_registry.active_levels_for",
-            "platform.settings_catalog_sync.synchronize",
-            "platform.settings_port.explain",
-            "platform.settings_port.forget",
-            "platform.settings_port.put",
-            "platform.settings_port.resolve",
-            "platform.settings_port.resolve_many"
+            "platform.settings_catalog_sync.synchronize"
           ],
           "school": [
             "school.prescreen_port.start",
@@ -2903,12 +2426,7 @@
           ],
           "platform": [
             "platform.lifecycle_school_directory.school_ids",
-            "platform.retention_days.days",
-            "platform.settings_port.explain",
-            "platform.settings_port.forget",
-            "platform.settings_port.put",
-            "platform.settings_port.resolve",
-            "platform.settings_port.resolve_many"
+            "platform.retention_days.days"
           ],
           "school": [
             "school.government_school_facts.academic_year_on",
@@ -2948,13 +2466,6 @@
           "government": [
             "government.vetting.approval_status",
             "government.vetting.approve"
-          ],
-          "platform": [
-            "platform.settings_port.explain",
-            "platform.settings_port.forget",
-            "platform.settings_port.put",
-            "platform.settings_port.resolve",
-            "platform.settings_port.resolve_many"
           ],
           "school": [
             "school.actor_context.resolve"
@@ -3016,12 +2527,7 @@
             "platform.data_lifecycle_registry.erasure_handlers",
             "platform.data_lifecycle_registry.policies",
             "platform.data_lifecycle_registry.register",
-            "platform.data_lifecycle_registry.register_erasure",
-            "platform.settings_port.explain",
-            "platform.settings_port.forget",
-            "platform.settings_port.put",
-            "platform.settings_port.resolve",
-            "platform.settings_port.resolve_many"
+            "platform.data_lifecycle_registry.register_erasure"
           ],
           "school": [
             "school.actor_context.resolve",
@@ -3136,12 +2642,7 @@
             "platform.module_catalog.modules",
             "platform.partition_retention_port.account_groups",
             "platform.partition_retention_port.groups",
-            "platform.retention_days.days",
-            "platform.settings_port.explain",
-            "platform.settings_port.forget",
-            "platform.settings_port.put",
-            "platform.settings_port.resolve",
-            "platform.settings_port.resolve_many"
+            "platform.retention_days.days"
           ],
           "school": [
             "school.actor_context.resolve",
@@ -3175,7 +2676,9 @@
         "Platform"
       ],
       "provides": {
-        "events": [],
+        "events": [
+          "platform.settings.snapshot_changed"
+        ],
         "http": [
           "platform.audit_read_feed.for_action",
           "platform.data_lifecycle_registry.erasure_handlers",
@@ -3195,12 +2698,7 @@
           "platform.scope_level_registry.active_levels_for",
           "platform.settings.snapshot",
           "platform.settings.snapshot_v2",
-          "platform.settings_catalog_sync.synchronize",
-          "platform.settings_port.explain",
-          "platform.settings_port.forget",
-          "platform.settings_port.put",
-          "platform.settings_port.resolve",
-          "platform.settings_port.resolve_many"
+          "platform.settings_catalog_sync.synchronize"
         ]
       }
     },
@@ -3299,12 +2797,7 @@
             "notifications.intents.submit"
           ],
           "platform": [
-            "platform.lifecycle_school_directory.school_ids",
-            "platform.settings_port.explain",
-            "platform.settings_port.forget",
-            "platform.settings_port.put",
-            "platform.settings_port.resolve",
-            "platform.settings_port.resolve_many"
+            "platform.lifecycle_school_directory.school_ids"
           ],
           "public": [
             "public.enrollment_funnel_reader.pending_request_count"

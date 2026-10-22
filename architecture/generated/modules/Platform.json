@@ -1,6 +1,8 @@
 {
   "consumes_http": [],
-  "events_produced": [],
+  "events_produced": [
+    "platform.settings.snapshot_changed"
+  ],
   "handlers": [
     "platform.audit_read_feed.for_action",
     "platform.lifecycle.ack",
