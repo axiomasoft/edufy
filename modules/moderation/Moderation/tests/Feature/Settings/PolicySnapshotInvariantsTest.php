@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Edufy\Kernel\Events\EventEnvelopeData;
+use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Outbox\PolicySnapshot;
@@ -115,4 +116,10 @@ it('T4: the snapshot_changed consumer marks rows stale once per event id (inbox 
     expect($store->fresh('platform', null, ['mod.appeal_window_days']))->toBeNull()
         ->and((int) policyRow()->stale_revision)->toBe(7)
         ->and(DB::table('carrier_inbox')->where('event_id', $id)->count())->toBe(1);
+});
+
+it('S4: a consumer service registers the snapshot_changed invalidator as a local handler', function (): void {
+    $handler = app(EventRegistry::class)->subscriber(PolicySnapshotInvalidator::CONSUMER_KEY);
+
+    expect($handler[0] ?? null)->toBeInstanceOf(PolicySnapshotInvalidator::class);
 });

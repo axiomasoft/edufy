@@ -106,3 +106,10 @@ prefetch вне транзакций (D-22) + sweep, тестовые окна �
 - p60: Moderation 111/111; Platform 110/111 (этот тест). p62 (Platform/Moderation/Clubs) — проверка.
 - G-DET: 20/20 annual, full 1/5 OK.
 - FIX красного 3877cb98 (не прогнал Platform до коммита): EventRegistryReader требует handler для subscriber и ключ с префиксом модуля → handler объявлен в Platform registry, ключ platform.policy_snapshot_invalidator. p63 filtered: Platform 54/54, Moderation 6/6. Полный p64 запущен.
+
+## 2026-10-22 18:20 — precommit c тестами / par-suites группы / 5.5 закрыт
+- precommit.sh: + фильтрованные integration тесты затронутых модулей (registry/boot по именам классов + изменённые тесты; packages/* → Platform + Moderation). Фильтр по имени метода давал ложные падения (DomainEventsTest::test_registry_* требует owner-runtime фикстуры полного прогона) → фильтр по классам; rc=3 (no-tests) не ошибка.
+- par-suites: setsid на весь прогон и на каждую lane, pgid в storage/helper-logs/<prefix>.pgids; `--stop <prefix>` (проверено: процессы и worktree удалены); новый запуск с тем же prefix сначала stop.
+- OutboxServiceProvider: special-case НЕ дубль — потребители не грузят реестр Platform; сделан безусловным (handler во всех carrier). Тест регистрации у потребителя (Moderation).
+- p64: Platform 111/111, Moderation 111/111, Clubs 156/156. 5.5 [x].
+- G-DET: full 2 rc=1 — разбор.

@@ -3,9 +3,26 @@
 # lanes run concurrently (each suite has its own compose project and pgsql). Usage:
 #   helper/tools/par-suites.sh <log-prefix> svc:Module:suite[:filter] ...   (EDUFY_PAR_LANES, default 2)
 #   EDUFY_PAR_INPLACE=1 runs in the working tree (old behaviour; only when nothing will be edited).
+#   helper/tools/par-suites.sh --stop <log-prefix>   kills every process group of that run (lanes, docker clients) and
+#   removes its snapshot worktree. A new run with the same prefix stops the previous one first (restart = stop + run).
 set -u
 cd "$(dirname "$0")/../.."
+pgfile() { echo "$PWD/storage/helper-logs/$1.pgids"; }
+stop_run() {
+  local f; f=$(pgfile "$1"); [ -f "$f" ] || return 0
+  while read -r g; do [ -n "$g" ] && kill -TERM -- "-$g" 2>/dev/null; done <"$f"; sleep 3
+  while read -r g; do [ -n "$g" ] && kill -KILL -- "-$g" 2>/dev/null; done <"$f"
+  rm -f "$f"; git worktree remove --force "/workspace/.par-snap/$1" 2>/dev/null; rm -rf "/workspace/.par-snap/$1"
+  echo "par-suites: stopped $1"
+}
+if [ "${1:-}" = "--stop" ]; then stop_run "$2"; exit 0; fi
 prefix=$1; shift
+# Own process group for the whole run, recorded for --stop (pkill of the parent script left lanes running: p62).
+if [ -z "${EDUFY_PAR_GROUP:-}" ]; then
+  stop_run "$prefix"; mkdir -p storage/helper-logs
+  exec setsid -w env EDUFY_PAR_GROUP=1 bash "$0" "$prefix" "$@"
+fi
+[ -z "${EDUFY_PAR_SNAPSHOT:-}" ] && echo "$(ps -o pgid= $$ | tr -d ' ')" >>"$(pgfile "$prefix")"
 # Runs execute from an immutable git snapshot (HEAD + uncommitted tracked changes, temporary index) in a
 # throw-away worktree, so editing the tree during a detached run cannot contaminate it (observed: packages edited
 # while p56 ran). Vendors are hard-linked (rsync in vendor-sync replaces files, never writes through the link);
@@ -27,13 +44,14 @@ if [ -z "${EDUFY_PAR_INPLACE:-}" ] && [ -z "${EDUFY_PAR_SNAPSHOT:-}" ]; then
   mkdir -p storage/helper-logs; rm -rf "$snap/storage/helper-logs"; mkdir -p "$snap/storage"; ln -s "$main/storage/helper-logs" "$snap/storage/helper-logs"
   echo "par-suites: snapshot $rev in $snap"
   (cd "$snap" && EDUFY_PAR_SNAPSHOT=1 bash "$snap/helper/tools/par-suites.sh" "$prefix" "$@"); rc=$?
-  git worktree remove --force "$snap"; exit $rc
+  git worktree remove --force "$snap"; rm -f "$(pgfile "$prefix")"; exit $rc
 fi
 export COMPOSER_DISABLE_ENV_FILE=1 EDUFY_TOOLS_UID=$(id -u) EDUFY_TOOLS_GID=$(id -g)
 mkdir -p storage/helper-logs
 declare -A lane
 for x in "$@"; do s=${x%%:*}; lane[$s]+="$x "; done
 run_lane() {
+  echo "$(ps -o pgid= $$ | tr -d ' ')" >>"$PGFILE"
   for x in $1; do
     IFS=: read -r s m su f <<<"$x"; log="storage/helper-logs/$prefix-$m-$su.log"
     tools/bin/suite "$s" "$m" "$su" ${f:+--filter=$f} >"$log" 2>&1; rc=$?
@@ -41,5 +59,7 @@ run_lane() {
   done
 }
 export -f run_lane; export prefix
-printf '%s\n' "${lane[@]}" | xargs -P "${EDUFY_PAR_LANES:-2}" -I{} bash -c 'run_lane "{}"'
+export PGFILE; PGFILE=$(pgfile "$prefix")
+# Each lane in its own process group (setsid), also recorded for --stop.
+printf '%s\n' "${lane[@]}" | xargs -P "${EDUFY_PAR_LANES:-2}" -I{} setsid -w bash -c 'run_lane "{}"'
 echo PAR_DONE

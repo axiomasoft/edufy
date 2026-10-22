@@ -49,11 +49,10 @@ final class OutboxServiceProvider extends ServiceProvider
                 $documents[$module] = $document;
             }
 
-            // S4: every carrier service except the Platform owner consumes platform.settings.snapshot_changed into its
-            // local policy snapshot (the Platform registry lists this key as a remote subscriber).
-            if (! ServiceCatalog::ownsModule('Platform')) {
-                $documents['_carrier'] = ['handlers' => [PolicySnapshotInvalidator::CONSUMER_KEY => PolicySnapshotInvalidator::class]];
-            }
+            // S4: every carrier service consumes platform.settings.snapshot_changed into its local policy snapshot.
+            // The Platform registry declares the handler only for its own service (registry validation); consumer
+            // services do not load the Platform module registry, so the chassis registers the same handler here.
+            $documents['_carrier'] = ['handlers' => [PolicySnapshotInvalidator::CONSUMER_KEY => PolicySnapshotInvalidator::class]];
 
             return new LocalEventRegistry($this->app, $documents);
         });
