@@ -61,6 +61,9 @@ use SchoolOrg\Infrastructure\ClassGroupMembershipEloquentWriter;
 use SchoolOrg\Infrastructure\ClassSubjectStudentEloquentReader;
 use SchoolOrg\Infrastructure\ClassTeachingEloquentReader;
 use SchoolOrg\Infrastructure\Clients\Government\HttpTerritoryReader;
+use SchoolOrg\Infrastructure\Clients\Identity\HttpAccountGrants;
+use SchoolOrg\Infrastructure\Clients\Identity\HttpSchoolCreationAuthorizer;
+use SchoolOrg\Infrastructure\Clients\Identity\IdentityPrincipals;
 use SchoolOrg\Infrastructure\Erasure\SchoolLifecycleDirectory;
 use SchoolOrg\Infrastructure\Erasure\SchoolOrgRetainHandler;
 use SchoolOrg\Infrastructure\Erasure\TenantLifecycleContexts;
@@ -70,8 +73,6 @@ use SchoolOrg\Infrastructure\SchoolClassEloquentReader;
 use SchoolOrg\Infrastructure\SchoolEloquentReader;
 use SchoolOrg\Infrastructure\SchoolMinistryDenormEloquentWriter;
 use SchoolOrg\Infrastructure\Tenancy\SchoolOrgTenantSqlCarrierRule;
-use SchoolOrg\Infrastructure\Unavailable\IdentityAccountGrants;
-use SchoolOrg\Infrastructure\Unavailable\IdentitySchoolCreationAuthorizer;
 use SchoolOrg\Presentation\Internal\VisibilityDispatcher;
 
 // Contracts is the only public module surface. Neighbor modules depend on Contracts,
@@ -225,6 +226,22 @@ final class SchoolOrgServiceProvider extends ServiceProvider
         return new WireClient(new ContractCatalog($this->wireContractsDir()), new OwnerEndpoint('school', 'government', $url, $secret, $testing));
     }
 
+    private function identityClient(): WireClient
+    {
+        $secret = getenv('SCHOOL_IDENTITY_CREDENTIAL');
+        $url = getenv('SCHOOL_IDENTITY_URL');
+        $testing = ! $this->app->environment('production');
+        if (! is_string($url) || $url === '' || ! is_string($secret) || strlen($secret) < 32) {
+            if (! $testing) {
+                throw new CapabilityUnavailable('school.identity', 'identity', 'wire:unavailable:not_applied');
+            }
+            $url = 'http://127.0.0.1:9';
+            $secret = str_repeat('i', 32);
+        }
+
+        return new WireClient(new ContractCatalog($this->wireContractsDir()), new OwnerEndpoint('school', 'identity', $url, $secret, $testing));
+    }
+
     private function wireContractsDir(): string
     {
         $fromEnv = getenv('EDUFY_WIRE_CONTRACTS');
@@ -239,10 +256,11 @@ final class SchoolOrgServiceProvider extends ServiceProvider
     /** Foreign consumer ports default to named CapabilityUnavailable adapters until their owning protocol is configured. */
     private function registerUnavailableAdapters(): void
     {
-        $this->app->bind(SchoolCreationAuthorizer::class, IdentitySchoolCreationAuthorizer::class);
+        $this->app->bind(IdentityPrincipals::class, fn (): IdentityPrincipals => new IdentityPrincipals($this->identityClient()));
+        $this->app->bind(SchoolCreationAuthorizer::class, HttpSchoolCreationAuthorizer::class);
         $this->app->bind(TerritoryReader::class, fn (): TerritoryReader => new HttpTerritoryReader($this->governmentClient(),
             static fn (): CallContext => new CallContext(CallContext::uuid(), CallContext::uuid(), ['type' => 'platform', 'owner' => 'government', 'id' => null, 'purpose' => 'school.territory.select'])));
         $this->app->bind(SchoolMembershipReader::class, LocalSchoolMembershipReader::class);
-        $this->app->bind(AccountGrants::class, IdentityAccountGrants::class);
+        $this->app->bind(AccountGrants::class, HttpAccountGrants::class);
     }
 }

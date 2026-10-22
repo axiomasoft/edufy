@@ -123,15 +123,7 @@
       "source": "consumer_port",
       "status": "draft",
       "implemented_in": "contract:identity.account_grants.grants",
-      "ports": [
-        {
-          "consumer_service": "school",
-          "consumer_module": "SchoolOrg",
-          "port": "SchoolOrg\\Application\\Ports\\Identity\\AccountGrants",
-          "method": "grants",
-          "unavailable_adapter": "SchoolOrg\\Infrastructure\\Unavailable\\IdentityAccountGrants"
-        }
-      ],
+      "ports": [],
       "examples": {
         "request": {
           "operation_id": "01920000-0000-7000-8000-00000000a001",
@@ -178,15 +170,7 @@
       "source": "consumer_port",
       "status": "draft",
       "implemented_in": "contract:identity.account_grants.is_merged",
-      "ports": [
-        {
-          "consumer_service": "school",
-          "consumer_module": "SchoolOrg",
-          "port": "SchoolOrg\\Application\\Ports\\Identity\\AccountGrants",
-          "method": "isMerged",
-          "unavailable_adapter": "SchoolOrg\\Infrastructure\\Unavailable\\IdentityAccountGrants"
-        }
-      ],
+      "ports": [],
       "examples": {
         "request": {
           "operation_id": "01920000-0000-7000-8000-00000000a001",
@@ -1274,6 +1258,13 @@
           "port": "Marketplace\\Application\\Ports\\Identity\\PlatformModerationReader",
           "method": "canReviewClubVetting",
           "adapter": "Marketplace\\Infrastructure\\Clients\\Identity\\HttpPlatformModerationReader"
+        },
+        {
+          "consumer_service": "school",
+          "consumer_module": "SchoolOrg",
+          "port": "SchoolOrg\\Application\\Ports\\Identity\\SchoolCreationAuthorizer",
+          "method": "assertAllowed",
+          "adapter": "SchoolOrg\\Infrastructure\\Clients\\Identity\\HttpSchoolCreationAuthorizer"
         }
       ],
       "examples": {
@@ -1398,6 +1389,13 @@
           "port": "Marketplace\\Application\\Ports\\Identity\\ParentRelationshipReader",
           "method": "linksParentToStudent",
           "adapter": "Marketplace\\Infrastructure\\Clients\\Identity\\HttpParentRelationshipReader"
+        },
+        {
+          "consumer_service": "school",
+          "consumer_module": "Analytics",
+          "port": "Analytics\\Application\\Ports\\Identity\\ParentRelationshipReader",
+          "method": "parentsForStudents",
+          "adapter": "Analytics\\Infrastructure\\Clients\\Identity\\HttpParentRelationshipReader"
         },
         {
           "consumer_service": "school",
@@ -1607,13 +1605,6 @@
           "port": "Showcase\\Application\\Ports\\Identity\\ParentRelationshipReader",
           "method": "childrenAmong",
           "unavailable_adapter": "Showcase\\Infrastructure\\Unavailable\\IdentityParentRelationshipReader"
-        },
-        {
-          "consumer_service": "school",
-          "consumer_module": "Analytics",
-          "port": "Analytics\\Application\\Ports\\Identity\\ParentRelationshipReader",
-          "method": "childrenAmong",
-          "adapter": "Analytics\\Infrastructure\\Clients\\Identity\\HttpParentRelationshipReader"
         }
       ],
       "examples": {
@@ -1688,13 +1679,6 @@
           "port": "Showcase\\Application\\Ports\\Identity\\ParentRelationshipReader",
           "method": "linksParentToStudent",
           "unavailable_adapter": "Showcase\\Infrastructure\\Unavailable\\IdentityParentRelationshipReader"
-        },
-        {
-          "consumer_service": "school",
-          "consumer_module": "Analytics",
-          "port": "Analytics\\Application\\Ports\\Identity\\ParentRelationshipReader",
-          "method": "linksParentToStudent",
-          "adapter": "Analytics\\Infrastructure\\Clients\\Identity\\HttpParentRelationshipReader"
         }
       ],
       "examples": {
@@ -1769,13 +1753,6 @@
           "port": "Showcase\\Application\\Ports\\Identity\\ParentRelationshipReader",
           "method": "parentsForStudents",
           "unavailable_adapter": "Showcase\\Infrastructure\\Unavailable\\IdentityParentRelationshipReader"
-        },
-        {
-          "consumer_service": "school",
-          "consumer_module": "Analytics",
-          "port": "Analytics\\Application\\Ports\\Identity\\ParentRelationshipReader",
-          "method": "parentsForStudents",
-          "adapter": "Analytics\\Infrastructure\\Clients\\Identity\\HttpParentRelationshipReader"
         }
       ],
       "examples": {
@@ -1849,13 +1826,6 @@
           "port": "Showcase\\Application\\Ports\\Identity\\ParentRelationshipReader",
           "method": "studentIdsForParent",
           "unavailable_adapter": "Showcase\\Infrastructure\\Unavailable\\IdentityParentRelationshipReader"
-        },
-        {
-          "consumer_service": "school",
-          "consumer_module": "Analytics",
-          "port": "Analytics\\Application\\Ports\\Identity\\ParentRelationshipReader",
-          "method": "studentIdsForParent",
-          "adapter": "Analytics\\Infrastructure\\Clients\\Identity\\HttpParentRelationshipReader"
         }
       ],
       "examples": {
@@ -2136,6 +2106,13 @@
           "port": "Journal\\Application\\Ports\\Identity\\CanonicalAccountResolver",
           "method": "historyIds",
           "adapter": "Journal\\Infrastructure\\Clients\\Identity\\HttpCanonicalAccountResolver"
+        },
+        {
+          "consumer_service": "school",
+          "consumer_module": "SchoolOrg",
+          "port": "SchoolOrg\\Application\\Ports\\Identity\\AccountGrants",
+          "method": "isMerged",
+          "adapter": "SchoolOrg\\Infrastructure\\Clients\\Identity\\HttpAccountGrants"
         }
       ],
       "examples": {
@@ -2363,15 +2340,7 @@
       "source": "consumer_port",
       "status": "draft",
       "implemented_in": "contract:identity.school_creation_authorizer.assert_allowed",
-      "ports": [
-        {
-          "consumer_service": "school",
-          "consumer_module": "SchoolOrg",
-          "port": "SchoolOrg\\Application\\Ports\\Identity\\SchoolCreationAuthorizer",
-          "method": "assertAllowed",
-          "unavailable_adapter": "SchoolOrg\\Infrastructure\\Unavailable\\IdentitySchoolCreationAuthorizer"
-        }
-      ],
+      "ports": [],
       "examples": {
         "request": {
           "operation_id": "01920000-0000-7000-8000-00000000a001",
