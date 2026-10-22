@@ -15,6 +15,7 @@ use Edufy\Wire\Client\OwnerEndpoint;
 use Edufy\Wire\Client\WireClient;
 use Edufy\Wire\Contracts\ContractCatalog;
 use Government\Application\Ports\Identity\AccountReader;
+use Government\Application\Vetting\ReviewerAdmission;
 use Government\Contracts\MinistryVettingProcess;
 use Government\Domain\Models\Ministry;
 use Government\Domain\Models\MinistryStaff;
@@ -42,7 +43,11 @@ require_once dirname(__DIR__, 6).'/tools/testing/OwnerApplications.php';
 final class ReviewerPreparationOwnerTest extends ServiceTestCase
 {
     /** Observation freshness of the served runtime (s); late-delay cases outlast exactly this window. */
-    private const int FRESHNESS = 5;
+    /**
+     * Observation window of every runtime in this class. Wide, so host load never turns an owner answer into 503;
+     * expiry is driven by the injected clock (ReviewerAdmission::advanceTestClock), never by sleeping.
+     */
+    private const int FRESHNESS = 120;
 
     private OwnerApplications $owners;
 
@@ -142,6 +147,7 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
 
     protected function tearDown(): void
     {
+        ReviewerAdmission::advanceTestClock(0.0);
         $this->owners->stop();
         DB::disconnect('prepare_probe');
         foreach ($this->environment as $key => $value) {
@@ -177,7 +183,7 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
         $this->assertSame(200, $replay['status'], json_encode($replay['trace'], JSON_THROW_ON_ERROR));
         $this->assertSame('approved', $replay['body']['data']['result']['state']);
         $approvedCounts = $this->counts();
-        $this->assertSame(200, $this->send($pair, $s, notes: $body['review_notes'])['status']);
+        $this->assertStatus(200, $this->send($pair, $s, notes: $body['review_notes']));
         $this->assertSame($approvedCounts, $this->counts());
         $actual = $this->files('inspect');
         $this->assertCount(1, $actual['receipts']);
@@ -222,16 +228,16 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
             $this->assertContains($status, [200, 409, 503]);
         }
         $this->assertContains(200, $statuses);
-        $this->assertSame(200, $this->send($pair, $s)['status']);
+        $this->assertStatus(200, $this->send($pair, $s));
         $approved = $this->counts();
         $this->assertSame(1, VettingApprovalIntent::query()->count());
         $this->assertCount(1, $this->files('inspect')['receipts']);
         $p = VettingApprovalIntent::query()->firstOrFail()->prepared_operation_id;
-        $this->assertSame(409, $this->send($pair, $s, notes: 'changed input')['status']);
+        $this->assertStatus(409, $this->send($pair, $s, notes: 'changed input'));
         $other = $this->identity('new')['account'];
-        $this->assertSame(403, $this->send($this->identity('issue', ['account' => $other]), $s)['status']);
-        $this->assertSame(403, $this->send($pair, $s, change: ['scope' => ['id' => CallContext::uuid()]])['status']);
-        $this->assertSame(409, $this->send($pair, $s, change: ['expected_revision' => 1])['status']);
+        $this->assertStatus(403, $this->send($this->identity('issue', ['account' => $other]), $s));
+        $this->assertStatus(403, $this->send($pair, $s, change: ['scope' => ['id' => CallContext::uuid()]]));
+        $this->assertStatus(409, $this->send($pair, $s, change: ['expected_revision' => 1]));
         $this->assertSame($p, VettingApprovalIntent::query()->firstOrFail()->prepared_operation_id);
         $this->assertSame($approved, $this->counts());
         $this->assertSame(1, $approved['membership']);
@@ -252,7 +258,7 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
                 $this->assertSame('revoked', $result['verdict']['status']);
             }
         });
-        $this->assertSame(503, $this->local($pair, $s)['status']);
+        $this->assertStatus(503, $this->local($pair, $s));
         $this->assertTrue($revoked);
         $this->assertSame('in_review', $this->v->fresh()->status);
         $this->assertSame($this->before, $this->counts());
@@ -261,8 +267,8 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
         $files = $this->files('inspect');
         $this->assertCount(1, $files['receipts']);
         $this->assertNull($files['receipts'][0]['consumed_at']);
-        $this->assertSame(503, $this->send($pair, $s)['status']);
-        $this->assertSame(503, $this->send($pair, $s, true)['status']);
+        $this->assertStatus(503, $this->send($pair, $s));
+        $this->assertStatus(503, $this->send($pair, $s, true));
         $this->assertSame($this->before, $this->counts());
     }
 
@@ -270,20 +276,20 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
     {
         $pair = $this->identity('issue');
         $s = CallContext::uuid();
-        $this->assertSame(200, $this->send($pair, $s)['status']);
+        $this->assertStatus(200, $this->send($pair, $s));
         $before = $this->counts();
         $result = $this->owners->run('moderation', 'modules/moderation/Moderation/tests/Fixtures/kb-producer.php',
             ['action' => 'revoke', 'verdict' => $this->v->request_id, 'actor' => $this->reviewer]);
         $this->assertSame('revoked', $result['verdict']['status']);
-        $this->assertSame(200, $this->send($pair, $s)['status']);
+        $this->assertStatus(200, $this->send($pair, $s));
         $this->assertSame('approved', $this->send($pair, $s, true)['body']['data']['result']['state']);
         $this->env('GOVERNMENT_MODERATION_URL', 'http://127.0.0.1:9');
-        $this->assertSame(200, $this->local($pair, $s)['status']);
+        $this->assertStatus(200, $this->local($pair, $s));
         $this->assertSame('approved', $this->local($pair, $s, true)['body']['data']['result']['state']);
         $this->assertSame($before, $this->counts());
         // Historical replay still requires current Identity/reviewer authority.
         $this->identity('admin_loss');
-        $this->assertSame(403, $this->send($pair, $s)['status']);
+        $this->assertStatus(403, $this->send($pair, $s));
         $this->assertSame($before, $this->counts());
     }
 
@@ -306,7 +312,7 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
         $this->assertSame('prepare_unknown', $intent->state);
         $this->assertCount(1, $this->files('inspect')['receipts']);
         $this->assertSame('prepared', $this->send($pair, $s, true)['body']['data']['result']['state']);
-        $this->assertSame(200, $this->local($pair, $s)['status']);
+        $this->assertStatus(200, $this->local($pair, $s));
         $this->assertSame(['/internal/v1/attachments/prepare', '/internal/v1/attachments/status'], $calls);
         $this->assertSame($intent->prepared_operation_id, $intent->fresh()->prepared_operation_id);
         // A second committed documentary request exercises crash recovery independently of the first terminal approval.
@@ -329,7 +335,7 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
         $this->assertSame('prepare_unknown', $crashed->state);
         $recovered = $this->send($pair, $crashS, true);
         $this->assertSame('prepared', $recovered['body']['data']['result']['state'] ?? null, json_encode($recovered));
-        $this->assertSame(200, $this->send($pair, $crashS)['status']);
+        $this->assertStatus(200, $this->send($pair, $crashS));
         $this->assertCount(1, $this->files('inspect')['receipts']);
         $this->assertSame(2, $this->counts()['membership']);
         $this->assertSame(2, $this->counts()['government_results']);
@@ -364,7 +370,7 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
         $this->assertSame(200, json_decode($worker->getOutput(), true)['status']);
         $this->assertSame('prepared', $this->filesStatus($pair, $p)['body']['data']['result']['state']);
         $this->assertSame('absent', $this->filesStatus($pair, CallContext::uuid())['body']['data']['result']['state']);
-        $this->assertSame(403, $this->filesStatus($this->identity('issue', ['account' => $this->candidate]), $p)['status']);
+        $this->assertStatus(403, $this->filesStatus($this->identity('issue', ['account' => $this->candidate]), $p));
         $this->record('T10-fence', ['real_prepare_transaction_paused' => true, 'concurrent_status' => 'in_progress', 'after_commit' => 'prepared']);
     }
 
@@ -435,11 +441,11 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
             $this->assertArrayNotHasKey('actor_credential', $redacted);
             $this->record('T08-actual-request', $redacted + ['intent_committed_before_http' => true]);
         });
-        $this->assertSame(200, $this->local($pair, CallContext::uuid())['status']);
+        $this->assertStatus(200, $this->local($pair, CallContext::uuid()));
         $this->assertSame(9, $reads, 'Initial and final G/F/admin/candidate plus Files prepare use real owner HTTP.');
         $approved = $this->counts();
         DB::transaction(function () use ($pair): void {
-            $this->assertSame(503, $this->local($pair, CallContext::uuid())['status']);
+            $this->assertStatus(503, $this->local($pair, CallContext::uuid()));
         });
         $this->assertSame(9, $reads);
         $this->assertSame($approved, $this->counts());
@@ -481,7 +487,7 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
         $this->assertSame($intent->prepared_operation_id, $intent->fresh()->prepared_operation_id);
         $this->files('expire', ['p' => $intent->prepared_operation_id]);
         $this->assertSame('expired', $this->send($pair, $s, true)['body']['data']['result']['state']);
-        $this->assertSame(409, $this->send($pair, $s)['status']);
+        $this->assertStatus(409, $this->send($pair, $s));
         $this->assertSame($intent->prepared_operation_id, $intent->fresh()->prepared_operation_id);
         $this->filesTransport(before: function () use ($pair): void {
             $new = VettingApprovalIntent::query()->orderByDesc('created_at')->firstOrFail();
@@ -493,7 +499,7 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
             $this->assertTrue($result->ok());
         });
         $conflictS = CallContext::uuid();
-        $this->assertSame(409, $this->local($pair, $conflictS)['status']);
+        $this->assertStatus(409, $this->local($pair, $conflictS));
         $this->assertSame('conflict', $this->send($pair, $conflictS, true)['body']['data']['result']['state']);
         $this->assertSame($this->before, $this->counts());
         $this->record('status-negative', ['files_and_government_fences' => 'prepare_unknown', 'expired' => true,
@@ -523,7 +529,7 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
             $after = $this->counts();
         });
         $s = CallContext::uuid();
-        $this->assertSame(409, $this->local($pair, $s)['status']);
+        $this->assertStatus(409, $this->local($pair, $s));
         $this->assertSame($after, $this->counts(), 'Only the concurrent named resubmission emitted its expected local records.');
         $intent = VettingApprovalIntent::query()->where('operation_id', $s)->firstOrFail();
         $this->assertSame([0, [$this->v->basis_file_id]], [$intent->basis_revision, $intent->file_version_ids]);
@@ -544,19 +550,19 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
         }, function () use (&$reads, &$late): void {
             if ($reads === 8) {
                 if ($late) {
-                    usleep((int) ((self::FRESHNESS + 0.1) * 1_000_000));
+                    ReviewerAdmission::advanceTestClock(self::FRESHNESS + 0.1);
                 } else {
                     $this->identity('admin_loss');
                 }
             }
         });
-        $this->assertSame(503, $this->local($pair, CallContext::uuid())['status']);
+        $this->assertStatus(503, $this->local($pair, CallContext::uuid()));
         $this->assertSame(8, $reads);
         $late = false;
         $reads = 0;
         $s = CallContext::uuid();
-        $this->assertSame(200, $this->local($pair, $s)['status'], 'Post-final-response revocation cannot retroactively change an already returned owner observation.');
-        $this->assertSame(403, $this->send($pair, $s, true)['status']);
+        $this->assertStatus(200, $this->local($pair, $s), 'Post-final-response revocation cannot retroactively change an already returned owner observation.');
+        $this->assertStatus(403, $this->send($pair, $s, true));
         $this->assertSame(1, $this->counts()['membership']);
         $this->record('T14-late-response', ['late_response_ms' => 2100, 'expired_observation_denied' => true,
             'post_final_owner_response_revocation' => 'outside the adopted observation; approval commits, next authorized status denies', 'membership' => 1]);
@@ -571,8 +577,8 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
             }
         });
         $s = CallContext::uuid();
-        $this->assertSame(403, $this->local($pair, $s)['status']);
-        $this->assertSame(403, $this->send($pair, $s, true)['status']);
+        $this->assertStatus(403, $this->local($pair, $s));
+        $this->assertStatus(403, $this->send($pair, $s, true));
         $this->identity('setup');
         $this->filesTransport();
         $http = 0;
@@ -584,10 +590,10 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
         DB::listen(function ($query) use (&$delayed, &$http): void {
             if ($http >= 8 && ! $delayed && str_contains($query->sql, '"gov_vetting_approval_intents"') && str_contains($query->sql, 'for update')) {
                 $delayed = true;
-                usleep((int) ((self::FRESHNESS + 0.1) * 1_000_000));
+                ReviewerAdmission::advanceTestClock(self::FRESHNESS + 0.1);
             }
         });
-        $this->assertSame(503, $this->local($pair, $s)['status']);
+        $this->assertStatus(503, $this->local($pair, $s));
         $this->assertTrue($delayed);
         $this->assertSame(8, $http, 'No extra online refresh occurs under the delayed registry/intent locks.');
         $this->assertSame(0, DB::transactionLevel());
@@ -607,8 +613,8 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
                 }
             });
             $s = CallContext::uuid();
-            $this->assertSame(403, $this->local($pair, $s)['status'], $change);
-            $this->assertSame(403, $this->send($pair, $s, true)['status'], $change);
+            $this->assertStatus(403, $this->local($pair, $s), $change);
+            $this->assertStatus(403, $this->send($pair, $s, true), $change);
             $this->assertSame($this->before, $this->counts());
             $receipts = $this->files('inspect')['receipts'];
             $this->assertNotEmpty($receipts);
@@ -635,7 +641,7 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
                 }
             });
             $s = CallContext::uuid();
-            $this->assertSame(503, $this->local($pair, $s)['status'], $fault);
+            $this->assertStatus(503, $this->local($pair, $s), $fault);
             $this->assertSame($this->before, $this->counts());
             $this->assertSame('in_review', $this->v->fresh()->status);
             $files = $this->files('inspect');
@@ -722,7 +728,7 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
                     ->update(['version' => 2, 'values' => json_encode(['gov.appointment_max_months' => 1])]);
             }
         });
-        $this->assertSame(503, $this->local($pair, CallContext::uuid())['status']);
+        $this->assertStatus(503, $this->local($pair, CallContext::uuid()));
         $this->assertTrue($triggered);
         $this->assertSame(8, $http);
         // Expiry must be what rejects: live at the final SQL lock, expired when the delay ends, observation still inside 2s.
@@ -735,7 +741,7 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
         $http = 0;
         $fault = 'policy';
         $triggered = false;
-        $this->assertSame(503, $this->local($pair, CallContext::uuid())['status']);
+        $this->assertStatus(503, $this->local($pair, CallContext::uuid()));
         $fault = null;
         $this->assertTrue($triggered);
         $this->assertSame(8, $http);
@@ -825,15 +831,15 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
         $this->assertSame('approved', $this->send($pair, $s, true)['body']['data']['result']['state']);
         $approved = $this->counts();
         $refreshed = $this->identity('issue');
-        $this->assertSame(200, $this->send($refreshed, $s)['status']);
+        $this->assertStatus(200, $this->send($refreshed, $s));
         $this->assertSame($approved, $this->counts());
         $this->assertNoSecrets([$pair['g'], $pair['f'], $refreshed['g'], $refreshed['f']]);
         $this->assertSame(1, $approved['membership']);
         $this->assertSame(1, $approved['government_results']);
         $this->assertSame(1, $this->files('inspect')['bindings']);
         $this->identity('admin_loss');
-        $this->assertSame(403, $this->send($refreshed, $s)['status']);
-        $this->assertSame(403, $this->send($refreshed, $s, true)['status']);
+        $this->assertStatus(403, $this->send($refreshed, $s));
+        $this->assertStatus(403, $this->send($refreshed, $s, true));
         $this->assertSame($approved, $this->counts());
         $this->record('T15-atomic-effect', ['same_government_pdo' => true, 'faults_after_real_writes' => ['k2', 'membership', 'audit', 'outbox', 'intent', 'outcome'],
             'all_rolled_back' => true, 'pending_receipt_preserved' => true, 'lost_successful_http_reply' => true, 'one_authorized_retained_result' => true,
@@ -859,7 +865,7 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
         });
         $s = CallContext::uuid();
         try {
-            $this->assertSame(503, $this->local($pair, $s)['status']);
+            $this->assertStatus(503, $this->local($pair, $s));
             $this->assertTrue($held);
             $this->assertSame(8, $http);
             $this->assertSame(0, DB::transactionLevel());
@@ -871,7 +877,7 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
         }
         $hold = false;
         $http = 0;
-        $this->assertSame(200, $this->local($pair, $s)['status']);
+        $this->assertStatus(200, $this->local($pair, $s));
         $this->assertSame(8, $http);
         $this->assertSame(1, $this->counts()['membership']);
         $this->record('T14-real-lock', ['independent_sql_lock' => true, 'bounded_lock_timeout' => true, 'no_http_under_sql_locks' => true,
@@ -950,6 +956,17 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
     private function headers(array $pair): array
     {
         return ['Authorization' => 'Bearer '.$this->governmentBearer, 'X-Edufy-Files-Actor-Credential' => $pair['f']];
+    }
+
+    /**
+     * Class-wide owner-call assertion: every status mismatch reports status, body and trace (fence, operation id,
+     * elapsed) so a 503 is classified (freshness window, credential TTL, owner outage) from the log alone.
+     *
+     * @param  array{status: int, body: mixed, trace?: array<string, mixed>}  $result
+     */
+    private function assertStatus(int $expected, array $result, string $message = ''): void
+    {
+        $this->assertSame($expected, $result['status'], trim($message.' '.json_encode(['body' => $result['body'], 'trace' => $result['trace'] ?? null], JSON_UNESCAPED_UNICODE | JSON_PARTIAL_OUTPUT_ON_ERROR)));
     }
 
     private function send(array $pair, string $s, bool $status = false, ?string $notes = null, array $change = []): array

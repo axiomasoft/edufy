@@ -113,3 +113,10 @@ prefetch вне транзакций (D-22) + sweep, тестовые окна �
 - OutboxServiceProvider: special-case НЕ дубль — потребители не грузят реестр Platform; сделан безусловным (handler во всех carrier). Тест регистрации у потребителя (Moderation).
 - p64: Platform 111/111, Moderation 111/111, Clubs 156/156. 5.5 [x].
 - G-DET: full 2 rc=1 — разбор.
+
+## 2026-10-22 18:40 — G-DET reviewer класс-широко
+- 503 в full-2 (test_retained_..., первый send): ReviewerAdmission::fresh — окно наблюдения по hrtime внутри запроса (FRESHNESS=5 c) + проверка wall≈mono; под нагрузкой запрос > 5 c → Unavailable. Тот же класс, что TTL: бюджет по стенным часам.
+- Fix для всего класса: окно 120 c во всех runtime; истечение — инъекцией часов `ReviewerAdmission::advanceTestClock()` (только testing; сдвигает и mono, и wall), сброс в tearDown; 2 usleep(FRESHNESS+0.1) заменены.
+- Диагностика: единый assertStatus() (status+body+trace) для всех 37 вызовов send/local/filesStatus.
+- Остаток класса: TTL actor credential 60 c (identity) — если тест > 60 c, увидим по диагностике.
+- Проверка: 5× полный `suite government` detached из снимка (gdet worktree на новом коммите).
