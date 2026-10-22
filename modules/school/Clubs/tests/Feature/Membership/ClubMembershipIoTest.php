@@ -397,26 +397,28 @@ final class ClubMembershipIoTest extends ServiceTestCase
         $facts = function (?string $parent, ?string $birthDate) use ($owners): void {
             $result = $owners->run('identity', 'modules/identity/Identity/tests/Fixtures/academy-membership-facts.php', ['student' => $this->accounts[0], 'parent' => $parent, 'birth_date' => $birthDate]);
             self::assertSame('identity_runtime', $result['login']);
+            // Identity facts are memoized per request (scoped, D-22); a fact change starts a new request here.
+            app()->forgetScopedInstances();
         };
         try {
             $this->platform(function () use ($facts): void {
-                $service = app(ClubMembershipService::class);
+
                 $facts($this->accounts[1], '2015-01-01');
                 $id = $this->request();
-                $this->deny(fn () => $service->recordParentApproval($id, $this->accounts[3]));
-                $this->deny(fn () => $service->activate($id, $this->accounts[2]));
-                $service->recordParentApproval($id, $this->accounts[1]);
+                $this->deny(fn () => app(ClubMembershipService::class)->recordParentApproval($id, $this->accounts[3]));
+                $this->deny(fn () => app(ClubMembershipService::class)->activate($id, $this->accounts[2]));
+                app(ClubMembershipService::class)->recordParentApproval($id, $this->accounts[1]);
                 $facts(null, '2015-01-01');
-                $this->deny(fn () => $service->activate($id, $this->accounts[2]));
-                $this->deny(fn () => $service->withdraw($id, $this->accounts[1]));
+                $this->deny(fn () => app(ClubMembershipService::class)->activate($id, $this->accounts[2]));
+                $this->deny(fn () => app(ClubMembershipService::class)->withdraw($id, $this->accounts[1]));
                 $facts(null, null);
-                $this->deny(fn () => $service->activate($id, $this->accounts[2]));
+                $this->deny(fn () => app(ClubMembershipService::class)->activate($id, $this->accounts[2]));
                 $facts(null, '1990-01-01');
-                $service->activate($id, $this->accounts[2]);
-                $service->leave($id, $this->accounts[0]);
+                app(ClubMembershipService::class)->activate($id, $this->accounts[2]);
+                app(ClubMembershipService::class)->leave($id, $this->accounts[0]);
                 $facts($this->accounts[1], '2015-01-01');
                 $id = $this->request(parent: true);
-                $service->activate($id, $this->accounts[2]);
+                app(ClubMembershipService::class)->activate($id, $this->accounts[2]);
                 self::assertSame('active', ClubMember::query()->findOrFail($id)->status->value);
                 self::assertFalse(class_exists('Identity\\Domain\\Models\\User'));
             });
