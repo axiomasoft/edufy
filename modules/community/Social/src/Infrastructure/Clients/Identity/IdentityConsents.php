@@ -17,7 +17,7 @@ final readonly class IdentityConsents
     {
         $data = $this->identity->call('identity.consent.read', [
             'student_id' => $studentId, 'types' => [$type], 'school_id' => $schoolId, 'scope' => null, 'revocations_since' => null,
-        ], $purpose);
+        ], $purpose, $schoolId);
         $row = $data['consents'][0] ?? null;
         if (! is_array($row) || ($row['type'] ?? null) !== $type || ! array_key_exists('current', $row) || ! is_array($data['revocations'] ?? null)) {
             throw $this->mismatch($purpose);

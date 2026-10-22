@@ -36,29 +36,35 @@ afterEach(function (): void {
 });
 
 it('reads the current owner granting role in the explicit school contour', function (): void {
-    $this->double->plan(['identity.privacy_review_authority.authorize' => ['scenario' => 'success', 'data' => ['result' => 'director']]]);
+    $this->double->plan(['identity.global_grants.evaluate' => ['scenario' => 'success', 'data' => ['result' => ['allowed' => true, 'basis' => 'director', 'decision_version' => 'r1']]]]);
     expect($this->tenant->runFor(new TenantKey('school', $this->school), fn () => $this->authority->authorize($this->actor)))->toBe('director');
 });
 
 it('does not reuse a prior grant when the next owner read is unavailable', function (): void {
     $read = fn () => $this->tenant->runFor(new TenantKey('school', $this->school), fn () => $this->authority->authorize($this->actor));
-    $this->double->plan(['identity.privacy_review_authority.authorize' => ['scenario' => 'success', 'data' => ['result' => 'director']]]);
+    $this->double->plan(['identity.global_grants.evaluate' => ['scenario' => 'success', 'data' => ['result' => ['allowed' => true, 'basis' => 'director', 'decision_version' => 'r1']]]]);
     expect($read())->toBe('director');
-    $this->double->plan(['identity.privacy_review_authority.authorize' => ['scenario' => 'unavailable']]);
+    $this->double->plan(['identity.global_grants.evaluate' => ['scenario' => 'unavailable']]);
     expect($read)->toThrow(CapabilityUnavailable::class);
 });
 
 it('keeps unanswered owner authority unavailable', function (string $scenario): void {
-    $this->double->plan(['identity.privacy_review_authority.authorize' => ['scenario' => $scenario]]);
+    $this->double->plan(['identity.global_grants.evaluate' => ['scenario' => $scenario]]);
     expect(fn () => $this->tenant->runFor(new TenantKey('school', $this->school), fn () => $this->authority->authorize($this->actor)))
         ->toThrow(CapabilityUnavailable::class);
 })->with(['reject', 'unavailable']);
 
 it('rejects empty and malformed role answers', function (mixed $role): void {
-    $this->double->plan(['identity.privacy_review_authority.authorize' => ['scenario' => 'success', 'data' => ['result' => $role]]]);
+    $this->double->plan(['identity.global_grants.evaluate' => ['scenario' => 'success', 'data' => ['result' => ['allowed' => true, 'basis' => $role, 'decision_version' => 'r1']]]]);
     expect(fn () => $this->tenant->runFor(new TenantKey('school', $this->school), fn () => $this->authority->authorize($this->actor)))
         ->toThrow(CapabilityUnavailable::class);
-})->with(['empty' => [''], 'wrong type' => [123]]);
+})->with(['empty' => [''], 'missing' => [null]]);
+
+it('treats an owner deny as an authorization refusal', function (): void {
+    $this->double->plan(['identity.global_grants.evaluate' => ['scenario' => 'success', 'data' => ['result' => ['allowed' => false, 'basis' => null, 'decision_version' => 'r1']]]]);
+    expect(fn () => $this->tenant->runFor(new TenantKey('school', $this->school), fn () => $this->authority->authorize($this->actor)))
+        ->toThrow(AuthorizationException::class);
+});
 
 it('rejects an invalid opaque actor before requesting authority', function (): void {
     expect(fn () => $this->authority->authorize('invalid'))->toThrow(AuthorizationException::class);

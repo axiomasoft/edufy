@@ -593,6 +593,30 @@
       "implemented_in": "contract:identity.consent.read",
       "ports": [
         {
+          "consumer_service": "ai",
+          "consumer_module": "AiCore",
+          "port": "AiCore\\Application\\Ports\\Identity\\ConsentHistory",
+          "method": "revocations",
+          "adapter": "AiCore\\Infrastructure\\Clients\\Identity\\HttpConsentHistory",
+          "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\IdentityConsentHistory"
+        },
+        {
+          "consumer_service": "ai",
+          "consumer_module": "AiCore",
+          "port": "AiCore\\Application\\Ports\\Identity\\ConsentService",
+          "method": "current",
+          "adapter": "AiCore\\Infrastructure\\Clients\\Identity\\HttpConsentService",
+          "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\IdentityConsentService"
+        },
+        {
+          "consumer_service": "ai",
+          "consumer_module": "AiCore",
+          "port": "AiCore\\Application\\Ports\\Identity\\ConsentService",
+          "method": "isGranted",
+          "adapter": "AiCore\\Infrastructure\\Clients\\Identity\\HttpConsentService",
+          "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\IdentityConsentService"
+        },
+        {
           "consumer_service": "commerce",
           "consumer_module": "Marketplace",
           "port": "Marketplace\\Application\\Ports\\Identity\\ConsentService",
@@ -732,15 +756,7 @@
       "source": "consumer_port",
       "status": "active",
       "implemented_in": "contract:identity.consent_history.revocations",
-      "ports": [
-        {
-          "consumer_service": "ai",
-          "consumer_module": "AiCore",
-          "port": "AiCore\\Application\\Ports\\Identity\\ConsentHistory",
-          "method": "revocations",
-          "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\IdentityConsentHistory"
-        }
-      ],
+      "ports": [],
       "examples": {
         "request": {
           "operation_id": "01920000-0000-7000-8000-00000000a001",
@@ -786,15 +802,7 @@
       "source": "consumer_port",
       "status": "active",
       "implemented_in": "contract:identity.consent_service.current",
-      "ports": [
-        {
-          "consumer_service": "ai",
-          "consumer_module": "AiCore",
-          "port": "AiCore\\Application\\Ports\\Identity\\ConsentService",
-          "method": "current",
-          "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\IdentityConsentService"
-        }
-      ],
+      "ports": [],
       "examples": {
         "request": {
           "operation_id": "01920000-0000-7000-8000-00000000a001",
@@ -850,15 +858,7 @@
       "source": "consumer_port",
       "status": "active",
       "implemented_in": "contract:identity.consent_service.current_scoped",
-      "ports": [
-        {
-          "consumer_service": "ai",
-          "consumer_module": "AiCore",
-          "port": "AiCore\\Application\\Ports\\Identity\\ConsentService",
-          "method": "currentScoped",
-          "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\IdentityConsentService"
-        }
-      ],
+      "ports": [],
       "examples": {
         "request": {
           "operation_id": "01920000-0000-7000-8000-00000000a001",
@@ -975,15 +975,7 @@
       "source": "consumer_port",
       "status": "active",
       "implemented_in": "contract:identity.consent_service.is_granted",
-      "ports": [
-        {
-          "consumer_service": "ai",
-          "consumer_module": "AiCore",
-          "port": "AiCore\\Application\\Ports\\Identity\\ConsentService",
-          "method": "isGranted",
-          "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\IdentityConsentService"
-        }
-      ],
+      "ports": [],
       "examples": {
         "request": {
           "operation_id": "01920000-0000-7000-8000-00000000a001",
@@ -1199,6 +1191,14 @@
       "status": "draft",
       "implemented_in": "contract:identity.global_grants.evaluate",
       "ports": [
+        {
+          "consumer_service": "ai",
+          "consumer_module": "AiCore",
+          "port": "AiCore\\Application\\Ports\\Identity\\PrivacyReviewAuthority",
+          "method": "authorize",
+          "adapter": "AiCore\\Infrastructure\\Clients\\Identity\\HttpPrivacyReviewAuthority",
+          "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\IdentityPrivacyReviewAuthority"
+        },
         {
           "consumer_service": "commerce",
           "consumer_module": "Marketplace",
@@ -1936,6 +1936,14 @@
       "implemented_in": "contract:identity.principal.resolve",
       "ports": [
         {
+          "consumer_service": "ai",
+          "consumer_module": "AiCore",
+          "port": "AiCore\\Application\\Ports\\Identity\\StudentAgeReader",
+          "method": "ageYears",
+          "adapter": "AiCore\\Infrastructure\\Clients\\Identity\\HttpStudentAgeReader",
+          "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\IdentityStudentAgeReader"
+        },
+        {
           "consumer_service": "commerce",
           "consumer_module": "Marketplace",
           "port": "Marketplace\\Application\\Ports\\Identity\\AccountReader",
@@ -1969,6 +1977,13 @@
           "port": "Marketplace\\Application\\Ports\\Identity\\StudentAgeReader",
           "method": "isMinor",
           "adapter": "Marketplace\\Infrastructure\\Clients\\Identity\\HttpStudentAgeReader"
+        },
+        {
+          "consumer_service": "community",
+          "consumer_module": "Messenger",
+          "port": "Messenger\\Application\\Ports\\Identity\\AccountFacts",
+          "method": "ageYears",
+          "adapter": "Messenger\\Infrastructure\\Clients\\Identity\\HttpAccountFacts"
         },
         {
           "consumer_service": "community",
@@ -2039,13 +2054,6 @@
           "port": "Journal\\Application\\Ports\\Identity\\CanonicalAccountResolver",
           "method": "historyIds",
           "adapter": "Journal\\Infrastructure\\Clients\\Identity\\HttpCanonicalAccountResolver"
-        },
-        {
-          "consumer_service": "community",
-          "consumer_module": "Messenger",
-          "port": "Messenger\\Application\\Ports\\Identity\\AccountFacts",
-          "method": "ageYears",
-          "adapter": "Messenger\\Infrastructure\\Clients\\Identity\\HttpAccountFacts"
         }
       ],
       "examples": {
@@ -2209,13 +2217,6 @@
       "implemented_in": "contract:identity.privacy_review_authority.authorize",
       "ports": [
         {
-          "consumer_service": "ai",
-          "consumer_module": "AiCore",
-          "port": "AiCore\\Application\\Ports\\Identity\\PrivacyReviewAuthority",
-          "method": "authorize",
-          "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\IdentityPrivacyReviewAuthority"
-        },
-        {
           "consumer_service": "moderation",
           "consumer_module": "Moderation",
           "port": "Moderation\\Application\\Ports\\Identity\\PrivacyReviewAuthority",
@@ -2309,15 +2310,7 @@
       "source": "consumer_port",
       "status": "draft",
       "implemented_in": "contract:identity.student_age_reader.age_band",
-      "ports": [
-        {
-          "consumer_service": "ai",
-          "consumer_module": "AiCore",
-          "port": "AiCore\\Application\\Ports\\Identity\\StudentAgeReader",
-          "method": "ageBand",
-          "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\IdentityStudentAgeReader"
-        }
-      ],
+      "ports": [],
       "examples": {
         "request": {
           "operation_id": "01920000-0000-7000-8000-00000000a001",
@@ -2361,15 +2354,7 @@
       "source": "consumer_port",
       "status": "draft",
       "implemented_in": "contract:identity.student_age_reader.age_years",
-      "ports": [
-        {
-          "consumer_service": "ai",
-          "consumer_module": "AiCore",
-          "port": "AiCore\\Application\\Ports\\Identity\\StudentAgeReader",
-          "method": "ageYears",
-          "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\IdentityStudentAgeReader"
-        }
-      ],
+      "ports": [],
       "examples": {
         "request": {
           "operation_id": "01920000-0000-7000-8000-00000000a001",
@@ -2413,15 +2398,7 @@
       "source": "consumer_port",
       "status": "draft",
       "implemented_in": "contract:identity.student_age_reader.is_minor",
-      "ports": [
-        {
-          "consumer_service": "ai",
-          "consumer_module": "AiCore",
-          "port": "AiCore\\Application\\Ports\\Identity\\StudentAgeReader",
-          "method": "isMinor",
-          "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\IdentityStudentAgeReader"
-        }
-      ],
+      "ports": [],
       "examples": {
         "request": {
           "operation_id": "01920000-0000-7000-8000-00000000a001",

@@ -17,11 +17,6 @@ final class IdentityConsentService implements ConsentService
         throw new CapabilityUnavailable('ai.identity.consent_service.current', 'identity', 'identity_wire_not_configured');
     }
 
-    public function currentScoped(string $studentId, string $type, string $scopeType, string $scopeId): ?ConsentRecord
-    {
-        throw new CapabilityUnavailable('ai.identity.consent_service.currentScoped', 'identity', 'identity_wire_not_configured');
-    }
-
     public function isGranted(string $studentId, string $type, ?string $schoolId = null): bool
     {
         throw new CapabilityUnavailable('ai.identity.consent_service.isGranted', 'identity', 'identity_wire_not_configured');

@@ -19,18 +19,18 @@ final readonly class IdentityPrincipals
     public function __construct(private WireClient $client) {}
 
     /**
-     * Any identity read with the platform envelope; an unclear answer fails closed.
+     * Any identity read; the envelope is school-scoped when a school is named (consent reads), else platform. An unclear answer fails closed.
      *
      * @param  array<string, mixed>  $payload
      * @return array<string, mixed>
      */
-    public function call(string $operation, array $payload, string $purpose): array
+    public function call(string $operation, array $payload, string $purpose, ?string $schoolId = null): array
     {
         if (DB::transactionLevel() > 0) {
             throw new LogicException($operation.' must not be called inside a DB transaction.');
         }
         $result = $this->client->call($operation, $payload,
-            new CallContext(CallContext::uuid(), CallContext::uuid(), ['type' => 'platform', 'owner' => 'identity', 'id' => null, 'purpose' => substr($operation, strlen('identity.'))]));
+            new CallContext(CallContext::uuid(), CallContext::uuid(), ['type' => $schoolId === null ? 'platform' : 'school', 'owner' => 'identity', 'id' => $schoolId, 'purpose' => substr($operation, strlen('identity.'))]));
         $data = $result->data['result'] ?? null;
         if (! $result->ok() || $result->pending() || ! is_array($data)) {
             throw new CapabilityUnavailable('community.identity.'.$purpose, 'identity', 'wire:'.$operation.'_unavailable');

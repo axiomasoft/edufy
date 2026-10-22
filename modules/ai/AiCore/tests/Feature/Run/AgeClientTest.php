@@ -2,14 +2,12 @@
 
 declare(strict_types=1);
 
-use AiCore\Application\Ports\Identity\AgeBand;
 use AiCore\Application\Ports\Identity\StudentAgeReader;
 use AiCore\Infrastructure\Clients\Identity\HttpStudentAgeReader;
 use AiCore\Infrastructure\Unavailable\IdentityStudentAgeReader;
 use Composer\Autoload\ClassLoader;
 use Edufy\Runtime\CapabilityUnavailable;
 use Edufy\Testing\ServiceTestCase;
-use Edufy\Wire\Client\CallContext;
 use Edufy\Wire\Client\WireClient;
 use Edufy\Wire\Contracts\ContractCatalog;
 use Edufy\Wire\Testing\DoubleServer;
@@ -21,9 +19,7 @@ beforeEach(function (): void {
     $autoload = dirname((new ReflectionClass(ClassLoader::class))->getFileName(), 2).'/autoload.php';
     $this->double = (new DoubleServer($catalog->contractsDir, 'identity', 'ai',
         sys_get_temp_dir().'/edufy-wire-'.getenv('TEST_RUN_ID').'/ai-age-'.bin2hex(random_bytes(4)), $autoload))->start();
-    $this->ages = new HttpStudentAgeReader(new WireClient($catalog, $this->double->endpoint()), static fn (string $purpose): CallContext => new CallContext(
-        CallContext::uuid(), CallContext::uuid(), ['type' => 'platform', 'owner' => 'identity', 'id' => null, 'purpose' => $purpose],
-    ));
+    $this->ages = new HttpStudentAgeReader(new WireClient($catalog, $this->double->endpoint()));
     $this->student = '01920000-0000-7000-8000-000000000001';
 });
 
@@ -33,36 +29,30 @@ afterEach(function (): void {
     putenv('AI_IDENTITY_CREDENTIAL');
 });
 
-it('reads only owner age facts and maps their declared types', function (): void {
-    $this->double->plan([
-        'identity.student_age_reader.is_minor' => ['scenario' => 'success', 'data' => ['result' => true]],
-        'identity.student_age_reader.age_band' => ['scenario' => 'success', 'data' => ['result' => 'teen']],
-        'identity.student_age_reader.age_years' => ['scenario' => 'success', 'data' => ['result' => 16]],
-    ]);
-    expect($this->ages->isMinor($this->student))->toBeTrue()
-        ->and($this->ages->ageBand($this->student))->toBe(AgeBand::Teen)
-        ->and($this->ages->ageYears($this->student))->toBe(16);
+function aiPrincipal(string $id, ?int $years, ?string $band, ?bool $minor): array
+{
+    return ['account_id' => $id, 'exists' => true, 'canonical_id' => $id, 'history_ids' => [$id], 'status' => 'active', 'writable' => true,
+        'platform_administrator' => false, 'notifiable' => true, 'age' => ['years' => $years, 'band' => $band, 'minor' => $minor]];
+}
+
+it('reads the owner age in whole years from principal.resolve', function (): void {
+    $this->double->plan(['identity.principal.resolve' => ['scenario' => 'success', 'data' => ['result' => ['accounts' => [aiPrincipal($this->student, 16, 'teen', true)]]]]]);
+    expect($this->ages->ageYears($this->student))->toBe(16);
 });
 
 it('keeps missing birth-date facts unknown rather than adult', function (): void {
-    $this->double->plan([
-        'identity.student_age_reader.is_minor' => ['scenario' => 'success', 'data' => ['result' => null]],
-        'identity.student_age_reader.age_band' => ['scenario' => 'success', 'data' => ['result' => 'unknown']],
-        'identity.student_age_reader.age_years' => ['scenario' => 'success', 'data' => ['result' => null]],
-    ]);
-    expect($this->ages->isMinor($this->student))->toBeNull()
-        ->and($this->ages->ageBand($this->student))->toBe(AgeBand::Unknown)
-        ->and($this->ages->ageYears($this->student))->toBeNull();
+    $this->double->plan(['identity.principal.resolve' => ['scenario' => 'success', 'data' => ['result' => ['accounts' => [aiPrincipal($this->student, null, null, null)]]]]]);
+    expect($this->ages->ageYears($this->student))->toBeNull();
 });
 
 it('fails closed on owner refusal and unavailability', function (string $scenario): void {
-    $this->double->plan(['identity.student_age_reader.age_years' => ['scenario' => $scenario]]);
+    $this->double->plan(['identity.principal.resolve' => ['scenario' => $scenario]]);
     expect(fn () => $this->ages->ageYears($this->student))->toThrow(CapabilityUnavailable::class);
 })->with(['reject', 'unavailable']);
 
-it('refuses an invalid owner age classification', function (): void {
-    $this->double->plan(['identity.student_age_reader.age_band' => ['scenario' => 'success', 'data' => ['result' => 'unrecognized']]]);
-    expect(fn () => $this->ages->ageBand($this->student))->toThrow(CapabilityUnavailable::class);
+it('refuses an answer about another account', function (): void {
+    $this->double->plan(['identity.principal.resolve' => ['scenario' => 'success', 'data' => ['result' => ['accounts' => [aiPrincipal('01920000-0000-7000-8000-000000000009', 16, 'teen', true)]]]]]);
+    expect(fn () => $this->ages->ageYears($this->student))->toThrow(CapabilityUnavailable::class);
 });
 
 it('binds the configured client and refuses by name without configuration', function (): void {

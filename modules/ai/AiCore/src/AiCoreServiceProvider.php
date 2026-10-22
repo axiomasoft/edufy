@@ -100,6 +100,7 @@ use AiCore\Infrastructure\Clients\Identity\HttpConsentHistory;
 use AiCore\Infrastructure\Clients\Identity\HttpConsentService;
 use AiCore\Infrastructure\Clients\Identity\HttpPrivacyReviewAuthority;
 use AiCore\Infrastructure\Clients\Identity\HttpStudentAgeReader;
+use AiCore\Infrastructure\Clients\Identity\IdentityConsents;
 use AiCore\Infrastructure\Clients\Platform\HttpLifecycleSchoolDirectory;
 use AiCore\Infrastructure\Clients\School\HttpCrisisStakeholderReader;
 use AiCore\Infrastructure\Clients\School\HttpSchoolMembershipReader;
@@ -183,7 +184,6 @@ use Edufy\Kernel\StateMachine\StateMachineRegistrar;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantSqlCarrierPolicies;
 use Edufy\Kernel\Tenancy\TenantSqlOwnerExemptions;
-use Edufy\Wire\Client\CallContext;
 use Edufy\Wire\Client\OwnerEndpoint;
 use Edufy\Wire\Client\WireClient;
 use Edufy\Wire\Contracts\ContractCatalog;
@@ -394,7 +394,7 @@ final class AiCoreServiceProvider extends ServiceProvider
                 return new IdentityConsentService;
             }
 
-            return new HttpConsentService($client, $app->make(TenantContext::class));
+            return new HttpConsentService(new IdentityConsents($client));
         });
         $this->app->bind(SettingsPort::class, PlatformSettingsPort::class);
         $this->app->bind(SchoolMembershipReader::class, function (Application $app): SchoolMembershipReader {
@@ -405,15 +405,13 @@ final class AiCoreServiceProvider extends ServiceProvider
         $this->app->bind(StudentAgeReader::class, function (Application $app): StudentAgeReader {
             $client = $this->identityClient($app);
 
-            return $client === null ? new IdentityStudentAgeReader : new HttpStudentAgeReader($client, static fn (string $purpose): CallContext => new CallContext(
-                CallContext::uuid(), CallContext::uuid(), ['type' => 'platform', 'owner' => 'identity', 'id' => null, 'purpose' => $purpose],
-            ));
+            return $client === null ? new IdentityStudentAgeReader : new HttpStudentAgeReader($client);
         });
         $this->app->bind(DataLifecycleRegistry::class, PlatformDataLifecycleRegistry::class);
         $this->app->bind(ConsentHistory::class, function (Application $app): ConsentHistory {
             $client = $this->identityClient($app);
 
-            return $client === null ? new IdentityConsentHistory : new HttpConsentHistory($client);
+            return $client === null ? new IdentityConsentHistory : new HttpConsentHistory(new IdentityConsents($client));
         });
         $this->app->bind(PrivacyReviewAuthority::class, function (Application $app): PrivacyReviewAuthority {
             $client = $this->identityClient($app);
