@@ -91,7 +91,11 @@ final readonly class ConsentExclusionReview
             throw ValidationException::withMessages(['decision' => 'Explicit privacy resolution and reason required.']);
         }
         $resolve = function () use ($studentId, $episodeId, $targetType, $targetId, $actorId, $decision, $reason, $schoolId, $role): PrivacyReviewResolution {
-            return app(SerializePersonalArtifacts::class)->synchronized(studentId: $studentId, operation: function () use ($studentId, $episodeId, $targetType, $targetId, $actorId, $decision, $reason, $schoolId, $role): PrivacyReviewResolution {
+            // Consent and erasure episodes come from other services (wire): read them before the lock and transaction
+            // (D-22). Episodes are append-only; the lock serializes only this service's own decision.
+            $target = collect($this->targets(studentId: $studentId))->first(fn (array $row): bool => $row['episode_id'] === $episodeId && $row['target_type'] === $targetType && $row['target_id'] === $targetId);
+
+            return app(SerializePersonalArtifacts::class)->synchronized(studentId: $studentId, operation: function () use ($studentId, $episodeId, $targetType, $targetId, $actorId, $decision, $reason, $schoolId, $role, $target): PrivacyReviewResolution {
                 $existing = PrivacyReviewResolution::query()->where('student_id', $studentId)->where('episode_id', $episodeId)
                     ->where('target_type', $targetType)->where('target_id', $targetId)->first();
                 if ($existing !== null) {
@@ -101,7 +105,6 @@ final readonly class ConsentExclusionReview
 
                     return $existing;
                 }
-                $target = collect($this->targets(studentId: $studentId))->first(fn (array $row): bool => $row['episode_id'] === $episodeId && $row['target_type'] === $targetType && $row['target_id'] === $targetId);
                 if ($target === null || ($target['episode_kind'] === 'erasure') !== ($decision === 'tombstone')) {
                     throw ValidationException::withMessages(['target' => 'No matching pending privacy task.']);
                 }

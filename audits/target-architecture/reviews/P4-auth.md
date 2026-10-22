@@ -1,0 +1,23 @@
+# P4-auth review (P4.1–P4.3), round 1
+
+## Verdict
+CHANGES_REQUIRED (round 1 in progress). F-1 and F-2 (D-22 class) are fixed. F-3 (triage of the widened sweep) is in progress in U12.2. F-4 needs an owner decision.
+
+## Findings
+| # | Sev | Where | Finding | Status |
+|---|---|---|---|---|
+| F-1 | High | `Social\Application\Privacy\ConsentRevocationReview::resolve` | `pending()` → `identity.consent.read` (wire) ran inside `synchronized()`, which is a DB transaction plus an advisory lock (the D-19 wrapper). That is a network call in a transaction (D-22 class). | FIXED U12.1. The pending row is read before the lock. Under the lock the existing-decision check runs first, so the call is idempotent and a conflicting decision is still caught. |
+| F-2 | High | `AiCore\Application\Profile\ConsentExclusionReview::resolve` | Same pattern: `targets()` (consent history + erasure source) ran inside `SerializePersonalArtifacts::synchronized`. | FIXED U12.1, same fix as F-1 |
+| F-3 | Med | `helper/tools/tx_identity_sweep.py` | The D-22 sweep missed four cases: union-typed properties (`Port\|false\|null`, the OwnerAdmission style), ports passed as an argument (`OwnerAdmission::resolve($this->x, …)`), a hop into the class's own method, and `synchronized()` wrappers. With these added, the sweep reports 25 hits; triage is in U12.2. | IN PROGRESS |
+| F-4 | Med (decision) | D-8 `principal.resolve` | `suspended` (blocked_at) stays `writable=true`, so a consumer that checks only `writable` will write for a blocked account. Options: make `writable` true for active accounts only, or require consumers to check `status`. | OWNER |
+| F-5 | Low (coverage) | ledger `pending:C4.2` | `ConsentRevocationReviewTest` and `ConsentExclusionReviewTest` are deferred. F-1 and F-2 are covered only indirectly (AiCore application 480/480 incl. NativePersonalDataReviewTest; Social application 21/21 and integration 21/21). | RECORD (C4.2) |
+| F-6 | Info | consent.grant | A duplicate operation_id is deduplicated durably (D-11, ConsentWireTest). A repeated grant with a new operation_id appends a record (append-only by design). | OK |
+
+## Checked
+- school.actor_context.resolve: the payload school must equal the scope school (`SchoolWireScope::assertSchool`). Platform scope (school_id=null) gets no roles. teaching_class_ids is tenant-scoped (ClassSubject BelongsToTenant, runFor per school).
+- school.audience.resolve: every selector runs in the scope tenant. A foreign class or student resolves to an empty audience (AudienceWireTest:99). The club_vetting contribution requires verification.school_id === scope.
+- No self-HTTP inside the school cell: no client in `modules/school/*/src/Infrastructure/Clients` calls `school.*`. The longest chain is notifications → school.audience → identity.global_grants (2 hops).
+- identity: global_grants fails closed (CapabilityUnavailable becomes `unavailable`; a deny is an answer only for AuthorizationException). birth_date never goes on the wire; only age facts do. guardianship, consent and principal responses carry ids, status and age, and no profile PII.
+- D-19: after F-1, no wire call runs under the local advisory lock.
+- D-22..D-25: D-22 is extended by F-1..F-3. D-23, D-24 and D-25 were tooling or env issues confirmed against the baseline.
+- P-1 and P-2 remain proposals; neither is a defect.

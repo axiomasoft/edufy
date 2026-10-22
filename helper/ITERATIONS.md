@@ -62,8 +62,8 @@
 - [x] **10.5 Закрытие** (10') — STATUS.md, отметка P4.3 done.
 
 ## P4.4 Review P4.1–P4.3 (read-only) → `audits/target-architecture/reviews/P4-auth.md`
-- [ ] **4.4.1** (25') — diff P4.1–P4.3 по school: чужой school_id в payload, actor_context при school_id=null, audience вне class/школы, нет self-HTTP внутри cell, цепочки ≤2 hops.
-- [ ] **4.4.2** (25') — identity: consent.grant duplicate, global_grants fail closed, birth_date нигде не возвращается, PII в ответах.
+- [x] **4.4.1** (25') — diff P4.1–P4.3 по school: чужой school_id в payload, actor_context при school_id=null, audience вне class/школы, нет self-HTTP внутри cell, цепочки ≤2 hops.
+- [x] **4.4.2** (25') — identity: consent.grant duplicate, global_grants fail closed, birth_date нигде не возвращается, PII в ответах.
 - [ ] **4.4.3** (15') — свести `## Verdict / ## Findings / ## Checked`; CHANGES_REQUIRED → фиксы отдельными под-итерациями, затем раунд 2 (макс. 2). chk: V1 python-проверка формата.
 
 ## P4.5 Settings snapshot (план; детализация после P4.4)

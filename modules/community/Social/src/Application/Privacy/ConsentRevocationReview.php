@@ -87,7 +87,12 @@ final readonly class ConsentRevocationReview
             throw ValidationException::withMessages(['decision' => 'A human decision and reason are required.']);
         }
 
-        return OwnerAdmission::resolve($this->history, ConsentHistory::class)->synchronized(studentId: $studentId, operation: function () use ($studentId, $episodeId, $targetId, $actorId, $decision, $reason, $role): ConsentReviewResolution {
+        // identity.consent.read is a wire call: read the pending row before the lock and transaction (D-22). Revocation
+        // episodes are append-only, so the lock only has to serialize Social's own decision (D-19).
+        $target = collect($this->pending(studentId: $studentId, actorId: $actorId))
+            ->first(fn (array $row): bool => $row['episode_id'] === $episodeId && $row['target_id'] === $targetId);
+
+        return OwnerAdmission::resolve($this->history, ConsentHistory::class)->synchronized(studentId: $studentId, operation: function () use ($studentId, $episodeId, $targetId, $actorId, $decision, $reason, $role, $target): ConsentReviewResolution {
             $existing = ConsentReviewResolution::query()->where('student_id', $studentId)->where('episode_id', $episodeId)->where('target_id', $targetId)->first();
             if ($existing !== null) {
                 if ($existing->decision !== $decision || $existing->reason !== $reason) {
@@ -96,8 +101,6 @@ final readonly class ConsentRevocationReview
 
                 return $existing;
             }
-            $target = collect($this->pending(studentId: $studentId, actorId: $actorId))
-                ->first(fn (array $row): bool => $row['episode_id'] === $episodeId && $row['target_id'] === $targetId);
             if ($target === null) {
                 throw ValidationException::withMessages(['target' => 'No pending review in this contour.']);
             }
