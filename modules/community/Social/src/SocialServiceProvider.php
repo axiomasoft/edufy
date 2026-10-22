@@ -36,6 +36,8 @@ use Social\Domain\Models\PollVote;
 use Social\Domain\Models\PostMeta;
 use Social\Domain\Models\PostPromotion;
 use Social\Infrastructure\Clients\Identity\HttpAccountFacts;
+use Social\Infrastructure\Clients\Identity\HttpConsentHistory;
+use Social\Infrastructure\Clients\Identity\HttpConsentService;
 use Social\Infrastructure\Clients\Identity\HttpParentRelationshipReader;
 use Social\Infrastructure\Clients\Identity\HttpPrivacyReviewAuthority;
 use Social\Infrastructure\Clients\Identity\HttpStudentAgeReader;
@@ -50,8 +52,6 @@ use Social\Infrastructure\Lifecycle\PostPromotionRetentionPolicy;
 use Social\Infrastructure\PostMetaNewsFeed;
 use Social\Infrastructure\SocialServiceBindings;
 use Social\Infrastructure\Tenancy\SocialTenantSqlExemption;
-use Social\Infrastructure\Unavailable\IdentityConsentHistory;
-use Social\Infrastructure\Unavailable\IdentityConsentService;
 use Social\Infrastructure\Unavailable\NotificationsCategoryRegistry;
 use Social\Infrastructure\Unavailable\PlatformLifecycleSchoolDirectory;
 use Social\Infrastructure\Unavailable\PlatformSettingsPort;
@@ -129,8 +129,8 @@ final class SocialServiceProvider extends ServiceProvider
     /** Foreign consumer ports default to named CapabilityUnavailable adapters until their owning protocol is configured. */
     private function registerUnavailableAdapters(): void
     {
-        $this->app->bind(ConsentService::class, IdentityConsentService::class);
-        $this->app->bind(ConsentHistory::class, IdentityConsentHistory::class);
+        $this->app->bind(ConsentService::class, HttpConsentService::class);
+        $this->app->bind(ConsentHistory::class, HttpConsentHistory::class);
         $this->app->bind(PrivacyReviewAuthority::class, HttpPrivacyReviewAuthority::class);
         $this->app->bind(SettingsPort::class, PlatformSettingsPort::class);
         $this->app->bind(SchoolMembershipReader::class, fn (): SchoolMembershipReader => new HttpSchoolMembershipReader($this->schoolClient(), $this->schoolContext()));

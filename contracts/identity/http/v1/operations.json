@@ -606,6 +606,20 @@
           "port": "Marketplace\\Application\\Ports\\Identity\\ConsentService",
           "method": "currentScoped",
           "adapter": "Marketplace\\Infrastructure\\Clients\\Identity\\HttpConsentService"
+        },
+        {
+          "consumer_service": "community",
+          "consumer_module": "Social",
+          "port": "Social\\Application\\Ports\\Identity\\ConsentHistory",
+          "method": "revocations",
+          "adapter": "Social\\Infrastructure\\Clients\\Identity\\HttpConsentHistory"
+        },
+        {
+          "consumer_service": "community",
+          "consumer_module": "Social",
+          "port": "Social\\Application\\Ports\\Identity\\ConsentService",
+          "method": "current",
+          "adapter": "Social\\Infrastructure\\Clients\\Identity\\HttpConsentService"
         }
       ],
       "examples": {
@@ -733,13 +747,6 @@
           "port": "AiCore\\Application\\Ports\\Identity\\ConsentHistory",
           "method": "revocations",
           "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\IdentityConsentHistory"
-        },
-        {
-          "consumer_service": "community",
-          "consumer_module": "Social",
-          "port": "Social\\Application\\Ports\\Identity\\ConsentHistory",
-          "method": "revocations",
-          "unavailable_adapter": "Social\\Infrastructure\\Unavailable\\IdentityConsentHistory"
         }
       ],
       "examples": {
@@ -794,13 +801,6 @@
           "port": "AiCore\\Application\\Ports\\Identity\\ConsentService",
           "method": "current",
           "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\IdentityConsentService"
-        },
-        {
-          "consumer_service": "community",
-          "consumer_module": "Social",
-          "port": "Social\\Application\\Ports\\Identity\\ConsentService",
-          "method": "current",
-          "unavailable_adapter": "Social\\Infrastructure\\Unavailable\\IdentityConsentService"
         }
       ],
       "examples": {
@@ -865,13 +865,6 @@
           "port": "AiCore\\Application\\Ports\\Identity\\ConsentService",
           "method": "currentScoped",
           "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\IdentityConsentService"
-        },
-        {
-          "consumer_service": "community",
-          "consumer_module": "Social",
-          "port": "Social\\Application\\Ports\\Identity\\ConsentService",
-          "method": "currentScoped",
-          "unavailable_adapter": "Social\\Infrastructure\\Unavailable\\IdentityConsentService"
         }
       ],
       "examples": {
@@ -929,15 +922,7 @@
       "source": "consumer_port",
       "status": "draft",
       "implemented_in": "contract:identity.consent_service.grant",
-      "ports": [
-        {
-          "consumer_service": "community",
-          "consumer_module": "Social",
-          "port": "Social\\Application\\Ports\\Identity\\ConsentService",
-          "method": "grant",
-          "unavailable_adapter": "Social\\Infrastructure\\Unavailable\\IdentityConsentService"
-        }
-      ],
+      "ports": [],
       "examples": {
         "request": {
           "operation_id": "01920000-0000-7000-8000-00000000a001",
@@ -1005,13 +990,6 @@
           "port": "AiCore\\Application\\Ports\\Identity\\ConsentService",
           "method": "isGranted",
           "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\IdentityConsentService"
-        },
-        {
-          "consumer_service": "community",
-          "consumer_module": "Social",
-          "port": "Social\\Application\\Ports\\Identity\\ConsentService",
-          "method": "isGranted",
-          "unavailable_adapter": "Social\\Infrastructure\\Unavailable\\IdentityConsentService"
         }
       ],
       "examples": {
@@ -1058,15 +1036,7 @@
       "source": "consumer_port",
       "status": "draft",
       "implemented_in": "contract:identity.consent_service.revoke",
-      "ports": [
-        {
-          "consumer_service": "community",
-          "consumer_module": "Social",
-          "port": "Social\\Application\\Ports\\Identity\\ConsentService",
-          "method": "revoke",
-          "unavailable_adapter": "Social\\Infrastructure\\Unavailable\\IdentityConsentService"
-        }
-      ],
+      "ports": [],
       "examples": {
         "request": {
           "operation_id": "01920000-0000-7000-8000-00000000a001",

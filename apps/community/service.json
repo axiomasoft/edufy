@@ -42,6 +42,7 @@
     "http": [
       "identity.account_facts.birth_date",
       "identity.account_facts.exists",
+      "identity.consent.read",
       "identity.consent_history.revocations",
       "identity.consent_service.current",
       "identity.consent_service.current_scoped",
