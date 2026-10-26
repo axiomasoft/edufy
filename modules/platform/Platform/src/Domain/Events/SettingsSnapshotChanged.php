@@ -13,4 +13,10 @@ final class SettingsSnapshotChanged extends DomainEvent
     {
         return 'platform.settings.snapshot_changed';
     }
+
+    public static function version(): int
+    {
+        // Recipient sets are immutable per integration catalog version; v2 introduces service-owned fanout.
+        return 2;
+    }
 }

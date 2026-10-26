@@ -52,12 +52,15 @@
       "notifications.category_registry.definition",
       "notifications.category_registry.register",
       "platform.lifecycle_school_directory.school_ids",
+      "platform.settings.snapshot_v2",
       "school.actor_context.resolve",
       "school.audience.resolve",
       "school.club_membership.read",
       "school.enrollment.verify",
       "school.structure.read"
     ],
-    "events": []
+    "events": [
+      "platform.settings.snapshot_changed"
+    ]
   }
 }

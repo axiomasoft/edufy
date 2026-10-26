@@ -91,9 +91,12 @@
       "platform.data_lifecycle_registry.register",
       "platform.data_lifecycle_registry.register_erasure",
       "platform.retention_days.days",
+      "platform.settings.snapshot_v2",
       "platform.settings_catalog_sync.synchronize",
       "school.prescreen_port.start"
     ],
-    "events": []
+    "events": [
+      "platform.settings.snapshot_changed"
+    ]
   }
 }

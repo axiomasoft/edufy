@@ -40,3 +40,17 @@ clean-install gate additionally checks writer → real integration functions →
 fenced receiver under `ai_runtime`, with a fixture handler, actual inbox and
 school/platform context, actual legacy quarantines, duplicate provenance and
 5/12-argument compatibility. Neither check establishes business notification delivery.
+
+Policy snapshot invalidation retains the existing `PolicySnapshotInvalidator` name (the plan's
+`Settings/SnapshotChangedHandler` responsibility). Each declared consumer of
+`platform.settings.snapshot_changed` imports its envelope metadata and registers the stable
+`<service>.policy_snapshot_invalidator` key. The foreign Platform event class is metadata only;
+consumer images do not load Platform code and cannot publish imported events. Platform lists
+the individual service recipients, without treating their handlers as local classes. The local
+inbox and the integration consumer registration use the same service-owned key.
+
+New writes emit schema version 2 so an existing pinned v1 catalog cannot retain the old
+single Platform recipient for new changes. The v1 definition and its original local handler
+remain available for pending legacy deliveries. The upgrade migration expires existing local
+cache rows while preserving their values, floors, versions and strict-key metadata. It never
+rewrites the integration catalog or historical publication recipients.

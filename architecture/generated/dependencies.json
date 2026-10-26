@@ -31,7 +31,13 @@
       "to": "notifications"
     },
     {
-      "count": 11,
+      "count": 1,
+      "from": "ai",
+      "kind": "event",
+      "to": "platform"
+    },
+    {
+      "count": 12,
       "from": "ai",
       "kind": "http",
       "to": "platform"
@@ -61,7 +67,13 @@
       "to": "notifications"
     },
     {
-      "count": 6,
+      "count": 1,
+      "from": "commerce",
+      "kind": "event",
+      "to": "platform"
+    },
+    {
+      "count": 7,
       "from": "commerce",
       "kind": "http",
       "to": "platform"
@@ -92,6 +104,12 @@
     },
     {
       "count": 1,
+      "from": "community",
+      "kind": "event",
+      "to": "platform"
+    },
+    {
+      "count": 2,
       "from": "community",
       "kind": "http",
       "to": "platform"
@@ -133,7 +151,13 @@
       "to": "moderation"
     },
     {
-      "count": 7,
+      "count": 1,
+      "from": "content",
+      "kind": "event",
+      "to": "platform"
+    },
+    {
+      "count": 8,
       "from": "content",
       "kind": "http",
       "to": "platform"
@@ -199,7 +223,13 @@
       "to": "notifications"
     },
     {
-      "count": 2,
+      "count": 1,
+      "from": "government",
+      "kind": "event",
+      "to": "platform"
+    },
+    {
+      "count": 3,
       "from": "government",
       "kind": "http",
       "to": "platform"
@@ -215,6 +245,18 @@
       "from": "identity",
       "kind": "http",
       "to": "government"
+    },
+    {
+      "count": 1,
+      "from": "identity",
+      "kind": "event",
+      "to": "platform"
+    },
+    {
+      "count": 1,
+      "from": "identity",
+      "kind": "http",
+      "to": "platform"
     },
     {
       "count": 1,
@@ -247,7 +289,13 @@
       "to": "notifications"
     },
     {
-      "count": 5,
+      "count": 1,
+      "from": "moderation",
+      "kind": "event",
+      "to": "platform"
+    },
+    {
+      "count": 6,
       "from": "moderation",
       "kind": "http",
       "to": "platform"
@@ -289,7 +337,13 @@
       "to": "moderation"
     },
     {
-      "count": 9,
+      "count": 1,
+      "from": "notifications",
+      "kind": "event",
+      "to": "platform"
+    },
+    {
+      "count": 10,
       "from": "notifications",
       "kind": "http",
       "to": "platform"
@@ -392,6 +446,12 @@
     },
     {
       "count": 1,
+      "from": "school",
+      "kind": "event",
+      "to": "platform"
+    },
+    {
+      "count": 2,
       "from": "school",
       "kind": "http",
       "to": "platform"
@@ -558,6 +618,12 @@
           "port": "AiCore\\Application\\Ports\\Platform\\RetentionHoldFacts"
         },
         {
+          "method": "resolveMany",
+          "operation": "platform.settings.snapshot_v2",
+          "owner": "platform",
+          "port": "AiCore\\Application\\Ports\\Platform\\SettingsPort"
+        },
+        {
           "method": "synchronize",
           "operation": "platform.settings_catalog_sync.synchronize",
           "owner": "platform",
@@ -628,6 +694,12 @@
           "port": "Analytics\\Application\\Ports\\Moderation\\SchoolModerationAnalyticsReader"
         },
         {
+          "method": "resolveMany",
+          "operation": "platform.settings.snapshot_v2",
+          "owner": "platform",
+          "port": "Analytics\\Application\\Ports\\Platform\\SettingsPort"
+        },
+        {
           "method": "pendingRequestCount",
           "operation": "public.enrollment_funnel_reader.pending_request_count",
           "owner": "public",
@@ -680,6 +752,12 @@
           "operation": "platform.data_lifecycle_registry.register_erasure",
           "owner": "platform",
           "port": "Billing\\Application\\Ports\\Platform\\DataLifecycleRegistry"
+        },
+        {
+          "method": "resolveMany",
+          "operation": "platform.settings.snapshot_v2",
+          "owner": "platform",
+          "port": "Billing\\Application\\Ports\\Platform\\SettingsPort"
         }
       ],
       "service": "commerce"
@@ -750,6 +828,12 @@
           "operation": "platform.lifecycle_school_directory.school_ids",
           "owner": "platform",
           "port": "Clubs\\Application\\Ports\\Platform\\LifecycleSchoolDirectory"
+        },
+        {
+          "method": "resolveMany",
+          "operation": "platform.settings.snapshot_v2",
+          "owner": "platform",
+          "port": "Clubs\\Application\\Ports\\Platform\\SettingsPort"
         }
       ],
       "service": "school"
@@ -878,6 +962,12 @@
           "port": "ContentStudio\\Application\\Ports\\Platform\\ScopeLevelRegistry"
         },
         {
+          "method": "resolveMany",
+          "operation": "platform.settings.snapshot_v2",
+          "owner": "platform",
+          "port": "ContentStudio\\Application\\Ports\\Platform\\SettingsPort"
+        },
+        {
           "method": "synchronize",
           "operation": "platform.settings_catalog_sync.synchronize",
           "owner": "platform",
@@ -992,6 +1082,12 @@
           "operation": "notifications.intents.submit",
           "owner": "notifications",
           "port": "Contingent\\Contracts\\TransferNotifier"
+        },
+        {
+          "method": "resolveMany",
+          "operation": "platform.settings.snapshot_v2",
+          "owner": "platform",
+          "port": "Contingent\\Application\\Ports\\Platform\\SettingsPort"
         }
       ],
       "service": "school"
@@ -1120,6 +1216,12 @@
           "port": "Government\\Application\\Ports\\Platform\\RetentionDays"
         },
         {
+          "method": "resolveMany",
+          "operation": "platform.settings.snapshot_v2",
+          "owner": "platform",
+          "port": "Government\\Application\\Ports\\Platform\\SettingsPort"
+        },
+        {
           "method": "academicYearOn",
           "operation": "school.government_school_facts.academic_year_on",
           "owner": "school",
@@ -1155,6 +1257,12 @@
     "Identity": {
       "local": [],
       "remote": [
+        {
+          "method": "resolveMany",
+          "operation": "platform.settings.snapshot_v2",
+          "owner": "platform",
+          "port": "Identity\\Application\\Ports\\Platform\\SettingsPort"
+        },
         {
           "method": "schoolIds",
           "operation": "school.actor_context.resolve",
@@ -1296,6 +1404,12 @@
           "operation": "notifications.category_registry.register",
           "owner": "notifications",
           "port": "Journal\\Application\\Ports\\Notifications\\CategoryRegistry"
+        },
+        {
+          "method": "resolveMany",
+          "operation": "platform.settings.snapshot_v2",
+          "owner": "platform",
+          "port": "Journal\\Application\\Ports\\Platform\\SettingsPort"
         }
       ],
       "service": "school"
@@ -1437,6 +1551,12 @@
           "port": "Marketplace\\Application\\Ports\\Platform\\RetentionDays"
         },
         {
+          "method": "resolveMany",
+          "operation": "platform.settings.snapshot_v2",
+          "owner": "platform",
+          "port": "Marketplace\\Application\\Ports\\Platform\\SettingsPort"
+        },
+        {
           "method": "synchronize",
           "operation": "platform.settings_catalog_sync.synchronize",
           "owner": "platform",
@@ -1525,6 +1645,12 @@
           "operation": "platform.lifecycle_school_directory.school_ids",
           "owner": "platform",
           "port": "Messenger\\Application\\Ports\\Platform\\LifecycleSchoolDirectory"
+        },
+        {
+          "method": "resolveMany",
+          "operation": "platform.settings.snapshot_v2",
+          "owner": "platform",
+          "port": "Messenger\\Application\\Ports\\Platform\\SettingsPort"
         },
         {
           "method": "teaches",
@@ -1695,6 +1821,12 @@
           "port": "Moderation\\Application\\Ports\\Platform\\DataLifecycleRegistry"
         },
         {
+          "method": "resolveMany",
+          "operation": "platform.settings.snapshot_v2",
+          "owner": "platform",
+          "port": "Moderation\\Application\\Ports\\Platform\\SettingsPort"
+        },
+        {
           "method": "roleFor",
           "operation": "school.actor_context.resolve",
           "owner": "school",
@@ -1801,6 +1933,12 @@
           "operation": "platform.retention_days.days",
           "owner": "platform",
           "port": "Notifications\\Application\\Ports\\Platform\\RetentionDays"
+        },
+        {
+          "method": "resolveMany",
+          "operation": "platform.settings.snapshot_v2",
+          "owner": "platform",
+          "port": "Notifications\\Application\\Ports\\Platform\\SettingsPort"
         },
         {
           "method": "schoolIds",
@@ -2014,6 +2152,12 @@
           "port": "Social\\Application\\Ports\\Platform\\LifecycleSchoolDirectory"
         },
         {
+          "method": "resolveMany",
+          "operation": "platform.settings.snapshot_v2",
+          "owner": "platform",
+          "port": "Social\\Application\\Ports\\Platform\\SettingsPort"
+        },
+        {
           "method": "inSchool",
           "operation": "school.actor_context.resolve",
           "owner": "school",
@@ -2062,7 +2206,14 @@
       "local": [
         "SchoolOrg"
       ],
-      "remote": [],
+      "remote": [
+        {
+          "method": "resolveMany",
+          "operation": "platform.settings.snapshot_v2",
+          "owner": "platform",
+          "port": "Timetable\\Application\\Ports\\Platform\\SettingsPort"
+        }
+      ],
       "service": "school"
     },
     "Tutoring": {
@@ -2098,6 +2249,9 @@
           ],
           "notifications": [
             "notifications.crisis.inbox_delivered"
+          ],
+          "platform": [
+            "platform.settings.snapshot_changed"
           ]
         },
         "http": {
@@ -2131,6 +2285,7 @@
             "platform.partition_retention_port.groups",
             "platform.retention_days.days",
             "platform.retention_hold_facts.skip_reason",
+            "platform.settings.snapshot_v2",
             "platform.settings_catalog_sync.synchronize"
           ],
           "school": [
@@ -2169,7 +2324,11 @@
     },
     "commerce": {
       "consumes": {
-        "events": {},
+        "events": {
+          "platform": [
+            "platform.settings.snapshot_changed"
+          ]
+        },
         "http": {
           "identity": [
             "identity.consent.read",
@@ -2195,6 +2354,7 @@
             "platform.data_lifecycle_registry.register",
             "platform.data_lifecycle_registry.register_erasure",
             "platform.retention_days.days",
+            "platform.settings.snapshot_v2",
             "platform.settings_catalog_sync.synchronize"
           ],
           "school": [
@@ -2249,7 +2409,11 @@
     },
     "community": {
       "consumes": {
-        "events": {},
+        "events": {
+          "platform": [
+            "platform.settings.snapshot_changed"
+          ]
+        },
         "http": {
           "identity": [
             "identity.consent.read",
@@ -2269,7 +2433,8 @@
             "notifications.category_registry.register"
           ],
           "platform": [
-            "platform.lifecycle_school_directory.school_ids"
+            "platform.lifecycle_school_directory.school_ids",
+            "platform.settings.snapshot_v2"
           ],
           "school": [
             "school.actor_context.resolve",
@@ -2296,6 +2461,9 @@
         "events": {
           "moderation": [
             "moderation.verdict.revoked"
+          ],
+          "platform": [
+            "platform.settings.snapshot_changed"
           ]
         },
         "http": {
@@ -2330,6 +2498,7 @@
             "platform.data_lifecycle_registry.register_erasure",
             "platform.retention_days.days",
             "platform.scope_level_registry.active_levels_for",
+            "platform.settings.snapshot_v2",
             "platform.settings_catalog_sync.synchronize"
           ],
           "school": [
@@ -2400,7 +2569,11 @@
     },
     "government": {
       "consumes": {
-        "events": {},
+        "events": {
+          "platform": [
+            "platform.settings.snapshot_changed"
+          ]
+        },
         "http": {
           "files": [
             "files.attach_file.attach",
@@ -2426,7 +2599,8 @@
           ],
           "platform": [
             "platform.lifecycle_school_directory.school_ids",
-            "platform.retention_days.days"
+            "platform.retention_days.days",
+            "platform.settings.snapshot_v2"
           ],
           "school": [
             "school.government_school_facts.academic_year_on",
@@ -2461,11 +2635,18 @@
     },
     "identity": {
       "consumes": {
-        "events": {},
+        "events": {
+          "platform": [
+            "platform.settings.snapshot_changed"
+          ]
+        },
         "http": {
           "government": [
             "government.vetting.approval_status",
             "government.vetting.approve"
+          ],
+          "platform": [
+            "platform.settings.snapshot_v2"
           ],
           "school": [
             "school.actor_context.resolve"
@@ -2497,7 +2678,11 @@
     },
     "moderation": {
       "consumes": {
-        "events": {},
+        "events": {
+          "platform": [
+            "platform.settings.snapshot_changed"
+          ]
+        },
         "http": {
           "ai": [
             "ai.agent_task_reader.is_attested",
@@ -2527,7 +2712,8 @@
             "platform.data_lifecycle_registry.erasure_handlers",
             "platform.data_lifecycle_registry.policies",
             "platform.data_lifecycle_registry.register",
-            "platform.data_lifecycle_registry.register_erasure"
+            "platform.data_lifecycle_registry.register_erasure",
+            "platform.settings.snapshot_v2"
           ],
           "school": [
             "school.actor_context.resolve",
@@ -2596,6 +2782,9 @@
             "moderation.provider.unconfigured",
             "moderation.sanction.issued"
           ],
+          "platform": [
+            "platform.settings.snapshot_changed"
+          ],
           "public": [
             "showcase.enrollment_request.created",
             "showcase.enrollment_request.decided"
@@ -2642,7 +2831,8 @@
             "platform.module_catalog.modules",
             "platform.partition_retention_port.account_groups",
             "platform.partition_retention_port.groups",
-            "platform.retention_days.days"
+            "platform.retention_days.days",
+            "platform.settings.snapshot_v2"
           ],
           "school": [
             "school.actor_context.resolve",
@@ -2748,6 +2938,9 @@
         "events": {
           "government": [
             "gov.school.jurisdiction_changed"
+          ],
+          "platform": [
+            "platform.settings.snapshot_changed"
           ]
         },
         "http": {
@@ -2797,7 +2990,8 @@
             "notifications.intents.submit"
           ],
           "platform": [
-            "platform.lifecycle_school_directory.school_ids"
+            "platform.lifecycle_school_directory.school_ids",
+            "platform.settings.snapshot_v2"
           ],
           "public": [
             "public.enrollment_funnel_reader.pending_request_count"

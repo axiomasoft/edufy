@@ -171,9 +171,12 @@ final readonly class CachedSettingsRepository
         ?int $expectedRevision, bool $forget, AuditPort $audit, callable $policy): void
     {
         DB::transaction(function () use ($key, $level, $scopeId, $value, $updatedBy, $expectedRevision, $forget, $audit, $policy): void {
-            DB::select(query: 'SELECT pg_advisory_xact_lock_shared(hashtextextended(?, 0))', bindings: ['settings-catalog']);
+            // Serialize sequence allocation through the outer commit. Per-key locks alone let a higher sequence
+            // commit first and hide a later lower-sequence change behind the same snapshot max(change_seq).
+            // Take this exclusive lock first: never upgrade a shared catalog lock after policy/target/row locks.
+            DB::select(query: 'SELECT pg_advisory_xact_lock(hashtextextended(?, 0))', bindings: ['settings-catalog']);
             $definition = app(SettingsCatalog::class)->definition(key: $key);
-            // Shared reads of the policy allow unrelated schools to write concurrently.
+            // Preserve the policy/target order used by authoritative readers after the catalog writer lock.
             $policyKey = $definition->minimum_key ?? $key;
             $lock = $definition->resolution === 'maximum' || (($definition->constraints['override'] ?? null) === 'tighten_only' && $level === 'platform')
                 ? 'pg_advisory_xact_lock' : 'pg_advisory_xact_lock_shared';

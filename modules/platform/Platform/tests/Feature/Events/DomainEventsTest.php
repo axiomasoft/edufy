@@ -431,7 +431,8 @@ final class DomainEventsTest extends TestCase
             $registeredClasses = array_column(app(EventRegistry::class)->all(), 'class');
             $root = dirname(__DIR__, 3);
             $document = json_decode((string) file_get_contents($root.'/resources/events-registry.json'), true, flags: JSON_THROW_ON_ERROR);
-            self::assertSame(['platform.settings.snapshot_changed'], array_column($document['events'], 'name'));
+            self::assertSame(['platform.settings.snapshot_changed:1', 'platform.settings.snapshot_changed:2'],
+                array_map(static fn (array $entry): string => $entry['name'].':'.$entry['schema_version'], $document['events']));
             foreach (glob($root.'/src/Domain/Events/*.php') ?: [] as $file) {
                 $source = file_get_contents($file);
                 self::assertSame(1, preg_match('/namespace\s+([^;]+);/', $source, $namespace));

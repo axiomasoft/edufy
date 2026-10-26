@@ -34,7 +34,7 @@
   },
   "service": "platform",
   "tests": {
-    "Feature": 21,
+    "Feature": 23,
     "Integration": 0,
     "Unit": 4
   }

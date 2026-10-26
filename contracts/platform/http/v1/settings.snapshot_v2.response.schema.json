@@ -19,7 +19,9 @@
           "required": [
             "version",
             "values",
-            "strict_keys"
+            "strict_keys",
+            "missing",
+            "keyset_hash"
           ],
           "properties": {
             "version": {
@@ -35,6 +37,19 @@
                 "type": "string"
               },
               "uniqueItems": true
+            },
+            "missing": {
+              "type": "array",
+              "description": "Requested keys without an active definition; each is returned as null in values.",
+              "items": {
+                "type": "string"
+              },
+              "uniqueItems": true
+            },
+            "keyset_hash": {
+              "type": "string",
+              "description": "Lowercase SHA-256 of the JSON array of unique requested keys sorted in byte order, without whitespace.",
+              "pattern": "^[0-9a-f]{64}$"
             }
           },
           "additionalProperties": false

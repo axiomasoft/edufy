@@ -19402,6 +19402,14 @@
               "errors": 0,
               "skipped": 0
             }
+          },
+          {
+            "integration": {
+              "passed": 8,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            }
           }
         ],
         "dependency_scan_exempt": false,
@@ -20232,6 +20240,14 @@
               "errors": 0,
               "skipped": 0
             }
+          },
+          {
+            "integration": {
+              "passed": 9,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            }
           }
         ],
         "dependency_scan_exempt": false,
@@ -20429,6 +20445,14 @@
           {
             "integration": {
               "passed": 9,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            }
+          },
+          {
+            "integration": {
+              "passed": 10,
               "failed": 0,
               "errors": 0,
               "skipped": 0
@@ -20933,6 +20957,14 @@
           {
             "integration": {
               "passed": 9,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            }
+          },
+          {
+            "integration": {
+              "passed": 11,
               "failed": 0,
               "errors": 0,
               "skipped": 0
@@ -25158,6 +25190,22 @@
               "errors": 0,
               "skipped": 0
             }
+          },
+          {
+            "application": {
+              "passed": 0,
+              "failed": 0,
+              "errors": 23,
+              "skipped": 0
+            }
+          },
+          {
+            "integration": {
+              "passed": 23,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            }
           }
         ],
         "dependency_scan_exempt": true,
@@ -25184,6 +25232,22 @@
           {
             "application": {
               "passed": 2,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            }
+          },
+          {
+            "application": {
+              "passed": 3,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            }
+          },
+          {
+            "integration": {
+              "passed": 3,
               "failed": 0,
               "errors": 0,
               "skipped": 0
@@ -25264,6 +25328,14 @@
           },
           {
             "application": {
+              "passed": 22,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            }
+          },
+          {
+            "integration": {
               "passed": 22,
               "failed": 0,
               "errors": 0,
@@ -27529,6 +27601,22 @@
               "errors": 0,
               "skipped": 0
             }
+          },
+          {
+            "application": {
+              "passed": 0,
+              "failed": 0,
+              "errors": 7,
+              "skipped": 0
+            }
+          },
+          {
+            "integration": {
+              "passed": 7,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            }
           }
         ],
         "dependency_scan_exempt": false,
@@ -28423,6 +28511,14 @@
               "errors": 0,
               "skipped": 0
             }
+          },
+          {
+            "integration": {
+              "passed": 20,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            }
           }
         ],
         "dependency_scan_exempt": false,
@@ -28819,6 +28915,14 @@
               "errors": 0,
               "skipped": 0
             }
+          },
+          {
+            "integration": {
+              "passed": 9,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            }
           }
         ],
         "dependency_scan_exempt": false,
@@ -28951,6 +29055,14 @@
           {
             "integration": {
               "passed": 75,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            }
+          },
+          {
+            "integration": {
+              "passed": 76,
               "failed": 0,
               "errors": 0,
               "skipped": 0
@@ -30121,6 +30233,14 @@
               "errors": 0,
               "skipped": 0
             }
+          },
+          {
+            "integration": {
+              "passed": 12,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            }
           }
         ],
         "dependency_scan_exempt": false,
@@ -30309,6 +30429,14 @@
           {
             "integration": {
               "passed": 13,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            }
+          },
+          {
+            "integration": {
+              "passed": 14,
               "failed": 0,
               "errors": 0,
               "skipped": 0
@@ -30573,6 +30701,14 @@
           {
             "integration": {
               "passed": 10,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            }
+          },
+          {
+            "integration": {
+              "passed": 18,
               "failed": 0,
               "errors": 0,
               "skipped": 0
@@ -31114,6 +31250,22 @@
               "errors": 0,
               "skipped": 0
             }
+          },
+          {
+            "application": {
+              "passed": 0,
+              "failed": 0,
+              "errors": 6,
+              "skipped": 0
+            }
+          },
+          {
+            "integration": {
+              "passed": 6,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            }
           }
         ]
       },
@@ -31126,6 +31278,86 @@
           {
             "application": {
               "passed": 10,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            }
+          },
+          {
+            "application": {
+              "passed": 11,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            }
+          },
+          {
+            "integration": {
+              "passed": 11,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            }
+          }
+        ]
+      },
+      {
+        "file": "modules/platform/Platform/tests/Feature/Settings/SnapshotCoherenceTest.php",
+        "status": "moved",
+        "dependency_scan_exempt": false,
+        "original_sha256": null,
+        "runner_results": [
+          {
+            "application": {
+              "passed": 0,
+              "failed": 0,
+              "errors": 8,
+              "skipped": 0
+            }
+          },
+          {
+            "application": {
+              "passed": 8,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            }
+          },
+          {
+            "integration": {
+              "passed": 8,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            }
+          }
+        ]
+      },
+      {
+        "file": "modules/moderation/Moderation/tests/Feature/Settings/PolicySnapshotDeliveryTest.php",
+        "status": "moved",
+        "dependency_scan_exempt": false,
+        "original_sha256": null,
+        "runner_results": [
+          {
+            "application": {
+              "passed": 2,
+              "failed": 0,
+              "errors": 1,
+              "skipped": 0
+            }
+          },
+          {
+            "application": {
+              "passed": 4,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            }
+          },
+          {
+            "integration": {
+              "passed": 4,
               "failed": 0,
               "errors": 0,
               "skipped": 0

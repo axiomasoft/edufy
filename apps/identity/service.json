@@ -56,8 +56,11 @@
     "http": [
       "government.vetting.approval_status",
       "government.vetting.approve",
+      "platform.settings.snapshot_v2",
       "school.actor_context.resolve"
     ],
-    "events": []
+    "events": [
+      "platform.settings.snapshot_changed"
+    ]
   }
 }

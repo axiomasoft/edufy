@@ -63,15 +63,15 @@ final readonly class PlatformHandlers
             $stringKeys[] = $setting;
         }
         $snapshot = $this->tenant->runFor($key, fn (): array => $this->settings->snapshot(keys: $stringKeys, scopeIds: $scopeIds));
-        $values = $snapshot['values'];
 
         return new HandlerResult(['result' => [
             'version' => $snapshot['version'],
-            'values' => $values === [] ? new \stdClass : $values,
-        ] + ($withStrictKeys ? ['strict_keys' => $snapshot['strict_keys']] : [])]);
+            'values' => (object) $snapshot['values'],
+        ] + ($withStrictKeys ? ['strict_keys' => $snapshot['strict_keys'], 'missing' => $snapshot['missing'],
+            'keyset_hash' => $snapshot['keyset_hash']] : [])]);
     }
 
-    /** v2 = v1 + strict_keys (S5); v1 stays byte-compatible for N-1 consumers. */
+    /** v2 includes strict keys (S5) and keyset coverage; v1 keeps its N-1 response shape. */
     public function snapshotV2(OperationRequest $request): HandlerResult
     {
         return $this->snapshot($request, withStrictKeys: true);

@@ -13,6 +13,7 @@ use Edufy\Kernel\Tenancy\TenantSqlWriteOwnerRegistry;
 use Edufy\Runtime\ServiceCatalog;
 use Edufy\Runtime\ServiceIdentity;
 use Edufy\Wire\Client\WireClient;
+use Edufy\Wire\Contracts\ContractCatalog;
 use Illuminate\Database\DatabaseManager;
 use Illuminate\Support\ServiceProvider;
 use JsonException;
@@ -22,7 +23,11 @@ final class OutboxServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        if ($this->schema() === null || $this->app->make(ServiceIdentity::class)->id === 'platform') {
+        if ($this->schema() === null) {
+            return;
+        }
+        $this->app->singletonIf(ContractCatalog::class, fn (): ContractCatalog => new ContractCatalog($this->contractsDir()));
+        if ($this->app->make(ServiceIdentity::class)->id === 'platform') {
             return;
         }
         $this->app->scoped(OutboxWriter::class, fn (): OutboxWriter => new OutboxWriter(
@@ -49,12 +54,18 @@ final class OutboxServiceProvider extends ServiceProvider
                 $documents[$module] = $document;
             }
 
-            // S4: every carrier service consumes platform.settings.snapshot_changed into its local policy snapshot.
-            // The Platform registry declares the handler only for its own service (registry validation); consumer
-            // services do not load the Platform module registry, so the chassis registers the same handler here.
-            $documents['_carrier'] = ['handlers' => [PolicySnapshotInvalidator::CONSUMER_KEY => PolicySnapshotInvalidator::class]];
+            $imports = [];
+            $manifest = json_decode((string) file_get_contents($this->app->basePath('service.json')), true, flags: JSON_THROW_ON_ERROR);
+            if (in_array(PolicySnapshotInvalidator::EVENT_NAME, $manifest['consumes']['events'] ?? [], true)) {
+                $key = PolicySnapshotInvalidator::consumerKey($this->app->make(ServiceIdentity::class)->id);
+                $documents['_carrier'] = ['handlers' => [$key => PolicySnapshotInvalidator::class]];
+                // Envelope-only import: consumer images do not contain Platform's PHP event class or module registry.
+                $entry = json_decode((string) file_get_contents(dirname(__DIR__).'/resources/settings-snapshot-changed.json'), true, flags: JSON_THROW_ON_ERROR);
+                $entry['subscribers'] = [$key];
+                $imports[] = $entry;
+            }
 
-            return new LocalEventRegistry($this->app, $documents);
+            return new LocalEventRegistry($this->app, $documents, $imports);
         });
         $this->app->scoped(Relay::class);
     }
@@ -88,6 +99,21 @@ final class OutboxServiceProvider extends ServiceProvider
             return;
         }
         $owners->register(LocalAuditWriter::class, 'write');
+    }
+
+    private function contractsDir(): string
+    {
+        $fromEnv = getenv('EDUFY_WIRE_CONTRACTS');
+        if (is_string($fromEnv) && is_dir($fromEnv.'/_shared')) {
+            return $fromEnv;
+        }
+        foreach ([$this->app->basePath('contracts'), dirname($this->app->basePath(), 2).'/contracts'] as $candidate) {
+            if (is_dir($candidate.'/_shared')) {
+                return $candidate;
+            }
+        }
+
+        return dirname(__DIR__, 3).'/contracts';
     }
 
     private function schema(): ?string

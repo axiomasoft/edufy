@@ -73,6 +73,12 @@
       "port": "Messenger\\Application\\Ports\\Platform\\LifecycleSchoolDirectory"
     },
     {
+      "method": "resolveMany",
+      "operation": "platform.settings.snapshot_v2",
+      "owner": "platform",
+      "port": "Messenger\\Application\\Ports\\Platform\\SettingsPort"
+    },
+    {
       "method": "teaches",
       "operation": "school.actor_context.resolve",
       "owner": "school",

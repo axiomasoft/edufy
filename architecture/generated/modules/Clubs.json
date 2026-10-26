@@ -59,6 +59,12 @@
       "operation": "platform.lifecycle_school_directory.school_ids",
       "owner": "platform",
       "port": "Clubs\\Application\\Ports\\Platform\\LifecycleSchoolDirectory"
+    },
+    {
+      "method": "resolveMany",
+      "operation": "platform.settings.snapshot_v2",
+      "owner": "platform",
+      "port": "Clubs\\Application\\Ports\\Platform\\SettingsPort"
     }
   ],
   "events_produced": [

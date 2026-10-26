@@ -151,6 +151,12 @@
       "port": "AiCore\\Application\\Ports\\Platform\\RetentionHoldFacts"
     },
     {
+      "method": "resolveMany",
+      "operation": "platform.settings.snapshot_v2",
+      "owner": "platform",
+      "port": "AiCore\\Application\\Ports\\Platform\\SettingsPort"
+    },
+    {
       "method": "synchronize",
       "operation": "platform.settings_catalog_sync.synchronize",
       "owner": "platform",

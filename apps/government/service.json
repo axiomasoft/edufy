@@ -65,6 +65,7 @@
       "notifications.category_registry.register",
       "platform.lifecycle_school_directory.school_ids",
       "platform.retention_days.days",
+      "platform.settings.snapshot_v2",
       "school.government_school_facts.academic_year_on",
       "school.government_school_facts.contingent_counts",
       "school.government_school_facts.daily_facts",
@@ -73,6 +74,8 @@
       "school.school_attestation_counts_reader.counts",
       "school.school_ministry_denorm_writer.update_ministry"
     ],
-    "events": []
+    "events": [
+      "platform.settings.snapshot_changed"
+    ]
   }
 }

@@ -121,6 +121,12 @@
       "port": "ContentStudio\\Application\\Ports\\Platform\\ScopeLevelRegistry"
     },
     {
+      "method": "resolveMany",
+      "operation": "platform.settings.snapshot_v2",
+      "owner": "platform",
+      "port": "ContentStudio\\Application\\Ports\\Platform\\SettingsPort"
+    },
+    {
       "method": "synchronize",
       "operation": "platform.settings_catalog_sync.synchronize",
       "owner": "platform",

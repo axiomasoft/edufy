@@ -12,8 +12,8 @@ use Illuminate\Contracts\Container\Container;
 use LogicException;
 
 /**
- * Event definitions of this service only. A subscriber key with no local handler is a remote recipient:
- * it is not loaded as a class.
+ * Owned event definitions and explicitly imported envelope metadata. Foreign producer classes are never loaded.
+ * A subscriber key with no local handler is a remote recipient: it is not loaded as a class.
  *
  * @phpstan-import-type EventEntry from EventRegistry
  */
@@ -25,8 +25,14 @@ final readonly class LocalEventRegistry implements EventRegistry
     /** @var array<string, class-string> */
     private array $handlers;
 
-    /** @param array<string, array<mixed, mixed>> $documents */
-    public function __construct(private Container $container, array $documents)
+    /** @var array<string, true> */
+    private array $imports;
+
+    /**
+     * @param  array<string, array<mixed, mixed>>  $documents
+     * @param  list<array<string, mixed>>  $imports  Consumer envelope metadata, never a local publishing capability.
+     */
+    public function __construct(private Container $container, array $documents, array $imports = [])
     {
         $events = [];
         $handlers = [];
@@ -48,8 +54,23 @@ final readonly class LocalEventRegistry implements EventRegistry
                 $events[$normalized['name'].':'.$normalized['schema_version']] = $normalized;
             }
         }
+        $imported = [];
+        foreach ($imports as $entry) {
+            $module = $entry['owner_module'] ?? null;
+            if (! is_string($module) || ($entry['emitters'] ?? []) !== []) {
+                throw new LogicException('Импорт события не предоставляет право публикации.');
+            }
+            $normalized = $this->normalize($entry, $module, imported: true);
+            $key = $normalized['name'].':'.$normalized['schema_version'];
+            if (isset($events[$key])) {
+                throw new LogicException('Импорт события конфликтует с локальным реестром.');
+            }
+            $events[$key] = $normalized;
+            $imported[$key] = true;
+        }
         $this->events = $events;
         $this->handlers = $handlers;
+        $this->imports = $imported;
     }
 
     public function all(): array
@@ -79,7 +100,8 @@ final readonly class LocalEventRegistry implements EventRegistry
     public function validate(DomainEvent $event): array
     {
         $entry = $this->definition($event::name(), $event->schemaVersion);
-        if ($entry['status'] === 'removed' || $entry['class'] !== $event::class || ($event instanceof NotDurable) !== $entry['cancellable']) {
+        if (isset($this->imports[$event::name().':'.$event->schemaVersion])
+            || $entry['status'] === 'removed' || $entry['class'] !== $event::class || ($event instanceof NotDurable) !== $entry['cancellable']) {
             throw new LogicException('Публикация удалённого события или неверного класса запрещена.');
         }
         $payload = $event->jsonSerialize()['payload'];
@@ -130,7 +152,7 @@ final readonly class LocalEventRegistry implements EventRegistry
      * @param  array<mixed, mixed>  $entry
      * @return EventEntry
      */
-    private function normalize(array $entry, string $module): array
+    private function normalize(array $entry, string $module, bool $imported = false): array
     {
         $name = $entry['name'] ?? null;
         $class = $entry['class'] ?? null;
@@ -140,7 +162,7 @@ final readonly class LocalEventRegistry implements EventRegistry
         if (! is_string($name) || ! is_string($class) || ! is_int($version) || ! is_array($subscribers) || ! is_array($fields)) {
             throw new LogicException('Некорректные типы записи реестра событий.');
         }
-        if (! is_subclass_of($class, DomainEvent::class) || $class::name() !== $name || $class::version() !== $version) {
+        if (! $imported && (! is_subclass_of($class, DomainEvent::class) || $class::name() !== $name || $class::version() !== $version)) {
             throw new LogicException('Запись реестра не совпадает с классом события.');
         }
         if (($entry['owner_module'] ?? null) !== $module) {

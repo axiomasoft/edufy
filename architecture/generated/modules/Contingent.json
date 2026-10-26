@@ -89,6 +89,12 @@
       "operation": "notifications.intents.submit",
       "owner": "notifications",
       "port": "Contingent\\Contracts\\TransferNotifier"
+    },
+    {
+      "method": "resolveMany",
+      "operation": "platform.settings.snapshot_v2",
+      "owner": "platform",
+      "port": "Contingent\\Application\\Ports\\Platform\\SettingsPort"
     }
   ],
   "events_produced": [

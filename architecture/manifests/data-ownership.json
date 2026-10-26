@@ -28276,6 +28276,68 @@
         "SnapshotVersionTest",
         "tools/bin/db verify V1"
       ]
+    },
+    {
+      "id": "function:set_change_seq_lock",
+      "name": "set_change_seq_lock",
+      "kind": "function",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_26_200000_serialize_settings_change_sequences.php",
+        "target_role": "platform_migrator"
+      },
+      "ownership_basis": "S3 commit-ordered settings versions: first exclusive catalog statement lock, before tuple locks and nextval",
+      "status": "installed",
+      "owning_slice": "PLAN2.P4.5",
+      "verification": [
+        "SnapshotCoherenceTest",
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "trigger:set_values.set_values_change_seq_lock",
+      "name": "set_values.set_values_change_seq_lock",
+      "kind": "trigger",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_26_200000_serialize_settings_change_sequences.php",
+        "target_role": "platform_migrator"
+      },
+      "ownership_basis": "S3 commit-ordered settings versions: first exclusive catalog statement lock, before tuple locks and nextval",
+      "status": "installed",
+      "owning_slice": "PLAN2.P4.5",
+      "verification": [
+        "SnapshotCoherenceTest",
+        "tools/bin/db verify V1"
+      ],
+      "parent_object": "table:set_values"
+    },
+    {
+      "id": "trigger:set_definitions.set_definitions_change_seq_lock",
+      "name": "set_definitions.set_definitions_change_seq_lock",
+      "kind": "trigger",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_26_200000_serialize_settings_change_sequences.php",
+        "target_role": "platform_migrator"
+      },
+      "ownership_basis": "S3 commit-ordered settings versions: first exclusive catalog statement lock, before tuple locks and nextval",
+      "status": "installed",
+      "owning_slice": "PLAN2.P4.5",
+      "verification": [
+        "SnapshotCoherenceTest",
+        "tools/bin/db verify V1"
+      ],
+      "parent_object": "table:set_definitions"
     }
   ],
   "migrations": [

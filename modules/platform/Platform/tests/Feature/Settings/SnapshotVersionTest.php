@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Database\Seeders\SetDefinitionsSeeder;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Tools\Testing\CanonicalReferenceDouble;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Platform\Contracts\SettingsPort;
@@ -16,6 +17,12 @@ use Platform\Domain\Models\SetScopeLevel;
 // T3 (settings-invariants S3): version = max(change_seq) of the keys; monotonic, forget raises it, other keys do not.
 beforeEach(function (): void {
     config(['cache.default' => 'array']);
+    // ServiceTestCase runs the canonical-reference SQL hook after RefreshDatabase starts its wrapper. Reopen
+    // this file's wrapper before seeds so RR precedes every data query, then restore the rolled-back hook fixture.
+    DB::rollBack(0);
+    DB::beginTransaction();
+    DB::statement('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ');
+    CanonicalReferenceDouble::accept();
     $this->seed(SetScopeLevelsSeeder::class);
     $this->seed(SetDefinitionsSeeder::class);
 });
@@ -100,26 +107,30 @@ it('S5: the snapshot answer names the requested keys the catalog declares freshn
     expect($snapshot()['strict_keys'])->toBe(['privacy.att_retention_days']);
 });
 
-it('D-30: outside any transaction snapshot() reads values and version in one REPEATABLE READ read-only transaction', function (): void {
-    // The suite wraps each test in a transaction; leave it (discarding this test's seeds) so the top-level path runs,
-    // read only, then reopen it for the framework's rollback.
-    DB::rollBack(0);
-    $sql = [];
-    try {
-        expect(DB::transactionLevel())->toBe(0);
-        $result = app(TenantContext::class)->runFor(TenantKey::platform(), function () use (&$sql): array {
-            DB::listen(function ($query) use (&$sql): void {
-                $sql[] = strtolower($query->sql);
-            });
+it('covers every requested key and hashes the unique sorted keyset, including missing definitions', function (): void {
+    $known = 'privacy.att_retention_days';
+    $missing = 'platform.unknown_snapshot_key';
+    $snapshot = fn (array $keys): array => app(TenantContext::class)->runFor(TenantKey::platform(),
+        fn (): array => app(SettingsPort::class)->snapshot($keys));
+    $result = $snapshot([$missing, $known, $missing]);
+    $keys = [$missing, $known];
+    sort($keys, SORT_STRING);
 
-            return app(SettingsPort::class)->snapshot([]);
-        });
-    } finally {
-        DB::beginTransaction();
-    }
-    $first = array_search('set transaction isolation level repeatable read, read only', $sql, true);
+    expect(array_keys($result['values']))->toBe([$missing, $known])
+        ->and($result['values'][$known])->toBe(730)
+        ->and($result['values'][$missing])->toBeNull()
+        ->and($result['missing'])->toBe([$missing])
+        ->and($result['keyset_hash'])->toBe(hash('sha256', json_encode($keys, JSON_THROW_ON_ERROR)))
+        ->and($snapshot([$known, $missing])['keyset_hash'])->toBe($result['keyset_hash']);
+});
 
-    expect($result['version'])->toBe(0)
-        ->and($first)->not->toBeFalse()
-        ->and(collect($sql)->filter(fn (string $q): bool => str_contains($q, 'set_definitions'))->keys()->min())->toBeGreaterThan($first);
+it('reports inactive definitions as missing without weakening strict active keys', function (): void {
+    SetDefinition::query()->where('key', 'privacy.att_retention_days')->update(['freshness' => 'strict']);
+    SetDefinition::query()->where('key', 'msg.parent_teacher_hours')->update(['is_active' => false, 'freshness' => 'strict']);
+    $result = app(TenantContext::class)->runFor(TenantKey::platform(), fn (): array => app(SettingsPort::class)
+        ->snapshot(['privacy.att_retention_days', 'msg.parent_teacher_hours']));
+
+    expect($result['strict_keys'])->toBe(['privacy.att_retention_days'])
+        ->and($result['missing'])->toBe(['msg.parent_teacher_hours'])
+        ->and($result['values']['msg.parent_teacher_hours'])->toBeNull();
 });

@@ -1,5 +1,12 @@
 {
-  "consumes_http": [],
+  "consumes_http": [
+    {
+      "method": "resolveMany",
+      "operation": "platform.settings.snapshot_v2",
+      "owner": "platform",
+      "port": "Timetable\\Application\\Ports\\Platform\\SettingsPort"
+    }
+  ],
   "events_produced": [],
   "handlers": [],
   "module": "Timetable",

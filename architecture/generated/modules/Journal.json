@@ -119,6 +119,12 @@
       "operation": "notifications.category_registry.register",
       "owner": "notifications",
       "port": "Journal\\Application\\Ports\\Notifications\\CategoryRegistry"
+    },
+    {
+      "method": "resolveMany",
+      "operation": "platform.settings.snapshot_v2",
+      "owner": "platform",
+      "port": "Journal\\Application\\Ports\\Platform\\SettingsPort"
     }
   ],
   "events_produced": [

@@ -224,14 +224,14 @@ final readonly class SettingsResolver implements SettingsPort
     /**
      * @param  list<string>  $keys
      * @param  array<string, string>  $scopeIds
-     * @return array{version: int, values: array<string, mixed>, strict_keys: list<string>}
+     * @return array{version: int, values: array<string, mixed>, strict_keys: list<string>, missing: list<string>, keyset_hash: string}
      */
     public function snapshot(array $keys, array $scopeIds = []): array
     {
         $keys = array_values(array_unique($keys));
         // #enforcement pair 3 (D-30): values and version come from one REPEATABLE READ snapshot, so a concurrent
-        // change cannot yield values of one revision with the version of another. Inside a caller's transaction the
-        // caller owns the isolation level.
+        // change cannot yield values of one revision with the version of another. PostgreSQL cannot promote a
+        // caller's transaction after it has read data, so reject callers that cannot provide the same guarantee.
         if (DB::transactionLevel() === 0) {
             return DB::transaction(function () use ($keys, $scopeIds): array {
                 DB::statement('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY');
@@ -240,24 +240,42 @@ final readonly class SettingsResolver implements SettingsPort
             });
         }
 
+        $isolation = DB::selectOne('SHOW transaction_isolation');
+        if (! in_array($isolation->transaction_isolation, ['repeatable read', 'serializable'], true)) {
+            throw new LogicException('Settings snapshots require REPEATABLE READ or SERIALIZABLE; read the snapshot before starting a READ COMMITTED transaction.');
+        }
+
         return $this->snapshotIn($keys, $scopeIds);
     }
 
     /**
      * @param  list<string>  $keys
      * @param  array<string, string>  $scopeIds
-     * @return array{version: int, values: array<string, mixed>, strict_keys: list<string>}
+     * @return array{version: int, values: array<string, mixed>, strict_keys: list<string>, missing: list<string>, keyset_hash: string}
      */
     private function snapshotIn(array $keys, array $scopeIds): array
     {
         $values = [];
+        $missing = [];
+        $known = SetDefinition::query()->whereIn('key', $keys)->where('is_active', true)->pluck('key')->all();
         foreach ($keys as $key) {
-            $values[$key] = $this->explain(key: $key, scopeIds: $scopeIds, authoritative: true)['value'];
+            if (in_array($key, $known, true)) {
+                // RR supplies a stable view without advisory reader locks. Repository caching is disabled in
+                // every open transaction, including this snapshot and an accepted RR/SERIALIZABLE caller.
+                $values[$key] = $this->explain(key: $key, scopeIds: $scopeIds)['value'];
+            } else {
+                $values[$key] = null;
+                $missing[] = $key;
+            }
         }
 
-        $strict = SetDefinition::query()->whereIn('key', $keys)->where('freshness', 'strict')->orderBy('key')->pluck('key')->all();
+        $strict = SetDefinition::query()->whereIn('key', $known)->where('freshness', 'strict')->orderBy('key')->pluck('key')->all();
+        $sortedKeys = $keys;
+        sort($sortedKeys, SORT_STRING);
 
-        return ['version' => $this->changeSeq(keys: $keys, scopeIds: $scopeIds), 'values' => $values, 'strict_keys' => array_values(array_map('strval', $strict))];
+        return ['version' => $this->changeSeq(keys: $keys, scopeIds: $scopeIds), 'values' => $values,
+            'strict_keys' => array_values(array_map('strval', $strict)), 'missing' => $missing,
+            'keyset_hash' => hash('sha256', json_encode($sortedKeys, JSON_THROW_ON_ERROR))];
     }
 
     /**

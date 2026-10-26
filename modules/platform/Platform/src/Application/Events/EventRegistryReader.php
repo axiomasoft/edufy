@@ -6,6 +6,7 @@ namespace Platform\Application\Events;
 
 use Edufy\Kernel\Events\DomainEvent;
 use Edufy\Kernel\Events\EventRegistry;
+use Edufy\Runtime\CapabilityUnavailable;
 use Illuminate\Contracts\Container\Container;
 use LogicException;
 use Platform\Contracts\Cancellable;
@@ -79,7 +80,11 @@ final readonly class EventRegistryReader implements EventRegistry
         }
         foreach ($events as $entry) {
             foreach ($entry['subscribers'] as $key) {
-                if (! isset($handlers[$key])) {
+                if (! preg_match('/^[a-z][a-z0-9_]*\.[a-z][a-z0-9_]*$/D', $key)) {
+                    throw new LogicException('Некорректный ключ подписчика.');
+                }
+                // Foreign service recipients are routing keys. Only this app's modules own PHP handlers.
+                if (! isset($handlers[$key]) && in_array(explode('.', $key, 2)[0], $shorts, true)) {
                     throw new LogicException('Подписчик не имеет обработчика.');
                 }
             }
@@ -281,7 +286,8 @@ final readonly class EventRegistryReader implements EventRegistry
 
     public function subscriber(string $consumerKey): callable
     {
-        $class = $this->handlers[$consumerKey] ?? throw new LogicException('Неизвестный подписчик.');
+        $class = $this->handlers[$consumerKey]
+            ?? throw new CapabilityUnavailable('runtime.events.register', 'runtime', 'remote recipient has no local handler');
 
         $handler = [$this->container->make($class), 'handle'];
         if (! is_callable($handler)) {

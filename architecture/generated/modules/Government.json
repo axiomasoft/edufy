@@ -85,6 +85,12 @@
       "port": "Government\\Application\\Ports\\Platform\\RetentionDays"
     },
     {
+      "method": "resolveMany",
+      "operation": "platform.settings.snapshot_v2",
+      "owner": "platform",
+      "port": "Government\\Application\\Ports\\Platform\\SettingsPort"
+    },
+    {
       "method": "academicYearOn",
       "operation": "school.government_school_facts.academic_year_on",
       "owner": "school",

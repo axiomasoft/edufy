@@ -61,6 +61,12 @@
       "port": "Notifications\\Application\\Ports\\Platform\\RetentionDays"
     },
     {
+      "method": "resolveMany",
+      "operation": "platform.settings.snapshot_v2",
+      "owner": "platform",
+      "port": "Notifications\\Application\\Ports\\Platform\\SettingsPort"
+    },
+    {
       "method": "schoolIds",
       "operation": "school.actor_context.resolve",
       "owner": "school",

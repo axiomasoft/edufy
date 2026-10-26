@@ -10,6 +10,7 @@ use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Outbox\PolicySnapshot;
+use Edufy\Tools\Testing\CanonicalReferenceDouble;
 use Edufy\Wire\Server\CredentialStore;
 use Edufy\Wire\Server\WireKernel;
 use Illuminate\Database\Schema\Blueprint;
@@ -30,6 +31,12 @@ const SNAPSHOT_BEARER = 'platform-school-bearer-secret-32b';
 
 beforeEach(function (): void {
     config(['cache.default' => 'array']);
+    // The ServiceTestCase SQL hook has already used the RefreshDatabase wrapper; reopen only this file's
+    // wrapper at RR before seeding, restoring the canonical-reference fixture that rollback discards.
+    DB::rollBack(0);
+    DB::beginTransaction();
+    DB::statement('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ');
+    CanonicalReferenceDouble::accept();
     $this->seed(SetScopeLevelsSeeder::class);
     $this->seed(SetDefinitionsSeeder::class);
     config()->set('platform.wire.credentials', [[
@@ -95,13 +102,13 @@ it('returns effective values after the floor and keeps the version stable', func
         ->and($first->json('data.result.version'))->toBeGreaterThan(0);
 });
 
-it('serves strict_keys only on snapshot_v2 and keeps the v1 answer unchanged', function (): void {
+it('serves complete keyset metadata on snapshot_v2 and keeps the v1 response shape unchanged', function (): void {
     SetDefinition::query()->where('key', 'privacy.att_retention_days')->update(['freshness' => 'strict']);
     $school = (string) Str::uuid();
     DB::table('set_scope_ancestry')->insert(['id' => (string) Str::uuid(), 'child_level' => 'school', 'child_id' => $school,
         'parent_level' => 'country', 'parent_id' => (string) Str::uuid(), 'created_at' => now(), 'updated_at' => now()]);
     app(SettingsPort::class)->registerScope('country', fn (?string $id, ?string $schoolId, bool $platform): bool => true);
-    $payload = ['keys' => ['privacy.att_retention_days'], 'scope_type' => 'school', 'scope_id' => $school];
+    $payload = ['keys' => ['privacy.att_retention_days', 'platform.unknown_snapshot_key'], 'scope_type' => 'school', 'scope_id' => $school];
 
     $v1 = $this->withToken(SNAPSHOT_BEARER)->postJson('/internal/v1/settings/snapshot', snapshotEnvelope($payload));
     $v2 = $this->withToken(SNAPSHOT_BEARER)->postJson('/internal/v1/settings/snapshot-v2', snapshotEnvelope($payload));
@@ -110,6 +117,12 @@ it('serves strict_keys only on snapshot_v2 and keeps the v1 answer unchanged', f
         ->and(array_keys($v1->json('data.result')))->toBe(['version', 'values'])
         ->and($v2->status())->toBe(200)
         ->and($v2->json('data.result.strict_keys'))->toBe(['privacy.att_retention_days'])
+        ->and($v2->json('data.result.missing'))->toBe(['platform.unknown_snapshot_key'])
+        ->and($v2->json('data.result.values'))->toBe($v1->json('data.result.values'))
+        ->and($v2->json('data.result.values')['platform.unknown_snapshot_key'])->toBeNull()
+        ->and($v2->json('data.result.keyset_hash'))->toBe(hash('sha256', json_encode([
+            'platform.unknown_snapshot_key', 'privacy.att_retention_days',
+        ], JSON_THROW_ON_ERROR)))
         ->and($v2->json('data.result.version'))->toBe($v1->json('data.result.version'));
 });
 

@@ -41,6 +41,12 @@
       "operation": "platform.data_lifecycle_registry.register_erasure",
       "owner": "platform",
       "port": "Billing\\Application\\Ports\\Platform\\DataLifecycleRegistry"
+    },
+    {
+      "method": "resolveMany",
+      "operation": "platform.settings.snapshot_v2",
+      "owner": "platform",
+      "port": "Billing\\Application\\Ports\\Platform\\SettingsPort"
     }
   ],
   "events_produced": [

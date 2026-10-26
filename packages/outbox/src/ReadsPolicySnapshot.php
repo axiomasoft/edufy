@@ -6,6 +6,7 @@ namespace Edufy\Outbox;
 
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Runtime\CapabilityUnavailable;
+use Edufy\Runtime\ServiceIdentity;
 use Edufy\Wire\Client\CallContext;
 use Edufy\Wire\Client\OwnerEndpoint;
 use Edufy\Wire\Client\WireClient;
@@ -239,7 +240,7 @@ trait ReadsPolicySnapshot
         $catalog = app(ContractCatalog::class);
         $base = (string) config('wire.platform.url', 'http://127.0.0.1');
         $secret = (string) config('wire.platform.secret', 'platform-consumer-secret-32bytes!!');
-        $caller = (string) config('wire.platform.caller', 'school');
+        $caller = (string) config('wire.platform.caller', app(ServiceIdentity::class)->id);
 
         return new WireClient($catalog, new OwnerEndpoint($caller, 'platform', $base, $secret, testing: ! app()->environment('production')));
     }

@@ -1166,9 +1166,115 @@
         "error": "../../../_shared/error.schema.json"
       },
       "source": "catalog",
-      "status": "draft",
+      "status": "active",
       "implemented_in": "contract:platform.settings.snapshot_v2",
-      "ports": [],
+      "ports": [
+        {
+          "consumer_service": "ai",
+          "consumer_module": "AiCore",
+          "port": "AiCore\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "resolveMany",
+          "adapter": "AiCore\\Infrastructure\\Settings\\PolicySnapshotSettings"
+        },
+        {
+          "consumer_service": "commerce",
+          "consumer_module": "Billing",
+          "port": "Billing\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "resolveMany",
+          "adapter": "Billing\\Infrastructure\\Settings\\PolicySnapshotSettings"
+        },
+        {
+          "consumer_service": "commerce",
+          "consumer_module": "Marketplace",
+          "port": "Marketplace\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "resolveMany",
+          "adapter": "Marketplace\\Infrastructure\\Settings\\PolicySnapshotSettings"
+        },
+        {
+          "consumer_service": "community",
+          "consumer_module": "Messenger",
+          "port": "Messenger\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "resolveMany",
+          "adapter": "Messenger\\Infrastructure\\Settings\\PolicySnapshotSettings"
+        },
+        {
+          "consumer_service": "community",
+          "consumer_module": "Social",
+          "port": "Social\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "resolveMany",
+          "adapter": "Social\\Infrastructure\\Settings\\PolicySnapshotSettings"
+        },
+        {
+          "consumer_service": "content",
+          "consumer_module": "ContentStudio",
+          "port": "ContentStudio\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "resolveMany",
+          "adapter": "ContentStudio\\Infrastructure\\Settings\\PolicySnapshotSettings"
+        },
+        {
+          "consumer_service": "government",
+          "consumer_module": "Government",
+          "port": "Government\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "resolveMany",
+          "adapter": "Government\\Infrastructure\\Settings\\PolicySnapshotSettings"
+        },
+        {
+          "consumer_service": "identity",
+          "consumer_module": "Identity",
+          "port": "Identity\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "resolveMany",
+          "adapter": "Identity\\Infrastructure\\Settings\\PolicySnapshotSettings"
+        },
+        {
+          "consumer_service": "moderation",
+          "consumer_module": "Moderation",
+          "port": "Moderation\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "resolveMany",
+          "adapter": "Moderation\\Infrastructure\\Settings\\PolicySnapshotSettings"
+        },
+        {
+          "consumer_service": "notifications",
+          "consumer_module": "Notifications",
+          "port": "Notifications\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "resolveMany",
+          "adapter": "Notifications\\Infrastructure\\Settings\\PolicySnapshotSettings"
+        },
+        {
+          "consumer_service": "school",
+          "consumer_module": "Analytics",
+          "port": "Analytics\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "resolveMany",
+          "adapter": "Analytics\\Infrastructure\\Settings\\PolicySnapshotSettings"
+        },
+        {
+          "consumer_service": "school",
+          "consumer_module": "Clubs",
+          "port": "Clubs\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "resolveMany",
+          "adapter": "Clubs\\Infrastructure\\Settings\\PolicySnapshotSettings"
+        },
+        {
+          "consumer_service": "school",
+          "consumer_module": "Contingent",
+          "port": "Contingent\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "resolveMany",
+          "adapter": "Contingent\\Infrastructure\\Settings\\PolicySnapshotSettings"
+        },
+        {
+          "consumer_service": "school",
+          "consumer_module": "Journal",
+          "port": "Journal\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "resolveMany",
+          "adapter": "Journal\\Infrastructure\\Settings\\PolicySnapshotSettings"
+        },
+        {
+          "consumer_service": "school",
+          "consumer_module": "Timetable",
+          "port": "Timetable\\Application\\Ports\\Platform\\SettingsPort",
+          "method": "resolveMany",
+          "adapter": "Timetable\\Infrastructure\\Settings\\PolicySnapshotSettings"
+        }
+      ],
       "examples": {
         "request": {
           "operation_id": "01920000-0000-7000-8000-00000000a001",
@@ -1196,7 +1302,9 @@
             "result": {
               "version": 1,
               "values": {},
-              "strict_keys": []
+              "strict_keys": [],
+              "missing": [],
+              "keyset_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
             }
           }
         }

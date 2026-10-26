@@ -121,6 +121,12 @@
       "port": "Moderation\\Application\\Ports\\Platform\\DataLifecycleRegistry"
     },
     {
+      "method": "resolveMany",
+      "operation": "platform.settings.snapshot_v2",
+      "owner": "platform",
+      "port": "Moderation\\Application\\Ports\\Platform\\SettingsPort"
+    },
+    {
       "method": "roleFor",
       "operation": "school.actor_context.resolve",
       "owner": "school",
@@ -197,7 +203,7 @@
   },
   "service": "moderation",
   "tests": {
-    "Feature": 20,
+    "Feature": 21,
     "Integration": 0,
     "Unit": 1
   }

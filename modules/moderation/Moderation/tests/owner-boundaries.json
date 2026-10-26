@@ -2,17 +2,45 @@
   "tests": [
     {
       "class": "ModerationCommandRuntimeTest",
-      "owners": ["identity", "moderation"],
-      "runtime_apps": ["identity"]
+      "owners": [
+        "identity",
+        "moderation"
+      ],
+      "runtime_apps": [
+        "identity"
+      ]
     },
     {
       "class": "PrescreenIoBoundaryTest",
-      "owners": ["identity", "moderation"]
+      "owners": [
+        "identity",
+        "moderation"
+      ]
     },
     {
       "class": "ManualCrisisContourTest",
-      "owners": ["identity", "school", "notifications", "moderation"],
-      "runtime_apps": ["identity", "school", "notifications"]
+      "owners": [
+        "identity",
+        "school",
+        "notifications",
+        "moderation"
+      ],
+      "runtime_apps": [
+        "identity",
+        "school",
+        "notifications"
+      ]
+    },
+    {
+      "class": "PolicySnapshotDeliveryTest",
+      "owners": [
+        "platform",
+        "identity"
+      ],
+      "runtime_apps": [
+        "platform",
+        "identity"
+      ]
     }
   ],
   "canonical_accounts": [

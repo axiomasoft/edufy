@@ -9,6 +9,7 @@ use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Outbox\PolicySnapshot;
 use Edufy\Outbox\PolicySnapshotInvalidator;
 use Edufy\Runtime\CapabilityUnavailable;
+use Edufy\Runtime\ServiceIdentity;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
@@ -120,9 +121,24 @@ it('T4: the snapshot_changed consumer marks rows stale once per event id (inbox 
 });
 
 it('S4: a consumer service registers the snapshot_changed invalidator as a local handler', function (): void {
-    $handler = app(EventRegistry::class)->subscriber(PolicySnapshotInvalidator::CONSUMER_KEY);
+    $handler = app(EventRegistry::class)->subscriber(PolicySnapshotInvalidator::consumerKey(app(ServiceIdentity::class)->id));
 
     expect($handler[0] ?? null)->toBeInstanceOf(PolicySnapshotInvalidator::class);
+});
+
+it('S4: the v2 cutover expires old caches and preserves last-known values, versions, floors and strict metadata', function (): void {
+    $store = app(PolicySnapshot::class);
+    $store->remember('platform', null, 7, ['a.key' => 14], ['a.key' => 10], strictKeys: ['a.key']);
+    $before = policyRow();
+    $migration = require dirname(__DIR__, 6).'/packages/outbox/database/migrations/2026_10_26_120000_expire_policy_snapshots_for_service_owned_invalidation.php';
+    $migration->up();
+    $after = policyRow();
+
+    expect(strtotime((string) $after->fresh_until))->toBeLessThanOrEqual(0)
+        ->and($store->fresh('platform', null))->toBeNull()
+        ->and($after->version)->toBe($before->version)->and($after->values)->toBe($before->values)
+        ->and($after->floors)->toBe($before->floors)->and($after->strict_keys)->toBe($before->strict_keys)
+        ->and($after->keys)->toBe($before->keys);
 });
 
 it('P1: concurrent remember() of one scope serialises on FOR UPDATE; a same-version value conflict is logged and rejected', function (): void {

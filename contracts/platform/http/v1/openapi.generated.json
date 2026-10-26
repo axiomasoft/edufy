@@ -885,11 +885,27 @@
                         "description": "Error"
                     }
                 },
-                "x-edufy-consumers": [],
+                "x-edufy-consumers": [
+                    "ai/AiCore",
+                    "commerce/Billing",
+                    "commerce/Marketplace",
+                    "community/Messenger",
+                    "community/Social",
+                    "content/ContentStudio",
+                    "government/Government",
+                    "identity/Identity",
+                    "moderation/Moderation",
+                    "notifications/Notifications",
+                    "school/Analytics",
+                    "school/Clubs",
+                    "school/Contingent",
+                    "school/Journal",
+                    "school/Timetable"
+                ],
                 "x-edufy-idempotency-retention-days": 7,
                 "x-edufy-idempotent": true,
                 "x-edufy-kind": "query",
-                "x-edufy-status": "draft",
+                "x-edufy-status": "active",
                 "x-edufy-timeout-class": "default"
             }
         }

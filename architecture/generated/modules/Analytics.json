@@ -37,6 +37,12 @@
       "port": "Analytics\\Application\\Ports\\Moderation\\SchoolModerationAnalyticsReader"
     },
     {
+      "method": "resolveMany",
+      "operation": "platform.settings.snapshot_v2",
+      "owner": "platform",
+      "port": "Analytics\\Application\\Ports\\Platform\\SettingsPort"
+    },
+    {
       "method": "pendingRequestCount",
       "operation": "public.enrollment_funnel_reader.pending_request_count",
       "owner": "public",
