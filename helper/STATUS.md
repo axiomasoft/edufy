@@ -1,3 +1,37 @@
+# STATUS — PLAN2, локальное продолжение 2026-10-26
+
+**Текущий вход:** `plans/ACTIVE.md` и `plans/2026.10.19-№1-TARGET-ARCH/autopilot-handoff.md`.
+Владелец разрешил «исправляй все»; повторного ок на этот объём не требуется.
+План и три autopilot-файла зарегистрированы commit `7a5a603f5` в workspace.
+
+- P4.3 завершён исторически: зеркало `39799787382` на `388898bd`, 34/34 success.
+- P4.4: требуется восстановление регистрации исходного round2; третий full review не запускать.
+- P4.5: исправлены RR/commit-order change_seq, event v2 с service-owned fanout,
+  cache-upgrade, snapshot_v2 metadata и injected Government Clock.
+- Реальные scoped proofs: SnapshotCoherence 8/8, 135 assertions; Government integration
+  25/25, 1111 assertions. В Moderation 11 invariants прошли; свежая DeliveryTest 4/4,
+  59 assertions доказывает S4, конкурентный P1 и успешный cold HTTP pull T1.
+  Исправлены production ContractCatalog binding и service-derived caller.
+- Precommit завершён с exit 0: 9 статических шагов, 547 tests PASS / 6157 assertions
+  в пяти модулях. 16 deferred остаются nonpass; Identity filter дал no-tests и только
+  class-load smoke. Raw receipts: artifacts/local-repair-20261026/precommit-summary.json.
+  Первое падение сохранено: style issue и исчерпание Docker pools устранены; собственный
+  precommit Compose project освобождается до suites. Чужие сети не трогались.
+- Полные V5/V6/G-DET и `ci-local all` ещё не подтверждены; внешнего push/CI не было.
+- P4.6: сохранить готовое 6.4; после приёмки P4.5 продолжать проверку/доведение 6.2.
+- Чужое изменение `.gitignore` сохранено. Только игнорируемые retired directories
+  apps/academy и apps/learning обратимо архивированы в `.git/edufy-retired-apps/20261026T233400/`.
+
+## Локальный процесс
+
+Bootstrap: `docs/03_Dev/Local_Tooling_Bootstrap.md`. Прогоны из immutable снимков,
+общий heavy lock FD200, строгие exit/nonempty receipts; unit без PostgreSQL.
+Одна DB lane по умолчанию: роли принадлежат общему PostgreSQL cluster.
+Технические логи — `storage/helper-logs`, долговечные proofs — в плане.
+Никаких cloud dockerd/iptables обходов; PR #15 в main никогда не мержить.
+
+## Исторический журнал облачного исполнения (до 2026-10-26)
+
 # STATUS — PLAN2 (2026.10.19-№1-TARGET-ARCH), обновлено 2026-10-22
 
 **Где остановились:** P4.2 закрыт кодом — коммит `aa1b17d5` «consolidate club membership and public owner APIs

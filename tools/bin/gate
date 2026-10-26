@@ -112,6 +112,7 @@ DC=(docker compose -f docker/compose.tools.yaml -p "$PROJECT")
 # (same image, user, env, mounts as `compose run`; ~5 s container start on the vfs storage driver saved per call).
 # EDUFY_GATE_REUSE_TOOLS=0 falls back to a fresh `compose run` per call.
 TOOLS_KEEP="${PROJECT}-tools-keep"
+heavy_admitted=0
 tools() {
   if [ "${EDUFY_GATE_REUSE_TOOLS:-1}" = 1 ] && [ "$1" = --entrypoint ] && [ "$3" = tools ]; then
     if ! docker inspect -f '{{.State.Running}}' "$TOOLS_KEEP" 2>/dev/null | grep -q true; then
@@ -123,7 +124,7 @@ tools() {
   fi
   "${DC[@]}" run --rm --no-deps -T "$@"
 }
-cleanup() { rm -rf "$OUT/install-app"; [ "$dry" = 1 ] || { docker rm -f "$TOOLS_KEEP" >/dev/null 2>&1; "${DC[@]}" --profile db down -v --remove-orphans >/dev/null 2>&1; } || true; }
+cleanup() { rm -rf "$OUT/install-app"; [ "$heavy_admitted" = 0 ] || { docker rm -f "$TOOLS_KEEP" >/dev/null 2>&1; "${DC[@]}" --profile db down -v --remove-orphans >/dev/null 2>&1; } || true; }
 trap cleanup EXIT
 trap 'exit 130' INT TERM
 
@@ -204,6 +205,12 @@ if [ -n "$only" ]; then
   echo "gate: --only narrowed services to [${services[*]:-}] (intermediate run; not valid as the final pre-push gate)"
 fi
 [ "$suites_for_requested" = 1 ] || suite_services=("${services[@]}")
+
+if [ "$dry" != 1 ]; then
+  source "$ROOT/tools/bin/lib/heavy-run.sh" || exit 1
+  heavy_lock || exit 1
+  heavy_admitted=1
+fi
 
 [ "$dry" = 1 ] || php tools/bin/doctor disk || exit 75
 # Overload guard: on a box shared with other runs, Docker steps under load >2×nproc or <1.5 GB available memory
@@ -427,12 +434,19 @@ try {
 PHP
 }
 install_app() {
-  # Keep ordinary vendor-sync calls unchanged, including their fallback and failure codes.
+  # Only the explicit install-needed status (2) permits the ordinary Composer fallback.
   if [ "$full" = 0 ] && [ "${EDUFY_GATE_FRESH_VENDOR:-0}" != 1 ]; then
-    php tools/bin/lib/vendor-sync.php sync "$1" "$(printf '%q ' "${DC[@]}") run --rm --no-deps -T --entrypoint composer tools -d apps/$1 dump-autoload -o -q"
-    case $? in 0) echo "install_app $1: vendor synced (rsync)"; return 0 ;; 1) return 1 ;; esac
+    local rc=0
+    php tools/bin/lib/vendor-sync.php sync "$1" "$(printf '%q ' "${DC[@]}") run --rm --no-deps -T --entrypoint composer tools -d apps/$1 dump-autoload -o -q" || rc=$?
+    case "$rc" in
+      0) echo "install_app $1: vendor synced (rsync)"; return 0 ;;
+      1) return 1 ;;
+      2) ;;
+      *) echo "install_app $1: unexpected vendor-sync exit $rc" >&2; return "$rc" ;;
+    esac
     rm -rf "apps/$1/vendor/edufy" "apps/$1/vendor/axiomasoft" && tools --entrypoint composer tools -d "apps/$1" install --prefer-dist --no-interaction --no-progress \
-      && php tools/bin/lib/vendor-sync.php mark "$1"
+      && php tools/bin/lib/vendor-sync.php mark "$1" \
+      && php tools/bin/lib/vendor-sync.php sync "$1" "$(printf '%q ' "${DC[@]}") run --rm --no-deps -T --entrypoint composer tools -d apps/$1 dump-autoload -o -q"
     return
   fi
   local app="$1" state="$OUT/install-app" inputs installed after
@@ -450,7 +464,8 @@ install_app() {
   rm -f "$record" || return 1
   rm -rf "apps/$1/vendor/edufy" "apps/$1/vendor/axiomasoft" \
     && tools --entrypoint composer tools -d "apps/$1" install --prefer-dist --no-interaction --no-progress \
-    && php tools/bin/lib/vendor-sync.php mark "$1" || return 1
+    && php tools/bin/lib/vendor-sync.php mark "$1" \
+    && php tools/bin/lib/vendor-sync.php sync "$1" "$(printf '%q ' "${DC[@]}") run --rm --no-deps -T --entrypoint composer tools -d apps/$1 dump-autoload -o -q" || return 1
   after=$(install_app_fingerprint "$app" sources) || return 1
   [ "$inputs" = "$after" ] || { echo "install_app $app: inputs changed during setup" >&2; return 1; }
   installed=$(install_app_fingerprint "$app" installed) || return 1

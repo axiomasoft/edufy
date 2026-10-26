@@ -45,7 +45,7 @@ foreach (['lstat', 'is_link', 'is_file', 'is_dir', 'scandir', 'file_get_contents
 }
 $observer .= "\n".'function hash_update_file($hash, $path) { observe("hash_update_file", $path); return \\hash_update_file($hash, $path); }';
 file_put_contents(dirname($functions).'/fingerprint-guard.php', $observer."\n".$body);
-foreach (['tools/bin/gate', 'tools/bin/lib/vendor-sync.php', 'docker/compose.tools.yaml'] as $file) {
+foreach (['tools/bin/gate', 'tools/bin/lib/heavy-run.sh', 'tools/bin/lib/vendor-sync.php', 'docker/compose.tools.yaml'] as $file) {
     $put($file, file_get_contents($root.'/'.$file));
 }
 $put('architecture/manifests/modules.json', '{}');
@@ -53,6 +53,7 @@ $packages = [];
 foreach (['edufy/kernel' => 'packages/kernel', 'edufy/school-org' => 'modules/school/SchoolOrg'] as $name => $dir) {
     $put($dir.'/composer.json', json_encode(['name' => $name]));
     $put($dir.'/Source.php', '<?php // current source');
+    chmod($fixture.'/'.$dir.'/Source.php', 0640);
     $packages[] = ['name' => $name, 'dist' => ['type' => 'path', 'url' => '../../'.$dir]];
 }
 foreach (['school', 'content'] as $app) {
@@ -91,7 +92,11 @@ $copy = static function (string $from, string $to) use (&$copy): void {
         foreach (scandir($from) as $name) {
             if ($name !== '.' && $name !== '..') { $copy($from.'/'.$name, $to.'/'.$name); }
         }
-    } else { copy($from, $to); }
+    } else {
+        copy($from, $to);
+        chmod($to, 0644); // Composer can materialize modes that differ from the source checkout.
+        touch($to, filemtime($from));
+    }
 };
 $packages = json_decode(file_get_contents($app.'/composer.lock'), true)['packages'];
 foreach ($packages as $package) { $copy($app.'/'.$package['dist']['url'], $app.'/vendor/'.$package['name']); }
@@ -100,6 +105,10 @@ file_put_contents($app.'/vendor/autoload.php', '<?php // deterministic autoload'
 file_put_contents($app.'/vendor/composer/autoload_classmap.php', '<?php return [];');
 file_put_contents($app.'/vendor/.env.example', 'vendor ships a template, not an active environment');
 file_put_contents($app.'/vendor/.env.testbench', 'vendor ships a testbench template');
+if (getenv('FAKE_OBSERVE_PERMISSIONS') === '1') {
+    require getenv('FAKE_ROOT').'/tools/bin/lib/vendor-sync.php';
+    file_put_contents(getenv('FAKE_PERMISSION_LOG'), (string) vendorCheck(getenv('FAKE_ROOT'), $service));
+}
 if (getenv('FAKE_MUTATE_DURING_INSTALL') === '1') {
     file_put_contents(getenv('FAKE_ROOT').'/packages/kernel/Source.php', 'changed during install');
 }
@@ -114,7 +123,12 @@ check() {
 }
 count() { php -r '$lines=file($argv[1], FILE_IGNORE_NEW_LINES) ?: []; echo count(array_filter($lines, fn($line)=>$line===$argv[2]));' "$FAKE_LOG" "$1"; }
 install() { # invocation directory, app, full flag (each call is a separate gate-step shell)
-  bash -c 'set -uo pipefail; cd "$1"; source "$2"; OUT="$3"; full="$4"; TOOLS_KEEP=fixture-tools; DC=(docker compose -f docker/compose.tools.yaml -p fixture); install_app "$5"' \
+  bash -c 'set -uo pipefail; cd "$1"; source "$2"; OUT="$3"; full="$4"; TOOLS_KEEP=fixture-tools; DC=(docker compose -f docker/compose.tools.yaml -p fixture);
+    php() {
+      if [ "$1" = tools/bin/lib/vendor-sync.php ] && [ "$2" = sync ] && [ -n "${FAKE_POST_SYNC_EXIT:-}" ]; then return "$FAKE_POST_SYNC_EXIT"; fi
+      command php "$@"
+    }
+    install_app "$5"' \
     bash "$FAKE_ROOT" "$TMP/functions.sh" "$1" "${3:-1}" "$2"
 }
 fails() {
@@ -122,7 +136,12 @@ fails() {
   pass=$((pass+1)); echo 'PASS setup fails closed'
 }
 run="$FAKE_ROOT/storage/run-one"
+export FAKE_OBSERVE_PERMISSIONS=1 FAKE_PERMISSION_LOG="$TMP/raw-vendor-check"
 install "$run" school
+unset FAKE_OBSERVE_PERMISSIONS
+check "$(<"$FAKE_PERMISSION_LOG")" 1 'fresh Composer permission mismatch fails the unchanged vendor check'
+(cd "$FAKE_ROOT" && php tools/bin/lib/vendor-sync.php check school)
+check "$(stat -c '%a' "$FAKE_ROOT/apps/school/vendor/edufy/kernel/Source.php")" 640 'fresh install canonical sync normalizes file modes before vendor check'
 check "$(count school)" 1 'full first call actually mirrors stale vendor with Composer'
 check "$(<"$FAKE_ROOT/apps/school/vendor/edufy/kernel/Source.php")" '<?php // current source' 'first install contains current source bytes'
 install "$run" school
@@ -186,6 +205,17 @@ install "$FAKE_ROOT/storage/fresh-mode" school 0
 check "$(count school)" 17 'FRESH_VENDOR intermediate mode first call uses Composer'
 install "$FAKE_ROOT/storage/fresh-mode" school 0
 check "$(count school)" 17 'FRESH_VENDOR same-invocation repeat may reuse'
+for normalize_rc in 1 2 7 127 255; do
+  export FAKE_POST_SYNC_EXIT="$normalize_rc"
+  before=$(count school)
+  invocation="$FAKE_ROOT/storage/normalize-failed-$normalize_rc"
+  fails "$invocation" school
+  check "$(count school)" "$((before+1))" "fresh sync $normalize_rc never loops back to Composer"
+  check "$([ -e "$invocation/install-app/school.sha256" ] && echo present || echo absent)" absent "fresh sync $normalize_rc cannot record reusable setup"
+done
+unset FAKE_POST_SYNC_EXIT
+# Leave a normalized app for the fingerprint boundary probes below.
+install "$FAKE_ROOT/storage/after-normalize-controls" school
 
 # Resolved-target guards: owned dummy targets only, never real secrets or environment files.
 unset EDUFY_GATE_FRESH_VENDOR
@@ -224,8 +254,9 @@ for mode in sources installed; do
   ln -s "$TMP/outside-dummy.txt" "$alias"
   probe "$mode" 1 'outside workspace' "$mode external file link"
   if [ "$mode" = sources ]; then
+    composer_before=$(count school)
     fails "$FAKE_ROOT/storage/fresh-mode" school
-    check "$(count school)" 17 'external source link refuses before Composer'
+    check "$(count school)" "$composer_before" 'external source link refuses before Composer'
     check "$([ -e "$FAKE_ROOT/storage/fresh-mode/install-app/school.sha256" ] && echo present || echo absent)" absent 'external source link invalidates prior reuse record'
   fi
   rm "$alias"
@@ -256,13 +287,16 @@ done
 ordinary() {
   bash -c 'set -uo pipefail; cd "$1"; source "$2"; OUT="$3"; full=0; unset EDUFY_GATE_FRESH_VENDOR;
     DC=(docker compose -f docker/compose.tools.yaml -p fixture);
+    post_install=0
     install_app_fingerprint() { printf "unexpected fingerprint\n" >>"$FAKE_SYNC_LOG"; return 99; }
     php() {
       [ "$1" = tools/bin/lib/vendor-sync.php ] || return 98
       printf "%s\n" "$2" >>"$FAKE_SYNC_LOG"
       case "$2" in
-        sync) [ "$#" = 4 ] && [[ "$4" == *"--entrypoint composer tools -d apps/school dump-autoload -o -q" ]] || return 97; return "$FAKE_SYNC_EXIT" ;;
-        mark) [ "$#" = 3 ] || return 96; return 0 ;;
+        sync) [ "$#" = 4 ] && [[ "$4" == *"--entrypoint composer tools -d apps/school dump-autoload -o -q" ]] || return 97
+          if [ "$post_install" = 1 ]; then return "${FAKE_NORMALIZE_EXIT:-0}"; fi
+          return "$FAKE_SYNC_EXIT" ;;
+        mark) [ "$#" = 3 ] || return 96; post_install=1; return 0 ;;
         *) return 95 ;;
       esac
     }
@@ -282,13 +316,30 @@ check "$rc" 1 'ordinary sync failure remains a failure without Composer fallback
 check "$(<"$FAKE_SYNC_LOG")" $'sync\nsync\nsync' 'ordinary failure never reaches fingerprint or Composer'
 export FAKE_SYNC_EXIT=2
 ordinary
-check "$(<"$FAKE_SYNC_LOG")" $'sync\nsync\nsync\nsync\ncomposer\nmark' 'ordinary missing-vendor fallback still installs then marks'
+check "$(<"$FAKE_SYNC_LOG")" $'sync\nsync\nsync\nsync\ncomposer\nmark\nsync' 'ordinary missing-vendor fallback installs, marks and normalizes'
 export FAKE_TOOLS_EXIT=42
 rc=0; ordinary || rc=$?
 check "$rc" 42 'ordinary Composer fallback preserves original failure status'
-check "$(<"$FAKE_SYNC_LOG")" $'sync\nsync\nsync\nsync\ncomposer\nmark\nsync\ncomposer' 'ordinary failed fallback never marks an install'
+check "$(<"$FAKE_SYNC_LOG")" $'sync\nsync\nsync\nsync\ncomposer\nmark\nsync\nsync\ncomposer' 'ordinary failed fallback never marks an install'
 rc=0
 bash -c 'cd "$1"; source "$2"; full=0; unset EDUFY_GATE_FRESH_VENDOR; install_app_fingerprint school sources' bash "$FAKE_ROOT" "$TMP/functions.sh" >"$TMP/ordinary-fingerprint.log" 2>&1 || rc=$?
 check "$rc" 1 'direct fingerprint calls are unavailable in ordinary mode'
 check "$(php -r 'echo count(file($argv[1]));' "$FAKE_DOCKER_LOG")" "$docker_before" 'ordinary fingerprint refusal precedes Docker inspection'
+for unknown in 7 127 255; do
+  export FAKE_SYNC_EXIT="$unknown"
+  before=$(<"$FAKE_SYNC_LOG")
+  rc=0; ordinary >"$TMP/ordinary-unknown.log" 2>&1 || rc=$?
+  check "$rc" "$unknown" "ordinary unknown sync exit $unknown is preserved"
+  check "$(<"$FAKE_SYNC_LOG")" "$before"$'\nsync' "ordinary unknown sync exit $unknown never installs or marks"
+  check "$(<"$TMP/ordinary-unknown.log")" "install_app school: unexpected vendor-sync exit $unknown" "ordinary unknown sync exit $unknown is diagnosed"
+done
+unset FAKE_TOOLS_EXIT
+export FAKE_SYNC_EXIT=2
+for normalize_rc in 1 2 7 127 255; do
+  export FAKE_NORMALIZE_EXIT="$normalize_rc"
+  before=$(<"$FAKE_SYNC_LOG")
+  rc=0; ordinary || rc=$?
+  check "$rc" "$normalize_rc" "ordinary post-install sync $normalize_rc fails"
+  check "$(<"$FAKE_SYNC_LOG")" "$before"$'\nsync\ncomposer\nmark\nsync' "ordinary post-install sync $normalize_rc never reinstalls"
+done
 echo "gate vendor freshness: $pass pass"

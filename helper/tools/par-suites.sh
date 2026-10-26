@@ -1,69 +1,142 @@
 #!/usr/bin/env bash
-# Parallel suites: one lane per service (modules of one service share apps/<svc>/vendor -> sequential inside a lane),
-# lanes run concurrently (each suite has its own compose project and pgsql). Usage:
-#   helper/tools/par-suites.sh <log-prefix> svc:Module:suite[:filter] ...   (EDUFY_PAR_LANES, default 2)
-#   EDUFY_PAR_INPLACE=1 runs in the working tree (old behaviour; only when nothing will be edited).
-#   helper/tools/par-suites.sh --stop <log-prefix>   kills every process group of that run (lanes, docker clients) and
-#   removes its snapshot worktree. A new run with the same prefix stops the previous one first (restart = stop + run).
-set -u
-cd "$(dirname "$0")/../.."
-pgfile() { echo "$PWD/storage/helper-logs/$1.pgids"; }
-stop_run() {
-  local f; f=$(pgfile "$1"); [ -f "$f" ] || return 0
-  while read -r g; do [ -n "$g" ] && kill -TERM -- "-$g" 2>/dev/null; done <"$f"; sleep 3
-  while read -r g; do [ -n "$g" ] && kill -KILL -- "-$g" 2>/dev/null; done <"$f"
-  rm -f "$f"; . "$(git rev-parse --show-toplevel)/helper/tools/lib/snap-cleanup.sh"; snap_remove "$(git rev-parse --show-toplevel)" "/workspace/.par-snap/$1" "par-$1" || true
-  echo "par-suites: stopped $1"
-}
-if [ "${1:-}" = "--stop" ]; then stop_run "$2"; exit 0; fi
-case "${1:-}" in ""|-*) [ "${1:-}" = --stop ] || { echo "usage: par-suites.sh <prefix> svc:Module:suite[:filter] ... | --stop <prefix>" >&2; exit 2; };; esac
+# One sequential lane per service, disposable snapshot and owned process groups.
+# Usage: par-suites.sh <prefix> svc:Module:suite[:filter] ... | --stop <prefix>
+# Exit 3 preserves the runner's no-tests outcome; callers must apply an explicit policy.
+set -uo pipefail
+cd "$(dirname "$0")/../.." || exit 1
+source helper/tools/lib/snapshot.sh
+invalid() { echo "par-suites: $*" >&2; exit 2; }
+stop=0
+if [ "${1:-}" = --stop ]; then stop=1; shift; [ "$#" = 1 ] || invalid '--stop requires one prefix'; fi
+[ "$#" -gt 0 ] && snapshot_name_valid "$1" || invalid 'invalid prefix'
 prefix=$1; shift
-# Own process group for the whole run, recorded for --stop (pkill of the parent script left lanes running: p62).
-if [ -z "${EDUFY_PAR_GROUP:-}" ]; then
-  stop_run "$prefix"; mkdir -p storage/helper-logs
-  exec setsid -w env EDUFY_PAR_GROUP=1 bash "$0" "$prefix" "$@"
+[ "${#prefix}" -le 64 ] || invalid 'prefix is longer than 64 characters'
+registry="$PWD/storage/helper-logs/par-$prefix.active"
+[ ! -L "$registry" ] || invalid 'run ownership record is a symlink'
+if [ "$stop" = 1 ]; then
+  [ -f "$registry" ] || exit 0
+  read -r pid start command_hash < "$registry"
+  [[ "$pid" =~ ^[0-9]+$ && "$start" =~ ^[0-9]+$ && "$command_hash" =~ ^[a-f0-9]{64}$ ]] || invalid 'invalid run ownership record'
+  current=$(awk '{print $22}' "/proc/$pid/stat" 2>/dev/null) || current=
+  if [ "$current" != "$start" ]; then echo 'par-suites: stale run record; no process signalled' >&2; exit 1; fi
+  [ "$(sha256sum "/proc/$pid/cmdline" | cut -d' ' -f1)" = "$command_hash" ] || invalid 'run command identity changed'
+  [ "$(ps -o pgid= "$pid" | tr -d ' ')" = "$pid" ] || invalid 'run no longer owns its process group'
+  kill -TERM -- "-$pid" || exit 1
+  echo "par-suites: stop requested for $prefix (pid=$pid)"
+  exit 0
 fi
-# Heavy runs never overlap (watchdog @7c4c245f: gdet2 + gate + ci-local together exhausted pgsql connections and
-# broke contour DNS). One host-wide lock for ci-local, par-suites and detached gate/loop runs (wrap: flock <lock> cmd).
-source "$(dirname "$0")/lib/heavy-lock.sh"; heavy_lock
-[ -z "${EDUFY_PAR_SNAPSHOT:-}" ] && echo "$(ps -o pgid= $$ | tr -d ' ')" >>"$(pgfile "$prefix")"
-# Runs execute from an immutable git snapshot (HEAD + uncommitted tracked changes, temporary index) in a
-# throw-away worktree, so editing the tree during a detached run cannot contaminate it (observed: packages edited
-# while p56 ran). Vendors are hard-linked (rsync in vendor-sync replaces files, never writes through the link);
-# logs stay in the main tree. Untracked files are NOT in the snapshot: commit or `git add -N` them first.
-if [ -z "${EDUFY_PAR_INPLACE:-}" ] && [ -z "${EDUFY_PAR_SNAPSHOT:-}" ]; then
-  # Snapshot commit from a temporary index (HEAD + every tracked/intent-to-add change). Not `git stash create`: it
-  # fails on intent-to-add files and silently fell back to HEAD on the first run (p59).
-  main=$PWD; idx=$(mktemp); cp .git/index "$idx" 2>/dev/null || cp "$(git rev-parse --git-dir)/index" "$idx"
-  GIT_INDEX_FILE=$idx git add -u . && tree=$(GIT_INDEX_FILE=$idx git write-tree) \
-    && rev=$(git commit-tree "$tree" -p HEAD -m "par-suites snapshot $prefix") || { echo "par-suites: snapshot failed" >&2; rm -f "$idx"; exit 1; }
-  rm -f "$idx"
-  untracked=$(git ls-files --others --exclude-standard -- packages modules apps contracts tools architecture | head -5)
-  [ -n "$untracked" ] && echo "par-suites: WARNING untracked files not in snapshot: $untracked" >&2
-  snap=/workspace/.par-snap/$prefix; git worktree remove --force "$snap" 2>/dev/null; rm -rf "$snap"
-  git worktree add -q --detach "$snap" "$rev" || exit 1
-  cp -a .private "$snap/" 2>/dev/null
-  for x in "$@"; do s=${x%%:*}; [ -d "apps/$s/vendor" ] && [ ! -d "$snap/apps/$s/vendor" ] && cp -al "apps/$s/vendor" "$snap/apps/$s/vendor"; done
-  [ -d tools/vendor ] && cp -al tools/vendor "$snap/tools/vendor"
-  mkdir -p storage/helper-logs; rm -rf "$snap/storage/helper-logs"; mkdir -p "$snap/storage"; ln -s "$main/storage/helper-logs" "$snap/storage/helper-logs"
-  echo "par-suites: snapshot $rev in $snap"
-  (cd "$snap" && EDUFY_PAR_SNAPSHOT=1 bash "$snap/helper/tools/par-suites.sh" "$prefix" "$@"); rc=$?
-  . "$main/helper/tools/lib/snap-cleanup.sh"; snap_remove "$main" "$snap" "par-$prefix" || true; rm -f "$(pgfile "$prefix")"; exit $rc
-fi
-export COMPOSER_DISABLE_ENV_FILE=1 EDUFY_TOOLS_UID=$(id -u) EDUFY_TOOLS_GID=$(id -g)
-mkdir -p storage/helper-logs
-declare -A lane
-for x in "$@"; do s=${x%%:*}; lane[$s]+="$x "; done
-run_lane() {
-  echo "$(ps -o pgid= $$ | tr -d ' ')" >>"$PGFILE"
-  for x in $1; do
-    IFS=: read -r s m su f <<<"$x"; log="storage/helper-logs/$prefix-$m-$su.log"
-    tools/bin/suite "$s" "$m" "$su" ${f:+--filter=$f} >"$log" 2>&1; rc=$?
-    echo "RESULT $s $m $su rc=$rc $(grep -E '^test module' "$log" | tail -1)"
+[ "$#" -gt 0 ] || invalid 'at least one suite is required'
+[[ ${EDUFY_PAR_LANES:-1} =~ ^[1-9][0-9]*$ ]] || invalid 'EDUFY_PAR_LANES must be positive'
+[[ ${EDUFY_STEP_TIMEOUT:-1800} =~ ^[1-9][0-9]*$ ]] || invalid 'EDUFY_STEP_TIMEOUT must be positive seconds'
+specs=("$@")
+declare -A services=() database_services=() seen=()
+for spec in "${specs[@]}"; do
+  IFS=: read -r s m su f <<< "$spec"
+  [[ "$s" =~ ^[a-z][a-z0-9_-]*$ && "$m" =~ ^[A-Z][A-Za-z0-9_]*$ ]] || invalid "invalid tuple $spec"
+  [ -f "apps/$s/service.json" ] && [ -d "modules/$s/$m" ] || invalid "unknown module $s/$m"
+  case "$su" in unit|application|integration) ;; *) invalid "unknown suite $su" ;; esac
+  [[ "$spec" != *$'\n'* ]] || invalid 'newline in suite specification'
+  [ -z "${seen[$s:$m:$su]:-}" ] || invalid "duplicate tuple $s:$m:$su"
+  seen[$s:$m:$su]=1; services[$s]=1
+  [ "$su" = unit ] || database_services[$s]=1
+done
+export COMPOSE_DISABLE_ENV_FILE=1 EDUFY_TOOLS_UID="${EDUFY_TOOLS_UID:-$(id -u)}" EDUFY_TOOLS_GID="${EDUFY_TOOLS_GID:-$(id -g)}"
+source helper/tools/lib/heavy-lock.sh
+if [ -z "${EDUFY_SNAPSHOT_PATH:-}" ]; then
+  if [ "$(ps -o pgid= $$ | tr -d ' ')" != "$$" ]; then exec setsid -w bash "$0" "$prefix" "${specs[@]}"; fi
+  mkdir -p storage/helper-logs || exit 1
+  (set -o noclobber; printf '%s %s %s\n' "$$" "$(awk '{print $22}' /proc/$$/stat)" "$(sha256sum /proc/$$/cmdline | cut -d' ' -f1)" > "$registry") || { echo "par-suites: $prefix already has a run record; use --stop" >&2; exit 1; }
+  outer_cleanup() {
+    local rc=$?
+    trap - EXIT
+    if [ -f "$registry" ] && [ "$(awk '{print $1}' "$registry")" = "$$" ]; then rm -- "$registry" || rc=1; fi
+    exit "$rc"
+  }
+  trap outer_cleanup EXIT
+  trap 'exit 129' HUP
+  trap 'exit 130' INT
+  trap 'exit 143' TERM
+  # Keep registry cleanup in the snapshot wrapper's EXIT path too.
+  export EDUFY_PAR_REGISTRY="$registry" EDUFY_PAR_OWNER=$$
+  heavy_lock || { rm -- "$registry"; exit 1; }
+  export EDUFY_PAR_RUN="p$(date +%H%M%S)${BASHPID}_$(printf '%04x' "$RANDOM")"
+  export EDUFY_PAR_LOG="storage/helper-logs/$prefix-$EDUFY_PAR_RUN"
+  SNAPSHOT_PATHS=(tools/vendor)
+  # Materialize existing ignored dependency inputs, using the same conservative
+  # owner union as suite. The suite still syncs and checks every copied vendor.
+  declare -A snapshot_apps=()
+  for s in "${!services[@]}"; do snapshot_apps[$s]=1; done
+  for s in "${!database_services[@]}"; do
+    owners=$(php tools/tests/owner-fixture-apps.php "$s") || { echo "par-suites: fixture owner resolution failed for $s" >&2; exit 1; }
+    read -r -a owner_apps <<< "$owners"
+    for owner in "${owner_apps[@]}"; do
+      [[ "$owner" =~ ^[a-z][a-z0-9_-]*$ ]] && [ -f "apps/$owner/service.json" ] \
+        || { echo "par-suites: invalid fixture owner $owner" >&2; exit 1; }
+      snapshot_apps[$owner]=1
+    done
   done
+  for s in "${!snapshot_apps[@]}"; do [ ! -d "apps/$s/vendor" ] || SNAPSHOT_PATHS+=("apps/$s/vendor"); done
+  # In-place execution intentionally removed: every run has the same candidate semantics.
+  snapshot_dispatch "par-$prefix" "$EDUFY_PAR_LOG" "$prefix" "${specs[@]}"
+  exit $?
+fi
+[ "$PWD" = "$EDUFY_SNAPSHOT_PATH" ] && snapshot_owned "$EDUFY_SNAPSHOT_MAIN" "$PWD" || invalid 'invalid snapshot context'
+heavy_lock || exit 1
+L=$EDUFY_PAR_LOG
+snapshot_log_valid "$L" || invalid 'invalid log path'
+mkdir -p "$L/results" || exit 1
+run_lane() {
+  local service=$1 spec s m su f rc fail=0 task=0
+  trap '[ "$task" = 0 ] || kill -TERM -- "-$task" 2>/dev/null; [ "$task" = 0 ] || wait "$task" 2>/dev/null; exit 143' TERM HUP INT
+  shift
+  for spec in "$@"; do
+    IFS=: read -r s m su f <<< "$spec"
+    [ "$s" = "$service" ] || continue
+    args=("$s" "$m" "$su"); [ -z "$f" ] || args+=("--filter=$f")
+    rc=0
+    timeout --signal=TERM --kill-after=10 "${EDUFY_STEP_TIMEOUT:-1800}" tools/bin/suite "${args[@]}" > "$L/$s-$m-$su.log" 2>&1 &
+    task=$!
+    wait "$task" || rc=$?
+    task=0
+    printf 'RESULT %s %s %s rc=%s\n' "$s" "$m" "$su" "$rc" >> "$L/results/$service"
+    case "$rc" in 0) ;; 3) [ "$fail" != 0 ] || fail=3 ;; *) fail=1 ;; esac
+  done
+  return "$fail"
 }
-export -f run_lane; export prefix
-export PGFILE; PGFILE=$(pgfile "$prefix")
-# Each lane in its own process group (setsid), also recorded for --stop.
-printf '%s\n' "${lane[@]}" | xargs -P "${EDUFY_PAR_LANES:-2}" -I{} setsid -w bash -c 'run_lane "{}"'
+export -f run_lane
+export L
+pids=(); failed=0; no_tests=0
+cleanup() {
+  local rc=$? pid
+  trap - EXIT
+  for pid in "${pids[@]}"; do kill -TERM -- "-$pid" 2>/dev/null || true; done
+  for pid in "${pids[@]}"; do wait "$pid" 2>/dev/null || true; done
+  exit "$rc"
+}
+trap cleanup EXIT
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
+collect() {
+  local pid rc
+  for pid in "${pids[@]}"; do
+    rc=0; wait "$pid" || rc=$?
+    case "$rc" in 0) ;; 3) no_tests=1 ;; *) failed=1 ;; esac
+  done
+  pids=()
+}
+for s in "${!services[@]}"; do
+  setsid -w bash -c 'run_lane "$@"' bash "$s" "${specs[@]}" &
+  pids+=("$!")
+  [ "${#pids[@]}" -lt "${EDUFY_PAR_LANES:-1}" ] || collect
+done
+collect
+for spec in "${specs[@]}"; do
+  IFS=: read -r s m su f <<< "$spec"
+  result=$(grep -E "^RESULT $s $m $su rc=[0-9]+$" "$L/results/$s" 2>/dev/null) || result=
+  if [ "$(printf '%s\n' "$result" | grep -c '^RESULT')" != 1 ]; then echo "RESULT $s $m $su rc=1 missing-or-duplicate-result"; failed=1; else echo "$result"; fi
+done
 echo PAR_DONE
+[ "$failed" = 0 ] || exit 1
+[ "$no_tests" = 0 ] || exit 3
+exit 0

@@ -68,6 +68,7 @@ foreach ($paths as $path) {
 $before = getenv('GATE_TEST_BEFORE');
 put($seed.'/tools/bin/gate-before', $before ? file_get_contents($before) : file_get_contents($seed.'/tools/bin/gate'));
 put($seed.'/tools/bin/gate', file_get_contents($root.'/tools/bin/gate'));
+put($seed.'/tools/bin/lib/heavy-run.sh', file_get_contents($root.'/tools/bin/lib/heavy-run.sh'));
 put($seed.'/tools/bin/impact', file_get_contents($root.'/tools/bin/impact'));
 $gateHash = hash_file('sha256', $seed.'/tools/bin/gate');
 $impactHash = hash_file('sha256', $seed.'/tools/bin/impact');
@@ -108,6 +109,7 @@ function fixture(string $name, ?callable $change = null): string {
 function gate(string $name, string $d, array $options = [], bool $before = false, int $exit = 0, array $env = []): array {
     global $main, $evidence, $cases;
     $inputs = inventory($d);
+    $env = array_merge(['EDUFY_HEAVY_LOCK' => $d.'/.git/edufy-heavy.lock'], $env);
     $r = run(['bash', 'tools/bin/gate'.($before ? '-before' : ''), 'main', ...$options], $d, $env);
     need($r['exit'] === $exit, $name.' gate exit: '.json_encode($r));
     preg_match('/run (g\d+)/', $r['stdout'], $match);
@@ -369,6 +371,20 @@ $control = fixture('control', function ($d) {
     put($d.'/modules/school/Clubs/src/Current.php', '<?php // cheap PHP check');
     put($d.'/modules/school/Clubs/composer.json', file_get_contents($d.'/modules/school/Clubs/composer.json')."\n");
 });
+$lockFailure = $tmp.'/lock-directory'; mkdir($lockFailure);
+foreach ([['docs', $docs, ['--item-base='.$item]], ['empty', $clean, ['--item-base='.$item]],
+    ['dry', $control, ['--item-base='.$item, '--dry-run']]] as [$name, $d, $options]) {
+    $log = $evidence.'/lock-shortcut-'.$name.'.log';
+    $r = gate('lock-shortcut-'.$name, $d, $options, env: ['PATH' => $bin.':'.getenv('PATH'),
+        'CONTROL_LOG' => $log, 'EDUFY_HEAVY_LOCK' => $lockFailure]);
+    need(! file_exists($log) && ! str_contains($r['stderr'], 'heavy-lock'), 'host-only shortcut attempted heavy admission or Docker');
+    ok('host-only shortcut skips heavy lock and Docker '.$name);
+}
+$log = $evidence.'/lock-refused.log';
+$r = gate('lock-refused', $control, ['--item-base='.$item], exit: 1, env: ['PATH' => $bin.':'.getenv('PATH'),
+    'CONTROL_LOG' => $log, 'EDUFY_HEAVY_LOCK' => $lockFailure]);
+need(! file_exists($log) && $r['stages'] === [], 'failed heavy admission reached Docker or checks');
+ok('heavy admission refusal precedes checks and Docker cleanup');
 $controlOrders = [];
 foreach (['contracts', 'ledger', 'pint', 'deptrac', 'static-arch', 'locks'] as $failure) {
     $log = $evidence.'/control-'.$failure.'.log';

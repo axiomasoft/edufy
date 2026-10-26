@@ -95,14 +95,14 @@ knowledge/*.json). Инструменты swissknifeman (`planner`, `plan.py com
 - D-29 (review note, G-DET): `Government\Application\Vetting\ReviewerAdmission::advanceTestClock(float)` — тестовый хук в prod-коде (static offset mono+wall, сброс в tearDown ReviewerPreparationOwnerTest). На code review заменить на injected `Clock` (контракт времени в Runtime/Kernel, тест подменяет реализацию через контейнер), хук удалить.
 - D-30 (5.6, #enforcement пара 3): `SettingsResolver::snapshot()` не открывает REPEATABLE READ транзакцию — значения и version читаются без общего снимка. Защита из таблицы пар не реализована; закрыть в Platform (5.7/5.8) + тест в SnapshotVersionTest. **[~] 5.6+:** вне транзакции `snapshot()` теперь в REPEATABLE READ READ ONLY. Не проверено тестом: тесты Platform идут внутри обёрточной транзакции (level=1), ветка RR не исполняется; во вложенном вызове гарантии нет. Тест без обёртки добавлен (SnapshotVersionTest D-30, зелёный); вложенный вызов — review item.
 
-## 6. RESUME (промпт для новой сессии)
-```
-Репо edufy, ветка feat/target-architecture: git pull --ff-only. Docker (для T*): `pgrep dockerd || sudo sh -c 'nohup dockerd >/var/log/dockerd.log 2>&1 &'`; CI-зеркало — только на чекпоинтах (D-21); после dockerd — правила D-20b (iptables-legacy FORWARD для docker0/br-+); тест-пакеты — только `nohup … > storage/helper-logs/<id>.log &`; новый/переименованный тест → строка в architecture/ledger/test-migration.json. Прочитай helper/STRATEGY.md, helper/STATUS.md,
-helper/ITERATIONS.md. Возьми ПЕРВУЮ неотмеченную `[ ]` под-итерацию (максимум 2 за сессию, ≤35 мин).
-Сделай её по описанию, выполни её cheap check, отметь `[x] — одна фраза` (SHA видно в git log),
-обнови STATUS.md (одна строка «последнее»), commit с суффиксом (PLAN2.P4.3/Ux.y), git push (обычный),
-сверь `git ls-remote`. Отклонение от плана → STRATEGY.md §5. Отчёт по-русски в 5 строк и стоп.
-```
+## 6. RESUME — локальная машина
+
+Вход: `plans/ACTIVE.md`, canonical TARGET-ARCH JSON и `autopilot-handoff.md`.
+Владелец разрешил исправления; не выбирать старый первый `[ ]` и не повторять P4.3.
+Локальный bootstrap: `docs/03_Dev/Local_Tooling_Bootstrap.md`.
+Daemon/firewall/cloud `/workspace` обходы ниже — исторические записи, не инструкция.
+Прогоны из immutable snapshot, общий проверяемый lock; nonempty receipts перед done.
+Зеркало только после полностью зелёного ci-local all; PR15 никогда не merge в main.
 
 - **D-15:** school `AccountReader::exists` = K1 `identity.assert_canonical_reference_v1` (не wire-операция, вызывается внутри транзакций) — остаётся как есть, аналог D-13.
 - **D-16 (T1 env):** сборка `edufy/tools:local` падает: из box http://nginx.org:80 недоступен (https работает), deb.debian.org дал 500. Не баг кода; фикс — окружение (прокси для :80 / готовый образ) → решение (c): `docker/php/Dockerfile` переводит базовый `nginx.list` на https (отдельный коммит); deb.debian.org — один повтор при транзиентной ошибке.
