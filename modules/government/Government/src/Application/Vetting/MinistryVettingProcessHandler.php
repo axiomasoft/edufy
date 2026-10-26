@@ -34,6 +34,7 @@ use Throwable;
 final readonly class MinistryVettingProcessHandler implements MinistryVettingProcess
 {
     public function __construct(
+        private VettingClock $clock,
         private StateMachinePort|\Closure|null $machines = null, private PrescreenPort|\Closure|null $prescreen = null,
         private ReplaceAttachments|\Closure|null $files = null, private ResolveDownload|\Closure|null $downloads = null,
         private MinistryVettingGuard|\Closure|null $guard = null, private MinistryVettingPolicy|\Closure|null $policy = null,
@@ -72,7 +73,7 @@ final readonly class MinistryVettingProcessHandler implements MinistryVettingPro
         }
 
         $observed = MinistryStaffVerification::query()->findOrFail($verificationId)->attributesToArray();
-        $started = VettingClock::hrtime();
+        $started = $this->clock->monotonicNanoseconds();
 
         return $this->reads()->run(function () use ($edge, $observed, $payload, $actorId): void {
             if ($edge === 'gov_vetting.resubmit') {
@@ -95,7 +96,7 @@ final readonly class MinistryVettingProcessHandler implements MinistryVettingPro
         }, fn (): string => $edge === 'gov_vetting.approve'
             ? $this->approveWithBinding($verificationId, $payload, $actorId, $observed)
             : $this->fireLocked($edge, $verificationId, $payload, $actorId, $observed),
-            $edge === 'gov_vetting.approve' ? fn () => self::freshPrescreen($started) : null);
+            $edge === 'gov_vetting.approve' ? fn () => $this->freshPrescreen($started) : null);
     }
 
     /**
@@ -226,7 +227,7 @@ final readonly class MinistryVettingProcessHandler implements MinistryVettingPro
         if ($observed['status'] !== 'prescreen_hold' || ! $this->guard()->heldCase($observed, $resolution)) {
             throw new LogicException('Resolution does not identify the current held request.');
         }
-        $started = VettingClock::hrtime();
+        $started = $this->clock->monotonicNanoseconds();
         // A resolution is only a wake-up hint. Its supplied verdict/reasons never confer authority.
         $current = app(CurrentPrescreen::class)->current($observed);
         $verb = match ($current['verdict']) {
@@ -436,12 +437,12 @@ final readonly class MinistryVettingProcessHandler implements MinistryVettingPro
             $this->reads()->checkpoint();
 
             return $status;
-        }), $started === null ? null : fn () => self::freshPrescreen($started));
+        }), $started === null ? null : fn () => $this->freshPrescreen($started));
     }
 
-    private static function freshPrescreen(int $started): void
+    private function freshPrescreen(int $started): void
     {
-        $elapsed = (VettingClock::hrtime() - $started) / 1e9;
+        $elapsed = ($this->clock->monotonicNanoseconds() - $started) / 1e9;
         if ($elapsed < 0 || $elapsed > 2) {
             throw new LogicException('Current moderation observation expired before the local commit.');
         }

@@ -45,7 +45,7 @@ final readonly class ReviewerAdmissionHandlers
                 [$request, $hash] = $pending;
                 $final = $this->preparation->prepare($request, $context, $initial, $hash);
             }, fn () => $run(), function () use (&$final): void {
-                ReviewerAdmission::fresh($final);
+                $this->admission->fresh($final);
             });
         });
 

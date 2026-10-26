@@ -15,7 +15,7 @@ use Edufy\Wire\Client\OwnerEndpoint;
 use Edufy\Wire\Client\WireClient;
 use Edufy\Wire\Contracts\ContractCatalog;
 use Government\Application\Ports\Identity\AccountReader;
-use Government\Application\Vetting\ReviewerAdmission;
+use Government\Application\Vetting\VettingClock;
 use Government\Contracts\MinistryVettingProcess;
 use Government\Domain\Models\Ministry;
 use Government\Domain\Models\MinistryStaff;
@@ -25,6 +25,7 @@ use Government\Infrastructure\Clients\Files\ReviewerPrepareClient;
 use Government\Infrastructure\Clients\Identity\HttpIdentityAccountReader;
 use Government\Infrastructure\Clients\Identity\ReviewerPrincipalValidator;
 use Government\Presentation\Internal\ReviewerAdmissionController;
+use Government\Tests\Support\ControlledVettingClock;
 use GuzzleHttp\Client;
 use GuzzleHttp\Cookie\CookieJar;
 use GuzzleHttp\Exception\RequestException;
@@ -42,12 +43,13 @@ require_once dirname(__DIR__, 6).'/tools/testing/OwnerApplications.php';
 /** Actual owners/HTTP; immutable file staging and owner-local completion are explicit component fixtures. */
 final class ReviewerPreparationOwnerTest extends ServiceTestCase
 {
-    /** Observation freshness of the served runtime (s); late-delay cases outlast exactly this window. */
     /**
-     * Observation window of every runtime in this class. Wide, so host load never turns an owner answer into 503;
-     * expiry is driven by the injected clock (ReviewerAdmission::advanceTestClock), never by sleeping.
+     * Served-runtime observation window. Local expiry cases advance the injected clock without sleeping;
+     * separately served owners retain their real clocks and credential/preparation deadlines.
      */
     private const int FRESHNESS = 120;
+
+    private ControlledVettingClock $clock;
 
     private OwnerApplications $owners;
 
@@ -86,6 +88,8 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->clock = new ControlledVettingClock;
+        $this->app->instance(VettingClock::class, $this->clock);
         $this->artisan('migrate:fresh')->assertSuccessful();
         OwnerRuntimeFixture::connect();
         $this->assertSame('government_runtime', DB::selectOne('SELECT session_user AS login')->login);
@@ -147,7 +151,6 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
 
     protected function tearDown(): void
     {
-        ReviewerAdmission::advanceTestClock(0.0);
         $this->owners->stop();
         DB::disconnect('prepare_probe');
         foreach ($this->environment as $key => $value) {
@@ -550,7 +553,7 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
         }, function () use (&$reads, &$late): void {
             if ($reads === 8) {
                 if ($late) {
-                    ReviewerAdmission::advanceTestClock(self::FRESHNESS + 0.1);
+                    $this->clock->advance(self::FRESHNESS + 0.1);
                 } else {
                     $this->identity('admin_loss');
                 }
@@ -590,7 +593,7 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
         DB::listen(function ($query) use (&$delayed, &$http): void {
             if ($http >= 8 && ! $delayed && str_contains($query->sql, '"gov_vetting_approval_intents"') && str_contains($query->sql, 'for update')) {
                 $delayed = true;
-                ReviewerAdmission::advanceTestClock(self::FRESHNESS + 0.1);
+                $this->clock->advance(self::FRESHNESS + 0.1);
             }
         });
         $this->assertStatus(503, $this->local($pair, $s));

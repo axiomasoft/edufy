@@ -17,12 +17,13 @@ use Edufy\Wire\Client\WireClient;
 use Edufy\Wire\Contracts\ContractCatalog;
 use Government\Application\Ports\Moderation\CurrentPrescreen;
 use Government\Application\Ports\School\PrescreenPort;
-use Government\Application\Vetting\ReviewerAdmission;
+use Government\Application\Vetting\VettingClock;
 use Government\Contracts\MinistryVettingProcess;
 use Government\Domain\Models\Ministry;
 use Government\Domain\Models\MinistryStaff;
 use Government\Domain\Models\MinistryStaffVerification;
 use Government\Infrastructure\Clients\Moderation\HttpPrescreenPort;
+use Government\Tests\Support\ControlledVettingClock;
 use GuzzleHttp\Client;
 use GuzzleHttp\HandlerStack;
 use GuzzleHttp\Psr7\Utils;
@@ -35,6 +36,8 @@ require_once dirname(__DIR__, 6).'/tools/testing/OwnerApplications.php';
 /** Real status/holds; kb-producer completion is a component fixture, never production human authorization. */
 final class CurrentModerationObservationOwnerTest extends ServiceTestCase
 {
+    private ControlledVettingClock $clock;
+
     private ?OwnerApplications $owners = null;
 
     private array $environment = [];
@@ -52,6 +55,8 @@ final class CurrentModerationObservationOwnerTest extends ServiceTestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->clock = new ControlledVettingClock;
+        $this->app->instance(VettingClock::class, $this->clock);
         $this->artisan('migrate:fresh')->assertSuccessful();
         OwnerRuntimeFixture::connect();
         $this->assertSame('government_runtime', DB::selectOne('SELECT session_user AS login')->login);
@@ -87,7 +92,6 @@ final class CurrentModerationObservationOwnerTest extends ServiceTestCase
             putenv($value === false ? $key : $key.'='.$value);
         }
         OwnerRuntimeFixture::restore();
-        ReviewerAdmission::advanceTestClock(0.0);
         parent::tearDown();
     }
 
@@ -216,8 +220,8 @@ final class CurrentModerationObservationOwnerTest extends ServiceTestCase
             $this->denied(fn () => $this->approve($v));
             $this->assertSame(1, $calls);
             $v->update(['prescreen_completed' => true]);
-            $this->transport(static function (): void {
-                ReviewerAdmission::advanceTestClock(2.05); // controlled vetting clock, no wall-time budget
+            $this->transport(function (): void {
+                $this->clock->advance(2.05);
             });
             $this->denied(fn () => $this->approve($v));
             $this->assertSame('in_review', $v->fresh()->status);
@@ -250,7 +254,7 @@ final class CurrentModerationObservationOwnerTest extends ServiceTestCase
             DB::connection()->beforeExecuting(function ($sql) use (&$delay, &$afterResponse): void {
                 if ($delay && $afterResponse && str_contains($sql, 'idt_ministry_staff_verifications') && str_contains($sql, 'for update')) {
                     $delay = false;
-                    ReviewerAdmission::advanceTestClock(2.05); // controlled vetting clock, no wall-time budget
+                    $this->clock->advance(2.05);
                 }
             });
             $this->denied(fn () => $this->resolve($v));

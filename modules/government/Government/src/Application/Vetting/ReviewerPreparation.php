@@ -50,7 +50,7 @@ final readonly class ReviewerPreparation
         $this->currentPrescreen($initial);
         [$intent, $created] = self::bounded(function () use ($request, $initial, $hash): array {
             self::fence($request->operationId);
-            ReviewerAdmission::fresh($initial);
+            $this->admission->fresh($initial);
             $existing = $this->find($request->operationId);
             if ($existing !== null) {
                 $this->binding($existing, $request, $initial);
@@ -64,7 +64,7 @@ final readonly class ReviewerPreparation
                 return [$existing, false];
             }
             $v = MinistryStaffVerification::query()->lockForUpdate()->find($initial['snapshot']['id']);
-            ReviewerAdmission::fresh($initial);
+            $this->admission->fresh($initial);
             if ($v === null || ! $this->same($initial['snapshot'], ReviewerAdmission::snapshot($v))) {
                 throw new WireException(ErrorCode::StaleRevision);
             }
@@ -133,11 +133,11 @@ final readonly class ReviewerPreparation
 
     public function revalidate(OperationRequest $request, array $final): string
     {
-        ReviewerAdmission::fresh($final);
+        $this->admission->fresh($final);
         $intent = $this->find($request->operationId, true);
-        ReviewerAdmission::fresh($final);
+        $this->admission->fresh($final);
         $v = MinistryStaffVerification::query()->lockForUpdate()->find($request->payload['verification_id']);
-        ReviewerAdmission::fresh($final);
+        $this->admission->fresh($final);
         if ($intent === null || $v === null || ! $this->same($final['snapshot'], ReviewerAdmission::snapshot($v))
             || ! ReviewerAdmission::matchesSnapshot($intent->snapshot, ReviewerAdmission::snapshot($v), $intent->state === 'approved')
             || ! in_array($intent->state, ['prepared', 'approved'], true)
@@ -162,7 +162,7 @@ final readonly class ReviewerPreparation
     {
         // Called only after registry + intent + verification locks and revalidation.
         $intent = $this->find($request->operationId, true);
-        ReviewerAdmission::fresh($final);
+        $this->admission->fresh($final);
         if ($intent === null || $intent->state !== 'prepared') {
             throw new WireException(ErrorCode::Conflict);
         }
@@ -170,7 +170,7 @@ final readonly class ReviewerPreparation
             [...$intent->approval, 'prepared_operation_id' => $intent->prepared_operation_id, 'expected_revision' => $intent->basis_revision],
             $final['actor']['account_id'], $final['snapshot']);
         $intent->forceFill(['state' => 'approved'])->save();
-        ReviewerAdmission::fresh($final);
+        $this->admission->fresh($final);
 
         return new HandlerResult(['result' => ['verification_id' => $intent->verification_id, 'status' => 'approved']], revision: $intent->basis_revision);
     }
@@ -192,11 +192,11 @@ final readonly class ReviewerPreparation
             if (! self::fence($s, true)) {
                 $state = 'prepare_unknown';
             } else {
-                ReviewerAdmission::fresh($final);
+                $this->admission->fresh($final);
                 $current = $this->find($s, true);
-                ReviewerAdmission::fresh($final);
+                $this->admission->fresh($final);
                 $v = MinistryStaffVerification::query()->lockForUpdate()->find($request->payload['verification_id']);
-                ReviewerAdmission::fresh($final);
+                $this->admission->fresh($final);
                 if ($v === null || ! $this->same($final['snapshot'], ReviewerAdmission::snapshot($v))) {
                     throw new WireException(ErrorCode::StaleRevision);
                 }
@@ -215,7 +215,7 @@ final readonly class ReviewerPreparation
                     }
                 }
             }
-            ReviewerAdmission::fresh($final);
+            $this->admission->fresh($final);
 
             return new HandlerResult(['result' => ['approval_operation_id' => $s, 'state' => $state]], revision: $final['snapshot']['basis_revision']);
         });
@@ -253,7 +253,7 @@ final readonly class ReviewerPreparation
             $final['prepared_expires_at'] = $intent?->expires_at?->getTimestamp();
         }
         $this->currentPrescreen($final);
-        ReviewerAdmission::fresh($final);
+        $this->admission->fresh($final);
 
         return $final;
     }
@@ -265,7 +265,7 @@ final readonly class ReviewerPreparation
             && $this->prescreen->current($observation['snapshot'])['verdict'] !== 'allow') {
             throw new WireException(ErrorCode::Forbidden);
         }
-        ReviewerAdmission::fresh($observation);
+        $this->admission->fresh($observation);
     }
 
     private function approvalGuard(array $snapshot, array $payload): void

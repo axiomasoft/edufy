@@ -21,7 +21,7 @@ use SensitiveParameter;
 final readonly class ReviewerAdmission
 {
     public function __construct(private ReviewerPrincipalValidator $principals, private MinistryVettingPolicy $policy,
-        private AccountReader $accounts, private TenantContext $tenant) {}
+        private AccountReader $accounts, private TenantContext $tenant, private VettingClock $clock) {}
 
     /** Current authorization runs even for retained results, outside any command registry or FSM transaction. */
     public function authorize(OperationRequest $request, #[SensitiveParameter] ?ReviewerActorContext $context): string
@@ -34,8 +34,8 @@ final readonly class ReviewerAdmission
         if (DB::transactionLevel() !== 0) {
             throw new WireException(ErrorCode::Unavailable);
         }
-        $started = VettingClock::hrtime();
-        $wall = VettingClock::microtime();
+        $started = $this->clock->monotonicNanoseconds();
+        $wall = $this->clock->wallSeconds();
         $date = gmdate('Y-m-d');
         $scope = $request->scope;
         $purpose = $request->operation->id === 'government.vetting.approve' ? 'vetting.approve' : 'vetting.approval_status';
@@ -92,19 +92,10 @@ final readonly class ReviewerAdmission
         return getenv('APP_ENV') === 'testing' && is_string($override) && is_numeric($override) ? max(2.0, (float) $override) : 2.0;
     }
 
-    /** Expiry tests advance the observation clock instead of sleeping past the window (no wall-time budget). */
-    public static function advanceTestClock(float $seconds): void
+    public function fresh(array $observation): void
     {
-        if (getenv('APP_ENV') !== 'testing') {
-            throw new \LogicException('The observation clock is injectable only in testing.');
-        }
-        VettingClock::$offset = $seconds === 0.0 ? 0.0 : VettingClock::$offset + $seconds;
-    }
-
-    public static function fresh(array $observation): void
-    {
-        $elapsed = (VettingClock::hrtime() - $observation['started']) / 1e9;
-        if ($elapsed < 0 || $elapsed > self::window() || abs((VettingClock::microtime() - $observation['wall']) - $elapsed) > 0.5
+        $elapsed = ($this->clock->monotonicNanoseconds() - $observation['started']) / 1e9;
+        if ($elapsed < 0 || $elapsed > self::window() || abs(($this->clock->wallSeconds() - $observation['wall']) - $elapsed) > 0.5
             || gmdate('Y-m-d') !== $observation['date'] || time() >= strtotime($observation['actor']['expires_at'])
             || (isset($observation['prepared_expires_at']) && time() >= $observation['prepared_expires_at'])) {
             throw new WireException(ErrorCode::Unavailable);
