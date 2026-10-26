@@ -82,3 +82,4 @@ __pycache__/
 /.phpstan-report.txt
 *.pyc
 .claude/maind-*.sh
+.claude/settings.json
