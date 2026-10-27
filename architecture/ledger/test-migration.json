@@ -18788,6 +18788,34 @@
     },
     "files": [
       {
+        "file": "modules/school/Journal/tests/Unit/Clients/Ai/ConfiguredAgentRunsTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/content/ContentStudio/tests/Unit/Clients/Ai/ConfiguredAgentRunsTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/moderation/Moderation/tests/Unit/Clients/Ai/ConfiguredAgentRunsTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/content/ContentStudio/tests/Feature/AiCatalogOwnerWireTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
         "file": "modules/school/SchoolOrg/tests/Feature/Government/JurisdictionChangedTest.php",
         "status": "moved",
         "runner_results": [],

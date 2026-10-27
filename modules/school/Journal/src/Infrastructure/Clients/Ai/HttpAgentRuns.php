@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Journal\Infrastructure\Clients\Ai;
 
+use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Runtime\CapabilityUnavailable;
 use Edufy\Wire\Client\CallContext;
 use Edufy\Wire\Client\WireClient;
@@ -22,7 +23,7 @@ use Journal\Application\Ports\Ai\TaskConfirmation;
  */
 final readonly class HttpAgentRuns implements AgentRunCancellation, AgentRunner, AgentTaskReader, TaskConfirmation
 {
-    public function __construct(private WireClient $client, private CallContext $context) {}
+    public function __construct(private WireClient $client, private CallContext $context, private ?TenantContext $tenant = null) {}
 
     public function run(AgentRunRequest $request): AgentRunHandle
     {
@@ -128,6 +129,12 @@ final readonly class HttpAgentRuns implements AgentRunCancellation, AgentRunner,
     private function call(string $purpose, array $payload, string $capability): WireResult
     {
         $scope = $this->context->scope;
+        if ($this->tenant !== null) {
+            $key = $this->tenant->key();
+            if ($key->type !== 'school' || ($scope['id'] ?? null) !== $key->id) {
+                throw $this->unavailable($capability, 'forbidden:not_applied');
+            }
+        }
         if (($scope['type'] ?? null) !== 'school' || ($scope['owner'] ?? null) !== 'ai'
             || ! self::uuid($scope['id'] ?? null) || ($scope['purpose'] ?? null) !== $purpose
             || $this->context->actorCredential === null || trim($this->context->actorCredential) === '') {

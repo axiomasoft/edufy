@@ -7,6 +7,7 @@ use Contingent\Contracts\StudentAcademicRecordReader;
 use Edufy\Kernel\Attachments\AttachmentRegistrar;
 use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
 use Edufy\Kernel\StateMachine\StateMachineRegistrar;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Runtime\CapabilityUnavailable;
 use Edufy\Runtime\ServiceCatalog;
 use Edufy\Wire\Client\CallContext;
@@ -87,6 +88,7 @@ use Journal\Domain\Models\Submission;
 use Journal\Infrastructure\Ai\AiCheckPortAdapter;
 use Journal\Infrastructure\Ai\HomeworkIntegrityScanAdapter;
 use Journal\Infrastructure\Authorization\LocalSchoolMembershipReader;
+use Journal\Infrastructure\Clients\Ai\HttpAgentRuns;
 use Journal\Infrastructure\Clients\Files\HttpFilesArchiveAttachments;
 use Journal\Infrastructure\Clients\Files\HttpFilesAttachFile;
 use Journal\Infrastructure\Clients\Files\HttpFilesHasAttachment;
@@ -214,15 +216,42 @@ final class JournalServiceProvider extends ServiceProvider
         $this->app->bind(SettingsPort::class, PolicySnapshotSettings::class);
         $this->app->bind(SchoolMembershipReader::class, LocalSchoolMembershipReader::class);
         $this->app->bind(ArchiveAttachments::class, fn (): ArchiveAttachments => new HttpFilesArchiveAttachments($this->filesClient(), $this->filesContext()));
-        $this->app->bind(AgentRunCancellation::class, AiAgentRunCancellation::class);
-        $this->app->bind(AgentTaskReader::class, AiAgentTaskReader::class);
-        $this->app->bind(TaskConfirmation::class, AiTaskConfirmation::class);
+        // Only an explicit, caller-owned context opts into consolidated AI IO. Native workflows still need
+        // durable command orchestration outside SQL locks before their default bindings can be cut over.
+        foreach ([AgentRunCancellation::class => AiAgentRunCancellation::class,
+            AgentTaskReader::class => AiAgentTaskReader::class, TaskConfirmation::class => AiTaskConfirmation::class,
+            AgentRunner::class => AiAgentRunner::class] as $port => $unavailable) {
+            $this->app->bind($port, fn ($app, array $parameters) => array_key_exists('context', $parameters)
+                ? $this->aiRuns($parameters['context']) : new $unavailable);
+        }
         $this->app->bind(ParentRelationshipReader::class, fn (): ParentRelationshipReader => new HttpParentRelationshipReader($this->identityParentClient(), $this->identityParentContext()));
-        $this->app->bind(AgentRunner::class, AiAgentRunner::class);
         $this->app->bind(CanonicalAccountResolver::class, Infrastructure\Clients\Identity\HttpCanonicalAccountResolver::class);
         $this->app->scoped(Infrastructure\Clients\Identity\IdentityPrincipals::class, fn (): Infrastructure\Clients\Identity\IdentityPrincipals => new Infrastructure\Clients\Identity\IdentityPrincipals($this->identityParentClient()));
         $this->app->bind(DataLifecycleRegistry::class, SchoolDataLifecycleRegistry::class); // C1.1: school-local after B4.2
         $this->app->bind(AccountReader::class, CanonicalAccountReader::class);
+    }
+
+    private function aiRuns(mixed $context): HttpAgentRuns
+    {
+        if (! $context instanceof CallContext) {
+            throw new CapabilityUnavailable('school.ai', 'ai', 'wire:forbidden:not_applied');
+        }
+        $tenant = $this->app->make(TenantContext::class);
+        $key = $tenant->key();
+        if ($key->type !== 'school' || ($context->scope['type'] ?? null) !== 'school'
+            || ($context->scope['owner'] ?? null) !== 'ai' || ($context->scope['id'] ?? null) !== $key->id
+            || ! in_array($context->scope['purpose'] ?? null, ['runs.request', 'runs.read', 'runs.decide'], true)
+            || $context->actorCredential === null || trim($context->actorCredential) === '') {
+            throw new CapabilityUnavailable('school.ai', 'ai', 'wire:forbidden:not_applied');
+        }
+        $url = getenv('SCHOOL_AI_URL');
+        $secret = getenv('SCHOOL_AI_CREDENTIAL');
+        if (! is_string($url) || trim($url) === '' || ! is_string($secret) || strlen(trim($secret)) < 32) {
+            throw new CapabilityUnavailable('school.ai', 'ai', 'wire:unavailable:not_applied');
+        }
+
+        return new HttpAgentRuns(new WireClient(new ContractCatalog($this->contractsDir()),
+            new OwnerEndpoint('school', 'ai', $url, $secret, ! $this->app->environment('production'))), $context, $tenant);
     }
 
     private function filesClient(): WireClient

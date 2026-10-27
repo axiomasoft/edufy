@@ -85,6 +85,7 @@ use ContentStudio\Domain\Content\Models\CntModuleRevisionWithdrawal;
 use ContentStudio\Domain\Knowledge\Enums\KbEntryStatus;
 use ContentStudio\Domain\Knowledge\Models\KbEntry;
 use ContentStudio\Domain\Knowledge\Models\KbSource;
+use ContentStudio\Infrastructure\Clients\Ai\HttpAgentRuns;
 use ContentStudio\Infrastructure\Clients\Ai\HttpAgentTaskReader;
 use ContentStudio\Infrastructure\Clients\Commerce\HttpEntitlementPort;
 use ContentStudio\Infrastructure\Clients\Moderation\HttpHeldPrescreenQueue;
@@ -300,10 +301,37 @@ final class ContentStudioServiceProvider extends ServiceProvider
         return $status;
     }
 
+    private function aiRuns(mixed $context): HttpAgentRuns
+    {
+        if (! $context instanceof CallContext) {
+            throw new CapabilityUnavailable('content.ai', 'ai', 'wire:forbidden:not_applied');
+        }
+        $tenant = $this->app->make(TenantContext::class);
+        $key = $tenant->key();
+        $purpose = $context->scope['purpose'] ?? null;
+        if ($key->type !== 'school' || ($context->scope['type'] ?? null) !== 'school'
+            || ($context->scope['owner'] ?? null) !== 'ai' || ($context->scope['id'] ?? null) !== $key->id
+            || ! in_array($purpose, ['runs.request', 'runs.read', 'agents.read'], true)
+            || ($purpose !== 'agents.read' && ($context->actorCredential === null || trim($context->actorCredential) === ''))) {
+            throw new CapabilityUnavailable('content.ai', 'ai', 'wire:forbidden:not_applied');
+        }
+        $url = getenv('CONTENT_AI_URL');
+        $secret = getenv('CONTENT_AI_CREDENTIAL');
+        if (! is_string($url) || trim($url) === '' || ! is_string($secret) || strlen(trim($secret)) < 32) {
+            throw new CapabilityUnavailable('content.ai', 'ai', 'wire:unavailable:not_applied');
+        }
+
+        return new HttpAgentRuns(new WireClient(new ContractCatalog($this->wireContractsDir()),
+            new OwnerEndpoint('content', 'ai', $url, $secret, ! $this->app->environment('production'))), $tenant, $context);
+    }
+
     /** Foreign consumer ports default to named CapabilityUnavailable adapters until their owning protocol is configured. */
     private function registerUnavailableAdapters(): void
     {
-        $this->app->bind(AgentTaskReader::class, function (Application $app): AgentTaskReader {
+        $this->app->bind(AgentTaskReader::class, function (Application $app, array $parameters): AgentTaskReader {
+            if (array_key_exists('context', $parameters)) {
+                return $this->aiRuns($parameters['context']);
+            }
             $url = getenv('CONTENT_AI_URL');
             $secret = getenv('CONTENT_AI_CREDENTIAL');
             if (! is_string($url) || $url === '' || ! is_string($secret) || strlen($secret) < 32) {
@@ -334,9 +362,12 @@ final class ContentStudioServiceProvider extends ServiceProvider
         $this->app->bind(DataLifecycleRegistry::class, LocalDataLifecycleRegistry::class);
         $this->app->bind(RetentionDays::class, SnapshotRetentionDays::class);
         $this->app->bind(PrescreenPort::class, SchoolPrescreenPort::class);
-        $this->app->bind(AgentRunner::class, AiAgentRunner::class);
+        // A persisted caller context explicitly selects the consolidated contracts; defaults await cutover evidence.
+        foreach ([AgentRunner::class => AiAgentRunner::class, ProductionProvenance::class => AiProductionProvenance::class] as $port => $unavailable) {
+            $this->app->bind($port, fn ($app, array $parameters) => array_key_exists('context', $parameters)
+                ? $this->aiRuns($parameters['context']) : new $unavailable);
+        }
         $this->app->bind(CreditReservations::class, CommerceCreditReservations::class);
-        $this->app->bind(ProductionProvenance::class, AiProductionProvenance::class);
         $this->app->bind(AnonymizedActors::class, IdentityAnonymizedActors::class);
         $this->app->bind(HeldPrescreenQueue::class, fn (): HeldPrescreenQueue => new HttpHeldPrescreenQueue($this->moderationClient(), $this->moderationContext()));
         $this->app->bind(PublicationPrescreen::class, fn (): PublicationPrescreen => new HttpPublicationPrescreen($this->moderationClient(), $this->moderationContext()));

@@ -188,4 +188,32 @@ final class RunsWireTest extends ServiceTestCase
         $this->decide($task, 'cancel')->assertStatus(503);
         self::assertSame(0, DB::table('ai_wire_commands')->count());
     }
+
+    public function test_each_consumer_needs_its_own_explicit_operation_grant(): void
+    {
+        $task = $this->task();
+        foreach (['school', 'content', 'moderation'] as $caller) {
+            config(['aicore.wire.credentials' => [[
+                'caller' => $caller, 'sha256' => hash('sha256', $this->bearer), 'testing' => true, 'operations' => [],
+            ]]]);
+            app()->forgetInstance(CredentialStore::class);
+            app()->forgetInstance(WireKernel::class);
+            foreach (app('router')->getRoutes() as $route) {
+                $route->flushController();
+            }
+            $this->wire('runs.read', ['task_ids' => [$task->id], 'include' => ['flags']])
+                ->assertForbidden()->assertJsonMissingPath('data');
+            config(['aicore.wire.credentials.0.operations' => ['ai.runs.read']]);
+            app()->forgetInstance(CredentialStore::class);
+            app()->forgetInstance(WireKernel::class);
+            foreach (app('router')->getRoutes() as $route) {
+                $route->flushController();
+            }
+            $this->wire('runs.read', ['task_ids' => [$task->id], 'include' => ['flags']])
+                ->assertOk()->assertJsonPath('data.runs.0.task_id', $task->id);
+            $this->decide($task, 'cancel')->assertForbidden();
+        }
+        self::assertSame(0, DB::table('ai_wire_commands')->count());
+        $this->scope(fn () => self::assertSame(AiTaskStatus::Queued, $task->refresh()->status));
+    }
 }

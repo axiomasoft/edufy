@@ -1,6 +1,11 @@
 {
   "tests": [
     {
+      "class": "AiCatalogOwnerWireTest",
+      "owners": ["identity", "content", "ai"],
+      "runtime_apps": ["ai"]
+    },
+    {
       "class": "KbProducerDeliveryTest",
       "owners": [
         "identity",

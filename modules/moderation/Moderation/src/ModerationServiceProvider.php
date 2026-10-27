@@ -12,6 +12,7 @@ use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantSqlCarrierPolicies;
 use Edufy\Kernel\Tenancy\TenantSqlOwnerExemptions;
 use Edufy\Runtime\CapabilityUnavailable;
+use Edufy\Wire\Client\CallContext;
 use Edufy\Wire\Client\OwnerEndpoint;
 use Edufy\Wire\Client\WireClient;
 use Edufy\Wire\Contracts\ContractCatalog;
@@ -59,6 +60,7 @@ use Moderation\Domain\Models\Report;
 use Moderation\Domain\Models\Sanction;
 use Moderation\Domain\Models\WireCommand;
 use Moderation\Infrastructure\Audit\LocalAuditReadFeed;
+use Moderation\Infrastructure\Clients\Ai\HttpAgentRuns;
 use Moderation\Infrastructure\Clients\Identity\HttpActorPrincipals;
 use Moderation\Infrastructure\Clients\Identity\HttpPlatformModerationReader;
 use Moderation\Infrastructure\Clients\Identity\HttpPrivacyReviewAuthority;
@@ -156,11 +158,37 @@ final class ModerationServiceProvider extends ServiceProvider
         );
     }
 
+    private function aiRuns(mixed $context): HttpAgentRuns
+    {
+        if (! $context instanceof CallContext) {
+            throw new CapabilityUnavailable('moderation.ai', 'ai', 'wire:forbidden:not_applied');
+        }
+        $tenant = $this->app->make(TenantContext::class);
+        $key = $tenant->key();
+        if ($key->type !== 'school' || ($context->scope['type'] ?? null) !== 'school'
+            || ($context->scope['owner'] ?? null) !== 'ai' || ($context->scope['id'] ?? null) !== $key->id
+            || ! in_array($context->scope['purpose'] ?? null, ['runs.request', 'runs.read'], true)
+            || $context->actorCredential === null || trim($context->actorCredential) === '') {
+            throw new CapabilityUnavailable('moderation.ai', 'ai', 'wire:forbidden:not_applied');
+        }
+        $url = getenv('MODERATION_AI_URL');
+        $secret = getenv('MODERATION_AI_CREDENTIAL');
+        if (! is_string($url) || trim($url) === '' || ! is_string($secret) || strlen(trim($secret)) < 32) {
+            throw new CapabilityUnavailable('moderation.ai', 'ai', 'wire:unavailable:not_applied');
+        }
+
+        return new HttpAgentRuns(new WireClient(new ContractCatalog($this->contractsDir()),
+            new OwnerEndpoint('moderation', 'ai', $url, $secret, ! $this->app->environment('production'))), $tenant, $context);
+    }
+
     /** Foreign consumer ports default to named CapabilityUnavailable adapters until their owning protocol is configured. */
     private function registerUnavailableAdapters(): void
     {
-        $this->app->bind(AgentRunner::class, AiAgentRunner::class);
-        $this->app->bind(AgentTaskReader::class, AiAgentTaskReader::class);
+        // An explicit caller-owned context selects consolidated IO without cutting over native orchestration.
+        foreach ([AgentRunner::class => AiAgentRunner::class, AgentTaskReader::class => AiAgentTaskReader::class] as $port => $unavailable) {
+            $this->app->bind($port, fn ($app, array $parameters) => array_key_exists('context', $parameters)
+                ? $this->aiRuns($parameters['context']) : new $unavailable);
+        }
         $this->app->bind(CrisisDetectionParser::class, AiCrisisDetectionParser::class);
         $this->app->bind(CrisisReporter::class, AiCrisisReporter::class);
         $this->app->bind(EntitlementPort::class, CommerceEntitlementPort::class);

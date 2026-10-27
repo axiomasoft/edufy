@@ -26,7 +26,8 @@ final class OwnerApplications
             throw new RuntimeException('Owner app fixture requires its runner-selected runtime LOGIN.');
         }
         $credentials = json_decode(getenv('EDUFY_TEST_WIRE_CREDENTIALS') ?: '[]', true, flags: JSON_THROW_ON_ERROR);
-        config()->set($service.'.wire.credentials', $credentials);
+        // AiCore's module config predates the service ID; keep fixture grants on the actual owner registry.
+        config()->set(($service === 'ai' ? 'aicore' : $service).'.wire.credentials', $credentials);
     }
 
     public function run(string $service, string $script, array $input, array $extraEnv = []): array
