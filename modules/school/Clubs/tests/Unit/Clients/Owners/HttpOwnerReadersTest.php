@@ -67,3 +67,54 @@ it('reads parent links, student age and the lifecycle school list; owner outages
     $platform->plan(['platform.lifecycle_school_directory.school_ids' => ['scenario' => 'unavailable']]);
     expect(fn () => $directory->schoolIds())->toThrow(CapabilityUnavailable::class);
 });
+
+it('preserves acknowledged school ordering and duplicates without consulting tenant inventory', function (): void {
+    [$platform, $client] = ownersDouble('platform');
+    $this->doubles = [$platform];
+    $ids = [OWNERS_B, OWNERS_SCHOOL, OWNERS_B];
+    $platform->plan(['platform.lifecycle_school_directory.school_ids' => ['scenario' => 'success', 'data' => ['result' => $ids]]]);
+    $scopes = [];
+    $directory = new HttpLifecycleSchoolDirectory($client, function (string $purpose) use (&$scopes): CallContext {
+        $scope = ['type' => 'platform', 'owner' => 'platform', 'id' => null, 'purpose' => $purpose];
+        $scopes[] = $scope;
+
+        return new CallContext(CallContext::uuid(), CallContext::uuid(), $scope);
+    });
+
+    expect([...$directory->schoolIds()])->toBe($ids)
+        ->and($scopes)->toBe([['type' => 'platform', 'owner' => 'platform', 'id' => null, 'purpose' => 'lifecycle_school_directory.school_ids']]);
+});
+
+it('refuses an empty or malformed acknowledgement before yielding a school', function (array $ids): void {
+    [$platform, $client] = ownersDouble('platform');
+    $this->doubles = [$platform];
+    $platform->plan(['platform.lifecycle_school_directory.school_ids' => ['scenario' => 'success', 'data' => ['result' => $ids]]]);
+    $directory = new HttpLifecycleSchoolDirectory($client, fn (string $purpose): CallContext => new CallContext(
+        CallContext::uuid(), CallContext::uuid(), ['type' => 'platform', 'owner' => 'platform', 'id' => null, 'purpose' => $purpose],
+    ));
+    $seen = [];
+    try {
+        foreach ($directory->schoolIds() as $id) {
+            $seen[] = $id;
+        }
+        $this->fail('An invalid acknowledgement supplied schools.');
+    } catch (CapabilityUnavailable) {
+        expect($seen)->toBe([]);
+    }
+})->with(['empty' => [[]], 'empty tail' => [[OWNERS_SCHOOL, '']], 'non-string tail' => [[OWNERS_SCHOOL, null]], 'object' => [['school' => OWNERS_SCHOOL]]]);
+
+it('keeps directory failure unavailable even when tenant inventory would succeed', function (string $scenario): void {
+    [$platform, $client] = ownersDouble('platform');
+    $this->doubles = [$platform];
+    $platform->plan([
+        'platform.lifecycle_school_directory.school_ids' => ['scenario' => $scenario, 'delay_ms' => 900],
+        'platform.tenants.read' => ['scenario' => 'success', 'data' => ['result' => [
+            'tenants' => [['id' => OWNERS_SCHOOL, 'state' => true]], 'next_after_id' => null,
+        ]]],
+    ]);
+    $directory = new HttpLifecycleSchoolDirectory($client, fn (string $purpose): CallContext => new CallContext(
+        CallContext::uuid(), CallContext::uuid(), ['type' => 'platform', 'owner' => 'platform', 'id' => null, 'purpose' => $purpose],
+    ));
+
+    expect(fn () => $directory->schoolIds())->toThrow(CapabilityUnavailable::class);
+})->with(['unavailable', 'reject', 'timeout']);

@@ -10,8 +10,12 @@ use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Runtime\CapabilityUnavailable;
 use Edufy\Testing\CommittedDatabase;
+use Edufy\Wire\Contracts\ContractCatalog;
 use Edufy\Wire\Server\CredentialStore;
 use Edufy\Wire\Server\WireKernel;
+use GuzzleHttp\Client;
+use GuzzleHttp\Handler\MockHandler;
+use GuzzleHttp\Psr7\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use LogicException;
@@ -24,6 +28,8 @@ use Platform\Database\Seeders\SetScopeLevelsSeeder;
 use Platform\Domain\Erasure\ErasureStatus;
 use Platform\Domain\Models\ErasureRequest;
 use Platform\Domain\Models\LifecycleCommand;
+use Platform\Infrastructure\Clients\Owners\HttpTenantPageReader;
+use Psr\Http\Message\RequestInterface;
 use Tests\TestCase;
 
 final class LifecycleCoordinationTest extends TestCase
@@ -127,6 +133,89 @@ final class LifecycleCoordinationTest extends TestCase
         });
         $this->expectException(CapabilityUnavailable::class);
         iterator_to_array(app(LifecycleSchoolDirectory::class)->schoolIds());
+    }
+
+    public function test_directory_validates_the_entire_current_acknowledgement_before_yielding(): void
+    {
+        $schoolId = (string) Str::uuid();
+        $this->acknowledgeSchoolIds([$schoolId]);
+        foreach ([[$schoolId, null], [$schoolId, ''], ['school' => $schoolId]] as $ids) {
+            DB::table('lifecycle_directory_entries')->where('current', true)->update([
+                'entry_ids' => json_encode($ids, JSON_THROW_ON_ERROR),
+            ]);
+            $seen = [];
+            try {
+                foreach (app(LifecycleSchoolDirectory::class)->schoolIds() as $id) {
+                    $seen[] = $id;
+                }
+                $this->fail('A malformed acknowledgement supplied schools.');
+            } catch (CapabilityUnavailable) {
+                $this->assertSame([], $seen);
+            }
+        }
+    }
+
+    public function test_current_acknowledgement_and_owner_inventory_are_independent_sources(): void
+    {
+        $inventoryId = (string) Str::uuid();
+        $a = (string) Str::uuid();
+        $b = (string) Str::uuid();
+        config(['platform.wire.credentials.0.caller' => 'ai',
+            'platform.wire.credentials.0.operations' => ['platform.tenants.read'],
+            'platform.wire.tenant_directory_machine_grants' => ['ai' => ['school']],
+            'platform.wire.tenant_owners.school' => [
+                'url' => 'http://tenant-owner.invalid', 'credential' => str_repeat('o', 32), 'testing' => true,
+            ]]);
+        $reply = static function (RequestInterface $request) use ($inventoryId): Response {
+            $body = json_decode((string) $request->getBody(), true, flags: JSON_THROW_ON_ERROR);
+
+            return new Response(200, ['Content-Type' => 'application/json'], json_encode([
+                'operation_id' => $body['operation_id'], 'status' => 'done', 'revision' => null,
+                'data' => ['result' => ['tenants' => [['id' => $inventoryId, 'is_active' => false]], 'next_after_id' => null]],
+            ], JSON_THROW_ON_ERROR));
+        };
+        app()->instance(HttpTenantPageReader::class, new HttpTenantPageReader(app(ContractCatalog::class),
+            new Client(['handler' => new MockHandler(array_fill(0, 3, $reply))])));
+        $readInventory = function () use ($inventoryId): void {
+            $this->withToken(self::BEARER)->postJson('/internal/v1/tenants/read', $this->envelope(
+                operation: (string) Str::uuid(), purpose: 'tenants.read',
+                payload: ['scope_type' => 'school', 'after_id' => null, 'limit' => 1000],
+            ))->assertOk()->assertJsonPath('data.result', [
+                'tenants' => [['id' => $inventoryId, 'state' => false]], 'next_after_id' => null,
+            ]);
+        };
+
+        DB::table('lifecycle_directory_entries')->where('current', true)->update(['current' => false]);
+        $readInventory();
+        $this->assertDirectoryUnavailable();
+
+        $this->acknowledgeSchoolIds([$inventoryId]);
+        $this->acknowledgeSchoolIds([$b, $a, $b]);
+        $readInventory();
+        $this->assertSame([$b, $a, $b], iterator_to_array(app(LifecycleSchoolDirectory::class)->schoolIds()));
+
+        $this->acknowledgeSchoolIds([]);
+        $readInventory();
+        $this->assertDirectoryUnavailable();
+    }
+
+    private function acknowledgeSchoolIds(array $ids): void
+    {
+        app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($ids): void {
+            $request = app(SubmitErasureRequest::class)->execute(subjectUserId: (string) Str::uuid(), requestedBy: (string) Str::uuid());
+            $command = LifecycleCommand::query()->where('request_id', $request->id)->where('owner', 'school')->sole();
+            app(LifecycleCoordinator::class)->acknowledge(owner: 'school', commandId: $command->id, version: 1, disposition: 'retained', entryIds: $ids);
+        });
+    }
+
+    private function assertDirectoryUnavailable(): void
+    {
+        try {
+            iterator_to_array(app(LifecycleSchoolDirectory::class)->schoolIds());
+            $this->fail('Missing or empty acknowledgement supplied schools.');
+        } catch (CapabilityUnavailable) {
+            $this->assertTrue(true);
+        }
     }
 
     public function test_scheduler_replica_without_the_lease_changes_nothing(): void

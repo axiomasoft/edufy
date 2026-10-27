@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AiCore\Tests\Feature\Boundary;
 
+use AiCore\Application\Ports\Platform\DataLifecycleRegistry;
 use AiCore\Application\Ports\Platform\RetentionDays;
 use AiCore\Application\Ports\Platform\SettingsPort;
 use AiCore\Infrastructure\Settings\PolicySnapshotSettings;
@@ -65,6 +66,34 @@ final class RetentionSnapshotConsumerTest extends ServiceTestCase
                 self::fail('A strict stale snapshot supplied retention.');
             } catch (CapabilityUnavailable $error) {
                 self::assertStringContainsString('snapshot_stale_in_transaction', $error->getMessage());
+            }
+            self::assertEquals($before, DB::table('carrier_policy_snapshot')->first());
+            self::assertSame(0, DB::table('carrier_policy_override')->count());
+        });
+    }
+
+    public function test_fresh_snapshot_does_not_authorize_retention_callbacks_or_context_traversal(): void
+    {
+        $tenant = app(TenantContext::class);
+        $tenant->runFor(TenantKey::platform(), function () use ($tenant): void {
+            app(PolicySnapshot::class)->remember('platform', null, 1, [self::KEY => 90], []);
+            self::assertSame(90, app(RetentionDays::class)->days(self::KEY));
+            $before = DB::table('carrier_policy_snapshot')->first();
+            $visited = 0;
+            $operation = function () use (&$visited): void {
+                $visited++;
+            };
+            foreach ([
+                fn () => app(RetentionDays::class)->during(self::KEY, $operation),
+                fn () => app(DataLifecycleRegistry::class)->forEachContext($operation),
+            ] as $attempt) {
+                try {
+                    $attempt();
+                    self::fail('A local snapshot authorized a lifecycle callback.');
+                } catch (CapabilityUnavailable) {
+                    self::assertSame(0, $visited);
+                }
+                $tenant->assertKey(TenantKey::platform());
             }
             self::assertEquals($before, DB::table('carrier_policy_snapshot')->first());
             self::assertSame(0, DB::table('carrier_policy_override')->count());

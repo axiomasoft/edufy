@@ -18,14 +18,16 @@ final class LocalLifecycleSchoolDirectory implements LifecycleSchoolDirectory
             throw new CapabilityUnavailable('platform.lifecycle_school_directory.school_ids', 'platform', 'no current acknowledgement');
         }
         $ids = is_array($row->entry_ids) ? $row->entry_ids : json_decode((string) $row->entry_ids, true);
-        if (! is_array($ids) || $ids === []) {
+        if (! is_array($ids) || ! array_is_list($ids) || $ids === []) {
             throw new CapabilityUnavailable('platform.lifecycle_school_directory.school_ids', 'platform', 'empty list is not success');
         }
         foreach ($ids as $id) {
             if (! is_string($id) || $id === '') {
                 throw new CapabilityUnavailable('platform.lifecycle_school_directory.school_ids', 'platform', 'empty list is not success');
             }
-            yield $id;
         }
+
+        // Validate the whole acknowledgement before a caller can act on its first school.
+        yield from $ids;
     }
 }
