@@ -1172,13 +1172,6 @@
       "implemented_in": "contract:school.prescreen_port.start",
       "ports": [
         {
-          "consumer_service": "commerce",
-          "consumer_module": "Marketplace",
-          "port": "Marketplace\\Application\\Ports\\School\\PrescreenPort",
-          "method": "start",
-          "unavailable_adapter": "Marketplace\\Infrastructure\\Unavailable\\SchoolPrescreenPort"
-        },
-        {
           "consumer_service": "content",
           "consumer_module": "ContentStudio",
           "port": "ContentStudio\\Application\\Ports\\School\\PrescreenPort",

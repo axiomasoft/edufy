@@ -123,6 +123,7 @@
       "identity.global_grants.holders",
       "identity.guardianship.read",
       "identity.principal.resolve",
+      "moderation.case_status.read",
       "moderation.prescreen.request",
       "moderation.school_moderation_analytics_reader.open_report_count",
       "moderation.teaching_sanction_lookup.has_blocking_sanction",

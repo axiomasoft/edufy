@@ -359,6 +359,7 @@
                     }
                 },
                 "x-edufy-consumers": [
+                    "commerce/Marketplace",
                     "community/Messenger",
                     "government/Government",
                     "school/Contingent"

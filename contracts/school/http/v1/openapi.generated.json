@@ -811,7 +811,6 @@
                     }
                 },
                 "x-edufy-consumers": [
-                    "commerce/Marketplace",
                     "content/ContentStudio"
                 ],
                 "x-edufy-idempotency-retention-days": 7,

@@ -296,6 +296,13 @@
       "implemented_in": "contract:moderation.prescreen.request",
       "ports": [
         {
+          "consumer_service": "commerce",
+          "consumer_module": "Marketplace",
+          "port": "Marketplace\\Application\\Ports\\Moderation\\PrescreenPort",
+          "method": "start",
+          "adapter": "Marketplace\\Infrastructure\\Clients\\Moderation\\HttpPrescreenPort"
+        },
+        {
           "consumer_service": "community",
           "consumer_module": "Messenger",
           "port": "Messenger\\Application\\Ports\\Moderation\\PrescreenGate",

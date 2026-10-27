@@ -33,6 +33,7 @@
   "provides": {
     "http": [
       "moderation.active_complaint_reader.is_active",
+      "moderation.case_status.read",
       "moderation.held_message_reports.open",
       "moderation.held_prescreen_queue.enqueue",
       "moderation.listing_report_status.has_confirmed_violation",
@@ -41,13 +42,14 @@
       "moderation.prescreen.status",
       "moderation.prescreen_gate.resolve_held",
       "moderation.reports.submit",
+      "moderation.sanctions.changes",
+      "moderation.sanctions.check",
+      "moderation.sanctions.platform_changes",
+      "moderation.sanctions.platform_snapshot",
+      "moderation.sanctions.snapshot",
       "moderation.school_moderation_analytics_reader.open_report_count",
       "moderation.teaching_sanction_lookup.has_blocking_sanction",
-      "moderation.verdicts.revoke",
-      "moderation.sanctions.snapshot",
-      "moderation.sanctions.changes",
-      "moderation.sanctions.platform_snapshot",
-      "moderation.sanctions.platform_changes"
+      "moderation.verdicts.revoke"
     ],
     "events": [
       "moderation.appeal.resolved",
@@ -55,7 +57,9 @@
       "moderation.crisis.fork_failed",
       "moderation.crisis.manual_required",
       "moderation.provider.unconfigured",
+      "moderation.sanction.expired",
       "moderation.sanction.issued",
+      "moderation.sanction.revoked",
       "moderation.verdict.revoked"
     ]
   },
