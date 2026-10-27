@@ -14,9 +14,7 @@
     "Files"
   ],
   "skeleton_modules": [],
-  "suites_absent": [
-    "Files:unit"
-  ],
+  "suites_absent": [],
   "db": {
     "schema": "files",
     "sql_capabilities": [

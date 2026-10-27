@@ -15,9 +15,7 @@
     "Moderation"
   ],
   "skeleton_modules": [],
-  "suites_absent": [
-    "Moderation:unit"
-  ],
+  "suites_absent": [],
   "db": {
     "schema": "moderation",
     "sql_capabilities": []

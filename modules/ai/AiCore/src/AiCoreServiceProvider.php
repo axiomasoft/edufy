@@ -37,7 +37,6 @@ use AiCore\Application\Ports\Platform\LifecycleSchoolDirectory;
 use AiCore\Application\Ports\Platform\PartitionRetentionPort;
 use AiCore\Application\Ports\Platform\RetentionDays;
 use AiCore\Application\Ports\Platform\RetentionHoldFacts;
-use AiCore\Application\Ports\Platform\SettingsCatalogSync;
 use AiCore\Application\Ports\Platform\SettingsPort;
 use AiCore\Application\Ports\School\CrisisStakeholderReader;
 use AiCore\Application\Ports\School\SchoolMembershipReader;
@@ -129,6 +128,7 @@ use AiCore\Infrastructure\Lifecycle\AuthorizedPersonalArtifactWriter;
 use AiCore\Infrastructure\Lifecycle\ConsentRevocationHandler;
 use AiCore\Infrastructure\Lifecycle\CrisisRetentionPolicy;
 use AiCore\Infrastructure\Lifecycle\KnowledgeMapRetentionPolicy;
+use AiCore\Infrastructure\Lifecycle\LocalDataLifecycleRegistry;
 use AiCore\Infrastructure\Lifecycle\PrimaryCollectionRetentionPolicy;
 use AiCore\Infrastructure\Llm\FakeLlmDriver;
 use AiCore\Infrastructure\Llm\LlmDriverManager;
@@ -139,6 +139,7 @@ use AiCore\Infrastructure\Persistence\KnowledgeMapStoreRepository;
 use AiCore\Infrastructure\Registry\AgentDefinitions;
 use AiCore\Infrastructure\Run\AgentRunCancellationImpl;
 use AiCore\Infrastructure\Settings\PolicySnapshotSettings;
+use AiCore\Infrastructure\Settings\SnapshotRetentionDays;
 use AiCore\Infrastructure\Tenancy\AiCoreTenantSqlExemption;
 use AiCore\Infrastructure\Unavailable\CommerceCreditLedgerQuery;
 use AiCore\Infrastructure\Unavailable\CommerceEntitlementPort;
@@ -151,13 +152,10 @@ use AiCore\Infrastructure\Unavailable\IdentityConsentService;
 use AiCore\Infrastructure\Unavailable\IdentityPrivacyReviewAuthority;
 use AiCore\Infrastructure\Unavailable\IdentityStudentAgeReader;
 use AiCore\Infrastructure\Unavailable\NotificationsCategoryRegistry;
-use AiCore\Infrastructure\Unavailable\PlatformDataLifecycleRegistry;
 use AiCore\Infrastructure\Unavailable\PlatformErasureReviewSource;
 use AiCore\Infrastructure\Unavailable\PlatformLifecycleSchoolDirectory;
 use AiCore\Infrastructure\Unavailable\PlatformPartitionRetentionPort;
-use AiCore\Infrastructure\Unavailable\PlatformRetentionDays;
 use AiCore\Infrastructure\Unavailable\PlatformRetentionHoldFacts;
-use AiCore\Infrastructure\Unavailable\PlatformSettingsCatalogSync;
 use AiCore\Infrastructure\Unavailable\SchoolCrisisStakeholderReader;
 use AiCore\Infrastructure\Unavailable\SchoolSchoolMembershipReader;
 use AiCore\Infrastructure\Voice\FakeVoiceSessionDriver;
@@ -407,7 +405,7 @@ final class AiCoreServiceProvider extends ServiceProvider
 
             return $client === null ? new IdentityStudentAgeReader : new HttpStudentAgeReader($client);
         });
-        $this->app->bind(DataLifecycleRegistry::class, PlatformDataLifecycleRegistry::class);
+        $this->app->bind(DataLifecycleRegistry::class, LocalDataLifecycleRegistry::class);
         $this->app->bind(ConsentHistory::class, function (Application $app): ConsentHistory {
             $client = $this->identityClient($app);
 
@@ -450,7 +448,7 @@ final class AiCoreServiceProvider extends ServiceProvider
             return new HttpAgentEntitlements(new WireClient(new ContractCatalog($this->wireContractsDir()), new OwnerEndpoint('ai', 'commerce', $url, $secret, ! $app->environment('production'))), $app->make(TenantContext::class));
         });
         $this->app->bind(PartitionRetentionPort::class, PlatformPartitionRetentionPort::class);
-        $this->app->bind(RetentionDays::class, PlatformRetentionDays::class);
+        $this->app->bind(RetentionDays::class, SnapshotRetentionDays::class);
         $this->app->bind(CategoryRegistry::class, NotificationsCategoryRegistry::class);
         $this->app->bind(CrisisStakeholderReader::class, function (Application $app): CrisisStakeholderReader {
             $client = $this->schoolClient($app);
@@ -474,7 +472,6 @@ final class AiCoreServiceProvider extends ServiceProvider
         $this->app->bindIf(TopicResolutionPort::class, ContentTopicResolutionUnavailable::class);
         $this->app->bindIf(SessionKnowledgePort::class, ContentSessionKnowledgeUnavailable::class);
         $this->app->bindIf(LibrarySegmentPort::class, ContentLibrarySegmentUnavailable::class);
-        $this->app->bind(SettingsCatalogSync::class, PlatformSettingsCatalogSync::class);
     }
 
     /** @return array{0: ?string, 1: ?string} commerce wire URL and credential, or [null, null] when not configured */

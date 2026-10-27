@@ -58,6 +58,7 @@ use Billing\Infrastructure\Ledger\LedgerQueryRepository;
 use Billing\Infrastructure\Ledger\LedgerTailLocator;
 use Billing\Infrastructure\Ledger\LedgerTailQuery;
 use Billing\Infrastructure\Lifecycle\BillingLifecycleHandlers;
+use Billing\Infrastructure\Lifecycle\LocalDataLifecycleRegistry;
 use Billing\Infrastructure\Metrics\BillingMetrics;
 use Billing\Infrastructure\Payments\FakePaymentProvider;
 use Billing\Infrastructure\Payments\InvoiceNumberGenerator;
@@ -67,7 +68,6 @@ use Billing\Infrastructure\Payments\PaymentProviderManager;
 use Billing\Infrastructure\Settings\PolicySnapshotSettings;
 use Billing\Infrastructure\Tenancy\BillingTenantSqlExemption;
 use Billing\Infrastructure\Unavailable\NotificationsCategoryRegistry;
-use Billing\Infrastructure\Unavailable\PlatformDataLifecycleRegistry;
 use Billing\Presentation\Console\AssignEntitlementCommand;
 use Billing\Presentation\Console\BackfillLedgerSeqCommand;
 use Billing\Presentation\Console\EscalateReservationsCommand;
@@ -229,7 +229,7 @@ final class BillingServiceProvider extends ServiceProvider
     private function registerUnavailableAdapters(): void
     {
         $this->app->bind(SettingsPort::class, PolicySnapshotSettings::class);
-        $this->app->bind(DataLifecycleRegistry::class, PlatformDataLifecycleRegistry::class);
+        $this->app->bind(DataLifecycleRegistry::class, LocalDataLifecycleRegistry::class);
         $this->app->bind(CategoryRegistry::class, NotificationsCategoryRegistry::class);
     }
 

@@ -29,7 +29,6 @@ use Marketplace\Application\Ports\Moderation\TeachingSanctionLookup;
 use Marketplace\Application\Ports\Notifications\CategoryRegistry;
 use Marketplace\Application\Ports\Platform\DataLifecycleRegistry;
 use Marketplace\Application\Ports\Platform\RetentionDays;
-use Marketplace\Application\Ports\Platform\SettingsCatalogSync;
 use Marketplace\Application\Ports\Platform\SettingsPort;
 use Marketplace\Application\Ports\School\PrescreenPort;
 use Marketplace\Contracts\AuthorStanding;
@@ -58,16 +57,15 @@ use Marketplace\Infrastructure\Clients\Moderation\HttpTeachingSanctionLookup;
 use Marketplace\Infrastructure\Composition\OwnerAdmission;
 use Marketplace\Infrastructure\Files\LiveSessionRecordingVisibility;
 use Marketplace\Infrastructure\Lifecycle\LiveSessionStudentSubjectResolver;
+use Marketplace\Infrastructure\Lifecycle\LocalDataLifecycleRegistry;
 use Marketplace\Infrastructure\Live\NullLiveConferenceProvider;
 use Marketplace\Infrastructure\Market\AuthorStandingReader;
 use Marketplace\Infrastructure\Market\SettlementStatementReader;
 use Marketplace\Infrastructure\Settings\PolicySnapshotSettings;
+use Marketplace\Infrastructure\Settings\SnapshotRetentionDays;
 use Marketplace\Infrastructure\Unavailable\IdentityErasureTombstones;
 use Marketplace\Infrastructure\Unavailable\LearningCourseReader;
 use Marketplace\Infrastructure\Unavailable\NotificationsCategoryRegistry;
-use Marketplace\Infrastructure\Unavailable\PlatformDataLifecycleRegistry;
-use Marketplace\Infrastructure\Unavailable\PlatformRetentionDays;
-use Marketplace\Infrastructure\Unavailable\PlatformSettingsCatalogSync;
 use Marketplace\Infrastructure\Unavailable\SchoolPrescreenPort;
 
 // Contracts is the only public module surface. Neighbor modules depend on Contracts,
@@ -147,8 +145,8 @@ final class MarketplaceServiceProvider extends ServiceProvider
     /** Foreign consumer ports default to named CapabilityUnavailable adapters until their owning protocol is configured. */
     private function registerUnavailableAdapters(): void
     {
-        $this->app->bind(DataLifecycleRegistry::class, PlatformDataLifecycleRegistry::class);
-        $this->app->bind(RetentionDays::class, PlatformRetentionDays::class);
+        $this->app->bind(DataLifecycleRegistry::class, LocalDataLifecycleRegistry::class);
+        $this->app->bind(RetentionDays::class, SnapshotRetentionDays::class);
         $this->app->bind(StudentAgeReader::class, Infrastructure\Clients\Identity\HttpStudentAgeReader::class);
         $this->app->bind(CourseReader::class, LearningCourseReader::class);
         $this->app->bind(CourseCompleteness::class, fn ($app): CourseCompleteness => $app->make(CourseReader::class));
@@ -164,7 +162,6 @@ final class MarketplaceServiceProvider extends ServiceProvider
         $this->app->bind(TeachingSanctionLookup::class, fn (): TeachingSanctionLookup => new HttpTeachingSanctionLookup($this->moderationClient(), $this->moderationContext()));
         $this->app->scoped(Infrastructure\Clients\Identity\IdentityPrincipals::class, fn (): Infrastructure\Clients\Identity\IdentityPrincipals => new Infrastructure\Clients\Identity\IdentityPrincipals($this->ownerClient('identity')));
         $this->app->bind(ErasureTombstones::class, IdentityErasureTombstones::class);
-        $this->app->bind(SettingsCatalogSync::class, PlatformSettingsCatalogSync::class);
     }
 
     /** wire client of the moderation owner (COMMERCE_MODERATION_URL/_CREDENTIAL); an unset endpoint fails closed. */

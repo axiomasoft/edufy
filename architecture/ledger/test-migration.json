@@ -31404,6 +31404,226 @@
             }
           }
         ]
+      },
+      {
+        "file": "modules/ai/AiCore/tests/Unit/LocalPlatformLifecycleTest.php",
+        "status": "moved",
+        "runner_results": [
+          {
+            "unit": {
+              "passed": 1,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "receipt": "storage/hybrid/suite/s173727170531.json",
+            "filter": "LocalPlatformLifecycleTest::test_local_registry_keeps_foreign_class_and_pending_context_guards",
+            "note": "Scoped nonempty execution; not a whole module or phase PASS."
+          },
+          {
+            "unit": {
+              "passed": 11,
+              "failed": 1,
+              "errors": 0,
+              "skipped": 0
+            },
+            "receipt": "storage/hybrid/suite/s173637168304.json",
+            "filter": "LocalPlatformLifecycleTest",
+            "note": "Original AI guard expectation RED retained; only the changed failed case reran."
+          }
+        ],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/commerce/Marketplace/tests/Unit/LocalPlatformLifecycleTest.php",
+        "status": "moved",
+        "runner_results": [
+          {
+            "unit": {
+              "passed": 12,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "receipt": "storage/hybrid/suite/s173739171629.json",
+            "filter": "LocalPlatformLifecycleTest",
+            "note": "Scoped nonempty execution; not a whole module or phase PASS."
+          }
+        ],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/content/ContentStudio/tests/Unit/LocalPlatformLifecycleTest.php",
+        "status": "moved",
+        "runner_results": [
+          {
+            "unit": {
+              "passed": 12,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "receipt": "storage/hybrid/suite/s173748173064.json",
+            "filter": "LocalPlatformLifecycleTest",
+            "note": "Scoped nonempty execution; not a whole module or phase PASS."
+          }
+        ],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/ai/AiCore/tests/Feature/Boundary/RetentionSnapshotConsumerTest.php",
+        "status": "moved",
+        "runner_results": [
+          {
+            "application": {
+              "passed": 3,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "receipt": "storage/hybrid/suite/s173758174100.json",
+            "filter": "RetentionSnapshotConsumerTest",
+            "note": "Scoped nonempty execution; not a whole module or phase PASS."
+          }
+        ],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/commerce/Marketplace/tests/Feature/Boundary/RetentionSnapshotConsumerTest.php",
+        "status": "moved",
+        "runner_results": [
+          {
+            "application": {
+              "passed": 3,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "receipt": "storage/hybrid/suite/s173822176165.json",
+            "filter": "RetentionSnapshotConsumerTest",
+            "note": "Scoped nonempty execution; not a whole module or phase PASS."
+          }
+        ],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/content/ContentStudio/tests/Feature/Boundary/RetentionSnapshotConsumerTest.php",
+        "status": "moved",
+        "runner_results": [
+          {
+            "application": {
+              "passed": 3,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "receipt": "storage/hybrid/suite/s173830177171.json",
+            "filter": "RetentionSnapshotConsumerTest",
+            "note": "Scoped nonempty execution; not a whole module or phase PASS."
+          }
+        ],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/public/Showcase/tests/Unit/LocalLifecycleConsumerTest.php",
+        "status": "moved",
+        "runner_results": [
+          {
+            "unit": {
+              "passed": 2,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "receipt": "storage/hybrid/suite/s174022181152.json",
+            "filter": "LocalLifecycleConsumerTest",
+            "note": "Scoped nonempty execution; not a whole module or phase PASS."
+          }
+        ],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/moderation/Moderation/tests/Unit/LocalLifecycleConsumerTest.php",
+        "status": "moved",
+        "runner_results": [
+          {
+            "unit": {
+              "passed": 2,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "receipt": "storage/hybrid/suite/s174031181763.json",
+            "filter": "LocalLifecycleConsumerTest",
+            "note": "Scoped nonempty execution; not a whole module or phase PASS."
+          }
+        ],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/government/Government/tests/Feature/Boundary/RetentionSnapshotConsumerTest.php",
+        "status": "moved",
+        "runner_results": [
+          {
+            "application": {
+              "passed": 3,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "receipt": "storage/hybrid/suite/s174052183911.json",
+            "filter": "RetentionSnapshotConsumerTest",
+            "note": "Scoped nonempty execution; not a whole module or phase PASS."
+          }
+        ],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/files/Files/tests/Unit/LocalLifecycleConsumerTest.php",
+        "status": "moved",
+        "runner_results": [
+          {
+            "unit": {
+              "passed": 2,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "receipt": "storage/hybrid/suite/s174037182334.json",
+            "filter": "LocalLifecycleConsumerTest",
+            "note": "Scoped nonempty execution; not a whole module or phase PASS."
+          }
+        ],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/notifications/Notifications/tests/Unit/LocalLifecycleConsumerTest.php",
+        "status": "moved",
+        "runner_results": [
+          {
+            "unit": {
+              "passed": 3,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "receipt": "storage/hybrid/suite/s174046183037.json",
+            "filter": "LocalLifecycleConsumerTest",
+            "note": "Scoped nonempty execution; not a whole module or phase PASS."
+          }
+        ],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
       }
     ],
     "dependency_scan_exempt_files": [

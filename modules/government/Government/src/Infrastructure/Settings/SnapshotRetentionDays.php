@@ -1,0 +1,32 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Government\Infrastructure\Settings;
+
+use Edufy\Runtime\CapabilityUnavailable;
+use Government\Application\Ports\Platform\RetentionDays;
+use Government\Application\Ports\Platform\SettingsPort;
+use LogicException;
+
+/** Current catalog keys and units are preserved; freshness and floors belong to SettingsPort. */
+final readonly class SnapshotRetentionDays implements RetentionDays
+{
+    public function __construct(private SettingsPort $settings) {}
+
+    public function days(string $key): int
+    {
+        $value = $this->settings->resolve(key: $key);
+        if (! is_int($value) || $value <= 0) {
+            throw new LogicException("Retention requires a finite positive number: {$key}");
+        }
+
+        return $value;
+    }
+
+    public function during(string $key, callable $operation): mixed
+    {
+        // A snapshot alone cannot hold the owner's policy locks across irreversible provider I/O.
+        throw new CapabilityUnavailable('government.platform.retention_days.during', 'platform', 'pending:government.platform.retention_days.during');
+    }
+}

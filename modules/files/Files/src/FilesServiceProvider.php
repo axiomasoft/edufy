@@ -17,7 +17,6 @@ use Edufy\Wire\Server\WireKernel;
 use Files\Application\Permissions\CanonicalActor;
 use Files\Application\Permissions\ObjectPermission;
 use Files\Application\Ports\Platform\DataLifecycleRegistry;
-use Files\Application\Ports\Platform\RetentionDays;
 use Files\Contracts\ArchiveAttachments;
 use Files\Contracts\AttachableRegistry;
 use Files\Contracts\AttachFile;
@@ -35,10 +34,9 @@ use Files\Infrastructure\Clients\HttpObjectPermission;
 use Files\Infrastructure\Erasure\FileErasureHandler;
 use Files\Infrastructure\Lifecycle\AttachmentRetentionHoldReader;
 use Files\Infrastructure\Lifecycle\FileRetentionPolicy;
+use Files\Infrastructure\Lifecycle\LocalDataLifecycleRegistry;
 use Files\Infrastructure\Registry\AttachableRegistryImpl;
 use Files\Infrastructure\Tenancy\FilesTenantSqlExemption;
-use Files\Infrastructure\Unavailable\PlatformDataLifecycleRegistry;
-use Files\Infrastructure\Unavailable\PlatformRetentionDays;
 use Files\Presentation\Internal\FilesHandlers;
 use Illuminate\Database\Events\ConnectionEstablished;
 use Illuminate\Support\Facades\DB;
@@ -156,7 +154,6 @@ final class FilesServiceProvider extends ServiceProvider
     /** Foreign consumer ports default to named CapabilityUnavailable adapters until their owning protocol is configured. */
     private function registerUnavailableAdapters(): void
     {
-        $this->app->bind(DataLifecycleRegistry::class, PlatformDataLifecycleRegistry::class);
-        $this->app->bind(RetentionDays::class, PlatformRetentionDays::class);
+        $this->app->bind(DataLifecycleRegistry::class, LocalDataLifecycleRegistry::class);
     }
 }

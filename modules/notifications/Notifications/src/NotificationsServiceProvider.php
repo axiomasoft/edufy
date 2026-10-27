@@ -61,15 +61,15 @@ use Notifications\Infrastructure\Composition\NotificationsAdmission;
 use Notifications\Infrastructure\Composition\NotificationsOperations;
 use Notifications\Infrastructure\Delivery\SandboxExternalDeliveryProvider;
 use Notifications\Infrastructure\Erasure\NotificationErasureHandler;
+use Notifications\Infrastructure\Lifecycle\LocalDataLifecycleRegistry;
 use Notifications\Infrastructure\Lifecycle\NotificationRetentionPolicy;
 use Notifications\Infrastructure\Policy\ChannelAllowlist;
 use Notifications\Infrastructure\Settings\PolicySnapshotSettings;
+use Notifications\Infrastructure\Settings\SnapshotRetentionDays;
 use Notifications\Infrastructure\Tenancy\NotificationsTenantSqlExemption;
-use Notifications\Infrastructure\Unavailable\PlatformDataLifecycleRegistry;
 use Notifications\Infrastructure\Unavailable\PlatformLifecycleSchoolDirectory;
 use Notifications\Infrastructure\Unavailable\PlatformModuleCatalog;
 use Notifications\Infrastructure\Unavailable\PlatformPartitionRetentionPort;
-use Notifications\Infrastructure\Unavailable\PlatformRetentionDays;
 use Notifications\Infrastructure\Unavailable\SchoolCrisisStakeholderReader;
 use Notifications\Presentation\Console\DeliverCrisisInboxCommand;
 use Notifications\Presentation\Console\DeliverManualCrisisInboxCommand;
@@ -167,7 +167,7 @@ final class NotificationsServiceProvider extends ServiceProvider
         $this->app->bind(AccountReader::class, fn (): AccountReader => new HttpAccountReader($this->identityParentClient(), $this->identityParentContext()));
         $this->app->bind(LifecycleSchoolDirectory::class, PlatformLifecycleSchoolDirectory::class);
         $this->app->bind(ParentVisibility::class, fn (): ParentVisibility => new HttpParentVisibility($this->schoolClient(), $this->schoolContext()));
-        $this->app->bind(DataLifecycleRegistry::class, PlatformDataLifecycleRegistry::class);
+        $this->app->bind(DataLifecycleRegistry::class, LocalDataLifecycleRegistry::class);
         $this->app->bind(SchoolMembershipReader::class, fn () => new HttpSchoolMembershipReader($this->schoolClient()));
         $this->app->bind(ManualCrisisStaffAudience::class, fn () => new HttpManualCrisisStaffAudience($this->schoolClient(), $this->app->make(TenantContext::class)));
         $this->app->bind(SettingsPort::class, PolicySnapshotSettings::class);
@@ -182,7 +182,7 @@ final class NotificationsServiceProvider extends ServiceProvider
             return new HttpCrisisStakeholderReader($this->schoolClient(), $this->app->make(TenantContext::class));
         });
         $this->app->bind(PartitionRetentionPort::class, PlatformPartitionRetentionPort::class);
-        $this->app->bind(RetentionDays::class, PlatformRetentionDays::class);
+        $this->app->bind(RetentionDays::class, SnapshotRetentionDays::class);
     }
 
     private function registerWire(): void

@@ -72,7 +72,6 @@ use ContentStudio\Application\Ports\Platform\DataLifecycleRegistry;
 use ContentStudio\Application\Ports\Platform\EventOutboxReader;
 use ContentStudio\Application\Ports\Platform\RetentionDays;
 use ContentStudio\Application\Ports\Platform\ScopeLevelRegistry;
-use ContentStudio\Application\Ports\Platform\SettingsCatalogSync;
 use ContentStudio\Application\Ports\Platform\SettingsPort;
 use ContentStudio\Application\Ports\School\ClassDirectory;
 use ContentStudio\Application\Ports\School\PrescreenPort;
@@ -100,12 +99,14 @@ use ContentStudio\Infrastructure\Knowledge\LegalPublicationGateImpl;
 use ContentStudio\Infrastructure\Knowledge\SessionKnowledgeAdapter;
 use ContentStudio\Infrastructure\Knowledge\TopicResolutionAdapter;
 use ContentStudio\Infrastructure\Lifecycle\ContentAttributionSubjectResolver;
+use ContentStudio\Infrastructure\Lifecycle\LocalDataLifecycleRegistry;
 use ContentStudio\Infrastructure\Moderation\KbPrescreenAdapter;
 use ContentStudio\Infrastructure\Outbox\OwnEventOutboxReader;
 use ContentStudio\Infrastructure\Pipeline\AgentRunnerGateway;
 use ContentStudio\Infrastructure\Providers\ContentProviderBootstrap;
 use ContentStudio\Infrastructure\Providers\ProviderRegistry;
 use ContentStudio\Infrastructure\Settings\PolicySnapshotSettings;
+use ContentStudio\Infrastructure\Settings\SnapshotRetentionDays;
 use ContentStudio\Infrastructure\StateMachine\KbEntryStatusMachine;
 use ContentStudio\Infrastructure\StateMachine\KbSourceLegalMachine;
 use ContentStudio\Infrastructure\Tenancy\ContentStudioTenantSqlExemption;
@@ -115,10 +116,7 @@ use ContentStudio\Infrastructure\Unavailable\AiProductionProvenance;
 use ContentStudio\Infrastructure\Unavailable\CommerceCreditReservations;
 use ContentStudio\Infrastructure\Unavailable\CommerceEntitlementPort;
 use ContentStudio\Infrastructure\Unavailable\IdentityAnonymizedActors;
-use ContentStudio\Infrastructure\Unavailable\PlatformDataLifecycleRegistry;
-use ContentStudio\Infrastructure\Unavailable\PlatformRetentionDays;
 use ContentStudio\Infrastructure\Unavailable\PlatformScopeLevelRegistry;
-use ContentStudio\Infrastructure\Unavailable\PlatformSettingsCatalogSync;
 use ContentStudio\Infrastructure\Unavailable\SchoolPrescreenPort;
 use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
 use Edufy\Kernel\Lifecycle\PersonalDataSubjectResolvers;
@@ -333,8 +331,8 @@ final class ContentStudioServiceProvider extends ServiceProvider
             );
         });
         $this->app->bind(ScopeLevelRegistry::class, PlatformScopeLevelRegistry::class);
-        $this->app->bind(DataLifecycleRegistry::class, PlatformDataLifecycleRegistry::class);
-        $this->app->bind(RetentionDays::class, PlatformRetentionDays::class);
+        $this->app->bind(DataLifecycleRegistry::class, LocalDataLifecycleRegistry::class);
+        $this->app->bind(RetentionDays::class, SnapshotRetentionDays::class);
         $this->app->bind(PrescreenPort::class, SchoolPrescreenPort::class);
         $this->app->bind(AgentRunner::class, AiAgentRunner::class);
         $this->app->bind(CreditReservations::class, CommerceCreditReservations::class);
@@ -356,7 +354,6 @@ final class ContentStudioServiceProvider extends ServiceProvider
             );
         });
         $this->app->bind(EventOutboxReader::class, OwnEventOutboxReader::class);
-        $this->app->bind(SettingsCatalogSync::class, PlatformSettingsCatalogSync::class);
     }
 
     /** wire client of the moderation owner (CONTENT_MODERATION_URL/_CREDENTIAL); an unset endpoint fails closed. */
