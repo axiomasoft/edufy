@@ -16,6 +16,7 @@ use Edufy\Runtime\CapabilityUnavailable;
 use Edufy\Testing\ServiceTestCase;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use LogicException;
 
 final class RetentionSnapshotConsumerTest extends ServiceTestCase
 {
@@ -28,7 +29,7 @@ final class RetentionSnapshotConsumerTest extends ServiceTestCase
         app(TenantContext::class)->runFor(TenantKey::platform(), function (): void {
             self::assertInstanceOf(PolicySnapshotSettings::class, app(SettingsPort::class));
             self::assertInstanceOf(SnapshotRetentionDays::class, app(RetentionDays::class));
-            app(PolicySnapshot::class)->remember('platform', null, 1, [self::KEY => 90], []);
+            app(PolicySnapshot::class)->remember('platform', null, 1, ['retention.'.self::KEY.'.days' => 90, self::KEY => 90], []);
             self::assertSame(90, app(RetentionDays::class)->days(self::KEY));
             app(SettingsPort::class)->put(self::KEY, 'platform', null, 120);
             self::assertSame(120, app(RetentionDays::class)->days(self::KEY));
@@ -39,7 +40,7 @@ final class RetentionSnapshotConsumerTest extends ServiceTestCase
     public function test_missing_tenant_snapshot_never_reuses_another_contour(): void
     {
         $tenant = app(TenantContext::class);
-        $tenant->runFor(TenantKey::platform(), fn () => app(PolicySnapshot::class)->remember('platform', null, 1, [self::KEY => 90], []));
+        $tenant->runFor(TenantKey::platform(), fn () => app(PolicySnapshot::class)->remember('platform', null, 1, ['retention.'.self::KEY.'.days' => 90, self::KEY => 90], []));
         $school = new TenantKey('school', '01920000-0000-7000-8000-0000000000a1');
         $tenant->runFor($school, function () use ($tenant, $school): void {
             try {
@@ -58,7 +59,7 @@ final class RetentionSnapshotConsumerTest extends ServiceTestCase
     {
         app(TenantContext::class)->runFor(TenantKey::platform(), function (): void {
             $store = app(PolicySnapshot::class);
-            $store->remember('platform', null, 1, [self::KEY => 90], [], strictKeys: [self::KEY]);
+            $store->remember('platform', null, 1, ['retention.'.self::KEY.'.days' => 90, self::KEY => 90], [], strictKeys: ['retention.'.self::KEY.'.days', self::KEY]);
             self::assertSame(1, $store->markStale([self::KEY], 2));
             $before = DB::table('carrier_policy_snapshot')->first();
             try {
@@ -97,7 +98,7 @@ final class RetentionSnapshotConsumerTest extends ServiceTestCase
     {
         $tenant = app(TenantContext::class);
         $tenant->runFor(TenantKey::platform(), function () use ($tenant): void {
-            app(PolicySnapshot::class)->remember('platform', null, 1, [self::KEY => 90], []);
+            app(PolicySnapshot::class)->remember('platform', null, 1, ['retention.'.self::KEY.'.days' => 90, self::KEY => 90], []);
             self::assertSame(90, app(RetentionDays::class)->days(self::KEY));
             $before = DB::table('carrier_policy_snapshot')->first();
             $visited = 0;
@@ -118,6 +119,65 @@ final class RetentionSnapshotConsumerTest extends ServiceTestCase
             }
             self::assertEquals($before, DB::table('carrier_policy_snapshot')->first());
             self::assertSame(0, DB::table('carrier_policy_override')->count());
+        });
+    }
+
+    public function test_alias_reads_share_canonical_overrides_at_contour_and_finer_levels(): void
+    {
+        $school = new TenantKey('school', '01920000-0000-7000-8000-0000000000a1');
+        app(TenantContext::class)->runFor($school, function () use ($school): void {
+            $alias = 'retention.'.self::KEY.'.days';
+            app(PolicySnapshot::class)->remember('school', $school->id, 1, [$alias => 90, self::KEY => 90], []);
+            $settings = app(SettingsPort::class);
+            $settings->put(key: self::KEY, level: 'school', scopeId: $school->id, value: 120);
+            self::assertSame([$alias => 120, self::KEY => 120], $settings->resolveMany([$alias, self::KEY]));
+            $settings->put(key: self::KEY, level: 'class_subject', scopeId: '01920000-0000-7000-8000-0000000000c1', value: 150);
+            self::assertSame(150, $settings->resolve(key: $alias, scopeIds: ['class_subject' => '01920000-0000-7000-8000-0000000000c1']));
+            self::assertSame(120, app(RetentionDays::class)->days(self::KEY));
+            $settings->forget(key: self::KEY, level: 'class_subject', scopeId: '01920000-0000-7000-8000-0000000000c1');
+            self::assertSame(120, $settings->resolve(key: $alias, scopeIds: ['class_subject' => '01920000-0000-7000-8000-0000000000c1']));
+            foreach ([
+                fn () => $settings->put(key: $alias, level: 'school', scopeId: $school->id, value: 160),
+                fn () => $settings->forget(key: $alias, level: 'school', scopeId: $school->id),
+            ] as $write) {
+                try {
+                    $write();
+                    self::fail('An alias opened a second override namespace.');
+                } catch (LogicException $error) {
+                    self::assertStringContainsString('read-only', $error->getMessage());
+                }
+            }
+            $settings->forget(key: self::KEY, level: 'school', scopeId: $school->id);
+            self::assertSame(90, app(RetentionDays::class)->days(self::KEY));
+            self::assertSame(0, DB::table('carrier_policy_override')->count());
+        });
+    }
+
+    public function test_canonical_only_cache_cannot_substitute_for_an_uncovered_alias_in_a_transaction(): void
+    {
+        app(TenantContext::class)->runFor(TenantKey::platform(), function (): void {
+            app(PolicySnapshot::class)->remember('platform', null, 1, [self::KEY => 90], []);
+            $this->expectException(CapabilityUnavailable::class);
+            $this->expectExceptionMessage('snapshot_stale_in_transaction');
+            app(RetentionDays::class)->days(self::KEY);
+        });
+    }
+
+    public function test_strict_alias_expires_exactly_at_fresh_until_even_with_a_local_override(): void
+    {
+        $this->travelTo(now()->startOfSecond());
+        app(TenantContext::class)->runFor(TenantKey::platform(), function (): void {
+            $alias = 'retention.'.self::KEY.'.days';
+            $store = app(PolicySnapshot::class);
+            $store->remember('platform', null, 1, [$alias => 90, self::KEY => 90], [], freshSeconds: 10, strictKeys: [$alias, self::KEY]);
+            app(SettingsPort::class)->put(key: self::KEY, level: 'platform', scopeId: null, value: 120);
+            $expiry = now()->addSeconds(10);
+            $this->travelTo($expiry->copy()->subMicrosecond());
+            self::assertSame(120, app(RetentionDays::class)->days(self::KEY));
+            $this->travelTo($expiry);
+            $this->expectException(CapabilityUnavailable::class);
+            $this->expectExceptionMessage('snapshot_stale_in_transaction');
+            app(RetentionDays::class)->days(self::KEY);
         });
     }
 }

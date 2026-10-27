@@ -6,17 +6,18 @@ namespace ContentStudio\Infrastructure\Settings;
 
 use ContentStudio\Application\Ports\Platform\RetentionDays;
 use ContentStudio\Application\Ports\Platform\SettingsPort;
+use Edufy\Outbox\RetentionDayAlias;
 use Edufy\Runtime\CapabilityUnavailable;
 use LogicException;
 
-/** Current catalog keys and units are preserved; freshness and floors belong to SettingsPort. */
+/** Day settings use snapshot aliases; other units retain their canonical keys and semantics. */
 final readonly class SnapshotRetentionDays implements RetentionDays
 {
     public function __construct(private SettingsPort $settings) {}
 
     public function days(string $key): int
     {
-        $value = $this->settings->resolve(key: $key);
+        $value = $this->settings->resolve(key: RetentionDayAlias::forKey($key));
         if (! is_int($value) || $value <= 0) {
             throw new LogicException("Retention requires a finite positive number: {$key}");
         }

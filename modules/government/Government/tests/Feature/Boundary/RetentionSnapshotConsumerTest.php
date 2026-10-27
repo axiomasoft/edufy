@@ -27,7 +27,7 @@ final class RetentionSnapshotConsumerTest extends ServiceTestCase
         app(TenantContext::class)->runFor(TenantKey::platform(), function (): void {
             self::assertInstanceOf(PolicySnapshotSettings::class, app(SettingsPort::class));
             self::assertInstanceOf(SnapshotRetentionDays::class, app(RetentionDays::class));
-            app(PolicySnapshot::class)->remember('platform', null, 1, [self::KEY => 365], []);
+            app(PolicySnapshot::class)->remember('platform', null, 1, ['retention.'.self::KEY.'.days' => 365, self::KEY => 365], []);
             self::assertSame(365, app(RetentionDays::class)->days(self::KEY));
             app(SettingsPort::class)->put(self::KEY, 'platform', null, 400);
             self::assertSame(400, app(RetentionDays::class)->days(self::KEY));
@@ -38,7 +38,7 @@ final class RetentionSnapshotConsumerTest extends ServiceTestCase
     public function test_missing_tenant_snapshot_never_reuses_another_contour(): void
     {
         $tenant = app(TenantContext::class);
-        $tenant->runFor(TenantKey::platform(), fn () => app(PolicySnapshot::class)->remember('platform', null, 1, [self::KEY => 365], []));
+        $tenant->runFor(TenantKey::platform(), fn () => app(PolicySnapshot::class)->remember('platform', null, 1, ['retention.'.self::KEY.'.days' => 365, self::KEY => 365], []));
         $school = new TenantKey('school', '01920000-0000-7000-8000-0000000000a1');
         $tenant->runFor($school, function () use ($tenant, $school): void {
             try {
@@ -57,7 +57,7 @@ final class RetentionSnapshotConsumerTest extends ServiceTestCase
     {
         app(TenantContext::class)->runFor(TenantKey::platform(), function (): void {
             $store = app(PolicySnapshot::class);
-            $store->remember('platform', null, 1, [self::KEY => 365], [], strictKeys: [self::KEY]);
+            $store->remember('platform', null, 1, ['retention.'.self::KEY.'.days' => 365, self::KEY => 365], [], strictKeys: ['retention.'.self::KEY.'.days', self::KEY]);
             self::assertSame(1, $store->markStale([self::KEY], 2));
             $before = DB::table('carrier_policy_snapshot')->first();
             try {
@@ -68,6 +68,19 @@ final class RetentionSnapshotConsumerTest extends ServiceTestCase
             }
             self::assertEquals($before, DB::table('carrier_policy_snapshot')->first());
             self::assertSame(0, DB::table('carrier_policy_override')->count());
+        });
+    }
+
+    public function test_zero_retention_alias_keeps_the_existing_positive_integer_guard(): void
+    {
+        app(TenantContext::class)->runFor(TenantKey::platform(), function (): void {
+            $alias = 'retention.'.self::KEY.'.days';
+            $store = app(PolicySnapshot::class);
+            $store->remember('platform', null, 1, [$alias => 0, self::KEY => 0], []);
+            self::assertSame(0, $store->values($store->fresh('platform', null, [$alias]))[$alias]);
+            $this->expectException(\LogicException::class);
+            $this->expectExceptionMessage('finite positive number');
+            app(RetentionDays::class)->days(self::KEY);
         });
     }
 }

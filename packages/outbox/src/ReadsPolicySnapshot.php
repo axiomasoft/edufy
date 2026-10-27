@@ -43,6 +43,14 @@ trait ReadsPolicySnapshot
             }
         }
 
+        // A previously valid local override must still respect the owner's current territorial minimum.
+        foreach ($picked as $key => $value) {
+            $minimum = $this->snapshotMinimumKeys()[RetentionDayAlias::source($key)] ?? null;
+            if ($minimum !== null && is_int($value) && is_int($values[$minimum] ?? null)) {
+                $picked[$key] = max($value, $values[$minimum]);
+            }
+        }
+
         return $picked;
     }
 
@@ -110,10 +118,18 @@ trait ReadsPolicySnapshot
      */
     private function overridden(string $type, ?string $id, array $picked): array
     {
-        $query = DB::table('carrier_policy_override')->where('scope_type', $type)->whereIn('setting_key', array_keys($picked));
+        $sources = [];
+        foreach (array_keys($picked) as $key) {
+            $sources[$key] = RetentionDayAlias::source($key);
+        }
+        $query = DB::table('carrier_policy_override')->where('scope_type', $type)->whereIn('setting_key', array_values($sources));
         $id === null ? $query->whereNull('scope_id') : $query->where('scope_id', $id);
         foreach ($query->get(['setting_key', 'value']) as $row) {
-            $picked[(string) $row->setting_key] = json_decode((string) $row->value, true);
+            foreach ($sources as $key => $source) {
+                if ($source === (string) $row->setting_key) {
+                    $picked[$key] = json_decode((string) $row->value, true);
+                }
+            }
         }
 
         return $picked;
@@ -121,6 +137,7 @@ trait ReadsPolicySnapshot
 
     public function put(string $key, string $level, ?string $scopeId, mixed $value, ?string $updatedBy = null, ?int $expectedRevision = null): void
     {
+        $this->assertWritableKey($key);
         if ($this->isContour($level)) {
             app(PolicySnapshot::class)->putOverride($this->scopeType($level), $scopeId, $key, $value);
 
@@ -147,6 +164,7 @@ trait ReadsPolicySnapshot
 
     public function forget(string $key, string $level, ?string $scopeId, ?string $updatedBy = null, ?int $expectedRevision = null): void
     {
+        $this->assertWritableKey($key);
         if (! $this->isContour($level)) {
             DB::table('carrier_policy_override')->where('scope_type', $this->localLevel($level))->where('scope_id', $scopeId)->where('setting_key', $key)->delete();
 
@@ -168,6 +186,19 @@ trait ReadsPolicySnapshot
     public function registerScope(string $level, callable $authorize): void {}
 
     public function registerParents(string $level, callable $parents): void {}
+
+    /** Owner-local canonical setting => declared minimum key, where the wire values carry that minimum. */
+    private function snapshotMinimumKeys(): array
+    {
+        return [];
+    }
+
+    private function assertWritableKey(string $key): void
+    {
+        if (RetentionDayAlias::source($key) !== $key) {
+            throw new LogicException('Retention snapshot aliases are read-only; write the canonical setting.');
+        }
+    }
 
     /** @param array<string, string> $scopeIds @return array{0: string, 1: ?string} */
     private function scope(array $scopeIds): array
@@ -224,6 +255,11 @@ trait ReadsPolicySnapshot
             if (is_string($key) && str_ends_with($key, '_floor')) {
                 $floors[substr($key, 0, -6)] = $value;
                 $floors[$key] = $value;
+            }
+        }
+        foreach ($this->snapshotMinimumKeys() as $key => $minimum) {
+            if (array_key_exists($minimum, $data['values'])) {
+                $floors[$key] = $data['values'][$minimum];
             }
         }
         if (! is_array($data['strict_keys'] ?? null)) {

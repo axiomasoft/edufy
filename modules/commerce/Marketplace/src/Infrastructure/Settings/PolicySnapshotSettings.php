@@ -11,4 +11,10 @@ use Marketplace\Application\Ports\Platform\SettingsPort;
 final class PolicySnapshotSettings implements SettingsPort
 {
     use ReadsPolicySnapshot;
+
+    /** Same minimum_key as the canonical Platform catalog; never inferred from key suffixes. */
+    private function snapshotMinimumKeys(): array
+    {
+        return ['privacy.mkt_live_recording_retention_days' => 'privacy.mkt_live_recording_floor_days'];
+    }
 }

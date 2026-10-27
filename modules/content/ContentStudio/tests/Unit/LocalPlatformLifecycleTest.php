@@ -124,11 +124,11 @@ final class LocalPlatformLifecycleTest extends ServiceTestCase
     }
 
     #[DataProvider('retentionValues')]
-    public function test_retention_uses_the_existing_key_and_preserves_positive_integer_units(mixed $value, bool $valid): void
+    public function test_retention_uses_the_day_alias_and_preserves_positive_integer_units(mixed $value, bool $valid): void
     {
         self::assertInstanceOf(SnapshotRetentionDays::class, app(RetentionDays::class));
         $settings = \Mockery::mock(SettingsPort::class);
-        $settings->shouldReceive('resolve')->once()->with('privacy.existing_retention_days')->andReturn($value);
+        $settings->shouldReceive('resolve')->once()->with('retention.privacy.existing_retention_days.days')->andReturn($value);
         $retention = new SnapshotRetentionDays($settings);
         if (! $valid) {
             $this->expectException(LogicException::class);
@@ -138,7 +138,7 @@ final class LocalPlatformLifecycleTest extends ServiceTestCase
 
     public static function retentionValues(): array
     {
-        return ['positive' => [31, true], 'years stay years' => [5, true], 'zero' => [0, false], 'negative' => [-1, false], 'string' => ['31', false], 'float' => [31.0, false], 'boolean' => [true, false], 'missing' => [null, false]];
+        return ['positive' => [31, true], 'small day value' => [5, true], 'zero' => [0, false], 'negative' => [-1, false], 'string' => ['31', false], 'float' => [31.0, false], 'boolean' => [true, false], 'missing' => [null, false]];
     }
 
     public function test_retention_propagates_unavailability_and_keeps_provider_io_pending(): void

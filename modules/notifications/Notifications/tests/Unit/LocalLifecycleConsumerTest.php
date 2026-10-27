@@ -51,10 +51,10 @@ final class LocalLifecycleConsumerTest extends ServiceTestCase
         self::assertSame($before, $declarations->snapshot());
     }
 
-    public function test_retention_adapter_delegates_the_existing_key_to_settings(): void
+    public function test_retention_adapter_delegates_the_day_alias_to_settings(): void
     {
         $settings = \Mockery::mock(SettingsPort::class);
-        $settings->shouldReceive('resolve')->once()->with('ntf.retention_days')->andReturn(90);
+        $settings->shouldReceive('resolve')->once()->with('retention.ntf.retention_days.days')->andReturn(90);
         self::assertSame(90, (new SnapshotRetentionDays($settings))->days('ntf.retention_days'));
     }
 }

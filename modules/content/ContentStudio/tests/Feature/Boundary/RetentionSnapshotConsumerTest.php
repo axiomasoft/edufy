@@ -27,7 +27,7 @@ final class RetentionSnapshotConsumerTest extends ServiceTestCase
         app(TenantContext::class)->runFor(TenantKey::platform(), function (): void {
             self::assertInstanceOf(PolicySnapshotSettings::class, app(SettingsPort::class));
             self::assertInstanceOf(SnapshotRetentionDays::class, app(RetentionDays::class));
-            app(PolicySnapshot::class)->remember('platform', null, 1, [self::KEY => 7], []);
+            app(PolicySnapshot::class)->remember('platform', null, 1, ['retention.'.self::KEY.'.days' => 7, self::KEY => 7], []);
             self::assertSame(7, app(RetentionDays::class)->days(self::KEY));
             app(SettingsPort::class)->put(self::KEY, 'platform', null, 30);
             self::assertSame(30, app(RetentionDays::class)->days(self::KEY));
@@ -38,7 +38,7 @@ final class RetentionSnapshotConsumerTest extends ServiceTestCase
     public function test_missing_tenant_snapshot_never_reuses_another_contour(): void
     {
         $tenant = app(TenantContext::class);
-        $tenant->runFor(TenantKey::platform(), fn () => app(PolicySnapshot::class)->remember('platform', null, 1, [self::KEY => 7], []));
+        $tenant->runFor(TenantKey::platform(), fn () => app(PolicySnapshot::class)->remember('platform', null, 1, ['retention.'.self::KEY.'.days' => 7, self::KEY => 7], []));
         $school = new TenantKey('school', '01920000-0000-7000-8000-0000000000a1');
         $tenant->runFor($school, function () use ($tenant, $school): void {
             try {
@@ -57,7 +57,7 @@ final class RetentionSnapshotConsumerTest extends ServiceTestCase
     {
         app(TenantContext::class)->runFor(TenantKey::platform(), function (): void {
             $store = app(PolicySnapshot::class);
-            $store->remember('platform', null, 1, [self::KEY => 7], [], strictKeys: [self::KEY]);
+            $store->remember('platform', null, 1, ['retention.'.self::KEY.'.days' => 7, self::KEY => 7], [], strictKeys: ['retention.'.self::KEY.'.days', self::KEY]);
             self::assertSame(1, $store->markStale([self::KEY], 2));
             $before = DB::table('carrier_policy_snapshot')->first();
             try {
