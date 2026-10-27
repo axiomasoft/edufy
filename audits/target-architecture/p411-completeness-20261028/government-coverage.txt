@@ -1,0 +1,26 @@
+ Container edufy-p411complete-908a7c69-test-run-0cee76479433 Creating 
+ Container edufy-p411complete-908a7c69-test-run-0cee76479433 Created 
+test: government: synced edufy/government
+test: government: synced edufy/outbox
+
+   INFO  Wrote list of tests that would have been run to /app/apps/government/storage/framework/testing/runs/p411gov908a7c69/harness/owner-fixture-tests.xml.
+
+
+   PASS  Government\Tests\Feature\Boundary\GovernmentReportContourTest
+  ✓ backfill failure resumes the persisted request and never regresses…  0.96s  
+  ✓ wrong backfill response keeps checkpoint pending and command resume… 0.82s  
+  ✓ partial backfill is resumable until complete inputs arrive           0.71s  
+  ✓ backfill reopens a completed checkpoint for newer partial or insuff… 1.06s  
+  ✓ failed refresh keeps the original request retryable and preserves o… 0.86s  
+  ✓ bound reader uses complete local forms without http and rejects wro… 0.64s  
+  ✓ bound reader falls back for missing partial or insufficiently suppr… 0.54s  
+  ✓ existing report builders accept local inputs without school facts i… 0.81s  
+  ✓ daily local selection requires each source to prove the exact schoo… 0.74s  
+  ✓ contingent selection requires both sources and never reuses a daily… 0.66s  
+  ✓ unproven complete backfill keeps its checkpoint pending              0.73s  
+  ✓ source coverage wire schema requires bounded revisioned source proo… 0.53s  
+
+  Tests:    12 passed (107 assertions)
+  Duration: 9.19s
+
+test module Government --suite integration: passed (tests 12, passed 12, failed 0, errors 0, skipped 0, deferred 9) exit=0

@@ -1,0 +1,136 @@
+ Container edufy-p411complete-908a7c69-test-run-f29a3ebafeb1 Creating 
+ Container edufy-p411complete-908a7c69-test-run-f29a3ebafeb1 Created 
+test: school: synced edufy/analytics
+test: school: synced edufy/contingent
+test: school: synced edufy/journal
+
+   FAIL  App\modules\school\Analytics\tests\Feature\Boundary\SourceCompletenessCheckpointTest
+  ⨯ it checkpoints empty journal inputs as partial and tracks row corre… 1.31s  
+  ⨯ it bounds contingent observations to the exact school interval and…  0.07s  
+  ⨯ it refuses truncated source scans without recording a checkpoint     0.06s  
+  ✓ it refuses invalid intervals and cross school collection before rec… 0.07s  
+  ⨯ it prevents observations from being promoted to complete even throu… 0.08s  
+  ⨯ it collects explicit source checkpoints without publication or chan… 0.09s  
+  ⨯ it refuses populated source observation rollback and permits empty…  0.10s  
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Analytics\tests\Feature\Bounda…  LogicException   
+  Доступ к другой школе запрещён.
+
+  at /app/apps/school/vendor/edufy/kernel/src/Tenancy/TenantKey.php:65
+     61▕         }
+     62▕         $key = $tenant->key();
+     63▕         if ($key->type === 'school') {
+     64▕             if ($columnId !== $key->id) {
+  ➜  65▕                 throw new LogicException('Доступ к другой школе запрещён.');
+     66▕             }
+     67▕ 
+     68▕             return;
+     69▕         }
+
+      [2m+33 vendor frames [22m
+  34  /app/modules/school/Analytics/tests/Feature/Boundary/SourceCompletenessCheckpointTest.php:38
+      [2m+1 vendor frames [22m
+  36  /app/modules/school/Analytics/tests/Feature/Boundary/SourceCompletenessCheckpointTest.php:26
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Analytics\tests\Feature\Bounda…  LogicException   
+  Неоднозначный школьный SQL требует отдельного scoped repository.
+
+  at /app/apps/school/vendor/edufy/runtime/src/Database/Tenancy/TenantSqlGuard.php:132
+    128▕             $hasAllowedNullableSchoolScope = $school !== null && $this->policies->allowsNullableSchoolScope($table)
+    129▕                 && preg_match('/\("?'.preg_quote($table, '/').'"?\."?school_id"?\s*=\s*\?\s+or\s+"?'.preg_quote($table, '/').'"?\."?school_id"?\s+is\s+null\)/i', $sql);
+    130▕ 
+    131▕             if (! $hasAllowedNullableSchoolScope && preg_match("/\\b(or|union|with)\\b|--|\\/\\*|'/i", $sql)) {
+  ➜ 132▕                 throw new LogicException('Неоднозначный школьный SQL требует отдельного scoped repository.');
+    133▕             }
+    134▕             preg_match_all('/\b(?:from|join|update)\s+(?:only\s+)?(?:"?\w+"?\.)?"?'.preg_quote($table, '/').'"?(?![a-z0-9_])(?:\s+(?:as\s+)?(?!where\b|set\b|on\b|join\b|inner\b|left\b|right\b|order\b|limit\b|for\b)"?([a-z_][a-z0-9_]*)"?)?/i', $sql, $occurrences, PREG_SET_ORDER);
+    135▕             if ($occurrences === []) {
+    136▕                 throw new LogicException('Не распознан школьный SQL-носитель.');
+
+      [2m+10 vendor frames [22m
+  11  /app/modules/school/Analytics/tests/Feature/Boundary/SourceCompletenessCheckpointTest.php:65
+      [2m+1 vendor frames [22m
+  13  /app/modules/school/Analytics/tests/Feature/Boundary/SourceCompletenessCheckpointTest.php:26
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Analytics\tests\Feature\Bounda…  LogicException   
+  Доступ к другой школе запрещён.
+
+  at /app/apps/school/vendor/edufy/kernel/src/Tenancy/TenantKey.php:65
+     61▕         }
+     62▕         $key = $tenant->key();
+     63▕         if ($key->type === 'school') {
+     64▕             if ($columnId !== $key->id) {
+  ➜  65▕                 throw new LogicException('Доступ к другой школе запрещён.');
+     66▕             }
+     67▕ 
+     68▕             return;
+     69▕         }
+
+      [2m+34 vendor frames [22m
+  35  /app/modules/school/Analytics/tests/Feature/Boundary/SourceCompletenessCheckpointTest.php:82
+      [2m+1 vendor frames [22m
+  37  /app/modules/school/Analytics/tests/Feature/Boundary/SourceCompletenessCheckpointTest.php:26
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Analytics\tests\Feature\Bounda…  LogicException   
+  Неоднозначный школьный SQL требует отдельного scoped repository.
+
+  at /app/apps/school/vendor/edufy/runtime/src/Database/Tenancy/TenantSqlGuard.php:132
+    128▕             $hasAllowedNullableSchoolScope = $school !== null && $this->policies->allowsNullableSchoolScope($table)
+    129▕                 && preg_match('/\("?'.preg_quote($table, '/').'"?\."?school_id"?\s*=\s*\?\s+or\s+"?'.preg_quote($table, '/').'"?\."?school_id"?\s+is\s+null\)/i', $sql);
+    130▕ 
+    131▕             if (! $hasAllowedNullableSchoolScope && preg_match("/\\b(or|union|with)\\b|--|\\/\\*|'/i", $sql)) {
+  ➜ 132▕                 throw new LogicException('Неоднозначный школьный SQL требует отдельного scoped repository.');
+    133▕             }
+    134▕             preg_match_all('/\b(?:from|join|update)\s+(?:only\s+)?(?:"?\w+"?\.)?"?'.preg_quote($table, '/').'"?(?![a-z0-9_])(?:\s+(?:as\s+)?(?!where\b|set\b|on\b|join\b|inner\b|left\b|right\b|order\b|limit\b|for\b)"?([a-z_][a-z0-9_]*)"?)?/i', $sql, $occurrences, PREG_SET_ORDER);
+    135▕             if ($occurrences === []) {
+    136▕                 throw new LogicException('Не распознан школьный SQL-носитель.');
+
+      [2m+10 vendor frames [22m
+  11  /app/modules/school/Analytics/tests/Feature/Boundary/SourceCompletenessCheckpointTest.php:111
+      [2m+1 vendor frames [22m
+  13  /app/modules/school/Analytics/tests/Feature/Boundary/SourceCompletenessCheckpointTest.php:26
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Analytics\tests\Feature\Boundary\SourceComplet…   
+  Expected status code 0 but received 1.
+Failed asserting that 1 matches expected 0.
+
+  at /app/modules/school/Analytics/tests/Feature/Boundary/SourceCompletenessCheckpointTest.php:123
+    119▕ it('collects explicit source checkpoints without publication or changing missing and partial feeds', function (): void {
+    120▕     $school = School::factory()->create()->id;
+    121▕     $options = ['--school' => $school, '--from' => '2026-10-10', '--to' => '2026-10-10'];
+    122▕     $this->artisan('analytics:school-fact-sources-observe', $options + ['--source' => 'journal'])->assertSuccessful();
+  ➜ 123▕     $this->artisan('analytics:school-fact-sources-observe', $options + ['--source' => 'contingent'])->assertSuccessful();
+    124▕     sourceCheckpointTenant($school, function () use ($school): void {
+    125▕         $feed = app(GovernmentSchoolFactsFeedReader::class);
+    126▕         expect($feed->daily($school, '2026-10-10', 5)['meta']['completeness'])->toBe('missing')
+    127▕             ->and($feed->contingent($school, '2026-10-10', '2026-10-10')['meta']['completeness'])->toBe('partial')
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Analytics\tests\Feature\Bounda…  LogicException   
+  Неоднозначный школьный SQL требует отдельного scoped repository.
+
+  at /app/apps/school/vendor/edufy/runtime/src/Database/Tenancy/TenantSqlGuard.php:132
+    128▕             $hasAllowedNullableSchoolScope = $school !== null && $this->policies->allowsNullableSchoolScope($table)
+    129▕                 && preg_match('/\("?'.preg_quote($table, '/').'"?\."?school_id"?\s*=\s*\?\s+or\s+"?'.preg_quote($table, '/').'"?\."?school_id"?\s+is\s+null\)/i', $sql);
+    130▕ 
+    131▕             if (! $hasAllowedNullableSchoolScope && preg_match("/\\b(or|union|with)\\b|--|\\/\\*|'/i", $sql)) {
+  ➜ 132▕                 throw new LogicException('Неоднозначный школьный SQL требует отдельного scoped repository.');
+    133▕             }
+    134▕             preg_match_all('/\b(?:from|join|update)\s+(?:only\s+)?(?:"?\w+"?\.)?"?'.preg_quote($table, '/').'"?(?![a-z0-9_])(?:\s+(?:as\s+)?(?!where\b|set\b|on\b|join\b|inner\b|left\b|right\b|order\b|limit\b|for\b)"?([a-z_][a-z0-9_]*)"?)?/i', $sql, $occurrences, PREG_SET_ORDER);
+    135▕             if ($occurrences === []) {
+    136▕                 throw new LogicException('Не распознан школьный SQL-носитель.');
+
+      [2m+10 vendor frames [22m
+  11  /app/modules/school/Analytics/tests/Feature/Boundary/SourceCompletenessCheckpointTest.php:146
+      [2m+1 vendor frames [22m
+  13  /app/modules/school/Analytics/tests/Feature/Boundary/SourceCompletenessCheckpointTest.php:26
+
+
+  Tests:    6 failed, 1 passed (15 assertions)
+  Duration: 1.90s
+
+test module Analytics --suite integration: failed (tests 7, passed 1, failed 1, errors 5, skipped 0, deferred 0) exit=1
+

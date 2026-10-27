@@ -13,6 +13,7 @@ use Edufy\Wire\Contracts\ContractCatalog;
 use Edufy\Wire\Contracts\SchemaValidator;
 use Government\Domain\Models\GovSchoolFactBackfill;
 use Government\Infrastructure\SchoolFacts\SchoolFactInputs;
+use Government\Infrastructure\SchoolFacts\SchoolSourceCoverage;
 use Illuminate\Support\Facades\DB;
 use LogicException;
 
@@ -80,7 +81,7 @@ final readonly class SchoolFactsBackfill
             return false;
         }
 
-        return $result['meta']['completeness'] === 'complete'
+        return SchoolSourceCoverage::proves($result['meta'], $request['school_id'], $request['form'], $from, $to)
             && ($request['form'] !== 'daily_dashboard' || $result['meta']['suppression']['min_cell'] >= $request['min_cell']);
     }
 }

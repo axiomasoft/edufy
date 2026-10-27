@@ -1,0 +1,14 @@
+ Container edufy-p411complete-908a7c69-test-run-8a36808391c6 Creating 
+ Container edufy-p411complete-908a7c69-test-run-8a36808391c6 Created 
+test: government: synced edufy/government
+
+   INFO  Wrote list of tests that would have been run to /app/apps/government/storage/framework/testing/runs/p411fresh908a7c69/harness/owner-fixture-tests.xml.
+
+
+   PASS  Government\Tests\Feature\Boundary\GovernmentReportContourTest
+  ✓ daily local selection requires each source to prove the exact schoo… 0.79s  
+
+  Tests:    1 passed (20 assertions)
+  Duration: 0.99s
+
+test module Government --suite integration: passed (tests 1, passed 1, failed 0, errors 0, skipped 0, deferred 9) exit=0

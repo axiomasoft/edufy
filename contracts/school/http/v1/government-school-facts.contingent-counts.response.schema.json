@@ -137,6 +137,9 @@
                   "type": "string",
                   "pattern": "^sha256:[0-9a-f]{64}$"
                 },
+                "source_coverage": {
+                  "$ref": "https://contracts.edufy.internal/school/http/v1/government-school-facts.daily-facts.response.schema.json#/$defs/sourceCoverage"
+                },
                 "generation": {
                   "type": "integer",
                   "minimum": 0

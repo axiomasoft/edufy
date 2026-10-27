@@ -1,0 +1,53 @@
+ Container edufy-p411complete-908a7c69-test-run-98138c9f9559 Creating 
+ Container edufy-p411complete-908a7c69-test-run-98138c9f9559 Created 
+test: school: synced edufy/analytics
+
+   FAIL  App\modules\school\Analytics\tests\Feature\Boundary\SourceCompletenessCheckpointTest
+  ⨯ it checkpoints empty journal inputs as partial and tracks row corre… 1.81s  
+  ⨯ it refuses truncated source scans without recording a checkpoint     0.09s  
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Analytics\tests\Feature\Bounda…  QueryException   
+  SQLSTATE[23503]: Foreign key violation: 7 ERROR:  insert or update on table "idt_class_subjects" violates foreign key constraint "idt_class_subjects_discipline_id_foreign"
+DETAIL:  Key (discipline_id)=(4f8ccaf8-bc29-3b47-a597-13323475a27a) is not present in table "edu_disciplines". (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_p411journalfix908a7c69_test, SQL: insert into "idt_class_subjects" ("school_id", "class_id", "group_id", "discipline_id", "teacher_id", "hours_per_week", "scale_id", "ai_enabled", "id", "updated_at", "created_at") values (01a17f73-671e-7061-9ad5-a56f6ddc630d, 01a17f73-676f-73f4-a468-73137a531ede, ?, 4f8ccaf8-bc29-3b47-a597-13323475a27a, ?, ?, ?, 1, 01a17f73-6778-7138-982e-d7952f44b3f7, 2026-10-27 22:20:31, 2026-10-27 22:20:31))
+
+  at /app/apps/school/vendor/laravel/framework/src/Illuminate/Database/Connection.php:601
+    597▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    598▕ 
+    599▕             $this->recordsHaveBeenModified();
+    600▕ 
+  ➜ 601▕             return $statement->execute();
+    602▕         });
+    603▕     }
+    604▕ 
+    605▕     /**
+
+      [2m+15 vendor frames [22m
+  16  /app/modules/school/Analytics/tests/Feature/Boundary/SourceCompletenessCheckpointTest.php:38
+  17  /app/modules/school/Analytics/tests/Feature/Boundary/SourceCompletenessCheckpointTest.php:52
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Analytics\tests\Feature\Bounda…  QueryException   
+  SQLSTATE[23503]: Foreign key violation: 7 ERROR:  insert or update on table "idt_class_subjects" violates foreign key constraint "idt_class_subjects_discipline_id_foreign"
+DETAIL:  Key (discipline_id)=(6a5d2c26-1ed1-3b42-835b-9e3944aa7678) is not present in table "edu_disciplines". (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_p411journalfix908a7c69_test, SQL: insert into "idt_class_subjects" ("school_id", "class_id", "group_id", "discipline_id", "teacher_id", "hours_per_week", "scale_id", "ai_enabled", "id", "updated_at", "created_at") values (01a17f73-67cc-7200-80c5-fca587d8ae30, 01a17f73-67e5-7314-8d0d-4acd66a69993, ?, 6a5d2c26-1ed1-3b42-835b-9e3944aa7678, ?, ?, ?, 1, 01a17f73-67ee-7195-9fba-3b5bf9c22f53, 2026-10-27 22:20:32, 2026-10-27 22:20:32))
+
+  at /app/apps/school/vendor/laravel/framework/src/Illuminate/Database/Connection.php:601
+    597▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    598▕ 
+    599▕             $this->recordsHaveBeenModified();
+    600▕ 
+  ➜ 601▕             return $statement->execute();
+    602▕         });
+    603▕     }
+    604▕ 
+    605▕     /**
+
+      [2m+15 vendor frames [22m
+  16  /app/modules/school/Analytics/tests/Feature/Boundary/SourceCompletenessCheckpointTest.php:38
+  17  /app/modules/school/Analytics/tests/Feature/Boundary/SourceCompletenessCheckpointTest.php:99
+
+
+  Tests:    2 failed (4 assertions)
+  Duration: 2.03s
+
+test module Analytics --suite integration: failed (tests 2, passed 0, failed 0, errors 2, skipped 0, deferred 0) exit=1
+

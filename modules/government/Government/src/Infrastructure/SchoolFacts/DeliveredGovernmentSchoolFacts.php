@@ -74,6 +74,6 @@ final readonly class DeliveredGovernmentSchoolFacts implements GovernmentSchoolF
             return null;
         }
 
-        return $result['meta']['completeness'] === 'complete' ? $result : null;
+        return SchoolSourceCoverage::proves($result['meta'], $schoolId, $form, $from, $to) ? $result : null;
     }
 }

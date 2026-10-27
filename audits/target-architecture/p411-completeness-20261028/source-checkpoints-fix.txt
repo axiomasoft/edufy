@@ -1,0 +1,58 @@
+ Container edufy-p411complete-908a7c69-test-run-a908b3af076a Creating 
+ Container edufy-p411complete-908a7c69-test-run-a908b3af076a Created 
+test: school: synced edufy/analytics
+test: school: synced edufy/contingent
+
+   FAIL  App\modules\school\Analytics\tests\Feature\Boundary\SourceCompletenessCheckpointTest
+  ⨯ it checkpoints empty journal inputs as partial and tracks row corre… 1.53s  
+  ✓ it bounds contingent observations to the exact school interval and…  0.20s  
+  ⨯ it refuses truncated source scans without recording a checkpoint     0.08s  
+  ✓ it prevents observations from being promoted to complete even throu… 0.13s  
+  ✓ it collects explicit source checkpoints without publication or chan… 0.20s  
+  ✓ it refuses populated source observation rollback and permits empty…  0.18s  
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Analytics\tests\Feature\Bounda…  LogicException   
+  Адресат преподавания должен принадлежать его школе.
+
+  at /app/apps/school/vendor/edufy/school-org/src/Domain/Models/ClassSubject.php:52
+     48▕                 ? ClassGroup::query()->whereKey($subject->group_id)
+     49▕                 : SchoolClass::query()->whereKey($subject->class_id);
+     50▕ 
+     51▕             if (! $recipient->where(column: 'school_id', operator: '=', value: $subject->school_id)->exists()) {
+  ➜  52▕                 throw new LogicException('Адресат преподавания должен принадлежать его школе.');
+     53▕             }
+     54▕         });
+     55▕     }
+     56▕
+
+      [2m+12 vendor frames [22m
+  13  /app/modules/school/Analytics/tests/Feature/Boundary/SourceCompletenessCheckpointTest.php:41
+      [2m+1 vendor frames [22m
+  15  /app/modules/school/Analytics/tests/Feature/Boundary/SourceCompletenessCheckpointTest.php:29
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  App\modules\school\Analytics\tests\Feature\Bounda…  LogicException   
+  Адресат преподавания должен принадлежать его школе.
+
+  at /app/apps/school/vendor/edufy/school-org/src/Domain/Models/ClassSubject.php:52
+     48▕                 ? ClassGroup::query()->whereKey($subject->group_id)
+     49▕                 : SchoolClass::query()->whereKey($subject->class_id);
+     50▕ 
+     51▕             if (! $recipient->where(column: 'school_id', operator: '=', value: $subject->school_id)->exists()) {
+  ➜  52▕                 throw new LogicException('Адресат преподавания должен принадлежать его школе.');
+     53▕             }
+     54▕         });
+     55▕     }
+     56▕
+
+      [2m+12 vendor frames [22m
+  13  /app/modules/school/Analytics/tests/Feature/Boundary/SourceCompletenessCheckpointTest.php:89
+      [2m+1 vendor frames [22m
+  15  /app/modules/school/Analytics/tests/Feature/Boundary/SourceCompletenessCheckpointTest.php:29
+
+
+  Tests:    2 failed, 4 passed (29 assertions)
+  Duration: 2.46s
+
+test module Analytics --suite integration: failed (tests 6, passed 4, failed 0, errors 2, skipped 0, deferred 0) exit=1
+

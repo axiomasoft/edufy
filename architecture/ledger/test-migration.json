@@ -18845,6 +18845,14 @@
         "note": "Bounded school-owned daily/contingent replay: atomic outbox/checkpoint, resumable publication, source corrections, tenant scope, suppression and honest partial/missing coverage."
       },
       {
+        "file": "modules/school/Analytics/tests/Feature/Boundary/SourceCompletenessCheckpointTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null,
+        "note": "Bounded Journal/Contingent source-owned partial observations: exact school/interval revisions, truncation refusal, missing closure/baseline gaps and no completeness promotion or publication."
+      },
+      {
         "file": "modules/school/Analytics/tests/Feature/Boundary/SchoolFactsPublicationContourTest.php",
         "status": "moved",
         "runner_results": [

@@ -49,6 +49,7 @@ use Analytics\Infrastructure\Unavailable\CommerceCreditLedgerQuery;
 use Analytics\Infrastructure\Unavailable\PlatformTombstoneRetention;
 use Analytics\Infrastructure\Unavailable\PublicEnrollmentFunnelReader;
 use Analytics\Presentation\Console\BackfillCommand;
+use Analytics\Presentation\Console\ObserveSchoolFactSourcesCommand;
 use Analytics\Presentation\Console\ReplaySchoolFactsCommand;
 use Analytics\Presentation\Internal\GovernmentSchoolFactsWireHandlers;
 use Analytics\Presentation\Internal\SchoolFactsHandlers;
@@ -103,7 +104,7 @@ final class AnalyticsServiceProvider extends ServiceProvider
         $this->app->make(TenantSqlWriteOwnerRegistry::class)->register(SchoolFactsPublisher::class, 'publish');
         $modulePath = dirname(__DIR__);
 
-        $this->commands([BackfillCommand::class, ReplaySchoolFactsCommand::class]);
+        $this->commands([BackfillCommand::class, ReplaySchoolFactsCommand::class, ObserveSchoolFactSourcesCommand::class]);
 
         // the module's console commands and schedules belong to the school service (as Platform's do in its own).
         if (is_file($modulePath.'/routes/console.php')) {

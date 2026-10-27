@@ -218,7 +218,7 @@ final class GovernmentReportContourTest extends ServiceTestCase
             $intent = GovSchoolFactBackfill::query()->where('gov_school_fact_backfills.school_id', self::SCHOOL)->sole();
             self::assertNull($intent->completed_at);
             $live = $this->factsEnvelope(generation: 10);
-            $live['meta']['completeness'] = 'complete';
+            $live = $this->withSourceCoverage($live);
             $this->deliver($live);
             $this->double->plan(['school.facts.read' => ['scenario' => 'success', 'data' => ['result' => app(SchoolFactInputs::class)->validate($this->factsEnvelope())]]]);
             self::assertSame('stale', $backfill->run(array_reverse($request, true)));
@@ -244,7 +244,7 @@ final class GovernmentReportContourTest extends ServiceTestCase
             self::assertSame(0, GovSchoolFactInput::query()->where('gov_school_fact_inputs.school_id', self::SCHOOL)->count());
         });
         $complete = $this->factsEnvelope();
-        $complete['meta']['completeness'] = 'complete';
+        $complete = $this->withSourceCoverage($complete);
         $this->double->plan(['school.facts.read' => ['scenario' => 'success', 'data' => ['result' => $this->school(fn () => app(SchoolFactInputs::class)->validate($complete))]]]);
         $this->artisan('government:facts:backfill', $options)->assertSuccessful();
         $this->double->stop();
@@ -294,7 +294,7 @@ final class GovernmentReportContourTest extends ServiceTestCase
             $intent = GovSchoolFactBackfill::query()->where('gov_school_fact_backfills.school_id', self::SCHOOL)->sole();
             self::assertNull($intent->completed_at);
             $complete = $this->factsEnvelope(generation: 2);
-            $complete['meta']['completeness'] = 'complete';
+            $complete = $this->withSourceCoverage($complete);
             $this->double->plan(['school.facts.read' => ['scenario' => 'success', 'data' => ['result' => app(SchoolFactInputs::class)->validate($complete)]]]);
             self::assertSame('applied', $backfill->run($request));
             $finished = GovSchoolFactBackfill::query()->where('gov_school_fact_backfills.school_id', self::SCHOOL)->sole();
@@ -333,7 +333,7 @@ final class GovernmentReportContourTest extends ServiceTestCase
         $request = ['school_id' => self::SCHOOL, 'form' => 'daily_dashboard', 'day' => self::DAY, 'min_cell' => 5];
         $this->school(function () use ($backfill, $request): void {
             $complete = $this->factsEnvelope();
-            $complete['meta']['completeness'] = 'complete';
+            $complete = $this->withSourceCoverage($complete);
             $this->double->plan(['school.facts.read' => ['scenario' => 'success', 'data' => ['result' => app(SchoolFactInputs::class)->validate($complete)]]]);
             self::assertSame('applied', $backfill->run($request));
             $intent = GovSchoolFactBackfill::query()->sole();
@@ -366,7 +366,7 @@ final class GovernmentReportContourTest extends ServiceTestCase
         $request = ['school_id' => self::SCHOOL, 'form' => 'daily_dashboard', 'day' => self::DAY, 'min_cell' => 5];
         $this->school(function () use ($backfill, $request): void {
             $complete = $this->factsEnvelope();
-            $complete['meta']['completeness'] = 'complete';
+            $complete = $this->withSourceCoverage($complete);
             $complete = app(SchoolFactInputs::class)->validate($complete);
             $this->double->plan(['school.facts.read' => ['scenario' => 'success', 'data' => ['result' => $complete]]]);
             self::assertSame('applied', $backfill->run($request));
@@ -396,7 +396,7 @@ final class GovernmentReportContourTest extends ServiceTestCase
         $this->school(function (): void {
             foreach (['daily_dashboard', 'academic_year', 'contingent_counts', 'report_counts'] as $form) {
                 $result = $this->factsEnvelope($form);
-                $result['meta']['completeness'] = 'complete';
+                $result = $this->withSourceCoverage($result);
                 $this->deliver($result);
             }
             $reader = app(GovernmentSchoolFacts::class);
@@ -425,7 +425,7 @@ final class GovernmentReportContourTest extends ServiceTestCase
             $this->deliver($missing);
             self::assertTrue($reader->dailyFacts(self::SCHOOL, self::DAY)['fallback']);
             $complete = $this->factsEnvelope(generation: 3);
-            $complete['meta']['completeness'] = 'complete';
+            $complete = $this->withSourceCoverage($complete);
             $this->deliver($complete);
             self::assertTrue($reader->dailyFacts(self::SCHOOL, self::DAY)['fallback']);
             $this->expectException(LogicException::class);
@@ -459,7 +459,7 @@ final class GovernmentReportContourTest extends ServiceTestCase
             self::assertSame('partial', $snapshot->completeness);
             self::assertEquals($this->factsEnvelope('report_counts')['meta'], $snapshot->source_provenance['report_counts']);
             $complete = $this->factsEnvelope(generation: 2);
-            $complete['meta']['completeness'] = 'complete';
+            $complete = $this->withSourceCoverage($complete);
             $this->deliver($complete);
             $directory = $this->createMock(LifecycleSchoolDirectory::class);
             $directory->method('schoolIds')->willReturn([self::SCHOOL]);
@@ -469,6 +469,124 @@ final class GovernmentReportContourTest extends ServiceTestCase
             $stored = GovMinistrySchoolStatsDaily::query()->where('gov_ministry_school_stats_daily.school_id', self::SCHOOL)->sole();
             self::assertEquals($complete['meta'], $stored->source_provenance);
         });
+    }
+
+    public function test_daily_local_selection_requires_each_source_to_prove_the_exact_school_period_and_revision(): void
+    {
+        $fallback = $this->createMock(GovernmentSchoolFacts::class);
+        $fallback->method('dailyFacts')->willReturn(['fallback' => true]);
+        $this->school(function () use ($fallback): void {
+            $reader = new DeliveredGovernmentSchoolFacts(app(SchoolFactInputs::class), app(LocalGovernmentSchoolFacts::class), fn () => $fallback, fn () => 5);
+            $complete = $this->withSourceCoverage($this->factsEnvelope());
+            $unproven = $complete;
+            unset($unproven['meta']['source_coverage']);
+            $invalid = [$unproven];
+            $unknownFreshness = $complete;
+            $unknownFreshness['meta']['as_of'] = null;
+            $invalid[] = $unknownFreshness;
+            $unknownGeneration = $complete;
+            $unknownGeneration['meta']['generation'] = 0;
+            array_unshift($invalid, $unknownGeneration);
+            foreach (['journal', 'contingent', 'school_org'] as $source) {
+                $missing = $complete;
+                unset($missing['meta']['source_coverage'][$source]);
+                $invalid[] = $missing;
+                foreach (['completeness' => 'partial', 'school_id' => self::OTHER,
+                    'period' => ['from' => '2026-10-09', 'to' => self::DAY],
+                    'facts_revision' => 'sha256:'.str_repeat('b', 64)] as $field => $value) {
+                    $wrong = $complete;
+                    $wrong['meta']['source_coverage'][$source][$field] = $value;
+                    $invalid[] = $wrong;
+                }
+            }
+            foreach ($invalid as $i => $result) {
+                $result['meta']['computed_at'] = (new DateTimeImmutable('2026-10-12T09:00:00Z'))->modify('+'.$i.' seconds')->format(DATE_ATOM);
+                $this->deliver($result);
+                self::assertTrue($reader->dailyFacts(self::SCHOOL, self::DAY)['fallback']);
+            }
+            $complete['meta']['generation'] = count($invalid) + 1;
+            $this->deliver($complete);
+            self::assertSame(4, $reader->dailyFacts(self::SCHOOL, self::DAY)['staff_active_count']);
+        });
+    }
+
+    public function test_contingent_selection_requires_both_sources_and_never_reuses_a_daily_or_narrower_proof(): void
+    {
+        $fallback = $this->createMock(GovernmentSchoolFacts::class);
+        $fallback->method('contingentCountsWithMeta')->willReturn(['facts' => ['fallback' => true], 'meta' => []]);
+        $this->school(function () use ($fallback): void {
+            $reader = new DeliveredGovernmentSchoolFacts(app(SchoolFactInputs::class), app(LocalGovernmentSchoolFacts::class), fn () => $fallback, fn () => 5);
+            $complete = $this->withSourceCoverage($this->factsEnvelope('contingent_counts'));
+            $invalid = [];
+            foreach (['contingent', 'school_org'] as $source) {
+                $missing = $complete;
+                unset($missing['meta']['source_coverage'][$source]);
+                $invalid[] = $missing;
+                foreach (['completeness' => 'missing', 'school_id' => self::OTHER,
+                    'period' => ['from' => self::DAY, 'to' => self::DAY],
+                    'facts_revision' => 'sha256:'.str_repeat('b', 64)] as $field => $value) {
+                    $wrong = $complete;
+                    $wrong['meta']['source_coverage'][$source][$field] = $value;
+                    $invalid[] = $wrong;
+                }
+            }
+            foreach ($invalid as $i => $result) {
+                $result['meta']['generation'] = $i + 1;
+                $this->deliver($result);
+                self::assertTrue($reader->contingentCounts(self::SCHOOL, self::DAY, '2026-09-01')['fallback']);
+            }
+            $complete['meta']['generation'] = count($invalid) + 1;
+            $this->deliver($complete);
+            self::assertSame(0, $reader->contingentCounts(self::SCHOOL, self::DAY, '2026-09-01')['students_total']);
+        });
+    }
+
+    public function test_unproven_complete_backfill_keeps_its_checkpoint_pending(): void
+    {
+        $backfill = $this->backfill();
+        $this->school(function () use ($backfill): void {
+            $unproven = $this->factsEnvelope();
+            $unproven['meta']['completeness'] = 'complete';
+            $this->double->plan(['school.facts.read' => ['scenario' => 'success', 'data' => ['result' => app(SchoolFactInputs::class)->validate($unproven)]]]);
+            self::assertSame('partial', $backfill->run(['school_id' => self::SCHOOL, 'form' => 'daily_dashboard', 'day' => self::DAY, 'min_cell' => 5]));
+            self::assertNull(GovSchoolFactBackfill::query()->sole()->completed_at);
+        });
+    }
+
+    public function test_source_coverage_wire_schema_requires_bounded_revisioned_source_proofs(): void
+    {
+        $this->school(function (): void {
+            $complete = $this->withSourceCoverage($this->factsEnvelope());
+            foreach (['source_revision', 'facts_revision', 'school_id', 'period'] as $field) {
+                $invalid = $complete;
+                unset($invalid['meta']['source_coverage']['journal'][$field]);
+                try {
+                    app(SchoolFactInputs::class)->validate($invalid);
+                    self::fail('Unbound source proof must fail wire validation.');
+                } catch (LogicException $error) {
+                    self::assertSame('Invalid school facts envelope.', $error->getMessage());
+                }
+            }
+        });
+    }
+
+    /** Test-only source attestations. Observations collected by the real sources never create these. */
+    private function withSourceCoverage(array $result): array
+    {
+        $result['meta']['completeness'] = 'complete';
+        $sources = match ($result['meta']['form']) {
+            'daily_dashboard' => ['journal', 'contingent', 'school_org'],
+            'contingent_counts' => ['contingent', 'school_org'],
+            default => [],
+        };
+        foreach ($sources as $source) {
+            $result['meta']['source_coverage'][$source] = [
+                'school_id' => self::SCHOOL, 'period' => $result['meta']['period'], 'completeness' => 'complete',
+                'source_revision' => 'sha256:'.hash('sha256', 'test-only-'.$source), 'facts_revision' => $result['meta']['revision'],
+            ];
+        }
+
+        return $result;
     }
 
     private function school(callable $callback): mixed
