@@ -1,0 +1,81 @@
+ Container edufy-p49delegation1028-test-run-fe3de9393049 Creating 
+ Container edufy-p49delegation1028-test-run-fe3de9393049 Created 
+
+   INFO  Wrote list of tests that would have been run to /app/apps/identity/storage/framework/testing/runs/p49delegation1028/harness/owner-fixture-tests.xml.
+
+
+   FAIL  Identity\Tests\Feature\PrincipalProtocolTest
+  ⨯ scoped school exchange records owner permissions without creating a… 1.33s  
+  ⨯ constrained validation enforces school operation and source permiss… 0.68s  
+  ⨯ constrained validation preserves online source session and principa… 0.65s  
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Identity\Tests\Feature\PrincipalProtocolTest > scoped school exch…   
+  Failed asserting that two arrays are identical.
+   Array &0 [
+       'school_id' => '01920000-0000-7000-8000-000000000051',
+  -    'permissions' => Array &1 [
+  +    'operations' => Array &1 [],
+  +    'permissions' => Array &2 [
+           0 => 'app.contingent.documents.read',
+       ],
+  -    'operations' => Array &2 [],
+   ]
+  
+
+  at /app/modules/identity/Identity/tests/Feature/PrincipalProtocolTest.php:327
+    323▕         $policy = $this->permissionAuthority($user->id, $school);
+    324▕         $this->login($user);
+    325▕         $source = $this->scopedExchange($school);
+    326▕         $row = ActorCredential::query()->sole();
+  ➜ 327▕         self::assertSame(['school_id' => $school, 'permissions' => ['app.contingent.documents.read'], 'operations' => []], $row->authorization);
+    328▕         self::assertNull($row->source_credential_id);
+    329▕         self::assertSame(200, $this->contextualValidation($source, 'school', $school));
+    330▕         self::assertSame(403, $this->validateCredential($source, 'school'));
+    331▕         self::assertSame(403, $this->contextualValidation($source, 'school', $this->uuid(52)));
+
+  1   /app/modules/identity/Identity/tests/Feature/PrincipalProtocolTest.php:327
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Identity\Tests\Feature\PrincipalProtocolTest > co…  QueryException   
+  SQLSTATE[23502]: Not null violation: 7 ERROR:  null value in column "created_at" of relation "idt_actor_credentials" violates not-null constraint
+
+  at /app/apps/identity/vendor/laravel/framework/src/Illuminate/Database/Connection.php:601
+    597▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    598▕ 
+    599▕             $this->recordsHaveBeenModified();
+    600▕ 
+  ➜ 601▕             return $statement->execute();
+    602▕         });
+    603▕     }
+    604▕ 
+    605▕     /**
+
+      [2m+9 vendor frames [22m
+  10  /app/modules/identity/Identity/tests/Feature/PrincipalProtocolTest.php:443
+  11  /app/modules/identity/Identity/tests/Feature/PrincipalProtocolTest.php:357
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Identity\Tests\Feature\PrincipalProtocolTest > co…  QueryException   
+  SQLSTATE[23502]: Not null violation: 7 ERROR:  null value in column "created_at" of relation "idt_actor_credentials" violates not-null constraint
+
+  at /app/apps/identity/vendor/laravel/framework/src/Illuminate/Database/Connection.php:601
+    597▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    598▕ 
+    599▕             $this->recordsHaveBeenModified();
+    600▕ 
+  ➜ 601▕             return $statement->execute();
+    602▕         });
+    603▕     }
+    604▕ 
+    605▕     /**
+
+      [2m+9 vendor frames [22m
+  10  /app/modules/identity/Identity/tests/Feature/PrincipalProtocolTest.php:443
+  11  /app/modules/identity/Identity/tests/Feature/PrincipalProtocolTest.php:392
+
+
+  Tests:    3 failed (10 assertions)
+  Duration: 2.80s
+
+test module Identity --suite application: failed (tests 3, passed 0, failed 1, errors 2, skipped 0, deferred 0) exit=1
+

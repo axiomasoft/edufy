@@ -98,23 +98,20 @@ final class JournalActorCredentialBoundaryTest extends ServiceTestCase
         $this->scope(fn () => self::assertSame(0, AiTask::query()->count()));
     }
 
-    public function test_ai_credential_replays_one_homework_operation_but_expiry_cannot_reuse_its_receipt(): void
+    public function test_unscoped_ai_credentials_cannot_admit_or_replay_a_homework_operation(): void
     {
         $operation = (string) Str::uuid7();
         $body = $this->homework();
-        $first = $this->wire('runs.request', ['request' => $body], $operation, $this->credentials['ai'])->assertAccepted();
+        $this->wire('runs.request', ['request' => $body], $operation, $this->credentials['ai'])->assertForbidden();
         $this->wire('runs.request', ['request' => $body], $operation, $this->credentials['renewed'])
-            ->assertAccepted()->assertHeader('Edufy-Idempotent-Replay', 'true')->assertExactJson($first->json());
+            ->assertForbidden();
         $this->wire('runs.request', ['request' => [...$body, 'input' => ['content_text' => 'Changed']]],
-            $operation, $this->credentials['ai'])->assertConflict();
+            $operation, $this->credentials['ai'])->assertForbidden();
         $this->identityFixture('expire_ai');
         $this->wire('runs.request', ['request' => $body], $operation, $this->credentials['ai'])->assertForbidden();
-        $this->scope(function () use ($first): void {
-            self::assertSame(1, AiTask::query()->count());
-            self::assertSame($first->json('data.result.task_id'), AiTask::query()->sole()->id);
-        });
-        self::assertSame(1, DB::table('ai_run_request_admissions')->count());
-        self::assertSame(1, DB::table('ai_wire_commands')->count());
+        $this->scope(fn () => self::assertSame(0, AiTask::query()->count()));
+        self::assertSame(0, DB::table('ai_run_request_admissions')->count());
+        self::assertSame(0, DB::table('ai_wire_commands')->count());
         $stored = json_encode([DB::table('ai_run_request_admissions')->get(), DB::table('ai_wire_commands')->get()], JSON_THROW_ON_ERROR);
         foreach ($this->credentials as $credential) {
             self::assertStringNotContainsString($credential, $stored);

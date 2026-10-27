@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Identity\Presentation\Internal;
 
+use Edufy\Runtime\CapabilityUnavailable;
 use Edufy\Wire\ErrorCode;
 use Edufy\Wire\Server\HandlerResult;
 use Edufy\Wire\Server\OperationRequest;
@@ -41,7 +42,17 @@ final readonly class PrincipalHandlers
         if (! $session instanceof LoginSession) {
             throw new WireException(ErrorCode::Forbidden);
         }
-        $issued = $this->exchange->execute($session, $audience);
+        $schoolId = $request->payload['school_id'] ?? null;
+        $permissions = $request->payload['permissions'] ?? null;
+        if ($schoolId !== null && (($request->scope['type'] ?? null) !== 'school'
+            || ($request->scope['owner'] ?? null) !== 'identity' || ($request->scope['id'] ?? null) !== $schoolId)) {
+            throw new WireException(ErrorCode::Forbidden);
+        }
+        try {
+            $issued = $this->exchange->execute($session, $audience, $schoolId, $permissions);
+        } catch (CapabilityUnavailable) {
+            throw new WireException(ErrorCode::Unavailable);
+        }
         if ($issued === null) {
             throw new WireException(ErrorCode::Forbidden);
         }
@@ -56,7 +67,11 @@ final readonly class PrincipalHandlers
         if (! is_string($secret) || $secret === '' || ! is_string($audience)) {
             throw new WireException(ErrorCode::Forbidden);
         }
-        $result = $this->validate->execute($secret, $audience);
+        try {
+            $result = $this->validate->execute($secret, $audience, $request->payload['school_id'] ?? null, $request->payload['operation'] ?? null);
+        } catch (CapabilityUnavailable) {
+            throw new WireException(ErrorCode::Unavailable);
+        }
         if ($result === null) {
             throw new WireException(ErrorCode::Forbidden);
         }

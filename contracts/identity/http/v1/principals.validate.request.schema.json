@@ -17,7 +17,18 @@
         "audience": {
           "type": "string",
           "maxLength": 255
+        },
+        "school_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "operation": {
+          "type": "string",
+          "enum": ["ai.runs.request", "ai.runs.read", "ai.runs.decide"]
         }
+      },
+      "dependentRequired": {
+        "operation": ["school_id"]
       },
       "additionalProperties": false
     }

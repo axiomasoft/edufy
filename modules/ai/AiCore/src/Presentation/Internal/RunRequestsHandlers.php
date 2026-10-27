@@ -53,7 +53,7 @@ final readonly class RunRequestsHandlers
         if (($data['school_id'] ?? null) !== $key->id) {
             throw new WireException(ErrorCode::Forbidden);
         }
-        $actor = $this->principals->accountId($request->actorCredential);
+        $actor = $this->principals->accountId($request->actorCredential, $key->id, $request->operation->id);
         if (($data['initiated_by'] ?? $actor) !== $actor || ($data['credit_account_id'] ?? null) !== null) {
             throw new WireException(ErrorCode::Forbidden);
         }

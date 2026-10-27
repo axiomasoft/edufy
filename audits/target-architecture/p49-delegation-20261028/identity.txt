@@ -1,0 +1,15 @@
+ Container edufy-p49delegation1028-test-run-aac6bb4dd065 Creating 
+ Container edufy-p49delegation1028-test-run-aac6bb4dd065 Created 
+
+   INFO  Wrote list of tests that would have been run to /app/apps/identity/storage/framework/testing/runs/p49delegation1028/harness/owner-fixture-tests.xml.
+
+
+   PASS  Identity\Tests\Feature\PrincipalProtocolTest
+  ✓ scoped school exchange records owner permissions without creating a… 1.31s  
+  ✓ constrained validation enforces school operation and source permiss… 0.77s  
+  ✓ constrained validation preserves online source session and principa… 1.10s  
+
+  Tests:    3 passed (83 assertions)
+  Duration: 3.31s
+
+test module Identity --suite application: passed (tests 3, passed 3, failed 0, errors 0, skipped 0, deferred 0) exit=0

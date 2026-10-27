@@ -40,7 +40,7 @@ final readonly class RunsHandlers
     public function read(OperationRequest $request): HandlerResult
     {
         $key = RunScope::key($request);
-        $actor = $this->principals->accountId($request->actorCredential);
+        $actor = $this->principals->accountId($request->actorCredential, $key->id, $request->operation->id);
 
         return $this->tenant->runFor($key, function () use ($request, $actor): HandlerResult {
             $runs = [];
@@ -85,7 +85,7 @@ final readonly class RunsHandlers
     public function authorizeDecide(OperationRequest $request): string
     {
         $key = RunScope::key($request);
-        $actor = $this->principals->accountId($request->actorCredential);
+        $actor = $this->principals->accountId($request->actorCredential, $key->id, $request->operation->id);
         if (($request->payload['actor_id'] ?? null) !== $actor) {
             throw new WireException(ErrorCode::Forbidden);
         }

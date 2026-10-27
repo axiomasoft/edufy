@@ -1,4 +1,4 @@
-# Actor credential delegation remains denied
+# Constrained actor credentials: foundations, delegation still denied
 
 `identity.principals.exchange` issues an opaque credential from a current Identity
 login session. It requires an authenticated machine caller explicitly granted
@@ -14,31 +14,71 @@ credential revocation, session revocation/revision, session account/audience and
 principal revision remain online checks. Newly issued credentials expire no later
 than their login session or the existing 60-second credential limit.
 
-## Missing trust boundary
+## Authenticated School source provenance
 
-The current `idt_actor_credentials` record binds an account, audience and login
-session, but records neither an authorized school nor a ceiling of permissions.
-A school ID in a caller's envelope is therefore not proof of the source
-credential's tenant. School's current role facts do not supply the missing
-credential provenance or a policy mapping School permissions to AI operations.
+Session exchange optionally accepts `school_id` and a nonempty `permissions` list
+together. This mode issues only a `school` audience credential, requires the same
+school in the Identity envelope, and verifies every requested permission through
+Identity's existing `SchoolPermissionReader` in that explicit school. Its HTTP
+adapter reads the authoritative `school.actor_context.resolve` permission roles.
+Membership, a role name supplied by the caller, and an envelope school alone do
+not grant anything. Missing permission authority returns unavailable; denied
+permissions return forbidden. There is no default or wildcard permission.
 
-The receiving AI `ActorPrincipal::accountId` interface accepts only a credential.
-Its `HttpActorPrincipal` adapter calls `identity.principals.validate` with an
-`ai` audience and platform scope, then consumes only `account_id`. It sends no
-target school or operation. Issuing an AI credential with restrictions in Identity
-alone would leave those restrictions unenforced at consumption. Membership in an
-AI-requested school cannot prove that it is the source credential's school.
+The additive nullable `authorization` JSON field stores the authenticated
+`school_id`, requested permission ceiling, and an empty `operations` list. A
+nullable `source_credential_id` stores the dependency of a future derived
+credential. Existing records are not backfilled or assigned guessed authority.
+The credential is still hash-only, expires within 60 seconds and the current
+session, and is issued as a query without plaintext replay storage.
 
-Before enabling delegation, the owners must agree and implement authenticated
-tenant/permission provenance at issuance and tenant/operation enforcement at
-consumption, including the allowed School-to-AI permission mapping. A derived
-credential must preserve actor/session revisions, retain its source revocation
-dependency, and expire no later than the source and session. Machine grants must
-be explicit per operation, with no default or global delegation grant. Retries
-must revalidate the source rather than replay a retained plaintext credential.
+## Contextual validation and AI consumption
+
+`identity.principals.validate` optionally accepts `school_id` and an exact AI
+`operation`. A scoped School source validates with its school and no operation;
+it cannot validate as AI. Legacy validation without context remains available
+only for legacy unscoped records. A legacy record cannot prove contextual
+authority, and a constrained record cannot bypass restrictions by omitting context.
+
+For a stored AI child, contextual validation enforces the exact school, one of
+its explicitly stored `ai.runs.request`, `ai.runs.read`, or `ai.runs.decide`
+operations, and a retained current School source. Source and child must share
+account, session, school, session revision and principal revision; child
+permissions must be a subset of the source ceiling and child expiry cannot
+exceed source expiry. Nested delegation, missing sources and wildcard operations
+are denied. Current School permissions and the existing online credential,
+session and principal checks apply on every validation, including retries.
+Credential state is checked again after permission IO. Validation returns the
+attested `school_id` and `operation` with the account facts.
+
+AI's `ActorPrincipal::accountId` now requires the requested school and exact owner
+operation. All three consolidated run handlers pass these before admission,
+disclosure or command replay. The HTTP adapter requires matching contextual
+attestation from Identity; a legacy response containing only an account is denied.
+Platform scope and unknown operations are denied on this school-constrained
+path. Existing consent, membership, entitlement and object checks remain required.
+
+## Exact activation gap
+
+No authoritative School-to-AI permission mapping was found. The existing
+`SchoolOrg/Infrastructure/Authorization` permission policy grants Contingent
+document/vetting/transfer permissions to specific staff roles; Teacher, Student
+and Parent permission lists are empty. `JournalPolicy` authorizes subject writes
+and disputes from subject/membership facts but defines no AI operation grants.
+Those facts must not be turned into invented AI rights. In particular,
+`app.contingent.documents.read` grants no AI operation.
 
 No delegation operation, machine grant or Journal runtime binding is introduced.
-The owner protocol tests cover forged, expired and revoked sources, foreign actor
-and tenant claims, ungranted callers, wrong audiences, and a valid School
-credential's continued denial of AI exchange. There is deliberately no successful
-delegation case until the missing boundaries exist.
+The session issuer cannot create a constrained AI credential, and forwarded
+exchange remains forbidden even with a live cookie. The AI-child tests create
+explicit storage fixtures solely to prove consumption and attenuation invariants;
+they do not prove a successful policy-authorized delegation or production readiness.
+
+Before activation, owners must define the School permission-to-AI operation
+mapping, implement its attenuating issuer (including source/session expiry and
+revision preservation), and provision reviewed per-operation machine grants.
+Retries must revalidate the source and issue a fresh secret without retained
+plaintext. Then prove the real Journal-to-Identity-to-AI path before switching
+bindings. Missing configured School permission transport or machine grants must
+continue to fail closed. No deployment or production configuration is part of
+these foundations.

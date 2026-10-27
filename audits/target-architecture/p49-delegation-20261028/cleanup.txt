@@ -1,0 +1,6 @@
+ Container edufy-p49delegation1028-pgsql-1 Stopping 
+ Container edufy-p49delegation1028-pgsql-1 Stopped 
+ Container edufy-p49delegation1028-pgsql-1 Removing 
+ Container edufy-p49delegation1028-pgsql-1 Removed 
+ Network edufy-p49delegation1028_tools Removing 
+ Network edufy-p49delegation1028_tools Removed 

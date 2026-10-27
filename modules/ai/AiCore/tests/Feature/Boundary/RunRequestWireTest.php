@@ -51,6 +51,24 @@ final class RunRequestWireTest extends ServiceTestCase
         parent::tearDown();
     }
 
+    public function test_request_requires_principal_school_and_operation_on_every_replay(): void
+    {
+        $this->principal->authorization = ['school_id' => $this->school, 'operations' => ['ai.runs.request']];
+        $operation = (string) Str::uuid7();
+        $body = $this->body();
+        $this->wire('runs.request', ['request' => $body], $operation)->assertAccepted();
+        $this->principal->authorization['operations'] = [];
+        $this->wire('runs.request', ['request' => $body], $operation, 'actor-renewed')->assertForbidden();
+        $this->principal->authorization['operations'] = ['ai.runs.request'];
+        $foreign = (string) Str::uuid7();
+        $this->wire('runs.request', ['request' => [...$body, 'school_id' => $foreign]], scope: [
+            'type' => 'school', 'owner' => 'ai', 'id' => $foreign, 'purpose' => 'runs.request',
+        ])->assertForbidden();
+        self::assertSame([[$this->school, 'ai.runs.request'], [$this->school, 'ai.runs.request'], [$foreign, 'ai.runs.request']], $this->principal->contexts);
+        self::assertSame(1, DB::table('ai_run_request_admissions')->count());
+        self::assertSame(1, DB::table('ai_wire_commands')->count());
+    }
+
     public function test_request_queues_a_content_run_and_exact_replay_does_not_create_another_task(): void
     {
         $operation = (string) Str::uuid7();

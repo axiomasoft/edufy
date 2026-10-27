@@ -21,8 +21,11 @@ use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\HandlerStack;
 use GuzzleHttp\Psr7\Response;
 use Identity\Application\Principals\ExchangeActorCredential;
+use Identity\Application\Principals\ValidateActorCredential;
 use Identity\Application\Sessions\IdentityAudience;
 use Identity\Application\Users\MergeDuplicateAccounts;
+use Identity\Contracts\SchoolPermissionReader;
+use Identity\Domain\Models\ActorCredential;
 use Identity\Domain\Models\LoginSession;
 use Identity\Domain\Models\User;
 use Identity\Infrastructure\Principals\LocalPrincipalDirectory;
@@ -30,6 +33,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
+use PHPUnit\Framework\Assert;
 use Tests\TestCase;
 
 final class PrincipalProtocolTest extends TestCase
@@ -310,6 +314,203 @@ final class PrincipalProtocolTest extends TestCase
         $session->forceFill(['expires_at' => now()])->save();
         $this->assertNull(app(ExchangeActorCredential::class)->execute($session, 'ai'));
         $this->assertDatabaseCount('idt_actor_credentials', 1);
+    }
+
+    public function test_scoped_school_exchange_records_owner_permissions_without_creating_ai_authority(): void
+    {
+        $user = User::factory()->create();
+        $school = $this->uuid(51);
+        $policy = $this->permissionAuthority($user->id, $school);
+        $this->login($user);
+        $source = $this->scopedExchange($school);
+        $row = ActorCredential::query()->sole();
+        self::assertEquals(['school_id' => $school, 'permissions' => ['app.contingent.documents.read'], 'operations' => []], $row->authorization);
+        self::assertNull($row->source_credential_id);
+        self::assertSame(200, $this->contextualValidation($source, 'school', $school));
+        self::assertSame(403, $this->validateCredential($source, 'school'));
+        self::assertSame(403, $this->contextualValidation($source, 'school', $this->uuid(52)));
+        self::assertSame(403, $this->contextualValidation($source, 'ai', $school, 'ai.runs.request'));
+        self::assertSame(403, $this->forwardedExchange($source));
+        $body = $this->scopedExchangeBody($school);
+        $body['scope']['id'] = $this->uuid(52);
+        self::assertSame(403, $this->exchangeEnvelope($body));
+        $body['scope']['id'] = $school;
+        $body['payload']['audience'] = 'ai';
+        self::assertSame(403, $this->exchangeEnvelope($body));
+        $body['payload']['audience'] = 'school';
+        $body['payload']['permissions'] = ['app.contingent.vetting.review'];
+        self::assertSame(403, $this->exchangeEnvelope($body));
+        $body['payload']['permissions'] = ['app.contingent.documents.read'];
+        $policy->allowed = false;
+        self::assertSame(403, $this->exchangeEnvelope($body));
+        self::assertSame(403, $this->contextualValidation($source, 'school', $school));
+        $policy->unavailable = true;
+        self::assertSame(503, $this->exchangeEnvelope($body));
+        self::assertSame(503, $this->contextualValidation($source, 'school', $school));
+        self::assertSame(1, ActorCredential::query()->count());
+        self::assertSame(0, DB::table('idt_wire_commands')->count());
+        self::assertStringNotContainsString($source, json_encode($row->getAttributes(), JSON_THROW_ON_ERROR));
+    }
+
+    public function test_constrained_validation_enforces_school_operation_and_source_permission_ceiling(): void
+    {
+        [$source, $derived, $secret, $school] = $this->constrainedFixture();
+        self::assertSame(200, $this->contextualValidation($secret, 'ai', $school, 'ai.runs.request'));
+        $facts = app(ValidateActorCredential::class)->execute($secret, 'ai', $school, 'ai.runs.request');
+        self::assertSame($source->account_id, $facts['account_id']);
+        self::assertSame($school, $facts['school_id']);
+        self::assertSame('ai.runs.request', $facts['operation']);
+        foreach ([[null, null], [$school, null], [$this->uuid(52), 'ai.runs.request'], [$school, 'ai.runs.read'], [$school, 'ai.runs.decide']] as [$tenant, $operation]) {
+            self::assertSame(403, $this->contextualValidation($secret, 'ai', $tenant, $operation));
+        }
+        self::assertSame(403, $this->contextualValidation('forged', 'ai', $school, 'ai.runs.request'));
+        self::assertSame(403, $this->contextualValidation($secret, 'school', $school, 'ai.runs.request'));
+        $original = $derived->getAttributes();
+        foreach ([
+            ['authorization' => [...$derived->authorization, 'permissions' => ['app.contingent.vetting.review']]],
+            ['authorization' => [...$derived->authorization, 'permissions' => [['forged']]]],
+            ['authorization' => [...$derived->authorization, 'operations' => ['*', 'ai.runs.request']]],
+            ['authorization' => [...$derived->authorization, 'operations' => []]],
+            ['source_credential_id' => null],
+            ['source_credential_id' => $this->uuid(99)],
+            ['expires_at' => $source->expires_at->addSecond()],
+            ['session_id' => 'another-session'],
+            ['session_revision' => $source->session_revision + 1],
+            ['principal_revision' => $source->principal_revision + 1],
+        ] as $mutation) {
+            $derived->forceFill($mutation)->save();
+            self::assertSame(403, $this->contextualValidation($secret, 'ai', $school, 'ai.runs.request'), json_encode(array_keys($mutation)));
+            $derived->setRawAttributes($original)->save();
+        }
+        $legacy = $this->exchange('ai');
+        self::assertSame(200, $this->validateCredential($legacy['actor_credential'], 'ai'));
+        self::assertSame(403, $this->contextualValidation($legacy['actor_credential'], 'ai', $school, 'ai.runs.request'));
+    }
+
+    public function test_constrained_validation_preserves_online_source_session_and_principal_revocation(): void
+    {
+        [$source, $derived, $secret, $school, $policy] = $this->constrainedFixture();
+        $original = $source->getAttributes();
+        foreach ([['revoked_at' => now()], ['expires_at' => now()], ['source_credential_id' => $derived->id],
+            ['authorization' => [...$source->authorization, 'school_id' => $this->uuid(52)]],
+            ['authorization' => [...$source->authorization, 'permissions' => []]],
+            ['authorization' => null], ['session_revision' => 2], ['principal_revision' => 2],
+            ['account_id' => User::factory()->create()->id]] as $mutation) {
+            $source->forceFill($mutation)->save();
+            self::assertSame(403, $this->contextualValidation($secret, 'ai', $school, 'ai.runs.request'));
+            $source->setRawAttributes($original)->save();
+        }
+        $session = LoginSession::query()->findOrFail($source->session_id);
+        foreach ([['revoked_at' => now()], ['expires_at' => now()], ['revision' => 2], ['audience' => 'school']] as $mutation) {
+            $values = $session->getAttributes();
+            $session->forceFill($mutation)->save();
+            self::assertSame(403, $this->contextualValidation($secret, 'ai', $school, 'ai.runs.request'));
+            $session->setRawAttributes($values)->save();
+        }
+        $user = User::query()->findOrFail($source->account_id);
+        foreach ([['blocked_at' => now()], ['principal_revision' => 2], ['deleted_at' => now()]] as $mutation) {
+            $values = $user->getAttributes();
+            $user->forceFill($mutation)->save();
+            self::assertSame(403, $this->contextualValidation($secret, 'ai', $school, 'ai.runs.request'));
+            $user->setRawAttributes($values)->save();
+        }
+        $policy->allowed = false;
+        self::assertSame(403, $this->contextualValidation($secret, 'ai', $school, 'ai.runs.request'));
+        $policy->unavailable = true;
+        self::assertSame(503, $this->contextualValidation($secret, 'ai', $school, 'ai.runs.request'));
+        $policy->unavailable = false;
+        $policy->allowed = true;
+        $policy->duringRead = fn () => $source->forceFill(['revoked_at' => now()])->save();
+        self::assertSame(403, $this->contextualValidation($secret, 'ai', $school, 'ai.runs.request'));
+        $source->delete();
+        self::assertSame(403, $this->contextualValidation($secret, 'ai', $school, 'ai.runs.request'));
+    }
+
+    /** The AI child is a storage fixture, never an exposed or policy-authorized delegation issuer. */
+    private function constrainedFixture(): array
+    {
+        $this->travelTo(now()->startOfSecond());
+        $user = User::factory()->create();
+        $school = $this->uuid(51);
+        $policy = $this->permissionAuthority($user->id, $school);
+        $this->login($user);
+        $secret = $this->scopedExchange($school);
+        $source = ActorCredential::query()->where('credential_hash', hash('sha256', $secret))->sole();
+        $childSecret = bin2hex(random_bytes(32));
+        $child = $source->replicate()->forceFill(['credential_hash' => hash('sha256', $childSecret), 'audience' => 'ai', 'created_at' => $source->created_at,
+            'source_credential_id' => $source->id,
+            'authorization' => [...$source->authorization, 'operations' => ['ai.runs.request']]]);
+        $child->save();
+
+        return [$source, $child, $childSecret, $school, $policy];
+    }
+
+    private function permissionAuthority(string $actor, string $school): object
+    {
+        $policy = new class($actor, $school) implements SchoolPermissionReader
+        {
+            public bool $allowed = true;
+
+            public bool $unavailable = false;
+
+            public ?\Closure $duringRead = null;
+
+            public function __construct(private string $actor, private string $school) {}
+
+            public function roleFor(string $actorId, string $permission): ?string
+            {
+                self::assertContext($this->school);
+                if ($this->unavailable) {
+                    throw new CapabilityUnavailable('identity.school_permissions', 'school', 'test_unavailable');
+                }
+                $action = $this->duringRead;
+                $this->duringRead = null;
+                $action?->__invoke();
+
+                return $this->allowed && $actorId === $this->actor && $permission === 'app.contingent.documents.read' ? 'director' : null;
+            }
+
+            private static function assertContext(string $school): void
+            {
+                Assert::assertSame($school, app(TenantContext::class)->key()->id);
+            }
+        };
+        app()->instance(SchoolPermissionReader::class, $policy);
+
+        return $policy;
+    }
+
+    private function scopedExchangeBody(string $school): array
+    {
+        $body = json_decode($this->body('identity.principals.exchange', 'school', null), true, flags: JSON_THROW_ON_ERROR);
+        $body['scope'] = ['type' => 'school', 'owner' => 'identity', 'id' => $school, 'purpose' => 'principals.exchange'];
+        $body['payload'] += ['school_id' => $school, 'permissions' => ['app.contingent.documents.read']];
+
+        return $body;
+    }
+
+    private function scopedExchange(string $school): string
+    {
+        app()->instance('identity.wire.session', ['id' => session()->getId(), 'account_id' => session('identity_account_id')]);
+        $response = $this->kernel()->handle('POST', '/internal/v1/principals/exchange', ['authorization' => 'Bearer '.$this->secret],
+            json_encode($this->scopedExchangeBody($school), JSON_THROW_ON_ERROR));
+        self::assertSame(200, $response->status, json_encode($response->body));
+
+        return ((array) ((array) $response->body['data'])['result'])['actor_credential'];
+    }
+
+    private function contextualValidation(string $secret, string $audience, ?string $school, ?string $operation = null): int
+    {
+        $body = json_decode($this->body('identity.principals.validate', $audience, $secret), true, flags: JSON_THROW_ON_ERROR);
+        if ($school !== null) {
+            $body['payload']['school_id'] = $school;
+        }
+        if ($operation !== null) {
+            $body['payload']['operation'] = $operation;
+        }
+
+        return $this->kernel()->handle('POST', '/internal/v1/principals/validate', ['authorization' => 'Bearer '.$this->secret],
+            json_encode($body, JSON_THROW_ON_ERROR))->status;
     }
 
     private function forwardedExchange(string $credential): int

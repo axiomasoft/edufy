@@ -44,5 +44,9 @@ an owner boundary or scripted HTTP test alone does not prove a caller workflow c
   legacy read bindings remain in place until this evidence and independent review are ready.
 - Review operation-specific caller grants and deployment configuration separately. The default
   AI credential list stays empty; declarations do not authorize production calls.
+- Run principal validation now requires an Identity-attested school and exact run operation.
+  Legacy AI audience credentials cannot prove that authority. The additive owner foundations
+  and remaining School-to-AI policy/issuer gap are specified in
+  [credential delegation](../identity/credential-delegation.md); no Journal binding is activated.
 - Complete coordinator acceptance and independent parent review before any binding switch,
   legacy-operation retirement or cutover. This preparation does not close U5 or parent acceptance.

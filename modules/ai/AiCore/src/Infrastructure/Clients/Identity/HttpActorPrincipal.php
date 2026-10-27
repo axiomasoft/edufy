@@ -15,15 +15,19 @@ final readonly class HttpActorPrincipal implements ActorPrincipal
 {
     public function __construct(private ?WireClient $client) {}
 
-    public function accountId(?string $credential): string
+    public function accountId(?string $credential, ?string $schoolId, string $operation): string
     {
         if ($credential === null || $credential === '') {
             throw new WireException(ErrorCode::Unauthenticated);
         }
+        if ($schoolId === null || ! Str::isUuid($schoolId)
+            || ! in_array($operation, ['ai.runs.request', 'ai.runs.read', 'ai.runs.decide'], true)) {
+            throw new WireException(ErrorCode::Forbidden);
+        }
         if ($this->client === null) {
             throw new WireException(ErrorCode::Unavailable);
         }
-        $result = $this->client->call('identity.principals.validate', ['audience' => 'ai'], new CallContext(
+        $result = $this->client->call('identity.principals.validate', ['audience' => 'ai', 'school_id' => $schoolId, 'operation' => $operation], new CallContext(
             CallContext::uuid(), CallContext::uuid(),
             ['type' => 'platform', 'owner' => 'identity', 'id' => null, 'purpose' => 'principals.validate'],
             actorCredential: $credential,
@@ -35,6 +39,9 @@ final readonly class HttpActorPrincipal implements ActorPrincipal
         $account = $result->data['result']['account_id'] ?? null;
         if (! is_string($account) || ! Str::isUuid($account)) {
             throw new WireException(ErrorCode::Unavailable);
+        }
+        if (($result->data['result']['school_id'] ?? null) !== $schoolId || ($result->data['result']['operation'] ?? null) !== $operation) {
+            throw new WireException(ErrorCode::Forbidden);
         }
 
         return $account;

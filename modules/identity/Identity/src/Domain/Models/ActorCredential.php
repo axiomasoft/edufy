@@ -20,6 +20,8 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $session_id
  * @property int $session_revision
  * @property int $principal_revision
+ * @property array|null $authorization
+ * @property string|null $source_credential_id
  * @property CarbonImmutable $expires_at
  * @property CarbonImmutable|null $revoked_at
  * @property CarbonImmutable $created_at
@@ -37,6 +39,7 @@ final class ActorCredential extends Model
     protected function casts(): array
     {
         return [
+            'authorization' => 'array',
             'session_revision' => 'integer',
             'principal_revision' => 'integer',
             'expires_at' => 'immutable_datetime',

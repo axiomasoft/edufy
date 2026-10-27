@@ -49,6 +49,27 @@ final class RunsWireTest extends ServiceTestCase
             ->assertJsonPath('data.runs.0.output', null)->assertJsonPath('data.runs.0.provenance', null);
     }
 
+    public function test_read_and_decide_require_distinct_principal_operations_in_the_same_school(): void
+    {
+        $task = $this->task();
+        $read = ['task_ids' => [$task->id], 'include' => ['status']];
+        $operation = (string) Str::uuid7();
+        $this->principal->authorization = ['school_id' => $this->school, 'operations' => ['ai.runs.read']];
+        $this->wire('runs.read', $read)->assertOk();
+        $this->decide($task, 'cancel', $operation)->assertForbidden();
+        self::assertSame(0, DB::table('ai_wire_commands')->count());
+        $this->principal->authorization['operations'] = ['ai.runs.decide'];
+        $this->wire('runs.read', $read)->assertForbidden();
+        $this->decide($task, 'cancel', $operation)->assertOk();
+        $this->principal->authorization['operations'] = [];
+        $this->decide($task, 'cancel', $operation, 'actor-renewed')->assertForbidden();
+        $this->principal->authorization = ['school_id' => (string) Str::uuid7(), 'operations' => ['ai.runs.read']];
+        $this->wire('runs.read', $read)->assertForbidden();
+        self::assertSame(array_map(fn (string $op): array => [$this->school, 'ai.runs.'.$op],
+            ['read', 'decide', 'read', 'decide', 'decide', 'read']), $this->principal->contexts);
+        self::assertSame(1, DB::table('ai_wire_commands')->count());
+    }
+
     public function test_batch_and_scope_authority_fail_closed(): void
     {
         $own = $this->task();

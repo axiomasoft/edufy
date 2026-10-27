@@ -41,14 +41,23 @@ trait AiWireFixture
         {
             public bool $allowed = true;
 
+            public ?array $authorization = null;
+
+            public array $contexts = [];
+
             public function __construct(public string $actor) {}
 
-            public function accountId(?string $credential): string
+            public function accountId(?string $credential, ?string $schoolId, string $operation): string
             {
+                $this->contexts[] = [$schoolId, $operation];
                 if (DB::transactionLevel() !== 0) {
                     throw new \LogicException('Principal lookup ran under command locks.');
                 }
                 if (! $this->allowed || ! in_array($credential, ['actor-v1', 'actor-renewed'], true)) {
+                    throw new WireException(ErrorCode::Forbidden);
+                }
+                if ($this->authorization !== null && ($schoolId !== $this->authorization['school_id']
+                    || ! in_array($operation, $this->authorization['operations'], true))) {
                     throw new WireException(ErrorCode::Forbidden);
                 }
 

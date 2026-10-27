@@ -38,6 +38,14 @@
             "expires_at": {
               "type": "string",
               "format": "date-time"
+            },
+            "school_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "operation": {
+              "type": ["string", "null"],
+              "enum": ["ai.runs.request", "ai.runs.read", "ai.runs.decide", null]
             }
           },
           "additionalProperties": false

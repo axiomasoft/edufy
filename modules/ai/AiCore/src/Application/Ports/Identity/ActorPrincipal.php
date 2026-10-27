@@ -6,6 +6,6 @@ namespace AiCore\Application\Ports\Identity;
 
 interface ActorPrincipal
 {
-    /** Current canonical account, never an account ID supplied by the caller. */
-    public function accountId(?string $credential): string;
+    /** Current canonical account authorized for this school and exact owner operation. */
+    public function accountId(?string $credential, ?string $schoolId, string $operation): string;
 }
