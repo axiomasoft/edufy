@@ -1294,19 +1294,20 @@ it('converges two interleaved native admissions on one task intent and execution
     });
 });
 
-it('refuses a changed operation body while the original reserve remains uncertain', function (): void {
+it('refuses a changed operation body while the original reserve remains uncertain', function (string $field): void {
     $commerce = runIntentStart(ReservationAnswer::unknown('lost_reserve'));
     $school = aiLifecycleSchool();
     $operation = (string) Str::uuid7();
     $request = new AgentRunRequest('lesson_summary', $school->id, ['prompt' => 'first body'], operationId: $operation);
-    runIntentIn($school->id, function () use ($school, $request, $commerce, $operation): void {
+    runIntentIn($school->id, function () use ($school, $request, $commerce, $operation, $field): void {
         expect(fn () => app(AgentRunner::class)->run($request))->toThrow(ValidationException::class);
-        $changed = new AgentRunRequest('lesson_summary', $school->id, ['prompt' => 'different body'], operationId: $operation);
+        $changed = new AgentRunRequest('lesson_summary', $school->id, ['prompt' => $field === 'input' ? 'different body' : 'first body'],
+            estimate: $field === 'estimate' ? '0' : null, operationId: $operation);
         expect(fn () => app(AgentRunner::class)->run($changed))->toThrow(LogicException::class, 'different admission body')
             ->and($commerce->calls)->toBe([$operation])->and(AiTask::query()->count())->toBe(0)
             ->and(AiRunIntent::query()->where('ai_run_intents.school_id', $school->id)->sole()->data_ref)->toBe($request->requestHash());
     });
-});
+})->with(['input', 'estimate']);
 
 it('does not let an unkeyed caller adopt an active task with a durable operation identity', function (): void {
     $reservation = (string) Str::uuid7();

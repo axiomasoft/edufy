@@ -9,6 +9,7 @@ use AiCore\Application\Ports\Commerce\EntitlementPort;
 use AiCore\Application\Ports\Commerce\ReservationAnswer;
 use AiCore\Application\Ports\School\SchoolMembershipData;
 use AiCore\Application\Ports\School\SchoolMembershipReader;
+use AiCore\Application\Run\ReconcileRunIntents;
 use AiCore\Contracts\LlmPort;
 use AiCore\Domain\Models\AiAgent;
 use AiCore\Domain\Models\AiRunExecution;
@@ -188,21 +189,23 @@ final class RunRequestWireTest extends ServiceTestCase
         self::assertSame(1, DB::table('ai_wire_commands')->count());
     }
 
-    public function test_unknown_reservation_retains_binding_and_reconciles_the_same_operation_outside_locks(): void
+    #[DataProvider('retryCatalogPrices')]
+    public function test_unknown_reservation_retains_binding_and_reconciles_the_same_operation_outside_locks(string $price, bool $reconcile): void
     {
-        AiAgent::query()->where('code', 'content_script_writer')->update(['credit_price' => '1.0000']);
+        AiAgent::query()->where('code', 'content_script_writer')->update(['credit_price' => '1.2345']);
         $operation = (string) Str::uuid7();
-        $body = [...$this->body(), 'estimate' => '1.0000'];
+        $body = [...$this->body(), 'estimate' => '0'];
+        $reservation = (string) Str::uuid7();
         $keys = [];
         $reservations = Mockery::mock(CommerceReservations::class);
-        $reservations->shouldReceive('reserve')->twice()->andReturnUsing(function ($key, $account, $amount) use (&$keys): ReservationAnswer {
+        $reservations->shouldReceive('reserve')->twice()->andReturnUsing(function ($key, $account, $amount) use (&$keys, $reservation): ReservationAnswer {
             self::assertSame(0, DB::transactionLevel());
             self::assertSame('school:'.$this->school, $account);
-            self::assertSame(10000, $amount);
+            self::assertSame(12345, $amount);
             $keys[] = $key;
 
             return count($keys) === 1 ? ReservationAnswer::unknown('lost_reply')
-                : ReservationAnswer::reserved((string) Str::uuid7(), now()->addMinutes(15)->toIso8601String());
+                : ReservationAnswer::reserved($reservation, now()->addMinutes(15)->toIso8601String());
         });
         app()->instance(CommerceReservations::class, $reservations);
         $this->wire('runs.request', ['request' => $body], $operation)->assertStatus(503)->assertJsonPath('outcome', 'unknown');
@@ -211,14 +214,35 @@ final class RunRequestWireTest extends ServiceTestCase
             self::assertSame(AiRunIntent::UNKNOWN, AiRunIntent::query()->where('ai_run_intents.school_id', $this->school)->sole()->state);
         });
         self::assertSame(0, DB::table('ai_wire_commands')->count());
+        AiAgent::query()->where('code', 'content_script_writer')->update(['credit_price' => $price]);
         $this->wire('runs.request', ['request' => [...$body, 'estimate' => '2.0000']], $operation)->assertConflict();
+        if ($reconcile) {
+            $this->travel(61)->seconds();
+            $this->scope(fn () => app(ReconcileRunIntents::class)->execute($this->school));
+        }
         $this->wire('runs.request', ['request' => $body], $operation)->assertAccepted();
         self::assertCount(2, $keys);
         self::assertSame($keys[0], $keys[1]);
-        $this->scope(function (): void {
+        $this->scope(function () use ($reservation): void {
             self::assertSame(1, AiTask::query()->count());
-            self::assertSame(AiRunIntent::RESERVED, AiRunIntent::query()->where('ai_run_intents.school_id', $this->school)->sole()->state);
+            $task = AiTask::query()->sole();
+            $intent = AiRunIntent::query()->where('ai_run_intents.school_id', $this->school)->sole();
+            self::assertSame('1.2345', $task->estimate);
+            self::assertSame('1.2345', $task->credits_cost);
+            self::assertSame($reservation, $task->reservation_id);
+            self::assertSame(AiRunIntent::RESERVED, $intent->state);
+            self::assertSame(12345, $intent->amount_minor);
+            self::assertSame($task->id, $intent->task_id);
+            self::assertSame($task->operation_id, $intent->operation_id);
+            self::assertSame($task->request_hash, $intent->data_ref);
+            self::assertSame(1, AiRunExecution::query()->where('ai_run_executions.school_id', $this->school)->count());
         });
+    }
+
+    public static function retryCatalogPrices(): array
+    {
+        return ['increased' => ['2.3456', false], 'free' => ['0.0000', false],
+            'increased after reconciliation' => ['2.3456', true], 'free after reconciliation' => ['0.0000', true]];
     }
 
     public function test_lost_wire_receipt_recovers_the_committed_task_without_repeating_dispatch(): void

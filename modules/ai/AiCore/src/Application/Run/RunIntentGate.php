@@ -21,7 +21,11 @@ final readonly class RunIntentGate
     /** Returns the reserved intent, or null for a free run; throws on refusal or an undecided reservation. */
     public function admit(string $schoolId, string $agentCode, string $estimate, ?string $operationId = null, ?string $requestHash = null, ?string $consentRef = null): ?AiRunIntent
     {
-        $amountMinor = (int) bcmul($estimate, self::MINOR_PER_CREDIT, 0);
+        // A retry must keep the admitted charge, even if the catalog now makes the run free.
+        // RecordRunIntent still verifies the immutable request, account, agent and consent below.
+        $existing = $operationId === null ? null : AiRunIntent::query()->where('ai_run_intents.school_id', $schoolId)
+            ->where('operation_id', $operationId)->first();
+        $amountMinor = $existing?->amount_minor ?? (int) bcmul($estimate, self::MINOR_PER_CREDIT, 0);
         if ($amountMinor <= 0) {
             return null;
         }

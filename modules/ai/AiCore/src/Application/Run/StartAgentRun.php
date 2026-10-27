@@ -91,6 +91,8 @@ final readonly class StartAgentRun implements AgentRunner
         $intentGate = OwnerAdmission::resolve($this->intents, RunIntentGate::class);
         $intent = $intentGate->admit(schoolId: $request->schoolId, agentCode: $definition->code, estimate: $estimate,
             operationId: $request->operationId, requestHash: $request->requestHash(), consentRef: $consentRef);
+        // The reserved intent is the authority for money after an admission retry.
+        $estimate = $intent === null ? $estimate : bcdiv((string) $intent->amount_minor, '10000', 4);
 
         try {
             $taskId = DB::transaction(function () use ($request, $definition, $scope, $agent, $estimate, $intent, $intentGate, $requestHash): string {
