@@ -7,6 +7,7 @@ namespace Moderation\Domain\Fsm;
 use Edufy\Kernel\StateMachine\NamedCreationTransition;
 use Edufy\Kernel\StateMachine\NamedTransition;
 use Moderation\Application\Processes\SanctionsProcessHandler;
+use Moderation\Domain\Enums\SanctionStatus;
 use Moderation\Domain\Fsm\Guards\SanctionsGuard;
 use Moderation\Domain\Fsm\Policies\SanctionsPolicy;
 
@@ -28,8 +29,8 @@ final readonly class SanctionMachine
     public function transitions(): array
     {
         return [
-            new NamedTransition(name: 'sanctions.expire', from: ['active'], to: 'expired', guard: $this->guardExpire(...), policy: fn (?string $a): bool => app(SanctionsPolicy::class)->system(actorId: $a, subject: []), action: $this->actionExpire(...)),
-            new NamedTransition(name: 'sanctions.revoke', from: ['active'], to: 'revoked', guard: fn (): bool => true, policy: $this->policyAdmin(...), action: $this->actionRevoke(...)),
+            new NamedTransition(name: 'sanctions.expire', from: ['active'], to: 'expired', guard: $this->guardExpire(...), policy: fn (?string $a): bool => app(SanctionsPolicy::class)->system(actorId: $a, subject: []), action: $this->actionExpire(...), after: $this->afterExpire(...)),
+            new NamedTransition(name: 'sanctions.revoke', from: ['active'], to: 'revoked', guard: fn (): bool => true, policy: $this->policyAdmin(...), action: $this->actionRevoke(...), after: $this->afterRevoke(...)),
         ];
     }
 
@@ -87,5 +88,15 @@ final readonly class SanctionMachine
         app(SanctionsProcessHandler::class)->revokeAction(subject: $subject, payload: $payload);
 
         return null;
+    }
+
+    private function afterExpire(array $subject, array $payload): void
+    {
+        app(SanctionsProcessHandler::class)->publishSanctionTransition($subject, $payload, SanctionStatus::Expired);
+    }
+
+    private function afterRevoke(array $subject, array $payload): void
+    {
+        app(SanctionsProcessHandler::class)->publishSanctionTransition($subject, $payload, SanctionStatus::Revoked);
     }
 }

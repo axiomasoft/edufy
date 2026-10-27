@@ -1,0 +1,15 @@
+No syntax errors detected in modules/moderation/Moderation/database/migrations/2026_10_27_200000_add_sanction_revision.php
+No syntax errors detected in modules/moderation/Moderation/src/Domain/Events/HasSanctionRevision.php
+No syntax errors detected in modules/moderation/Moderation/src/Domain/Events/ModerationSanctionRevoked.php
+No syntax errors detected in modules/moderation/Moderation/src/Domain/Events/ModerationSanctionExpired.php
+No syntax errors detected in modules/moderation/Moderation/src/Domain/Events/ModerationSanctionIssuedV2.php
+No syntax errors detected in modules/moderation/Moderation/src/Domain/Events/ModerationAppealResolvedV2.php
+No syntax errors detected in modules/moderation/Moderation/src/Domain/Models/Sanction.php
+No syntax errors detected in modules/moderation/Moderation/src/Application/Processes/SanctionsProcessHandler.php
+No syntax errors detected in modules/moderation/Moderation/src/Domain/Fsm/SanctionMachine.php
+No syntax errors detected in modules/moderation/Moderation/tests/Feature/Boundary/SanctionEventsV2Test.php
+No syntax errors detected in packages/kernel/src/Events/RevisionedEvent.php
+No syntax errors detected in packages/kernel/src/StateMachine/NamedTransition.php
+No syntax errors detected in packages/kernel/src/StateMachine/StateMachineRegistry.php
+No syntax errors detected in packages/runtime/src/StateMachine/NamedStateMachine.php
+No syntax errors detected in packages/outbox/src/OutboxWriter.php

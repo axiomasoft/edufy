@@ -62,6 +62,11 @@ final class SanctionEventsV2Test extends TestCase
             self::assertSame($platform ? 'platform' : 'school', $payload['scope']);
             self::assertSame($platform ? 'platform_ban' : 'teaching_suspension', $payload['kind']);
             self::assertSame('active', $payload['sanction_status']);
+            self::assertSame(1, $payload['sanction_revision']);
+            self::assertSame($id, $v2->aggregate_id);
+            self::assertSame(1, (int) $v2->aggregate_revision);
+            self::assertNull($v1->aggregate_id);
+            self::assertNull($v1->aggregate_revision);
             self::assertSame($payload['scope'], $v2->origin_scope_type);
             self::assertSame($payload['school_id'], $v2->origin_scope_id);
             self::assertNotSame($v1->id, $v2->id);
@@ -93,6 +98,9 @@ final class SanctionEventsV2Test extends TestCase
             $payload = json_decode($v2->payload, true, flags: JSON_THROW_ON_ERROR);
             self::assertSame('overturned', $payload['status']);
             self::assertSame('revoked', $payload['sanction_status']);
+            self::assertSame(2, $payload['sanction_revision']);
+            self::assertSame(2, (int) $v2->aggregate_revision);
+            self::assertSame(2, (int) $this->event('moderation.sanction.revoked', 1, $id)->aggregate_revision);
             self::assertSame($appeal, $payload['appeal_id']);
             self::assertSame($this->teacher, $payload['user_id']);
             self::assertSame($platform ? null : $this->schoolId, $payload['school_id']);
@@ -120,6 +128,7 @@ final class SanctionEventsV2Test extends TestCase
             $payload = json_decode($this->event('moderation.appeal.resolved', 2, $id)->payload, true, flags: JSON_THROW_ON_ERROR);
             self::assertSame('upheld', $payload['status']);
             self::assertSame($expired ? 'expired' : 'active', $payload['sanction_status']);
+            self::assertSame($expired ? 2 : 1, $payload['sanction_revision']);
             self::assertSame($before, $this->school->active($this->schoolId, $this->teacher));
             $this->assertSchema($this->event('moderation.appeal.resolved', 2, $id));
         }
@@ -156,9 +165,11 @@ final class SanctionEventsV2Test extends TestCase
                     $sanction = Sanction::query()->findOrFail($id);
                     self::assertSame(SanctionStatus::Active, $sanction->status);
                     self::assertNull($sanction->revoked_at);
+                    self::assertSame(1, $sanction->revision);
                     self::assertSame(AppealStatus::UnderReview, Appeal::query()->findOrFail($appeal)->status);
                 });
                 self::assertSame(0, DB::table('carrier_outbox')->where('name', 'moderation.appeal.resolved')->count());
+                self::assertSame([], $this->outbox('moderation.sanction.revoked'));
                 self::assertSame([], $this->scope(false, fn () => app(AuditReadFeed::class)->forAction('sanctions.revoke')));
                 self::assertSame([], $this->scope(false, fn () => app(AuditReadFeed::class)->forAction('sanctions.appeal_overturn')));
             }
@@ -180,7 +191,7 @@ final class SanctionEventsV2Test extends TestCase
     public function test_nullable_v2_school_is_still_required_and_does_not_weaken_legacy_validation(): void
     {
         $payload = ['sanction_id' => $this->uuid(), 'user_id' => $this->teacher, 'school_id' => null,
-            'scope' => 'platform', 'kind' => 'platform_ban', 'sanction_status' => 'active'];
+            'scope' => 'platform', 'kind' => 'platform_ban', 'sanction_status' => 'active', 'sanction_revision' => 1];
         $this->inPlatform(function () use ($payload): void {
             $tenant = app(TenantContext::class);
             $registry = app(EventRegistry::class);
@@ -237,6 +248,143 @@ final class SanctionEventsV2Test extends TestCase
         }
     }
 
+    public function test_direct_terminal_events_match_persisted_revision_and_repeated_edges_do_not_emit(): void
+    {
+        foreach ([[false, 'revoke'], [true, 'revoke'], [false, 'expire']] as [$platform, $verb]) {
+            $id = $this->issue($platform, now()->subMinute()->toIso8601String());
+            $edge = 'sanctions.'.$verb;
+            $actor = $verb === 'expire' ? null : $this->reviewer;
+            $this->scope($platform, fn () => app(SanctionProcess::class)->fire($edge, $id, [], $actor));
+            $row = $this->event('moderation.sanction.'.($verb === 'expire' ? 'expired' : 'revoked'), 1, $id);
+            $payload = json_decode($row->payload, true, flags: JSON_THROW_ON_ERROR);
+            self::assertSame(2, $payload['sanction_revision']);
+            self::assertSame($id, $row->aggregate_id);
+            self::assertSame(2, (int) $row->aggregate_revision);
+            self::assertSame($platform ? null : $this->schoolId, $payload['school_id']);
+            self::assertSame($actor, $row->actor_id);
+            $this->scope($platform, function () use ($id, $payload): void {
+                $sanction = Sanction::query()->findOrFail($id);
+                self::assertSame($payload['sanction_status'], $sanction->status->value);
+                self::assertSame($payload['sanction_revision'], $sanction->revision);
+            });
+            $this->assertSchema($row);
+            try {
+                $this->scope($platform, fn () => app(SanctionProcess::class)->fire($edge, $id, [], $actor));
+                self::fail('A terminal edge must not repeat.');
+            } catch (LogicException) {
+                self::assertSame(2, $this->scope($platform, fn () => Sanction::query()->findOrFail($id)->revision));
+                self::assertSame($row->id, $this->event($row->name, 1, $id)->id);
+            }
+        }
+    }
+
+    public function test_terminal_event_failure_rolls_back_persisted_status_revision_and_audit(): void
+    {
+        foreach (['revoke' => 'revoked', 'expire' => 'expired'] as $verb => $status) {
+            $id = $this->issue(endsAt: now()->subMinute()->toIso8601String());
+            $name = 'moderation.sanction.'.$status;
+            DB::statement("ALTER TABLE carrier_outbox ADD CONSTRAINT p48_terminal_failure CHECK (name <> '{$name}')");
+            try {
+                try {
+                    $this->scope(false, fn () => app(SanctionProcess::class)->fire('sanctions.'.$verb, $id, [], $verb === 'expire' ? null : $this->reviewer));
+                    self::fail('Terminal outbox failure must abort the state transition.');
+                } catch (QueryException) {
+                    $this->scope(false, function () use ($id, $verb): void {
+                        $sanction = Sanction::query()->findOrFail($id);
+                        self::assertSame(SanctionStatus::Active, $sanction->status);
+                        self::assertSame(1, $sanction->revision);
+                        self::assertNull($sanction->revoked_at);
+                        self::assertSame([], app(AuditReadFeed::class)->forAction('sanctions.'.$verb));
+                    });
+                    self::assertSame([], $this->outbox($name));
+                }
+            } finally {
+                DB::statement('ALTER TABLE carrier_outbox DROP CONSTRAINT p48_terminal_failure');
+            }
+        }
+    }
+
+    public function test_revision_is_maintained_by_the_database_and_metadata_writes_do_not_advance_it(): void
+    {
+        $id = $this->issue();
+        $this->scope(false, function () use ($id): void {
+            Sanction::query()->whereKey($id)->update(['reason' => 'corrected owner metadata']);
+            self::assertSame(1, Sanction::query()->findOrFail($id)->revision);
+            try {
+                Sanction::query()->whereKey($id)->update(['revision' => 42]);
+                self::fail('An arbitrary revision must be rejected.');
+            } catch (QueryException) {
+                self::assertSame(1, Sanction::query()->findOrFail($id)->revision);
+            }
+        });
+        self::assertSame([], $this->outbox('moderation.sanction.revoked'));
+    }
+
+    public function test_denied_transition_does_not_advance_revision_or_publish_terminal_facts(): void
+    {
+        $id = $this->issue(endsAt: now()->subMinute()->toIso8601String());
+        foreach ([['sanctions.revoke', $this->teacher], ['sanctions.expire', $this->reviewer]] as [$edge, $actor]) {
+            try {
+                $this->scope(false, fn () => app(SanctionProcess::class)->fire($edge, $id, [], $actor));
+                self::fail('The existing policy or guard must reject this transition.');
+            } catch (LogicException) {
+                self::assertSame(1, $this->scope(false, fn () => Sanction::query()->findOrFail($id)->revision));
+            }
+        }
+        self::assertSame([], $this->outbox('moderation.sanction.revoked'));
+        self::assertSame([], $this->outbox('moderation.sanction.expired'));
+    }
+
+    public function test_contended_fsm_lock_can_retry_without_allocating_a_second_revision_or_event(): void
+    {
+        $id = $this->issue();
+        $settings = DB::connection()->getConfig();
+        self::assertSame('edufy_'.getenv('TEST_RUN_ID').'_test', $settings['database']);
+        $other = new \PDO('pgsql:host='.$settings['host'].';port='.$settings['port'].';dbname='.$settings['database'],
+            $settings['username'], $settings['password'], [\PDO::ATTR_ERRMODE => \PDO::ERRMODE_EXCEPTION]);
+        $other->beginTransaction();
+        $lock = $other->prepare('SELECT id FROM moderation.mod_sanctions WHERE id = ? FOR UPDATE');
+        $lock->execute([$id]);
+        $previous = DB::selectOne('SHOW lock_timeout')->lock_timeout;
+        DB::select("SELECT set_config('lock_timeout', '100ms', false)");
+        try {
+            try {
+                $this->scope(false, fn () => app(SanctionProcess::class)->fire('sanctions.revoke', $id, [], $this->reviewer));
+                self::fail('The other session must hold the FSM row lock.');
+            } catch (QueryException $error) {
+                self::assertSame('55P03', $error->errorInfo[0]);
+                self::assertSame([], $this->outbox('moderation.sanction.revoked'));
+            }
+        } finally {
+            $other->rollBack();
+            DB::select("SELECT set_config('lock_timeout', ?, false)", [$previous]);
+        }
+        $this->scope(false, fn () => app(SanctionProcess::class)->fire('sanctions.revoke', $id, [], $this->reviewer));
+        self::assertSame(2, $this->scope(false, fn () => Sanction::query()->findOrFail($id)->revision));
+        self::assertSame(2, (int) $this->event('moderation.sanction.revoked', 1, $id)->aggregate_revision);
+    }
+
+    public function test_revision_migration_gives_legacy_rows_a_baseline_and_next_transition_persists_two(): void
+    {
+        $migration = require dirname(__DIR__, 3).'/database/migrations/2026_10_27_200000_add_sanction_revision.php';
+        $migration->down();
+        try {
+            $active = $this->scope(false, fn () => Sanction::factory()->create([
+                'school_id' => $this->schoolId, 'user_id' => $this->teacher, 'kind' => 'teaching_suspension',
+            ]));
+            $retired = $this->inPlatform(fn () => Sanction::factory()->create([
+                'school_id' => null, 'kind' => 'platform_ban', 'status' => 'revoked',
+            ]));
+        } finally {
+            $migration->up();
+        }
+        self::assertSame(1, $this->scope(false, fn () => $active->fresh()->revision));
+        self::assertSame(1, $this->inPlatform(fn () => $retired->fresh()->revision));
+        $this->scope(false, fn () => app(SanctionProcess::class)->fire('sanctions.revoke', $active->id, [], $this->reviewer));
+        self::assertSame(2, $this->scope(false, fn () => $active->fresh()->revision));
+        self::assertSame(2, (int) $this->event('moderation.sanction.revoked', 1, $active->id)->aggregate_revision);
+    }
+
     private function issue(bool $platform = false, ?string $endsAt = null): string
     {
         return $this->scope($platform, function () use ($platform, $endsAt): string {
@@ -281,7 +429,7 @@ final class SanctionEventsV2Test extends TestCase
             'producer' => 'moderation', 'occurred_at' => (new \DateTimeImmutable($row->occurred_at))->format(DATE_ATOM),
             'correlation_id' => null, 'causation_id' => null,
             'scope' => ['type' => $row->origin_scope_type, 'owner' => 'moderation', 'id' => $row->origin_scope_id, 'purpose' => 'sanctions.event'],
-            'aggregate_id' => null, 'revision' => null, 'payload' => json_decode($row->payload, true, flags: JSON_THROW_ON_ERROR)];
+            'aggregate_id' => $row->aggregate_id, 'revision' => $row->aggregate_revision === null ? null : (int) $row->aggregate_revision, 'payload' => json_decode($row->payload, true, flags: JSON_THROW_ON_ERROR)];
         self::assertSame([], $catalog->validator()->validate($envelope,
             'https://contracts.edufy.internal/moderation/events/'.$row->name.'/v'.$row->schema_version.'.schema.json'));
     }

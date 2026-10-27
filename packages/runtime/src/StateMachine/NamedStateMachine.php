@@ -113,6 +113,10 @@ final readonly class NamedStateMachine implements StateMachinePort
                     $this->writeState(modelClass: $modelClass, subjectId: $stateSubjectId, snapshot: ModelSnapshot::encodeRaw($subject), carrier: $carrier, target: $target, payload: $payload, actionResult: $actionResult);
                 }
 
+                if ($transition->after !== null) {
+                    ($transition->after)(ModelSnapshot::encode($modelClass::query()->whereKey($stateSubjectId)->firstOrFail()), $payload);
+                }
+
                 $this->audit->write(new AuditRecord(action: $transition->name, actorId: $actorId, schoolId: $this->tenant->key()->storedId(), objectType: $subjectType, objectId: $subjectId, payload: ['from' => $currentStatus, 'to' => $target]));
 
                 return $target;

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://contracts.edufy.internal/moderation/events/moderation.sanction.issued/v2.schema.json",
   "title": "moderation.sanction.issued",
-  "$comment": "Additive owner facts from named FSM transitions, published atomically beside v1. No membership restore instruction or owner revision is asserted. verdict.revoked remains a separate prescreen contract.",
+  "$comment": "Owner sanction facts with persisted per-sanction revision. Named state transitions, revision and outbox commit atomically; verdict.revoked remains prescreen-only.",
   "allOf": [
     {
       "$ref": "https://contracts.edufy.internal/_shared/event.schema.json"
@@ -26,7 +26,8 @@
         "school_id",
         "kind",
         "scope",
-        "sanction_status"
+        "sanction_status",
+        "sanction_revision"
       ],
       "properties": {
         "sanction_id": {
@@ -65,6 +66,10 @@
           "enum": [
             "active"
           ]
+        },
+        "sanction_revision": {
+          "type": "integer",
+          "minimum": 1
         }
       },
       "additionalProperties": false,
@@ -94,6 +99,14 @@
           }
         }
       ]
+    },
+    "aggregate_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
     }
   },
   "examples": [
@@ -111,15 +124,16 @@
         "id": "01920000-0000-7000-8000-000000000001",
         "purpose": "notification.route"
       },
-      "aggregate_id": null,
-      "revision": null,
+      "aggregate_id": "01920000-0000-7000-8000-000000000001",
+      "revision": 1,
       "payload": {
         "sanction_id": "01920000-0000-7000-8000-000000000001",
         "user_id": "01920000-0000-7000-8000-000000000001",
         "kind": "teaching_suspension",
         "school_id": "01920000-0000-7000-8000-000000000001",
         "scope": "school",
-        "sanction_status": "active"
+        "sanction_status": "active",
+        "sanction_revision": 1
       }
     }
   ]

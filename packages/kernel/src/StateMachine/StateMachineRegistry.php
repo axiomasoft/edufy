@@ -136,6 +136,9 @@ final class StateMachineRegistry implements StateMachineRegistrar
             $edges = [];
             foreach ($definition['edges'] as $name => $edge) {
                 $edges[$name] = ['from' => $edge->from, 'to' => is_string($edge->to) ? $edge->to : $describe($edge->to), 'guard' => $describe($edge->guard), 'policy' => $describe($edge->policy), 'action' => $describe($edge->action)];
+                if ($edge->after !== null) {
+                    $edges[$name]['after'] = $describe($edge->after);
+                }
             }
             ksort($edges);
             $carrier = $definition['carrier'];

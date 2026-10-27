@@ -1,0 +1,173 @@
+{
+  "kind": "module",
+  "target": "Moderation",
+  "service": "moderation",
+  "suite": "application",
+  "run_id": "s195624492867",
+  "skeleton": false,
+  "closure": [
+    "Moderation"
+  ],
+  "discovered": 23,
+  "deferred": [],
+  "excluded": [],
+  "providers": [
+    "Edufy\\Kernel\\KernelServiceProvider",
+    "Edufy\\Outbox\\OutboxServiceProvider",
+    "Moderation\\ModerationServiceProvider"
+  ],
+  "trace": {
+    "window": {
+      "started": 1793116612.728395,
+      "finished": 1793116619.234704
+    },
+    "revision": "d8123a06e218f15a51e058cd7fca9d21321e516a",
+    "inputs": {
+      "sha256": "4b97029d9c9dbdfa7d6b5647fe29125a2251ad62e2d05ec00ebe640f1929f2c2",
+      "files": 379,
+      "dirs": [
+        "modules/moderation/Moderation",
+        "apps/moderation",
+        "packages"
+      ]
+    },
+    "storage": "apps/moderation/storage/framework/testing/runs/s195624492867",
+    "fake_drivers": {
+      "MESSENGER_DRIVER": "fake",
+      "SOCIAL_DRIVER": "fake",
+      "BILLING_PAYMENT_DRIVER": "fake",
+      "AICORE_LLM_DRIVER": "fake",
+      "AICORE_VOICE_DRIVER": "fake"
+    },
+    "contracts": "none: explicit fake drivers in this module contour",
+    "application": {
+      "service": "moderation",
+      "providers": [
+        "Illuminate\\Events\\EventServiceProvider",
+        "Illuminate\\Log\\LogServiceProvider",
+        "Illuminate\\Log\\Context\\ContextServiceProvider",
+        "Illuminate\\Routing\\RoutingServiceProvider",
+        "Illuminate\\Auth\\AuthServiceProvider",
+        "Illuminate\\Cookie\\CookieServiceProvider",
+        "Illuminate\\Database\\DatabaseServiceProvider",
+        "Illuminate\\Encryption\\EncryptionServiceProvider",
+        "Illuminate\\Filesystem\\FilesystemServiceProvider",
+        "Illuminate\\Foundation\\Providers\\FormRequestServiceProvider",
+        "Illuminate\\Testing\\ParallelTestingServiceProvider",
+        "Illuminate\\Foundation\\Providers\\FoundationServiceProvider",
+        "Illuminate\\Notifications\\NotificationServiceProvider",
+        "Illuminate\\Pagination\\PaginationServiceProvider",
+        "Illuminate\\Session\\SessionServiceProvider",
+        "Illuminate\\View\\ViewServiceProvider",
+        "Edufy\\Kernel\\KernelServiceProvider",
+        "Edufy\\Runtime\\RuntimeServiceProvider",
+        "Edufy\\Outbox\\OutboxServiceProvider",
+        "Moderation\\ModerationServiceProvider",
+        "Illuminate\\Foundation\\Support\\Providers\\EventServiceProvider",
+        "Illuminate\\Broadcasting\\BroadcastServiceProvider",
+        "Illuminate\\Bus\\BusServiceProvider",
+        "Illuminate\\Cache\\CacheServiceProvider",
+        "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+        "Illuminate\\Database\\MigrationServiceProvider",
+        "Illuminate\\Foundation\\Providers\\ComposerServiceProvider",
+        "Illuminate\\Foundation\\Providers\\ConsoleSupportServiceProvider",
+        "Illuminate\\Concurrency\\ConcurrencyServiceProvider",
+        "Illuminate\\Image\\ImageServiceProvider",
+        "Illuminate\\Hashing\\HashServiceProvider",
+        "Illuminate\\Mail\\MailServiceProvider",
+        "Illuminate\\Auth\\Passwords\\PasswordResetServiceProvider",
+        "Illuminate\\Pipeline\\PipelineServiceProvider",
+        "Illuminate\\Queue\\QueueServiceProvider",
+        "Illuminate\\Redis\\RedisServiceProvider",
+        "Illuminate\\Translation\\TranslationServiceProvider",
+        "Illuminate\\Validation\\ValidationServiceProvider"
+      ],
+      "composition": "narrowed",
+      "database": {
+        "host": "pgsql",
+        "port": "5432",
+        "database": "edufy_s195624492867_test",
+        "username": "edufy_baseline",
+        "search_path": "moderation"
+      },
+      "drivers": {
+        "cache": "array",
+        "queue": "sync",
+        "session": "array",
+        "mail": "array",
+        "filesystem": "testing"
+      }
+    },
+    "database": {
+      "endpoint": "pgsql:5432/edufy_s195624492867_test",
+      "login": "edufy_baseline",
+      "schema": "moderation",
+      "schemas_with_tables": [
+        "moderation"
+      ],
+      "migrations": {
+        "count": 22,
+        "sha256": "0e0ef0e56fd108e936366f9fa89cbea25f53c8c39160ddbc7567288710677511",
+        "names": [
+          "0001_01_01_000001_create_cache_table",
+          "0001_01_01_000002_create_jobs_table",
+          "2026_09_18_100000_create_mod_reportable_types_table",
+          "2026_09_18_100010_create_mod_reports_table",
+          "2026_09_18_100020_create_mod_sanctions_table",
+          "2026_09_18_100030_create_mod_appeals_table",
+          "2026_09_18_100040_create_mod_held_content_table",
+          "2026_09_21_150080_register_marketplace_enum_deltas",
+          "2026_10_10_100000_create_transport_carriers",
+          "2026_10_10_100200_delivery_fence_carriers",
+          "2026_10_11_120000_k1_canonical_reference_moderation",
+          "2026_10_11_130000_create_mod_prescreen_verdicts_table",
+          "2026_10_11_130010_add_source_key_to_mod_reports_table",
+          "2026_10_11_130100_create_policy_snapshot",
+          "2026_10_11_130200_widen_carrier_audit_created_at_precision",
+          "2026_10_16_100000_preserve_carrier_origin_scope",
+          "2026_10_16_200000_create_manual_crisis_signals",
+          "2026_10_17_000000_add_prescreen_preparation",
+          "2026_10_17_010000_create_mod_wire_commands",
+          "2026_10_22_120000_add_keys_to_policy_snapshot",
+          "2026_10_22_130000_add_staleness_to_policy_snapshot",
+          "2026_10_26_120000_expire_policy_snapshots_for_service_owned_invalidation"
+        ]
+      }
+    }
+  },
+  "runner_exit": 2,
+  "status": "failed",
+  "tests": 15,
+  "passed": 1,
+  "failed": 0,
+  "errors": 14,
+  "skipped": 0,
+  "assertions": 38,
+  "files": {
+    "modules/moderation/Moderation/tests/Feature/Boundary/SanctionEventsV2Test.php": {
+      "passed": 1,
+      "failed": 0,
+      "errors": 14,
+      "skipped": 0
+    }
+  },
+  "messages": {
+    "modules/moderation/Moderation/tests/Feature/Boundary/SanctionEventsV2Test.php": {
+      "Overturn publishes revoked facts after the nested named transition in both scopesIlluminate\\Database\\QueryException: SQLSTATE[42723]: Duplicate function: 7 ERROR:  function \"mod_sanction_revision\" already exists with same argument types (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s1": 1,
+      "Uphold keeps the current active or expired sanction statusIlluminate\\Database\\QueryException: SQLSTATE[42723]: Duplicate function: 7 ERROR:  function \"mod_sanction_revision\" already exists with same argument types (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s195624492867_test, SQL: ": 1,
+      "V2 outbox failure rolls back issuance v1 and local auditIlluminate\\Database\\QueryException: SQLSTATE[42723]: Duplicate function: 7 ERROR:  function \"mod_sanction_revision\" already exists with same argument types (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s195624492867_test, SQL: AL": 1,
+      "V2 outbox failure rolls back the appeal nested revoke and both event versionsIlluminate\\Database\\QueryException: SQLSTATE[42723]: Duplicate function: 7 ERROR:  function \"mod_sanction_revision\" already exists with same argument types (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s19562": 1,
+      "Direct revoke and expiry do not masquerade as prescreen verdict eventsIlluminate\\Database\\QueryException: SQLSTATE[42723]: Duplicate function: 7 ERROR:  function \"mod_sanction_revision\" already exists with same argument types (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s195624492867": 1,
+      "Nullable v2 school is still required and does not weaken legacy validationIlluminate\\Database\\QueryException: SQLSTATE[42723]: Duplicate function: 7 ERROR:  function \"mod_sanction_revision\" already exists with same argument types (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s19562449": 1,
+      "Overturn of an expired sanction cannot publish a false resolutionIlluminate\\Database\\QueryException: SQLSTATE[42723]: Duplicate function: 7 ERROR:  function \"mod_sanction_revision\" already exists with same argument types (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s195624492867_test": 1,
+      "Issuer cannot resolve own appeal and emits neither versionIlluminate\\Database\\QueryException: SQLSTATE[42723]: Duplicate function: 7 ERROR:  function \"mod_sanction_revision\" already exists with same argument types (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s195624492867_test, SQL: ": 1,
+      "Direct terminal events match persisted revision and repeated edges do not emitIlluminate\\Database\\QueryException: SQLSTATE[42723]: Duplicate function: 7 ERROR:  function \"mod_sanction_revision\" already exists with same argument types (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s1956": 1,
+      "Terminal event failure rolls back persisted status revision and auditIlluminate\\Database\\QueryException: SQLSTATE[42723]: Duplicate function: 7 ERROR:  function \"mod_sanction_revision\" already exists with same argument types (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s195624492867_": 1,
+      "Revision is maintained by the database and metadata writes do not advance itIlluminate\\Database\\QueryException: SQLSTATE[42723]: Duplicate function: 7 ERROR:  function \"mod_sanction_revision\" already exists with same argument types (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s195624": 1,
+      "Denied transition does not advance revision or publish terminal factsIlluminate\\Database\\QueryException: SQLSTATE[42723]: Duplicate function: 7 ERROR:  function \"mod_sanction_revision\" already exists with same argument types (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s195624492867_": 1,
+      "Contended fsm lock can retry without allocating a second revision or eventIlluminate\\Database\\QueryException: SQLSTATE[42723]: Duplicate function: 7 ERROR:  function \"mod_sanction_revision\" already exists with same argument types (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s19562449": 1,
+      "Revision migration gives legacy rows a baseline and next transition persists twoIlluminate\\Database\\QueryException: SQLSTATE[42723]: Duplicate function: 7 ERROR:  function \"mod_sanction_revision\" already exists with same argument types (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s19": 1
+    }
+  },
+  "exit": 1
+}

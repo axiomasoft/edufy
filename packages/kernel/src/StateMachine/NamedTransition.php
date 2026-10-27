@@ -9,7 +9,7 @@ use InvalidArgumentException;
 
 final readonly class NamedTransition
 {
-    /** @param list<string> $from Guard: (snapshot, payload); Policy: (actorId, snapshot, payload); Action: (snapshot, payload); dynamic target: (snapshot, payload). */
+    /** @param list<string> $from Guard: (snapshot, payload); Policy: (actorId, snapshot, payload); Action: (snapshot, payload); after: (persisted snapshot, payload), inside the transition transaction; dynamic target: (snapshot, payload). */
     public function __construct(
         public string $name,
         public array $from,
@@ -17,6 +17,7 @@ final readonly class NamedTransition
         public Closure $guard,
         public Closure $policy,
         public Closure $action,
+        public ?Closure $after = null,
     ) {
         if (! preg_match('/^[a-z][a-z0-9_]*\.[a-z][a-z0-9_]*$/D', $name) || $from === [] || (is_string($to) && $to === '')) {
             throw new InvalidArgumentException('Переход требует именованного ребра <process>.<verb> и топологии.');

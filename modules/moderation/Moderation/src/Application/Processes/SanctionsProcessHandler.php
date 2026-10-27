@@ -10,6 +10,7 @@ use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Support\Facades\DB;
+use LogicException;
 use Moderation\Application\Crisis\ManualCrisisEscalation;
 use Moderation\Application\Ports\School\PlatformBanStaffMembership;
 use Moderation\Domain\Enums\AppealStatus;
@@ -20,8 +21,10 @@ use Moderation\Domain\Enums\SanctionStatus;
 use Moderation\Domain\Events\ModerationAppealResolved;
 use Moderation\Domain\Events\ModerationAppealResolvedV2;
 use Moderation\Domain\Events\ModerationComplaintReported;
+use Moderation\Domain\Events\ModerationSanctionExpired;
 use Moderation\Domain\Events\ModerationSanctionIssued;
 use Moderation\Domain\Events\ModerationSanctionIssuedV2;
+use Moderation\Domain\Events\ModerationSanctionRevoked;
 use Moderation\Domain\Models\Appeal;
 use Moderation\Domain\Models\Report;
 use Moderation\Domain\Models\Sanction;
@@ -151,6 +154,7 @@ final readonly class SanctionsProcessHandler
                 'report_id' => $payload['report_id'] ?? null,
                 'reason' => $payload['reason'] ?? 'Sanction issued.',
                 'status' => SanctionStatus::Active,
+                'revision' => 1,
                 'starts_at' => $payload['starts_at'] ?? now('UTC'),
                 'ends_at' => $payload['ends_at'] ?? null,
             ]);
@@ -229,7 +233,7 @@ final readonly class SanctionsProcessHandler
     public function appealResolveAction(array $subject, array $payload, AppealStatus $status): void
     {
         OwnerAdmission::require('moderation.application.processes.sanctionsprocesshandler.appealResolveAction');
-        $sanction = Sanction::query()->findOrFail($this->stringField(data: $subject, key: 'sanction_id'));
+        $sanction = Sanction::query()->lockForUpdate()->findOrFail($this->stringField(data: $subject, key: 'sanction_id'));
         Appeal::query()->whereKey($subject['id'])->update([
             'reviewed_by' => $payload['_actor_id'] ?? null,
             'resolution_notes' => $payload['resolution_notes'] ?? null,
@@ -267,7 +271,25 @@ final readonly class SanctionsProcessHandler
         $this->appealResolveAction(subject: $subject, payload: $payload, status: AppealStatus::Overturned);
     }
 
-    /** Facts only: no invented revision or membership restoration instruction. */
+    /** Called after the FSM's persisted status/revision write, before its transaction commits. */
+    public function publishSanctionTransition(array $subject, array $payload, SanctionStatus $target): void
+    {
+        $sanction = $this->requireSanction($subject);
+        if (DB::transactionLevel() < 1 || ! in_array($target, [SanctionStatus::Expired, SanctionStatus::Revoked], true)
+            || $sanction->status !== $target || $sanction->revision !== ($subject['revision'] ?? null)) {
+            throw new LogicException('Sanction transition facts require the persisted FSM status and revision.');
+        }
+        $eventClass = $target === SanctionStatus::Expired ? ModerationSanctionExpired::class : ModerationSanctionRevoked::class;
+        $actor = $this->optionalActorId($payload);
+        OwnerAdmission::resolve($this->events, EventBus::class)->publish(new $eventClass(
+            tenant: OwnerAdmission::resolve($this->tenant, TenantContext::class),
+            registry: OwnerAdmission::resolve($this->registry, EventRegistry::class),
+            payload: $this->sanctionEventFacts($sanction),
+            actor: ['type' => $actor === null ? 'system' : 'user', 'id' => $actor],
+        ));
+    }
+
+    /** Owner facts only; a consumer must reconcile every active ground before restoring membership. */
     private function sanctionEventFacts(Sanction $sanction): array
     {
         return [
@@ -277,6 +299,7 @@ final readonly class SanctionsProcessHandler
             'scope' => $sanction->school_id === null ? 'platform' : 'school',
             'kind' => $sanction->kind->value,
             'sanction_status' => $sanction->status->value,
+            'sanction_revision' => $sanction->revision,
         ];
     }
 
@@ -330,7 +353,7 @@ final readonly class SanctionsProcessHandler
     {
         $value = $data[$key] ?? null;
         if (! is_string($value) || $value === '') {
-            throw new \LogicException("Sanctions field [{$key}] must be a non-empty string.");
+            throw new LogicException("Sanctions field [{$key}] must be a non-empty string.");
         }
 
         return $value;

@@ -27,6 +27,7 @@ use Moderation\Domain\Enums\SanctionStatus;
  * @property string|null $report_id
  * @property string $reason
  * @property SanctionStatus $status
+ * @property int $revision
  * @property CarbonImmutable $starts_at
  * @property CarbonImmutable|null $ends_at
  * @property CarbonImmutable|null $revoked_at
@@ -52,6 +53,7 @@ final class Sanction extends Model
         return [
             'kind' => SanctionKind::class,
             'status' => SanctionStatus::class,
+            'revision' => 'integer',
             'starts_at' => 'immutable_datetime',
             'ends_at' => 'immutable_datetime',
             'revoked_at' => 'immutable_datetime',

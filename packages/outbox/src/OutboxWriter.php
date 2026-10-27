@@ -7,6 +7,7 @@ namespace Edufy\Outbox;
 use Edufy\Kernel\Events\DomainEvent;
 use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Kernel\Events\NotDurable;
+use Edufy\Kernel\Events\RevisionedEvent;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Support\Facades\DB;
@@ -48,6 +49,14 @@ final readonly class OutboxWriter
             'created_at' => now(),
             'updated_at' => now(),
         ];
+        if ($event instanceof RevisionedEvent) {
+            $id = $event->aggregateId();
+            $revision = $event->aggregateRevision();
+            if ($id === '' || $revision < 1) {
+                throw new LogicException('Revisioned event requires an aggregate and positive owner revision.');
+            }
+            $row += ['aggregate_id' => $id, 'aggregate_revision' => $revision];
+        }
         if ($this->schoolColumn) {
             $row['school_id'] = $event->schoolId;
         } else {
