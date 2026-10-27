@@ -38,6 +38,9 @@ final readonly class SubjectFileTombstone
 
                         return null;
                     }
+                    if ($file->retention_hold_reason !== null && ! in_array($file->retention_hold_reason, ['investigation', 'academic_archive', 'legal_hold'], true)) {
+                        throw new LogicException('Unknown attachment retention hold; owner policy verification required.');
+                    }
                     if (in_array($file->retention_hold_reason, ['academic_archive', 'legal_hold'], true) || ($file->retention_hold_until !== null && $file->retention_hold_until->isFuture())) {
                         $counts['retained']++;
 

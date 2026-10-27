@@ -32,6 +32,9 @@ final readonly class FileBytePurge
                         return 'retention';
                     }
                     $result->candidates++;
+                    if ($file->retention_hold_reason !== null && ! in_array($file->retention_hold_reason, ['investigation', 'academic_archive', 'legal_hold'], true)) {
+                        return 'unknown_hold';
+                    }
                     if (in_array($file->retention_hold_reason, ['academic_archive', 'legal_hold'], true)) {
                         return $file->retention_hold_reason;
                     }

@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace Files\Tests\Unit;
 
+use Carbon\CarbonImmutable;
 use Edufy\Kernel\Lifecycle\LocalLifecycleRegistry;
+use Edufy\Runtime\Capabilities;
 use Edufy\Runtime\CapabilityUnavailable;
 use Edufy\Testing\ServiceTestCase;
 use Files\Application\Ports\Platform\DataLifecycleRegistry;
 use Files\Domain\Models\File;
+use Files\Infrastructure\Erasure\FileErasureHandler;
 use Files\Infrastructure\Lifecycle\FileRetentionPolicy;
 use Files\Infrastructure\Lifecycle\LocalDataLifecycleRegistry;
 
@@ -44,5 +47,23 @@ final class LocalLifecycleConsumerTest extends ServiceTestCase
             self::assertStringContainsString('data_lifecycle_registry.forEachContext', $error->getMessage());
         }
         self::assertFalse($called);
+    }
+
+    public function test_direct_policy_and_erasure_calls_cannot_bypass_the_pending_capabilities(): void
+    {
+        $manifest = app(Capabilities::class);
+        $operations = [
+            'files.retention.settings' => fn () => (new FileRetentionPolicy($manifest))->purge(CarbonImmutable::now('UTC')),
+            'files.erasure.coordinator' => fn () => (new FileErasureHandler($manifest))->erase('01920000-0000-7000-8000-0000000000c1'),
+        ];
+
+        foreach ($operations as $capability => $operation) {
+            try {
+                $operation();
+                self::fail('A direct Files lifecycle call bypassed its pending capability.');
+            } catch (CapabilityUnavailable $error) {
+                self::assertStringContainsString($capability, $error->getMessage());
+            }
+        }
     }
 }

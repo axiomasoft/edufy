@@ -31,7 +31,7 @@ final readonly class FileRetentionPolicy implements RetentionPolicy
 
     public function guards(): array
     {
-        return ['retention_hold_until', 'investigation', 'academic_archive', 'legal_hold'];
+        return ['retention_hold_until', 'investigation', 'academic_archive', 'legal_hold', 'unknown_hold'];
     }
 
     public function purge(CarbonImmutable $at): RetentionResult

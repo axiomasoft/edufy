@@ -16,7 +16,8 @@ final readonly class HeldPurgeCandidatesDetector
         $archive = File::query()
             ->where('created_at', '<', $olderThan)
             ->whereNull('bytes_purged_at')
-            ->whereIn('retention_hold_reason', ['academic_archive', 'legal_hold'])
+            ->whereNotNull('retention_hold_reason')
+            ->where('retention_hold_reason', '<>', 'investigation')
             ->pluck('id')
             ->all();
         $temporary = File::query()
