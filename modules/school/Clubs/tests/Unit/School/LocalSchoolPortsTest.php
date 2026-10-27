@@ -142,19 +142,33 @@ it('preserves the complete prescreen payload and owner verdict', function (array
     'unconfigured' => [['unconfigured' => true]],
 ]);
 
-it('preserves both sanction decisions without granting access itself', function (bool $allowed): void {
+it('preserves independent sanction decisions in the ambient school or platform scope', function (bool $fastTrackAllowed, bool $teachingAllowed, ?string $schoolId): void {
+    $tenant = app(TenantContext::class);
+    $key = $schoolId === null ? TenantKey::platform() : new TenantKey('school', $schoolId);
     $gate = Mockery::mock(Contingent\SanctionGate::class);
-    $gate->shouldReceive('permitsFastTrack')->once()->with('actor')->andReturn($allowed);
+    $gate->shouldReceive('permitsFastTrack')->once()->with('actor')->andReturnUsing(function () use ($tenant, $key, $fastTrackAllowed): bool {
+        expect($tenant->key())->toEqual($key);
+
+        return $fastTrackAllowed;
+    });
     $reader = Mockery::mock(Contingent\TeachingSanctionReader::class);
-    $reader->shouldReceive('hasNoActiveTeachingSanction')->once()->with('actor')->andReturn($allowed);
+    $reader->shouldReceive('hasNoActiveTeachingSanction')->once()->with('actor')->andReturnUsing(function () use ($tenant, $key, $teachingAllowed): bool {
+        expect($tenant->key())->toEqual($key);
+
+        return $teachingAllowed;
+    });
 
     $localGate = clubsLocalPort(Ports\SanctionGate::class, Contingent\SanctionGate::class, $gate);
     $localReader = clubsLocalPort(Ports\TeachingSanctionReader::class, Contingent\TeachingSanctionReader::class, $reader);
-    expect($localGate)->toBeInstanceOf(Local\LocalSanctionGate::class)
-        ->and($localGate->permitsFastTrack('actor'))->toBe($allowed)
-        ->and($localReader)->toBeInstanceOf(Local\LocalTeachingSanctionReader::class)
-        ->and($localReader->hasNoActiveTeachingSanction('actor'))->toBe($allowed);
-})->with([true, false]);
+    $tenant->runFor($key, function () use ($localGate, $localReader, $fastTrackAllowed, $teachingAllowed, $tenant, $key): void {
+        expect($localGate)->toBeInstanceOf(Local\LocalSanctionGate::class)
+            ->and($localGate->permitsFastTrack('actor'))->toBe($fastTrackAllowed)
+            ->and($localReader)->toBeInstanceOf(Local\LocalTeachingSanctionReader::class)
+            ->and($localReader->hasNoActiveTeachingSanction('actor'))->toBe($teachingAllowed)
+            ->and($tenant->key())->toEqual($key);
+    });
+})->with([[true, true], [true, false], [false, true], [false, false]])
+    ->with([LOCAL_CLUBS_SCHOOL, LOCAL_CLUBS_OTHER_SCHOOL, null]);
 
 it('maps all school facts and preserves a missing school', function (bool $found): void {
     $owner = Mockery::mock(SchoolOrg\SchoolReader::class);
