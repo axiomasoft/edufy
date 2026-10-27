@@ -125,6 +125,7 @@
       "moderation.school_moderation_analytics_reader.open_report_count",
       "moderation.teaching_sanction_lookup.has_blocking_sanction",
       "notifications.intents.submit",
+      "platform.lifecycle_school_directory.read",
       "platform.lifecycle_school_directory.school_ids",
       "platform.settings.snapshot_v2",
       "public.enrollment_funnel_reader.pending_request_count"

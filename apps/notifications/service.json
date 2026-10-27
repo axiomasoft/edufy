@@ -42,6 +42,7 @@
     "http": [
       "identity.contacts.resolve",
       "identity.principal.resolve",
+      "platform.lifecycle_school_directory.read",
       "platform.lifecycle_school_directory.school_ids",
       "platform.partition_retention_port.account_groups",
       "platform.partition_retention_port.groups",

@@ -36,9 +36,10 @@ final class AcknowledgedSchoolDirectoryWireTest extends ServiceTestCase
     {
         parent::setUp();
         config(['platform.wire.credentials' => [[
-            'caller' => 'ai', 'sha256' => hash('sha256', self::BEARER),
+            'caller' => 'notifications', 'sha256' => hash('sha256', self::BEARER),
             'operations' => [self::OPERATION], 'testing' => true,
-        ]], 'platform.wire.tenant_directory_machine_grants' => ['ai' => ['school']],
+        ]], 'platform.wire.lifecycle_school_directory_machine_grants' => ['notifications' => ['school']],
+            'platform.wire.tenant_directory_machine_grants' => [],
             'platform.wire.tenant_owners' => []]);
     }
 
@@ -120,18 +121,57 @@ final class AcknowledgedSchoolDirectoryWireTest extends ServiceTestCase
         $this->wire()->assertStatus(503)->assertJsonPath('code', 'unavailable');
     }
 
-    public function test_requires_operation_permission_and_machine_platform_school_grant(): void
+    public function test_prepared_consumers_need_only_their_explicit_ack_grant(): void
+    {
+        $school = (string) Str::uuid();
+        $this->acknowledge([$school]);
+        foreach (['notifications', 'school'] as $caller) {
+            config(['platform.wire.credentials.0.caller' => $caller,
+                'platform.wire.lifecycle_school_directory_machine_grants' => [$caller => ['school']]]);
+            $this->wire()->assertOk()->assertJsonPath('data.result.school_ids', [$school]);
+        }
+        $this->assertSame([], config('platform.wire.tenant_directory_machine_grants'));
+        $this->assertSame([], config('platform.wire.tenant_owners'));
+    }
+
+    public function test_missing_or_unknown_bearer_is_unauthorized(): void
     {
         $this->wire(bearer: null)->assertUnauthorized();
         $this->wire(bearer: 'unknown-acknowledged-school-directory-secret')->assertUnauthorized();
+    }
+
+    public function test_ack_grant_does_not_replace_operation_permission(): void
+    {
         config(['platform.wire.credentials.0.operations' => ['platform.tenants.read']]);
         $this->wire()->assertForbidden();
-        config(['platform.wire.credentials.0.operations' => [self::OPERATION]]);
-        foreach ([[], ['ai' => ['ministry']], ['ai' => 'school']] as $grants) {
-            config(['platform.wire.tenant_directory_machine_grants' => $grants]);
+    }
+
+    public function test_missing_foreign_or_malformed_ack_grants_are_forbidden(): void
+    {
+        foreach ([[], ['school' => ['school']], ['notifications' => ['ministry']],
+            ['notifications' => 'school'], ['notifications' => true],
+            ['notifications' => ['school' => true]], ['notifications' => ['*']], ['*' => ['school']]] as $grants) {
+            config(['platform.wire.lifecycle_school_directory_machine_grants' => $grants]);
             $this->wire()->assertForbidden();
         }
-        config(['platform.wire.tenant_directory_machine_grants' => ['ai' => ['school']]]);
+    }
+
+    public function test_live_inventory_grants_do_not_authorize_ack_reads(): void
+    {
+        config(['platform.wire.lifecycle_school_directory_machine_grants' => [],
+            'platform.wire.tenant_directory_machine_grants' => ['notifications' => ['school']]]);
+        $this->wire()->assertForbidden();
+    }
+
+    public function test_ack_grants_do_not_authorize_live_inventory(): void
+    {
+        config(['platform.wire.credentials.0.operations' => [self::OPERATION, 'platform.tenants.read']]);
+        $this->wire(['scope_type' => 'school', 'after_id' => null, 'limit' => 1],
+            scope: ['purpose' => 'tenants.read'], path: '/internal/v1/tenants/read')->assertForbidden();
+    }
+
+    public function test_wrong_scope_or_actor_is_forbidden(): void
+    {
         foreach ([['type' => 'school', 'id' => (string) Str::uuid()], ['owner' => 'school'],
             ['id' => (string) Str::uuid()], ['purpose' => 'tenants.read']] as $scope) {
             $this->wire(scope: $scope)->assertForbidden();
@@ -150,6 +190,7 @@ final class AcknowledgedSchoolDirectoryWireTest extends ServiceTestCase
         $this->wire(['acknowledgement_id' => null, 'offset' => 1, 'limit' => 1])->assertUnprocessable();
         $this->wire(['acknowledgement_id' => 'invalid', 'offset' => 0, 'limit' => 1])->assertUnprocessable();
         $this->wire(['offset' => 0, 'limit' => 1])->assertUnprocessable();
+        $this->wire(['acknowledgement_id' => null, 'offset' => 0, 'limit' => 1, 'scope_type' => 'school'])->assertUnprocessable();
     }
 
     public function test_out_of_range_or_unknown_ack_cursor_never_returns_empty_success(): void
@@ -174,7 +215,8 @@ final class AcknowledgedSchoolDirectoryWireTest extends ServiceTestCase
         return DB::table('lifecycle_directory_entries')->where('current', true)->value('id');
     }
 
-    private function wire(?array $payload = null, array $scope = [], ?string $actor = null, ?string $bearer = self::BEARER): TestResponse
+    private function wire(?array $payload = null, array $scope = [], ?string $actor = null, ?string $bearer = self::BEARER,
+        string $path = '/internal/v1/lifecycle-school-directory/read'): TestResponse
     {
         app()->forgetInstance(WireKernel::class);
         app()->forgetInstance(CredentialStore::class);
@@ -189,6 +231,6 @@ final class AcknowledgedSchoolDirectoryWireTest extends ServiceTestCase
         ];
         $client = $bearer === null ? $this->flushHeaders() : $this->withToken($bearer);
 
-        return $client->postJson('/internal/v1/lifecycle-school-directory/read', $body);
+        return $client->postJson($path, $body);
     }
 }

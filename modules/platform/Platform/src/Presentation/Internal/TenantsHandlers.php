@@ -44,7 +44,8 @@ final readonly class TenantsHandlers
 
     public function acknowledgedSchools(OperationRequest $request, LocalLifecycleSchoolDirectory $directory): HandlerResult
     {
-        $grants = config('platform.wire.tenant_directory_machine_grants.'.$request->caller->service, []);
+        // ACK access is independent of live tenant inventory, including for the school caller.
+        $grants = config('platform.wire.lifecycle_school_directory_machine_grants.'.$request->caller->service, []);
         if ($request->actorCredential !== null || $request->scope['type'] !== 'platform' || $request->scope['owner'] !== 'platform'
             || $request->scope['id'] !== null || $request->scope['purpose'] !== 'lifecycle_school_directory.read'
             || ! is_array($grants) || ! in_array('school', $grants, true)) {

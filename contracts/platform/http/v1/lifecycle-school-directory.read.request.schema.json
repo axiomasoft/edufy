@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://contracts.edufy.internal/platform/http/v1/lifecycle-school-directory.read.request.schema.json",
   "title": "platform.lifecycle_school_directory.read request",
-  "description": "Machine-only platform scope with purpose lifecycle_school_directory.read, operation permission and an explicit school tenant_directory_machine_grants grant. Read the stored current ACK, never live tenant inventory. Start at offset 0 with acknowledgement_id null; pin every continuation to the returned acknowledgement_id.",
+  "description": "Machine-only platform scope with purpose lifecycle_school_directory.read, operation permission and an explicit school lifecycle_school_directory_machine_grants grant for the authenticated caller. Live tenant_directory_machine_grants confer no ACK authority. Read the stored current ACK, never live tenant inventory. Start at offset 0 with acknowledgement_id null; pin every continuation to the returned acknowledgement_id. See ../../ack-directory-integration.md for preparation-only consumer bootstrap.",
   "allOf": [
     {
       "$ref": "https://contracts.edufy.internal/_shared/command.schema.json"

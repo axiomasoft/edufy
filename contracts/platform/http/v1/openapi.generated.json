@@ -131,7 +131,10 @@
                         "description": "Error"
                     }
                 },
-                "x-edufy-consumers": [],
+                "x-edufy-consumers": [
+                    "notifications/Notifications",
+                    "school/Clubs"
+                ],
                 "x-edufy-idempotency-retention-days": 7,
                 "x-edufy-idempotent": true,
                 "x-edufy-kind": "query",

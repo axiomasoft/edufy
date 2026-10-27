@@ -788,7 +788,22 @@
       "source": "owner_protocol",
       "status": "draft",
       "implemented_in": "contract:platform.lifecycle_school_directory.read",
-      "ports": [],
+      "ports": [
+        {
+          "consumer_service": "notifications",
+          "consumer_module": "Notifications",
+          "port": "Notifications\\Application\\Ports\\Platform\\LifecycleSchoolDirectory",
+          "method": "schoolIds",
+          "adapter": "Notifications\\Infrastructure\\Clients\\Platform\\HttpAcknowledgedLifecycleSchoolDirectory"
+        },
+        {
+          "consumer_service": "school",
+          "consumer_module": "Clubs",
+          "port": "Clubs\\Application\\Ports\\Platform\\LifecycleSchoolDirectory",
+          "method": "schoolIds",
+          "adapter": "Clubs\\Infrastructure\\Clients\\Platform\\HttpAcknowledgedLifecycleSchoolDirectory"
+        }
+      ],
       "examples": {
         "request": {
           "operation_id": "01920000-0000-7000-8000-00000000a001",
