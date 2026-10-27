@@ -31,6 +31,7 @@ use Analytics\Domain\Models\ParentDigest;
 use Analytics\Domain\Policies\ParentDigestPolicy;
 use Analytics\Domain\Policies\SchoolAnalyticsPolicy;
 use Analytics\Infrastructure\Authorization\LocalSchoolMembershipReader;
+use Analytics\Infrastructure\Clients\Commerce\HttpCreditLedger;
 use Analytics\Infrastructure\Clients\Commerce\HttpSchoolCreditActivity;
 use Analytics\Infrastructure\Clients\Identity\HttpParentRelationshipReader;
 use Analytics\Infrastructure\Clients\Moderation\HttpSchoolModerationAnalyticsReader;
@@ -58,6 +59,7 @@ use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantSqlCarrierPolicies;
 use Edufy\Kernel\Tenancy\TenantSqlWriteOwnerRegistry;
 use Edufy\Runtime\CapabilityUnavailable;
+use Edufy\Runtime\ServiceCatalog;
 use Edufy\Wire\Client\CallContext;
 use Edufy\Wire\Client\OwnerEndpoint;
 use Edufy\Wire\Client\WireClient;
@@ -72,6 +74,7 @@ final class AnalyticsServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->mergeConfigFrom(dirname(__DIR__).'/config/billing.php', 'analytics.billing');
         $this->registerUnavailableAdapters();
         $this->app->scoped(ParentDigestProjector::class, ParentDigestProjector::class);
         $this->app->bind(GovernmentSchoolFacts::class, GovernmentSchoolFactsReader::class);
@@ -144,8 +147,11 @@ final class AnalyticsServiceProvider extends ServiceProvider
         $this->app->bind(TombstoneRetention::class, PlatformTombstoneRetention::class);
     }
 
-    private function commerceActivity(): ?HttpSchoolCreditActivity
+    private function commerceActivity(): HttpSchoolCreditActivity|HttpCreditLedger|null
     {
+        if (config('analytics.billing.enabled', false) !== false) {
+            return $this->billingClient();
+        }
         $url = getenv('SCHOOL_COMMERCE_URL');
         $secret = getenv('SCHOOL_COMMERCE_CREDENTIAL');
         if (! is_string($url) || $url === '' || ! is_string($secret) || strlen($secret) < 32) {
@@ -155,6 +161,37 @@ final class AnalyticsServiceProvider extends ServiceProvider
         return new HttpSchoolCreditActivity(new WireClient(new ContractCatalog($this->contractsDir()), new OwnerEndpoint(
             'school', 'commerce', $url, $secret, ! $this->app->environment('production'),
         )), $this->app->make(TenantContext::class));
+    }
+
+    /** Prepared owner reads only; a flag and catalog approval cannot replace P4.10 production ACCEPT. */
+    private function billingClient(): HttpCreditLedger
+    {
+        if (! $this->app->environment('local', 'testing')) {
+            throw new CapabilityUnavailable('school.billing.consumer', 'school', 'p410_acceptance_required');
+        }
+        ServiceCatalog::requireCapability('school.billing.consumer', 'school');
+        if ((ServiceCatalog::read('capabilities.json')['capabilities']['school.billing.consumer']['owner'] ?? null) !== 'school') {
+            throw new CapabilityUnavailable('school.billing.consumer', 'school', 'billing_approval_owner_mismatch');
+        }
+        $url = config('analytics.billing.url');
+        $credential = config('analytics.billing.credential', []);
+        $secret = is_array($credential) ? ($credential['secret'] ?? null) : null;
+        $operations = is_array($credential) ? ($credential['operations'] ?? null) : null;
+        if (is_array($operations)) {
+            sort($operations);
+        }
+        if (config('analytics.billing.enabled') !== true || ! is_string($url)
+            || filter_var($url, FILTER_VALIDATE_URL) === false || ! in_array(parse_url($url, PHP_URL_SCHEME), ['http', 'https'], true)
+            || ! is_string($secret) || strlen(trim($secret)) < 32
+            || ($credential['caller'] ?? null) !== 'school' || ($credential['owner'] ?? null) !== 'commerce'
+            || $operations !== ['commerce.credit_accounts.resolve', 'commerce.ledger.read']) {
+            throw new CapabilityUnavailable('school.billing.consumer', 'school', 'billing_configuration_incomplete');
+        }
+
+        return new HttpCreditLedger($this->app->makeWith(WireClient::class, [
+            'catalog' => new ContractCatalog($this->contractsDir()),
+            'endpoint' => new OwnerEndpoint('school', 'commerce', $url, $secret, testing: true),
+        ]), $this->app->make(TenantContext::class));
     }
 
     /** wire client of the moderation owner (SCHOOL_MODERATION_URL/_CREDENTIAL); an unset endpoint fails closed. */

@@ -142,6 +142,11 @@
       "owner": "school",
       "reason": "owner_tooling_scope_pending"
     },
+    "school.billing.consumer": {
+      "available": false,
+      "owner": "school",
+      "reason": "Prepared Analytics owner reads (commerce.credit_accounts.resolve and commerce.ledger.read) require explicit default-off opt-in and school-owned ServiceCatalog approval. P4.10 ACCEPT is absent; production/staging remain blocked. No owner grants are activated."
+    },
     "school.business": {
       "available": false,
       "owner": "school",

@@ -51,6 +51,19 @@ abort the calculation. No partial percentage is returned. Only resolve and
 entriesFor are consumed; unused checkpoint/ledger mutation-adjacent copies
 were retired. Missing configuration stays named unavailable.
 
+Prepared Billing owner reads use `analytics.billing`: `SCHOOL_BILLING_ENABLED`
+defaults to false, preserving the legacy `SCHOOL_COMMERCE_*` readers. An explicit
+true selects `HttpCreditLedger` for both local ports, using only
+`SCHOOL_BILLING_URL` and `SCHOOL_BILLING_CREDENTIAL`, with caller `school`, owner
+`commerce`, and exactly `commerce.credit_accounts.resolve` / `commerce.ledger.read`.
+The school-owned `school.billing.consumer` capability must be available in
+ServiceCatalog; the shipped declaration remains unavailable. Invalid opt-in or
+missing approval fails closed without falling back to legacy credentials.
+Only local/testing can opt in while P4.10 ACCEPT is absent; production/staging
+are blocked even with a flag and available fixture approval. No owner grants
+or production data are activated. SchoolAnalyticsJob reads sources before its
+local write transaction; the shared wire guard also refuses calls in a transaction.
+
 
 ## Government historical facts (static review, 2026-10-16)
 

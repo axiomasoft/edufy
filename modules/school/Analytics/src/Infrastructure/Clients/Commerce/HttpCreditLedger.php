@@ -17,7 +17,7 @@ use Edufy\Runtime\CapabilityUnavailable;
 use Edufy\Wire\Client\CallContext;
 use Edufy\Wire\Client\WireClient;
 
-/** Consolidated Commerce reads, prepared for the U6 cutover; current provider bindings stay on the existing adapter. */
+/** Consolidated Commerce reads, selected only by the explicitly approved local/testing Billing opt-in. */
 final readonly class HttpCreditLedger implements CreditAccountResolver, CreditLedgerQuery
 {
     public function __construct(private WireClient $client, private TenantContext $tenant, private int $maxPages = 1000) {}

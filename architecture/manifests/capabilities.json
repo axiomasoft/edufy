@@ -626,6 +626,11 @@
       "owner": "school",
       "reason": "Clubs is a school-local consumer; Notifications category registry protocol admission remains pending."
     },
+    "school.billing.consumer": {
+      "available": false,
+      "owner": "school",
+      "reason": "Prepared Analytics owner reads (commerce.credit_accounts.resolve and commerce.ledger.read) require explicit default-off opt-in and school-owned ServiceCatalog approval. P4.10 ACCEPT is absent; production/staging remain blocked. No owner grants are activated."
+    },
     "school.commerce.entitlement": {
       "available": false,
       "owner": "commerce",
