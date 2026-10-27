@@ -18788,6 +18788,14 @@
     },
     "files": [
       {
+        "file": "modules/school/SchoolOrg/tests/Feature/Government/JurisdictionChangedTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null,
+        "note": "PLAN2 P4.11/U3: durable tenant-scoped jurisdiction consumer; duplicate/stale delivery, atomic rollback, invalid input and authorization isolation. Existing writer and event subscriptions retained pending parent integration and U2 review."
+      },
+      {
         "file": "modules/school/Analytics/tests/Feature/Boundary/SchoolFactsPublicationContourTest.php",
         "status": "moved",
         "runner_results": [

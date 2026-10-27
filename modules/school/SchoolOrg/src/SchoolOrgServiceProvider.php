@@ -5,7 +5,9 @@ namespace SchoolOrg;
 use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
 use Edufy\Kernel\Settings\ScopeAncestryLeases;
 use Edufy\Kernel\Settings\SettingsScopeRegistrar;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantSqlCarrierPolicies;
+use Edufy\Outbox\InboxDeduplicator;
 use Edufy\Runtime\CapabilityUnavailable;
 use Edufy\Runtime\ServiceCatalog;
 use Edufy\Wire\Client\CallContext;
@@ -24,6 +26,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
+use SchoolOrg\Application\Government\ApplyJurisdictionChanged;
 use SchoolOrg\Application\Onboarding\EnsureSchool;
 use SchoolOrg\Application\Ports\Government\TerritoryReader;
 use SchoolOrg\Application\Ports\Identity\AccountGrants;
@@ -68,6 +71,7 @@ use SchoolOrg\Infrastructure\Erasure\SchoolOrgRetainHandler;
 use SchoolOrg\Infrastructure\Erasure\TenantLifecycleContexts;
 use SchoolOrg\Infrastructure\HomeroomClassEloquentReader;
 use SchoolOrg\Infrastructure\Identity\CanonicalAccountGrants;
+use SchoolOrg\Infrastructure\Messaging\JurisdictionChangedConsumer;
 use SchoolOrg\Infrastructure\ScheduleSourceReader;
 use SchoolOrg\Infrastructure\SchoolClassEloquentReader;
 use SchoolOrg\Infrastructure\SchoolEloquentReader;
@@ -108,6 +112,9 @@ final class SchoolOrgServiceProvider extends ServiceProvider
         $this->app->bind(abstract: SchoolReader::class, concrete: SchoolEloquentReader::class);
         $this->app->bind(abstract: SchoolOnboarder::class, concrete: EnsureSchool::class);
         $this->app->bind(abstract: SchoolMinistryDenormWriter::class, concrete: SchoolMinistryDenormEloquentWriter::class);
+        // Prepared only: parent integration authenticates Government and subscribes after U2 review.
+        $this->app->bind(JurisdictionChangedConsumer::class, fn () => new JurisdictionChangedConsumer(
+            new InboxDeduplicator, $this->app->make(ApplyJurisdictionChanged::class), $this->app->make(TenantContext::class)));
         $this->app->bind(abstract: SchoolClassReader::class, concrete: SchoolClassEloquentReader::class);
     }
 
