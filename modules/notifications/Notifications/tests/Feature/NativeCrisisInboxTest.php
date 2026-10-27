@@ -17,6 +17,7 @@ use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Database\Events\TransactionCommitted;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Notifications\Application\Categories\SynchronizeCategoryCatalog;
 use Notifications\Application\Crisis\DeliverCrisisInbox;
 use Notifications\Application\Crisis\RecordCrisisInbox;
 use Notifications\Application\Ports\School\CrisisStakeholderReader;
@@ -35,11 +36,7 @@ require_once dirname(__DIR__, 5).'/tools/testing/TransportPublicationFixture.php
 const CRISIS_INBOX_PARENTS = ['01920000-0000-7000-8000-0000000000b1', '01920000-0000-7000-8000-0000000000b2'];
 
 beforeEach(function (): void {
-    DB::table('ntf_categories')->insert([
-        'id' => (string) Str::uuid7(), 'key' => 'crisis', 'owner_module' => 'aicore', 'is_crisis_floor' => true,
-        'default_enabled' => true, 'allowed_channels' => json_encode(['inapp', 'push', 'email', 'sms']),
-        'description' => 'Mandatory crisis floor', 'is_active' => true, 'created_at' => now(), 'updated_at' => now(),
-    ]);
+    app(SynchronizeCategoryCatalog::class)->synchronize();
     OwnerRuntimeFixture::connect();
     OwnerRuntimeFixture::resetTransport('aicore');
     $catalog = new ContractCatalog(dirname(base_path(), 2).'/contracts');

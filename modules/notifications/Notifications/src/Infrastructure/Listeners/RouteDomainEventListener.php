@@ -6,6 +6,7 @@ namespace Notifications\Infrastructure\Listeners;
 
 use Edufy\Kernel\Events\EventEnvelopeData;
 use Edufy\Outbox\DeferredIntent;
+use Notifications\Application\Categories\EmitterOwnership;
 use Notifications\Application\Categories\TrustedNotificationProducer;
 use Notifications\Application\Crisis\RecordCrisisInbox;
 use Notifications\Application\Crisis\RecordManualCrisisInbox;
@@ -27,9 +28,13 @@ final readonly class RouteDomainEventListener
     public function handle(EventEnvelopeData $event): ?DeferredIntent
     {
         if ($event->name === 'aicore.crisis.detected') {
+            app(EmitterOwnership::class)->assertEvent($event, 'crisis');
+
             return app(RecordCrisisInbox::class)->intent(event: $event);
         }
         if ($event->name === RecordManualCrisisInbox::EVENT) {
+            app(EmitterOwnership::class)->assertEvent($event, RecordManualCrisisInbox::CATEGORY);
+
             return app(RecordManualCrisisInbox::class)->intent($event);
         }
         NotificationsAdmission::require('notifications.events.route');
@@ -41,6 +46,7 @@ final readonly class RouteDomainEventListener
     private function route(EventEnvelopeData $event): void
     {
         $route = NotificationsAdmission::resolve($this->routing, EventRoutingRegistry::class)->routeFor(eventName: $event->name);
+        app(EmitterOwnership::class)->assertEvent($event, $route['category']);
         $category = NotificationCategory::tryFrom($route['category']) ?? new CategoryKey($route['category']);
         $recipients = NotificationsAdmission::resolve($this->recipients, ResolveRecipients::class)->resolve(event: $event, route: $route);
         if ($recipients === []) {

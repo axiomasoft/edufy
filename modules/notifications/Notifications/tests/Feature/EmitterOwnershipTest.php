@@ -7,12 +7,7 @@ use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Outbox\DeferredIntent;
-use Edufy\Wire\Contracts\ContractCatalog;
 use Edufy\Wire\Server\CredentialStore;
-use Edufy\Wire\Server\HandlerRegistry;
-use Edufy\Wire\Server\HandlerResult;
-use Edufy\Wire\Server\IdempotencyRegistry;
-use Edufy\Wire\Server\OperationRequest;
 use Edufy\Wire\Server\WireKernel;
 use Illuminate\Support\Str;
 use Notifications\Application\Categories\EmitterOwnership;
@@ -21,9 +16,7 @@ use Notifications\Application\Ports\Platform\ModuleCatalog;
 use Notifications\Domain\Models\NotificationCategoryRecord;
 use Notifications\Domain\Models\NotificationExternalAuthorization;
 use Notifications\Domain\Models\NotificationExternalIntent;
-use Notifications\Infrastructure\Categories\CategoryCatalog;
 use Notifications\Infrastructure\Listeners\RouteDomainEventListener;
-use Notifications\Presentation\Internal\IntentHandlers;
 use Notifications\Tests\Support\CategoryCatalogFiles;
 
 require_once __DIR__.'/../Support/CategoryCatalogFiles.php';
@@ -54,30 +47,8 @@ function emitterIntentEnvelope(string $category): array
     ];
 }
 
-/** Explicit test-only wiring of the future cutover; production keeps its existing handlers. */
-function emitterFutureCutoverKernel(string $contractsDirectory): void
-{
-    $catalog = new ContractCatalog($contractsDirectory);
-    $handlers = new HandlerRegistry($catalog, 'notifications');
-    $handlers->bind('notifications.intents.submit', static function (OperationRequest $request): HandlerResult {
-        app(EmitterOwnership::class)->assertIntent($request);
-
-        return app(IntentHandlers::class)->submit($request);
-    }, static fn (OperationRequest $request): string => 'service:'.$request->caller->service);
-    app()->instance(WireKernel::class, new WireKernel(
-        catalog: $catalog, owner: 'notifications',
-        credentials: new CredentialStore('notifications', config('notifications.wire.credentials'), false),
-        handlers: $handlers, registry: app(IdempotencyRegistry::class),
-    ));
-}
-
-it('preserves legacy school to crisis admission and replay without activating prepared guards or requiring catalog data', function (): void {
+it('admits new school crisis requests and replays through the production ownership guard', function (): void {
     expect(NotificationCategoryRecord::query()->where('key', 'crisis')->sole()->owner_module)->toBe('aicore');
-    foreach (glob($this->catalogFiles->directory.'/*/notifications/v1/categories.json') as $file) {
-        unlink($file);
-    }
-    app()->bind(EmitterOwnership::class, static fn () => throw new LogicException('P4.7 ownership guard must remain disconnected before cutover.'));
-    app()->bind(CategoryCatalog::class, static fn () => throw new LogicException('Legacy admission must not depend on the P4.7 catalog.'));
     $body = emitterIntentEnvelope('crisis');
     $first = $this->withToken('catalog-owner-test-bearer-secret-school')->postJson('/internal/v1/intents/submit', $body);
     $again = $this->withToken('catalog-owner-test-bearer-secret-school')->postJson('/internal/v1/intents/submit', $body);
@@ -89,8 +60,7 @@ it('preserves legacy school to crisis admission and replay without activating pr
     expect($row->caller_service)->toBe('school')->and($row->category)->toBe('crisis')->and($row->state)->toBe('pending');
 });
 
-it('prepares authenticated owner admission for future cutover without foreign registrar or module catalog loading', function (string $service, string $category): void {
-    emitterFutureCutoverKernel($this->catalogFiles->sourceDirectory);
+it('admits authenticated owners and the explicit additional producer in production without foreign registrar or module catalog loading', function (string $service, string $category): void {
     $body = emitterIntentEnvelope($category);
     $response = $this->withToken('catalog-owner-test-bearer-secret-'.$service)->postJson('/internal/v1/intents/submit', $body);
     expect($response->status())->toBe(202, $response->getContent());
@@ -98,8 +68,7 @@ it('prepares authenticated owner admission for future cutover without foreign re
     expect($row->caller_service)->toBe($service)->and($row->category)->toBe($category);
 })->with([['school', 'grades'], ['school', 'enrollment'], ['school', 'crisis'], ['ai', 'crisis'], ['moderation', 'moderation_crisis'], ['commerce', 'marketplace']]);
 
-it('prepares rejection of foreign unknown inactive or unsynchronized categories for future cutover before any writes', function (string $category, string $change): void {
-    emitterFutureCutoverKernel($this->catalogFiles->sourceDirectory);
+it('rejects foreign unknown inactive or unsynchronized categories in production before any writes', function (string $category, string $change): void {
     if ($change === 'inactive') {
         NotificationCategoryRecord::query()->where('key', $category)->update(['is_active' => false]);
     } elseif ($change === 'absent') {
@@ -114,7 +83,6 @@ it('prepares rejection of foreign unknown inactive or unsynchronized categories 
 })->with([['billing', 'foreign'], ['ai_summaries', 'foreign'], ['moderation_crisis', 'foreign'], ['missing', 'unknown'], ['', 'unknown'], ['legacy.category', 'unknown'], [str_repeat('a', 31), 'unknown'], ['grades', 'inactive'], ['grades', 'absent'], ['grades', 'projection owner'], ['crisis', 'absent'], ['crisis', 'projection owner']]);
 
 it('limits the additional producer grant to the owner declaration and the authenticated service', function (string $service): void {
-    emitterFutureCutoverKernel($this->catalogFiles->sourceDirectory);
     $body = emitterIntentEnvelope('crisis');
     // A school scope does not authorize this unrelated bearer as the extra school producer.
     $response = $this->withToken('catalog-owner-test-bearer-secret-'.$service)->postJson('/internal/v1/intents/submit', $body);
@@ -127,7 +95,6 @@ it('denies a new school crisis intent after its owner removes the additional pro
     $ai = $this->catalogFiles->read('ai');
     unset($ai['categories'][1]['additional_intent_producers']);
     $this->catalogFiles->write('ai', $ai);
-    emitterFutureCutoverKernel($this->catalogFiles->sourceDirectory);
     $response = $this->withToken('catalog-owner-test-bearer-secret-school')->postJson('/internal/v1/intents/submit', emitterIntentEnvelope('crisis'));
     expect($response->status())->toBe(403, $response->getContent())
         ->and(NotificationExternalIntent::query()->count())->toBe(0)
@@ -140,7 +107,6 @@ it('requires a bearer and operation grant even for the declared additional inten
         'caller' => 'school', 'sha256' => hash('sha256', 'catalog-owner-test-status-only-secret'),
         'operations' => ['notifications.intents.status'], 'testing' => true,
     ]]);
-    emitterFutureCutoverKernel($this->catalogFiles->sourceDirectory);
     $body = emitterIntentEnvelope('crisis');
     $this->withHeader('Authorization', '')->postJson('/internal/v1/intents/submit', $body)->assertStatus(401);
     $this->withToken('catalog-owner-test-unknown-bearer-secret')->postJson('/internal/v1/intents/submit', $body)->assertStatus(401);
@@ -165,9 +131,9 @@ it('rejects another event module even when payload claims the category owner', f
     expect(fn () => app(EmitterOwnership::class)->assertEvent($event, 'grades'))->toThrow(LogicException::class);
 });
 
-it('prepares guards for future native crisis routing before recording any deferred intent', function (string $eventName, string $owner, bool $allowed): void {
+it('guards production native crisis routing before recording any deferred intent', function (string $eventName, string $owner, bool $allowed, array $emitters = []): void {
     $registry = Mockery::mock(EventRegistry::class);
-    $registry->shouldReceive('definition')->with($eventName, 1)->andReturn(['owner_module' => $owner]);
+    $registry->shouldReceive('definition')->with($eventName, 1)->andReturn(['owner_module' => $owner, 'emitters' => $emitters]);
     app()->instance(EventRegistry::class, $registry);
     $school = (string) Str::uuid7();
     $payload = $eventName === 'aicore.crisis.detected'
@@ -175,10 +141,7 @@ it('prepares guards for future native crisis routing before recording any deferr
         : ['report_id' => (string) Str::uuid7(), 'trigger_source' => 'manual_report_danger'];
     $event = new EventEnvelopeData((string) Str::uuid7(), $eventName, 1, new DateTimeImmutable, $school, ['type' => 'system', 'id' => null], $payload);
     $category = $eventName === 'aicore.crisis.detected' ? 'crisis' : 'moderation_crisis';
-    $operation = fn () => app(TenantContext::class)->runFor(new TenantKey('school', $school), function () use ($event, $category): ?DeferredIntent {
-        // Prepared guards are invoked explicitly here; the live listener remains unchanged until cutover.
-        app(EmitterOwnership::class)->assertEvent($event, $category);
-
+    $operation = fn () => app(TenantContext::class)->runFor(new TenantKey('school', $school), function () use ($event): ?DeferredIntent {
         return app(RouteDomainEventListener::class)->handle($event);
     });
     if ($allowed) {
@@ -189,5 +152,9 @@ it('prepares guards for future native crisis routing before recording any deferr
 })->with([
     ['aicore.crisis.detected', 'AiCore', true], ['aicore.crisis.detected', 'Billing', false],
     ['aicore.crisis.detected', 'Contingent', false],
+    ['aicore.crisis.detected', 'Notifications', true, ['AiCore']],
+    ['aicore.crisis.detected', 'Notifications', false, ['Contingent']],
+    ['aicore.crisis.detected', 'Notifications', false, ['AiCore', 'Contingent']],
     ['moderation.crisis.manual_required', 'Moderation', true], ['moderation.crisis.manual_required', 'Journal', false],
+    ['moderation.crisis.manual_required', 'Notifications', true, ['Moderation']],
 ]);

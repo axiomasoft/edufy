@@ -17,6 +17,7 @@ use Illuminate\Database\Events\TransactionCommitted;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Notifications\Application\Categories\SynchronizeCategoryCatalog;
 use Notifications\Application\Crisis\DeliverManualCrisisInbox;
 use Notifications\Application\Crisis\RecordManualCrisisInbox;
 use Notifications\Application\Ports\School\ManualCrisisStaffAudience;
@@ -33,6 +34,7 @@ require_once dirname(__DIR__, 5).'/tools/testing/TransportPublicationFixture.php
 const MANUAL_CRISIS_STAFF = ['01920000-0000-7000-8000-0000000000d1', '01920000-0000-7000-8000-0000000000d2'];
 
 beforeEach(function (): void {
+    app(SynchronizeCategoryCatalog::class)->synchronize();
     OwnerRuntimeFixture::connect();
     OwnerRuntimeFixture::resetTransport('moderation');
     $catalog = new ContractCatalog(dirname(base_path(), 2).'/contracts');

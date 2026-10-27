@@ -15,7 +15,7 @@ use Notifications\Contracts\CategoryRegistry;
 use Notifications\Infrastructure\Categories\CategoryCatalog;
 
 /**
- * Prepared for explicit P4.7 cutover; intentionally disconnected from runtime admission and event routing.
+ * Owner-local admission for HTTP intents and domain-event routing.
  * Caller credentials and the validated event registry attest identity; payload fields never do.
  */
 final readonly class EmitterOwnership
@@ -42,8 +42,18 @@ final readonly class EmitterOwnership
     {
         $definition = app(EventRegistry::class)->definition(name: $event->name, version: $event->schemaVersion);
         $entry = $this->catalog->entries()[$category] ?? null;
+        $module = $definition['owner_module'];
+        // Consumer-owned envelope classes retain the single real emitter in their local registry.
+        // The carrier has already authenticated the producer; payload fields grant no event authority.
+        if ($module === 'Notifications') {
+            $emitters = $definition['emitters'] ?? [];
+            if (count($emitters) !== 1 || ! is_string($emitters[0])) {
+                throw new LogicException('Notification event requires one explicit producer module.');
+            }
+            $module = $emitters[0];
+        }
         // Canonical module names use their lower-case short, with Government's established "gov" exception.
-        $moduleShort = $definition['owner_module'] === 'Government' ? 'gov' : strtolower($definition['owner_module']);
+        $moduleShort = $module === 'Government' ? 'gov' : strtolower($module);
         if ($entry === null || $entry['module_short'] !== $moduleShort || ! $entry['definition']->isActive) {
             throw new LogicException('Event producer does not own the notification category.');
         }

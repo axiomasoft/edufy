@@ -13,6 +13,7 @@ use Edufy\Wire\Server\WireKernel;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
+use Notifications\Application\Categories\SynchronizeCategoryCatalog;
 use Notifications\Application\Delivery\ExternalDeliveryProvider;
 use Notifications\Application\Ports\Identity\ContactDirectory;
 use Notifications\Domain\Models\NotificationExternalIntent as LocalCommandEffect;
@@ -20,6 +21,7 @@ use Notifications\Domain\Models\NotificationExternalIntent as LocalCommandEffect
 uses(ServiceTestCase::class, CommittedDatabase::class);
 
 beforeEach(function (): void {
+    app(SynchronizeCategoryCatalog::class)->synchronize();
     config()->set('notifications.wire.credentials', [['caller' => 'school', 'sha256' => hash('sha256', 'notifications-durable-wire-bearer-0000000001'),
         'testing' => true, 'operations' => ['notifications.intents.submit']]]);
     notificationsDurableReset();
