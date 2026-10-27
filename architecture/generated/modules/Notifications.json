@@ -8,6 +8,12 @@
     },
     {
       "method": "schoolIds",
+      "operation": "platform.lifecycle_school_directory.read",
+      "owner": "platform",
+      "port": "Notifications\\Application\\Ports\\Platform\\LifecycleSchoolDirectory"
+    },
+    {
+      "method": "schoolIds",
       "operation": "platform.lifecycle_school_directory.school_ids",
       "owner": "platform",
       "port": "Notifications\\Application\\Ports\\Platform\\LifecycleSchoolDirectory"
@@ -88,6 +94,6 @@
   "tests": {
     "Feature": 21,
     "Integration": 0,
-    "Unit": 4
+    "Unit": 6
   }
 }

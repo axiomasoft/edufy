@@ -19,8 +19,20 @@
       "port": "Analytics\\Application\\Ports\\Commerce\\CreditAccountResolver"
     },
     {
+      "method": "resolve",
+      "operation": "commerce.credit_accounts.resolve",
+      "owner": "commerce",
+      "port": "Analytics\\Application\\Ports\\Commerce\\CreditAccountResolver"
+    },
+    {
       "method": "entriesFor",
       "operation": "commerce.credit_ledger_query.entries_for",
+      "owner": "commerce",
+      "port": "Analytics\\Application\\Ports\\Commerce\\CreditLedgerQuery"
+    },
+    {
+      "method": "entriesFor",
+      "operation": "commerce.ledger.read",
       "owner": "commerce",
       "port": "Analytics\\Application\\Ports\\Commerce\\CreditLedgerQuery"
     },
@@ -29,6 +41,12 @@
       "operation": "identity.guardianship.read",
       "owner": "identity",
       "port": "Analytics\\Application\\Ports\\Identity\\ParentRelationshipReader"
+    },
+    {
+      "method": "openReportCount",
+      "operation": "moderation.case_status.read",
+      "owner": "moderation",
+      "port": "Analytics\\Application\\Ports\\Moderation\\SchoolModerationAnalyticsReader"
     },
     {
       "method": "openReportCount",
@@ -76,6 +94,6 @@
   "tests": {
     "Feature": 7,
     "Integration": 0,
-    "Unit": 2
+    "Unit": 4
   }
 }

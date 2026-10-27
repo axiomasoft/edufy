@@ -56,6 +56,18 @@
     },
     {
       "method": "permitsFastTrack",
+      "operation": "moderation.sanctions.check",
+      "owner": "moderation",
+      "port": "Contingent\\Contracts\\SanctionGate"
+    },
+    {
+      "method": "hasNoActiveTeachingSanction",
+      "operation": "moderation.sanctions.check",
+      "owner": "moderation",
+      "port": "Contingent\\Contracts\\TeachingSanctionReader"
+    },
+    {
+      "method": "permitsFastTrack",
       "operation": "moderation.teaching_sanction_lookup.has_blocking_sanction",
       "owner": "moderation",
       "port": "Contingent\\Contracts\\SanctionGate"
@@ -125,7 +137,7 @@
   },
   "service": "school",
   "tests": {
-    "Feature": 34,
+    "Feature": 35,
     "Integration": 6,
     "Unit": 3
   }

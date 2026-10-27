@@ -62,6 +62,18 @@
     },
     {
       "method": "hasConfirmedViolation",
+      "operation": "moderation.case_status.read",
+      "owner": "moderation",
+      "port": "Marketplace\\Application\\Ports\\Moderation\\ListingReportStatus"
+    },
+    {
+      "method": "hasOpenReport",
+      "operation": "moderation.case_status.read",
+      "owner": "moderation",
+      "port": "Marketplace\\Application\\Ports\\Moderation\\ListingReportStatus"
+    },
+    {
+      "method": "hasConfirmedViolation",
       "operation": "moderation.listing_report_status.has_confirmed_violation",
       "owner": "moderation",
       "port": "Marketplace\\Application\\Ports\\Moderation\\ListingReportStatus"
@@ -71,6 +83,12 @@
       "operation": "moderation.listing_report_status.has_open_report",
       "owner": "moderation",
       "port": "Marketplace\\Application\\Ports\\Moderation\\ListingReportStatus"
+    },
+    {
+      "method": "hasBlockingSanction",
+      "operation": "moderation.sanctions.check",
+      "owner": "moderation",
+      "port": "Marketplace\\Application\\Ports\\Moderation\\TeachingSanctionLookup"
     },
     {
       "method": "hasBlockingSanction",

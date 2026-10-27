@@ -43,7 +43,7 @@
   },
   "service": "school",
   "tests": {
-    "Feature": 12,
+    "Feature": 14,
     "Integration": 0,
     "Unit": 3
   }

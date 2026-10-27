@@ -112,7 +112,7 @@ final class SchoolOrgServiceProvider extends ServiceProvider
         $this->app->bind(abstract: SchoolReader::class, concrete: SchoolEloquentReader::class);
         $this->app->bind(abstract: SchoolOnboarder::class, concrete: EnsureSchool::class);
         $this->app->bind(abstract: SchoolMinistryDenormWriter::class, concrete: SchoolMinistryDenormEloquentWriter::class);
-        // Prepared only: parent integration authenticates Government and subscribes after U2 review.
+        // The integration transport authenticates Government and restores the school tenant before dispatch.
         $this->app->bind(JurisdictionChangedConsumer::class, fn () => new JurisdictionChangedConsumer(
             new InboxDeduplicator, $this->app->make(ApplyJurisdictionChanged::class), $this->app->make(TenantContext::class)));
         $this->app->bind(abstract: SchoolClassReader::class, concrete: SchoolClassEloquentReader::class);
@@ -128,6 +128,7 @@ final class SchoolOrgServiceProvider extends ServiceProvider
         }
         // daily report-only reconcile of K1 orphans (no CASCADE).
         $this->callAfterResolving(Schedule::class, static function (Schedule $schedule): void {
+            $schedule->command('edufy:outbox:sweep')->everyMinute()->withoutOverlapping();
             $schedule->command('school:reconcile-orphans')->dailyAt('03:40')->withoutOverlapping();
         });
 

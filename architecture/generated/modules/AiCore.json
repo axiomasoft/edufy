@@ -13,6 +13,12 @@
       "port": "AiCore\\Application\\Ports\\Commerce\\EntitlementPort"
     },
     {
+      "method": "entriesFor",
+      "operation": "commerce.ledger.read",
+      "owner": "commerce",
+      "port": "AiCore\\Application\\Ports\\Commerce\\CreditLedgerQuery"
+    },
+    {
       "method": "capture",
       "operation": "commerce.reservations.capture",
       "owner": "commerce",
@@ -131,7 +137,12 @@
     "aicore.credit.bijection_repair",
     "aicore.crisis.detected"
   ],
-  "handlers": [],
+  "handlers": [
+    "ai.agents.read",
+    "ai.runs.decide",
+    "ai.runs.read",
+    "ai.runs.request"
+  ],
   "module": "AiCore",
   "namespace": "AiCore\\",
   "owns_tables": [
@@ -158,8 +169,8 @@
   },
   "service": "ai",
   "tests": {
-    "Feature": 86,
+    "Feature": 91,
     "Integration": 0,
-    "Unit": 2
+    "Unit": 5
   }
 }

@@ -37,6 +37,36 @@
       "port": "Moderation\\Application\\Ports\\Ai\\CrisisReporter"
     },
     {
+      "method": "isAttested",
+      "operation": "ai.runs.read",
+      "owner": "ai",
+      "port": "Moderation\\Application\\Ports\\Ai\\AgentTaskReader"
+    },
+    {
+      "method": "isAwaitingConfirmation",
+      "operation": "ai.runs.read",
+      "owner": "ai",
+      "port": "Moderation\\Application\\Ports\\Ai\\AgentTaskReader"
+    },
+    {
+      "method": "isCancellable",
+      "operation": "ai.runs.read",
+      "owner": "ai",
+      "port": "Moderation\\Application\\Ports\\Ai\\AgentTaskReader"
+    },
+    {
+      "method": "output",
+      "operation": "ai.runs.read",
+      "owner": "ai",
+      "port": "Moderation\\Application\\Ports\\Ai\\AgentTaskReader"
+    },
+    {
+      "method": "status",
+      "operation": "ai.runs.read",
+      "owner": "ai",
+      "port": "Moderation\\Application\\Ports\\Ai\\AgentTaskReader"
+    },
+    {
       "method": "run",
       "operation": "ai.runs.request",
       "owner": "ai",
@@ -138,6 +168,7 @@
   ],
   "handlers": [
     "moderation.active_complaint_reader.is_active",
+    "moderation.case_status.read",
     "moderation.held_message_reports.open",
     "moderation.held_prescreen_queue.enqueue",
     "moderation.listing_report_status.has_confirmed_violation",
@@ -146,6 +177,7 @@
     "moderation.prescreen.status",
     "moderation.prescreen_gate.resolve_held",
     "moderation.reports.submit",
+    "moderation.sanctions.check",
     "moderation.school_moderation_analytics_reader.open_report_count",
     "moderation.teaching_sanction_lookup.has_blocking_sanction",
     "moderation.verdicts.revoke"
@@ -161,8 +193,8 @@
   },
   "service": "moderation",
   "tests": {
-    "Feature": 21,
+    "Feature": 24,
     "Integration": 0,
-    "Unit": 2
+    "Unit": 3
   }
 }

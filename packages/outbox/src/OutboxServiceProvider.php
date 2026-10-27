@@ -40,6 +40,7 @@ final class OutboxServiceProvider extends ServiceProvider
         $manifest = json_decode((string) file_get_contents($this->app->basePath('service.json')), true, flags: JSON_THROW_ON_ERROR);
         $this->app->singleton(EventRegistry::class, function () use ($manifest): LocalEventRegistry {
             $documents = [];
+            $imports = [];
             foreach (ServiceCatalog::modules() as $module) {
                 $path = ModulePath::resolve($this->app->basePath(), $module.'/resources/events-registry.json');
                 if (! is_file($path)) {
@@ -54,9 +55,13 @@ final class OutboxServiceProvider extends ServiceProvider
                     throw new JsonException("Event registry {$path} must contain a JSON object.");
                 }
                 $documents[$module] = $document;
+                // Envelope-only metadata also serves publishers that validate a JSON event contract themselves.
+                // Importing never grants DomainEvent publication or loads a foreign producer's PHP class.
+                foreach ($document['imports'] ?? [] as $entry) {
+                    $imports[] = $entry;
+                }
             }
 
-            $imports = [];
             if (in_array(PolicySnapshotInvalidator::EVENT_NAME, $manifest['consumes']['events'] ?? [], true)) {
                 $key = PolicySnapshotInvalidator::consumerKey($this->app->make(ServiceIdentity::class)->id);
                 $documents['_carrier'] = ['handlers' => [$key => PolicySnapshotInvalidator::class]];

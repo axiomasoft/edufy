@@ -33,6 +33,7 @@ use Government\Domain\Showcase\Services\JurisdictionFilter;
 use Government\Domain\Showcase\Services\MinistryDashboardBuilder;
 use Government\Infrastructure\Clients\School\HttpGovernmentSchoolFacts;
 use Government\Infrastructure\Messaging\SchoolFactsConsumer;
+use Government\Infrastructure\SchoolFacts\DeliveredGovernmentSchoolFacts;
 use Government\Infrastructure\SchoolFacts\LocalGovernmentSchoolFacts;
 use Government\Infrastructure\SchoolFacts\SchoolFactInputs;
 use Illuminate\Database\QueryException;
@@ -41,7 +42,7 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use LogicException;
 
-/** Government-only SQL; the school owner is a real HTTP contract double. No consumer cutover. */
+/** Government-local inputs and report selection; School HTTP responses use its contract double. */
 final class GovernmentReportContourTest extends ServiceTestCase
 {
     private const string SCHOOL = '01920000-0000-7000-8000-0000000008a1';
@@ -215,7 +216,9 @@ final class GovernmentReportContourTest extends ServiceTestCase
             }
             $intent = GovSchoolFactBackfill::query()->where('gov_school_fact_backfills.school_id', self::SCHOOL)->sole();
             self::assertNull($intent->completed_at);
-            $this->deliver($this->factsEnvelope(generation: 10));
+            $live = $this->factsEnvelope(generation: 10);
+            $live['meta']['completeness'] = 'complete';
+            $this->deliver($live);
             $this->double->plan(['school.facts.read' => ['scenario' => 'success', 'data' => ['result' => app(SchoolFactInputs::class)->validate($this->factsEnvelope())]]]);
             self::assertSame('stale', $backfill->run(array_reverse($request, true)));
             $complete = GovSchoolFactBackfill::query()->where('gov_school_fact_backfills.school_id', self::SCHOOL)->sole();
@@ -239,7 +242,9 @@ final class GovernmentReportContourTest extends ServiceTestCase
             self::assertNull(GovSchoolFactBackfill::query()->where('gov_school_fact_backfills.school_id', self::SCHOOL)->sole()->completed_at);
             self::assertSame(0, GovSchoolFactInput::query()->where('gov_school_fact_inputs.school_id', self::SCHOOL)->count());
         });
-        $this->double->plan(['school.facts.read' => ['scenario' => 'success', 'data' => ['result' => $this->school(fn () => app(SchoolFactInputs::class)->validate($this->factsEnvelope()))]]]);
+        $complete = $this->factsEnvelope();
+        $complete['meta']['completeness'] = 'complete';
+        $this->double->plan(['school.facts.read' => ['scenario' => 'success', 'data' => ['result' => $this->school(fn () => app(SchoolFactInputs::class)->validate($complete))]]]);
         $this->artisan('government:facts:backfill', $options)->assertSuccessful();
         $this->double->stop();
         $this->artisan('government:facts:backfill', $options)->assertSuccessful();
@@ -270,10 +275,77 @@ final class GovernmentReportContourTest extends ServiceTestCase
         self::assertTrue(Schema::hasTable('gov_school_fact_inputs'));
     }
 
-    public function test_existing_report_reader_binding_is_preserved_until_parent_integration(): void
+    public function test_report_reader_uses_delivered_inputs_and_keeps_the_legacy_adapter(): void
     {
-        self::assertInstanceOf(HttpGovernmentSchoolFacts::class, app(GovernmentSchoolFacts::class));
+        self::assertInstanceOf(DeliveredGovernmentSchoolFacts::class, app(GovernmentSchoolFacts::class));
+        self::assertInstanceOf(HttpGovernmentSchoolFacts::class, app(HttpGovernmentSchoolFacts::class));
         self::assertInstanceOf(LocalGovernmentSchoolFacts::class, app(LocalGovernmentSchoolFacts::class));
+    }
+
+    public function test_partial_backfill_is_resumable_until_complete_inputs_arrive(): void
+    {
+        $backfill = $this->backfill();
+        $request = ['school_id' => self::SCHOOL, 'form' => 'daily_dashboard', 'day' => self::DAY, 'min_cell' => 5];
+        $this->school(function () use ($backfill, $request): void {
+            $partial = app(SchoolFactInputs::class)->validate($this->factsEnvelope());
+            $this->double->plan(['school.facts.read' => ['scenario' => 'success', 'data' => ['result' => $partial]]]);
+            self::assertSame('partial', $backfill->run($request));
+            $intent = GovSchoolFactBackfill::query()->where('gov_school_fact_backfills.school_id', self::SCHOOL)->sole();
+            self::assertNull($intent->completed_at);
+            $complete = $this->factsEnvelope(generation: 2);
+            $complete['meta']['completeness'] = 'complete';
+            $this->double->plan(['school.facts.read' => ['scenario' => 'success', 'data' => ['result' => app(SchoolFactInputs::class)->validate($complete)]]]);
+            self::assertSame('applied', $backfill->run($request));
+            $finished = GovSchoolFactBackfill::query()->where('gov_school_fact_backfills.school_id', self::SCHOOL)->sole();
+            self::assertSame($intent->operation_id, $finished->operation_id);
+            self::assertNotNull($finished->completed_at);
+        });
+    }
+
+    public function test_bound_reader_uses_complete_local_forms_without_http_and_rejects_wrong_year(): void
+    {
+        $this->app->bind(HttpGovernmentSchoolFacts::class, fn () => throw new LogicException('Unexpected School HTTP'));
+        $settings = $this->createMock(SettingsPort::class);
+        $settings->method('resolve')->willReturn(5);
+        $this->app->instance(SettingsPort::class, $settings);
+        $this->school(function (): void {
+            foreach (['daily_dashboard', 'academic_year', 'contingent_counts', 'report_counts'] as $form) {
+                $result = $this->factsEnvelope($form);
+                $result['meta']['completeness'] = 'complete';
+                $this->deliver($result);
+            }
+            $reader = app(GovernmentSchoolFacts::class);
+            self::assertSame(4, $reader->dailyFacts(self::SCHOOL, self::DAY)['staff_active_count']);
+            self::assertSame(self::YEAR, $reader->academicYearOn(self::SCHOOL, self::DAY)['id']);
+            self::assertSame(0, $reader->contingentCounts(self::SCHOOL, self::DAY, '2026-09-01')['students_total']);
+            self::assertSame('complete', $reader->contingentCountsWithMeta(self::SCHOOL, self::DAY, '2026-09-01')['meta']['completeness']);
+            self::assertSame(0, $reader->reportCounts(self::SCHOOL, self::YEAR, self::DAY, '2026-09-01')['certificates_issued_count']);
+            self::assertSame('complete', $reader->reportCountsWithMeta(self::SCHOOL, self::YEAR, self::DAY, '2026-09-01')['meta']['completeness']);
+            $this->expectExceptionMessage('Report facts do not belong to the requested academic year.');
+            $reader->reportCounts(self::SCHOOL, self::OTHER, self::DAY, '2026-09-01');
+        });
+    }
+
+    public function test_bound_reader_falls_back_for_missing_partial_or_insufficiently_suppressed_inputs(): void
+    {
+        $fallback = $this->createMock(GovernmentSchoolFacts::class);
+        $fallback->expects(self::exactly(4))->method('dailyFacts')->with(self::SCHOOL, self::DAY)->willReturn(['fallback' => true]);
+        $this->school(function () use ($fallback): void {
+            $reader = new DeliveredGovernmentSchoolFacts(app(SchoolFactInputs::class), app(LocalGovernmentSchoolFacts::class), fn () => $fallback, fn () => 7);
+            self::assertTrue($reader->dailyFacts(self::SCHOOL, self::DAY)['fallback']);
+            $this->deliver($this->factsEnvelope());
+            self::assertTrue($reader->dailyFacts(self::SCHOOL, self::DAY)['fallback']);
+            $missing = $this->factsEnvelope(generation: 2);
+            $missing['meta']['completeness'] = 'missing';
+            $this->deliver($missing);
+            self::assertTrue($reader->dailyFacts(self::SCHOOL, self::DAY)['fallback']);
+            $complete = $this->factsEnvelope(generation: 3);
+            $complete['meta']['completeness'] = 'complete';
+            $this->deliver($complete);
+            self::assertTrue($reader->dailyFacts(self::SCHOOL, self::DAY)['fallback']);
+            $this->expectException(LogicException::class);
+            $reader->dailyFacts(self::OTHER, self::DAY);
+        });
     }
 
     public function test_existing_report_builders_accept_local_inputs_without_school_facts_io(): void

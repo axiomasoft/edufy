@@ -31,6 +31,12 @@
       "port": "Messenger\\Application\\Ports\\Moderation\\ActiveComplaintReader"
     },
     {
+      "method": "isActive",
+      "operation": "moderation.case_status.read",
+      "owner": "moderation",
+      "port": "Messenger\\Application\\Ports\\Moderation\\ActiveComplaintReader"
+    },
+    {
       "method": "open",
       "operation": "moderation.held_message_reports.open",
       "owner": "moderation",

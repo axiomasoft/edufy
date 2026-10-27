@@ -1,6 +1,19 @@
 {
     "phase": "P10",
     "events": [],
+    "imports": [
+        {
+            "name": "analytics.school_facts.published",
+            "schema_version": 1,
+            "owner_module": "Analytics",
+            "class": "Analytics\\Infrastructure\\Messaging\\SchoolFactsPublisher",
+            "payload_fields": [],
+            "emitters": [],
+            "subscribers": ["government.school_fact_inputs"],
+            "scope": "school",
+            "status": "active"
+        }
+    ],
     "handlers": {
         "analytics.digest_project": "Analytics\\Application\\Digest\\DigestSubscriber"
     }

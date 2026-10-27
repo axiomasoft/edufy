@@ -31,6 +31,54 @@
       "port": "Journal\\Application\\Ports\\Ai\\AgentTaskReader"
     },
     {
+      "method": "cancel",
+      "operation": "ai.runs.decide",
+      "owner": "ai",
+      "port": "Journal\\Application\\Ports\\Ai\\AgentRunCancellation"
+    },
+    {
+      "method": "confirm",
+      "operation": "ai.runs.decide",
+      "owner": "ai",
+      "port": "Journal\\Application\\Ports\\Ai\\TaskConfirmation"
+    },
+    {
+      "method": "reject",
+      "operation": "ai.runs.decide",
+      "owner": "ai",
+      "port": "Journal\\Application\\Ports\\Ai\\TaskConfirmation"
+    },
+    {
+      "method": "isAttested",
+      "operation": "ai.runs.read",
+      "owner": "ai",
+      "port": "Journal\\Application\\Ports\\Ai\\AgentTaskReader"
+    },
+    {
+      "method": "isAwaitingConfirmation",
+      "operation": "ai.runs.read",
+      "owner": "ai",
+      "port": "Journal\\Application\\Ports\\Ai\\AgentTaskReader"
+    },
+    {
+      "method": "isCancellable",
+      "operation": "ai.runs.read",
+      "owner": "ai",
+      "port": "Journal\\Application\\Ports\\Ai\\AgentTaskReader"
+    },
+    {
+      "method": "output",
+      "operation": "ai.runs.read",
+      "owner": "ai",
+      "port": "Journal\\Application\\Ports\\Ai\\AgentTaskReader"
+    },
+    {
+      "method": "status",
+      "operation": "ai.runs.read",
+      "owner": "ai",
+      "port": "Journal\\Application\\Ports\\Ai\\AgentTaskReader"
+    },
+    {
       "method": "run",
       "operation": "ai.runs.request",
       "owner": "ai",

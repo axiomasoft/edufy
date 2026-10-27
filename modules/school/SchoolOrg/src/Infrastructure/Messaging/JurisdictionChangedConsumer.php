@@ -14,7 +14,7 @@ use LogicException;
 use SchoolOrg\Application\Government\ApplyJurisdictionChanged;
 
 /**
- * Prepared for authenticated Government delivery; parent integration owns subscription after U2 review.
+ * Subscribed through the integration transport, authenticated as Government's runtime LOGIN.
  * The delivery boundary installs the school context. Inbox and projection commit on the same connection.
  * The displayed ministry remains a projection, never an authorization source.
  */

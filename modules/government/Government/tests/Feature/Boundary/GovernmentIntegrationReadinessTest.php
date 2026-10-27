@@ -4,18 +4,21 @@ declare(strict_types=1);
 
 namespace Government\Tests\Feature\Boundary;
 
+use Edufy\Kernel\Events\DomainEvent;
 use Edufy\Kernel\Events\EventRegistry;
-use Edufy\Runtime\CapabilityUnavailable;
+use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Testing\ServiceTestCase;
 use Government\Application\Ports\School\GovernmentSchoolFacts;
 use Government\Application\Reporting\SchoolFactsBackfill;
-use Government\Infrastructure\Clients\School\HttpGovernmentSchoolFacts;
 use Government\Infrastructure\Messaging\SchoolFactsConsumer;
+use Government\Infrastructure\SchoolFacts\DeliveredGovernmentSchoolFacts;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\DB;
 use LogicException;
 use PHPUnit\Framework\Attributes\DataProvider;
 
-/** Preparation checks only: no delivery receipts or integrated acceptance are implied. */
+/** Composition and dry-run checks; real transport receipts live in GovernmentSchoolDeliveryTest. */
 final class GovernmentIntegrationReadinessTest extends ServiceTestCase
 {
     private const string SCHOOL = '01920000-0000-7000-8000-0000000008a1';
@@ -43,14 +46,14 @@ final class GovernmentIntegrationReadinessTest extends ServiceTestCase
         }
     }
 
-    public function test_declarations_do_not_activate_delivery_or_switch_the_report_reader(): void
+    public function test_delivery_subscription_and_local_reader_are_bound_without_foreign_modules(): void
     {
-        self::assertInstanceOf(HttpGovernmentSchoolFacts::class, app(GovernmentSchoolFacts::class));
+        self::assertInstanceOf(DeliveredGovernmentSchoolFacts::class, app(GovernmentSchoolFacts::class));
         $registry = app(EventRegistry::class);
-        self::assertNotContains(SchoolFactsConsumer::NAME, array_column($registry->all(), 'name'));
-        self::assertNotContains('school.jurisdiction_projection', $registry->definition('gov.school.jurisdiction_changed', 1)['subscribers']);
-        $this->expectException(CapabilityUnavailable::class);
-        $registry->subscriber(SchoolFactsConsumer::CONSUMER_KEY);
+        self::assertContains(SchoolFactsConsumer::NAME, array_column($registry->all(), 'name'));
+        self::assertContains('school.jurisdiction_projection', $registry->definition('gov.school.jurisdiction_changed', 1)['subscribers']);
+        self::assertIsCallable($registry->subscriber(SchoolFactsConsumer::CONSUMER_KEY));
+        self::assertFalse(class_exists('Analytics\\Infrastructure\\Messaging\\SchoolFactsPublisher'));
     }
 
     #[DataProvider('forms')]
@@ -66,6 +69,29 @@ final class GovernmentIntegrationReadinessTest extends ServiceTestCase
             ->expectsOutput(json_encode($first, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES))
             ->expectsOutput(json_encode($second, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES))
             ->assertSuccessful();
+    }
+
+    public function test_imported_school_metadata_never_grants_government_publication(): void
+    {
+        $this->expectException(LogicException::class);
+        app(TenantContext::class)->runFor(new TenantKey('school', self::SCHOOL), function (): void {
+            new class(app(TenantContext::class), app(EventRegistry::class), []) extends DomainEvent
+            {
+                public static function name(): string
+                {
+                    return SchoolFactsConsumer::NAME;
+                }
+            };
+        });
+    }
+
+    public function test_government_schedules_the_existing_outbox_transport_each_minute(): void
+    {
+        $sweeps = array_values(array_filter(app(Schedule::class)->events(),
+            static fn ($event): bool => str_contains($event->command ?? '', 'edufy:outbox:sweep')));
+        self::assertCount(1, $sweeps);
+        self::assertSame('* * * * *', $sweeps[0]->expression);
+        self::assertTrue($sweeps[0]->withoutOverlapping);
     }
 
     public static function forms(): array

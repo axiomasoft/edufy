@@ -1,6 +1,7 @@
 {
     "phase": "P13",
     "handlers": {
+        "government.school_fact_inputs": "Government\\Infrastructure\\Messaging\\SchoolFactsConsumer",
         "gov.recalculate_ministry_stats": "Government\\Domain\\Showcase\\Listeners\\RecalculateOnJurisdictionChange"
     },
     "events": [
@@ -40,7 +41,8 @@
                 "Government"
             ],
             "subscribers": [
-                "gov.recalculate_ministry_stats"
+                "gov.recalculate_ministry_stats",
+                "school.jurisdiction_projection"
             ],
             "cancellable": false,
             "status": "active",
@@ -189,6 +191,19 @@
             "status": "active",
             "deprecated_since": null,
             "replaced_by": null
+        }
+    ],
+    "imports": [
+        {
+            "name": "analytics.school_facts.published",
+            "schema_version": 1,
+            "owner_module": "Analytics",
+            "class": "Analytics\\Infrastructure\\Messaging\\SchoolFactsPublisher",
+            "payload_fields": [],
+            "emitters": [],
+            "subscribers": ["government.school_fact_inputs"],
+            "scope": "school",
+            "status": "active"
         }
     ]
 }

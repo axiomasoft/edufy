@@ -58,11 +58,12 @@ final readonly class SchoolFactsBackfill
             throw new LogicException('School facts backfill response does not match its request.');
         }
 
-        return DB::transaction(function () use ($answer, $query): string {
+        return DB::transaction(function () use ($answer, $query, $school, $from, $to): string {
             $outcome = $this->inputs->remember($answer);
-            $query()->update(['completed_at' => now('UTC'), 'updated_at' => now('UTC')]);
+            $complete = $this->inputs->read($school, $answer['meta']['form'], $from, $to)['meta']['completeness'] === 'complete';
+            $query()->update(['completed_at' => $complete ? now('UTC') : null, 'updated_at' => now('UTC')]);
 
-            return $outcome;
+            return $complete ? $outcome : 'partial';
         });
     }
 }

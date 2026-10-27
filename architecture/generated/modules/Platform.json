@@ -8,6 +8,7 @@
     "platform.lifecycle.ack",
     "platform.lifecycle.status",
     "platform.lifecycle.submit",
+    "platform.lifecycle_school_directory.read",
     "platform.lifecycle_school_directory.school_ids",
     "platform.scope_level_registry.active_levels_for",
     "platform.settings.snapshot",
@@ -34,7 +35,7 @@
   },
   "service": "platform",
   "tests": {
-    "Feature": 25,
+    "Feature": 27,
     "Integration": 0,
     "Unit": 4
   }

@@ -32475,7 +32475,15 @@
         "runner_results": [],
         "dependency_scan_exempt": false,
         "original_sha256": null,
-        "note": "PLAN2 P4.11/U2: Government-local school facts inputs, transactional inbox and ordering, whole/empty envelope replacement, tenant isolation, resumable school.facts.read backfill and safe rollback; reader cutover and transport subscription remain pending parent integration."
+        "note": "PLAN2 P4.11/U2-U4: Government-local school facts inputs, transactional inbox and ordering, whole/empty envelope replacement, tenant isolation, resumable backfill and safe rollback; U4 selects complete local inputs with legacy HTTP fallback and keeps incomplete backfill pending."
+      },
+      {
+        "file": "modules/government/Government/tests/Feature/Boundary/GovernmentSchoolDeliveryTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null,
+        "note": "PLAN2 P4.11/U4: real School and Government runtime LOGINs, outbox transport in both directions, dedupe/retry rollback, authenticated producer/consumer and tenant scope, local read and legacy HTTP fallback; incomplete real backfill remains pending."
       },
       {
         "file": "modules/government/Government/tests/Feature/Boundary/GovernmentIntegrationReadinessTest.php",
@@ -32483,7 +32491,7 @@
         "runner_results": [],
         "dependency_scan_exempt": false,
         "original_sha256": null,
-        "note": "PLAN2 P4.11/U4 preparation: producer/consumer manifest parity, inactive subscriptions and unchanged HTTP reader; contract-validated backfill dry run with no SQL or school client resolution. No integrated acceptance."
+        "note": "PLAN2 P4.11/U4: producer/consumer manifest parity, active authenticated transport subscriptions, complete delivered-input reader with legacy HTTP fallback, non-publishing imports; prior dry-run checks remain unchanged."
       },
       {
         "file": "modules/platform/Platform/tests/Feature/Lifecycle/AcknowledgedSchoolDirectoryIntegrationTest.php",
@@ -32523,7 +32531,7 @@
         "runner_results": [],
         "dependency_scan_exempt": false,
         "original_sha256": null,
-        "note": "PLAN2 P4.11/U4 preparation: School's prepared jurisdiction consumer resolves without an active event import or handler subscription; U2 review and authenticated delivery evidence remain prerequisites."
+        "note": "PLAN2 P4.11/U4: School's jurisdiction consumer is subscribed through envelope metadata without loading Government PHP; real transport delivery is covered by GovernmentSchoolDeliveryTest."
       },
       {
         "file": "modules/school/Contingent/tests/Feature/Boundary/SanctionProjectionBootstrapTest.php",

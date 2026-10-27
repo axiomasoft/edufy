@@ -136,6 +136,7 @@ final class GovernmentServiceProvider extends ServiceProvider
             return $this->app->make(Infrastructure\Files\MinistryVerificationAttachable::class);
         });
         $this->callAfterResolving(Schedule::class, static function (Schedule $schedule): void {
+            $schedule->command('edufy:outbox:sweep')->everyMinute()->withoutOverlapping();
             $schedule->command('government:daily-stats:dispatch')->dailyAt('03:00')->timezone('UTC')->withoutOverlapping();
             $schedule->job(Domain\Ministry\Jobs\ExpireMinistryMembershipsJob::class)->daily()->withoutOverlapping();
         });
@@ -208,9 +209,13 @@ final class GovernmentServiceProvider extends ServiceProvider
         $this->app->bind(LifecycleSchoolDirectory::class, fn (): LifecycleSchoolDirectory => new HttpLifecycleSchoolDirectory($this->ownerClient('platform'),
             fn (string $purpose): CallContext => new CallContext(CallContext::uuid(), CallContext::uuid(), ['type' => 'platform', 'owner' => 'platform', 'id' => null, 'purpose' => $purpose])));
         $this->app->bind(MinistryAuthorization::class, LocalMinistryAuthorization::class);
-        // Parent integration owns the local reader cutover and the authenticated transport subscription.
-        $this->app->bind(GovernmentSchoolFacts::class, fn (): GovernmentSchoolFacts => new HttpGovernmentSchoolFacts($this->schoolClient(),
+        $this->app->bind(HttpGovernmentSchoolFacts::class, fn () => new HttpGovernmentSchoolFacts($this->schoolClient(),
             fn (string $schoolId, string $purpose): CallContext => new CallContext(CallContext::uuid(), CallContext::uuid(), ['type' => 'school', 'owner' => 'school', 'id' => $schoolId, 'purpose' => $purpose]),
+            fn (): int => $this->app->make(AggregateSuppressor::class)->effectiveThreshold()));
+        $this->app->bind(GovernmentSchoolFacts::class, fn () => new Infrastructure\SchoolFacts\DeliveredGovernmentSchoolFacts(
+            $this->app->make(Infrastructure\SchoolFacts\SchoolFactInputs::class),
+            $this->app->make(Infrastructure\SchoolFacts\LocalGovernmentSchoolFacts::class),
+            fn (): GovernmentSchoolFacts => $this->app->make(HttpGovernmentSchoolFacts::class),
             fn (): int => $this->app->make(AggregateSuppressor::class)->effectiveThreshold()));
         $this->app->bind(Infrastructure\SchoolFacts\SchoolFactInputs::class, fn () => new Infrastructure\SchoolFacts\SchoolFactInputs(
             $this->app->make(TenantContext::class), new ContractCatalog($this->contractsDir())));

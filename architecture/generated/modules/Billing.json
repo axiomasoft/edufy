@@ -15,8 +15,10 @@
   ],
   "handlers": [
     "commerce.credit_account_resolver.resolve",
+    "commerce.credit_accounts.resolve",
     "commerce.credit_ledger_query.entries_for",
     "commerce.entitlements.check",
+    "commerce.ledger.read",
     "commerce.reservations.capture",
     "commerce.reservations.release",
     "commerce.reservations.renew",
@@ -34,7 +36,7 @@
   },
   "service": "commerce",
   "tests": {
-    "Feature": 48,
+    "Feature": 52,
     "Integration": 0,
     "Unit": 0
   }

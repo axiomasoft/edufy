@@ -26,6 +26,12 @@
     },
     {
       "method": "agentCreditPrice",
+      "operation": "ai.agents.read",
+      "owner": "ai",
+      "port": "ContentStudio\\Application\\Ports\\Ai\\ProductionProvenance"
+    },
+    {
+      "method": "agentCreditPrice",
       "operation": "ai.production_provenance.agent_credit_price",
       "owner": "ai",
       "port": "ContentStudio\\Application\\Ports\\Ai\\ProductionProvenance"
@@ -39,6 +45,48 @@
     {
       "method": "taskSummaries",
       "operation": "ai.production_provenance.task_summaries",
+      "owner": "ai",
+      "port": "ContentStudio\\Application\\Ports\\Ai\\ProductionProvenance"
+    },
+    {
+      "method": "isAttested",
+      "operation": "ai.runs.read",
+      "owner": "ai",
+      "port": "ContentStudio\\Application\\Ports\\Ai\\AgentTaskReader"
+    },
+    {
+      "method": "isAwaitingConfirmation",
+      "operation": "ai.runs.read",
+      "owner": "ai",
+      "port": "ContentStudio\\Application\\Ports\\Ai\\AgentTaskReader"
+    },
+    {
+      "method": "isCancellable",
+      "operation": "ai.runs.read",
+      "owner": "ai",
+      "port": "ContentStudio\\Application\\Ports\\Ai\\AgentTaskReader"
+    },
+    {
+      "method": "output",
+      "operation": "ai.runs.read",
+      "owner": "ai",
+      "port": "ContentStudio\\Application\\Ports\\Ai\\AgentTaskReader"
+    },
+    {
+      "method": "status",
+      "operation": "ai.runs.read",
+      "owner": "ai",
+      "port": "ContentStudio\\Application\\Ports\\Ai\\AgentTaskReader"
+    },
+    {
+      "method": "promptHashes",
+      "operation": "ai.runs.read",
+      "owner": "ai",
+      "port": "ContentStudio\\Application\\Ports\\Ai\\ProductionProvenance"
+    },
+    {
+      "method": "taskSummaries",
+      "operation": "ai.runs.read",
       "owner": "ai",
       "port": "ContentStudio\\Application\\Ports\\Ai\\ProductionProvenance"
     },
@@ -71,6 +119,12 @@
       "operation": "commerce.entitlements.check",
       "owner": "commerce",
       "port": "ContentStudio\\Application\\Ports\\Commerce\\EntitlementPort"
+    },
+    {
+      "method": "reserve",
+      "operation": "commerce.reservations.reserve",
+      "owner": "commerce",
+      "port": "ContentStudio\\Application\\Ports\\Commerce\\CreditReservations"
     },
     {
       "method": "firstOrCreateByEmail",
@@ -124,6 +178,6 @@
   "tests": {
     "Feature": 42,
     "Integration": 0,
-    "Unit": 4
+    "Unit": 6
   }
 }

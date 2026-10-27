@@ -12,7 +12,7 @@ use Government\Infrastructure\SchoolFacts\SchoolFactInputs;
 use Illuminate\Support\Str;
 use LogicException;
 
-/** Delivery is deliberately not subscribed until parent integration authenticates the school producer. */
+/** The integration transport authenticates School's runtime and installs the event's tenant before dispatch. */
 final readonly class SchoolFactsConsumer
 {
     public const string NAME = 'analytics.school_facts.published';

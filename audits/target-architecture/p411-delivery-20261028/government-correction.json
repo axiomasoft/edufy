@@ -1,0 +1,197 @@
+{
+  "kind": "module",
+  "target": "Government",
+  "service": "government",
+  "suite": "integration",
+  "run_id": "p411u4fix",
+  "skeleton": false,
+  "closure": [
+    "Government"
+  ],
+  "discovered": 35,
+  "deferred": {
+    "modules/government/Government/tests/Feature/ContingentSnapshotCountsTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+    "modules/government/Government/tests/Feature/GovernmentAcceptanceTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+    "modules/government/Government/tests/Feature/GovernmentSchemaTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+    "modules/government/Government/tests/Feature/Invariants/Inv80PerimeterTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+    "modules/government/Government/tests/Feature/Invariants/Inv82NoPiiTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+    "modules/government/Government/tests/Feature/MinistryAccessTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+    "modules/government/Government/tests/Feature/MinistryVettingConcurrencyTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+    "modules/government/Government/tests/Feature/MinistryVettingTest.php": "pending:cross-owner.runtime-scenario-acceptance",
+    "modules/government/Government/tests/Feature/RegionResolutionLevelTest.php": "pending:cross-owner.runtime-scenario-acceptance"
+  },
+  "excluded": [],
+  "providers": "apps/government/bootstrap/providers.php",
+  "trace": {
+    "window": {
+      "started": 1793133583.471072,
+      "finished": 1793133593.380129
+    },
+    "revision": null,
+    "inputs": {
+      "sha256": "6a4684abe5416a8aa74f3bfe04b2b571a62d228fe4afc68665a2f85409c18c1d",
+      "files": 438,
+      "dirs": [
+        "modules/government/Government",
+        "apps/government",
+        "packages"
+      ]
+    },
+    "storage": "apps/government/storage/framework/testing/runs/p411u4fix",
+    "fake_drivers": {
+      "MESSENGER_DRIVER": "fake",
+      "SOCIAL_DRIVER": "fake",
+      "BILLING_PAYMENT_DRIVER": "fake",
+      "AICORE_LLM_DRIVER": "fake",
+      "AICORE_VOICE_DRIVER": "fake"
+    },
+    "contracts": "none: explicit fake drivers in this module contour",
+    "application": {
+      "service": "government",
+      "providers": [
+        "Illuminate\\Events\\EventServiceProvider",
+        "Illuminate\\Log\\LogServiceProvider",
+        "Illuminate\\Log\\Context\\ContextServiceProvider",
+        "Illuminate\\Routing\\RoutingServiceProvider",
+        "Illuminate\\Auth\\AuthServiceProvider",
+        "Illuminate\\Cookie\\CookieServiceProvider",
+        "Illuminate\\Database\\DatabaseServiceProvider",
+        "Illuminate\\Encryption\\EncryptionServiceProvider",
+        "Illuminate\\Filesystem\\FilesystemServiceProvider",
+        "Illuminate\\Foundation\\Providers\\FormRequestServiceProvider",
+        "Illuminate\\Testing\\ParallelTestingServiceProvider",
+        "Illuminate\\Foundation\\Providers\\FoundationServiceProvider",
+        "Illuminate\\Notifications\\NotificationServiceProvider",
+        "Illuminate\\Pagination\\PaginationServiceProvider",
+        "Illuminate\\Session\\SessionServiceProvider",
+        "Illuminate\\View\\ViewServiceProvider",
+        "Edufy\\Kernel\\KernelServiceProvider",
+        "Edufy\\Runtime\\RuntimeServiceProvider",
+        "Edufy\\Outbox\\OutboxServiceProvider",
+        "AzGuard\\AzGuardServiceProvider",
+        "Government\\Authorization\\MinistryPanelProvider",
+        "Government\\GovernmentServiceProvider",
+        "Illuminate\\Foundation\\Support\\Providers\\EventServiceProvider",
+        "Illuminate\\Broadcasting\\BroadcastServiceProvider",
+        "Illuminate\\Bus\\BusServiceProvider",
+        "Illuminate\\Cache\\CacheServiceProvider",
+        "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+        "Illuminate\\Database\\MigrationServiceProvider",
+        "Illuminate\\Foundation\\Providers\\ComposerServiceProvider",
+        "Illuminate\\Foundation\\Providers\\ConsoleSupportServiceProvider",
+        "Illuminate\\Concurrency\\ConcurrencyServiceProvider",
+        "Illuminate\\Image\\ImageServiceProvider",
+        "Illuminate\\Hashing\\HashServiceProvider",
+        "Illuminate\\Mail\\MailServiceProvider",
+        "Illuminate\\Auth\\Passwords\\PasswordResetServiceProvider",
+        "Illuminate\\Pipeline\\PipelineServiceProvider",
+        "Illuminate\\Queue\\QueueServiceProvider",
+        "Illuminate\\Redis\\RedisServiceProvider",
+        "Illuminate\\Translation\\TranslationServiceProvider",
+        "Illuminate\\Validation\\ValidationServiceProvider"
+      ],
+      "composition": "whole application",
+      "database": {
+        "host": "pgsql",
+        "port": "5432",
+        "database": "edufy_p411u4fix_test",
+        "username": "edufy_baseline",
+        "search_path": "government"
+      },
+      "drivers": {
+        "cache": "array",
+        "queue": "sync",
+        "session": "array",
+        "mail": "array",
+        "filesystem": "testing"
+      }
+    },
+    "database": {
+      "endpoint": "pgsql:5432/edufy_p411u4fix_test",
+      "login": "edufy_baseline",
+      "schema": "government",
+      "schemas_with_tables": [
+        "government",
+        "identity",
+        "integration",
+        "school"
+      ],
+      "migrations": {
+        "count": 40,
+        "sha256": "ecb99f353bf92e956185ef6c01b2ddb39b128740af5cf9d9b9303be506e0ad9c",
+        "names": [
+          "0001_01_01_000001_create_cache_table",
+          "0001_01_01_000002_create_jobs_table",
+          "2026_09_14_051010_create_settings_territories",
+          "2026_09_19_130110_create_org_ministries_table",
+          "2026_09_19_130120_add_ministry_fk_to_org_regions_table",
+          "2026_09_19_130130_create_org_school_ministry_history_table",
+          "2026_09_19_130140_create_idt_ministry_staff_table",
+          "2026_09_19_130150_create_gov_ministry_school_stats_daily_table",
+          "2026_09_19_130160_create_gov_school_contingent_snapshots_table",
+          "2026_09_19_130190_add_students_active_by_class_to_gov_stats",
+          "2026_09_19_130200_seed_gov_settings",
+          "2026_09_21_100010_add_form_revision_to_gov_contingent_snapshots",
+          "2026_09_21_100020_seed_gov_reporting_settings",
+          "2026_09_21_100030_seed_gov_retention_settings",
+          "2026_09_26_170000_create_ministry_staff_verifications",
+          "2026_09_27_150010_add_contingent_report_counters",
+          "2026_10_01_000000_create_azguard_storage",
+          "2026_10_10_100000_create_transport_carriers",
+          "2026_10_10_100200_delivery_fence_carriers",
+          "2026_10_11_120000_k1_canonical_reference_government",
+          "2026_10_11_130100_create_policy_snapshot",
+          "2026_10_11_130200_widen_carrier_audit_created_at_precision",
+          "2026_10_14_230000_add_provenance_to_gov_contingent_snapshots",
+          "2026_10_14_231000_create_gov_projection_generations",
+          "2026_10_14_232000_create_gov_contingent_exports",
+          "2026_10_16_100000_preserve_carrier_origin_scope",
+          "2026_10_16_180000_preserve_daily_source_provenance",
+          "2026_10_16_200000_version_vetting_basis",
+          "2026_10_16_210000_lease_daily_projection_generations",
+          "2026_10_16_220000_snapshot_daily_generation_schools",
+          "2026_10_16_230000_admit_daily_rebuild_requests",
+          "2026_10_17_000000_durable_contingent_exports",
+          "2026_10_17_000000_publish_daily_projection_snapshots",
+          "2026_10_17_000200_bind_export_upload_receipts",
+          "2026_10_17_010000_preserve_annual_generation_custody",
+          "2026_10_17_020000_create_vetting_approval_intents",
+          "2026_10_22_120000_add_keys_to_policy_snapshot",
+          "2026_10_22_130000_add_staleness_to_policy_snapshot",
+          "2026_10_26_120000_expire_policy_snapshots_for_service_owned_invalidation",
+          "2026_10_28_000000_create_gov_school_fact_inputs"
+        ]
+      }
+    }
+  },
+  "runner_exit": 0,
+  "status": "passed",
+  "tests": 3,
+  "passed": 3,
+  "failed": 0,
+  "errors": 0,
+  "skipped": 0,
+  "assertions": 46,
+  "files": {
+    "modules/government/Government/tests/Feature/Boundary/GovernmentIntegrationReadinessTest.php": {
+      "passed": 1,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "modules/government/Government/tests/Feature/Boundary/GovernmentReportContourTest.php": {
+      "passed": 1,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "modules/government/Government/tests/Feature/Boundary/GovernmentSchoolDeliveryTest.php": {
+      "passed": 1,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "messages": [],
+  "exit": 0
+}

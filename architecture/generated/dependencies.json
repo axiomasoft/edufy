@@ -1,7 +1,7 @@
 {
   "edges": [
     {
-      "count": 7,
+      "count": 9,
       "from": "ai",
       "kind": "http",
       "to": "commerce"
@@ -41,6 +41,12 @@
       "from": "ai",
       "kind": "http",
       "to": "school"
+    },
+    {
+      "count": 1,
+      "from": "commerce",
+      "kind": "event",
+      "to": "ai"
     },
     {
       "count": 6,
@@ -103,13 +109,13 @@
       "to": "school"
     },
     {
-      "count": 9,
+      "count": 11,
       "from": "content",
       "kind": "http",
       "to": "ai"
     },
     {
-      "count": 3,
+      "count": 4,
       "from": "content",
       "kind": "http",
       "to": "commerce"
@@ -205,7 +211,13 @@
       "to": "platform"
     },
     {
-      "count": 7,
+      "count": 1,
+      "from": "government",
+      "kind": "event",
+      "to": "school"
+    },
+    {
+      "count": 8,
       "from": "government",
       "kind": "http",
       "to": "school"
@@ -235,7 +247,7 @@
       "to": "school"
     },
     {
-      "count": 8,
+      "count": 9,
       "from": "moderation",
       "kind": "http",
       "to": "ai"
@@ -307,7 +319,7 @@
       "to": "platform"
     },
     {
-      "count": 4,
+      "count": 5,
       "from": "notifications",
       "kind": "http",
       "to": "platform"
@@ -361,13 +373,13 @@
       "to": "school"
     },
     {
-      "count": 11,
+      "count": 13,
       "from": "school",
       "kind": "http",
       "to": "ai"
     },
     {
-      "count": 2,
+      "count": 4,
       "from": "school",
       "kind": "http",
       "to": "commerce"
@@ -415,7 +427,7 @@
       "to": "platform"
     },
     {
-      "count": 2,
+      "count": 3,
       "from": "school",
       "kind": "http",
       "to": "platform"
@@ -442,6 +454,12 @@
           "operation": "commerce.entitlements.check",
           "owner": "commerce",
           "port": "AiCore\\Application\\Ports\\Commerce\\EntitlementPort"
+        },
+        {
+          "method": "entriesFor",
+          "operation": "commerce.ledger.read",
+          "owner": "commerce",
+          "port": "AiCore\\Application\\Ports\\Commerce\\CreditLedgerQuery"
         },
         {
           "method": "capture",
@@ -586,8 +604,20 @@
           "port": "Analytics\\Application\\Ports\\Commerce\\CreditAccountResolver"
         },
         {
+          "method": "resolve",
+          "operation": "commerce.credit_accounts.resolve",
+          "owner": "commerce",
+          "port": "Analytics\\Application\\Ports\\Commerce\\CreditAccountResolver"
+        },
+        {
           "method": "entriesFor",
           "operation": "commerce.credit_ledger_query.entries_for",
+          "owner": "commerce",
+          "port": "Analytics\\Application\\Ports\\Commerce\\CreditLedgerQuery"
+        },
+        {
+          "method": "entriesFor",
+          "operation": "commerce.ledger.read",
           "owner": "commerce",
           "port": "Analytics\\Application\\Ports\\Commerce\\CreditLedgerQuery"
         },
@@ -596,6 +626,12 @@
           "operation": "identity.guardianship.read",
           "owner": "identity",
           "port": "Analytics\\Application\\Ports\\Identity\\ParentRelationshipReader"
+        },
+        {
+          "method": "openReportCount",
+          "operation": "moderation.case_status.read",
+          "owner": "moderation",
+          "port": "Analytics\\Application\\Ports\\Moderation\\SchoolModerationAnalyticsReader"
         },
         {
           "method": "openReportCount",
@@ -675,6 +711,12 @@
         },
         {
           "method": "schoolIds",
+          "operation": "platform.lifecycle_school_directory.read",
+          "owner": "platform",
+          "port": "Clubs\\Application\\Ports\\Platform\\LifecycleSchoolDirectory"
+        },
+        {
+          "method": "schoolIds",
           "operation": "platform.lifecycle_school_directory.school_ids",
           "owner": "platform",
           "port": "Clubs\\Application\\Ports\\Platform\\LifecycleSchoolDirectory"
@@ -717,6 +759,12 @@
         },
         {
           "method": "agentCreditPrice",
+          "operation": "ai.agents.read",
+          "owner": "ai",
+          "port": "ContentStudio\\Application\\Ports\\Ai\\ProductionProvenance"
+        },
+        {
+          "method": "agentCreditPrice",
           "operation": "ai.production_provenance.agent_credit_price",
           "owner": "ai",
           "port": "ContentStudio\\Application\\Ports\\Ai\\ProductionProvenance"
@@ -730,6 +778,48 @@
         {
           "method": "taskSummaries",
           "operation": "ai.production_provenance.task_summaries",
+          "owner": "ai",
+          "port": "ContentStudio\\Application\\Ports\\Ai\\ProductionProvenance"
+        },
+        {
+          "method": "isAttested",
+          "operation": "ai.runs.read",
+          "owner": "ai",
+          "port": "ContentStudio\\Application\\Ports\\Ai\\AgentTaskReader"
+        },
+        {
+          "method": "isAwaitingConfirmation",
+          "operation": "ai.runs.read",
+          "owner": "ai",
+          "port": "ContentStudio\\Application\\Ports\\Ai\\AgentTaskReader"
+        },
+        {
+          "method": "isCancellable",
+          "operation": "ai.runs.read",
+          "owner": "ai",
+          "port": "ContentStudio\\Application\\Ports\\Ai\\AgentTaskReader"
+        },
+        {
+          "method": "output",
+          "operation": "ai.runs.read",
+          "owner": "ai",
+          "port": "ContentStudio\\Application\\Ports\\Ai\\AgentTaskReader"
+        },
+        {
+          "method": "status",
+          "operation": "ai.runs.read",
+          "owner": "ai",
+          "port": "ContentStudio\\Application\\Ports\\Ai\\AgentTaskReader"
+        },
+        {
+          "method": "promptHashes",
+          "operation": "ai.runs.read",
+          "owner": "ai",
+          "port": "ContentStudio\\Application\\Ports\\Ai\\ProductionProvenance"
+        },
+        {
+          "method": "taskSummaries",
+          "operation": "ai.runs.read",
           "owner": "ai",
           "port": "ContentStudio\\Application\\Ports\\Ai\\ProductionProvenance"
         },
@@ -762,6 +852,12 @@
           "operation": "commerce.entitlements.check",
           "owner": "commerce",
           "port": "ContentStudio\\Application\\Ports\\Commerce\\EntitlementPort"
+        },
+        {
+          "method": "reserve",
+          "operation": "commerce.reservations.reserve",
+          "owner": "commerce",
+          "port": "ContentStudio\\Application\\Ports\\Commerce\\CreditReservations"
         },
         {
           "method": "firstOrCreateByEmail",
@@ -860,6 +956,18 @@
           "operation": "moderation.prescreen.request",
           "owner": "moderation",
           "port": "Contingent\\Contracts\\PrescreenPort"
+        },
+        {
+          "method": "permitsFastTrack",
+          "operation": "moderation.sanctions.check",
+          "owner": "moderation",
+          "port": "Contingent\\Contracts\\SanctionGate"
+        },
+        {
+          "method": "hasNoActiveTeachingSanction",
+          "operation": "moderation.sanctions.check",
+          "owner": "moderation",
+          "port": "Contingent\\Contracts\\TeachingSanctionReader"
         },
         {
           "method": "permitsFastTrack",
@@ -1057,6 +1165,54 @@
           "port": "Journal\\Application\\Ports\\Ai\\AgentTaskReader"
         },
         {
+          "method": "cancel",
+          "operation": "ai.runs.decide",
+          "owner": "ai",
+          "port": "Journal\\Application\\Ports\\Ai\\AgentRunCancellation"
+        },
+        {
+          "method": "confirm",
+          "operation": "ai.runs.decide",
+          "owner": "ai",
+          "port": "Journal\\Application\\Ports\\Ai\\TaskConfirmation"
+        },
+        {
+          "method": "reject",
+          "operation": "ai.runs.decide",
+          "owner": "ai",
+          "port": "Journal\\Application\\Ports\\Ai\\TaskConfirmation"
+        },
+        {
+          "method": "isAttested",
+          "operation": "ai.runs.read",
+          "owner": "ai",
+          "port": "Journal\\Application\\Ports\\Ai\\AgentTaskReader"
+        },
+        {
+          "method": "isAwaitingConfirmation",
+          "operation": "ai.runs.read",
+          "owner": "ai",
+          "port": "Journal\\Application\\Ports\\Ai\\AgentTaskReader"
+        },
+        {
+          "method": "isCancellable",
+          "operation": "ai.runs.read",
+          "owner": "ai",
+          "port": "Journal\\Application\\Ports\\Ai\\AgentTaskReader"
+        },
+        {
+          "method": "output",
+          "operation": "ai.runs.read",
+          "owner": "ai",
+          "port": "Journal\\Application\\Ports\\Ai\\AgentTaskReader"
+        },
+        {
+          "method": "status",
+          "operation": "ai.runs.read",
+          "owner": "ai",
+          "port": "Journal\\Application\\Ports\\Ai\\AgentTaskReader"
+        },
+        {
           "method": "run",
           "operation": "ai.runs.request",
           "owner": "ai",
@@ -1209,6 +1365,18 @@
         },
         {
           "method": "hasConfirmedViolation",
+          "operation": "moderation.case_status.read",
+          "owner": "moderation",
+          "port": "Marketplace\\Application\\Ports\\Moderation\\ListingReportStatus"
+        },
+        {
+          "method": "hasOpenReport",
+          "operation": "moderation.case_status.read",
+          "owner": "moderation",
+          "port": "Marketplace\\Application\\Ports\\Moderation\\ListingReportStatus"
+        },
+        {
+          "method": "hasConfirmedViolation",
           "operation": "moderation.listing_report_status.has_confirmed_violation",
           "owner": "moderation",
           "port": "Marketplace\\Application\\Ports\\Moderation\\ListingReportStatus"
@@ -1218,6 +1386,12 @@
           "operation": "moderation.listing_report_status.has_open_report",
           "owner": "moderation",
           "port": "Marketplace\\Application\\Ports\\Moderation\\ListingReportStatus"
+        },
+        {
+          "method": "hasBlockingSanction",
+          "operation": "moderation.sanctions.check",
+          "owner": "moderation",
+          "port": "Marketplace\\Application\\Ports\\Moderation\\TeachingSanctionLookup"
         },
         {
           "method": "hasBlockingSanction",
@@ -1270,6 +1444,12 @@
         {
           "method": "isActive",
           "operation": "moderation.active_complaint_reader.is_active",
+          "owner": "moderation",
+          "port": "Messenger\\Application\\Ports\\Moderation\\ActiveComplaintReader"
+        },
+        {
+          "method": "isActive",
+          "operation": "moderation.case_status.read",
           "owner": "moderation",
           "port": "Messenger\\Application\\Ports\\Moderation\\ActiveComplaintReader"
         },
@@ -1388,6 +1568,36 @@
           "port": "Moderation\\Application\\Ports\\Ai\\CrisisReporter"
         },
         {
+          "method": "isAttested",
+          "operation": "ai.runs.read",
+          "owner": "ai",
+          "port": "Moderation\\Application\\Ports\\Ai\\AgentTaskReader"
+        },
+        {
+          "method": "isAwaitingConfirmation",
+          "operation": "ai.runs.read",
+          "owner": "ai",
+          "port": "Moderation\\Application\\Ports\\Ai\\AgentTaskReader"
+        },
+        {
+          "method": "isCancellable",
+          "operation": "ai.runs.read",
+          "owner": "ai",
+          "port": "Moderation\\Application\\Ports\\Ai\\AgentTaskReader"
+        },
+        {
+          "method": "output",
+          "operation": "ai.runs.read",
+          "owner": "ai",
+          "port": "Moderation\\Application\\Ports\\Ai\\AgentTaskReader"
+        },
+        {
+          "method": "status",
+          "operation": "ai.runs.read",
+          "owner": "ai",
+          "port": "Moderation\\Application\\Ports\\Ai\\AgentTaskReader"
+        },
+        {
           "method": "run",
           "operation": "ai.runs.request",
           "owner": "ai",
@@ -1488,6 +1698,12 @@
           "operation": "identity.principal.resolve",
           "owner": "identity",
           "port": "Notifications\\Application\\Ports\\Identity\\AccountReader"
+        },
+        {
+          "method": "schoolIds",
+          "operation": "platform.lifecycle_school_directory.read",
+          "owner": "platform",
+          "port": "Notifications\\Application\\Ports\\Platform\\LifecycleSchoolDirectory"
         },
         {
           "method": "schoolIds",
@@ -1769,8 +1985,10 @@
         },
         "http": {
           "commerce": [
+            "commerce.credit_accounts.resolve",
             "commerce.credit_ledger_query.entries_for",
             "commerce.entitlements.check",
+            "commerce.ledger.read",
             "commerce.reservations.capture",
             "commerce.reservations.release",
             "commerce.reservations.renew",
@@ -1810,6 +2028,7 @@
           "ai.agent_task_reader.is_awaiting_confirmation",
           "ai.agent_task_reader.is_cancellable",
           "ai.agent_task_reader.output",
+          "ai.agents.read",
           "ai.at_risk_students_reader.count_below_threshold",
           "ai.crisis_detection_parser.parse",
           "ai.crisis_reporter.report",
@@ -1817,6 +2036,8 @@
           "ai.production_provenance.agent_credit_price",
           "ai.production_provenance.prompt_hashes",
           "ai.production_provenance.task_summaries",
+          "ai.runs.decide",
+          "ai.runs.read",
           "ai.runs.request",
           "ai.runs.status",
           "ai.task_confirmation.confirm",
@@ -1827,6 +2048,9 @@
     "commerce": {
       "consumes": {
         "events": {
+          "ai": [
+            "aicore.credit.bijection_repair"
+          ],
           "platform": [
             "platform.settings.snapshot_changed"
           ]
@@ -1871,6 +2095,7 @@
         "http": [
           "commerce.billing_metrics.record_bijection_repair",
           "commerce.credit_account_resolver.resolve",
+          "commerce.credit_accounts.resolve",
           "commerce.credit_gate.release",
           "commerce.credit_gate.reserve",
           "commerce.credit_ledger.adjustment",
@@ -1890,6 +2115,7 @@
           "commerce.credit_reservations.reserve",
           "commerce.entitlement_port.credit_grant",
           "commerce.entitlements.check",
+          "commerce.ledger.read",
           "commerce.reservations.capture",
           "commerce.reservations.release",
           "commerce.reservations.renew",
@@ -1958,16 +2184,19 @@
             "ai.agent_task_reader.is_awaiting_confirmation",
             "ai.agent_task_reader.is_cancellable",
             "ai.agent_task_reader.output",
+            "ai.agents.read",
             "ai.production_provenance.agent_credit_price",
             "ai.production_provenance.prompt_hashes",
             "ai.production_provenance.task_summaries",
+            "ai.runs.read",
             "ai.runs.request",
             "ai.runs.status"
           ],
           "commerce": [
             "commerce.credit_reservations.reserve",
             "commerce.entitlement_port.credit_grant",
-            "commerce.entitlements.check"
+            "commerce.entitlements.check",
+            "commerce.reservations.reserve"
           ],
           "identity": [
             "identity.anonymized_actors.first_or_create_by_email"
@@ -2045,6 +2274,9 @@
         "events": {
           "platform": [
             "platform.settings.snapshot_changed"
+          ],
+          "school": [
+            "analytics.school_facts.published"
           ]
         },
         "http": {
@@ -2070,6 +2302,7 @@
             "platform.settings.snapshot_v2"
           ],
           "school": [
+            "school.facts.read",
             "school.government_school_facts.academic_year_on",
             "school.government_school_facts.contingent_counts",
             "school.government_school_facts.daily_facts",
@@ -2159,6 +2392,7 @@
             "ai.agent_task_reader.output",
             "ai.crisis_detection_parser.parse",
             "ai.crisis_reporter.report",
+            "ai.runs.read",
             "ai.runs.request",
             "ai.runs.status"
           ],
@@ -2207,6 +2441,10 @@
           "moderation.prescreen.status",
           "moderation.prescreen_gate.resolve_held",
           "moderation.reports.submit",
+          "moderation.sanctions.changes",
+          "moderation.sanctions.platform_changes",
+          "moderation.sanctions.platform_snapshot",
+          "moderation.sanctions.snapshot",
           "moderation.school_moderation_analytics_reader.open_report_count",
           "moderation.teaching_sanction_lookup.has_blocking_sanction",
           "moderation.verdicts.revoke"
@@ -2282,6 +2520,7 @@
             "identity.principal.resolve"
           ],
           "platform": [
+            "platform.lifecycle_school_directory.read",
             "platform.lifecycle_school_directory.school_ids",
             "platform.partition_retention_port.account_groups",
             "platform.partition_retention_port.groups",
@@ -2332,6 +2571,7 @@
           "platform.lifecycle.ack",
           "platform.lifecycle.status",
           "platform.lifecycle.submit",
+          "platform.lifecycle_school_directory.read",
           "platform.lifecycle_school_directory.school_ids",
           "platform.partition_retention_port.account_groups",
           "platform.partition_retention_port.groups",
@@ -2392,6 +2632,8 @@
             "ai.agent_task_reader.output",
             "ai.at_risk_students_reader.count_below_threshold",
             "ai.parent_digest_artifact_reader.for_task",
+            "ai.runs.decide",
+            "ai.runs.read",
             "ai.runs.request",
             "ai.runs.status",
             "ai.task_confirmation.confirm",
@@ -2399,7 +2641,9 @@
           ],
           "commerce": [
             "commerce.credit_account_resolver.resolve",
-            "commerce.credit_ledger_query.entries_for"
+            "commerce.credit_accounts.resolve",
+            "commerce.credit_ledger_query.entries_for",
+            "commerce.ledger.read"
           ],
           "files": [
             "files.archive_attachments.archive",
@@ -2427,6 +2671,7 @@
             "notifications.intents.submit"
           ],
           "platform": [
+            "platform.lifecycle_school_directory.read",
             "platform.lifecycle_school_directory.school_ids",
             "platform.settings.snapshot_v2"
           ],
