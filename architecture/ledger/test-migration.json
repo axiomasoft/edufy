@@ -18816,6 +18816,61 @@
         "original_sha256": null
       },
       {
+        "file": "modules/commerce/Billing/tests/Feature/Boundary/CommerceIntegrationPreparationTest.php",
+        "status": "moved",
+        "runner_results": [
+          {
+            "application": {"passed": 3, "failed": 1, "errors": 0, "skipped": 0},
+            "run_id": "p410u5billing",
+            "receipt": "storage/hybrid/p410-u5-preparation/billing-corrected.json",
+            "filter": "CommerceIntegrationPreparationTest",
+            "note": "Actual failed run: generated reserve consumer metadata was attached to capture. The three passing preparation checks remain prior evidence. Initial helper-name discovery failure (exit 2) is preserved in billing.log."
+          },
+          {
+            "application": {"passed": 1, "failed": 0, "errors": 0, "skipped": 0},
+            "run_id": "p410u5billing",
+            "receipt": "storage/hybrid/p410-u5-preparation/billing-owner-corrected.json",
+            "filter": "test_owner_declares_consolidated_reads_and_retains_every_legacy_contract",
+            "note": "Only the failing owner/export case reran after correcting reserve metadata. Four distinct preparation cases pass across the two receipts; no repeated unchanged cases or integrated acceptance claim."
+          }
+        ],
+        "dependency_scan_exempt": false,
+        "original_sha256": null,
+        "note": "PLAN2 P4.10/U5 additive preparation: owner/caller declarations and inactive repair delivery only. No cutover, grants or integration acceptance; U6 review rounds remain exhausted."
+      },
+      {
+        "file": "modules/ai/AiCore/tests/Unit/CommerceIntegrationPreparationTest.php",
+        "status": "moved",
+        "runner_results": [
+          {
+            "unit": {"passed": 1, "failed": 0, "errors": 0, "skipped": 0},
+            "run_id": "p410u5ai",
+            "receipt": "storage/hybrid/p410-u5-preparation/ai.json",
+            "filter": "CommerceIntegrationPreparationTest",
+            "note": "Declaration and existing binding check only; unchanged Billing client cases were not rerun."
+          }
+        ],
+        "dependency_scan_exempt": false,
+        "original_sha256": null,
+        "note": "PLAN2 P4.10/U5: consolidated read declarations preserve existing AI Commerce bindings. No activation or third U6 review."
+      },
+      {
+        "file": "modules/school/Analytics/tests/Unit/CommerceIntegrationPreparationTest.php",
+        "status": "moved",
+        "runner_results": [
+          {
+            "unit": {"passed": 1, "failed": 0, "errors": 0, "skipped": 0},
+            "run_id": "p410u5school",
+            "receipt": "storage/hybrid/p410-u5-preparation/school.json",
+            "filter": "CommerceIntegrationPreparationTest",
+            "note": "Consolidated declarations retain HttpSchoolCreditActivity; unchanged 30-case prepared reader proof remains prior evidence, not a fresh run."
+          }
+        ],
+        "dependency_scan_exempt": false,
+        "original_sha256": null,
+        "note": "PLAN2 P4.10/U5: consolidated read declarations preserve Analytics' existing HttpSchoolCreditActivity bindings. No reader cutover or integration acceptance."
+      },
+      {
         "file": "modules/ai/AiCore/tests/Unit/AiIntegrationPreparationTest.php",
         "status": "moved",
         "runner_results": [
@@ -30977,6 +31032,13 @@
             "receipt": "storage/hybrid/p410-u6-round1/content-unit.json",
             "filter": "HttpAgentRunsTest|HttpCreditReservationsTest",
             "note": "P4.10/U6 round 1: fresh PHP tools container run; 10 Commerce cases plus 13 AI client cases, counted per file. No production binding change."
+          },
+          {
+            "unit": {"passed": 1, "failed": 0, "errors": 0, "skipped": 0},
+            "run_id": "p410u5content",
+            "receipt": "storage/hybrid/p410-u5-preparation/content.json",
+            "filter": "test_prepared_reserve_declaration_does_not_enable_production_or_the_legacy_credit_probe",
+            "note": "P4.10/U5: only the changed declaration/binding guard reran. The 10-case U6 receipt stays historical; no full class rerun or activation."
           }
         ],
         "dependency_scan_exempt": false,

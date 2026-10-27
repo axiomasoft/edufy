@@ -204,8 +204,13 @@ final class HttpCreditReservationsTest extends ServiceTestCase
         }
     }
 
-    public function test_prepared_adapter_does_not_enable_production_or_the_legacy_credit_probe(): void
+    public function test_prepared_reserve_declaration_does_not_enable_production_or_the_legacy_credit_probe(): void
     {
+        $root = dirname(__DIR__, 7);
+        $manifest = json_decode((string) file_get_contents($root.'/apps/content/service.json'), true, flags: JSON_THROW_ON_ERROR);
+        foreach (['commerce.reservations.reserve', 'commerce.credit_reservations.reserve'] as $id) {
+            self::assertContains($id, $manifest['consumes']['http']);
+        }
         $names = ['CONTENT_COMMERCE_URL', 'CONTENT_COMMERCE_CREDENTIAL'];
         $saved = array_map('getenv', $names);
         try {

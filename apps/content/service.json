@@ -59,6 +59,7 @@
       "commerce.credit_reservations.reserve",
       "commerce.entitlement_port.credit_grant",
       "commerce.entitlements.check",
+      "commerce.reservations.reserve",
       "identity.anonymized_actors.first_or_create_by_email",
       "moderation.held_prescreen_queue.enqueue",
       "moderation.prescreen.request",

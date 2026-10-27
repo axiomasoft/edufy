@@ -1312,6 +1312,13 @@
           "port": "AiCore\\Application\\Ports\\Commerce\\CommerceReservations",
           "method": "reserve",
           "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\CommerceReservationsUnavailable"
+        },
+        {
+          "consumer_service": "content",
+          "consumer_module": "ContentStudio",
+          "port": "ContentStudio\\Application\\Ports\\Commerce\\CreditReservations",
+          "method": "reserve",
+          "unavailable_adapter": "ContentStudio\\Infrastructure\\Unavailable\\CommerceCreditReservations"
         }
       ],
       "examples": {

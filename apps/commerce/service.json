@@ -36,6 +36,7 @@
     "http": [
       "commerce.billing_metrics.record_bijection_repair",
       "commerce.credit_account_resolver.resolve",
+      "commerce.credit_accounts.resolve",
       "commerce.credit_gate.release",
       "commerce.credit_gate.reserve",
       "commerce.credit_ledger.adjustment",
@@ -55,6 +56,7 @@
       "commerce.credit_reservations.reserve",
       "commerce.entitlement_port.credit_grant",
       "commerce.entitlements.check",
+      "commerce.ledger.read",
       "commerce.reservations.capture",
       "commerce.reservations.release",
       "commerce.reservations.renew",
@@ -87,6 +89,7 @@
       "school.prescreen_port.start"
     ],
     "events": [
+      "aicore.credit.bijection_repair",
       "platform.settings.snapshot_changed"
     ]
   }

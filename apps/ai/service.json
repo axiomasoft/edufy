@@ -61,8 +61,10 @@
   },
   "consumes": {
     "http": [
+      "commerce.credit_accounts.resolve",
       "commerce.credit_ledger_query.entries_for",
       "commerce.entitlements.check",
+      "commerce.ledger.read",
       "commerce.reservations.capture",
       "commerce.reservations.release",
       "commerce.reservations.renew",

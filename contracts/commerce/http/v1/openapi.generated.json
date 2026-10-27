@@ -94,6 +94,51 @@
                 "x-edufy-timeout-class": "default"
             }
         },
+        "/internal/v1/credit-accounts/resolve": {
+            "post": {
+                "operationId": "commerce.credit_accounts.resolve",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "credit-accounts.resolve.request.schema.json"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "credit-accounts.resolve.response.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../_shared/error.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Error"
+                    }
+                },
+                "x-edufy-consumers": [
+                    "school/Analytics"
+                ],
+                "x-edufy-idempotency-retention-days": 30,
+                "x-edufy-idempotent": true,
+                "x-edufy-kind": "query",
+                "x-edufy-status": "active",
+                "x-edufy-timeout-class": "default"
+            }
+        },
         "/internal/v1/credit-gate/release": {
             "post": {
                 "operationId": "commerce.credit_gate.release",
@@ -924,6 +969,52 @@
                 "x-edufy-timeout-class": "default"
             }
         },
+        "/internal/v1/ledger/read": {
+            "post": {
+                "operationId": "commerce.ledger.read",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "ledger.read.request.schema.json"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "ledger.read.response.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../_shared/error.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Error"
+                    }
+                },
+                "x-edufy-consumers": [
+                    "ai/AiCore",
+                    "school/Analytics"
+                ],
+                "x-edufy-idempotency-retention-days": 30,
+                "x-edufy-idempotent": true,
+                "x-edufy-kind": "query",
+                "x-edufy-status": "active",
+                "x-edufy-timeout-class": "default"
+            }
+        },
         "/internal/v1/reservations/capture": {
             "post": {
                 "operationId": "commerce.reservations.capture",
@@ -1095,7 +1186,8 @@
                     }
                 },
                 "x-edufy-consumers": [
-                    "ai/AiCore"
+                    "ai/AiCore",
+                    "content/ContentStudio"
                 ],
                 "x-edufy-idempotency-retention-days": 30,
                 "x-edufy-idempotent": true,
