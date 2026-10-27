@@ -1,10 +1,11 @@
-# Staff sanction projection: initial state contract gap
+# Staff sanction projection: owner export and catch-up contract
 
 P4.8/U6 preparation only. U8's two independent rounds have exhausted without ACCEPT;
 this document does not authorize another review, subscription, cutover, or legacy retirement.
 
-The existing owner APIs cannot supply an authoritative initial projection with a
-delivery watermark. No backfill or completeness activation is implemented here.
+The additive owner export below supplies authoritative initial facts and a durable
+catch-up watermark. The legacy decision APIs alone cannot supply these guarantees.
+No consumer backfill or completeness activation is implemented here.
 `contingent.sanction_projection_complete` must remain false outside complete test fixtures.
 
 ## Existing guarantees and their limits
@@ -28,7 +29,7 @@ delivery watermark. No backfill or completeness activation is implemented here.
   projection it rejects terminal delivery, leaving the same event ID retryable.
   Those local guarantees do not establish source completeness.
 
-## Missing owner contract before backfill can be implemented
+## Requirements governing owner export and future consumer backfill
 
 An owner-controlled export and catch-up contract must specify all of the following:
 
@@ -64,10 +65,117 @@ An owner-controlled export and catch-up contract must specify all of the followi
    status. A later integration must reconcile existing legacy deactivations and
    preserve the existing kind-specific restoration predicate explicitly.
 
-This is a requirements gap, not a new endpoint/schema or a claim that an export
-exists. It requires an owner contract before an implementation may assert
-completeness. Review ACCEPT and authenticated delivery remain separate rollout
-prerequisites even after that contract is implemented.
+The owner implementation below closes the export and watermark gap. Consumer
+completion and provenance work remain separate: review ACCEPT and authenticated
+delivery are still rollout prerequisites, and owner export success grants neither.
+
+## Additive owner protocol
+
+All four POST operations use the existing Wire envelope, authenticated service
+bearer, exact operation allowlist, schema validation and tenant context. Existing
+`moderation.sanctions.check` and teaching-reader grants authorize none of them.
+
+| Operation | Path under `/internal/v1/sanctions/` | Covered authority |
+| --- | --- | --- |
+| `moderation.sanctions.snapshot` | `snapshot` | Exactly the envelope school ID |
+| `moderation.sanctions.changes` | `changes` | Exactly that same school ID |
+| `moderation.sanctions.platform_snapshot` | `platform-snapshot` | Platform rows (`school_id = null`) only |
+| `moderation.sanctions.platform_changes` | `platform-changes` | Platform rows only |
+
+A school operation rejects a platform scope and vice versa. School exports never
+include platform or other-school rows. Platform export never enumerates schools.
+A deployment must explicitly grant the platform operations to a trusted bootstrap
+service; the cross-school teaching decision grant is insufficient. A generation
+and every continuation are bound to authenticated caller service, exact covered
+scope and source epoch; continuations are authenticated encrypted owner tokens.
+Changing caller, school or scope fails forbidden. Invalid, altered or wrong-mode
+tokens fail invalid. Page size defaults to 100, range 1–500.
+
+### Snapshot and concurrent changes
+
+Start a snapshot with `{}` (optionally `page_size`); resume it with `continuation`.
+Each page returns the same `snapshot_id`, `source_epoch`, `covered_scope`,
+`snapshot_watermark` and `expires_at`. `watermark` equals `snapshot_watermark`.
+`records` enumerates every overlapping `platform_ban` and `teaching_suspension`
+in that scope, including legacy, active, revoked and expired rows, with the seven
+existing owner event facts plus `deleted`. Dates never replace owner status.
+Legacy migration seeds retained owner facts, without synthetic issued events.
+
+Each ID appears once at its latest state at or below the fixed watermark, ordered
+by ID. Historical ledger versions, rather than mutable live rows, supply all
+pages. Later inserts are absent; later transitions and deletions do not change
+earlier pages. `continuation = null` and `complete = true` explicitly terminate
+enumeration, including an empty scope. A fresh request starts a new generation;
+it is not a replay of a previous start request's operation ID.
+
+### Ordered ledger and replay fence
+
+`mod_sanction_source` holds one source epoch and one transactional bigint counter.
+An AFTER row trigger appends every relevant insert, status transition or deletion
+to `mod_sanction_changes`, updating that counter in the same transaction. This
+singleton row lock is held through commit; a later writer cannot allocate or
+commit a higher position before an earlier one commits or aborts. Rollback rolls
+back both the ledger entry and counter. Named sanction writes retain their existing
+outbox/audit transaction, so an event failure also rolls back the ledger and a
+ledger failure aborts the sanction and its events. Direct SQL writes also pass
+through the trigger. Migration locks sanction writes while seeding and installing
+the trigger in one transaction; no legacy/activation gap is exposed.
+
+Watermarks and change positions are decimal strings, ordered numerically within
+one source epoch. They are neither event UUIDs nor per-sanction revisions. There
+are no partitions. A source head read sees only committed positions, including
+all earlier ledger entries. In-flight transactions remain beyond that head and
+appear on subsequent replay after commit. The historical snapshot is therefore
+exactly the state at that head even if concurrent commits occur while it is read.
+
+Every snapshot page supplies a `replay_cursor` starting strictly after its fixed
+boundary. Submit it as `cursor` to the corresponding changes operation. The first
+page fixes the current committed head as `watermark`; all subsequent pages of that
+catch-up pass keep that target. Changes are ordered by `position`. `complete = true`
+proves enumeration through that target for the covered scope, including an empty
+pass. The returned `cursor` resumes the next page, or starts another bounded poll
+after a complete pass. Positions for other scopes are intentionally skipped;
+their identities are never disclosed. An empty scoped pass still advances to the
+source head. Changes committed beyond a fixed pass target arrive in the next pass.
+Retries of a bounded continuation preserve its target and facts; repeating an
+initial replay token can select a later head, retaining every intervening change.
+
+### Retention, identity, deletion and reset
+
+Ledger versions and deletion tombstones are retained without pruning. Generations
+expire after 24 hours; expiry returns conflict with
+`moderation.snapshot_restart_required` and requires a fresh snapshot. Source epoch
+changes also invalidate generations. Recreating the ledger creates a fresh epoch;
+old tokens cannot establish progress against it. There is no silent truncation,
+cursor coercion or inference of completeness from an empty outbox. Storage restore
+procedures must rotate the source epoch before serving requests if history or
+generation records have been lost; restoring an old epoch under existing cursors
+is not supported. No automatic retention or reset job is enabled.
+
+Relevant sanction ID, user, school and kind are immutable: correct a ground by
+retiring it and issuing a fresh ID. The database rejects identity mutation,
+reusing a retained ID and TRUNCATE of sanctions. Physical DELETE appends a retained
+`deleted = true` tombstone at the previous revision plus one; snapshots include it
+and replay treats it as removal regardless of its last `sanction_status`.
+Terminal rows otherwise retain their real status and revision. This prevents
+late issued facts from recreating retired or deleted grounds. A reason-only
+anonymization follows existing erasure behavior, changes no exported fact and
+advances neither sanction revision nor ledger watermark. Export retains only
+the existing legally retained subject facts; it includes no reason or issuer.
+
+### Future consumer completion obligations
+
+An owner `complete` flag is a page/pass assertion, not permission to set
+`contingent.sanction_projection_complete`. A future consumer must durably commit
+all snapshot pages, every catch-up effect through a recorded head, scope, epoch,
+generation and progress together with its inbox/projection writes. Partial,
+interrupted, expired or conflicted work stays incomplete. It must combine explicit
+platform coverage with each required school's coverage; school completion cannot
+prove either other-school or platform completion. Per-user serialization,
+per-sanction revision conflict checks, replay deduplication, effect atomicity and
+existing tenant guards remain mandatory. Loading owner facts supplies no membership
+restore provenance. Legacy deactivations and the existing kind-specific restore
+predicate require their own reconciliation before integration or cutover.
 
 ## Focused executable evidence
 
@@ -79,5 +187,10 @@ prerequisites even after that contract is implemented.
   preserves inbox/projection/provenance on retry, then checks blocking, duplicate
   replay and eventual provenance-owned restoration in an explicitly complete fixture.
 
-These tests establish the limitation and fail-closed behavior; they do not prove
-an authoritative snapshot, a watermark, delivery completeness or cutover readiness.
+Those existing tests establish the legacy API limitation and fail-closed behavior.
+`SanctionProjectionWireTest` exercises the additive owner HTTP protocol against
+PostgreSQL: overlapping and terminal legacy enumeration, fixed snapshot pages,
+concurrent in-flight commits and counter contention, rollback, bounded replay,
+empty scopes, tenant/caller/grant isolation, expiry/reset, erasure and retained
+deletion tombstones. It proves owner behavior, not consumer delivery completeness
+or cutover readiness.

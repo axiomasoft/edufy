@@ -868,6 +868,224 @@
           }
         }
       }
+    },
+    {
+      "id": "moderation.sanctions.snapshot",
+      "method": "POST",
+      "path": "/internal/v1/sanctions/snapshot",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "sanctions.snapshot.request.schema.json",
+      "responses": {
+        "200": "sanctions.snapshot.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner",
+      "status": "draft",
+      "implemented_in": "contract:moderation.sanctions.snapshot",
+      "description": "Single-school-only authorized owner snapshot. Stable generation and source-wide committed watermark; see sanction-projection-readiness.md. No consumer completeness or cutover authorization.",
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "moderation",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "sanctions.snapshot"
+          },
+          "reason": null,
+          "payload": {}
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "snapshot_id": "01920000-0000-7000-8000-00000000a001",
+            "source_epoch": "01920000-0000-7000-8000-00000000c001",
+            "covered_scope": {
+              "type": "school",
+              "id": "01920000-0000-7000-8000-000000000001"
+            },
+            "snapshot_watermark": "0",
+            "expires_at": "2026-10-29T00:00:00+00:00",
+            "watermark": "0",
+            "complete": true,
+            "records": [],
+            "continuation": null,
+            "replay_cursor": "opaque-owner-cursor"
+          }
+        }
+      }
+    },
+    {
+      "id": "moderation.sanctions.changes",
+      "method": "POST",
+      "path": "/internal/v1/sanctions/changes",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "sanctions.changes.request.schema.json",
+      "responses": {
+        "200": "sanctions.changes.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner",
+      "status": "draft",
+      "implemented_in": "contract:moderation.sanctions.changes",
+      "description": "Single-school-only authorized owner changes. Stable generation and source-wide committed watermark; see sanction-projection-readiness.md. No consumer completeness or cutover authorization.",
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "moderation",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "sanctions.changes"
+          },
+          "reason": null,
+          "payload": {
+            "cursor": "opaque-owner-cursor"
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "snapshot_id": "01920000-0000-7000-8000-00000000a001",
+            "source_epoch": "01920000-0000-7000-8000-00000000c001",
+            "covered_scope": {
+              "type": "school",
+              "id": "01920000-0000-7000-8000-000000000001"
+            },
+            "snapshot_watermark": "0",
+            "expires_at": "2026-10-29T00:00:00+00:00",
+            "watermark": "0",
+            "complete": true,
+            "changes": [],
+            "cursor": "opaque-owner-cursor"
+          }
+        }
+      }
+    },
+    {
+      "id": "moderation.sanctions.platform_snapshot",
+      "method": "POST",
+      "path": "/internal/v1/sanctions/platform-snapshot",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "sanctions.snapshot.request.schema.json",
+      "responses": {
+        "200": "sanctions.snapshot.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner",
+      "status": "draft",
+      "implemented_in": "contract:moderation.sanctions.platform_snapshot",
+      "description": "Platform-only authorized owner snapshot. Stable generation and source-wide committed watermark; see sanction-projection-readiness.md. No consumer completeness or cutover authorization.",
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "platform",
+            "owner": "moderation",
+            "id": null,
+            "purpose": "sanctions.platform_snapshot"
+          },
+          "reason": null,
+          "payload": {}
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "snapshot_id": "01920000-0000-7000-8000-00000000a001",
+            "source_epoch": "01920000-0000-7000-8000-00000000c001",
+            "covered_scope": {
+              "type": "platform",
+              "id": null
+            },
+            "snapshot_watermark": "0",
+            "expires_at": "2026-10-29T00:00:00+00:00",
+            "watermark": "0",
+            "complete": true,
+            "records": [],
+            "continuation": null,
+            "replay_cursor": "opaque-owner-cursor"
+          }
+        }
+      }
+    },
+    {
+      "id": "moderation.sanctions.platform_changes",
+      "method": "POST",
+      "path": "/internal/v1/sanctions/platform-changes",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "sanctions.changes.request.schema.json",
+      "responses": {
+        "200": "sanctions.changes.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner",
+      "status": "draft",
+      "implemented_in": "contract:moderation.sanctions.platform_changes",
+      "description": "Platform-only authorized owner changes. Stable generation and source-wide committed watermark; see sanction-projection-readiness.md. No consumer completeness or cutover authorization.",
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "platform",
+            "owner": "moderation",
+            "id": null,
+            "purpose": "sanctions.platform_changes"
+          },
+          "reason": null,
+          "payload": {
+            "cursor": "opaque-owner-cursor"
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "snapshot_id": "01920000-0000-7000-8000-00000000a001",
+            "source_epoch": "01920000-0000-7000-8000-00000000c001",
+            "covered_scope": {
+              "type": "platform",
+              "id": null
+            },
+            "snapshot_watermark": "0",
+            "expires_at": "2026-10-29T00:00:00+00:00",
+            "watermark": "0",
+            "complete": true,
+            "changes": [],
+            "cursor": "opaque-owner-cursor"
+          }
+        }
+      }
     }
   ],
   "breaking_changes": [

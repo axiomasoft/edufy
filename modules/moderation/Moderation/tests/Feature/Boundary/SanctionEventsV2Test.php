@@ -366,6 +366,8 @@ final class SanctionEventsV2Test extends TestCase
 
     public function test_revision_migration_gives_legacy_rows_a_baseline_and_next_transition_persists_two(): void
     {
+        $projection = require dirname(__DIR__, 3).'/database/migrations/2026_10_28_000000_create_sanction_projection_ledger.php';
+        $projection->down();
         $migration = require dirname(__DIR__, 3).'/database/migrations/2026_10_27_200000_add_sanction_revision.php';
         $migration->down();
         try {
@@ -377,6 +379,7 @@ final class SanctionEventsV2Test extends TestCase
             ]));
         } finally {
             $migration->up();
+            $projection->up();
         }
         self::assertSame(1, $this->scope(false, fn () => $active->fresh()->revision));
         self::assertSame(1, $this->inPlatform(fn () => $retired->fresh()->revision));

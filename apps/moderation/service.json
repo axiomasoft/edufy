@@ -43,7 +43,11 @@
       "moderation.reports.submit",
       "moderation.school_moderation_analytics_reader.open_report_count",
       "moderation.teaching_sanction_lookup.has_blocking_sanction",
-      "moderation.verdicts.revoke"
+      "moderation.verdicts.revoke",
+      "moderation.sanctions.snapshot",
+      "moderation.sanctions.changes",
+      "moderation.sanctions.platform_snapshot",
+      "moderation.sanctions.platform_changes"
     ],
     "events": [
       "moderation.appeal.resolved",

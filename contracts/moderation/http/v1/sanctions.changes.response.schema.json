@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/moderation/http/v1/sanctions.changes.response.schema.json",
+  "title": "sanctions.changes.response",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/success.schema.json"
+    }
+  ],
+  "properties": {
+    "data": {
+      "type": "object",
+      "required": [
+        "snapshot_id",
+        "source_epoch",
+        "covered_scope",
+        "snapshot_watermark",
+        "expires_at",
+        "watermark",
+        "complete",
+        "changes",
+        "cursor"
+      ],
+      "properties": {
+        "snapshot_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "source_epoch": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "covered_scope": {
+          "type": "object",
+          "required": [
+            "type",
+            "id"
+          ],
+          "properties": {
+            "type": {
+              "enum": [
+                "school",
+                "platform"
+              ]
+            },
+            "id": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "uuid"
+            }
+          },
+          "additionalProperties": false
+        },
+        "snapshot_watermark": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)$"
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "watermark": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)$"
+        },
+        "complete": {
+          "type": "boolean"
+        },
+        "changes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "position",
+              "record"
+            ],
+            "properties": {
+              "position": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]*)$"
+              },
+              "record": {
+                "$ref": "https://contracts.edufy.internal/moderation/http/v1/sanctions.projection-record.schema.json"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "cursor": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

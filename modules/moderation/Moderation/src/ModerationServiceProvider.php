@@ -82,6 +82,7 @@ use Moderation\Presentation\Console\ReconcileOrphansCommand;
 use Moderation\Presentation\Internal\CaseStatusHandlers;
 use Moderation\Presentation\Internal\ModerationHandlers;
 use Moderation\Presentation\Internal\SanctionsHandlers;
+use Moderation\Presentation\Internal\SanctionProjectionHandlers;
 
 final class ModerationServiceProvider extends ServiceProvider
 {
@@ -109,7 +110,7 @@ final class ModerationServiceProvider extends ServiceProvider
     {
         // Review A F1 / owner decision R1: this owner's tenant SQL rules, read by the generic runtime guard.
         $this->app->make(TenantSqlOwnerExemptions::class)->register(new ModerationTenantSqlExemption);
-        $this->app->make(TenantSqlCarrierPolicies::class)->nullableSchoolScope(self::class, 'mod_sanctions', 'mod_held_content', 'mod_reports', 'mod_prescreen_verdicts');
+        $this->app->make(TenantSqlCarrierPolicies::class)->nullableSchoolScope(self::class, 'mod_sanctions', 'mod_sanction_changes', 'mod_held_content', 'mod_reports', 'mod_prescreen_verdicts');
         $this->app->make(AttachmentRegistrar::class)->register(
             attachableType: Report::class,
             visibility: function () {
@@ -128,6 +129,7 @@ final class ModerationServiceProvider extends ServiceProvider
         $machines->registerCreation(subjectType: 'mod_appeal', edge: 'sanctions.appeal_submit', transitionFactory: fn () => $this->app->make(AppealMachine::class)->creation());
 
         $modulePath = dirname(__DIR__);
+        $this->loadRoutesFrom($modulePath.'/routes/sanctions.php');
 
         if (is_file($modulePath.'/routes.php')) {
             $this->loadRoutesFrom($modulePath.'/routes.php');
@@ -189,6 +191,12 @@ final class ModerationServiceProvider extends ServiceProvider
             $revalidate = fn (OperationRequest $r): string => $handler->revalidateCommand($r);
             $handlers->bind('moderation.case_status.read', fn (OperationRequest $r): HandlerResult => $this->app->make(CaseStatusHandlers::class)->read($r));
             $handlers->bind('moderation.sanctions.check', fn (OperationRequest $r): HandlerResult => $this->app->make(SanctionsHandlers::class)->check($r));
+            foreach (['snapshot', 'platform_snapshot'] as $operation) {
+                $handlers->bind('moderation.sanctions.'.$operation, fn (OperationRequest $r): HandlerResult => $this->app->make(SanctionProjectionHandlers::class)->snapshot($r));
+            }
+            foreach (['changes', 'platform_changes'] as $operation) {
+                $handlers->bind('moderation.sanctions.'.$operation, fn (OperationRequest $r): HandlerResult => $this->app->make(SanctionProjectionHandlers::class)->changes($r));
+            }
             $handlers->bind('moderation.prescreen.request', fn (OperationRequest $r): HandlerResult => $handler->prescreenRequest($r), $authorize, $prepare, $revalidate);
             $handlers->bind('moderation.prescreen.status', fn (OperationRequest $r): HandlerResult => $this->app->make(ModerationHandlers::class)->prescreenStatus($r));
             $handlers->bind('moderation.verdicts.revoke', fn (OperationRequest $r): HandlerResult => $handler->verdictRevoke($r), $authorize, $prepare, $revalidate);

@@ -32454,6 +32454,13 @@
         "dependency_scan_exempt": false,
         "original_sha256": null,
         "note": "PLAN2 P4.11/U4 preparation: School's prepared jurisdiction consumer resolves without an active event import or handler subscription; U2 review and authenticated delivery evidence remain prerequisites."
+      },
+      {
+        "file": "modules/moderation/Moderation/tests/Feature/Boundary/SanctionProjectionWireTest.php",
+        "status": "moved",
+        "dependency_scan_exempt": false,
+        "original_sha256": null,
+        "runner_results": []
       }
     ],
     "dependency_scan_exempt_files": [
