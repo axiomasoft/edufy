@@ -1,5 +1,18 @@
 {
-  "consumes_http": [],
+  "consumes_http": [
+    {
+      "method": "collect",
+      "operation": "school.tenants.census",
+      "owner": "school",
+      "port": "Platform\\Contracts\\SchoolTenantCensus"
+    },
+    {
+      "method": "revalidate",
+      "operation": "school.tenants.census",
+      "owner": "school",
+      "port": "Platform\\Contracts\\SchoolTenantCensus"
+    }
+  ],
   "events_produced": [
     "platform.settings.snapshot_changed"
   ],
@@ -38,7 +51,7 @@
   },
   "service": "platform",
   "tests": {
-    "Feature": 31,
+    "Feature": 32,
     "Integration": 0,
     "Unit": 4
   }

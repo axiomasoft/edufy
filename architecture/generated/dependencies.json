@@ -355,7 +355,7 @@
       "to": "government"
     },
     {
-      "count": 1,
+      "count": 2,
       "from": "platform",
       "kind": "http",
       "to": "school"
@@ -1801,7 +1801,20 @@
     },
     "Platform": {
       "local": [],
-      "remote": [],
+      "remote": [
+        {
+          "method": "collect",
+          "operation": "school.tenants.census",
+          "owner": "school",
+          "port": "Platform\\Contracts\\SchoolTenantCensus"
+        },
+        {
+          "method": "revalidate",
+          "operation": "school.tenants.census",
+          "owner": "school",
+          "port": "Platform\\Contracts\\SchoolTenantCensus"
+        }
+      ],
       "service": "platform"
     },
     "SchoolOrg": {
@@ -2601,6 +2614,7 @@
             "government.tenants.read"
           ],
           "school": [
+            "school.tenants.census",
             "school.tenants.read"
           ]
         }
