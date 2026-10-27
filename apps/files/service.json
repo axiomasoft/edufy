@@ -53,6 +53,8 @@
       "content.visibility.check",
       "government.visibility.check",
       "identity.principals.validate",
+      "platform.policy_intents.acquire",
+      "platform.policy_intents.read",
       "school.visibility.check"
     ],
     "events": []

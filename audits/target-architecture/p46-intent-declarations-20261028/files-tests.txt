@@ -1,0 +1,18 @@
+ Container edufy-p46decl-670176d6-tools-run-f43cc00606fa Creating 
+ Container edufy-p46decl-670176d6-tools-run-f43cc00606fa Created 
+test: files: synced edufy/files
+
+   PASS  Files\Tests\Unit\Clients\Platform\HttpPolicyIntentsTest
+  ✓ exact machine custody and current reads never authorize or cache     0.20s  
+  ✓ explicit retry and read keep original identity after transport fail… 0.01s  
+  ✓ explicit retry and read keep original identity after transport fail… 0.01s  
+  ✓ incomplete foreign pending and malformed responses fail closed with… 0.01s  
+  ✓ incomplete foreign pending and malformed responses fail closed with… 0.01s  
+  ✓ incomplete foreign pending and malformed responses fail closed with… 0.01s  
+  ✓ missing credentials and noncanonical identity never send             0.01s  
+  ✓ prepared declarations and errors name exact owner operations withou… 0.01s  
+
+  Tests:    8 passed (177 assertions)
+  Duration: 0.42s
+
+test module Files --suite unit: passed (tests 8, passed 8, failed 0, errors 0, skipped 0, deferred 0) exit=0

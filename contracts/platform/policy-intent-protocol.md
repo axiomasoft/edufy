@@ -94,4 +94,9 @@ Terminal fields remain observations rather than verified provider evidence.
 These adapters are deliberately not registered in service providers or activated
 as runtime capabilities. No destructive binding, production credential/grant,
 scheduler, provider call, cross-service database access, deletion or legacy cutover
-is added; the operation schemas and live consumer declarations remain unchanged.
+is added. Owner operation ports, service consumes and generated OpenAPI consumer
+metadata declare both prepared adapters; these declarations do not bind a port,
+grant a credential or make a runtime capability available. Calls and unavailable
+errors name the exact owner operations `platform.policy_intents.acquire` and
+`platform.policy_intents.read`; the operation schemas and wire semantics remain
+unchanged.

@@ -1,0 +1,18 @@
+ Container edufy-p46decl-670176d6-tools-run-12a56ecfe745 Creating 
+ Container edufy-p46decl-670176d6-tools-run-12a56ecfe745 Created 
+test: notifications: synced edufy/notifications
+
+   PASS  Notifications\Tests\Unit\Clients\Platform\HttpPolicyIntentsTest
+  ✓ exact machine custody and current reads never authorize or cache     0.22s  
+  ✓ explicit retry and read keep original identity after transport fail… 0.01s  
+  ✓ explicit retry and read keep original identity after transport fail… 0.01s  
+  ✓ incomplete foreign pending and malformed responses fail closed with… 0.01s  
+  ✓ incomplete foreign pending and malformed responses fail closed with… 0.01s  
+  ✓ incomplete foreign pending and malformed responses fail closed with… 0.01s  
+  ✓ missing credentials and noncanonical identity never send
+  ✓ prepared declarations and errors name exact owner operations withou… 0.01s  
+
+  Tests:    8 passed (177 assertions)
+  Duration: 0.48s
+
+test module Notifications --suite unit: passed (tests 8, passed 8, failed 0, errors 0, skipped 0, deferred 0) exit=0

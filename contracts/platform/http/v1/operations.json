@@ -19,7 +19,22 @@
       "source": "owner_protocol",
       "status": "draft",
       "implemented_in": "contract:platform.policy_intents.acquire",
-      "ports": [],
+      "ports": [
+        {
+          "consumer_service": "files",
+          "consumer_module": "Files",
+          "port": "Files\\Application\\Ports\\Platform\\PolicyIntents",
+          "method": "acquire",
+          "adapter": "Files\\Infrastructure\\Clients\\Platform\\HttpPolicyIntents"
+        },
+        {
+          "consumer_service": "notifications",
+          "consumer_module": "Notifications",
+          "port": "Notifications\\Application\\Ports\\Platform\\PolicyIntents",
+          "method": "acquire",
+          "adapter": "Notifications\\Infrastructure\\Clients\\Platform\\HttpPolicyIntents"
+        }
+      ],
       "examples": {
         "request": {
           "operation_id": "01920000-0000-7000-8000-00000000a001",
@@ -73,7 +88,22 @@
       "source": "owner_protocol",
       "status": "draft",
       "implemented_in": "contract:platform.policy_intents.read",
-      "ports": [],
+      "ports": [
+        {
+          "consumer_service": "files",
+          "consumer_module": "Files",
+          "port": "Files\\Application\\Ports\\Platform\\PolicyIntents",
+          "method": "read",
+          "adapter": "Files\\Infrastructure\\Clients\\Platform\\HttpPolicyIntents"
+        },
+        {
+          "consumer_service": "notifications",
+          "consumer_module": "Notifications",
+          "port": "Notifications\\Application\\Ports\\Platform\\PolicyIntents",
+          "method": "read",
+          "adapter": "Notifications\\Infrastructure\\Clients\\Platform\\HttpPolicyIntents"
+        }
+      ],
       "examples": {
         "request": {
           "operation_id": "01920000-0000-7000-8000-00000000a001",

@@ -31,6 +31,18 @@
       "port": "Notifications\\Application\\Ports\\Platform\\PartitionRetentionPort"
     },
     {
+      "method": "acquire",
+      "operation": "platform.policy_intents.acquire",
+      "owner": "platform",
+      "port": "Notifications\\Application\\Ports\\Platform\\PolicyIntents"
+    },
+    {
+      "method": "read",
+      "operation": "platform.policy_intents.read",
+      "owner": "platform",
+      "port": "Notifications\\Application\\Ports\\Platform\\PolicyIntents"
+    },
+    {
       "method": "resolveMany",
       "operation": "platform.settings.snapshot_v2",
       "owner": "platform",

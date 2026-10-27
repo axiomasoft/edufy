@@ -1,0 +1,12 @@
+ Network edufy-p46decl-670176d6_tools Creating 
+ Network edufy-p46decl-670176d6_tools Creating 
+ Network edufy-p46decl-670176d6_tools Created 
+ Network edufy-p46decl-670176d6_tools Created 
+ Container edufy-p46decl-670176d6-tools-run-fbdeea46c15f Creating 
+ Container edufy-p46decl-670176d6-tools-run-fbdeea46c15f Created 
+
+  ....
+
+  ──────────────────────────────────────────────────────────────────── Laravel  
+    PASS   ........................................................... 4 files  
+

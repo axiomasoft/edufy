@@ -23,36 +23,42 @@ final readonly class HttpPolicyIntents implements PolicyIntents
 
     public function acquire(string $schoolId, string $intentOperationId, string $batchHash): array
     {
-        return $this->request('acquire', $schoolId, $intentOperationId, $batchHash);
+        return $this->request('platform.policy_intents.acquire', $schoolId, $intentOperationId, $batchHash);
     }
 
     public function read(string $schoolId, string $intentOperationId, string $batchHash): array
     {
-        return $this->request('read', $schoolId, $intentOperationId, $batchHash);
+        return $this->request('platform.policy_intents.read', $schoolId, $intentOperationId, $batchHash);
     }
 
-    private function request(string $method, string $schoolId, string $intentOperationId, string $batchHash): array
+    private function request(string $operation, string $schoolId, string $intentOperationId, string $batchHash): array
     {
         if (preg_match(self::UUID, $schoolId) !== 1 || preg_match(self::UUID, $intentOperationId) !== 1
             || preg_match(self::DIGEST, $batchHash) !== 1) {
-            throw $this->unavailable($method, 'invalid_intent_identity');
+            throw $this->unavailable($operation, 'invalid_intent_identity');
         }
         if ($this->client === null) {
-            throw $this->unavailable($method, 'missing_owner_credentials');
+            throw $this->unavailable($operation, 'missing_owner_credentials');
         }
 
         $payload = ['policy_key' => self::POLICY, 'batch_hash' => $batchHash];
-        if ($method === 'read') {
+        if ($operation === 'platform.policy_intents.read') {
             $payload['intent_operation_id'] = $intentOperationId;
+            $result = $this->client->call('platform.policy_intents.read', $payload, new CallContext(
+                operationId: CallContext::uuid(),
+                correlationId: CallContext::uuid(),
+                scope: ['type' => 'school', 'owner' => 'platform', 'id' => $schoolId, 'purpose' => 'policy_intents.read'],
+            ));
+        } else {
+            $result = $this->client->call('platform.policy_intents.acquire', $payload, new CallContext(
+                operationId: $intentOperationId,
+                correlationId: CallContext::uuid(),
+                scope: ['type' => 'school', 'owner' => 'platform', 'id' => $schoolId, 'purpose' => 'policy_intents.acquire'],
+            ));
         }
-        $result = $this->client->call('platform.policy_intents.'.$method, $payload, new CallContext(
-            operationId: $method === 'acquire' ? $intentOperationId : CallContext::uuid(),
-            correlationId: CallContext::uuid(),
-            scope: ['type' => 'school', 'owner' => 'platform', 'id' => $schoolId, 'purpose' => 'policy_intents.'.$method],
-        ));
         if (! $result->ok() || $result->pending()) {
             // In particular, an unknown acquire outcome must be reconciled with the original identity.
-            throw $this->unavailable($method, 'wire:'.($result->error->value ?? 'pending').':'.$result->outcome->value);
+            throw $this->unavailable($operation, 'wire:'.($result->error->value ?? 'pending').':'.$result->outcome->value);
         }
         $record = is_array($result->data) ? ($result->data['result'] ?? null) : null;
         if (! is_array($record) || ($record['intent_operation_id'] ?? null) !== $intentOperationId
@@ -61,20 +67,20 @@ final readonly class HttpPolicyIntents implements PolicyIntents
             || ! is_int($record['retention_days'] ?? null) || $record['retention_days'] < 1
             || ! in_array($record['status'] ?? null, ['in_flight', 'completed', 'not_executed'], true)
             || ! array_key_exists('completion_receipt_hash', $record)) {
-            throw $this->unavailable($method, 'contract_violation');
+            throw $this->unavailable($operation, 'contract_violation');
         }
         $receipt = $record['completion_receipt_hash'];
         if (($record['status'] === 'in_flight' && $receipt !== null)
             || ($record['status'] !== 'in_flight' && (! is_string($receipt) || preg_match(self::DIGEST, $receipt) !== 1))) {
-            throw $this->unavailable($method, 'contract_violation');
+            throw $this->unavailable($operation, 'contract_violation');
         }
 
         // Stored terminal fields are observations, not verified provider evidence or permission to release custody.
         return $record;
     }
 
-    private function unavailable(string $method, string $reason): CapabilityUnavailable
+    private function unavailable(string $operation, string $reason): CapabilityUnavailable
     {
-        return new CapabilityUnavailable('notifications.platform.policy_intents.'.$method, 'platform', $reason);
+        return new CapabilityUnavailable($operation, 'platform', $reason);
     }
 }

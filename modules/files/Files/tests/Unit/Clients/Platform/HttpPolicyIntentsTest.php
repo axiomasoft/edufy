@@ -182,13 +182,52 @@ final class HttpPolicyIntentsTest extends ServiceTestCase
         self::assertSame(['acquire', 'read'], $methods);
     }
 
+    public function test_prepared_declarations_and_errors_name_exact_owner_operations_without_activation(): void
+    {
+        $root = self::repositoryRoot();
+        $json = static fn (string $path): array => json_decode(file_get_contents($root.'/'.$path), true, flags: JSON_THROW_ON_ERROR);
+        $owner = $json('apps/platform/service.json');
+        $consumer = $json('apps/files/service.json');
+        $operations = array_column($json('contracts/platform/http/v1/operations.json')['operations'], null, 'id');
+        $openapi = $json('contracts/platform/http/v1/openapi.generated.json');
+        $capabilities = $json('apps/files/bootstrap/catalog/capabilities.json')['capabilities'];
+        $adapter = new HttpPolicyIntents(null);
+
+        self::assertFalse($this->app->bound(PolicyIntents::class));
+        $expectedCalls = [];
+        foreach (['acquire', 'read'] as $method) {
+            $operation = 'platform.policy_intents.'.$method;
+            $expectedCalls[] = $operation;
+            self::assertContains($operation, $owner['provides']['http']);
+            self::assertContains($operation, $consumer['consumes']['http']);
+            self::assertContains([
+                'consumer_service' => 'files',
+                'consumer_module' => 'Files',
+                'port' => PolicyIntents::class,
+                'method' => $method,
+                'adapter' => HttpPolicyIntents::class,
+            ], $operations[$operation]['ports']);
+            self::assertSame(
+                ['files/Files', 'notifications/Notifications'],
+                $openapi['paths'][$operations[$operation]['path']]['post']['x-edufy-consumers'],
+            );
+            self::assertArrayNotHasKey($operation, $capabilities);
+            $this->assertUnavailable(fn () => $adapter->$method(self::SCHOOL, self::INTENT, self::BATCH), $method, 'missing_owner_credentials');
+        }
+
+        $source = file_get_contents((new ReflectionClass(HttpPolicyIntents::class))->getFileName());
+        preg_match_all("/->call\\('([^']+)',/", $source, $matches);
+        sort($matches[1]);
+        self::assertSame($expectedCalls, $matches[1], 'Both Wire calls must use complete literal owner operation identifiers.');
+    }
+
     private function assertUnavailable(Closure $call, string $method, ?string $reason = null): void
     {
         try {
             $call();
             self::fail('Unavailable custody supplied data to a consumer.');
         } catch (CapabilityUnavailable $error) {
-            self::assertSame('files.platform.policy_intents.'.$method, $error->operation);
+            self::assertSame('platform.policy_intents.'.$method, $error->operation);
             self::assertSame('platform', $error->owner);
             if ($reason !== null) {
                 self::assertSame($reason, $error->reason);
@@ -199,11 +238,7 @@ final class HttpPolicyIntentsTest extends ServiceTestCase
     /** Mock only transport: the real Wire client validates both request and response schemas. */
     private function adapter(array $replies): HttpPolicyIntents
     {
-        for ($dir = __DIR__; $dir !== dirname($dir); $dir = dirname($dir)) {
-            if (is_dir($dir.'/contracts/_shared')) {
-                break;
-            }
-        }
+        $dir = self::repositoryRoot();
         $http = new Client(['handler' => function (RequestInterface $request) use ($replies): PromiseInterface {
             $index = count($this->requests);
             $body = json_decode((string) $request->getBody(), true, flags: JSON_THROW_ON_ERROR);
@@ -225,6 +260,16 @@ final class HttpPolicyIntentsTest extends ServiceTestCase
             new OwnerEndpoint('files', 'platform', 'http://platform.invalid', str_repeat('a', 32), true),
             http: $http,
         ));
+    }
+
+    private static function repositoryRoot(): string
+    {
+        for ($dir = __DIR__; $dir !== dirname($dir); $dir = dirname($dir)) {
+            if (is_dir($dir.'/contracts/_shared')) {
+                return $dir;
+            }
+        }
+        self::fail('Repository contracts are missing.');
     }
 
     private static function record(): array
