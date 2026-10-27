@@ -216,8 +216,10 @@ final class JournalServiceProvider extends ServiceProvider
         $this->app->bind(SettingsPort::class, PolicySnapshotSettings::class);
         $this->app->bind(SchoolMembershipReader::class, LocalSchoolMembershipReader::class);
         $this->app->bind(ArchiveAttachments::class, fn (): ArchiveAttachments => new HttpFilesArchiveAttachments($this->filesClient(), $this->filesContext()));
-        // Only an explicit, caller-owned context opts into consolidated AI IO. Native workflows still need
-        // durable command orchestration outside SQL locks before their default bindings can be cut over.
+        // Only an explicit, caller-owned context opts into consolidated AI IO. Homework now persists its intent
+        // outside network IO, but school X-Actor-Credential tokens cannot authenticate to the AI audience.
+        // Identity exchange requires its own login session; await a request-bound AI credential/delegation port.
+        // Never derive credentials from actor IDs or retain bearer tokens in the durable homework intent.
         foreach ([AgentRunCancellation::class => AiAgentRunCancellation::class,
             AgentTaskReader::class => AiAgentTaskReader::class, TaskConfirmation::class => AiTaskConfirmation::class,
             AgentRunner::class => AiAgentRunner::class] as $port => $unavailable) {

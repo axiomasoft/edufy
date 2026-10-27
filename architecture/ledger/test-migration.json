@@ -30303,6 +30303,13 @@
         "original_sha256": null
       },
       {
+        "file": "modules/ai/AiCore/tests/Feature/Boundary/JournalActorCredentialBoundaryTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
         "file": "modules/school/Journal/tests/Feature/Homework/HomeworkAiRequestTransactionTest.php",
         "status": "moved",
         "runner_results": [],

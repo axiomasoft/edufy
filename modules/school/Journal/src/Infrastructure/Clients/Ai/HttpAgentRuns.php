@@ -19,7 +19,8 @@ use Journal\Application\Ports\Ai\TaskConfirmation;
 /**
  * One consumer-owned intent over the consolidated AI operations. The caller must persist the operation ID and input
  * before sending a command, and supply the same context on retry/reconciliation. No IDs, credentials or retries are
- * manufactured here. Production bindings await owner readiness and durable command orchestration outside SQL locks.
+ * manufactured here. Default bindings await request-bound AI-audience credentials: school credentials are single-audience,
+ * and Identity's exchange requires an Identity login session. A saved actor ID is never a credential.
  */
 final readonly class HttpAgentRuns implements AgentRunCancellation, AgentRunner, AgentTaskReader, TaskConfirmation
 {

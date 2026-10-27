@@ -9,11 +9,13 @@ use Edufy\Kernel\Events\DomainEvent;
 use Edufy\Kernel\Events\EventBus;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Runtime\Auth\PrincipalDirectory;
 use Edufy\Runtime\CapabilityUnavailable;
 use Edufy\Testing\CommittedDatabase;
 use Edufy\Testing\OwnerRuntimeFixture;
 use Edufy\Testing\ServiceTestCase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 use Journal\Application\Homework\RequestAiCheck;
 use Journal\Application\Homework\ReviewAndReturn;
@@ -28,6 +30,7 @@ use Journal\Contracts\SubmissionWriter;
 use Journal\Domain\Events\HomeworkSubmitted;
 use Journal\Domain\Models\Assignment;
 use Journal\Domain\Models\Submission;
+use Journal\Infrastructure\Unavailable\AiAgentRunner;
 use Journal\Tests\Feature\Marks\JournalFixture;
 use Journal\Tests\Support\HomeworkOwnerFacts;
 use SchoolOrg\Tests\Support\AuditRecord;
@@ -406,6 +409,61 @@ WORKER;
             self::assertSame($task, $submission->fresh()->ai_task_id);
             self::assertSame($task, $submission->fresh()->ai_check_intent['handle']['task_id']);
             self::assertSame('applied', $submission->fresh()->ai_check_intent['state']);
+        });
+    }
+
+    public function test_school_request_header_cannot_enable_default_ai_or_enter_the_saved_intent(): void
+    {
+        $f = JournalFixture::make();
+        JournalFixture::run($f, function () use ($f): void {
+            [$submission] = $this->submission($f);
+            $credential = 'school-request-secret-'.bin2hex(random_bytes(16));
+            app('request')->headers->set('X-Actor-Credential', $credential);
+            self::assertFalse(app()->bound(PrincipalDirectory::class));
+            self::assertInstanceOf(AiAgentRunner::class, app(AgentRunner::class));
+            try {
+                app(RequestAiCheck::class)->request($submission->id, $f['teacher']->id);
+                self::fail('An unverified request header enabled AI.');
+            } catch (CapabilityUnavailable $error) {
+                self::assertSame('school.ai.agent_runner.run', $error->operation);
+            }
+            $intent = $submission->fresh()->ai_check_intent;
+            self::assertTrue(Str::isUuid($intent['operation_id']));
+            self::assertSame('unknown', $intent['state']);
+            self::assertSame($f['school']->id, $intent['request']['schoolId']);
+            self::assertSame($f['teacher']->id, $intent['request']['initiatedBy']);
+            self::assertNull($intent['handle']);
+            app('request')->headers->remove('X-Actor-Credential');
+            try {
+                app(RequestAiCheck::class)->request($submission->id, $f['teacher']->id);
+                self::fail('A saved actor ID enabled a credential-free retry.');
+            } catch (CapabilityUnavailable) {
+                self::assertSame($intent, $submission->fresh()->ai_check_intent);
+            }
+            self::assertSame('submitted', $submission->fresh()->status->value);
+            self::assertNull($submission->fresh()->ai_task_id);
+            self::assertNull($submission->fresh()->mark_id);
+            $audits = AuditRecord::query()->where('object_id', $submission->id)->get()->toJson();
+            self::assertStringNotContainsString($credential, json_encode($intent, JSON_THROW_ON_ERROR).$audits);
+            self::assertArrayNotHasKey('actor_credential', $intent);
+        });
+    }
+
+    public function test_auto_submission_without_ai_credential_commits_once_and_schedules_no_background_retry(): void
+    {
+        $f = JournalFixture::make();
+        JournalFixture::run($f, function () use ($f): void {
+            [$submission] = $this->submission($f, 'assigned', 'auto_on_submit');
+            $queue = Queue::fake();
+            app(SubmissionWriter::class)->submit($submission->id, $f['student']->id, 'Saved answer');
+            self::assertSame(0, DB::transactionLevel());
+            self::assertSame('submitted', $submission->fresh()->status->value);
+            self::assertSame('Saved answer', $submission->fresh()->content_text);
+            self::assertSame('unknown', $submission->fresh()->ai_check_intent['state']);
+            self::assertNull($submission->fresh()->ai_check_intent['handle']);
+            self::assertNull($submission->fresh()->ai_task_id);
+            self::assertSame(1, AuditRecord::query()->where('action', 'journal.homework.ai_unavailable')->where('object_id', $submission->id)->count());
+            $queue->assertNothingPushed();
         });
     }
 
