@@ -5,15 +5,14 @@ declare(strict_types=1);
 /*
  * tools/bin/test <service> [filter] — the only local way to run a service's module tests (guarded isolation, stale vendor
  * copies). Host side: (1) sync every path package of apps/<service> (vendor/composer/installed.json, dist type path)
- * into its vendor copy with rsync (only changed files move; a changed package composer.json re-runs composer install
- * in the tools container, like the gate), (2) run `tools/bin/test module <Module> --suite integration [--filter]` for
+ * into its vendor copy offline (only changed files move; dependency metadata changes require explicit setup),
+ * (2) run `tools/bin/test module <Module> --suite integration [--filter]` for
  * every module of modules/<service>/ in the test container on a disposable PostgreSQL (one compose project per run).
  * Step 0 (fail fast, same check as gate step 7): pint --test on PHP files changed vs @{push} (committed + working tree).
  */
 function localServiceTests(string $root, string $service, ?string $filter): int
 {
-    $env = 'EDUFY_TOOLS_UID='.getmyuid().' EDUFY_TOOLS_GID='.getmygid();
-    $compose = "{$env} docker compose -f {$root}/docker/compose.tools.yaml";
+    $compose = localToolsCompose($root);
 
     if (localPint($root, $compose) !== 0) {
         fwrite(STDERR, "test: pint --test failed on changed files (fix: tools/vendor/bin/pint <files> in the tools container)\n");
@@ -21,7 +20,6 @@ function localServiceTests(string $root, string $service, ?string $filter): int
         return 1;
     }
 
-    require_once __DIR__.'/vendor-sync.php';
     $fixtureOwners = [];
     exec('php '.escapeshellarg($root.'/tools/tests/owner-fixture-apps.php').' '.escapeshellarg($service), $fixtureOwners, $fixtureExit);
     if ($fixtureExit !== 0) {
@@ -75,21 +73,24 @@ function localServiceTests(string $root, string $service, ?string $filter): int
     return $rc;
 }
 
+function localToolsCompose(string $root): string
+{
+    $uid = getenv('EDUFY_TOOLS_UID') !== false ? getenv('EDUFY_TOOLS_UID') : (string) posix_geteuid();
+    $gid = getenv('EDUFY_TOOLS_GID') !== false ? getenv('EDUFY_TOOLS_GID') : (string) posix_getegid();
+    $env = 'COMPOSE_DISABLE_ENV_FILE=1 EDUFY_TOOLS_UID='.escapeshellarg($uid).' EDUFY_TOOLS_GID='.escapeshellarg($gid);
+
+    return "{$env} docker compose -f ".escapeshellarg($root.'/docker/compose.tools.yaml');
+}
+
 function localSyncService(string $root, string $service, string $compose): int
 {
-    $app = "{$root}/apps/{$service}";
-    $rc = vendorSync($root, $service, static fn (): int => localRun("{$compose} -p edufy-sync-{$service} run --rm --no-deps -T --entrypoint composer tools -d apps/{$service} dump-autoload -o -q"));
-    if ($rc === 2) {
-        echo "test: {$service}: composer install (no vendor, lock or package composer.json changed)\n";
-        if (localRun("rm -rf {$app}/vendor/edufy {$app}/vendor/axiomasoft") !== 0
-            || localRun("{$compose} -p edufy-sync-{$service} run --rm --no-deps -T --entrypoint composer tools -d apps/{$service} install --prefer-dist --no-interaction --no-progress -q") !== 0) {
-            return 1;
-        }
-        vendorMarkInstalled($root, $service);
-    } elseif ($rc !== 0) {
+    require_once __DIR__.'/test-vendor.php';
+    try {
+        \EdufyTools\testVendorSync($root, $service, static fn (): int => localRun("{$compose} -p edufy-sync-{$service} run --rm --no-deps -T -e COMPOSER_DISABLE_NETWORK=1 --entrypoint composer tools --no-plugins --no-scripts --no-interaction -d ".escapeshellarg('apps/'.$service).' dump-autoload -o -q'));
+    } catch (RuntimeException $error) {
+        fwrite(STDERR, 'test: '.$error->getMessage().PHP_EOL);
+
         return 1;
-    } else {
-        echo "test: {$service}: vendor synced\n";
     }
 
     return 0;
@@ -107,8 +108,9 @@ function localPint(string $root, string $compose): int
 
         return 0;
     }
-    if (! is_executable("{$root}/tools/vendor/bin/pint")
-        && localRun("{$compose} -p edufy-pint run --rm --no-deps -T --entrypoint composer tools -d tools install --prefer-dist --no-interaction --no-progress -q") !== 0) {
+    if (! is_executable("{$root}/tools/vendor/bin/pint")) {
+        fwrite(STDERR, "test: tools/vendor/bin/pint missing; set up tools dependencies explicitly\n");
+
         return 1;
     }
     echo 'test: pint --test on '.count($files)." changed file(s)\n";

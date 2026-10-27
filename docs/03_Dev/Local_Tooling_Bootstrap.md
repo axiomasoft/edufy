@@ -53,6 +53,10 @@ Helpers печатают SHA candidate snapshot, путь worktree и катал
 
 Используйте `tools/bin/suite` для disposable ресурсов и `tools/bin/test` как runner внутри tools environment. Сначала выбирайте затронутый модуль, contour и непустой фильтр; полный сервис запускайте, когда нужен весь его набор. PostgreSQL tools-проекта не публикует порты; runner изолирует тестовые БД и storage по `TEST_RUN_ID`.
 
+`tools/bin/test module …` и `service …` перед запуском проверяют локальные Composer path packages только выбранного приложения; fixture owners проверяются перед их фактическим запуском. Preflight сравнивает содержимое файлов, поэтому обнаруживает stale копии даже при одинаковых размере и mtime. Он копирует только изменения в `apps/<service>/vendor`, удаляет устаревшие файлы и при изменении состава файлов выполняет offline `composer dump-autoload` без plugins/scripts. Повторный запуск с актуальной копией ничего не копирует и не запускает Composer. Корректные Composer symlinks на исходники этого checkout уже актуальны.
+
+Preflight не выполняет `composer install`, не обращается к сети и не исправляет ownership через `chown`. Отсутствующие зависимости, изменённые lock/package metadata, чужие symlinks/hardlinks и недоступный для записи vendor останавливают запуск с диагностикой. Настройте зависимости отдельно; для rootless Docker сохраните проверенную пару `EDUFY_TOOLS_UID`/`EDUFY_TOOLS_GID` (включая `0:0`). Host-команда `tools/bin/test <service>` сохраняет эти значения и также требует заранее установленный Pint. Неудачный offline autoload rebuild оставляет marker в vendor: следующий запуск повторит rebuild до выполнения тестов. Быстрая проверка preflight без Docker и БД: `php tools/tests/test-vendor.php`.
+
 ```bash
 tools/bin/suite identity Identity application --filter=PrincipalResolveWireTest
 tools/bin/suite identity

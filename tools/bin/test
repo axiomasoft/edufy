@@ -672,6 +672,7 @@ function moduleCommand(string $module, string $suite, array $opts): never
         emptyDiscovery($summary, $skeleton, $opts, in_array($module.':'.$suite, $serviceJson['suites_absent'] ?? [], true));
     }
 
+    prepareTestVendor($service);
     $storage = createStorage($appDir);
     $exit = 1;
     $result = null;
@@ -794,6 +795,9 @@ function ownerBoundaryFixtures(array $manifest, array $selected, array $db, arra
     if ($selected === []) {
         return [];
     }
+    foreach (array_unique(array_merge(...array_column($selected, 'owners'))) as $owner) {
+        prepareTestVendor($owner);
+    }
     $server = pdo($db, 'postgres');
     assertTestOnlyCluster($server);
     $server->exec('SELECT pg_advisory_lock('.COMPONENT_LOCK.')');
@@ -857,6 +861,7 @@ function ownerBoundaryFixtures(array $manifest, array $selected, array $db, arra
 function seedCanonicalFixtures(array $accounts, array $db, array $passwords): void
 {
     if ($accounts !== []) {
+        prepareTestVendor('identity');
         $code = runProcess([PHP_BINARY, root().'/modules/identity/Identity/tests/Fixtures/canonical-accounts.php', ...$accounts], root(),
             childEnv(['TEST_RUN_ID' => runId(), 'DB_HOST' => $db['host'], 'DB_PORT' => $db['port'],
                 'DB_CONNECTION' => 'pgsql', 'DB_DATABASE' => databaseName(), 'DB_USERNAME' => 'identity_runtime', 'DB_SCHEMA' => 'identity',
@@ -982,6 +987,7 @@ function serviceCommand(string $service, string $suite, array $opts): never
     }
     $withDatabase = $suite === 'component' && is_string($schema) && $schema !== '';
     $db = $withDatabase ? dbSettings() : null;
+    prepareTestVendor($service);
     $storage = createStorage($appDir);
     $exit = 1;
     $result = null;
@@ -1028,6 +1034,7 @@ function serviceCommand(string $service, string $suite, array $opts): never
             if (is_file($fixtureManifest)) {
                 $fixture = readJson($fixtureManifest);
                 foreach ($fixture['owners'] ?? [] as $owner) {
+                    prepareTestVendor($owner);
                     if (runProcess([PHP_BINARY, root().'/tools/bin/db', 'migrate', $owner], root(), $dbEnv) !== 0) {
                         refuse('Component owner fixture migration failed');
                     }
@@ -1103,6 +1110,17 @@ function packageCommand(string $package, string $suite, array $opts): never
     $summary['runner_exit'] = $exit;
     $summary['status'] = classify($result, $exit);
     finish($summary + ($result ?? ['tests' => 0]), $opts);
+}
+
+/** Preflight only apps actually about to boot, before discovery, migration or a test child. */
+function prepareTestVendor(string $service): void
+{
+    require_once __DIR__.'/lib/test-vendor.php';
+    try {
+        testVendorSync(root(), $service);
+    } catch (\RuntimeException $error) {
+        refuse($error->getMessage());
+    }
 }
 
 // Standalone tools/tests selftests can load the real selection code without dispatching the CLI.
