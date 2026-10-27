@@ -715,7 +715,7 @@
       },
       "source": "catalog+consumer_port",
       "status": "active",
-      "implemented_in": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::request",
+      "implemented_in": "contract:ai.runs.request",
       "ports": [
         {
           "consumer_service": "content",
@@ -960,7 +960,7 @@
       },
       "source": "catalog+consumer_port",
       "status": "active",
-      "implemented_in": "AiCore\\Presentation\\Internal\\RunsHandlers::read",
+      "implemented_in": "contract:ai.runs.read",
       "ports": [
         {
           "consumer_service": "content",
@@ -1142,7 +1142,7 @@
       },
       "source": "catalog+consumer_port",
       "status": "active",
-      "implemented_in": "AiCore\\Presentation\\Internal\\RunsHandlers::decide",
+      "implemented_in": "contract:ai.runs.decide",
       "ports": [
         {
           "consumer_service": "school",
@@ -1213,7 +1213,7 @@
       },
       "source": "catalog+consumer_port",
       "status": "active",
-      "implemented_in": "AiCore\\Presentation\\Internal\\AgentsHandlers::read",
+      "implemented_in": "contract:ai.agents.read",
       "ports": [
         {
           "consumer_service": "content",

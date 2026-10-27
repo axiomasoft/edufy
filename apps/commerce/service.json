@@ -82,8 +82,11 @@
       "identity.global_grants.holders",
       "identity.guardianship.read",
       "identity.principal.resolve",
+      "moderation.case_status.read",
       "moderation.listing_report_status.has_confirmed_violation",
       "moderation.listing_report_status.has_open_report",
+      "moderation.prescreen.request",
+      "moderation.sanctions.check",
       "moderation.teaching_sanction_lookup.has_blocking_sanction",
       "platform.settings.snapshot_v2",
       "school.prescreen_port.start"

@@ -1429,7 +1429,7 @@
       },
       "source": "owner_protocol",
       "status": "active",
-      "implemented_in": "modules/commerce/Billing/src/Presentation/Internal/SchoolCreditReadHandlers.php",
+      "implemented_in": "contract:commerce.credit_accounts.resolve",
       "ports": [
         {
           "consumer_service": "school",
@@ -1483,7 +1483,7 @@
       },
       "source": "owner_protocol",
       "status": "active",
-      "implemented_in": "modules/commerce/Billing/src/Presentation/Internal/SchoolCreditReadHandlers.php",
+      "implemented_in": "contract:commerce.ledger.read",
       "ports": [
         {
           "consumer_service": "school",

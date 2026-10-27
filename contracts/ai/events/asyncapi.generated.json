@@ -37,6 +37,22 @@
             "x-edufy-consumers": [
                 "notifications"
             ]
+        },
+        "aicore.run.completed.v1": {
+            "address": "aicore.run.completed",
+            "messages": {
+                "aicore.run.completed.v1": {
+                    "contentType": "application/json",
+                    "name": "aicore.run.completed",
+                    "payload": {
+                        "schema": {
+                            "$ref": "aicore.run.completed/v1.schema.json"
+                        },
+                        "schemaFormat": "application/schema+json;version=draft-2020-12"
+                    }
+                }
+            },
+            "x-edufy-consumers": []
         }
     },
     "info": {
@@ -63,6 +79,17 @@
             "messages": [
                 {
                     "$ref": "#/channels/aicore.crisis.detected.v1/messages/aicore.crisis.detected.v1"
+                }
+            ]
+        },
+        "aicore.run.completed.v1": {
+            "action": "send",
+            "channel": {
+                "$ref": "#/channels/aicore.run.completed.v1"
+            },
+            "messages": [
+                {
+                    "$ref": "#/channels/aicore.run.completed.v1/messages/aicore.run.completed.v1"
                 }
             ]
         }

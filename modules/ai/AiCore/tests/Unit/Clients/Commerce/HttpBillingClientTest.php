@@ -359,6 +359,52 @@ final class HttpBillingClientTest extends TestCase
         }
     }
 
+    public function test_invalid_reservation_reference_names_the_commerce_operation_without_http(): void
+    {
+        try {
+            $this->school(fn () => $this->client->reserve(self::OPERATION, self::ACCOUNT, 1, 'ai.run:lesson_summary', 900));
+            self::fail('An explicit school account reference must be required.');
+        } catch (CapabilityUnavailable $error) {
+            self::assertSame('commerce.reservations.reserve', $error->operation);
+            self::assertSame('commerce', $error->owner);
+            self::assertSame('school_account_reference_required', $error->reason);
+            self::assertSame([], $this->requests);
+        }
+    }
+
+    public function test_billing_read_failures_name_the_attempted_owner_operation(): void
+    {
+        $this->respond = fn (RequestInterface $request, array $body): Response => $this->failure($body, 'unavailable', 'not_applied', true);
+        foreach (['commerce.credit_accounts.resolve' => fn () => $this->client->resolveAccount(self::SCHOOL),
+            'commerce.ledger.read' => fn () => $this->client->schoolHolderId(self::ACCOUNT)] as $operation => $read) {
+            try {
+                $this->school($read);
+                self::fail('Unavailable reads must fail closed.');
+            } catch (CapabilityUnavailable $error) {
+                self::assertSame($operation, $error->operation);
+                self::assertSame('commerce', $error->owner);
+                self::assertSame('unavailable', $error->reason);
+            }
+        }
+        self::assertCount(2, $this->requests);
+    }
+
+    public function test_platform_billing_refusals_identify_the_attempted_operation_before_http(): void
+    {
+        foreach (['commerce.reservations.reserve' => fn () => $this->reserve(),
+            'commerce.ledger.read' => fn () => $this->client->schoolHolderId(self::ACCOUNT)] as $operation => $read) {
+            try {
+                $this->tenant->runFor(TenantKey::platform(), $read);
+                self::fail('An explicit school must be required.');
+            } catch (CapabilityUnavailable $error) {
+                self::assertSame($operation, $error->operation);
+                self::assertSame('commerce', $error->owner);
+                self::assertSame('explicit_school_required', $error->reason);
+            }
+        }
+        self::assertSame([], $this->requests);
+    }
+
     public function test_no_financial_http_leaves_a_local_transaction(): void
     {
         WireClient::refuseInsideTransaction(static fn (): bool => true);

@@ -1,0 +1,63 @@
+{
+  "kind": "module",
+  "target": "AiCore",
+  "service": "ai",
+  "suite": "unit",
+  "run_id": "p410contractsad6ea187",
+  "skeleton": false,
+  "closure": [
+    "AiCore"
+  ],
+  "discovered": 5,
+  "deferred": [],
+  "excluded": [],
+  "providers": [
+    "Edufy\\Kernel\\KernelServiceProvider",
+    "Edufy\\Outbox\\OutboxServiceProvider",
+    "AiCore\\AiCoreServiceProvider"
+  ],
+  "trace": {
+    "window": {
+      "started": 1793137699.262736,
+      "finished": 1793137699.587276
+    },
+    "revision": null,
+    "inputs": {
+      "sha256": "79731426645abbd5f27b634d660153daa69ce4b1d9f0b037d16c2caea29dd1e0",
+      "files": 691,
+      "dirs": [
+        "modules/ai/AiCore",
+        "apps/ai",
+        "packages"
+      ]
+    },
+    "storage": "apps/ai/storage/framework/testing/runs/p410contractsad6ea187",
+    "fake_drivers": {
+      "MESSENGER_DRIVER": "fake",
+      "SOCIAL_DRIVER": "fake",
+      "BILLING_PAYMENT_DRIVER": "fake",
+      "AICORE_LLM_DRIVER": "fake",
+      "AICORE_VOICE_DRIVER": "fake"
+    },
+    "contracts": "none: explicit fake drivers in this module contour",
+    "application": null
+  },
+  "runner_exit": 0,
+  "status": "passed",
+  "tests": 1,
+  "passed": 1,
+  "failed": 0,
+  "errors": 0,
+  "skipped": 0,
+  "assertions": 16,
+  "files": {
+    "modules/ai/AiCore/tests/Unit/AiIntegrationPreparationTest.php": {
+      "passed": 1,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "messages": [],
+  "exit": 0
+}

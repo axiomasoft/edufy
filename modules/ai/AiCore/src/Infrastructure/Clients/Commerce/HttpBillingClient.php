@@ -38,9 +38,9 @@ final readonly class HttpBillingClient implements CommerceReservations, CreditLe
     public function reserve(string $operationId, string $accountRef, int $amountMinor, string $purpose, int $leaseSeconds): ReservationAnswer
     {
         // School references are resolved by Commerce, never into an unscoped local account or an invented balance.
-        $school = $this->school();
+        $school = $this->school('commerce.reservations.reserve');
         if ($accountRef !== 'school:'.$school) {
-            throw $this->unavailable('school_account_reference_required');
+            throw $this->unavailable('commerce.reservations.reserve', 'school_account_reference_required');
         }
 
         return $this->reservations->reserve($operationId, $accountRef, $amountMinor, $purpose, $leaseSeconds);
@@ -76,7 +76,7 @@ final readonly class HttpBillingClient implements CommerceReservations, CreditLe
         TenantKey::assertColumn($this->tenant, $schoolId);
         $result = $this->read('commerce.credit_accounts.resolve', ['subject' => ['school_id' => $schoolId]], 'credit_accounts.resolve');
         if ($result !== null && (! is_string($result) || ! Str::isUuid($result))) {
-            throw $this->unavailable('invalid_account');
+            throw $this->unavailable('commerce.credit_accounts.resolve', 'invalid_account');
         }
 
         return $result;
@@ -100,13 +100,13 @@ final readonly class HttpBillingClient implements CommerceReservations, CreditLe
     /** @param array{type: string, id: string}|null $reference */
     private function ledger(string $accountId, ?array $reference): array
     {
-        $school = $this->school();
+        $school = $this->school('commerce.ledger.read');
         $result = $this->read('commerce.ledger.read', [
             'account_id' => $accountId, 'from' => null, 'to' => null, 'after_seq' => 0,
             'through_seq' => null, 'limit' => 1, 'reference' => $reference,
         ], 'ledger.read');
         if (! is_array($result) || ($result['school_holder_id'] ?? null) !== $school) {
-            throw $this->unavailable('school_holder_mismatch');
+            throw $this->unavailable('commerce.ledger.read', 'school_holder_mismatch');
         }
 
         return $result;
@@ -115,27 +115,27 @@ final readonly class HttpBillingClient implements CommerceReservations, CreditLe
     private function read(string $operation, array $payload, string $purpose): mixed
     {
         $result = $this->wire->call($operation, $payload, new CallContext(CallContext::uuid(), CallContext::uuid(), [
-            'type' => 'school', 'owner' => 'commerce', 'id' => $this->school(), 'purpose' => $purpose,
+            'type' => 'school', 'owner' => 'commerce', 'id' => $this->school($operation), 'purpose' => $purpose,
         ]));
         if (! $result->ok() || $result->pending() || ! is_array($result->data) || ! array_key_exists('result', $result->data)) {
-            throw $this->unavailable($result->error?->value ?? 'contract_violation');
+            throw $this->unavailable($operation, $result->error?->value ?? 'contract_violation');
         }
 
         return $result->data['result'];
     }
 
-    private function school(): string
+    private function school(string $operation): string
     {
         $scope = $this->tenant->key();
         if ($scope->type !== 'school') {
-            throw $this->unavailable('explicit_school_required');
+            throw $this->unavailable($operation, 'explicit_school_required');
         }
 
         return $scope->id;
     }
 
-    private function unavailable(string $reason): CapabilityUnavailable
+    private function unavailable(string $operation, string $reason): CapabilityUnavailable
     {
-        return new CapabilityUnavailable('ai.commerce.billing', 'commerce', $reason);
+        return new CapabilityUnavailable($operation, 'commerce', $reason);
     }
 }
