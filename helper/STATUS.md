@@ -1,3 +1,18 @@
+# D29 — 2026-10-27, актуальный статус
+
+P4.5 зарегистрирован штатным planner как `done_with_deviations`, U1–U4 accepted.
+Код repair6: `c0d4d039`. Сверка source/dirty/locks и S1–S8:
+`plans/2026.10.19-№1-TARGET-ARCH/artifacts/p45-d29-registration-20261027/verification.json`.
+Фактические repair6 V1–V5 exit0, coherence 8/139, delivery 5/63,
+invariants 13/67, version 6/28, static 32/32; Content 126/7584 и Marketplace 9/22
+в application и integration. 19 deferred Content не PASS.
+5.9 — эти receipts сохранены; 5.10 — native-регистрация завершена по D29.
+Старые V6 RED сохранены; repair6 V6 не запускался, полный G-DET и release readiness
+отложены к P7.3. Полный `ci-local all` не подтверждён. Push/merge не выполнялись.
+Текущая работа — P4.6/U1, начиная с 6.2/W11; существующий 6.4 сохраняется.
+Работа в основном checkout, без обязательных snapshots; общий heavy lock сохранён.
+Ниже — исторические записи, их прежние pending и условия закрытия заменены D29.
+
 # STATUS — PLAN2, локальное продолжение 2026-10-26
 
 **Текущий вход:** `plans/ACTIVE.md` и `plans/2026.10.19-№1-TARGET-ARCH/autopilot-handoff.md`.
