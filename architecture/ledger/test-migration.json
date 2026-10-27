@@ -18788,6 +18788,14 @@
     },
     "files": [
       {
+        "file": "modules/school/SchoolOrg/tests/Feature/Boundary/PreparedPlatformCensusWireTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null,
+        "note": "P4.6 actual prepared Platform consumer over the SchoolOrg HTTP kernel: complete multi-page census and final proof validation, empty versus unavailable, committed mutation fencing, separate default-denied machine grants and explicit lost-response retries. Only consumer source is loaded by tools/testing; no foreign app or ORM. Registered before first focused application run."
+      },
+      {
         "file": "modules/platform/Platform/tests/Feature/Lifecycle/SchoolTenantCensusClientTest.php",
         "status": "moved",
         "runner_results": [],
