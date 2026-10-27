@@ -7,4 +7,5 @@ return [
     'credentials' => [],
     // Explicit machine authority in addition to the service credential's operation allowlist.
     'tenant_directory_machine_grants' => [],
+    'tenant_census_machine_grants' => [],
 ];

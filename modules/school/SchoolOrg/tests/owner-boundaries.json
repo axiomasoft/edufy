@@ -1,6 +1,12 @@
 {
   "tests": [
     {
+      "class": "TenantCensusWireTest",
+      "owners": [
+        "school"
+      ]
+    },
+    {
       "class": "TenantDirectoryWireTest",
       "owners": [
         "school"

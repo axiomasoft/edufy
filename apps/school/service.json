@@ -61,6 +61,7 @@
       "school.school_attestation_counts_reader.counts",
       "school.school_ministry_denorm_writer.update_ministry",
       "school.structure.read",
+      "school.tenants.census",
       "school.tenants.read",
       "school.visibility.check"
     ],

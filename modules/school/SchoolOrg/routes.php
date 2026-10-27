@@ -9,6 +9,7 @@ use SchoolOrg\Presentation\Internal\SchoolWireController;
 // path each. Operations not listed here are not served yet and answer 404 like any unknown route.
 foreach ([
     '/internal/v1/tenants/read',
+    '/internal/v1/tenants/census',
     '/internal/v1/platform-ban-staff-membership/deactivate-all-for-user',
     '/internal/v1/platform-ban-staff-membership/deactivate-for-school',
     '/internal/v1/platform-ban-staff-membership/restore-all-for-user',

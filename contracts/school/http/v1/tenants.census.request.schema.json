@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/school/http/v1/tenants.census.request.schema.json",
+  "title": "school.tenants.census request",
+  "allOf": [{"$ref": "https://contracts.edufy.internal/_shared/command.schema.json"}],
+  "properties": {
+    "payload": {
+      "type": "object",
+      "required": ["cursor", "limit"],
+      "properties": {
+        "cursor": {"type": ["string", "null"], "minLength": 1, "maxLength": 2048},
+        "limit": {"type": "integer", "minimum": 1, "maximum": 1000}
+      },
+      "additionalProperties": false
+    }
+  },
+  "unevaluatedProperties": false
+}

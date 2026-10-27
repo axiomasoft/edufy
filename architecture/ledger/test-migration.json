@@ -32297,6 +32297,14 @@
         ]
       },
       {
+        "file": "modules/school/SchoolOrg/tests/Feature/Boundary/TenantCensusWireTest.php",
+        "status": "moved",
+        "dependency_scan_exempt": false,
+        "original_sha256": null,
+        "runner_results": [],
+        "note": "P4.6 owner census: bounded signed continuation, transactional generation, concurrent mutation and retry, complete versus unavailable, explicit machine authority. Registered before its first scoped application run."
+      },
+      {
         "file": "modules/school/SchoolOrg/tests/Feature/Boundary/TenantDirectoryWireTest.php",
         "status": "moved",
         "dependency_scan_exempt": false,

@@ -1442,6 +1442,52 @@
       }
     },
     {
+      "id": "school.tenants.census",
+      "method": "POST",
+      "path": "/internal/v1/tenants/census",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "tenants.census.request.schema.json",
+      "responses": {
+        "200": "tenants.census.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "draft",
+      "implemented_in": "SchoolOrg\\Presentation\\Internal\\TenantCensusHandlers::read",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {"type": "platform", "owner": "school", "id": null, "purpose": "tenants.census"},
+          "reason": null,
+          "payload": {"cursor": null, "limit": 100}
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "tenants": [],
+              "census_id": "01920000-0000-7000-8000-00000000a001",
+              "generation": "01920000-0000-7000-8000-00000000b001",
+              "count": 0,
+              "digest": "fc33a1ce3199f51d1cb3d889f232d5de1ab6a12120e760299b83e2789dcadc61",
+              "complete": true,
+              "next_cursor": null,
+              "proof": "opaque-owner-signed-example"
+            }
+          }
+        }
+      }
+    },
+    {
       "id": "school.tenants.read",
       "method": "POST",
       "path": "/internal/v1/tenants/read",
