@@ -30819,6 +30819,24 @@
         "original_sha256": null
       },
       {
+        "file": "modules/content/ContentStudio/tests/Unit/Clients/Ai/HttpAgentRunsTest.php",
+        "status": "moved",
+        "runner_results": [
+          {
+            "unit": {
+              "passed": 0,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "exit": 1,
+            "note": "Scoped HttpAgentRunsTest run executed zero tests: app vendor requires PHP >=8.5; available PHP is 8.4.26 and Docker is unavailable. Not passing evidence."
+          }
+        ],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
         "file": "modules/content/ContentStudio/tests/Feature/HttpAiAgentTaskReaderTest.php",
         "status": "moved",
         "runner_results": [
