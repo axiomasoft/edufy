@@ -112,6 +112,8 @@
   "module": "Government",
   "namespace": "Government\\",
   "owns_tables": [
+    "gov_school_fact_backfills",
+    "gov_school_fact_inputs",
     "idt_ministry_staff",
     "idt_ministry_staff_verifications",
     "org_countries",

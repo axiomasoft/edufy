@@ -25,6 +25,7 @@
     "domain_event_outbox",
     "erasure_requests",
     "retention_partition_steps",
+    "retention_policy_intents",
     "set_definitions",
     "set_scope_levels",
     "set_values"

@@ -16,7 +16,9 @@ and person-level knowledge aggregates.
 
 ## Данные
 
-Owns registry-listed `ai_*`, `tch_*` and `idt_knowledge_map` tables.
+Owns registry-listed `ai_*`, `tch_*` and `idt_knowledge_map` tables, including
+`ai_wire_commands` and `ai_run_request_admissions` for durable command and run
+admission custody.
 
 ## Публичные порты
 

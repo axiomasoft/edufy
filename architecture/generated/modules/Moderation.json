@@ -186,7 +186,11 @@
   ],
   "module": "Moderation",
   "namespace": "Moderation\\",
-  "owns_tables": [],
+  "owns_tables": [
+    "mod_sanction_changes",
+    "mod_sanction_snapshots",
+    "mod_sanction_source"
+  ],
   "passport": "modules/moderation/Moderation/CONTEXT.md",
   "path": "modules/moderation/Moderation/src/",
   "provider": {

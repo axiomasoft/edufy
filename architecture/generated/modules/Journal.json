@@ -175,6 +175,7 @@
   "module": "Journal",
   "namespace": "Journal\\",
   "owns_tables": [
+    "jrn_reporting_source_observations",
     "lsn_assignments"
   ],
   "passport": "modules/school/Journal/CONTEXT.md",

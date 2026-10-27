@@ -30,7 +30,11 @@
       "owns_prefixes": [
         "mod_"
       ],
-      "owns_tables": [],
+      "owns_tables": [
+        "mod_sanction_source",
+        "mod_sanction_changes",
+        "mod_sanction_snapshots"
+      ],
       "not_owned": [],
       "packages": [
         "ModKit"

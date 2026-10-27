@@ -15,7 +15,9 @@ Read models for parent digests, school/director analytics and dashboard boundari
 
 ## Данные
 
-Owns `jrn_parent_digest`, `jrn_school_analytics_daily` and `parent_dashboards`.
+Owns `jrn_parent_digest`, `jrn_school_analytics_daily`, `parent_dashboards` and
+`jrn_school_fact_publications`. The publication table belongs to Analytics even
+though it shares Journal's `jrn_` prefix.
 
 ## Публичные порты
 

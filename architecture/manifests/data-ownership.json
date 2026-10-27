@@ -28338,6 +28338,1526 @@
         "tools/bin/db verify V1"
       ],
       "parent_object": "table:set_definitions"
+    },
+    {
+      "id": "table:ai_wire_commands",
+      "name": "ai_wire_commands",
+      "kind": "table",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "creator": {
+        "migration_owner": "AiCore",
+        "path": "modules/ai/AiCore/database/migrations/2026_10_27_235000_create_ai_wire_commands.php"
+      },
+      "source": {
+        "path": "modules/ai/AiCore/database/migrations/2026_10_27_235000_create_ai_wire_commands.php",
+        "line": 15,
+        "sha256": "4ca78bc4db89b671664e3e19a858f30b00124104e11e2e21dae8bc6bb2042d9c"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:ai_wire_commands_terminal",
+      "name": "ai_wire_commands_terminal",
+      "kind": "constraint",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "creator": {
+        "migration_owner": "AiCore",
+        "path": "modules/ai/AiCore/database/migrations/2026_10_27_235000_create_ai_wire_commands.php"
+      },
+      "source": {
+        "path": "modules/ai/AiCore/database/migrations/2026_10_27_235000_create_ai_wire_commands.php",
+        "line": 27,
+        "sha256": "4ca78bc4db89b671664e3e19a858f30b00124104e11e2e21dae8bc6bb2042d9c"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:ai_wire_commands",
+      "constraint_kind": "check"
+    },
+    {
+      "id": "function:ai_wire_command_custody",
+      "name": "ai_wire_command_custody",
+      "kind": "function",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "creator": {
+        "migration_owner": "AiCore",
+        "path": "modules/ai/AiCore/database/migrations/2026_10_27_235000_create_ai_wire_commands.php"
+      },
+      "source": {
+        "path": "modules/ai/AiCore/database/migrations/2026_10_27_235000_create_ai_wire_commands.php",
+        "line": 31,
+        "sha256": "4ca78bc4db89b671664e3e19a858f30b00124104e11e2e21dae8bc6bb2042d9c"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "trigger:ai_wire_commands.ai_wire_command_custody",
+      "name": "ai_wire_commands.ai_wire_command_custody",
+      "kind": "trigger",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "creator": {
+        "migration_owner": "AiCore",
+        "path": "modules/ai/AiCore/database/migrations/2026_10_27_235000_create_ai_wire_commands.php"
+      },
+      "source": {
+        "path": "modules/ai/AiCore/database/migrations/2026_10_27_235000_create_ai_wire_commands.php",
+        "line": 36,
+        "sha256": "4ca78bc4db89b671664e3e19a858f30b00124104e11e2e21dae8bc6bb2042d9c"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:ai_wire_commands"
+    },
+    {
+      "id": "table:ai_run_request_admissions",
+      "name": "ai_run_request_admissions",
+      "kind": "table",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "creator": {
+        "migration_owner": "AiCore",
+        "path": "modules/ai/AiCore/database/migrations/2026_10_28_000000_create_ai_run_request_admissions.php"
+      },
+      "source": {
+        "path": "modules/ai/AiCore/database/migrations/2026_10_28_000000_create_ai_run_request_admissions.php",
+        "line": 15,
+        "sha256": "8fdcf6b648e81fc374865875f5606bbefc577cc8272e08d6bd9e118cdef69928"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:ai_run_request_admissions_run_operation_id_unique",
+      "name": "ai_run_request_admissions_run_operation_id_unique",
+      "kind": "constraint",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "creator": {
+        "migration_owner": "AiCore",
+        "path": "modules/ai/AiCore/database/migrations/2026_10_28_000000_create_ai_run_request_admissions.php"
+      },
+      "source": {
+        "path": "modules/ai/AiCore/database/migrations/2026_10_28_000000_create_ai_run_request_admissions.php",
+        "line": 20,
+        "sha256": "8fdcf6b648e81fc374865875f5606bbefc577cc8272e08d6bd9e118cdef69928"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:ai_run_request_admissions",
+      "constraint_kind": "unique"
+    },
+    {
+      "id": "function:ai_run_request_admission_custody",
+      "name": "ai_run_request_admission_custody",
+      "kind": "function",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "creator": {
+        "migration_owner": "AiCore",
+        "path": "modules/ai/AiCore/database/migrations/2026_10_28_000000_create_ai_run_request_admissions.php"
+      },
+      "source": {
+        "path": "modules/ai/AiCore/database/migrations/2026_10_28_000000_create_ai_run_request_admissions.php",
+        "line": 25,
+        "sha256": "8fdcf6b648e81fc374865875f5606bbefc577cc8272e08d6bd9e118cdef69928"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "trigger:ai_run_request_admissions.ai_run_request_admission_custody",
+      "name": "ai_run_request_admissions.ai_run_request_admission_custody",
+      "kind": "trigger",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "creator": {
+        "migration_owner": "AiCore",
+        "path": "modules/ai/AiCore/database/migrations/2026_10_28_000000_create_ai_run_request_admissions.php"
+      },
+      "source": {
+        "path": "modules/ai/AiCore/database/migrations/2026_10_28_000000_create_ai_run_request_admissions.php",
+        "line": 30,
+        "sha256": "8fdcf6b648e81fc374865875f5606bbefc577cc8272e08d6bd9e118cdef69928"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:ai_run_request_admissions"
+    },
+    {
+      "id": "table:gov_school_fact_inputs",
+      "name": "gov_school_fact_inputs",
+      "kind": "table",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "creator": {
+        "migration_owner": "Government",
+        "path": "modules/government/Government/database/migrations/2026_10_28_000000_create_gov_school_fact_inputs.php"
+      },
+      "source": {
+        "path": "modules/government/Government/database/migrations/2026_10_28_000000_create_gov_school_fact_inputs.php",
+        "line": 14,
+        "sha256": "c7f441d5c3d7331152ab793acbfd46825e0a096283175931e56243f9f379fdd6"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:gov_school_fact_backfills",
+      "name": "gov_school_fact_backfills",
+      "kind": "table",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "creator": {
+        "migration_owner": "Government",
+        "path": "modules/government/Government/database/migrations/2026_10_28_000000_create_gov_school_fact_inputs.php"
+      },
+      "source": {
+        "path": "modules/government/Government/database/migrations/2026_10_28_000000_create_gov_school_fact_inputs.php",
+        "line": 26,
+        "sha256": "c7f441d5c3d7331152ab793acbfd46825e0a096283175931e56243f9f379fdd6"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:gov_school_fact_backfills_operation_id_unique",
+      "name": "gov_school_fact_backfills_operation_id_unique",
+      "kind": "constraint",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "creator": {
+        "migration_owner": "Government",
+        "path": "modules/government/Government/database/migrations/2026_10_28_000000_create_gov_school_fact_inputs.php"
+      },
+      "source": {
+        "path": "modules/government/Government/database/migrations/2026_10_28_000000_create_gov_school_fact_inputs.php",
+        "line": 29,
+        "sha256": "c7f441d5c3d7331152ab793acbfd46825e0a096283175931e56243f9f379fdd6"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:gov_school_fact_backfills",
+      "constraint_kind": "unique"
+    },
+    {
+      "id": "constraint:gov_school_fact_inputs_shape",
+      "name": "gov_school_fact_inputs_shape",
+      "kind": "constraint",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "creator": {
+        "migration_owner": "Government",
+        "path": "modules/government/Government/database/migrations/2026_10_28_000000_create_gov_school_fact_inputs.php"
+      },
+      "source": {
+        "path": "modules/government/Government/database/migrations/2026_10_28_000000_create_gov_school_fact_inputs.php",
+        "line": 35,
+        "sha256": "c7f441d5c3d7331152ab793acbfd46825e0a096283175931e56243f9f379fdd6"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:gov_school_fact_inputs",
+      "constraint_kind": "check"
+    },
+    {
+      "id": "constraint:mod_sanctions_revision_positive",
+      "name": "mod_sanctions_revision_positive",
+      "kind": "constraint",
+      "owner_module": "Moderation",
+      "owner_service": "moderation",
+      "schema": "moderation",
+      "creator": {
+        "migration_owner": "Moderation",
+        "path": "modules/moderation/Moderation/database/migrations/2026_10_27_200000_add_sanction_revision.php"
+      },
+      "source": {
+        "path": "modules/moderation/Moderation/database/migrations/2026_10_27_200000_add_sanction_revision.php",
+        "line": 23,
+        "sha256": "1f09a5594e2c26a73624d8d916af4e8d87677de94ab9473d4647d802eb06749a"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:mod_sanctions",
+      "constraint_kind": "check"
+    },
+    {
+      "id": "function:mod_sanction_revision",
+      "name": "mod_sanction_revision",
+      "kind": "function",
+      "owner_module": "Moderation",
+      "owner_service": "moderation",
+      "schema": "moderation",
+      "creator": {
+        "migration_owner": "Moderation",
+        "path": "modules/moderation/Moderation/database/migrations/2026_10_27_200000_add_sanction_revision.php"
+      },
+      "source": {
+        "path": "modules/moderation/Moderation/database/migrations/2026_10_27_200000_add_sanction_revision.php",
+        "line": 24,
+        "sha256": "1f09a5594e2c26a73624d8d916af4e8d87677de94ab9473d4647d802eb06749a"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "trigger:mod_sanctions.mod_sanction_revision",
+      "name": "mod_sanctions.mod_sanction_revision",
+      "kind": "trigger",
+      "owner_module": "Moderation",
+      "owner_service": "moderation",
+      "schema": "moderation",
+      "creator": {
+        "migration_owner": "Moderation",
+        "path": "modules/moderation/Moderation/database/migrations/2026_10_27_200000_add_sanction_revision.php"
+      },
+      "source": {
+        "path": "modules/moderation/Moderation/database/migrations/2026_10_27_200000_add_sanction_revision.php",
+        "line": 41,
+        "sha256": "1f09a5594e2c26a73624d8d916af4e8d87677de94ab9473d4647d802eb06749a"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:mod_sanctions"
+    },
+    {
+      "id": "table:mod_sanction_source",
+      "name": "mod_sanction_source",
+      "kind": "table",
+      "owner_module": "Moderation",
+      "owner_service": "moderation",
+      "schema": "moderation",
+      "creator": {
+        "migration_owner": "Moderation",
+        "path": "modules/moderation/Moderation/database/migrations/2026_10_28_000000_create_sanction_projection_ledger.php"
+      },
+      "source": {
+        "path": "modules/moderation/Moderation/database/migrations/2026_10_28_000000_create_sanction_projection_ledger.php",
+        "line": 20,
+        "sha256": "7bd9e6ed62673c80e6385a83dae73c9c64ddb1f88c3a30cc605e7ab8c3da72fc"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:mod_sanction_changes",
+      "name": "mod_sanction_changes",
+      "kind": "table",
+      "owner_module": "Moderation",
+      "owner_service": "moderation",
+      "schema": "moderation",
+      "creator": {
+        "migration_owner": "Moderation",
+        "path": "modules/moderation/Moderation/database/migrations/2026_10_28_000000_create_sanction_projection_ledger.php"
+      },
+      "source": {
+        "path": "modules/moderation/Moderation/database/migrations/2026_10_28_000000_create_sanction_projection_ledger.php",
+        "line": 26,
+        "sha256": "7bd9e6ed62673c80e6385a83dae73c9c64ddb1f88c3a30cc605e7ab8c3da72fc"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "index:mod_sanction_changes_school_id_sanction_id_position_index",
+      "name": "mod_sanction_changes_school_id_sanction_id_position_index",
+      "kind": "index",
+      "owner_module": "Moderation",
+      "owner_service": "moderation",
+      "schema": "moderation",
+      "creator": {
+        "migration_owner": "Moderation",
+        "path": "modules/moderation/Moderation/database/migrations/2026_10_28_000000_create_sanction_projection_ledger.php"
+      },
+      "source": {
+        "path": "modules/moderation/Moderation/database/migrations/2026_10_28_000000_create_sanction_projection_ledger.php",
+        "line": 35,
+        "sha256": "7bd9e6ed62673c80e6385a83dae73c9c64ddb1f88c3a30cc605e7ab8c3da72fc"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:mod_sanction_changes"
+    },
+    {
+      "id": "table:mod_sanction_snapshots",
+      "name": "mod_sanction_snapshots",
+      "kind": "table",
+      "owner_module": "Moderation",
+      "owner_service": "moderation",
+      "schema": "moderation",
+      "creator": {
+        "migration_owner": "Moderation",
+        "path": "modules/moderation/Moderation/database/migrations/2026_10_28_000000_create_sanction_projection_ledger.php"
+      },
+      "source": {
+        "path": "modules/moderation/Moderation/database/migrations/2026_10_28_000000_create_sanction_projection_ledger.php",
+        "line": 37,
+        "sha256": "7bd9e6ed62673c80e6385a83dae73c9c64ddb1f88c3a30cc605e7ab8c3da72fc"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "function:mod_sanction_capture_change",
+      "name": "mod_sanction_capture_change",
+      "kind": "function",
+      "owner_module": "Moderation",
+      "owner_service": "moderation",
+      "schema": "moderation",
+      "creator": {
+        "migration_owner": "Moderation",
+        "path": "modules/moderation/Moderation/database/migrations/2026_10_28_000000_create_sanction_projection_ledger.php"
+      },
+      "source": {
+        "path": "modules/moderation/Moderation/database/migrations/2026_10_28_000000_create_sanction_projection_ledger.php",
+        "line": 47,
+        "sha256": "7bd9e6ed62673c80e6385a83dae73c9c64ddb1f88c3a30cc605e7ab8c3da72fc"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "trigger:mod_sanctions.mod_sanction_capture_change",
+      "name": "mod_sanctions.mod_sanction_capture_change",
+      "kind": "trigger",
+      "owner_module": "Moderation",
+      "owner_service": "moderation",
+      "schema": "moderation",
+      "creator": {
+        "migration_owner": "Moderation",
+        "path": "modules/moderation/Moderation/database/migrations/2026_10_28_000000_create_sanction_projection_ledger.php"
+      },
+      "source": {
+        "path": "modules/moderation/Moderation/database/migrations/2026_10_28_000000_create_sanction_projection_ledger.php",
+        "line": 86,
+        "sha256": "7bd9e6ed62673c80e6385a83dae73c9c64ddb1f88c3a30cc605e7ab8c3da72fc"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:mod_sanctions"
+    },
+    {
+      "id": "trigger:mod_sanctions.mod_sanction_capture_truncate",
+      "name": "mod_sanctions.mod_sanction_capture_truncate",
+      "kind": "trigger",
+      "owner_module": "Moderation",
+      "owner_service": "moderation",
+      "schema": "moderation",
+      "creator": {
+        "migration_owner": "Moderation",
+        "path": "modules/moderation/Moderation/database/migrations/2026_10_28_000000_create_sanction_projection_ledger.php"
+      },
+      "source": {
+        "path": "modules/moderation/Moderation/database/migrations/2026_10_28_000000_create_sanction_projection_ledger.php",
+        "line": 88,
+        "sha256": "7bd9e6ed62673c80e6385a83dae73c9c64ddb1f88c3a30cc605e7ab8c3da72fc"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:mod_sanctions"
+    },
+    {
+      "id": "table:retention_policy_intents",
+      "name": "retention_policy_intents",
+      "kind": "table",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php"
+      },
+      "source": {
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php",
+        "line": 16,
+        "sha256": "a8255740655b8709ab853ff9af2b6d86dbee1cb0364bbb8e98e54dd43b44423e"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "index:retention_policy_intents_school_id_operation_id_index",
+      "name": "retention_policy_intents_school_id_operation_id_index",
+      "kind": "index",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php"
+      },
+      "source": {
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php",
+        "line": 28,
+        "sha256": "a8255740655b8709ab853ff9af2b6d86dbee1cb0364bbb8e98e54dd43b44423e"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:retention_policy_intents"
+    },
+    {
+      "id": "constraint:retention_policy_intent_shape",
+      "name": "retention_policy_intent_shape",
+      "kind": "constraint",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php"
+      },
+      "source": {
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php",
+        "line": 31,
+        "sha256": "a8255740655b8709ab853ff9af2b6d86dbee1cb0364bbb8e98e54dd43b44423e"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:retention_policy_intents",
+      "constraint_kind": "check"
+    },
+    {
+      "id": "index:retention_policy_intent_active_guards",
+      "name": "retention_policy_intent_active_guards",
+      "kind": "index",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php"
+      },
+      "source": {
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php",
+        "line": 40,
+        "sha256": "a8255740655b8709ab853ff9af2b6d86dbee1cb0364bbb8e98e54dd43b44423e"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:retention_policy_intents"
+    },
+    {
+      "id": "index:retention_policy_intent_active_school",
+      "name": "retention_policy_intent_active_school",
+      "kind": "index",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php"
+      },
+      "source": {
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php",
+        "line": 42,
+        "sha256": "a8255740655b8709ab853ff9af2b6d86dbee1cb0364bbb8e98e54dd43b44423e"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:retention_policy_intents"
+    },
+    {
+      "id": "trigger:retention_policy_intents.retention_policy_intent_lock",
+      "name": "retention_policy_intents.retention_policy_intent_lock",
+      "kind": "trigger",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php"
+      },
+      "source": {
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php",
+        "line": 46,
+        "sha256": "a8255740655b8709ab853ff9af2b6d86dbee1cb0364bbb8e98e54dd43b44423e"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:retention_policy_intents"
+    },
+    {
+      "id": "trigger:set_scope_ancestry.retention_policy_ancestry_lock",
+      "name": "set_scope_ancestry.retention_policy_ancestry_lock",
+      "kind": "trigger",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php"
+      },
+      "source": {
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php",
+        "line": 48,
+        "sha256": "a8255740655b8709ab853ff9af2b6d86dbee1cb0364bbb8e98e54dd43b44423e"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:set_scope_ancestry"
+    },
+    {
+      "id": "trigger:set_scope_levels.retention_policy_levels_lock",
+      "name": "set_scope_levels.retention_policy_levels_lock",
+      "kind": "trigger",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php"
+      },
+      "source": {
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php",
+        "line": 50,
+        "sha256": "a8255740655b8709ab853ff9af2b6d86dbee1cb0364bbb8e98e54dd43b44423e"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:set_scope_levels"
+    },
+    {
+      "id": "function:retention_policy_intent_custody",
+      "name": "retention_policy_intent_custody",
+      "kind": "function",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php"
+      },
+      "source": {
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php",
+        "line": 53,
+        "sha256": "a8255740655b8709ab853ff9af2b6d86dbee1cb0364bbb8e98e54dd43b44423e"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "trigger:retention_policy_intents.retention_policy_intent_custody",
+      "name": "retention_policy_intents.retention_policy_intent_custody",
+      "kind": "trigger",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php"
+      },
+      "source": {
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php",
+        "line": 70,
+        "sha256": "a8255740655b8709ab853ff9af2b6d86dbee1cb0364bbb8e98e54dd43b44423e"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:retention_policy_intents"
+    },
+    {
+      "id": "function:retention_policy_intent_guard",
+      "name": "retention_policy_intent_guard",
+      "kind": "function",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php"
+      },
+      "source": {
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php",
+        "line": 73,
+        "sha256": "a8255740655b8709ab853ff9af2b6d86dbee1cb0364bbb8e98e54dd43b44423e"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "trigger:set_values.retention_policy_intent_guard",
+      "name": "set_values.retention_policy_intent_guard",
+      "kind": "trigger",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php"
+      },
+      "source": {
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php",
+        "line": 107,
+        "sha256": "a8255740655b8709ab853ff9af2b6d86dbee1cb0364bbb8e98e54dd43b44423e"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:set_values"
+    },
+    {
+      "id": "trigger:set_definitions.retention_policy_intent_guard",
+      "name": "set_definitions.retention_policy_intent_guard",
+      "kind": "trigger",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php"
+      },
+      "source": {
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php",
+        "line": 109,
+        "sha256": "a8255740655b8709ab853ff9af2b6d86dbee1cb0364bbb8e98e54dd43b44423e"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:set_definitions"
+    },
+    {
+      "id": "trigger:set_scope_levels.retention_policy_intent_guard",
+      "name": "set_scope_levels.retention_policy_intent_guard",
+      "kind": "trigger",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php"
+      },
+      "source": {
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php",
+        "line": 111,
+        "sha256": "a8255740655b8709ab853ff9af2b6d86dbee1cb0364bbb8e98e54dd43b44423e"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:set_scope_levels"
+    },
+    {
+      "id": "trigger:set_scope_ancestry.retention_policy_intent_guard",
+      "name": "set_scope_ancestry.retention_policy_intent_guard",
+      "kind": "trigger",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php"
+      },
+      "source": {
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php",
+        "line": 113,
+        "sha256": "a8255740655b8709ab853ff9af2b6d86dbee1cb0364bbb8e98e54dd43b44423e"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:set_scope_ancestry"
+    },
+    {
+      "id": "function:retention_policy_intent_truncate_guard",
+      "name": "retention_policy_intent_truncate_guard",
+      "kind": "function",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php"
+      },
+      "source": {
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php",
+        "line": 116,
+        "sha256": "a8255740655b8709ab853ff9af2b6d86dbee1cb0364bbb8e98e54dd43b44423e"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "trigger:retention_policy_intents.retention_policy_intent_truncate",
+      "name": "retention_policy_intents.retention_policy_intent_truncate",
+      "kind": "trigger",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php"
+      },
+      "source": {
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php",
+        "line": 129,
+        "sha256": "a8255740655b8709ab853ff9af2b6d86dbee1cb0364bbb8e98e54dd43b44423e"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:retention_policy_intents"
+    },
+    {
+      "id": "trigger:set_definitions.retention_policy_intent_truncate",
+      "name": "set_definitions.retention_policy_intent_truncate",
+      "kind": "trigger",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php"
+      },
+      "source": {
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php",
+        "line": 129,
+        "sha256": "a8255740655b8709ab853ff9af2b6d86dbee1cb0364bbb8e98e54dd43b44423e"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:set_definitions"
+    },
+    {
+      "id": "trigger:set_scope_ancestry.retention_policy_intent_truncate",
+      "name": "set_scope_ancestry.retention_policy_intent_truncate",
+      "kind": "trigger",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php"
+      },
+      "source": {
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php",
+        "line": 129,
+        "sha256": "a8255740655b8709ab853ff9af2b6d86dbee1cb0364bbb8e98e54dd43b44423e"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:set_scope_ancestry"
+    },
+    {
+      "id": "trigger:set_scope_levels.retention_policy_intent_truncate",
+      "name": "set_scope_levels.retention_policy_intent_truncate",
+      "kind": "trigger",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php"
+      },
+      "source": {
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php",
+        "line": 129,
+        "sha256": "a8255740655b8709ab853ff9af2b6d86dbee1cb0364bbb8e98e54dd43b44423e"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:set_scope_levels"
+    },
+    {
+      "id": "trigger:set_values.retention_policy_intent_truncate",
+      "name": "set_values.retention_policy_intent_truncate",
+      "kind": "trigger",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php"
+      },
+      "source": {
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php",
+        "line": 129,
+        "sha256": "a8255740655b8709ab853ff9af2b6d86dbee1cb0364bbb8e98e54dd43b44423e"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:set_values"
+    },
+    {
+      "id": "constraint:retention_policy_intent_caller_shape",
+      "name": "retention_policy_intent_caller_shape",
+      "kind": "constraint",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_020000_add_retention_policy_intent_caller.php"
+      },
+      "source": {
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_020000_add_retention_policy_intent_caller.php",
+        "line": 16,
+        "sha256": "362c88cc57896e694d0c40b4f8addd94ec4bff9c03c6a25a338c35b4de27a1a1"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:retention_policy_intents",
+      "constraint_kind": "check"
+    },
+    {
+      "id": "table:jrn_school_fact_publications",
+      "name": "jrn_school_fact_publications",
+      "kind": "table",
+      "owner_module": "Analytics",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Analytics",
+        "path": "modules/school/Analytics/database/migrations/2026_10_28_010000_create_jrn_school_fact_publications.php"
+      },
+      "source": {
+        "path": "modules/school/Analytics/database/migrations/2026_10_28_010000_create_jrn_school_fact_publications.php",
+        "line": 15,
+        "sha256": "34dd4c8e340889b5130bb50ee91c95eb4a87bf62e2930f9ffdc18ff0529a2277"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:jrn_school_fact_publications_school_id_foreign",
+      "name": "jrn_school_fact_publications_school_id_foreign",
+      "kind": "constraint",
+      "owner_module": "Analytics",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Analytics",
+        "path": "modules/school/Analytics/database/migrations/2026_10_28_010000_create_jrn_school_fact_publications.php"
+      },
+      "source": {
+        "path": "modules/school/Analytics/database/migrations/2026_10_28_010000_create_jrn_school_fact_publications.php",
+        "line": 17,
+        "sha256": "34dd4c8e340889b5130bb50ee91c95eb4a87bf62e2930f9ffdc18ff0529a2277"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:jrn_school_fact_publications",
+      "constraint_kind": "foreign key"
+    },
+    {
+      "id": "constraint:jrn_school_fact_publications_request",
+      "name": "jrn_school_fact_publications_request",
+      "kind": "constraint",
+      "owner_module": "Analytics",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Analytics",
+        "path": "modules/school/Analytics/database/migrations/2026_10_28_010000_create_jrn_school_fact_publications.php"
+      },
+      "source": {
+        "path": "modules/school/Analytics/database/migrations/2026_10_28_010000_create_jrn_school_fact_publications.php",
+        "line": 24,
+        "sha256": "34dd4c8e340889b5130bb50ee91c95eb4a87bf62e2930f9ffdc18ff0529a2277"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:jrn_school_fact_publications",
+      "constraint_kind": "unique"
+    },
+    {
+      "id": "table:idt_staff_sanctions",
+      "name": "idt_staff_sanctions",
+      "kind": "table",
+      "owner_module": "Contingent",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Contingent",
+        "path": "modules/school/Contingent/database/migrations/2026_10_27_210000_create_idt_staff_sanctions_table.php"
+      },
+      "source": {
+        "path": "modules/school/Contingent/database/migrations/2026_10_27_210000_create_idt_staff_sanctions_table.php",
+        "line": 16,
+        "sha256": "8c9d653d524925e58973bf36b9040eea8cf3a17460651a0bd39a267fc4e3706d"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "index:idt_staff_sanctions_user_id_index",
+      "name": "idt_staff_sanctions_user_id_index",
+      "kind": "index",
+      "owner_module": "Contingent",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Contingent",
+        "path": "modules/school/Contingent/database/migrations/2026_10_27_210000_create_idt_staff_sanctions_table.php"
+      },
+      "source": {
+        "path": "modules/school/Contingent/database/migrations/2026_10_27_210000_create_idt_staff_sanctions_table.php",
+        "line": 19,
+        "sha256": "8c9d653d524925e58973bf36b9040eea8cf3a17460651a0bd39a267fc4e3706d"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:idt_staff_sanctions"
+    },
+    {
+      "id": "index:idt_staff_sanctions_school_id_index",
+      "name": "idt_staff_sanctions_school_id_index",
+      "kind": "index",
+      "owner_module": "Contingent",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Contingent",
+        "path": "modules/school/Contingent/database/migrations/2026_10_27_210000_create_idt_staff_sanctions_table.php"
+      },
+      "source": {
+        "path": "modules/school/Contingent/database/migrations/2026_10_27_210000_create_idt_staff_sanctions_table.php",
+        "line": 20,
+        "sha256": "8c9d653d524925e58973bf36b9040eea8cf3a17460651a0bd39a267fc4e3706d"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:idt_staff_sanctions"
+    },
+    {
+      "id": "constraint:idt_staff_sanctions_revision_check",
+      "name": "idt_staff_sanctions_revision_check",
+      "kind": "constraint",
+      "owner_module": "Contingent",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Contingent",
+        "path": "modules/school/Contingent/database/migrations/2026_10_27_210000_create_idt_staff_sanctions_table.php"
+      },
+      "source": {
+        "path": "modules/school/Contingent/database/migrations/2026_10_27_210000_create_idt_staff_sanctions_table.php",
+        "line": 27,
+        "sha256": "8c9d653d524925e58973bf36b9040eea8cf3a17460651a0bd39a267fc4e3706d"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:idt_staff_sanctions",
+      "constraint_kind": "check"
+    },
+    {
+      "id": "constraint:idt_staff_sanctions_kind_scope_check",
+      "name": "idt_staff_sanctions_kind_scope_check",
+      "kind": "constraint",
+      "owner_module": "Contingent",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Contingent",
+        "path": "modules/school/Contingent/database/migrations/2026_10_27_210000_create_idt_staff_sanctions_table.php"
+      },
+      "source": {
+        "path": "modules/school/Contingent/database/migrations/2026_10_27_210000_create_idt_staff_sanctions_table.php",
+        "line": 28,
+        "sha256": "8c9d653d524925e58973bf36b9040eea8cf3a17460651a0bd39a267fc4e3706d"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:idt_staff_sanctions",
+      "constraint_kind": "check"
+    },
+    {
+      "id": "constraint:idt_staff_sanctions_status_check",
+      "name": "idt_staff_sanctions_status_check",
+      "kind": "constraint",
+      "owner_module": "Contingent",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Contingent",
+        "path": "modules/school/Contingent/database/migrations/2026_10_27_210000_create_idt_staff_sanctions_table.php"
+      },
+      "source": {
+        "path": "modules/school/Contingent/database/migrations/2026_10_27_210000_create_idt_staff_sanctions_table.php",
+        "line": 29,
+        "sha256": "8c9d653d524925e58973bf36b9040eea8cf3a17460651a0bd39a267fc4e3706d"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:idt_staff_sanctions",
+      "constraint_kind": "check"
+    },
+    {
+      "id": "function:idt_staff_invalidate_sanction_restore",
+      "name": "idt_staff_invalidate_sanction_restore",
+      "kind": "function",
+      "owner_module": "Contingent",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Contingent",
+        "path": "modules/school/Contingent/database/migrations/2026_10_27_220000_add_staff_sanction_restore_token.php"
+      },
+      "source": {
+        "path": "modules/school/Contingent/database/migrations/2026_10_27_220000_add_staff_sanction_restore_token.php",
+        "line": 20,
+        "sha256": "3993f7f645482a12f155e09fba9e86b12793957cc0b9e997d7a1f2066ae8f38e"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "trigger:idt_school_staff.idt_staff_invalidate_sanction_restore",
+      "name": "idt_school_staff.idt_staff_invalidate_sanction_restore",
+      "kind": "trigger",
+      "owner_module": "Contingent",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Contingent",
+        "path": "modules/school/Contingent/database/migrations/2026_10_27_220000_add_staff_sanction_restore_token.php"
+      },
+      "source": {
+        "path": "modules/school/Contingent/database/migrations/2026_10_27_220000_add_staff_sanction_restore_token.php",
+        "line": 28,
+        "sha256": "3993f7f645482a12f155e09fba9e86b12793957cc0b9e997d7a1f2066ae8f38e"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:idt_school_staff",
+      "altering_migrations": [
+        {
+          "path": "modules/school/Contingent/database/migrations/2026_10_27_230000_preserve_staff_sanction_provenance_on_profile_updates.php",
+          "sha256": "21f67cc3017e638c99c4147276e659d9054bcc50fb797fe89c98903012f8d0e5"
+        }
+      ]
+    },
+    {
+      "id": "table:idt_sanction_projection_source",
+      "name": "idt_sanction_projection_source",
+      "kind": "table",
+      "owner_module": "Contingent",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Contingent",
+        "path": "modules/school/Contingent/database/migrations/2026_10_28_010000_create_staff_sanction_projection_bootstrap.php"
+      },
+      "source": {
+        "path": "modules/school/Contingent/database/migrations/2026_10_28_010000_create_staff_sanction_projection_bootstrap.php",
+        "line": 14,
+        "sha256": "161f21d10b144c7a97bea359557e3dbe1a7b28b41836f52db6d5775a2a3707d1"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:idt_sanction_projection_runs",
+      "name": "idt_sanction_projection_runs",
+      "kind": "table",
+      "owner_module": "Contingent",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Contingent",
+        "path": "modules/school/Contingent/database/migrations/2026_10_28_010000_create_staff_sanction_projection_bootstrap.php"
+      },
+      "source": {
+        "path": "modules/school/Contingent/database/migrations/2026_10_28_010000_create_staff_sanction_projection_bootstrap.php",
+        "line": 19,
+        "sha256": "161f21d10b144c7a97bea359557e3dbe1a7b28b41836f52db6d5775a2a3707d1"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:idt_sanction_projection_runs_school_id_unique",
+      "name": "idt_sanction_projection_runs_school_id_unique",
+      "kind": "constraint",
+      "owner_module": "Contingent",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Contingent",
+        "path": "modules/school/Contingent/database/migrations/2026_10_28_010000_create_staff_sanction_projection_bootstrap.php"
+      },
+      "source": {
+        "path": "modules/school/Contingent/database/migrations/2026_10_28_010000_create_staff_sanction_projection_bootstrap.php",
+        "line": 21,
+        "sha256": "161f21d10b144c7a97bea359557e3dbe1a7b28b41836f52db6d5775a2a3707d1"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:idt_sanction_projection_runs",
+      "constraint_kind": "unique"
+    },
+    {
+      "id": "table:idt_sanction_projection_records",
+      "name": "idt_sanction_projection_records",
+      "kind": "table",
+      "owner_module": "Contingent",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Contingent",
+        "path": "modules/school/Contingent/database/migrations/2026_10_28_010000_create_staff_sanction_projection_bootstrap.php"
+      },
+      "source": {
+        "path": "modules/school/Contingent/database/migrations/2026_10_28_010000_create_staff_sanction_projection_bootstrap.php",
+        "line": 38,
+        "sha256": "161f21d10b144c7a97bea359557e3dbe1a7b28b41836f52db6d5775a2a3707d1"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "index:idt_sanction_projection_records_school_id_index",
+      "name": "idt_sanction_projection_records_school_id_index",
+      "kind": "index",
+      "owner_module": "Contingent",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Contingent",
+        "path": "modules/school/Contingent/database/migrations/2026_10_28_010000_create_staff_sanction_projection_bootstrap.php"
+      },
+      "source": {
+        "path": "modules/school/Contingent/database/migrations/2026_10_28_010000_create_staff_sanction_projection_bootstrap.php",
+        "line": 40,
+        "sha256": "161f21d10b144c7a97bea359557e3dbe1a7b28b41836f52db6d5775a2a3707d1"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:idt_sanction_projection_records"
+    },
+    {
+      "id": "index:idt_sanction_projection_records_user_id_index",
+      "name": "idt_sanction_projection_records_user_id_index",
+      "kind": "index",
+      "owner_module": "Contingent",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Contingent",
+        "path": "modules/school/Contingent/database/migrations/2026_10_28_010000_create_staff_sanction_projection_bootstrap.php"
+      },
+      "source": {
+        "path": "modules/school/Contingent/database/migrations/2026_10_28_010000_create_staff_sanction_projection_bootstrap.php",
+        "line": 42,
+        "sha256": "161f21d10b144c7a97bea359557e3dbe1a7b28b41836f52db6d5775a2a3707d1"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:idt_sanction_projection_records"
+    },
+    {
+      "id": "table:idt_reporting_source_observations",
+      "name": "idt_reporting_source_observations",
+      "kind": "table",
+      "owner_module": "Contingent",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Contingent",
+        "path": "modules/school/Contingent/database/migrations/2026_10_28_020001_create_idt_reporting_source_observations.php"
+      },
+      "source": {
+        "path": "modules/school/Contingent/database/migrations/2026_10_28_020001_create_idt_reporting_source_observations.php",
+        "line": 14,
+        "sha256": "a795ede5282cf8faf996b75c99c5157161661b581afa41c1a34a1a8213aec466"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:idt_reporting_source_observations_school_id_foreign",
+      "name": "idt_reporting_source_observations_school_id_foreign",
+      "kind": "constraint",
+      "owner_module": "Contingent",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Contingent",
+        "path": "modules/school/Contingent/database/migrations/2026_10_28_020001_create_idt_reporting_source_observations.php"
+      },
+      "source": {
+        "path": "modules/school/Contingent/database/migrations/2026_10_28_020001_create_idt_reporting_source_observations.php",
+        "line": 16,
+        "sha256": "a795ede5282cf8faf996b75c99c5157161661b581afa41c1a34a1a8213aec466"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:idt_reporting_source_observations",
+      "constraint_kind": "foreign key"
+    },
+    {
+      "id": "constraint:idt_reporting_observation_revision",
+      "name": "idt_reporting_observation_revision",
+      "kind": "constraint",
+      "owner_module": "Contingent",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Contingent",
+        "path": "modules/school/Contingent/database/migrations/2026_10_28_020001_create_idt_reporting_source_observations.php"
+      },
+      "source": {
+        "path": "modules/school/Contingent/database/migrations/2026_10_28_020001_create_idt_reporting_source_observations.php",
+        "line": 24,
+        "sha256": "a795ede5282cf8faf996b75c99c5157161661b581afa41c1a34a1a8213aec466"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:idt_reporting_source_observations",
+      "constraint_kind": "unique"
+    },
+    {
+      "id": "constraint:idt_reporting_observation_partial",
+      "name": "idt_reporting_observation_partial",
+      "kind": "constraint",
+      "owner_module": "Contingent",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Contingent",
+        "path": "modules/school/Contingent/database/migrations/2026_10_28_020001_create_idt_reporting_source_observations.php"
+      },
+      "source": {
+        "path": "modules/school/Contingent/database/migrations/2026_10_28_020001_create_idt_reporting_source_observations.php",
+        "line": 26,
+        "sha256": "a795ede5282cf8faf996b75c99c5157161661b581afa41c1a34a1a8213aec466"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:idt_reporting_source_observations",
+      "constraint_kind": "check"
+    },
+    {
+      "id": "table:jrn_reporting_source_observations",
+      "name": "jrn_reporting_source_observations",
+      "kind": "table",
+      "owner_module": "Journal",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Journal",
+        "path": "modules/school/Journal/database/migrations/2026_10_28_020000_create_jrn_reporting_source_observations.php"
+      },
+      "source": {
+        "path": "modules/school/Journal/database/migrations/2026_10_28_020000_create_jrn_reporting_source_observations.php",
+        "line": 14,
+        "sha256": "3bb75f8a22f2b6702476e9a46c9f9b33efa926e5023c74662e49a2f375f9f3fe"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:jrn_reporting_source_observations_school_id_foreign",
+      "name": "jrn_reporting_source_observations_school_id_foreign",
+      "kind": "constraint",
+      "owner_module": "Journal",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Journal",
+        "path": "modules/school/Journal/database/migrations/2026_10_28_020000_create_jrn_reporting_source_observations.php"
+      },
+      "source": {
+        "path": "modules/school/Journal/database/migrations/2026_10_28_020000_create_jrn_reporting_source_observations.php",
+        "line": 16,
+        "sha256": "3bb75f8a22f2b6702476e9a46c9f9b33efa926e5023c74662e49a2f375f9f3fe"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:jrn_reporting_source_observations",
+      "constraint_kind": "foreign key"
+    },
+    {
+      "id": "constraint:jrn_reporting_observation_revision",
+      "name": "jrn_reporting_observation_revision",
+      "kind": "constraint",
+      "owner_module": "Journal",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Journal",
+        "path": "modules/school/Journal/database/migrations/2026_10_28_020000_create_jrn_reporting_source_observations.php"
+      },
+      "source": {
+        "path": "modules/school/Journal/database/migrations/2026_10_28_020000_create_jrn_reporting_source_observations.php",
+        "line": 24,
+        "sha256": "3bb75f8a22f2b6702476e9a46c9f9b33efa926e5023c74662e49a2f375f9f3fe"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:jrn_reporting_source_observations",
+      "constraint_kind": "unique"
+    },
+    {
+      "id": "constraint:jrn_reporting_observation_partial",
+      "name": "jrn_reporting_observation_partial",
+      "kind": "constraint",
+      "owner_module": "Journal",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Journal",
+        "path": "modules/school/Journal/database/migrations/2026_10_28_020000_create_jrn_reporting_source_observations.php"
+      },
+      "source": {
+        "path": "modules/school/Journal/database/migrations/2026_10_28_020000_create_jrn_reporting_source_observations.php",
+        "line": 26,
+        "sha256": "3bb75f8a22f2b6702476e9a46c9f9b33efa926e5023c74662e49a2f375f9f3fe"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:jrn_reporting_source_observations",
+      "constraint_kind": "check"
     }
   ],
   "migrations": [
@@ -34662,6 +36182,348 @@
       ],
       "alters": [],
       "references": [],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "modules/ai/AiCore/database/migrations/2026_10_27_235000_create_ai_wire_commands.php",
+      "sha256": "4ca78bc4db89b671664e3e19a858f30b00124104e11e2e21dae8bc6bb2042d9c",
+      "module": "AiCore",
+      "service": "ai",
+      "origin": "module",
+      "load_state": "module_discovery",
+      "creates": [
+        "table:ai_wire_commands",
+        "constraint:ai_wire_commands_terminal",
+        "function:ai_wire_command_custody",
+        "trigger:ai_wire_commands.ai_wire_command_custody"
+      ],
+      "alters": [],
+      "references": [],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "modules/ai/AiCore/database/migrations/2026_10_28_000000_create_ai_run_request_admissions.php",
+      "sha256": "8fdcf6b648e81fc374865875f5606bbefc577cc8272e08d6bd9e118cdef69928",
+      "module": "AiCore",
+      "service": "ai",
+      "origin": "module",
+      "load_state": "module_discovery",
+      "creates": [
+        "table:ai_run_request_admissions",
+        "constraint:ai_run_request_admissions_run_operation_id_unique",
+        "function:ai_run_request_admission_custody",
+        "trigger:ai_run_request_admissions.ai_run_request_admission_custody"
+      ],
+      "alters": [],
+      "references": [],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "modules/government/Government/database/migrations/2026_10_28_000000_create_gov_school_fact_inputs.php",
+      "sha256": "c7f441d5c3d7331152ab793acbfd46825e0a096283175931e56243f9f379fdd6",
+      "module": "Government",
+      "service": "government",
+      "origin": "module",
+      "load_state": "module_discovery",
+      "creates": [
+        "table:gov_school_fact_inputs",
+        "table:gov_school_fact_backfills",
+        "constraint:gov_school_fact_backfills_operation_id_unique",
+        "constraint:gov_school_fact_inputs_shape"
+      ],
+      "alters": [],
+      "references": [],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "modules/moderation/Moderation/database/migrations/2026_10_27_200000_add_sanction_revision.php",
+      "sha256": "1f09a5594e2c26a73624d8d916af4e8d87677de94ab9473d4647d802eb06749a",
+      "module": "Moderation",
+      "service": "moderation",
+      "origin": "module",
+      "load_state": "module_discovery",
+      "creates": [
+        "constraint:mod_sanctions_revision_positive",
+        "function:mod_sanction_revision",
+        "trigger:mod_sanctions.mod_sanction_revision"
+      ],
+      "alters": [
+        "table:mod_sanctions"
+      ],
+      "references": [],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "modules/moderation/Moderation/database/migrations/2026_10_28_000000_create_sanction_projection_ledger.php",
+      "sha256": "7bd9e6ed62673c80e6385a83dae73c9c64ddb1f88c3a30cc605e7ab8c3da72fc",
+      "module": "Moderation",
+      "service": "moderation",
+      "origin": "module",
+      "load_state": "module_discovery",
+      "creates": [
+        "table:mod_sanction_source",
+        "table:mod_sanction_changes",
+        "index:mod_sanction_changes_school_id_sanction_id_position_index",
+        "table:mod_sanction_snapshots",
+        "function:mod_sanction_capture_change",
+        "trigger:mod_sanctions.mod_sanction_capture_change",
+        "trigger:mod_sanctions.mod_sanction_capture_truncate"
+      ],
+      "alters": [],
+      "references": [],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "modules/platform/Platform/database/migrations/2026_10_26_200000_serialize_settings_change_sequences.php",
+      "sha256": "bcb5c8566cfd100748e033c5eb0035906cba371e95a1aa477fd7044e5e227cdd",
+      "module": "Platform",
+      "service": "platform",
+      "origin": "module",
+      "load_state": "module_discovery",
+      "creates": [
+        "function:set_change_seq_lock",
+        "trigger:set_values.set_values_change_seq_lock",
+        "trigger:set_definitions.set_definitions_change_seq_lock"
+      ],
+      "alters": [],
+      "references": [],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php",
+      "sha256": "a8255740655b8709ab853ff9af2b6d86dbee1cb0364bbb8e98e54dd43b44423e",
+      "module": "Platform",
+      "service": "platform",
+      "origin": "module",
+      "load_state": "module_discovery",
+      "creates": [
+        "table:retention_policy_intents",
+        "index:retention_policy_intents_school_id_operation_id_index",
+        "constraint:retention_policy_intent_shape",
+        "index:retention_policy_intent_active_guards",
+        "index:retention_policy_intent_active_school",
+        "trigger:retention_policy_intents.retention_policy_intent_lock",
+        "trigger:set_scope_ancestry.retention_policy_ancestry_lock",
+        "trigger:set_scope_levels.retention_policy_levels_lock",
+        "function:retention_policy_intent_custody",
+        "trigger:retention_policy_intents.retention_policy_intent_custody",
+        "function:retention_policy_intent_guard",
+        "trigger:set_values.retention_policy_intent_guard",
+        "trigger:set_definitions.retention_policy_intent_guard",
+        "trigger:set_scope_levels.retention_policy_intent_guard",
+        "trigger:set_scope_ancestry.retention_policy_intent_guard",
+        "function:retention_policy_intent_truncate_guard",
+        "trigger:retention_policy_intents.retention_policy_intent_truncate",
+        "trigger:set_definitions.retention_policy_intent_truncate",
+        "trigger:set_scope_ancestry.retention_policy_intent_truncate",
+        "trigger:set_scope_levels.retention_policy_intent_truncate",
+        "trigger:set_values.retention_policy_intent_truncate"
+      ],
+      "alters": [],
+      "references": [
+        "function:set_change_seq_lock"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "modules/platform/Platform/database/migrations/2026_10_28_020000_add_retention_policy_intent_caller.php",
+      "sha256": "362c88cc57896e694d0c40b4f8addd94ec4bff9c03c6a25a338c35b4de27a1a1",
+      "module": "Platform",
+      "service": "platform",
+      "origin": "module",
+      "load_state": "module_discovery",
+      "creates": [
+        "constraint:retention_policy_intent_caller_shape"
+      ],
+      "alters": [
+        "table:retention_policy_intents"
+      ],
+      "references": [],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "modules/school/Analytics/database/migrations/2026_10_28_010000_create_jrn_school_fact_publications.php",
+      "sha256": "34dd4c8e340889b5130bb50ee91c95eb4a87bf62e2930f9ffdc18ff0529a2277",
+      "module": "Analytics",
+      "service": "school",
+      "origin": "module",
+      "load_state": "module_discovery",
+      "creates": [
+        "table:jrn_school_fact_publications",
+        "constraint:jrn_school_fact_publications_school_id_foreign",
+        "constraint:jrn_school_fact_publications_request"
+      ],
+      "alters": [],
+      "references": [
+        "table:org_schools"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "modules/school/Contingent/database/migrations/2026_10_27_210000_create_idt_staff_sanctions_table.php",
+      "sha256": "8c9d653d524925e58973bf36b9040eea8cf3a17460651a0bd39a267fc4e3706d",
+      "module": "Contingent",
+      "service": "school",
+      "origin": "module",
+      "load_state": "module_discovery",
+      "creates": [
+        "table:idt_staff_sanctions",
+        "index:idt_staff_sanctions_user_id_index",
+        "index:idt_staff_sanctions_school_id_index",
+        "constraint:idt_staff_sanctions_revision_check",
+        "constraint:idt_staff_sanctions_kind_scope_check",
+        "constraint:idt_staff_sanctions_status_check"
+      ],
+      "alters": [],
+      "references": [],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "modules/school/Contingent/database/migrations/2026_10_27_220000_add_staff_sanction_restore_token.php",
+      "sha256": "3993f7f645482a12f155e09fba9e86b12793957cc0b9e997d7a1f2066ae8f38e",
+      "module": "Contingent",
+      "service": "school",
+      "origin": "module",
+      "load_state": "module_discovery",
+      "creates": [
+        "function:idt_staff_invalidate_sanction_restore",
+        "trigger:idt_school_staff.idt_staff_invalidate_sanction_restore"
+      ],
+      "alters": [
+        "table:idt_school_staff"
+      ],
+      "references": [],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "modules/school/Contingent/database/migrations/2026_10_27_230000_preserve_staff_sanction_provenance_on_profile_updates.php",
+      "sha256": "21f67cc3017e638c99c4147276e659d9054bcc50fb797fe89c98903012f8d0e5",
+      "module": "Contingent",
+      "service": "school",
+      "origin": "module",
+      "load_state": "module_discovery",
+      "creates": [],
+      "alters": [
+        "trigger:idt_school_staff.idt_staff_invalidate_sanction_restore"
+      ],
+      "references": [],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "modules/school/Contingent/database/migrations/2026_10_28_010000_create_staff_sanction_projection_bootstrap.php",
+      "sha256": "161f21d10b144c7a97bea359557e3dbe1a7b28b41836f52db6d5775a2a3707d1",
+      "module": "Contingent",
+      "service": "school",
+      "origin": "module",
+      "load_state": "module_discovery",
+      "creates": [
+        "table:idt_sanction_projection_source",
+        "table:idt_sanction_projection_runs",
+        "constraint:idt_sanction_projection_runs_school_id_unique",
+        "table:idt_sanction_projection_records",
+        "index:idt_sanction_projection_records_school_id_index",
+        "index:idt_sanction_projection_records_user_id_index"
+      ],
+      "alters": [],
+      "references": [],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "modules/school/Contingent/database/migrations/2026_10_28_020001_create_idt_reporting_source_observations.php",
+      "sha256": "a795ede5282cf8faf996b75c99c5157161661b581afa41c1a34a1a8213aec466",
+      "module": "Contingent",
+      "service": "school",
+      "origin": "module",
+      "load_state": "module_discovery",
+      "creates": [
+        "table:idt_reporting_source_observations",
+        "constraint:idt_reporting_source_observations_school_id_foreign",
+        "constraint:idt_reporting_observation_revision",
+        "constraint:idt_reporting_observation_partial"
+      ],
+      "alters": [],
+      "references": [
+        "table:org_schools"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "modules/school/Journal/database/migrations/2026_10_28_020000_create_jrn_reporting_source_observations.php",
+      "sha256": "3bb75f8a22f2b6702476e9a46c9f9b33efa926e5023c74662e49a2f375f9f3fe",
+      "module": "Journal",
+      "service": "school",
+      "origin": "module",
+      "load_state": "module_discovery",
+      "creates": [
+        "table:jrn_reporting_source_observations",
+        "constraint:jrn_reporting_source_observations_school_id_foreign",
+        "constraint:jrn_reporting_observation_revision",
+        "constraint:jrn_reporting_observation_partial"
+      ],
+      "alters": [],
+      "references": [
+        "table:org_schools"
+      ],
       "candidates": [],
       "up_reachable_methods": [
         "up"

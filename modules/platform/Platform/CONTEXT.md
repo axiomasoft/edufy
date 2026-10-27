@@ -34,7 +34,7 @@ _Не использовать_: частичная правка для тако
 ## Данные
 
 Owns `set_*`, `audit_log`, `domain_event_outbox`, `domain_event_inbox`,
-`retention_partition_steps` and `erasure_requests` as declared by the registry.
+`retention_partition_steps`, `erasure_requests` and `retention_policy_intents` as declared by the registry.
 
 ## Публичные порты
 

@@ -23,7 +23,9 @@ behaviour notes and term-finalization workflows.
 ## Данные
 
 Owns `jrn_*` except Analytics-owned `jrn_parent_digest` and
-`jrn_school_analytics_daily`; also owns `lsn_assignments`.
+`jrn_school_analytics_daily` and `jrn_school_fact_publications`; also owns
+`lsn_assignments`. Journal retains its reporting source observations in
+`jrn_reporting_source_observations`.
 
 ## Публичные порты
 

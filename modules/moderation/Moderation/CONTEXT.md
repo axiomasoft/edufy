@@ -15,7 +15,8 @@ Shared prescreen, held-content queue, reports, sanctions, appeals and crisis sig
 
 ## Данные
 
-Owns `mod_*` tables.
+Owns `mod_*` tables, including `mod_sanction_source`, `mod_sanction_changes`
+and `mod_sanction_snapshots` for the owner sanction projection ledger.
 
 ## Публичные порты
 

@@ -3205,6 +3205,488 @@
         "tools/bin/db verify V1"
       ],
       "parent_object": "table:set_definitions"
+    },
+    {
+      "id": "table:retention_policy_intents",
+      "name": "retention_policy_intents",
+      "kind": "table",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php"
+      },
+      "source": {
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php",
+        "line": 16,
+        "sha256": "a8255740655b8709ab853ff9af2b6d86dbee1cb0364bbb8e98e54dd43b44423e"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "index:retention_policy_intents_school_id_operation_id_index",
+      "name": "retention_policy_intents_school_id_operation_id_index",
+      "kind": "index",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php"
+      },
+      "source": {
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php",
+        "line": 28,
+        "sha256": "a8255740655b8709ab853ff9af2b6d86dbee1cb0364bbb8e98e54dd43b44423e"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:retention_policy_intents"
+    },
+    {
+      "id": "constraint:retention_policy_intent_shape",
+      "name": "retention_policy_intent_shape",
+      "kind": "constraint",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php"
+      },
+      "source": {
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php",
+        "line": 31,
+        "sha256": "a8255740655b8709ab853ff9af2b6d86dbee1cb0364bbb8e98e54dd43b44423e"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:retention_policy_intents",
+      "constraint_kind": "check"
+    },
+    {
+      "id": "index:retention_policy_intent_active_guards",
+      "name": "retention_policy_intent_active_guards",
+      "kind": "index",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php"
+      },
+      "source": {
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php",
+        "line": 40,
+        "sha256": "a8255740655b8709ab853ff9af2b6d86dbee1cb0364bbb8e98e54dd43b44423e"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:retention_policy_intents"
+    },
+    {
+      "id": "index:retention_policy_intent_active_school",
+      "name": "retention_policy_intent_active_school",
+      "kind": "index",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php"
+      },
+      "source": {
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php",
+        "line": 42,
+        "sha256": "a8255740655b8709ab853ff9af2b6d86dbee1cb0364bbb8e98e54dd43b44423e"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:retention_policy_intents"
+    },
+    {
+      "id": "trigger:retention_policy_intents.retention_policy_intent_lock",
+      "name": "retention_policy_intents.retention_policy_intent_lock",
+      "kind": "trigger",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php"
+      },
+      "source": {
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php",
+        "line": 46,
+        "sha256": "a8255740655b8709ab853ff9af2b6d86dbee1cb0364bbb8e98e54dd43b44423e"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:retention_policy_intents"
+    },
+    {
+      "id": "trigger:set_scope_ancestry.retention_policy_ancestry_lock",
+      "name": "set_scope_ancestry.retention_policy_ancestry_lock",
+      "kind": "trigger",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php"
+      },
+      "source": {
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php",
+        "line": 48,
+        "sha256": "a8255740655b8709ab853ff9af2b6d86dbee1cb0364bbb8e98e54dd43b44423e"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:set_scope_ancestry"
+    },
+    {
+      "id": "trigger:set_scope_levels.retention_policy_levels_lock",
+      "name": "set_scope_levels.retention_policy_levels_lock",
+      "kind": "trigger",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php"
+      },
+      "source": {
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php",
+        "line": 50,
+        "sha256": "a8255740655b8709ab853ff9af2b6d86dbee1cb0364bbb8e98e54dd43b44423e"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:set_scope_levels"
+    },
+    {
+      "id": "function:retention_policy_intent_custody",
+      "name": "retention_policy_intent_custody",
+      "kind": "function",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php"
+      },
+      "source": {
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php",
+        "line": 53,
+        "sha256": "a8255740655b8709ab853ff9af2b6d86dbee1cb0364bbb8e98e54dd43b44423e"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "trigger:retention_policy_intents.retention_policy_intent_custody",
+      "name": "retention_policy_intents.retention_policy_intent_custody",
+      "kind": "trigger",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php"
+      },
+      "source": {
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php",
+        "line": 70,
+        "sha256": "a8255740655b8709ab853ff9af2b6d86dbee1cb0364bbb8e98e54dd43b44423e"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:retention_policy_intents"
+    },
+    {
+      "id": "function:retention_policy_intent_guard",
+      "name": "retention_policy_intent_guard",
+      "kind": "function",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php"
+      },
+      "source": {
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php",
+        "line": 73,
+        "sha256": "a8255740655b8709ab853ff9af2b6d86dbee1cb0364bbb8e98e54dd43b44423e"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "trigger:set_values.retention_policy_intent_guard",
+      "name": "set_values.retention_policy_intent_guard",
+      "kind": "trigger",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php"
+      },
+      "source": {
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php",
+        "line": 107,
+        "sha256": "a8255740655b8709ab853ff9af2b6d86dbee1cb0364bbb8e98e54dd43b44423e"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:set_values"
+    },
+    {
+      "id": "trigger:set_definitions.retention_policy_intent_guard",
+      "name": "set_definitions.retention_policy_intent_guard",
+      "kind": "trigger",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php"
+      },
+      "source": {
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php",
+        "line": 109,
+        "sha256": "a8255740655b8709ab853ff9af2b6d86dbee1cb0364bbb8e98e54dd43b44423e"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:set_definitions"
+    },
+    {
+      "id": "trigger:set_scope_levels.retention_policy_intent_guard",
+      "name": "set_scope_levels.retention_policy_intent_guard",
+      "kind": "trigger",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php"
+      },
+      "source": {
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php",
+        "line": 111,
+        "sha256": "a8255740655b8709ab853ff9af2b6d86dbee1cb0364bbb8e98e54dd43b44423e"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:set_scope_levels"
+    },
+    {
+      "id": "trigger:set_scope_ancestry.retention_policy_intent_guard",
+      "name": "set_scope_ancestry.retention_policy_intent_guard",
+      "kind": "trigger",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php"
+      },
+      "source": {
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php",
+        "line": 113,
+        "sha256": "a8255740655b8709ab853ff9af2b6d86dbee1cb0364bbb8e98e54dd43b44423e"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:set_scope_ancestry"
+    },
+    {
+      "id": "function:retention_policy_intent_truncate_guard",
+      "name": "retention_policy_intent_truncate_guard",
+      "kind": "function",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php"
+      },
+      "source": {
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php",
+        "line": 116,
+        "sha256": "a8255740655b8709ab853ff9af2b6d86dbee1cb0364bbb8e98e54dd43b44423e"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "trigger:retention_policy_intents.retention_policy_intent_truncate",
+      "name": "retention_policy_intents.retention_policy_intent_truncate",
+      "kind": "trigger",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php"
+      },
+      "source": {
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php",
+        "line": 129,
+        "sha256": "a8255740655b8709ab853ff9af2b6d86dbee1cb0364bbb8e98e54dd43b44423e"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:retention_policy_intents"
+    },
+    {
+      "id": "trigger:set_definitions.retention_policy_intent_truncate",
+      "name": "set_definitions.retention_policy_intent_truncate",
+      "kind": "trigger",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php"
+      },
+      "source": {
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php",
+        "line": 129,
+        "sha256": "a8255740655b8709ab853ff9af2b6d86dbee1cb0364bbb8e98e54dd43b44423e"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:set_definitions"
+    },
+    {
+      "id": "trigger:set_scope_ancestry.retention_policy_intent_truncate",
+      "name": "set_scope_ancestry.retention_policy_intent_truncate",
+      "kind": "trigger",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php"
+      },
+      "source": {
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php",
+        "line": 129,
+        "sha256": "a8255740655b8709ab853ff9af2b6d86dbee1cb0364bbb8e98e54dd43b44423e"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:set_scope_ancestry"
+    },
+    {
+      "id": "trigger:set_scope_levels.retention_policy_intent_truncate",
+      "name": "set_scope_levels.retention_policy_intent_truncate",
+      "kind": "trigger",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php"
+      },
+      "source": {
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php",
+        "line": 129,
+        "sha256": "a8255740655b8709ab853ff9af2b6d86dbee1cb0364bbb8e98e54dd43b44423e"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:set_scope_levels"
+    },
+    {
+      "id": "trigger:set_values.retention_policy_intent_truncate",
+      "name": "set_values.retention_policy_intent_truncate",
+      "kind": "trigger",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php"
+      },
+      "source": {
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php",
+        "line": 129,
+        "sha256": "a8255740655b8709ab853ff9af2b6d86dbee1cb0364bbb8e98e54dd43b44423e"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:set_values"
+    },
+    {
+      "id": "constraint:retention_policy_intent_caller_shape",
+      "name": "retention_policy_intent_caller_shape",
+      "kind": "constraint",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_020000_add_retention_policy_intent_caller.php"
+      },
+      "source": {
+        "path": "modules/platform/Platform/database/migrations/2026_10_28_020000_add_retention_policy_intent_caller.php",
+        "line": 16,
+        "sha256": "362c88cc57896e694d0c40b4f8addd94ec4bff9c03c6a25a338c35b4de27a1a1"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:retention_policy_intents",
+      "constraint_kind": "check"
     }
   ],
   "migrations": [
@@ -3701,6 +4183,86 @@
         "sha256": "5388d9c7e9bf21e09e7d5aadf362c8e89a3185509bed63696863581159a8489d"
       },
       "applied_state": "not_inspected_source_inventory_only",
+      "effect": "schema"
+    },
+    {
+      "path": "modules/platform/Platform/database/migrations/2026_10_26_200000_serialize_settings_change_sequences.php",
+      "sha256": "bcb5c8566cfd100748e033c5eb0035906cba371e95a1aa477fd7044e5e227cdd",
+      "module": "Platform",
+      "service": "platform",
+      "origin": "module",
+      "load_state": "module_discovery",
+      "creates": [
+        "function:set_change_seq_lock",
+        "trigger:set_values.set_values_change_seq_lock",
+        "trigger:set_definitions.set_definitions_change_seq_lock"
+      ],
+      "alters": [],
+      "references": [],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "modules/platform/Platform/database/migrations/2026_10_28_010000_create_retention_policy_intents.php",
+      "sha256": "a8255740655b8709ab853ff9af2b6d86dbee1cb0364bbb8e98e54dd43b44423e",
+      "module": "Platform",
+      "service": "platform",
+      "origin": "module",
+      "load_state": "module_discovery",
+      "creates": [
+        "table:retention_policy_intents",
+        "index:retention_policy_intents_school_id_operation_id_index",
+        "constraint:retention_policy_intent_shape",
+        "index:retention_policy_intent_active_guards",
+        "index:retention_policy_intent_active_school",
+        "trigger:retention_policy_intents.retention_policy_intent_lock",
+        "trigger:set_scope_ancestry.retention_policy_ancestry_lock",
+        "trigger:set_scope_levels.retention_policy_levels_lock",
+        "function:retention_policy_intent_custody",
+        "trigger:retention_policy_intents.retention_policy_intent_custody",
+        "function:retention_policy_intent_guard",
+        "trigger:set_values.retention_policy_intent_guard",
+        "trigger:set_definitions.retention_policy_intent_guard",
+        "trigger:set_scope_levels.retention_policy_intent_guard",
+        "trigger:set_scope_ancestry.retention_policy_intent_guard",
+        "function:retention_policy_intent_truncate_guard",
+        "trigger:retention_policy_intents.retention_policy_intent_truncate",
+        "trigger:set_definitions.retention_policy_intent_truncate",
+        "trigger:set_scope_ancestry.retention_policy_intent_truncate",
+        "trigger:set_scope_levels.retention_policy_intent_truncate",
+        "trigger:set_values.retention_policy_intent_truncate"
+      ],
+      "alters": [],
+      "references": [
+        "function:set_change_seq_lock"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "modules/platform/Platform/database/migrations/2026_10_28_020000_add_retention_policy_intent_caller.php",
+      "sha256": "362c88cc57896e694d0c40b4f8addd94ec4bff9c03c6a25a338c35b4de27a1a1",
+      "module": "Platform",
+      "service": "platform",
+      "origin": "module",
+      "load_state": "module_discovery",
+      "creates": [
+        "constraint:retention_policy_intent_caller_shape"
+      ],
+      "alters": [
+        "table:retention_policy_intents"
+      ],
+      "references": [],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
       "effect": "schema"
     }
   ],

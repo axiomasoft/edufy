@@ -31,7 +31,8 @@
         "domain_event_outbox",
         "domain_event_inbox",
         "retention_partition_steps",
-        "erasure_requests"
+        "erasure_requests",
+        "retention_policy_intents"
       ],
       "not_owned": [],
       "packages": [

@@ -17,6 +17,10 @@ expulsion, class movement and staff verification.
 ## Данные
 
 Owns the registry-listed `idt_*` contingent tables and `org_class_transfers`.
+This includes `idt_staff_sanctions`, `idt_sanction_projection_source`,
+`idt_sanction_projection_runs`, `idt_sanction_projection_records` and
+`idt_reporting_source_observations`. Moderation retains ownership of its source
+sanctions; these Contingent tables hold local observations and projections.
 
 ## Публичные порты
 

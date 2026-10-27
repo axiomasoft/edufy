@@ -1,0 +1,11 @@
+test_generated_ownership_and_preserved_drift (__main__.OwnershipTest.test_generated_ownership_and_preserved_drift) ... ok
+test_historical_records_and_ledgers_unchanged (__main__.OwnershipTest.test_historical_records_and_ledgers_unchanged) ... ok
+test_negative_missing_table_and_wrong_owner (__main__.OwnershipTest.test_negative_missing_table_and_wrong_owner) ... ok
+test_negative_prefix_overlap_and_missing_index (__main__.OwnershipTest.test_negative_prefix_overlap_and_missing_index) ... ok
+test_owners_and_registry (__main__.OwnershipTest.test_owners_and_registry) ... ok
+test_source_provenance_and_up_only (__main__.OwnershipTest.test_source_provenance_and_up_only) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.923s
+
+OK

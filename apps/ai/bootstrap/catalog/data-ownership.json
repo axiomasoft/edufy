@@ -2192,6 +2192,180 @@
       "status": "implemented",
       "parent_object": "table:ai_sessions",
       "function_object": "function:guard_ai_session_closure"
+    },
+    {
+      "id": "table:ai_wire_commands",
+      "name": "ai_wire_commands",
+      "kind": "table",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "creator": {
+        "migration_owner": "AiCore",
+        "path": "modules/ai/AiCore/database/migrations/2026_10_27_235000_create_ai_wire_commands.php"
+      },
+      "source": {
+        "path": "modules/ai/AiCore/database/migrations/2026_10_27_235000_create_ai_wire_commands.php",
+        "line": 15,
+        "sha256": "4ca78bc4db89b671664e3e19a858f30b00124104e11e2e21dae8bc6bb2042d9c"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:ai_wire_commands_terminal",
+      "name": "ai_wire_commands_terminal",
+      "kind": "constraint",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "creator": {
+        "migration_owner": "AiCore",
+        "path": "modules/ai/AiCore/database/migrations/2026_10_27_235000_create_ai_wire_commands.php"
+      },
+      "source": {
+        "path": "modules/ai/AiCore/database/migrations/2026_10_27_235000_create_ai_wire_commands.php",
+        "line": 27,
+        "sha256": "4ca78bc4db89b671664e3e19a858f30b00124104e11e2e21dae8bc6bb2042d9c"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:ai_wire_commands",
+      "constraint_kind": "check"
+    },
+    {
+      "id": "function:ai_wire_command_custody",
+      "name": "ai_wire_command_custody",
+      "kind": "function",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "creator": {
+        "migration_owner": "AiCore",
+        "path": "modules/ai/AiCore/database/migrations/2026_10_27_235000_create_ai_wire_commands.php"
+      },
+      "source": {
+        "path": "modules/ai/AiCore/database/migrations/2026_10_27_235000_create_ai_wire_commands.php",
+        "line": 31,
+        "sha256": "4ca78bc4db89b671664e3e19a858f30b00124104e11e2e21dae8bc6bb2042d9c"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "trigger:ai_wire_commands.ai_wire_command_custody",
+      "name": "ai_wire_commands.ai_wire_command_custody",
+      "kind": "trigger",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "creator": {
+        "migration_owner": "AiCore",
+        "path": "modules/ai/AiCore/database/migrations/2026_10_27_235000_create_ai_wire_commands.php"
+      },
+      "source": {
+        "path": "modules/ai/AiCore/database/migrations/2026_10_27_235000_create_ai_wire_commands.php",
+        "line": 36,
+        "sha256": "4ca78bc4db89b671664e3e19a858f30b00124104e11e2e21dae8bc6bb2042d9c"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:ai_wire_commands"
+    },
+    {
+      "id": "table:ai_run_request_admissions",
+      "name": "ai_run_request_admissions",
+      "kind": "table",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "creator": {
+        "migration_owner": "AiCore",
+        "path": "modules/ai/AiCore/database/migrations/2026_10_28_000000_create_ai_run_request_admissions.php"
+      },
+      "source": {
+        "path": "modules/ai/AiCore/database/migrations/2026_10_28_000000_create_ai_run_request_admissions.php",
+        "line": 15,
+        "sha256": "8fdcf6b648e81fc374865875f5606bbefc577cc8272e08d6bd9e118cdef69928"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:ai_run_request_admissions_run_operation_id_unique",
+      "name": "ai_run_request_admissions_run_operation_id_unique",
+      "kind": "constraint",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "creator": {
+        "migration_owner": "AiCore",
+        "path": "modules/ai/AiCore/database/migrations/2026_10_28_000000_create_ai_run_request_admissions.php"
+      },
+      "source": {
+        "path": "modules/ai/AiCore/database/migrations/2026_10_28_000000_create_ai_run_request_admissions.php",
+        "line": 20,
+        "sha256": "8fdcf6b648e81fc374865875f5606bbefc577cc8272e08d6bd9e118cdef69928"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:ai_run_request_admissions",
+      "constraint_kind": "unique"
+    },
+    {
+      "id": "function:ai_run_request_admission_custody",
+      "name": "ai_run_request_admission_custody",
+      "kind": "function",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "creator": {
+        "migration_owner": "AiCore",
+        "path": "modules/ai/AiCore/database/migrations/2026_10_28_000000_create_ai_run_request_admissions.php"
+      },
+      "source": {
+        "path": "modules/ai/AiCore/database/migrations/2026_10_28_000000_create_ai_run_request_admissions.php",
+        "line": 25,
+        "sha256": "8fdcf6b648e81fc374865875f5606bbefc577cc8272e08d6bd9e118cdef69928"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "trigger:ai_run_request_admissions.ai_run_request_admission_custody",
+      "name": "ai_run_request_admissions.ai_run_request_admission_custody",
+      "kind": "trigger",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "creator": {
+        "migration_owner": "AiCore",
+        "path": "modules/ai/AiCore/database/migrations/2026_10_28_000000_create_ai_run_request_admissions.php"
+      },
+      "source": {
+        "path": "modules/ai/AiCore/database/migrations/2026_10_28_000000_create_ai_run_request_admissions.php",
+        "line": 30,
+        "sha256": "8fdcf6b648e81fc374865875f5606bbefc577cc8272e08d6bd9e118cdef69928"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:ai_run_request_admissions"
     }
   ],
   "migrations": [
@@ -2793,6 +2967,48 @@
       "alters": [
         "table:ai_run_intents"
       ],
+      "references": [],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "modules/ai/AiCore/database/migrations/2026_10_27_235000_create_ai_wire_commands.php",
+      "sha256": "4ca78bc4db89b671664e3e19a858f30b00124104e11e2e21dae8bc6bb2042d9c",
+      "module": "AiCore",
+      "service": "ai",
+      "origin": "module",
+      "load_state": "module_discovery",
+      "creates": [
+        "table:ai_wire_commands",
+        "constraint:ai_wire_commands_terminal",
+        "function:ai_wire_command_custody",
+        "trigger:ai_wire_commands.ai_wire_command_custody"
+      ],
+      "alters": [],
+      "references": [],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "modules/ai/AiCore/database/migrations/2026_10_28_000000_create_ai_run_request_admissions.php",
+      "sha256": "8fdcf6b648e81fc374865875f5606bbefc577cc8272e08d6bd9e118cdef69928",
+      "module": "AiCore",
+      "service": "ai",
+      "origin": "module",
+      "load_state": "module_discovery",
+      "creates": [
+        "table:ai_run_request_admissions",
+        "constraint:ai_run_request_admissions_run_operation_id_unique",
+        "function:ai_run_request_admission_custody",
+        "trigger:ai_run_request_admissions.ai_run_request_admission_custody"
+      ],
+      "alters": [],
       "references": [],
       "candidates": [],
       "up_reachable_methods": [

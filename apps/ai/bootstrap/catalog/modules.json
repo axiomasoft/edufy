@@ -41,7 +41,9 @@
         "ai_cross_border_recipients",
         "ai_cross_border_notifications",
         "ai_primary_collections",
-        "idt_knowledge_map"
+        "idt_knowledge_map",
+        "ai_wire_commands",
+        "ai_run_request_admissions"
       ],
       "not_owned": [],
       "packages": [

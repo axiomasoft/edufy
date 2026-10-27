@@ -9465,6 +9465,566 @@
         "SchoolCommandMigrationTest",
         "tools/bin/db verify V1"
       ]
+    },
+    {
+      "id": "table:jrn_school_fact_publications",
+      "name": "jrn_school_fact_publications",
+      "kind": "table",
+      "owner_module": "Analytics",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Analytics",
+        "path": "modules/school/Analytics/database/migrations/2026_10_28_010000_create_jrn_school_fact_publications.php"
+      },
+      "source": {
+        "path": "modules/school/Analytics/database/migrations/2026_10_28_010000_create_jrn_school_fact_publications.php",
+        "line": 15,
+        "sha256": "34dd4c8e340889b5130bb50ee91c95eb4a87bf62e2930f9ffdc18ff0529a2277"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:jrn_school_fact_publications_school_id_foreign",
+      "name": "jrn_school_fact_publications_school_id_foreign",
+      "kind": "constraint",
+      "owner_module": "Analytics",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Analytics",
+        "path": "modules/school/Analytics/database/migrations/2026_10_28_010000_create_jrn_school_fact_publications.php"
+      },
+      "source": {
+        "path": "modules/school/Analytics/database/migrations/2026_10_28_010000_create_jrn_school_fact_publications.php",
+        "line": 17,
+        "sha256": "34dd4c8e340889b5130bb50ee91c95eb4a87bf62e2930f9ffdc18ff0529a2277"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:jrn_school_fact_publications",
+      "constraint_kind": "foreign key"
+    },
+    {
+      "id": "constraint:jrn_school_fact_publications_request",
+      "name": "jrn_school_fact_publications_request",
+      "kind": "constraint",
+      "owner_module": "Analytics",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Analytics",
+        "path": "modules/school/Analytics/database/migrations/2026_10_28_010000_create_jrn_school_fact_publications.php"
+      },
+      "source": {
+        "path": "modules/school/Analytics/database/migrations/2026_10_28_010000_create_jrn_school_fact_publications.php",
+        "line": 24,
+        "sha256": "34dd4c8e340889b5130bb50ee91c95eb4a87bf62e2930f9ffdc18ff0529a2277"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:jrn_school_fact_publications",
+      "constraint_kind": "unique"
+    },
+    {
+      "id": "table:idt_staff_sanctions",
+      "name": "idt_staff_sanctions",
+      "kind": "table",
+      "owner_module": "Contingent",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Contingent",
+        "path": "modules/school/Contingent/database/migrations/2026_10_27_210000_create_idt_staff_sanctions_table.php"
+      },
+      "source": {
+        "path": "modules/school/Contingent/database/migrations/2026_10_27_210000_create_idt_staff_sanctions_table.php",
+        "line": 16,
+        "sha256": "8c9d653d524925e58973bf36b9040eea8cf3a17460651a0bd39a267fc4e3706d"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "index:idt_staff_sanctions_user_id_index",
+      "name": "idt_staff_sanctions_user_id_index",
+      "kind": "index",
+      "owner_module": "Contingent",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Contingent",
+        "path": "modules/school/Contingent/database/migrations/2026_10_27_210000_create_idt_staff_sanctions_table.php"
+      },
+      "source": {
+        "path": "modules/school/Contingent/database/migrations/2026_10_27_210000_create_idt_staff_sanctions_table.php",
+        "line": 19,
+        "sha256": "8c9d653d524925e58973bf36b9040eea8cf3a17460651a0bd39a267fc4e3706d"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:idt_staff_sanctions"
+    },
+    {
+      "id": "index:idt_staff_sanctions_school_id_index",
+      "name": "idt_staff_sanctions_school_id_index",
+      "kind": "index",
+      "owner_module": "Contingent",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Contingent",
+        "path": "modules/school/Contingent/database/migrations/2026_10_27_210000_create_idt_staff_sanctions_table.php"
+      },
+      "source": {
+        "path": "modules/school/Contingent/database/migrations/2026_10_27_210000_create_idt_staff_sanctions_table.php",
+        "line": 20,
+        "sha256": "8c9d653d524925e58973bf36b9040eea8cf3a17460651a0bd39a267fc4e3706d"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:idt_staff_sanctions"
+    },
+    {
+      "id": "constraint:idt_staff_sanctions_revision_check",
+      "name": "idt_staff_sanctions_revision_check",
+      "kind": "constraint",
+      "owner_module": "Contingent",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Contingent",
+        "path": "modules/school/Contingent/database/migrations/2026_10_27_210000_create_idt_staff_sanctions_table.php"
+      },
+      "source": {
+        "path": "modules/school/Contingent/database/migrations/2026_10_27_210000_create_idt_staff_sanctions_table.php",
+        "line": 27,
+        "sha256": "8c9d653d524925e58973bf36b9040eea8cf3a17460651a0bd39a267fc4e3706d"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:idt_staff_sanctions",
+      "constraint_kind": "check"
+    },
+    {
+      "id": "constraint:idt_staff_sanctions_kind_scope_check",
+      "name": "idt_staff_sanctions_kind_scope_check",
+      "kind": "constraint",
+      "owner_module": "Contingent",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Contingent",
+        "path": "modules/school/Contingent/database/migrations/2026_10_27_210000_create_idt_staff_sanctions_table.php"
+      },
+      "source": {
+        "path": "modules/school/Contingent/database/migrations/2026_10_27_210000_create_idt_staff_sanctions_table.php",
+        "line": 28,
+        "sha256": "8c9d653d524925e58973bf36b9040eea8cf3a17460651a0bd39a267fc4e3706d"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:idt_staff_sanctions",
+      "constraint_kind": "check"
+    },
+    {
+      "id": "constraint:idt_staff_sanctions_status_check",
+      "name": "idt_staff_sanctions_status_check",
+      "kind": "constraint",
+      "owner_module": "Contingent",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Contingent",
+        "path": "modules/school/Contingent/database/migrations/2026_10_27_210000_create_idt_staff_sanctions_table.php"
+      },
+      "source": {
+        "path": "modules/school/Contingent/database/migrations/2026_10_27_210000_create_idt_staff_sanctions_table.php",
+        "line": 29,
+        "sha256": "8c9d653d524925e58973bf36b9040eea8cf3a17460651a0bd39a267fc4e3706d"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:idt_staff_sanctions",
+      "constraint_kind": "check"
+    },
+    {
+      "id": "function:idt_staff_invalidate_sanction_restore",
+      "name": "idt_staff_invalidate_sanction_restore",
+      "kind": "function",
+      "owner_module": "Contingent",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Contingent",
+        "path": "modules/school/Contingent/database/migrations/2026_10_27_220000_add_staff_sanction_restore_token.php"
+      },
+      "source": {
+        "path": "modules/school/Contingent/database/migrations/2026_10_27_220000_add_staff_sanction_restore_token.php",
+        "line": 20,
+        "sha256": "3993f7f645482a12f155e09fba9e86b12793957cc0b9e997d7a1f2066ae8f38e"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "trigger:idt_school_staff.idt_staff_invalidate_sanction_restore",
+      "name": "idt_school_staff.idt_staff_invalidate_sanction_restore",
+      "kind": "trigger",
+      "owner_module": "Contingent",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Contingent",
+        "path": "modules/school/Contingent/database/migrations/2026_10_27_220000_add_staff_sanction_restore_token.php"
+      },
+      "source": {
+        "path": "modules/school/Contingent/database/migrations/2026_10_27_220000_add_staff_sanction_restore_token.php",
+        "line": 28,
+        "sha256": "3993f7f645482a12f155e09fba9e86b12793957cc0b9e997d7a1f2066ae8f38e"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:idt_school_staff",
+      "altering_migrations": [
+        {
+          "path": "modules/school/Contingent/database/migrations/2026_10_27_230000_preserve_staff_sanction_provenance_on_profile_updates.php",
+          "sha256": "21f67cc3017e638c99c4147276e659d9054bcc50fb797fe89c98903012f8d0e5"
+        }
+      ]
+    },
+    {
+      "id": "table:idt_sanction_projection_source",
+      "name": "idt_sanction_projection_source",
+      "kind": "table",
+      "owner_module": "Contingent",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Contingent",
+        "path": "modules/school/Contingent/database/migrations/2026_10_28_010000_create_staff_sanction_projection_bootstrap.php"
+      },
+      "source": {
+        "path": "modules/school/Contingent/database/migrations/2026_10_28_010000_create_staff_sanction_projection_bootstrap.php",
+        "line": 14,
+        "sha256": "161f21d10b144c7a97bea359557e3dbe1a7b28b41836f52db6d5775a2a3707d1"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:idt_sanction_projection_runs",
+      "name": "idt_sanction_projection_runs",
+      "kind": "table",
+      "owner_module": "Contingent",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Contingent",
+        "path": "modules/school/Contingent/database/migrations/2026_10_28_010000_create_staff_sanction_projection_bootstrap.php"
+      },
+      "source": {
+        "path": "modules/school/Contingent/database/migrations/2026_10_28_010000_create_staff_sanction_projection_bootstrap.php",
+        "line": 19,
+        "sha256": "161f21d10b144c7a97bea359557e3dbe1a7b28b41836f52db6d5775a2a3707d1"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:idt_sanction_projection_runs_school_id_unique",
+      "name": "idt_sanction_projection_runs_school_id_unique",
+      "kind": "constraint",
+      "owner_module": "Contingent",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Contingent",
+        "path": "modules/school/Contingent/database/migrations/2026_10_28_010000_create_staff_sanction_projection_bootstrap.php"
+      },
+      "source": {
+        "path": "modules/school/Contingent/database/migrations/2026_10_28_010000_create_staff_sanction_projection_bootstrap.php",
+        "line": 21,
+        "sha256": "161f21d10b144c7a97bea359557e3dbe1a7b28b41836f52db6d5775a2a3707d1"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:idt_sanction_projection_runs",
+      "constraint_kind": "unique"
+    },
+    {
+      "id": "table:idt_sanction_projection_records",
+      "name": "idt_sanction_projection_records",
+      "kind": "table",
+      "owner_module": "Contingent",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Contingent",
+        "path": "modules/school/Contingent/database/migrations/2026_10_28_010000_create_staff_sanction_projection_bootstrap.php"
+      },
+      "source": {
+        "path": "modules/school/Contingent/database/migrations/2026_10_28_010000_create_staff_sanction_projection_bootstrap.php",
+        "line": 38,
+        "sha256": "161f21d10b144c7a97bea359557e3dbe1a7b28b41836f52db6d5775a2a3707d1"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "index:idt_sanction_projection_records_school_id_index",
+      "name": "idt_sanction_projection_records_school_id_index",
+      "kind": "index",
+      "owner_module": "Contingent",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Contingent",
+        "path": "modules/school/Contingent/database/migrations/2026_10_28_010000_create_staff_sanction_projection_bootstrap.php"
+      },
+      "source": {
+        "path": "modules/school/Contingent/database/migrations/2026_10_28_010000_create_staff_sanction_projection_bootstrap.php",
+        "line": 40,
+        "sha256": "161f21d10b144c7a97bea359557e3dbe1a7b28b41836f52db6d5775a2a3707d1"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:idt_sanction_projection_records"
+    },
+    {
+      "id": "index:idt_sanction_projection_records_user_id_index",
+      "name": "idt_sanction_projection_records_user_id_index",
+      "kind": "index",
+      "owner_module": "Contingent",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Contingent",
+        "path": "modules/school/Contingent/database/migrations/2026_10_28_010000_create_staff_sanction_projection_bootstrap.php"
+      },
+      "source": {
+        "path": "modules/school/Contingent/database/migrations/2026_10_28_010000_create_staff_sanction_projection_bootstrap.php",
+        "line": 42,
+        "sha256": "161f21d10b144c7a97bea359557e3dbe1a7b28b41836f52db6d5775a2a3707d1"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:idt_sanction_projection_records"
+    },
+    {
+      "id": "table:idt_reporting_source_observations",
+      "name": "idt_reporting_source_observations",
+      "kind": "table",
+      "owner_module": "Contingent",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Contingent",
+        "path": "modules/school/Contingent/database/migrations/2026_10_28_020001_create_idt_reporting_source_observations.php"
+      },
+      "source": {
+        "path": "modules/school/Contingent/database/migrations/2026_10_28_020001_create_idt_reporting_source_observations.php",
+        "line": 14,
+        "sha256": "a795ede5282cf8faf996b75c99c5157161661b581afa41c1a34a1a8213aec466"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:idt_reporting_source_observations_school_id_foreign",
+      "name": "idt_reporting_source_observations_school_id_foreign",
+      "kind": "constraint",
+      "owner_module": "Contingent",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Contingent",
+        "path": "modules/school/Contingent/database/migrations/2026_10_28_020001_create_idt_reporting_source_observations.php"
+      },
+      "source": {
+        "path": "modules/school/Contingent/database/migrations/2026_10_28_020001_create_idt_reporting_source_observations.php",
+        "line": 16,
+        "sha256": "a795ede5282cf8faf996b75c99c5157161661b581afa41c1a34a1a8213aec466"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:idt_reporting_source_observations",
+      "constraint_kind": "foreign key"
+    },
+    {
+      "id": "constraint:idt_reporting_observation_revision",
+      "name": "idt_reporting_observation_revision",
+      "kind": "constraint",
+      "owner_module": "Contingent",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Contingent",
+        "path": "modules/school/Contingent/database/migrations/2026_10_28_020001_create_idt_reporting_source_observations.php"
+      },
+      "source": {
+        "path": "modules/school/Contingent/database/migrations/2026_10_28_020001_create_idt_reporting_source_observations.php",
+        "line": 24,
+        "sha256": "a795ede5282cf8faf996b75c99c5157161661b581afa41c1a34a1a8213aec466"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:idt_reporting_source_observations",
+      "constraint_kind": "unique"
+    },
+    {
+      "id": "constraint:idt_reporting_observation_partial",
+      "name": "idt_reporting_observation_partial",
+      "kind": "constraint",
+      "owner_module": "Contingent",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Contingent",
+        "path": "modules/school/Contingent/database/migrations/2026_10_28_020001_create_idt_reporting_source_observations.php"
+      },
+      "source": {
+        "path": "modules/school/Contingent/database/migrations/2026_10_28_020001_create_idt_reporting_source_observations.php",
+        "line": 26,
+        "sha256": "a795ede5282cf8faf996b75c99c5157161661b581afa41c1a34a1a8213aec466"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:idt_reporting_source_observations",
+      "constraint_kind": "check"
+    },
+    {
+      "id": "table:jrn_reporting_source_observations",
+      "name": "jrn_reporting_source_observations",
+      "kind": "table",
+      "owner_module": "Journal",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Journal",
+        "path": "modules/school/Journal/database/migrations/2026_10_28_020000_create_jrn_reporting_source_observations.php"
+      },
+      "source": {
+        "path": "modules/school/Journal/database/migrations/2026_10_28_020000_create_jrn_reporting_source_observations.php",
+        "line": 14,
+        "sha256": "3bb75f8a22f2b6702476e9a46c9f9b33efa926e5023c74662e49a2f375f9f3fe"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:jrn_reporting_source_observations_school_id_foreign",
+      "name": "jrn_reporting_source_observations_school_id_foreign",
+      "kind": "constraint",
+      "owner_module": "Journal",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Journal",
+        "path": "modules/school/Journal/database/migrations/2026_10_28_020000_create_jrn_reporting_source_observations.php"
+      },
+      "source": {
+        "path": "modules/school/Journal/database/migrations/2026_10_28_020000_create_jrn_reporting_source_observations.php",
+        "line": 16,
+        "sha256": "3bb75f8a22f2b6702476e9a46c9f9b33efa926e5023c74662e49a2f375f9f3fe"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:jrn_reporting_source_observations",
+      "constraint_kind": "foreign key"
+    },
+    {
+      "id": "constraint:jrn_reporting_observation_revision",
+      "name": "jrn_reporting_observation_revision",
+      "kind": "constraint",
+      "owner_module": "Journal",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Journal",
+        "path": "modules/school/Journal/database/migrations/2026_10_28_020000_create_jrn_reporting_source_observations.php"
+      },
+      "source": {
+        "path": "modules/school/Journal/database/migrations/2026_10_28_020000_create_jrn_reporting_source_observations.php",
+        "line": 24,
+        "sha256": "3bb75f8a22f2b6702476e9a46c9f9b33efa926e5023c74662e49a2f375f9f3fe"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:jrn_reporting_source_observations",
+      "constraint_kind": "unique"
+    },
+    {
+      "id": "constraint:jrn_reporting_observation_partial",
+      "name": "jrn_reporting_observation_partial",
+      "kind": "constraint",
+      "owner_module": "Journal",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Journal",
+        "path": "modules/school/Journal/database/migrations/2026_10_28_020000_create_jrn_reporting_source_observations.php"
+      },
+      "source": {
+        "path": "modules/school/Journal/database/migrations/2026_10_28_020000_create_jrn_reporting_source_observations.php",
+        "line": 26,
+        "sha256": "3bb75f8a22f2b6702476e9a46c9f9b33efa926e5023c74662e49a2f375f9f3fe"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:jrn_reporting_source_observations",
+      "constraint_kind": "check"
     }
   ],
   "migrations": [
@@ -11463,6 +12023,159 @@
       ],
       "alters": [],
       "references": [],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "modules/school/Analytics/database/migrations/2026_10_28_010000_create_jrn_school_fact_publications.php",
+      "sha256": "34dd4c8e340889b5130bb50ee91c95eb4a87bf62e2930f9ffdc18ff0529a2277",
+      "module": "Analytics",
+      "service": "school",
+      "origin": "module",
+      "load_state": "module_discovery",
+      "creates": [
+        "table:jrn_school_fact_publications",
+        "constraint:jrn_school_fact_publications_school_id_foreign",
+        "constraint:jrn_school_fact_publications_request"
+      ],
+      "alters": [],
+      "references": [
+        "table:org_schools"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "modules/school/Contingent/database/migrations/2026_10_27_210000_create_idt_staff_sanctions_table.php",
+      "sha256": "8c9d653d524925e58973bf36b9040eea8cf3a17460651a0bd39a267fc4e3706d",
+      "module": "Contingent",
+      "service": "school",
+      "origin": "module",
+      "load_state": "module_discovery",
+      "creates": [
+        "table:idt_staff_sanctions",
+        "index:idt_staff_sanctions_user_id_index",
+        "index:idt_staff_sanctions_school_id_index",
+        "constraint:idt_staff_sanctions_revision_check",
+        "constraint:idt_staff_sanctions_kind_scope_check",
+        "constraint:idt_staff_sanctions_status_check"
+      ],
+      "alters": [],
+      "references": [],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "modules/school/Contingent/database/migrations/2026_10_27_220000_add_staff_sanction_restore_token.php",
+      "sha256": "3993f7f645482a12f155e09fba9e86b12793957cc0b9e997d7a1f2066ae8f38e",
+      "module": "Contingent",
+      "service": "school",
+      "origin": "module",
+      "load_state": "module_discovery",
+      "creates": [
+        "function:idt_staff_invalidate_sanction_restore",
+        "trigger:idt_school_staff.idt_staff_invalidate_sanction_restore"
+      ],
+      "alters": [
+        "table:idt_school_staff"
+      ],
+      "references": [],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "modules/school/Contingent/database/migrations/2026_10_27_230000_preserve_staff_sanction_provenance_on_profile_updates.php",
+      "sha256": "21f67cc3017e638c99c4147276e659d9054bcc50fb797fe89c98903012f8d0e5",
+      "module": "Contingent",
+      "service": "school",
+      "origin": "module",
+      "load_state": "module_discovery",
+      "creates": [],
+      "alters": [
+        "trigger:idt_school_staff.idt_staff_invalidate_sanction_restore"
+      ],
+      "references": [],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "modules/school/Contingent/database/migrations/2026_10_28_010000_create_staff_sanction_projection_bootstrap.php",
+      "sha256": "161f21d10b144c7a97bea359557e3dbe1a7b28b41836f52db6d5775a2a3707d1",
+      "module": "Contingent",
+      "service": "school",
+      "origin": "module",
+      "load_state": "module_discovery",
+      "creates": [
+        "table:idt_sanction_projection_source",
+        "table:idt_sanction_projection_runs",
+        "constraint:idt_sanction_projection_runs_school_id_unique",
+        "table:idt_sanction_projection_records",
+        "index:idt_sanction_projection_records_school_id_index",
+        "index:idt_sanction_projection_records_user_id_index"
+      ],
+      "alters": [],
+      "references": [],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "modules/school/Contingent/database/migrations/2026_10_28_020001_create_idt_reporting_source_observations.php",
+      "sha256": "a795ede5282cf8faf996b75c99c5157161661b581afa41c1a34a1a8213aec466",
+      "module": "Contingent",
+      "service": "school",
+      "origin": "module",
+      "load_state": "module_discovery",
+      "creates": [
+        "table:idt_reporting_source_observations",
+        "constraint:idt_reporting_source_observations_school_id_foreign",
+        "constraint:idt_reporting_observation_revision",
+        "constraint:idt_reporting_observation_partial"
+      ],
+      "alters": [],
+      "references": [
+        "table:org_schools"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "modules/school/Journal/database/migrations/2026_10_28_020000_create_jrn_reporting_source_observations.php",
+      "sha256": "3bb75f8a22f2b6702476e9a46c9f9b33efa926e5023c74662e49a2f375f9f3fe",
+      "module": "Journal",
+      "service": "school",
+      "origin": "module",
+      "load_state": "module_discovery",
+      "creates": [
+        "table:jrn_reporting_source_observations",
+        "constraint:jrn_reporting_source_observations_school_id_foreign",
+        "constraint:jrn_reporting_observation_revision",
+        "constraint:jrn_reporting_observation_partial"
+      ],
+      "alters": [],
+      "references": [
+        "table:org_schools"
+      ],
       "candidates": [],
       "up_reachable_methods": [
         "up"

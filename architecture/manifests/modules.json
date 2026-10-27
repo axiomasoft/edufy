@@ -31,7 +31,8 @@
         "domain_event_outbox",
         "domain_event_inbox",
         "retention_partition_steps",
-        "erasure_requests"
+        "erasure_requests",
+        "retention_policy_intents"
       ],
       "not_owned": [],
       "packages": [
@@ -233,7 +234,9 @@
         "ai_cross_border_recipients",
         "ai_cross_border_notifications",
         "ai_primary_collections",
-        "idt_knowledge_map"
+        "idt_knowledge_map",
+        "ai_wire_commands",
+        "ai_run_request_admissions"
       ],
       "not_owned": [],
       "packages": [
@@ -309,7 +312,12 @@
         "idt_enrollment_orders",
         "idt_education_documents",
         "idt_promotion_facts",
-        "org_class_transfers"
+        "org_class_transfers",
+        "idt_staff_sanctions",
+        "idt_sanction_projection_source",
+        "idt_sanction_projection_runs",
+        "idt_sanction_projection_records",
+        "idt_reporting_source_observations"
       ],
       "not_owned": [],
       "packages": [],
@@ -375,7 +383,11 @@
       "owns_prefixes": [
         "mod_"
       ],
-      "owns_tables": [],
+      "owns_tables": [
+        "mod_sanction_source",
+        "mod_sanction_changes",
+        "mod_sanction_snapshots"
+      ],
       "not_owned": [],
       "packages": [
         "ModKit"
@@ -453,11 +465,13 @@
         "jrn_"
       ],
       "owns_tables": [
-        "lsn_assignments"
+        "lsn_assignments",
+        "jrn_reporting_source_observations"
       ],
       "not_owned": [
         "jrn_parent_digest",
-        "jrn_school_analytics_daily"
+        "jrn_school_analytics_daily",
+        "jrn_school_fact_publications"
       ],
       "packages": [],
       "service": "school",
@@ -723,7 +737,8 @@
       "owns_tables": [
         "jrn_parent_digest",
         "jrn_school_analytics_daily",
-        "parent_dashboards"
+        "parent_dashboards",
+        "jrn_school_fact_publications"
       ],
       "not_owned": [],
       "packages": [],
@@ -765,7 +780,9 @@
         "org_regions",
         "org_school_ministry_history",
         "idt_ministry_staff",
-        "idt_ministry_staff_verifications"
+        "idt_ministry_staff_verifications",
+        "gov_school_fact_inputs",
+        "gov_school_fact_backfills"
       ],
       "not_owned": [],
       "packages": [],

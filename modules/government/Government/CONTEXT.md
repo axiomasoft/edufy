@@ -17,6 +17,9 @@ and privacy-filtered government read models.
 ## Данные
 
 Owns registry-listed `org_*` government tables, ministry staff tables and `gov_*` projections.
+`gov_school_fact_inputs` and `gov_school_fact_backfills` retain Government's
+accepted school facts and backfill request custody; producer source tables
+retain their existing owners.
 
 ## Публичные порты
 

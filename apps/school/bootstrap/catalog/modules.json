@@ -93,7 +93,12 @@
         "idt_enrollment_orders",
         "idt_education_documents",
         "idt_promotion_facts",
-        "org_class_transfers"
+        "org_class_transfers",
+        "idt_staff_sanctions",
+        "idt_sanction_projection_source",
+        "idt_sanction_projection_runs",
+        "idt_sanction_projection_records",
+        "idt_reporting_source_observations"
       ],
       "not_owned": [],
       "packages": [],
@@ -161,11 +166,13 @@
         "jrn_"
       ],
       "owns_tables": [
-        "lsn_assignments"
+        "lsn_assignments",
+        "jrn_reporting_source_observations"
       ],
       "not_owned": [
         "jrn_parent_digest",
-        "jrn_school_analytics_daily"
+        "jrn_school_analytics_daily",
+        "jrn_school_fact_publications"
       ],
       "packages": [],
       "service": "school",
@@ -246,7 +253,8 @@
       "owns_tables": [
         "jrn_parent_digest",
         "jrn_school_analytics_daily",
-        "parent_dashboards"
+        "parent_dashboards",
+        "jrn_school_fact_publications"
       ],
       "not_owned": [],
       "packages": [],

@@ -1719,6 +1719,94 @@
         "tools/bin/db verify V1"
       ],
       "parent_object": "table:gov_vetting_commands"
+    },
+    {
+      "id": "table:gov_school_fact_inputs",
+      "name": "gov_school_fact_inputs",
+      "kind": "table",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "creator": {
+        "migration_owner": "Government",
+        "path": "modules/government/Government/database/migrations/2026_10_28_000000_create_gov_school_fact_inputs.php"
+      },
+      "source": {
+        "path": "modules/government/Government/database/migrations/2026_10_28_000000_create_gov_school_fact_inputs.php",
+        "line": 14,
+        "sha256": "c7f441d5c3d7331152ab793acbfd46825e0a096283175931e56243f9f379fdd6"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:gov_school_fact_backfills",
+      "name": "gov_school_fact_backfills",
+      "kind": "table",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "creator": {
+        "migration_owner": "Government",
+        "path": "modules/government/Government/database/migrations/2026_10_28_000000_create_gov_school_fact_inputs.php"
+      },
+      "source": {
+        "path": "modules/government/Government/database/migrations/2026_10_28_000000_create_gov_school_fact_inputs.php",
+        "line": 26,
+        "sha256": "c7f441d5c3d7331152ab793acbfd46825e0a096283175931e56243f9f379fdd6"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:gov_school_fact_backfills_operation_id_unique",
+      "name": "gov_school_fact_backfills_operation_id_unique",
+      "kind": "constraint",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "creator": {
+        "migration_owner": "Government",
+        "path": "modules/government/Government/database/migrations/2026_10_28_000000_create_gov_school_fact_inputs.php"
+      },
+      "source": {
+        "path": "modules/government/Government/database/migrations/2026_10_28_000000_create_gov_school_fact_inputs.php",
+        "line": 29,
+        "sha256": "c7f441d5c3d7331152ab793acbfd46825e0a096283175931e56243f9f379fdd6"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:gov_school_fact_backfills",
+      "constraint_kind": "unique"
+    },
+    {
+      "id": "constraint:gov_school_fact_inputs_shape",
+      "name": "gov_school_fact_inputs_shape",
+      "kind": "constraint",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "creator": {
+        "migration_owner": "Government",
+        "path": "modules/government/Government/database/migrations/2026_10_28_000000_create_gov_school_fact_inputs.php"
+      },
+      "source": {
+        "path": "modules/government/Government/database/migrations/2026_10_28_000000_create_gov_school_fact_inputs.php",
+        "line": 35,
+        "sha256": "c7f441d5c3d7331152ab793acbfd46825e0a096283175931e56243f9f379fdd6"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:gov_school_fact_inputs",
+      "constraint_kind": "check"
     }
   ],
   "migrations": [
@@ -2176,6 +2264,27 @@
       "references": [
         "function:k1_guard_canonical_reference"
       ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "modules/government/Government/database/migrations/2026_10_28_000000_create_gov_school_fact_inputs.php",
+      "sha256": "c7f441d5c3d7331152ab793acbfd46825e0a096283175931e56243f9f379fdd6",
+      "module": "Government",
+      "service": "government",
+      "origin": "module",
+      "load_state": "module_discovery",
+      "creates": [
+        "table:gov_school_fact_inputs",
+        "table:gov_school_fact_backfills",
+        "constraint:gov_school_fact_backfills_operation_id_unique",
+        "constraint:gov_school_fact_inputs_shape"
+      ],
+      "alters": [],
+      "references": [],
       "candidates": [],
       "up_reachable_methods": [
         "up"

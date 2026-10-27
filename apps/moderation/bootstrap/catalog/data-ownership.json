@@ -1086,6 +1086,222 @@
         "ModerationCommandMigrationTest",
         "tools/bin/db verify V1"
       ]
+    },
+    {
+      "id": "constraint:mod_sanctions_revision_positive",
+      "name": "mod_sanctions_revision_positive",
+      "kind": "constraint",
+      "owner_module": "Moderation",
+      "owner_service": "moderation",
+      "schema": "moderation",
+      "creator": {
+        "migration_owner": "Moderation",
+        "path": "modules/moderation/Moderation/database/migrations/2026_10_27_200000_add_sanction_revision.php"
+      },
+      "source": {
+        "path": "modules/moderation/Moderation/database/migrations/2026_10_27_200000_add_sanction_revision.php",
+        "line": 23,
+        "sha256": "1f09a5594e2c26a73624d8d916af4e8d87677de94ab9473d4647d802eb06749a"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:mod_sanctions",
+      "constraint_kind": "check"
+    },
+    {
+      "id": "function:mod_sanction_revision",
+      "name": "mod_sanction_revision",
+      "kind": "function",
+      "owner_module": "Moderation",
+      "owner_service": "moderation",
+      "schema": "moderation",
+      "creator": {
+        "migration_owner": "Moderation",
+        "path": "modules/moderation/Moderation/database/migrations/2026_10_27_200000_add_sanction_revision.php"
+      },
+      "source": {
+        "path": "modules/moderation/Moderation/database/migrations/2026_10_27_200000_add_sanction_revision.php",
+        "line": 24,
+        "sha256": "1f09a5594e2c26a73624d8d916af4e8d87677de94ab9473d4647d802eb06749a"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "trigger:mod_sanctions.mod_sanction_revision",
+      "name": "mod_sanctions.mod_sanction_revision",
+      "kind": "trigger",
+      "owner_module": "Moderation",
+      "owner_service": "moderation",
+      "schema": "moderation",
+      "creator": {
+        "migration_owner": "Moderation",
+        "path": "modules/moderation/Moderation/database/migrations/2026_10_27_200000_add_sanction_revision.php"
+      },
+      "source": {
+        "path": "modules/moderation/Moderation/database/migrations/2026_10_27_200000_add_sanction_revision.php",
+        "line": 41,
+        "sha256": "1f09a5594e2c26a73624d8d916af4e8d87677de94ab9473d4647d802eb06749a"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:mod_sanctions"
+    },
+    {
+      "id": "table:mod_sanction_source",
+      "name": "mod_sanction_source",
+      "kind": "table",
+      "owner_module": "Moderation",
+      "owner_service": "moderation",
+      "schema": "moderation",
+      "creator": {
+        "migration_owner": "Moderation",
+        "path": "modules/moderation/Moderation/database/migrations/2026_10_28_000000_create_sanction_projection_ledger.php"
+      },
+      "source": {
+        "path": "modules/moderation/Moderation/database/migrations/2026_10_28_000000_create_sanction_projection_ledger.php",
+        "line": 20,
+        "sha256": "7bd9e6ed62673c80e6385a83dae73c9c64ddb1f88c3a30cc605e7ab8c3da72fc"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:mod_sanction_changes",
+      "name": "mod_sanction_changes",
+      "kind": "table",
+      "owner_module": "Moderation",
+      "owner_service": "moderation",
+      "schema": "moderation",
+      "creator": {
+        "migration_owner": "Moderation",
+        "path": "modules/moderation/Moderation/database/migrations/2026_10_28_000000_create_sanction_projection_ledger.php"
+      },
+      "source": {
+        "path": "modules/moderation/Moderation/database/migrations/2026_10_28_000000_create_sanction_projection_ledger.php",
+        "line": 26,
+        "sha256": "7bd9e6ed62673c80e6385a83dae73c9c64ddb1f88c3a30cc605e7ab8c3da72fc"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "index:mod_sanction_changes_school_id_sanction_id_position_index",
+      "name": "mod_sanction_changes_school_id_sanction_id_position_index",
+      "kind": "index",
+      "owner_module": "Moderation",
+      "owner_service": "moderation",
+      "schema": "moderation",
+      "creator": {
+        "migration_owner": "Moderation",
+        "path": "modules/moderation/Moderation/database/migrations/2026_10_28_000000_create_sanction_projection_ledger.php"
+      },
+      "source": {
+        "path": "modules/moderation/Moderation/database/migrations/2026_10_28_000000_create_sanction_projection_ledger.php",
+        "line": 35,
+        "sha256": "7bd9e6ed62673c80e6385a83dae73c9c64ddb1f88c3a30cc605e7ab8c3da72fc"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:mod_sanction_changes"
+    },
+    {
+      "id": "table:mod_sanction_snapshots",
+      "name": "mod_sanction_snapshots",
+      "kind": "table",
+      "owner_module": "Moderation",
+      "owner_service": "moderation",
+      "schema": "moderation",
+      "creator": {
+        "migration_owner": "Moderation",
+        "path": "modules/moderation/Moderation/database/migrations/2026_10_28_000000_create_sanction_projection_ledger.php"
+      },
+      "source": {
+        "path": "modules/moderation/Moderation/database/migrations/2026_10_28_000000_create_sanction_projection_ledger.php",
+        "line": 37,
+        "sha256": "7bd9e6ed62673c80e6385a83dae73c9c64ddb1f88c3a30cc605e7ab8c3da72fc"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "function:mod_sanction_capture_change",
+      "name": "mod_sanction_capture_change",
+      "kind": "function",
+      "owner_module": "Moderation",
+      "owner_service": "moderation",
+      "schema": "moderation",
+      "creator": {
+        "migration_owner": "Moderation",
+        "path": "modules/moderation/Moderation/database/migrations/2026_10_28_000000_create_sanction_projection_ledger.php"
+      },
+      "source": {
+        "path": "modules/moderation/Moderation/database/migrations/2026_10_28_000000_create_sanction_projection_ledger.php",
+        "line": 47,
+        "sha256": "7bd9e6ed62673c80e6385a83dae73c9c64ddb1f88c3a30cc605e7ab8c3da72fc"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "trigger:mod_sanctions.mod_sanction_capture_change",
+      "name": "mod_sanctions.mod_sanction_capture_change",
+      "kind": "trigger",
+      "owner_module": "Moderation",
+      "owner_service": "moderation",
+      "schema": "moderation",
+      "creator": {
+        "migration_owner": "Moderation",
+        "path": "modules/moderation/Moderation/database/migrations/2026_10_28_000000_create_sanction_projection_ledger.php"
+      },
+      "source": {
+        "path": "modules/moderation/Moderation/database/migrations/2026_10_28_000000_create_sanction_projection_ledger.php",
+        "line": 86,
+        "sha256": "7bd9e6ed62673c80e6385a83dae73c9c64ddb1f88c3a30cc605e7ab8c3da72fc"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:mod_sanctions"
+    },
+    {
+      "id": "trigger:mod_sanctions.mod_sanction_capture_truncate",
+      "name": "mod_sanctions.mod_sanction_capture_truncate",
+      "kind": "trigger",
+      "owner_module": "Moderation",
+      "owner_service": "moderation",
+      "schema": "moderation",
+      "creator": {
+        "migration_owner": "Moderation",
+        "path": "modules/moderation/Moderation/database/migrations/2026_10_28_000000_create_sanction_projection_ledger.php"
+      },
+      "source": {
+        "path": "modules/moderation/Moderation/database/migrations/2026_10_28_000000_create_sanction_projection_ledger.php",
+        "line": 88,
+        "sha256": "7bd9e6ed62673c80e6385a83dae73c9c64ddb1f88c3a30cc605e7ab8c3da72fc"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:mod_sanctions"
     }
   ],
   "migrations": [
@@ -1268,6 +1484,52 @@
         "trigger:mod_report_preparations.mod_report_preparation_custody",
         "constraint:mod_wire_commands_terminal",
         "constraint:mod_report_preparation_phase"
+      ],
+      "alters": [],
+      "references": [],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "modules/moderation/Moderation/database/migrations/2026_10_27_200000_add_sanction_revision.php",
+      "sha256": "1f09a5594e2c26a73624d8d916af4e8d87677de94ab9473d4647d802eb06749a",
+      "module": "Moderation",
+      "service": "moderation",
+      "origin": "module",
+      "load_state": "module_discovery",
+      "creates": [
+        "constraint:mod_sanctions_revision_positive",
+        "function:mod_sanction_revision",
+        "trigger:mod_sanctions.mod_sanction_revision"
+      ],
+      "alters": [
+        "table:mod_sanctions"
+      ],
+      "references": [],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "modules/moderation/Moderation/database/migrations/2026_10_28_000000_create_sanction_projection_ledger.php",
+      "sha256": "7bd9e6ed62673c80e6385a83dae73c9c64ddb1f88c3a30cc605e7ab8c3da72fc",
+      "module": "Moderation",
+      "service": "moderation",
+      "origin": "module",
+      "load_state": "module_discovery",
+      "creates": [
+        "table:mod_sanction_source",
+        "table:mod_sanction_changes",
+        "index:mod_sanction_changes_school_id_sanction_id_position_index",
+        "table:mod_sanction_snapshots",
+        "function:mod_sanction_capture_change",
+        "trigger:mod_sanctions.mod_sanction_capture_change",
+        "trigger:mod_sanctions.mod_sanction_capture_truncate"
       ],
       "alters": [],
       "references": [],

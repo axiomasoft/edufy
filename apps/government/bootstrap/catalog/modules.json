@@ -37,7 +37,9 @@
         "org_regions",
         "org_school_ministry_history",
         "idt_ministry_staff",
-        "idt_ministry_staff_verifications"
+        "idt_ministry_staff_verifications",
+        "gov_school_fact_inputs",
+        "gov_school_fact_backfills"
       ],
       "not_owned": [],
       "packages": [],
