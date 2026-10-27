@@ -21,6 +21,7 @@ use Edufy\Outbox\InboxDeduplicator;
 use Edufy\Testing\CommittedDatabase;
 use Edufy\Testing\ServiceTestCase;
 use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use LogicException;
@@ -51,6 +52,193 @@ final class SanctionProjectionBootstrapTest extends ServiceTestCase
         $this->epoch = (string) Str::uuid7();
         $this->generation = (string) Str::uuid7();
         $this->expires = now('UTC')->addDay()->startOfSecond()->toAtomString();
+    }
+
+    public function test_operator_resume_budget(): void
+    {
+        [$school, $user] = $this->staffWorld();
+        $other = School::factory()->create()->id;
+        $first = $this->record($school, $user);
+        $last = $this->record($school);
+        $before = $this->staff($school, $user);
+        $this->source->pages = [
+            $this->snapshot($school, [$first], false), $this->snapshot($school, [$last]),
+            $this->replay($school, [['position' => '11', 'record' => array_replace($first, ['sanction_revision' => 2])]], '12', false),
+            $this->replay($school, [], '12'),
+        ];
+        $this->scope($other, function () use ($school, $other): void {
+            [$exit, $output] = $this->operator(['--school' => $school, '--restart' => true, '--page-size' => '1']);
+            self::assertSame(0, $exit);
+            self::assertStringContainsString('phase=snapshot pages_this_invocation=1 total_pages=1', $output);
+            self::assertStringContainsString('Resume:', $output);
+            self::assertStringNotContainsString('snapshot-next', $output);
+            self::assertSame($other, app(TenantContext::class)->key()->id);
+            self::assertNull(SanctionProjectionRun::query()->find($school));
+        });
+        $attempt = $this->progress($school)->attempt_id;
+        DB::disconnect();
+        [$exit, $output] = $this->operator(['--school' => $school, '--page-size' => '1', '--max-pages' => '2']);
+        self::assertSame(0, $exit);
+        self::assertStringContainsString('phase=replay pages_this_invocation=2 total_pages=3', $output);
+        self::assertSame($attempt, $this->progress($school)->attempt_id);
+        DB::disconnect();
+        [$exit, $output] = $this->operator(['--school' => $school, '--page-size' => '1', '--max-pages' => '100']);
+        self::assertSame(0, $exit);
+        self::assertStringContainsString('phase=complete pages_this_invocation=1 total_pages=4 position=12 target_watermark=12', $output);
+        self::assertStringContainsString('Poll again:', $output);
+        self::assertSame([
+            ['snapshot', $school, null, 1], ['snapshot', $school, 'snapshot-next', 1],
+            ['changes', $school, 'replay-start', 1], ['changes', $school, 'replay-next', 1],
+        ], $this->source->calls);
+        self::assertSame($before, $this->staff($school, $user));
+        self::assertFalse(config('contingent.sanction_projection_complete'));
+    }
+
+    public function test_operator_empty_scopes(): void
+    {
+        $school = School::factory()->create()->id;
+        $this->source->pages = [$this->snapshot($school, []), $this->replay($school, [], '10')];
+        [$exit, $output] = $this->operator(['--school' => $school, '--restart' => true, '--max-pages' => '100']);
+        self::assertSame(0, $exit);
+        self::assertStringContainsString('phase=complete', $output);
+        self::assertStringContainsString('platform bans require a separate --platform pass', $output);
+        self::assertNull($this->scope(null, fn () => SanctionProjectionRun::query()->find('platform')));
+        $attempt = $this->progress($school)->attempt_id;
+        $this->source->pages = [$this->snapshot(null, []), $this->replay(null, [], '10')];
+        [$exit, $output] = $this->operator(['--platform' => true, '--restart' => true]);
+        self::assertSame(0, $exit);
+        self::assertStringContainsString('scope=platform phase=replay', $output);
+        self::assertStringContainsString('Platform bans only', $output);
+        self::assertSame('replay', $this->progress(null)->phase); // Empty snapshot alone is not a proof.
+        self::assertSame(0, $this->operator(['--platform' => true])[0]);
+        self::assertSame('complete', $this->progress(null)->phase);
+        self::assertSame($attempt, $this->progress($school)->attempt_id);
+        self::assertSame(2, $this->progress($school)->pages);
+        self::assertSame([
+            ['snapshot', $school, null, 100], ['changes', $school, 'replay-start', 100],
+            ['snapshot', null, null, 100], ['changes', null, 'replay-start', 100],
+        ], $this->source->calls);
+    }
+
+    public function test_operator_failed_owner(): void
+    {
+        [$school, $user] = $this->staffWorld();
+        $this->load(null, []);
+        $record = $this->record($school, $user);
+        $secret = 'owner-secret-with-cursor-and-credential';
+        $this->source->pages = [$this->snapshot($school, [$record], false), new RuntimeException($secret)];
+        self::assertSame(0, $this->operator(['--school' => $school, '--restart' => true, '--page-size' => '1'])[0]);
+        $attempt = $this->progress($school)->attempt_id;
+        $other = School::factory()->create()->id;
+        $this->scope($other, function () use ($school, $other, $secret): void {
+            [$exit, $output] = $this->operator(['--school' => $school, '--max-pages' => '10']);
+            self::assertSame(1, $exit);
+            self::assertStringContainsString('phase=invalid pages_this_invocation=0 total_pages=1', $output);
+            self::assertStringContainsString('Restart explicitly:', $output);
+            self::assertStringNotContainsString($secret, $output);
+            self::assertStringNotContainsString('snapshot-next', $output);
+            self::assertStringNotContainsString('replay-start', $output);
+            self::assertSame($other, app(TenantContext::class)->key()->id);
+        });
+        self::assertSame('complete', $this->progress(null)->phase);
+        self::assertSame($attempt, $this->progress($school)->attempt_id);
+        $calls = count($this->source->calls);
+        self::assertSame(1, $this->operator(['--school' => $school])[0]);
+        self::assertCount($calls, $this->source->calls); // Invalid checkpoints never retry the owner implicitly.
+        self::assertTrue($this->staff($school, $user)['is_active']);
+        self::assertNull($this->staff($school, $user)['sanction_restore_token']);
+        $this->source->pages = [$this->snapshot($school, [$record]), $this->replay($school, [], '10')];
+        self::assertSame(0, $this->operator(['--school' => $school, '--restart' => true, '--max-pages' => '2'])[0]);
+        self::assertNotSame($attempt, $this->progress($school)->attempt_id);
+    }
+
+    public function test_operator_epoch_restart(): void
+    {
+        $school = School::factory()->create()->id;
+        $this->load(null, []);
+        $this->load($school, []);
+        $attempt = $this->progress($school)->attempt_id;
+        $this->source->pages = [new SanctionProjectionRestartRequired('secret owner reset response')];
+        [$exit, $output] = $this->operator(['--school' => $school, '--max-pages' => '100']);
+        self::assertSame(1, $exit);
+        self::assertStringNotContainsString('secret owner reset response', $output);
+        self::assertSame('invalid', $this->progress($school)->phase);
+        self::assertNull(DB::table('idt_sanction_projection_source')->where('id', 1)->value('epoch'));
+        $this->epoch = (string) Str::uuid7();
+        $this->source->pages = [$this->snapshot($school, []), $this->replay($school, [], '10')];
+        self::assertSame(0, $this->operator(['--school' => $school, '--restart' => true, '--max-pages' => '2'])[0]);
+        self::assertNotSame($attempt, $this->progress($school)->attempt_id);
+        self::assertSame($this->epoch, $this->progress($school)->source_epoch);
+        self::assertNotSame($this->epoch, $this->progress(null)->source_epoch);
+    }
+
+    public function test_operator_wrong_scope(): void
+    {
+        $school = School::factory()->create()->id;
+        $other = School::factory()->create()->id;
+        foreach ([['--school' => $school], ['--platform' => true]] as $scope) {
+            $this->source->pages = [$this->snapshot($other, [$this->record($other)])];
+            [$exit, $output] = $this->operator($scope + ['--restart' => true, '--max-pages' => '10']);
+            self::assertSame(1, $exit);
+            self::assertStringContainsString('phase=invalid', $output);
+            $run = $this->progress($scope['--school'] ?? null);
+            self::assertSame(0, $run->pages);
+            self::assertNull($run->snapshot_id);
+        }
+        self::assertCount(2, $this->source->calls);
+        self::assertSame(0, $this->scope(null, fn () => SanctionProjectionRecord::query()->count()));
+        self::assertSame(0, $this->scope($school, fn () => SanctionProjectionRecord::query()->count()));
+    }
+
+    public function test_operator_invalid_options(): void
+    {
+        $school = School::factory()->create()->id;
+        $options = [[], ['--school' => ''], ['--school' => null, '--platform' => true], ['--school' => 'platform'], ['--school' => 'not-a-uuid'], ['--school' => $school, '--platform' => true]];
+        foreach (['0', '501', '-1', '1.5', '1e2', '999999999999999999999'] as $size) {
+            $options[] = ['--platform' => true, '--page-size' => $size];
+        }
+        foreach (['0', '101', '-1', '1.5'] as $maximum) {
+            $options[] = ['--platform' => true, '--max-pages' => $maximum];
+        }
+        foreach ($options as $input) {
+            self::assertSame(2, $this->operator($input + ['--restart' => true])[0], json_encode($input));
+        }
+        self::assertSame([], $this->source->calls);
+        self::assertSame(0, $this->scope(null, fn () => SanctionProjectionRun::query()->count()));
+    }
+
+    public function test_operator_missing_checkpoint_and_config(): void
+    {
+        [$exit, $output] = $this->operator(['--platform' => true]);
+        self::assertSame(1, $exit);
+        self::assertStringContainsString('phase=missing', $output);
+        self::assertStringContainsString('--restart', $output);
+        self::assertSame([], $this->source->calls);
+        $secret = 'https://secret-credential@owner.invalid/private-cursor';
+        $this->app->bind(SanctionProjectionSource::class, static fn () => throw new RuntimeException($secret));
+        self::assertSame(1, Artisan::call('contingent:sanction-projection', ['--platform' => true, '--restart' => true]));
+        $output = Artisan::output();
+        self::assertStringNotContainsString($secret, $output);
+        self::assertStringContainsString('Moderation endpoint, credential', $output);
+    }
+
+    public function test_operator_ambient_transaction(): void
+    {
+        DB::transaction(function (): void {
+            [$exit, $output] = $this->operator(['--platform' => true, '--restart' => true]);
+            self::assertSame(1, $exit);
+            self::assertStringContainsString('outside any SQL transaction', $output);
+        });
+        self::assertSame([], $this->source->calls);
+        self::assertNull($this->scope(null, fn () => SanctionProjectionRun::query()->find('platform')));
+    }
+
+    private function operator(array $options): array
+    {
+        $this->app->instance(SanctionProjectionSource::class, $this->source);
+        $exit = Artisan::call('contingent:sanction-projection', $options);
+
+        return [$exit, Artisan::output()];
     }
 
     public function test_pages_resume_after_disconnect_and_only_a_fixed_replay_fence_completes(): void

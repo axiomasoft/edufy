@@ -168,6 +168,7 @@ final class ContingentServiceProvider extends ServiceProvider
         $this->app->make(TenantSqlCarrierPolicies::class)->nullableSchoolScope(self::class, 'idt_sanction_projection_records');
         $this->app->make(TenantSqlOwnerExemptions::class)->register(exemption: new ContingentTenantSqlExemption);
         $this->commands([
+            Presentation\Console\BootstrapSanctionProjectionCommand::class,
             Presentation\Console\ExpirePrescreenHoldCommand::class,
             Presentation\Console\RunTransitionDetectorsCommand::class,
         ]);

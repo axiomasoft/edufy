@@ -17,7 +17,7 @@ use LogicException;
 use Throwable;
 
 /**
- * Explicitly invoked preparation, with one bounded page per call. No command, job or subscription is installed.
+ * Explicitly invoked preparation, with one bounded page per call. No job or subscription is installed.
  * Loading facts never changes memberships or invents restore provenance, including replay and deletion.
  * The authenticated owner client is the only source; boolean teaching checks cannot implement this port.
  */
