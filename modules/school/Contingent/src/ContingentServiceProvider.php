@@ -84,8 +84,10 @@ use Edufy\Kernel\Attachments\AttachmentRegistrar;
 use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
 use Edufy\Kernel\StateMachine\NamedStateCarrier;
 use Edufy\Kernel\StateMachine\StateMachineRegistrar;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantSqlCarrierPolicies;
 use Edufy\Kernel\Tenancy\TenantSqlOwnerExemptions;
+use Edufy\Outbox\InboxDeduplicator;
 use Edufy\Runtime\CapabilityUnavailable;
 use Edufy\Runtime\ServiceCatalog;
 use Edufy\Wire\Client\CallContext;
@@ -110,6 +112,12 @@ final class ContingentServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->mergeConfigFrom(__DIR__.'/../config/contingent.php', 'contingent');
+        $this->app->bind(Infrastructure\Messaging\SanctionEventsConsumer::class, fn ($app) => new Infrastructure\Messaging\SanctionEventsConsumer(
+            inbox: $app->make(InboxDeduplicator::class),
+            memberships: new Infrastructure\Moderation\PlatformBanStaffMembershipWriter(sanctionEvents: true),
+            tenant: $app->make(TenantContext::class),
+        ));
         // operations of the school wire boundary served by Contingent (registry owned by SchoolOrg).
         $this->callAfterResolving(SchoolOrgServiceProvider::WIRE_HANDLERS, function (HandlerRegistry $handlers): void {
             $staff = fn (): StaffMembershipWireHandlers => $this->app->make(StaffMembershipWireHandlers::class);
@@ -155,6 +163,7 @@ final class ContingentServiceProvider extends ServiceProvider
     {
         // Review A F1 / owner decision R1: this owner's tenant SQL rules, read by the generic runtime guard.
         $this->app->make(TenantSqlCarrierPolicies::class)->rule(new ContingentTenantSqlCarrierRule);
+        $this->app->make(TenantSqlCarrierPolicies::class)->nullableSchoolScope(self::class, 'idt_staff_sanctions');
         $this->app->make(TenantSqlOwnerExemptions::class)->register(exemption: new ContingentTenantSqlExemption);
         $this->commands([
             Presentation\Console\ExpirePrescreenHoldCommand::class,

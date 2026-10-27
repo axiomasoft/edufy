@@ -10,6 +10,7 @@ use Edufy\Kernel\Events\EventEnvelopeData;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Outbox\InboxDeduplicator;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use LogicException;
 
@@ -17,8 +18,8 @@ use LogicException;
  * Prepared U6 consumer; intentionally not subscribed before U8/U7.
  * The delivery boundary must authenticate Moderation and install the envelope's tenant context.
  * Inbox, owner revision and membership effect use the same default-connection transaction.
- * Terminal facts remain durable pending reconciliation: per-sanction revisions cannot prove
- * delivery of every other ground, and the legacy platform restoration policy needs U8 review.
+ * Restoration follows Moderation's existing kind-specific policy, with proven local provenance.
+ * Without verified projection completeness terminal facts remain pending reconciliation.
  */
 final readonly class SanctionEventsConsumer
 {
@@ -59,6 +60,8 @@ final readonly class SanctionEventsConsumer
     /** @param array{sanction_id: string, user_id: string, school_id: ?string, kind: string, sanction_status: string, sanction_revision: int} $facts */
     private function apply(array $facts): string
     {
+        // Different grounds for one user must serialize across school/platform deliveries too.
+        DB::select('SELECT pg_advisory_xact_lock(hashtextextended(?, 0))', [self::CONSUMER_KEY.':'.$facts['user_id']]);
         $values = [
             'id' => $facts['sanction_id'], 'user_id' => $facts['user_id'], 'school_id' => $facts['school_id'],
             'kind' => $facts['kind'], 'sanction_status' => $facts['sanction_status'],
@@ -68,7 +71,8 @@ final readonly class SanctionEventsConsumer
         // Unique owner ID serializes first delivery too; the subsequent row lock serializes revisions.
         $inserted = StaffSanction::query()->insertOrIgnore($values);
         $sanction = StaffSanction::query()->whereKey($facts['sanction_id'])->lockForUpdate()->first();
-        if ($sanction === null || $sanction->user_id !== $facts['user_id'] || $sanction->kind !== $facts['kind']) {
+        if ($sanction === null || $sanction->school_id !== $facts['school_id']
+            || $sanction->user_id !== $facts['user_id'] || $sanction->kind !== $facts['kind']) {
             throw new LogicException('Sanction identity or tenant changed.');
         }
         if ($inserted === 0) {
@@ -78,6 +82,9 @@ final readonly class SanctionEventsConsumer
             if ($facts['sanction_revision'] === $sanction->sanction_revision) {
                 if ($facts['sanction_status'] !== $sanction->sanction_status) {
                     throw new LogicException('Conflicting facts for the same sanction revision.');
+                }
+                if ($sanction->restoration_pending) {
+                    return $this->restore($sanction);
                 }
 
                 // Appeal and direct revoke can legitimately carry the same owner revision.
@@ -89,7 +96,7 @@ final readonly class SanctionEventsConsumer
             ]);
         }
         if ($facts['sanction_status'] !== 'active') {
-            return 'restoration_pending';
+            return $this->restore($sanction);
         }
         if ($facts['kind'] === 'platform_ban') {
             $this->memberships->deactivateAllForUser($facts['user_id']);
@@ -98,6 +105,30 @@ final readonly class SanctionEventsConsumer
         }
 
         return 'deactivated';
+    }
+
+    private function restore(StaffSanction $sanction): string
+    {
+        if (config('contingent.sanction_projection_complete') !== true) {
+            return 'restoration_pending';
+        }
+        // Same predicate as SanctionsProcessHandler::restoreMembershipIfAllowed:
+        // platform release ignores teaching suspensions; school release sees platform + own school.
+        $blockers = StaffSanction::query()->where('user_id', $sanction->user_id)
+            ->where('sanction_status', 'active')->whereKeyNot($sanction->id);
+        $blocked = $sanction->kind === 'platform_ban'
+            ? $blockers->where('kind', 'platform_ban')->exists()
+            : $blockers->whereIn('kind', ['platform_ban', 'teaching_suspension'])->exists();
+        if (! $blocked) {
+            if ($sanction->kind === 'platform_ban') {
+                $this->memberships->restoreAllForUser($sanction->user_id);
+            } else {
+                $this->memberships->restoreForSchool(userId: $sanction->user_id, schoolId: $sanction->school_id);
+            }
+        }
+        $sanction->update(['restoration_pending' => false]);
+
+        return $blocked ? 'restoration_blocked' : 'restored';
     }
 
     /** @return array{sanction_id: string, user_id: string, school_id: ?string, kind: string, sanction_status: string, sanction_revision: int} */

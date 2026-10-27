@@ -11,8 +11,8 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * Consumer facts, not a complete directory of active Moderation grounds.
- * restoration_pending requests reconciliation, never authorizes reactivation:
- * a terminal event can arrive without this consumer having deactivated any membership.
+ * restoration_pending requests reconciliation when projection completeness is unknown.
+ * Reactivation also requires event-owned membership provenance.
  *
  * @property string $id
  * @property string $user_id
@@ -32,6 +32,12 @@ final class StaffSanction extends Model
     protected $keyType = 'string';
 
     protected $guarded = [];
+
+    /** School restoration must also see platform blockers, never another school's rows. */
+    public function allowsPlatformSchoolRows(): bool
+    {
+        return true;
+    }
 
     protected function casts(): array
     {

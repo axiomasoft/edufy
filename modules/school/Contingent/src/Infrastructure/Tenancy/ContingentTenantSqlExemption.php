@@ -7,6 +7,8 @@ namespace Contingent\Infrastructure\Tenancy;
 use Contingent\Infrastructure\Moderation\PlatformBanStaffMembershipWriter;
 use Contingent\Infrastructure\SchoolMembershipEloquentReader;
 use Contingent\Infrastructure\Vetting\ApprovedVettingReader;
+use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Kernel\Tenancy\TenantSqlOwnerExemption;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Migrations\Migration;
@@ -63,9 +65,11 @@ final class ContingentTenantSqlExemption implements TenantSqlOwnerExemption
                 return true;
             }
             if (($frame['class'] ?? '') === PlatformBanStaffMembershipWriter::class
-                && ($frame['function'] ?? '') === 'deactivateAllForUser'
+                && in_array($frame['function'] ?? '', ['deactivateAllForUser', 'restoreAllForUser'], true)
                 && $table === 'idt_school_staff'
-                && preg_match('/^update "idt_school_staff" set /i', $sql) === 1) {
+                && preg_match('/^update "idt_school_staff" set "is_active" = \?, "fired_at" = \?, "updated_at" = \?(?:, "sanction_restore_token" = \?)? where "user_id" = \?(?: and "is_active" = \?(?: and "sanction_restore_token" is not null)?)?$/i', $sql) === 1) {
+                app(TenantContext::class)->assertKey(TenantKey::platform());
+
                 return true;
             }
         }

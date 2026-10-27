@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Contingent\Tests\Feature\Boundary;
 
 use Contingent\Domain\Models\SchoolStaff;
+use Contingent\Infrastructure\Moderation\PlatformBanStaffMembershipWriter;
 use Contingent\Tests\Support\SanctionEventsConsumerCases;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
@@ -12,6 +13,7 @@ use Edufy\Testing\CommittedDatabase;
 use Edufy\Testing\ServiceTestCase;
 use Edufy\Wire\Server\CredentialStore;
 use Edufy\Wire\Server\WireKernel;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use SchoolOrg\Domain\Models\School;
@@ -79,5 +81,37 @@ final class SchoolWireBoundaryTest extends ServiceTestCase
 
         $restored = $this->schoolWire('platform-ban-staff-membership/restore-for-school', ['user_id' => $user, 'school_id' => $school->id], $school->id, $moderation);
         expect($restored->status())->toBe(200, (string) $restored->getContent())->and($active($school))->toBeTrue();
+    }
+
+    public function test_platform_restore_reaches_all_school_rows_only_for_the_authorized_user_and_scope(): void
+    {
+        [$school, $other, $user] = $this->sanctionWorld();
+        $otherUser = (string) Str::uuid7();
+        $this->schoolScope($school, fn () => SchoolStaff::factory()->create([
+            'school_id' => $school, 'user_id' => $otherUser, 'is_active' => false, 'fired_at' => now()->subDay(),
+        ]));
+        $untouched = $this->staffState($school, $otherUser);
+        $moderation = self::SCHOOL_WIRE_BEARER.'-moderation';
+        $deactivated = $this->schoolWire('platform-ban-staff-membership/deactivate-all-for-user', ['user_id' => $user], null, $moderation);
+        self::assertSame(200, $deactivated->status(), $deactivated->getContent());
+        self::assertFalse($this->staffState($school, $user)['is_active']);
+        self::assertFalse($this->staffState($other, $user)['is_active']);
+
+        self::assertSame(403, $this->schoolWire('platform-ban-staff-membership/restore-all-for-user', ['user_id' => $user], $school, $moderation)->status());
+        self::assertSame(401, $this->schoolWire('platform-ban-staff-membership/restore-all-for-user', ['user_id' => $user], null, null)->status());
+        $this->assertSanctionRejected(fn () => $this->schoolScope($school,
+            fn () => (new PlatformBanStaffMembershipWriter)->restoreAllForUser($user)));
+        // A platform context alone does not authorize arbitrary cross-school raw SQL.
+        $this->assertSanctionRejected(fn () => $this->schoolScope(null,
+            fn () => DB::table('idt_school_staff')->where('user_id', $user)->update(['is_active' => true, 'fired_at' => null])));
+        self::assertFalse($this->staffState($school, $user)['is_active']);
+
+        $restored = $this->schoolWire('platform-ban-staff-membership/restore-all-for-user', ['user_id' => $user], null, $moderation);
+        self::assertSame(200, $restored->status(), $restored->getContent());
+        foreach ([$school, $other] as $id) {
+            self::assertTrue($this->staffState($id, $user)['is_active']);
+            self::assertNull($this->staffState($id, $user)['fired_at']);
+        }
+        self::assertSame($untouched, $this->staffState($school, $otherUser));
     }
 }
