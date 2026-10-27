@@ -163,7 +163,9 @@
     "moderation.crisis.fork_failed",
     "moderation.crisis.manual_required",
     "moderation.provider.unconfigured",
+    "moderation.sanction.expired",
     "moderation.sanction.issued",
+    "moderation.sanction.revoked",
     "moderation.verdict.revoked"
   ],
   "handlers": [
@@ -195,6 +197,6 @@
   "tests": {
     "Feature": 24,
     "Integration": 0,
-    "Unit": 3
+    "Unit": 4
   }
 }

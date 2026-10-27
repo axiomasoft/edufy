@@ -13,7 +13,7 @@
       "to": "identity"
     },
     {
-      "count": 3,
+      "count": 4,
       "from": "ai",
       "kind": "http",
       "to": "identity"
@@ -55,7 +55,7 @@
       "to": "identity"
     },
     {
-      "count": 3,
+      "count": 6,
       "from": "commerce",
       "kind": "http",
       "to": "moderation"
@@ -85,7 +85,7 @@
       "to": "identity"
     },
     {
-      "count": 4,
+      "count": 5,
       "from": "community",
       "kind": "http",
       "to": "moderation"
@@ -409,7 +409,7 @@
       "to": "identity"
     },
     {
-      "count": 3,
+      "count": 4,
       "from": "school",
       "kind": "http",
       "to": "moderation"
@@ -1388,6 +1388,12 @@
           "port": "Marketplace\\Application\\Ports\\Moderation\\ListingReportStatus"
         },
         {
+          "method": "start",
+          "operation": "moderation.prescreen.request",
+          "owner": "moderation",
+          "port": "Marketplace\\Application\\Ports\\Moderation\\PrescreenPort"
+        },
+        {
           "method": "hasBlockingSanction",
           "operation": "moderation.sanctions.check",
           "owner": "moderation",
@@ -1404,12 +1410,6 @@
           "operation": "platform.settings.snapshot_v2",
           "owner": "platform",
           "port": "Marketplace\\Application\\Ports\\Platform\\SettingsPort"
-        },
-        {
-          "method": "start",
-          "operation": "school.prescreen_port.start",
-          "owner": "school",
-          "port": "Marketplace\\Application\\Ports\\School\\PrescreenPort"
         }
       ],
       "service": "commerce"
@@ -1998,7 +1998,8 @@
           "identity": [
             "identity.consent.read",
             "identity.global_grants.evaluate",
-            "identity.principal.resolve"
+            "identity.principal.resolve",
+            "identity.principals.validate"
           ],
           "platform": [
             "platform.erasure_review_source.requests",
@@ -2020,7 +2021,8 @@
       "provides": {
         "events": [
           "aicore.credit.bijection_repair",
-          "aicore.crisis.detected"
+          "aicore.crisis.detected",
+          "aicore.run.completed"
         ],
         "http": [
           "ai.agent_run_cancellation.cancel",
@@ -2065,8 +2067,11 @@
             "identity.principal.resolve"
           ],
           "moderation": [
+            "moderation.case_status.read",
             "moderation.listing_report_status.has_confirmed_violation",
             "moderation.listing_report_status.has_open_report",
+            "moderation.prescreen.request",
+            "moderation.sanctions.check",
             "moderation.teaching_sanction_lookup.has_blocking_sanction"
           ],
           "platform": [
@@ -2140,6 +2145,7 @@
           ],
           "moderation": [
             "moderation.active_complaint_reader.is_active",
+            "moderation.case_status.read",
             "moderation.held_message_reports.open",
             "moderation.prescreen.request",
             "moderation.prescreen_gate.resolve_held"
@@ -2428,11 +2434,14 @@
           "moderation.crisis.fork_failed",
           "moderation.crisis.manual_required",
           "moderation.provider.unconfigured",
+          "moderation.sanction.expired",
           "moderation.sanction.issued",
+          "moderation.sanction.revoked",
           "moderation.verdict.revoked"
         ],
         "http": [
           "moderation.active_complaint_reader.is_active",
+          "moderation.case_status.read",
           "moderation.held_message_reports.open",
           "moderation.held_prescreen_queue.enqueue",
           "moderation.listing_report_status.has_confirmed_violation",
@@ -2442,6 +2451,7 @@
           "moderation.prescreen_gate.resolve_held",
           "moderation.reports.submit",
           "moderation.sanctions.changes",
+          "moderation.sanctions.check",
           "moderation.sanctions.platform_changes",
           "moderation.sanctions.platform_snapshot",
           "moderation.sanctions.snapshot",
@@ -2665,6 +2675,7 @@
             "identity.principal.resolve"
           ],
           "moderation": [
+            "moderation.case_status.read",
             "moderation.prescreen.request",
             "moderation.school_moderation_analytics_reader.open_report_count",
             "moderation.teaching_sanction_lookup.has_blocking_sanction"

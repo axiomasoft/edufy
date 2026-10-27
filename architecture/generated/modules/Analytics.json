@@ -92,7 +92,7 @@
   },
   "service": "school",
   "tests": {
-    "Feature": 7,
+    "Feature": 9,
     "Integration": 0,
     "Unit": 4
   }

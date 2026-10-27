@@ -85,6 +85,12 @@
       "port": "Marketplace\\Application\\Ports\\Moderation\\ListingReportStatus"
     },
     {
+      "method": "start",
+      "operation": "moderation.prescreen.request",
+      "owner": "moderation",
+      "port": "Marketplace\\Application\\Ports\\Moderation\\PrescreenPort"
+    },
+    {
       "method": "hasBlockingSanction",
       "operation": "moderation.sanctions.check",
       "owner": "moderation",
@@ -101,12 +107,6 @@
       "operation": "platform.settings.snapshot_v2",
       "owner": "platform",
       "port": "Marketplace\\Application\\Ports\\Platform\\SettingsPort"
-    },
-    {
-      "method": "start",
-      "operation": "school.prescreen_port.start",
-      "owner": "school",
-      "port": "Marketplace\\Application\\Ports\\School\\PrescreenPort"
     }
   ],
   "events_produced": [

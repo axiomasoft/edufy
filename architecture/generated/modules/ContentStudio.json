@@ -176,8 +176,8 @@
   },
   "service": "content",
   "tests": {
-    "Feature": 42,
+    "Feature": 43,
     "Integration": 0,
-    "Unit": 6
+    "Unit": 7
   }
 }

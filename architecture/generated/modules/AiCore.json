@@ -135,7 +135,8 @@
   ],
   "events_produced": [
     "aicore.credit.bijection_repair",
-    "aicore.crisis.detected"
+    "aicore.crisis.detected",
+    "aicore.run.completed"
   ],
   "handlers": [
     "ai.agents.read",
@@ -169,7 +170,7 @@
   },
   "service": "ai",
   "tests": {
-    "Feature": 91,
+    "Feature": 92,
     "Integration": 0,
     "Unit": 5
   }
