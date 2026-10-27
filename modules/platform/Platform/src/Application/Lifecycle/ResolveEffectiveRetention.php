@@ -9,28 +9,42 @@ use LogicException;
 use Platform\Contracts\RetentionDays;
 use Platform\Contracts\SettingsPort;
 use Platform\Infrastructure\Settings\SettingsCatalog;
+use Throwable;
 
 final readonly class ResolveEffectiveRetention implements RetentionDays
 {
     public function __construct(private SettingsPort $settings, private SettingsCatalog $catalog) {}
 
-    /** Retain policy and absent override locks across provider I/O without an open transaction. */
+    /** Owner-local callback only: a returned value or HTTP response cannot transfer these locks. */
     /** @template T
      * @param callable(int):T $operation
      * @return T */
     public function during(string $key, callable $operation): mixed
     {
         $connection = DB::connection();
+        if ($connection->transactionLevel() !== 0) {
+            throw new LogicException('Retention policy callback must run outside a transaction.');
+        }
+        // Session advisory locks must live on the writer, including with read/write splitting.
+        // Keep the PDO itself: unlocking through Laravel could reconnect onto an unrelated session.
+        $session = $connection->getPdo();
         $locks = [];
-        $lock = function (string $name) use ($connection, &$locks): void {
-            $connection->select(query: 'SELECT pg_advisory_lock_shared(hashtextextended(?, 0))', bindings: [$name]);
+        $lock = function (string $name) use ($session, &$locks): void {
+            $statement = $session->prepare('SELECT pg_try_advisory_lock_shared(hashtextextended(?, 0))');
+            $statement->execute([$name]);
+            if ($statement->fetchColumn() !== true) {
+                throw new LogicException('Retention policy lock is busy.');
+            }
             $locks[] = $name;
         };
         try {
             $lock('settings-catalog');
-            $definition = $this->catalog->definition(key: $key);
-            $lock('settings-policy:'.($definition->minimum_key ?? $key));
-            $days = DB::transaction(callback: function () use ($key, $definition, $lock): int {
+            $days = $connection->transaction(callback: function () use ($key, $lock, $connection): int {
+                // Authoritative resolution also takes transaction locks (ancestry and absent overrides).
+                // Bound those waits without changing the caller's session timeout after commit/rollback.
+                $connection->statement("SET LOCAL lock_timeout = '1s'");
+                $definition = $this->catalog->definition(key: $key);
+                $lock('settings-policy:'.($definition->minimum_key ?? $key));
                 /** @var array{value:int, scope_ids:array<string,string>} $explanation */
                 $explanation = $this->settings->explain(key: $key, authoritative: true);
                 foreach (['school', 'region'] as $level) {
@@ -51,11 +65,28 @@ final readonly class ResolveEffectiveRetention implements RetentionDays
 
                 return $this->days(key: $key);
             });
+            if ($connection->getPdo() !== $session) {
+                throw new LogicException('Retention policy lock session changed.');
+            }
+            // No automatic reconnect: fail before the callback if the lock session has been lost.
+            $session->query('SELECT 1');
 
             return $operation($days);
         } finally {
+            $releaseFailure = null;
             foreach (array_reverse($locks) as $name) {
-                $connection->select(query: 'SELECT pg_advisory_unlock_shared(hashtextextended(?, 0))', bindings: [$name]);
+                try {
+                    $statement = $session->prepare('SELECT pg_advisory_unlock_shared(hashtextextended(?, 0))');
+                    $statement->execute([$name]);
+                    if ($statement->fetchColumn() !== true) {
+                        throw new LogicException('Retention policy lock was lost.');
+                    }
+                } catch (Throwable $exception) {
+                    $releaseFailure ??= $exception;
+                }
+            }
+            if ($releaseFailure !== null) {
+                throw $releaseFailure;
             }
         }
     }

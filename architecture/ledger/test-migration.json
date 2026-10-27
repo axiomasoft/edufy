@@ -32557,6 +32557,14 @@
         "note": "PLAN2 P4.11/U4: producer/consumer manifest parity, active authenticated transport subscriptions, complete delivered-input reader with legacy HTTP fallback, non-publishing imports; prior dry-run checks remain unchanged."
       },
       {
+        "file": "modules/platform/Platform/tests/Feature/Lifecycle/RetentionPolicyLockTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null,
+        "note": "P4.6 owner-local policy callback hardening: bounded contention refusal, writer-session locks across callback, inherited floors and absent overrides, transaction and replica refusal, session replacement and cleanup failures. No remote lock claim, destructive capability activation, tenant census claim or legacy retirement."
+      },
+      {
         "file": "modules/platform/Platform/tests/Feature/Lifecycle/AcknowledgedSchoolDirectoryIntegrationTest.php",
         "status": "moved",
         "runner_results": [],
