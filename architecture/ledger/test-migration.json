@@ -28249,6 +28249,18 @@
               "errors": 0,
               "skipped": 0
             }
+          },
+          {
+            "application": {
+              "passed": 1,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "run_id": "p48gapschool20261027",
+            "receipt": "storage/hybrid/p48-u6-contract-gap/school-result.json",
+            "filter": "SchoolWireBoundaryTest::test_SanctionEvents_late_unseen_platform_ground_keeps_incomplete_school_terminal_retryable",
+            "note": "P4.8/U6 bounded preparation: 23 assertions cover a terminal arriving before an unseen overlapping platform ground, incomplete retries without inbox/revision/provenance effects, then blocking, duplicate replay and owned restoration in an explicitly complete fixture. Rootless Docker PHP 8.5 and isolated PostgreSQL; only this new case ran. Owner snapshot/watermark contract remains missing (contracts/moderation/sanction-projection-readiness.md); no backfill, completeness activation, new U8 round, ACCEPT or cutover."
           }
         ],
         "dependency_scan_exempt": false,
@@ -32181,6 +32193,30 @@
             "receipt": "audits/target-architecture/p48-owner-20261027/s193218450761.json",
             "filter": "ModerationReadWireTest::test_teaching_returns",
             "note": "Scoped P4.8 owner query test. Earlier RED receipts retained. This is component evidence only; no U1/parent acceptance, events or cutover."
+          },
+          {
+            "application": {
+              "passed": 0,
+              "failed": 0,
+              "errors": 1,
+              "skipped": 0
+            },
+            "run_id": "p48gapowner20261027",
+            "receipt": "storage/hybrid/p48-u6-contract-gap/moderation-fixture-failure.json",
+            "filter": "ModerationReadWireTest::test_sanctions_check_cannot_supply_a_revisioned_snapshot_or_replay_boundary_for_legacy_grounds",
+            "note": "P4.8/U6 initial focused case: terminal fixture attempted Eloquent status mutation and was correctly rejected by the existing named FSM guard. Corrected to a persisted legacy terminal fixture with revision-one baseline; no guard or producer change."
+          },
+          {
+            "application": {
+              "passed": 1,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "run_id": "p48gapownerfix20261027",
+            "receipt": "storage/hybrid/p48-u6-contract-gap/moderation-result.json",
+            "filter": "ModerationReadWireTest::test_sanctions_check_cannot_supply_a_revisioned_snapshot_or_replay_boundary_for_legacy_grounds",
+            "note": "P4.8/U6 bounded preparation: 9 assertions prove overlapping cross-school/platform legacy grounds can exist without outbox facts and sanctions.check exposes only active IDs with null response revision, omitting terminal facts and a replay boundary. Rootless Docker PHP 8.5 and isolated PostgreSQL; only the corrected new case reran. Exact missing export/consistent enumeration/catch-up/provenance contract documented in contracts/moderation/sanction-projection-readiness.md. No authoritative backfill/watermark or rollout acceptance claimed."
           }
         ]
       },

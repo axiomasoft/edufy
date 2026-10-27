@@ -120,6 +120,32 @@ final class ModerationReadWireTest extends TestCase
         self::assertSame(['blocked' => false, 'sanction_ids' => []], $this->sanctions($clearActor)->assertOk()->json('data.result'));
     }
 
+    public function test_sanctions_check_cannot_supply_a_revisioned_snapshot_or_replay_boundary_for_legacy_grounds(): void
+    {
+        $actor = $this->uuid();
+        $grounds = [];
+        foreach ([[$this->schoolA, 'teaching_suspension'], [$this->schoolB, 'teaching_suspension'], [null, 'platform_ban']] as [$school, $kind]) {
+            // Persisted pre-rollout grounds have no issued event to replay, but remain authoritative blockers.
+            $grounds[] = $this->inScope($school === null ? 'platform' : 'school', $school,
+                fn () => Sanction::factory()->create(['school_id' => $school, 'user_id' => $actor, 'kind' => $kind])->refresh());
+        }
+        $retired = $this->inSchool($this->schoolA, fn () => Sanction::factory()->create([
+            'school_id' => $this->schoolA, 'user_id' => $actor, 'kind' => 'teaching_suspension', 'status' => 'revoked',
+        ])->refresh());
+        self::assertSame(1, $retired->revision);
+        foreach ($grounds as $ground) {
+            self::assertSame(1, $ground->revision);
+        }
+        $ids = array_map(static fn (Sanction $sanction): string => $sanction->id, $grounds);
+        sort($ids);
+        $response = $this->sanctions($actor)->assertOk();
+        // This cross-school decision read omits terminal rows, per-ground facts and a source watermark.
+        self::assertSame(['result' => ['blocked' => true, 'sanction_ids' => $ids]], $response->json('data'));
+        self::assertNull($response->json('revision'));
+        self::assertSame(0, DB::table('carrier_outbox')->count());
+        self::assertSame(0, DB::table('mod_wire_commands')->count());
+    }
+
     public function test_queries_require_a_known_bearer_and_the_exact_operation_grant(): void
     {
         foreach (['case-status/read' => ['subject_type' => 'report', 'subject_id' => $this->uuid()],

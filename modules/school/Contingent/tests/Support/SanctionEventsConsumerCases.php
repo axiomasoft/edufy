@@ -263,6 +263,48 @@ trait SanctionEventsConsumerCases
         self::assertTrue($this->staffState($school, $user)['is_active']);
     }
 
+    public function test_SanctionEvents_late_unseen_platform_ground_keeps_incomplete_school_terminal_retryable(): void
+    {
+        [$school, $other, $user] = $this->sanctionWorld();
+        config()->set('contingent.sanction_projection_complete', false);
+        $issue = $this->sanctionEvent($school, $user);
+        $this->deliverSanction($issue);
+        $terminal = $this->terminalSanction($issue);
+        $before = $this->staffState($school, $user);
+        $this->assertIncompleteSanctionProjection($terminal);
+        self::assertSame($before, $this->staffState($school, $user));
+        self::assertSame(1, $this->sanctionInboxCount());
+        self::assertSame(1, $this->sanctionRow($issue)->sanction_revision);
+
+        // An independently revisioned platform ground was absent when the first terminal arrived.
+        // Seeing one ground's terminal revision cannot establish that every other ground was observed.
+        DB::disconnect();
+        $platform = $this->sanctionEvent(null, $user);
+        self::assertSame('deactivated', $this->deliverSanction($platform));
+        self::assertSame('duplicate', $this->deliverSanction($platform));
+        $platformState = $this->staffState($school, $user);
+        self::assertSame($before['sanction_restore_token'], $platformState['sanction_restore_token']);
+        $this->assertIncompleteSanctionProjection($terminal);
+        self::assertSame($platformState, $this->staffState($school, $user));
+        self::assertSame(2, $this->sanctionInboxCount());
+        self::assertSame(1, $this->sanctionRow($issue)->sanction_revision);
+        self::assertSame(1, $this->sanctionRow($platform)->sanction_revision);
+
+        // Only this fixture declares its complete ground set; this is not an owner backfill proof.
+        config()->set('contingent.sanction_projection_complete', true);
+        self::assertSame('restoration_blocked', $this->deliverSanction($terminal));
+        self::assertSame('duplicate', $this->deliverSanction($terminal));
+        self::assertSame(2, $this->sanctionRow($terminal)->sanction_revision);
+        self::assertSame(3, $this->sanctionInboxCount());
+        self::assertSame($platformState, $this->staffState($school, $user));
+        self::assertFalse($this->staffState($other, $user)['is_active']);
+        self::assertSame('restored', $this->deliverSanction($this->terminalSanction($platform)));
+        foreach ([$school, $other] as $id) {
+            self::assertTrue($this->staffState($id, $user)['is_active']);
+            self::assertNull($this->staffState($id, $user)['sanction_restore_token']);
+        }
+    }
+
     public function test_SanctionEvents_profile_edit_and_next_day_vetting_submission_preserve_owned_restoration(): void
     {
         foreach ([false, true] as $platform) {
