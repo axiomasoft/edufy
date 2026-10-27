@@ -1,0 +1,14 @@
+ Container edufy-test-p410wire2d030af8-test-run-a9f69b027c0e Creating 
+ Container edufy-test-p410wire2d030af8-test-run-a9f69b027c0e Created 
+
+   INFO  Wrote list of tests that would have been run to /app/apps/commerce/storage/framework/testing/runs/p410wire2d030af8/harness/owner-fixture-tests.xml.
+
+
+   PASS  Billing\Tests\Feature\Reservations\PreparedAiReservationWireTest
+  ✓ prepared ai reserve recovers a lost committed owner reply with the…  0.62s  
+  ✓ prepared ai reserve credential cannot capture or replay without aut… 0.37s  
+
+  Tests:    2 passed (50 assertions)
+  Duration: 1.15s
+
+test module Billing --suite application: passed (tests 2, passed 2, failed 0, errors 0, skipped 0, deferred 1) exit=0

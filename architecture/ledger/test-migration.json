@@ -29253,6 +29253,26 @@
         "original_sha256": null
       },
       {
+        "file": "modules/commerce/Billing/tests/Feature/Reservations/PreparedAiReservationWireTest.php",
+        "status": "moved",
+        "runner_results": [
+          {
+            "application": {
+              "passed": 2,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "run_id": "p410wire2d030af8",
+            "receipt": "audits/target-architecture/p410-wire-proof-20261028/proof.json",
+            "filter": "test_prepared_ai_reserve_recovers_a_lost_committed_owner_reply_with_the_same_operation|test_prepared_ai_reserve_credential_cannot_capture_or_replay_without_authentication",
+            "note": "P4.10 focused in-process proof: prepared AI HttpCommerceReservations calls real Billing HTTP routes with a reserve-only test credential. A reply lost after owner commit stays unknown; exact retry recovers the same full-balance hold, changed body conflicts, competing reserve cannot overspend, and unauthorized capture/replay cannot mutate custody. Two new cases only; prior owner/client receipts remain historical. No consumer binding, cutover, grants, production writes or new independent ACCEPT."
+          }
+        ],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
         "file": "modules/commerce/Billing/tests/Feature/Reservations/ReserveWireTest.php",
         "status": "moved",
         "runner_results": [
