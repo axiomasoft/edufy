@@ -1457,7 +1457,22 @@
       "source": "owner_protocol",
       "status": "draft",
       "implemented_in": "SchoolOrg\\Presentation\\Internal\\TenantCensusHandlers::read",
-      "ports": [],
+      "ports": [
+        {
+          "consumer_service": "platform",
+          "consumer_module": "Platform",
+          "port": "Platform\\Contracts\\SchoolTenantCensus",
+          "method": "collect",
+          "adapter": "Platform\\Infrastructure\\Clients\\Owners\\HttpSchoolTenantCensus"
+        },
+        {
+          "consumer_service": "platform",
+          "consumer_module": "Platform",
+          "port": "Platform\\Contracts\\SchoolTenantCensus",
+          "method": "revalidate",
+          "adapter": "Platform\\Infrastructure\\Clients\\Owners\\HttpSchoolTenantCensus"
+        }
+      ],
       "examples": {
         "request": {
           "operation_id": "01920000-0000-7000-8000-00000000a001",

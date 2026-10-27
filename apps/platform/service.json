@@ -56,6 +56,7 @@
   "consumes": {
     "http": [
       "government.tenants.read",
+      "school.tenants.census",
       "school.tenants.read"
     ],
     "events": []

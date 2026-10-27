@@ -1,0 +1,6 @@
+ Container edufy-p46-census-client-4aad1689-pgsql-1 Creating 
+ Container edufy-p46-census-client-4aad1689-pgsql-1 Created 
+ Container edufy-p46-census-client-4aad1689-pgsql-1 Starting 
+ Container edufy-p46-census-client-4aad1689-pgsql-1 Started 
+ Container edufy-p46-census-client-4aad1689-pgsql-1 Waiting 
+ Container edufy-p46-census-client-4aad1689-pgsql-1 Healthy 

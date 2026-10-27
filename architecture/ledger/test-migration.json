@@ -18788,6 +18788,14 @@
     },
     "files": [
       {
+        "file": "modules/platform/Platform/tests/Feature/Lifecycle/SchoolTenantCensusClientTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null,
+        "note": "P4.6 prepared public SchoolOrg census client: bounded complete buffering, chained count/digest and identity/order, mandatory terminal proof revalidation, explicit later currentness checks, fail-closed partial/stale/invalid/foreign proof and missing credentials. Scripted public Wire transport only; registered before first scoped application run."
+      },
+      {
         "file": "modules/school/Journal/tests/Unit/Clients/Ai/ConfiguredAgentRunsTest.php",
         "status": "moved",
         "runner_results": [],

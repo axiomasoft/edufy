@@ -1,0 +1,36 @@
+{
+  "files": {
+    "modules/platform/Platform/src/Contracts/SchoolTenantCensus.php": [],
+    "modules/platform/Platform/src/Infrastructure/Clients/Owners/HttpSchoolTenantCensus.php": [
+      "Edufy\\Runtime\\CapabilityUnavailable",
+      "Edufy\\Wire\\Client\\CallContext",
+      "Edufy\\Wire\\Client\\WireClient",
+      "Platform\\Contracts\\SchoolTenantCensus"
+    ],
+    "modules/platform/Platform/tests/Feature/Lifecycle/SchoolTenantCensusClientTest.php": [
+      "Closure",
+      "Edufy\\Runtime\\CapabilityUnavailable",
+      "Edufy\\Testing\\ServiceTestCase",
+      "Edufy\\Wire\\Client\\OwnerEndpoint",
+      "Edufy\\Wire\\Client\\WireClient",
+      "Edufy\\Wire\\Contracts\\ContractCatalog",
+      "GuzzleHttp\\Client",
+      "GuzzleHttp\\Exception\\ConnectException",
+      "GuzzleHttp\\Exception\\RequestException",
+      "GuzzleHttp\\Promise\\Create",
+      "GuzzleHttp\\Psr7\\Request",
+      "GuzzleHttp\\Psr7\\Response",
+      "Illuminate\\Support\\Facades\\DB",
+      "PHPUnit\\Framework\\Attributes\\DataProvider",
+      "Platform\\Contracts\\LifecycleSchoolDirectory",
+      "Platform\\Contracts\\SchoolTenantCensus",
+      "Platform\\Infrastructure\\Clients\\Owners\\HttpSchoolTenantCensus",
+      "Platform\\Infrastructure\\Lifecycle\\LocalLifecycleSchoolDirectory",
+      "Psr\\Http\\Message\\RequestInterface",
+      "ReflectionClass",
+      "Throwable"
+    ]
+  },
+  "foreign_module_imports": [],
+  "verdict": "pass"
+}
