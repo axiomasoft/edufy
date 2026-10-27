@@ -63,6 +63,7 @@
       "moderation.prescreen.status",
       "platform.lifecycle_school_directory.school_ids",
       "platform.settings.snapshot_v2",
+      "school.facts.read",
       "school.government_school_facts.academic_year_on",
       "school.government_school_facts.contingent_counts",
       "school.government_school_facts.daily_facts",
@@ -72,6 +73,7 @@
       "school.school_ministry_denorm_writer.update_ministry"
     ],
     "events": [
+      "analytics.school_facts.published",
       "platform.settings.snapshot_changed"
     ]
   }

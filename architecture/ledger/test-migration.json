@@ -32358,6 +32358,22 @@
         "dependency_scan_exempt": false,
         "original_sha256": null,
         "note": "PLAN2 P4.11/U2: Government-local school facts inputs, transactional inbox and ordering, whole/empty envelope replacement, tenant isolation, resumable school.facts.read backfill and safe rollback; reader cutover and transport subscription remain pending parent integration."
+      },
+      {
+        "file": "modules/government/Government/tests/Feature/Boundary/GovernmentIntegrationReadinessTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null,
+        "note": "PLAN2 P4.11/U4 preparation: producer/consumer manifest parity, inactive subscriptions and unchanged HTTP reader; contract-validated backfill dry run with no SQL or school client resolution. No integrated acceptance."
+      },
+      {
+        "file": "modules/school/SchoolOrg/tests/Feature/Government/JurisdictionDeliveryReadinessTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null,
+        "note": "PLAN2 P4.11/U4 preparation: School's prepared jurisdiction consumer resolves without an active event import or handler subscription; U2 review and authenticated delivery evidence remain prerequisites."
       }
     ],
     "dependency_scan_exempt_files": [

@@ -7,6 +7,8 @@ namespace Government\Presentation\Console;
 use Carbon\CarbonImmutable;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Wire\Contracts\ContractCatalog;
+use Edufy\Wire\Contracts\SchemaValidator;
 use Government\Application\Reporting\SchoolFactsBackfill;
 use Illuminate\Console\Command;
 use Illuminate\Support\Str;
@@ -16,7 +18,8 @@ final class BackfillSchoolFactsCommand extends Command
 {
     protected $signature = 'government:facts:backfill {--school= : School UUID} {--from= : First date, inclusive} {--to= : Last date, inclusive}
         {--form=daily_dashboard : daily_dashboard, academic_year, contingent_counts or report_counts}
-        {--year-start= : Annual period start} {--academic-year-id= : Report academic year UUID} {--min-cell=5 : Daily suppression threshold}';
+        {--year-start= : Annual period start} {--academic-year-id= : Report academic year UUID} {--min-cell=5 : Daily suppression threshold}
+        {--dry-run : Print contract-validated requests without SQL or HTTP}';
 
     protected $description = 'Resume school facts input requests without publishing government reports';
 
@@ -52,13 +55,24 @@ final class BackfillSchoolFactsCommand extends Command
                     }
                 }
             }
-            $tenant->runFor(new TenantKey('school', $school), function () use ($school, $form, $from, $to, $extra): void {
-                $backfill = app(SchoolFactsBackfill::class);
+            $dryRun = (bool) $this->option('dry-run');
+            $tenant->runFor(new TenantKey('school', $school), function () use ($school, $form, $from, $to, $extra, $dryRun): void {
+                $backfill = $dryRun ? null : app(SchoolFactsBackfill::class);
+                $contracts = $dryRun ? app(ContractCatalog::class) : null;
                 for ($date = $from; $date <= $to; $date = $date->addDay()) {
                     $field = match ($form) {
                         'daily_dashboard' => 'day', 'academic_year' => 'date', default => 'snapshot_date'
                     };
-                    $outcome = $backfill->run(['school_id' => $school, 'form' => $form, $field => $date->toDateString()] + $extra);
+                    $request = ['school_id' => $school, 'form' => $form, $field => $date->toDateString()] + $extra;
+                    if ($dryRun) {
+                        if ($contracts->validator()->validate($request, SchemaValidator::BASE.'school/http/v1/facts.read.request.schema.json#/properties/payload') !== []) {
+                            throw new InvalidArgumentException('Invalid school facts backfill request.');
+                        }
+                        $this->line(json_encode($request, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES));
+
+                        continue;
+                    }
+                    $outcome = $backfill->run($request);
                     $this->line($date->toDateString().' '.$outcome);
                 }
             });
