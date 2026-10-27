@@ -55,7 +55,8 @@ final class HttpAgentRunsTest extends ServiceTestCase
         $this->tenant = app(TenantContext::class);
         $this->http = new MockHandler;
         // The unit contour permits no SQL; the adapter must check this before any HTTP request.
-        DB::shouldReceive('transactionLevel')->andReturn(0)->byDefault();
+        // Keep the manager's connection lifecycle available to ServiceTestCase during teardown.
+        DB::partialMock()->shouldReceive('transactionLevel')->andReturn(0)->byDefault();
     }
 
     public function test_run_maps_all_fields_and_reuses_the_callers_persisted_intent(): void
@@ -242,13 +243,14 @@ final class HttpAgentRunsTest extends ServiceTestCase
     {
         $context = $this->context('runs.request');
         $client = $this->client($context);
-        $this->http->append(static fn ($request) => throw new RequestException('lost reply', $request));
+        // MockHandler turns returned exceptions into rejected promises that history middleware can observe.
+        $this->http->append(static fn ($request) => new RequestException('lost reply', $request));
         $this->unavailable(fn () => $this->inSchool(fn () => $client->run($this->request())), 'wire:timeout:unknown');
         self::assertCount(1, $this->history);
         $this->reply(['result' => ['task_id' => self::TASK, 'status' => 'queued', 'reused' => true]], 202, 'pending');
         self::assertTrue($this->inSchool(fn () => $client->run($this->request()))->reused);
         self::assertSame($this->bodies()[0], $this->bodies()[1]);
-        $this->http->append(static fn ($request) => throw new ConnectException('not connected', $request));
+        $this->http->append(static fn ($request) => new ConnectException('not connected', $request));
         $this->unavailable(fn () => $this->inSchool(fn () => $client->run($this->request())), 'wire:unavailable:not_applied');
         self::assertCount(3, $this->history);
     }
