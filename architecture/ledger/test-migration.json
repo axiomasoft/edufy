@@ -18824,6 +18824,27 @@
         "note": "PLAN2 P4.11/U3: durable tenant-scoped jurisdiction consumer; duplicate/stale delivery, atomic rollback, invalid input and authorization isolation. Existing writer and event subscriptions retained pending parent integration and U2 review."
       },
       {
+        "file": "modules/school/Analytics/tests/Feature/Boundary/HistoricalSchoolFactsReplayTest.php",
+        "status": "moved",
+        "runner_results": [
+          {
+            "integration": {
+              "passed": 24,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "run_id": "p411facts1028replay",
+            "receipt": "audits/target-architecture/p411-facts-20261028/replay-result.json",
+            "filter": "HistoricalSchoolFactsReplayTest",
+            "note": "24 new cases / 113 assertions on isolated rootless PostgreSQL. Existing passing classes were not rerun."
+          }
+        ],
+        "dependency_scan_exempt": false,
+        "original_sha256": null,
+        "note": "Bounded school-owned daily/contingent replay: atomic outbox/checkpoint, resumable publication, source corrections, tenant scope, suppression and honest partial/missing coverage."
+      },
+      {
         "file": "modules/school/Analytics/tests/Feature/Boundary/SchoolFactsPublicationContourTest.php",
         "status": "moved",
         "runner_results": [
