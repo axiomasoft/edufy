@@ -18788,6 +18788,26 @@
     },
     "files": [
       {
+        "file": "modules/school/Analytics/tests/Feature/Boundary/SchoolFactsPublicationContourTest.php",
+        "status": "moved",
+        "runner_results": [
+          {
+            "application": {
+              "passed": 23,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "run_id": "p411u1factsfix20261027",
+            "receipt": "storage/hybrid/p411-u1-school-facts/result.json",
+            "filter": "SchoolFactsPublicationContourTest",
+            "note": "PLAN2 P4.11/U1: exact owner contour, 23 cases / 95 assertions; legacy read bindings and consumer cutover unchanged."
+          }
+        ],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
         "file": "modules/ai/AiCore/tests/Feature/Boundary/RunRequestWireTest.php",
         "status": "moved",
         "runner_results": [

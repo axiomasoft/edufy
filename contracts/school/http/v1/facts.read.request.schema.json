@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/school/http/v1/facts.read.request.schema.json",
+  "title": "school.facts.read request",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/command.schema.json"
+    }
+  ],
+  "properties": {
+    "payload": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "form",
+            "school_id",
+            "day",
+            "min_cell"
+          ],
+          "properties": {
+            "form": {
+              "const": "daily_dashboard"
+            },
+            "school_id": {
+              "$ref": "https://contracts.edufy.internal/school/http/v1/government-school-facts.daily-facts.request.schema.json#/properties/payload/properties/school_id"
+            },
+            "day": {
+              "$ref": "https://contracts.edufy.internal/school/http/v1/government-school-facts.daily-facts.request.schema.json#/properties/payload/properties/day"
+            },
+            "min_cell": {
+              "$ref": "https://contracts.edufy.internal/school/http/v1/government-school-facts.daily-facts.request.schema.json#/properties/payload/properties/min_cell"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "form",
+            "school_id",
+            "date"
+          ],
+          "properties": {
+            "form": {
+              "const": "academic_year"
+            },
+            "school_id": {
+              "$ref": "https://contracts.edufy.internal/school/http/v1/government-school-facts.academic-year-on.request.schema.json#/properties/payload/properties/school_id"
+            },
+            "date": {
+              "$ref": "https://contracts.edufy.internal/school/http/v1/government-school-facts.academic-year-on.request.schema.json#/properties/payload/properties/date"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "form",
+            "school_id",
+            "snapshot_date",
+            "year_start"
+          ],
+          "properties": {
+            "form": {
+              "const": "contingent_counts"
+            },
+            "school_id": {
+              "$ref": "https://contracts.edufy.internal/school/http/v1/government-school-facts.contingent-counts.request.schema.json#/properties/payload/properties/school_id"
+            },
+            "snapshot_date": {
+              "$ref": "https://contracts.edufy.internal/school/http/v1/government-school-facts.contingent-counts.request.schema.json#/properties/payload/properties/snapshot_date"
+            },
+            "year_start": {
+              "$ref": "https://contracts.edufy.internal/school/http/v1/government-school-facts.contingent-counts.request.schema.json#/properties/payload/properties/year_start"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "form",
+            "school_id",
+            "academic_year_id",
+            "snapshot_date",
+            "year_start"
+          ],
+          "properties": {
+            "form": {
+              "const": "report_counts"
+            },
+            "school_id": {
+              "$ref": "https://contracts.edufy.internal/school/http/v1/government-school-facts.report-counts.request.schema.json#/properties/payload/properties/school_id"
+            },
+            "academic_year_id": {
+              "$ref": "https://contracts.edufy.internal/school/http/v1/government-school-facts.report-counts.request.schema.json#/properties/payload/properties/academic_year_id"
+            },
+            "snapshot_date": {
+              "$ref": "https://contracts.edufy.internal/school/http/v1/government-school-facts.report-counts.request.schema.json#/properties/payload/properties/snapshot_date"
+            },
+            "year_start": {
+              "$ref": "https://contracts.edufy.internal/school/http/v1/government-school-facts.report-counts.request.schema.json#/properties/payload/properties/year_start"
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    }
+  },
+  "unevaluatedProperties": false
+}

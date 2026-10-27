@@ -1,6 +1,22 @@
 {
     "asyncapi": "3.0.0",
     "channels": {
+        "analytics.school_facts.published.v1": {
+            "address": "analytics.school_facts.published",
+            "messages": {
+                "analytics.school_facts.published.v1": {
+                    "contentType": "application/json",
+                    "name": "analytics.school_facts.published",
+                    "payload": {
+                        "schema": {
+                            "$ref": "analytics.school_facts.published/v1.schema.json"
+                        },
+                        "schemaFormat": "application/schema+json;version=draft-2020-12"
+                    }
+                }
+            },
+            "x-edufy-consumers": []
+        },
         "clubs.attendance.recorded.v1": {
             "address": "clubs.attendance.recorded",
             "messages": {
@@ -457,6 +473,17 @@
         "version": "v1"
     },
     "operations": {
+        "analytics.school_facts.published.v1": {
+            "action": "send",
+            "channel": {
+                "$ref": "#/channels/analytics.school_facts.published.v1"
+            },
+            "messages": [
+                {
+                    "$ref": "#/channels/analytics.school_facts.published.v1/messages/analytics.school_facts.published.v1"
+                }
+            ]
+        },
         "clubs.attendance.recorded.v1": {
             "action": "send",
             "channel": {

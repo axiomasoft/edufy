@@ -11,11 +11,14 @@ use Analytics\Application\Sources\BillingSource;
 use Analytics\Application\Sources\JournalSource;
 use Analytics\Application\Sources\ModerationSource;
 use Analytics\Application\Sources\ShowcaseSource;
+use Analytics\Contracts\GovernmentSchoolFactsFeed;
+use Analytics\Contracts\SchoolFactsPublication;
 use Analytics\Domain\Models\SchoolAnalyticsDaily;
 use DateTimeImmutable;
 use Edufy\Kernel\Support\ModelSnapshot;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
 final readonly class SchoolAnalyticsJob
@@ -29,6 +32,8 @@ final readonly class SchoolAnalyticsJob
         private ShowcaseSource $showcase,
         private AiCoreSource $aiCore,
         private SettingsPort $settings,
+        private GovernmentSchoolFactsFeed $facts,
+        private SchoolFactsPublication $publisher,
     ) {}
 
     public function run(DateTimeImmutable $runAt, ?IncrementalWindow $window = null): int
@@ -49,9 +54,12 @@ final readonly class SchoolAnalyticsJob
             } catch (\Throwable) {
             }
 
+            $minCell = max(1, min(100, ModelSnapshot::intFromScalar(
+                $this->settings->resolve(key: 'gov.aggregate_suppression_k', scopeIds: []),
+            )));
             foreach ($this->schools->schoolIds() as $schoolId) {
                 foreach ($window->dates(runAt: $runAt) as $date) {
-                    $written = $this->tenant->runFor(new TenantKey('school', $schoolId), fn (): int => $this->writeSchoolDate(schoolId: $schoolId, date: $date) ? 1 : 0);
+                    $written = $this->tenant->runFor(new TenantKey('school', $schoolId), fn (): int => $this->writeSchoolDate(schoolId: $schoolId, date: $date, minCell: $minCell) ? 1 : 0);
                     $rows += $written;
                 }
             }
@@ -75,7 +83,7 @@ final readonly class SchoolAnalyticsJob
         });
     }
 
-    private function writeSchoolDate(string $schoolId, DateTimeImmutable $date): bool
+    private function writeSchoolDate(string $schoolId, DateTimeImmutable $date, int $minCell): bool
     {
         $day = $date->format('Y-m-d');
         $journal = $this->journal->dailyMetrics(schoolId: $schoolId, date: $date);
@@ -89,21 +97,25 @@ final readonly class SchoolAnalyticsJob
             'updated_at' => now('UTC'),
         ];
 
-        $existing = SchoolAnalyticsDaily::query()
-            ->where(column: 'school_id', operator: '=', value: $schoolId)
-            ->whereDate(column: 'date', operator: '=', value: $day)
-            ->first();
+        // Source adapters above may call remote owners. Only the local write and publication hold a transaction.
+        return DB::transaction(function () use ($schoolId, $day, $payload, $minCell): bool {
+            $existing = SchoolAnalyticsDaily::query()
+                ->where(column: 'school_id', operator: '=', value: $schoolId)
+                ->whereDate(column: 'date', operator: '=', value: $day)
+                ->first();
 
-        if ($existing !== null && $this->samePayload(existing: $existing, payload: $payload)) {
-            return false;
-        }
+            if ($existing !== null && $this->samePayload(existing: $existing, payload: $payload)) {
+                return false;
+            }
 
-        SchoolAnalyticsDaily::query()->updateOrCreate(
-            attributes: ['school_id' => $schoolId, 'date' => $day],
-            values: $payload,
-        );
+            SchoolAnalyticsDaily::query()->updateOrCreate(
+                attributes: ['school_id' => $schoolId, 'date' => $day],
+                values: $payload,
+            );
+            $this->publisher->publish($this->facts->daily($schoolId, $day, $minCell));
 
-        return true;
+            return true;
+        });
     }
 
     /** @param array<string, mixed> $payload */

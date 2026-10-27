@@ -26,6 +26,7 @@ use Analytics\Application\Sources\ModerationSource;
 use Analytics\Application\Sources\ShowcaseSource;
 use Analytics\Contracts\GovernmentSchoolFacts;
 use Analytics\Contracts\GovernmentSchoolFactsFeed;
+use Analytics\Contracts\SchoolFactsPublication;
 use Analytics\Domain\Models\ParentDigest;
 use Analytics\Domain\Policies\ParentDigestPolicy;
 use Analytics\Domain\Policies\SchoolAnalyticsPolicy;
@@ -39,6 +40,7 @@ use Analytics\Infrastructure\Government\GovernmentSchoolFactsReader;
 use Analytics\Infrastructure\Lifecycle\ParentDigestRetentionPolicy;
 use Analytics\Infrastructure\Lifecycle\SchoolDataLifecycleRegistry;
 use Analytics\Infrastructure\Lifecycle\SchoolOrgLifecycleDirectory;
+use Analytics\Infrastructure\Messaging\SchoolFactsPublisher;
 use Analytics\Infrastructure\Settings\PolicySnapshotSettings;
 use Analytics\Infrastructure\Unavailable\AiAtRiskStudentsReader;
 use Analytics\Infrastructure\Unavailable\AiParentDigestArtifactReader;
@@ -48,9 +50,11 @@ use Analytics\Infrastructure\Unavailable\PlatformTombstoneRetention;
 use Analytics\Infrastructure\Unavailable\PublicEnrollmentFunnelReader;
 use Analytics\Presentation\Console\BackfillCommand;
 use Analytics\Presentation\Internal\GovernmentSchoolFactsWireHandlers;
+use Analytics\Presentation\Internal\SchoolFactsHandlers;
 use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantSqlCarrierPolicies;
+use Edufy\Kernel\Tenancy\TenantSqlWriteOwnerRegistry;
 use Edufy\Runtime\CapabilityUnavailable;
 use Edufy\Wire\Client\CallContext;
 use Edufy\Wire\Client\OwnerEndpoint;
@@ -70,8 +74,10 @@ final class AnalyticsServiceProvider extends ServiceProvider
         $this->app->scoped(ParentDigestProjector::class, ParentDigestProjector::class);
         $this->app->bind(GovernmentSchoolFacts::class, GovernmentSchoolFactsReader::class);
         $this->app->bind(GovernmentSchoolFactsFeed::class, GovernmentSchoolFactsFeedReader::class);
+        $this->app->bind(SchoolFactsPublication::class, SchoolFactsPublisher::class);
         // school.government_school_facts.* served by Analytics on the school wire boundary (registry owned by SchoolOrg).
         $this->callAfterResolving(SchoolOrgServiceProvider::WIRE_HANDLERS, function (HandlerRegistry $handlers): void {
+            $handlers->bind('school.facts.read', fn (OperationRequest $r): HandlerResult => $this->app->make(SchoolFactsHandlers::class)->read($r));
             $facts = fn (): GovernmentSchoolFactsWireHandlers => $this->app->make(GovernmentSchoolFactsWireHandlers::class);
             $handlers->bind('school.government_school_facts.daily_facts', fn (OperationRequest $r): HandlerResult => $facts()->dailyFacts($r));
             $handlers->bind('school.government_school_facts.academic_year_on', fn (OperationRequest $r): HandlerResult => $facts()->academicYearOn($r));
@@ -93,6 +99,7 @@ final class AnalyticsServiceProvider extends ServiceProvider
     {
         // Review A F1 / owner decision R1: this owner's tenant SQL rules, read by the generic runtime guard.
         $this->app->make(TenantSqlCarrierPolicies::class)->nullableSchoolScope(self::class, 'jrn_parent_digest');
+        $this->app->make(TenantSqlWriteOwnerRegistry::class)->register(SchoolFactsPublisher::class, 'publish');
         $modulePath = dirname(__DIR__);
 
         $this->commands([BackfillCommand::class]);

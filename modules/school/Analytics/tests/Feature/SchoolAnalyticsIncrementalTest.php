@@ -22,7 +22,7 @@ uses(RefreshDatabase::class)->group('Analytics');
 
 beforeEach(function (): void {
     $this->travelTo(CarbonImmutable::parse('2026-09-18 02:00:00', 'UTC'));
-    SchoolPolicy::forEverySchool(['analytics.school_daily_max_window_minutes' => 120]);
+    SchoolPolicy::forEverySchool(['analytics.school_daily_max_window_minutes' => 120, 'gov.aggregate_suppression_k' => 5]);
     ScriptedOwnerSources::bind();
 });
 

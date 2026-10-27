@@ -47,6 +47,7 @@
       "school.club_membership.read",
       "school.enrollment.activate",
       "school.enrollment.verify",
+      "school.facts.read",
       "school.government_school_facts.academic_year_on",
       "school.government_school_facts.contingent_counts",
       "school.government_school_facts.daily_facts",
@@ -64,6 +65,7 @@
       "school.visibility.check"
     ],
     "events": [
+      "analytics.school_facts.published",
       "clubs.attendance.recorded",
       "clubs.membership.changed",
       "clubs.sessions.materialized",
