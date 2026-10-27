@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * Consumer facts, not a complete directory of active Moderation grounds.
- * restoration_pending requests reconciliation when projection completeness is unknown.
+ * Incomplete projection aborts terminal delivery; explicit redelivery also retries legacy acknowledged pending facts.
  * Reactivation also requires event-owned membership provenance.
  *
  * @property string $id

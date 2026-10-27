@@ -10,7 +10,9 @@ interface PlatformBanStaffMembership
 
     public function deactivateForSchool(string $userId, string $schoolId): void;
 
-    public function restoreAllForUser(string $userId): void;
+    /** Number of membership rows actually restored (event effects require owned provenance). */
+    public function restoreAllForUser(string $userId): int;
 
-    public function restoreForSchool(string $userId, string $schoolId): void;
+    /** Number of membership rows actually restored (event effects require owned provenance). */
+    public function restoreForSchool(string $userId, string $schoolId): int;
 }

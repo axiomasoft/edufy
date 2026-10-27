@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Contingent\Tests\Support;
 
+use Contingent\Application\Vetting\VettingProcessHandler;
 use Contingent\Contracts\PlatformBanStaffMembership;
 use Contingent\Domain\Models\SchoolStaff;
 use Contingent\Domain\Models\StaffSanction;
+use Contingent\Domain\Models\StaffVerification;
 use Contingent\Infrastructure\Messaging\SanctionEventsConsumer;
 use Contingent\Infrastructure\Moderation\PlatformBanStaffMembershipWriter;
 use DateTimeImmutable;
@@ -60,7 +62,7 @@ trait SanctionEventsConsumerCases
         $terminal = $this->sanctionEvent($school, $user, name: 'moderation.sanction.revoked', facts: [
             'sanction_id' => $issue->payload['sanction_id'], 'sanction_status' => 'revoked', 'sanction_revision' => 2,
         ]);
-        self::assertSame('restored', $this->deliverSanction($terminal));
+        self::assertSame('restoration_not_owned', $this->deliverSanction($terminal));
         // A new event ID and newer delivery timestamp do not turn revision 1 into revision 3.
         self::assertSame('stale', $this->deliverSanction($issue));
         self::assertSame(2, $this->sanctionRow($terminal)->sanction_revision);
@@ -171,23 +173,128 @@ trait SanctionEventsConsumerCases
         self::assertSame('active', $this->sanctionRow($teaching)->sanction_status);
     }
 
-    public function test_SanctionEvents_unknown_projection_stays_pending_until_completeness_is_proven(): void
+    public function test_SanctionEvents_incomplete_projection_rejects_every_terminal_without_ack_and_retries_the_same_event(): void
     {
         self::assertFalse(config('contingent.sanction_projection_complete'));
+        foreach ([false, true] as $platform) {
+            foreach (['moderation.sanction.revoked', 'moderation.sanction.expired', 'moderation.appeal.resolved'] as $name) {
+                [$school, $other, $user] = $this->sanctionWorld();
+                config()->set('contingent.sanction_projection_complete', false);
+                $issue = $this->sanctionEvent($platform ? null : $school, $user);
+                $this->deliverSanction($issue);
+                $terminal = $this->sanctionEvent($issue->schoolId, $user, name: $name, facts: [
+                    'sanction_id' => $issue->payload['sanction_id'], 'sanction_revision' => 2,
+                    'sanction_status' => str_ends_with($name, 'expired') ? 'expired' : 'revoked',
+                ]);
+                $before = $this->staffState($school, $user);
+                $inbox = $this->sanctionInboxCount();
+                for ($attempt = 0; $attempt < 2; $attempt++) {
+                    $this->assertIncompleteSanctionProjection($terminal);
+                    self::assertSame($inbox, $this->sanctionInboxCount());
+                    self::assertSame(1, $this->sanctionRow($issue)->sanction_revision);
+                    self::assertSame('active', $this->sanctionRow($issue)->sanction_status);
+                    self::assertFalse($this->sanctionRow($issue)->restoration_pending);
+                    self::assertSame($before, $this->staffState($school, $user));
+                    DB::disconnect();
+                }
+                // This fixture contains all grounds; setting the flag is NOT evidence of real owner backfill.
+                config()->set('contingent.sanction_projection_complete', true);
+                self::assertSame('restored', $this->deliverSanction($terminal));
+                self::assertSame($inbox + 1, $this->sanctionInboxCount());
+                self::assertFalse($this->sanctionRow($terminal)->restoration_pending);
+                self::assertTrue($this->staffState($school, $user)['is_active']);
+                self::assertTrue($this->staffState($other, $user)['is_active']);
+                self::assertSame('duplicate', $this->deliverSanction($terminal));
+            }
+        }
+    }
+
+    public function test_SanctionEvents_legacy_acknowledged_pending_retries_the_same_event_after_completeness(): void
+    {
         [$school, , $user] = $this->sanctionWorld();
-        config()->set('contingent.sanction_projection_complete', false);
         $issue = $this->sanctionEvent($school, $user);
         $this->deliverSanction($issue);
         $terminal = $this->terminalSanction($issue);
-        self::assertSame('restoration_pending', $this->deliverSanction($terminal));
+        // State left by the reviewed implementation: terminal inbox already committed, membership still inactive.
+        $this->schoolScope($school, fn () => (new InboxDeduplicator)->process($terminal, SanctionEventsConsumer::CONSUMER_KEY,
+            fn () => StaffSanction::query()->whereKey($issue->payload['sanction_id'])->update([
+                'sanction_status' => 'revoked', 'sanction_revision' => 2, 'restoration_pending' => true,
+            ])));
+        config()->set('contingent.sanction_projection_complete', false);
+        $this->assertIncompleteSanctionProjection($terminal);
         self::assertTrue($this->sanctionRow($terminal)->restoration_pending);
         self::assertFalse($this->staffState($school, $user)['is_active']);
-        self::assertSame('duplicate', $this->deliverSanction($terminal));
+        self::assertSame(2, $this->sanctionInboxCount());
         config()->set('contingent.sanction_projection_complete', true);
-        // A new owner envelope with the same revision can reconcile durable pending work.
-        self::assertSame('restored', $this->deliverSanction($this->terminalSanction($issue)));
+        try {
+            DB::transaction(function () use ($terminal): void {
+                self::assertSame('restored', $this->deliverSanction($terminal));
+                throw new RuntimeException('Abort legacy pending reconciliation.');
+            });
+        } catch (RuntimeException $error) {
+            self::assertSame('Abort legacy pending reconciliation.', $error->getMessage());
+        }
+        self::assertTrue($this->sanctionRow($terminal)->restoration_pending);
+        self::assertFalse($this->staffState($school, $user)['is_active']);
+        self::assertSame(2, $this->sanctionInboxCount());
+        DB::disconnect();
+        self::assertSame('restored', $this->deliverSanction($terminal));
         self::assertFalse($this->sanctionRow($terminal)->restoration_pending);
         self::assertTrue($this->staffState($school, $user)['is_active']);
+        self::assertSame(2, $this->sanctionInboxCount());
+        self::assertSame('duplicate', $this->deliverSanction($terminal));
+    }
+
+    public function test_SanctionEvents_incomplete_projection_retry_still_observes_a_competing_ground(): void
+    {
+        [$school, , $user] = $this->sanctionWorld();
+        $first = $this->sanctionEvent($school, $user);
+        $last = $this->sanctionEvent($school, $user);
+        $this->deliverSanction($first);
+        $this->deliverSanction($last);
+        $terminal = $this->terminalSanction($first);
+        config()->set('contingent.sanction_projection_complete', false);
+        $this->assertIncompleteSanctionProjection($terminal);
+        self::assertSame(2, $this->sanctionInboxCount());
+        config()->set('contingent.sanction_projection_complete', true);
+        self::assertSame('restoration_blocked', $this->deliverSanction($terminal));
+        self::assertFalse($this->staffState($school, $user)['is_active']);
+        self::assertSame('restored', $this->deliverSanction($this->terminalSanction($last)));
+        self::assertTrue($this->staffState($school, $user)['is_active']);
+    }
+
+    public function test_SanctionEvents_profile_edit_and_next_day_vetting_submission_preserve_owned_restoration(): void
+    {
+        foreach ([false, true] as $platform) {
+            [$school, $other, $user] = $this->sanctionWorld();
+            $issue = $this->sanctionEvent($platform ? null : $school, $user);
+            $this->deliverSanction($issue);
+            $before = $this->staffState($school, $user);
+            $this->travelTo(now()->addDay());
+            try {
+                $this->schoolScope($school, function () use ($school, $user, $before): void {
+                    $staff = SchoolStaff::query()->where('user_id', $user)->firstOrFail();
+                    $staff->forceFill(['position' => 'Senior teacher', 'weekly_load_hours' => '12.00'])->save();
+                    self::assertSame($before['sanction_restore_token'], $staff->fresh()->sanction_restore_token);
+                    $id = DB::transaction(fn () => app(VettingProcessHandler::class)->submitAction([
+                        'school_id' => $school, 'user_id' => $user, 'documents' => ['profile' => 'updated'],
+                    ], $user));
+                    self::assertSame($staff->id, StaffVerification::query()->findOrFail($id)->school_staff_id);
+                });
+                $updated = $this->staffState($school, $user);
+                self::assertNotSame(now()->toDateString(), $before['fired_at']);
+                self::assertSame($before['sanction_restore_token'], $updated['sanction_restore_token']);
+                self::assertSame($before['fired_at'], $updated['fired_at']);
+                self::assertFalse($updated['is_active']);
+                self::assertSame('restored', $this->deliverSanction($this->terminalSanction($issue)));
+                self::assertTrue($this->staffState($school, $user)['is_active']);
+                self::assertNull($this->staffState($school, $user)['sanction_restore_token']);
+                self::assertSame('Senior teacher', $this->staffState($school, $user)['position']);
+                self::assertTrue($this->staffState($other, $user)['is_active']);
+            } finally {
+                $this->travelBack();
+            }
+        }
     }
 
     public function test_SanctionEvents_platform_restores_proven_rows_without_enabling_previously_inactive_staff(): void
@@ -211,7 +318,7 @@ trait SanctionEventsConsumerCases
         $this->schoolScope($school, fn () => SchoolStaff::query()->where('user_id', $user)
             ->update(['is_active' => false, 'fired_at' => now()->subDay()]));
         $before = $this->staffState($school, $user);
-        self::assertSame('restored', $this->deliverSanction($this->terminalSanction($this->sanctionEvent($school, $user))));
+        self::assertSame('restoration_not_owned', $this->deliverSanction($this->terminalSanction($this->sanctionEvent($school, $user))));
         self::assertSame($before, $this->staffState($school, $user));
     }
 
@@ -227,7 +334,7 @@ trait SanctionEventsConsumerCases
                 ->update(['is_active' => false, 'fired_at' => now()]));
             $dismissed = $this->staffState($school, $user);
             self::assertNull($dismissed['sanction_restore_token']);
-            self::assertSame('restored', $this->deliverSanction($this->terminalSanction($issue)));
+            self::assertSame('restoration_not_owned', $this->deliverSanction($this->terminalSanction($issue)));
             self::assertSame($dismissed, $this->staffState($school, $user));
         });
     }
@@ -245,13 +352,13 @@ trait SanctionEventsConsumerCases
 
             public function deactivateAllForUser(string $userId): void {}
 
-            public function restoreForSchool(string $userId, string $schoolId): void
+            public function restoreForSchool(string $userId, string $schoolId): int
             {
                 (new PlatformBanStaffMembershipWriter(sanctionEvents: true))->restoreForSchool($userId, $schoolId);
                 throw new RuntimeException('Restore unavailable after partial write.');
             }
 
-            public function restoreAllForUser(string $userId): void
+            public function restoreAllForUser(string $userId): int
             {
                 throw new LogicException('Unexpected platform effect.');
             }
@@ -383,12 +490,12 @@ trait SanctionEventsConsumerCases
                 throw new RuntimeException('School effect unavailable.');
             }
 
-            public function restoreForSchool(string $userId, string $schoolId): void
+            public function restoreForSchool(string $userId, string $schoolId): int
             {
                 throw new LogicException('Restoration must remain pending.');
             }
 
-            public function restoreAllForUser(string $userId): void
+            public function restoreAllForUser(string $userId): int
             {
                 throw new LogicException('Restoration must remain pending.');
             }
@@ -560,6 +667,16 @@ trait SanctionEventsConsumerCases
     private function sanctionInboxCount(): int
     {
         return DB::table('carrier_inbox')->where('consumer_key', SanctionEventsConsumer::CONSUMER_KEY)->count();
+    }
+
+    private function assertIncompleteSanctionProjection(EventEnvelopeData $event): void
+    {
+        try {
+            $this->deliverSanction($event);
+            self::fail('An undecidable terminal event must remain retryable, not acknowledged.');
+        } catch (RuntimeException $error) {
+            self::assertSame('Contingent sanction projection is incomplete; retry this event after authoritative backfill and watermark verification.', $error->getMessage());
+        }
     }
 
     private function assertSanctionRejected(callable $operation): void

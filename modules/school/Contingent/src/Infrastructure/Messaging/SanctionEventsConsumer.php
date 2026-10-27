@@ -13,13 +13,14 @@ use Edufy\Outbox\InboxDeduplicator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use LogicException;
+use RuntimeException;
 
 /**
  * Prepared U6 consumer; intentionally not subscribed before U8/U7.
  * The delivery boundary must authenticate Moderation and install the envelope's tenant context.
  * Inbox, owner revision and membership effect use the same default-connection transaction.
  * Restoration follows Moderation's existing kind-specific policy, with proven local provenance.
- * Without verified projection completeness terminal facts remain pending reconciliation.
+ * Without verified projection completeness terminal delivery throws and rolls back, including its inbox claim.
  */
 final readonly class SanctionEventsConsumer
 {
@@ -50,9 +51,23 @@ final readonly class SanctionEventsConsumer
         }
 
         $result = 'duplicate';
-        $this->inbox->process(event: $event, consumerKey: self::CONSUMER_KEY, handler: function () use ($facts, &$result): void {
+        $processed = $this->inbox->process(event: $event, consumerKey: self::CONSUMER_KEY, handler: function () use ($facts, &$result): void {
             $result = $this->apply($facts);
         });
+        if (! $processed) {
+            // Repair the previous implementation's acknowledged pending terminals on explicit redelivery too.
+            // Settled duplicates remain inert; this does not infer any missing authoritative grounds.
+            $result = DB::transaction(function () use ($facts): string {
+                $this->lockUser($facts['user_id']);
+                $sanction = StaffSanction::query()->whereKey($facts['sanction_id'])->lockForUpdate()->first();
+                if (! $sanction?->restoration_pending || $sanction->sanction_revision !== $facts['sanction_revision']
+                    || $sanction->sanction_status !== $facts['sanction_status']) {
+                    return 'duplicate';
+                }
+
+                return $this->apply($facts);
+            });
+        }
 
         return $result;
     }
@@ -61,7 +76,7 @@ final readonly class SanctionEventsConsumer
     private function apply(array $facts): string
     {
         // Different grounds for one user must serialize across school/platform deliveries too.
-        DB::select('SELECT pg_advisory_xact_lock(hashtextextended(?, 0))', [self::CONSUMER_KEY.':'.$facts['user_id']]);
+        $this->lockUser($facts['user_id']);
         $values = [
             'id' => $facts['sanction_id'], 'user_id' => $facts['user_id'], 'school_id' => $facts['school_id'],
             'kind' => $facts['kind'], 'sanction_status' => $facts['sanction_status'],
@@ -107,10 +122,17 @@ final readonly class SanctionEventsConsumer
         return 'deactivated';
     }
 
+    private function lockUser(string $userId): void
+    {
+        DB::select('SELECT pg_advisory_xact_lock(hashtextextended(?, 0))', [self::CONSUMER_KEY.':'.$userId]);
+    }
+
     private function restore(StaffSanction $sanction): string
     {
         if (config('contingent.sanction_projection_complete') !== true) {
-            return 'restoration_pending';
+            // Do not acknowledge a terminal fact that cannot be decided safely. The same event ID must remain
+            // deliverable after authoritative backfill/watermark verification; a new owner event is not required.
+            throw new RuntimeException('Contingent sanction projection is incomplete; retry this event after authoritative backfill and watermark verification.');
         }
         // Same predicate as SanctionsProcessHandler::restoreMembershipIfAllowed:
         // platform release ignores teaching suspensions; school release sees platform + own school.
@@ -119,16 +141,12 @@ final readonly class SanctionEventsConsumer
         $blocked = $sanction->kind === 'platform_ban'
             ? $blockers->where('kind', 'platform_ban')->exists()
             : $blockers->whereIn('kind', ['platform_ban', 'teaching_suspension'])->exists();
-        if (! $blocked) {
-            if ($sanction->kind === 'platform_ban') {
-                $this->memberships->restoreAllForUser($sanction->user_id);
-            } else {
-                $this->memberships->restoreForSchool(userId: $sanction->user_id, schoolId: $sanction->school_id);
-            }
-        }
+        $restored = $blocked ? 0 : ($sanction->kind === 'platform_ban'
+            ? $this->memberships->restoreAllForUser($sanction->user_id)
+            : $this->memberships->restoreForSchool(userId: $sanction->user_id, schoolId: $sanction->school_id));
         $sanction->update(['restoration_pending' => false]);
 
-        return $blocked ? 'restoration_blocked' : 'restored';
+        return $blocked ? 'restoration_blocked' : ($restored > 0 ? 'restored' : 'restoration_not_owned');
     }
 
     /** @return array{sanction_id: string, user_id: string, school_id: ?string, kind: string, sanction_status: string, sanction_revision: int} */

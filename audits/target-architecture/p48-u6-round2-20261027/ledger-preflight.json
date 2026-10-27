@@ -1,0 +1,18 @@
+{
+    "modules\/school\/Contingent\/tests\/Feature\/Boundary\/SchoolWireBoundaryTest.php": {
+        "file": "modules\/school\/Contingent\/tests\/Feature\/Boundary\/SchoolWireBoundaryTest.php",
+        "status": "moved",
+        "runner_results": [
+            {
+                "application": {
+                    "passed": 1,
+                    "failed": 0,
+                    "errors": 0,
+                    "skipped": 0
+                }
+            }
+        ],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+    }
+}

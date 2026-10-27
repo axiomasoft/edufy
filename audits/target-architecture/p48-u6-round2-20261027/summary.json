@@ -1,0 +1,125 @@
+{
+  "plan": "2026.10.19-№1-TARGET-ARCH",
+  "item": "P4.8",
+  "unit": "U6",
+  "status": "round_2_local_corrections_tested_delivery_and_acceptance_pending",
+  "independent_review": {
+    "last_verdict": "CHANGES_REQUIRED",
+    "rounds_used": 2,
+    "round_limit": 2,
+    "source": "plans/2026.10.19-№1-TARGET-ARCH/artifacts/autopilot/owner-fast-20261027/p48-u8-review-round2.log",
+    "source_read": "full log",
+    "third_round_run": false,
+    "U7_enabled": false
+  },
+  "tested_source_revision": "263104668dde86b16aa98a02f5862bbbd78a07ad",
+  "scope": [
+    {
+      "path": "modules/school/Contingent/config/contingent.php",
+      "sha256": "98a13e687d858b746dc073ebb5bb1c243339da5c7015eb40ede989c383756477"
+    },
+    {
+      "path": "modules/school/Contingent/database/migrations/2026_10_27_230000_preserve_staff_sanction_provenance_on_profile_updates.php",
+      "sha256": "21f67cc3017e638c99c4147276e659d9054bcc50fb797fe89c98903012f8d0e5"
+    },
+    {
+      "path": "modules/school/Contingent/src/Application/Vetting/VettingProcessHandler.php",
+      "sha256": "c2a9fe16ca30e2b1725ef42ae495caa208d09083cc491509a39b2592a8bef7c3"
+    },
+    {
+      "path": "modules/school/Contingent/src/Contracts/PlatformBanStaffMembership.php",
+      "sha256": "ef4da67c8be0ed377243f0e25413df76de9ed55994bc034d642d6269041ff8e1"
+    },
+    {
+      "path": "modules/school/Contingent/src/Domain/Models/StaffSanction.php",
+      "sha256": "7b2de7102ca7345881874d5ee537937d854e7a95280adc1b9eca791bdb8a2b80"
+    },
+    {
+      "path": "modules/school/Contingent/src/Infrastructure/Messaging/SanctionEventsConsumer.php",
+      "sha256": "2bd8431e3d7be590f23cec90e4b4eec05c172a811624decc47a764d082fd75e4"
+    },
+    {
+      "path": "modules/school/Contingent/src/Infrastructure/Moderation/PlatformBanStaffMembershipWriter.php",
+      "sha256": "319cd1ad85e663f6ae995dd807588b49cde7f8e43f37d43317064beea8b52d00"
+    },
+    {
+      "path": "modules/school/Contingent/tests/Support/SanctionEventsConsumerCases.php",
+      "sha256": "3c231dd9b62119e5c4bb7c0d70c9789b4f085030ccd33bc8c288ba20b0704634"
+    }
+  ],
+  "corrections": [
+    "Incomplete projection throws inside the inbox transaction. New terminal inbox claims, revision, pending state and effects roll back together; the original event ID remains retryable after verified authoritative backfill/watermark. No missing owner facts are inferred.",
+    "Explicit redelivery of an already acknowledged legacy pending terminal can retry the same persisted owner revision; completed duplicates remain inert. Pending/effect recovery is transactional and uses the same per-user advisory lock.",
+    "Additive migration narrows provenance invalidation to explicit membership/lifecycle SQL columns. Profile-only updates preserve the token; same-state dismissal still invalidates it even inside the sanction transaction.",
+    "Vetting submitAction deactivates only a currently active row using an atomic UPDATE predicate. Document submission on an already inactive row no longer overwrites fired_at or sanction provenance.",
+    "Local restore port returns affected row counts. Zero owned effects are reported as restoration_not_owned, never restored. Previously inactive/dismissed rows without provenance remain inactive."
+  ],
+  "owner_policy": {
+    "source": "modules/moderation/Moderation/src/Application/Processes/SanctionsProcessHandler.php::restoreMembershipIfAllowed",
+    "school_release": "Blocked by active platform_ban or own-school teaching_suspension; another school does not block.",
+    "platform_release": "Blocked only by other active platform_ban; teaching_suspension does not block under the existing owner policy.",
+    "serialization": "Same-user pg_advisory_xact_lock across platform/school facts, row lock on owner revision, inbox/effect on the default connection.",
+    "event_provenance": "Only event-deactivated membership rows carrying sanction_restore_token may be reactivated. Explicit later dismissal revokes that right."
+  },
+  "validation": {
+    "command": "COMPOSE_DISABLE_ENV_FILE=1 EDUFY_TOOLS_UID=0 EDUFY_TOOLS_GID=0 tools/bin/suite school Contingent application '--filter=test_SanctionEvents_(terminal_before_issue|all_owner_terminal_forms|school_release|upheld_appeal|last_school_ground|last_platform_ground|incomplete_projection|legacy_acknowledged_pending|profile_edit|platform_restores_proven_rows|terminal_without_observed|same_state_personnel_change|terminal_effect_failure|outer_rollback_of_platform_restore|contended_revision_lock|different_grounds)|test_platform_restore_reaches_all_school_rows'",
+    "TEST_RUN_ID": "s210343644952",
+    "COMPOSE_DISABLE_ENV_FILE": "1",
+    "container_uid": 0,
+    "container_gid": 0,
+    "docker_context": "rootless",
+    "database": {
+      "host": "pgsql",
+      "port": "5432",
+      "database": "edufy_s210343644952_test",
+      "username": "edufy_baseline",
+      "search_path": "school"
+    },
+    "runner_receipt": "audits/target-architecture/p48-u6-round2-20261027/s210343644952.json",
+    "original_receipt": "storage/hybrid/suite/s210343644952.json",
+    "status": "passed",
+    "tests": 18,
+    "assertions": 272,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "deferred": [],
+    "runner_exit": 0,
+    "preflight": "Canonical owner-fixture-apps + targeted decodeTestLedger; suite disposable Postgres pg_isready healthcheck; run-owned _test database/name/owner/marker guard; canonical suite heavy/install locks. RefreshDatabase applied 57 migrations, including the new additive trigger correction.",
+    "isolation": "Only school schema in the run DB. Runner removed its disposable database/storage and Compose project after exit 0. No dev environment file or dev/production DB was used.",
+    "pint": "passed, 8 scoped files; no behavior edits after this test run",
+    "syntax": "passed, 8 scoped PHP files",
+    "diff_check": "passed for modules/school/Contingent",
+    "evidence_limits": [
+      "Restoration tests use a deliberately complete local fixture and explicitly set sanction_projection_complete=true. This is NOT evidence that authoritative owner backfill or an ordered delivery watermark exists.",
+      "With the default false flag, tests prove rejection/rollback and later same-event retry only. Successful restoration from a real incomplete authoritative projection is not covered or claimed.",
+      "Reconnect and two-connection lock/outage checks are local consumer proofs, not real carrier/source delivery outage/restart integration.",
+      "Migration up exercised only on the disposable _test DB; no operational rollout or migration-down DB test was run."
+    ],
+    "console_log_normalization": "Trailing whitespace from Docker/Pest console output stripped only; canonical JSON receipt copied verbatim."
+  },
+  "pending": [
+    "Authoritative backfill of all active platform/school grounds plus an ordered delivery watermark remains absent. Keep sanction_projection_complete=false until that is proved; event-owned provenance alone is insufficient.",
+    "Before any future U7 subscription, the delivery owner must retain/retry rejected original events, including error/dead-letter handling and restart/replay evidence. No live carrier retry integration or scheduled pending drain is installed here.",
+    "If legacy acknowledged restoration_pending rows exist, identify them and redeliver the matching original terminal owner envelopes after completeness verification. Same-event recovery is implemented and tested; operational enumeration/replay has not been performed.",
+    "Tokens already erased by the previous broad trigger cannot be safely reconstructed locally. Authoritative personnel/sanction reconciliation is still required for such rows; they are never automatically reactivated.",
+    "The additive trigger migration still requires operational rollout; only disposable test migration was performed.",
+    "U7 subscriptions/cutover, shared manifests/grants, Moderation command retirement and School prescreen relay retirement remain untouched. The existing legacy command semantics were not changed.",
+    "Independent round-2 verdict remains CHANGES_REQUIRED; the two-round budget is exhausted. No third review, planner transition, U7 enablement or acceptance declaration was performed."
+  ],
+  "not_run": [
+    "full suite",
+    "gate",
+    "snapshot",
+    "subagents",
+    "push",
+    "third independent review",
+    "U7 cutover"
+  ],
+  "preserved": [
+    "CLAUDE.md",
+    "planner and plan files",
+    "parallel P4.6 work",
+    "audits/target-architecture/p48-u6-contingent-20261027/summary.json (prior untracked evidence)"
+  ]
+}

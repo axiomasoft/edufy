@@ -35,18 +35,20 @@ final readonly class PlatformBanStaffMembershipWriter implements PlatformBanStaf
             ->update($this->deactivation());
     }
 
-    public function restoreAllForUser(string $userId): void
+    public function restoreAllForUser(string $userId): int
     {
         app(TenantContext::class)->assertKey(TenantKey::platform());
-        DB::table('idt_school_staff')->where('user_id', $userId)
+
+        return DB::table('idt_school_staff')->where('user_id', $userId)
             ->when($this->sanctionEvents, fn ($query) => $query->where('is_active', false)->whereNotNull('sanction_restore_token'))
             ->update(['is_active' => true, 'fired_at' => null, 'updated_at' => now()]);
     }
 
-    public function restoreForSchool(string $userId, string $schoolId): void
+    public function restoreForSchool(string $userId, string $schoolId): int
     {
         app(TenantContext::class)->assertKey(new TenantKey('school', $schoolId));
-        SchoolStaff::query()
+
+        return SchoolStaff::query()
             ->where('user_id', $userId)
             ->where('school_id', $schoolId)
             ->when($this->sanctionEvents, fn ($query) => $query->where('is_active', false)->whereNotNull('sanction_restore_token'))

@@ -104,7 +104,10 @@ final readonly class VettingProcessHandler implements VettingProcess
     public function submitAction(array $payload, ?string $actorId): string
     {
         $staff = SchoolStaff::query()->firstOrCreate(['user_id' => $payload['user_id'], 'school_id' => $payload['school_id']], ['position' => 'Teacher', 'hired_at' => now()->toDateString(), 'fired_at' => now()->toDateString(), 'is_active' => false]);
-        $staff->forceFill(['is_active' => false, 'fired_at' => now()->toDateString()])->save();
+        // Submission deactivates an active membership, but must not rewrite an existing sanction/dismissal.
+        // The predicate is checked under the UPDATE row lock, including when a sanction arrives concurrently.
+        SchoolStaff::query()->whereKey($staff->id)->where('is_active', true)
+            ->update(['is_active' => false, 'fired_at' => now()->toDateString()]);
 
         $verification = StaffVerification::query()->create(['school_id' => $staff->school_id, 'school_staff_id' => $staff->id, 'documents' => $payload['documents'] ?? null]);
         $fileIds = $payload['document_file_ids'] ?? [];
