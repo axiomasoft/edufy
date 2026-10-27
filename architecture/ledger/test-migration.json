@@ -29261,6 +29261,36 @@
         "original_sha256": null
       },
       {
+        "file": "modules/ai/AiCore/tests/Unit/Clients/Commerce/HttpBillingClientTest.php",
+        "status": "moved",
+        "runner_results": [
+          {
+            "unit": {
+              "passed": 40,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "run_id": "s221131800012",
+            "receipt": "storage/hybrid/suite/s221131800012.json"
+          },
+          {
+            "unit": {
+              "passed": 4,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "run_id": "s221237803277",
+            "receipt": "storage/hybrid/suite/s221237803277.json",
+            "filter": "HttpBillingClientTest::test_billing_metrics|HttpBillingClientTest::test_invalid_billing_metrics",
+            "note": "Targeted final correction: preserve the caller's event ID across telemetry retries. This is a subset of the 40 cases, not four additional cases."
+          }
+        ],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
         "file": "modules/ai/AiCore/tests/Feature/Ports/ContentPortsUnavailableTest.php",
         "status": "moved",
         "runner_results": [

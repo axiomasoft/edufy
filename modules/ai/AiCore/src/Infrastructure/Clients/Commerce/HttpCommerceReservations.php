@@ -34,7 +34,7 @@ final readonly class HttpCommerceReservations implements CommerceReservations
             'lease_seconds' => $leaseSeconds,
         ], new CallContext($operationId, (string) Str::uuid7(), ['type' => 'platform', 'owner' => 'commerce', 'id' => null, 'purpose' => 'reservations.reserve']));
 
-        if ($result->ok()) {
+        if ($result->ok() && ! $result->pending()) {
             $reservation = is_array($result->data) ? ($result->data['result'] ?? null) : null;
             if (! is_array($reservation) || ! is_string($reservation['reservation_id'] ?? null) || ! is_string($reservation['lease_expires_at'] ?? null)) {
                 throw new CapabilityUnavailable(self::OPERATION, 'commerce', 'contract_violation');
@@ -102,7 +102,9 @@ final readonly class HttpCommerceReservations implements CommerceReservations
         }
 
         return match ($row['state'] ?? null) {
-            'reserved' => ReservationAnswer::reserved($reservationId, $row['lease_expires_at']),
+            'reserved' => is_string($row['lease_expires_at'] ?? null)
+                ? ReservationAnswer::reserved($reservationId, $row['lease_expires_at'])
+                : ReservationAnswer::unknown('contract_violation'),
             'captured', 'released' => ReservationAnswer::settled($row['state'], $reservationId),
             'expired' => ReservationAnswer::expired($reservationId),
             default => ReservationAnswer::unknown('contract_violation'),

@@ -20,7 +20,7 @@ use InvalidArgumentException;
 /** Read-only current school ledger pages for reports and operator audits. */
 final readonly class HttpCreditActivity implements CreditLedgerQuery
 {
-    public function __construct(private WireClient $wire, private TenantContext $tenant, private int $maxPages = 1000) {}
+    public function __construct(private WireClient $wire, private TenantContext $tenant, private int $maxPages = 1000, private bool $consolidated = false) {}
 
     public function entriesFor(string $accountId, ?DateTimeInterface $from = null, ?DateTimeInterface $to = null): iterable
     {
@@ -36,16 +36,19 @@ final readonly class HttpCreditActivity implements CreditLedgerQuery
         $frontier = null;
         for ($number = 0; $number < $this->maxPages; $number++) {
             $this->tenant->assertKey(new TenantKey('school', $scope->id));
-            $reply = $this->wire->call('commerce.credit_ledger_query.entries_for', [
+            $reply = $this->wire->call($this->consolidated ? 'commerce.ledger.read' : 'commerce.credit_ledger_query.entries_for', [
                 'account_id' => $accountId, 'from' => $from?->format('Y-m-d\TH:i:s.uP'), 'to' => $to?->format('Y-m-d\TH:i:s.uP'),
                 'after_seq' => $after, 'through_seq' => $frontier, 'limit' => 500,
-            ], new CallContext(CallContext::uuid(), CallContext::uuid(), [
-                'type' => 'school', 'owner' => 'commerce', 'id' => $scope->id, 'purpose' => 'ai.credit_spend_report',
+            ] + ($this->consolidated ? ['reference' => null] : []), new CallContext(CallContext::uuid(), CallContext::uuid(), [
+                'type' => 'school', 'owner' => 'commerce', 'id' => $scope->id, 'purpose' => $this->consolidated ? 'ledger.read' : 'ai.credit_spend_report',
             ]));
             if (! $reply->ok() || $reply->pending() || ! is_array($reply->data['result'] ?? null)) {
                 throw $this->unavailable($reply->error?->value ?? 'contract_violation');
             }
             $page = $reply->data['result'];
+            if ($this->consolidated && ($page['school_holder_id'] !== $scope->id || $page['consume_entry_id'] !== null)) {
+                throw $this->unavailable('school_or_reference_mismatch');
+            }
             if (($frontier !== null && $frontier !== $page['through_seq']) || $page['through_seq'] < $after) {
                 throw $this->unavailable('snapshot_changed');
             }
@@ -66,7 +69,9 @@ final readonly class HttpCreditActivity implements CreditLedgerQuery
             if ($next !== null && ($entries === [] || $next !== $last || $next <= $after)) {
                 throw $this->unavailable('cursor_not_advancing');
             }
-            yield from $entries;
+            foreach ($entries as $entry) {
+                yield $entry;
+            }
             if ($next === null) {
                 return;
             }
