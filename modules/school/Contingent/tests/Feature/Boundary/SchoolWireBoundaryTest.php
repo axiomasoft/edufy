@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Contingent\Tests\Feature\Boundary;
 
 use Contingent\Domain\Models\SchoolStaff;
+use Contingent\Tests\Support\SanctionEventsConsumerCases;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Testing\CommittedDatabase;
@@ -22,7 +23,7 @@ use SchoolOrg\Domain\Models\School;
  */
 final class SchoolWireBoundaryTest extends ServiceTestCase
 {
-    use CommittedDatabase;
+    use CommittedDatabase, SanctionEventsConsumerCases;
 
     private const SCHOOL_WIRE_BEARER = 'school-wire-test-bearer-secret-0001';
 
