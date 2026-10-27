@@ -32342,6 +32342,14 @@
         ],
         "dependency_scan_exempt": false,
         "original_sha256": null
+      },
+      {
+        "file": "modules/government/Government/tests/Feature/Boundary/GovernmentReportContourTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null,
+        "note": "PLAN2 P4.11/U2: Government-local school facts inputs, transactional inbox and ordering, whole/empty envelope replacement, tenant isolation, resumable school.facts.read backfill and safe rollback; reader cutover and transport subscription remain pending parent integration."
       }
     ],
     "dependency_scan_exempt_files": [

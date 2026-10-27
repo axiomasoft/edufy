@@ -9,7 +9,9 @@ use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
 use Edufy\Kernel\Settings\ScopeAncestryLeases;
 use Edufy\Kernel\Settings\SettingsScopeRegistrar;
 use Edufy\Kernel\StateMachine\StateMachineRegistrar;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantSqlOwnerExemptions;
+use Edufy\Outbox\InboxDeduplicator;
 use Edufy\Runtime\CapabilityUnavailable;
 use Edufy\Wire\Client\CallContext;
 use Edufy\Wire\Client\OwnerEndpoint;
@@ -119,7 +121,7 @@ final class GovernmentServiceProvider extends ServiceProvider
     public function boot(): void
     {
         if ($this->app->runningInConsole()) {
-            $this->commands([Presentation\Console\DispatchDailyStatsCommand::class, Presentation\Console\WorkDailyStatsCommand::class, Presentation\Console\DispatchAnnualContingentCommand::class, Presentation\Console\WorkAnnualContingentCommand::class]);
+            $this->commands([Presentation\Console\DispatchDailyStatsCommand::class, Presentation\Console\WorkDailyStatsCommand::class, Presentation\Console\DispatchAnnualContingentCommand::class, Presentation\Console\WorkAnnualContingentCommand::class, Presentation\Console\BackfillSchoolFactsCommand::class]);
         }
         // Review A F1 / owner decision R1: this owner's tenant SQL rules, read by the generic runtime guard.
         $this->app->make(ScopeAncestryLeases::class)->register(self::class, 'org_regions', 'region', ['country_id', 'region_id', 'network_id', 'type_id']);
@@ -206,9 +208,17 @@ final class GovernmentServiceProvider extends ServiceProvider
         $this->app->bind(LifecycleSchoolDirectory::class, fn (): LifecycleSchoolDirectory => new HttpLifecycleSchoolDirectory($this->ownerClient('platform'),
             fn (string $purpose): CallContext => new CallContext(CallContext::uuid(), CallContext::uuid(), ['type' => 'platform', 'owner' => 'platform', 'id' => null, 'purpose' => $purpose])));
         $this->app->bind(MinistryAuthorization::class, LocalMinistryAuthorization::class);
+        // Parent integration owns the local reader cutover and the authenticated transport subscription.
         $this->app->bind(GovernmentSchoolFacts::class, fn (): GovernmentSchoolFacts => new HttpGovernmentSchoolFacts($this->schoolClient(),
             fn (string $schoolId, string $purpose): CallContext => new CallContext(CallContext::uuid(), CallContext::uuid(), ['type' => 'school', 'owner' => 'school', 'id' => $schoolId, 'purpose' => $purpose]),
             fn (): int => $this->app->make(AggregateSuppressor::class)->effectiveThreshold()));
+        $this->app->bind(Infrastructure\SchoolFacts\SchoolFactInputs::class, fn () => new Infrastructure\SchoolFacts\SchoolFactInputs(
+            $this->app->make(TenantContext::class), new ContractCatalog($this->contractsDir())));
+        $this->app->bind(Infrastructure\Messaging\SchoolFactsConsumer::class, fn () => new Infrastructure\Messaging\SchoolFactsConsumer(
+            new InboxDeduplicator, $this->app->make(Infrastructure\SchoolFacts\SchoolFactInputs::class), $this->app->make(TenantContext::class)));
+        $this->app->bind(Application\Reporting\SchoolFactsBackfill::class, fn () => new Application\Reporting\SchoolFactsBackfill(
+            $this->schoolClient(), $this->app->make(Infrastructure\SchoolFacts\SchoolFactInputs::class),
+            $this->app->make(TenantContext::class), new ContractCatalog($this->contractsDir())));
     }
 
     private function filesClient(): WireClient

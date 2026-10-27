@@ -1,0 +1,369 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Government\Tests\Feature\Boundary;
+
+use Composer\Autoload\ClassLoader;
+use DateTimeImmutable;
+use Edufy\Kernel\Events\EventEnvelopeData;
+use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Runtime\CapabilityUnavailable;
+use Edufy\Testing\ServiceTestCase;
+use Edufy\Tools\Testing\CanonicalReferenceDouble;
+use Edufy\Wire\Client\WireClient;
+use Edufy\Wire\Contracts\ContractCatalog;
+use Edufy\Wire\Testing\DoubleServer;
+use Government\Application\Ports\Platform\LifecycleSchoolDirectory;
+use Government\Application\Ports\Platform\SettingsPort;
+use Government\Application\Ports\School\GovernmentSchoolFacts;
+use Government\Application\Ports\School\SchoolAttestationCountsReader;
+use Government\Application\Reporting\SchoolFactsBackfill;
+use Government\Domain\Models\GovMinistrySchoolStatsDaily;
+use Government\Domain\Models\GovSchoolFactBackfill;
+use Government\Domain\Models\GovSchoolFactInput;
+use Government\Domain\Models\Ministry;
+use Government\Domain\Models\SchoolMinistryHistory;
+use Government\Domain\Reporting\Services\ContingentSnapshotBuilder;
+use Government\Domain\Showcase\IncrementalWindow;
+use Government\Domain\Showcase\Jobs\RebuildMinistryStatsDailyJob;
+use Government\Domain\Showcase\Services\AggregateSuppressor;
+use Government\Domain\Showcase\Services\JurisdictionFilter;
+use Government\Domain\Showcase\Services\MinistryDashboardBuilder;
+use Government\Infrastructure\Clients\School\HttpGovernmentSchoolFacts;
+use Government\Infrastructure\Messaging\SchoolFactsConsumer;
+use Government\Infrastructure\SchoolFacts\LocalGovernmentSchoolFacts;
+use Government\Infrastructure\SchoolFacts\SchoolFactInputs;
+use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
+use LogicException;
+
+/** Government-only SQL; the school owner is a real HTTP contract double. No consumer cutover. */
+final class GovernmentReportContourTest extends ServiceTestCase
+{
+    private const string SCHOOL = '01920000-0000-7000-8000-0000000008a1';
+
+    private const string OTHER = '01920000-0000-7000-8000-0000000008a2';
+
+    private const string YEAR = '01920000-0000-7000-8000-0000000008b1';
+
+    private const string DAY = '2026-10-10';
+
+    private ?DoubleServer $double = null;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->artisan('migrate:fresh')->assertSuccessful();
+    }
+
+    protected function tearDown(): void
+    {
+        $this->double?->stop();
+        parent::tearDown();
+    }
+
+    public function test_delivery_is_idempotent_and_local_reads_keep_the_full_envelope(): void
+    {
+        $result = $this->factsEnvelope();
+        $event = $this->event($result);
+        $this->school(function () use ($result, $event): void {
+            self::assertSame('applied', app(SchoolFactsConsumer::class)->handle($event));
+            self::assertSame('duplicate', app(SchoolFactsConsumer::class)->handle($event));
+            self::assertSame('unchanged', app(SchoolFactsConsumer::class)->handle($this->event($result)));
+            self::assertInstanceOf(LocalGovernmentSchoolFacts::class, app(LocalGovernmentSchoolFacts::class));
+            self::assertEquals([...$result['facts'], 'source_provenance' => $result['meta']], app(LocalGovernmentSchoolFacts::class)->dailyFacts(self::SCHOOL, self::DAY));
+            self::assertSame(1, GovSchoolFactInput::query()->where('gov_school_fact_inputs.school_id', self::SCHOOL)->count());
+        });
+        self::assertSame(2, DB::table('carrier_inbox')->where('consumer_key', SchoolFactsConsumer::CONSUMER_KEY)->count());
+    }
+
+    public function test_newer_full_and_empty_inputs_replace_maps_and_older_deliveries_stay_stale(): void
+    {
+        $this->school(function (): void {
+            $result = $this->factsEnvelope();
+            $result['facts']['students_active_by_class'] = [self::YEAR => 20];
+            $this->deliver($result);
+            $empty = $this->factsEnvelope(generation: 3);
+            $empty['facts'] = ['attendance_rate' => null, 'avg_mark' => null, 'students_active_count' => 0,
+                'students_active_by_class' => [], 'classes_count' => 0, 'staff_active_count' => 0];
+            $this->deliver($empty);
+            self::assertSame('stale', $this->deliver($this->factsEnvelope(generation: 2)));
+            $facts = app(LocalGovernmentSchoolFacts::class)->dailyFacts(self::SCHOOL, self::DAY);
+            self::assertSame([], $facts['students_active_by_class']);
+            self::assertSame(0, $facts['students_active_count']);
+            self::assertNull($facts['attendance_rate']);
+            self::assertSame(3, $facts['source_provenance']['generation']);
+            $raw = GovSchoolFactInput::query()->where('gov_school_fact_inputs.school_id', self::SCHOOL)->sole();
+            self::assertInstanceOf(\stdClass::class, json_decode($raw->result)->facts->students_active_by_class);
+        });
+    }
+
+    public function test_equal_generation_uses_computed_time_and_same_version_conflicts_roll_back_receipt(): void
+    {
+        $this->school(function (): void {
+            $first = $this->factsEnvelope();
+            $this->deliver($first);
+            $later = $first;
+            $later['meta']['computed_at'] = '2026-10-12T10:00:00.000+00:00';
+            $later['meta']['completeness'] = 'complete';
+            $this->deliver($later);
+            self::assertSame('stale', $this->deliver($first));
+            $conflict = $later;
+            $conflict['facts']['staff_active_count'] = 99;
+            $event = $this->event($conflict);
+            try {
+                app(SchoolFactsConsumer::class)->handle($event);
+                self::fail('Same source version must not accept contradictory facts.');
+            } catch (LogicException $error) {
+                self::assertStringContainsString('Conflicting', $error->getMessage());
+            }
+            self::assertFalse(DB::table('carrier_inbox')->where('event_id', $event->eventId)->exists());
+            self::assertSame(4, app(LocalGovernmentSchoolFacts::class)->dailyFacts(self::SCHOOL, self::DAY)['staff_active_count']);
+        });
+    }
+
+    public function test_receipt_and_projection_roll_back_with_the_delivery_transaction(): void
+    {
+        $event = $this->event($this->factsEnvelope());
+        $this->school(function () use ($event): void {
+            try {
+                DB::transaction(function () use ($event): void {
+                    app(SchoolFactsConsumer::class)->handle($event);
+                    throw new LogicException('abort delivery');
+                });
+            } catch (LogicException $error) {
+                self::assertSame('abort delivery', $error->getMessage());
+            }
+            self::assertFalse(DB::table('carrier_inbox')->where('event_id', $event->eventId)->exists());
+            self::assertSame(0, GovSchoolFactInput::query()->where('gov_school_fact_inputs.school_id', self::SCHOOL)->count());
+            self::assertSame('applied', app(SchoolFactsConsumer::class)->handle($event));
+        });
+    }
+
+    public function test_tenant_payload_and_schema_mismatches_have_no_effects(): void
+    {
+        $invalid = $this->factsEnvelope();
+        $invalid['facts']['student_name'] = 'forbidden';
+        $wrongSchool = $this->factsEnvelope();
+        $wrongSchool['meta']['school_id'] = self::OTHER;
+        $wrongPeriod = $this->factsEnvelope();
+        $wrongPeriod['meta']['period']['to'] = '2026-10-11';
+        $this->school(function () use ($invalid, $wrongSchool, $wrongPeriod): void {
+            foreach ([$invalid, $wrongSchool, $wrongPeriod] as $result) {
+                try {
+                    $this->deliver($result);
+                    self::fail('Invalid delivery must be rejected.');
+                } catch (LogicException) {
+                }
+            }
+            self::assertSame(0, GovSchoolFactInput::query()->where('gov_school_fact_inputs.school_id', self::SCHOOL)->count());
+        });
+        try {
+            app(TenantContext::class)->runFor(new TenantKey('school', self::OTHER), fn () => $this->deliver($this->factsEnvelope()));
+            self::fail('A different tenant must be rejected.');
+        } catch (LogicException) {
+        }
+        self::assertSame(0, DB::table('carrier_inbox')->where('consumer_key', SchoolFactsConsumer::CONSUMER_KEY)->count());
+    }
+
+    public function test_annual_variants_preserve_provenance_and_null_year_is_authoritative(): void
+    {
+        $this->school(function (): void {
+            foreach (['academic_year', 'contingent_counts', 'report_counts'] as $form) {
+                $this->deliver($this->factsEnvelope($form));
+            }
+            $reader = app(LocalGovernmentSchoolFacts::class);
+            self::assertSame(self::YEAR, $reader->academicYearOn(self::SCHOOL, self::DAY)['id']);
+            self::assertSame(0, $reader->contingentCounts(self::SCHOOL, self::DAY, '2026-09-01')['students_total']);
+            self::assertSame([], $reader->contingentCountsWithMeta(self::SCHOOL, self::DAY, '2026-09-01')['facts']['students_by_grade']);
+            $report = $reader->reportCountsWithMeta(self::SCHOOL, self::YEAR, self::DAY, '2026-09-01');
+            self::assertEquals($this->factsEnvelope('report_counts')['meta'], $report['meta']);
+            self::assertEquals(['qualification_category' => [], 'education_level' => []], $report['facts']['staff_by_category']);
+            $year = $this->factsEnvelope('academic_year', 2);
+            $year['facts'] = null;
+            $year['meta']['completeness'] = 'missing';
+            $this->deliver($year);
+            self::assertNull($reader->academicYearOn(self::SCHOOL, self::DAY));
+            $this->expectException(LogicException::class);
+            $reader->reportCounts(self::SCHOOL, self::YEAR, self::DAY, '2026-09-01');
+        });
+    }
+
+    public function test_absent_input_does_not_invent_a_zero_or_fall_back_to_http(): void
+    {
+        $this->school(function (): void {
+            $this->expectException(CapabilityUnavailable::class);
+            $this->expectExceptionMessage('local_facts_missing');
+            app(LocalGovernmentSchoolFacts::class)->dailyFacts(self::SCHOOL, self::DAY);
+        });
+    }
+
+    public function test_backfill_failure_resumes_the_persisted_request_and_never_regresses_live_facts(): void
+    {
+        $backfill = $this->backfill();
+        $request = ['school_id' => self::SCHOOL, 'form' => 'daily_dashboard', 'day' => self::DAY, 'min_cell' => 5];
+        $this->double->plan(['school.facts.read' => ['scenario' => 'unavailable']]);
+        $this->school(function () use ($backfill, $request): void {
+            try {
+                $backfill->run($request);
+                self::fail('Owner outage must leave the intent resumable.');
+            } catch (CapabilityUnavailable) {
+            }
+            $intent = GovSchoolFactBackfill::query()->where('gov_school_fact_backfills.school_id', self::SCHOOL)->sole();
+            self::assertNull($intent->completed_at);
+            $this->deliver($this->factsEnvelope(generation: 10));
+            $this->double->plan(['school.facts.read' => ['scenario' => 'success', 'data' => ['result' => app(SchoolFactInputs::class)->validate($this->factsEnvelope())]]]);
+            self::assertSame('stale', $backfill->run(array_reverse($request, true)));
+            $complete = GovSchoolFactBackfill::query()->where('gov_school_fact_backfills.school_id', self::SCHOOL)->sole();
+            self::assertSame($intent->operation_id, $complete->operation_id);
+            self::assertNotNull($complete->completed_at);
+            $this->double->stop();
+            self::assertSame('complete', $backfill->run($request), 'completed requests do not need the owner');
+            self::assertSame(10, app(LocalGovernmentSchoolFacts::class)->dailyFacts(self::SCHOOL, self::DAY)['source_provenance']['generation']);
+        });
+    }
+
+    public function test_wrong_backfill_response_keeps_checkpoint_pending_and_command_resumes(): void
+    {
+        $this->app->instance(SchoolFactsBackfill::class, $this->backfill());
+        $wrong = $this->factsEnvelope();
+        $wrong['meta']['period'] = ['from' => '2026-10-09', 'to' => '2026-10-09'];
+        $this->double->plan(['school.facts.read' => ['scenario' => 'success', 'data' => ['result' => $this->school(fn () => app(SchoolFactInputs::class)->validate($wrong))]]]);
+        $options = ['--school' => self::SCHOOL, '--from' => self::DAY, '--to' => self::DAY];
+        $this->artisan('government:facts:backfill', $options)->assertFailed();
+        $this->school(function (): void {
+            self::assertNull(GovSchoolFactBackfill::query()->where('gov_school_fact_backfills.school_id', self::SCHOOL)->sole()->completed_at);
+            self::assertSame(0, GovSchoolFactInput::query()->where('gov_school_fact_inputs.school_id', self::SCHOOL)->count());
+        });
+        $this->double->plan(['school.facts.read' => ['scenario' => 'success', 'data' => ['result' => $this->school(fn () => app(SchoolFactInputs::class)->validate($this->factsEnvelope()))]]]);
+        $this->artisan('government:facts:backfill', $options)->assertSuccessful();
+        $this->double->stop();
+        $this->artisan('government:facts:backfill', $options)->assertSuccessful();
+        $this->artisan('government:facts:backfill', [...$options, '--from' => '2026-02-31'])->assertFailed();
+        $this->school(fn () => self::assertSame(1, GovSchoolFactBackfill::query()->where('gov_school_fact_backfills.school_id', self::SCHOOL)->count()));
+    }
+
+    public function test_populated_migration_rollback_refuses_custody_loss(): void
+    {
+        $migration = require dirname(__DIR__, 3).'/database/migrations/2026_10_28_000000_create_gov_school_fact_inputs.php';
+        $this->school(fn () => $this->deliver($this->factsEnvelope()));
+        try {
+            $migration->down();
+            self::fail('Populated projection rollback must refuse data loss.');
+        } catch (QueryException) {
+        }
+        self::assertTrue(Schema::hasTable('gov_school_fact_inputs'));
+        self::assertTrue(Schema::hasTable('gov_school_fact_backfills'));
+        $this->school(fn () => self::assertSame(4, app(LocalGovernmentSchoolFacts::class)->dailyFacts(self::SCHOOL, self::DAY)['staff_active_count']));
+    }
+
+    public function test_empty_migration_rollback_and_reapply_are_safe(): void
+    {
+        $migration = require dirname(__DIR__, 3).'/database/migrations/2026_10_28_000000_create_gov_school_fact_inputs.php';
+        $migration->down();
+        self::assertFalse(Schema::hasTable('gov_school_fact_inputs'));
+        $migration->up();
+        self::assertTrue(Schema::hasTable('gov_school_fact_inputs'));
+    }
+
+    public function test_existing_report_reader_binding_is_preserved_until_parent_integration(): void
+    {
+        self::assertInstanceOf(HttpGovernmentSchoolFacts::class, app(GovernmentSchoolFacts::class));
+        self::assertInstanceOf(LocalGovernmentSchoolFacts::class, app(LocalGovernmentSchoolFacts::class));
+    }
+
+    public function test_existing_report_builders_accept_local_inputs_without_school_facts_io(): void
+    {
+        $this->school(function (): void {
+            foreach (['daily_dashboard', 'academic_year', 'contingent_counts', 'report_counts'] as $form) {
+                $this->deliver($this->factsEnvelope($form));
+            }
+            CanonicalReferenceDouble::accept();
+            $ministry = Ministry::factory()->federal()->create()->id;
+            SchoolMinistryHistory::factory()->create(['school_id' => self::SCHOOL, 'ministry_id' => $ministry, 'valid_from' => '2026-09-01']);
+            $jurisdiction = app(JurisdictionFilter::class);
+            $settings = $this->createMock(SettingsPort::class);
+            $settings->method('resolve')->willReturnCallback(static fn (string $key) => $key === 'gov.aggregate_suppression_k' ? 5 : '2025-09-01');
+            $local = app(LocalGovernmentSchoolFacts::class);
+            $daily = new MinistryDashboardBuilder(jurisdiction: $jurisdiction,
+                suppressor: new AggregateSuppressor(settings: $settings), schoolFacts: $local);
+            $row = $daily->buildRow($ministry, self::SCHOOL, new DateTimeImmutable(self::DAY));
+            self::assertSame(4, $row['staff_active_count']);
+            self::assertEquals($this->factsEnvelope()['meta'], $row['source_provenance']);
+            $attestation = $this->createMock(SchoolAttestationCountsReader::class);
+            $attestation->method('counts')->willReturn(['gia_participants_count' => 0, 'gia_passed_count' => 0]);
+            $annual = new ContingentSnapshotBuilder(jurisdiction: $jurisdiction, settings: $settings, attestation: $attestation, schoolFacts: $local);
+            $snapshot = $annual->prepareAnnual(self::SCHOOL, self::DAY);
+            self::assertSame(0, $snapshot->students_total);
+            self::assertSame('partial', $snapshot->completeness);
+            self::assertEquals($this->factsEnvelope('report_counts')['meta'], $snapshot->source_provenance['report_counts']);
+            $complete = $this->factsEnvelope(generation: 2);
+            $complete['meta']['completeness'] = 'complete';
+            $this->deliver($complete);
+            $directory = $this->createMock(LifecycleSchoolDirectory::class);
+            $directory->method('schoolIds')->willReturn([self::SCHOOL]);
+            $job = new RebuildMinistryStatsDailyJob(schools: $directory, builder: $daily, jurisdiction: $jurisdiction);
+            self::assertSame(1, $job->run(new DateTimeImmutable('2026-10-12T03:00:00Z'),
+                IncrementalWindow::backfill(new DateTimeImmutable(self::DAY), new DateTimeImmutable(self::DAY))));
+            $stored = GovMinistrySchoolStatsDaily::query()->where('gov_ministry_school_stats_daily.school_id', self::SCHOOL)->sole();
+            self::assertEquals($complete['meta'], $stored->source_provenance);
+        });
+    }
+
+    private function school(callable $callback): mixed
+    {
+        return app(TenantContext::class)->runFor(new TenantKey('school', self::SCHOOL), $callback);
+    }
+
+    private function deliver(array $result): string
+    {
+        return app(SchoolFactsConsumer::class)->handle($this->event($result));
+    }
+
+    private function event(array $result): EventEnvelopeData
+    {
+        return new EventEnvelopeData((string) Str::uuid7(), SchoolFactsConsumer::NAME, 1, new DateTimeImmutable('2026-10-12T09:00:00Z'),
+            self::SCHOOL, ['type' => 'system', 'id' => null], $result);
+    }
+
+    private function factsEnvelope(string $form = 'daily_dashboard', int $generation = 1): array
+    {
+        $facts = match ($form) {
+            'daily_dashboard' => ['attendance_rate' => null, 'avg_mark' => null, 'students_active_count' => null,
+                'students_active_by_class' => [self::YEAR => null], 'classes_count' => 1, 'staff_active_count' => 4],
+            'academic_year' => ['id' => self::YEAR, 'name' => '2026/2027', 'starts_on' => '2026-09-01'],
+            'contingent_counts' => ['students_total' => 0, 'students_by_grade' => [], 'admissions_count' => 0, 'withdrawals_count' => 0, 'graduates_count' => 0, 'staff_total' => 0],
+            'report_counts' => ['certificates_issued_count' => 0, 'certificates_with_honors_count' => 0,
+                'staff_by_category' => ['qualification_category' => [], 'education_level' => []]],
+        };
+
+        return ['facts' => $facts, 'meta' => ['school_id' => self::SCHOOL,
+            'period' => ['from' => in_array($form, ['daily_dashboard', 'academic_year'], true) ? self::DAY : '2026-09-01', 'to' => self::DAY],
+            'form' => $form, 'source_version' => 'school.government_school_facts/1', 'as_of' => '2026-10-11T02:00:00.000+00:00',
+            'computed_at' => '2026-10-12T09:00:00.000+00:00', 'completeness' => 'partial', 'revision' => 'sha256:'.str_repeat('a', 64),
+            'generation' => $generation, 'suppression' => ['min_cell' => $form === 'daily_dashboard' ? 5 : null, 'cells' => []]]];
+    }
+
+    private function backfill(): SchoolFactsBackfill
+    {
+        $dir = __DIR__;
+        while (! is_dir($dir.'/contracts/_shared')) {
+            $parent = dirname($dir);
+            if ($parent === $dir) {
+                throw new LogicException('contracts/ not found');
+            }
+            $dir = $parent;
+        }
+        $catalog = new ContractCatalog($dir.'/contracts');
+        $autoload = dirname((string) (new \ReflectionClass(ClassLoader::class))->getFileName(), 2).'/autoload.php';
+        $this->double = (new DoubleServer($catalog->contractsDir, 'school', 'government',
+            sys_get_temp_dir().'/government-report-'.bin2hex(random_bytes(6)), $autoload))->start();
+
+        return new SchoolFactsBackfill(new WireClient($catalog, $this->double->endpoint(), ['default' => 0.5]),
+            app(SchoolFactInputs::class), app(TenantContext::class), $catalog);
+    }
+}
