@@ -29,7 +29,7 @@ final class ActorPrincipalWireTest extends TestCase
 
             return new Response(200, [], json_encode(['operation_id' => $body['operation_id'], 'status' => 'done', 'revision' => null,
                 'data' => ['result' => ['account_id' => '01920000-0000-7000-8000-0000000000b1', 'session_revision' => 1,
-                    'principal_revision' => 1, 'expires_at' => '2026-10-28T00:00:00Z',
+                    'principal_revision' => 1, 'expires_at' => '2026-10-28T00:00:00Z', 'credential_type' => 'delegated_ai',
                     'school_id' => $body['payload']['school_id'], 'operation' => $body['payload']['operation']]]], JSON_THROW_ON_ERROR));
         });
         self::assertSame('01920000-0000-7000-8000-0000000000b1', $principal->accountId('opaque-credential', '01920000-0000-7000-8000-0000000000a1', 'ai.runs.request'));
@@ -86,12 +86,20 @@ final class ActorPrincipalWireTest extends TestCase
         }
     }
 
-    public function test_identity_must_attest_the_exact_school_and_operation_including_legacy_responses(): void
+    public function test_identity_must_authenticate_the_type_and_attest_scope_only_for_delegated_ai(): void
     {
         $school = '01920000-0000-7000-8000-0000000000a1';
-        foreach ([[], ['school_id' => $school, 'operation' => 'ai.runs.read'],
-            ['school_id' => '01920000-0000-7000-8000-0000000000a2', 'operation' => 'ai.runs.request']] as $scope) {
-            $principal = $this->principal(function ($request) use ($scope): Response {
+        foreach ([[], ['school_id' => $school, 'operation' => 'ai.runs.request'],
+            ['credential_type' => 'delegated_ai'],
+            ['credential_type' => 'delegated_ai', 'school_id' => $school, 'operation' => 'ai.runs.read'],
+            ['credential_type' => 'delegated_ai', 'school_id' => '01920000-0000-7000-8000-0000000000a2', 'operation' => 'ai.runs.request'],
+            ['credential_type' => 'legacy_session', 'school_id' => $school],
+            ['credential_type' => 'legacy_session', 'operation' => null],
+            ['credential_type' => 'school_source', 'school_id' => $school, 'operation' => 'ai.runs.request'],
+        ] as $scope) {
+            $calls = 0;
+            $principal = $this->principal(function ($request) use ($scope, &$calls): Response {
+                $calls++;
                 $body = json_decode((string) $request->getBody(), true, flags: JSON_THROW_ON_ERROR);
 
                 return new Response(200, [], json_encode(['operation_id' => $body['operation_id'], 'status' => 'done', 'revision' => null,
@@ -104,7 +112,48 @@ final class ActorPrincipalWireTest extends TestCase
             } catch (WireException $error) {
                 self::assertSame(ErrorCode::Forbidden, $error->error);
             }
+            self::assertSame(1, $calls, 'No fallback to an unscoped validation request.');
         }
+    }
+
+    public function test_identity_explicit_legacy_session_type_authenticates_without_claiming_scope(): void
+    {
+        $calls = 0;
+        $school = '01920000-0000-7000-8000-0000000000a1';
+        $principal = $this->principal(function ($request) use ($school, &$calls): Response {
+            $calls++;
+            $body = json_decode((string) $request->getBody(), true, flags: JSON_THROW_ON_ERROR);
+            self::assertSame($school, $body['payload']['school_id']);
+            self::assertSame('ai', $body['payload']['audience']);
+
+            return new Response(200, [], json_encode(['operation_id' => $body['operation_id'], 'status' => 'done', 'revision' => null,
+                'data' => ['result' => ['account_id' => '01920000-0000-7000-8000-0000000000b1', 'session_revision' => 1,
+                    'principal_revision' => 1, 'expires_at' => '2026-10-28T00:00:00Z', 'credential_type' => 'legacy_session']]], JSON_THROW_ON_ERROR));
+        });
+        foreach (['ai.runs.request', 'ai.runs.read', 'ai.runs.decide'] as $operation) {
+            self::assertSame('01920000-0000-7000-8000-0000000000b1', $principal->accountId('opaque-credential', $school, $operation));
+        }
+        self::assertSame(3, $calls);
+    }
+
+    public function test_unknown_identity_credential_type_fails_closed_without_fallback(): void
+    {
+        $calls = 0;
+        $principal = $this->principal(function ($request) use (&$calls): Response {
+            $calls++;
+            $body = json_decode((string) $request->getBody(), true, flags: JSON_THROW_ON_ERROR);
+
+            return new Response(200, [], json_encode(['operation_id' => $body['operation_id'], 'status' => 'done', 'revision' => null,
+                'data' => ['result' => ['account_id' => '01920000-0000-7000-8000-0000000000b1', 'session_revision' => 1,
+                    'principal_revision' => 1, 'expires_at' => '2026-10-28T00:00:00Z', 'credential_type' => 'unknown']]], JSON_THROW_ON_ERROR));
+        });
+        try {
+            $principal->accountId('opaque-credential', '01920000-0000-7000-8000-0000000000a1', 'ai.runs.request');
+            self::fail('An unknown credential type authenticated an actor.');
+        } catch (WireException $error) {
+            self::assertSame(ErrorCode::Unavailable, $error->error);
+        }
+        self::assertSame(1, $calls);
     }
 
     public function test_platform_scope_and_unknown_operations_cannot_use_a_school_credential(): void

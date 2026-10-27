@@ -8,6 +8,7 @@ use Identity\Application\Sessions\IdentityAudience;
 use Identity\Domain\Models\ActorCredential;
 use Identity\Domain\Models\LoginSession;
 use Identity\Domain\Models\User;
+use Illuminate\Support\Str;
 
 /**
  * Online check of an opaque actor credential.
@@ -17,7 +18,7 @@ final class ValidateActorCredential
 {
     public function __construct(private SchoolCredentialPolicy $school) {}
 
-    /** @return array{account_id: string, session_revision: int, principal_revision: int, expires_at: string, school_id?: string, operation?: ?string}|null */
+    /** @return array{account_id: string, session_revision: int, principal_revision: int, expires_at: string, credential_type?: string, school_id?: string, operation?: ?string}|null */
     public function execute(string $secret, string $audience, ?string $schoolId = null, ?string $operation = null): ?array
     {
         if ($secret === '' || $audience === '') {
@@ -32,8 +33,15 @@ final class ValidateActorCredential
         }
         $authorization = $row->authorization;
         if ($authorization === null) {
-            // Legacy credentials remain usable by legacy validation only. They prove no tenant/operation.
-            if ($schoolId !== null || $operation !== null || $row->source_credential_id !== null) {
+            // Only an actual unscoped session record is legacy. JSON null or a child with
+            // missing authorization must never fall back to session authentication.
+            if ($row->getRawOriginal('authorization') !== null || $row->source_credential_id !== null) {
+                return null;
+            }
+            // AI still authorizes legacy actors itself. Context is not attested for this type.
+            if (($schoolId !== null || $operation !== null) && ($audience !== 'ai'
+                || $schoolId === null || ! Str::isUuid($schoolId)
+                || ! in_array($operation, ['ai.runs.request', 'ai.runs.read', 'ai.runs.decide'], true))) {
                 return null;
             }
         } elseif (! $this->authorized($row, $schoolId, $operation)) {
@@ -46,6 +54,10 @@ final class ValidateActorCredential
             'principal_revision' => $row->principal_revision,
             'expires_at' => $row->expires_at->utc()->format('Y-m-d\TH:i:s\Z'),
         ];
+        // Preserve the existing response shape for context-free legacy consumers.
+        if ($schoolId !== null) {
+            $facts['credential_type'] = $authorization === null ? 'legacy_session' : ($audience === 'ai' ? 'delegated_ai' : 'school_source');
+        }
 
         return $authorization === null ? $facts : [...$facts, 'school_id' => $schoolId, 'operation' => $operation];
     }

@@ -40,7 +40,15 @@ final readonly class HttpActorPrincipal implements ActorPrincipal
         if (! is_string($account) || ! Str::isUuid($account)) {
             throw new WireException(ErrorCode::Unavailable);
         }
-        if (($result->data['result']['school_id'] ?? null) !== $schoolId || ($result->data['result']['operation'] ?? null) !== $operation) {
+        $facts = $result->data['result'];
+        // The owner authenticates the type from storage, never from token shape or a
+        // failed contextual lookup. Legacy actors still pass every AI authorization check.
+        $authenticated = match ($facts['credential_type'] ?? null) {
+            'legacy_session' => ! array_key_exists('school_id', $facts) && ! array_key_exists('operation', $facts),
+            'delegated_ai' => ($facts['school_id'] ?? null) === $schoolId && ($facts['operation'] ?? null) === $operation,
+            default => false,
+        };
+        if (! $authenticated) {
             throw new WireException(ErrorCode::Forbidden);
         }
 

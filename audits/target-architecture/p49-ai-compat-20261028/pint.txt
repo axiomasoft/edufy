@@ -1,0 +1,1 @@
+{"tool":"pint","result":"fail","files":[{"path":"modules\/ai\/AiCore\/tests\/Feature\/Boundary\/JournalActorCredentialBoundaryTest.php","fixers":["ordered_imports"]}]}

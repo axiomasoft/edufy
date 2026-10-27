@@ -37,8 +37,15 @@ session, and is issued as a query without plaintext replay storage.
 `identity.principals.validate` optionally accepts `school_id` and an exact AI
 `operation`. A scoped School source validates with its school and no operation;
 it cannot validate as AI. Legacy validation without context remains available
-only for legacy unscoped records. A legacy record cannot prove contextual
-authority, and a constrained record cannot bypass restrictions by omitting context.
+only for legacy unscoped records. For AI run validation, a current legacy session
+record may also be authenticated with the requested school and exact operation,
+but it returns `credential_type: legacy_session` and **no** `school_id` or
+`operation` attestation. AI must apply its existing authorization checks to that
+account. Only SQL-null authorization with no source dependency is a legacy record;
+JSON null, malformed authorization and children with missing authorization are
+denied. A constrained record cannot bypass restrictions by omitting context.
+Context-free legacy validation keeps its original account-facts response shape;
+the type field is additive for contextual validation only.
 
 For a stored AI child, contextual validation enforces the exact school, one of
 its explicitly stored `ai.runs.request`, `ai.runs.read`, or `ai.runs.decide`
@@ -49,14 +56,29 @@ exceed source expiry. Nested delegation, missing sources and wildcard operations
 are denied. Current School permissions and the existing online credential,
 session and principal checks apply on every validation, including retries.
 Credential state is checked again after permission IO. Validation returns the
-attested `school_id` and `operation` with the account facts.
+attested `school_id` and `operation` with the account facts and
+`credential_type: delegated_ai`. Scoped School sources return
+`credential_type: school_source`.
 
 AI's `ActorPrincipal::accountId` now requires the requested school and exact owner
 operation. All three consolidated run handlers pass these before admission,
-disclosure or command replay. The HTTP adapter requires matching contextual
-attestation from Identity; a legacy response containing only an account is denied.
+disclosure or command replay. The HTTP adapter requires Identity's explicit
+credential type. Delegated AI credentials require matching contextual attestation;
+legacy session credentials authenticate only the account and retain existing AI
+membership, attribution, consent, entitlement and object authorization. A legacy
+response with scope fields, an unknown/missing type or an untyped account-only
+response is denied. There is one online validation call and no denial fallback.
 Platform scope and unknown operations are denied on this school-constrained
 path. Existing consent, membership, entitlement and object checks remain required.
+
+The earlier unconditional contextual requirement made session-issued AI credentials
+unusable for all three consolidated run operations even though session exchange
+still issued them and no constrained AI issuer exists. Explicit legacy typing
+preserves that credential flow without granting delegated authority. Deploy the
+Identity validation response change before the AI adapter change: an older Identity
+without type attestation continues to fail closed. No credential backfill or
+reissuance is required for a still-current legacy record; its existing expiry,
+revocation and revision rules continue to apply.
 
 ## Exact activation gap
 

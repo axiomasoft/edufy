@@ -39,6 +39,11 @@
               "type": "string",
               "format": "date-time"
             },
+            "credential_type": {
+              "type": "string",
+              "enum": ["legacy_session", "school_source", "delegated_ai"],
+              "description": "Identity-authenticated record type. legacy_session proves only the current account, never school or operation authority. Consumers must fail closed when a required type is absent."
+            },
             "school_id": {
               "type": "string",
               "format": "uuid"

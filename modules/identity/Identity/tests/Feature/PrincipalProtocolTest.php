@@ -358,6 +358,7 @@ final class PrincipalProtocolTest extends TestCase
         self::assertSame(200, $this->contextualValidation($secret, 'ai', $school, 'ai.runs.request'));
         $facts = app(ValidateActorCredential::class)->execute($secret, 'ai', $school, 'ai.runs.request');
         self::assertSame($source->account_id, $facts['account_id']);
+        self::assertSame('delegated_ai', $facts['credential_type']);
         self::assertSame($school, $facts['school_id']);
         self::assertSame('ai.runs.request', $facts['operation']);
         foreach ([[null, null], [$school, null], [$this->uuid(52), 'ai.runs.request'], [$school, 'ai.runs.read'], [$school, 'ai.runs.decide']] as [$tenant, $operation]) {
@@ -384,7 +385,48 @@ final class PrincipalProtocolTest extends TestCase
         }
         $legacy = $this->exchange('ai');
         self::assertSame(200, $this->validateCredential($legacy['actor_credential'], 'ai'));
-        self::assertSame(403, $this->contextualValidation($legacy['actor_credential'], 'ai', $school, 'ai.runs.request'));
+        self::assertSame(200, $this->contextualValidation($legacy['actor_credential'], 'ai', $school, 'ai.runs.request'));
+    }
+
+    public function test_legacy_ai_session_validation_identifies_authentication_without_attesting_scope(): void
+    {
+        $this->login(User::factory()->create());
+        $legacy = $this->exchange('ai')['actor_credential'];
+        $original = app(ValidateActorCredential::class)->execute($legacy, 'ai');
+        self::assertSame(['account_id', 'session_revision', 'principal_revision', 'expires_at'], array_keys($original));
+        foreach (['ai.runs.request', 'ai.runs.read', 'ai.runs.decide'] as $operation) {
+            self::assertSame(200, $this->contextualValidation($legacy, 'ai', $this->uuid(51), $operation));
+            $facts = app(ValidateActorCredential::class)->execute($legacy, 'ai', $this->uuid(51), $operation);
+            self::assertSame('legacy_session', $facts['credential_type']);
+            self::assertArrayNotHasKey('school_id', $facts);
+            self::assertArrayNotHasKey('operation', $facts);
+            unset($facts['credential_type']);
+            self::assertSame($original, $facts);
+        }
+        self::assertSame(403, $this->contextualValidation($legacy, 'ai', $this->uuid(51)));
+        self::assertSame(403, $this->contextualValidation($legacy, 'school', $this->uuid(51)));
+    }
+
+    public function test_delegated_credentials_never_validate_as_legacy_when_scope_or_source_is_malformed(): void
+    {
+        [$source, $child, $secret, $school] = $this->constrainedFixture();
+        $original = $child->getAttributes();
+        foreach ([
+            ['authorization' => null],
+            ['authorization' => []],
+            ['authorization' => ['school_id' => $school]],
+            ['source_credential_id' => null],
+            ['source_credential_id' => $this->uuid(99)],
+        ] as $mutation) {
+            $child->forceFill($mutation)->save();
+            self::assertSame(403, $this->validateCredential($secret, 'ai'));
+            self::assertSame(403, $this->contextualValidation($secret, 'ai', $school, 'ai.runs.request'));
+            $child->setRawAttributes($original)->save();
+        }
+        // JSON null decodes like SQL NULL, but is not authenticated legacy provenance.
+        DB::table('idt_actor_credentials')->where('id', $child->id)->update(['authorization' => 'null', 'source_credential_id' => null]);
+        self::assertSame(403, $this->validateCredential($secret, 'ai'));
+        self::assertSame(403, $this->contextualValidation($secret, 'ai', $school, 'ai.runs.request'));
     }
 
     public function test_constrained_validation_preserves_online_source_session_and_principal_revocation(): void
