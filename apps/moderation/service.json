@@ -63,6 +63,7 @@
       "ai.agent_task_reader.output",
       "ai.crisis_detection_parser.parse",
       "ai.crisis_reporter.report",
+      "ai.runs.read",
       "ai.runs.request",
       "ai.runs.status",
       "commerce.entitlement_port.credit_grant",

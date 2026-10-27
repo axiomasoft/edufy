@@ -102,6 +102,8 @@
       "ai.agent_task_reader.output",
       "ai.at_risk_students_reader.count_below_threshold",
       "ai.parent_digest_artifact_reader.for_task",
+      "ai.runs.decide",
+      "ai.runs.read",
       "ai.runs.request",
       "ai.runs.status",
       "ai.task_confirmation.confirm",

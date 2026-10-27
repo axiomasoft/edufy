@@ -18816,6 +18816,26 @@
         "original_sha256": null
       },
       {
+        "file": "modules/ai/AiCore/tests/Unit/AiIntegrationPreparationTest.php",
+        "status": "moved",
+        "runner_results": [
+          {
+            "unit": {
+              "passed": 3,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "run_id": "s2349151037646",
+            "receipt": "storage/hybrid/suite/s2349151037646.json",
+            "filter": "AiIntegrationPreparationTest",
+            "note": "Additive owner/caller declarations only: 3 tests / 39 assertions. No consumer activation, production grants, cutover, U5 or parent acceptance claim."
+          }
+        ],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
         "file": "modules/ai/AiCore/tests/Feature/Boundary/RunRequestWireTest.php",
         "status": "moved",
         "runner_results": [
