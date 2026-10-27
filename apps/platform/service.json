@@ -38,7 +38,6 @@
       "platform.lifecycle.status",
       "platform.lifecycle.submit",
       "platform.lifecycle_school_directory.school_ids",
-      "platform.module_catalog.modules",
       "platform.partition_retention_port.account_groups",
       "platform.partition_retention_port.groups",
       "platform.retention_hold_facts.skip_reason",

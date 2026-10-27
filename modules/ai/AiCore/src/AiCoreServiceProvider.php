@@ -30,7 +30,6 @@ use AiCore\Application\Ports\Identity\ConsentHistory;
 use AiCore\Application\Ports\Identity\ConsentService;
 use AiCore\Application\Ports\Identity\PrivacyReviewAuthority;
 use AiCore\Application\Ports\Identity\StudentAgeReader;
-use AiCore\Application\Ports\Notifications\CategoryRegistry;
 use AiCore\Application\Ports\Platform\DataLifecycleRegistry;
 use AiCore\Application\Ports\Platform\ErasureReviewSource;
 use AiCore\Application\Ports\Platform\LifecycleSchoolDirectory;
@@ -151,7 +150,6 @@ use AiCore\Infrastructure\Unavailable\IdentityConsentHistory;
 use AiCore\Infrastructure\Unavailable\IdentityConsentService;
 use AiCore\Infrastructure\Unavailable\IdentityPrivacyReviewAuthority;
 use AiCore\Infrastructure\Unavailable\IdentityStudentAgeReader;
-use AiCore\Infrastructure\Unavailable\NotificationsCategoryRegistry;
 use AiCore\Infrastructure\Unavailable\PlatformErasureReviewSource;
 use AiCore\Infrastructure\Unavailable\PlatformLifecycleSchoolDirectory;
 use AiCore\Infrastructure\Unavailable\PlatformPartitionRetentionPort;
@@ -449,7 +447,6 @@ final class AiCoreServiceProvider extends ServiceProvider
         });
         $this->app->bind(PartitionRetentionPort::class, PlatformPartitionRetentionPort::class);
         $this->app->bind(RetentionDays::class, SnapshotRetentionDays::class);
-        $this->app->bind(CategoryRegistry::class, NotificationsCategoryRegistry::class);
         $this->app->bind(CrisisStakeholderReader::class, function (Application $app): CrisisStakeholderReader {
             $client = $this->schoolClient($app);
 

@@ -13,12 +13,6 @@
       "port": "Notifications\\Application\\Ports\\Platform\\LifecycleSchoolDirectory"
     },
     {
-      "method": "modules",
-      "operation": "platform.module_catalog.modules",
-      "owner": "platform",
-      "port": "Notifications\\Application\\Ports\\Platform\\ModuleCatalog"
-    },
-    {
       "method": "accountGroups",
       "operation": "platform.partition_retention_port.account_groups",
       "owner": "platform",
@@ -92,7 +86,7 @@
   },
   "service": "notifications",
   "tests": {
-    "Feature": 19,
+    "Feature": 21,
     "Integration": 0,
     "Unit": 4
   }

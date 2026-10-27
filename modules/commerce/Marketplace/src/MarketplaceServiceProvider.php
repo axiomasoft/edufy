@@ -26,7 +26,6 @@ use Marketplace\Application\Ports\Identity\StudentAgeReader;
 use Marketplace\Application\Ports\Learning\CourseReader;
 use Marketplace\Application\Ports\Moderation\ListingReportStatus;
 use Marketplace\Application\Ports\Moderation\TeachingSanctionLookup;
-use Marketplace\Application\Ports\Notifications\CategoryRegistry;
 use Marketplace\Application\Ports\Platform\DataLifecycleRegistry;
 use Marketplace\Application\Ports\Platform\RetentionDays;
 use Marketplace\Application\Ports\Platform\SettingsPort;
@@ -65,7 +64,6 @@ use Marketplace\Infrastructure\Settings\PolicySnapshotSettings;
 use Marketplace\Infrastructure\Settings\SnapshotRetentionDays;
 use Marketplace\Infrastructure\Unavailable\IdentityErasureTombstones;
 use Marketplace\Infrastructure\Unavailable\LearningCourseReader;
-use Marketplace\Infrastructure\Unavailable\NotificationsCategoryRegistry;
 use Marketplace\Infrastructure\Unavailable\SchoolPrescreenPort;
 
 // Contracts is the only public module surface. Neighbor modules depend on Contracts,
@@ -157,7 +155,6 @@ final class MarketplaceServiceProvider extends ServiceProvider
         $this->app->bind(PrescreenPort::class, SchoolPrescreenPort::class);
         $this->app->bind(ParentRelationshipReader::class, Infrastructure\Clients\Identity\HttpParentRelationshipReader::class);
         $this->app->bind(SettingsPort::class, PolicySnapshotSettings::class);
-        $this->app->bind(CategoryRegistry::class, NotificationsCategoryRegistry::class);
         $this->app->bind(ListingReportStatus::class, fn (): ListingReportStatus => new HttpListingReportStatus($this->moderationClient(), $this->moderationContext()));
         $this->app->bind(TeachingSanctionLookup::class, fn (): TeachingSanctionLookup => new HttpTeachingSanctionLookup($this->moderationClient(), $this->moderationContext()));
         $this->app->scoped(Infrastructure\Clients\Identity\IdentityPrincipals::class, fn (): Infrastructure\Clients\Identity\IdentityPrincipals => new Infrastructure\Clients\Identity\IdentityPrincipals($this->ownerClient('identity')));

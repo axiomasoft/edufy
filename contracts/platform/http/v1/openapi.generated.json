@@ -275,51 +275,6 @@
                 "x-edufy-timeout-class": "default"
             }
         },
-        "/internal/v1/module-catalog/modules": {
-            "post": {
-                "operationId": "platform.module_catalog.modules",
-                "requestBody": {
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "module-catalog.modules.request.schema.json"
-                            }
-                        }
-                    },
-                    "required": true
-                },
-                "responses": {
-                    "200": {
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "module-catalog.modules.response.schema.json"
-                                }
-                            }
-                        },
-                        "description": "Success"
-                    },
-                    "default": {
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "../../../_shared/error.schema.json"
-                                }
-                            }
-                        },
-                        "description": "Error"
-                    }
-                },
-                "x-edufy-consumers": [
-                    "notifications/Notifications"
-                ],
-                "x-edufy-idempotency-retention-days": 7,
-                "x-edufy-idempotent": true,
-                "x-edufy-kind": "query",
-                "x-edufy-status": "draft",
-                "x-edufy-timeout-class": "default"
-            }
-        },
         "/internal/v1/partition-retention-port/account-groups": {
             "post": {
                 "operationId": "platform.partition_retention_port.account_groups",

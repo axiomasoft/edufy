@@ -24,7 +24,6 @@ use Social\Application\Ports\Identity\ConsentService;
 use Social\Application\Ports\Identity\ParentRelationshipReader;
 use Social\Application\Ports\Identity\PrivacyReviewAuthority;
 use Social\Application\Ports\Identity\StudentAgeReader;
-use Social\Application\Ports\Notifications\CategoryRegistry;
 use Social\Application\Ports\Platform\LifecycleSchoolDirectory;
 use Social\Application\Ports\Platform\SettingsPort;
 use Social\Application\Ports\Platform\TombstoneRetention;
@@ -53,7 +52,6 @@ use Social\Infrastructure\PostMetaNewsFeed;
 use Social\Infrastructure\Settings\PolicySnapshotSettings;
 use Social\Infrastructure\SocialServiceBindings;
 use Social\Infrastructure\Tenancy\SocialTenantSqlExemption;
-use Social\Infrastructure\Unavailable\NotificationsCategoryRegistry;
 use Social\Infrastructure\Unavailable\PlatformLifecycleSchoolDirectory;
 use Social\Infrastructure\Unavailable\PlatformTombstoneRetention;
 
@@ -138,7 +136,6 @@ final class SocialServiceProvider extends ServiceProvider
         $this->app->bind(ParentRelationshipReader::class, fn (): ParentRelationshipReader => new HttpParentRelationshipReader($this->identityClient(), static fn (string $purpose): CallContext => new CallContext(CallContext::uuid(), CallContext::uuid(), ['type' => 'platform', 'owner' => 'identity', 'id' => null, 'purpose' => $purpose])));
         $this->app->scoped(IdentityPrincipals::class, fn (): IdentityPrincipals => new IdentityPrincipals($this->identityClient()));
         $this->app->bind(LifecycleSchoolDirectory::class, PlatformLifecycleSchoolDirectory::class);
-        $this->app->bind(CategoryRegistry::class, NotificationsCategoryRegistry::class);
         $this->app->bind(TombstoneRetention::class, PlatformTombstoneRetention::class);
         $this->app->bind(SchoolAudience::class, fn (): SchoolAudience => new HttpSchoolAudience($this->schoolClient(), $this->schoolContext()));
         $this->app->bind(AccountFacts::class, HttpAccountFacts::class);

@@ -28,7 +28,6 @@ use Billing\Application\Payments\RefundPayment;
 use Billing\Application\Payments\RegisterPayment;
 use Billing\Application\Ports\AdmissionMetrics;
 use Billing\Application\Ports\EntitlementGrants;
-use Billing\Application\Ports\Notifications\CategoryRegistry;
 use Billing\Application\Ports\Platform\DataLifecycleRegistry;
 use Billing\Application\Ports\Platform\SettingsPort;
 use Billing\Application\Reconciliation\ChainBreakIncident;
@@ -67,7 +66,6 @@ use Billing\Infrastructure\Payments\NullPaymentProvider;
 use Billing\Infrastructure\Payments\PaymentProviderManager;
 use Billing\Infrastructure\Settings\PolicySnapshotSettings;
 use Billing\Infrastructure\Tenancy\BillingTenantSqlExemption;
-use Billing\Infrastructure\Unavailable\NotificationsCategoryRegistry;
 use Billing\Presentation\Console\AssignEntitlementCommand;
 use Billing\Presentation\Console\BackfillLedgerSeqCommand;
 use Billing\Presentation\Console\EscalateReservationsCommand;
@@ -230,7 +228,6 @@ final class BillingServiceProvider extends ServiceProvider
     {
         $this->app->bind(SettingsPort::class, PolicySnapshotSettings::class);
         $this->app->bind(DataLifecycleRegistry::class, LocalDataLifecycleRegistry::class);
-        $this->app->bind(CategoryRegistry::class, NotificationsCategoryRegistry::class);
     }
 
     /** the commerce owner boundary (contracts/commerce/http/v1). Operations are bound as they are served. */

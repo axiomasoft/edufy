@@ -67,24 +67,6 @@
       "port": "Contingent\\Contracts\\TeachingSanctionReader"
     },
     {
-      "method": "assertEmitter",
-      "operation": "notifications.category_registry.assert_emitter",
-      "owner": "notifications",
-      "port": "Contingent\\Application\\Ports\\Notifications\\CategoryRegistry"
-    },
-    {
-      "method": "definition",
-      "operation": "notifications.category_registry.definition",
-      "owner": "notifications",
-      "port": "Contingent\\Application\\Ports\\Notifications\\CategoryRegistry"
-    },
-    {
-      "method": "register",
-      "operation": "notifications.category_registry.register",
-      "owner": "notifications",
-      "port": "Contingent\\Application\\Ports\\Notifications\\CategoryRegistry"
-    },
-    {
       "method": "notifyRecipients",
       "operation": "notifications.intents.submit",
       "owner": "notifications",

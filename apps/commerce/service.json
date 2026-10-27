@@ -83,9 +83,6 @@
       "moderation.listing_report_status.has_confirmed_violation",
       "moderation.listing_report_status.has_open_report",
       "moderation.teaching_sanction_lookup.has_blocking_sanction",
-      "notifications.category_registry.assert_emitter",
-      "notifications.category_registry.definition",
-      "notifications.category_registry.register",
       "platform.settings.snapshot_v2",
       "school.prescreen_port.start"
     ],

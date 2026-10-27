@@ -50,7 +50,6 @@ use Journal\Application\Ports\Files\HasAttachment;
 use Journal\Application\Ports\Identity\AccountReader;
 use Journal\Application\Ports\Identity\CanonicalAccountResolver;
 use Journal\Application\Ports\Identity\ParentRelationshipReader;
-use Journal\Application\Ports\Notifications\CategoryRegistry;
 use Journal\Application\Ports\Platform\DataLifecycleRegistry;
 use Journal\Application\Ports\Platform\SettingsPort;
 use Journal\Application\Ports\School\SchoolMembershipReader;
@@ -104,7 +103,6 @@ use Journal\Infrastructure\Unavailable\AiAgentRunCancellation;
 use Journal\Infrastructure\Unavailable\AiAgentRunner;
 use Journal\Infrastructure\Unavailable\AiAgentTaskReader;
 use Journal\Infrastructure\Unavailable\AiTaskConfirmation;
-use Journal\Infrastructure\Unavailable\NotificationsCategoryRegistry;
 use Journal\Policies\AuthorOrHomeroomDisputeResolver;
 use Journal\Presentation\Internal\AttestationCountsWireHandlers;
 use Journal\Presentation\Internal\ParentVisibilityWireHandlers;
@@ -224,7 +222,6 @@ final class JournalServiceProvider extends ServiceProvider
         $this->app->bind(CanonicalAccountResolver::class, Infrastructure\Clients\Identity\HttpCanonicalAccountResolver::class);
         $this->app->scoped(Infrastructure\Clients\Identity\IdentityPrincipals::class, fn (): Infrastructure\Clients\Identity\IdentityPrincipals => new Infrastructure\Clients\Identity\IdentityPrincipals($this->identityParentClient()));
         $this->app->bind(DataLifecycleRegistry::class, SchoolDataLifecycleRegistry::class); // C1.1: school-local after B4.2
-        $this->app->bind(CategoryRegistry::class, NotificationsCategoryRegistry::class);
         $this->app->bind(AccountReader::class, CanonicalAccountReader::class);
     }
 

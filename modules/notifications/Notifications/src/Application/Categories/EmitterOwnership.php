@@ -38,7 +38,7 @@ final readonly class EmitterOwnership
         }
     }
 
-    public function assertEvent(EventEnvelopeData $event, string $category): void
+    public function assertEvent(EventEnvelopeData $event, string $category): string
     {
         $definition = app(EventRegistry::class)->definition(name: $event->name, version: $event->schemaVersion);
         $entry = $this->catalog->entries()[$category] ?? null;
@@ -58,5 +58,7 @@ final readonly class EmitterOwnership
             throw new LogicException('Event producer does not own the notification category.');
         }
         $this->registry->assertEmitter(category: new CategoryKey($category), moduleShort: $entry['module_short']);
+
+        return $moduleShort;
     }
 }

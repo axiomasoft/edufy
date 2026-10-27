@@ -27,7 +27,6 @@ use Government\Application\Ports\Files\StoreGeneratedFile;
 use Government\Application\Ports\Identity\AccountReader;
 use Government\Application\Ports\Identity\MinistryAuthorization;
 use Government\Application\Ports\Identity\PlatformAdministratorDirectory;
-use Government\Application\Ports\Notifications\CategoryRegistry;
 use Government\Application\Ports\Platform\LifecycleSchoolDirectory;
 use Government\Application\Ports\Platform\RetentionDays;
 use Government\Application\Ports\Platform\SettingsPort;
@@ -71,7 +70,6 @@ use Government\Infrastructure\EloquentTerritoryReader;
 use Government\Infrastructure\Files\K2Binding;
 use Government\Infrastructure\Settings\PolicySnapshotSettings;
 use Government\Infrastructure\Settings\SnapshotRetentionDays;
-use Government\Infrastructure\Unavailable\NotificationsCategoryRegistry;
 use Government\Presentation\Internal\ReferenceWireHandlers;
 use Government\Presentation\Internal\VisibilityWireHandlers;
 use Illuminate\Console\Scheduling\Schedule;
@@ -207,7 +205,6 @@ final class GovernmentServiceProvider extends ServiceProvider
             fn (string $schoolId, string $purpose): CallContext => new CallContext(CallContext::uuid(), CallContext::uuid(), ['type' => 'school', 'owner' => 'school', 'id' => $schoolId, 'purpose' => $purpose])));
         $this->app->bind(LifecycleSchoolDirectory::class, fn (): LifecycleSchoolDirectory => new HttpLifecycleSchoolDirectory($this->ownerClient('platform'),
             fn (string $purpose): CallContext => new CallContext(CallContext::uuid(), CallContext::uuid(), ['type' => 'platform', 'owner' => 'platform', 'id' => null, 'purpose' => $purpose])));
-        $this->app->bind(CategoryRegistry::class, NotificationsCategoryRegistry::class);
         $this->app->bind(MinistryAuthorization::class, LocalMinistryAuthorization::class);
         $this->app->bind(GovernmentSchoolFacts::class, fn (): GovernmentSchoolFacts => new HttpGovernmentSchoolFacts($this->schoolClient(),
             fn (string $schoolId, string $purpose): CallContext => new CallContext(CallContext::uuid(), CallContext::uuid(), ['type' => 'school', 'owner' => 'school', 'id' => $schoolId, 'purpose' => $purpose]),

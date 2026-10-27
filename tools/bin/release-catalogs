@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Run after the owner's migrations, using the same immutable application image and release credentials.
+# Catalog guards require this to succeed before HTTP/workers switch to the new image.
 set -euo pipefail
 
 usage() { echo 'Usage: tools/bin/release-catalogs <platform|notifications> <image@sha256:digest|sha256:image-id>' >&2; }

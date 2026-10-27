@@ -105,11 +105,11 @@ Connect failure is not_applied; a timeout or lost/malformed reply is unknown. Th
 
 E1 events carry the owner-declared versioned envelope and typed payload. The owner domain change, audit and outbox commit together; delivery follows commit and consumers deduplicate in their inbox. K1 canonical Identity references and K2 prepared Files bindings are the explicit narrow SQL exceptions in [ADR-006](../docs/03_Dev/ADR/ADR-006_apps_per_service_monorepo.md); neither grants general foreign-table access. Schemas and contract doubles prove shape/mapping, not producer availability or business authorization.
 
-### Notification categories before P4.7 cutover
+### Notification category ownership (P4.7)
 
 `notifications:catalog:sync` prepares the category projection; `crisis` retains owner
-`ai/AiCore` (`owner_module=aicore`) and its mandatory floor. Catalog ownership is not
-yet the admission policy of `notifications.intents.submit`: an existing configured
+`ai/AiCore` (`owner_module=aicore`) and its mandatory floor. Catalog ownership governs
+new `notifications.intents.submit` admission: an existing configured
 School bearer with explicit submit permission must still admit **new** school/crisis
 intents, as well as replay and deliver them. Keeping only old stored replays is a
 breaking change. The caller comes from the bearer credential, never the payload or
@@ -128,15 +128,18 @@ scope IDs and payload fields never establish producer identity. It grants neithe
 category ownership nor event emission rights, and does not change audience or
 delivery authorization. Owner/module, active projection and mandatory floor remain
 required. `EmitterOwnershipTest` covers admission/denial and
-`ExternalIntentTest::test_owner_declared_school_crisis_preserves_new_delivery_and_replay_with_the_prepared_guard`
-proves new admission, floor delivery and replay with this policy explicitly wired.
+`ExternalIntentTest::test_mandatory_crisis_delivers_immediately_with_disabled_preferences_and_daily_digest_policy`
+proves new admission, floor delivery and replay through the production handler.
 
-`EmitterOwnership` remains preparation code, disconnected from live admission and
-event routing. The compatible model does not itself perform consumer cutover.
-Keep the legacy registrars, ports, `notifications.category_registry.*` and
-`platform.module_catalog.modules`. Retirement also requires exact catalog parity,
-sync/no-op/atomic-failure checks, and new school/crisis delivery plus replay checks.
-An AI event path does not replace this HTTP consumer contract.
+`EmitterOwnership` guards live HTTP admission and native/generic event routing.
+For consumer-local envelope classes (`owner_module=Notifications`), the trusted
+registry must name a single actual emitter; transport producer authentication is
+still required. The additional HTTP grant never participates in event ownership.
+Legacy registrars, consumer CategoryRegistry ports, `notifications.category_registry.*`
+and `platform.module_catalog.modules` are retired. Release sync must succeed after
+migrations and before switching HTTP/workers to the new image; runtime never loads
+foreign producer code or registers categories. Historical stored outcomes retain
+replay semantics, and delivery of accepted intents is not re-admitted.
 
 ### Tenant inventory (P4.6)
 

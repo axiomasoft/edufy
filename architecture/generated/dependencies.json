@@ -25,12 +25,6 @@
       "to": "notifications"
     },
     {
-      "count": 3,
-      "from": "ai",
-      "kind": "http",
-      "to": "notifications"
-    },
-    {
       "count": 1,
       "from": "ai",
       "kind": "event",
@@ -61,12 +55,6 @@
       "to": "moderation"
     },
     {
-      "count": 3,
-      "from": "commerce",
-      "kind": "http",
-      "to": "notifications"
-    },
-    {
       "count": 1,
       "from": "commerce",
       "kind": "event",
@@ -95,12 +83,6 @@
       "from": "community",
       "kind": "http",
       "to": "moderation"
-    },
-    {
-      "count": 3,
-      "from": "community",
-      "kind": "http",
-      "to": "notifications"
     },
     {
       "count": 1,
@@ -211,12 +193,6 @@
       "to": "moderation"
     },
     {
-      "count": 3,
-      "from": "government",
-      "kind": "http",
-      "to": "notifications"
-    },
-    {
       "count": 1,
       "from": "government",
       "kind": "event",
@@ -277,12 +253,6 @@
       "to": "identity"
     },
     {
-      "count": 3,
-      "from": "moderation",
-      "kind": "http",
-      "to": "notifications"
-    },
-    {
       "count": 1,
       "from": "moderation",
       "kind": "event",
@@ -337,7 +307,7 @@
       "to": "platform"
     },
     {
-      "count": 5,
+      "count": 4,
       "from": "notifications",
       "kind": "http",
       "to": "platform"
@@ -383,12 +353,6 @@
       "from": "public",
       "kind": "http",
       "to": "identity"
-    },
-    {
-      "count": 3,
-      "from": "public",
-      "kind": "http",
-      "to": "notifications"
     },
     {
       "count": 2,
@@ -439,7 +403,7 @@
       "to": "moderation"
     },
     {
-      "count": 4,
+      "count": 1,
       "from": "school",
       "kind": "http",
       "to": "notifications"
@@ -538,24 +502,6 @@
           "operation": "identity.principal.resolve",
           "owner": "identity",
           "port": "AiCore\\Application\\Ports\\Identity\\StudentAgeReader"
-        },
-        {
-          "method": "assertEmitter",
-          "operation": "notifications.category_registry.assert_emitter",
-          "owner": "notifications",
-          "port": "AiCore\\Application\\Ports\\Notifications\\CategoryRegistry"
-        },
-        {
-          "method": "definition",
-          "operation": "notifications.category_registry.definition",
-          "owner": "notifications",
-          "port": "AiCore\\Application\\Ports\\Notifications\\CategoryRegistry"
-        },
-        {
-          "method": "register",
-          "operation": "notifications.category_registry.register",
-          "owner": "notifications",
-          "port": "AiCore\\Application\\Ports\\Notifications\\CategoryRegistry"
         },
         {
           "method": "requests",
@@ -676,24 +622,6 @@
       "local": [],
       "remote": [
         {
-          "method": "assertEmitter",
-          "operation": "notifications.category_registry.assert_emitter",
-          "owner": "notifications",
-          "port": "Billing\\Application\\Ports\\Notifications\\CategoryRegistry"
-        },
-        {
-          "method": "definition",
-          "operation": "notifications.category_registry.definition",
-          "owner": "notifications",
-          "port": "Billing\\Application\\Ports\\Notifications\\CategoryRegistry"
-        },
-        {
-          "method": "register",
-          "operation": "notifications.category_registry.register",
-          "owner": "notifications",
-          "port": "Billing\\Application\\Ports\\Notifications\\CategoryRegistry"
-        },
-        {
           "method": "resolveMany",
           "operation": "platform.settings.snapshot_v2",
           "owner": "platform",
@@ -744,24 +672,6 @@
           "operation": "identity.principal.resolve",
           "owner": "identity",
           "port": "Clubs\\Application\\Ports\\Identity\\StudentAgeReader"
-        },
-        {
-          "method": "assertEmitter",
-          "operation": "notifications.category_registry.assert_emitter",
-          "owner": "notifications",
-          "port": "Clubs\\Application\\Ports\\Notifications\\CategoryRegistry"
-        },
-        {
-          "method": "definition",
-          "operation": "notifications.category_registry.definition",
-          "owner": "notifications",
-          "port": "Clubs\\Application\\Ports\\Notifications\\CategoryRegistry"
-        },
-        {
-          "method": "register",
-          "operation": "notifications.category_registry.register",
-          "owner": "notifications",
-          "port": "Clubs\\Application\\Ports\\Notifications\\CategoryRegistry"
         },
         {
           "method": "schoolIds",
@@ -964,24 +874,6 @@
           "port": "Contingent\\Contracts\\TeachingSanctionReader"
         },
         {
-          "method": "assertEmitter",
-          "operation": "notifications.category_registry.assert_emitter",
-          "owner": "notifications",
-          "port": "Contingent\\Application\\Ports\\Notifications\\CategoryRegistry"
-        },
-        {
-          "method": "definition",
-          "operation": "notifications.category_registry.definition",
-          "owner": "notifications",
-          "port": "Contingent\\Application\\Ports\\Notifications\\CategoryRegistry"
-        },
-        {
-          "method": "register",
-          "operation": "notifications.category_registry.register",
-          "owner": "notifications",
-          "port": "Contingent\\Application\\Ports\\Notifications\\CategoryRegistry"
-        },
-        {
           "method": "notifyRecipients",
           "operation": "notifications.intents.submit",
           "owner": "notifications",
@@ -1057,24 +949,6 @@
           "operation": "moderation.prescreen.status",
           "owner": "moderation",
           "port": "Government\\Application\\Ports\\Moderation\\CurrentPrescreen"
-        },
-        {
-          "method": "assertEmitter",
-          "operation": "notifications.category_registry.assert_emitter",
-          "owner": "notifications",
-          "port": "Government\\Application\\Ports\\Notifications\\CategoryRegistry"
-        },
-        {
-          "method": "definition",
-          "operation": "notifications.category_registry.definition",
-          "owner": "notifications",
-          "port": "Government\\Application\\Ports\\Notifications\\CategoryRegistry"
-        },
-        {
-          "method": "register",
-          "operation": "notifications.category_registry.register",
-          "owner": "notifications",
-          "port": "Government\\Application\\Ports\\Notifications\\CategoryRegistry"
         },
         {
           "method": "schoolIds",
@@ -1255,24 +1129,6 @@
           "port": "Journal\\Application\\Ports\\Identity\\CanonicalAccountResolver"
         },
         {
-          "method": "assertEmitter",
-          "operation": "notifications.category_registry.assert_emitter",
-          "owner": "notifications",
-          "port": "Journal\\Application\\Ports\\Notifications\\CategoryRegistry"
-        },
-        {
-          "method": "definition",
-          "operation": "notifications.category_registry.definition",
-          "owner": "notifications",
-          "port": "Journal\\Application\\Ports\\Notifications\\CategoryRegistry"
-        },
-        {
-          "method": "register",
-          "operation": "notifications.category_registry.register",
-          "owner": "notifications",
-          "port": "Journal\\Application\\Ports\\Notifications\\CategoryRegistry"
-        },
-        {
           "method": "resolveMany",
           "operation": "platform.settings.snapshot_v2",
           "owner": "platform",
@@ -1370,24 +1226,6 @@
           "port": "Marketplace\\Application\\Ports\\Moderation\\TeachingSanctionLookup"
         },
         {
-          "method": "assertEmitter",
-          "operation": "notifications.category_registry.assert_emitter",
-          "owner": "notifications",
-          "port": "Marketplace\\Application\\Ports\\Notifications\\CategoryRegistry"
-        },
-        {
-          "method": "definition",
-          "operation": "notifications.category_registry.definition",
-          "owner": "notifications",
-          "port": "Marketplace\\Application\\Ports\\Notifications\\CategoryRegistry"
-        },
-        {
-          "method": "register",
-          "operation": "notifications.category_registry.register",
-          "owner": "notifications",
-          "port": "Marketplace\\Application\\Ports\\Notifications\\CategoryRegistry"
-        },
-        {
           "method": "resolveMany",
           "operation": "platform.settings.snapshot_v2",
           "owner": "platform",
@@ -1452,24 +1290,6 @@
           "operation": "moderation.prescreen_gate.resolve_held",
           "owner": "moderation",
           "port": "Messenger\\Application\\Ports\\Moderation\\PrescreenGate"
-        },
-        {
-          "method": "assertEmitter",
-          "operation": "notifications.category_registry.assert_emitter",
-          "owner": "notifications",
-          "port": "Messenger\\Application\\Ports\\Notifications\\CategoryRegistry"
-        },
-        {
-          "method": "definition",
-          "operation": "notifications.category_registry.definition",
-          "owner": "notifications",
-          "port": "Messenger\\Application\\Ports\\Notifications\\CategoryRegistry"
-        },
-        {
-          "method": "register",
-          "operation": "notifications.category_registry.register",
-          "owner": "notifications",
-          "port": "Messenger\\Application\\Ports\\Notifications\\CategoryRegistry"
         },
         {
           "method": "schoolIds",
@@ -1604,24 +1424,6 @@
           "port": "Moderation\\Application\\Ports\\Identity\\PrivacyReviewAuthority"
         },
         {
-          "method": "assertEmitter",
-          "operation": "notifications.category_registry.assert_emitter",
-          "owner": "notifications",
-          "port": "Moderation\\Application\\Ports\\Notifications\\CategoryRegistry"
-        },
-        {
-          "method": "definition",
-          "operation": "notifications.category_registry.definition",
-          "owner": "notifications",
-          "port": "Moderation\\Application\\Ports\\Notifications\\CategoryRegistry"
-        },
-        {
-          "method": "register",
-          "operation": "notifications.category_registry.register",
-          "owner": "notifications",
-          "port": "Moderation\\Application\\Ports\\Notifications\\CategoryRegistry"
-        },
-        {
           "method": "forAction",
           "operation": "platform.audit_read_feed.for_action",
           "owner": "platform",
@@ -1692,12 +1494,6 @@
           "operation": "platform.lifecycle_school_directory.school_ids",
           "owner": "platform",
           "port": "Notifications\\Application\\Ports\\Platform\\LifecycleSchoolDirectory"
-        },
-        {
-          "method": "modules",
-          "operation": "platform.module_catalog.modules",
-          "owner": "platform",
-          "port": "Notifications\\Application\\Ports\\Platform\\ModuleCatalog"
         },
         {
           "method": "accountGroups",
@@ -1809,24 +1605,6 @@
           "port": "Showcase\\Application\\Ports\\Identity\\ParentRelationshipReader"
         },
         {
-          "method": "assertEmitter",
-          "operation": "notifications.category_registry.assert_emitter",
-          "owner": "notifications",
-          "port": "Showcase\\Application\\Ports\\Notifications\\CategoryRegistry"
-        },
-        {
-          "method": "definition",
-          "operation": "notifications.category_registry.definition",
-          "owner": "notifications",
-          "port": "Showcase\\Application\\Ports\\Notifications\\CategoryRegistry"
-        },
-        {
-          "method": "register",
-          "operation": "notifications.category_registry.register",
-          "owner": "notifications",
-          "port": "Showcase\\Application\\Ports\\Notifications\\CategoryRegistry"
-        },
-        {
           "method": "inSchool",
           "operation": "school.actor_context.resolve",
           "owner": "school",
@@ -1879,24 +1657,6 @@
           "operation": "identity.principal.resolve",
           "owner": "identity",
           "port": "Social\\Application\\Ports\\Identity\\StudentAgeReader"
-        },
-        {
-          "method": "assertEmitter",
-          "operation": "notifications.category_registry.assert_emitter",
-          "owner": "notifications",
-          "port": "Social\\Application\\Ports\\Notifications\\CategoryRegistry"
-        },
-        {
-          "method": "definition",
-          "operation": "notifications.category_registry.definition",
-          "owner": "notifications",
-          "port": "Social\\Application\\Ports\\Notifications\\CategoryRegistry"
-        },
-        {
-          "method": "register",
-          "operation": "notifications.category_registry.register",
-          "owner": "notifications",
-          "port": "Social\\Application\\Ports\\Notifications\\CategoryRegistry"
         },
         {
           "method": "schoolIds",
@@ -2022,11 +1782,6 @@
             "identity.global_grants.evaluate",
             "identity.principal.resolve"
           ],
-          "notifications": [
-            "notifications.category_registry.assert_emitter",
-            "notifications.category_registry.definition",
-            "notifications.category_registry.register"
-          ],
           "platform": [
             "platform.erasure_review_source.requests",
             "platform.lifecycle_school_directory.school_ids",
@@ -2089,11 +1844,6 @@
             "moderation.listing_report_status.has_confirmed_violation",
             "moderation.listing_report_status.has_open_report",
             "moderation.teaching_sanction_lookup.has_blocking_sanction"
-          ],
-          "notifications": [
-            "notifications.category_registry.assert_emitter",
-            "notifications.category_registry.definition",
-            "notifications.category_registry.register"
           ],
           "platform": [
             "platform.settings.snapshot_v2"
@@ -2167,11 +1917,6 @@
             "moderation.held_message_reports.open",
             "moderation.prescreen.request",
             "moderation.prescreen_gate.resolve_held"
-          ],
-          "notifications": [
-            "notifications.category_registry.assert_emitter",
-            "notifications.category_registry.definition",
-            "notifications.category_registry.register"
           ],
           "platform": [
             "platform.lifecycle_school_directory.school_ids",
@@ -2320,11 +2065,6 @@
             "moderation.prescreen.request",
             "moderation.prescreen.status"
           ],
-          "notifications": [
-            "notifications.category_registry.assert_emitter",
-            "notifications.category_registry.definition",
-            "notifications.category_registry.register"
-          ],
           "platform": [
             "platform.lifecycle_school_directory.school_ids",
             "platform.settings.snapshot_v2"
@@ -2429,11 +2169,6 @@
           "identity": [
             "identity.global_grants.evaluate",
             "identity.principals.validate"
-          ],
-          "notifications": [
-            "notifications.category_registry.assert_emitter",
-            "notifications.category_registry.definition",
-            "notifications.category_registry.register"
           ],
           "platform": [
             "platform.audit_read_feed.for_action",
@@ -2548,7 +2283,6 @@
           ],
           "platform": [
             "platform.lifecycle_school_directory.school_ids",
-            "platform.module_catalog.modules",
             "platform.partition_retention_port.account_groups",
             "platform.partition_retention_port.groups",
             "platform.settings.snapshot_v2"
@@ -2568,9 +2302,6 @@
           "notifications.crisis.inbox_delivered"
         ],
         "http": [
-          "notifications.category_registry.assert_emitter",
-          "notifications.category_registry.definition",
-          "notifications.category_registry.register",
           "notifications.intents.status",
           "notifications.intents.submit"
         ]
@@ -2602,7 +2333,6 @@
           "platform.lifecycle.status",
           "platform.lifecycle.submit",
           "platform.lifecycle_school_directory.school_ids",
-          "platform.module_catalog.modules",
           "platform.partition_retention_port.account_groups",
           "platform.partition_retention_port.groups",
           "platform.retention_hold_facts.skip_reason",
@@ -2622,11 +2352,6 @@
           ],
           "identity": [
             "identity.guardianship.read"
-          ],
-          "notifications": [
-            "notifications.category_registry.assert_emitter",
-            "notifications.category_registry.definition",
-            "notifications.category_registry.register"
           ],
           "school": [
             "school.actor_context.resolve",
@@ -2699,9 +2424,6 @@
             "moderation.teaching_sanction_lookup.has_blocking_sanction"
           ],
           "notifications": [
-            "notifications.category_registry.assert_emitter",
-            "notifications.category_registry.definition",
-            "notifications.category_registry.register",
             "notifications.intents.submit"
           ],
           "platform": [

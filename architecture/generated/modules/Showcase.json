@@ -25,24 +25,6 @@
       "port": "Showcase\\Application\\Ports\\Identity\\ParentRelationshipReader"
     },
     {
-      "method": "assertEmitter",
-      "operation": "notifications.category_registry.assert_emitter",
-      "owner": "notifications",
-      "port": "Showcase\\Application\\Ports\\Notifications\\CategoryRegistry"
-    },
-    {
-      "method": "definition",
-      "operation": "notifications.category_registry.definition",
-      "owner": "notifications",
-      "port": "Showcase\\Application\\Ports\\Notifications\\CategoryRegistry"
-    },
-    {
-      "method": "register",
-      "operation": "notifications.category_registry.register",
-      "owner": "notifications",
-      "port": "Showcase\\Application\\Ports\\Notifications\\CategoryRegistry"
-    },
-    {
       "method": "inSchool",
       "operation": "school.actor_context.resolve",
       "owner": "school",

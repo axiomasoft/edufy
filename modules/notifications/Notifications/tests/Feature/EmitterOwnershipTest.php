@@ -12,7 +12,6 @@ use Edufy\Wire\Server\WireKernel;
 use Illuminate\Support\Str;
 use Notifications\Application\Categories\EmitterOwnership;
 use Notifications\Application\Categories\SynchronizeCategoryCatalog;
-use Notifications\Application\Ports\Platform\ModuleCatalog;
 use Notifications\Domain\Models\NotificationCategoryRecord;
 use Notifications\Domain\Models\NotificationExternalAuthorization;
 use Notifications\Domain\Models\NotificationExternalIntent;
@@ -25,9 +24,6 @@ beforeEach(function (): void {
     $this->catalogFiles = new CategoryCatalogFiles;
     $this->beforeApplicationDestroyed(fn () => $this->catalogFiles->cleanup());
     app(SynchronizeCategoryCatalog::class)->synchronize();
-    $modules = Mockery::mock(ModuleCatalog::class);
-    $modules->shouldNotReceive('modules');
-    app()->instance(ModuleCatalog::class, $modules);
     config()->set('notifications.wire.credentials', array_map(fn ($service): array => [
         'caller' => $service, 'sha256' => hash('sha256', 'catalog-owner-test-bearer-secret-'.$service),
         'operations' => ['notifications.intents.submit'], 'testing' => true,

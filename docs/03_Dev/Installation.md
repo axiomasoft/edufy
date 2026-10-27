@@ -89,16 +89,20 @@ release job явно вызывает `tools/bin/release-catalogs notifications 
 категории становятся inactive. Смена владельца и ослабление crisis floor запрещены.
 Ошибка sync прерывает release job; boot, queue и scheduler сами sync не запускают.
 
-До согласованного pre-cutover старые category_registry/module_catalog операции
-сохраняются, ownership enforcement не подключён к admission или event routing.
-`crisis` принадлежит `ai/AiCore`, а действующий
-`school -> notifications.intents.submit(category=crisis)` принимается и доставляется.
-AI явно сохраняет этот HTTP-путь через `additional_intent_producers: ["school"]`
-только у `crisis`. Подготовленный guard требует bearer School с разрешением submit
-и активную категорию с прежним владельцем; посторонние producers отклоняются.
-Разрешение не распространяется на события. Адресный тест подтверждает новый запрос,
-доставку и replay с этим guard; его runtime-подключение, consumer retirement и
-удаление старых операций остаются отдельным pending P4.7.
+После миграций и **до запуска/обновления HTTP и workers** release job обязан
+успешно завершить Notifications catalog sync из того же immutable image. Guard
+рабочих HTTP и event paths требует активную локальную проекцию; boot, admission и
+доставка не регистрируют категории. Старые category_registry/module_catalog
+операции и PHP-регистраторы удалены. Ошибка sync останавливает release до переключения
+на новый код. Возврат к прежнему образу не требует удаления проекции: её owner,
+значения и crisis floor сохранены 1:1.
+
+`crisis` принадлежит `ai/AiCore`; AI явно разрешает HTTP producer `school` через
+`additional_intent_producers: ["school"]` только у этой категории. Bearer и submit
+permission обязательны. Рабочие handlers сохраняют новый запрос, доставку и replay;
+посторонние producers отклоняются. Event guard проверяет trusted registry metadata,
+включая единственного `emitters` у локальных consumer envelope-классов. HTTP grant
+не выдаёт School право эмиссии AI crisis-события.
 
 Адресные проверки JSON loader и команды не доказывают production rollout.
 Изолированный image smoke и полная release-приёмка остаются pending до P7.3.

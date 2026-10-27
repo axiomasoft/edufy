@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Notifications\Application\Categories;
 
 use Edufy\Kernel\Events\EventEnvelopeData;
-use Edufy\Kernel\Events\EventRegistry;
 use Notifications\Contracts\NotificationProducer;
 use Notifications\Infrastructure\Composition\NotificationsAdmission;
 use Notifications\Infrastructure\Listeners\RouteDomainEventListener;
@@ -14,24 +13,23 @@ final class TrustedNotificationProducer implements NotificationProducer
 {
     private ?string $eventOwner = null;
 
-    public function __construct(private readonly ModuleIdentity|false|null $identity = null, private readonly EventRegistry|false|null $events = null) {}
+    public function __construct(private readonly EmitterOwnership $ownership) {}
 
     public function module(): string
     {
-        return $this->eventOwner ?? NotificationsAdmission::resolve($this->identity, ModuleIdentity::class)->caller();
+        return $this->eventOwner ?? throw new \LogicException('Notification producer requires an attested domain event.');
     }
 
     /** Only the Notifications domain-event adapter attests a validated registry source. */
-    public function forEvent(EventEnvelopeData $event, callable $operation): void
+    public function forEvent(EventEnvelopeData $event, string $category, callable $operation): void
     {
         $caller = debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 2)[1]['class'] ?? null;
         if ($caller !== RouteDomainEventListener::class) {
             throw new \LogicException('Only the domain-event adapter can attest an event producer.');
         }
         NotificationsAdmission::require('notifications.events.attest');
-        $definition = NotificationsAdmission::resolve($this->events, EventRegistry::class)->definition(name: $event->name, version: $event->schemaVersion);
         $previous = $this->eventOwner;
-        $this->eventOwner = NotificationsAdmission::resolve($this->identity, ModuleIdentity::class)->shortFor(name: $definition['owner_module']);
+        $this->eventOwner = $this->ownership->assertEvent($event, $category);
         try {
             $operation();
         } finally {

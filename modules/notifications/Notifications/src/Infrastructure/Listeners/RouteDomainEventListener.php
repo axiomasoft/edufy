@@ -38,15 +38,14 @@ final readonly class RouteDomainEventListener
             return app(RecordManualCrisisInbox::class)->intent($event);
         }
         NotificationsAdmission::require('notifications.events.route');
-        app(TrustedNotificationProducer::class)->forEvent(event: $event, operation: fn () => $this->route(event: $event));
+        $route = NotificationsAdmission::resolve($this->routing, EventRoutingRegistry::class)->routeFor(eventName: $event->name);
+        app(TrustedNotificationProducer::class)->forEvent(event: $event, category: $route['category'], operation: fn () => $this->route(event: $event, route: $route));
 
         return null;
     }
 
-    private function route(EventEnvelopeData $event): void
+    private function route(EventEnvelopeData $event, array $route): void
     {
-        $route = NotificationsAdmission::resolve($this->routing, EventRoutingRegistry::class)->routeFor(eventName: $event->name);
-        app(EmitterOwnership::class)->assertEvent($event, $route['category']);
         $category = NotificationCategory::tryFrom($route['category']) ?? new CategoryKey($route['category']);
         $recipients = NotificationsAdmission::resolve($this->recipients, ResolveRecipients::class)->resolve(event: $event, route: $route);
         if ($recipients === []) {

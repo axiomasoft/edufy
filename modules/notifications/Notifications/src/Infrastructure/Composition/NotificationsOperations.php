@@ -5,14 +5,12 @@ declare(strict_types=1);
 namespace Notifications\Infrastructure\Composition;
 
 use Edufy\Kernel\Events\EventRegistry;
-use Notifications\Application\Categories\RegisterModuleCategories;
 use Notifications\Application\Digest\DigestJob;
 use Notifications\Application\Notify;
 use Notifications\Application\Ports\Academy\ClubVettingAudienceReader;
 use Notifications\Application\Ports\Identity\AccountReader;
 use Notifications\Application\Ports\Platform\DataLifecycleRegistry;
 use Notifications\Application\Ports\Platform\LifecycleSchoolDirectory;
-use Notifications\Application\Ports\Platform\ModuleCatalog;
 use Notifications\Application\Ports\Platform\PartitionRetentionPort;
 use Notifications\Application\Ports\Platform\RetentionDays;
 use Notifications\Application\Ports\Platform\SettingsPort;
@@ -34,13 +32,11 @@ final class NotificationsOperations
             TransferNotifier::class => 'notifications.delivery.transfer',
             DigestJob::class => 'notifications.digest.prepare',
             ResolveRecipients::class => 'notifications.recipients.resolve',
-            RegisterModuleCategories::class => 'notifications.categories.synchronize',
             AccountReader::class => 'notifications.recipients.identity',
             CrisisStakeholderReader::class => 'notifications.crisis.inbox.recipients',
             SchoolMembershipReader::class => 'notifications.recipients.school_membership',
             ParentVisibility::class => 'notifications.recipients.visibility',
             ClubVettingAudienceReader::class => 'notifications.recipients.academy_audience',
-            ModuleCatalog::class => 'notifications.categories.producer_identity',
             SettingsPort::class => 'notifications.settings.resolve',
             LifecycleSchoolDirectory::class => 'notifications.lifecycle.contexts',
             DataLifecycleRegistry::class => 'notifications.lifecycle.contexts',

@@ -19,7 +19,6 @@ use Illuminate\Support\ServiceProvider;
 use Showcase\Application\Ports\Community\NewsFeed;
 use Showcase\Application\Ports\Community\SocialPort;
 use Showcase\Application\Ports\Identity\ParentRelationshipReader;
-use Showcase\Application\Ports\Notifications\CategoryRegistry;
 use Showcase\Application\Ports\Platform\DataLifecycleRegistry;
 use Showcase\Application\Ports\Platform\TombstoneRetention;
 use Showcase\Application\Ports\School\EnrollmentService;
@@ -37,7 +36,6 @@ use Showcase\Infrastructure\Erasure\ShowcaseErasureHandler;
 use Showcase\Infrastructure\Lifecycle\EnrollmentRequestRetentionPolicy;
 use Showcase\Infrastructure\Lifecycle\LocalDataLifecycleRegistry;
 use Showcase\Infrastructure\Tenancy\ShowcaseTenantSqlCarrierRule;
-use Showcase\Infrastructure\Unavailable\NotificationsCategoryRegistry;
 use Showcase\Infrastructure\Unavailable\PlatformTombstoneRetention;
 
 final class ShowcaseServiceProvider extends ServiceProvider
@@ -118,7 +116,6 @@ final class ShowcaseServiceProvider extends ServiceProvider
     {
         $this->app->bind(ParentRelationshipReader::class, fn (): ParentRelationshipReader => new HttpParentRelationshipReader($this->ownerClient('identity'), static fn (string $purpose): CallContext => new CallContext(CallContext::uuid(), CallContext::uuid(), ['type' => 'platform', 'owner' => 'identity', 'id' => null, 'purpose' => $purpose])));
         $this->app->bind(DataLifecycleRegistry::class, LocalDataLifecycleRegistry::class);
-        $this->app->bind(CategoryRegistry::class, NotificationsCategoryRegistry::class);
         $this->app->bind(TombstoneRetention::class, PlatformTombstoneRetention::class);
     }
 

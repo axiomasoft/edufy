@@ -102,7 +102,7 @@ tests» ADR §Обязательства п. 6 было адресовано «W
   "boundary_input": {
     "path": "apps/*/service.json + modules/*/*/composer.json",
     "revision": 2,
-    "sha256": "a020b5715b58fcdacfe45fa012dc237aab63e86316379b26502d0f6fcf67594a",
+    "sha256": "4d2b1c528427b95a5736d0b28ac89ef3211526b282f9291da24197fc0d1226fe",
     "purpose": "permanent_service_and_module_manifest_source_set; sha256 covers sorted path/sha256 JSON"
   },
   "version": 1,
@@ -389,7 +389,7 @@ flowchart TD
 
 | Точка расширения | Носитель после `P0.9` | Кто регистрирует | Что было |
 |:--|:--|:--|:--|
-| Категория уведомления | таблица `ntf_categories` (§3.9 БД-спеки), FK из `ntf_preferences.category`, колонка `owner_module` | модуль-эмитент — собственный `Infrastructure\Notifications\RegisterCategories` через фасад `Notifications\Contracts\CategoryRegistry` (запись выполняет владелец таблицы) | закрытый PHP-enum из 12 значений в `Notifications` |
+| Категория уведомления | таблица `ntf_categories` (§3.9 БД-спеки), FK из `ntf_preferences.category`, колонка `owner_module` | owner-declared `contracts/<service>/notifications/v1/categories.json`; release-команда `notifications:catalog:sync` атомарно пишет локальную проекцию | закрытый PHP-enum из 12 значений в `Notifications` |
 | Морф-цель жалобы | таблица `mod_reportable_types` (§3.5 БД-спеки), FK из `mod_reports.reportable_type`, колонки `owner_module`/`carrier` | модуль-владелец объекта | фиксированный список в теле `mod_reports` (дельта №25 добавляла `mkt_listings` правкой чужой таблицы) |
 | Реестр витрин (read-models) | **компилируемый code-реестр** `Platform\Contracts\ReadModelRegistry` — модуль объявляет: ключ, источники, режим обновления (`event_driven`/`nightly`), контракт курсора (§0.1 либо §0.2 БД-спеки), SLA свежести | модуль-владелец витрины в своём ServiceProvider | перечисление витрин прозой (§3.13 БД-спеки, DP-08 §2.4) |
 
@@ -402,7 +402,7 @@ flowchart TD
 исполнено компилируемым реестром: он так же машинно проверяем (arch-тест «каждая
 таблица-витрина §3.13 объявлена ровно одним модулем»), но не дублирует DDL.
 
-**Регистрация категорий в коде.** Узкий обратный контракт `NotificationCategoryRegistration` в Deptrac разрешает модулям-владельцам только объявления категории (`CategoryKey`, `CategoryDefinition`, `CategoryRegistrar`, `CategoryRegistry`, enum-проекции категории/канала). Это точка расширения, а не зависимость домена от внутренностей Notifications.
+**Категории как данные.** Producer объявляет категорию в своём release JSON; Notifications проверяет owner и разрешённых HTTP producers локально. Старые PHP-регистраторы, consumer-порты CategoryRegistry и обратное Deptrac-исключение удалены. Единственный дополнительный HTTP producer — school для AI crisis; bearer/grants обязательны, право на события не расширяется.
 
 **Что эти реестры НЕ отменяют.** `crisis`-категория остаётся недоотключаемой
 (инв. 54) — регистрация категории даёт право её ЗАВЕСТИ, а не право ослабить

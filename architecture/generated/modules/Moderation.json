@@ -73,24 +73,6 @@
       "port": "Moderation\\Application\\Ports\\Identity\\PrivacyReviewAuthority"
     },
     {
-      "method": "assertEmitter",
-      "operation": "notifications.category_registry.assert_emitter",
-      "owner": "notifications",
-      "port": "Moderation\\Application\\Ports\\Notifications\\CategoryRegistry"
-    },
-    {
-      "method": "definition",
-      "operation": "notifications.category_registry.definition",
-      "owner": "notifications",
-      "port": "Moderation\\Application\\Ports\\Notifications\\CategoryRegistry"
-    },
-    {
-      "method": "register",
-      "operation": "notifications.category_registry.register",
-      "owner": "notifications",
-      "port": "Moderation\\Application\\Ports\\Notifications\\CategoryRegistry"
-    },
-    {
       "method": "forAction",
       "operation": "platform.audit_read_feed.for_action",
       "owner": "platform",

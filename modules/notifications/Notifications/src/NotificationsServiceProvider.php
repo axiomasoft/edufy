@@ -29,7 +29,6 @@ use Notifications\Application\Ports\Identity\AccountReader;
 use Notifications\Application\Ports\Identity\ContactDirectory;
 use Notifications\Application\Ports\Platform\DataLifecycleRegistry;
 use Notifications\Application\Ports\Platform\LifecycleSchoolDirectory;
-use Notifications\Application\Ports\Platform\ModuleCatalog;
 use Notifications\Application\Ports\Platform\PartitionRetentionPort;
 use Notifications\Application\Ports\Platform\RetentionDays;
 use Notifications\Application\Ports\Platform\SettingsPort;
@@ -68,7 +67,6 @@ use Notifications\Infrastructure\Settings\PolicySnapshotSettings;
 use Notifications\Infrastructure\Settings\SnapshotRetentionDays;
 use Notifications\Infrastructure\Tenancy\NotificationsTenantSqlExemption;
 use Notifications\Infrastructure\Unavailable\PlatformLifecycleSchoolDirectory;
-use Notifications\Infrastructure\Unavailable\PlatformModuleCatalog;
 use Notifications\Infrastructure\Unavailable\PlatformPartitionRetentionPort;
 use Notifications\Infrastructure\Unavailable\SchoolCrisisStakeholderReader;
 use Notifications\Presentation\Console\CatalogSyncCommand;
@@ -164,7 +162,6 @@ final class NotificationsServiceProvider extends ServiceProvider
     /** Foreign consumer ports default to named CapabilityUnavailable adapters until their owning protocol is configured. */
     private function registerUnavailableAdapters(): void
     {
-        $this->app->bind(ModuleCatalog::class, PlatformModuleCatalog::class);
         $this->app->bind(AccountReader::class, fn (): AccountReader => new HttpAccountReader($this->identityParentClient(), $this->identityParentContext()));
         $this->app->bind(LifecycleSchoolDirectory::class, PlatformLifecycleSchoolDirectory::class);
         $this->app->bind(ParentVisibility::class, fn (): ParentVisibility => new HttpParentVisibility($this->schoolClient(), $this->schoolContext()));

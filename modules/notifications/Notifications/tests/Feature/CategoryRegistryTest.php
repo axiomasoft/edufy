@@ -8,13 +8,11 @@ use Identity\Domain\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
-use Notifications\Application\Categories\ModuleIdentity;
 use Notifications\Application\ResolvePreferences;
-use Notifications\Contracts\CategoryDefinition;
 use Notifications\Contracts\CategoryKey;
-use Notifications\Contracts\CategoryRegistry;
 use Notifications\Contracts\NotificationCategory;
 use Notifications\Contracts\NotificationChannel;
+use Notifications\Contracts\NotificationProducer;
 use Notifications\Domain\Models\Notification;
 use Notifications\Domain\Models\NotificationCategoryRecord;
 use Notifications\Domain\Models\NotificationDeliveryIntent;
@@ -54,9 +52,8 @@ it('rejects wrong owners and unknown or inactive categories before creating noti
     expect($delivered)->toBe([]);
 });
 
-it('rejects a producer without an owned class and a registration from unowned code', function (): void {
-    expect(fn () => app(ModuleIdentity::class)->caller())->toThrow(LogicException::class);
-    expect(fn () => app(CategoryRegistry::class)->register(definition: new CategoryDefinition(key: new CategoryKey('unowned'), allowedChannels: [NotificationChannel::InApp], description: 'unowned')))->toThrow(LogicException::class);
+it('rejects a producer without an attested domain event', function (): void {
+    expect(fn () => app(NotificationProducer::class)->module())->toThrow(LogicException::class);
 });
 
 it('rejects preference keys absent from the registry through a foreign key', function (): void {

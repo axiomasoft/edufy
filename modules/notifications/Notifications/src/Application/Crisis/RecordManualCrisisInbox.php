@@ -37,12 +37,8 @@ final readonly class RecordManualCrisisInbox implements RecordsIntent
             throw new LogicException('Invalid scoped mandatory moderation signal.');
         }
         TenantKey::assertColumn($this->tenant, $event->schoolId);
-        // This exact E1 contract declares the producer's native floor, without enabling generic category registration.
-        $category = NotificationCategoryRecord::query()->firstOrCreate(['key' => self::CATEGORY], [
-            'owner_module' => 'moderation', 'is_crisis_floor' => true, 'default_enabled' => true, 'allowed_channels' => ['inapp'],
-            'description' => 'Mandatory manual moderation review', 'is_active' => true,
-        ]);
-        if ($category->owner_module !== 'moderation' || ! $category->is_crisis_floor || ! $category->default_enabled || ! $category->is_active
+        $category = NotificationCategoryRecord::query()->where('key', self::CATEGORY)->first();
+        if ($category === null || $category->owner_module !== 'moderation' || ! $category->is_crisis_floor || ! $category->default_enabled || ! $category->is_active
             || ! in_array('inapp', $category->allowed_channels, true)) {
             throw new LogicException('Mandatory moderation category declaration conflicts with existing configuration.');
         }

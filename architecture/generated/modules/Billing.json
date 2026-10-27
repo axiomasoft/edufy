@@ -1,24 +1,6 @@
 {
   "consumes_http": [
     {
-      "method": "assertEmitter",
-      "operation": "notifications.category_registry.assert_emitter",
-      "owner": "notifications",
-      "port": "Billing\\Application\\Ports\\Notifications\\CategoryRegistry"
-    },
-    {
-      "method": "definition",
-      "operation": "notifications.category_registry.definition",
-      "owner": "notifications",
-      "port": "Billing\\Application\\Ports\\Notifications\\CategoryRegistry"
-    },
-    {
-      "method": "register",
-      "operation": "notifications.category_registry.register",
-      "owner": "notifications",
-      "port": "Billing\\Application\\Ports\\Notifications\\CategoryRegistry"
-    },
-    {
       "method": "resolveMany",
       "operation": "platform.settings.snapshot_v2",
       "owner": "platform",

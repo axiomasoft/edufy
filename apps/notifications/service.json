@@ -31,9 +31,6 @@
   },
   "provides": {
     "http": [
-      "notifications.category_registry.assert_emitter",
-      "notifications.category_registry.definition",
-      "notifications.category_registry.register",
       "notifications.intents.status",
       "notifications.intents.submit"
     ],
@@ -46,7 +43,6 @@
       "identity.contacts.resolve",
       "identity.principal.resolve",
       "platform.lifecycle_school_directory.school_ids",
-      "platform.module_catalog.modules",
       "platform.partition_retention_port.account_groups",
       "platform.partition_retention_port.groups",
       "platform.settings.snapshot_v2",

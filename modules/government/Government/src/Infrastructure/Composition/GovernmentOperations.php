@@ -25,7 +25,6 @@ final class GovernmentOperations
             'Government\\Domain\\Ministry\\Services\\SchoolJurisdictionService' => 'government.jurisdiction.change',
             'Government\\Domain\\Ministry\\Actions\\RevokeMinistryMembership' => 'government.membership.expire',
             'Government\\Domain\\Ministry\\Jobs\\ExpireMinistryMembershipsJob' => 'government.membership.expire',
-            'Government\\Infrastructure\\Notifications\\RegisterCategories' => 'government.notifications.category',
         ];
     }
 }

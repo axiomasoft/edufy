@@ -589,6 +589,26 @@
       "operation": "platform.settings_catalog_sync.synchronize",
       "replacement": null,
       "reason": "PLAN2.P4.6: contracts/<service>/platform/v1/settings.json is consumed by platform:catalog:sync in the release job; runtime registry mutation is retired."
+    },
+    {
+      "operation": "notifications.category_registry.assert_emitter",
+      "replacement": null,
+      "reason": "P4.7: immutable producer category catalogs and notifications:catalog:sync replace cross-service registration/module discovery; owner-local guards retain the explicit AI crisis -> school HTTP grant and strict event ownership."
+    },
+    {
+      "operation": "notifications.category_registry.definition",
+      "replacement": null,
+      "reason": "P4.7: immutable producer category catalogs and notifications:catalog:sync replace cross-service registration/module discovery; owner-local guards retain the explicit AI crisis -> school HTTP grant and strict event ownership."
+    },
+    {
+      "operation": "notifications.category_registry.register",
+      "replacement": null,
+      "reason": "P4.7: immutable producer category catalogs and notifications:catalog:sync replace cross-service registration/module discovery; owner-local guards retain the explicit AI crisis -> school HTTP grant and strict event ownership."
+    },
+    {
+      "operation": "platform.module_catalog.modules",
+      "replacement": null,
+      "reason": "P4.7: immutable producer category catalogs and notifications:catalog:sync replace cross-service registration/module discovery; owner-local guards retain the explicit AI crisis -> school HTTP grant and strict event ownership."
     }
   ],
   "events": [

@@ -73,24 +73,6 @@
       "port": "AiCore\\Application\\Ports\\Identity\\StudentAgeReader"
     },
     {
-      "method": "assertEmitter",
-      "operation": "notifications.category_registry.assert_emitter",
-      "owner": "notifications",
-      "port": "AiCore\\Application\\Ports\\Notifications\\CategoryRegistry"
-    },
-    {
-      "method": "definition",
-      "operation": "notifications.category_registry.definition",
-      "owner": "notifications",
-      "port": "AiCore\\Application\\Ports\\Notifications\\CategoryRegistry"
-    },
-    {
-      "method": "register",
-      "operation": "notifications.category_registry.register",
-      "owner": "notifications",
-      "port": "AiCore\\Application\\Ports\\Notifications\\CategoryRegistry"
-    },
-    {
       "method": "requests",
       "operation": "platform.erasure_review_source.requests",
       "owner": "platform",

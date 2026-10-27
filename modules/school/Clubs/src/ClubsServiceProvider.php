@@ -9,7 +9,6 @@ use Clubs\Application\Ports\Files\ReplaceAttachments;
 use Clubs\Application\Ports\Identity\ParentRelationshipReader;
 use Clubs\Application\Ports\Identity\PlatformModerationReader;
 use Clubs\Application\Ports\Identity\StudentAgeReader;
-use Clubs\Application\Ports\Notifications\CategoryRegistry;
 use Clubs\Application\Ports\Platform\LifecycleSchoolDirectory;
 use Clubs\Application\Ports\Platform\SettingsPort;
 use Clubs\Application\Ports\School\ApprovedStaffVerificationReader;
@@ -58,7 +57,6 @@ use Clubs\Infrastructure\School\LocalStudentLessonReader;
 use Clubs\Infrastructure\School\LocalTeachingSanctionReader;
 use Clubs\Infrastructure\Settings\PolicySnapshotSettings;
 use Clubs\Infrastructure\Tenancy\ClubsTenantSqlExemption;
-use Clubs\Infrastructure\Unavailable\NotificationsCategoryRegistry;
 use Clubs\Presentation\Internal\ClubMembershipHandlers;
 use Clubs\Presentation\Internal\ClubVettingAudienceContribution;
 use Clubs\Presentation\Internal\ClubVisibilityHandler;
@@ -201,7 +199,6 @@ final class ClubsServiceProvider extends ServiceProvider
         $this->app->bind(PlatformModerationReader::class, HttpPlatformModerationReader::class);
         $this->app->scoped(IdentityPrincipals::class, fn (): IdentityPrincipals => new IdentityPrincipals($this->ownerClient('identity')));
         $this->app->bind(StudentAgeReader::class, HttpStudentAgeReader::class);
-        $this->app->bind(CategoryRegistry::class, NotificationsCategoryRegistry::class);
         $this->app->bind(LifecycleSchoolDirectory::class, fn (): LifecycleSchoolDirectory => new HttpLifecycleSchoolDirectory($this->ownerClient('platform'), $this->platformContext('platform')));
     }
 

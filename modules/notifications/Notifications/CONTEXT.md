@@ -24,9 +24,8 @@ Owns `ntf_*`, `notifications` and `notification_delivery_intents`.
 ## Публичные порты
 
 `modules/notifications/Notifications/src/Contracts/`; `NotificationBus`, `ChannelDriver`,
-`PreferenceResolver`, `CategoryRegistry` and delivery/category DTOs. Module owners declare
-`Infrastructure\Notifications\RegisterCategories` implementing `CategoryRegistrar`; the
-Notifications migration invokes these registrars through the table-owning facade.
+`PreferenceResolver`, `CategoryRegistry` and delivery/category DTOs. Module owners declare release JSON in `contracts/<service>/notifications/v1/categories.json`;
+`notifications:catalog:sync` updates the owner-local projection after migrations and before HTTP/workers switch.
 New keys use `CategoryKey`, while the twelve starter enum cases remain compatible.
 Category rows control activity, defaults, allowed channels and mandatory floors.
 Emission derives the producer from an owned source class or the event registry; it
@@ -89,12 +88,15 @@ Manual moderation crisis routing adds a separate `moderation.crisis.manual_requi
 
 Current wire command handlers use an owner-local PostgreSQL registry. Current authorization precedes the command lock; local SQL effects, response validation and retained outcome commit together. Delivery/lifecycle workers perform their separate work outside this HTTP transaction. Runtime tests cover a new kernel/connection, body conflict, receipt write rollback and lost commit acknowledgement. The 30-day contract minimum is retained; used custody refuses destructive downgrade. This does not certify external provider acceptance or new end-user authority.
 
-P4.7's prepared ownership policy reads optional `additional_intent_producers` from
+P4.7's runtime ownership policy reads optional `additional_intent_producers` from
 the owner's category declaration. It still requires bearer/operation permission
 and the active local projection with the canonical owner. Wildcards, unknown
 services, duplicate grants and self grants fail release validation. Ordinary
 category values and mandatory floors remain identical to the legacy declarations;
 the additional HTTP grant is checked separately. Named tests prove a new
 School/crisis submission, delivery despite disabled preferences/digest and replay,
-alongside unrelated producer denial and strict event ownership. Runtime wiring
-and removal of legacy registrars/ports/operations remain pending P4.7.
+alongside unrelated producer denial and strict event ownership. Consumer-local
+envelopes use the single trusted registry emitter; no payload grants identity.
+Legacy registrars, consumer CategoryRegistry ports and registry/module_catalog
+remote operations are retired. Native delivery requires the release-synced floor
+and never creates category rows.

@@ -39,6 +39,7 @@ afterEach(function (): void {
 
 function manualContourOwners(): array
 {
+    test()->owners->run('notifications', 'modules/notifications/Notifications/tests/Fixtures/manual-crisis.php', ['action' => 'configure']);
     $owners = test()->owners;
     $owners->run('school', 'modules/school/Contingent/tests/Fixtures/manual-crisis.php', ['school' => test()->school, 'staff' => [
         ['id' => MANUAL_CONTOUR_STAFF[0], 'position' => 'director', 'active' => true],

@@ -49,24 +49,6 @@
       "port": "Messenger\\Application\\Ports\\Moderation\\PrescreenGate"
     },
     {
-      "method": "assertEmitter",
-      "operation": "notifications.category_registry.assert_emitter",
-      "owner": "notifications",
-      "port": "Messenger\\Application\\Ports\\Notifications\\CategoryRegistry"
-    },
-    {
-      "method": "definition",
-      "operation": "notifications.category_registry.definition",
-      "owner": "notifications",
-      "port": "Messenger\\Application\\Ports\\Notifications\\CategoryRegistry"
-    },
-    {
-      "method": "register",
-      "operation": "notifications.category_registry.register",
-      "owner": "notifications",
-      "port": "Messenger\\Application\\Ports\\Notifications\\CategoryRegistry"
-    },
-    {
       "method": "schoolIds",
       "operation": "platform.lifecycle_school_directory.school_ids",
       "owner": "platform",

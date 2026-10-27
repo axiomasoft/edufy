@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 use Illuminate\Support\Facades\DB;
 use Notifications\Application\Categories\SynchronizeCategoryCatalog;
-use Notifications\Application\Ports\Platform\ModuleCatalog;
 use Notifications\Domain\Models\NotificationCategoryRecord;
 use Notifications\Infrastructure\Categories\CategoryCatalog;
 use Notifications\Tests\Support\CategoryCatalogFiles;
@@ -15,9 +14,6 @@ require_once __DIR__.'/../Support/CategoryCatalogFiles.php';
 beforeEach(function (): void {
     $this->catalogFiles = new CategoryCatalogFiles;
     $this->beforeApplicationDestroyed(fn () => $this->catalogFiles->cleanup());
-    $modules = Mockery::mock(ModuleCatalog::class);
-    $modules->shouldNotReceive('modules');
-    app()->instance(ModuleCatalog::class, $modules);
 });
 
 it('loads all 19 registrations and the native moderation floor with exact value and ownership parity', function (): void {

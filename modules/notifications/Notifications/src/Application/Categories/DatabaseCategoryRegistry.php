@@ -10,28 +10,9 @@ use Notifications\Contracts\CategoryRegistry;
 use Notifications\Contracts\NotificationCategory;
 use Notifications\Contracts\NotificationChannel;
 use Notifications\Domain\Models\NotificationCategoryRecord;
-use Notifications\Infrastructure\Composition\NotificationsAdmission;
 
 final readonly class DatabaseCategoryRegistry implements CategoryRegistry
 {
-    public function __construct(private ModuleIdentity|false|null $identity = null) {}
-
-    public function register(CategoryDefinition $definition): void
-    {
-        NotificationsAdmission::require('notifications.categories.synchronize');
-        $owner = NotificationsAdmission::resolve($this->identity, ModuleIdentity::class)->caller();
-        $values = [
-            'owner_module' => $owner, 'is_crisis_floor' => $definition->isCrisisFloor,
-            'default_enabled' => $definition->defaultEnabled, 'allowed_channels' => array_map(static fn (NotificationChannel $channel): string => $channel->value, $definition->allowedChannels),
-            'description' => $definition->description, 'is_active' => $definition->isActive,
-        ];
-        $row = NotificationCategoryRecord::query()->firstOrCreate(['key' => $definition->key->value], $values);
-        if ($row->owner_module !== $owner || ($row->is_crisis_floor && ! $definition->isCrisisFloor)) {
-            throw new \LogicException('Category registration cannot change its owner or weaken a crisis floor.');
-        }
-        $row->update($values);
-    }
-
     public function definition(NotificationCategory|CategoryKey $category): CategoryDefinition
     {
         $row = $this->active(category: $category);

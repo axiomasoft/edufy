@@ -41,9 +41,6 @@
     "http": [
       "community.public_posts.read",
       "identity.guardianship.read",
-      "notifications.category_registry.assert_emitter",
-      "notifications.category_registry.definition",
-      "notifications.category_registry.register",
       "school.actor_context.resolve",
       "school.enrollment.activate"
     ],

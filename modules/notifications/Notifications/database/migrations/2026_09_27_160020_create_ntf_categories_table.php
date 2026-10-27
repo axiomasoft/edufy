@@ -29,8 +29,8 @@ return new class extends Migration
             $table->timestampsTz();
         });
         DB::statement("ALTER TABLE {$categories} ADD CONSTRAINT ntf_categories_floor_valid CHECK (NOT is_crisis_floor OR (is_active AND default_enabled AND allowed_channels @> '[\"inapp\"]'::jsonb))");
-        // ADR-006: categories declared by other services' modules reach ntf_categories through the
-        // notifications category protocol when configured, not by reading the platform module catalog from a migration.
+        // Producer release JSON is projected by notifications:catalog:sync after migrations,
+        // before switching HTTP/workers. Migrations never discover foreign modules or register categories.
         Schema::table($preferences, function (Blueprint $table) use ($categories): void {
             $table->foreign('category', 'ntf_preferences_category_fk')->references('key')->on($categories)->restrictOnDelete();
         });
