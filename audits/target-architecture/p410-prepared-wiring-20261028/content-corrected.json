@@ -1,0 +1,126 @@
+{
+  "kind": "module",
+  "target": "ContentStudio",
+  "service": "content",
+  "suite": "unit",
+  "run_id": "p410prepared28205content",
+  "skeleton": false,
+  "closure": [
+    "ContentStudio"
+  ],
+  "discovered": 8,
+  "deferred": {
+    "modules/content/ContentStudio/tests/Unit/KbCacheResolverTest.php": "pending:content.owner-runtime-acceptance"
+  },
+  "excluded": [],
+  "providers": [
+    "Edufy\\Kernel\\KernelServiceProvider",
+    "Edufy\\Outbox\\OutboxServiceProvider",
+    "ContentStudio\\ContentStudioServiceProvider"
+  ],
+  "trace": {
+    "window": {
+      "started": 1793143777.434346,
+      "finished": 1793143777.926115
+    },
+    "revision": null,
+    "inputs": {
+      "sha256": "48c64d8dfaf1d2f1e39f7c980d49f8f4e8020266ad2a9b9773b92452e5ed4204",
+      "files": 531,
+      "dirs": [
+        "modules/content/ContentStudio",
+        "apps/content",
+        "packages"
+      ]
+    },
+    "storage": "apps/content/storage/framework/testing/runs/p410prepared28205content",
+    "fake_drivers": {
+      "MESSENGER_DRIVER": "fake",
+      "SOCIAL_DRIVER": "fake",
+      "BILLING_PAYMENT_DRIVER": "fake",
+      "AICORE_LLM_DRIVER": "fake",
+      "AICORE_VOICE_DRIVER": "fake"
+    },
+    "contracts": "none: explicit fake drivers in this module contour",
+    "application": {
+      "service": "content",
+      "providers": [
+        "Illuminate\\Events\\EventServiceProvider",
+        "Illuminate\\Log\\LogServiceProvider",
+        "Illuminate\\Log\\Context\\ContextServiceProvider",
+        "Illuminate\\Routing\\RoutingServiceProvider",
+        "Illuminate\\Auth\\AuthServiceProvider",
+        "Illuminate\\Cookie\\CookieServiceProvider",
+        "Illuminate\\Database\\DatabaseServiceProvider",
+        "Illuminate\\Encryption\\EncryptionServiceProvider",
+        "Illuminate\\Filesystem\\FilesystemServiceProvider",
+        "Illuminate\\Foundation\\Providers\\FormRequestServiceProvider",
+        "Illuminate\\Testing\\ParallelTestingServiceProvider",
+        "Illuminate\\Foundation\\Providers\\FoundationServiceProvider",
+        "Illuminate\\Notifications\\NotificationServiceProvider",
+        "Illuminate\\Pagination\\PaginationServiceProvider",
+        "Illuminate\\Session\\SessionServiceProvider",
+        "Illuminate\\View\\ViewServiceProvider",
+        "Edufy\\Kernel\\KernelServiceProvider",
+        "Edufy\\Runtime\\RuntimeServiceProvider",
+        "Edufy\\Outbox\\OutboxServiceProvider",
+        "ContentStudio\\ContentStudioServiceProvider",
+        "Illuminate\\Foundation\\Support\\Providers\\EventServiceProvider",
+        "Illuminate\\Broadcasting\\BroadcastServiceProvider",
+        "Illuminate\\Bus\\BusServiceProvider",
+        "Illuminate\\Cache\\CacheServiceProvider",
+        "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+        "Illuminate\\Database\\MigrationServiceProvider",
+        "Illuminate\\Foundation\\Providers\\ComposerServiceProvider",
+        "Illuminate\\Foundation\\Providers\\ConsoleSupportServiceProvider",
+        "Illuminate\\Concurrency\\ConcurrencyServiceProvider",
+        "Illuminate\\Image\\ImageServiceProvider",
+        "Illuminate\\Hashing\\HashServiceProvider",
+        "Illuminate\\Mail\\MailServiceProvider",
+        "Illuminate\\Auth\\Passwords\\PasswordResetServiceProvider",
+        "Illuminate\\Pipeline\\PipelineServiceProvider",
+        "Illuminate\\Queue\\QueueServiceProvider",
+        "Illuminate\\Redis\\RedisServiceProvider",
+        "Illuminate\\Translation\\TranslationServiceProvider",
+        "Illuminate\\Validation\\ValidationServiceProvider"
+      ],
+      "composition": "narrowed",
+      "database": {
+        "host": "127.0.0.1",
+        "port": "1",
+        "database": "edufy_p410prepared28205content_test",
+        "username": "root",
+        "search_path": "content"
+      },
+      "drivers": {
+        "cache": "array",
+        "queue": "sync",
+        "session": "array",
+        "mail": "array",
+        "filesystem": "testing"
+      }
+    }
+  },
+  "runner_exit": 2,
+  "status": "failed",
+  "tests": 6,
+  "passed": 5,
+  "failed": 0,
+  "errors": 1,
+  "skipped": 0,
+  "assertions": 47,
+  "files": {
+    "modules/content/ContentStudio/tests/Unit/BillingWiringTest.php": {
+      "passed": 5,
+      "failed": 0,
+      "errors": 1,
+      "skipped": 0
+    }
+  },
+  "messages": {
+    "modules/content/ContentStudio/tests/Unit/BillingWiringTest.php": {
+      "Approved local wiring preserves exact decimal price and the entire retry contextInvalidArgumentException: contracts directory without _shared/: /app/apps/content/contracts": 1
+    }
+  },
+  "exit": 1
+}

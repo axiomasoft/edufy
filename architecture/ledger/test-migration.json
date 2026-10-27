@@ -18788,6 +18788,22 @@
     },
     "files": [
       {
+        "file": "modules/ai/AiCore/tests/Unit/BillingWiringTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null,
+        "note": "P4.10 prepared Billing wiring: real AiCore provider with run-local catalog approval and mocked wire transport. Default legacy bindings, incomplete/foreign credentials, exact amount and durable retry ID, and unconditional production/staging refusal. Registered before first focused unit run; prior actual consumer-to-Billing proof ccb34737 is not rerun."
+      },
+      {
+        "file": "modules/content/ContentStudio/tests/Unit/BillingWiringTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null,
+        "note": "P4.10 prepared Billing wiring: real ContentStudio provider with run-local catalog approval and mocked wire transport. Default unavailable binding, explicit owner/operation credentials and persisted context, exact decimal price and retry envelope, and unconditional production/staging refusal. Registered before first focused unit run; prior actual consumer-to-Billing proof ddb1f724 is not rerun."
+      },
+      {
         "file": "modules/school/SchoolOrg/tests/Feature/Boundary/PreparedPlatformCensusWireTest.php",
         "status": "moved",
         "runner_results": [],

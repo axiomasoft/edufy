@@ -17,7 +17,7 @@ use Edufy\Wire\Client\WireClient;
 use Illuminate\Support\Str;
 
 /**
- * Prepared consumer composition, deliberately unbound until U6 review. Reuses the durable reservation and entitlement
+ * Consumer composition, available through explicit non-production preparation wiring only until U6 acceptance. Reuses the durable reservation and entitlement
  * clients; ledger writes are captures, never a separate consume/append call. Money stays in integer XCR minor units.
  */
 final readonly class HttpBillingClient implements CommerceReservations, CreditLedgerQuery, EntitlementPort

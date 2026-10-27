@@ -87,6 +87,7 @@ use ContentStudio\Domain\Knowledge\Models\KbEntry;
 use ContentStudio\Domain\Knowledge\Models\KbSource;
 use ContentStudio\Infrastructure\Clients\Ai\HttpAgentRuns;
 use ContentStudio\Infrastructure\Clients\Ai\HttpAgentTaskReader;
+use ContentStudio\Infrastructure\Clients\Commerce\HttpCreditReservations;
 use ContentStudio\Infrastructure\Clients\Commerce\HttpEntitlementPort;
 use ContentStudio\Infrastructure\Clients\Moderation\HttpHeldPrescreenQueue;
 use ContentStudio\Infrastructure\Clients\Moderation\HttpPublicationPrescreen;
@@ -127,6 +128,7 @@ use Edufy\Kernel\StateMachine\StateMachineRegistry;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantSqlOwnerExemptions;
 use Edufy\Runtime\CapabilityUnavailable;
+use Edufy\Runtime\ServiceCatalog;
 use Edufy\Wire\Client\CallContext;
 use Edufy\Wire\Client\OwnerEndpoint;
 use Edufy\Wire\Client\WireClient;
@@ -142,6 +144,7 @@ final class ContentStudioServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->mergeConfigFrom(dirname(__DIR__).'/config/billing.php', 'contentstudio.billing');
         $this->registerUnavailableAdapters();
         $this->app->singleton(KbCacheKey::class);
         $this->app->singleton(KbCacheInvalidator::class);
@@ -367,7 +370,13 @@ final class ContentStudioServiceProvider extends ServiceProvider
             $this->app->bind($port, fn ($app, array $parameters) => array_key_exists('context', $parameters)
                 ? $this->aiRuns($parameters['context']) : new $unavailable);
         }
-        $this->app->bind(CreditReservations::class, CommerceCreditReservations::class);
+        $this->app->bind(CreditReservations::class, function (Application $app, array $parameters): CreditReservations {
+            if (config('contentstudio.billing.enabled', false) === false) {
+                return new CommerceCreditReservations;
+            }
+
+            return $this->billingReservations($app, $parameters['context'] ?? null);
+        });
         $this->app->bind(AnonymizedActors::class, IdentityAnonymizedActors::class);
         $this->app->bind(HeldPrescreenQueue::class, fn (): HeldPrescreenQueue => new HttpHeldPrescreenQueue($this->moderationClient(), $this->moderationContext()));
         $this->app->bind(PublicationPrescreen::class, fn (): PublicationPrescreen => new HttpPublicationPrescreen($this->moderationClient(), $this->moderationContext()));
@@ -385,6 +394,36 @@ final class ContentStudioServiceProvider extends ServiceProvider
             );
         });
         $this->app->bind(EventOutboxReader::class, OwnEventOutboxReader::class);
+    }
+
+    /** Persisted context is supplied with makeWith(CreditReservations::class, ['context' => $context]). */
+    private function billingReservations(Application $app, mixed $context): HttpCreditReservations
+    {
+        if (! $app->environment('local', 'testing')) {
+            throw new CapabilityUnavailable('content.billing.consumer', 'content', 'p410_acceptance_required');
+        }
+        ServiceCatalog::requireCapability('content.billing.consumer', 'content');
+        if ((ServiceCatalog::read('capabilities.json')['capabilities']['content.billing.consumer']['owner'] ?? null) !== 'content') {
+            throw new CapabilityUnavailable('content.billing.consumer', 'content', 'billing_approval_owner_mismatch');
+        }
+        $url = config('contentstudio.billing.url');
+        $credential = config('contentstudio.billing.credential', []);
+        $secret = is_array($credential) ? ($credential['secret'] ?? null) : null;
+        if (config('contentstudio.billing.enabled') !== true || ! is_string($url)
+            || filter_var($url, FILTER_VALIDATE_URL) === false || ! in_array(parse_url($url, PHP_URL_SCHEME), ['http', 'https'], true)
+            || ! is_string($secret) || strlen(trim($secret)) < 32
+            || ($credential['caller'] ?? null) !== 'content' || ($credential['owner'] ?? null) !== 'commerce'
+            || ($credential['operations'] ?? null) !== ['commerce.reservations.reserve']) {
+            throw new CapabilityUnavailable('content.billing.consumer', 'content', 'billing_configuration_incomplete');
+        }
+        if (! $context instanceof CallContext) {
+            throw new CapabilityUnavailable('commerce.reservations.reserve', 'commerce', 'persisted_context_required');
+        }
+
+        return new HttpCreditReservations($app->makeWith(WireClient::class, [
+            'catalog' => new ContractCatalog($this->wireContractsDir()),
+            'endpoint' => new OwnerEndpoint('content', 'commerce', $url, $secret, testing: true),
+        ]), $app->make(TenantContext::class), $context);
     }
 
     /** wire client of the moderation owner (CONTENT_MODERATION_URL/_CREDENTIAL); an unset endpoint fails closed. */

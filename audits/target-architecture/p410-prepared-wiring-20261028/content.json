@@ -1,0 +1,131 @@
+{
+  "kind": "module",
+  "target": "ContentStudio",
+  "service": "content",
+  "suite": "unit",
+  "run_id": "p410prepared28205content",
+  "skeleton": false,
+  "closure": [
+    "ContentStudio"
+  ],
+  "discovered": 8,
+  "deferred": {
+    "modules/content/ContentStudio/tests/Unit/KbCacheResolverTest.php": "pending:content.owner-runtime-acceptance"
+  },
+  "excluded": [],
+  "providers": [
+    "Edufy\\Kernel\\KernelServiceProvider",
+    "Edufy\\Outbox\\OutboxServiceProvider",
+    "ContentStudio\\ContentStudioServiceProvider"
+  ],
+  "trace": {
+    "window": {
+      "started": 1793143755.888438,
+      "finished": 1793143759.402586
+    },
+    "revision": null,
+    "inputs": {
+      "sha256": "8482f5f5378c9e9c9923b9723bdd40634304052c5bf3ab0e73b437db7903f04a",
+      "files": 531,
+      "dirs": [
+        "modules/content/ContentStudio",
+        "apps/content",
+        "packages"
+      ]
+    },
+    "storage": "apps/content/storage/framework/testing/runs/p410prepared28205content",
+    "fake_drivers": {
+      "MESSENGER_DRIVER": "fake",
+      "SOCIAL_DRIVER": "fake",
+      "BILLING_PAYMENT_DRIVER": "fake",
+      "AICORE_LLM_DRIVER": "fake",
+      "AICORE_VOICE_DRIVER": "fake"
+    },
+    "contracts": "none: explicit fake drivers in this module contour",
+    "application": {
+      "service": "content",
+      "providers": [
+        "Illuminate\\Events\\EventServiceProvider",
+        "Illuminate\\Log\\LogServiceProvider",
+        "Illuminate\\Log\\Context\\ContextServiceProvider",
+        "Illuminate\\Routing\\RoutingServiceProvider",
+        "Illuminate\\Auth\\AuthServiceProvider",
+        "Illuminate\\Cookie\\CookieServiceProvider",
+        "Illuminate\\Database\\DatabaseServiceProvider",
+        "Illuminate\\Encryption\\EncryptionServiceProvider",
+        "Illuminate\\Filesystem\\FilesystemServiceProvider",
+        "Illuminate\\Foundation\\Providers\\FormRequestServiceProvider",
+        "Illuminate\\Testing\\ParallelTestingServiceProvider",
+        "Illuminate\\Foundation\\Providers\\FoundationServiceProvider",
+        "Illuminate\\Notifications\\NotificationServiceProvider",
+        "Illuminate\\Pagination\\PaginationServiceProvider",
+        "Illuminate\\Session\\SessionServiceProvider",
+        "Illuminate\\View\\ViewServiceProvider",
+        "Edufy\\Kernel\\KernelServiceProvider",
+        "Edufy\\Runtime\\RuntimeServiceProvider",
+        "Edufy\\Outbox\\OutboxServiceProvider",
+        "ContentStudio\\ContentStudioServiceProvider",
+        "Illuminate\\Foundation\\Support\\Providers\\EventServiceProvider",
+        "Illuminate\\Broadcasting\\BroadcastServiceProvider",
+        "Illuminate\\Bus\\BusServiceProvider",
+        "Illuminate\\Cache\\CacheServiceProvider",
+        "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+        "Illuminate\\Database\\MigrationServiceProvider",
+        "Illuminate\\Foundation\\Providers\\ComposerServiceProvider",
+        "Illuminate\\Foundation\\Providers\\ConsoleSupportServiceProvider",
+        "Illuminate\\Concurrency\\ConcurrencyServiceProvider",
+        "Illuminate\\Image\\ImageServiceProvider",
+        "Illuminate\\Hashing\\HashServiceProvider",
+        "Illuminate\\Mail\\MailServiceProvider",
+        "Illuminate\\Auth\\Passwords\\PasswordResetServiceProvider",
+        "Illuminate\\Pipeline\\PipelineServiceProvider",
+        "Illuminate\\Queue\\QueueServiceProvider",
+        "Illuminate\\Redis\\RedisServiceProvider",
+        "Illuminate\\Translation\\TranslationServiceProvider",
+        "Illuminate\\Validation\\ValidationServiceProvider"
+      ],
+      "composition": "narrowed",
+      "database": {
+        "host": "127.0.0.1",
+        "port": "1",
+        "database": "edufy_p410prepared28205content_test",
+        "username": "root",
+        "search_path": "content"
+      },
+      "drivers": {
+        "cache": "array",
+        "queue": "sync",
+        "session": "array",
+        "mail": "array",
+        "filesystem": "testing"
+      }
+    }
+  },
+  "runner_exit": 2,
+  "status": "failed",
+  "tests": 6,
+  "passed": 0,
+  "failed": 0,
+  "errors": 6,
+  "skipped": 0,
+  "assertions": 7,
+  "files": {
+    "modules/content/ContentStudio/tests/Unit/BillingWiringTest.php": {
+      "passed": 0,
+      "failed": 0,
+      "errors": 6,
+      "skipped": 0
+    }
+  },
+  "messages": {
+    "modules/content/ContentStudio/tests/Unit/BillingWiringTest.php": {
+      "Billing flag defaults off and preserves the unavailable legacy bindingBadMethodCallException: Method Illuminate\\Foundation\\Application::useBasePath does not exist.": 1,
+      "Opt in requires present available approval owned by contentBadMethodCallException: Method Illuminate\\Foundation\\Application::useBasePath does not exist.": 1,
+      "Incomplete or foreign credentials refuse opt in without using legacy credentialsBadMethodCallException: Method Illuminate\\Foundation\\Application::useBasePath does not exist.": 1,
+      "Opt in never invents the callers persisted contextBadMethodCallException: Method Illuminate\\Foundation\\Application::useBasePath does not exist.": 1,
+      "Approved local wiring preserves exact decimal price and the entire retry contextBadMethodCallException: Method Illuminate\\Foundation\\Application::useBasePath does not exist.": 1,
+      "Production and staging cannot activate billing even with context config and approvalBadMethodCallException: Method Illuminate\\Foundation\\Application::useBasePath does not exist.": 1
+    }
+  },
+  "exit": 1
+}

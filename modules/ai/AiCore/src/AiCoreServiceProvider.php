@@ -94,6 +94,7 @@ use AiCore\Infrastructure\Agents\CrisisDetectionParserService;
 use AiCore\Infrastructure\Billing\EloquentAgentDefaultStateReader;
 use AiCore\Infrastructure\Billing\EloquentSlotReservationRepository;
 use AiCore\Infrastructure\Clients\Commerce\HttpAgentEntitlements;
+use AiCore\Infrastructure\Clients\Commerce\HttpBillingClient;
 use AiCore\Infrastructure\Clients\Commerce\HttpCommerceReservations;
 use AiCore\Infrastructure\Clients\Identity\HttpConsentHistory;
 use AiCore\Infrastructure\Clients\Identity\HttpConsentService;
@@ -181,6 +182,8 @@ use Edufy\Kernel\StateMachine\StateMachineRegistrar;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantSqlCarrierPolicies;
 use Edufy\Kernel\Tenancy\TenantSqlOwnerExemptions;
+use Edufy\Runtime\CapabilityUnavailable;
+use Edufy\Runtime\ServiceCatalog;
 use Edufy\Wire\Client\OwnerEndpoint;
 use Edufy\Wire\Client\WireClient;
 use Edufy\Wire\Contracts\ContractCatalog;
@@ -200,6 +203,12 @@ use Illuminate\Support\ServiceProvider;
 // not this module's Application. Operations are verb+object without an Action suffix; Services stay internal.
 final class AiCoreServiceProvider extends ServiceProvider
 {
+    private const BILLING_OPERATIONS = [
+        'commerce.credit_accounts.resolve', 'commerce.entitlements.check', 'commerce.ledger.read',
+        'commerce.reservations.capture', 'commerce.reservations.release', 'commerce.reservations.renew',
+        'commerce.reservations.reserve', 'commerce.reservations.status',
+    ];
+
     public function register(): void
     {
         $this->app->bind(PersonalArtifactLock::class, SerializePersonalArtifacts::class);
@@ -207,6 +216,7 @@ final class AiCoreServiceProvider extends ServiceProvider
         $this->registerUnavailableAdapters();
         $modulePath = dirname(__DIR__);
         $this->mergeConfigFrom(path: $modulePath.'/config/aicore.php', key: 'aicore');
+        $this->mergeConfigFrom($modulePath.'/config/billing.php', 'aicore.billing');
         $this->registerWire();
 
         $this->app->singleton(abstract: AgentRegistry::class, concrete: AgentRegistryImpl::class);
@@ -465,6 +475,9 @@ final class AiCoreServiceProvider extends ServiceProvider
         $this->app->bind(ErasureReviewSource::class, PlatformErasureReviewSource::class);
         $this->app->bind(RetentionHoldFacts::class, PlatformRetentionHoldFacts::class);
         $this->app->bind(CreditLedgerQuery::class, function (Application $app): CreditLedgerQuery {
+            if (config('aicore.billing.enabled', false) !== false) {
+                return $this->billingClient($app);
+            }
             [$url, $secret] = $this->commerceWire();
             if ($url === null || $secret === null) {
                 return new CommerceCreditLedgerQuery;
@@ -486,6 +499,9 @@ final class AiCoreServiceProvider extends ServiceProvider
                 new OwnerEndpoint('ai', 'platform', $url, $secret, ! $app->environment('production'))));
         });
         $this->app->bind(EntitlementPort::class, function (Application $app): EntitlementPort {
+            if (config('aicore.billing.enabled', false) !== false) {
+                return $this->billingClient($app);
+            }
             [$url, $secret] = $this->commerceWire();
             if ($url === null || $secret === null) {
                 return new CommerceEntitlementPort;
@@ -503,6 +519,9 @@ final class AiCoreServiceProvider extends ServiceProvider
         // commerce.reservations.* over the wire when AI_COMMERCE_URL/_CREDENTIAL are set; otherwise the named
         // Unavailable adapter (fails closed before any IO).
         $this->app->bind(CommerceReservations::class, function (Application $app): CommerceReservations {
+            if (config('aicore.billing.enabled', false) !== false) {
+                return $this->billingClient($app);
+            }
             [$url, $secret] = $this->commerceWire();
             if ($url === null || $secret === null) {
                 return new CommerceReservationsUnavailable;
@@ -517,6 +536,37 @@ final class AiCoreServiceProvider extends ServiceProvider
         $this->app->bindIf(TopicResolutionPort::class, ContentTopicResolutionUnavailable::class);
         $this->app->bindIf(SessionKnowledgePort::class, ContentSessionKnowledgeUnavailable::class);
         $this->app->bindIf(LibrarySegmentPort::class, ContentLibrarySegmentUnavailable::class);
+    }
+
+    /** Executable preparation only; neither a flag nor catalog availability authorizes production before ACCEPT. */
+    private function billingClient(Application $app): HttpBillingClient
+    {
+        if (! $app->environment('local', 'testing')) {
+            throw new CapabilityUnavailable('ai.billing.consumer', 'ai', 'p410_acceptance_required');
+        }
+        ServiceCatalog::requireCapability('ai.billing.consumer', 'ai');
+        if ((ServiceCatalog::read('capabilities.json')['capabilities']['ai.billing.consumer']['owner'] ?? null) !== 'ai') {
+            throw new CapabilityUnavailable('ai.billing.consumer', 'ai', 'billing_approval_owner_mismatch');
+        }
+        $url = config('aicore.billing.url');
+        $credential = config('aicore.billing.credential', []);
+        $secret = is_array($credential) ? ($credential['secret'] ?? null) : null;
+        $operations = is_array($credential) ? ($credential['operations'] ?? null) : null;
+        if (is_array($operations)) {
+            sort($operations);
+        }
+        if (config('aicore.billing.enabled') !== true || ! is_string($url)
+            || filter_var($url, FILTER_VALIDATE_URL) === false || ! in_array(parse_url($url, PHP_URL_SCHEME), ['http', 'https'], true)
+            || ! is_string($secret) || strlen(trim($secret)) < 32
+            || ($credential['caller'] ?? null) !== 'ai' || ($credential['owner'] ?? null) !== 'commerce'
+            || $operations !== self::BILLING_OPERATIONS) {
+            throw new CapabilityUnavailable('ai.billing.consumer', 'ai', 'billing_configuration_incomplete');
+        }
+
+        return new HttpBillingClient($app->makeWith(WireClient::class, [
+            'catalog' => new ContractCatalog($this->wireContractsDir()),
+            'endpoint' => new OwnerEndpoint('ai', 'commerce', $url, $secret, testing: true),
+        ]), $app->make(TenantContext::class));
     }
 
     /** @return array{0: ?string, 1: ?string} commerce wire URL and credential, or [null, null] when not configured */
