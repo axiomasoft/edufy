@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Identity\Application\Principals;
 
+use Identity\Application\Sessions\IdentityAudience;
 use Identity\Domain\Models\ActorCredential;
 use Identity\Domain\Models\LoginSession;
 use Identity\Domain\Models\User;
@@ -25,11 +26,12 @@ final class ValidateActorCredential
         if (! $row instanceof ActorCredential || ! hash_equals($row->credential_hash, hash('sha256', $secret))) {
             return null;
         }
-        if ($row->audience !== $audience || $row->revoked_at !== null || $row->expires_at->isPast()) {
+        if ($row->audience !== $audience || $row->revoked_at !== null || $row->expires_at->lessThanOrEqualTo(now())) {
             return null;
         }
         $session = LoginSession::query()->whereKey($row->session_id)->first();
-        if ($session === null || $session->revoked_at !== null || $session->expires_at->isPast() || $session->revision !== $row->session_revision) {
+        if ($session === null || $session->account_id !== $row->account_id || $session->audience !== IdentityAudience::NAME
+            || $session->revoked_at !== null || $session->expires_at->lessThanOrEqualTo(now()) || $session->revision !== $row->session_revision) {
             return null;
         }
         $user = User::query()->find($row->account_id);

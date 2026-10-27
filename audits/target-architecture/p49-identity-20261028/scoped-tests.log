@@ -1,0 +1,20 @@
+ Container edufy-p49identity72a468-test-run-16a403bebba0 Creating 
+ Container edufy-p49identity72a468-test-run-16a403bebba0 Created 
+
+   INFO  Wrote list of tests that would have been run to /app/apps/identity/storage/framework/testing/runs/p49identity72a468/harness/owner-fixture-tests.xml.
+
+
+   PASS  Identity\Tests\Feature\PrincipalProtocolTest
+  ✓ school credential exchange is denied even with a live login session  1.21s  
+  ✓ forwarded school credentials never replace a missing login session   0.68s  
+  ✓ exchange rejects foreign actor tenant and target audience claims     0.96s  
+  ✓ exchange requires an explicit authenticated machine operation grant  0.65s  
+  ✓ validation rejects expired revoked and forged school credentials     0.66s  
+  ✓ validation binds the credential to its session actor and identity a… 0.94s  
+  ✓ validation rejects session expiry and revision changes at the bound… 0.70s  
+  ✓ session exchange preserves actor and caps credential lifetime        0.65s  
+
+  Tests:    8 passed (58 assertions)
+  Duration: 6.59s
+
+test module Identity --suite integration: passed (tests 8, passed 8, failed 0, errors 0, skipped 0, deferred 0) exit=0

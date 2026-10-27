@@ -22,12 +22,12 @@ final class ExchangeActorCredential
         if ($user === null || $user->merged_into_id !== null || $user->blocked_at !== null || $user->deleted_at !== null) {
             return null;
         }
-        if ($session->revoked_at !== null || $session->expires_at->isPast()) {
+        if ($session->revoked_at !== null || $session->expires_at->lessThanOrEqualTo(now())) {
             return null;
         }
 
         $secret = rtrim(strtr(base64_encode(random_bytes(32)), '+/', '-_'), '=');
-        $expiresAt = now()->addSeconds(IdentityAudience::CREDENTIAL_TTL_SECONDS);
+        $expiresAt = now()->addSeconds(IdentityAudience::CREDENTIAL_TTL_SECONDS)->min($session->expires_at);
         ActorCredential::query()->create([
             'credential_hash' => hash('sha256', $secret),
             'audience' => $audience,

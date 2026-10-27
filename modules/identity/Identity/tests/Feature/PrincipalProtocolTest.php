@@ -20,8 +20,10 @@ use GuzzleHttp\Client;
 use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\HandlerStack;
 use GuzzleHttp\Psr7\Response;
+use Identity\Application\Principals\ExchangeActorCredential;
 use Identity\Application\Sessions\IdentityAudience;
 use Identity\Application\Users\MergeDuplicateAccounts;
+use Identity\Domain\Models\LoginSession;
 use Identity\Domain\Models\User;
 use Identity\Infrastructure\Principals\LocalPrincipalDirectory;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -174,6 +176,153 @@ final class PrincipalProtocolTest extends TestCase
         } catch (CapabilityUnavailable $e) {
             $this->assertSame('identity_unreachable', $e->reason);
         }
+    }
+
+    public function test_school_credential_exchange_is_denied_even_with_a_live_login_session(): void
+    {
+        $user = User::factory()->create();
+        $this->login($user);
+        $source = $this->exchange('school');
+
+        $this->assertSame(200, $this->validateCredential($source['actor_credential'], 'school'));
+        $this->assertSame(403, $this->validateCredential($source['actor_credential'], 'ai'));
+        // A valid source and an authenticated cookie still prove no tenant or
+        // permission ceiling. Never replace the forwarded actor with the cookie.
+        $this->assertSame(403, $this->forwardedExchange($source['actor_credential']));
+        $this->assertDatabaseCount('idt_actor_credentials', 1);
+        $this->assertDatabaseCount('idt_wire_commands', 0);
+        $this->assertSame(0, DB::table('idt_actor_credentials')->where('audience', 'ai')->count());
+        $this->assertNotSame($source['actor_credential'], DB::table('idt_actor_credentials')->value('credential_hash'));
+    }
+
+    public function test_forwarded_school_credentials_never_replace_a_missing_login_session(): void
+    {
+        $this->login(User::factory()->create());
+        $source = $this->exchange('school');
+        app()->instance('identity.wire.session', ['id' => null, 'account_id' => null]);
+
+        $this->assertSame(403, $this->forwardedExchange($source['actor_credential']));
+        $this->assertSame(403, $this->forwardedExchange('forged-school-credential'));
+        // Reuse the same operation ID after revocation: no stored success can
+        // bypass the current session checks or yield a retained plaintext token.
+        DB::table('idt_login_sessions')->update(['revoked_at' => now(), 'revision' => DB::raw('revision + 1')]);
+        $this->assertSame(403, $this->forwardedExchange($source['actor_credential']));
+        $this->assertSame(403, $this->validateCredential($source['actor_credential'], 'school'));
+        $this->assertDatabaseCount('idt_actor_credentials', 1);
+        $this->assertDatabaseCount('idt_wire_commands', 0);
+    }
+
+    public function test_exchange_rejects_foreign_actor_tenant_and_target_audience_claims(): void
+    {
+        $this->login(User::factory()->create());
+        $source = $this->exchange('school');
+        $foreignActor = User::factory()->create();
+        $body = json_decode($this->body('identity.principals.exchange', 'ai', $source['actor_credential']), true, flags: JSON_THROW_ON_ERROR);
+        $body['scope']['id'] = $foreignActor->id;
+        $this->assertSame(403, $this->exchangeEnvelope($body));
+        $body['scope'] = ['type' => 'school', 'owner' => 'identity', 'id' => $this->uuid(99), 'purpose' => 'principals.exchange'];
+        $this->assertSame(403, $this->exchangeEnvelope($body));
+        $body['payload']['audience'] = 'government';
+        $this->assertSame(403, $this->exchangeEnvelope($body));
+        $body['payload'] = ['audience' => 'ai', 'actor_id' => $foreignActor->id, 'school_id' => $this->uuid(99)];
+        $this->assertSame(422, $this->exchangeEnvelope($body));
+        $this->assertDatabaseCount('idt_actor_credentials', 1);
+    }
+
+    public function test_exchange_requires_an_explicit_authenticated_machine_operation_grant(): void
+    {
+        $this->login(User::factory()->create());
+        $source = $this->exchange('school');
+        $body = json_decode($this->body('identity.principals.exchange', 'ai', null), true, flags: JSON_THROW_ON_ERROR);
+        foreach ([['identity.principals.validate'], ['*']] as $operations) {
+            config()->set('identity.wire.credentials', [[
+                'caller' => 'school', 'sha256' => hash('sha256', $this->secret), 'operations' => $operations, 'testing' => true,
+            ]]);
+            $this->app->forgetInstance(WireKernel::class);
+            $this->assertSame(403, $this->exchangeEnvelope($body));
+            $body['actor_credential'] = $source['actor_credential'];
+            $this->assertSame(403, $this->exchangeEnvelope($body));
+            $body['actor_credential'] = null;
+        }
+        $this->assertSame(401, $this->kernel()->handle('POST', '/internal/v1/principals/exchange', [
+            'authorization' => 'Bearer forged-machine-credential-value-32',
+        ], json_encode($body, JSON_THROW_ON_ERROR))->status);
+        $this->assertDatabaseCount('idt_actor_credentials', 1);
+    }
+
+    public function test_validation_rejects_expired_revoked_and_forged_school_credentials(): void
+    {
+        $this->travelTo(now()->startOfSecond());
+        $this->login(User::factory()->create());
+        $source = $this->exchange('school');
+        $this->assertSame(403, $this->validateCredential('forged-school-credential', 'school'));
+        DB::table('idt_actor_credentials')->update(['expires_at' => now()]);
+        $this->assertSame(403, $this->validateCredential($source['actor_credential'], 'school'));
+        $this->assertSame(403, $this->forwardedExchange($source['actor_credential']));
+        DB::table('idt_actor_credentials')->update(['expires_at' => now()->subSecond()]);
+        $this->assertSame(403, $this->validateCredential($source['actor_credential'], 'school'));
+        DB::table('idt_actor_credentials')->update(['expires_at' => now()->addMinute(), 'revoked_at' => now()]);
+        $this->assertSame(403, $this->validateCredential($source['actor_credential'], 'school'));
+        $this->assertSame(403, $this->forwardedExchange($source['actor_credential']));
+        $this->assertDatabaseCount('idt_actor_credentials', 1);
+    }
+
+    public function test_validation_binds_the_credential_to_its_session_actor_and_identity_audience(): void
+    {
+        $this->login(User::factory()->create());
+        $source = $this->exchange('school');
+        $originalActor = session('identity_account_id');
+        $foreignActor = User::factory()->create();
+        // Reusing a session ID with another canonical account and the same
+        // revision must not authenticate the original credential's account.
+        DB::table('idt_login_sessions')->update(['account_id' => $foreignActor->id]);
+        $this->assertSame(403, $this->validateCredential($source['actor_credential'], 'school'));
+        DB::table('idt_login_sessions')->update(['account_id' => $originalActor, 'audience' => 'school']);
+        $this->assertSame(403, $this->validateCredential($source['actor_credential'], 'school'));
+        DB::table('idt_login_sessions')->update(['audience' => IdentityAudience::NAME]);
+        $this->assertSame(200, $this->validateCredential($source['actor_credential'], 'school'));
+    }
+
+    public function test_validation_rejects_session_expiry_and_revision_changes_at_the_boundary(): void
+    {
+        $this->travelTo(now()->startOfSecond());
+        $this->login(User::factory()->create());
+        $source = $this->exchange('school');
+        DB::table('idt_login_sessions')->update(['expires_at' => now()]);
+        $this->assertSame(403, $this->validateCredential($source['actor_credential'], 'school'));
+        DB::table('idt_login_sessions')->update(['expires_at' => now()->addMinute(), 'revision' => 2]);
+        $this->assertSame(403, $this->validateCredential($source['actor_credential'], 'school'));
+        DB::table('idt_login_sessions')->update(['revision' => 1, 'revoked_at' => now()]);
+        $this->assertSame(403, $this->validateCredential($source['actor_credential'], 'school'));
+    }
+
+    public function test_session_exchange_preserves_actor_and_caps_credential_lifetime(): void
+    {
+        $this->travelTo(now()->startOfSecond());
+        $user = User::factory()->create();
+        $this->login($user);
+        DB::table('idt_login_sessions')->update(['expires_at' => now()->addSeconds(10)]);
+        $issued = $this->exchange('school');
+        $this->assertSame(now()->addSeconds(10)->utc()->format('Y-m-d\TH:i:s\Z'), $issued['expires_at']);
+        $this->assertSame($user->id, DB::table('idt_actor_credentials')->value('account_id'));
+        $this->assertSame(200, $this->validateCredential($issued['actor_credential'], 'school'));
+        $session = LoginSession::query()->firstOrFail();
+        $session->forceFill(['expires_at' => now()])->save();
+        $this->assertNull(app(ExchangeActorCredential::class)->execute($session, 'ai'));
+        $this->assertDatabaseCount('idt_actor_credentials', 1);
+    }
+
+    private function forwardedExchange(string $credential): int
+    {
+        return $this->exchangeEnvelope(json_decode($this->body('identity.principals.exchange', 'ai', $credential), true, flags: JSON_THROW_ON_ERROR));
+    }
+
+    /** @param array<string, mixed> $body */
+    private function exchangeEnvelope(array $body): int
+    {
+        return $this->kernel()->handle('POST', '/internal/v1/principals/exchange', [
+            'authorization' => 'Bearer '.$this->secret,
+        ], json_encode($body, JSON_THROW_ON_ERROR))->status;
     }
 
     private function login(User $user): void

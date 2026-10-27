@@ -27,6 +27,12 @@ final readonly class PrincipalHandlers
 
     public function exchange(OperationRequest $request, ?string $sessionId, ?string $accountId): HandlerResult
     {
+        // This operation authenticates the login session, never a forwarded credential.
+        // Existing credentials have no tenant/permission provenance from which to
+        // derive a constrained delegation. Do not silently substitute a cookie actor.
+        if ($request->actorCredential !== null) {
+            throw new WireException(ErrorCode::Forbidden);
+        }
         $audience = $request->payload['audience'] ?? null;
         if (! is_string($audience) || ! is_string($sessionId) || ! is_string($accountId)) {
             throw new WireException(ErrorCode::Forbidden);
