@@ -1,0 +1,44 @@
+{
+    "producer": "ai",
+    "categories": [
+        {
+            "key": "ai_summaries",
+            "module_short": "aicore",
+            "allowed_channels": [
+                "inapp",
+                "push",
+                "email",
+                "sms"
+            ],
+            "description": "AiCore: ai_summaries",
+            "is_crisis_floor": false,
+            "default_enabled": true,
+            "is_active": true
+        },
+        {
+            "key": "crisis",
+            "module_short": "aicore",
+            "allowed_channels": [
+                "inapp",
+                "push",
+                "email",
+                "sms"
+            ],
+            "description": "AiCore: crisis",
+            "is_crisis_floor": true,
+            "default_enabled": true,
+            "is_active": true
+        },
+        {
+            "key": "aicore_billing",
+            "module_short": "aicore",
+            "allowed_channels": [
+                "inapp"
+            ],
+            "description": "AiCore: aicore_billing",
+            "is_crisis_floor": false,
+            "default_enabled": true,
+            "is_active": true
+        }
+    ]
+}

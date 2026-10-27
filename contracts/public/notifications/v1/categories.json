@@ -1,0 +1,16 @@
+{
+    "producer": "public",
+    "categories": [
+        {
+            "key": "showcase",
+            "module_short": "showcase",
+            "allowed_channels": [
+                "inapp"
+            ],
+            "description": "Showcase: showcase",
+            "is_crisis_floor": false,
+            "default_enabled": true,
+            "is_active": true
+        }
+    ]
+}

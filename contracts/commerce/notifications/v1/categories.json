@@ -1,0 +1,30 @@
+{
+    "producer": "commerce",
+    "categories": [
+        {
+            "key": "billing",
+            "module_short": "billing",
+            "allowed_channels": [
+                "inapp",
+                "push",
+                "email",
+                "sms"
+            ],
+            "description": "Billing: billing",
+            "is_crisis_floor": false,
+            "default_enabled": true,
+            "is_active": true
+        },
+        {
+            "key": "marketplace",
+            "module_short": "marketplace",
+            "allowed_channels": [
+                "inapp"
+            ],
+            "description": "Marketplace: marketplace",
+            "is_crisis_floor": false,
+            "default_enabled": true,
+            "is_active": true
+        }
+    ]
+}
