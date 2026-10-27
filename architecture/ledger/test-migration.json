@@ -31402,6 +31402,39 @@
               "errors": 0,
               "skipped": 0
             }
+          },
+          {
+            "application": {
+              "passed": 12,
+              "failed": 1,
+              "errors": 0,
+              "skipped": 0
+            },
+            "receipt": "storage/hybrid/suite/s175037213225.json",
+            "filter": "CatalogSyncCommandTest",
+            "note": "P4.6 D29 catalog/contract integration. Actual scoped result; original fixture failures retained. 12 green catalog cases reused; corrected wire case reran alone. No parent acceptance claimed."
+          },
+          {
+            "application": {
+              "passed": 0,
+              "failed": 0,
+              "errors": 1,
+              "skipped": 0
+            },
+            "receipt": "storage/hybrid/suite/s175154216997.json",
+            "filter": "boots the remaining wire boundary",
+            "note": "P4.6 D29 catalog/contract integration. Actual scoped result; original fixture failures retained. 12 green catalog cases reused; corrected wire case reran alone. No parent acceptance claimed."
+          },
+          {
+            "application": {
+              "passed": 1,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "receipt": "storage/hybrid/suite/s175213218047.json",
+            "filter": "boots the remaining wire boundary",
+            "note": "P4.6 D29 catalog/contract integration. Actual scoped result; original fixture failures retained. 12 green catalog cases reused; corrected wire case reran alone. No parent acceptance claimed."
           }
         ]
       },
@@ -31487,6 +31520,17 @@
             "receipt": "storage/hybrid/suite/s173758174100.json",
             "filter": "RetentionSnapshotConsumerTest",
             "note": "Scoped nonempty execution; not a whole module or phase PASS."
+          },
+          {
+            "application": {
+              "passed": 3,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "receipt": "storage/hybrid/suite/s175244219170.json",
+            "filter": "RetentionSnapshotConsumerTest",
+            "note": "P4.6 D29 catalog/contract integration. Actual scoped result; original fixture failures retained. 12 green catalog cases reused; corrected wire case reran alone. No parent acceptance claimed."
           }
         ],
         "dependency_scan_exempt": false,
@@ -31601,6 +31645,17 @@
             "receipt": "storage/hybrid/suite/s174037182334.json",
             "filter": "LocalLifecycleConsumerTest",
             "note": "Scoped nonempty execution; not a whole module or phase PASS."
+          },
+          {
+            "unit": {
+              "passed": 2,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "receipt": "storage/hybrid/suite/s175319220719.json",
+            "filter": "LocalLifecycleConsumerTest",
+            "note": "P4.6 D29 catalog/contract integration. Actual scoped result; original fixture failures retained. 12 green catalog cases reused; corrected wire case reran alone. No parent acceptance claimed."
           }
         ],
         "dependency_scan_exempt": false,

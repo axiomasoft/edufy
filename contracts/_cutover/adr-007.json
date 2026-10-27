@@ -559,6 +559,36 @@
       "operation": "platform.settings_port.resolve_many",
       "replacement": "platform.settings.snapshot_v2",
       "reason": "P4.5 settings-invariants S8: consumers read settings only via the local policy snapshot (platform.settings.snapshot_v2 + snapshot_changed); put/forget are local owner overrides; remote settings_port had no callers (ADR-007 pre-launch cutover)."
+    },
+    {
+      "operation": "platform.data_lifecycle_registry.erasure_handlers",
+      "replacement": null,
+      "reason": "PLAN2.P4.6: immutable contracts/<service>/platform/v1/lifecycle.json replaces the remote registry; service-local LifecycleRegistrar and LocalDataLifecycleRegistry retain the existing declarations and guards."
+    },
+    {
+      "operation": "platform.data_lifecycle_registry.policies",
+      "replacement": null,
+      "reason": "PLAN2.P4.6: immutable contracts/<service>/platform/v1/lifecycle.json replaces the remote registry; service-local LifecycleRegistrar and LocalDataLifecycleRegistry retain the existing declarations and guards."
+    },
+    {
+      "operation": "platform.data_lifecycle_registry.register",
+      "replacement": null,
+      "reason": "PLAN2.P4.6: immutable contracts/<service>/platform/v1/lifecycle.json replaces the remote registry; service-local LifecycleRegistrar and LocalDataLifecycleRegistry retain the existing declarations and guards."
+    },
+    {
+      "operation": "platform.data_lifecycle_registry.register_erasure",
+      "replacement": null,
+      "reason": "PLAN2.P4.6: immutable contracts/<service>/platform/v1/lifecycle.json replaces the remote registry; service-local LifecycleRegistrar and LocalDataLifecycleRegistry retain the existing declarations and guards."
+    },
+    {
+      "operation": "platform.retention_days.days",
+      "replacement": "platform.settings.snapshot_v2",
+      "reason": "PLAN2.P4.6: active consumers resolve the existing retention keys through PolicySnapshotSettings; the unused Files port is removed. New retention.<key>.days mapping and during() owner locks remain pending; no defaults, units or callback semantics are changed."
+    },
+    {
+      "operation": "platform.settings_catalog_sync.synchronize",
+      "replacement": null,
+      "reason": "PLAN2.P4.6: contracts/<service>/platform/v1/settings.json is consumed by platform:catalog:sync in the release job; runtime registry mutation is retired."
     }
   ],
   "events": [

@@ -97,46 +97,10 @@
       "port": "Marketplace\\Application\\Ports\\Notifications\\CategoryRegistry"
     },
     {
-      "method": "erasureHandlers",
-      "operation": "platform.data_lifecycle_registry.erasure_handlers",
-      "owner": "platform",
-      "port": "Marketplace\\Application\\Ports\\Platform\\DataLifecycleRegistry"
-    },
-    {
-      "method": "policies",
-      "operation": "platform.data_lifecycle_registry.policies",
-      "owner": "platform",
-      "port": "Marketplace\\Application\\Ports\\Platform\\DataLifecycleRegistry"
-    },
-    {
-      "method": "register",
-      "operation": "platform.data_lifecycle_registry.register",
-      "owner": "platform",
-      "port": "Marketplace\\Application\\Ports\\Platform\\DataLifecycleRegistry"
-    },
-    {
-      "method": "registerErasure",
-      "operation": "platform.data_lifecycle_registry.register_erasure",
-      "owner": "platform",
-      "port": "Marketplace\\Application\\Ports\\Platform\\DataLifecycleRegistry"
-    },
-    {
-      "method": "days",
-      "operation": "platform.retention_days.days",
-      "owner": "platform",
-      "port": "Marketplace\\Application\\Ports\\Platform\\RetentionDays"
-    },
-    {
       "method": "resolveMany",
       "operation": "platform.settings.snapshot_v2",
       "owner": "platform",
       "port": "Marketplace\\Application\\Ports\\Platform\\SettingsPort"
-    },
-    {
-      "method": "synchronize",
-      "operation": "platform.settings_catalog_sync.synchronize",
-      "owner": "platform",
-      "port": "Marketplace\\Application\\Ports\\Platform\\SettingsCatalogSync"
     },
     {
       "method": "start",
@@ -163,8 +127,8 @@
   },
   "service": "commerce",
   "tests": {
-    "Feature": 24,
+    "Feature": 25,
     "Integration": 0,
-    "Unit": 1
+    "Unit": 2
   }
 }

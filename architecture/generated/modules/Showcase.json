@@ -43,30 +43,6 @@
       "port": "Showcase\\Application\\Ports\\Notifications\\CategoryRegistry"
     },
     {
-      "method": "erasureHandlers",
-      "operation": "platform.data_lifecycle_registry.erasure_handlers",
-      "owner": "platform",
-      "port": "Showcase\\Application\\Ports\\Platform\\DataLifecycleRegistry"
-    },
-    {
-      "method": "policies",
-      "operation": "platform.data_lifecycle_registry.policies",
-      "owner": "platform",
-      "port": "Showcase\\Application\\Ports\\Platform\\DataLifecycleRegistry"
-    },
-    {
-      "method": "register",
-      "operation": "platform.data_lifecycle_registry.register",
-      "owner": "platform",
-      "port": "Showcase\\Application\\Ports\\Platform\\DataLifecycleRegistry"
-    },
-    {
-      "method": "registerErasure",
-      "operation": "platform.data_lifecycle_registry.register_erasure",
-      "owner": "platform",
-      "port": "Showcase\\Application\\Ports\\Platform\\DataLifecycleRegistry"
-    },
-    {
       "method": "inSchool",
       "operation": "school.actor_context.resolve",
       "owner": "school",
@@ -97,6 +73,6 @@
   "tests": {
     "Feature": 3,
     "Integration": 0,
-    "Unit": 1
+    "Unit": 2
   }
 }

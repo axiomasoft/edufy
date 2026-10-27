@@ -17,7 +17,6 @@ use Platform\Application\Settings\SettingsResolver;
 use Platform\Contracts\AuditReadFeed;
 use Platform\Contracts\LifecycleSchoolDirectory;
 use Platform\Contracts\ScopeLevelRegistry;
-use Platform\Infrastructure\Settings\SettingsCatalog;
 
 /** Owner handlers for the platform v1 contract. */
 final readonly class PlatformHandlers
@@ -25,7 +24,6 @@ final readonly class PlatformHandlers
     public function __construct(
         private SettingsResolver $settings,
         private TenantContext $tenant,
-        private SettingsCatalog $catalog,
         private ScopeLevelRegistry $levels,
         private AuditReadFeed $audit,
         private LifecycleCoordinator $lifecycle,
@@ -75,15 +73,6 @@ final readonly class PlatformHandlers
     public function snapshotV2(OperationRequest $request): HandlerResult
     {
         return $this->snapshot($request, withStrictKeys: true);
-    }
-
-    public function synchronize(OperationRequest $request): HandlerResult
-    {
-        $this->tenant->runFor(TenantKey::platform(), function (): void {
-            $this->catalog->synchronize();
-        });
-
-        return new HandlerResult([]);
     }
 
     public function activeLevels(OperationRequest $request): HandlerResult

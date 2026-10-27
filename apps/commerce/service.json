@@ -86,13 +86,7 @@
       "notifications.category_registry.assert_emitter",
       "notifications.category_registry.definition",
       "notifications.category_registry.register",
-      "platform.data_lifecycle_registry.erasure_handlers",
-      "platform.data_lifecycle_registry.policies",
-      "platform.data_lifecycle_registry.register",
-      "platform.data_lifecycle_registry.register_erasure",
-      "platform.retention_days.days",
       "platform.settings.snapshot_v2",
-      "platform.settings_catalog_sync.synchronize",
       "school.prescreen_port.start"
     ],
     "events": [

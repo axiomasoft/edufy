@@ -91,30 +91,6 @@
       "port": "AiCore\\Application\\Ports\\Notifications\\CategoryRegistry"
     },
     {
-      "method": "erasureHandlers",
-      "operation": "platform.data_lifecycle_registry.erasure_handlers",
-      "owner": "platform",
-      "port": "AiCore\\Application\\Ports\\Platform\\DataLifecycleRegistry"
-    },
-    {
-      "method": "policies",
-      "operation": "platform.data_lifecycle_registry.policies",
-      "owner": "platform",
-      "port": "AiCore\\Application\\Ports\\Platform\\DataLifecycleRegistry"
-    },
-    {
-      "method": "register",
-      "operation": "platform.data_lifecycle_registry.register",
-      "owner": "platform",
-      "port": "AiCore\\Application\\Ports\\Platform\\DataLifecycleRegistry"
-    },
-    {
-      "method": "registerErasure",
-      "operation": "platform.data_lifecycle_registry.register_erasure",
-      "owner": "platform",
-      "port": "AiCore\\Application\\Ports\\Platform\\DataLifecycleRegistry"
-    },
-    {
       "method": "requests",
       "operation": "platform.erasure_review_source.requests",
       "owner": "platform",
@@ -139,12 +115,6 @@
       "port": "AiCore\\Application\\Ports\\Platform\\PartitionRetentionPort"
     },
     {
-      "method": "days",
-      "operation": "platform.retention_days.days",
-      "owner": "platform",
-      "port": "AiCore\\Application\\Ports\\Platform\\RetentionDays"
-    },
-    {
       "method": "skipReason",
       "operation": "platform.retention_hold_facts.skip_reason",
       "owner": "platform",
@@ -155,12 +125,6 @@
       "operation": "platform.settings.snapshot_v2",
       "owner": "platform",
       "port": "AiCore\\Application\\Ports\\Platform\\SettingsPort"
-    },
-    {
-      "method": "synchronize",
-      "operation": "platform.settings_catalog_sync.synchronize",
-      "owner": "platform",
-      "port": "AiCore\\Application\\Ports\\Platform\\SettingsCatalogSync"
     },
     {
       "method": "inSchool",
@@ -212,8 +176,8 @@
   },
   "service": "ai",
   "tests": {
-    "Feature": 85,
+    "Feature": 86,
     "Integration": 0,
-    "Unit": 1
+    "Unit": 2
   }
 }

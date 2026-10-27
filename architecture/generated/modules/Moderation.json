@@ -97,30 +97,6 @@
       "port": "Moderation\\Application\\Ports\\Platform\\AuditReadFeed"
     },
     {
-      "method": "erasureHandlers",
-      "operation": "platform.data_lifecycle_registry.erasure_handlers",
-      "owner": "platform",
-      "port": "Moderation\\Application\\Ports\\Platform\\DataLifecycleRegistry"
-    },
-    {
-      "method": "policies",
-      "operation": "platform.data_lifecycle_registry.policies",
-      "owner": "platform",
-      "port": "Moderation\\Application\\Ports\\Platform\\DataLifecycleRegistry"
-    },
-    {
-      "method": "register",
-      "operation": "platform.data_lifecycle_registry.register",
-      "owner": "platform",
-      "port": "Moderation\\Application\\Ports\\Platform\\DataLifecycleRegistry"
-    },
-    {
-      "method": "registerErasure",
-      "operation": "platform.data_lifecycle_registry.register_erasure",
-      "owner": "platform",
-      "port": "Moderation\\Application\\Ports\\Platform\\DataLifecycleRegistry"
-    },
-    {
       "method": "resolveMany",
       "operation": "platform.settings.snapshot_v2",
       "owner": "platform",
@@ -205,6 +181,6 @@
   "tests": {
     "Feature": 21,
     "Integration": 0,
-    "Unit": 1
+    "Unit": 2
   }
 }

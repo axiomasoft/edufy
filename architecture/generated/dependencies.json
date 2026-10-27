@@ -37,7 +37,7 @@
       "to": "platform"
     },
     {
-      "count": 12,
+      "count": 6,
       "from": "ai",
       "kind": "http",
       "to": "platform"
@@ -73,7 +73,7 @@
       "to": "platform"
     },
     {
-      "count": 7,
+      "count": 1,
       "from": "commerce",
       "kind": "http",
       "to": "platform"
@@ -157,7 +157,7 @@
       "to": "platform"
     },
     {
-      "count": 8,
+      "count": 2,
       "from": "content",
       "kind": "http",
       "to": "platform"
@@ -185,12 +185,6 @@
       "from": "files",
       "kind": "http",
       "to": "identity"
-    },
-    {
-      "count": 5,
-      "from": "files",
-      "kind": "http",
-      "to": "platform"
     },
     {
       "count": 1,
@@ -229,7 +223,7 @@
       "to": "platform"
     },
     {
-      "count": 3,
+      "count": 2,
       "from": "government",
       "kind": "http",
       "to": "platform"
@@ -295,7 +289,7 @@
       "to": "platform"
     },
     {
-      "count": 6,
+      "count": 2,
       "from": "moderation",
       "kind": "http",
       "to": "platform"
@@ -343,7 +337,7 @@
       "to": "platform"
     },
     {
-      "count": 10,
+      "count": 5,
       "from": "notifications",
       "kind": "http",
       "to": "platform"
@@ -383,12 +377,6 @@
       "from": "public",
       "kind": "http",
       "to": "notifications"
-    },
-    {
-      "count": 4,
-      "from": "public",
-      "kind": "http",
-      "to": "platform"
     },
     {
       "count": 2,
@@ -558,30 +546,6 @@
           "port": "AiCore\\Application\\Ports\\Notifications\\CategoryRegistry"
         },
         {
-          "method": "erasureHandlers",
-          "operation": "platform.data_lifecycle_registry.erasure_handlers",
-          "owner": "platform",
-          "port": "AiCore\\Application\\Ports\\Platform\\DataLifecycleRegistry"
-        },
-        {
-          "method": "policies",
-          "operation": "platform.data_lifecycle_registry.policies",
-          "owner": "platform",
-          "port": "AiCore\\Application\\Ports\\Platform\\DataLifecycleRegistry"
-        },
-        {
-          "method": "register",
-          "operation": "platform.data_lifecycle_registry.register",
-          "owner": "platform",
-          "port": "AiCore\\Application\\Ports\\Platform\\DataLifecycleRegistry"
-        },
-        {
-          "method": "registerErasure",
-          "operation": "platform.data_lifecycle_registry.register_erasure",
-          "owner": "platform",
-          "port": "AiCore\\Application\\Ports\\Platform\\DataLifecycleRegistry"
-        },
-        {
           "method": "requests",
           "operation": "platform.erasure_review_source.requests",
           "owner": "platform",
@@ -606,12 +570,6 @@
           "port": "AiCore\\Application\\Ports\\Platform\\PartitionRetentionPort"
         },
         {
-          "method": "days",
-          "operation": "platform.retention_days.days",
-          "owner": "platform",
-          "port": "AiCore\\Application\\Ports\\Platform\\RetentionDays"
-        },
-        {
           "method": "skipReason",
           "operation": "platform.retention_hold_facts.skip_reason",
           "owner": "platform",
@@ -622,12 +580,6 @@
           "operation": "platform.settings.snapshot_v2",
           "owner": "platform",
           "port": "AiCore\\Application\\Ports\\Platform\\SettingsPort"
-        },
-        {
-          "method": "synchronize",
-          "operation": "platform.settings_catalog_sync.synchronize",
-          "owner": "platform",
-          "port": "AiCore\\Application\\Ports\\Platform\\SettingsCatalogSync"
         },
         {
           "method": "inSchool",
@@ -728,30 +680,6 @@
           "operation": "notifications.category_registry.register",
           "owner": "notifications",
           "port": "Billing\\Application\\Ports\\Notifications\\CategoryRegistry"
-        },
-        {
-          "method": "erasureHandlers",
-          "operation": "platform.data_lifecycle_registry.erasure_handlers",
-          "owner": "platform",
-          "port": "Billing\\Application\\Ports\\Platform\\DataLifecycleRegistry"
-        },
-        {
-          "method": "policies",
-          "operation": "platform.data_lifecycle_registry.policies",
-          "owner": "platform",
-          "port": "Billing\\Application\\Ports\\Platform\\DataLifecycleRegistry"
-        },
-        {
-          "method": "register",
-          "operation": "platform.data_lifecycle_registry.register",
-          "owner": "platform",
-          "port": "Billing\\Application\\Ports\\Platform\\DataLifecycleRegistry"
-        },
-        {
-          "method": "registerErasure",
-          "operation": "platform.data_lifecycle_registry.register_erasure",
-          "owner": "platform",
-          "port": "Billing\\Application\\Ports\\Platform\\DataLifecycleRegistry"
         },
         {
           "method": "resolveMany",
@@ -926,36 +854,6 @@
           "port": "ContentStudio\\Application\\Ports\\Moderation\\HeldPrescreenQueue"
         },
         {
-          "method": "erasureHandlers",
-          "operation": "platform.data_lifecycle_registry.erasure_handlers",
-          "owner": "platform",
-          "port": "ContentStudio\\Application\\Ports\\Platform\\DataLifecycleRegistry"
-        },
-        {
-          "method": "policies",
-          "operation": "platform.data_lifecycle_registry.policies",
-          "owner": "platform",
-          "port": "ContentStudio\\Application\\Ports\\Platform\\DataLifecycleRegistry"
-        },
-        {
-          "method": "register",
-          "operation": "platform.data_lifecycle_registry.register",
-          "owner": "platform",
-          "port": "ContentStudio\\Application\\Ports\\Platform\\DataLifecycleRegistry"
-        },
-        {
-          "method": "registerErasure",
-          "operation": "platform.data_lifecycle_registry.register_erasure",
-          "owner": "platform",
-          "port": "ContentStudio\\Application\\Ports\\Platform\\DataLifecycleRegistry"
-        },
-        {
-          "method": "days",
-          "operation": "platform.retention_days.days",
-          "owner": "platform",
-          "port": "ContentStudio\\Application\\Ports\\Platform\\RetentionDays"
-        },
-        {
           "method": "activeLevelsFor",
           "operation": "platform.scope_level_registry.active_levels_for",
           "owner": "platform",
@@ -966,12 +864,6 @@
           "operation": "platform.settings.snapshot_v2",
           "owner": "platform",
           "port": "ContentStudio\\Application\\Ports\\Platform\\SettingsPort"
-        },
-        {
-          "method": "synchronize",
-          "operation": "platform.settings_catalog_sync.synchronize",
-          "owner": "platform",
-          "port": "ContentStudio\\Application\\Ports\\Platform\\SettingsCatalogSync"
         },
         {
           "method": "start",
@@ -1094,38 +986,7 @@
     },
     "Files": {
       "local": [],
-      "remote": [
-        {
-          "method": "erasureHandlers",
-          "operation": "platform.data_lifecycle_registry.erasure_handlers",
-          "owner": "platform",
-          "port": "Files\\Application\\Ports\\Platform\\DataLifecycleRegistry"
-        },
-        {
-          "method": "policies",
-          "operation": "platform.data_lifecycle_registry.policies",
-          "owner": "platform",
-          "port": "Files\\Application\\Ports\\Platform\\DataLifecycleRegistry"
-        },
-        {
-          "method": "register",
-          "operation": "platform.data_lifecycle_registry.register",
-          "owner": "platform",
-          "port": "Files\\Application\\Ports\\Platform\\DataLifecycleRegistry"
-        },
-        {
-          "method": "registerErasure",
-          "operation": "platform.data_lifecycle_registry.register_erasure",
-          "owner": "platform",
-          "port": "Files\\Application\\Ports\\Platform\\DataLifecycleRegistry"
-        },
-        {
-          "method": "days",
-          "operation": "platform.retention_days.days",
-          "owner": "platform",
-          "port": "Files\\Application\\Ports\\Platform\\RetentionDays"
-        }
-      ],
+      "remote": [],
       "service": "files"
     },
     "Government": {
@@ -1208,12 +1069,6 @@
           "operation": "platform.lifecycle_school_directory.school_ids",
           "owner": "platform",
           "port": "Government\\Application\\Ports\\Platform\\LifecycleSchoolDirectory"
-        },
-        {
-          "method": "days",
-          "operation": "platform.retention_days.days",
-          "owner": "platform",
-          "port": "Government\\Application\\Ports\\Platform\\RetentionDays"
         },
         {
           "method": "resolveMany",
@@ -1521,46 +1376,10 @@
           "port": "Marketplace\\Application\\Ports\\Notifications\\CategoryRegistry"
         },
         {
-          "method": "erasureHandlers",
-          "operation": "platform.data_lifecycle_registry.erasure_handlers",
-          "owner": "platform",
-          "port": "Marketplace\\Application\\Ports\\Platform\\DataLifecycleRegistry"
-        },
-        {
-          "method": "policies",
-          "operation": "platform.data_lifecycle_registry.policies",
-          "owner": "platform",
-          "port": "Marketplace\\Application\\Ports\\Platform\\DataLifecycleRegistry"
-        },
-        {
-          "method": "register",
-          "operation": "platform.data_lifecycle_registry.register",
-          "owner": "platform",
-          "port": "Marketplace\\Application\\Ports\\Platform\\DataLifecycleRegistry"
-        },
-        {
-          "method": "registerErasure",
-          "operation": "platform.data_lifecycle_registry.register_erasure",
-          "owner": "platform",
-          "port": "Marketplace\\Application\\Ports\\Platform\\DataLifecycleRegistry"
-        },
-        {
-          "method": "days",
-          "operation": "platform.retention_days.days",
-          "owner": "platform",
-          "port": "Marketplace\\Application\\Ports\\Platform\\RetentionDays"
-        },
-        {
           "method": "resolveMany",
           "operation": "platform.settings.snapshot_v2",
           "owner": "platform",
           "port": "Marketplace\\Application\\Ports\\Platform\\SettingsPort"
-        },
-        {
-          "method": "synchronize",
-          "operation": "platform.settings_catalog_sync.synchronize",
-          "owner": "platform",
-          "port": "Marketplace\\Application\\Ports\\Platform\\SettingsCatalogSync"
         },
         {
           "method": "start",
@@ -1797,30 +1616,6 @@
           "port": "Moderation\\Application\\Ports\\Platform\\AuditReadFeed"
         },
         {
-          "method": "erasureHandlers",
-          "operation": "platform.data_lifecycle_registry.erasure_handlers",
-          "owner": "platform",
-          "port": "Moderation\\Application\\Ports\\Platform\\DataLifecycleRegistry"
-        },
-        {
-          "method": "policies",
-          "operation": "platform.data_lifecycle_registry.policies",
-          "owner": "platform",
-          "port": "Moderation\\Application\\Ports\\Platform\\DataLifecycleRegistry"
-        },
-        {
-          "method": "register",
-          "operation": "platform.data_lifecycle_registry.register",
-          "owner": "platform",
-          "port": "Moderation\\Application\\Ports\\Platform\\DataLifecycleRegistry"
-        },
-        {
-          "method": "registerErasure",
-          "operation": "platform.data_lifecycle_registry.register_erasure",
-          "owner": "platform",
-          "port": "Moderation\\Application\\Ports\\Platform\\DataLifecycleRegistry"
-        },
-        {
           "method": "resolveMany",
           "operation": "platform.settings.snapshot_v2",
           "owner": "platform",
@@ -1881,30 +1676,6 @@
           "port": "Notifications\\Application\\Ports\\Identity\\AccountReader"
         },
         {
-          "method": "erasureHandlers",
-          "operation": "platform.data_lifecycle_registry.erasure_handlers",
-          "owner": "platform",
-          "port": "Notifications\\Application\\Ports\\Platform\\DataLifecycleRegistry"
-        },
-        {
-          "method": "policies",
-          "operation": "platform.data_lifecycle_registry.policies",
-          "owner": "platform",
-          "port": "Notifications\\Application\\Ports\\Platform\\DataLifecycleRegistry"
-        },
-        {
-          "method": "register",
-          "operation": "platform.data_lifecycle_registry.register",
-          "owner": "platform",
-          "port": "Notifications\\Application\\Ports\\Platform\\DataLifecycleRegistry"
-        },
-        {
-          "method": "registerErasure",
-          "operation": "platform.data_lifecycle_registry.register_erasure",
-          "owner": "platform",
-          "port": "Notifications\\Application\\Ports\\Platform\\DataLifecycleRegistry"
-        },
-        {
           "method": "schoolIds",
           "operation": "platform.lifecycle_school_directory.school_ids",
           "owner": "platform",
@@ -1927,12 +1698,6 @@
           "operation": "platform.partition_retention_port.groups",
           "owner": "platform",
           "port": "Notifications\\Application\\Ports\\Platform\\PartitionRetentionPort"
-        },
-        {
-          "method": "days",
-          "operation": "platform.retention_days.days",
-          "owner": "platform",
-          "port": "Notifications\\Application\\Ports\\Platform\\RetentionDays"
         },
         {
           "method": "resolveMany",
@@ -2048,30 +1813,6 @@
           "operation": "notifications.category_registry.register",
           "owner": "notifications",
           "port": "Showcase\\Application\\Ports\\Notifications\\CategoryRegistry"
-        },
-        {
-          "method": "erasureHandlers",
-          "operation": "platform.data_lifecycle_registry.erasure_handlers",
-          "owner": "platform",
-          "port": "Showcase\\Application\\Ports\\Platform\\DataLifecycleRegistry"
-        },
-        {
-          "method": "policies",
-          "operation": "platform.data_lifecycle_registry.policies",
-          "owner": "platform",
-          "port": "Showcase\\Application\\Ports\\Platform\\DataLifecycleRegistry"
-        },
-        {
-          "method": "register",
-          "operation": "platform.data_lifecycle_registry.register",
-          "owner": "platform",
-          "port": "Showcase\\Application\\Ports\\Platform\\DataLifecycleRegistry"
-        },
-        {
-          "method": "registerErasure",
-          "operation": "platform.data_lifecycle_registry.register_erasure",
-          "owner": "platform",
-          "port": "Showcase\\Application\\Ports\\Platform\\DataLifecycleRegistry"
         },
         {
           "method": "inSchool",
@@ -2275,18 +2016,12 @@
             "notifications.category_registry.register"
           ],
           "platform": [
-            "platform.data_lifecycle_registry.erasure_handlers",
-            "platform.data_lifecycle_registry.policies",
-            "platform.data_lifecycle_registry.register",
-            "platform.data_lifecycle_registry.register_erasure",
             "platform.erasure_review_source.requests",
             "platform.lifecycle_school_directory.school_ids",
             "platform.partition_retention_port.account_groups",
             "platform.partition_retention_port.groups",
-            "platform.retention_days.days",
             "platform.retention_hold_facts.skip_reason",
-            "platform.settings.snapshot_v2",
-            "platform.settings_catalog_sync.synchronize"
+            "platform.settings.snapshot_v2"
           ],
           "school": [
             "school.actor_context.resolve",
@@ -2349,13 +2084,7 @@
             "notifications.category_registry.register"
           ],
           "platform": [
-            "platform.data_lifecycle_registry.erasure_handlers",
-            "platform.data_lifecycle_registry.policies",
-            "platform.data_lifecycle_registry.register",
-            "platform.data_lifecycle_registry.register_erasure",
-            "platform.retention_days.days",
-            "platform.settings.snapshot_v2",
-            "platform.settings_catalog_sync.synchronize"
+            "platform.settings.snapshot_v2"
           ],
           "school": [
             "school.prescreen_port.start"
@@ -2492,14 +2221,8 @@
             "moderation.prescreen.status"
           ],
           "platform": [
-            "platform.data_lifecycle_registry.erasure_handlers",
-            "platform.data_lifecycle_registry.policies",
-            "platform.data_lifecycle_registry.register",
-            "platform.data_lifecycle_registry.register_erasure",
-            "platform.retention_days.days",
             "platform.scope_level_registry.active_levels_for",
-            "platform.settings.snapshot_v2",
-            "platform.settings_catalog_sync.synchronize"
+            "platform.settings.snapshot_v2"
           ],
           "school": [
             "school.prescreen_port.start",
@@ -2533,13 +2256,6 @@
           ],
           "identity": [
             "identity.principals.validate"
-          ],
-          "platform": [
-            "platform.data_lifecycle_registry.erasure_handlers",
-            "platform.data_lifecycle_registry.policies",
-            "platform.data_lifecycle_registry.register",
-            "platform.data_lifecycle_registry.register_erasure",
-            "platform.retention_days.days"
           ],
           "school": [
             "school.visibility.check"
@@ -2599,7 +2315,6 @@
           ],
           "platform": [
             "platform.lifecycle_school_directory.school_ids",
-            "platform.retention_days.days",
             "platform.settings.snapshot_v2"
           ],
           "school": [
@@ -2709,10 +2424,6 @@
           ],
           "platform": [
             "platform.audit_read_feed.for_action",
-            "platform.data_lifecycle_registry.erasure_handlers",
-            "platform.data_lifecycle_registry.policies",
-            "platform.data_lifecycle_registry.register",
-            "platform.data_lifecycle_registry.register_erasure",
             "platform.settings.snapshot_v2"
           ],
           "school": [
@@ -2823,15 +2534,10 @@
             "identity.principal.resolve"
           ],
           "platform": [
-            "platform.data_lifecycle_registry.erasure_handlers",
-            "platform.data_lifecycle_registry.policies",
-            "platform.data_lifecycle_registry.register",
-            "platform.data_lifecycle_registry.register_erasure",
             "platform.lifecycle_school_directory.school_ids",
             "platform.module_catalog.modules",
             "platform.partition_retention_port.account_groups",
             "platform.partition_retention_port.groups",
-            "platform.retention_days.days",
             "platform.settings.snapshot_v2"
           ],
           "school": [
@@ -2871,10 +2577,6 @@
         ],
         "http": [
           "platform.audit_read_feed.for_action",
-          "platform.data_lifecycle_registry.erasure_handlers",
-          "platform.data_lifecycle_registry.policies",
-          "platform.data_lifecycle_registry.register",
-          "platform.data_lifecycle_registry.register_erasure",
           "platform.erasure_review_source.requests",
           "platform.lifecycle.ack",
           "platform.lifecycle.status",
@@ -2883,12 +2585,10 @@
           "platform.module_catalog.modules",
           "platform.partition_retention_port.account_groups",
           "platform.partition_retention_port.groups",
-          "platform.retention_days.days",
           "platform.retention_hold_facts.skip_reason",
           "platform.scope_level_registry.active_levels_for",
           "platform.settings.snapshot",
-          "platform.settings.snapshot_v2",
-          "platform.settings_catalog_sync.synchronize"
+          "platform.settings.snapshot_v2"
         ]
       }
     },
@@ -2906,12 +2606,6 @@
             "notifications.category_registry.assert_emitter",
             "notifications.category_registry.definition",
             "notifications.category_registry.register"
-          ],
-          "platform": [
-            "platform.data_lifecycle_registry.erasure_handlers",
-            "platform.data_lifecycle_registry.policies",
-            "platform.data_lifecycle_registry.register",
-            "platform.data_lifecycle_registry.register_erasure"
           ],
           "school": [
             "school.actor_context.resolve",

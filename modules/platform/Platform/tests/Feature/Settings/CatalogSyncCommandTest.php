@@ -6,13 +6,17 @@ use Edufy\Kernel\KernelServiceProvider;
 use Edufy\Kernel\Lifecycle\LocalLifecycleRegistry;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Runtime\CapabilityUnavailable;
 use Edufy\Wire\Contracts\ContractCatalog;
+use Edufy\Wire\Server\WireKernel;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use Platform\Contracts\LifecycleSchoolDirectory;
 use Platform\Contracts\SettingsPort;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
 use Platform\Domain\Models\SetDefinition;
 use Platform\Infrastructure\Erasure\RegistryBinding;
+use Platform\Infrastructure\Lifecycle\LifecycleCatalog;
 use Platform\Infrastructure\Lifecycle\RegistryImpl;
 use Platform\Infrastructure\Settings\SettingsCatalog;
 
@@ -65,7 +69,7 @@ it('loads the complete release catalogs rather than legacy config and synchroniz
     $expected = catalogDefinitions();
     config(['settings.definitions' => []]);
     expect(catalogDefinitions())->toBe($expected)->and($expected)->toHaveCount(128);
-    $this->artisan('platform:catalog:sync')->assertSuccessful();
+    $this->artisan('platform:catalog:sync')->expectsOutput('lifecycle catalogs validated: 12 services')->assertSuccessful();
     $rows = SetDefinition::query()->orderBy('key')->get()->toArray();
     $this->artisan('platform:catalog:sync')->assertSuccessful();
     expect(SetDefinition::query()->orderBy('key')->get()->toArray())->toBe($rows);
@@ -109,4 +113,93 @@ it('refuses a missing, foreign-service or duplicate catalog before mutating the 
     unlink($file);
     expect(fn () => app(SettingsCatalog::class)->synchronize())->toThrow(LogicException::class, 'missing');
     expect(SetDefinition::query()->orderBy('key')->get()->toArray())->toBe($before);
+});
+
+it('reads every lifecycle release as descriptors without loading foreign classes', function (): void {
+    $reader = app(LifecycleCatalog::class);
+    $loaded = [];
+    $observe = static function (string $class) use (&$loaded): void {
+        $loaded[] = $class;
+    };
+    spl_autoload_register($observe, prepend: true);
+    try {
+        $catalogs = $reader->declarations();
+    } finally {
+        spl_autoload_unregister($observe);
+    }
+    expect($loaded)->toBe([])->and($catalogs)->toHaveCount(12)
+        ->and(array_sum(array_map(fn (array $catalog): int => count($catalog['policies']), $catalogs)))->toBe(31)
+        ->and(array_sum(array_map(fn (array $catalog): int => count($catalog['erasure']), $catalogs)))->toBe(33);
+    foreach ($catalogs as $service => $catalog) {
+        $expected = json_decode(file_get_contents(app(ContractCatalog::class)->contractsDir.'/'.$service.'/platform/v1/lifecycle.json'), true, flags: JSON_THROW_ON_ERROR);
+        expect($catalog)->toBe($expected);
+    }
+});
+
+it('rejects an incomplete lifecycle release before changing any setting', function (string $mutation): void {
+    $entries = catalogDefinitions();
+    catalogDefinitions($entries);
+    $this->artisan('platform:catalog:sync')->assertSuccessful();
+    $before = SetDefinition::query()->orderBy('key')->get()->toArray();
+    foreach ($entries as &$entry) {
+        if ($entry['key'] === 'platform.outbox_relay_batch_size') {
+            $entry['default_value']++;
+        }
+    }
+    unset($entry);
+    catalogDefinitions($entries);
+    $file = app('platform.tests.catalog_directory').'/ai/platform/v1/lifecycle.json';
+    $catalog = json_decode(file_get_contents($file), true, flags: JSON_THROW_ON_ERROR);
+    switch ($mutation) {
+        case 'owner':
+            $catalog['service'] = 'platform';
+            break;
+        case 'duplicate policy':
+            $catalog['policies'][] = $catalog['policies'][0];
+            break;
+        case 'duplicate erasure model':
+            $catalog['erasure'][1]['models'][] = $catalog['erasure'][0]['models'][0];
+            break;
+        case 'incomplete erasure':
+            unset($catalog['erasure'][0]['retention_basis']);
+            break;
+        case 'missing':
+            unlink($file);
+            break;
+    }
+    if ($mutation !== 'missing') {
+        file_put_contents($file, json_encode($catalog, JSON_THROW_ON_ERROR));
+    }
+    // The fixture combines the settings under platform, so also retain an ai settings owner for this check.
+    file_put_contents(dirname($file).'/settings.json', '{"service":"ai","definitions":[]}');
+    expect(fn () => $this->artisan('platform:catalog:sync')->run())->toThrow(LogicException::class);
+    expect(SetDefinition::query()->orderBy('key')->get()->toArray())->toBe($before);
+})->with(['owner', 'duplicate policy', 'duplicate erasure model', 'incomplete erasure', 'missing']);
+
+it('boots the remaining wire boundary and preserves school directory authentication and refusal', function (): void {
+    $token = 'platform-catalog-boundary-bearer-0000000001';
+    $operation = 'platform.lifecycle_school_directory.school_ids';
+    config(['platform.wire.credentials' => [['caller' => 'school', 'sha256' => hash('sha256', $token),
+        'testing' => true, 'operations' => [$operation]]]]);
+    $schools = Mockery::mock(LifecycleSchoolDirectory::class);
+    $schools->shouldReceive('schoolIds')->once()->andReturn(['01920000-0000-7000-8000-000000000001']);
+    $schools->shouldReceive('schoolIds')->once()->andThrow(new CapabilityUnavailable($operation, 'platform', 'no current acknowledgement'));
+    app()->instance(LifecycleSchoolDirectory::class, $schools);
+    $wire = app(WireKernel::class);
+    $operations = json_decode(file_get_contents(app(ContractCatalog::class)->contractsDir.'/platform/http/v1/operations.json'), true, flags: JSON_THROW_ON_ERROR);
+    $source = array_values(array_filter($operations['operations'], fn (array $entry): bool => $entry['id'] === $operation))[0];
+    $request = $source['examples']['request'];
+    $request['payload'] = (object) $request['payload'];
+    $body = json_encode($request, JSON_THROW_ON_ERROR);
+    expect($wire->handle('POST', $source['path'], [], $body)->status)->toBe(401);
+    $headers = ['authorization' => 'Bearer '.$token];
+    $response = $wire->handle('POST', $source['path'], $headers, $body);
+    expect($response->status)->toBe(200)->and($response->body['data']->result)->toBe(['01920000-0000-7000-8000-000000000001']);
+    $response = $wire->handle('POST', $source['path'], $headers, $body);
+    expect($response->status)->toBe(503)->and($response->body['code'])->toBe('unavailable');
+    foreach (['data-lifecycle-registry/register', 'data-lifecycle-registry/register-erasure',
+        'data-lifecycle-registry/policies', 'data-lifecycle-registry/erasure-handlers',
+        'settings-catalog-sync/synchronize', 'retention-days/days'] as $retired) {
+        expect($wire->handle('POST', '/internal/v1/'.$retired, $headers, '{}')->status)->toBe(404);
+    }
 });

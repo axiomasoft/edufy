@@ -44,10 +44,6 @@
       "notifications.category_registry.assert_emitter",
       "notifications.category_registry.definition",
       "notifications.category_registry.register",
-      "platform.data_lifecycle_registry.erasure_handlers",
-      "platform.data_lifecycle_registry.policies",
-      "platform.data_lifecycle_registry.register",
-      "platform.data_lifecycle_registry.register_erasure",
       "school.actor_context.resolve",
       "school.enrollment.activate"
     ],

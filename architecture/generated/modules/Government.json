@@ -79,12 +79,6 @@
       "port": "Government\\Application\\Ports\\Platform\\LifecycleSchoolDirectory"
     },
     {
-      "method": "days",
-      "operation": "platform.retention_days.days",
-      "owner": "platform",
-      "port": "Government\\Application\\Ports\\Platform\\RetentionDays"
-    },
-    {
       "method": "resolveMany",
       "operation": "platform.settings.snapshot_v2",
       "owner": "platform",
@@ -150,7 +144,7 @@
   },
   "service": "government",
   "tests": {
-    "Feature": 35,
+    "Feature": 36,
     "Integration": 0,
     "Unit": 5
   }

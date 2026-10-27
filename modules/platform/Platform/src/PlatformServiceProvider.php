@@ -92,7 +92,6 @@ final class PlatformServiceProvider extends ServiceProvider
             $handler = $this->app->make(PlatformHandlers::class);
             $handlers->bind('platform.settings.snapshot', fn ($request) => $handler->snapshot($request));
             $handlers->bind('platform.settings.snapshot_v2', fn ($request) => $handler->snapshotV2($request));
-            $handlers->bind('platform.settings_catalog_sync.synchronize', fn ($request) => $handler->synchronize($request), static fn ($r): string => 'service:'.$r->caller->service);
             $handlers->bind('platform.scope_level_registry.active_levels_for', fn ($request) => $handler->activeLevels($request));
             $handlers->bind('platform.audit_read_feed.for_action', fn ($request) => $handler->auditForAction($request));
             $handlers->bind('platform.lifecycle.submit', fn ($request) => $handler->submit($request), static fn ($r): string => 'service:'.$r->caller->service);
