@@ -67,6 +67,21 @@ $cases = [
     ['uniqueItems duplicate numbers', '[1,1.0]', '{"uniqueItems":true}', false],
     ['uniqueItems object key order', '[{"a":1,"b":2},{"b":2,"a":1}]', '{"uniqueItems":true}', false],
     ['uniqueItems nested values', '[[{"a":1}],[{"a":1.0}]]', '{"uniqueItems":true}', false],
+    ['const null', 'null', '{"const":null}', true],
+    ['const retains type', '"1"', '{"const":1}', false],
+    ['const object equality', '{"b":2,"a":1}', '{"const":{"a":1,"b":2}}', true],
+    ['minLength unicode', '"я\\n"', '{"minLength":2}', true],
+    ['minLength rejects empty', '""', '{"minLength":1}', false],
+    ['minLength ignores nonstrings', 'null', '{"minLength":1}', true],
+    ['contains match', '["push","inapp"]', '{"contains":{"const":"inapp"}}', true],
+    ['contains missing', '["email"]', '{"contains":{"const":"inapp"}}', false],
+    ['contains empty array', '[]', '{"contains":true}', false],
+    ['contains ignores nonarrays', 'null', '{"contains":false}', true],
+    ['allOf match', 'true', '{"allOf":[{"type":"boolean"},{"const":true}]}', true],
+    ['allOf rejects partial match', 'false', '{"allOf":[{"type":"boolean"},{"const":true}]}', false],
+    ['conditional then enforced', '{"floor":true,"enabled":false}', '{"if":{"properties":{"floor":{"const":true}}},"then":{"properties":{"enabled":{"const":true}}}}', false],
+    ['conditional then matches', '{"floor":true,"enabled":true}', '{"if":{"properties":{"floor":{"const":true}}},"then":{"properties":{"enabled":{"const":true}}}}', true],
+    ['conditional inactive', '{"floor":false,"enabled":false}', '{"if":{"properties":{"floor":{"const":true}}},"then":{"properties":{"enabled":{"const":true}}}}', true],
     ['boolean schema true', 'null', 'true', true],
     ['boolean schema false', 'null', 'false', false],
 ];
@@ -74,7 +89,7 @@ foreach ($cases as [$name, $instance, $schema, $valid]) {
     $errors = validateJsonSchema($decode($instance), $decode($schema));
     $expect(($errors === []) === $valid, $name);
 }
-foreach (['$ref', 'oneOf', 'const', 'minimum', 'format', 'allOf', '$defs', 'patternProperties', 'maxItems'] as $keyword) {
+foreach (['$ref', 'oneOf', 'minimum', 'format', 'else', '$defs', 'patternProperties', 'maxItems'] as $keyword) {
     $errors = validateJsonSchema(null, (object) [$keyword => null]);
     $expect($errors === ['$schema: unsupported JSON Schema keyword '.$keyword], 'unsupported keyword fails closed: '.$keyword);
 }
@@ -82,6 +97,10 @@ foreach ([
     ['{}', '{"properties":{"optional":{"minimum":1}}}', '$schema.properties.optional'],
     ['[]', '{"items":{"oneOf":[]}}', '$schema.items'],
     ['{}', '{"additionalProperties":{"format":"email"}}', '$schema.additionalProperties'],
+    ['null', '{"allOf":[{"format":"email"}]}', '$schema.allOf[0]'],
+    ['null', '{"if":{"format":"email"}}', '$schema.if'],
+    ['null', '{"then":{"format":"email"}}', '$schema.then'],
+    ['[]', '{"contains":{"format":"email"}}', '$schema.contains'],
 ] as [$instance, $schema, $location]) {
     $errors = validateJsonSchema($decode($instance), $decode($schema));
     $expect(count($errors) === 1 && str_starts_with($errors[0], $location.': unsupported JSON Schema keyword '), 'unused schema node checked: '.$location);
@@ -105,7 +124,7 @@ $put = static function (string $path, string $contents) use ($temporary): void {
     file_put_contents($path, $contents);
 };
 try {
-    foreach (['service', 'module', 'platform-settings-catalog', 'platform-lifecycle-catalog'] as $kind) {
+    foreach (['service', 'module', 'platform-settings-catalog', 'platform-lifecycle-catalog', 'notification-categories'] as $kind) {
         $path = 'architecture/schemas/'.$kind.'.schema.json';
         $put($path, (string) file_get_contents(root().'/'.$path));
     }
@@ -155,6 +174,51 @@ try {
     $expect(manifestSchemaErrors($temporary) === ['W11 contracts/school/platform/v1/settings.json $.service: must equal the owning contracts/<service> directory'], 'catalog service must match directory');
     unlink($temporary.'/contracts/school/platform/v1/settings.json');
     unlink($temporary.'/contracts/school/platform/v1/lifecycle.json');
+    // P4.7 schema and ownership checks run without loading any producer PHP classes.
+    $put('modules/moderation/Moderation/composer.json', (string) file_get_contents(root().'/modules/moderation/Moderation/composer.json'));
+    $manual = $decode((string) file_get_contents(root().'/contracts/moderation/notifications/v1/categories.json'));
+    $put('contracts/moderation/notifications/v1/categories.json', json_encode($manual, JSON_THROW_ON_ERROR));
+    $categories = (object) ['producer' => 'school', 'categories' => [(object) [
+        'key' => 'grades', 'module_short' => 'journal', 'allowed_channels' => ['inapp'],
+        'description' => 'Journal: grades', 'is_crisis_floor' => false, 'default_enabled' => true, 'is_active' => true,
+    ]]];
+    $categoryPath = 'contracts/school/notifications/v1/categories.json';
+    $put($categoryPath, json_encode($categories, JSON_THROW_ON_ERROR));
+    $expect(manifestSchemaErrors($temporary) === [], 'W11 accepts valid notification catalogs and native floor');
+    $original = serialize($categories);
+    foreach (['producer', 'foreign module', 'duplicate', 'empty channels', 'duplicate channel', 'unknown channel', 'unknown field', 'boolean type', 'empty description', 'crisis disabled', 'crisis inactive', 'crisis channel'] as $fault) {
+        $categories = unserialize($original);
+        $entry = $categories->categories[0];
+        match ($fault) {
+            'producer' => $categories->producer = 'ai',
+            'foreign module' => $entry->module_short = 'moderation',
+            'duplicate' => $categories->categories[] = clone $entry,
+            'empty channels' => $entry->allowed_channels = [],
+            'duplicate channel' => $entry->allowed_channels = ['inapp', 'inapp'],
+            'unknown channel' => $entry->allowed_channels = ['fax'],
+            'unknown field' => $entry->extra = true,
+            'boolean type' => $entry->default_enabled = 'true',
+            'empty description' => $entry->description = '',
+            'crisis disabled' => [$entry->is_crisis_floor, $entry->default_enabled] = [true, false],
+            'crisis inactive' => [$entry->is_crisis_floor, $entry->is_active] = [true, false],
+            'crisis channel' => [$entry->is_crisis_floor, $entry->allowed_channels] = [true, ['email']],
+        };
+        $put($categoryPath, json_encode($categories, JSON_THROW_ON_ERROR));
+        $errors = manifestSchemaErrors($temporary);
+        $expect($errors !== [] && str_starts_with($errors[0], 'W11 '.$categoryPath), 'W11 rejects notification '.$fault);
+    }
+    $categories = unserialize($original);
+    $categories->categories[0]->key = 'moderation_crisis';
+    $put($categoryPath, json_encode($categories, JSON_THROW_ON_ERROR));
+    $expect(str_contains(implode(';', manifestSchemaErrors($temporary)), 'duplicate notification category moderation_crisis'), 'W11 rejects cross-file category duplicates');
+    unlink($temporary.'/'.$categoryPath);
+    $manual->categories = [];
+    $put('contracts/moderation/notifications/v1/categories.json', json_encode($manual, JSON_THROW_ON_ERROR));
+    $expect(manifestSchemaErrors($temporary) === ['W11 notification catalogs: mandatory moderation_crisis floor must belong to moderation'], 'W11 rejects missing native crisis floor');
+    unlink($temporary.'/contracts/moderation/notifications/v1/categories.json');
+    $put('modules/school/Journal/src/Infrastructure/Notifications/RegisterCategories.php', '<?php // declaration only; never executed');
+    $expect(manifestSchemaErrors($temporary) === ['W11 notification catalog missing for producer school'], 'W11 rejects missing legacy producer catalog');
+    unlink($temporary.'/modules/school/Journal/src/Infrastructure/Notifications/RegisterCategories.php');
     // Exercise the real extractor through W11: valid JSON with changed defaults must still fail before cutover.
     $put('tools/bin/platform-catalogs', (string) file_get_contents(root().'/tools/bin/platform-catalogs'));
     $entry = (array) $catalog->definitions[0];

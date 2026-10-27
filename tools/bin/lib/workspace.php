@@ -64,7 +64,8 @@ function jsonSchemaVocabularyErrors(mixed $schema, string $path = '$schema'): ar
     }
     $schema = (array) $schema;
     $supported = ['$schema', '$comment', 'title', 'description', 'type', 'enum', 'pattern',
-        'required', 'properties', 'additionalProperties', 'items', 'minItems', 'uniqueItems'];
+        'required', 'properties', 'additionalProperties', 'items', 'minItems', 'uniqueItems',
+        'const', 'minLength', 'allOf', 'if', 'then', 'contains'];
     $errors = [];
     foreach ($schema as $keyword => $definition) {
         if (! in_array($keyword, $supported, true)) {
@@ -73,7 +74,11 @@ function jsonSchemaVocabularyErrors(mixed $schema, string $path = '$schema'): ar
             foreach ((array) $definition as $name => $propertySchema) {
                 $errors = [...$errors, ...jsonSchemaVocabularyErrors($propertySchema, $path.'.properties.'.$name)];
             }
-        } elseif (in_array($keyword, ['items', 'additionalProperties'], true)) {
+        } elseif ($keyword === 'allOf') {
+            foreach ((array) $definition as $index => $subschema) {
+                $errors = [...$errors, ...jsonSchemaVocabularyErrors($subschema, $path.'.allOf['.$index.']')];
+            }
+        } elseif (in_array($keyword, ['items', 'additionalProperties', 'if', 'then', 'contains'], true)) {
             $errors = [...$errors, ...jsonSchemaVocabularyErrors($definition, $path.'.'.$keyword)];
         } elseif ($keyword === 'pattern' && (! is_string($definition) || @preg_match('~'.str_replace('~', '\\~', $definition).'~uD', '') === false)) {
             $errors[] = $path.'.pattern: invalid regular expression';
@@ -111,6 +116,15 @@ function validateJsonSchemaValue(mixed $value, array|\stdClass|bool $schema, str
     }
 
     $errors = [];
+    if (array_key_exists('const', $schema) && ! jsonSchemaValuesEqual($value, $schema['const'])) {
+        $errors[] = $path.': value does not match const';
+    }
+    foreach ($schema['allOf'] ?? [] as $subschema) {
+        $errors = [...$errors, ...validateJsonSchemaValue($value, $subschema, $path)];
+    }
+    if (isset($schema['if'], $schema['then']) && validateJsonSchemaValue($value, $schema['if'], $path) === []) {
+        $errors = [...$errors, ...validateJsonSchemaValue($value, $schema['then'], $path)];
+    }
     if (isset($schema['enum'])) {
         $matches = false;
         foreach ($schema['enum'] as $candidate) {
@@ -122,6 +136,9 @@ function validateJsonSchemaValue(mixed $value, array|\stdClass|bool $schema, str
     }
     if (is_string($value) && isset($schema['pattern']) && preg_match('~'.str_replace('~', '\\~', $schema['pattern']).'~uD', $value) !== 1) {
         $errors[] = $path.': string does not match pattern '.$schema['pattern'];
+    }
+    if (is_string($value) && isset($schema['minLength']) && preg_match_all('/./us', $value) < $schema['minLength']) {
+        $errors[] = $path.': expected at least '.$schema['minLength'].' characters';
     }
     if ($value instanceof \stdClass) {
         foreach ($schema['required'] ?? [] as $name) {
@@ -143,6 +160,15 @@ function validateJsonSchemaValue(mixed $value, array|\stdClass|bool $schema, str
     if (is_array($value)) {
         if (isset($schema['minItems']) && count($value) < $schema['minItems']) {
             $errors[] = $path.': expected at least '.$schema['minItems'].' items';
+        }
+        if (isset($schema['contains'])) {
+            $matches = false;
+            foreach ($value as $item) {
+                $matches = $matches || validateJsonSchemaValue($item, $schema['contains'], $path) === [];
+            }
+            if (! $matches) {
+                $errors[] = $path.': no item matches contains';
+            }
         }
         foreach ($value as $index => $item) {
             if (isset($schema['items'])) {
@@ -195,10 +221,12 @@ function jsonSchemaValuesEqual(mixed $left, mixed $right): bool
 function manifestSchemaErrors(string $root): array
 {
     $errors = [];
-    // P4.6: per-service Platform catalogs (settings/lifecycle) are validated like manifests.
+    $notificationCatalogs = [];
+    // Release data is validated before generators or consumers use it.
     foreach (['service' => 'apps/*/service.json', 'module' => 'modules/*/*/composer.json',
         'platform-settings-catalog' => 'contracts/*/platform/v1/settings.json',
-        'platform-lifecycle-catalog' => 'contracts/*/platform/v1/lifecycle.json'] as $kind => $pattern) {
+        'platform-lifecycle-catalog' => 'contracts/*/platform/v1/lifecycle.json',
+        'notification-categories' => 'contracts/*/notifications/v1/categories.json'] as $kind => $pattern) {
         $schemaPath = 'architecture/schemas/'.$kind.'.schema.json';
         try {
             $raw = @file_get_contents($root.'/'.$schemaPath);
@@ -245,7 +273,16 @@ function manifestSchemaErrors(string $root): array
             if (str_starts_with($kind, 'platform-') && isset($document->service) && $document->service !== explode('/', $relative)[1]) {
                 $errors[] = 'W11 '.$relative.' $.service: must equal the owning contracts/<service> directory';
             }
+            if ($kind === 'notification-categories') {
+                if (isset($document->producer) && $document->producer !== explode('/', $relative)[1]) {
+                    $errors[] = 'W11 '.$relative.' $.producer: must equal the owning contracts/<service> directory';
+                }
+                $notificationCatalogs[$relative] = $document;
+            }
         }
+    }
+    if ($errors === []) {
+        $errors = notificationCatalogOwnershipErrors($root, $notificationCatalogs);
     }
 
     // During the catalog cutover, schema validity alone cannot prove that defaults and floors were preserved.
@@ -258,6 +295,41 @@ function manifestSchemaErrors(string $root): array
     }
 
     return $errors;
+}
+
+/** @param array<string, \stdClass> $catalogs @return list<string> */
+function notificationCatalogOwnershipErrors(string $root, array $catalogs): array
+{
+    $errors = [];
+    $modules = [];
+    foreach (glob($root.'/modules/*/*/composer.json') ?: [] as $file) {
+        $module = readJson($file)['extra']['edufy'];
+        $modules[$module['short']] = $module['service'];
+        // Until retirement every legacy producer must ship its release data, including absent files.
+        if (is_file(dirname($file).'/src/Infrastructure/Notifications/RegisterCategories.php')
+            && ! isset($catalogs['contracts/'.$module['service'].'/notifications/v1/categories.json'])) {
+            $errors[] = 'W11 notification catalog missing for producer '.$module['service'];
+        }
+    }
+    $keys = [];
+    foreach ($catalogs as $relative => $document) {
+        foreach ($document->categories as $index => $entry) {
+            $path = 'W11 '.$relative.' $.categories['.$index.']';
+            if (($modules[$entry->module_short] ?? null) !== $document->producer) {
+                $errors[] = $path.'.module_short: must belong to the declared producer';
+            }
+            if (isset($keys[$entry->key])) {
+                $errors[] = $path.'.key: duplicate notification category '.$entry->key;
+            }
+            $keys[$entry->key] = $entry;
+        }
+    }
+    if ($catalogs !== [] && (! isset($keys['moderation_crisis']) || $keys['moderation_crisis']->module_short !== 'moderation'
+        || ! $keys['moderation_crisis']->is_crisis_floor)) {
+        $errors[] = 'W11 notification catalogs: mandatory moderation_crisis floor must belong to moderation';
+    }
+
+    return array_values(array_unique($errors));
 }
 
 function encodeJson(mixed $data, int $indent = 4): string

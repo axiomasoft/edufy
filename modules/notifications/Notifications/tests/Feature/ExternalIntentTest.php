@@ -13,14 +13,18 @@ use Edufy\Wire\Server\WireKernel;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
+use Notifications\Application\Categories\EmitterOwnership;
+use Notifications\Application\Categories\SynchronizeCategoryCatalog;
 use Notifications\Application\Delivery\ExternalDeliveryProvider;
 use Notifications\Application\Delivery\ExternalIntentMachine;
 use Notifications\Application\Ports\Identity\ContactDirectory;
 use Notifications\Contracts\NotificationCategory;
 use Notifications\Contracts\NotificationChannel;
+use Notifications\Domain\Models\NotificationCategoryRecord;
 use Notifications\Domain\Models\NotificationDeliveryIntent;
 use Notifications\Domain\Models\NotificationExternalIntent;
 use Notifications\Domain\Models\NotificationPreference;
+use Notifications\Infrastructure\Categories\CategoryCatalog;
 use Tests\TestCase;
 
 final class ExternalIntentTest extends TestCase
@@ -59,11 +63,11 @@ final class ExternalIntentTest extends TestCase
 
     public function test_mandatory_crisis_delivers_immediately_with_disabled_preferences_and_daily_digest_policy(): void
     {
-        DB::table('ntf_categories')->insert([
-            'id' => (string) Str::uuid7(), 'key' => 'crisis', 'owner_module' => 'notify', 'is_crisis_floor' => true,
-            'default_enabled' => true, 'allowed_channels' => json_encode(['inapp', 'push', 'email', 'sms']),
-            'description' => 'Mandatory crisis', 'is_active' => true, 'created_at' => now(), 'updated_at' => now(),
-        ]);
+        app(SynchronizeCategoryCatalog::class)->synchronize();
+        $this->assertSame('aicore', NotificationCategoryRecord::query()->where('key', 'crisis')->sole()->owner_module);
+        // The legacy authenticated school caller still delivers after sync. Enforcement needs a separate cutover.
+        $this->app->bind(EmitterOwnership::class, static fn () => throw new \LogicException('Ownership cutover is not active.'));
+        $this->app->bind(CategoryCatalog::class, static fn () => throw new \LogicException('Admission and delivery must not load catalogs.'));
         foreach ([NotificationChannel::Push, NotificationChannel::Email, NotificationChannel::Sms] as $channel) {
             NotificationPreference::query()->create([
                 'user_id' => $this->recipient(), 'category' => NotificationCategory::Crisis,

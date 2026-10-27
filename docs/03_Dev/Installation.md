@@ -81,6 +81,22 @@ Runner проверяет owner label образа, затем запускае�
 и overrides сохраняются. Platform settings и его локальные lifecycle declarations
 читаются из `contracts/*/platform/v1/*.json`, включённых в образ.
 
+P4.7 добавляет `contracts/*/notifications/v1/categories.json` в образ Notifications:
+только данные категорий, без кода чужих модулей. После миграций Notifications
+release job явно вызывает `tools/bin/release-catalogs notifications "$NOTIFICATIONS_IMAGE"`
+с той же immutable image и сетью/DB credentials Notifications. Команда синхронизирует
+все категории атомарно; повтор без изменений не пишет строки, отсутствующие обычные
+категории становятся inactive. Смена владельца и ослабление crisis floor запрещены.
+Ошибка sync прерывает release job; boot, queue и scheduler сами sync не запускают.
+
+До согласованного pre-cutover старые category_registry/module_catalog операции
+сохраняются, ownership enforcement не подключён к admission или event routing.
+Плановый mismatch: `crisis` принадлежит `ai/AiCore`, но действующий
+`school -> notifications.intents.submit(category=crisis)` принимается и доставляется.
+Каталог не переносит владельца и не выдаёт School право эмиссии по будущему guard.
+Перед enforcement нужно согласовать producer/категорию этого сценария, проверить
+parity и существующую проекцию, replay и доставку; затем отдельно выполнить cutover.
+
 Адресные проверки JSON loader и команды не доказывают production rollout.
 Изолированный image smoke и полная release-приёмка остаются pending до P7.3.
 

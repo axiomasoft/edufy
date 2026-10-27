@@ -10,6 +10,7 @@ declare(strict_types=1);
  * build: stages a build context under storage/hybrid/image/<service>/context that contains ONLY
  *   packages/<chassis>/ (directories with composer.json), contracts/{_shared,<service>,<owners in service.json consumes>}/, modules/<service>/,
  *   apps/<service>/ and the pinned .private checkouts referenced by apps/<service>/composer.json;
+ *   Platform/Notifications also carry all producer JSON catalogs for their own catalog sync;
  *   no vendor, tests, .env, storage content or .git. Then builds docker/app.Dockerfile (§7).
  *   Without --base the source-free base (docker/php/Dockerfile target runtime, itself pinned by
  *   upstream digest) is built locally and referenced by its image id.
@@ -26,6 +27,7 @@ declare(strict_types=1);
 namespace EdufyTools;
 
 require __DIR__.'/lib/workspace.php';
+require __DIR__.'/lib/image-catalogs.php';
 
 [$args, $opts] = parseArgs($argv);
 if (isset($opts['help']) || count($args) !== 2 || ! in_array($args[0], ['build', 'inventory'], true)) {
@@ -109,15 +111,10 @@ function build(string $service, string $tag, array $opts): int
             $copy("contracts/{$owner}");
         }
     }
-    if ($service === 'platform') {
-        // Data declarations only: no foreign module code or unrelated foreign HTTP/event surfaces.
-        foreach (glob($root.'/contracts/*/platform/v1/*.json') ?: [] as $catalog) {
-            $relative = substr($catalog, strlen($root) + 1);
-            @mkdir(dirname($ctx.'/'.$relative), 0777, true);
-            if (! copy($catalog, $ctx.'/'.$relative)) {
-                fail('image: cannot stage Platform catalog '.$relative);
-            }
-        }
+    try {
+        stageOwnerCatalogs($root, $ctx, $service);
+    } catch (\RuntimeException $exception) {
+        fail($exception->getMessage());
     }
     if (is_dir("{$root}/modules/{$service}")) {
         $copy("modules/{$service}");
@@ -161,7 +158,8 @@ function build(string $service, string $tag, array $opts): int
         $baseDigest = (string) $base;
     }
     sh(['git', '-C', $root, 'rev-parse', 'HEAD'], $sha);
-    sh(['git', '-C', $root, 'status', '--porcelain', '--', "apps/{$service}", "modules/{$service}", 'packages', 'docker/app.Dockerfile'], $dirty);
+    sh(['git', '-C', $root, 'status', '--porcelain', '--', "apps/{$service}", "modules/{$service}", 'packages', 'contracts',
+        'docker/app.Dockerfile', 'tools/bin/image', 'tools/bin/lib/image-catalogs.php'], $dirty);
     $gitSha = trim((string) $sha).(trim((string) $dirty) !== '' ? '-dirty' : '');
     $lock = readJson("{$root}/apps/{$service}/composer.lock");
 

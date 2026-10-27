@@ -23,7 +23,7 @@ declare(strict_types=1);
  *   W9 module migrations reference only tables created by the module itself or by modules it requires.
  *   W10 apps/<s> generated files (composer.json, bootstrap, config, …) and the compose profiles equal
  *      `tools/bin/new-service --check` output (P13; needs the pinned private checkouts like W4).
- *   W11 service.json and module composer.json extra.edufy conform to architecture/schemas/{service,module}.schema.json.
+ *   W11 service/module manifests and Platform/Notifications release catalogs conform to their schemas and ownership.
  * manifest — generates architecture/manifests/{profiles,modules}.json from apps/<s>/service.json and the module
  *   composer.json files (+ the fenced view in docs/03_Dev/design/19_MODULE_MAP.md). Hand-maintained fields are kept:
  *   profile descriptive status fields, module data-ownership fields (owns_prefixes, owns_tables, not_owned; see data-ownership.json).
