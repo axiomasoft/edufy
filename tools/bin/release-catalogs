@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Run after the owner's migrations, using the same immutable application image and release credentials.
+set -euo pipefail
+
+usage() { echo 'Usage: tools/bin/release-catalogs <platform|notifications> <image@sha256:digest|sha256:image-id>' >&2; }
+if [ "$#" -ne 2 ]; then usage; exit 64; fi
+owner=$1
+image=$2
+case "$owner" in platform|notifications) ;; *) usage; exit 64 ;; esac
+if [[ ! "$image" =~ ^([^[:space:]@]+@)?sha256:[0-9a-f]{64}$ ]]; then
+  echo 'release-catalogs: an immutable image digest or image ID is required' >&2
+  exit 64
+fi
+: "${EDUFY_RELEASE_NETWORK:?Set the existing owner release network}"
+for name in APP_KEY DB_HOST DB_DATABASE DB_USERNAME DB_PASSWORD; do
+  if [ -z "${!name:-}" ]; then echo "release-catalogs: missing $name" >&2; exit 64; fi
+done
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+source "$ROOT/tools/bin/lib/heavy-run.sh"
+heavy_lock
+service=$(docker image inspect --format '{{ index .Config.Labels "net.edufy.service" }}' "$image")
+if [ "$service" != "$owner" ]; then
+  echo 'release-catalogs: image service label does not match the requested owner' >&2
+  exit 64
+fi
+environment=(--env APP_ENV=production --env APP_DEBUG=false --env AUTORUN_ENABLED=false)
+# Pass values from the release job environment without putting credentials in argv or reading a local .env.
+for name in APP_KEY DB_CONNECTION DB_HOST DB_PORT DB_DATABASE DB_USERNAME DB_PASSWORD DB_SCHEMA \
+  CACHE_STORE REDIS_HOST REDIS_PORT REDIS_PASSWORD LOG_CHANNEL LOG_LEVEL; do
+  if [ -v "$name" ]; then environment+=(--env "$name"); fi
+done
+exec docker run --rm --pull=never --network "$EDUFY_RELEASE_NETWORK" \
+  --workdir /var/www/html --entrypoint php "${environment[@]}" "$image" \
+  artisan "$owner:catalog:sync" --no-interaction

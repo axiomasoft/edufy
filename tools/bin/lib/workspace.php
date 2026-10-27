@@ -248,6 +248,15 @@ function manifestSchemaErrors(string $root): array
         }
     }
 
+    // During the catalog cutover, schema validity alone cannot prove that defaults and floors were preserved.
+    $extractor = $root.'/tools/bin/platform-catalogs';
+    if ($errors === [] && is_file($extractor)) {
+        exec(escapeshellarg(PHP_BINARY).' '.escapeshellarg($extractor).' --check 2>&1', $output, $status);
+        if ($status !== 0) {
+            $errors[] = 'W11 platform settings catalog parity: '.implode(' | ', $output);
+        }
+    }
+
     return $errors;
 }
 

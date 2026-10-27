@@ -19,7 +19,13 @@ $root = dirname(__DIR__, 2);
 $check = in_array('--check', $argv, true);
 $config = require $root.'/modules/platform/Platform/config/settings.php';
 $byService = [];
+$keys = [];
 foreach ($config['definitions'] as $entry) {
+    if (isset($keys[$entry['key']])) {
+        fwrite(STDERR, "platform-catalogs: duplicate key {$entry['key']}\n");
+        exit(1);
+    }
+    $keys[$entry['key']] = true;
     $prefix = explode('.', $entry['key'])[0];
     $service = OWNERS[$prefix] ?? null;
     if ($service === null) {
@@ -30,6 +36,16 @@ foreach ($config['definitions'] as $entry) {
 }
 ksort($byService);
 $drift = [];
+$normalize = static function (mixed $value) use (&$normalize): mixed {
+    if ($value instanceof stdClass) {
+        $properties = get_object_vars($value);
+        ksort($properties);
+
+        return (object) array_map($normalize, $properties);
+    }
+
+    return is_array($value) ? array_map($normalize, $value) : $value;
+};
 foreach (glob($root.'/contracts/*/platform/v1/settings.json') ?: [] as $file) {
     if (! isset($byService[basename(dirname($file, 3))])) {
         $drift[] = substr($file, strlen($root) + 1).' (stale)';
@@ -41,7 +57,14 @@ foreach (glob($root.'/contracts/*/platform/v1/settings.json') ?: [] as $file) {
 foreach ($byService as $service => $entries) {
     $path = "contracts/{$service}/platform/v1/settings.json";
     $json = json_encode(['service' => $service, 'definitions' => $entries], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRESERVE_ZERO_FRACTION | JSON_THROW_ON_ERROR)."\n";
-    if (@file_get_contents($root.'/'.$path) !== $json) {
+    $current = @file_get_contents($root.'/'.$path);
+    try {
+        $matches = $current !== false && serialize($normalize(json_decode($current, flags: JSON_THROW_ON_ERROR)))
+            === serialize($normalize(json_decode($json, flags: JSON_THROW_ON_ERROR)));
+    } catch (JsonException) {
+        $matches = false;
+    }
+    if (! $matches) {
         $drift[] = $path;
         if (! $check) {
             @mkdir(dirname($root.'/'.$path), 0777, true);

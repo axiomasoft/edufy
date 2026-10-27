@@ -59,6 +59,31 @@ credential/settings, один admin/school/audit и отрицательные a
 кейсы. Код выхода `make test` и `make test-env-destroy` — 0 на проверенном
 локальном запуске 2026-09-24. Production rollout и upgrade относятся к P7.
 
+## Каталоги сервисов — PLAN2.P4.6
+
+После миграций и установки scope levels существующим `SetScopeLevelsSeeder`
+release job вызывает:
+
+```bash
+tools/bin/release-catalogs platform "$PLATFORM_IMAGE"
+```
+
+`PLATFORM_IMAGE` — immutable image ID `sha256:…` или registry reference с `@sha256:…`. Job передаёт существующую сеть через
+`EDUFY_RELEASE_NETWORK` и `APP_KEY`, `DB_HOST`, `DB_DATABASE`, `DB_USERNAME`,
+`DB_PASSWORD` из своего окружения; при необходимости также `DB_PORT`, `DB_SCHEMA`,
+`DB_CONNECTION` и настройки cache/Redis. Локальные `.env` не читаются.
+
+Runner проверяет owner label образа, затем запускает в нём
+`php artisan platform:catalog:sync --no-interaction` без source mounts и возвращает
+его настоящий exit. Миграции и выпуск выполняет вызывающий release job; ошибка
+останавливает дальнейшие шаги. Повторная синхронизация неизменённого settings
+каталога не меняет строки; исчезнувшие definitions становятся inactive, значения
+и overrides сохраняются. Platform settings и его локальные lifecycle declarations
+читаются из `contracts/*/platform/v1/*.json`, включённых в образ.
+
+Адресные проверки JSON loader и команды не доказывают production rollout.
+Изолированный image smoke и полная release-приёмка остаются pending до P7.3.
+
 ## Application image — P2.4 → P7
 
 Образ содержит исходники, production vendor и Vite assets; app/queue/scheduler

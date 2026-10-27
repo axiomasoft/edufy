@@ -1,0 +1,20 @@
+{
+    "service": "identity",
+    "policies": [],
+    "erasure": [
+        {
+            "contour": "identity",
+            "handler": "Identity\\Infrastructure\\Erasure\\IdentityErasureHandler",
+            "models": [
+                "Identity\\Domain\\Models\\AuthSession",
+                "Identity\\Domain\\Models\\LoginSession",
+                "Identity\\Domain\\Models\\ActorCredential",
+                "Identity\\Domain\\Models\\PasswordResetToken",
+                "Identity\\Domain\\Models\\User",
+                "Identity\\Domain\\Models\\Consent",
+                "Identity\\Domain\\Models\\ParentLink"
+            ],
+            "retention_basis": "DP-08 §2.3: каркас учётной записи и доказательства явной заявки на удаление."
+        }
+    ]
+}

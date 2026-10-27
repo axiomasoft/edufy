@@ -155,6 +155,20 @@ try {
     $expect(manifestSchemaErrors($temporary) === ['W11 contracts/school/platform/v1/settings.json $.service: must equal the owning contracts/<service> directory'], 'catalog service must match directory');
     unlink($temporary.'/contracts/school/platform/v1/settings.json');
     unlink($temporary.'/contracts/school/platform/v1/lifecycle.json');
+    // Exercise the real extractor through W11: valid JSON with changed defaults must still fail before cutover.
+    $put('tools/bin/platform-catalogs', (string) file_get_contents(root().'/tools/bin/platform-catalogs'));
+    $entry = (array) $catalog->definitions[0];
+    $entry['key'] = 'jrn.week_start';
+    $entry['value_type'] = 'int';
+    $put('modules/platform/Platform/config/settings.php', '<?php return '.var_export(['definitions' => [$entry]], true).';');
+    $catalog->definitions[0] = (object) $entry;
+    $put('contracts/school/platform/v1/settings.json', json_encode($catalog, JSON_THROW_ON_ERROR));
+    $expect(manifestSchemaErrors($temporary) === [], 'W11 accepts normalized 1:1 catalog parity');
+    $catalog->definitions[0]->default_value = 2;
+    $put('contracts/school/platform/v1/settings.json', json_encode($catalog, JSON_THROW_ON_ERROR));
+    $errors = manifestSchemaErrors($temporary);
+    $expect(count($errors) === 1 && str_starts_with($errors[0], 'W11 platform settings catalog parity:'), 'W11 rejects changed catalog defaults');
+    unlink($temporary.'/tools/bin/platform-catalogs');
     unlink($temporary.'/architecture/schemas/service.schema.json');
     $errors = manifestSchemaErrors($temporary);
     $expect(str_starts_with($errors[0], 'W11 architecture/schemas/service.schema.json: cannot read schema'), 'missing schema fails closed');

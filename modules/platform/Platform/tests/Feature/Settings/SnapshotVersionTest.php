@@ -15,6 +15,13 @@ use Platform\Domain\Models\SetDefinition;
 use Platform\Domain\Models\SetScopeLevel;
 
 // T3 (settings-invariants S3): version = max(change_seq) of the keys; monotonic, forget raises it, other keys do not.
+use function Platform\Tests\Support\catalogDefinitions;
+use function Platform\Tests\Support\clearCatalogFiles;
+
+require_once __DIR__.'/../../Support/CatalogFiles.php';
+
+afterEach(fn () => clearCatalogFiles());
+
 beforeEach(function (): void {
     config(['cache.default' => 'array']);
     // ServiceTestCase runs the canonical-reference SQL hook after RefreshDatabase starts its wrapper. Reopen
@@ -75,7 +82,7 @@ it('does not raise a school version for a write in a foreign school scope, and t
     $entry = ['key' => 'platform.test_school_version', 'category' => 'platform', 'value_type' => 'int',
         'default_value' => 200, 'scope_levels' => ['school'], 'constraints' => ['min' => 1, 'max' => 1000],
         'value_schema' => ['type' => 'integer'], 'schema_version' => 1, 'resolution' => 'replace', 'minimum_key' => null];
-    config(['settings.definitions' => [...config('settings.definitions'), $entry]]);
+    catalogDefinitions([...catalogDefinitions(), $entry]);
     $this->seed(SetDefinitionsSeeder::class);
     SetScopeLevel::query()->where('key', 'school')->update(['is_active' => true]);
     [$own, $foreign] = [(string) Str::uuid(), (string) Str::uuid()];

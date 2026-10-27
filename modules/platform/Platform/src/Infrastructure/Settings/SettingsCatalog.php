@@ -4,17 +4,22 @@ declare(strict_types=1);
 
 namespace Platform\Infrastructure\Settings;
 
+use Edufy\Wire\Contracts\ContractCatalog;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\DB;
 use LogicException;
 use Platform\Domain\Models\SetDefinition;
 use Platform\Domain\Models\SetScopeLevel;
+use Platform\Domain\Settings\SettingsJsonCast;
 use Platform\Domain\Settings\SettingsValueValidator;
+use stdClass;
 
-/** Config is authoritative; database definitions are a searchable projection. */
+/** Release catalogs are authoritative; database definitions are a searchable projection. */
 /** @phpstan-type Entry array{key: string, category: string, value_type: string, default_value: mixed, constraints: array<string, mixed>|null, scope_levels: list<string>, value_schema: array<string, mixed>, schema_version: int, resolution: string, minimum_key: string|null, freshness?: 'strict'|'eventual'} */
 final readonly class SettingsCatalog
 {
+    public function __construct(private ContractCatalog $contracts) {}
+
     public function synchronize(): void
     {
         $entries = $this->definitions();
@@ -53,17 +58,30 @@ final readonly class SettingsCatalog
                 // S5: freshness=strict keys are never served stale inside a consumer transaction; absent = eventual.
                 $values['freshness'] = $entry['freshness'] ?? 'eventual';
                 $values['minimum_key'] = isset($known[$entry['minimum_key'] ?? '']) ? $entry['minimum_key'] : null;
-                SetDefinition::query()->updateOrCreate(attributes: ['key' => $entry['key']], values: $values + [
+                $values += [
                     'catalog_hash' => self::hash(entry: $entry), 'description' => "Каноническая настройка {$entry['key']}.", 'is_active' => true,
-                ]);
+                ];
+                $definition = SetDefinition::query()->firstOrNew(['key' => $entry['key']]);
+                foreach ($values as $attribute => $value) {
+                    // jsonb preserves values, but its object key order differs from release JSON. Do not dirty
+                    // an unchanged projection merely by filling an equivalent cast value again.
+                    if (! $definition->exists || self::normalized($definition->getAttribute($attribute)) !== self::normalized($value)) {
+                        $definition->setAttribute($attribute, $value);
+                    }
+                }
+                if (! $definition->exists || $definition->isDirty()) {
+                    $definition->save();
+                }
             }
             foreach ($entries as $entry) {
                 if ($entry['minimum_key'] !== null) {
-                    SetDefinition::query()->where('key', $entry['key'])->update(['minimum_key' => $entry['minimum_key']]);
+                    SetDefinition::query()->where('key', $entry['key'])
+                        ->where(fn ($query) => $query->whereNull('minimum_key')->orWhere('minimum_key', '!=', $entry['minimum_key']))
+                        ->update(['minimum_key' => $entry['minimum_key']]);
                 }
             }
-            SetDefinition::query()->whereNotNull('catalog_hash')->whereNotIn('key', array_keys($byKey))->update(['is_active' => false]);
-            SetScopeLevel::query()->whereIn('key', ['country', 'region'])->update(['is_active' => true]);
+            SetDefinition::query()->whereNotNull('catalog_hash')->whereNotIn('key', array_keys($byKey))->where('is_active', true)->update(['is_active' => false]);
+            SetScopeLevel::query()->whereIn('key', ['country', 'region'])->where('is_active', false)->update(['is_active' => true]);
         });
     }
 
@@ -90,10 +108,53 @@ final readonly class SettingsCatalog
      */
     public function definitions(): array
     {
-        /** @var list<Entry> $entries */
-        $entries = config('settings.definitions', []);
+        $files = glob($this->contracts->contractsDir.'/*/platform/v1/settings.json') ?: [];
+        if ($files === []) {
+            throw new LogicException('Platform settings catalogs are missing from the release.');
+        }
+        sort($files, SORT_STRING);
+        $entries = [];
+        $keys = [];
+        foreach ($files as $file) {
+            $document = json_decode((string) file_get_contents($file), flags: JSON_THROW_ON_ERROR);
+            if (! $document instanceof stdClass || ($document->service ?? null) !== basename(dirname($file, 3))
+                || ! is_array($document->definitions ?? null)) {
+                throw new LogicException('Invalid Platform settings catalog: '.$file);
+            }
+            foreach ($document->definitions as $entry) {
+                if (! $entry instanceof stdClass || ! is_string($entry->key ?? null) || isset($keys[$entry->key])) {
+                    throw new LogicException('Invalid or duplicate settings catalog entry.');
+                }
+                $keys[$entry->key] = true;
+                $entries[] = SettingsJsonCast::decode(json: json_encode($entry, JSON_THROW_ON_ERROR));
+            }
+        }
 
         return $entries;
+    }
+
+    /** Compare JSON objects independent of key order, preserving scalar types and list order. */
+    private static function normalized(mixed $value): string
+    {
+        $normalize = static function (mixed $node) use (&$normalize): mixed {
+            if ($node instanceof stdClass) {
+                $properties = get_object_vars($node);
+                ksort($properties);
+
+                return (object) array_map($normalize, $properties);
+            }
+            if (is_array($node)) {
+                if (! array_is_list($node)) {
+                    ksort($node);
+                }
+
+                return array_map($normalize, $node);
+            }
+
+            return $node;
+        };
+
+        return json_encode($normalize($value), JSON_THROW_ON_ERROR | JSON_PRESERVE_ZERO_FRACTION);
     }
 
     public function definition(string $key): SetDefinition

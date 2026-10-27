@@ -15,12 +15,19 @@ use Platform\Domain\Models\AuditLog;
 use Platform\Domain\Models\SetDefinition;
 use Platform\Domain\Models\SetScopeLevel;
 
+use function Platform\Tests\Support\catalogDefinitions;
+use function Platform\Tests\Support\clearCatalogFiles;
+
+require_once __DIR__.'/../Support/CatalogFiles.php';
+
+afterEach(fn () => clearCatalogFiles());
+
 beforeEach(function (): void {
     config(['cache.default' => 'array']);
     $entry = ['key' => 'platform.test_territorial', 'category' => 'platform', 'value_type' => 'int',
         'default_value' => 200, 'scope_levels' => ['school', 'region', 'country'], 'constraints' => ['min' => 1, 'max' => 1000],
         'value_schema' => ['type' => 'integer'], 'schema_version' => 1, 'resolution' => 'replace', 'minimum_key' => null];
-    config(['settings.definitions' => [...config('settings.definitions'), $entry]]);
+    catalogDefinitions([...catalogDefinitions(), $entry]);
     $this->seed(SetScopeLevelsSeeder::class);
     $this->seed(SetDefinitionsSeeder::class);
     SetScopeLevel::query()->where('key', 'school')->update(['is_active' => true]);
@@ -138,14 +145,14 @@ it('rejects forged ancestry, cross school writes and territory edits from school
     $this->tenant->runFor(new TenantKey('school', $this->other->id), fn () => expect(fn () => $this->settings->resolve(key: 'platform.test_territorial', scopeIds: ['country' => $this->country->id]))->toThrow(LogicException::class));
 });
 
-it('uses config defaults and detects a stale projection without losing an override', function (): void {
+it('uses catalog defaults and detects a stale projection without losing an override', function (): void {
     SetDefinition::query()->where('key', 'platform.test_territorial')->update(['default_value' => 999]);
     $this->tenant->runFor(TenantKey::platform(), function (): void {
         expect($this->settings->resolve(key: 'platform.test_territorial'))->toBe(200);
         $this->settings->put(key: 'platform.test_territorial', level: 'platform', scopeId: null, value: 400);
-        $entries = config('settings.definitions');
+        $entries = catalogDefinitions();
         $entries[array_key_last($entries)]['default_value'] = 250;
-        config(['settings.definitions' => $entries]);
+        catalogDefinitions($entries);
         expect(fn () => $this->settings->resolve(key: 'platform.test_territorial'))->toThrow(LogicException::class);
         $this->seed(SetDefinitionsSeeder::class);
         expect($this->settings->resolve(key: 'platform.test_territorial'))->toBe(400);
@@ -171,13 +178,13 @@ it('validates the whole catalog before sync and deactivates removed keys without
         $key = 'platform.test_territorial';
         $this->settings->put(key: $key, level: 'platform', scopeId: null, value: 300);
         $id = SetDefinition::query()->where('key', $key)->value('id');
-        $entries = config('settings.definitions');
+        $entries = catalogDefinitions();
         $entries[array_key_last($entries)]['default_value'] = 'invalid';
-        config(['settings.definitions' => $entries]);
+        catalogDefinitions($entries);
         expect(fn () => $this->seed(SetDefinitionsSeeder::class))->toThrow(ValidationException::class);
         expect(SetDefinition::query()->where('key', $key)->value('id'))->toBe($id);
         array_pop($entries);
-        config(['settings.definitions' => $entries]);
+        catalogDefinitions($entries);
         $this->seed(SetDefinitionsSeeder::class);
         expect(SetDefinition::query()->where('key', $key)->value('is_active'))->toBeFalse();
         expect(fn () => $this->settings->resolve(key: $key))->toThrow(ModelNotFoundException::class);
@@ -189,14 +196,14 @@ it('refuses to publish incompatible schemas over preserved live overrides', func
         $key = 'platform.test_territorial';
         $this->settings->put(key: $key, level: 'platform', scopeId: null, value: 500);
         $hash = SetDefinition::query()->where('key', $key)->value('catalog_hash');
-        $entries = config('settings.definitions');
+        $entries = catalogDefinitions();
         $entries[array_key_last($entries)]['constraints']['max'] = 400;
-        config(['settings.definitions' => $entries]);
+        catalogDefinitions($entries);
         expect(fn () => $this->seed(SetDefinitionsSeeder::class))->toThrow(ValidationException::class);
         expect(SetDefinition::query()->where('key', $key)->value('catalog_hash'))->toBe($hash);
         $entries[array_key_last($entries)]['constraints']['max'] = 1000;
         $entries[array_key_last($entries)]['schema_version'] = 2;
-        config(['settings.definitions' => $entries]);
+        catalogDefinitions($entries);
         expect(fn () => $this->seed(SetDefinitionsSeeder::class))->toThrow(LogicException::class);
         expect(SetDefinition::query()->where('key', $key)->value('catalog_hash'))->toBe($hash);
     });
@@ -243,9 +250,9 @@ it('checks school thresholds against the current platform preset after platform 
 });
 
 it('aggregates all territorial floors and clamps old raw values while rejecting lower writes', function (): void {
-    $entries = config('settings.definitions');
+    $entries = catalogDefinitions();
     $entries[array_key_last($entries)]['minimum_key'] = 'privacy.att_retention_floor_days';
-    config(['settings.definitions' => $entries]);
+    catalogDefinitions($entries);
     $this->seed(SetDefinitionsSeeder::class);
     $this->tenant->runFor(TenantKey::platform(), function (): void {
         $this->settings->put(key: 'privacy.att_retention_floor_days', level: 'platform', scopeId: null, value: 210);

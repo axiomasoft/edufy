@@ -31364,6 +31364,46 @@
             }
           }
         ]
+      },
+      {
+        "file": "modules/platform/Platform/tests/Feature/Settings/CatalogSyncCommandTest.php",
+        "status": "moved",
+        "dependency_scan_exempt": false,
+        "original_sha256": null,
+        "runner_results": [
+          {
+            "application": {
+              "passed": 3,
+              "failed": 1,
+              "errors": 0,
+              "skipped": 0
+            }
+          },
+          {
+            "application": {
+              "passed": 4,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            }
+          },
+          {
+            "application": {
+              "passed": 1,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            }
+          },
+          {
+            "application": {
+              "passed": 2,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            }
+          }
+        ]
       }
     ],
     "dependency_scan_exempt_files": [

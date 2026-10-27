@@ -8,6 +8,7 @@ use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
 use Edufy\Kernel\Lifecycle\LocalLifecycleRegistry;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Wire\Contracts\ContractCatalog;
 use Identity\Contracts\ConsentScope;
 use Identity\Contracts\ConsentService;
 use Identity\Database\Factories\ConsentFactory;
@@ -139,6 +140,14 @@ final class ParentConsentOwnershipTest extends TestCase
         $this->assertSame(IdentityErasureHandler::class, $identity['handler']);
         $this->assertContains(ParentLink::class, $identity['models']);
         $this->assertContains(Consent::class, $identity['models']);
+        $catalog = json_decode(file_get_contents(app(ContractCatalog::class)->contractsDir.'/identity/platform/v1/lifecycle.json'), true, flags: JSON_THROW_ON_ERROR);
+        $this->assertSame('identity', $catalog['service']);
+        $this->assertSame([], $catalog['policies']);
+        $this->assertCount(1, $catalog['erasure']);
+        $entry = $catalog['erasure'][0];
+        sort($entry['models']);
+        $this->assertSame('identity', $entry['contour']);
+        $this->assertEquals(array_diff_key($entry, ['contour' => true]), array_diff_key($identity, ['policies_present_at_registration' => true]));
 
         $missing = DB::select(<<<'SQL'
             SELECT c.conrelid::regclass::text AS carrier, a.attname AS column_name

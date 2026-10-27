@@ -44,13 +44,11 @@ use Platform\Contracts\RetentionDays;
 use Platform\Contracts\RetentionHoldFacts;
 use Platform\Contracts\ScopeLevelRegistry;
 use Platform\Contracts\SettingsPort;
-use Platform\Domain\Models\AuditLog;
 use Platform\Domain\Settings\SettingsScopeRegistry;
 use Platform\Infrastructure\Audit\AuditReadRepository;
 use Platform\Infrastructure\Audit\AuditRepository;
 use Platform\Infrastructure\Erasure\ErasureReviewReader;
 use Platform\Infrastructure\Erasure\RegistryBinding;
-use Platform\Infrastructure\Lifecycle\AuditLogRetentionPolicy;
 use Platform\Infrastructure\Lifecycle\CommunicationsRetentionGuard;
 use Platform\Infrastructure\Lifecycle\LocalAccountRetentionClock;
 use Platform\Infrastructure\Lifecycle\LocalLifecycleSchoolDirectory;
@@ -168,7 +166,6 @@ final class PlatformServiceProvider extends ServiceProvider
                 $this->app->make(TenantSchoolColumnMetadataCache::class)->flush();
             }
         });
-        $this->app->make(DataLifecycleRegistry::class)->register(model: AuditLog::class, policy: AuditLogRetentionPolicy::class);
         $this->app->make(RegistryBinding::class)->register();
         // ADR-006: one application per service; every role of the image registers the service's own surface.
         // Routes/migrations/schedules are inert outside their role; commands only exist in the console.

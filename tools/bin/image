@@ -109,6 +109,16 @@ function build(string $service, string $tag, array $opts): int
             $copy("contracts/{$owner}");
         }
     }
+    if ($service === 'platform') {
+        // Data declarations only: no foreign module code or unrelated foreign HTTP/event surfaces.
+        foreach (glob($root.'/contracts/*/platform/v1/*.json') ?: [] as $catalog) {
+            $relative = substr($catalog, strlen($root) + 1);
+            @mkdir(dirname($ctx.'/'.$relative), 0777, true);
+            if (! copy($catalog, $ctx.'/'.$relative)) {
+                fail('image: cannot stage Platform catalog '.$relative);
+            }
+        }
+    }
     if (is_dir("{$root}/modules/{$service}")) {
         $copy("modules/{$service}");
     } else {
