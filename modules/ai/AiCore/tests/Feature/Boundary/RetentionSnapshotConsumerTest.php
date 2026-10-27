@@ -72,6 +72,27 @@ final class RetentionSnapshotConsumerTest extends ServiceTestCase
         });
     }
 
+    public function test_alias_snapshot_coverage_preserves_canonical_overrides_and_strict_invalidation(): void
+    {
+        app(TenantContext::class)->runFor(TenantKey::platform(), function (): void {
+            $alias = 'retention.'.self::KEY.'.days';
+            $store = app(PolicySnapshot::class);
+            $store->remember('platform', null, 1, [$alias => 90, self::KEY => 90], [], keys: [$alias], strictKeys: [$alias, self::KEY]);
+            self::assertSame(90, app(RetentionDays::class)->days(self::KEY));
+            app(SettingsPort::class)->put(self::KEY, 'platform', null, 120);
+            self::assertSame(120, app(RetentionDays::class)->days(self::KEY));
+            self::assertSame(1, $store->markStale([self::KEY], 2));
+            try {
+                app(RetentionDays::class)->days(self::KEY);
+                self::fail('An alias snapshot bypassed canonical strict invalidation.');
+            } catch (CapabilityUnavailable $error) {
+                self::assertStringContainsString('snapshot_stale_in_transaction', $error->getMessage());
+            }
+            self::assertSame(1, DB::table('carrier_policy_override')->where('setting_key', self::KEY)->count());
+            self::assertSame(0, DB::table('carrier_policy_override')->where('setting_key', $alias)->count());
+        });
+    }
+
     public function test_fresh_snapshot_does_not_authorize_retention_callbacks_or_context_traversal(): void
     {
         $tenant = app(TenantContext::class);

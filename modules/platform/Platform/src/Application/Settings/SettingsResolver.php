@@ -257,24 +257,60 @@ final readonly class SettingsResolver implements SettingsPort
     {
         $values = [];
         $missing = [];
-        $known = SetDefinition::query()->whereIn('key', $keys)->where('is_active', true)->pluck('key')->all();
+        $sources = [];
         foreach ($keys as $key) {
-            if (in_array($key, $known, true)) {
+            $source = $key;
+            // Read-only aliases of existing day-valued settings; years/hours and policy floors keep their units.
+            if (str_starts_with($key, 'retention.') && str_ends_with($key, '.days')) {
+                $candidate = substr($key, strlen('retention.'), -strlen('.days'));
+                if (str_ends_with($candidate, '_retention_days') || str_ends_with($candidate, '.retention_days')) {
+                    $source = $candidate;
+                }
+            }
+            $sources[$key] = $source;
+        }
+        $known = SetDefinition::query()->whereIn('key', array_values($sources))->where('is_active', true)
+            ->get(['key', 'value_type', 'freshness'])->keyBy('key');
+        $resolved = [];
+        $strict = [];
+        foreach ($keys as $key) {
+            $source = $sources[$key];
+            $definition = $known->get($source);
+            if ($definition !== null && ($key === $source || $definition->value_type === 'int')) {
                 // RR supplies a stable view without advisory reader locks. Repository caching is disabled in
                 // every open transaction, including this snapshot and an accepted RR/SERIALIZABLE caller.
-                $values[$key] = $this->explain(key: $key, scopeIds: $scopeIds)['value'];
+                if (! array_key_exists($source, $resolved)) {
+                    $resolved[$source] = $this->explain(key: $source, scopeIds: $scopeIds);
+                }
+                $values[$key] = $resolved[$source]['value'];
+                // Consumers cover returned keys as well as requested ones: canonical change notices must still
+                // invalidate a snapshot requested by alias. No second definition or override namespace is created.
+                $values[$source] = $resolved[$source]['value'];
+                $requiresFresh = $definition->freshness === 'strict';
+                if ($key !== $source && ($floor = $resolved[$source]['floor']) !== null) {
+                    $values[$floor['key']] = $floor['value'];
+                    if (SetDefinition::query()->where('key', $floor['key'])->where('freshness', 'strict')->exists()) {
+                        $strict[] = $floor['key'];
+                        $requiresFresh = true;
+                    }
+                }
+                if ($requiresFresh) {
+                    $strict[] = $key;
+                    $strict[] = $source;
+                }
             } else {
                 $values[$key] = null;
                 $missing[] = $key;
             }
         }
 
-        $strict = SetDefinition::query()->whereIn('key', $known)->where('freshness', 'strict')->orderBy('key')->pluck('key')->all();
+        $strict = array_values(array_unique($strict));
+        sort($strict, SORT_STRING);
         $sortedKeys = $keys;
         sort($sortedKeys, SORT_STRING);
 
-        return ['version' => $this->changeSeq(keys: $keys, scopeIds: $scopeIds), 'values' => $values,
-            'strict_keys' => array_values(array_map('strval', $strict)), 'missing' => $missing,
+        return ['version' => $this->changeSeq(keys: array_values(array_unique($sources)), scopeIds: $scopeIds), 'values' => $values,
+            'strict_keys' => $strict, 'missing' => $missing,
             'keyset_hash' => hash('sha256', json_encode($sortedKeys, JSON_THROW_ON_ERROR))];
     }
 

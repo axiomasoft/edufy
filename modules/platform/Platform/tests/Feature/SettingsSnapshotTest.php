@@ -13,11 +13,13 @@ use Edufy\Outbox\PolicySnapshot;
 use Edufy\Tools\Testing\CanonicalReferenceDouble;
 use Edufy\Wire\Server\CredentialStore;
 use Edufy\Wire\Server\WireKernel;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Platform\Application\Settings\SettingsResolver;
 use Platform\Contracts\SettingsPort;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
 use Platform\Domain\Models\AuditLog;
@@ -26,6 +28,7 @@ use Platform\Domain\Models\SetDefinition;
 use Platform\Domain\Settings\SettingsScopeRegistry;
 use Platform\Infrastructure\Audit\AuditProjector;
 use Platform\Infrastructure\Outbox\OutboxWriter;
+use Platform\Infrastructure\Settings\SettingsCatalog;
 
 const SNAPSHOT_BEARER = 'platform-school-bearer-secret-32b';
 
@@ -124,6 +127,141 @@ it('serves complete keyset metadata on snapshot_v2 and keeps the v1 response sha
             'platform.unknown_snapshot_key', 'privacy.att_retention_days',
         ], JSON_THROW_ON_ERROR)))
         ->and($v2->json('data.result.version'))->toBe($v1->json('data.result.version'));
+});
+
+it('reads retention aliases from canonical overrides and tracks their deletion without creating definitions', function (): void {
+    $key = 'privacy.ai_task_retention_days';
+    $alias = 'retention.'.$key.'.days';
+    $settings = app(SettingsPort::class);
+    $tenant = app(TenantContext::class);
+    $read = fn (string $requested): array => app(SettingsResolver::class)->snapshot([$requested]);
+
+    $tenant->runFor(TenantKey::platform(), function () use ($key, $alias, $settings, $read): void {
+        $definitions = DB::table('set_definitions')->count();
+        $settings->put(key: $key, level: 'platform', scopeId: null, value: 120);
+        $canonical = $read($key);
+        $aliased = $read($alias);
+        expect($aliased['values'])->toBe([$alias => 120, $key => 120])
+            ->and($aliased['version'])->toBe($canonical['version'])
+            ->and($aliased['missing'])->toBe([])
+            ->and($aliased['keyset_hash'])->toBe(hash('sha256', json_encode([$alias], JSON_THROW_ON_ERROR)));
+        expect(fn () => $settings->put(key: $alias, level: 'platform', scopeId: null, value: 150))
+            ->toThrow(ModelNotFoundException::class);
+
+        $settings->forget(key: $key, level: 'platform', scopeId: null);
+        $forgotten = $read($alias);
+        expect($forgotten['values'])->toBe([$alias => 90, $key => 90])
+            ->and($forgotten['version'])->toBeGreaterThan($aliased['version'])
+            ->and($forgotten['version'])->toBe($read($key)['version'])
+            ->and(DB::table('set_definitions')->count())->toBe($definitions)
+            ->and(DB::table('set_values')->where('definition_key', $alias)->whereNull('scope_id')->count())->toBe(0);
+    });
+});
+
+it('serves retention aliases through both snapshot protocols with the canonical territorial floor', function (): void {
+    $key = 'privacy.att_retention_days';
+    $alias = 'retention.'.$key.'.days';
+    $floorKey = 'privacy.att_retention_floor_days';
+    SetDefinition::query()->where('key', $floorKey)->update(['freshness' => 'strict']);
+    $school = (string) Str::uuid();
+    $country = (string) Str::uuid();
+    DB::table('set_scope_ancestry')->insert([
+        'id' => (string) Str::uuid(), 'child_level' => 'school', 'child_id' => $school,
+        'parent_level' => 'country', 'parent_id' => $country, 'created_at' => now(), 'updated_at' => now(),
+    ]);
+    $settings = app(SettingsPort::class);
+    $settings->registerScope('country', fn (?string $id, ?string $schoolId, bool $platform): bool => $platform || $id === $country);
+    app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($settings, $country): void {
+        $settings->put(key: 'privacy.att_retention_floor_days', level: 'country', scopeId: $country, value: 800);
+    });
+    $payload = ['keys' => [$alias], 'scope_type' => 'school', 'scope_id' => $school];
+    $v1 = $this->withToken(SNAPSHOT_BEARER)->postJson('/internal/v1/settings/snapshot', snapshotEnvelope($payload));
+    $v2 = $this->withToken(SNAPSHOT_BEARER)->postJson('/internal/v1/settings/snapshot-v2', snapshotEnvelope($payload));
+    expect($v1->status())->toBe(200, (string) $v1->getContent())
+        ->and(array_keys($v1->json('data.result')))->toBe(['version', 'values'])
+        ->and($v2->status())->toBe(200, (string) $v2->getContent())
+        ->and($v2->json('data.result.values'))->toBe([$alias => 800, $key => 800, $floorKey => 800])
+        ->and($v2->json('data.result.strict_keys'))->toBe([$key, $floorKey, $alias])
+        ->and($v2->json('data.result.values'))->toBe($v1->json('data.result.values'))
+        ->and($v2->json('data.result.version'))->toBe($v1->json('data.result.version'));
+
+    $data = $v2->json('data.result');
+    $store = app(PolicySnapshot::class);
+    $store->remember('school', $school, $data['version'], $data['values'], [], keys: [$alias], strictKeys: $data['strict_keys']);
+    expect($store->markStale([$floorKey], $data['version'] + 1))->toBe(1)
+        ->and($store->fresh('school', $school, [$alias]))->toBeNull();
+
+    app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($settings, $country): void {
+        $settings->put(key: 'privacy.att_retention_floor_days', level: 'country', scopeId: $country, value: 900);
+    });
+    $changed = $this->withToken(SNAPSHOT_BEARER)->postJson('/internal/v1/settings/snapshot-v2', snapshotEnvelope($payload));
+    expect($changed->status())->toBe(200)
+        ->and($changed->json('data.result.values'))->toBe([$alias => 900, $key => 900, $floorKey => 900])
+        ->and($changed->json('data.result.version'))->toBeGreaterThan($v2->json('data.result.version'));
+});
+
+it('keeps retention alias strictness and canonical invalidation in the local snapshot', function (): void {
+    $key = 'privacy.ai_task_retention_days';
+    $alias = 'retention.'.$key.'.days';
+    SetDefinition::query()->where('key', $key)->update(['freshness' => 'strict']);
+    $school = (string) Str::uuid();
+    $response = $this->withToken(SNAPSHOT_BEARER)->postJson('/internal/v1/settings/snapshot-v2', snapshotEnvelope([
+        'keys' => [$alias], 'scope_type' => 'school', 'scope_id' => $school,
+    ]));
+    expect($response->status())->toBe(200, (string) $response->getContent())
+        ->and($response->json('data.result.strict_keys'))->toBe([$key, $alias]);
+    $data = $response->json('data.result');
+    $store = app(PolicySnapshot::class);
+    $store->remember('school', $school, $data['version'], $data['values'], [], keys: [$alias], strictKeys: $data['strict_keys']);
+    $row = $store->fresh('school', $school, [$alias, $key]);
+    expect($row)->not->toBeNull()
+        ->and($store->strictKeys($row))->toBe([$key, $alias])
+        ->and($store->markStale([$key], $data['version'] + 1))->toBe(1)
+        ->and($store->fresh('school', $school, [$alias]))->toBeNull();
+    expect(fn () => $store->assertCurrent('school', $school, $data['version']))->toThrow(LogicException::class, 'устарел');
+});
+
+it('does not invent day aliases for years hours floors missing or inactive retention settings', function (): void {
+    SetDefinition::query()->where('key', 'ai.derived_artifacts_retention_days')->update(['is_active' => false]);
+    $missing = [
+        'retention.privacy.crisis_event_retention_years.days',
+        'retention.platform.outbox_delivered_retention_hours.days',
+        'retention.privacy.att_retention_floor_days.days',
+        'retention.platform.unknown_retention_days.days',
+        'retention.ai.derived_artifacts_retention_days.days',
+    ];
+    $zero = 'retention.gov.ministry_staff_retention_days.days';
+    $result = app(TenantContext::class)->runFor(TenantKey::platform(), fn (): array => app(SettingsResolver::class)->snapshot([...$missing, $zero, 'privacy.crisis_event_retention_years']));
+    expect($result['missing'])->toBe($missing)
+        ->and(array_intersect_key($result['values'], array_flip($missing)))->toBe(array_fill_keys($missing, null))
+        ->and($result['values'][$zero])->toBe(0)
+        ->and($result['values']['gov.ministry_staff_retention_days'])->toBe(0)
+        ->and($result['values']['privacy.crisis_event_retention_years'])->toBe(3);
+});
+
+it('preserves every catalogued day retention value through mixed alias keysets', function (): void {
+    $keys = [];
+    foreach (app(SettingsCatalog::class)->definitions() as $definition) {
+        $key = $definition['key'];
+        if (str_ends_with($key, '_retention_days') || str_ends_with($key, '.retention_days')) {
+            $keys[] = $key;
+        }
+    }
+    expect($keys)->toHaveCount(20);
+    app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($keys): void {
+        $resolver = app(SettingsResolver::class);
+        $canonical = $resolver->snapshot($keys);
+        $aliases = array_map(fn (string $key): string => 'retention.'.$key.'.days', $keys);
+        foreach ([$aliases, [...$keys, ...$aliases], [...$aliases, ...$keys]] as $requested) {
+            $result = $resolver->snapshot($requested);
+            expect($result['missing'])->toBe([])
+                ->and($result['version'])->toBe($canonical['version']);
+            foreach ($keys as $key) {
+                expect($result['values']['retention.'.$key.'.days'])->toBe($canonical['values'][$key])
+                    ->and($result['values'][$key])->toBe($canonical['values'][$key]);
+            }
+        }
+    });
 });
 
 it('denies a school scope inside an explicit platform key and a wrong school id', function (): void {
