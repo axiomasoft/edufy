@@ -32188,6 +32188,25 @@
         "original_sha256": null
       },
       {
+        "file": "modules/school/Analytics/tests/Unit/Clients/Commerce/HttpCreditLedgerTest.php",
+        "status": "moved",
+        "runner_results": [
+          {
+            "unit": {
+              "passed": 30,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "run_id": "p410u4creditfinal20261027",
+            "receipt": "storage/hybrid/p410-u4-http-credit-ledger/result.json"
+          }
+        ],
+        "dependency_scan_exempt": false,
+        "original_sha256": null,
+        "note": "PLAN2 P4.10/U4: consolidated credit_accounts.resolve and ledger.read consumer preparation; existing School bindings stay on HttpSchoolCreditActivity pending mandatory U6."
+      },
+      {
         "file": "modules/commerce/Billing/tests/Feature/Boundary/CreditUnitsWireTest.php",
         "status": "moved",
         "runner_results": [
