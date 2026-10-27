@@ -31988,6 +31988,14 @@
         "original_sha256": null
       },
       {
+        "file": "modules/notifications/Notifications/tests/Unit/NotificationRetentionCompositionTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null,
+        "note": "PLAN2 P4.6: scoped Notifications retention declaration, read-only day aliases and unchanged unit semantics; disabled retention/purge admission, owner-local publisher composition and missing Platform partition/policy-lock protocols. No purge activation, legacy retirement or cutover."
+      },
+      {
         "file": "modules/notifications/Notifications/tests/Unit/LocalLifecycleConsumerTest.php",
         "status": "moved",
         "runner_results": [
