@@ -52,3 +52,40 @@ category_registry/module_catalog and their ports/registrars.
 P4.6 dependency/planner acceptance is coordinated separately. Independent review,
 isolated-image smoke, real release, full gate and final P7.3 readiness remain pending.
 No full/gate/snapshot/subagents/push or production execution.
+
+## Safe intermediate state after the interrupted cutover attempt
+
+The attempted runtime guard would reject **new** school/crisis intents; preserving
+stored replays alone was a regression. All 114 changed/deleted module source files
+were restored before checks. Live admission/routing, the 11 registrars, their ports
+and providers remain unchanged; no operation, manifest or cutover entry was retired.
+The temporary pre-retirement fixture was removed. `EmitterOwnership` stays disconnected.
+The explicit transition contract is in `contracts/README.md`, notification categories.
+
+`ExternalIntentTest` now submits a new authenticated school/crisis request with an
+empty intent table after real catalog sync (owner remains aicore), replays it before
+and after relay, observes pending → confirmed, and verifies exactly one provider
+effect, retained disabled preferences and no daily-digest intent. HTTP goes through
+the real owner kernel and PostgreSQL runtime login; contacts/provider are scripted
+external boundary doubles. A second case refuses missing/unknown bearers (401) and
+a valid status-only School bearer (403), with zero authorization/intent/provider writes.
+
+Scoped results (canonical suite, disposable `_test` DBs, healthy PostgreSQL, heavy lock):
+
+- `s185019359202`: no tests ran; host UID could not create the test storage marker.
+  Retried with UID/GID=0 as used by the preceding successful P4.7 run; no permissions
+  or runner files were changed.
+- `s185057360682`: actual RED, 1 failed / 1 passed, 20 assertions. Auth negatives passed;
+  replay comparison incorrectly depended on JSON object key order. Compared semantic
+  JSON values instead, retaining status, replay header, all values and effect checks.
+- `s185125362367`: corrected delivery/replay case, exit 0, 1 passed / 26 assertions.
+- `s185217365283`: isolated auth negatives, exit 0, 1 passed / 7 assertions.
+- `php tools/tests/notification-catalog-parity.php`: exit 0, 11 restored registrars,
+  20 exact definitions including the native moderation floor.
+- Scoped Pint (one test file), PHP syntax and `git diff --check`: exit 0.
+
+P4.7 remains incomplete: a verified School authorization/cutover contract, the
+independent consumer integrations and retirement checks remain pending. An AI event
+path is not evidence that the School HTTP path can be removed. No production rollout,
+full/gate, snapshots, subagents or push. Other executors' runner files and CLAUDE.md
+were preserved and are excluded from this change.

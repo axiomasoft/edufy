@@ -22,6 +22,7 @@ use Notifications\Contracts\NotificationCategory;
 use Notifications\Contracts\NotificationChannel;
 use Notifications\Domain\Models\NotificationCategoryRecord;
 use Notifications\Domain\Models\NotificationDeliveryIntent;
+use Notifications\Domain\Models\NotificationExternalAuthorization;
 use Notifications\Domain\Models\NotificationExternalIntent;
 use Notifications\Domain\Models\NotificationPreference;
 use Notifications\Infrastructure\Categories\CategoryCatalog;
@@ -79,14 +80,59 @@ final class ExternalIntentTest extends TestCase
             'value' => json_encode('daily_digest'), 'updated_at' => now(),
         ]);
         $this->contacts->active($this->recipient());
-        $submitted = $this->submit(deliveryKey: 'mandatory-digest-disabled', category: 'crisis');
-        $this->assertSame(202, $submitted->status());
+        $body = $this->envelope([
+            'category' => 'crisis', 'audience_ref' => 'auth-ref', 'visibility_revision' => 1,
+            'purpose' => 'crisis.detected', 'purpose_version' => 1, 'recipient_ids' => [$this->recipient()],
+            'delivery_key' => 'mandatory-digest-disabled',
+        ], 'intents.submit');
+        // This must exercise a NEW school/crisis request, not a grandfathered stored intent.
+        $this->assertSame(0, NotificationExternalIntent::query()->count());
+        $submitted = $this->withToken(self::BEARER)->postJson('/internal/v1/intents/submit', $body);
+        $submitted->assertStatus(202);
+        $id = $submitted->json('data.result.intent_id');
+        $row = NotificationExternalIntent::query()->sole();
+        $this->assertSame('school', $row->caller_service);
+        $this->assertSame('crisis', $row->category);
+        $this->assertSame('pending', $row->state);
+        $this->assertSame('pending', $this->state($id));
+
+        $replay = $this->withToken(self::BEARER)->postJson('/internal/v1/intents/submit', $body);
+        $replay->assertStatus(202)->assertHeader('Edufy-Idempotent-Replay', 'true');
+        $this->assertEquals($submitted->json(), $replay->json());
+        $this->assertSame(1, NotificationExternalIntent::query()->count());
         app(ExternalIntentMachine::class)->relay();
-        $this->assertSame('confirmed', $this->state((string) $submitted->json('data.result.intent_id')));
+        $this->assertSame('confirmed', $this->state($id));
+
+        $afterDelivery = $this->withToken(self::BEARER)->postJson('/internal/v1/intents/submit', $body);
+        $afterDelivery->assertStatus(202)->assertHeader('Edufy-Idempotent-Replay', 'true');
+        $this->assertEquals($submitted->json(), $afterDelivery->json());
+        $this->assertSame(0, app(ExternalIntentMachine::class)->relay());
+        $this->assertSame(1, $this->provider->submits);
+        $this->assertSame(1, NotificationExternalIntent::query()->count());
         $this->assertSame([$this->recipient()], $this->provider->recipients);
         $this->assertSame(3, NotificationPreference::query()->where('is_enabled', false)->count());
         $this->assertSame(0, app(TenantContext::class)->runFor(TenantKey::platform(),
             fn (): int => NotificationDeliveryIntent::query()->where('kind', 'digest')->count()));
+    }
+
+    public function test_new_school_crisis_requires_a_valid_bearer_and_explicit_submit_permission(): void
+    {
+        $statusBearer = 'notifications-status-only-bearer-secret';
+        config()->set('notifications.wire.credentials', [[
+            'caller' => 'school', 'sha256' => hash('sha256', $statusBearer),
+            'operations' => ['notifications.intents.status'], 'testing' => true,
+        ]]);
+        $body = $this->envelope([
+            'category' => 'crisis', 'audience_ref' => 'auth-ref', 'visibility_revision' => 1,
+            'purpose' => 'crisis.detected', 'purpose_version' => 1, 'recipient_ids' => [$this->recipient()],
+            'delivery_key' => 'unauthorized-crisis',
+        ], 'intents.submit');
+        $this->withHeader('Authorization', '')->postJson('/internal/v1/intents/submit', $body)->assertStatus(401);
+        $this->withToken('unregistered-notifications-bearer-secret')->postJson('/internal/v1/intents/submit', $body)->assertStatus(401);
+        $this->withToken($statusBearer)->postJson('/internal/v1/intents/submit', $body)->assertStatus(403);
+        $this->assertSame(0, NotificationExternalIntent::query()->count());
+        $this->assertSame(0, NotificationExternalAuthorization::query()->count());
+        $this->assertSame(0, $this->provider->submits);
     }
 
     public function test_replay_returns_the_stored_intent_and_a_different_input_conflicts(): void

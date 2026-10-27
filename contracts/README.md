@@ -105,6 +105,25 @@ Connect failure is not_applied; a timeout or lost/malformed reply is unknown. Th
 
 E1 events carry the owner-declared versioned envelope and typed payload. The owner domain change, audit and outbox commit together; delivery follows commit and consumers deduplicate in their inbox. K1 canonical Identity references and K2 prepared Files bindings are the explicit narrow SQL exceptions in [ADR-006](../docs/03_Dev/ADR/ADR-006_apps_per_service_monorepo.md); neither grants general foreign-table access. Schemas and contract doubles prove shape/mapping, not producer availability or business authorization.
 
+### Notification categories before P4.7 cutover
+
+`notifications:catalog:sync` prepares the category projection; `crisis` retains owner
+`ai/AiCore` (`owner_module=aicore`) and its mandatory floor. Catalog ownership is not
+yet the admission policy of `notifications.intents.submit`: an existing configured
+School bearer with explicit submit permission must still admit **new** school/crisis
+intents, as well as replay and deliver them. Keeping only old stored replays is a
+breaking change. The caller comes from the bearer credential, never the payload or
+the school's scope ID. Missing/unknown bearers return 401; a credential without the
+operation grant returns 403 before authorization or intent writes.
+
+`EmitterOwnership` remains preparation code, disconnected from live admission and
+event routing. No general producer allowlist exception is introduced. Until the
+School route has a verified explicit authorization contract and consumer cutover,
+keep the legacy registrars, ports, `notifications.category_registry.*` and
+`platform.module_catalog.modules`. Retirement also requires exact catalog parity,
+sync/no-op/atomic-failure checks, and new school/crisis delivery plus replay checks.
+An AI event path does not replace this HTTP consumer contract.
+
 ### Tenant inventory (P4.6)
 
 `platform.tenants.read` accepts `scope_type: school|ministry`, `after_id: uuid|null`, and `limit: 1..1000`.
