@@ -1,0 +1,37 @@
+{
+    "service": "content",
+    "policies": [
+        {
+            "model": "ContentStudio\\Domain\\Knowledge\\Models\\KbPretrainingCompletion",
+            "policy": "ContentStudio\\Infrastructure\\Lifecycle\\KbPretrainingCompletionRetentionPolicy"
+        },
+        {
+            "model": "ContentStudio\\Domain\\Content\\Models\\VidAsset",
+            "policy": "ContentStudio\\Infrastructure\\Lifecycle\\RejectedVidAssetsRetentionPolicy"
+        }
+    ],
+    "erasure": [
+        {
+            "contour": "kb_contour",
+            "handler": "ContentStudio\\Application\\Lifecycle\\ErasureHandler",
+            "models": [
+                "ContentStudio\\Domain\\Knowledge\\Models\\KbPretrainingCompletion",
+                "ContentStudio\\Domain\\Knowledge\\Models\\KbEntry",
+                "ContentStudio\\Domain\\Knowledge\\Models\\KbSource"
+            ],
+            "retention_basis": "D140 / DP-08 §2.3: аудируемость публикации детского контента; строки kb_entries/kb_sources сохраняются."
+        },
+        {
+            "contour": "content_contour",
+            "handler": "ContentStudio\\Application\\Lifecycle\\ContentErasureHandler",
+            "models": [
+                "ContentStudio\\Domain\\Content\\Models\\CntScript",
+                "ContentStudio\\Domain\\Content\\Models\\VidStoryboard",
+                "ContentStudio\\Domain\\Content\\Models\\CntQaReview",
+                "ContentStudio\\Domain\\Content\\Models\\CntModule",
+                "ContentStudio\\Domain\\Content\\Models\\CntStyleProfile"
+            ],
+            "retention_basis": "D150 / DP-08 §2.3: доказательство прохождения гейтов 436-ФЗ и инв. 64; строки и манифест сохраняются."
+        }
+    ]
+}

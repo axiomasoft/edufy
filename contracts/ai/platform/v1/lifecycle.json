@@ -1,0 +1,69 @@
+{
+    "service": "ai",
+    "policies": [
+        {
+            "model": "AiCore\\Domain\\Models\\KnowledgeMapEntry",
+            "policy": "AiCore\\Infrastructure\\Lifecycle\\KnowledgeMapRetentionPolicy"
+        },
+        {
+            "model": "AiCore\\Domain\\Models\\AiRecommendation",
+            "policy": "AiCore\\Infrastructure\\Lifecycle\\AiRecommendationRetentionPolicy"
+        },
+        {
+            "model": "AiCore\\Domain\\Models\\AiLessonSummary",
+            "policy": "AiCore\\Infrastructure\\Lifecycle\\AiLessonSummaryRetentionPolicy"
+        },
+        {
+            "model": "AiCore\\Domain\\Models\\AiTaskPayload",
+            "policy": "AiCore\\Infrastructure\\Lifecycle\\AiTaskPayloadRetentionPolicy"
+        },
+        {
+            "model": "AiCore\\Domain\\Models\\AiCrisisEvent",
+            "policy": "AiCore\\Infrastructure\\Lifecycle\\CrisisRetentionPolicy"
+        },
+        {
+            "model": "AiCore\\Domain\\Models\\AiPrimaryCollection",
+            "policy": "AiCore\\Infrastructure\\Lifecycle\\PrimaryCollectionRetentionPolicy"
+        },
+        {
+            "model": "AiCore\\Domain\\Sessions\\Models\\AiSession",
+            "policy": "AiCore\\Infrastructure\\Lifecycle\\AiSessionRetentionPolicy"
+        },
+        {
+            "model": "AiCore\\Domain\\Sessions\\Models\\AiVlmResult",
+            "policy": "AiCore\\Infrastructure\\Lifecycle\\AiVlmResultRetentionPolicy"
+        },
+        {
+            "model": "AiCore\\Domain\\Compliance\\Models\\AiCrossBorderRecipient",
+            "policy": "AiCore\\Infrastructure\\Lifecycle\\CrossBorderRecipientRetentionPolicy"
+        },
+        {
+            "model": "AiCore\\Domain\\Compliance\\Models\\AiCrossBorderNotification",
+            "policy": "AiCore\\Infrastructure\\Lifecycle\\CrossBorderNotificationRetentionPolicy"
+        }
+    ],
+    "erasure": [
+        {
+            "contour": "ai_interactive",
+            "handler": "AiCore\\Application\\Lifecycle\\InteractiveErasureHandler",
+            "models": [
+                "AiCore\\Domain\\Sessions\\Models\\AiSession",
+                "AiCore\\Domain\\Sessions\\Models\\AiVlmResult"
+            ],
+            "retention_basis": null
+        },
+        {
+            "contour": "ai_personal",
+            "handler": "AiCore\\Infrastructure\\Erasure\\AiErasureHandler",
+            "models": [
+                "AiCore\\Domain\\Models\\KnowledgeMapEntry",
+                "AiCore\\Domain\\Models\\AiRecommendation",
+                "AiCore\\Domain\\Models\\AiLessonSummary",
+                "AiCore\\Domain\\Models\\AiTaskPayload",
+                "AiCore\\Domain\\Models\\AiCrisisEvent",
+                "AiCore\\Domain\\Models\\AiPrimaryCollection"
+            ],
+            "retention_basis": null
+        }
+    ]
+}

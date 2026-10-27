@@ -1,0 +1,110 @@
+{
+    "service": "commerce",
+    "policies": [
+        {
+            "model": "Marketplace\\Domain\\Market\\Models\\MktAuthorProfile",
+            "policy": "Marketplace\\Domain\\Lifecycle\\AuthorProfileRetentionPolicy"
+        },
+        {
+            "model": "Marketplace\\Domain\\Market\\Models\\MktLiveSession",
+            "policy": "Marketplace\\Infrastructure\\Lifecycle\\MktLiveRecordingRetentionPolicy"
+        },
+        {
+            "model": "Marketplace\\Domain\\Market\\Models\\MktPurchase",
+            "policy": "Marketplace\\Domain\\Lifecycle\\PurchaseRetentionPolicy"
+        }
+    ],
+    "erasure": [
+        {
+            "contour": "bil_ledger",
+            "handler": "Billing\\Infrastructure\\Erasure\\BillingRetainHandler",
+            "models": [
+                "Billing\\Domain\\Models\\Entitlement",
+                "Billing\\Domain\\Models\\BalanceCheckpoint",
+                "Billing\\Domain\\Models\\PaymentWebhook"
+            ],
+            "retention_basis": "Спутники ledger (entitlement, checkpoint, webhook inbox). Норма хранения P0.13 не названа; строки не удаляются вместе со счётом."
+        },
+        {
+            "contour": "bil_credit_entries",
+            "handler": "Billing\\Infrastructure\\Erasure\\BillingRetainHandler",
+            "models": [
+                "Billing\\Domain\\Models\\CreditEntry"
+            ],
+            "retention_basis": "DP-08 §2.3: bil_credit_entries не трогается (append-only, инв. 2/53). Срок числом и норма НК/402-ФЗ/54-ФЗ вердиктом P0.13 не названы."
+        },
+        {
+            "contour": "bil_financial_docs",
+            "handler": "Billing\\Infrastructure\\Erasure\\BillingRetainHandler",
+            "models": [
+                "Billing\\Domain\\Models\\Invoice",
+                "Billing\\Domain\\Models\\Payment"
+            ],
+            "retention_basis": "P0.13/OQ-22: норма и срок хранения платёжных документов не названы. Структурно строки не удаляются (schema §0: erasure — tombstone). Это не юридический срок хранения."
+        },
+        {
+            "contour": "bil_credit_accounts",
+            "handler": "Billing\\Infrastructure\\Erasure\\BillingRetainHandler",
+            "models": [
+                "Billing\\Domain\\Models\\CreditAccount"
+            ],
+            "retention_basis": "P0.13 silent: анонимизация держателя против retain не выбрана. Счёт связан с append-only цепочкой инв. 2/53 и не удаляется. Это не юридический срок."
+        },
+        {
+            "contour": "mkt_author_profiles",
+            "handler": "Marketplace\\Domain\\Lifecycle\\AuthorProfileErasureHandler",
+            "models": [
+                "Marketplace\\Domain\\Market\\Models\\MktAuthorProfile"
+            ],
+            "retention_basis": "P0.13 pending: author marketplace profile retention until legal verdict; mechanism active with default 0 days."
+        },
+        {
+            "contour": "mkt_live_sessions",
+            "handler": "Marketplace\\Domain\\Lifecycle\\LiveSessionErasureHandler",
+            "models": [
+                "Marketplace\\Domain\\Market\\Models\\MktLiveSession"
+            ],
+            "retention_basis": "P0.13 pending: a sole-student recording is purged on erasure; the session row and destruction act stay. A recording shared with another paid student is retained."
+        },
+        {
+            "contour": "mkt_purchases",
+            "handler": "Marketplace\\Domain\\Lifecycle\\PurchaseErasureHandler",
+            "models": [
+                "Marketplace\\Domain\\Market\\Models\\MktPurchase"
+            ],
+            "retention_basis": "P0.13 pending: marketplace purchase facts; financial ledger rows retained separately (inv. 99)."
+        },
+        {
+            "contour": "mkt_author_ledger",
+            "handler": "Marketplace\\Domain\\Lifecycle\\MktLedgerRetainErasureHandler",
+            "models": [
+                "Marketplace\\Domain\\Market\\Models\\MktAuthorLedgerEntry"
+            ],
+            "retention_basis": "P0.13/OQ-22: норма и срок хранения авторских проводок не названы. Строки append-only (инв. 99) не удаляются; это не юридический срок хранения."
+        },
+        {
+            "contour": "mkt_partner_agreements",
+            "handler": "Marketplace\\Domain\\Lifecycle\\MktPartnerRetainErasureHandler",
+            "models": [
+                "Marketplace\\Domain\\Market\\Models\\MktPartnerAgreement"
+            ],
+            "retention_basis": "P0.13: договорные доказательства с автором; retain до юридического вердикта."
+        },
+        {
+            "contour": "mkt_listings",
+            "handler": "Marketplace\\Domain\\Lifecycle\\MktListingRetainErasureHandler",
+            "models": [
+                "Marketplace\\Domain\\Market\\Models\\MktListing"
+            ],
+            "retention_basis": "Каталожные метаданные листинга без person-level фактов ребёнка; operational revoke — отдельный course.revoke_access."
+        },
+        {
+            "contour": "mkt_submissions",
+            "handler": "Marketplace\\Domain\\Lifecycle\\MktSubmissionRetainErasureHandler",
+            "models": [
+                "Marketplace\\Domain\\Market\\Models\\MktSubmission"
+            ],
+            "retention_basis": "Премодерационная заявка — процессный артефакт автора, не субъектные данные ученика."
+        }
+    ]
+}

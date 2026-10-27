@@ -1,0 +1,16 @@
+{
+    "service": "moderation",
+    "policies": [],
+    "erasure": [
+        {
+            "contour": "mod_host",
+            "handler": "Moderation\\Infrastructure\\Erasure\\ModerationErasureHandler",
+            "models": [
+                "Moderation\\Domain\\Models\\Report",
+                "Moderation\\Domain\\Models\\Sanction",
+                "Moderation\\Domain\\Models\\Appeal"
+            ],
+            "retention_basis": "DP-08 §2.2: юридически значимая история модерации удерживается до истечения срока."
+        }
+    ]
+}

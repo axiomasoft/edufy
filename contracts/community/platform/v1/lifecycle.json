@@ -1,0 +1,61 @@
+{
+    "service": "community",
+    "policies": [
+        {
+            "model": "Social\\Domain\\Models\\PostMeta",
+            "policy": "Social\\Infrastructure\\Lifecycle\\PostMetaRetentionPolicy"
+        },
+        {
+            "model": "Social\\Domain\\Models\\PostPromotion",
+            "policy": "Social\\Infrastructure\\Lifecycle\\PostPromotionRetentionPolicy"
+        },
+        {
+            "model": "Social\\Domain\\Models\\Poll",
+            "policy": "Social\\Infrastructure\\Lifecycle\\PollRetentionPolicy"
+        },
+        {
+            "model": "Social\\Domain\\Models\\PollVote",
+            "policy": "Social\\Infrastructure\\Lifecycle\\PollVoteRetentionPolicy"
+        },
+        {
+            "model": "Messenger\\Domain\\Models\\ChannelMeta",
+            "policy": "Messenger\\Infrastructure\\Lifecycle\\ChannelMetaRetentionPolicy"
+        },
+        {
+            "model": "Messenger\\Domain\\Models\\HeldMessage",
+            "policy": "Messenger\\Infrastructure\\Lifecycle\\HeldMessageRetentionPolicy"
+        },
+        {
+            "model": "Messenger\\Domain\\Models\\ModerationRecord",
+            "policy": "Messenger\\Infrastructure\\Lifecycle\\ModerationRecordRetentionPolicy"
+        },
+        {
+            "model": "Messenger\\Domain\\Models\\BridgeEvent",
+            "policy": "Messenger\\Infrastructure\\Lifecycle\\BridgeEventRetentionPolicy"
+        }
+    ],
+    "erasure": [
+        {
+            "contour": "soc_host",
+            "handler": "Social\\Infrastructure\\Erasure\\SocialErasureHandler",
+            "models": [
+                "Social\\Domain\\Models\\PostMeta",
+                "Social\\Domain\\Models\\PostPromotion",
+                "Social\\Domain\\Models\\Poll",
+                "Social\\Domain\\Models\\PollVote"
+            ],
+            "retention_basis": null
+        },
+        {
+            "contour": "msg_host",
+            "handler": "Messenger\\Infrastructure\\Erasure\\MessengerErasureHandler",
+            "models": [
+                "Messenger\\Domain\\Models\\ChannelMeta",
+                "Messenger\\Domain\\Models\\HeldMessage",
+                "Messenger\\Domain\\Models\\ModerationRecord",
+                "Messenger\\Domain\\Models\\BridgeEvent"
+            ],
+            "retention_basis": null
+        }
+    ]
+}
