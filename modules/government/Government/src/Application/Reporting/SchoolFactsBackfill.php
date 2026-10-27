@@ -21,7 +21,7 @@ final readonly class SchoolFactsBackfill
 {
     public function __construct(private WireClient $client, private SchoolFactInputs $inputs, private TenantContext $tenant, private ContractCatalog $contracts) {}
 
-    public function run(array $request): string
+    public function run(array $request, bool $refresh = false): string
     {
         if ($this->contracts->validator()->validate($request, SchemaValidator::BASE.'school/http/v1/facts.read.request.schema.json#/properties/payload') !== []) {
             throw new LogicException('Invalid school facts backfill request.');
@@ -39,9 +39,12 @@ final readonly class SchoolFactsBackfill
         ]);
         $query = fn () => GovSchoolFactBackfill::query()->where('gov_school_fact_backfills.school_id', $school)->where('request_hash', $hash);
         $intent = $query()->sole();
-        if ($intent->completed_at !== null) {
+        if ($intent->completed_at !== null && ! $refresh && $this->complete($request)) {
             return 'complete';
         }
+        // A refresh or a newer incomplete delivery reopens the durable intent before owner IO.
+        // Failure leaves it retryable with the original operation ID and without losing the local envelope.
+        $query()->update(['completed_at' => null, 'updated_at' => now('UTC')]);
         $result = $this->client->call('school.facts.read', $request, new CallContext($intent->operation_id, $intent->operation_id,
             ['type' => 'school', 'owner' => 'school', 'id' => $school, 'purpose' => 'government.facts.backfill']));
         $answer = $result->ok() && is_array($result->data) ? ($result->data['result'] ?? null) : null;
@@ -58,12 +61,26 @@ final readonly class SchoolFactsBackfill
             throw new LogicException('School facts backfill response does not match its request.');
         }
 
-        return DB::transaction(function () use ($answer, $query, $school, $from, $to): string {
+        return DB::transaction(function () use ($answer, $query, $request): string {
             $outcome = $this->inputs->remember($answer);
-            $complete = $this->inputs->read($school, $answer['meta']['form'], $from, $to)['meta']['completeness'] === 'complete';
+            $complete = $this->complete($request);
             $query()->update(['completed_at' => $complete ? now('UTC') : null, 'updated_at' => now('UTC')]);
 
             return $complete ? $outcome : 'partial';
         });
+    }
+
+    private function complete(array $request): bool
+    {
+        $from = $request['day'] ?? $request['date'] ?? $request['year_start'];
+        $to = $request['day'] ?? $request['date'] ?? $request['snapshot_date'];
+        try {
+            $result = $this->inputs->read($request['school_id'], $request['form'], $from, $to);
+        } catch (CapabilityUnavailable) {
+            return false;
+        }
+
+        return $result['meta']['completeness'] === 'complete'
+            && ($request['form'] !== 'daily_dashboard' || $result['meta']['suppression']['min_cell'] >= $request['min_cell']);
     }
 }

@@ -19,6 +19,8 @@ final class BackfillSchoolFactsCommand extends Command
     protected $signature = 'government:facts:backfill {--school= : School UUID} {--from= : First date, inclusive} {--to= : Last date, inclusive}
         {--form=daily_dashboard : daily_dashboard, academic_year, contingent_counts or report_counts}
         {--year-start= : Annual period start} {--academic-year-id= : Report academic year UUID} {--min-cell=5 : Daily suppression threshold}
+        {--limit=31 : Maximum dates to attempt in this batch (1-366)} {--after= : Resume after this date, exclusive}
+        {--refresh : Re-read completed requests to obtain owner corrections}
         {--dry-run : Print contract-validated requests without SQL or HTTP}';
 
     protected $description = 'Resume school facts input requests without publishing government reports';
@@ -35,6 +37,18 @@ final class BackfillSchoolFactsCommand extends Command
             $to = $this->date((string) $this->option('to'));
             if ($from > $to) {
                 throw new InvalidArgumentException('The first date must not follow the last date.');
+            }
+            $limit = filter_var($this->option('limit'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 366]]);
+            if ($limit === false) {
+                throw new InvalidArgumentException('limit must be between 1 and 366.');
+            }
+            $start = $from;
+            if ($this->option('after') !== null) {
+                $after = $this->date((string) $this->option('after'));
+                if ($after < $from || $after > $to) {
+                    throw new InvalidArgumentException('after must lie within the requested date range.');
+                }
+                $start = $after->addDay();
             }
             $extra = [];
             if ($form === 'daily_dashboard') {
@@ -56,10 +70,15 @@ final class BackfillSchoolFactsCommand extends Command
                 }
             }
             $dryRun = (bool) $this->option('dry-run');
-            $tenant->runFor(new TenantKey('school', $school), function () use ($school, $form, $from, $to, $extra, $dryRun): void {
+            $refresh = (bool) $this->option('refresh');
+            $tenant->runFor(new TenantKey('school', $school), function () use ($school, $form, $start, $to, $extra, $dryRun, $refresh, $limit): void {
                 $backfill = $dryRun ? null : app(SchoolFactsBackfill::class);
                 $contracts = $dryRun ? app(ContractCatalog::class) : null;
-                for ($date = $from; $date <= $to; $date = $date->addDay()) {
+                $attempted = 0;
+                $last = null;
+                for ($date = $start; $date <= $to && $attempted < $limit; $date = $date->addDay()) {
+                    $attempted++;
+                    $last = $date;
                     $field = match ($form) {
                         'daily_dashboard' => 'day', 'academic_year' => 'date', default => 'snapshot_date'
                     };
@@ -72,8 +91,11 @@ final class BackfillSchoolFactsCommand extends Command
 
                         continue;
                     }
-                    $outcome = $backfill->run($request);
+                    $outcome = $backfill->run($request, $refresh);
                     $this->line($date->toDateString().' '.$outcome);
+                }
+                if ($last !== null && $last < $to) {
+                    $this->line('Next batch: --after='.$last->toDateString());
                 }
             });
 

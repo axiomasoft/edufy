@@ -19,9 +19,12 @@ use Government\Application\Ports\School\GovernmentSchoolFacts;
 use Government\Application\Reporting\SchoolFactsBackfill;
 use Government\Domain\Ministry\Actions\ChangeSchoolJurisdiction;
 use Government\Domain\Models\GovSchoolFactBackfill;
+use Government\Domain\Models\GovSchoolFactInput;
 use Government\Domain\Models\Ministry;
 use Government\Infrastructure\Messaging\SchoolFactsConsumer;
+use Government\Infrastructure\SchoolFacts\DeliveredGovernmentSchoolFacts;
 use Government\Infrastructure\SchoolFacts\LocalGovernmentSchoolFacts;
+use Government\Infrastructure\SchoolFacts\SchoolFactInputs;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -136,6 +139,142 @@ final class GovernmentSchoolDeliveryTest extends ServiceTestCase
         fwrite(STDOUT, 'Government/School transport '.json_encode(['school_login' => $publication['login'],
             'government_login' => 'government_runtime', 'facts_event' => $eventId, 'jurisdiction_event' => $jurisdictionId,
             'backfill' => 'partial', 'historical_coverage' => 'unattested'], JSON_THROW_ON_ERROR)."\n");
+    }
+
+    public function test_bounded_historical_backfill_resumes_real_owner_forms_and_refreshes_complete_years(): void
+    {
+        $this->artisan('migrate:fresh')->assertSuccessful();
+        OwnerRuntimeFixture::connect();
+        $this->owners = new OwnerApplications;
+        $school = (string) Str::uuid7();
+        $day = '2024-10-10';
+        self::assertSame('school_runtime', $this->school(['operation' => 'create', 'school' => $school])['login']);
+        $secret = bin2hex(random_bytes(24));
+        $url = $this->owners->serve('school', [['caller' => 'government', 'sha256' => hash('sha256', $secret), 'testing' => true,
+            'operations' => ['school.facts.read', 'school.government_school_facts.daily_facts',
+                'school.government_school_facts.academic_year_on', 'school.government_school_facts.contingent_counts',
+                'school.government_school_facts.report_counts']]]);
+        foreach (['GOVERNMENT_SCHOOL_URL' => $url, 'GOVERNMENT_SCHOOL_CREDENTIAL' => $secret] as $key => $value) {
+            $this->environment[$key] = getenv($key);
+            putenv($key.'='.$value);
+        }
+        app(TenantContext::class)->runFor(TenantKey::platform(),
+            fn () => app(PolicySnapshot::class)->remember('platform', null, 1, ['gov.aggregate_suppression_k' => 5], []));
+
+        $options = ['--school' => $school, '--form' => 'academic_year', '--from' => '2024-10-09', '--to' => '2024-10-11', '--limit' => 1];
+        $this->artisan('government:facts:backfill', $options)->expectsOutput('2024-10-09 partial')
+            ->expectsOutput('Next batch: --after=2024-10-09')->assertSuccessful();
+        $intent = $this->tenant($school, fn () => GovSchoolFactBackfill::query()->sole());
+        self::assertNull($intent->completed_at);
+        $this->tenant($school, function () use ($school): void {
+            $missing = app(SchoolFactInputs::class)->read($school, 'academic_year', '2024-10-09', '2024-10-09');
+            self::assertNull($missing['facts']);
+            self::assertSame('missing', $missing['meta']['completeness']);
+        });
+
+        // Populate actual owner tables after the missing attempt; no synthetic complete envelope is injected.
+        $history = $this->school(['operation' => 'history', 'school' => $school]);
+        self::assertSame('2024/2025', $history['forms']['academic_year']['facts']['name']);
+        $this->artisan('government:facts:backfill', $options)->expectsOutput('2024-10-09 applied')->assertSuccessful();
+        $this->tenant($school, function () use ($intent): void {
+            $finished = GovSchoolFactBackfill::query()->sole();
+            self::assertSame($intent->operation_id, $finished->operation_id);
+            self::assertNotNull($finished->completed_at);
+        });
+        $this->artisan('government:facts:backfill', $options + ['--after' => '2024-10-09'])
+            ->expectsOutput('2024-10-10 applied')->expectsOutput('Next batch: --after=2024-10-10')->assertSuccessful();
+        $this->tenant($school, function (): void {
+            self::assertSame(2, GovSchoolFactBackfill::query()->count());
+            self::assertSame(['2024-10-09', '2024-10-10'], GovSchoolFactInput::query()->orderBy('period_to')->pluck('period_to')->all());
+        });
+
+        $requests = [
+            'daily_dashboard' => ['day' => $day, 'min_cell' => 5],
+            'academic_year' => ['date' => $day],
+            'contingent_counts' => ['snapshot_date' => $day, 'year_start' => '2024-09-01'],
+            'report_counts' => ['snapshot_date' => $day, 'year_start' => '2024-09-01', 'academic_year_id' => $history['year']],
+        ];
+        $this->tenant($school, function () use ($school, $day, $history, $requests): void {
+            $backfill = app(SchoolFactsBackfill::class);
+            foreach ($requests as $form => $parameters) {
+                $request = ['school_id' => $school, 'form' => $form] + $parameters;
+                self::assertSame($form === 'academic_year' ? 'complete' : 'partial', $backfill->run($request));
+                $stored = app(SchoolFactInputs::class)->read($school, $form, $parameters['year_start'] ?? $day, $day);
+                self::assertEquals($history['forms'][$form]['facts'], $stored['facts']);
+                self::assertSame($history['forms'][$form]['meta']['revision'], $stored['meta']['revision']);
+                self::assertSame('school.government_school_facts/1', $stored['meta']['source_version']);
+                self::assertSame($school, $stored['meta']['school_id']);
+                self::assertSame($form === 'academic_year' ? 'complete' : 'partial', $stored['meta']['completeness']);
+            }
+            $daily = app(LocalGovernmentSchoolFacts::class)->dailyFacts($school, $day);
+            self::assertNull($daily['attendance_rate']);
+            self::assertNull($daily['avg_mark']);
+            self::assertNull($daily['students_active_count']);
+            self::assertSame([$history['class'] => null], $daily['students_active_by_class']);
+            self::assertSame(1, $daily['classes_count']);
+            self::assertSame(1, $daily['staff_active_count']);
+            $contingent = app(LocalGovernmentSchoolFacts::class)->contingentCounts($school, $day, '2024-09-01');
+            self::assertSame(1, $contingent['students_total']);
+            self::assertSame([5 => 1], $contingent['students_by_grade']);
+            self::assertSame(1, $contingent['admissions_count']);
+            self::assertSame(1, $contingent['staff_total']);
+            $report = app(LocalGovernmentSchoolFacts::class)->reportCounts($school, $history['year'], $day, '2024-09-01');
+            self::assertSame(1, $report['certificates_issued_count']);
+            self::assertSame(1, $report['certificates_with_honors_count']);
+            self::assertSame(['unknown' => 1], $report['staff_by_category']['qualification_category']);
+
+            // Before the known history there is no projection or employment evidence, not a complete empty export.
+            self::assertSame('partial', $backfill->run(['school_id' => $school, 'form' => 'daily_dashboard', 'day' => '2023-10-10', 'min_cell' => 5]));
+            $empty = app(LocalGovernmentSchoolFacts::class)->dailyFacts($school, '2023-10-10');
+            self::assertSame([], $empty['students_active_by_class']);
+            self::assertSame(0, $empty['students_active_count']);
+            self::assertNull($empty['source_provenance']['as_of']);
+            self::assertSame(0, $empty['source_provenance']['generation']);
+            self::assertSame('missing', $empty['source_provenance']['completeness']);
+            self::assertSame('partial', $backfill->run(['school_id' => $school, 'form' => 'contingent_counts',
+                'snapshot_date' => '2023-10-10', 'year_start' => '2023-09-01']));
+            $emptyCounts = app(LocalGovernmentSchoolFacts::class)->contingentCounts($school, '2023-10-10', '2023-09-01');
+            self::assertSame(0, $emptyCounts['students_total']);
+            self::assertSame([], $emptyCounts['students_by_grade']);
+            self::assertSame(0, $emptyCounts['staff_total']);
+
+            // The production binding still consults the legacy owner boundary for incomplete delivered forms.
+            $reader = app(GovernmentSchoolFacts::class);
+            self::assertInstanceOf(DeliveredGovernmentSchoolFacts::class, $reader);
+            self::assertSame('partial', $reader->dailyFacts($school, $day)['source_provenance']['completeness']);
+            self::assertSame('partial', $reader->contingentCountsWithMeta($school, $day, '2024-09-01')['meta']['completeness']);
+            self::assertSame('partial', $reader->reportCountsWithMeta($school, $history['year'], $day, '2024-09-01')['meta']['completeness']);
+            $this->assertSame(5, GovSchoolFactBackfill::query()->whereNull('completed_at')->count());
+        });
+
+        $before = $this->tenant($school, fn () => app(SchoolFactInputs::class)->read($school, 'academic_year', '2024-10-09', '2024-10-09'));
+        $this->school(['operation' => 'correct-year', 'school' => $school, 'year' => $history['year']]);
+        $this->artisan('government:facts:backfill', $options + ['--refresh' => true])->assertSuccessful();
+        $this->tenant($school, function () use ($school, $before): void {
+            $current = app(SchoolFactInputs::class)->read($school, 'academic_year', '2024-10-09', '2024-10-09');
+            self::assertSame('2024/2025 corrected', $current['facts']['name']);
+            self::assertNotSame($before['meta']['revision'], $current['meta']['revision']);
+            self::assertGreaterThanOrEqual($before['meta']['generation'], $current['meta']['generation']);
+        });
+        $this->owners->stop();
+        $this->artisan('government:facts:backfill', $options)->expectsOutput('2024-10-09 complete')->assertSuccessful();
+        $this->tenant($school, function () use ($school): void {
+            self::assertSame('2024/2025 corrected', app(GovernmentSchoolFacts::class)->academicYearOn($school, '2024-10-09')['name']);
+            $reader = new DeliveredGovernmentSchoolFacts(app(SchoolFactInputs::class), app(LocalGovernmentSchoolFacts::class),
+                static fn () => throw new LogicException('Incomplete history still requires owner fallback.'), static fn () => 5);
+            try {
+                $reader->dailyFacts($school, '2024-10-10');
+                self::fail('Partial history was authorized as locally complete.');
+            } catch (LogicException $error) {
+                self::assertSame('Incomplete history still requires owner fallback.', $error->getMessage());
+            }
+        });
+        try {
+            $this->tenant((string) Str::uuid7(), fn () => app(SchoolFactsBackfill::class)->run(['school_id' => $school,
+                'form' => 'academic_year', 'date' => $day]));
+            self::fail('Historical backfill crossed the active school scope.');
+        } catch (LogicException) {
+        }
     }
 
     private function tenant(string $school, callable $callback): mixed

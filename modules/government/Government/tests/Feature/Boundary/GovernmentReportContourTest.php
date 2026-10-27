@@ -37,6 +37,7 @@ use Government\Infrastructure\SchoolFacts\DeliveredGovernmentSchoolFacts;
 use Government\Infrastructure\SchoolFacts\LocalGovernmentSchoolFacts;
 use Government\Infrastructure\SchoolFacts\SchoolFactInputs;
 use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
@@ -297,6 +298,90 @@ final class GovernmentReportContourTest extends ServiceTestCase
             $this->double->plan(['school.facts.read' => ['scenario' => 'success', 'data' => ['result' => app(SchoolFactInputs::class)->validate($complete)]]]);
             self::assertSame('applied', $backfill->run($request));
             $finished = GovSchoolFactBackfill::query()->where('gov_school_fact_backfills.school_id', self::SCHOOL)->sole();
+            self::assertSame($intent->operation_id, $finished->operation_id);
+            self::assertNotNull($finished->completed_at);
+        });
+    }
+
+    public function test_backfill_batches_validate_limits_and_cursors_without_resolving_owner_io_in_dry_run(): void
+    {
+        $this->app->bind(SchoolFactsBackfill::class, static fn () => throw new LogicException('Dry run resolved owner IO.'));
+        $options = ['--school' => self::SCHOOL, '--form' => 'academic_year', '--from' => '2024-01-01',
+            '--to' => '2024-12-31', '--dry-run' => true];
+        self::assertSame(0, Artisan::call('government:facts:backfill', $options));
+        $output = Artisan::output();
+        self::assertSame(31, substr_count($output, '"school_id"'));
+        self::assertStringContainsString('Next batch: --after=2024-01-31', $output);
+        self::assertSame(0, Artisan::call('government:facts:backfill', $options + ['--after' => '2024-01-31', '--limit' => 2]));
+        $output = Artisan::output();
+        self::assertSame(2, substr_count($output, '"school_id"'));
+        self::assertStringContainsString('"date":"2024-02-01"', $output);
+        self::assertStringContainsString('"date":"2024-02-02"', $output);
+        self::assertStringContainsString('Next batch: --after=2024-02-02', $output);
+        self::assertSame(0, Artisan::call('government:facts:backfill', $options + ['--after' => '2024-12-31']));
+        self::assertSame('', trim(Artisan::output()));
+        foreach ([['--limit' => 0], ['--limit' => 367], ['--limit' => '1.5'], ['--limit' => 'invalid'],
+            ['--after' => '2023-12-31'], ['--after' => '2025-01-01'], ['--after' => '2024-02-30']] as $invalid) {
+            self::assertSame(1, Artisan::call('government:facts:backfill', $options + $invalid));
+        }
+        $this->school(fn () => self::assertSame(0, GovSchoolFactBackfill::query()->count()));
+    }
+
+    public function test_backfill_reopens_a_completed_checkpoint_for_newer_partial_or_insufficiently_suppressed_inputs(): void
+    {
+        $backfill = $this->backfill();
+        $request = ['school_id' => self::SCHOOL, 'form' => 'daily_dashboard', 'day' => self::DAY, 'min_cell' => 5];
+        $this->school(function () use ($backfill, $request): void {
+            $complete = $this->factsEnvelope();
+            $complete['meta']['completeness'] = 'complete';
+            $this->double->plan(['school.facts.read' => ['scenario' => 'success', 'data' => ['result' => app(SchoolFactInputs::class)->validate($complete)]]]);
+            self::assertSame('applied', $backfill->run($request));
+            $intent = GovSchoolFactBackfill::query()->sole();
+            self::assertNotNull($intent->completed_at);
+            $partial = $this->factsEnvelope(generation: 2);
+            $this->deliver($partial);
+            $this->double->plan(['school.facts.read' => ['scenario' => 'success', 'data' => ['result' => app(SchoolFactInputs::class)->validate($partial)]]]);
+            self::assertSame('partial', $backfill->run($request));
+            self::assertNull(GovSchoolFactBackfill::query()->sole()->completed_at);
+
+            $complete['meta']['generation'] = 3;
+            $this->double->plan(['school.facts.read' => ['scenario' => 'success', 'data' => ['result' => app(SchoolFactInputs::class)->validate($complete)]]]);
+            self::assertSame('applied', $backfill->run($request));
+            $weaker = $complete;
+            $weaker['meta']['generation'] = 4;
+            $weaker['meta']['suppression']['min_cell'] = 3;
+            $this->deliver($weaker);
+            // A stale answer cannot finish this request using a newer, less suppressed local variant.
+            self::assertSame('partial', $backfill->run($request));
+            $pending = GovSchoolFactBackfill::query()->sole();
+            self::assertNull($pending->completed_at);
+            self::assertSame($intent->operation_id, $pending->operation_id);
+            self::assertSame(4, app(SchoolFactInputs::class)->read(self::SCHOOL, 'daily_dashboard', self::DAY, self::DAY)['meta']['generation']);
+        });
+    }
+
+    public function test_failed_refresh_keeps_the_original_request_retryable_and_preserves_owner_facts(): void
+    {
+        $backfill = $this->backfill();
+        $request = ['school_id' => self::SCHOOL, 'form' => 'daily_dashboard', 'day' => self::DAY, 'min_cell' => 5];
+        $this->school(function () use ($backfill, $request): void {
+            $complete = $this->factsEnvelope();
+            $complete['meta']['completeness'] = 'complete';
+            $complete = app(SchoolFactInputs::class)->validate($complete);
+            $this->double->plan(['school.facts.read' => ['scenario' => 'success', 'data' => ['result' => $complete]]]);
+            self::assertSame('applied', $backfill->run($request));
+            $intent = GovSchoolFactBackfill::query()->sole();
+            $this->double->plan(['school.facts.read' => ['scenario' => 'unavailable']]);
+            try {
+                $backfill->run($request, refresh: true);
+                self::fail('Owner outage must leave the refreshed intent pending.');
+            } catch (CapabilityUnavailable) {
+            }
+            self::assertNull(GovSchoolFactBackfill::query()->sole()->completed_at);
+            self::assertEquals($complete, app(SchoolFactInputs::class)->read(self::SCHOOL, 'daily_dashboard', self::DAY, self::DAY));
+            $this->double->plan(['school.facts.read' => ['scenario' => 'success', 'data' => ['result' => $complete]]]);
+            self::assertSame('unchanged', $backfill->run($request));
+            $finished = GovSchoolFactBackfill::query()->sole();
             self::assertSame($intent->operation_id, $finished->operation_id);
             self::assertNotNull($finished->completed_at);
         });
