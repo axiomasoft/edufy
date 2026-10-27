@@ -18788,6 +18788,159 @@
     },
     "files": [
       {
+        "file": "modules/ai/AiCore/tests/Feature/Boundary/ActorPrincipalWireTest.php",
+        "status": "moved",
+        "runner_results": [
+          {
+            "application": {
+              "passed": 4,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "receipt": "audits/target-architecture/p49-u1-owner-20261027/producer-read.json",
+            "filter": "ActorPrincipalWireTest|test_reads_status_flags|test_read_hides_unpaid|test_bearer_allowlist_schema",
+            "note": "Actual scoped native result, including RED. Reuse green cases across disjoint follow-up selectors; no whole U1/P4.9 acceptance."
+          }
+        ],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/ai/AiCore/tests/Feature/Boundary/RunsWireTest.php",
+        "status": "moved",
+        "runner_results": [
+          {
+            "application": {
+              "passed": 0,
+              "failed": 0,
+              "errors": 10,
+              "skipped": 0
+            },
+            "receipt": "audits/target-architecture/p49-u1-owner-20261027/producer-first.json",
+            "filter": "RunsWireTest|AgentsWireTest|RunCompletedTest",
+            "note": "Actual scoped native result, including RED. Reuse green cases across disjoint follow-up selectors; no whole U1/P4.9 acceptance."
+          },
+          {
+            "application": {
+              "passed": 7,
+              "failed": 3,
+              "errors": 0,
+              "skipped": 0
+            },
+            "receipt": "audits/target-architecture/p49-u1-owner-20261027/producer-repair.json",
+            "filter": "RunsWireTest|AgentsWireTest|RunCompletedTest",
+            "note": "Actual scoped native result, including RED. Reuse green cases across disjoint follow-up selectors; no whole U1/P4.9 acceptance."
+          },
+          {
+            "application": {
+              "passed": 0,
+              "failed": 3,
+              "errors": 0,
+              "skipped": 0
+            },
+            "receipt": "audits/target-architecture/p49-u1-owner-20261027/producer-failed-only.json",
+            "filter": "test_auto_completion_emits|test_platform_task_keeps|test_reads_status_flags|test_read_hides_unpaid|test_bearer_allowlist_schema",
+            "note": "Actual scoped native result, including RED. Reuse green cases across disjoint follow-up selectors; no whole U1/P4.9 acceptance."
+          },
+          {
+            "application": {
+              "passed": 0,
+              "failed": 2,
+              "errors": 1,
+              "skipped": 0
+            },
+            "receipt": "audits/target-architecture/p49-u1-owner-20261027/producer-read.json",
+            "filter": "ActorPrincipalWireTest|test_reads_status_flags|test_read_hides_unpaid|test_bearer_allowlist_schema",
+            "note": "Actual scoped native result, including RED. Reuse green cases across disjoint follow-up selectors; no whole U1/P4.9 acceptance."
+          },
+          {
+            "application": {
+              "passed": 3,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "receipt": "audits/target-architecture/p49-u1-owner-20261027/producer-read-fix.json",
+            "filter": "test_reads_status_flags|test_read_hides_unpaid|test_bearer_allowlist_schema",
+            "note": "Actual scoped native result, including RED. Reuse green cases across disjoint follow-up selectors; no whole U1/P4.9 acceptance."
+          }
+        ],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/ai/AiCore/tests/Feature/Boundary/AgentsWireTest.php",
+        "status": "moved",
+        "runner_results": [
+          {
+            "application": {
+              "passed": 0,
+              "failed": 0,
+              "errors": 2,
+              "skipped": 0
+            },
+            "receipt": "audits/target-architecture/p49-u1-owner-20261027/producer-first.json",
+            "filter": "RunsWireTest|AgentsWireTest|RunCompletedTest",
+            "note": "Actual scoped native result, including RED. Reuse green cases across disjoint follow-up selectors; no whole U1/P4.9 acceptance."
+          },
+          {
+            "application": {
+              "passed": 2,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "receipt": "audits/target-architecture/p49-u1-owner-20261027/producer-repair.json",
+            "filter": "RunsWireTest|AgentsWireTest|RunCompletedTest",
+            "note": "Actual scoped native result, including RED. Reuse green cases across disjoint follow-up selectors; no whole U1/P4.9 acceptance."
+          }
+        ],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/ai/AiCore/tests/Feature/Boundary/RunCompletedTest.php",
+        "status": "moved",
+        "runner_results": [
+          {
+            "application": {
+              "passed": 0,
+              "failed": 0,
+              "errors": 4,
+              "skipped": 0
+            },
+            "receipt": "audits/target-architecture/p49-u1-owner-20261027/producer-first.json",
+            "filter": "RunsWireTest|AgentsWireTest|RunCompletedTest",
+            "note": "Actual scoped native result, including RED. Reuse green cases across disjoint follow-up selectors; no whole U1/P4.9 acceptance."
+          },
+          {
+            "application": {
+              "passed": 2,
+              "failed": 1,
+              "errors": 1,
+              "skipped": 0
+            },
+            "receipt": "audits/target-architecture/p49-u1-owner-20261027/producer-repair.json",
+            "filter": "RunsWireTest|AgentsWireTest|RunCompletedTest",
+            "note": "Actual scoped native result, including RED. Reuse green cases across disjoint follow-up selectors; no whole U1/P4.9 acceptance."
+          },
+          {
+            "application": {
+              "passed": 2,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "receipt": "audits/target-architecture/p49-u1-owner-20261027/producer-failed-only.json",
+            "filter": "test_auto_completion_emits|test_platform_task_keeps|test_reads_status_flags|test_read_hides_unpaid|test_bearer_allowlist_schema",
+            "note": "Actual scoped native result, including RED. Reuse green cases across disjoint follow-up selectors; no whole U1/P4.9 acceptance."
+          }
+        ],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
         "file": "modules/school/Clubs/tests/Invariants/Inv01HumanMarkedTest.php",
         "status": "moved",
         "runner_results": [

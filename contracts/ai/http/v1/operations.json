@@ -944,6 +944,318 @@
           "data": {}
         }
       }
+    },
+    {
+      "id": "ai.runs.read",
+      "method": "POST",
+      "path": "/internal/v1/runs/read",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "default",
+      "request": "runs.read.request.schema.json",
+      "responses": {
+        "200": "runs.read.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "catalog+consumer_port",
+      "status": "active",
+      "implemented_in": "AiCore\\Presentation\\Internal\\RunsHandlers::read",
+      "ports": [
+        {
+          "consumer_service": "content",
+          "consumer_module": "ContentStudio",
+          "port": "ContentStudio\\Application\\Ports\\Ai\\AgentTaskReader",
+          "method": "status",
+          "unavailable_adapter": "ContentStudio\\Infrastructure\\Unavailable\\AiAgentTaskReader"
+        },
+        {
+          "consumer_service": "moderation",
+          "consumer_module": "Moderation",
+          "port": "Moderation\\Application\\Ports\\Ai\\AgentTaskReader",
+          "method": "status",
+          "unavailable_adapter": "Moderation\\Infrastructure\\Unavailable\\AiAgentTaskReader"
+        },
+        {
+          "consumer_service": "school",
+          "consumer_module": "Journal",
+          "port": "Journal\\Application\\Ports\\Ai\\AgentTaskReader",
+          "method": "status",
+          "unavailable_adapter": "Journal\\Infrastructure\\Unavailable\\AiAgentTaskReader"
+        },
+        {
+          "consumer_service": "content",
+          "consumer_module": "ContentStudio",
+          "port": "ContentStudio\\Application\\Ports\\Ai\\AgentTaskReader",
+          "method": "isAttested",
+          "unavailable_adapter": "ContentStudio\\Infrastructure\\Unavailable\\AiAgentTaskReader"
+        },
+        {
+          "consumer_service": "moderation",
+          "consumer_module": "Moderation",
+          "port": "Moderation\\Application\\Ports\\Ai\\AgentTaskReader",
+          "method": "isAttested",
+          "unavailable_adapter": "Moderation\\Infrastructure\\Unavailable\\AiAgentTaskReader"
+        },
+        {
+          "consumer_service": "school",
+          "consumer_module": "Journal",
+          "port": "Journal\\Application\\Ports\\Ai\\AgentTaskReader",
+          "method": "isAttested",
+          "unavailable_adapter": "Journal\\Infrastructure\\Unavailable\\AiAgentTaskReader"
+        },
+        {
+          "consumer_service": "content",
+          "consumer_module": "ContentStudio",
+          "port": "ContentStudio\\Application\\Ports\\Ai\\AgentTaskReader",
+          "method": "isAwaitingConfirmation",
+          "unavailable_adapter": "ContentStudio\\Infrastructure\\Unavailable\\AiAgentTaskReader"
+        },
+        {
+          "consumer_service": "moderation",
+          "consumer_module": "Moderation",
+          "port": "Moderation\\Application\\Ports\\Ai\\AgentTaskReader",
+          "method": "isAwaitingConfirmation",
+          "unavailable_adapter": "Moderation\\Infrastructure\\Unavailable\\AiAgentTaskReader"
+        },
+        {
+          "consumer_service": "school",
+          "consumer_module": "Journal",
+          "port": "Journal\\Application\\Ports\\Ai\\AgentTaskReader",
+          "method": "isAwaitingConfirmation",
+          "unavailable_adapter": "Journal\\Infrastructure\\Unavailable\\AiAgentTaskReader"
+        },
+        {
+          "consumer_service": "content",
+          "consumer_module": "ContentStudio",
+          "port": "ContentStudio\\Application\\Ports\\Ai\\AgentTaskReader",
+          "method": "isCancellable",
+          "unavailable_adapter": "ContentStudio\\Infrastructure\\Unavailable\\AiAgentTaskReader"
+        },
+        {
+          "consumer_service": "moderation",
+          "consumer_module": "Moderation",
+          "port": "Moderation\\Application\\Ports\\Ai\\AgentTaskReader",
+          "method": "isCancellable",
+          "unavailable_adapter": "Moderation\\Infrastructure\\Unavailable\\AiAgentTaskReader"
+        },
+        {
+          "consumer_service": "school",
+          "consumer_module": "Journal",
+          "port": "Journal\\Application\\Ports\\Ai\\AgentTaskReader",
+          "method": "isCancellable",
+          "unavailable_adapter": "Journal\\Infrastructure\\Unavailable\\AiAgentTaskReader"
+        },
+        {
+          "consumer_service": "content",
+          "consumer_module": "ContentStudio",
+          "port": "ContentStudio\\Application\\Ports\\Ai\\AgentTaskReader",
+          "method": "output",
+          "unavailable_adapter": "ContentStudio\\Infrastructure\\Unavailable\\AiAgentTaskReader"
+        },
+        {
+          "consumer_service": "moderation",
+          "consumer_module": "Moderation",
+          "port": "Moderation\\Application\\Ports\\Ai\\AgentTaskReader",
+          "method": "output",
+          "unavailable_adapter": "Moderation\\Infrastructure\\Unavailable\\AiAgentTaskReader"
+        },
+        {
+          "consumer_service": "school",
+          "consumer_module": "Journal",
+          "port": "Journal\\Application\\Ports\\Ai\\AgentTaskReader",
+          "method": "output",
+          "unavailable_adapter": "Journal\\Infrastructure\\Unavailable\\AiAgentTaskReader"
+        },
+        {
+          "consumer_service": "content",
+          "consumer_module": "ContentStudio",
+          "port": "ContentStudio\\Application\\Ports\\Ai\\ProductionProvenance",
+          "method": "promptHashes",
+          "unavailable_adapter": "ContentStudio\\Infrastructure\\Unavailable\\AiProductionProvenance"
+        },
+        {
+          "consumer_service": "content",
+          "consumer_module": "ContentStudio",
+          "port": "ContentStudio\\Application\\Ports\\Ai\\ProductionProvenance",
+          "method": "taskSummaries",
+          "unavailable_adapter": "ContentStudio\\Infrastructure\\Unavailable\\AiProductionProvenance"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": "opaque-principal-credential",
+          "scope": {
+            "type": "school",
+            "owner": "ai",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "runs.read"
+          },
+          "reason": null,
+          "payload": {
+            "task_ids": [
+              "01920000-0000-7000-8000-000000000001"
+            ],
+            "include": [
+              "status",
+              "output",
+              "flags",
+              "provenance"
+            ]
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "runs": [
+              {
+                "task_id": "01920000-0000-7000-8000-000000000001",
+                "status": "queued",
+                "awaiting_confirmation": false,
+                "cancellable": true,
+                "attested": false,
+                "output": null,
+                "provenance": null
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "ai.runs.decide",
+      "method": "POST",
+      "path": "/internal/v1/runs/decide",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "sensitive",
+      "request": "runs.decide.request.schema.json",
+      "responses": {
+        "200": "runs.decide.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "catalog+consumer_port",
+      "status": "active",
+      "implemented_in": "AiCore\\Presentation\\Internal\\RunsHandlers::decide",
+      "ports": [
+        {
+          "consumer_service": "school",
+          "consumer_module": "Journal",
+          "port": "Journal\\Application\\Ports\\Ai\\TaskConfirmation",
+          "method": "confirm",
+          "unavailable_adapter": "Journal\\Infrastructure\\Unavailable\\AiTaskConfirmation"
+        },
+        {
+          "consumer_service": "school",
+          "consumer_module": "Journal",
+          "port": "Journal\\Application\\Ports\\Ai\\TaskConfirmation",
+          "method": "reject",
+          "unavailable_adapter": "Journal\\Infrastructure\\Unavailable\\AiTaskConfirmation"
+        },
+        {
+          "consumer_service": "school",
+          "consumer_module": "Journal",
+          "port": "Journal\\Application\\Ports\\Ai\\AgentRunCancellation",
+          "method": "cancel",
+          "unavailable_adapter": "Journal\\Infrastructure\\Unavailable\\AiAgentRunCancellation"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": "opaque-principal-credential",
+          "scope": {
+            "type": "school",
+            "owner": "ai",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "runs.decide"
+          },
+          "reason": null,
+          "payload": {
+            "task_id": "01920000-0000-7000-8000-000000000001",
+            "decision": "confirm",
+            "actor_id": "01920000-0000-7000-8000-000000000001",
+            "reason": null
+          },
+          "expected_revision": null
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "task_id": "01920000-0000-7000-8000-000000000001",
+            "status": "completed"
+          }
+        }
+      }
+    },
+    {
+      "id": "ai.agents.read",
+      "method": "POST",
+      "path": "/internal/v1/agents/read",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "default",
+      "request": "agents.read.request.schema.json",
+      "responses": {
+        "200": "agents.read.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "catalog+consumer_port",
+      "status": "active",
+      "implemented_in": "AiCore\\Presentation\\Internal\\AgentsHandlers::read",
+      "ports": [
+        {
+          "consumer_service": "content",
+          "consumer_module": "ContentStudio",
+          "port": "ContentStudio\\Application\\Ports\\Ai\\ProductionProvenance",
+          "method": "agentCreditPrice",
+          "unavailable_adapter": "ContentStudio\\Infrastructure\\Unavailable\\AiProductionProvenance"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "ai",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "agents.read"
+          },
+          "reason": null,
+          "payload": {
+            "agent_codes": [
+              "homework_check"
+            ]
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "agents": [
+              {
+                "agent_code": "homework_check",
+                "credit_price": "0.0000"
+              }
+            ]
+          }
+        }
+      }
     }
   ]
 }

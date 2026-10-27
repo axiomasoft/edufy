@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/ai/http/v1/runs.decide.response.schema.json",
+  "title": "ai.runs.decide response",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/success.schema.json"
+    }
+  ],
+  "properties": {
+    "data": {
+      "type": "object",
+      "required": [
+        "task_id",
+        "status"
+      ],
+      "properties": {
+        "task_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "status": {
+          "enum": [
+            "queued",
+            "running",
+            "awaiting_confirmation",
+            "confirmed",
+            "completed",
+            "failed",
+            "rejected",
+            "cancelled"
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

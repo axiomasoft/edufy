@@ -1,0 +1,597 @@
+ Network edufy-suite-s211315662365_tools Creating 
+ Network edufy-suite-s211315662365_tools Creating 
+ Network edufy-suite-s211315662365_tools Created 
+ Network edufy-suite-s211315662365_tools Created 
+ Container edufy-suite-s211315662365-tools-run-ca61afc17174 Creating 
+ Container edufy-suite-s211315662365-tools-run-ca61afc17174 Created 
+install_app ai: vendor synced (rsync)
+install_app commerce: vendor synced (rsync)
+install_app identity: vendor synced (rsync)
+install_app notifications: vendor synced (rsync)
+install_app platform: vendor synced (rsync)
+install_app school: vendor synced (rsync)
+ Container edufy-suite-s211315662365-pgsql-1 Creating 
+ Container edufy-suite-s211315662365-pgsql-1 Created 
+ Container edufy-suite-s211315662365-pgsql-1 Starting 
+ Container edufy-suite-s211315662365-pgsql-1 Started 
+ Container edufy-suite-s211315662365-pgsql-1 Waiting 
+ Container edufy-suite-s211315662365-pgsql-1 Healthy 
+ Container edufy-suite-s211315662365-test-run-cbd5cad615c8 Creating 
+ Container edufy-suite-s211315662365-test-run-cbd5cad615c8 Created 
+
+   INFO  Wrote list of tests that would have been run to /app/apps/ai/storage/framework/testing/runs/s211315662365/harness/owner-fixture-tests.xml.
+
+db: schema ai (owner ai_owner; runtime cap 5)
+db: schema commerce (owner commerce_owner; runtime cap 5)
+db: schema community (owner community_owner; runtime cap 6)
+db: schema content (owner content_owner; runtime cap 8)
+db: schema files (owner files_owner; runtime cap 5)
+db: schema government (owner government_owner; runtime cap 5)
+db: schema identity (owner identity_owner; runtime cap 5)
+db: schema moderation (owner moderation_owner; runtime cap 5)
+db: schema notifications (owner notifications_owner; runtime cap 5)
+db: schema platform (owner platform_owner; runtime cap 5)
+db: schema public_portal (owner public_portal_owner; runtime cap 4)
+db: schema school (owner school_owner; runtime cap 10)
+db: technical schema integration (owner integration_owner, no grants)
+db: extension btree_gist in public
+db: integration catalog, publications, deliveries, cursors, narrow functions
+db: identity.assert_canonical_reference_v1 owner identity_k1, lock_timeout 1000ms, execute ai_runtime,commerce_runtime,community_runtime,content_runtime,files_runtime,government_runtime,identity_runtime,moderation_runtime,notifications_runtime,platform_runtime,public_portal_runtime,school_runtime
+db: files.commit_binding_v1 owner files_k2, lock_timeout 1000ms, execute government_runtime,school_runtime
+db: roles 51 (login 36), connection caps 92 of budget 121 (max_connections 150)
+
+   INFO  Preparing database.  
+
+  Creating migration table ....................................... 6.87ms DONE
+
+   INFO  Running migrations.  
+
+  0001_01_01_000001_create_cache_table ........................... 6.33ms DONE
+  0001_01_01_000002_create_jobs_table ........................... 11.63ms DONE
+  2026_09_13_020090_create_users_table .......................... 13.28ms DONE
+  2026_09_13_020101_create_idt_parent_links_table ............... 10.00ms DONE
+  2026_09_13_020102_create_idt_consents_table ................... 12.45ms DONE
+  2026_09_27_120000_add_canonical_account_resolution ............ 10.64ms DONE
+  2026_10_01_000000_create_azguard_storage ...................... 49.39ms DONE
+  2026_10_10_100000_create_transport_carriers ................... 17.89ms DONE
+  2026_10_10_100200_delivery_fence_carriers ...................... 9.01ms DONE
+  2026_10_10_120000_identity_login_sessions_and_actor_credentials  18.09ms DONE
+  2026_10_11_130100_create_policy_snapshot ...................... 11.89ms DONE
+  2026_10_11_130200_widen_carrier_audit_created_at_precision ..... 1.42ms DONE
+  2026_10_16_100000_preserve_carrier_origin_scope ................ 3.19ms DONE
+  2026_10_22_100000_create_idt_wire_commands ..................... 8.61ms DONE
+  2026_10_22_120000_add_keys_to_policy_snapshot .................. 3.40ms DONE
+  2026_10_22_130000_add_staleness_to_policy_snapshot ............. 2.53ms DONE
+  2026_10_26_120000_expire_policy_snapshots_for_service_owned_invalidation  1.73ms DONE
+
+db: migrate identity exit=0
+
+   INFO  Preparing database.  
+
+  Creating migration table ....................................... 7.84ms DONE
+
+   INFO  Running migrations.  
+
+  0001_01_01_000001_create_cache_table ........................... 5.97ms DONE
+  0001_01_01_000002_create_jobs_table ............................ 9.68ms DONE
+  2026_09_18_080000_create_ai_agents_table ....................... 5.98ms DONE
+  2026_09_18_080100_create_ai_tasks_table ....................... 13.96ms DONE
+  2026_09_18_080200_create_ai_task_payloads_table ................ 6.03ms DONE
+  2026_09_18_080300_create_ai_lesson_summaries_table ............. 7.81ms DONE
+  2026_09_18_080400_create_ai_recommendations_table .............. 7.51ms DONE
+  2026_09_18_080500_create_tch_reports_table ..................... 7.28ms DONE
+  2026_09_18_080600_create_ai_crisis_events_table ................ 9.82ms DONE
+  2026_09_18_081000_create_idt_knowledge_map_table ............... 5.99ms DONE
+  2026_09_18_081100_add_student_id_to_ai_task_payloads_table ..... 3.26ms DONE
+  2026_09_18_081200_create_ai_task_slots_table ................... 7.13ms DONE
+  2026_09_18_090700_add_credit_fks_to_ai_tasks_table ............. 5.02ms DONE
+  2026_09_19_100080_add_kb_topic_id_to_idt_knowledge_map ......... 1.77ms DONE
+  2026_09_21_170010_create_ai_sessions_table .................... 13.42ms DONE
+  2026_09_21_170020_create_ai_vlm_results_table .................. 8.15ms DONE
+  2026_09_21_170030_add_ai_session_fk_to_ai_crisis_events_table .. 4.55ms DONE
+  2026_09_21_170040_seed_interactive_settings .................... 0.85ms DONE
+  2026_09_22_080010_add_disclosure_to_ai_sessions_table .......... 2.54ms DONE
+  2026_09_22_120010_create_ai_cross_border_recipients_table ...... 6.17ms DONE
+  2026_09_22_120020_create_ai_cross_border_notifications_table ... 7.69ms DONE
+  2026_09_22_120030_create_ai_primary_collections_table .......... 6.34ms DONE
+  2026_09_27_090005_create_ai_privacy_review_resolutions ......... 9.91ms DONE
+  2026_09_27_090010_add_personal_artifact_review_state ........... 9.76ms DONE
+  2026_09_27_160010_remove_reverse_credit_entry_from_ai_tasks .... 2.21ms DONE
+  2026_10_10_100000_create_transport_carriers ................... 16.53ms DONE
+  2026_10_10_100200_delivery_fence_carriers ...................... 7.82ms DONE
+  2026_10_11_120000_k1_canonical_reference_aicore ................ 3.18ms DONE
+  2026_10_11_130100_create_policy_snapshot ...................... 10.64ms DONE
+  2026_10_11_130200_widen_carrier_audit_created_at_precision ..... 1.01ms DONE
+  2026_10_15_120000_create_ai_run_intents_table ................. 12.93ms DONE
+  2026_10_15_150000_create_ai_run_executions_table .............. 12.11ms DONE
+  2026_10_15_160000_add_run_intent_settlement ................... 10.69ms DONE
+  2026_10_15_170000_add_run_intent_reconcile ..................... 5.33ms DONE
+  2026_10_16_100000_preserve_carrier_origin_scope ................ 2.46ms DONE
+  2026_10_16_140000_bind_crisis_notification_receipts ............ 8.58ms DONE
+  2026_10_16_150000_bind_native_run_operations ................... 5.81ms DONE
+  2026_10_16_160000_record_session_closure_intents .............. 11.90ms DONE
+  2026_10_16_170000_fence_session_closure_claims ................. 2.19ms DONE
+  2026_10_17_030000_add_run_lease_maintenance .................... 2.09ms DONE
+  2026_10_22_120000_add_keys_to_policy_snapshot .................. 3.01ms DONE
+  2026_10_22_130000_add_staleness_to_policy_snapshot ............. 2.21ms DONE
+  2026_10_26_120000_expire_policy_snapshots_for_service_owned_invalidation  1.32ms DONE
+  2026_10_27_235000_create_ai_wire_commands ...................... 7.16ms DONE
+
+db: migrate ai exit=0
+Identity fixtures: 4 canonical accounts under identity_runtime
+
+   FAIL  AiCore\Tests\Feature\Boundary\AgentsWireTest
+  ⨯ prices are decimal strings and unknown codes remain null
+  ⨯ batch limits service bearer and scope are required
+
+   FAIL  AiCore\Tests\Feature\Boundary\RunCompletedTest
+  ⨯ auto completion emits one typed event and retains the legacy event
+  ⨯ known failure and timeout actions emit the failed status with nullable subject
+  ⨯ outbox failure rolls back the terminal transition and legacy outbox
+  ⨯ platform task keeps null school in the terminal event
+
+   FAIL  AiCore\Tests\Feature\Boundary\RunsWireTest
+  ⨯ reads status flags output and safe provenance without disclosing input
+  ⨯ batch and scope authority fail closed
+  ⨯ read hides unpaid output and provenance and revoked attestation
+  ⨯ confirm is atomic replays with renewed credential and never writes foreign truth
+  ⨯ replay and new decision deny unproven other and revoked principals
+  ⨯ confirm observes consent before locks and rechecks it before replay
+  ⨯ reject and cancel keep local rules and publish once
+  ⨯ unknown provider outcome cannot be cancelled or remembered as success
+  ⨯ failure recording outcome rolls back transition audit and both events
+  ⨯ bearer allowlist schema and missing identity fail before effects
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  AiCore\Tests\Feature\Boundary\AgentsWireTest > pr…  QueryException   
+  SQLSTATE[42723]: Duplicate function: 7 ERROR:  function "ai_wire_command_custody" already exists with same argument types (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s211315662365_test, SQL: ALTER TABLE ai_wire_commands ADD CONSTRAINT ai_wire_commands_terminal CHECK (
+    jsonb_typeof(response_body) = 'object' AND http_status BETWEEN 200 AND 499
+    AND input_hash ~ '^[0-9a-f]{64}$' AND retain_until >= created_at + interval '30 days'
+);
+CREATE FUNCTION ai_wire_command_custody() RETURNS trigger LANGUAGE plpgsql AS $body$
+BEGIN
+    RAISE EXCEPTION 'wire command outcome custody is immutable; reconciliation obligations have no automatic expiry';
+END;
+$body$;
+CREATE TRIGGER ai_wire_command_custody BEFORE UPDATE OR DELETE ON ai_wire_commands
+    FOR EACH ROW EXECUTE FUNCTION ai_wire_command_custody();)
+
+  at /app/apps/ai/vendor/laravel/framework/src/Illuminate/Database/Connection.php:650
+    646▕                 return true;
+    647▕             }
+    648▕ 
+    649▕             $this->recordsHaveBeenModified(
+  ➜ 650▕                 $change = $this->getPdo()->exec($query) !== false
+    651▕             );
+    652▕ 
+    653▕             return $change;
+    654▕         });
+
+      [2m+46 vendor frames [22m
+  47  /app/modules/ai/AiCore/tests/Feature/Boundary/AgentsWireTest.php:17
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  AiCore\Tests\Feature\Boundary\AgentsWireTest > ba…  QueryException   
+  SQLSTATE[42723]: Duplicate function: 7 ERROR:  function "ai_wire_command_custody" already exists with same argument types (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s211315662365_test, SQL: ALTER TABLE ai_wire_commands ADD CONSTRAINT ai_wire_commands_terminal CHECK (
+    jsonb_typeof(response_body) = 'object' AND http_status BETWEEN 200 AND 499
+    AND input_hash ~ '^[0-9a-f]{64}$' AND retain_until >= created_at + interval '30 days'
+);
+CREATE FUNCTION ai_wire_command_custody() RETURNS trigger LANGUAGE plpgsql AS $body$
+BEGIN
+    RAISE EXCEPTION 'wire command outcome custody is immutable; reconciliation obligations have no automatic expiry';
+END;
+$body$;
+CREATE TRIGGER ai_wire_command_custody BEFORE UPDATE OR DELETE ON ai_wire_commands
+    FOR EACH ROW EXECUTE FUNCTION ai_wire_command_custody();)
+
+  at /app/apps/ai/vendor/laravel/framework/src/Illuminate/Database/Connection.php:650
+    646▕                 return true;
+    647▕             }
+    648▕ 
+    649▕             $this->recordsHaveBeenModified(
+  ➜ 650▕                 $change = $this->getPdo()->exec($query) !== false
+    651▕             );
+    652▕ 
+    653▕             return $change;
+    654▕         });
+
+      [2m+46 vendor frames [22m
+  47  /app/modules/ai/AiCore/tests/Feature/Boundary/AgentsWireTest.php:17
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  AiCore\Tests\Feature\Boundary\RunCompletedTest >…   QueryException   
+  SQLSTATE[42723]: Duplicate function: 7 ERROR:  function "ai_wire_command_custody" already exists with same argument types (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s211315662365_test, SQL: ALTER TABLE ai_wire_commands ADD CONSTRAINT ai_wire_commands_terminal CHECK (
+    jsonb_typeof(response_body) = 'object' AND http_status BETWEEN 200 AND 499
+    AND input_hash ~ '^[0-9a-f]{64}$' AND retain_until >= created_at + interval '30 days'
+);
+CREATE FUNCTION ai_wire_command_custody() RETURNS trigger LANGUAGE plpgsql AS $body$
+BEGIN
+    RAISE EXCEPTION 'wire command outcome custody is immutable; reconciliation obligations have no automatic expiry';
+END;
+$body$;
+CREATE TRIGGER ai_wire_command_custody BEFORE UPDATE OR DELETE ON ai_wire_commands
+    FOR EACH ROW EXECUTE FUNCTION ai_wire_command_custody();)
+
+  at /app/apps/ai/vendor/laravel/framework/src/Illuminate/Database/Connection.php:650
+    646▕                 return true;
+    647▕             }
+    648▕ 
+    649▕             $this->recordsHaveBeenModified(
+  ➜ 650▕                 $change = $this->getPdo()->exec($query) !== false
+    651▕             );
+    652▕ 
+    653▕             return $change;
+    654▕         });
+
+      [2m+46 vendor frames [22m
+  47  /app/modules/ai/AiCore/tests/Feature/Boundary/RunCompletedTest.php:24
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  AiCore\Tests\Feature\Boundary\RunCompletedTest >…   QueryException   
+  SQLSTATE[42723]: Duplicate function: 7 ERROR:  function "ai_wire_command_custody" already exists with same argument types (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s211315662365_test, SQL: ALTER TABLE ai_wire_commands ADD CONSTRAINT ai_wire_commands_terminal CHECK (
+    jsonb_typeof(response_body) = 'object' AND http_status BETWEEN 200 AND 499
+    AND input_hash ~ '^[0-9a-f]{64}$' AND retain_until >= created_at + interval '30 days'
+);
+CREATE FUNCTION ai_wire_command_custody() RETURNS trigger LANGUAGE plpgsql AS $body$
+BEGIN
+    RAISE EXCEPTION 'wire command outcome custody is immutable; reconciliation obligations have no automatic expiry';
+END;
+$body$;
+CREATE TRIGGER ai_wire_command_custody BEFORE UPDATE OR DELETE ON ai_wire_commands
+    FOR EACH ROW EXECUTE FUNCTION ai_wire_command_custody();)
+
+  at /app/apps/ai/vendor/laravel/framework/src/Illuminate/Database/Connection.php:650
+    646▕                 return true;
+    647▕             }
+    648▕ 
+    649▕             $this->recordsHaveBeenModified(
+  ➜ 650▕                 $change = $this->getPdo()->exec($query) !== false
+    651▕             );
+    652▕ 
+    653▕             return $change;
+    654▕         });
+
+      [2m+46 vendor frames [22m
+  47  /app/modules/ai/AiCore/tests/Feature/Boundary/RunCompletedTest.php:24
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  AiCore\Tests\Feature\Boundary\RunCompletedTest >…   QueryException   
+  SQLSTATE[42723]: Duplicate function: 7 ERROR:  function "ai_wire_command_custody" already exists with same argument types (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s211315662365_test, SQL: ALTER TABLE ai_wire_commands ADD CONSTRAINT ai_wire_commands_terminal CHECK (
+    jsonb_typeof(response_body) = 'object' AND http_status BETWEEN 200 AND 499
+    AND input_hash ~ '^[0-9a-f]{64}$' AND retain_until >= created_at + interval '30 days'
+);
+CREATE FUNCTION ai_wire_command_custody() RETURNS trigger LANGUAGE plpgsql AS $body$
+BEGIN
+    RAISE EXCEPTION 'wire command outcome custody is immutable; reconciliation obligations have no automatic expiry';
+END;
+$body$;
+CREATE TRIGGER ai_wire_command_custody BEFORE UPDATE OR DELETE ON ai_wire_commands
+    FOR EACH ROW EXECUTE FUNCTION ai_wire_command_custody();)
+
+  at /app/apps/ai/vendor/laravel/framework/src/Illuminate/Database/Connection.php:650
+    646▕                 return true;
+    647▕             }
+    648▕ 
+    649▕             $this->recordsHaveBeenModified(
+  ➜ 650▕                 $change = $this->getPdo()->exec($query) !== false
+    651▕             );
+    652▕ 
+    653▕             return $change;
+    654▕         });
+
+      [2m+46 vendor frames [22m
+  47  /app/modules/ai/AiCore/tests/Feature/Boundary/RunCompletedTest.php:24
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  AiCore\Tests\Feature\Boundary\RunCompletedTest >…   QueryException   
+  SQLSTATE[42723]: Duplicate function: 7 ERROR:  function "ai_wire_command_custody" already exists with same argument types (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s211315662365_test, SQL: ALTER TABLE ai_wire_commands ADD CONSTRAINT ai_wire_commands_terminal CHECK (
+    jsonb_typeof(response_body) = 'object' AND http_status BETWEEN 200 AND 499
+    AND input_hash ~ '^[0-9a-f]{64}$' AND retain_until >= created_at + interval '30 days'
+);
+CREATE FUNCTION ai_wire_command_custody() RETURNS trigger LANGUAGE plpgsql AS $body$
+BEGIN
+    RAISE EXCEPTION 'wire command outcome custody is immutable; reconciliation obligations have no automatic expiry';
+END;
+$body$;
+CREATE TRIGGER ai_wire_command_custody BEFORE UPDATE OR DELETE ON ai_wire_commands
+    FOR EACH ROW EXECUTE FUNCTION ai_wire_command_custody();)
+
+  at /app/apps/ai/vendor/laravel/framework/src/Illuminate/Database/Connection.php:650
+    646▕                 return true;
+    647▕             }
+    648▕ 
+    649▕             $this->recordsHaveBeenModified(
+  ➜ 650▕                 $change = $this->getPdo()->exec($query) !== false
+    651▕             );
+    652▕ 
+    653▕             return $change;
+    654▕         });
+
+      [2m+46 vendor frames [22m
+  47  /app/modules/ai/AiCore/tests/Feature/Boundary/RunCompletedTest.php:24
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  AiCore\Tests\Feature\Boundary\RunsWireTest > read…  QueryException   
+  SQLSTATE[42723]: Duplicate function: 7 ERROR:  function "ai_wire_command_custody" already exists with same argument types (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s211315662365_test, SQL: ALTER TABLE ai_wire_commands ADD CONSTRAINT ai_wire_commands_terminal CHECK (
+    jsonb_typeof(response_body) = 'object' AND http_status BETWEEN 200 AND 499
+    AND input_hash ~ '^[0-9a-f]{64}$' AND retain_until >= created_at + interval '30 days'
+);
+CREATE FUNCTION ai_wire_command_custody() RETURNS trigger LANGUAGE plpgsql AS $body$
+BEGIN
+    RAISE EXCEPTION 'wire command outcome custody is immutable; reconciliation obligations have no automatic expiry';
+END;
+$body$;
+CREATE TRIGGER ai_wire_command_custody BEFORE UPDATE OR DELETE ON ai_wire_commands
+    FOR EACH ROW EXECUTE FUNCTION ai_wire_command_custody();)
+
+  at /app/apps/ai/vendor/laravel/framework/src/Illuminate/Database/Connection.php:650
+    646▕                 return true;
+    647▕             }
+    648▕ 
+    649▕             $this->recordsHaveBeenModified(
+  ➜ 650▕                 $change = $this->getPdo()->exec($query) !== false
+    651▕             );
+    652▕ 
+    653▕             return $change;
+    654▕         });
+
+      [2m+46 vendor frames [22m
+  47  /app/modules/ai/AiCore/tests/Feature/Boundary/RunsWireTest.php:27
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  AiCore\Tests\Feature\Boundary\RunsWireTest > batc…  QueryException   
+  SQLSTATE[42723]: Duplicate function: 7 ERROR:  function "ai_wire_command_custody" already exists with same argument types (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s211315662365_test, SQL: ALTER TABLE ai_wire_commands ADD CONSTRAINT ai_wire_commands_terminal CHECK (
+    jsonb_typeof(response_body) = 'object' AND http_status BETWEEN 200 AND 499
+    AND input_hash ~ '^[0-9a-f]{64}$' AND retain_until >= created_at + interval '30 days'
+);
+CREATE FUNCTION ai_wire_command_custody() RETURNS trigger LANGUAGE plpgsql AS $body$
+BEGIN
+    RAISE EXCEPTION 'wire command outcome custody is immutable; reconciliation obligations have no automatic expiry';
+END;
+$body$;
+CREATE TRIGGER ai_wire_command_custody BEFORE UPDATE OR DELETE ON ai_wire_commands
+    FOR EACH ROW EXECUTE FUNCTION ai_wire_command_custody();)
+
+  at /app/apps/ai/vendor/laravel/framework/src/Illuminate/Database/Connection.php:650
+    646▕                 return true;
+    647▕             }
+    648▕ 
+    649▕             $this->recordsHaveBeenModified(
+  ➜ 650▕                 $change = $this->getPdo()->exec($query) !== false
+    651▕             );
+    652▕ 
+    653▕             return $change;
+    654▕         });
+
+      [2m+46 vendor frames [22m
+  47  /app/modules/ai/AiCore/tests/Feature/Boundary/RunsWireTest.php:27
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  AiCore\Tests\Feature\Boundary\RunsWireTest > read…  QueryException   
+  SQLSTATE[42723]: Duplicate function: 7 ERROR:  function "ai_wire_command_custody" already exists with same argument types (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s211315662365_test, SQL: ALTER TABLE ai_wire_commands ADD CONSTRAINT ai_wire_commands_terminal CHECK (
+    jsonb_typeof(response_body) = 'object' AND http_status BETWEEN 200 AND 499
+    AND input_hash ~ '^[0-9a-f]{64}$' AND retain_until >= created_at + interval '30 days'
+);
+CREATE FUNCTION ai_wire_command_custody() RETURNS trigger LANGUAGE plpgsql AS $body$
+BEGIN
+    RAISE EXCEPTION 'wire command outcome custody is immutable; reconciliation obligations have no automatic expiry';
+END;
+$body$;
+CREATE TRIGGER ai_wire_command_custody BEFORE UPDATE OR DELETE ON ai_wire_commands
+    FOR EACH ROW EXECUTE FUNCTION ai_wire_command_custody();)
+
+  at /app/apps/ai/vendor/laravel/framework/src/Illuminate/Database/Connection.php:650
+    646▕                 return true;
+    647▕             }
+    648▕ 
+    649▕             $this->recordsHaveBeenModified(
+  ➜ 650▕                 $change = $this->getPdo()->exec($query) !== false
+    651▕             );
+    652▕ 
+    653▕             return $change;
+    654▕         });
+
+      [2m+46 vendor frames [22m
+  47  /app/modules/ai/AiCore/tests/Feature/Boundary/RunsWireTest.php:27
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  AiCore\Tests\Feature\Boundary\RunsWireTest > conf…  QueryException   
+  SQLSTATE[42723]: Duplicate function: 7 ERROR:  function "ai_wire_command_custody" already exists with same argument types (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s211315662365_test, SQL: ALTER TABLE ai_wire_commands ADD CONSTRAINT ai_wire_commands_terminal CHECK (
+    jsonb_typeof(response_body) = 'object' AND http_status BETWEEN 200 AND 499
+    AND input_hash ~ '^[0-9a-f]{64}$' AND retain_until >= created_at + interval '30 days'
+);
+CREATE FUNCTION ai_wire_command_custody() RETURNS trigger LANGUAGE plpgsql AS $body$
+BEGIN
+    RAISE EXCEPTION 'wire command outcome custody is immutable; reconciliation obligations have no automatic expiry';
+END;
+$body$;
+CREATE TRIGGER ai_wire_command_custody BEFORE UPDATE OR DELETE ON ai_wire_commands
+    FOR EACH ROW EXECUTE FUNCTION ai_wire_command_custody();)
+
+  at /app/apps/ai/vendor/laravel/framework/src/Illuminate/Database/Connection.php:650
+    646▕                 return true;
+    647▕             }
+    648▕ 
+    649▕             $this->recordsHaveBeenModified(
+  ➜ 650▕                 $change = $this->getPdo()->exec($query) !== false
+    651▕             );
+    652▕ 
+    653▕             return $change;
+    654▕         });
+
+      [2m+46 vendor frames [22m
+  47  /app/modules/ai/AiCore/tests/Feature/Boundary/RunsWireTest.php:27
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  AiCore\Tests\Feature\Boundary\RunsWireTest > repl…  QueryException   
+  SQLSTATE[42723]: Duplicate function: 7 ERROR:  function "ai_wire_command_custody" already exists with same argument types (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s211315662365_test, SQL: ALTER TABLE ai_wire_commands ADD CONSTRAINT ai_wire_commands_terminal CHECK (
+    jsonb_typeof(response_body) = 'object' AND http_status BETWEEN 200 AND 499
+    AND input_hash ~ '^[0-9a-f]{64}$' AND retain_until >= created_at + interval '30 days'
+);
+CREATE FUNCTION ai_wire_command_custody() RETURNS trigger LANGUAGE plpgsql AS $body$
+BEGIN
+    RAISE EXCEPTION 'wire command outcome custody is immutable; reconciliation obligations have no automatic expiry';
+END;
+$body$;
+CREATE TRIGGER ai_wire_command_custody BEFORE UPDATE OR DELETE ON ai_wire_commands
+    FOR EACH ROW EXECUTE FUNCTION ai_wire_command_custody();)
+
+  at /app/apps/ai/vendor/laravel/framework/src/Illuminate/Database/Connection.php:650
+    646▕                 return true;
+    647▕             }
+    648▕ 
+    649▕             $this->recordsHaveBeenModified(
+  ➜ 650▕                 $change = $this->getPdo()->exec($query) !== false
+    651▕             );
+    652▕ 
+    653▕             return $change;
+    654▕         });
+
+      [2m+46 vendor frames [22m
+  47  /app/modules/ai/AiCore/tests/Feature/Boundary/RunsWireTest.php:27
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  AiCore\Tests\Feature\Boundary\RunsWireTest > conf…  QueryException   
+  SQLSTATE[42723]: Duplicate function: 7 ERROR:  function "ai_wire_command_custody" already exists with same argument types (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s211315662365_test, SQL: ALTER TABLE ai_wire_commands ADD CONSTRAINT ai_wire_commands_terminal CHECK (
+    jsonb_typeof(response_body) = 'object' AND http_status BETWEEN 200 AND 499
+    AND input_hash ~ '^[0-9a-f]{64}$' AND retain_until >= created_at + interval '30 days'
+);
+CREATE FUNCTION ai_wire_command_custody() RETURNS trigger LANGUAGE plpgsql AS $body$
+BEGIN
+    RAISE EXCEPTION 'wire command outcome custody is immutable; reconciliation obligations have no automatic expiry';
+END;
+$body$;
+CREATE TRIGGER ai_wire_command_custody BEFORE UPDATE OR DELETE ON ai_wire_commands
+    FOR EACH ROW EXECUTE FUNCTION ai_wire_command_custody();)
+
+  at /app/apps/ai/vendor/laravel/framework/src/Illuminate/Database/Connection.php:650
+    646▕                 return true;
+    647▕             }
+    648▕ 
+    649▕             $this->recordsHaveBeenModified(
+  ➜ 650▕                 $change = $this->getPdo()->exec($query) !== false
+    651▕             );
+    652▕ 
+    653▕             return $change;
+    654▕         });
+
+      [2m+46 vendor frames [22m
+  47  /app/modules/ai/AiCore/tests/Feature/Boundary/RunsWireTest.php:27
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  AiCore\Tests\Feature\Boundary\RunsWireTest > reje…  QueryException   
+  SQLSTATE[42723]: Duplicate function: 7 ERROR:  function "ai_wire_command_custody" already exists with same argument types (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s211315662365_test, SQL: ALTER TABLE ai_wire_commands ADD CONSTRAINT ai_wire_commands_terminal CHECK (
+    jsonb_typeof(response_body) = 'object' AND http_status BETWEEN 200 AND 499
+    AND input_hash ~ '^[0-9a-f]{64}$' AND retain_until >= created_at + interval '30 days'
+);
+CREATE FUNCTION ai_wire_command_custody() RETURNS trigger LANGUAGE plpgsql AS $body$
+BEGIN
+    RAISE EXCEPTION 'wire command outcome custody is immutable; reconciliation obligations have no automatic expiry';
+END;
+$body$;
+CREATE TRIGGER ai_wire_command_custody BEFORE UPDATE OR DELETE ON ai_wire_commands
+    FOR EACH ROW EXECUTE FUNCTION ai_wire_command_custody();)
+
+  at /app/apps/ai/vendor/laravel/framework/src/Illuminate/Database/Connection.php:650
+    646▕                 return true;
+    647▕             }
+    648▕ 
+    649▕             $this->recordsHaveBeenModified(
+  ➜ 650▕                 $change = $this->getPdo()->exec($query) !== false
+    651▕             );
+    652▕ 
+    653▕             return $change;
+    654▕         });
+
+      [2m+46 vendor frames [22m
+  47  /app/modules/ai/AiCore/tests/Feature/Boundary/RunsWireTest.php:27
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  AiCore\Tests\Feature\Boundary\RunsWireTest > unkn…  QueryException   
+  SQLSTATE[42723]: Duplicate function: 7 ERROR:  function "ai_wire_command_custody" already exists with same argument types (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s211315662365_test, SQL: ALTER TABLE ai_wire_commands ADD CONSTRAINT ai_wire_commands_terminal CHECK (
+    jsonb_typeof(response_body) = 'object' AND http_status BETWEEN 200 AND 499
+    AND input_hash ~ '^[0-9a-f]{64}$' AND retain_until >= created_at + interval '30 days'
+);
+CREATE FUNCTION ai_wire_command_custody() RETURNS trigger LANGUAGE plpgsql AS $body$
+BEGIN
+    RAISE EXCEPTION 'wire command outcome custody is immutable; reconciliation obligations have no automatic expiry';
+END;
+$body$;
+CREATE TRIGGER ai_wire_command_custody BEFORE UPDATE OR DELETE ON ai_wire_commands
+    FOR EACH ROW EXECUTE FUNCTION ai_wire_command_custody();)
+
+  at /app/apps/ai/vendor/laravel/framework/src/Illuminate/Database/Connection.php:650
+    646▕                 return true;
+    647▕             }
+    648▕ 
+    649▕             $this->recordsHaveBeenModified(
+  ➜ 650▕                 $change = $this->getPdo()->exec($query) !== false
+    651▕             );
+    652▕ 
+    653▕             return $change;
+    654▕         });
+
+      [2m+46 vendor frames [22m
+  47  /app/modules/ai/AiCore/tests/Feature/Boundary/RunsWireTest.php:27
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  AiCore\Tests\Feature\Boundary\RunsWireTest > fail…  QueryException   
+  SQLSTATE[42723]: Duplicate function: 7 ERROR:  function "ai_wire_command_custody" already exists with same argument types (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s211315662365_test, SQL: ALTER TABLE ai_wire_commands ADD CONSTRAINT ai_wire_commands_terminal CHECK (
+    jsonb_typeof(response_body) = 'object' AND http_status BETWEEN 200 AND 499
+    AND input_hash ~ '^[0-9a-f]{64}$' AND retain_until >= created_at + interval '30 days'
+);
+CREATE FUNCTION ai_wire_command_custody() RETURNS trigger LANGUAGE plpgsql AS $body$
+BEGIN
+    RAISE EXCEPTION 'wire command outcome custody is immutable; reconciliation obligations have no automatic expiry';
+END;
+$body$;
+CREATE TRIGGER ai_wire_command_custody BEFORE UPDATE OR DELETE ON ai_wire_commands
+    FOR EACH ROW EXECUTE FUNCTION ai_wire_command_custody();)
+
+  at /app/apps/ai/vendor/laravel/framework/src/Illuminate/Database/Connection.php:650
+    646▕                 return true;
+    647▕             }
+    648▕ 
+    649▕             $this->recordsHaveBeenModified(
+  ➜ 650▕                 $change = $this->getPdo()->exec($query) !== false
+    651▕             );
+    652▕ 
+    653▕             return $change;
+    654▕         });
+
+      [2m+46 vendor frames [22m
+  47  /app/modules/ai/AiCore/tests/Feature/Boundary/RunsWireTest.php:27
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  AiCore\Tests\Feature\Boundary\RunsWireTest > bear…  QueryException   
+  SQLSTATE[42723]: Duplicate function: 7 ERROR:  function "ai_wire_command_custody" already exists with same argument types (Connection: pgsql, Host: pgsql, Port: 5432, Database: edufy_s211315662365_test, SQL: ALTER TABLE ai_wire_commands ADD CONSTRAINT ai_wire_commands_terminal CHECK (
+    jsonb_typeof(response_body) = 'object' AND http_status BETWEEN 200 AND 499
+    AND input_hash ~ '^[0-9a-f]{64}$' AND retain_until >= created_at + interval '30 days'
+);
+CREATE FUNCTION ai_wire_command_custody() RETURNS trigger LANGUAGE plpgsql AS $body$
+BEGIN
+    RAISE EXCEPTION 'wire command outcome custody is immutable; reconciliation obligations have no automatic expiry';
+END;
+$body$;
+CREATE TRIGGER ai_wire_command_custody BEFORE UPDATE OR DELETE ON ai_wire_commands
+    FOR EACH ROW EXECUTE FUNCTION ai_wire_command_custody();)
+
+  at /app/apps/ai/vendor/laravel/framework/src/Illuminate/Database/Connection.php:650
+    646▕                 return true;
+    647▕             }
+    648▕ 
+    649▕             $this->recordsHaveBeenModified(
+  ➜ 650▕                 $change = $this->getPdo()->exec($query) !== false
+    651▕             );
+    652▕ 
+    653▕             return $change;
+    654▕         });
+
+      [2m+46 vendor frames [22m
+  47  /app/modules/ai/AiCore/tests/Feature/Boundary/RunsWireTest.php:27
+
+
+  Tests:    16 failed (0 assertions)
+  Duration: 9.94s
+
+test module AiCore --suite application: failed (tests 16, passed 0, failed 0, errors 16, skipped 0, deferred 6) exit=1
+

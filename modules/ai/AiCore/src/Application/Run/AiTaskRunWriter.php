@@ -9,6 +9,7 @@ use AiCore\Domain\Enums\AiTaskStatus;
 use AiCore\Domain\Events\AiTaskAwaitingConfirmation;
 use AiCore\Domain\Events\AiTaskCompleted;
 use AiCore\Domain\Events\AiTaskFailed;
+use AiCore\Domain\Events\RunCompleted;
 use AiCore\Domain\Models\AiTask;
 use AiCore\Infrastructure\Composition\OwnerAdmission;
 use AiCore\Infrastructure\Persistence\AiTaskWriteGuard;
@@ -199,6 +200,27 @@ final readonly class AiTaskRunWriter
                     'task_id' => $taskId,
                     'agent_code' => $agentCode,
                     'failure_kind' => $this->failureKind(error: $error),
+                ],
+            );
+        }
+
+        $terminal = match ($edge) {
+            'task.complete' => 'completed',
+            'task.fail', 'task.timeout' => 'failed',
+            'task.reject' => 'rejected',
+            'task.cancel' => 'cancelled',
+            default => null,
+        };
+        if ($terminal !== null) {
+            OwnerAdmission::resolve($this->events, AiTaskEvents::class)->publish(
+                class: RunCompleted::class,
+                payload: [
+                    'task_id' => $taskId,
+                    'agent_code' => $agentCode,
+                    'status' => $terminal,
+                    'subject_type' => $snapshot['subject_type'] ?? null,
+                    'subject_id' => $snapshot['subject_id'] ?? null,
+                    'school_id' => $snapshot['school_id'] ?? null,
                 ],
             );
         }

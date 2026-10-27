@@ -3,6 +3,90 @@
     "handlers": {"ai.biometric_consent": "AiCore\\Application\\Interactive\\Consent\\RecordBiometricConsentRevocation", "ai.crisis_receipt": "AiCore\\Application\\Crisis\\ApplyCrisisInboxReceipt"},
     "events": [
         {
+            "name": "aicore.run.completed",
+            "schema_version": 1,
+            "owner_module": "AiCore",
+            "class": "AiCore\\Domain\\Events\\RunCompleted",
+            "payload_fields": [
+                {
+                    "name": "task_id",
+                    "type": "uuid",
+                    "required": true
+                },
+                {
+                    "name": "agent_code",
+                    "type": "enum",
+                    "required": true,
+                    "values": [
+                        "homework_check",
+                        "lesson_summary",
+                        "report_dictation",
+                        "recommendations",
+                        "moderation",
+                        "crisis",
+                        "tutor",
+                        "tutor_realtime_media",
+                        "school_copilot",
+                        "content_script_writer",
+                        "content_video_gen",
+                        "content_tts_gen",
+                        "content_consistency_check",
+                        "content_assembly"
+                    ]
+                },
+                {
+                    "name": "status",
+                    "type": "enum",
+                    "required": true,
+                    "values": [
+                        "completed",
+                        "failed",
+                        "rejected",
+                        "cancelled"
+                    ]
+                },
+                {
+                    "name": "subject_type",
+                    "type": "enum",
+                    "required": true,
+                    "nullable": true,
+                    "values": [
+                        "ai_lesson_summaries",
+                        "ai_recommendations",
+                        "ai_session",
+                        "cnt_modules",
+                        "jrn_submissions",
+                        "lsn_lessons",
+                        "mkt_submissions",
+                        "mod_reports",
+                        "msg_messages",
+                        "soc_posts",
+                        "vid_scenes"
+                    ]
+                },
+                {
+                    "name": "subject_id",
+                    "type": "uuid",
+                    "required": true,
+                    "nullable": true
+                },
+                {
+                    "name": "school_id",
+                    "type": "uuid",
+                    "required": true,
+                    "nullable": true
+                }
+            ],
+            "emitters": [
+                "AiCore"
+            ],
+            "subscribers": [],
+            "cancellable": false,
+            "status": "active",
+            "deprecated_since": null,
+            "replaced_by": null
+        },
+        {
             "name": "aicore.session.started",
             "schema_version": 1,
             "owner_module": "AiCore",

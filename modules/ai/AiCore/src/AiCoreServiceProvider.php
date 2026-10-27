@@ -26,6 +26,7 @@ use AiCore\Application\Ports\Commerce\CommerceReservations;
 use AiCore\Application\Ports\Commerce\CreditLedgerQuery;
 use AiCore\Application\Ports\Commerce\EntitlementPort;
 use AiCore\Application\Ports\Commerce\SlotReservationRepository;
+use AiCore\Application\Ports\Identity\ActorPrincipal;
 use AiCore\Application\Ports\Identity\ConsentHistory;
 use AiCore\Application\Ports\Identity\ConsentService;
 use AiCore\Application\Ports\Identity\PrivacyReviewAuthority;
@@ -183,9 +184,15 @@ use Edufy\Kernel\Tenancy\TenantSqlOwnerExemptions;
 use Edufy\Wire\Client\OwnerEndpoint;
 use Edufy\Wire\Client\WireClient;
 use Edufy\Wire\Contracts\ContractCatalog;
+use Edufy\Wire\Server\CredentialStore;
+use Edufy\Wire\Server\HandlerRegistry;
+use Edufy\Wire\Server\IdempotencyRegistry;
+use Edufy\Wire\Server\PostgresIdempotencyRegistry;
+use Edufy\Wire\Server\WireKernel;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\Events\ConnectionEstablished;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 
@@ -200,6 +207,7 @@ final class AiCoreServiceProvider extends ServiceProvider
         $this->registerUnavailableAdapters();
         $modulePath = dirname(__DIR__);
         $this->mergeConfigFrom(path: $modulePath.'/config/aicore.php', key: 'aicore');
+        $this->registerWire();
 
         $this->app->singleton(abstract: AgentRegistry::class, concrete: AgentRegistryImpl::class);
         $this->app->scoped(abstract: ResolveEffectiveAutonomy::class, concrete: ResolveEffectiveAutonomy::class);
@@ -349,6 +357,8 @@ final class AiCoreServiceProvider extends ServiceProvider
 
         $modulePath = dirname(__DIR__);
 
+        $this->loadRoutesFrom($modulePath.'/routes/internal.php');
+
         if (is_file($modulePath.'/routes.php')) {
             $this->loadRoutesFrom($modulePath.'/routes.php');
         }
@@ -379,6 +389,37 @@ final class AiCoreServiceProvider extends ServiceProvider
                 AiPrimaryCollection::class,
             ],
         );
+    }
+
+    private function registerWire(): void
+    {
+        $this->mergeConfigFrom(dirname(__DIR__).'/config/wire.php', 'aicore.wire');
+        $this->app->bind(ActorPrincipal::class, fn (Application $app) => new Infrastructure\Clients\Identity\HttpActorPrincipal($this->identityClient($app)));
+        $this->app->singleton(ContractCatalog::class, fn () => new ContractCatalog($this->wireContractsDir()));
+        $this->app->singleton(CredentialStore::class, fn () => new CredentialStore(
+            'ai', config('aicore.wire.credentials', []), $this->app->environment('production'),
+        ));
+        $this->app->singleton(IdempotencyRegistry::class, fn () => new PostgresIdempotencyRegistry(
+            query: static fn (string $sql, array $bindings): array => DB::select($sql, $bindings),
+            inTransaction: static fn (): bool => DB::transactionLevel() > 0,
+            transaction: static fn (callable $operation) => DB::transaction($operation),
+            table: (new Domain\Models\WireCommand)->getTable(), owner: 'ai',
+        ));
+        $this->app->singleton(WireKernel::class, function () {
+            $catalog = $this->app->make(ContractCatalog::class);
+            $handlers = new HandlerRegistry($catalog, 'ai');
+            $runs = $this->app->make(Presentation\Internal\RunsHandlers::class);
+            $handlers->bind('ai.runs.read', fn ($request) => $runs->read($request));
+            $handlers->bind('ai.agents.read', fn ($request) => $this->app->make(Presentation\Internal\AgentsHandlers::class)->read($request));
+            $handlers->bind('ai.runs.decide',
+                fn ($request) => DB::transaction(fn () => $runs->decide($request)),
+                fn ($request) => $runs->authorizeDecide($request),
+                revalidate: fn ($request) => $runs->revalidateDecide($request),
+            );
+
+            return new WireKernel($catalog, 'ai', $this->app->make(CredentialStore::class),
+                $handlers, $this->app->make(IdempotencyRegistry::class));
+        });
     }
 
     /** Foreign consumer ports default to named CapabilityUnavailable adapters until their owning protocol is configured. */

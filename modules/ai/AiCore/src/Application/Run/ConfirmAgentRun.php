@@ -21,16 +21,20 @@ final readonly class ConfirmAgentRun implements TaskConfirmation
         private CompleteAgentRun|false|null $complete = null,
     ) {}
 
-    public function confirm(string $taskId, string $actorId): void
+    public function confirm(string $taskId, string $actorId, ?ConfirmRunAdmission $admission = null): void
     {
         OwnerAdmission::require('ai.application.run.confirmagentrun.confirm');
-        DB::transaction(function () use ($taskId, $actorId): void {
+        DB::transaction(function () use ($taskId, $actorId, $admission): void {
             $task = AiTask::query()->whereKey($taskId)->lockForUpdate()->firstOrFail();
             if ($task->status !== AiTaskStatus::AwaitingConfirmation) {
                 throw ValidationException::withMessages(['task_id' => ['Подтверждение доступно только из awaiting_confirmation.']]);
             }
 
-            $this->assertAcceptanceAllowed($task, $actorId);
+            if ($admission === null) {
+                $this->assertAcceptanceAllowed($task, $actorId);
+            } else {
+                $admission->assertCurrent($task, $actorId);
+            }
             app(RunPaymentGuard::class)->assertCaptured($task);
 
             OwnerAdmission::resolve($this->machines, StateMachinePort::class)->fire(

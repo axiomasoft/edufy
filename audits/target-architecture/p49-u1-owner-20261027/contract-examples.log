@@ -1,0 +1,11 @@
+Composer detected issues in your platform:
+
+Your Composer dependencies require a PHP version ">= 8.4.1". You are running 8.3.35.
+
+PHP Fatal error:  Uncaught RuntimeException: Composer detected issues in your platform: Your Composer dependencies require a PHP version ">= 8.4.1". You are running 8.3.35. in /home/vostrikov/projects/edufy/tools/vendor/composer/platform_check.php:22
+Stack trace:
+#0 /home/vostrikov/projects/edufy/tools/vendor/composer/autoload_real.php(25): require()
+#1 /home/vostrikov/projects/edufy/tools/vendor/autoload.php(22): ComposerAutoloaderInit4efbbc6feb117801e47ec781284c8d4c::getLoader()
+#2 Command line code(1): require('...')
+#3 {main}
+  thrown in /home/vostrikov/projects/edufy/tools/vendor/composer/platform_check.php on line 22
