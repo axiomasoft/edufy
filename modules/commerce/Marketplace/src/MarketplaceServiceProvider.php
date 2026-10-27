@@ -25,11 +25,11 @@ use Marketplace\Application\Ports\Identity\PlatformModerationReader;
 use Marketplace\Application\Ports\Identity\StudentAgeReader;
 use Marketplace\Application\Ports\Learning\CourseReader;
 use Marketplace\Application\Ports\Moderation\ListingReportStatus;
+use Marketplace\Application\Ports\Moderation\PrescreenPort;
 use Marketplace\Application\Ports\Moderation\TeachingSanctionLookup;
 use Marketplace\Application\Ports\Platform\DataLifecycleRegistry;
 use Marketplace\Application\Ports\Platform\RetentionDays;
 use Marketplace\Application\Ports\Platform\SettingsPort;
-use Marketplace\Application\Ports\School\PrescreenPort;
 use Marketplace\Contracts\AuthorStanding;
 use Marketplace\Contracts\LiveConferenceProvider;
 use Marketplace\Contracts\MarketplaceSettlement;
@@ -52,6 +52,7 @@ use Marketplace\Domain\Market\Models\MktPurchase;
 use Marketplace\Domain\Market\Models\MktSubmission;
 use Marketplace\Domain\Market\Services\CourseCompleteness;
 use Marketplace\Infrastructure\Clients\Moderation\HttpListingReportStatus;
+use Marketplace\Infrastructure\Clients\Moderation\HttpPrescreenPort;
 use Marketplace\Infrastructure\Clients\Moderation\HttpTeachingSanctionLookup;
 use Marketplace\Infrastructure\Composition\OwnerAdmission;
 use Marketplace\Infrastructure\Files\LiveSessionRecordingVisibility;
@@ -64,7 +65,6 @@ use Marketplace\Infrastructure\Settings\PolicySnapshotSettings;
 use Marketplace\Infrastructure\Settings\SnapshotRetentionDays;
 use Marketplace\Infrastructure\Unavailable\IdentityErasureTombstones;
 use Marketplace\Infrastructure\Unavailable\LearningCourseReader;
-use Marketplace\Infrastructure\Unavailable\SchoolPrescreenPort;
 
 // Contracts is the only public module surface. Neighbor modules depend on Contracts,
 // not this module's Application. Operations are verb+object without an Action suffix; Services stay internal.
@@ -152,7 +152,7 @@ final class MarketplaceServiceProvider extends ServiceProvider
         $this->app->bind(CanonicalAccountResolver::class, Infrastructure\Clients\Identity\HttpCanonicalAccountResolver::class);
         $this->app->bind(PlatformModerationReader::class, Infrastructure\Clients\Identity\HttpPlatformModerationReader::class);
         $this->app->bind(ConsentService::class, Infrastructure\Clients\Identity\HttpConsentService::class);
-        $this->app->bind(PrescreenPort::class, SchoolPrescreenPort::class);
+        $this->app->bind(PrescreenPort::class, fn (): PrescreenPort => new HttpPrescreenPort($this->moderationClient(), $this->moderationContext()));
         $this->app->bind(ParentRelationshipReader::class, Infrastructure\Clients\Identity\HttpParentRelationshipReader::class);
         $this->app->bind(SettingsPort::class, PolicySnapshotSettings::class);
         $this->app->bind(ListingReportStatus::class, fn (): ListingReportStatus => new HttpListingReportStatus($this->moderationClient(), $this->moderationContext()));

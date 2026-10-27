@@ -9,7 +9,7 @@ use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Str;
-use Marketplace\Application\Ports\School\PrescreenPort;
+use Marketplace\Application\Ports\Moderation\PrescreenPort;
 use Marketplace\Domain\Market\Enums\MktSubmissionStatus;
 use Marketplace\Domain\Market\Models\MktSubmission;
 use Marketplace\Infrastructure\Composition\OwnerAdmission;
@@ -39,6 +39,9 @@ final readonly class MarketPrescreenRunner
             if ($submission->status !== MktSubmissionStatus::Prescreen) {
                 return $submission->status->value;
             }
+
+            // The named transition has committed: owner IO must happen outside its SQL locks.
+            $this->recordStart(subject: $submission->attributesToArray());
 
             return OwnerAdmission::resolve($this->machines, StateMachinePort::class)->fire(
                 edge: 'course.queue_for_review',

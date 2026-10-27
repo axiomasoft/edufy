@@ -27,7 +27,7 @@ final readonly class SubmissionMachine
                 to: 'prescreen',
                 guard: fn (): bool => true,
                 policy: fn (?string $actor, array $subject, array $payload): bool => $system($actor),
-                action: fn (array $subject, array $payload) => app(MarketPrescreenRunner::class)->recordStart(subject: MarketRow::of($subject)),
+                action: fn (array $subject, array $payload): null => null,
             ),
             new NamedTransition(
                 name: 'course.queue_for_review',

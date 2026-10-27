@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Marketplace\Application\Ports\Learning\CourseReader;
 use Marketplace\Application\Ports\Moderation\ListingReportStatus;
-use Marketplace\Application\Ports\School\PrescreenPort;
+use Marketplace\Application\Ports\Moderation\PrescreenPort;
 use Marketplace\Domain\Market\Actions\ApproveSubmission;
 use Marketplace\Domain\Market\Actions\RelistListing;
 use Marketplace\Domain\Market\Actions\RemoveListing;
@@ -36,14 +36,18 @@ it('(а) publishes only after prescreen and a human approval', function (): void
     {
         public int $calls = 0;
 
+        public array $transactionLevels = [];
+
         public function start(array $verification): array
         {
             $this->calls++;
+            $this->transactionLevels[] = DB::transactionLevel();
 
             return ['verdict' => 'allow', 'request_id' => (string) Str::uuid7()];
         }
     });
 
+    $transactionLevel = DB::transactionLevel();
     $result = app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($author, $moderator, $profile, $listing): array {
         app(SubmitAuthorForVerification::class)->handle(profileId: $profile->id, actorId: $author->id);
         app(VerifyAuthor::class)->handle(profileId: $profile->id, actorId: $moderator->id);
@@ -65,7 +69,8 @@ it('(а) publishes only after prescreen and a human approval', function (): void
         ->and($result['listing']->status)->toBe(MktListingStatus::Published)
         ->and($result['listing']->published_at)->not->toBeNull()
         ->and($result['published'])->toBeTrue()
-        ->and(app(PrescreenPort::class)->calls)->toBe(1);
+        ->and(app(PrescreenPort::class)->calls)->toBe(1)
+        ->and(app(PrescreenPort::class)->transactionLevels)->toBe([$transactionLevel]);
 });
 
 it('(б) refuses publish without an approved submission', function (): void {
@@ -93,6 +98,39 @@ it('(б) refuses publish without an approved submission', function (): void {
         ))->toThrow(LogicException::class);
     });
 
+    expect($listing->refresh()->status)->toBe(MktListingStatus::Pending);
+});
+
+it('resumes prescreen after its named transition committed without owner IO', function (): void {
+    [$author, $moderator, $profile, $listing] = marketActors();
+    bindMarketModerator($moderator->id);
+    app()->instance(PrescreenPort::class, new class implements PrescreenPort
+    {
+        public array $requests = [];
+
+        public function start(array $verification): array
+        {
+            $this->requests[] = $verification;
+
+            return ['verdict' => 'allow'];
+        }
+    });
+
+    app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($author, $moderator, $profile, $listing): void {
+        app(SubmitAuthorForVerification::class)->handle(profileId: $profile->id, actorId: $author->id);
+        app(VerifyAuthor::class)->handle(profileId: $profile->id, actorId: $moderator->id);
+        app(SendListingToModeration::class)->handle(listingId: $listing->id, actorId: $author->id);
+        $submissionId = (string) $listing->submissions()->value('id');
+        app(StateMachinePort::class)->fire(edge: 'course.start_prescreen', subjectType: 'mkt_submission', subjectId: $submissionId, actorId: null);
+        expect(app(PrescreenPort::class)->requests)->toBe([])
+            ->and(MktSubmission::query()->findOrFail($submissionId)->status)->toBe(MktSubmissionStatus::Prescreen);
+
+        expect(app(MarketPrescreenRunner::class)->run(submissionId: $submissionId))->toBe('in_review')
+            ->and(app(MarketPrescreenRunner::class)->run(submissionId: $submissionId))->toBe('in_review')
+            ->and(app(PrescreenPort::class)->requests)->toBe([[
+                'id' => $submissionId, 'listing_id' => $listing->id, 'subject_type' => 'mkt_submissions',
+            ]]);
+    });
     expect($listing->refresh()->status)->toBe(MktListingStatus::Pending);
 });
 
