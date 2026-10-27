@@ -22,6 +22,9 @@ use Edufy\Wire\Client\OwnerEndpoint;
 use Edufy\Wire\Client\PrincipalClient;
 use Edufy\Wire\Client\WireClient;
 use Edufy\Wire\Contracts\ContractCatalog;
+use GuzzleHttp\Client;
+use GuzzleHttp\HandlerStack;
+use GuzzleHttp\Middleware;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Mockery;
@@ -40,6 +43,8 @@ final class JournalActorCredentialBoundaryTest extends ServiceTestCase
 
     private array $credentials;
 
+    private array $identityHistory = [];
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -53,8 +58,13 @@ final class JournalActorCredentialBoundaryTest extends ServiceTestCase
             'caller' => $caller, 'sha256' => hash('sha256', $secret), 'testing' => true,
             'operations' => ['identity.principals.validate', 'identity.principals.exchange'],
         ], ['school', 'ai']));
+        $stack = HandlerStack::create();
+        $stack->push(Middleware::history($this->identityHistory));
+        $stack->push(Middleware::tap(static function (): void {
+            self::assertSame(0, DB::transactionLevel(), 'Identity validation must precede AI command locks.');
+        }));
         $this->identity = new WireClient(new ContractCatalog(dirname(__DIR__, 6).'/contracts'),
-            new OwnerEndpoint('ai', 'identity', $url, $secret, testing: true));
+            new OwnerEndpoint('ai', 'identity', $url, $secret, testing: true), http: new Client(['handler' => $stack]));
         app()->instance(ActorPrincipal::class, new HttpActorPrincipal($this->identity));
         config(['aicore.wire.credentials.0.operations' => ['ai.runs.request', 'ai.runs.read', 'ai.runs.decide']]);
         $llm = Mockery::mock(LlmPort::class);
@@ -172,6 +182,101 @@ final class JournalActorCredentialBoundaryTest extends ServiceTestCase
         self::assertSame(0, DB::table('ai_wire_commands')->count());
     }
 
+    public function test_session_exchange_protocol_supports_ai_run_wire_operations_and_revoked_replays_fail_closed(): void
+    {
+        $credential = $this->protocolCredential();
+        $requestId = (string) Str::uuid7();
+        $body = $this->homework();
+        $first = $this->wire('runs.request', ['request' => $body], $requestId, $credential)->assertAccepted()
+            ->assertJsonPath('data.result.status', 'queued');
+        $this->wire('runs.request', ['request' => $body], $requestId, $credential)->assertAccepted()
+            ->assertHeader('Edufy-Idempotent-Replay', 'true')->assertExactJson($first->json());
+        $task = $this->scope(fn () => AiTask::query()->findOrFail($first->json('data.result.task_id')));
+        self::assertSame($this->actor, $task->initiated_by);
+        $read = ['task_ids' => [$task->id], 'include' => ['status']];
+        $this->wire('runs.read', $read, credential: $credential)->assertOk()->assertJsonPath('data.runs.0.status', 'queued');
+        $decisionId = (string) Str::uuid7();
+        $decision = $this->decide($task, 'cancel', $decisionId, $credential)->assertOk()->assertJsonPath('data.status', 'cancelled');
+        $this->decide($task, 'cancel', $decisionId, $credential)->assertOk()
+            ->assertHeader('Edufy-Idempotent-Replay', 'true')->assertExactJson($decision->json());
+        $operations = ['ai.runs.request', 'ai.runs.request', 'ai.runs.read', 'ai.runs.decide', 'ai.runs.decide'];
+        $this->assertContextualIdentityHistory($operations, $credential, 200);
+
+        self::assertGreaterThan(0, $this->identityFixture('revoke_session')['revoked']);
+        $this->identityHistory = [];
+        $this->wire('runs.request', ['request' => $body], $requestId, $credential)->assertForbidden()->assertJsonMissingPath('data');
+        $this->wire('runs.read', $read, credential: $credential)->assertForbidden()->assertJsonMissingPath('data');
+        $this->decide($task, 'cancel', $decisionId, $credential)->assertForbidden()->assertJsonMissingPath('data');
+        $this->assertContextualIdentityHistory(['ai.runs.request', 'ai.runs.read', 'ai.runs.decide'], $credential, 403);
+        $this->scope(function () use ($task): void {
+            self::assertSame(1, AiTask::query()->count());
+            self::assertSame(AiTaskStatus::Cancelled, $task->refresh()->status);
+        });
+        self::assertSame(1, DB::table('ai_run_request_admissions')->count());
+        self::assertSame(2, DB::table('ai_wire_commands')->count());
+    }
+
+    public function test_session_exchange_protocol_credential_with_malformed_delegation_is_denied_by_identity_for_all_ai_operations(): void
+    {
+        $credential = $this->protocolCredential();
+        $task = $this->task();
+        $body = $this->homework();
+        foreach (['missing_authorization', 'missing_source', 'empty_authorization', 'json_null_authorization'] as $state) {
+            self::assertGreaterThan(0, $this->identityFixture($state)['changed']);
+            $this->identityHistory = [];
+            $this->wire('runs.request', ['request' => $body], credential: $credential)->assertForbidden()->assertJsonMissingPath('data');
+            $this->wire('runs.read', ['task_ids' => [$task->id], 'include' => ['status']], credential: $credential)
+                ->assertForbidden()->assertJsonMissingPath('data');
+            $this->decide($task, 'cancel', credential: $credential)->assertForbidden()->assertJsonMissingPath('data');
+            $this->assertContextualIdentityHistory(['ai.runs.request', 'ai.runs.read', 'ai.runs.decide'], $credential, 403);
+        }
+        $this->scope(function () use ($task): void {
+            self::assertSame(1, AiTask::query()->count());
+            self::assertSame(AiTaskStatus::Queued, $task->refresh()->status);
+        });
+        self::assertSame(0, DB::table('ai_run_request_admissions')->count());
+        self::assertSame(0, DB::table('ai_wire_commands')->count());
+    }
+
+    private function protocolCredential(): string
+    {
+        $issued = $this->identityFixture('issue_protocol');
+        self::assertSame(200, $issued['status']);
+        self::assertSame('done', $issued['body']['status']);
+        self::assertSame(['audience' => 'ai', 'authorization' => null, 'source_credential_id' => null], $issued['stored']);
+
+        return $issued['body']['data']['result']['actor_credential'];
+    }
+
+    /** Inspect actual owner HTTP traffic; no canned validation response or unscoped fallback can satisfy this proof. */
+    private function assertContextualIdentityHistory(array $operations, string $credential, int $status): void
+    {
+        self::assertCount(count($operations), $this->identityHistory);
+        foreach ($operations as $i => $operation) {
+            $call = $this->identityHistory[$i];
+            self::assertNull($call['error']);
+            self::assertSame('/internal/v1/principals/validate', $call['request']->getUri()->getPath());
+            $request = json_decode((string) $call['request']->getBody(), true, flags: JSON_THROW_ON_ERROR);
+            self::assertSame($credential, $request['actor_credential']);
+            self::assertSame(['audience' => 'ai', 'school_id' => $this->school, 'operation' => $operation], $request['payload']);
+            self::assertSame($status, $call['response']->getStatusCode());
+            $response = json_decode((string) $call['response']->getBody(), true, flags: JSON_THROW_ON_ERROR);
+            if ($status === 200) {
+                self::assertSame($request['operation_id'], $response['operation_id']);
+                $facts = $response['data']['result'];
+                self::assertSame($this->actor, $facts['account_id']);
+                self::assertSame('legacy_session', $facts['credential_type']);
+                self::assertIsInt($facts['session_revision']);
+                self::assertIsInt($facts['principal_revision']);
+                self::assertArrayNotHasKey('school_id', $facts);
+                self::assertArrayNotHasKey('operation', $facts);
+            } else {
+                self::assertSame('forbidden', $response['code']);
+                self::assertArrayNotHasKey('data', $response);
+            }
+        }
+    }
+
     private function homework(): array
     {
         return ['agent_code' => 'homework_check', 'school_id' => $this->school,
@@ -191,6 +296,26 @@ final class JournalActorCredentialBoundaryTest extends ServiceTestCase
 require $argv[1].'/tools/testing/OwnerApplications.php';
 \Edufy\Tools\Testing\OwnerApplications::boot('identity');
 app(\Edufy\Kernel\Tenancy\TenantContext::class)->runFor(\Edufy\Kernel\Tenancy\TenantKey::platform(), function () use ($argv): void {
+    if ($argv[2] === 'issue_protocol') {
+        $user = \Identity\Domain\Models\User::query()->findOrFail($argv[3]);
+        $session = app(\Identity\Application\Sessions\IdentitySessionGate::class)->open($user, bin2hex(random_bytes(20)), 60);
+        app()->instance('identity.wire.session', ['id' => $session->id, 'account_id' => $user->id]);
+        $bearer = bin2hex(random_bytes(24));
+        config(['identity.wire.credentials' => [['caller' => 'ai', 'sha256' => hash('sha256', $bearer), 'testing' => true,
+            'operations' => ['identity.principals.exchange']]]]);
+        $request = ['operation_id' => (string) \Illuminate\Support\Str::uuid7(), 'correlation_id' => (string) \Illuminate\Support\Str::uuid7(),
+            'causation_id' => null, 'actor_credential' => null,
+            'scope' => ['type' => 'platform', 'owner' => 'identity', 'id' => null, 'purpose' => 'principals.exchange'],
+            'reason' => null, 'payload' => ['audience' => 'ai']];
+        $response = app(\Edufy\Wire\Server\WireKernel::class)->handle('POST', '/internal/v1/principals/exchange',
+            ['authorization' => 'Bearer '.$bearer], json_encode($request, JSON_THROW_ON_ERROR));
+        $body = json_decode(json_encode($response->body, JSON_THROW_ON_ERROR), true, flags: JSON_THROW_ON_ERROR);
+        $credential = $body['data']['result']['actor_credential'] ?? '';
+        $row = \Identity\Domain\Models\ActorCredential::query()->where('credential_hash', hash('sha256', $credential))->first();
+        echo json_encode(['status' => $response->status, 'body' => $body,
+            'stored' => $row?->only(['audience', 'authorization', 'source_credential_id'])], JSON_THROW_ON_ERROR);
+        return;
+    }
     if ($argv[2] === 'count') {
         echo json_encode(['credentials' => \Identity\Domain\Models\ActorCredential::query()->where('account_id', $argv[3])->count()]);
         return;
