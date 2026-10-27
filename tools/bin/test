@@ -682,17 +682,12 @@ function moduleCommand(string $module, string $suite, array $opts): never
             createDatabase($db, $serviceJson['db']['schema'], $service, true);
             $dbCreated = true;
         }
-        $boundaryEnv = [];
-        $boundaryFile = root().'/'.$testsDir.'/owner-boundaries.json';
-        if ($db !== null && is_file($boundaryFile)) {
-            $boundaryEnv = ownerBoundaryFixtures(readJson($boundaryFile), $opts, $db, $storage, $service, $ownerStorages);
-        }
         $harness = $storage['root'].'/harness';
         $scope = $suite === 'integration' ? array_values(serviceModules($service)) : $closure;
         $providers = $suite === 'integration' ? null : narrowedProviders($service, $closure);
         $summary['providers'] = $providers ?? 'apps/'.$service.'/bootstrap/providers.php';
         writeModuleHarness($harness, $service, $files, $scope, $providers);
-        $env = childEnv($boundaryEnv + [
+        $env = childEnv([
             'TEST_RUN_ID' => runId(),
             'EDUFY_TEST_APP' => $appDir,
             'EDUFY_TEST_DATABASE' => $withDatabase ? 'guarded' : 'none',
@@ -701,10 +696,20 @@ function moduleCommand(string $module, string $suite, array $opts): never
         $command = [PHP_BINARY, $appDir.'/vendor/bin/pest', '--configuration', $harness.'/phpunit.xml',
             // Pest resolves the test directory (tests/Pest.php) against its root = apps/<service> (dirname of vendor).
             '--test-directory='.relativePath($appDir, $harness.'/tests'),
-            '--log-junit', $harness.'/junit.xml', '--colors=never', '--display-warnings'];
+            '--colors=never', '--display-warnings'];
         if (isset($opts['filter']) && is_string($opts['filter'])) {
-            $command[] = '--filter='.$opts['filter'];
+            // PHPUnit's long-option parser can truncate --filter=<regex> at another '=' (for example (?=...)).
+            $command = [...$command, '--filter', $opts['filter']];
         }
+        $boundaryFile = root().'/'.$testsDir.'/owner-boundaries.json';
+        if ($db !== null && is_file($boundaryFile)) {
+            $manifest = readJson($boundaryFile);
+            $selected = isset($opts['filter'])
+                ? filteredOwnerBoundaryTests($manifest, $command, $harness, $env)
+                : ($manifest['tests'] ?? []);
+            $env = array_merge($env, ownerBoundaryFixtures($manifest, $selected, $db, $storage, $service, $ownerStorages));
+        }
+        $command = [...$command, '--log-junit', $harness.'/junit.xml'];
         $exit = runProcess($command, $harness, $env);
         $result = junit($harness.'/junit.xml', testClassMap($files));
         $summary['trace'] = collectTrace($storage, $db, $db !== null ? $serviceJson['db']['schema'] : null, $db['user'] ?? 'none',
@@ -725,10 +730,67 @@ function moduleCommand(string $module, string $suite, array $opts): never
     finish($summary + ($result ?? ['tests' => 0]), $opts);
 }
 
-/** Selected module tests may require real SQL owner boundaries. They still boot only their own application. */
-function ownerBoundaryFixtures(array $manifest, array $opts, array $db, array $storage, string $service, array &$ownerStorages): array
+/** Ask the same PHPUnit/Pest command to apply its filter, including methods and data sets, without running tests. */
+function filteredOwnerBoundaryTests(array $manifest, array $command, string $harness, array $env): array
 {
-    $selected = array_values(array_filter($manifest['tests'] ?? [], static fn (array $test): bool => ! isset($opts['filter']) || preg_match('~'.str_replace('~', '\\~', (string) $opts['filter']).'~', $test['class']) === 1));
+    if (($manifest['tests'] ?? []) === []) {
+        return [];
+    }
+    $file = $harness.'/owner-fixture-tests.xml';
+    // A failed discovery must never reuse a previous successful selection (including with --keep).
+    if (is_file($file) && ! unlink($file)) {
+        refuse('Cannot clear owner fixture test discovery');
+    }
+    if (runProcess([...$command, '--list-tests-xml', $file], $harness, $env) !== 0 || ! is_file($file)) {
+        refuse('Owner fixture test discovery failed; fixtures cannot be selected safely');
+    }
+    $previous = libxml_use_internal_errors(true);
+    try {
+        $xml = simplexml_load_file($file, options: LIBXML_NONET);
+    } finally {
+        libxml_clear_errors();
+        libxml_use_internal_errors($previous);
+    }
+    if ($xml === false || $xml->getName() !== 'testSuite'
+        || ($xml->getDocNamespaces()[''] ?? null) !== 'https://xml.phpunit.de/testSuite'
+        || count($xml->tests) !== 1) {
+        refuse('Invalid owner fixture test discovery XML');
+    }
+    $classes = [];
+    foreach ($xml->tests->children() as $class) {
+        $name = (string) $class['name'];
+        if ($class->getName() !== 'testClass' || $name === '' || count($class->testMethod) === 0) {
+            refuse('Unrecognized owner fixture test discovery entry');
+        }
+        $classes[$name] = true;
+    }
+    $selected = [];
+    foreach ($manifest['tests'] as $test) {
+        if (! is_string($test['class'] ?? null) || $test['class'] === '') {
+            refuse('Invalid owner fixture class declaration');
+        }
+        $matches = [];
+        foreach (array_keys($classes) as $class) {
+            // Manifests use either the exact FQCN or its short class name, never a regex or substring.
+            $short = basename(str_replace('\\', '/', $class));
+            if ($test['class'] === $class || $test['class'] === $short) {
+                $matches[] = $class;
+            }
+        }
+        if (count($matches) > 1) {
+            refuse('Ambiguous owner fixture class '.$test['class'].'; declare its FQCN');
+        }
+        if ($matches !== []) {
+            $selected[] = $test;
+        }
+    }
+
+    return $selected;
+}
+
+/** Selected module tests may require real SQL owner boundaries. They still boot only their own application. */
+function ownerBoundaryFixtures(array $manifest, array $selected, array $db, array $storage, string $service, array &$ownerStorages): array
+{
     if ($selected === []) {
         return [];
     }
@@ -1041,6 +1103,11 @@ function packageCommand(string $package, string $suite, array $opts): never
     $summary['runner_exit'] = $exit;
     $summary['status'] = classify($result, $exit);
     finish($summary + ($result ?? ['tests' => 0]), $opts);
+}
+
+// Standalone tools/tests selftests can load the real selection code without dispatching the CLI.
+if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') !== __FILE__) {
+    return;
 }
 
 $runStarted = microtime(true);
