@@ -32432,6 +32432,22 @@
         "note": "P4.6 additive acknowledged school directory: complete validation before paging, identity-pinned currentness, ordered duplicates, bounded offsets, explicit unavailable and machine authorization. Existing lifecycle binding and live tenant inventory remain independent."
       },
       {
+        "file": "modules/notifications/Notifications/tests/Unit/Clients/Platform/HttpAcknowledgedLifecycleSchoolDirectoryTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null,
+        "note": "P4.6 prepared ACK directory consumer: pinned identity/version/total, bounded complete buffering, duplicate and cursor refusal, unavailable/expired/stale/empty fail-closed behavior. Runtime unavailable binding remains pending explicit grants and integration approval; no purge activation."
+      },
+      {
+        "file": "modules/school/Clubs/tests/Unit/Clients/Platform/HttpAcknowledgedLifecycleSchoolDirectoryTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null,
+        "note": "P4.6 prepared ACK directory consumer: pinned identity/version/total, bounded complete buffering, duplicate and cursor refusal, unavailable/expired/stale/empty fail-closed behavior. Existing school_ids runtime binding remains pending explicit grants and integration approval; no legacy retirement or purge activation."
+      },
+      {
         "file": "modules/school/SchoolOrg/tests/Feature/Government/JurisdictionDeliveryReadinessTest.php",
         "status": "moved",
         "runner_results": [],
