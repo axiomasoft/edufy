@@ -8,17 +8,18 @@ use Carbon\CarbonImmutable;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use InvalidArgumentException;
+use Journal\Contracts\JournalSourceCheckpoints as SourceCheckpoints;
 use Journal\Domain\Models\Attendance;
 use Journal\Domain\Models\Mark;
 use Journal\Domain\Models\ReportingSourceObservation;
 use LengthException;
 
 /** Explicit, bounded collection; no subscriptions, source writes or completeness promotion. */
-final readonly class JournalSourceCheckpoints
+final readonly class JournalSourceCheckpoints implements SourceCheckpoints
 {
     public function __construct(private TenantContext $tenant) {}
 
-    public function observe(string $schoolId, string $day, int $rowLimit = 10000): ReportingSourceObservation
+    public function observe(string $schoolId, string $day, int $rowLimit = 10000): array
     {
         $this->tenant->assertKey(new TenantKey('school', $schoolId));
         if (! preg_match('/^\d{4}-\d{2}-\d{2}$/D', $day) || ! CarbonImmutable::canBeCreatedFromFormat($day, 'Y-m-d')
@@ -44,6 +45,6 @@ final readonly class JournalSourceCheckpoints
             ['school_id' => $schoolId, 'period_from' => $day, 'period_to' => $day, 'source_revision' => $revision],
             ['completeness' => 'partial', 'row_counts' => array_map(count(...), $rows),
                 'gaps' => ['authoritative_daily_closure_missing'], 'observed_at' => now('UTC')],
-        );
+        )->only(['school_id', 'period_from', 'period_to', 'source_revision', 'completeness', 'row_counts', 'gaps']);
     }
 }

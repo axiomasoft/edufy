@@ -1,0 +1,12 @@
+ Network edufy-p411source1028boundary_tools Creating 
+ Network edufy-p411source1028boundary_tools Creating 
+ Network edufy-p411source1028boundary_tools Created 
+ Network edufy-p411source1028boundary_tools Created 
+ Container edufy-p411source1028boundary-tools-run-6716491eb2fc Creating 
+ Container edufy-p411source1028boundary-tools-run-6716491eb2fc Created 
+
+  ............
+
+  ──────────────────────────────────────────────────────────────────── Laravel  
+    PASS   .......................................................... 12 files  
+

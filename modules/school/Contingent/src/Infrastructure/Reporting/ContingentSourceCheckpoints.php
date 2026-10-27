@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Contingent\Infrastructure\Reporting;
 
 use Carbon\CarbonImmutable;
+use Contingent\Contracts\ContingentSourceCheckpoints as SourceCheckpoints;
 use Contingent\Domain\Models\ReportingSourceObservation;
 use Contingent\Domain\Models\SchoolEnrollment;
 use Contingent\Domain\Models\SchoolStaff;
@@ -15,11 +16,11 @@ use InvalidArgumentException;
 use LengthException;
 
 /** School/class enrollment and employment evidence for an exact bounded reporting interval. */
-final readonly class ContingentSourceCheckpoints
+final readonly class ContingentSourceCheckpoints implements SourceCheckpoints
 {
     public function __construct(private TenantContext $tenant) {}
 
-    public function observe(string $schoolId, string $from, string $to, int $rowLimit = 10000): ReportingSourceObservation
+    public function observe(string $schoolId, string $from, string $to, int $rowLimit = 10000): array
     {
         $this->tenant->assertKey(new TenantKey('school', $schoolId));
         foreach ([$from, $to] as $day) {
@@ -68,6 +69,6 @@ final readonly class ContingentSourceCheckpoints
         return ReportingSourceObservation::query()->firstOrCreate(
             ['school_id' => $schoolId, 'period_from' => $from, 'period_to' => $to, 'source_revision' => $revision],
             ['completeness' => 'partial', 'row_counts' => array_map(count(...), $rows), 'gaps' => $gaps, 'observed_at' => now('UTC')],
-        );
+        )->only(['school_id', 'period_from', 'period_to', 'source_revision', 'completeness', 'row_counts', 'gaps']);
     }
 }

@@ -1,0 +1,20 @@
+ Container edufy-p411source1028boundary-pgsql-1 Running 
+ Container edufy-p411source1028boundary-pgsql-1 Waiting 
+ Container edufy-p411source1028boundary-pgsql-1 Healthy 
+ Container edufy-p411source1028boundary-test-run-a75fb3a03d26 Creating 
+ Container edufy-p411source1028boundary-test-run-a75fb3a03d26 Created 
+
+   INFO  Wrote list of tests that would have been run to /app/apps/school/storage/framework/testing/runs/p411source1028boundary/harness/owner-fixture-tests.xml.
+
+
+   PASS  App\modules\school\Contingent\tests\Feature\Boundary\SourceCompletenessCheckpointTest
+  ✓ it returns value-only contingent checkpoints for the exact school i… 1.53s  
+  ✓ it refuses truncated contingent source scans without recording a ch… 0.09s  
+  ✓ it enforces contingent source contract intervals row limits and ten… 0.06s  
+  ✓ it prevents a contingent source observation from being promoted thr… 0.10s  
+  ✓ it refuses populated contingent source rollback and permits empty m… 0.12s  
+
+  Tests:    5 passed (27 assertions)
+  Duration: 2.11s
+
+test module Contingent --suite integration: passed (tests 5, passed 5, failed 0, errors 0, skipped 0, deferred 1) exit=0

@@ -6,7 +6,6 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
-use SchoolOrg\Domain\Models\School;
 
 return new class extends Migration
 {
@@ -14,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('idt_reporting_source_observations', function (Blueprint $table): void {
             $table->uuid('id')->primary();
-            $table->foreignUuid('school_id')->constrained(table: (new School)->getTable())->restrictOnDelete();
+            $table->foreignUuid('school_id')->constrained(table: 'org_schools')->restrictOnDelete();
             $table->date('period_from');
             $table->date('period_to');
             $table->string('source_revision', 71);

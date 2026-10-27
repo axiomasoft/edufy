@@ -129,6 +129,7 @@ final class JournalServiceProvider extends ServiceProvider
             $dispatcher->register('submission', fn (OperationRequest $r): HandlerResult => $this->app->make(VisibilityWireHandlers::class)->check($r));
         });
         $this->registerUnavailableAdapters();
+        $this->app->bind(Contracts\JournalSourceCheckpoints::class, Infrastructure\Reporting\JournalSourceCheckpoints::class);
         $this->app->bind(SchoolAttestationCountsReader::class, Infrastructure\Government\SchoolAttestationCountsReader::class);
         $this->app->bind(abstract: AssignmentWriter::class, concrete: IssueAssignment::class);
         $this->app->bind(abstract: AiCheckPort::class, concrete: AiCheckPortAdapter::class);

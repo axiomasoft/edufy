@@ -18850,7 +18850,23 @@
         "runner_results": [],
         "dependency_scan_exempt": false,
         "original_sha256": null,
-        "note": "Bounded Journal/Contingent source-owned partial observations: exact school/interval revisions, truncation refusal, missing closure/baseline gaps and no completeness promotion or publication."
+        "note": "Analytics source-observation CLI consumes only owner Contracts and value arrays: exact JSON and errors, bounded options, tenant context and no fact publication. Owner persistence cases live in Journal and Contingent."
+      },
+      {
+        "file": "modules/school/Journal/tests/Feature/Boundary/SourceCompletenessCheckpointTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null,
+        "note": "Journal-owned source observation cases moved from Analytics: public value-array contract, exact daily revisions, truncation and tenant refusal, partial-only persistence and guarded rollback."
+      },
+      {
+        "file": "modules/school/Contingent/tests/Feature/Boundary/SourceCompletenessCheckpointTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null,
+        "note": "Contingent-owned source observation cases moved from Analytics: public value-array contract, exact bounded interval, undated employment gaps, truncation and tenant refusal, partial-only persistence and guarded rollback."
       },
       {
         "file": "modules/school/Analytics/tests/Feature/Boundary/SchoolFactsPublicationContourTest.php",

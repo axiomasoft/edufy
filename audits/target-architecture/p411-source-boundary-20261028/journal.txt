@@ -1,0 +1,26 @@
+ Container edufy-p411source1028boundary-pgsql-1 Creating 
+ Container edufy-p411source1028boundary-pgsql-1 Created 
+ Container edufy-p411source1028boundary-pgsql-1 Starting 
+ Container edufy-p411source1028boundary-pgsql-1 Started 
+ Container edufy-p411source1028boundary-pgsql-1 Waiting 
+ Container edufy-p411source1028boundary-pgsql-1 Healthy 
+ Container edufy-p411source1028boundary-test-run-61cdb543571a Creating 
+ Container edufy-p411source1028boundary-test-run-61cdb543571a Created 
+test: school: synced edufy/analytics
+test: school: synced edufy/contingent
+test: school: synced edufy/journal
+
+   INFO  Wrote list of tests that would have been run to /app/apps/school/storage/framework/testing/runs/p411source1028boundary/harness/owner-fixture-tests.xml.
+
+
+   PASS  App\modules\school\Journal\tests\Feature\Boundary\SourceCompletenessCheckpointTest
+  ✓ it returns value-only partial journal checkpoints and tracks correc… 1.53s  
+  ✓ it refuses truncated journal source scans without recording a check… 0.11s  
+  ✓ it enforces journal source contract dates row limits and tenant bef… 0.07s  
+  ✓ it prevents a journal source observation from being promoted throug… 0.08s  
+  ✓ it refuses populated journal source rollback and permits empty migr… 0.10s  
+
+  Tests:    5 passed (30 assertions)
+  Duration: 2.04s
+
+test module Journal --suite integration: passed (tests 5, passed 5, failed 0, errors 0, skipped 0, deferred 1) exit=0

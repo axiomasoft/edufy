@@ -1,0 +1,16 @@
+ Container edufy-p411source1028boundary-pgsql-1 Running 
+ Container edufy-p411source1028boundary-pgsql-1 Waiting 
+ Container edufy-p411source1028boundary-pgsql-1 Healthy 
+ Container edufy-p411source1028boundary-test-run-11a9c4f70eee Creating 
+ Container edufy-p411source1028boundary-test-run-11a9c4f70eee Created 
+
+   PASS  App\modules\school\Analytics\tests\Feature\Boundary\SourceCompletenessCheckpointTest
+  ✓ it collects explicit source checkpoints without publication or chan… 1.71s  
+  ✓ it uses only owner contracts and value arrays for exact source obse… 0.05s  
+  ✓ it rejects invalid source observation CLI options before invoking o… 0.05s  
+  ✓ it preserves owner source observation failures as exact CLI errors   0.05s  
+
+  Tests:    4 passed (35 assertions)
+  Duration: 1.99s
+
+test module Analytics --suite integration: passed (tests 4, passed 4, failed 0, errors 0, skipped 0, deferred 0) exit=0

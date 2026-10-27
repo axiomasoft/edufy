@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Analytics\Presentation\Console;
 
-use Contingent\Infrastructure\Reporting\ContingentSourceCheckpoints;
+use Contingent\Contracts\ContingentSourceCheckpoints;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
-use Journal\Infrastructure\Reporting\JournalSourceCheckpoints;
+use Journal\Contracts\JournalSourceCheckpoints;
 
 final class ObserveSchoolFactSourcesCommand extends Command
 {
@@ -37,7 +37,7 @@ final class ObserveSchoolFactSourcesCommand extends Command
             $observation = $tenant->runFor(new TenantKey('school', $school), fn () => DB::transaction(
                 fn () => $source === 'journal' ? $journal->observe($school, $from, $limit) : $contingent->observe($school, $from, $to, $limit),
             ));
-            $this->line(json_encode($observation->only(['school_id', 'period_from', 'period_to', 'source_revision', 'completeness', 'row_counts', 'gaps']), JSON_THROW_ON_ERROR));
+            $this->line(json_encode($observation, JSON_THROW_ON_ERROR));
 
             return self::SUCCESS;
         } catch (\Throwable $error) {
