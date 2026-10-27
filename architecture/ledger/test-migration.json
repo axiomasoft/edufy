@@ -32486,6 +32486,14 @@
         "note": "PLAN2 P4.11/U4 preparation: producer/consumer manifest parity, inactive subscriptions and unchanged HTTP reader; contract-validated backfill dry run with no SQL or school client resolution. No integrated acceptance."
       },
       {
+        "file": "modules/platform/Platform/tests/Feature/Lifecycle/AcknowledgedSchoolDirectoryIntegrationTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null,
+        "note": "P4.6 in-process contract integration: real Platform HTTP handlers and persisted ACKs with both prepared consumer adapters, caller-specific test credentials and explicit ACK-only grants. Stable multi-page buffering, unavailable/replaced/malformed continuations, metadata/duplicate refusal, authorization and empty ACK semantics prevent partial yield or purge callbacks. Test-only source loading; no production bindings, grants, purge activation or legacy retirement."
+      },
+      {
         "file": "modules/platform/Platform/tests/Feature/Lifecycle/AcknowledgedSchoolDirectoryWireTest.php",
         "status": "moved",
         "runner_results": [],
