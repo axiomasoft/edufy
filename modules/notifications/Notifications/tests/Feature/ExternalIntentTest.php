@@ -8,7 +8,10 @@ use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Runtime\CapabilityUnavailable;
 use Edufy\Testing\OwnerRuntimeFixture;
+use Edufy\Wire\Contracts\ContractCatalog;
 use Edufy\Wire\Server\CredentialStore;
+use Edufy\Wire\Server\HandlerRegistry;
+use Edufy\Wire\Server\IdempotencyRegistry;
 use Edufy\Wire\Server\WireKernel;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -26,6 +29,7 @@ use Notifications\Domain\Models\NotificationExternalAuthorization;
 use Notifications\Domain\Models\NotificationExternalIntent;
 use Notifications\Domain\Models\NotificationPreference;
 use Notifications\Infrastructure\Categories\CategoryCatalog;
+use Notifications\Presentation\Internal\IntentHandlers;
 use Tests\TestCase;
 
 final class ExternalIntentTest extends TestCase
@@ -64,11 +68,37 @@ final class ExternalIntentTest extends TestCase
 
     public function test_mandatory_crisis_delivers_immediately_with_disabled_preferences_and_daily_digest_policy(): void
     {
+        $this->assertMandatoryCrisisDelivery(enforceOwnership: false);
+    }
+
+    public function test_owner_declared_school_crisis_preserves_new_delivery_and_replay_with_the_prepared_guard(): void
+    {
+        $this->assertMandatoryCrisisDelivery(enforceOwnership: true);
+    }
+
+    private function assertMandatoryCrisisDelivery(bool $enforceOwnership): void
+    {
         app(SynchronizeCategoryCatalog::class)->synchronize();
         $this->assertSame('aicore', NotificationCategoryRecord::query()->where('key', 'crisis')->sole()->owner_module);
-        // The legacy authenticated school caller still delivers after sync. Enforcement needs a separate cutover.
-        $this->app->bind(EmitterOwnership::class, static fn () => throw new \LogicException('Ownership cutover is not active.'));
-        $this->app->bind(CategoryCatalog::class, static fn () => throw new \LogicException('Admission and delivery must not load catalogs.'));
+        if ($enforceOwnership) {
+            // Explicit test wiring proves compatibility without changing the live handler registration.
+            $catalog = app(ContractCatalog::class);
+            $handlers = new HandlerRegistry($catalog, 'notifications');
+            $handlers->bind('notifications.intents.submit', static function ($request) {
+                app(EmitterOwnership::class)->assertIntent($request);
+
+                return app(IntentHandlers::class)->submit($request);
+            }, static fn ($request): string => 'service:'.$request->caller->service);
+            $handlers->bind('notifications.intents.status', static fn ($request) => app(IntentHandlers::class)->status($request));
+            $this->app->instance(WireKernel::class, new WireKernel(
+                catalog: $catalog, owner: 'notifications',
+                credentials: new CredentialStore('notifications', config('notifications.wire.credentials'), false),
+                handlers: $handlers, registry: app(IdempotencyRegistry::class),
+            ));
+        } else {
+            $this->app->bind(EmitterOwnership::class, static fn () => throw new \LogicException('Ownership cutover is not active.'));
+            $this->app->bind(CategoryCatalog::class, static fn () => throw new \LogicException('Admission and delivery must not load catalogs.'));
+        }
         foreach ([NotificationChannel::Push, NotificationChannel::Email, NotificationChannel::Sms] as $channel) {
             NotificationPreference::query()->create([
                 'user_id' => $this->recipient(), 'category' => NotificationCategory::Crisis,

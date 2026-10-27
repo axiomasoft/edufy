@@ -18,6 +18,7 @@
         {
             "key": "crisis",
             "module_short": "aicore",
+            "additional_intent_producers": ["school"],
             "allowed_channels": [
                 "inapp",
                 "push",

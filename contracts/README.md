@@ -116,10 +116,24 @@ breaking change. The caller comes from the bearer credential, never the payload 
 the school's scope ID. Missing/unknown bearers return 401; a credential without the
 operation grant returns 403 before authorization or intent writes.
 
+The category owner may declare optional `additional_intent_producers: [service, ...]`
+on its category in the immutable release catalog. Omission or `[]` permits only
+the owner. Entries are exact service IDs with their own release catalog; wildcards,
+duplicates, owner repetition and unknown services are rejected before sync writes.
+Only `ai` declares an additional grant today: `crisis` permits `school`, preserving
+the historical HTTP route. School cannot grant itself access by declaring the
+same category in its own catalog: duplicate category keys are rejected.
+The grant supplements bearer authentication and the explicit operation permission;
+scope IDs and payload fields never establish producer identity. It grants neither
+category ownership nor event emission rights, and does not change audience or
+delivery authorization. Owner/module, active projection and mandatory floor remain
+required. `EmitterOwnershipTest` covers admission/denial and
+`ExternalIntentTest::test_owner_declared_school_crisis_preserves_new_delivery_and_replay_with_the_prepared_guard`
+proves new admission, floor delivery and replay with this policy explicitly wired.
+
 `EmitterOwnership` remains preparation code, disconnected from live admission and
-event routing. No general producer allowlist exception is introduced. Until the
-School route has a verified explicit authorization contract and consumer cutover,
-keep the legacy registrars, ports, `notifications.category_registry.*` and
+event routing. The compatible model does not itself perform consumer cutover.
+Keep the legacy registrars, ports, `notifications.category_registry.*` and
 `platform.module_catalog.modules`. Retirement also requires exact catalog parity,
 sync/no-op/atomic-failure checks, and new school/crisis delivery plus replay checks.
 An AI event path does not replace this HTTP consumer contract.

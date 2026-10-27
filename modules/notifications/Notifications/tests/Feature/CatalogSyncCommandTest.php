@@ -34,6 +34,7 @@ it('loads all 19 registrations and the native moderation floor with exact value 
             'is_crisis_floor' => $definition->isCrisisFloor, 'default_enabled' => $definition->defaultEnabled, 'is_active' => $definition->isActive];
     }
     expect($actual)->toBe(CategoryCatalogFiles::expected())
+        ->and(array_filter(array_map(fn (array $entry): array => $entry['additional_intent_producers'], app(CategoryCatalog::class)->entries())))->toBe(['crisis' => ['school']])
         ->and(class_exists('Journal\\Infrastructure\\Notifications\\RegisterCategories'))->toBeFalse();
 });
 
@@ -90,10 +91,18 @@ it('rejects invalid or incomplete releases before changing any earlier valid cat
         'crisis disabled' => $document['categories'][0] = array_replace($document['categories'][0], ['is_crisis_floor' => true, 'default_enabled' => false]),
         'crisis inactive' => $document['categories'][0] = array_replace($document['categories'][0], ['is_crisis_floor' => true, 'is_active' => false]),
         'crisis channel' => $document['categories'][0] = array_replace($document['categories'][0], ['is_crisis_floor' => true, 'allowed_channels' => ['email']]),
+        'producer list type' => $document['categories'][0]['additional_intent_producers'] = 'ai',
+        'producer null' => $document['categories'][0]['additional_intent_producers'] = null,
+        'producer object' => $document['categories'][0]['additional_intent_producers'] = (object) ['service' => 'ai'],
+        'producer wildcard' => $document['categories'][0]['additional_intent_producers'] = ['*'],
+        'producer element type' => $document['categories'][0]['additional_intent_producers'] = [true],
+        'duplicate producer' => $document['categories'][0]['additional_intent_producers'] = ['ai', 'ai'],
+        'self producer' => $document['categories'][0]['additional_intent_producers'] = ['school'],
+        'unknown producer' => $document['categories'][0]['additional_intent_producers'] = ['unregistered'],
         default => null,
     };
     $this->catalogFiles->write('school', $document);
-    if (in_array($fault, ['unknown field', 'type', 'channel', 'duplicate channel', 'empty channel', 'invalid key', 'crisis disabled', 'crisis inactive', 'crisis channel'], true)) {
+    if (in_array($fault, ['unknown field', 'type', 'channel', 'duplicate channel', 'empty channel', 'invalid key', 'crisis disabled', 'crisis inactive', 'crisis channel', 'producer list type', 'producer null', 'producer object', 'producer wildcard', 'producer element type', 'duplicate producer'], true)) {
         $schema = json_decode(file_get_contents(dirname($this->catalogFiles->sourceDirectory).'/architecture/schemas/notification-categories.schema.json'));
         expect((new Validator)->validate(json_decode(json_encode($document, JSON_THROW_ON_ERROR)), $schema)->isValid())->toBeFalse();
     }
@@ -110,7 +119,7 @@ it('rejects invalid or incomplete releases before changing any earlier valid cat
     }
     expect(fn () => app(SynchronizeCategoryCatalog::class)->synchronize())->toThrow($fault === 'malformed JSON' ? JsonException::class : LogicException::class);
     expect(NotificationCategoryRecord::query()->orderBy('key')->get()->toArray())->toBe($before);
-})->with(['producer', 'duplicate', 'cross-file duplicate', 'module service', 'unknown field', 'type', 'channel', 'duplicate channel', 'empty channel', 'invalid key', 'crisis disabled', 'crisis inactive', 'crisis channel', 'malformed JSON', 'missing mandatory floor', 'missing catalogs']);
+})->with(['producer', 'duplicate', 'cross-file duplicate', 'module service', 'unknown field', 'type', 'channel', 'duplicate channel', 'empty channel', 'invalid key', 'crisis disabled', 'crisis inactive', 'crisis channel', 'producer list type', 'producer null', 'producer object', 'producer wildcard', 'producer element type', 'duplicate producer', 'self producer', 'unknown producer', 'malformed JSON', 'missing mandatory floor', 'missing catalogs']);
 
 it('rejects owner reassignment or weakening or omission of an established floor atomically', function (string $fault): void {
     app(SynchronizeCategoryCatalog::class)->synchronize();

@@ -12,6 +12,10 @@ Notification categories, preferences, delivery channels/digests and mandatory cr
 
 - Delivery intent is durable channel work derived from a notification.
 - Crisis floor is the minimum notification behavior that user preferences cannot disable.
+- Additional intent producer is an exact service authorized by the category owner's
+  immutable catalog for HTTP intent submission. It does not own the category or
+  acquire event emission rights. The only current declaration is AI crisis → School,
+  preserving the historical bearer-authenticated School HTTP route.
 
 ## Данные
 
@@ -84,3 +88,13 @@ run-owned local resources, not production external delivery or human read.
 Manual moderation crisis routing adds a separate `moderation.crisis.manual_required` branch on the existing `notify.route_event` consumer. The authenticated versioned producer event declares only the fixed `moderation_crisis` category owned by `moderation`, with an active mandatory inapp floor. This narrow declaration does not enable generic category registration/routing. `notifications:deliver-manual-crisis-inbox` reads current Identity→School admin/director IDs and canonical in-app contacts outside SQL transactions, then commits deterministic report/recipient inbox IDs and intent confirmation together. Missing audience/contact facts retain uncertainty without partial rows. Confirmed commits survive lost ACKs; no AI parent receipt or external delivery is emitted. Real four-owner tests cover both signals, duplicate delivery and current roster changes after revocation.
 
 Current wire command handlers use an owner-local PostgreSQL registry. Current authorization precedes the command lock; local SQL effects, response validation and retained outcome commit together. Delivery/lifecycle workers perform their separate work outside this HTTP transaction. Runtime tests cover a new kernel/connection, body conflict, receipt write rollback and lost commit acknowledgement. The 30-day contract minimum is retained; used custody refuses destructive downgrade. This does not certify external provider acceptance or new end-user authority.
+
+P4.7's prepared ownership policy reads optional `additional_intent_producers` from
+the owner's category declaration. It still requires bearer/operation permission
+and the active local projection with the canonical owner. Wildcards, unknown
+services, duplicate grants and self grants fail release validation. Ordinary
+category values and mandatory floors remain identical to the legacy declarations;
+the additional HTTP grant is checked separately. Named tests prove a new
+School/crisis submission, delivery despite disabled preferences/digest and replay,
+alongside unrelated producer denial and strict event ownership. Runtime wiring
+and removal of legacy registrars/ports/operations remain pending P4.7.

@@ -91,11 +91,14 @@ release job явно вызывает `tools/bin/release-catalogs notifications 
 
 До согласованного pre-cutover старые category_registry/module_catalog операции
 сохраняются, ownership enforcement не подключён к admission или event routing.
-Плановый mismatch: `crisis` принадлежит `ai/AiCore`, но действующий
+`crisis` принадлежит `ai/AiCore`, а действующий
 `school -> notifications.intents.submit(category=crisis)` принимается и доставляется.
-Каталог не переносит владельца и не выдаёт School право эмиссии по будущему guard.
-Перед enforcement нужно согласовать producer/категорию этого сценария, проверить
-parity и существующую проекцию, replay и доставку; затем отдельно выполнить cutover.
+AI явно сохраняет этот HTTP-путь через `additional_intent_producers: ["school"]`
+только у `crisis`. Подготовленный guard требует bearer School с разрешением submit
+и активную категорию с прежним владельцем; посторонние producers отклоняются.
+Разрешение не распространяется на события. Адресный тест подтверждает новый запрос,
+доставку и replay с этим guard; его runtime-подключение, consumer retirement и
+удаление старых операций остаются отдельным pending P4.7.
 
 Адресные проверки JSON loader и команды не доказывают production rollout.
 Изолированный image smoke и полная release-приёмка остаются pending до P7.3.

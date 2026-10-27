@@ -82,11 +82,16 @@ foreach ($producers as $module) {
     (new $class)->register($registry);
 }
 $actual = [];
+$additionalIntentProducers = [];
 foreach (glob($root.'/contracts/*/notifications/v1/categories.json') as $file) {
     $document = json_decode(file_get_contents($file), true, flags: JSON_THROW_ON_ERROR);
     foreach ($document['categories'] as $entry) {
         if (isset($actual[$entry['key']])) {
             throw new RuntimeException('Duplicate catalog category '.$entry['key']);
+        }
+        if (isset($entry['additional_intent_producers'])) {
+            $additionalIntentProducers[$entry['key']] = ['owner' => $document['producer'], 'services' => $entry['additional_intent_producers']];
+            unset($entry['additional_intent_producers']);
         }
         $actual[$entry['key']] = ['producer' => $document['producer'], ...$entry];
     }
@@ -106,5 +111,9 @@ $normalize = static function (array $value) use (&$normalize): array {
 };
 if ($normalize($actual) !== $normalize($registry->definitions)) {
     throw new RuntimeException('Notification catalogs differ from the full legacy definitions/defaults/owners or native manual floor.');
+}
+// This new HTTP-only grant is supported by the historical ExternalIntentTest path, not a legacy registrar.
+if ($additionalIntentProducers !== ['crisis' => ['owner' => 'ai', 'services' => ['school']]]) {
+    throw new RuntimeException('Unexpected additional notification intent producer grants.');
 }
 echo 'notification catalog parity: '.count($producers).' registrars, '.count($actual).' exact definitions including native floor'.PHP_EOL;

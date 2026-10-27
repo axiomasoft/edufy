@@ -25,7 +25,9 @@ final readonly class EmitterOwnership
     public function assertIntent(OperationRequest $request): void
     {
         $entry = $this->catalog->entries()[$request->payload['category']] ?? null;
-        if ($entry === null || $entry['producer'] !== $request->caller->service || ! $entry['definition']->isActive) {
+        if ($entry === null || ! $entry['definition']->isActive
+            || ($entry['producer'] !== $request->caller->service
+                && ! in_array($request->caller->service, $entry['additional_intent_producers'], true))) {
             throw new WireException(ErrorCode::Forbidden);
         }
         $key = $entry['definition']->key;

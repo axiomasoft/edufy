@@ -96,7 +96,7 @@ it('prepares authenticated owner admission for future cutover without foreign re
     expect($response->status())->toBe(202, $response->getContent());
     $row = NotificationExternalIntent::query()->sole();
     expect($row->caller_service)->toBe($service)->and($row->category)->toBe($category);
-})->with([['school', 'grades'], ['school', 'enrollment'], ['ai', 'crisis'], ['moderation', 'moderation_crisis'], ['commerce', 'marketplace']]);
+})->with([['school', 'grades'], ['school', 'enrollment'], ['school', 'crisis'], ['ai', 'crisis'], ['moderation', 'moderation_crisis'], ['commerce', 'marketplace']]);
 
 it('prepares rejection of foreign unknown inactive or unsynchronized categories for future cutover before any writes', function (string $category, string $change): void {
     emitterFutureCutoverKernel($this->catalogFiles->sourceDirectory);
@@ -111,7 +111,43 @@ it('prepares rejection of foreign unknown inactive or unsynchronized categories 
     expect($response->status())->toBe(403, $response->getContent())
         ->and(NotificationExternalIntent::query()->count())->toBe(0)
         ->and(NotificationExternalAuthorization::query()->count())->toBe(0);
-})->with([['billing', 'foreign'], ['crisis', 'foreign'], ['missing', 'unknown'], ['', 'unknown'], ['legacy.category', 'unknown'], [str_repeat('a', 31), 'unknown'], ['grades', 'inactive'], ['grades', 'absent'], ['grades', 'projection owner']]);
+})->with([['billing', 'foreign'], ['ai_summaries', 'foreign'], ['moderation_crisis', 'foreign'], ['missing', 'unknown'], ['', 'unknown'], ['legacy.category', 'unknown'], [str_repeat('a', 31), 'unknown'], ['grades', 'inactive'], ['grades', 'absent'], ['grades', 'projection owner'], ['crisis', 'absent'], ['crisis', 'projection owner']]);
+
+it('limits the additional producer grant to the owner declaration and the authenticated service', function (string $service): void {
+    emitterFutureCutoverKernel($this->catalogFiles->sourceDirectory);
+    $body = emitterIntentEnvelope('crisis');
+    // A school scope does not authorize this unrelated bearer as the extra school producer.
+    $response = $this->withToken('catalog-owner-test-bearer-secret-'.$service)->postJson('/internal/v1/intents/submit', $body);
+    expect($response->status())->toBe(403, $response->getContent())
+        ->and(NotificationExternalIntent::query()->count())->toBe(0)
+        ->and(NotificationExternalAuthorization::query()->count())->toBe(0);
+})->with(['commerce', 'moderation']);
+
+it('denies a new school crisis intent after its owner removes the additional producer grant', function (): void {
+    $ai = $this->catalogFiles->read('ai');
+    unset($ai['categories'][1]['additional_intent_producers']);
+    $this->catalogFiles->write('ai', $ai);
+    emitterFutureCutoverKernel($this->catalogFiles->sourceDirectory);
+    $response = $this->withToken('catalog-owner-test-bearer-secret-school')->postJson('/internal/v1/intents/submit', emitterIntentEnvelope('crisis'));
+    expect($response->status())->toBe(403, $response->getContent())
+        ->and(NotificationExternalIntent::query()->count())->toBe(0)
+        ->and(NotificationExternalAuthorization::query()->count())->toBe(0)
+        ->and(NotificationCategoryRecord::query()->where('key', 'crisis')->sole()->owner_module)->toBe('aicore');
+});
+
+it('requires a bearer and operation grant even for the declared additional intent producer', function (): void {
+    config()->set('notifications.wire.credentials', [[
+        'caller' => 'school', 'sha256' => hash('sha256', 'catalog-owner-test-status-only-secret'),
+        'operations' => ['notifications.intents.status'], 'testing' => true,
+    ]]);
+    emitterFutureCutoverKernel($this->catalogFiles->sourceDirectory);
+    $body = emitterIntentEnvelope('crisis');
+    $this->withHeader('Authorization', '')->postJson('/internal/v1/intents/submit', $body)->assertStatus(401);
+    $this->withToken('catalog-owner-test-unknown-bearer-secret')->postJson('/internal/v1/intents/submit', $body)->assertStatus(401);
+    $this->withToken('catalog-owner-test-status-only-secret')->postJson('/internal/v1/intents/submit', $body)->assertStatus(403);
+    expect(NotificationExternalIntent::query()->count())->toBe(0)
+        ->and(NotificationExternalAuthorization::query()->count())->toBe(0);
+});
 
 it('attests event module ownership from EventRegistry including the gov short exception', function (string $module, string $category): void {
     $registry = Mockery::mock(EventRegistry::class);
@@ -152,5 +188,6 @@ it('prepares guards for future native crisis routing before recording any deferr
     }
 })->with([
     ['aicore.crisis.detected', 'AiCore', true], ['aicore.crisis.detected', 'Billing', false],
+    ['aicore.crisis.detected', 'Contingent', false],
     ['moderation.crisis.manual_required', 'Moderation', true], ['moderation.crisis.manual_required', 'Journal', false],
 ]);

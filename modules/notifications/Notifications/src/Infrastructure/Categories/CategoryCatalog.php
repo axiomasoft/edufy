@@ -16,7 +16,7 @@ final readonly class CategoryCatalog
 {
     public function __construct(private ContractCatalog $contracts) {}
 
-    /** @return array<string, array{producer: string, module_short: string, definition: CategoryDefinition}> */
+    /** @return array<string, array{producer: string, module_short: string, additional_intent_producers: list<string>, definition: CategoryDefinition}> */
     public function entries(): array
     {
         $files = glob($this->contracts->contractsDir.'/*/notifications/v1/categories.json') ?: [];
@@ -26,6 +26,7 @@ final readonly class CategoryCatalog
         sort($files, SORT_STRING);
         $entries = [];
         $modules = [];
+        $producers = [];
         foreach ($files as $file) {
             $document = json_decode((string) file_get_contents($file), flags: JSON_THROW_ON_ERROR);
             if (! $document instanceof stdClass || count(get_object_vars($document)) !== 2
@@ -33,8 +34,21 @@ final readonly class CategoryCatalog
                 || $document->producer !== basename(dirname($file, 3)) || ! is_array($document->categories ?? null)) {
                 throw new LogicException('Invalid Notifications category catalog: '.$file);
             }
+            $producers[$document->producer] = true;
             foreach ($document->categories as $entry) {
                 $definition = $this->definition($entry);
+                $additional = property_exists($entry, 'additional_intent_producers') ? $entry->additional_intent_producers : [];
+                if (! is_array($additional)) {
+                    throw new LogicException('Additional intent producers must be a list of explicit services.');
+                }
+                $seen = [];
+                foreach ($additional as $producer) {
+                    if (! is_string($producer) || preg_match('/^[a-z][a-z0-9_-]*$/D', $producer) !== 1
+                        || $producer === $document->producer || isset($seen[$producer])) {
+                        throw new LogicException('Invalid or duplicate additional intent producer.');
+                    }
+                    $seen[$producer] = true;
+                }
                 if (isset($entries[$definition->key->value])) {
                     throw new LogicException('Duplicate notification category: '.$definition->key->value);
                 }
@@ -42,7 +56,15 @@ final readonly class CategoryCatalog
                     throw new LogicException('Notification producer module is declared by multiple services.');
                 }
                 $modules[$entry->module_short] = $document->producer;
-                $entries[$definition->key->value] = ['producer' => $document->producer, 'module_short' => $entry->module_short, 'definition' => $definition];
+                $entries[$definition->key->value] = ['producer' => $document->producer, 'module_short' => $entry->module_short,
+                    'additional_intent_producers' => $additional, 'definition' => $definition];
+            }
+        }
+        foreach ($entries as $entry) {
+            foreach ($entry['additional_intent_producers'] as $producer) {
+                if (! isset($producers[$producer])) {
+                    throw new LogicException('Additional intent producer has no release catalog: '.$producer);
+                }
             }
         }
         $manual = $entries['moderation_crisis'] ?? null;
@@ -57,7 +79,7 @@ final readonly class CategoryCatalog
 
     private function definition(mixed $entry): CategoryDefinition
     {
-        if (! $entry instanceof stdClass || count(get_object_vars($entry)) !== 7
+        if (! $entry instanceof stdClass || count(get_object_vars($entry)) !== 7 + (int) property_exists($entry, 'additional_intent_producers')
             || ! is_string($entry->key ?? null) || preg_match('/^[a-z][a-z0-9_]{0,29}$/D', $entry->key) !== 1 || ! is_string($entry->module_short ?? null)
             || preg_match('/^[a-z][a-z0-9_]{0,19}$/D', $entry->module_short) !== 1
             || ! is_string($entry->description ?? null) || $entry->description === ''

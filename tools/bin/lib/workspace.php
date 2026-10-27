@@ -312,11 +312,17 @@ function notificationCatalogOwnershipErrors(string $root, array $catalogs): arra
         }
     }
     $keys = [];
+    $producers = array_fill_keys(array_map(static fn (\stdClass $document): string => $document->producer, $catalogs), true);
     foreach ($catalogs as $relative => $document) {
         foreach ($document->categories as $index => $entry) {
             $path = 'W11 '.$relative.' $.categories['.$index.']';
             if (($modules[$entry->module_short] ?? null) !== $document->producer) {
                 $errors[] = $path.'.module_short: must belong to the declared producer';
+            }
+            foreach ($entry->additional_intent_producers ?? [] as $producer) {
+                if ($producer === $document->producer || ! isset($producers[$producer])) {
+                    $errors[] = $path.'.additional_intent_producers: must name another service with a release catalog';
+                }
             }
             if (isset($keys[$entry->key])) {
                 $errors[] = $path.'.key: duplicate notification category '.$entry->key;

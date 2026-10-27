@@ -186,7 +186,10 @@ try {
     $put($categoryPath, json_encode($categories, JSON_THROW_ON_ERROR));
     $expect(manifestSchemaErrors($temporary) === [], 'W11 accepts valid notification catalogs and native floor');
     $original = serialize($categories);
-    foreach (['producer', 'foreign module', 'duplicate', 'empty channels', 'duplicate channel', 'unknown channel', 'unknown field', 'boolean type', 'empty description', 'crisis disabled', 'crisis inactive', 'crisis channel'] as $fault) {
+    $categories->categories[0]->additional_intent_producers = ['moderation'];
+    $put($categoryPath, json_encode($categories, JSON_THROW_ON_ERROR));
+    $expect(manifestSchemaErrors($temporary) === [], 'W11 accepts an explicit additional HTTP intent producer without changing category ownership');
+    foreach (['producer', 'foreign module', 'duplicate', 'empty channels', 'duplicate channel', 'unknown channel', 'unknown field', 'boolean type', 'empty description', 'crisis disabled', 'crisis inactive', 'crisis channel', 'producer list type', 'producer wildcard', 'duplicate producer', 'self producer', 'unknown producer'] as $fault) {
         $categories = unserialize($original);
         $entry = $categories->categories[0];
         match ($fault) {
@@ -202,6 +205,11 @@ try {
             'crisis disabled' => [$entry->is_crisis_floor, $entry->default_enabled] = [true, false],
             'crisis inactive' => [$entry->is_crisis_floor, $entry->is_active] = [true, false],
             'crisis channel' => [$entry->is_crisis_floor, $entry->allowed_channels] = [true, ['email']],
+            'producer list type' => $entry->additional_intent_producers = 'moderation',
+            'producer wildcard' => $entry->additional_intent_producers = ['*'],
+            'duplicate producer' => $entry->additional_intent_producers = ['moderation', 'moderation'],
+            'self producer' => $entry->additional_intent_producers = ['school'],
+            'unknown producer' => $entry->additional_intent_producers = ['unregistered'],
         };
         $put($categoryPath, json_encode($categories, JSON_THROW_ON_ERROR));
         $errors = manifestSchemaErrors($temporary);
