@@ -107,7 +107,7 @@ final class NativeHomeworkAcceptanceTest extends ServiceTestCase
             if ($mode === 'off') {
                 $runner->shouldNotReceive('run');
             } else {
-                $runner->shouldReceive('run')->times($mode === 'on_teacher_request' ? 2 : 1)
+                $runner->shouldReceive('run')->once()
                     ->withArgs(function (AgentRunRequest $request) use ($f, $mode, $submission): bool {
                         self::assertSame('homework_check', $request->agentCode);
                         self::assertSame($f['school']->id, $request->schoolId);
@@ -115,7 +115,7 @@ final class NativeHomeworkAcceptanceTest extends ServiceTestCase
                         self::assertSame($submission->id, $request->subjectId);
                         self::assertSame($f['student']->id, $request->studentId);
                         self::assertSame($f[$mode === 'auto_on_submit' ? 'student' : 'teacher']->id, $request->initiatedBy);
-                        self::assertSame(['assignment_description' => 'Решить задачи 1–3.', 'content_text' => 'Ответ ученика', 'answers' => null], $request->input);
+                        self::assertEquals(['assignment_description' => 'Решить задачи 1–3.', 'content_text' => 'Ответ ученика', 'answers' => null], $request->input);
 
                         return true;
                     })

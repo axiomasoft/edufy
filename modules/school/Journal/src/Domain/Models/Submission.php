@@ -26,6 +26,7 @@ use Journal\Domain\Enums\SubmissionStatus;
  * @property string|null $content_text
  * @property array<string, mixed>|null $answers
  * @property string|null $ai_task_id
+ * @property array<string, mixed>|null $ai_check_intent
  * @property array<string, mixed>|null $ai_feedback
  * @property string|null $ai_suggested_value
  * @property float|null $ai_confidence
@@ -48,7 +49,7 @@ final class Submission extends Model
 
     protected function casts(): array
     {
-        return ['answers' => 'array', 'ai_feedback' => 'array', 'ai_confidence' => 'float', 'reviewed_at' => 'immutable_datetime', 'submitted_at' => 'immutable_datetime', 'status' => SubmissionStatus::class];
+        return ['answers' => 'array', 'ai_check_intent' => 'array', 'ai_feedback' => 'array', 'ai_confidence' => 'float', 'reviewed_at' => 'immutable_datetime', 'submitted_at' => 'immutable_datetime', 'status' => SubmissionStatus::class];
     }
 
     protected static function newFactory(): SubmissionFactory

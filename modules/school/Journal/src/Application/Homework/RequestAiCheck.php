@@ -38,7 +38,7 @@ final readonly class RequestAiCheck
         try {
             $this->ai->request(submissionId: $submissionId, actorId: $actorId);
         } catch (JournalException|CapabilityUnavailable $exception) {
-            // an unavailable ai owner (CapabilityUnavailable, before any SQL/IO) degrades like a refused check.
+            // Keep the durable request for reconciliation; unavailability does not undo the submission.
             $this->audit->write(new AuditRecord(
                 action: 'journal.homework.ai_unavailable',
                 actorId: $actorId,

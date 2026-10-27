@@ -28,7 +28,8 @@ final readonly class HttpAgentRuns implements AgentRunCancellation, AgentRunner,
     public function run(AgentRunRequest $request): AgentRunHandle
     {
         $capability = 'school.ai.agent_runner.run';
-        if ($request->schoolId !== ($this->context->scope['id'] ?? null)) {
+        if ($request->schoolId !== ($this->context->scope['id'] ?? null)
+            || ($request->operationId !== null && $request->operationId !== $this->context->operationId)) {
             throw $this->unavailable($capability, 'forbidden:not_applied');
         }
         $reply = $this->call('runs.request', ['request' => [

@@ -7,6 +7,8 @@ use Contingent\Domain\Models\StudentEnrollment;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Runtime\CapabilityUnavailable;
+use Edufy\Testing\CommittedDatabase;
+use Edufy\Testing\ServiceTestCase;
 use Journal\Application\Homework\RequestAiCheck;
 use Journal\Application\Homework\ReviewAndReturn;
 use Journal\Application\Jobs\MarkOverdueSubmissionsJob;
@@ -32,6 +34,8 @@ use SchoolOrg\Tests\Support\AuditRecord as AuditLog;
 use SchoolOrg\Tests\Support\CanonicalAccount as User;
 use SchoolOrg\Tests\Support\OutboxEvent as DomainEventOutbox;
 use SchoolOrg\Tests\Support\SchoolPolicy;
+
+uses(ServiceTestCase::class, CommittedDatabase::class);
 
 beforeEach(function (): void {
     $this->travelTo(CarbonImmutable::parse('2026-09-14 10:00:00', 'UTC'));
@@ -115,6 +119,7 @@ it('uses the explicit degradation behaviour for all AI modes without losing a su
             expect(Submission::query()->findOrFail($submission->id)->status->value)->toBe('submitted');
         }
         expect(AuditLog::query()->where('action', 'journal.homework.ai_unavailable')->where('object_id', $submission->id)->count())->toBe($unavailableAudits);
+        expect($submission->fresh()->ai_check_intent['state'] ?? null)->toBe($mode === 'off' ? null : 'unknown');
     });
 })->with([
     'off' => ['off', false, 0],

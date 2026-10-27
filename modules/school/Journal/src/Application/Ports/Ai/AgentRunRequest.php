@@ -9,6 +9,7 @@ final readonly class AgentRunRequest
 {
     /**
      * @param  array<string, mixed>  $input
+     * @param  string|null  $operationId  Consumer-persisted identity, also required in a remote runner's CallContext.
      */
     public function __construct(
         public string $agentCode,
@@ -21,5 +22,6 @@ final readonly class AgentRunRequest
         public ?string $creditAccountId = null,
         public ?string $externalSessionId = null,
         public ?string $estimate = null,
+        public ?string $operationId = null,
     ) {}
 }

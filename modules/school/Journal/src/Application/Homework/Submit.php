@@ -42,12 +42,15 @@ final readonly class Submit implements SubmissionWriter
             $this->machine->fire(edge: 'submission.submit', subjectType: 'submission', subjectId: $submissionId, actorId: $studentId);
             $mode = $this->settings->resolve(key: 'ai.homework_check_mode', scopeIds: ['school' => $assignment->school_id, 'class_subject' => $assignment->classSubjectId()]);
             if ($mode === 'auto_on_submit') {
-                try {
-                    $this->ai->request(submissionId: $submissionId, actorId: $studentId);
-                } catch (JournalException|CapabilityUnavailable $exception) {
-                    // an unavailable ai owner (CapabilityUnavailable, before any SQL/IO) degrades like a refused check.
-                    $this->auditUnavailable(submission: $submission, actorId: $studentId, mode: $mode, reason: $exception->getMessage());
-                }
+                HomeworkAiIntent::remember($submission, $assignment, $studentId);
+                // Also waits for an enclosing transaction; a rollback discards both intent and callback.
+                DB::afterCommit(function () use ($submission, $submissionId, $studentId, $mode): void {
+                    try {
+                        $this->ai->request(submissionId: $submissionId, actorId: $studentId);
+                    } catch (JournalException|CapabilityUnavailable $exception) {
+                        $this->auditUnavailable(submission: $submission, actorId: $studentId, mode: $mode, reason: $exception->getMessage());
+                    }
+                });
             }
             $this->events->publish(class: HomeworkSubmitted::class, payload: ['submission_id' => $submission->id, 'assignment_id' => $assignment->id, 'student_id' => $studentId], actorId: $studentId);
         });

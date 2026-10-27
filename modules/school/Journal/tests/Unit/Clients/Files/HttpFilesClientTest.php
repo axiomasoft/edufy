@@ -129,7 +129,7 @@ describe('AI consumer', function (): void {
         $adapter = new HttpAgentRuns($client, $context);
         $request = new AgentRunRequest('homework_check', $context->scope['id'], ['content_text' => 'answer', 'answers' => ['1' => '4']],
             subjectType: 'jrn_submissions', subjectId: $task, studentId: $task, initiatedBy: $task,
-            externalSessionId: $task, estimate: '1.50');
+            externalSessionId: $task, estimate: '1.50', operationId: $context->operationId);
         $handle = $adapter->run($request);
 
         expect([$handle->taskId, $handle->status, $handle->reused])->toBe([$task, 'queued', true]);
@@ -144,6 +144,16 @@ describe('AI consumer', function (): void {
         expect([$replay->taskId, $replay->reused])->toBe([$task, true])
             ->and($history)->toHaveCount(2)
             ->and((string) $history[1]['request']->getBody())->toBe((string) $history[0]['request']->getBody());
+    });
+
+    it('denies a request whose durable operation differs from the granted context before IO', function (): void {
+        $context = journalAiContext('runs.request');
+        $history = [];
+        $adapter = new HttpAgentRuns(journalAiClient([], $history), $context);
+        $request = new AgentRunRequest('homework_check', $context->scope['id'], [], operationId: CallContext::uuid());
+
+        expect(fn () => $adapter->run($request))->toThrow(CapabilityUnavailable::class, 'wire:forbidden:not_applied')
+            ->and($history)->toBe([]);
     });
 
     it('maps confirm reject and cancel and preserves the same persisted command on replay', function (): void {
