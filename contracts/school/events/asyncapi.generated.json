@@ -15,7 +15,9 @@
                     }
                 }
             },
-            "x-edufy-consumers": []
+            "x-edufy-consumers": [
+                "government"
+            ]
         },
         "clubs.attendance.recorded.v1": {
             "address": "clubs.attendance.recorded",
