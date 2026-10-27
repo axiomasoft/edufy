@@ -18788,6 +18788,25 @@
     },
     "files": [
       {
+        "file": "modules/ai/AiCore/tests/Feature/Boundary/RunRequestWireTest.php",
+        "status": "moved",
+        "runner_results": [
+          {
+            "application": {
+              "passed": 7,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "receipt": "audits/target-architecture/p49-u1-request-d30-20261027/producer-first.json",
+            "filter": "RunRequestWireTest",
+            "note": "D30 ai.runs.request only; actual 7 passing cases / 80 assertions, no broad-suite or U1 acceptance claim."
+          }
+        ],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
         "file": "modules/ai/AiCore/tests/Feature/Boundary/ActorPrincipalWireTest.php",
         "status": "moved",
         "runner_results": [
@@ -32037,6 +32056,70 @@
             "note": "Persisted owner revision and direct terminal events. Initial 1 pass/14 errors exposed migration CREATE FUNCTION incompatible with repeated migrate:fresh; fixed CREATE OR REPLACE. Remaining 14 cases passed; initial green issue case reused. No delivery/cutover/parent acceptance."
           }
         ]
+      },
+      {
+        "file": "modules/commerce/Billing/tests/Feature/Boundary/BillingReadWireTest.php",
+        "status": "moved",
+        "runner_results": [
+          {
+            "application": {
+              "passed": 11,
+              "failed": 1,
+              "errors": 0,
+              "skipped": 0
+            },
+            "run_id": "s213100707876",
+            "receipt": "audits/target-architecture/p410-u1-billing-20261027/s213100707876.json"
+          },
+          {
+            "application": {
+              "passed": 12,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "run_id": "s213153710740",
+            "receipt": "audits/target-architecture/p410-u1-billing-20261027/s213153710740.json"
+          }
+        ],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/commerce/Billing/tests/Feature/Boundary/BijectionRepairWireTest.php",
+        "status": "moved",
+        "runner_results": [
+          {
+            "application": {
+              "passed": 8,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "run_id": "s213100707876",
+            "receipt": "audits/target-architecture/p410-u1-billing-20261027/s213100707876.json"
+          }
+        ],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/commerce/Billing/tests/Feature/Boundary/CreditUnitsWireTest.php",
+        "status": "moved",
+        "runner_results": [
+          {
+            "application": {
+              "passed": 9,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "run_id": "s213100707876",
+            "receipt": "audits/target-architecture/p410-u1-billing-20261027/s213100707876.json"
+          }
+        ],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
       }
     ],
     "dependency_scan_exempt_files": [

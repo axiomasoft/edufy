@@ -25,7 +25,7 @@
               "type": "string"
             },
             "input": {
-              "type": "array",
+              "type": ["array", "object"],
               "items": {}
             },
             "subject_type": {

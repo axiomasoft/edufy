@@ -58,6 +58,7 @@ use Billing\Infrastructure\Ledger\LedgerTailLocator;
 use Billing\Infrastructure\Ledger\LedgerTailQuery;
 use Billing\Infrastructure\Lifecycle\BillingLifecycleHandlers;
 use Billing\Infrastructure\Lifecycle\LocalDataLifecycleRegistry;
+use Billing\Infrastructure\Messaging\BijectionRepairConsumer;
 use Billing\Infrastructure\Metrics\BillingMetrics;
 use Billing\Infrastructure\Payments\FakePaymentProvider;
 use Billing\Infrastructure\Payments\InvoiceNumberGenerator;
@@ -116,6 +117,8 @@ final class BillingServiceProvider extends ServiceProvider
         $this->app->scoped(GateMetrics::class, GateMetrics::class);
         $this->app->scoped(AdmissionMetrics::class, GateMetrics::class);
         $this->app->scoped(BillingMetrics::class, BillingMetrics::class);
+        // Prepared consumer only. Event subscription/transport cutover belongs to U5 after U6 review.
+        $this->app->scoped(BijectionRepairConsumer::class, BijectionRepairConsumer::class);
         $this->app->scoped(ChainBreakIncident::class, ChainBreakIncident::class);
         $this->app->scoped(ReconcileChain::class, ReconcileChain::class);
         $this->app->scoped(LowBalanceAlerts::class, LowBalanceAlerts::class);
@@ -251,6 +254,8 @@ final class BillingServiceProvider extends ServiceProvider
             $handlers->bind('commerce.entitlements.check', fn ($r) => $this->app->make(EntitlementHandlers::class)->check($r));
             $handlers->bind('commerce.credit_account_resolver.resolve', fn ($r) => $this->app->make(Presentation\Internal\SchoolCreditReadHandlers::class)->resolve($r));
             $handlers->bind('commerce.credit_ledger_query.entries_for', fn ($r) => $this->app->make(Presentation\Internal\SchoolCreditReadHandlers::class)->entriesFor($r));
+            $handlers->bind('commerce.credit_accounts.resolve', fn ($r) => $this->app->make(Presentation\Internal\SchoolCreditReadHandlers::class)->resolve($r));
+            $handlers->bind('commerce.ledger.read', fn ($r) => $this->app->make(Presentation\Internal\SchoolCreditReadHandlers::class)->read($r));
             $entries = config('commerce.wire.credentials');
 
             return new WireKernel(

@@ -1,0 +1,211 @@
+<?php
+
+declare(strict_types=1);
+
+namespace AiCore\Tests\Feature\Boundary;
+
+use AiCore\Application\Ports\Commerce\CommerceReservations;
+use AiCore\Application\Ports\Commerce\EntitlementPort;
+use AiCore\Application\Ports\Commerce\ReservationAnswer;
+use AiCore\Application\Ports\School\SchoolMembershipData;
+use AiCore\Application\Ports\School\SchoolMembershipReader;
+use AiCore\Contracts\LlmPort;
+use AiCore\Domain\Models\AiRunExecution;
+use AiCore\Domain\Models\AiRunIntent;
+use AiCore\Domain\Models\AiTask;
+use AiCore\Tests\Support\AiWireFixture;
+use AiCore\Tests\Support\CommerceEntitlements;
+use AiCore\Tests\Support\CommittedRunDatabase;
+use AiCore\Tests\Support\ErasureRequests;
+use AiCore\Tests\Support\InteractiveWorld;
+use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Testing\ServiceTestCase;
+use Edufy\Wire\Server\CredentialStore;
+use Edufy\Wire\Server\WireKernel;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Mockery;
+
+final class RunRequestWireTest extends ServiceTestCase
+{
+    use AiWireFixture, CommittedRunDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seedWire();
+        ErasureRequests::bind();
+        InteractiveWorld::world()->enroll($this->school, $this->actor);
+        config(['aicore.wire.credentials.0.caller' => 'content', 'aicore.wire.credentials.0.operations' => ['ai.runs.request']]);
+        $llm = Mockery::mock(LlmPort::class);
+        $llm->shouldNotReceive('complete');
+        app()->instance(LlmPort::class, $llm);
+    }
+
+    protected function tearDown(): void
+    {
+        app(TenantContext::class)->clear();
+        parent::tearDown();
+    }
+
+    public function test_request_queues_a_content_run_and_exact_replay_does_not_create_another_task(): void
+    {
+        $operation = (string) Str::uuid7();
+        $request = $this->body();
+        $this->assertAuthorityOutsideTransactions();
+        $first = $this->wire('runs.request', ['request' => $request], $operation)->assertAccepted()
+            ->assertJsonPath('status', 'pending')->assertJsonPath('data.result.status', 'queued')->assertJsonPath('data.result.reused', false);
+        $this->wire('runs.request', ['request' => $request], $operation, 'actor-renewed')->assertAccepted()
+            ->assertHeader('Edufy-Idempotent-Replay', 'true')->assertExactJson($first->json());
+        $this->scope(function () use ($first, $operation): void {
+            self::assertSame(1, AiTask::query()->count());
+            $task = AiTask::query()->sole();
+            self::assertSame($first->json('data.result.task_id'), $task->id);
+            self::assertSame($this->actor, $task->initiated_by);
+            self::assertNotSame($operation, $task->operation_id, 'Wire caller IDs have their own internal run namespace.');
+            self::assertSame(AiRunExecution::QUEUED, AiRunExecution::query()->where('ai_run_executions.school_id', $this->school)->sole()->state);
+            self::assertSame(0, AiRunIntent::query()->where('ai_run_intents.school_id', $this->school)->count());
+        });
+        self::assertSame(1, DB::table('ai_run_request_admissions')->count());
+        self::assertSame(1, DB::table('ai_wire_commands')->count());
+        self::assertStringNotContainsString('actor-v1', DB::table('ai_wire_commands')->sole()->authorization_binding);
+    }
+
+    public function test_changed_input_actor_and_scope_cannot_adopt_an_operation(): void
+    {
+        $operation = (string) Str::uuid7();
+        $body = $this->body();
+        $this->wire('runs.request', ['request' => $body], $operation)->assertAccepted();
+        $changed = [...$body, 'input' => ['prompt' => 'another script']];
+        $this->wire('runs.request', ['request' => $changed], $operation)->assertConflict()->assertJsonPath('code', 'idempotency_conflict');
+        $this->wire('runs.request', ['request' => [...$body, 'initiated_by' => (string) Str::uuid7()]], $operation)->assertForbidden();
+        $this->principal->actor = (string) Str::uuid7();
+        InteractiveWorld::world()->enroll($this->school, $this->principal->actor);
+        $this->wire('runs.request', ['request' => $body], $operation)->assertForbidden();
+        $this->wire('runs.request', ['request' => $body], scope: [
+            'type' => 'school', 'owner' => 'ai', 'id' => (string) Str::uuid7(), 'purpose' => 'runs.request',
+        ])->assertForbidden();
+        self::assertSame(1, DB::table('ai_run_request_admissions')->count());
+        $this->scope(fn () => self::assertSame(1, AiTask::query()->count()));
+    }
+
+    public function test_current_membership_entitlement_and_consent_are_required_on_admission_and_replay(): void
+    {
+        $student = (string) Str::uuid7();
+        $body = [...$this->body(), 'student_id' => $student];
+        $operation = (string) Str::uuid7();
+        $world = InteractiveWorld::world();
+        $this->wire('runs.request', ['request' => $body], $operation)->assertForbidden();
+        $world->consent($this->actor, $student, $this->school, 'personal_data');
+        $first = $this->wire('runs.request', ['request' => $body], $operation)->assertAccepted();
+        $world->consent($this->actor, $student, $this->school, 'personal_data', false);
+        $this->wire('runs.request', ['request' => $body], $operation)->assertForbidden();
+        $world->consent($this->actor, $student, $this->school, 'personal_data');
+        app(CommerceEntitlements::class)->disable($this->school, $body['agent_code']);
+        $this->wire('runs.request', ['request' => $body], $operation)->assertForbidden();
+        $memberships = Mockery::mock(SchoolMembershipReader::class);
+        $memberships->shouldReceive('inSchool')->andReturn(new SchoolMembershipData(false, false, [], []));
+        app()->instance(SchoolMembershipReader::class, $memberships);
+        $this->resetController();
+        $this->wire('runs.request', ['request' => $this->body()])->assertForbidden();
+        $this->scope(fn () => self::assertSame($first->json('data.result.task_id'), AiTask::query()->sole()->id));
+        self::assertSame(1, DB::table('ai_wire_commands')->count());
+    }
+
+    public function test_unknown_reservation_retains_binding_and_reconciles_the_same_operation_outside_locks(): void
+    {
+        $operation = (string) Str::uuid7();
+        $body = [...$this->body(), 'estimate' => '1.0000'];
+        $keys = [];
+        $reservations = Mockery::mock(CommerceReservations::class);
+        $reservations->shouldReceive('reserve')->twice()->andReturnUsing(function ($key, $account, $amount) use (&$keys): ReservationAnswer {
+            self::assertSame(0, DB::transactionLevel());
+            self::assertSame('school:'.$this->school, $account);
+            self::assertSame(10000, $amount);
+            $keys[] = $key;
+
+            return count($keys) === 1 ? ReservationAnswer::unknown('lost_reply')
+                : ReservationAnswer::reserved((string) Str::uuid7(), now()->addMinutes(15)->toIso8601String());
+        });
+        app()->instance(CommerceReservations::class, $reservations);
+        $this->wire('runs.request', ['request' => $body], $operation)->assertStatus(503)->assertJsonPath('outcome', 'unknown');
+        $this->scope(function (): void {
+            self::assertSame(0, AiTask::query()->count());
+            self::assertSame(AiRunIntent::UNKNOWN, AiRunIntent::query()->where('ai_run_intents.school_id', $this->school)->sole()->state);
+        });
+        self::assertSame(0, DB::table('ai_wire_commands')->count());
+        $this->wire('runs.request', ['request' => [...$body, 'estimate' => '2.0000']], $operation)->assertConflict();
+        $this->wire('runs.request', ['request' => $body], $operation)->assertAccepted();
+        self::assertCount(2, $keys);
+        self::assertSame($keys[0], $keys[1]);
+        $this->scope(function (): void {
+            self::assertSame(1, AiTask::query()->count());
+            self::assertSame(AiRunIntent::RESERVED, AiRunIntent::query()->where('ai_run_intents.school_id', $this->school)->sole()->state);
+        });
+    }
+
+    public function test_lost_wire_receipt_recovers_the_committed_task_without_repeating_dispatch(): void
+    {
+        $operation = (string) Str::uuid7();
+        $body = $this->body();
+        DB::statement('ALTER TABLE ai_wire_commands ADD CONSTRAINT fixture_reject_request_receipt CHECK (false)');
+        $this->wire('runs.request', ['request' => $body], $operation)->assertStatus(503)->assertJsonPath('outcome', 'unknown');
+        $this->scope(fn () => self::assertSame(1, AiTask::query()->count()));
+        self::assertSame(0, DB::table('ai_wire_commands')->count());
+        DB::statement('ALTER TABLE ai_wire_commands DROP CONSTRAINT fixture_reject_request_receipt');
+        $this->wire('runs.request', ['request' => $body], $operation)->assertAccepted()->assertJsonPath('data.result.reused', true);
+        $this->scope(fn () => self::assertSame(1, AiRunExecution::query()->where('ai_run_executions.school_id', $this->school)->count()));
+        self::assertSame(1, DB::table('ai_run_request_admissions')->count());
+        self::assertSame(1, DB::table('ai_wire_commands')->count());
+    }
+
+    public function test_caller_namespaces_are_distinct_and_legacy_array_input_is_accepted(): void
+    {
+        $operation = (string) Str::uuid7();
+        $body = [...$this->body(), 'input' => [], 'subject_type' => null, 'subject_id' => null];
+        $first = $this->wire('runs.request', ['request' => $body], $operation)->assertAccepted();
+        config(['aicore.wire.credentials.0.caller' => 'school']);
+        $this->resetController();
+        $second = $this->wire('runs.request', ['request' => $body], $operation)->assertAccepted();
+        self::assertNotSame($first->json('data.result.task_id'), $second->json('data.result.task_id'));
+        self::assertSame(2, DB::table('ai_run_request_admissions')->count());
+    }
+
+    public function test_invalid_input_and_service_bearer_fail_before_admission(): void
+    {
+        $body = $this->body();
+        $this->wire('runs.request', ['request' => $body], bearer: 'wrong')->assertUnauthorized();
+        $this->wire('runs.request', ['request' => [...$body, 'agent_code' => 'unknown_agent']])->assertUnprocessable();
+        $this->wire('runs.request', ['request' => [...$body, 'student_id' => 'invalid']])->assertUnprocessable();
+        $this->wire('runs.request', ['request' => [...$body, 'input' => ['prompt' => str_repeat('x', 66000)]]])->assertUnprocessable();
+        $this->wire('runs.request', ['request' => [...$body, 'credit_account_id' => (string) Str::uuid7()]])->assertForbidden();
+        self::assertSame(0, DB::table('ai_run_request_admissions')->count());
+        $this->scope(fn () => self::assertSame(0, AiTask::query()->count()));
+    }
+
+    private function body(): array
+    {
+        return ['agent_code' => 'content_script_writer', 'school_id' => $this->school, 'input' => ['prompt' => 'script for content U3'],
+            'subject_type' => 'cnt_modules', 'subject_id' => (string) Str::uuid7(), 'initiated_by' => $this->actor];
+    }
+
+    private function assertAuthorityOutsideTransactions(): void
+    {
+        $grants = Mockery::mock(EntitlementPort::class);
+        $grants->shouldReceive('isAgentEnabled')->twice()->andReturnUsing(function (): bool {
+            self::assertSame(0, DB::transactionLevel());
+
+            return true;
+        });
+        app()->instance(EntitlementPort::class, $grants);
+    }
+
+    private function resetController(): void
+    {
+        app()->forgetInstance(CredentialStore::class);
+        app()->forgetInstance(WireKernel::class);
+        foreach (app('router')->getRoutes() as $route) {
+            $route->flushController();
+        }
+    }
+}

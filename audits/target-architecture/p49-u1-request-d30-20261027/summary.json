@@ -1,0 +1,70 @@
+{
+  "item": "PLAN2 P4.9/U1",
+  "work": "D30 owner ai.runs.request",
+  "status": "implemented_scoped_tested_uncommitted",
+  "commit_created": false,
+  "tests": {
+    "class": "RunRequestWireTest",
+    "receipt": "audits/target-architecture/p49-u1-request-d30-20261027/producer-first.json",
+    "run_id": "s213233717673",
+    "passed": 7,
+    "assertions": 80,
+    "errors": 0,
+    "failed": 0,
+    "database": "edufy_s213233717673_test",
+    "environment": {
+      "COMPOSE_DISABLE_ENV_FILE": 1,
+      "EDUFY_TOOLS_UID": 0,
+      "EDUFY_TOOLS_GID": 0
+    },
+    "earlier_green_suites_repeated": false
+  },
+  "implementation": [
+    "POST /internal/v1/runs/request registered with command authorizer, preparation and local revalidation.",
+    "Existing request and AgentRunHandle response preserved: HTTP 202, status=pending, data.result={task_id,status,reused}. Input now also accepts JSON objects for the existing array<string,mixed> DTO, retaining array input.",
+    "Canonical actor credential, initiated_by equality, current school membership, scope/purpose agreement, entitlement, subject and current consent/erasure admission. Missing initiated_by uses the proven actor.",
+    "Immutable caller/operation/input/actor binding maps to one internal run_operation_id before runner IO. Changed body, scope or actor cannot adopt the retained operation.",
+    "Existing AgentRunner owns current consent and reservation flow, atomic task/worker queue creation; LLM never runs during HTTP admission. Runner/remote IO execute outside wire and SQL transactions.",
+    "Unknown reservation retains its original operation and intent; retry reconciles that key. Failed/lost wire receipt can recover the already committed task, without another dispatch.",
+    "Paid intent/task creation is a durable multistep process; HTTP receipt is recorded afterwards. The retained admission enables reconciliation across this boundary, rather than pretending remote IO can roll back."
+  ],
+  "covered_behaviors": [
+    "ContentStudio keyed prompt input and free queued run",
+    "exact replay with renewed principal credential",
+    "changed input/actor/scope refusal",
+    "current membership/entitlement/consent denial on request/replay",
+    "paid reserve unknown then same-key reconciliation outside locks",
+    "lost wire outcome -> same queued task/execution",
+    "caller namespace separation",
+    "legacy array input",
+    "invalid input/service bearer rejection before admission"
+  ],
+  "checks": {
+    "php_syntax": "6 scoped PHP files passed",
+    "pint": "6 scoped PHP files, exit 0; formatting only after behavioral tests"
+  },
+  "shared_file_limits": {
+    "architecture/ledger/test-migration.json": "Only the exact new RunRequestWireTest record and its real result; parallel Billing/Journal records retained.",
+    "contracts/ai/http/v1/operations.json": "Only ai.runs.request status and implemented_in changed.",
+    "modules/ai/AiCore/tests/owner-boundaries.json": "Only RunRequestWireTest fixture declaration added."
+  },
+  "pending": [
+    "Consumer U3 integration and real service credentials/grants; owner test uses isolated owner fact doubles.",
+    "Integrator service manifests/generated ownership catalogs and API exports; no consumer cutover performed.",
+    "Apply the new owner migration during rollout; only disposable _test databases were used here.",
+    "P4.9/U1 formal acceptance and dependent P4.8 resolution remain outside this change."
+  ],
+  "untouched": [
+    "Journal files",
+    "Billing/Commerce files",
+    "shared planner",
+    "CLAUDE.md"
+  ],
+  "not_run": [
+    "full/gate/snapshot",
+    "subagents",
+    "push",
+    "commit",
+    "additional overview/review cycle"
+  ]
+}

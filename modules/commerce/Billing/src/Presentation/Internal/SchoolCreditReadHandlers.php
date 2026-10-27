@@ -6,6 +6,7 @@ namespace Billing\Presentation\Internal;
 
 use Billing\Application\Ledger\ReadSchoolCreditActivity;
 use Billing\Contracts\CreditEntryData;
+use Billing\Contracts\CreditEntryType;
 use Closure;
 use DateTimeImmutable;
 use Edufy\Kernel\Tenancy\TenantContext;
@@ -48,6 +49,38 @@ final readonly class SchoolCreditReadHandlers
 
             return new HandlerResult(['result' => $page]);
         });
+    }
+
+    public function read(OperationRequest $request): HandlerResult
+    {
+        return $this->within($request, function (string $school) use ($request): HandlerResult {
+            $p = $request->payload;
+            $from = $p['from'] === null ? null : new DateTimeImmutable($p['from']);
+            $to = $p['to'] === null ? null : new DateTimeImmutable($p['to']);
+            $page = $this->activity->entries($school, $p['account_id'], $from, $to, $p['after_seq'], $p['through_seq'], $p['limit']);
+            // Reference lookup is account-bound and uses the same immutable frontier, independently of
+            // the requested date window/page. Every local read remains bounded by the existing owner API.
+            $consume = $p['reference'] === null ? null : $this->consumeEntryId($school, $p['account_id'], $p['reference'], $page['through_seq']);
+            $page['entries'] = array_map(self::entry(...), $page['entries']);
+
+            return new HandlerResult(['result' => $page + ['consume_entry_id' => $consume, 'school_holder_id' => $school]]);
+        });
+    }
+
+    private function consumeEntryId(string $school, string $account, array $reference, int $through): ?string
+    {
+        $after = 0;
+        do {
+            $page = $this->activity->entries($school, $account, null, null, $after, $through, 500);
+            foreach ($page['entries'] as $entry) {
+                if ($entry->entryType === CreditEntryType::Consume && $entry->referenceType === $reference['type'] && $entry->referenceId === $reference['id']) {
+                    return $entry->id;
+                }
+            }
+            $after = $page['next_after_seq'];
+        } while ($after !== null);
+
+        return null;
     }
 
     private function within(OperationRequest $request, Closure $read): HandlerResult

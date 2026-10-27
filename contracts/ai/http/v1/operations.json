@@ -714,8 +714,8 @@
         "error": "../../../_shared/error.schema.json"
       },
       "source": "catalog+consumer_port",
-      "status": "draft",
-      "implemented_in": "contract:ai.runs.request",
+      "status": "active",
+      "implemented_in": "AiCore\\Presentation\\Internal\\RunRequestsHandlers::request",
       "ports": [
         {
           "consumer_service": "content",

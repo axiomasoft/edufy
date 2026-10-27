@@ -1,0 +1,125 @@
+{
+  "item": "PLAN2/P4.10/U1",
+  "date": "2026-10-27",
+  "implementation": "owner code implemented; scoped behavior checks passed; formal plan status untouched",
+  "changed_code_contract_ledger_files": [
+    "contracts/commerce/http/v1/operations.json",
+    "contracts/commerce/http/v1/credit-accounts.resolve.request.schema.json",
+    "contracts/commerce/http/v1/credit-accounts.resolve.response.schema.json",
+    "contracts/commerce/http/v1/ledger.read.request.schema.json",
+    "contracts/commerce/http/v1/ledger.read.response.schema.json",
+    "contracts/commerce/http/v1/reservations.reserve.request.schema.json",
+    "contracts/commerce/http/v1/reservations.capture.request.schema.json",
+    "modules/commerce/Billing/routes.php",
+    "modules/commerce/Billing/src/BillingServiceProvider.php",
+    "modules/commerce/Billing/src/Presentation/Internal/SchoolCreditReadHandlers.php",
+    "modules/commerce/Billing/src/Infrastructure/Messaging/BijectionRepairConsumer.php",
+    "modules/commerce/Billing/tests/Feature/Boundary/BillingReadWireTest.php",
+    "modules/commerce/Billing/tests/Feature/Boundary/BijectionRepairWireTest.php",
+    "modules/commerce/Billing/tests/Feature/Boundary/CreditUnitsWireTest.php",
+    "architecture/ledger/test-migration.json"
+  ],
+  "evidence_files": [
+    "audits/target-architecture/p410-u1-billing-20261027/report.json",
+    "audits/target-architecture/p410-u1-billing-20261027/s213100707876.json",
+    "audits/target-architecture/p410-u1-billing-20261027/s213153710740.json",
+    "audits/target-architecture/p410-u1-billing-20261027/s213212713108.json"
+  ],
+  "behavior": [
+    "Add credit_accounts.resolve as an alias of the current school-bound owner query; retain the old operation and route.",
+    "Add ledger.read with the existing account/school authorization, fixed-decimal entry DTOs, bounded pages, through_seq/next_after_seq, account-bound reference lookup and school_holder_id.",
+    "Reference lookup is independent of the date window and cursor, capped by the same through_seq; it scans the authorized account using existing 500-entry owner pages. No global reference selector or foreign-account entry can escape.",
+    "Reserve/capture schemas accept canonical unit credit at integer scale 10000; XCR remains accepted for old callers. Changing the spelling under the same operation_id is a changed immutable request and yields a conflict.",
+    "BijectionRepairConsumer validates v1 facts and tenant context, deduplicates with the durable local inbox, and schedules the existing cache metric after the outer SQL commit. It has no financial mutation path.",
+    "Consumer is container-bound only. No event subscription, manifest change, operation retirement or U5 cutover is activated."
+  ],
+  "checks": [
+    {
+      "command": "tools/bin/suite commerce Billing application --filter='BillingReadWireTest|BijectionRepairWireTest|CreditUnitsWireTest'",
+      "receipt": "audits/target-architecture/p410-u1-billing-20261027/s213100707876.json",
+      "run_id": "s213100707876",
+      "status": "failed",
+      "tests": 29,
+      "passed": 28,
+      "failed": 1,
+      "errors": 0,
+      "skipped": 0,
+      "assertions": 135,
+      "exit": 1
+    },
+    {
+      "command": "tools/bin/suite commerce Billing application --filter='BillingReadWireTest'",
+      "receipt": "audits/target-architecture/p410-u1-billing-20261027/s213153710740.json",
+      "run_id": "s213153710740",
+      "status": "passed",
+      "tests": 12,
+      "passed": 12,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "assertions": 45,
+      "exit": 0
+    },
+    {
+      "command": "tools/bin/suite commerce Billing application --filter='SchoolCreditReadWireTest|ReserveWireTest|WireDurabilityTest|ReservationRollbackTest'",
+      "receipt": "audits/target-architecture/p410-u1-billing-20261027/s213212713108.json",
+      "run_id": "s213212713108",
+      "status": "passed",
+      "tests": 31,
+      "passed": 31,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "assertions": 227,
+      "exit": 0
+    }
+  ],
+  "test_result": "60 distinct cases passed: 29 new cases (8+9 initially green, 12 in the read class after repair) and 31 existing regression cases. Initial 28/29 receipt retained, not relabeled.",
+  "initial_failure_resolution": "The read allowlist test changed config after Laravel had cached its controller/kernel. Flush the controller before the denial probe; send an explicit invalid bearer for the unauthorized probe. Production authorization code did not change.",
+  "additional_checks": [
+    {
+      "check": "php -l (PHP tools container)",
+      "result": "PASS",
+      "files": [
+        "modules/commerce/Billing/routes.php",
+        "modules/commerce/Billing/src/BillingServiceProvider.php",
+        "modules/commerce/Billing/src/Presentation/Internal/SchoolCreditReadHandlers.php",
+        "modules/commerce/Billing/src/Infrastructure/Messaging/BijectionRepairConsumer.php",
+        "modules/commerce/Billing/tests/Feature/Boundary/BillingReadWireTest.php",
+        "modules/commerce/Billing/tests/Feature/Boundary/BijectionRepairWireTest.php",
+        "modules/commerce/Billing/tests/Feature/Boundary/CreditUnitsWireTest.php"
+      ]
+    },
+    {
+      "check": "ContractCatalog/SchemaValidator request and response examples",
+      "result": "PASS",
+      "operations": [
+        "commerce.credit_accounts.resolve",
+        "commerce.ledger.read",
+        "commerce.reservations.reserve",
+        "commerce.reservations.capture"
+      ]
+    },
+    {
+      "check": "git diff --check (only U1 paths)",
+      "result": "PASS"
+    }
+  ],
+  "runtime": {
+    "COMPOSE_DISABLE_ENV_FILE": "1",
+    "EDUFY_TOOLS_UID": "0",
+    "EDUFY_TOOLS_GID": "0",
+    "TEST_RUN_ID": "Unique IDs selected by tools/bin/suite; exact values in receipts",
+    "database": "pgsql:5432/edufy_<TEST_RUN_ID>_test, disposable isolated Compose projects; ready checks and RefreshDatabase/CommittedDatabase migrations through the canonical runner",
+    "cleanup": "Canonical suite cleanup completed; temporary lint/schema Compose projects removed"
+  },
+  "limits_and_pending": [
+    "U6 independent pre-cutover review was not run; U5 remains unactivated.",
+    "No full suite/gate/snapshot/subagents/commit/push. Planner, shared manifests/generated outputs, other writers and CLAUDE.md untouched.",
+    "The existing ai.owner-runtime-acceptance deferred Gate test remains deferred; it is not counted as passed.",
+    "Event producer authentication and transport subscription remain the delivery boundary responsibility for U5 after U6. These tests directly invoke the prepared consumer; actual cross-service delivery is not proven.",
+    "The SQL inbox is the durable receipt. Cache telemetry is best-effort after commit: cache failure or process death after commit can lose a metric; this cannot change money or release custody. No exactly-once cache guarantee is claimed.",
+    "Reference lookup reuses existing bounded owner reads; total work grows with the ledger prefix up to through_seq. Large-ledger performance has not been benchmarked.",
+    "Shared manifest/contract export integration and Billium requirements documentation remain with the final integrator. No general contracts-check/export result is claimed for this pre-integration checkout."
+  ]
+}

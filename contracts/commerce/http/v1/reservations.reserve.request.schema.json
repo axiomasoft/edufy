@@ -22,7 +22,7 @@
           "maxLength": 255
         },
         "amount": {
-          "description": "Commerce credits (owner commerce): integer minor units of the credit unit XCR, 1 credit = 10000 minor units",
+          "description": "Commerce credits: integer minor_units; 1 credit = 10000 minor_units. Canonical unit is credit; XCR remains accepted during the pre-cutover compatibility window.",
           "type": "object",
           "required": [
             "minor_units",
@@ -35,7 +35,10 @@
               "minimum": 1
             },
             "unit": {
-              "const": "XCR"
+              "enum": [
+                "credit",
+                "XCR"
+              ]
             }
           }
         },

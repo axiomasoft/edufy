@@ -409,6 +409,13 @@ final class AiCoreServiceProvider extends ServiceProvider
             $catalog = $this->app->make(ContractCatalog::class);
             $handlers = new HandlerRegistry($catalog, 'ai');
             $runs = $this->app->make(Presentation\Internal\RunsHandlers::class);
+            $requests = $this->app->make(Presentation\Internal\RunRequestsHandlers::class);
+            $handlers->bind('ai.runs.request',
+                fn ($request) => $requests->request($request),
+                fn ($request) => $requests->authorize($request),
+                prepare: fn ($request, $hash, $binding) => $requests->prepare($request, $hash, $binding),
+                revalidate: fn ($request) => $requests->revalidate($request),
+            );
             $handlers->bind('ai.runs.read', fn ($request) => $runs->read($request));
             $handlers->bind('ai.agents.read', fn ($request) => $this->app->make(Presentation\Internal\AgentsHandlers::class)->read($request));
             $handlers->bind('ai.runs.decide',
