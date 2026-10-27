@@ -29,6 +29,17 @@ final class SettingsScopeRegistry implements SettingsScopeRegistrar
         $this->declarations->registerParents(level: $level, parents: $parents);
     }
 
+    /** @internal Durable intents can freeze only ancestry written in the Platform owner database.
+     * @param array<string, string> $scopeIds */
+    public function assertStoredAncestry(array $scopeIds): void
+    {
+        foreach (array_keys($scopeIds) as $level) {
+            if ($this->declarations->parentsFor($level) !== null) {
+                throw new LogicException('Retention intent cannot guard an external ancestry resolver.');
+            }
+        }
+    }
+
     /** @param array<string, string> $ids
      * @return array<string, string> */
     public function chain(array $ids, TenantContext $tenant): array

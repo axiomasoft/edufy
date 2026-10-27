@@ -32694,6 +32694,14 @@
         "dependency_scan_exempt": false,
         "original_sha256": null,
         "runner_results": []
+      },
+      {
+        "file": "modules/platform/Platform/tests/Feature/Lifecycle/PolicyDestructiveIntentsTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null,
+        "note": "P4.6 disconnected Platform policy intent: durable scoped retry identity, explicit terminal custody, atomic direct SQL and owner policy/ancestry/catalog exclusion, in-flight crash/ambiguity recovery, stale-isolation refusal, bounded outstanding work. No census or provider-fence claim and no consumer cutover."
       }
     ],
     "dependency_scan_exempt_files": [

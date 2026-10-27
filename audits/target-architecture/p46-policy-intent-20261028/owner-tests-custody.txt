@@ -1,0 +1,18 @@
+ Container edufy-p46pi-af58430b-pgsql-1 Running 
+ Container edufy-p46pi-af58430b-pgsql-1 Waiting 
+ Container edufy-p46pi-af58430b-pgsql-1 Healthy 
+ Container edufy-p46pi-af58430b-test-run-e2cfa7840289 Creating 
+ Container edufy-p46pi-af58430b-test-run-e2cfa7840289 Created 
+test: platform: synced edufy/platform
+
+   INFO  Wrote list of tests that would have been run to /app/apps/platform/storage/framework/testing/runs/p46pi_af58430b/harness/owner-fixture-tests.xml.
+
+
+   PASS  Platform\Tests\Feature\Lifecycle\PolicyDestructiveIntentsTest
+  ✓ database rejects a scope with a null school binding                  1.52s  
+  ✓ rollback refuses to discard unresolved or terminal custody           1.27s  
+
+  Tests:    2 passed (5 assertions)
+  Duration: 2.95s
+
+test module Platform --suite application: passed (tests 2, passed 2, failed 0, errors 0, skipped 0, deferred 0) exit=0

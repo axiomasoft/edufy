@@ -1,0 +1,6 @@
+ Container edufy-p46pi-af58430b-pgsql-1 Stopping 
+ Container edufy-p46pi-af58430b-pgsql-1 Stopped 
+ Container edufy-p46pi-af58430b-pgsql-1 Removing 
+ Container edufy-p46pi-af58430b-pgsql-1 Removed 
+ Network edufy-p46pi-af58430b_tools Removing 
+ Network edufy-p46pi-af58430b_tools Removed 
