@@ -29253,6 +29253,38 @@
         "original_sha256": null
       },
       {
+        "file": "modules/commerce/Billing/tests/Feature/Reservations/PreparedContentReservationWireTest.php",
+        "status": "moved",
+        "runner_results": [
+          {
+            "application": {
+              "passed": 2,
+              "failed": 0,
+              "errors": 2,
+              "skipped": 0
+            },
+            "run_id": "p410content60d8c227",
+            "receipt": "audits/target-architecture/p410-content-proof-20261028/initial-proof.json",
+            "filter": "test_prepared_content_price_reservation_recovers_a_lost_committed_reply_without_duplicate_or_overspend|test_prepared_content_price_conversion_is_exact_for_one_unit_schema_limit_and_large_owner_denial|test_prepared_content_school_checks_and_owner_replay_cannot_cross_or_pool_school_accounts|test_prepared_content_real_owner_refusals_and_unauthorized_replay_fail_closed",
+            "note": "P4.10 ContentStudio prepared HttpCreditReservations through real Billing HTTP and committed PostgreSQL: lost reply/replay/changed-price conflict/overspend and exact price conversion cases passed. Two other cases stopped on test fixture inputs (implicit platform context and too-short invalid bearer), corrected in the next receipt. This receipt is not an all-green run; its two passing cases were not repeated."
+          },
+          {
+            "application": {
+              "passed": 2,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "run_id": "p410content60d8c227",
+            "receipt": "audits/target-architecture/p410-content-proof-20261028/corrected-proof.json",
+            "filter": "test_prepared_content_school_checks_and_owner_replay_cannot_cross_or_pool_school_accounts|test_prepared_content_real_owner_refusals_and_unauthorized_replay_fail_closed",
+            "note": "Only the two corrected fixture cases: school/subject/context rejection before IO, cross-school operation conflict without handle disclosure, independent school capacity, real no-account/insufficient/overdue denials, ambiguous holder fail-closed and unauthenticated replay refusal. Four distinct new cases now have passing evidence across both receipts. No production binding, grants, cutover, runtime LOGIN proof or new independent ACCEPT; prior AI proof ccb34737 remains unchanged and was not rerun."
+          }
+        ],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
         "file": "modules/commerce/Billing/tests/Feature/Reservations/PreparedAiReservationWireTest.php",
         "status": "moved",
         "runner_results": [

@@ -1,0 +1,6 @@
+ Container edufy-test-p410content60d8c227-pgsql-1 Stopping 
+ Container edufy-test-p410content60d8c227-pgsql-1 Stopped 
+ Container edufy-test-p410content60d8c227-pgsql-1 Removing 
+ Container edufy-test-p410content60d8c227-pgsql-1 Removed 
+ Network edufy-test-p410content60d8c227_tools Removing 
+ Network edufy-test-p410content60d8c227_tools Removed 

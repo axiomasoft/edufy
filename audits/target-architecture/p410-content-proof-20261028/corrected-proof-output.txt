@@ -1,0 +1,15 @@
+ Container edufy-test-p410content60d8c227-test-run-862a5854d08a Creating 
+ Container edufy-test-p410content60d8c227-test-run-862a5854d08a Created 
+test: commerce: synced edufy/billing
+
+   INFO  Wrote list of tests that would have been run to /app/apps/commerce/storage/framework/testing/runs/p410content60d8c227/harness/owner-fixture-tests.xml.
+
+
+   PASS  Billing\Tests\Feature\Reservations\PreparedContentReservationWireTest
+  ✓ prepared content school checks and owner replay cannot cross or poo… 0.71s  
+  ✓ prepared content real owner refusals and unauthorized replay fail c… 0.55s  
+
+  Tests:    2 passed (103 assertions)
+  Duration: 1.41s
+
+test module Billing --suite application: passed (tests 2, passed 2, failed 0, errors 0, skipped 0, deferred 1) exit=0
