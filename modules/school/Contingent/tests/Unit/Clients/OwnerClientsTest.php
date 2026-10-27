@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Composer\Autoload\ClassLoader;
 use Contingent\Infrastructure\Clients\Identity\HttpParentRelationshipReader;
 use Contingent\Infrastructure\Clients\Moderation\HttpPrescreenPort;
+use Contingent\Infrastructure\Clients\Moderation\HttpSanctionProjectionSource;
 use Contingent\Infrastructure\Clients\Moderation\HttpTeachingSanctionLookup;
 use Contingent\Infrastructure\Clients\Notifications\HttpNotificationIntent;
 use Edufy\Runtime\CapabilityUnavailable;
@@ -162,5 +163,26 @@ it('reads parent links from the identity owner and fails closed when it does not
         } catch (CapabilityUnavailable $e) {
             expect($e->owner)->toBe('identity')->and($e->operation)->toBe('school.identity.guardianship.read');
         }
+    }
+});
+
+it('uses all four explicitly scoped sanction export operations and rejects unavailable exports', function (): void {
+    $double = contingentDouble('moderation');
+    $this->doubles = [$double];
+    $source = new HttpSanctionProjectionSource(new WireClient($this->catalog, $double->endpoint()), contingentContext('moderation'));
+    foreach ([CONTINGENT_SCHOOL, null] as $school) {
+        $prefix = 'moderation.sanctions.'.($school === null ? 'platform_' : '');
+        $metadata = ['snapshot_id' => '01920000-0000-7000-8000-00000000e001', 'source_epoch' => '01920000-0000-7000-8000-00000000e002',
+            'covered_scope' => ['type' => $school === null ? 'platform' : 'school', 'id' => $school],
+            'snapshot_watermark' => '9223372036854775800', 'watermark' => '9223372036854775801', 'expires_at' => '2026-10-29T00:00:00Z', 'complete' => true];
+        $snapshot = array_replace($metadata, ['watermark' => $metadata['snapshot_watermark'], 'records' => [], 'continuation' => null, 'replay_cursor' => 'owner-replay']);
+        $changes = $metadata + ['changes' => [], 'cursor' => 'owner-next'];
+        $double->plan([$prefix.'snapshot' => ['scenario' => 'success', 'data' => $snapshot],
+            $prefix.'changes' => ['scenario' => 'success', 'data' => $changes]]);
+        expect($source->snapshot($school, null, 1))->toBe($snapshot)
+            ->and($source->snapshot($school, 'owner-page', 1))->toBe($snapshot)
+            ->and($source->changes($school, 'owner-replay', 1))->toBe($changes);
+        $double->plan([$prefix.'snapshot' => ['scenario' => 'unavailable']]);
+        expect(fn () => $source->snapshot($school, null, 1))->toThrow(CapabilityUnavailable::class);
     }
 });

@@ -6,6 +6,8 @@ namespace Contingent\Tests\Support;
 
 use Contingent\Application\Vetting\VettingProcessHandler;
 use Contingent\Contracts\PlatformBanStaffMembership;
+use Contingent\Domain\Models\SanctionProjectionRecord;
+use Contingent\Domain\Models\SanctionProjectionRun;
 use Contingent\Domain\Models\SchoolStaff;
 use Contingent\Domain\Models\StaffSanction;
 use Contingent\Domain\Models\StaffVerification;
@@ -406,6 +408,7 @@ trait SanctionEventsConsumerCases
             }
         };
         $consumer = new SanctionEventsConsumer(new InboxDeduplicator, $failing, app(TenantContext::class));
+        $this->completeSanctionFixture($terminal);
         try {
             $this->schoolScope($school, fn () => $consumer->handle($terminal));
             self::fail('The terminal effect must fail.');
@@ -681,7 +684,56 @@ trait SanctionEventsConsumerCases
 
     private function deliverSanction(EventEnvelopeData $event): string
     {
+        // The old boolean remains only a fixture switch. Product restoration now requires durable scoped proof.
+        // These cases explicitly own their entire ground set; bootstrap protocol cases use the real loader.
+        if (config('contingent.sanction_projection_complete') === true) {
+            $this->completeSanctionFixture($event);
+        } else {
+            DB::table('idt_sanction_projection_source')->where('id', 1)->update(['epoch' => null]);
+        }
+
         return $this->schoolScope($event->schoolId, fn () => app(SanctionEventsConsumer::class)->handle($event));
+    }
+
+    private function completeSanctionFixture(EventEnvelopeData $event): void
+    {
+        $epoch = '01920000-0000-7000-8000-00000000e001';
+        DB::table('idt_sanction_projection_source')->where('id', 1)->update(['epoch' => $epoch]);
+        foreach (array_unique([null, $event->schoolId]) as $school) {
+            $this->schoolScope($school, function () use ($school, $epoch, $event): void {
+                $run = SanctionProjectionRun::query()->findOrNew($school ?? 'platform');
+                $snapshot = $run->snapshot_id ?? (string) Str::uuid7();
+                $run->forceFill(['id' => $school ?? 'platform', 'school_id' => $school, 'phase' => 'complete',
+                    'attempt_id' => (string) Str::uuid7(), 'snapshot_id' => $snapshot, 'source_epoch' => $epoch,
+                    'snapshot_watermark' => '100', 'target_watermark' => '100', 'position' => '100',
+                    'expires_at' => now('UTC')->addDay(), 'pages' => 2])->save();
+                $p = $event->payload;
+                if ($school !== $event->schoolId || ! isset($p['sanction_id'], $p['user_id'], $p['kind'], $p['sanction_status'], $p['sanction_revision'])
+                    || ! Str::isUuid($p['sanction_id']) || ! Str::isUuid($p['user_id'])
+                    || ! is_int($p['sanction_revision']) || $p['sanction_revision'] < 1
+                    || ($p['school_id'] ?? null) !== $school
+                    || ($p['scope'] ?? null) !== ($school === null ? 'platform' : 'school')
+                    || $p['kind'] !== ($school === null ? 'platform_ban' : 'teaching_suspension')
+                    || ! in_array($p['sanction_status'], ['active', 'revoked', 'expired'], true)) {
+                    return;
+                }
+                $record = SanctionProjectionRecord::query()->find($p['sanction_id']);
+                // Invalid/conflicting and stale event cases must not rewrite the fixture's owner facts.
+                if ($record !== null && ($record->sanction_revision >= $p['sanction_revision']
+                    || $record->user_id !== $p['user_id'] || $record->kind !== $p['kind'])) {
+                    return;
+                }
+                $values = ['id' => $p['sanction_id'], 'school_id' => $school,
+                    'snapshot_id' => $snapshot, 'user_id' => $p['user_id'], 'kind' => $p['kind'],
+                    'sanction_status' => $p['sanction_status'], 'sanction_revision' => $p['sanction_revision'], 'deleted' => false];
+                if ($record === null) {
+                    // A deliberately rebound ID may exist in another tenant; let the consumer reject it.
+                    SanctionProjectionRecord::query()->insertOrIgnore([...$values, 'created_at' => now(), 'updated_at' => now()]);
+                } else {
+                    $record->fill($values)->save();
+                }
+            });
+        }
     }
 
     private function terminalSanction(EventEnvelopeData $issue): EventEnvelopeData

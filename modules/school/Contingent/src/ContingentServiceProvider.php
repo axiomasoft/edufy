@@ -164,6 +164,8 @@ final class ContingentServiceProvider extends ServiceProvider
         // Review A F1 / owner decision R1: this owner's tenant SQL rules, read by the generic runtime guard.
         $this->app->make(TenantSqlCarrierPolicies::class)->rule(new ContingentTenantSqlCarrierRule);
         $this->app->make(TenantSqlCarrierPolicies::class)->nullableSchoolScope(self::class, 'idt_staff_sanctions');
+        $this->app->make(TenantSqlCarrierPolicies::class)->nullableSchoolScope(self::class, 'idt_sanction_projection_runs');
+        $this->app->make(TenantSqlCarrierPolicies::class)->nullableSchoolScope(self::class, 'idt_sanction_projection_records');
         $this->app->make(TenantSqlOwnerExemptions::class)->register(exemption: new ContingentTenantSqlExemption);
         $this->commands([
             Presentation\Console\ExpirePrescreenHoldCommand::class,
@@ -282,6 +284,7 @@ final class ContingentServiceProvider extends ServiceProvider
         $this->app->bind(Contracts\PrescreenPort::class, fn (): Contracts\PrescreenPort => new HttpPrescreenPort($this->moderationClient(), $this->moderationContext()));
         $this->app->bind(Contracts\SanctionGate::class, fn (): HttpTeachingSanctionLookup => new HttpTeachingSanctionLookup($this->moderationClient(), $this->moderationContext()));
         $this->app->bind(Contracts\TeachingSanctionReader::class, fn (): HttpTeachingSanctionLookup => new HttpTeachingSanctionLookup($this->moderationClient(), $this->moderationContext()));
+        $this->app->bind(Application\Ports\Moderation\SanctionProjectionSource::class, fn () => new Infrastructure\Clients\Moderation\HttpSanctionProjectionSource($this->moderationClient(), $this->moderationContext()));
         $this->app->bind(Contracts\TransferNotifier::class, function (): HttpTransferNotifier {
             $intents = new HttpNotificationIntent($this->notificationsClient(), static fn (string $purpose): CallContext => new CallContext(CallContext::uuid(), CallContext::uuid(), ['type' => 'school', 'owner' => 'notifications', 'id' => null, 'purpose' => $purpose]));
 

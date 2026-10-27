@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Contingent\Infrastructure\Messaging;
 
 use Contingent\Contracts\PlatformBanStaffMembership;
+use Contingent\Domain\Models\SanctionProjectionRecord;
 use Contingent\Domain\Models\StaffSanction;
+use Contingent\Infrastructure\Moderation\SanctionProjectionCoverage;
 use Edufy\Kernel\Events\EventEnvelopeData;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
@@ -13,7 +15,6 @@ use Edufy\Outbox\InboxDeduplicator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use LogicException;
-use RuntimeException;
 
 /**
  * Prepared U6 consumer; intentionally not subscribed before U8/U7.
@@ -50,6 +51,15 @@ final readonly class SanctionEventsConsumer
             return 'ignored';
         }
 
+        return DB::transaction(function () use ($event, $facts): string {
+            SanctionProjectionCoverage::lock();
+
+            return $this->deliver($event, $facts);
+        });
+    }
+
+    private function deliver(EventEnvelopeData $event, array $facts): string
+    {
         $result = 'duplicate';
         $processed = $this->inbox->process(event: $event, consumerKey: self::CONSUMER_KEY, handler: function () use ($facts, &$result): void {
             $result = $this->apply($facts);
@@ -77,6 +87,18 @@ final readonly class SanctionEventsConsumer
     {
         // Different grounds for one user must serialize across school/platform deliveries too.
         $this->lockUser($facts['user_id']);
+        $owner = SanctionProjectionRecord::query()->find($facts['sanction_id']);
+        if ($owner !== null) {
+            if ($owner->user_id !== $facts['user_id'] || $owner->school_id !== $facts['school_id'] || $owner->kind !== $facts['kind']) {
+                throw new LogicException('Sanction identity or tenant changed.');
+            }
+            if ($owner->sanction_revision > $facts['sanction_revision']) {
+                return 'stale';
+            }
+            if ($owner->sanction_revision === $facts['sanction_revision'] && ($owner->deleted || $owner->sanction_status !== $facts['sanction_status'])) {
+                throw new LogicException('Conflicting facts for the same sanction revision.');
+            }
+        }
         $values = [
             'id' => $facts['sanction_id'], 'user_id' => $facts['user_id'], 'school_id' => $facts['school_id'],
             'kind' => $facts['kind'], 'sanction_status' => $facts['sanction_status'],
@@ -129,18 +151,11 @@ final readonly class SanctionEventsConsumer
 
     private function restore(StaffSanction $sanction): string
     {
-        if (config('contingent.sanction_projection_complete') !== true) {
-            // Do not acknowledge a terminal fact that cannot be decided safely. The same event ID must remain
-            // deliverable after authoritative backfill/watermark verification; a new owner event is not required.
-            throw new RuntimeException('Contingent sanction projection is incomplete; retry this event after authoritative backfill and watermark verification.');
-        }
+        $coverage = new SanctionProjectionCoverage;
+        $snapshots = $coverage->assertRestorable($sanction);
         // Same predicate as SanctionsProcessHandler::restoreMembershipIfAllowed:
         // platform release ignores teaching suspensions; school release sees platform + own school.
-        $blockers = StaffSanction::query()->where('user_id', $sanction->user_id)
-            ->where('sanction_status', 'active')->whereKeyNot($sanction->id);
-        $blocked = $sanction->kind === 'platform_ban'
-            ? $blockers->where('kind', 'platform_ban')->exists()
-            : $blockers->whereIn('kind', ['platform_ban', 'teaching_suspension'])->exists();
+        $blocked = $coverage->blocked($sanction, $snapshots);
         $restored = $blocked ? 0 : ($sanction->kind === 'platform_ban'
             ? $this->memberships->restoreAllForUser($sanction->user_id)
             : $this->memberships->restoreForSchool(userId: $sanction->user_id, schoolId: $sanction->school_id));

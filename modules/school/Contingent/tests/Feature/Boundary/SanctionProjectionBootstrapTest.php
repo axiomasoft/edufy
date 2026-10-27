@@ -1,0 +1,502 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Contingent\Tests\Feature\Boundary;
+
+use Contingent\Application\Ports\Moderation\SanctionProjectionSource;
+use Contingent\Contracts\PlatformBanStaffMembership;
+use Contingent\Domain\Models\SanctionProjectionRecord;
+use Contingent\Domain\Models\SanctionProjectionRun;
+use Contingent\Domain\Models\SchoolStaff;
+use Contingent\Domain\Models\StaffSanction;
+use Contingent\Infrastructure\Messaging\SanctionEventsConsumer;
+use Contingent\Infrastructure\Moderation\SanctionProjectionBootstrap;
+use Contingent\Infrastructure\Moderation\SanctionProjectionRestartRequired;
+use DateTimeImmutable;
+use Edufy\Kernel\Events\EventEnvelopeData;
+use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Outbox\InboxDeduplicator;
+use Edufy\Testing\CommittedDatabase;
+use Edufy\Testing\ServiceTestCase;
+use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use LogicException;
+use PHPUnit\Framework\Assert;
+use RuntimeException;
+use SchoolOrg\Domain\Models\School;
+
+final class SanctionProjectionBootstrapTest extends ServiceTestCase
+{
+    use CommittedDatabase;
+
+    private ScriptedSanctionProjectionSource $source;
+
+    private string $epoch;
+
+    private string $generation;
+
+    private string $expires;
+
+    private array $generations = [];
+
+    private array $events = [];
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->source = new ScriptedSanctionProjectionSource;
+        $this->epoch = (string) Str::uuid7();
+        $this->generation = (string) Str::uuid7();
+        $this->expires = now('UTC')->addDay()->startOfSecond()->toAtomString();
+    }
+
+    public function test_pages_resume_after_disconnect_and_only_a_fixed_replay_fence_completes(): void
+    {
+        $school = School::factory()->create()->id;
+        $first = $this->record($school);
+        $last = $this->record($school);
+        $this->source->pages = [
+            $this->snapshot($school, [$first], complete: false),
+            $this->snapshot($school, [$last]),
+            $this->replay($school, [['position' => '11', 'record' => array_replace($first, ['sanction_status' => 'revoked', 'sanction_revision' => 2])]], '12', false),
+            $this->replay($school, [], '12'),
+        ];
+        $this->scope($school, fn () => $this->bootstrap()->restart($school));
+        self::assertSame('snapshot', $this->advance($school, 1));
+        self::assertSame('snapshot-next', $this->progress($school)->continuation);
+        DB::disconnect();
+        self::assertSame('replay', $this->advance($school, 1));
+        self::assertSame('10', $this->progress($school)->position);
+        self::assertSame('replay', $this->advance($school, 1));
+        self::assertSame('12', $this->progress($school)->target_watermark);
+        self::assertSame('11', $this->progress($school)->position);
+        DB::disconnect();
+        self::assertSame('complete', $this->advance($school, 1));
+        self::assertSame('12', $this->progress($school)->position);
+        self::assertSame(4, $this->progress($school)->pages);
+        self::assertSame([
+            ['snapshot', $school, null, 1], ['snapshot', $school, 'snapshot-next', 1],
+            ['changes', $school, 'replay-start', 1], ['changes', $school, 'replay-next', 1],
+        ], $this->source->calls);
+        self::assertFalse(config('contingent.sanction_projection_complete'));
+    }
+
+    public function test_partial_school_or_platform_coverage_and_an_unseen_terminal_never_restore(): void
+    {
+        [$school, $user] = $this->staffWorld();
+        $active = $this->record($school, $user);
+        $this->deliver($active);
+        $terminal = array_replace($active, ['sanction_status' => 'revoked', 'sanction_revision' => 2]);
+        $before = $this->staff($school, $user);
+        $this->load($school, [$terminal]);
+        $this->assertIncomplete($terminal);
+        self::assertSame($before, $this->staff($school, $user));
+        self::assertSame(1, $this->inboxCount());
+        $this->load(null, []);
+        self::assertSame('restored', $this->deliver($terminal));
+        self::assertSame('duplicate', $this->deliver($terminal));
+        self::assertTrue($this->staff($school, $user)['is_active']);
+        $new = $this->record($school, $user);
+        $this->deliver($new);
+        config()->set('contingent.sanction_projection_complete', true); // an arbitrary activation flag is insufficient
+        $this->assertIncomplete(array_replace($new, ['sanction_status' => 'revoked', 'sanction_revision' => 2]));
+        self::assertSame(3, $this->inboxCount());
+        self::assertFalse($this->staff($school, $user)['is_active']);
+    }
+
+    public function test_snapshot_and_replay_facts_preserve_legacy_inactivity_and_never_mint_restore_tokens(): void
+    {
+        [$school, $user] = $this->staffWorld();
+        $inactive = (string) Str::uuid7();
+        $this->scope($school, fn () => SchoolStaff::factory()->create(['school_id' => $school, 'user_id' => $inactive, 'is_active' => false, 'fired_at' => now()->subDay()]));
+        $legacy = $this->record($school, $inactive);
+        $active = $this->record($school, $user);
+        $before = $this->staff($school, $inactive);
+        $this->source->pages = [$this->snapshot($school, [$legacy, $active]), $this->replay($school, [
+            ['position' => '11', 'record' => array_replace($legacy, ['sanction_status' => 'revoked', 'sanction_revision' => 2])],
+        ], '11')];
+        $this->scope($school, fn () => $this->bootstrap()->restart($school));
+        $this->advance($school);
+        $this->advance($school);
+        $this->load(null, [], '11');
+        self::assertSame($before, $this->staff($school, $inactive));
+        self::assertTrue($this->staff($school, $user)['is_active']);
+        self::assertNull($this->staff($school, $user)['sanction_restore_token']);
+        self::assertSame('restoration_not_owned', $this->deliver(array_replace($legacy, ['sanction_status' => 'revoked', 'sanction_revision' => 2])));
+        self::assertSame($before, $this->staff($school, $inactive));
+        self::assertSame('stale', $this->deliver($legacy));
+        self::assertSame(2, $this->scope($school, fn () => SanctionProjectionRecord::query()->count()));
+    }
+
+    public function test_unseen_overlapping_ground_blocks_and_last_owned_release_restores(): void
+    {
+        [$school, $user] = $this->staffWorld();
+        $first = $this->record($school, $user);
+        $overlap = $this->record($school, $user);
+        $this->deliver($first);
+        $token = $this->staff($school, $user)['sanction_restore_token'];
+        $terminal = array_replace($first, ['sanction_status' => 'revoked', 'sanction_revision' => 2]);
+        $this->load($school, [$terminal, $overlap]);
+        $this->load(null, []);
+        self::assertSame('restoration_blocked', $this->deliver($terminal));
+        self::assertSame($token, $this->staff($school, $user)['sanction_restore_token']);
+        self::assertSame('duplicate', $this->deliver($terminal));
+        $last = array_replace($overlap, ['sanction_status' => 'expired', 'sanction_revision' => 2]);
+        $this->source->pages = [$this->replay($school, [['position' => '11', 'record' => $last]], '11')];
+        self::assertSame('complete', $this->advance($school));
+        $this->assertIncomplete($last); // platform fence 10 cannot cover school fence 11
+        $this->source->pages = [$this->replay(null, [], '11')];
+        self::assertSame('complete', $this->advance(null));
+        self::assertSame('restored', $this->deliver($last));
+        self::assertNull($this->staff($school, $user)['sanction_restore_token']);
+    }
+
+    public function test_a_failed_page_rolls_back_all_records_and_progress_and_requires_explicit_restart(): void
+    {
+        $school = School::factory()->create()->id;
+        $first = $this->record($school);
+        $bad = $this->record($school);
+        $bad['school_id'] = (string) Str::uuid7();
+        $this->source->pages = [$this->snapshot($school, [$first, $bad])];
+        $this->scope($school, fn () => $this->bootstrap()->restart($school));
+        $this->assertRejected(fn () => $this->advance($school));
+        self::assertSame('invalid', $this->progress($school)->phase);
+        self::assertSame(0, $this->progress($school)->pages);
+        self::assertNull($this->progress($school)->snapshot_id);
+        self::assertSame(0, $this->scope($school, fn () => SanctionProjectionRecord::query()->count()));
+        $this->assertRejected(fn () => $this->advance($school));
+        self::assertCount(1, $this->source->calls);
+    }
+
+    public function test_generation_expiry_and_owner_restart_invalidate_old_proofs_across_scopes(): void
+    {
+        [$school, $user] = $this->staffWorld();
+        $active = $this->record($school, $user);
+        $this->deliver($active);
+        $terminal = array_replace($active, ['sanction_status' => 'revoked', 'sanction_revision' => 2]);
+        $this->load($school, [$terminal]);
+        $this->load(null, []);
+        $this->travelTo(now()->addDays(2));
+        try {
+            $this->assertIncomplete($terminal);
+            $this->assertRejected(fn () => $this->advance($school));
+            self::assertSame('invalid', $this->progress($school)->phase);
+        } finally {
+            $this->travelBack();
+        }
+        $this->load($school, [$terminal]);
+        $this->load(null, []);
+        $this->source->pages = [new SanctionProjectionRestartRequired('owner reset')];
+        $this->assertRejected(fn () => $this->advance($school));
+        self::assertNull(DB::table('idt_sanction_projection_source')->where('id', 1)->value('epoch'));
+        $this->assertIncomplete($terminal);
+        $this->epoch = (string) Str::uuid7();
+        $this->load($school, [$terminal]);
+        $this->assertIncomplete($terminal); // old platform epoch is still insufficient
+        $this->load(null, []);
+        self::assertSame('restored', $this->deliver($terminal));
+    }
+
+    public function test_changed_watermark_and_repeated_snapshot_ids_fail_closed(): void
+    {
+        $school = School::factory()->create()->id;
+        $record = $this->record($school);
+        $this->source->pages = [$this->snapshot($school, [$record], false), $this->snapshot($school, [$record])];
+        $this->scope($school, fn () => $this->bootstrap()->restart($school));
+        $this->advance($school);
+        $this->assertRejected(fn () => $this->advance($school));
+        self::assertSame(1, $this->progress($school)->pages);
+        $this->load($school, [$record]);
+        $this->source->pages = [
+            $this->replay($school, [['position' => '11', 'record' => array_replace($record, ['sanction_revision' => 2, 'sanction_status' => 'revoked'])]], '12', false),
+            $this->replay($school, [], '13'),
+        ];
+        $this->advance($school);
+        $this->assertRejected(fn () => $this->advance($school));
+        self::assertSame('invalid', $this->progress($school)->phase);
+        self::assertSame('11', $this->progress($school)->position);
+    }
+
+    public function test_tombstones_duplicates_and_stale_replay_keep_every_revision_without_membership_effects(): void
+    {
+        [$school, $user] = $this->staffWorld();
+        $record = $this->record($school, $user);
+        $terminal = array_replace($record, ['sanction_status' => 'revoked', 'sanction_revision' => 2]);
+        $deleted = array_replace($record, ['deleted' => true, 'sanction_revision' => 3]);
+        $this->source->pages = [$this->snapshot($school, [$terminal]), $this->replay($school, [
+            ['position' => '11', 'record' => $terminal], ['position' => '12', 'record' => $record], ['position' => '13', 'record' => $deleted],
+        ], '13')];
+        $this->scope($school, fn () => $this->bootstrap()->restart($school));
+        $this->advance($school);
+        self::assertSame('complete', $this->advance($school));
+        $stored = $this->scope($school, fn () => SanctionProjectionRecord::query()->findOrFail($record['sanction_id']));
+        self::assertSame(3, $stored->sanction_revision);
+        self::assertTrue($stored->deleted);
+        self::assertSame('stale', $this->deliver($record));
+        self::assertSame('stale', $this->deliver($terminal));
+        self::assertTrue($this->staff($school, $user)['is_active']);
+        self::assertNull($this->staff($school, $user)['sanction_restore_token']);
+    }
+
+    public function test_response_from_a_replaced_attempt_cannot_publish_or_invalidate_the_new_attempt(): void
+    {
+        $school = School::factory()->create()->id;
+        $this->source->pages = [$this->snapshot($school, [])];
+        $this->scope($school, fn () => $this->bootstrap()->restart($school));
+        $old = $this->progress($school)->attempt_id;
+        $this->source->beforeResponse = fn () => $this->scope($school, fn () => $this->bootstrap()->restart($school));
+        $this->assertRejected(fn () => $this->advance($school));
+        self::assertNotSame($old, $this->progress($school)->attempt_id);
+        self::assertSame('snapshot', $this->progress($school)->phase);
+        self::assertSame(0, $this->progress($school)->pages);
+    }
+
+    public function test_wrong_tenant_is_rejected_before_contacting_the_owner(): void
+    {
+        $school = School::factory()->create()->id;
+        $other = School::factory()->create()->id;
+        $this->assertRejected(fn () => $this->scope($other, fn () => $this->bootstrap()->restart($school)));
+        $this->assertRejected(fn () => $this->scope($school, fn () => $this->bootstrap()->restart(null)));
+        $this->assertRejected(fn () => $this->scope(null, fn () => $this->bootstrap()->advance($school)));
+        self::assertSame([], $this->source->calls);
+    }
+
+    public function test_a_reset_observed_in_a_rejected_snapshot_still_invalidates_previous_scope_proofs(): void
+    {
+        $this->load(null, []);
+        $school = School::factory()->create()->id;
+        $this->epoch = (string) Str::uuid7();
+        $bad = array_replace($this->record($school), ['sanction_revision' => 0]);
+        $this->source->pages = [$this->snapshot($school, [$bad])];
+        $this->scope($school, fn () => $this->bootstrap()->restart($school));
+        $this->assertRejected(fn () => $this->advance($school));
+        self::assertSame('complete', $this->progress(null)->phase);
+        self::assertNull(DB::table('idt_sanction_projection_source')->where('id', 1)->value('epoch'));
+        self::assertSame('invalid', $this->progress($school)->phase);
+    }
+
+    public function test_an_in_flight_initial_snapshot_cannot_overwrite_a_newly_observed_epoch(): void
+    {
+        $this->load(null, []);
+        $school = School::factory()->create()->id;
+        $newEpoch = (string) Str::uuid7();
+        $this->source->pages = [$this->snapshot($school, [])];
+        $this->scope($school, fn () => $this->bootstrap()->restart($school));
+        $this->source->beforeResponse = fn () => DB::table('idt_sanction_projection_source')->where('id', 1)->update(['epoch' => $newEpoch]);
+        $this->assertRejected(fn () => $this->advance($school));
+        self::assertSame($newEpoch, DB::table('idt_sanction_projection_source')->where('id', 1)->value('epoch'));
+        self::assertNull($this->progress($school)->snapshot_id);
+        self::assertSame('invalid', $this->progress($school)->phase);
+    }
+
+    public function test_database_rejects_a_null_school_run_claiming_a_school_identifier(): void
+    {
+        try {
+            $this->scope(null, fn () => DB::transaction(fn () => SanctionProjectionRun::query()->insert([
+                'id' => (string) Str::uuid7(), 'school_id' => null, 'phase' => 'snapshot', 'attempt_id' => (string) Str::uuid7(),
+            ])));
+            self::fail('A null school must identify exactly the platform run.');
+        } catch (QueryException $error) {
+            self::assertSame('23514', $error->errorInfo[0]);
+        }
+    }
+
+    public function test_owner_reset_invalidates_a_racing_pass_even_after_its_page_checkpoint_advanced(): void
+    {
+        $this->load(null, []);
+        $this->source->pages = [new SanctionProjectionRestartRequired('owner reset')];
+        $this->source->beforeResponse = fn () => $this->scope(null, function (): void {
+            $run = $this->progress(null);
+            $run->forceFill(['pages' => $run->pages + 1, 'phase' => 'complete'])->save();
+        });
+        $this->assertRejected(fn () => $this->advance(null));
+        self::assertSame('complete', $this->progress(null)->phase);
+        self::assertNull(DB::table('idt_sanction_projection_source')->where('id', 1)->value('epoch'));
+    }
+
+    public function test_membership_failure_rolls_back_inbox_revision_and_restore_provenance(): void
+    {
+        [$school, $user] = $this->staffWorld();
+        $active = $this->record($school, $user);
+        $this->deliver($active);
+        $terminal = array_replace($active, ['sanction_status' => 'revoked', 'sanction_revision' => 2]);
+        $this->load($school, [$terminal]);
+        $this->load(null, []);
+        $before = $this->staff($school, $user);
+        $failing = new class implements PlatformBanStaffMembership
+        {
+            public function deactivateAllForUser(string $userId): void {}
+
+            public function deactivateForSchool(string $userId, string $schoolId): void {}
+
+            public function restoreAllForUser(string $userId): int
+            {
+                throw new RuntimeException('effect failed');
+            }
+
+            public function restoreForSchool(string $userId, string $schoolId): int
+            {
+                throw new RuntimeException('effect failed');
+            }
+        };
+        $event = $this->event($terminal);
+        $consumer = new SanctionEventsConsumer(new InboxDeduplicator, $failing, app(TenantContext::class));
+        $this->assertRejected(fn () => $this->scope($school, fn () => $consumer->handle($event)));
+        self::assertSame($before, $this->staff($school, $user));
+        self::assertSame(1, $this->inboxCount());
+        self::assertSame(1, $this->scope($school, fn () => StaffSanction::query()->findOrFail($active['sanction_id'])->sanction_revision));
+        self::assertSame('restored', $this->scope($school, fn () => app(SanctionEventsConsumer::class)->handle($event)));
+    }
+
+    private function bootstrap(): SanctionProjectionBootstrap
+    {
+        return new SanctionProjectionBootstrap($this->source, app(TenantContext::class));
+    }
+
+    private function scope(?string $school, callable $call): mixed
+    {
+        return app(TenantContext::class)->runFor($school === null ? TenantKey::platform() : new TenantKey('school', $school), $call);
+    }
+
+    private function advance(?string $school, int $size = 100): string
+    {
+        return $this->scope($school, fn () => $this->bootstrap()->advance($school, $size));
+    }
+
+    private function progress(?string $school): SanctionProjectionRun
+    {
+        return $this->scope($school, fn () => SanctionProjectionRun::query()->findOrFail($school ?? 'platform'));
+    }
+
+    private function load(?string $school, array $records, string $head = '10'): void
+    {
+        $this->generations[$school ?? 'platform'] = (string) Str::uuid7();
+        usort($records, fn ($a, $b) => strcmp($a['sanction_id'], $b['sanction_id']));
+        $this->source->pages = [$this->snapshot($school, $records), $this->replay($school, [], $head)];
+        $this->scope($school, fn () => $this->bootstrap()->restart($school));
+        self::assertSame('replay', $this->advance($school));
+        self::assertSame('complete', $this->advance($school));
+    }
+
+    private function record(?string $school, ?string $user = null): array
+    {
+        return ['sanction_id' => (string) Str::uuid7(), 'user_id' => $user ?? (string) Str::uuid7(),
+            'school_id' => $school, 'scope' => $school === null ? 'platform' : 'school',
+            'kind' => $school === null ? 'platform_ban' : 'teaching_suspension', 'sanction_status' => 'active', 'sanction_revision' => 1, 'deleted' => false];
+    }
+
+    private function metadata(?string $school): array
+    {
+        return ['snapshot_id' => $this->generations[$school ?? 'platform'] ?? $this->generation, 'source_epoch' => $this->epoch,
+            'covered_scope' => ['type' => $school === null ? 'platform' : 'school', 'id' => $school],
+            'snapshot_watermark' => '10', 'expires_at' => $this->expires];
+    }
+
+    private function snapshot(?string $school, array $records, bool $complete = true): array
+    {
+        return $this->metadata($school) + ['watermark' => '10', 'records' => $records, 'complete' => $complete,
+            'continuation' => $complete ? null : 'snapshot-next', 'replay_cursor' => 'replay-start'];
+    }
+
+    private function replay(?string $school, array $changes, string $head, bool $complete = true): array
+    {
+        return $this->metadata($school) + ['watermark' => $head, 'changes' => $changes, 'complete' => $complete,
+            'cursor' => $complete ? 'replay-done' : 'replay-next'];
+    }
+
+    private function staffWorld(): array
+    {
+        $school = School::factory()->create()->id;
+        $user = (string) Str::uuid7();
+        $this->scope($school, fn () => SchoolStaff::factory()->create(['school_id' => $school, 'user_id' => $user]));
+
+        return [$school, $user];
+    }
+
+    private function staff(string $school, string $user): array
+    {
+        return $this->scope($school, fn () => SchoolStaff::query()->where('user_id', $user)->firstOrFail()->getAttributes());
+    }
+
+    private function event(array $record): EventEnvelopeData
+    {
+        unset($record['deleted']);
+        $status = $record['sanction_status'];
+
+        return new EventEnvelopeData(eventId: (string) Str::uuid7(), name: 'moderation.sanction.'.match ($status) {
+            'active' => 'issued', 'expired' => 'expired', default => 'revoked',
+        }, schemaVersion: $status === 'active' ? 2 : 1, occurredAt: new DateTimeImmutable, schoolId: $record['school_id'],
+            actor: ['type' => 'system', 'id' => null], payload: $record);
+    }
+
+    private function deliver(array $record): string
+    {
+        $event = $this->event($record);
+
+        // Stable delivery ID makes duplicate checks meaningful across fresh consumer instances.
+        $key = json_encode($record, JSON_THROW_ON_ERROR);
+        $this->events[$key] ??= $event;
+
+        return $this->scope($record['school_id'], fn () => app(SanctionEventsConsumer::class)->handle($this->events[$key]));
+    }
+
+    private function inboxCount(): int
+    {
+        return DB::table('carrier_inbox')->where('consumer_key', SanctionEventsConsumer::CONSUMER_KEY)->count();
+    }
+
+    private function assertIncomplete(array $record): void
+    {
+        try {
+            $this->deliver($record);
+            self::fail('Incomplete scoped proof must leave the terminal retryable.');
+        } catch (RuntimeException $error) {
+            self::assertStringContainsString('projection is incomplete', $error->getMessage());
+        }
+    }
+
+    private function assertRejected(callable $call): void
+    {
+        try {
+            $call();
+            self::fail('Invalid projection progress must fail closed.');
+        } catch (LogicException|RuntimeException $error) {
+            self::assertNotSame('', $error->getMessage());
+        }
+    }
+}
+
+final class ScriptedSanctionProjectionSource implements SanctionProjectionSource
+{
+    public array $pages = [];
+
+    public array $calls = [];
+
+    public ?\Closure $beforeResponse = null;
+
+    public function snapshot(?string $schoolId, ?string $continuation, int $pageSize): array
+    {
+        return $this->next(['snapshot', $schoolId, $continuation, $pageSize]);
+    }
+
+    public function changes(?string $schoolId, string $cursor, int $pageSize): array
+    {
+        return $this->next(['changes', $schoolId, $cursor, $pageSize]);
+    }
+
+    private function next(array $call): array
+    {
+        Assert::assertSame(0, DB::transactionLevel(), 'Owner HTTP must run outside SQL transactions.');
+        $this->calls[] = $call;
+        ($this->beforeResponse ?? static fn () => null)();
+        $page = array_shift($this->pages);
+        if ($page instanceof \Throwable) {
+            throw $page;
+        }
+
+        return $page;
+    }
+}
