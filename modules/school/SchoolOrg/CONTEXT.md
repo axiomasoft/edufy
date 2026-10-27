@@ -18,11 +18,19 @@ years/terms, calendars, subjects and homeroom structure.
 
 Owns the registry-listed `org_*` core tables, `edu_disciplines` and
 `idt_class_subjects`; Clubs and Government exceptions remain foreign-owned.
+This includes `org_school_census_generation`, the `org_school_census_bump` and
+`org_school_census_custody` functions, the `org_school_census_mutation` trigger on
+`org_schools`, and the `org_school_census_custody` / `org_school_census_truncate`
+triggers on the generation table. Their ownership is source-declared from
+`2026_10_28_030000_create_org_school_census_generation.php`; it does not assert
+installation or grant clients direct SQL access.
 
 ## Публичные порты
 
 `modules/school/SchoolOrg/src/Contracts/`; key readers include `SchoolReader`,
 `SchoolClassReader`, `ScheduleSource`, `ClassTeachingReader` and `TerritoryReader`.
+The owner HTTP query `school.tenants.census` pages the school directory with a
+generation-bound proof. A census proof does not authorize lifecycle effects.
 
 ## Зависимости
 

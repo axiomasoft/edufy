@@ -29858,6 +29858,135 @@
       "availability": "source-declared object; existence/applied migration state not queried",
       "parent_object": "table:jrn_reporting_source_observations",
       "constraint_kind": "check"
+    },
+    {
+      "id": "table:org_school_census_generation",
+      "name": "org_school_census_generation",
+      "kind": "table",
+      "owner_module": "SchoolOrg",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "SchoolOrg",
+        "path": "modules/school/SchoolOrg/database/migrations/2026_10_28_030000_create_org_school_census_generation.php"
+      },
+      "source": {
+        "path": "modules/school/SchoolOrg/database/migrations/2026_10_28_030000_create_org_school_census_generation.php",
+        "line": 15,
+        "sha256": "ca97881e98a054509e3cd5ae10c82f8cd5bd7e51781c054475dea6167086597e"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "function:org_school_census_bump",
+      "name": "org_school_census_bump",
+      "kind": "function",
+      "owner_module": "SchoolOrg",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "SchoolOrg",
+        "path": "modules/school/SchoolOrg/database/migrations/2026_10_28_030000_create_org_school_census_generation.php"
+      },
+      "source": {
+        "path": "modules/school/SchoolOrg/database/migrations/2026_10_28_030000_create_org_school_census_generation.php",
+        "line": 20,
+        "sha256": "ca97881e98a054509e3cd5ae10c82f8cd5bd7e51781c054475dea6167086597e"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "trigger:org_schools.org_school_census_mutation",
+      "name": "org_schools.org_school_census_mutation",
+      "kind": "trigger",
+      "owner_module": "SchoolOrg",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "SchoolOrg",
+        "path": "modules/school/SchoolOrg/database/migrations/2026_10_28_030000_create_org_school_census_generation.php"
+      },
+      "source": {
+        "path": "modules/school/SchoolOrg/database/migrations/2026_10_28_030000_create_org_school_census_generation.php",
+        "line": 29,
+        "sha256": "ca97881e98a054509e3cd5ae10c82f8cd5bd7e51781c054475dea6167086597e"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:org_schools"
+    },
+    {
+      "id": "function:org_school_census_custody",
+      "name": "org_school_census_custody",
+      "kind": "function",
+      "owner_module": "SchoolOrg",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "SchoolOrg",
+        "path": "modules/school/SchoolOrg/database/migrations/2026_10_28_030000_create_org_school_census_generation.php"
+      },
+      "source": {
+        "path": "modules/school/SchoolOrg/database/migrations/2026_10_28_030000_create_org_school_census_generation.php",
+        "line": 32,
+        "sha256": "ca97881e98a054509e3cd5ae10c82f8cd5bd7e51781c054475dea6167086597e"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "trigger:org_school_census_generation.org_school_census_custody",
+      "name": "org_school_census_generation.org_school_census_custody",
+      "kind": "trigger",
+      "owner_module": "SchoolOrg",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "SchoolOrg",
+        "path": "modules/school/SchoolOrg/database/migrations/2026_10_28_030000_create_org_school_census_generation.php"
+      },
+      "source": {
+        "path": "modules/school/SchoolOrg/database/migrations/2026_10_28_030000_create_org_school_census_generation.php",
+        "line": 43,
+        "sha256": "ca97881e98a054509e3cd5ae10c82f8cd5bd7e51781c054475dea6167086597e"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:org_school_census_generation"
+    },
+    {
+      "id": "trigger:org_school_census_generation.org_school_census_truncate",
+      "name": "org_school_census_generation.org_school_census_truncate",
+      "kind": "trigger",
+      "owner_module": "SchoolOrg",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "SchoolOrg",
+        "path": "modules/school/SchoolOrg/database/migrations/2026_10_28_030000_create_org_school_census_generation.php"
+      },
+      "source": {
+        "path": "modules/school/SchoolOrg/database/migrations/2026_10_28_030000_create_org_school_census_generation.php",
+        "line": 46,
+        "sha256": "ca97881e98a054509e3cd5ae10c82f8cd5bd7e51781c054475dea6167086597e"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P4",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "parent_object": "table:org_school_census_generation"
     }
   ],
   "migrations": [
@@ -36519,6 +36648,31 @@
         "constraint:jrn_reporting_source_observations_school_id_foreign",
         "constraint:jrn_reporting_observation_revision",
         "constraint:jrn_reporting_observation_partial"
+      ],
+      "alters": [],
+      "references": [
+        "table:org_schools"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "modules/school/SchoolOrg/database/migrations/2026_10_28_030000_create_org_school_census_generation.php",
+      "sha256": "ca97881e98a054509e3cd5ae10c82f8cd5bd7e51781c054475dea6167086597e",
+      "module": "SchoolOrg",
+      "service": "school",
+      "origin": "module",
+      "load_state": "module_discovery",
+      "creates": [
+        "table:org_school_census_generation",
+        "function:org_school_census_bump",
+        "trigger:org_schools.org_school_census_mutation",
+        "function:org_school_census_custody",
+        "trigger:org_school_census_generation.org_school_census_custody",
+        "trigger:org_school_census_generation.org_school_census_truncate"
       ],
       "alters": [],
       "references": [

@@ -16,6 +16,7 @@
   "events_produced": [],
   "handlers": [
     "school.structure.read",
+    "school.tenants.census",
     "school.tenants.read",
     "school.visibility.check"
   ],
@@ -30,6 +31,7 @@
     "org_class_groups",
     "org_classes",
     "org_rooms",
+    "org_school_census_generation",
     "org_school_networks",
     "org_school_types",
     "org_schools",
@@ -43,7 +45,7 @@
   },
   "service": "school",
   "tests": {
-    "Feature": 14,
+    "Feature": 15,
     "Integration": 0,
     "Unit": 3
   }

@@ -1,0 +1,23 @@
+{
+  "objects": 6,
+  "generated_changed_paths": [
+    "architecture/manifests/profiles.json",
+    "architecture/manifests/modules.json",
+    "architecture/generated/dependencies.json",
+    "architecture/generated/modules/SchoolOrg.json",
+    "apps/ai/bootstrap/catalog/modules.json",
+    "apps/commerce/bootstrap/catalog/modules.json",
+    "apps/community/bootstrap/catalog/modules.json",
+    "apps/content/bootstrap/catalog/modules.json",
+    "apps/files/bootstrap/catalog/modules.json",
+    "apps/government/bootstrap/catalog/modules.json",
+    "apps/identity/bootstrap/catalog/modules.json",
+    "apps/moderation/bootstrap/catalog/modules.json",
+    "apps/notifications/bootstrap/catalog/modules.json",
+    "apps/platform/bootstrap/catalog/modules.json",
+    "apps/public/bootstrap/catalog/modules.json",
+    "apps/school/bootstrap/catalog/modules.json",
+    "apps/school/bootstrap/catalog/data-ownership.json",
+    "docs/03_Dev/design/19_MODULE_MAP.md"
+  ]
+}

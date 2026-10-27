@@ -5,7 +5,7 @@
   "boundary_input": {
     "path": "apps/*/service.json + modules/*/*/composer.json",
     "revision": 2,
-    "sha256": "1f79234305d3ed30114f46948f64ce6a48632ef6de085b88c27415c5a483ee61",
+    "sha256": "03710fea9642d35623adb9a57b731e9976db7518e374ee94a04806f4af75cb28",
     "purpose": "permanent_service_and_module_manifest_source_set; sha256 covers sorted path/sha256 JSON"
   },
   "version": 1,
@@ -38,7 +38,8 @@
         "org_terms",
         "org_calendar_days",
         "edu_disciplines",
-        "idt_class_subjects"
+        "idt_class_subjects",
+        "org_school_census_generation"
       ],
       "not_owned": [
         "org_clubs",
