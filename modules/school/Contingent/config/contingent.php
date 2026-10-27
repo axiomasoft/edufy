@@ -3,9 +3,12 @@
 declare(strict_types=1);
 
 return [
+    // Opt-in application only. Production also requires catalog admission and durable scoped coverage.
+    // Declared transport recipients retain events while this is off; legacy membership commands stay active.
+    'sanction_events_enabled' => env('CONTINGENT_SANCTION_EVENTS_ENABLED', false),
     // U7 prerequisite: verified backfill of ALL active grounds plus an ordered delivery watermark.
     // Per-sanction revisions and event-owned deactivation alone do not establish completeness.
-    // No backfill/watermark exists yet. Terminal delivery throws without committing inbox or revision, so the
-    // delivery owner must retain/retry the same event after verification. This flag alone is not that proof.
+    // Bounded bootstrap persists that proof by scope. Production subscription checks it for every relevant fact.
+    // Incomplete delivery throws without committing inbox or revision. This legacy flag alone is never proof.
     'sanction_projection_complete' => false,
 ];

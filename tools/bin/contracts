@@ -447,6 +447,17 @@ function exportContracts(string $contracts, bool $write, callable $err): array
             throw new \RuntimeException("{$relative}: duplicate event {$key}");
         }
         $consumers = array_values(array_unique($consumersByEvent[$name] ?? []));
+        // Owner event annotations narrow the service-level declaration to an exact schema version.
+        // They cannot invent an undeclared consumer or widen a service's event grant.
+        if (array_key_exists('x-edufy-consumers', $schema)) {
+            $exact = $schema['x-edufy-consumers'];
+            if (! is_array($exact) || ! array_is_list($exact)
+                || array_filter($exact, static fn (mixed $id): bool => ! is_string($id)) !== []
+                || count(array_unique($exact)) !== count($exact) || array_diff($exact, $consumers) !== []) {
+                throw new \RuntimeException("{$relative}: exact event consumers must narrow declared service consumers");
+            }
+            $consumers = $exact;
+        }
         sort($consumers, SORT_STRING);
         $documents[$target]['channels'][$key] = [
             'address' => $name,

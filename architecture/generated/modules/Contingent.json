@@ -55,6 +55,12 @@
       "port": "Contingent\\Contracts\\PrescreenPort"
     },
     {
+      "method": "changes",
+      "operation": "moderation.sanctions.changes",
+      "owner": "moderation",
+      "port": "Contingent\\Application\\Ports\\Moderation\\SanctionProjectionSource"
+    },
+    {
       "method": "permitsFastTrack",
       "operation": "moderation.sanctions.check",
       "owner": "moderation",
@@ -65,6 +71,24 @@
       "operation": "moderation.sanctions.check",
       "owner": "moderation",
       "port": "Contingent\\Contracts\\TeachingSanctionReader"
+    },
+    {
+      "method": "changes",
+      "operation": "moderation.sanctions.platform_changes",
+      "owner": "moderation",
+      "port": "Contingent\\Application\\Ports\\Moderation\\SanctionProjectionSource"
+    },
+    {
+      "method": "snapshot",
+      "operation": "moderation.sanctions.platform_snapshot",
+      "owner": "moderation",
+      "port": "Contingent\\Application\\Ports\\Moderation\\SanctionProjectionSource"
+    },
+    {
+      "method": "snapshot",
+      "operation": "moderation.sanctions.snapshot",
+      "owner": "moderation",
+      "port": "Contingent\\Application\\Ports\\Moderation\\SanctionProjectionSource"
     },
     {
       "method": "permitsFastTrack",
@@ -142,7 +166,7 @@
   },
   "service": "school",
   "tests": {
-    "Feature": 38,
+    "Feature": 39,
     "Integration": 6,
     "Unit": 3
   }

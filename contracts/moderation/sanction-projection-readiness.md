@@ -1,12 +1,47 @@
 # Staff sanction projection: owner export and catch-up contract
 
 P4.8/U6 preparation only. U8's two independent rounds have exhausted without ACCEPT;
-this document does not authorize another review, subscription, cutover, or legacy retirement.
+this document does not authorize another review, production application, cutover, or legacy retirement.
 
 The additive owner export below supplies authoritative initial facts and a durable
 catch-up watermark. The legacy decision APIs alone cannot supply these guarantees.
-No consumer backfill or completeness activation is implemented here.
+Contingent now has an explicitly invoked bounded bootstrap and a default-off guarded subscription;
+neither supplies review ACCEPT or activates production application.
 `contingent.sanction_projection_complete` must remain false outside complete test fixtures.
+
+## Prepared production wiring
+
+The owner registry declares `contingent.staff_sanctions` for exactly
+`moderation.sanction.issued` v2, `moderation.sanction.revoked` v1,
+`moderation.sanction.expired` v1 and `moderation.appeal.resolved` v2. Contingent imports
+only value metadata and binds `SanctionEventsSubscription` through the existing authenticated,
+fenced SQL relay. Legacy issued/appeal v1 and prescreen verdict events are excluded.
+The event schemas' `x-edufy-consumers` annotations retain exact version attribution in AsyncAPI;
+the service manifest is the unversioned dependency declaration, not an admission grant.
+
+Recipients capture durable deliveries even while application is disabled. With
+`CONTINGENT_SANCTION_EVENTS_ENABLED` absent (default false), handler resolution is unavailable
+and the sweep does not claim these deliveries. Explicit delivery attempts remain retryable.
+Enabling the flag in production still requires the separately admitted
+`school.contingent.sanction_events` capability, currently **unavailable** because ACCEPT is missing.
+Only an explicitly opted-in isolated `testing` application may exercise the prepared binding
+before that admission. No ACCEPT is inferred from the flag, the test environment or bootstrap.
+
+Every relevant fact, including issuance, also needs the durable, unexpired bootstrap proof
+for platform and the exact school (platform events require platform coverage), a consistent
+source epoch and fence, and matching owner facts. A later verified owner revision lets an old
+fact be acknowledged as stale without applying it. Missing, partial, failed, expired or
+out-of-date coverage aborts the local transaction before inbox/revision/membership effects.
+Bootstrap has no automatic poller: operators must explicitly advance the existing bounded
+bootstrap command before retrying newer facts. Scope completion grants no other school's authority.
+
+Existing SQL catalogs pin recipients. The prepared `db reconcile-recipients` allowlist permits
+only Moderation maintenance to add the four exact pairs above, using the existing dry-run by
+default and explicit `--apply` protocol. It preserves tombstones and existing recipients and
+creates no historical deliveries. No reconciliation is executed by this change. Before any
+future production opt-in, the owner must inspect and explicitly reconcile already pinned
+catalogs; retained pre-subscription history still needs bounded bootstrap and provenance
+reconciliation. All legacy synchronous membership operations and their grants remain active.
 
 ## Existing guarantees and their limits
 

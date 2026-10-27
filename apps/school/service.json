@@ -126,6 +126,10 @@
       "identity.principal.resolve",
       "moderation.case_status.read",
       "moderation.prescreen.request",
+      "moderation.sanctions.changes",
+      "moderation.sanctions.platform_changes",
+      "moderation.sanctions.platform_snapshot",
+      "moderation.sanctions.snapshot",
       "moderation.school_moderation_analytics_reader.open_report_count",
       "moderation.teaching_sanction_lookup.has_blocking_sanction",
       "notifications.intents.submit",
@@ -136,6 +140,10 @@
     ],
     "events": [
       "gov.school.jurisdiction_changed",
+      "moderation.appeal.resolved",
+      "moderation.sanction.expired",
+      "moderation.sanction.issued",
+      "moderation.sanction.revoked",
       "platform.settings.snapshot_changed"
     ]
   }

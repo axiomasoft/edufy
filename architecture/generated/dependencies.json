@@ -417,6 +417,12 @@
     {
       "count": 4,
       "from": "school",
+      "kind": "event",
+      "to": "moderation"
+    },
+    {
+      "count": 8,
+      "from": "school",
       "kind": "http",
       "to": "moderation"
     },
@@ -964,6 +970,12 @@
           "port": "Contingent\\Contracts\\PrescreenPort"
         },
         {
+          "method": "changes",
+          "operation": "moderation.sanctions.changes",
+          "owner": "moderation",
+          "port": "Contingent\\Application\\Ports\\Moderation\\SanctionProjectionSource"
+        },
+        {
           "method": "permitsFastTrack",
           "operation": "moderation.sanctions.check",
           "owner": "moderation",
@@ -974,6 +986,24 @@
           "operation": "moderation.sanctions.check",
           "owner": "moderation",
           "port": "Contingent\\Contracts\\TeachingSanctionReader"
+        },
+        {
+          "method": "changes",
+          "operation": "moderation.sanctions.platform_changes",
+          "owner": "moderation",
+          "port": "Contingent\\Application\\Ports\\Moderation\\SanctionProjectionSource"
+        },
+        {
+          "method": "snapshot",
+          "operation": "moderation.sanctions.platform_snapshot",
+          "owner": "moderation",
+          "port": "Contingent\\Application\\Ports\\Moderation\\SanctionProjectionSource"
+        },
+        {
+          "method": "snapshot",
+          "operation": "moderation.sanctions.snapshot",
+          "owner": "moderation",
+          "port": "Contingent\\Application\\Ports\\Moderation\\SanctionProjectionSource"
         },
         {
           "method": "permitsFastTrack",
@@ -2682,6 +2712,12 @@
           "government": [
             "gov.school.jurisdiction_changed"
           ],
+          "moderation": [
+            "moderation.appeal.resolved",
+            "moderation.sanction.expired",
+            "moderation.sanction.issued",
+            "moderation.sanction.revoked"
+          ],
           "platform": [
             "platform.settings.snapshot_changed"
           ]
@@ -2728,6 +2764,10 @@
           "moderation": [
             "moderation.case_status.read",
             "moderation.prescreen.request",
+            "moderation.sanctions.changes",
+            "moderation.sanctions.platform_changes",
+            "moderation.sanctions.platform_snapshot",
+            "moderation.sanctions.snapshot",
             "moderation.school_moderation_analytics_reader.open_report_count",
             "moderation.teaching_sanction_lookup.has_blocking_sanction"
           ],

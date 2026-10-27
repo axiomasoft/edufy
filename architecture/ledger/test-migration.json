@@ -32705,6 +32705,13 @@
         "note": "PLAN2 P4.11/U4: School's jurisdiction consumer is subscribed through envelope metadata without loading Government PHP; real transport delivery is covered by GovernmentSchoolDeliveryTest."
       },
       {
+        "file": "modules/school/Contingent/tests/Feature/Boundary/SanctionProductionWiringTest.php",
+        "status": "moved",
+        "dependency_scan_exempt": false,
+        "original_sha256": null,
+        "runner_results": []
+      },
+      {
         "file": "modules/school/Contingent/tests/Feature/Boundary/SanctionOwnerDeliveryTest.php",
         "status": "moved",
         "dependency_scan_exempt": false,

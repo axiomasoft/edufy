@@ -78,5 +78,8 @@
         "status": "upheld"
       }
     }
+  ],
+  "x-edufy-consumers": [
+    "notifications"
   ]
 }

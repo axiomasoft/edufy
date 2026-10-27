@@ -200,7 +200,7 @@
             "emitters": [
                 "Moderation"
             ],
-            "subscribers": [],
+            "subscribers": ["contingent.staff_sanctions"],
             "cancellable": false,
             "status": "active",
             "deprecated_since": null,
@@ -284,7 +284,7 @@
             "emitters": [
                 "Moderation"
             ],
-            "subscribers": [],
+            "subscribers": ["contingent.staff_sanctions"],
             "cancellable": false,
             "status": "active",
             "deprecated_since": null,
@@ -352,7 +352,7 @@
             "emitters": [
                 "Moderation"
             ],
-            "subscribers": [],
+            "subscribers": ["contingent.staff_sanctions"],
             "cancellable": false,
             "status": "active",
             "deprecated_since": null,
@@ -420,7 +420,7 @@
             "emitters": [
                 "Moderation"
             ],
-            "subscribers": [],
+            "subscribers": ["contingent.staff_sanctions"],
             "cancellable": false,
             "status": "active",
             "deprecated_since": null,

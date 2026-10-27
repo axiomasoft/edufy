@@ -928,7 +928,16 @@
             "replay_cursor": "opaque-owner-cursor"
           }
         }
-      }
+      },
+      "ports": [
+        {
+          "consumer_service": "school",
+          "consumer_module": "Contingent",
+          "port": "Contingent\\Application\\Ports\\Moderation\\SanctionProjectionSource",
+          "method": "snapshot",
+          "adapter": "Contingent\\Infrastructure\\Clients\\Moderation\\HttpSanctionProjectionSource"
+        }
+      ]
     },
     {
       "id": "moderation.sanctions.changes",
@@ -983,7 +992,16 @@
             "cursor": "opaque-owner-cursor"
           }
         }
-      }
+      },
+      "ports": [
+        {
+          "consumer_service": "school",
+          "consumer_module": "Contingent",
+          "port": "Contingent\\Application\\Ports\\Moderation\\SanctionProjectionSource",
+          "method": "changes",
+          "adapter": "Contingent\\Infrastructure\\Clients\\Moderation\\HttpSanctionProjectionSource"
+        }
+      ]
     },
     {
       "id": "moderation.sanctions.platform_snapshot",
@@ -1037,7 +1055,16 @@
             "replay_cursor": "opaque-owner-cursor"
           }
         }
-      }
+      },
+      "ports": [
+        {
+          "consumer_service": "school",
+          "consumer_module": "Contingent",
+          "port": "Contingent\\Application\\Ports\\Moderation\\SanctionProjectionSource",
+          "method": "snapshot",
+          "adapter": "Contingent\\Infrastructure\\Clients\\Moderation\\HttpSanctionProjectionSource"
+        }
+      ]
     },
     {
       "id": "moderation.sanctions.platform_changes",
@@ -1092,7 +1119,16 @@
             "cursor": "opaque-owner-cursor"
           }
         }
-      }
+      },
+      "ports": [
+        {
+          "consumer_service": "school",
+          "consumer_module": "Contingent",
+          "port": "Contingent\\Application\\Ports\\Moderation\\SanctionProjectionSource",
+          "method": "changes",
+          "adapter": "Contingent\\Infrastructure\\Clients\\Moderation\\HttpSanctionProjectionSource"
+        }
+      ]
     }
   ],
   "breaking_changes": [

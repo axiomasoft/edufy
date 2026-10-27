@@ -3635,6 +3635,11 @@
       "available": true,
       "owner": "notifications",
       "reason": "Current staff/contact facts before atomic native floor"
+    },
+    "school.contingent.sanction_events": {
+      "available": false,
+      "owner": "school",
+      "reason": "Prepared exact Moderation SQL relay subscription. Production ACCEPT is missing; application requires explicit default-off opt-in, admitted availability and durable school/platform bootstrap coverage. Legacy membership operations remain active."
     }
   }
 }

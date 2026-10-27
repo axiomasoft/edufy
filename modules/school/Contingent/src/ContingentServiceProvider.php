@@ -113,6 +113,12 @@ final class ContingentServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->mergeConfigFrom(__DIR__.'/../config/contingent.php', 'contingent');
+        $this->app->bind(Infrastructure\Messaging\SanctionEventsSubscription::class, function ($app): Infrastructure\Messaging\SanctionEventsSubscription {
+            // Relay discovery skips unavailable handlers without claiming or exhausting their deliveries.
+            Infrastructure\Messaging\SanctionEventsSubscription::assertAvailable();
+
+            return new Infrastructure\Messaging\SanctionEventsSubscription($app->make(Infrastructure\Messaging\SanctionEventsConsumer::class));
+        });
         $this->app->bind(Infrastructure\Messaging\SanctionEventsConsumer::class, fn ($app) => new Infrastructure\Messaging\SanctionEventsConsumer(
             inbox: $app->make(InboxDeduplicator::class),
             memberships: new Infrastructure\Moderation\PlatformBanStaffMembershipWriter(sanctionEvents: true),

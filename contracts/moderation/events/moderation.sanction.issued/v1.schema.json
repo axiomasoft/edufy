@@ -83,5 +83,8 @@
         "kind": "mute"
       }
     }
+  ],
+  "x-edufy-consumers": [
+    "notifications"
   ]
 }

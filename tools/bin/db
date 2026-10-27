@@ -732,7 +732,11 @@ BEGIN
     -- Deliberate rollout allowlist, not a generic registry-to-catalog sync. Expanding it is a code change.
     SELECT a.recipients INTO authorized FROM (VALUES
         ('analytics', 'analytics.school_facts.published', 1, ARRAY['government.school_fact_inputs']::text[]),
-        ('gov', 'gov.school.jurisdiction_changed', 1, ARRAY['gov.recalculate_ministry_stats', 'school.jurisdiction_projection']::text[])
+        ('gov', 'gov.school.jurisdiction_changed', 1, ARRAY['gov.recalculate_ministry_stats', 'school.jurisdiction_projection']::text[]),
+        ('moderation', 'moderation.sanction.issued', 2, ARRAY['contingent.staff_sanctions']::text[]),
+        ('moderation', 'moderation.sanction.revoked', 1, ARRAY['contingent.staff_sanctions']::text[]),
+        ('moderation', 'moderation.sanction.expired', 1, ARRAY['contingent.staff_sanctions']::text[]),
+        ('moderation', 'moderation.appeal.resolved', 2, ARRAY['contingent.staff_sanctions']::text[])
     ) AS a(producer, name, version, recipients)
     WHERE a.producer = p_producer AND a.name = p_name AND a.version = p_version;
     IF authorized IS NULL OR p_apply IS NULL OR p_recipients IS NULL OR cardinality(p_recipients) = 0
@@ -792,7 +796,7 @@ SQL);
         }
     }
     // Maintenance uses SET ROLE NONE before calling; no runtime or migrator receives this API.
-    foreach (['school', 'government'] as $service) {
+    foreach (['school', 'government', 'moderation'] as $service) {
         $maintenance = ident(role(schemas()[$service], 'maintenance'));
         $db->exec('GRANT USAGE ON SCHEMA integration TO '.$maintenance);
         $db->exec('GRANT EXECUTE ON FUNCTION integration.reconcilerecipients(text, text, integer, text[], boolean) TO '.$maintenance);

@@ -1,0 +1,15 @@
+ Network edufy-p48prepared-bf299840_tools Creating 
+ Network edufy-p48prepared-bf299840_tools Creating 
+ Network edufy-p48prepared-bf299840_tools Created 
+ Network edufy-p48prepared-bf299840_tools Created 
+ Container edufy-p48prepared-bf299840-tools-run-c5f2cc4c092c Creating 
+ Container edufy-p48prepared-bf299840-tools-run-c5f2cc4c092c Created 
+No syntax errors detected in modules/school/Contingent/config/contingent.php
+No syntax errors detected in modules/school/Contingent/src/ContingentServiceProvider.php
+No syntax errors detected in modules/school/Contingent/src/Infrastructure/Messaging/SanctionEventsConsumer.php
+No syntax errors detected in modules/school/Contingent/src/Infrastructure/Messaging/SanctionEventsSubscription.php
+No syntax errors detected in modules/school/Contingent/tests/Feature/Boundary/SanctionProductionWiringTest.php
+No syntax errors detected in modules/moderation/Moderation/tests/Fixtures/sanction-producer.php
+No syntax errors detected in tools/bin/contracts
+No syntax errors detected in tools/bin/db
+New subscription imports stay inside Contingent and chassis packages. Exact handler namespace and active test-ledger registration verified.

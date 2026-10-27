@@ -179,7 +179,7 @@ final class SanctionOwnerDeliveryTest extends ServiceTestCase
         $result = $this->owners->run('moderation', 'modules/moderation/Moderation/tests/Fixtures/sanction-producer.php',
             ['operation' => $operation, 'school' => $school, 'user' => $this->user, 'sanction' => $sanction]);
         self::assertSame('moderation_runtime', $result['login']);
-        self::assertSame([], $result['production_subscribers']);
+        self::assertSame([SanctionEventsConsumer::CONSUMER_KEY], $result['production_subscribers']);
         self::assertFalse($result['foreign_consumer_loaded']);
         self::assertTrue($result['relayed']);
         self::assertSame(0, $result['transaction_level']);

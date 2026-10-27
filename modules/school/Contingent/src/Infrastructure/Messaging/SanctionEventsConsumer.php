@@ -17,7 +17,7 @@ use Illuminate\Support\Str;
 use LogicException;
 
 /**
- * Prepared U6 consumer; intentionally not subscribed before U8/U7.
+ * Prepared U6 consumer; the production entry point is the guarded SanctionEventsSubscription.
  * The delivery boundary must authenticate Moderation and install the envelope's tenant context.
  * Inbox, owner revision and membership effect use the same default-connection transaction.
  * Restoration follows Moderation's existing kind-specific policy, with proven local provenance.
@@ -27,7 +27,7 @@ final readonly class SanctionEventsConsumer
 {
     public const string CONSUMER_KEY = 'contingent.staff_sanctions';
 
-    private const array VERSIONS = [
+    public const array VERSIONS = [
         'moderation.sanction.issued' => 2,
         'moderation.appeal.resolved' => 2,
         'moderation.sanction.revoked' => 1,

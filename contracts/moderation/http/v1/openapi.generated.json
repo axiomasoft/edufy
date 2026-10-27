@@ -494,7 +494,9 @@
                         "description": "Error"
                     }
                 },
-                "x-edufy-consumers": [],
+                "x-edufy-consumers": [
+                    "school/Contingent"
+                ],
                 "x-edufy-idempotency-retention-days": 7,
                 "x-edufy-idempotent": true,
                 "x-edufy-kind": "query",
@@ -583,7 +585,9 @@
                         "description": "Error"
                     }
                 },
-                "x-edufy-consumers": [],
+                "x-edufy-consumers": [
+                    "school/Contingent"
+                ],
                 "x-edufy-idempotency-retention-days": 7,
                 "x-edufy-idempotent": true,
                 "x-edufy-kind": "query",
@@ -626,7 +630,9 @@
                         "description": "Error"
                     }
                 },
-                "x-edufy-consumers": [],
+                "x-edufy-consumers": [
+                    "school/Contingent"
+                ],
                 "x-edufy-idempotency-retention-days": 7,
                 "x-edufy-idempotent": true,
                 "x-edufy-kind": "query",
@@ -669,7 +675,9 @@
                         "description": "Error"
                     }
                 },
-                "x-edufy-consumers": [],
+                "x-edufy-consumers": [
+                    "school/Contingent"
+                ],
                 "x-edufy-idempotency-retention-days": 7,
                 "x-edufy-idempotent": true,
                 "x-edufy-kind": "query",

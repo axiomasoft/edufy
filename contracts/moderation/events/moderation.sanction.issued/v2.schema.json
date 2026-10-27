@@ -136,5 +136,8 @@
         "sanction_revision": 1
       }
     }
+  ],
+  "x-edufy-consumers": [
+    "school"
   ]
 }
