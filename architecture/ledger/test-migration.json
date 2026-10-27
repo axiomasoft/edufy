@@ -18820,7 +18820,19 @@
             },
             "receipt": "audits/target-architecture/p49-u1-request-d30-20261027/producer-first.json",
             "filter": "RunRequestWireTest",
-            "note": "D30 ai.runs.request only; actual 7 passing cases / 80 assertions, no broad-suite or U1 acceptance claim."
+            "note": "D30 ai.runs.request only; actual 7 passing cases / 80 assertions, no broad-suite or U1 acceptance claim. Historical receipt predates the U6 catalog-price correction; current scoped evidence follows."
+          },
+          {
+            "application": {
+              "passed": 18,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "run_id": "s225400883045",
+            "receipt": "storage/hybrid/p410-u6-round1/ai-application.json",
+            "filter": "RunRequestWireTest|SessionBillingTest|publishes a free run without a Commerce reservation|replays a free terminal operation",
+            "note": "P4.10/U6 round 1: 18 HTTP cases cover owner catalog pricing despite caller zero/lower/higher estimates, Commerce rejection, exact replay and free catalog agents. The same receipt separately contains one media billing case and two native free-run cases (21 total). Negative proof: zero-estimate-before.json has two expected failures before the handler fix. No cutover or ACCEPT claim."
           }
         ],
         "dependency_scan_exempt": false,
@@ -29292,7 +29304,8 @@
               "skipped": 0
             },
             "run_id": "s221131800012",
-            "receipt": "storage/hybrid/suite/s221131800012.json"
+            "receipt": "storage/hybrid/suite/s221131800012.json",
+            "note": "Historical 40-case result: input sha256 8ccdcfd5a270bb8a1b2e8971cef5648afd9034ef3bf72509adfb1e97baaea535 does not match candidate 276c932e or the U6 final tree. Not current passing evidence; replaced by the fresh scoped result below."
           },
           {
             "unit": {
@@ -29304,7 +29317,19 @@
             "run_id": "s221237803277",
             "receipt": "storage/hybrid/suite/s221237803277.json",
             "filter": "HttpBillingClientTest::test_billing_metrics|HttpBillingClientTest::test_invalid_billing_metrics",
-            "note": "Targeted final correction: preserve the caller's event ID across telemetry retries. This is a subset of the 40 cases, not four additional cases."
+            "note": "Targeted final correction: preserve the caller's event ID across telemetry retries. This is a subset of the 40 cases, not four additional cases. Fingerprint f15456b5af8c1486e76af74e00ff958e479d87d5578d50be6db1a67bdaaa0aaa matched candidate 276c932e before U6 edits despite revision null; it is historical after the handler/test change."
+          },
+          {
+            "unit": {
+              "passed": 40,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "run_id": "s225550886079",
+            "receipt": "storage/hybrid/p410-u6-round1/ai-unit.json",
+            "filter": "HttpBillingClientTest|HttpCommerceReservationsTest",
+            "note": "P4.10/U6 round 1: fresh 40-case Billing client proof on the corrected tree; receipt also has 12 Commerce reservation client cases (52 total). Includes the four telemetry correction cases; no duplicate count or production cutover claim."
           }
         ],
         "dependency_scan_exempt": false,
@@ -30898,7 +30923,20 @@
               "skipped": 0
             },
             "run_id": "cst_reserve_u3_70e610",
-            "receipt": "storage/hybrid/suite/cst_reserve_u3_70e610.json"
+            "receipt": "storage/hybrid/suite/cst_reserve_u3_70e610.json",
+            "note": "Historical 10-case result: input sha256 62fd7552a2f47f5a3f3a637cf3fbb02763e7fb2c7f22203f871e22b3c970a161 does not match candidate 276c932e (541ea797fa868adb76c33d99289a96fea06a7a31423dc018858aa81519f8442d). Not current passing evidence."
+          },
+          {
+            "unit": {
+              "passed": 10,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "run_id": "s225433884522",
+            "receipt": "storage/hybrid/p410-u6-round1/content-unit.json",
+            "filter": "HttpAgentRunsTest|HttpCreditReservationsTest",
+            "note": "P4.10/U6 round 1: fresh PHP tools container run; 10 Commerce cases plus 13 AI client cases, counted per file. No production binding change."
           }
         ],
         "dependency_scan_exempt": false,
@@ -30916,7 +30954,19 @@
               "skipped": 0
             },
             "exit": 1,
-            "note": "Scoped HttpAgentRunsTest run executed zero tests: app vendor requires PHP >=8.5; available PHP is 8.4.26 and Docker is unavailable. Not passing evidence."
+            "note": "Scoped HttpAgentRunsTest run executed zero tests: app vendor requires PHP >=8.5; available PHP is 8.4.26 and Docker is unavailable. Not passing evidence. Historical environment failure retained unchanged; a fresh container run follows."
+          },
+          {
+            "unit": {
+              "passed": 13,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "run_id": "s225433884522",
+            "receipt": "storage/hybrid/p410-u6-round1/content-unit.json",
+            "filter": "HttpAgentRunsTest|HttpCreditReservationsTest",
+            "note": "P4.10/U6 round 1: 13 actual passing AI client cases in the PHP tools container. Replaces the zero-test evidence gap without relabeling the failed attempt or claiming service delivery/cutover."
           }
         ],
         "dependency_scan_exempt": false,
@@ -32173,7 +32223,8 @@
               "skipped": 0
             },
             "run_id": "s213100707876",
-            "receipt": "audits/target-architecture/p410-u1-billing-20261027/s213100707876.json"
+            "receipt": "audits/target-architecture/p410-u1-billing-20261027/s213100707876.json",
+            "note": "Historical failed run (28/29 total, exit 1); this class had 11/12. Its input fingerprint does not match candidate 276c932e. Retained as failed evidence, never promoted to passing."
           },
           {
             "application": {
@@ -32183,7 +32234,20 @@
               "skipped": 0
             },
             "run_id": "s213153710740",
-            "receipt": "audits/target-architecture/p410-u1-billing-20261027/s213153710740.json"
+            "receipt": "audits/target-architecture/p410-u1-billing-20261027/s213153710740.json",
+            "note": "Historical 12-case correction on base 38f7284d. Input sha256 344b2c0c1a793304c4dec4cb3d992d53aaa793fe53af8d6b5ff8f784ff522561 (also used by the s213212713108 31-case regression receipt) does not match candidate 276c932e's 05cb6a26d8e484e9cde5da75fd5670c53a7774696c162052a4b99ea8b959b4c7. Neither old receipt is current candidate proof; the 31 regression cases were not rerun in U6."
+          },
+          {
+            "application": {
+              "passed": 12,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "run_id": "s225532886078",
+            "receipt": "storage/hybrid/p410-u6-round1/billing-application.json",
+            "filter": "BillingReadWireTest|BijectionRepairWireTest|CreditUnitsWireTest",
+            "note": "P4.10/U6 round 1: fresh 12-case read proof; combined scoped receipt is 29/29 passing, exit 0. No broad Billing suite or cutover approval."
           }
         ],
         "dependency_scan_exempt": false,
@@ -32201,7 +32265,20 @@
               "skipped": 0
             },
             "run_id": "s213100707876",
-            "receipt": "audits/target-architecture/p410-u1-billing-20261027/s213100707876.json"
+            "receipt": "audits/target-architecture/p410-u1-billing-20261027/s213100707876.json",
+            "note": "Historical per-file 8-case success inside a failed 28/29 run (exit 1); fingerprint differs from candidate 276c932e. Not a passing combined run or current proof."
+          },
+          {
+            "application": {
+              "passed": 8,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "run_id": "s225532886078",
+            "receipt": "storage/hybrid/p410-u6-round1/billing-application.json",
+            "filter": "BillingReadWireTest|BijectionRepairWireTest|CreditUnitsWireTest",
+            "note": "P4.10/U6 round 1: fresh 8-case repair-consumer proof; combined scoped receipt is 29/29 passing, exit 0. Delivery subscription remains outside this proof."
           }
         ],
         "dependency_scan_exempt": false,
@@ -32219,7 +32296,8 @@
               "skipped": 0
             },
             "run_id": "p410u4creditfinal20261027",
-            "receipt": "storage/hybrid/p410-u4-http-credit-ledger/result.json"
+            "receipt": "storage/hybrid/p410-u4-http-credit-ledger/result.json",
+            "note": "P4.10/U6 reconciliation: revision null, but recorded input sha256 5c7d165648b0a1c2e2eab7dead71b9ed03355eccc105231903dd9a5f388d426e matches candidate 276c932e. U6 edits are outside its input directories. This remains only the recorded 30-case unit proof, not a fresh execution or cutover approval."
           }
         ],
         "dependency_scan_exempt": false,
@@ -32238,7 +32316,20 @@
               "skipped": 0
             },
             "run_id": "s213100707876",
-            "receipt": "audits/target-architecture/p410-u1-billing-20261027/s213100707876.json"
+            "receipt": "audits/target-architecture/p410-u1-billing-20261027/s213100707876.json",
+            "note": "Historical per-file 9-case success inside a failed 28/29 run (exit 1); fingerprint differs from candidate 276c932e. Not a passing combined run or current proof."
+          },
+          {
+            "application": {
+              "passed": 9,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "run_id": "s225532886078",
+            "receipt": "storage/hybrid/p410-u6-round1/billing-application.json",
+            "filter": "BillingReadWireTest|BijectionRepairWireTest|CreditUnitsWireTest",
+            "note": "P4.10/U6 round 1: fresh 9-case credit-unit proof; combined scoped receipt is 29/29 passing, exit 0."
           }
         ],
         "dependency_scan_exempt": false,

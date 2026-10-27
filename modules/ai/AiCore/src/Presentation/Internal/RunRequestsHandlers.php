@@ -73,11 +73,14 @@ final readonly class RunRequestsHandlers
                 throw new WireException(ErrorCode::Forbidden);
             }
         });
+        // Wire callers cannot set the charge. Leaving the estimate unset makes StartAgentRun use
+        // the AI catalog; owner-computed estimates (such as media minutes) stay on native workflows.
+        // The original wire body, including its estimate, still binds the idempotent admission.
         $run = new AgentRunRequest(
             agentCode: $code, schoolId: $key->id, input: $data['input'],
             subjectType: $data['subject_type'] ?? null, subjectId: $data['subject_id'] ?? null,
             studentId: $data['student_id'] ?? null, initiatedBy: $actor,
-            externalSessionId: $data['external_session_id'] ?? null, estimate: $data['estimate'] ?? null,
+            externalSessionId: $data['external_session_id'] ?? null,
         );
         $binding = 'ai.run.request:'.$request->caller->service.':'.$actor;
         $this->prepared[$request] = ['actor' => $actor, 'binding' => $binding, 'run' => $run, 'handle' => null];

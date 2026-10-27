@@ -10,6 +10,7 @@ use AiCore\Application\Ports\Commerce\ReservationAnswer;
 use AiCore\Application\Ports\School\SchoolMembershipData;
 use AiCore\Application\Ports\School\SchoolMembershipReader;
 use AiCore\Contracts\LlmPort;
+use AiCore\Domain\Models\AiAgent;
 use AiCore\Domain\Models\AiRunExecution;
 use AiCore\Domain\Models\AiRunIntent;
 use AiCore\Domain\Models\AiTask;
@@ -25,6 +26,7 @@ use Edufy\Wire\Server\WireKernel;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Mockery;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 final class RunRequestWireTest extends ServiceTestCase
 {
@@ -71,6 +73,80 @@ final class RunRequestWireTest extends ServiceTestCase
         self::assertStringNotContainsString('actor-v1', DB::table('ai_wire_commands')->sole()->authorization_binding);
     }
 
+    #[DataProvider('callerEstimates')]
+    public function test_caller_estimate_cannot_override_catalog_price(?string $estimate): void
+    {
+        AiAgent::query()->where('code', 'content_script_writer')->update(['credit_price' => '1.2345']);
+        $operation = (string) Str::uuid7();
+        $body = $this->body();
+        if ($estimate !== null) {
+            $body['estimate'] = $estimate;
+        }
+        $reservation = (string) Str::uuid7();
+        $reservations = Mockery::mock(CommerceReservations::class);
+        $reservations->shouldReceive('reserve')->once()->andReturnUsing(function ($key, $account, $amount) use ($reservation): ReservationAnswer {
+            self::assertSame(0, DB::transactionLevel());
+            self::assertSame('school:'.$this->school, $account);
+            self::assertSame(12345, $amount);
+
+            return ReservationAnswer::reserved($reservation, now()->addMinutes(15)->toIso8601String());
+        });
+        app()->instance(CommerceReservations::class, $reservations);
+        $first = $this->wire('runs.request', ['request' => $body], $operation)->assertAccepted();
+        $this->wire('runs.request', ['request' => $body], $operation)->assertAccepted()
+            ->assertHeader('Edufy-Idempotent-Replay', 'true')->assertExactJson($first->json());
+        $this->scope(function () use ($reservation): void {
+            $task = AiTask::query()->sole();
+            self::assertSame('1.2345', $task->estimate);
+            self::assertSame('1.2345', $task->credits_cost);
+            self::assertSame($reservation, $task->reservation_id);
+            $intent = AiRunIntent::query()->where('ai_run_intents.school_id', $this->school)->sole();
+            self::assertSame(AiRunIntent::RESERVED, $intent->state);
+            self::assertSame(12345, $intent->amount_minor);
+            self::assertSame($task->id, $intent->task_id);
+        });
+    }
+
+    #[DataProvider('callerEstimates')]
+    public function test_zero_catalog_price_stays_free_regardless_of_caller_estimate(?string $estimate): void
+    {
+        $body = $this->body();
+        if ($estimate !== null) {
+            $body['estimate'] = $estimate;
+        }
+        $reservations = Mockery::mock(CommerceReservations::class);
+        $reservations->shouldNotReceive('reserve');
+        app()->instance(CommerceReservations::class, $reservations);
+        $this->wire('runs.request', ['request' => $body])->assertAccepted();
+        $this->scope(function (): void {
+            $task = AiTask::query()->sole();
+            self::assertSame('0.0000', $task->estimate);
+            self::assertSame('0.0000', $task->credits_cost);
+            self::assertNull($task->reservation_id);
+            self::assertSame(0, AiRunIntent::query()->where('ai_run_intents.school_id', $this->school)->count());
+        });
+    }
+
+    public static function callerEstimates(): array
+    {
+        return ['zero' => ['0'], 'decimal zero' => ['0.0000'], 'lower' => ['0.0001'], 'higher' => ['2.0000'], 'omitted' => [null]];
+    }
+
+    public function test_zero_caller_estimate_does_not_bypass_commerce_rejection(): void
+    {
+        AiAgent::query()->where('code', 'content_script_writer')->update(['credit_price' => '1.2345']);
+        $reservations = Mockery::mock(CommerceReservations::class);
+        $reservations->shouldReceive('reserve')->once()->withArgs(fn ($key, $account, $amount) => $amount === 12345)
+            ->andReturn(ReservationAnswer::rejected('insufficient_credits'));
+        app()->instance(CommerceReservations::class, $reservations);
+        $this->wire('runs.request', ['request' => [...$this->body(), 'estimate' => '0']])->assertUnprocessable();
+        $this->scope(function (): void {
+            self::assertSame(0, AiTask::query()->count());
+            self::assertSame(0, AiRunExecution::query()->where('ai_run_executions.school_id', $this->school)->count());
+            self::assertSame(AiRunIntent::REJECTED, AiRunIntent::query()->where('ai_run_intents.school_id', $this->school)->sole()->state);
+        });
+    }
+
     public function test_changed_input_actor_and_scope_cannot_adopt_an_operation(): void
     {
         $operation = (string) Str::uuid7();
@@ -114,6 +190,7 @@ final class RunRequestWireTest extends ServiceTestCase
 
     public function test_unknown_reservation_retains_binding_and_reconciles_the_same_operation_outside_locks(): void
     {
+        AiAgent::query()->where('code', 'content_script_writer')->update(['credit_price' => '1.0000']);
         $operation = (string) Str::uuid7();
         $body = [...$this->body(), 'estimate' => '1.0000'];
         $keys = [];
