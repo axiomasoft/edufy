@@ -194,3 +194,8 @@ concurrent in-flight commits and counter contention, rollback, bounded replay,
 empty scopes, tenant/caller/grant isolation, expiry/reset, erasure and retained
 deletion tombstones. It proves owner behavior, not consumer delivery completeness
 or cutover readiness.
+
+Legacy membership provenance investigation and the bounded local read-only audit
+are specified in [staff-sanction-reconciliation.md](staff-sanction-reconciliation.md).
+The audit preserves every membership; authoritative owner facts cannot supply the
+missing legacy deactivation ownership or authorize historic restoration.

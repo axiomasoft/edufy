@@ -32588,6 +32588,13 @@
         "dependency_scan_exempt": false,
         "original_sha256": null,
         "runner_results": []
+      },
+      {
+        "file": "modules/school/Contingent/tests/Feature/Boundary/StaffSanctionAuditTest.php",
+        "status": "moved",
+        "dependency_scan_exempt": false,
+        "original_sha256": null,
+        "runner_results": []
       }
     ],
     "dependency_scan_exempt_files": [

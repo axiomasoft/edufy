@@ -1,0 +1,12 @@
+ Container edufy-p48rec-d14f-tools-run-80c83b1fe957 Creating 
+ Container edufy-p48rec-d14f-tools-run-80c83b1fe957 Created 
+
+In Filesystem.php line 915:
+                                                                               
+  file_put_contents(/app/apps/school/vendor/composer/autoload_psr4.php): Fail  
+  ed to open stream: Permission denied                                         
+                                                                               
+
+dump-autoload [-o|--optimize] [-a|--classmap-authoritative] [--apcu] [--apcu-prefix APCU-PREFIX] [--dry-run] [--dev] [--no-dev] [--ignore-platform-req IGNORE-PLATFORM-REQ] [--ignore-platform-reqs] [--strict-psr] [--strict-ambiguous]
+
+
