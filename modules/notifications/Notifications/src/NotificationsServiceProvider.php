@@ -71,6 +71,7 @@ use Notifications\Infrastructure\Unavailable\PlatformLifecycleSchoolDirectory;
 use Notifications\Infrastructure\Unavailable\PlatformModuleCatalog;
 use Notifications\Infrastructure\Unavailable\PlatformPartitionRetentionPort;
 use Notifications\Infrastructure\Unavailable\SchoolCrisisStakeholderReader;
+use Notifications\Presentation\Console\CatalogSyncCommand;
 use Notifications\Presentation\Console\DeliverCrisisInboxCommand;
 use Notifications\Presentation\Console\DeliverManualCrisisInboxCommand;
 use Notifications\Presentation\Console\RelayExternalIntentsCommand;
@@ -138,7 +139,7 @@ final class NotificationsServiceProvider extends ServiceProvider
         $this->app->make(TenantSqlOwnerExemptions::class)->register(new NotificationsTenantSqlExemption);
         $this->app->make(LifecycleRegistrar::class)->register(model: Notification::class, policy: NotificationRetentionPolicy::class);
         if ($this->app->runningInConsole()) {
-            $this->commands(commands: [SendDigestCommand::class, RelayNotificationDeliveryIntentsCommand::class, RelayExternalIntentsCommand::class, DeliverCrisisInboxCommand::class, DeliverManualCrisisInboxCommand::class]);
+            $this->commands(commands: [CatalogSyncCommand::class, SendDigestCommand::class, RelayNotificationDeliveryIntentsCommand::class, RelayExternalIntentsCommand::class, DeliverCrisisInboxCommand::class, DeliverManualCrisisInboxCommand::class]);
         }
         $this->callAfterResolving(Schedule::class, static function (Schedule $schedule): void {
             $schedule->command('notifications:send-digest')->everyMinute()->withoutOverlapping();

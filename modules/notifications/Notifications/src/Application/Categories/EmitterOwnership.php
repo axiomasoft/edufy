@@ -1,0 +1,50 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Notifications\Application\Categories;
+
+use Edufy\Kernel\Events\EventEnvelopeData;
+use Edufy\Kernel\Events\EventRegistry;
+use Edufy\Wire\ErrorCode;
+use Edufy\Wire\Server\OperationRequest;
+use Edufy\Wire\WireException;
+use LogicException;
+use Notifications\Contracts\CategoryKey;
+use Notifications\Contracts\CategoryRegistry;
+use Notifications\Infrastructure\Categories\CategoryCatalog;
+
+/**
+ * Prepared for explicit P4.7 cutover; intentionally disconnected from runtime admission and event routing.
+ * Caller credentials and the validated event registry attest identity; payload fields never do.
+ */
+final readonly class EmitterOwnership
+{
+    public function __construct(private CategoryCatalog $catalog, private CategoryRegistry $registry) {}
+
+    public function assertIntent(OperationRequest $request): void
+    {
+        $entry = $this->catalog->entries()[$request->payload['category']] ?? null;
+        if ($entry === null || $entry['producer'] !== $request->caller->service || ! $entry['definition']->isActive) {
+            throw new WireException(ErrorCode::Forbidden);
+        }
+        $key = $entry['definition']->key;
+        try {
+            $this->registry->assertEmitter(category: $key, moduleShort: $entry['module_short']);
+        } catch (LogicException) {
+            throw new WireException(ErrorCode::Forbidden);
+        }
+    }
+
+    public function assertEvent(EventEnvelopeData $event, string $category): void
+    {
+        $definition = app(EventRegistry::class)->definition(name: $event->name, version: $event->schemaVersion);
+        $entry = $this->catalog->entries()[$category] ?? null;
+        // Canonical module names use their lower-case short, with Government's established "gov" exception.
+        $moduleShort = $definition['owner_module'] === 'Government' ? 'gov' : strtolower($definition['owner_module']);
+        if ($entry === null || $entry['module_short'] !== $moduleShort || ! $entry['definition']->isActive) {
+            throw new LogicException('Event producer does not own the notification category.');
+        }
+        $this->registry->assertEmitter(category: new CategoryKey($category), moduleShort: $entry['module_short']);
+    }
+}

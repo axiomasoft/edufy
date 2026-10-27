@@ -31681,6 +31681,28 @@
         "original_sha256": null
       },
       {
+        "file": "modules/notifications/Notifications/tests/Feature/CatalogSyncCommandTest.php",
+        "status": "moved",
+        "dependency_scan_exempt": false,
+        "original_sha256": null,
+        "runner_results": [
+          {"application": {"passed": 6, "failed": 17, "errors": 0, "skipped": 0}, "receipt": "storage/hybrid/suite/s181618285968.json", "filter": "CatalogSync|EmitterOwnership", "note": "Initial scoped P4.7 owner run; failing test fixtures/assertions retained, no acceptance."},
+          {"application": {"passed": 23, "failed": 0, "errors": 0, "skipped": 0}, "receipt": "storage/hybrid/suite/s181743290915.json", "filter": "CatalogSync|EmitterOwnership", "note": "P4.7 independent owner preparation only; no cutover, U1 or parent acceptance."},
+          {"application": {"passed": 23, "failed": 0, "errors": 0, "skipped": 0}, "receipt": "storage/hybrid/suite/s182756305969.json", "filter": "CatalogSync|EmitterOwnership", "note": "P4.7 owner preparation after deferring runtime guards. Catalog behavior retained; no cutover or acceptance."}
+        ]
+      },
+      {
+        "file": "modules/notifications/Notifications/tests/Feature/EmitterOwnershipTest.php",
+        "status": "moved",
+        "dependency_scan_exempt": false,
+        "original_sha256": null,
+        "runner_results": [
+          {"application": {"passed": 9, "failed": 11, "errors": 0, "skipped": 0}, "receipt": "storage/hybrid/suite/s181618285968.json", "filter": "CatalogSync|EmitterOwnership", "note": "Initial scoped P4.7 owner run; test bearer was shorter than the existing 32-character credential minimum; no acceptance."},
+          {"application": {"passed": 23, "failed": 0, "errors": 0, "skipped": 0}, "receipt": "storage/hybrid/suite/s181743290915.json", "filter": "CatalogSync|EmitterOwnership", "note": "P4.7 independent owner preparation only; no cutover, U1 or parent acceptance."},
+          {"application": {"passed": 24, "failed": 0, "errors": 0, "skipped": 0}, "receipt": "storage/hybrid/suite/s182756305969.json", "filter": "CatalogSync|EmitterOwnership", "note": "Live paths restored; legacy school to crisis admission/replay regression passes. Prepared ownership guards activate only in explicit test harness wiring; production retains legacy acceptance until cutover. No cutover or acceptance."}
+        ]
+      },
+      {
         "file": "modules/platform/Platform/tests/Feature/TenantsWireTest.php",
         "status": "moved",
         "dependency_scan_exempt": false,

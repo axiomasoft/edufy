@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["producer", "categories"],
+  "properties": {
+    "producer": {"type": "string", "pattern": "^[a-z][a-z0-9_-]*$"},
+    "categories": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["key", "module_short", "allowed_channels", "description", "is_crisis_floor", "default_enabled", "is_active"],
+        "properties": {
+          "key": {"type": "string", "pattern": "^[a-z][a-z0-9_]{0,29}$"},
+          "module_short": {"type": "string", "pattern": "^[a-z][a-z0-9_]{0,19}$"},
+          "allowed_channels": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"enum": ["inapp", "push", "email", "sms"]}},
+          "description": {"type": "string", "minLength": 1},
+          "is_crisis_floor": {"type": "boolean"},
+          "default_enabled": {"type": "boolean"},
+          "is_active": {"type": "boolean"}
+        },
+        "allOf": [{
+          "if": {"properties": {"is_crisis_floor": {"const": true}}},
+          "then": {"properties": {"default_enabled": {"const": true}, "is_active": {"const": true}, "allowed_channels": {"contains": {"const": "inapp"}}}}
+        }]
+      }
+    }
+  }
+}
