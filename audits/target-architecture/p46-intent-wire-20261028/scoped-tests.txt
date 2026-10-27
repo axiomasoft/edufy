@@ -1,0 +1,17 @@
+ Container edufy-p46iw-f9efbb15-pgsql-1 Running 
+ Container edufy-p46iw-f9efbb15-pgsql-1 Waiting 
+ Container edufy-p46iw-f9efbb15-pgsql-1 Healthy 
+ Container edufy-p46iw-f9efbb15-test-run-96c88005d6fe Creating 
+ Container edufy-p46iw-f9efbb15-test-run-96c88005d6fe Created 
+test: platform: synced edufy/platform
+
+   INFO  Wrote list of tests that would have been run to /app/apps/platform/storage/framework/testing/runs/p46iw_f9efbb15/harness/owner-fixture-tests.xml.
+
+
+   PASS  Platform\Tests\Feature\Lifecycle\PolicyIntentWireTest
+  ✓ caller school policy operation and digest cannot be substituted      1.66s  
+
+  Tests:    1 passed (12 assertions)
+  Duration: 1.82s
+
+test module Platform --suite application: passed (tests 1, passed 1, failed 0, errors 0, skipped 0, deferred 0) exit=0

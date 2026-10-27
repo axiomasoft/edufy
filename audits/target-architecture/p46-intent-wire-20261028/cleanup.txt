@@ -1,0 +1,6 @@
+ Container edufy-p46iw-f9efbb15-pgsql-1 Stopping 
+ Container edufy-p46iw-f9efbb15-pgsql-1 Stopped 
+ Container edufy-p46iw-f9efbb15-pgsql-1 Removing 
+ Container edufy-p46iw-f9efbb15-pgsql-1 Removed 
+ Network edufy-p46iw-f9efbb15_tools Removing 
+ Network edufy-p46iw-f9efbb15_tools Removed 

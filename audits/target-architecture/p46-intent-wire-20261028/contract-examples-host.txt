@@ -1,0 +1,12 @@
+Composer detected issues in your platform:
+
+Your Composer dependencies require a PHP version ">= 8.4.1". You are running 8.3.35.
+
+PHP Fatal error:  Uncaught RuntimeException: Composer detected issues in your platform: Your Composer dependencies require a PHP version ">= 8.4.1". You are running 8.3.35. in /home/vostrikov/projects/edufy-orch-p411/tools/vendor/composer/platform_check.php:22
+Stack trace:
+#0 /home/vostrikov/projects/edufy-orch-p411/tools/vendor/composer/autoload_real.php(25): require()
+#1 /home/vostrikov/projects/edufy-orch-p411/tools/vendor/autoload.php(22): ComposerAutoloaderInit4efbbc6feb117801e47ec781284c8d4c::getLoader()
+#2 /home/vostrikov/projects/edufy-orch-p411/tools/bin/lib/wire-autoload.php(6): require('...')
+#3 Standard input code(2): require('...')
+#4 {main}
+  thrown in /home/vostrikov/projects/edufy-orch-p411/tools/vendor/composer/platform_check.php on line 22

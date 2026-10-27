@@ -8,6 +8,7 @@ use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use InvalidArgumentException;
 use LogicException;
 use Platform\Contracts\SettingsPort;
 use Platform\Domain\Models\RetentionPolicyIntent;
@@ -15,7 +16,7 @@ use Platform\Domain\Settings\SettingsScopeRegistry;
 use Platform\Infrastructure\Settings\SettingsCatalog;
 
 /**
- * @internal Platform-owned policy custody only; no route, provider call or deletion permission.
+ * @internal Platform-owned policy custody only; no provider call or deletion permission.
  * One operation binds one immutable batch digest, one school and one policy, including its floor.
  * An in-flight record means execution may have happened. Time and connection loss cannot release it.
  */
@@ -33,17 +34,52 @@ final readonly class PolicyDestructiveIntents
     /** @return array<string, mixed> A durable record, including terminal status on a retry; never authorization. */
     public function acquire(string $operationId, string $policyKey, string $batchHash): array
     {
+        return $this->acquireIntent($operationId, $policyKey, $batchHash, null);
+    }
+
+    /** @return array<string, mixed> Caller identity comes only from the authenticated owner handler. */
+    public function acquireForCaller(string $callerService, string $operationId, string $policyKey, string $batchHash): array
+    {
+        $this->caller($callerService);
+
+        return $this->acquireIntent($operationId, $policyKey, $batchHash, $callerService);
+    }
+
+    /** @return array<string, mixed> Current owner state; a missing or mismatched identity discloses no record. */
+    public function readForCaller(string $callerService, string $operationId, string $policyKey, string $batchHash): array
+    {
+        $this->caller($callerService);
+        $this->identity($operationId, $batchHash);
+        $existing = $this->records($this->school())->where('operation_id', $operationId)->first();
+        if ($existing === null || $existing->caller_service !== $callerService
+            || $existing->policy_key !== $policyKey || $existing->batch_hash !== $batchHash) {
+            throw new InvalidArgumentException('Retention operation identity does not match.');
+        }
+
+        return $this->record($existing);
+    }
+
+    private function caller(string $callerService): void
+    {
+        if (preg_match('/^[a-z][a-z0-9_]{0,63}$/D', $callerService) !== 1 || $callerService === 'platform') {
+            throw new InvalidArgumentException('Retention intent requires an authenticated foreign caller.');
+        }
+    }
+
+    /** @return array<string, mixed> */
+    private function acquireIntent(string $operationId, string $policyKey, string $batchHash, ?string $callerService): array
+    {
         $school = $this->school();
         $this->identity($operationId, $batchHash);
         if (preg_match('/^[a-z][a-z0-9_]*\.(?:[a-z][a-z0-9_]*_)?retention_days$/D', $policyKey) !== 1 || strlen($policyKey) > 120) {
             throw new LogicException('An explicit retention-days policy is required.');
         }
 
-        return $this->transaction(function () use ($operationId, $policyKey, $batchHash, $school): array {
+        return $this->transaction(function () use ($operationId, $policyKey, $batchHash, $school, $callerService): array {
             $existing = $this->records($school)->where('operation_id', $operationId)->first();
             if ($existing !== null) {
-                if ($existing->policy_key !== $policyKey || $existing->batch_hash !== $batchHash) {
-                    throw new LogicException('Retention operation identity was reused for different input.');
+                if ($existing->policy_key !== $policyKey || $existing->batch_hash !== $batchHash || $existing->caller_service !== $callerService) {
+                    throw new InvalidArgumentException('Retention operation identity was reused for different input.');
                 }
 
                 return $this->record($existing);
@@ -89,7 +125,7 @@ final readonly class PolicyDestructiveIntents
                 throw new LogicException('Retention intent scope exceeds its guard bound.');
             }
             $this->records($school)->insert([
-                'operation_id' => $operationId, 'school_id' => $school, 'policy_key' => $policyKey,
+                'operation_id' => $operationId, 'school_id' => $school, 'policy_key' => $policyKey, 'caller_service' => $callerService,
                 'batch_hash' => $batchHash, 'retention_days' => $days,
                 'scope_ids' => json_encode($ids, JSON_THROW_ON_ERROR), 'guards' => json_encode($guards, JSON_THROW_ON_ERROR),
                 'status' => 'in_flight', 'created_at' => now(),

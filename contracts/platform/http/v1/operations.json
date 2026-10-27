@@ -4,6 +4,115 @@
   "version": "v1",
   "operations": [
     {
+      "id": "platform.policy_intents.acquire",
+      "method": "POST",
+      "path": "/internal/v1/policy-intents/acquire",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "policy-intents.acquire.request.schema.json",
+      "responses": {
+        "200": "policy-intents.acquire.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "draft",
+      "implemented_in": "contract:platform.policy_intents.acquire",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "platform",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "policy_intents.acquire"
+          },
+          "reason": null,
+          "payload": {
+            "policy_key": "ntf.retention_days",
+            "batch_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "intent_operation_id": "01920000-0000-7000-8000-00000000a001",
+              "school_id": "01920000-0000-7000-8000-000000000001",
+              "caller_service": "notifications",
+              "policy_key": "ntf.retention_days",
+              "batch_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "retention_days": 365,
+              "status": "in_flight",
+              "completion_receipt_hash": null
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "platform.policy_intents.read",
+      "method": "POST",
+      "path": "/internal/v1/policy-intents/read",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "policy-intents.read.request.schema.json",
+      "responses": {
+        "200": "policy-intents.read.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "draft",
+      "implemented_in": "contract:platform.policy_intents.read",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "platform",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "policy_intents.read"
+          },
+          "reason": null,
+          "payload": {
+            "intent_operation_id": "01920000-0000-7000-8000-00000000a001",
+            "policy_key": "ntf.retention_days",
+            "batch_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "intent_operation_id": "01920000-0000-7000-8000-00000000a001",
+              "school_id": "01920000-0000-7000-8000-000000000001",
+              "caller_service": "notifications",
+              "policy_key": "ntf.retention_days",
+              "batch_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "retention_days": 365,
+              "status": "in_flight",
+              "completion_receipt_hash": null
+            }
+          }
+        }
+      }
+    },
+    {
       "id": "platform.audit_read_feed.for_action",
       "method": "POST",
       "path": "/internal/v1/audit-read-feed/for-action",

@@ -102,7 +102,7 @@ tests» ADR §Обязательства п. 6 было адресовано «W
   "boundary_input": {
     "path": "apps/*/service.json + modules/*/*/composer.json",
     "revision": 2,
-    "sha256": "2cd5c890d1de4e396fa32f9a726ca74ac48fd09c06f938505e8652183d9bca15",
+    "sha256": "cee3e657ce520804856558f01ee1e579e7927c6aeb74f3d13f5bea281ad8d28d",
     "purpose": "permanent_service_and_module_manifest_source_set; sha256 covers sorted path/sha256 JSON"
   },
   "version": 1,

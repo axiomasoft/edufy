@@ -1,0 +1,6 @@
+ Container edufy-p46iw-f9efbb15-tools-run-3d87c8feb43b Creating 
+ Container edufy-p46iw-f9efbb15-tools-run-3d87c8feb43b Created 
+platform.policy_intents.acquire request: valid
+platform.policy_intents.acquire response: valid
+platform.policy_intents.read request: valid
+platform.policy_intents.read response: valid

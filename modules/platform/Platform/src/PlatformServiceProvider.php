@@ -92,6 +92,10 @@ final class PlatformServiceProvider extends ServiceProvider
             $handlers->bind('platform.tenants.read', fn ($request) => $this->app->make(Presentation\Internal\TenantsHandlers::class)->read($request));
             $handlers->bind('platform.lifecycle_school_directory.read', fn ($request) => $this->app->make(Presentation\Internal\TenantsHandlers::class)
                 ->acknowledgedSchools($request, $this->app->make(LocalLifecycleSchoolDirectory::class)));
+            $intents = $this->app->make(Presentation\Internal\PolicyIntentHandlers::class);
+            $handlers->bind('platform.policy_intents.acquire', $intents->acquire(...), $intents->authorize(...),
+                $intents->prepareAcquire(...), $intents->authorize(...));
+            $handlers->bind('platform.policy_intents.read', $intents->read(...));
             $handler = $this->app->make(PlatformHandlers::class);
             $handlers->bind('platform.settings.snapshot', fn ($request) => $handler->snapshot($request));
             $handlers->bind('platform.settings.snapshot_v2', fn ($request) => $handler->snapshotV2($request));

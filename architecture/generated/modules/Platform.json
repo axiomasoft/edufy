@@ -10,6 +10,8 @@
     "platform.lifecycle.submit",
     "platform.lifecycle_school_directory.read",
     "platform.lifecycle_school_directory.school_ids",
+    "platform.policy_intents.acquire",
+    "platform.policy_intents.read",
     "platform.scope_level_registry.active_levels_for",
     "platform.settings.snapshot",
     "platform.settings.snapshot_v2",
@@ -35,7 +37,7 @@
   },
   "service": "platform",
   "tests": {
-    "Feature": 27,
+    "Feature": 31,
     "Integration": 0,
     "Unit": 4
   }
