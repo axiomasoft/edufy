@@ -32,3 +32,73 @@ Round 2: APPROVED (notes: F-5). Every round-1 finding is closed or has its own d
 - D-19: after F-1, no wire call runs under the local advisory lock.
 - D-22..D-25: D-22 is extended by F-1..F-3. D-23, D-24 and D-25 were tooling or env issues confirmed against the baseline.
 - P-1 and P-2 remain proposals; neither is a defect.
+
+
+# Operator recovery addendum — 2026-10-27
+
+Current operator: `codex/gpt-6.1-sol/xhigh`, session `01a17c39-d064-7ce1-ac33-35e35efa942d`.
+Role: assigned bounded procedural reconciliation operator, not independent reviewer.
+This addendum settles the existing historical round 2; new review rounds: **0**.
+Source evidence: `72bf9935a377bd626664f11ec1f97e67828c36fe`.
+The preceding historical report is preserved byte for byte.
+
+## Verdict
+ACCEPT
+
+This is **current operator procedural acceptance** under the adopted P4.4 guidance
+(“A missing procedural verdict must be settled from actual operator evidence”)
+and the owner's current bounded instruction applying prior authorization «исправляй все».
+It is not a recovered historical independent-review verdict.
+
+The explicit accepted process deviation is current registration and finding-specific
+acceptance of verified existing fixes in place of missing historical native
+reopen/accepted-fix events. Original reviewer provider/model/effort/session and the
+literal historical reopen procedure remain **unknown / unproved**. No backdated
+events, artificial done→reopen, new reviewer attribution, or route/budget changes
+are made. The original earliest report `93c350f6` already includes F-1/F-2 fixes;
+it is not raw independent reviewer output. `3b9d61c8` and `28bed2b7` remain the
+historical APPROVED_WITH_NOTES and APPROVED assertions.
+
+## Findings
+
+Old severities are retained with conservative mapping: High/Med → Major,
+Low coverage → Minor, Info → Info. Corrected findings are not downgraded to close them.
+
+| ID | Current operator disposition | Evidence and limit |
+|---|---|---|
+| F-1 High → Major | Existing fix accepted from static source evidence. | `93c350f6`: pending target read precedes synchronized transaction; existing immutable decision/conflict checks remain first. Direct Social test stays deferred. |
+| F-2 High → Major | Existing fix accepted from static source evidence. | `93c350f6`: target reads precede SerializePersonalArtifacts::synchronized; existing decision/conflict checks retained. Direct AiCore test stays deferred. |
+| F-3 Med → Major | Scanner correction and complete inventory disposition accepted. | `93c350f6`, `f8cf9457`; exact retained historical/current inventory is **45**, not25. All45 records are accounted for:44 narrow static rationales and TX-26 explicitly unresolved at the already assigned P4.12 boundary. This is not “all45 safe.” RecordAuthorPayout uses K1 SQL, not the historically asserted memo-only path. |
+| F-4 Med → Major | Existing fix accepted from static source evidence. | `741622ea`: writable only for active; suspended=false assertion and schema retained. Helper attribution to the owner is historical; the original owner message was not recovered. |
+| F-5 Low → Minor | **Deferred / nonpass, unchanged.** | AiCore `pending:ai.owner-runtime-acceptance`; Social `pending:community.communication-acceptance`. Both have `runner_results=[]`, `dependency_scan_exempt=true`. Historical labels were C4.2 and C5.2 respectively. No indirect suite count establishes direct coverage. |
+| F-6 Info | Historical no-defect observation retained. | Same operation_id dedup is witnessed in ConsentWireTest source; new operation IDs append by declared design. No runtime test was executed now. |
+| F-7 Med → Major | Existing guard fix accepted from static source evidence. | `ce733f8e`: WireClient call/postBytes refuse transaction I/O; provider probe and testing baseline retained. Core files match round2; provider guard fragment matches, its entire file has later P4.5 changes. Guard test source was read, not run. |
+
+TX-26 remains **unresolved / nonpass** under canonical
+`knowledge/progress-reconciliation#external-intent-lock-boundary`:
+ExternalIntentMachine commits its claim transaction before deliver/reconcile, but
+its session advisory lock spans network calls. P4.12 must settle row/transaction
+versus session delivery serialization with concurrency/unknown-outcome evidence.
+This acceptance grants no exception to the SQL-lock rule and removes no lock.
+
+## Checked
+
+- Current evidence verification:63 source hashes/Git blobs and113 source fragments
+  match the retained prepared dispositions; fresh advisory scan matches the exact
+  45-record inventory. Historical reconstruction remains an observed reconstruction,
+  not an original historical execution receipt. Scanner output is advisory.
+- V2 manual procedure remains exactly: `Critical/Major закрыты через reopen; последний раунд ACCEPT.`
+  Its current reconciliation outcome uses the explicitly accepted procedural deviation
+  above; no assertion that historical reopen or independent ACCEPT was recovered.
+  The actual final manual observation, verdict, actor/session, candidate and times
+  are recorded separately in `V2.json`, with no invented shell exit.
+- Exact V1 is run after this addendum is final; its actual command/exit/log are
+  recorded separately in `V1.json`. No prior V1 RED is relabeled.
+- No product test suite, new independent review, subagent, paid model or conduct
+  run was launched. Government18/18+18/18, AiCore480/480 and Social21/21 remain
+  historical assertions without recovered raw command receipts.
+- Evidence and current native registration:
+  `@plan/artifacts/P4.4/operator-reconciliation-20261027/dispositions.json`,
+  `recovery-event.json`, `prepared-evidence-verification.json`, `V1.json`, `V2.json`.
+  The full seven dispositions and exact45 inventory retain their source references
+  and limits; source observations do not claim a new full security review or phase gate.
