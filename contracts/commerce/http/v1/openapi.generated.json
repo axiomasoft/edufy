@@ -1096,7 +1096,8 @@
                     }
                 },
                 "x-edufy-consumers": [
-                    "ai/AiCore"
+                    "ai/AiCore",
+                    "content/ContentStudio"
                 ],
                 "x-edufy-idempotency-retention-days": 30,
                 "x-edufy-idempotent": true,

@@ -32797,6 +32797,14 @@
         "dependency_scan_exempt": false,
         "original_sha256": null,
         "note": "P4.6 prepared Files intent acquire/read consumer: fixed caller/policy, exact school/operation/batch, immutable retry and unknown outcomes, malformed response refusal, missing credentials, unbound runtime. Registered before first scoped unit run."
+      },
+      {
+        "file": "modules/content/ContentStudio/tests/Feature/GenerationIntentTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null,
+        "note": "P4.10 concrete opt-in DispatchGenerationJobs intent: committed owner SQL, prepared Billing/AI consumer bindings and scripted HTTP; no network in transactions, frozen amount/identity, lost replies and crash replay, tenant/material/consent fencing. Registered before first scoped run; no production ACCEPT."
       }
     ],
     "dependency_scan_exempt_files": [

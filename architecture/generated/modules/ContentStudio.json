@@ -121,6 +121,12 @@
       "port": "ContentStudio\\Application\\Ports\\Commerce\\EntitlementPort"
     },
     {
+      "method": "release",
+      "operation": "commerce.reservations.release",
+      "owner": "commerce",
+      "port": "ContentStudio\\Application\\Ports\\Commerce\\CreditReservationRelease"
+    },
+    {
       "method": "reserve",
       "operation": "commerce.reservations.reserve",
       "owner": "commerce",
@@ -176,8 +182,8 @@
   },
   "service": "content",
   "tests": {
-    "Feature": 43,
+    "Feature": 44,
     "Integration": 0,
-    "Unit": 7
+    "Unit": 8
   }
 }

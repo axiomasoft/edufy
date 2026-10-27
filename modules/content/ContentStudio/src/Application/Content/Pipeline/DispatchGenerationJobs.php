@@ -34,6 +34,9 @@ final readonly class DispatchGenerationJobs
     public function execute(string $moduleId, string $schoolId, array $scopeIds, ?string $actorId = null): ?string
     {
         OwnerAdmission::require('content.application.content.pipeline.dispatchgenerationjobs.execute');
+        if (config('contentstudio.billing.enabled', false) !== false) {
+            return app(DispatchGenerationIntent::class)->execute($moduleId, $schoolId, $scopeIds, $actorId);
+        }
         CntModule::query()->whereKey($moduleId)->firstOrFail();
         $sceneIds = VidScene::query()
             ->whereIn('storyboard_id', VidStoryboard::query()->where('module_id', $moduleId)->pluck('id'))

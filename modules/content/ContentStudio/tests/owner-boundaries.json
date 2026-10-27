@@ -103,6 +103,13 @@
         "identity",
         "content"
       ]
+    },
+    {
+      "class": "GenerationIntentTest",
+      "owners": [
+        "identity",
+        "content"
+      ]
     }
   ],
   "canonical_accounts": [

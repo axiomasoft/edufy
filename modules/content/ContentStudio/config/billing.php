@@ -10,6 +10,6 @@ return [
         'caller' => 'content',
         'owner' => 'commerce',
         'secret' => env('CONTENT_BILLING_CREDENTIAL'),
-        'operations' => ['commerce.reservations.reserve'],
+        'operations' => ['commerce.reservations.reserve', 'commerce.reservations.release'],
     ],
 ];

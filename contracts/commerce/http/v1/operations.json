@@ -1193,14 +1193,21 @@
       "status": "draft",
       "implemented_in": "contract:commerce.reservations.release",
       "ports": [
-        {
-          "consumer_service": "ai",
-          "consumer_module": "AiCore",
-          "port": "AiCore\\Application\\Ports\\Commerce\\CommerceReservations",
-          "method": "release",
-          "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\CommerceReservationsUnavailable"
-        }
-      ],
+      {
+        "consumer_service": "ai",
+        "consumer_module": "AiCore",
+        "port": "AiCore\\Application\\Ports\\Commerce\\CommerceReservations",
+        "method": "release",
+        "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\CommerceReservationsUnavailable"
+      },
+      {
+        "consumer_service": "content",
+        "consumer_module": "ContentStudio",
+        "port": "ContentStudio\\Application\\Ports\\Commerce\\CreditReservationRelease",
+        "method": "release",
+        "unavailable_adapter": "ContentStudio\\Infrastructure\\Unavailable\\CommerceCreditReservationRelease"
+      }
+    ],
       "examples": {
         "request": {
           "operation_id": "01920000-0000-7000-8000-00000000a001",

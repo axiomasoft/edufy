@@ -12,6 +12,8 @@ use ContentStudio\Infrastructure\Composition\OwnerAdmission;
 
 final readonly class EstimateProductionCost
 {
+    public function __construct(private ProductionProvenance|false|null $provenance = null) {}
+
     /** @return array{total: string, per_agent: array<string, string>} */
     public function forModule(string $moduleId): array
     {
@@ -30,7 +32,7 @@ final readonly class EstimateProductionCost
         $perAgent = [];
         $total = '0.0000';
         foreach ($counts as $code => $runs) {
-            $creditPrice = app(ProductionProvenance::class)->agentCreditPrice($code);
+            $creditPrice = OwnerAdmission::resolve($this->provenance, ProductionProvenance::class)->agentCreditPrice($code);
             $price = $creditPrice !== null ? number_format((float) $creditPrice, 4, '.', '') : '0.0000';
             $line = bcmul($price, (string) $runs, 4);
             $perAgent[$code] = $line;

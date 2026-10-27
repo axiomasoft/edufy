@@ -115,7 +115,7 @@
       "to": "ai"
     },
     {
-      "count": 4,
+      "count": 5,
       "from": "content",
       "kind": "http",
       "to": "commerce"
@@ -864,6 +864,12 @@
           "operation": "commerce.entitlements.check",
           "owner": "commerce",
           "port": "ContentStudio\\Application\\Ports\\Commerce\\EntitlementPort"
+        },
+        {
+          "method": "release",
+          "operation": "commerce.reservations.release",
+          "owner": "commerce",
+          "port": "ContentStudio\\Application\\Ports\\Commerce\\CreditReservationRelease"
         },
         {
           "method": "reserve",
@@ -2276,6 +2282,7 @@
             "commerce.credit_reservations.reserve",
             "commerce.entitlement_port.credit_grant",
             "commerce.entitlements.check",
+            "commerce.reservations.release",
             "commerce.reservations.reserve"
           ],
           "identity": [

@@ -1,0 +1,11 @@
+# P4.10 ContentStudio generation intent preparation
+
+`DispatchGenerationJobs::execute` now selects durable orchestration only when the existing Billing opt-in is selected. Default-off legacy affordability, pricing and provider gates remain in place. Production and staging refuse the opt-in before intent creation; mandatory ACCEPT and independent parent review remain outstanding. No deployments, real owner grants, live providers or production data are involved.
+
+ContentStudio owns `cnt_generation_intents` from its creating migration. The intent binds module material, school, actor, provider scope, encrypted actor credential, correlation/causation, reservation/release IDs and one AI operation per planned scene/type. Pricing reads use an already committed intent context; the existing four-agent estimate is frozen once before any mutating HTTP. A changed estimate on retry cannot change that command. Changed material or an unresolved earlier plan is refused.
+
+The aggregate reservation is an affordability probe, released through the exact declared Commerce command before AI admission. Content never captures it: AI continues to own generation charging and consent. Unknown reserve has no release authority; unknown release has no dispatch authority. Both retry the same command. Expired holds and the conservative 29-day retry boundary fail closed for reconciliation rather than manufacture replacement identities.
+
+Each AI command has a persisted identity and immutable input. Lost replies replay that command. Local generation job creation and its intent receipt commit together under a module lock, and the final FSM edge and result commit together. Interleaved callers reuse owner tasks and local receipts. Prepared owner protocols, not scripted test replies, provide financial/AI idempotency guarantees; these focused tests establish caller mechanics and are not ACCEPT.
+
+Verification is the new `GenerationIntentTest` class only, registered in the migration ledger before execution, on the run-owned PostgreSQL and actual content runtime LOGIN. Its transport asserts zero transaction level and observes intent/quote commits on an independent connection. Existing prepared-client/wiring receipts remain prior evidence and are not repeated. The coordinator runs withheld V1 and commits.

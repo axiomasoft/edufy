@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace ContentStudio\Infrastructure\Clients\Commerce;
 
 use ContentStudio\Application\Ports\Commerce\CreditGateSubject;
+use ContentStudio\Application\Ports\Commerce\CreditReservationRelease;
 use ContentStudio\Application\Ports\Commerce\CreditReservations;
 use ContentStudio\Application\Ports\Commerce\GateDecision;
 use Edufy\Kernel\Tenancy\TenantContext;
@@ -17,11 +18,11 @@ use Illuminate\Support\Facades\DB;
 use LogicException;
 
 /**
- * Prepared consumer; production binding and the legacy rollback probe await U6.
+ * Prepared consumer; the opt-in generation intent supplies durable context. Production awaits ACCEPT.
  * The caller persists the intent and operation ID before IO, and reuses this context on reconciliation.
  * Commerce admits platform commands; the checked school stays bound through its school:<id> account reference.
  */
-final readonly class HttpCreditReservations implements CreditReservations
+final readonly class HttpCreditReservations implements CreditReservationRelease, CreditReservations
 {
     private const string OPERATION = 'commerce.reservations.reserve';
 
@@ -92,8 +93,40 @@ final readonly class HttpCreditReservations implements CreditReservations
         throw $this->unavailable(($result->error?->value ?? 'incomplete_reply').':'.$result->outcome->value);
     }
 
-    private function unavailable(string $reason): CapabilityUnavailable
+    public function release(CreditGateSubject $subject, string $reservationId): void
     {
-        return new CapabilityUnavailable(self::OPERATION, 'commerce', 'wire:'.$reason);
+        $operation = 'commerce.reservations.release';
+        $key = $this->tenant->key();
+        $scope = $this->context->scope;
+        if ($key->type !== 'school' || $subject->schoolId !== $key->id || $subject->userId !== null
+            || ($scope['type'] ?? null) !== 'school' || ($scope['id'] ?? null) !== $key->id
+            || ($scope['owner'] ?? null) !== 'commerce' || ($scope['purpose'] ?? null) !== 'reservations.release'
+            || $this->context->actorCredential === null || trim($this->context->actorCredential) === '') {
+            throw $this->unavailable('forbidden:not_applied', $operation);
+        }
+        if (DB::transactionLevel() !== 0) {
+            throw new LogicException('Commerce reservation IO requires no caller transaction.');
+        }
+        if (preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iD', $reservationId) !== 1) {
+            throw $this->unavailable('invalid:not_applied', $operation);
+        }
+        $result = $this->client->call($operation, ['reservation_id' => $reservationId], new CallContext(
+            operationId: $this->context->operationId, correlationId: $this->context->correlationId,
+            scope: ['type' => 'platform', 'owner' => 'commerce', 'id' => null, 'purpose' => 'reservations.release'],
+            actorCredential: $this->context->actorCredential, causationId: $this->context->causationId,
+            expectedRevision: $this->context->expectedRevision, reason: $this->context->reason,
+        ));
+        if ($result->ok() && ! $result->pending()
+            && ($result->data['result']['reservation_id'] ?? null) === $reservationId
+            && ($result->data['result']['state'] ?? null) === 'released') {
+            return;
+        }
+
+        throw $this->unavailable(($result->error?->value ?? 'incomplete_reply').':'.$result->outcome->value, $operation);
+    }
+
+    private function unavailable(string $reason, string $operation = self::OPERATION): CapabilityUnavailable
+    {
+        return new CapabilityUnavailable($operation, 'commerce', 'wire:'.$reason);
     }
 }

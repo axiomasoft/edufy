@@ -29987,6 +29987,34 @@
       "owning_slice": "P4",
       "availability": "source-declared object; existence/applied migration state not queried",
       "parent_object": "table:org_school_census_generation"
+    },
+    {
+      "id": "table:cnt_generation_intents",
+      "name": "cnt_generation_intents",
+      "kind": "table",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "creator": {
+        "migration_owner": "ContentStudio",
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_28_030000_create_cnt_generation_intents.php",
+        "target_role": "content_migrator"
+      },
+      "source": {
+        "path": "modules/content/ContentStudio/database/migrations/2026_10_28_030000_create_cnt_generation_intents.php",
+        "line": 16,
+        "sha256": "062cd48f1a97cf5f12f1d20f1480983733625b0c38803397140f16fbc381109f"
+      },
+      "ownership_basis": "ContentStudio creating migration; persisted generation command custody, not prefix inference",
+      "status": "source_declared",
+      "owning_slice": "P4.10",
+      "availability": "Source declared; production/staging cutover remains blocked pending mandatory ACCEPT.",
+      "models": [
+        {
+          "class": "ContentStudio\\Domain\\Content\\Models\\CntGenerationIntent",
+          "path": "modules/content/ContentStudio/src/Domain/Content/Models/CntGenerationIntent.php"
+        }
+      ]
     }
   ],
   "migrations": [
@@ -36677,6 +36705,25 @@
       "alters": [],
       "references": [
         "table:org_schools"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "modules/content/ContentStudio/database/migrations/2026_10_28_030000_create_cnt_generation_intents.php",
+      "module": "ContentStudio",
+      "service": "content",
+      "origin": "module",
+      "load_state": "module_discovery",
+      "creates": [
+        "table:cnt_generation_intents"
+      ],
+      "alters": [],
+      "references": [
+        "table:cnt_modules"
       ],
       "candidates": [],
       "up_reachable_methods": [

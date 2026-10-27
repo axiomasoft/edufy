@@ -1,0 +1,203 @@
+{
+  "kind": "module",
+  "target": "ContentStudio",
+  "service": "content",
+  "suite": "application",
+  "run_id": "p410contentintent20261028",
+  "skeleton": false,
+  "closure": [
+    "ContentStudio"
+  ],
+  "discovered": 42,
+  "deferred": {
+    "modules/content/ContentStudio/tests/Feature/AgeClassificationTest.php": "pending:content.owner-runtime-acceptance",
+    "modules/content/ContentStudio/tests/Feature/ContentDemoCourseTest.php": "pending:content.owner-runtime-acceptance",
+    "modules/content/ContentStudio/tests/Feature/ContentLifecycleTest.php": "pending:content.owner-runtime-acceptance",
+    "modules/content/ContentStudio/tests/Feature/ContentPipelineTest.php": "pending:content.owner-runtime-acceptance",
+    "modules/content/ContentStudio/tests/Feature/ContentSchemaTest.php": "pending:content.owner-runtime-acceptance",
+    "modules/content/ContentStudio/tests/Feature/CrossBorderGateTest.php": "pending:content.owner-runtime-acceptance",
+    "modules/content/ContentStudio/tests/Feature/GenerationRetryTest.php": "pending:content.owner-runtime-acceptance",
+    "modules/content/ContentStudio/tests/Feature/KbDemoCorpusTest.php": "pending:content.owner-runtime-acceptance",
+    "modules/content/ContentStudio/tests/Feature/KbLegalGateTest.php": "pending:content.owner-runtime-acceptance",
+    "modules/content/ContentStudio/tests/Feature/KbLegalWorkflowTest.php": "pending:content.owner-runtime-acceptance",
+    "modules/content/ContentStudio/tests/Feature/KbLifecycleTest.php": "pending:content.owner-runtime-acceptance",
+    "modules/content/ContentStudio/tests/Feature/KbOverrideGateTest.php": "pending:content.owner-runtime-acceptance",
+    "modules/content/ContentStudio/tests/Feature/KbSchemaTest.php": "pending:content.owner-runtime-acceptance",
+    "modules/content/ContentStudio/tests/Feature/ModulePublicationTest.php": "pending:content.owner-runtime-acceptance",
+    "modules/content/ContentStudio/tests/Feature/PretrainingGateTest.php": "pending:content.owner-runtime-acceptance",
+    "modules/content/ContentStudio/tests/Feature/ProductionCreditsTest.php": "pending:content.owner-runtime-acceptance",
+    "modules/content/ContentStudio/tests/Feature/ProductionManifestTest.php": "pending:content.owner-runtime-acceptance",
+    "modules/content/ContentStudio/tests/Feature/PublicationGatesTest.php": "pending:content.owner-runtime-acceptance",
+    "modules/content/ContentStudio/tests/Feature/TemplateRotationTest.php": "pending:content.owner-runtime-acceptance"
+  },
+  "excluded": [],
+  "providers": [
+    "Edufy\\Kernel\\KernelServiceProvider",
+    "Edufy\\Outbox\\OutboxServiceProvider",
+    "ContentStudio\\ContentStudioServiceProvider"
+  ],
+  "trace": {
+    "window": {
+      "started": 1793144545.251404,
+      "finished": 1793144550.485989
+    },
+    "revision": null,
+    "inputs": {
+      "sha256": "f88d517b8fedce5d0ee278c22a6ca3429a39ca5bdda9f0382a6178a27b81dc99",
+      "files": 537,
+      "dirs": [
+        "modules/content/ContentStudio",
+        "apps/content",
+        "packages"
+      ]
+    },
+    "storage": "apps/content/storage/framework/testing/runs/p410contentintent20261028",
+    "fake_drivers": {
+      "MESSENGER_DRIVER": "fake",
+      "SOCIAL_DRIVER": "fake",
+      "BILLING_PAYMENT_DRIVER": "fake",
+      "AICORE_LLM_DRIVER": "fake",
+      "AICORE_VOICE_DRIVER": "fake"
+    },
+    "contracts": "none: explicit fake drivers in this module contour",
+    "application": {
+      "service": "content",
+      "providers": [
+        "Illuminate\\Events\\EventServiceProvider",
+        "Illuminate\\Log\\LogServiceProvider",
+        "Illuminate\\Log\\Context\\ContextServiceProvider",
+        "Illuminate\\Routing\\RoutingServiceProvider",
+        "Illuminate\\Auth\\AuthServiceProvider",
+        "Illuminate\\Cookie\\CookieServiceProvider",
+        "Illuminate\\Database\\DatabaseServiceProvider",
+        "Illuminate\\Encryption\\EncryptionServiceProvider",
+        "Illuminate\\Filesystem\\FilesystemServiceProvider",
+        "Illuminate\\Foundation\\Providers\\FormRequestServiceProvider",
+        "Illuminate\\Testing\\ParallelTestingServiceProvider",
+        "Illuminate\\Foundation\\Providers\\FoundationServiceProvider",
+        "Illuminate\\Notifications\\NotificationServiceProvider",
+        "Illuminate\\Pagination\\PaginationServiceProvider",
+        "Illuminate\\Session\\SessionServiceProvider",
+        "Illuminate\\View\\ViewServiceProvider",
+        "Edufy\\Kernel\\KernelServiceProvider",
+        "Edufy\\Runtime\\RuntimeServiceProvider",
+        "Edufy\\Outbox\\OutboxServiceProvider",
+        "ContentStudio\\ContentStudioServiceProvider",
+        "Illuminate\\Foundation\\Support\\Providers\\EventServiceProvider",
+        "Illuminate\\Broadcasting\\BroadcastServiceProvider",
+        "Illuminate\\Bus\\BusServiceProvider",
+        "Illuminate\\Cache\\CacheServiceProvider",
+        "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+        "Illuminate\\Database\\MigrationServiceProvider",
+        "Illuminate\\Foundation\\Providers\\ComposerServiceProvider",
+        "Illuminate\\Foundation\\Providers\\ConsoleSupportServiceProvider",
+        "Illuminate\\Concurrency\\ConcurrencyServiceProvider",
+        "Illuminate\\Image\\ImageServiceProvider",
+        "Illuminate\\Hashing\\HashServiceProvider",
+        "Illuminate\\Mail\\MailServiceProvider",
+        "Illuminate\\Auth\\Passwords\\PasswordResetServiceProvider",
+        "Illuminate\\Pipeline\\PipelineServiceProvider",
+        "Illuminate\\Queue\\QueueServiceProvider",
+        "Illuminate\\Redis\\RedisServiceProvider",
+        "Illuminate\\Translation\\TranslationServiceProvider",
+        "Illuminate\\Validation\\ValidationServiceProvider"
+      ],
+      "composition": "narrowed",
+      "database": {
+        "host": "pgsql",
+        "port": "5432",
+        "database": "edufy_p410contentintent20261028_test",
+        "username": "edufy_baseline",
+        "search_path": "content"
+      },
+      "drivers": {
+        "cache": "array",
+        "queue": "sync",
+        "session": "array",
+        "mail": "array",
+        "filesystem": "testing"
+      }
+    },
+    "database": {
+      "endpoint": "pgsql:5432/edufy_p410contentintent20261028_test",
+      "login": "edufy_baseline",
+      "schema": "content",
+      "schemas_with_tables": [
+        "content",
+        "identity",
+        "integration"
+      ],
+      "migrations": {
+        "count": 43,
+        "sha256": "10dfa486889f819512ac9ceaecd5e74e199b7bb253c0712b26c2700a98564602",
+        "names": [
+          "0001_01_01_000001_create_cache_table",
+          "0001_01_01_000002_create_jobs_table",
+          "2026_09_19_100000_create_kb_sources_table",
+          "2026_09_19_100010_create_kb_topics_table",
+          "2026_09_19_100020_create_kb_entries_table",
+          "2026_09_19_100030_create_kb_pretraining_completions_table",
+          "2026_09_19_100040_seed_kb_settings",
+          "2026_09_19_100050_allow_kb_region_scope",
+          "2026_09_19_100060_add_rightsholder_fields_to_kb_sources",
+          "2026_09_19_100070_add_moderation_check_to_kb_entries",
+          "2026_09_19_100100_create_cnt_style_profiles_table",
+          "2026_09_19_100110_create_cnt_templates_table",
+          "2026_09_19_100120_create_cnt_courses_table",
+          "2026_09_19_100130_create_cnt_modules_table",
+          "2026_09_19_100140_create_cnt_scripts_table",
+          "2026_09_19_100150_create_vid_storyboards_table",
+          "2026_09_19_100160_create_vid_scenes_table",
+          "2026_09_19_100170_create_vid_generation_jobs_table",
+          "2026_09_19_100180_create_vid_assets_table",
+          "2026_09_19_100190_add_output_asset_fk_to_vid_generation_jobs",
+          "2026_09_19_100200_create_cnt_qa_reviews_table",
+          "2026_09_19_100210_add_video_ref_fk_to_kb_pretraining_completions",
+          "2026_09_19_100220_seed_content_settings",
+          "2026_09_19_100230_add_age_rating_to_cnt_modules",
+          "2026_09_19_100240_add_production_manifest_to_cnt_modules",
+          "2026_09_19_100250_add_publication_check_to_cnt_modules",
+          "2026_09_19_100250_seed_cross_border_setting",
+          "2026_09_19_100260_seed_content_retention_setting",
+          "2026_10_10_100000_create_transport_carriers",
+          "2026_10_10_100200_delivery_fence_carriers",
+          "2026_10_11_120000_k1_canonical_reference_contentstudio",
+          "2026_10_11_130100_create_policy_snapshot",
+          "2026_10_11_130200_widen_carrier_audit_created_at_precision",
+          "2026_10_16_100000_preserve_carrier_origin_scope",
+          "2026_10_17_040000_create_kb_publication_bases",
+          "2026_10_17_050000_create_kb_revision_withdrawals",
+          "2026_10_17_060000_create_module_material_qa_basis",
+          "2026_10_17_070000_create_module_publication_custody",
+          "2026_10_17_080000_create_module_revision_withdrawals",
+          "2026_10_22_120000_add_keys_to_policy_snapshot",
+          "2026_10_22_130000_add_staleness_to_policy_snapshot",
+          "2026_10_26_120000_expire_policy_snapshots_for_service_owned_invalidation",
+          "2026_10_28_030000_create_cnt_generation_intents"
+        ]
+      }
+    }
+  },
+  "runner_exit": 1,
+  "status": "failed",
+  "tests": 1,
+  "passed": 0,
+  "failed": 1,
+  "errors": 0,
+  "skipped": 0,
+  "assertions": 2,
+  "files": {
+    "modules/content/ContentStudio/tests/Feature/GenerationIntentTest.php": {
+      "passed": 0,
+      "failed": 1,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "messages": {
+    "modules/content/ContentStudio/tests/Feature/GenerationIntentTest.php": {
+      "PHPUnit\\Framework\\ExpectationFailedException: Lost reserve reply reuses committed identity and amount after price changesRaw-доступ к школьному носителю вне allowlist запрещён.": 1
+    }
+  },
+  "exit": 1
+}

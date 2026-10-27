@@ -62,6 +62,7 @@ use ContentStudio\Application\Ports\Ai\ProductionProvenance;
 use ContentStudio\Application\Ports\Ai\PublishedModuleReader;
 use ContentStudio\Application\Ports\Ai\SessionKnowledgePort;
 use ContentStudio\Application\Ports\Ai\TopicResolutionPort;
+use ContentStudio\Application\Ports\Commerce\CreditReservationRelease;
 use ContentStudio\Application\Ports\Commerce\CreditReservations;
 use ContentStudio\Application\Ports\Commerce\EntitlementPort;
 use ContentStudio\Application\Ports\Identity\AnonymizedActors;
@@ -115,6 +116,7 @@ use ContentStudio\Infrastructure\Tenancy\ContentStudioTenantSqlExemption;
 use ContentStudio\Infrastructure\Unavailable\AiAgentRunner;
 use ContentStudio\Infrastructure\Unavailable\AiAgentTaskReader;
 use ContentStudio\Infrastructure\Unavailable\AiProductionProvenance;
+use ContentStudio\Infrastructure\Unavailable\CommerceCreditReservationRelease;
 use ContentStudio\Infrastructure\Unavailable\CommerceCreditReservations;
 use ContentStudio\Infrastructure\Unavailable\CommerceEntitlementPort;
 use ContentStudio\Infrastructure\Unavailable\IdentityAnonymizedActors;
@@ -324,8 +326,10 @@ final class ContentStudioServiceProvider extends ServiceProvider
             throw new CapabilityUnavailable('content.ai', 'ai', 'wire:unavailable:not_applied');
         }
 
-        return new HttpAgentRuns(new WireClient(new ContractCatalog($this->wireContractsDir()),
-            new OwnerEndpoint('content', 'ai', $url, $secret, ! $this->app->environment('production'))), $tenant, $context);
+        return new HttpAgentRuns($this->app->makeWith(WireClient::class, [
+            'catalog' => new ContractCatalog($this->wireContractsDir()),
+            'endpoint' => new OwnerEndpoint('content', 'ai', $url, $secret, ! $this->app->environment('production')),
+        ]), $tenant, $context);
     }
 
     /** Foreign consumer ports default to named CapabilityUnavailable adapters until their owning protocol is configured. */
@@ -377,6 +381,13 @@ final class ContentStudioServiceProvider extends ServiceProvider
 
             return $this->billingReservations($app, $parameters['context'] ?? null);
         });
+        $this->app->bind(CreditReservationRelease::class, function (Application $app, array $parameters): CreditReservationRelease {
+            if (config('contentstudio.billing.enabled', false) === false) {
+                return new CommerceCreditReservationRelease;
+            }
+
+            return $this->billingReservations($app, $parameters['context'] ?? null);
+        });
         $this->app->bind(AnonymizedActors::class, IdentityAnonymizedActors::class);
         $this->app->bind(HeldPrescreenQueue::class, fn (): HeldPrescreenQueue => new HttpHeldPrescreenQueue($this->moderationClient(), $this->moderationContext()));
         $this->app->bind(PublicationPrescreen::class, fn (): PublicationPrescreen => new HttpPublicationPrescreen($this->moderationClient(), $this->moderationContext()));
@@ -413,7 +424,7 @@ final class ContentStudioServiceProvider extends ServiceProvider
             || filter_var($url, FILTER_VALIDATE_URL) === false || ! in_array(parse_url($url, PHP_URL_SCHEME), ['http', 'https'], true)
             || ! is_string($secret) || strlen(trim($secret)) < 32
             || ($credential['caller'] ?? null) !== 'content' || ($credential['owner'] ?? null) !== 'commerce'
-            || ($credential['operations'] ?? null) !== ['commerce.reservations.reserve']) {
+            || ($credential['operations'] ?? null) !== ['commerce.reservations.reserve', 'commerce.reservations.release']) {
             throw new CapabilityUnavailable('content.billing.consumer', 'content', 'billing_configuration_incomplete');
         }
         if (! $context instanceof CallContext) {
