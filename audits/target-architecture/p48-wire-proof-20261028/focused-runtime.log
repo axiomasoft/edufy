@@ -1,0 +1,13 @@
+ Container edufy-p48wire-eeecbcc1-pgsql-1 Running 
+ Container edufy-p48wire-eeecbcc1-pgsql-1 Waiting 
+ Container edufy-p48wire-eeecbcc1-pgsql-1 Healthy 
+ Container edufy-p48wire-eeecbcc1-test-run-e994476c5e47 Creating 
+ Container edufy-p48wire-eeecbcc1-test-run-e994476c5e47 Created 
+test: school: synced edufy/contingent
+
+   INFO  Wrote list of tests that would have been run to /app/apps/school/storage/framework/testing/runs/p48wire_eeecbcc1/harness/owner-fixture-tests.xml.
+
+test: identity: synced edufy/identity
+test: identity: synced edufy/outbox
+test: vendor preflight moderation: missing or linked directory: /app/apps/moderation/vendor; no install was attempted. Check vendor ownership and EDUFY_TOOLS_UID/EDUFY_TOOLS_GID (rootless Docker may need 0:0).
+

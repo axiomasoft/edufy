@@ -1,6 +1,11 @@
 {
   "tests": [
     {
+      "class": "SanctionOwnerDeliveryTest",
+      "owners": ["identity", "school", "moderation"],
+      "runtime_apps": ["moderation"]
+    },
+    {
       "class": "SchoolCommandRuntimeTest",
       "owners": [
         "identity",

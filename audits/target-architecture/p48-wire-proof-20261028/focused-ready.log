@@ -1,0 +1,281 @@
+ Container edufy-p48wire-eeecbcc1-pgsql-1 Running 
+ Container edufy-p48wire-eeecbcc1-pgsql-1 Waiting 
+ Container edufy-p48wire-eeecbcc1-pgsql-1 Healthy 
+ Container edufy-p48wire-eeecbcc1-test-run-8921015c0739 Creating 
+ Container edufy-p48wire-eeecbcc1-test-run-8921015c0739 Created 
+test: school: synced edufy/contingent
+
+   INFO  Wrote list of tests that would have been run to /app/apps/school/storage/framework/testing/runs/p48wire_eeecbcc1/harness/owner-fixture-tests.xml.
+
+test: moderation: synced edufy/moderation
+db: schema ai (owner ai_owner; runtime cap 5)
+db: schema commerce (owner commerce_owner; runtime cap 5)
+db: schema community (owner community_owner; runtime cap 6)
+db: schema content (owner content_owner; runtime cap 8)
+db: schema files (owner files_owner; runtime cap 5)
+db: schema government (owner government_owner; runtime cap 5)
+db: schema identity (owner identity_owner; runtime cap 5)
+db: schema moderation (owner moderation_owner; runtime cap 5)
+db: schema notifications (owner notifications_owner; runtime cap 5)
+db: schema platform (owner platform_owner; runtime cap 5)
+db: schema public_portal (owner public_portal_owner; runtime cap 4)
+db: schema school (owner school_owner; runtime cap 10)
+db: technical schema integration (owner integration_owner, no grants)
+db: extension btree_gist in public
+db: integration catalog, publications, deliveries, cursors, narrow functions
+db: identity.assert_canonical_reference_v1 owner identity_k1, lock_timeout 1000ms, execute ai_runtime,commerce_runtime,community_runtime,content_runtime,files_runtime,government_runtime,identity_runtime,moderation_runtime,notifications_runtime,platform_runtime,public_portal_runtime,school_runtime
+db: files.commit_binding_v1 owner files_k2, lock_timeout 1000ms, execute government_runtime,school_runtime
+db: roles 51 (login 36), connection caps 92 of budget 121 (max_connections 150)
+
+   INFO  Preparing database.  
+
+  Creating migration table ....................................... 9.31ms DONE
+
+   INFO  Running migrations.  
+
+  0001_01_01_000001_create_cache_table ........................... 5.99ms DONE
+  0001_01_01_000002_create_jobs_table ........................... 11.44ms DONE
+  2026_09_13_020090_create_users_table .......................... 14.07ms DONE
+  2026_09_13_020101_create_idt_parent_links_table ............... 10.02ms DONE
+  2026_09_13_020102_create_idt_consents_table ................... 12.33ms DONE
+  2026_09_27_120000_add_canonical_account_resolution ............ 10.41ms DONE
+  2026_10_01_000000_create_azguard_storage ...................... 59.59ms DONE
+  2026_10_10_100000_create_transport_carriers ................... 15.65ms DONE
+  2026_10_10_100200_delivery_fence_carriers ...................... 8.06ms DONE
+  2026_10_10_120000_identity_login_sessions_and_actor_credentials  16.55ms DONE
+  2026_10_11_130100_create_policy_snapshot ...................... 10.11ms DONE
+  2026_10_11_130200_widen_carrier_audit_created_at_precision ..... 1.11ms DONE
+  2026_10_16_100000_preserve_carrier_origin_scope ................ 2.64ms DONE
+  2026_10_22_100000_create_idt_wire_commands ..................... 7.41ms DONE
+  2026_10_22_120000_add_keys_to_policy_snapshot .................. 2.89ms DONE
+  2026_10_22_130000_add_staleness_to_policy_snapshot ............. 1.98ms DONE
+  2026_10_26_120000_expire_policy_snapshots_for_service_owned_invalidation  1.56ms DONE
+  2026_10_28_000100_add_actor_credential_authorization ........... 3.90ms DONE
+
+db: migrate identity exit=0
+
+   INFO  Preparing database.  
+
+  Creating migration table ....................................... 7.66ms DONE
+
+   INFO  Running migrations.  
+
+  0001_01_01_000001_create_cache_table ........................... 7.43ms DONE
+  0001_01_01_000002_create_jobs_table ........................... 13.29ms DONE
+  2026_09_13_020000_create_org_school_types_table ................ 5.35ms DONE
+  2026_09_13_020010_create_org_school_networks_table ............. 4.93ms DONE
+  2026_09_13_020020_create_org_schools_table .................... 13.61ms DONE
+  2026_09_13_020030_create_org_academic_years_table .............. 9.56ms DONE
+  2026_09_13_020040_create_org_buildings_table ................... 8.20ms DONE
+  2026_09_13_020050_create_org_rooms_table ...................... 12.73ms DONE
+  2026_09_13_020060_create_org_classes_table .................... 14.56ms DONE
+  2026_09_13_020070_create_org_terms_table ...................... 21.52ms DONE
+  2026_09_13_020080_create_org_calendar_days_table .............. 21.12ms DONE
+  2026_09_13_020100_create_idt_memberships_table ................ 10.49ms DONE
+  2026_09_13_020103_create_idt_student_enrollments_table ........ 16.68ms DONE
+  2026_09_13_020104_create_idt_school_enrollments_table ......... 15.08ms DONE
+  2026_09_13_020110_create_idt_transition_coordinators_table .... 18.37ms DONE
+  2026_09_13_020111_create_idt_enrollment_leaves_table .......... 11.53ms DONE
+  2026_09_13_020120_create_org_school_events_table .............. 21.40ms DONE
+  2026_09_13_020121_create_org_school_event_participants_table .. 11.93ms DONE
+  2026_09_13_020139_add_homeroom_staff_id_to_org_classes_table ... 2.96ms DONE
+  2026_09_13_020140_add_homeroom_staff_fk_to_org_classes_table ... 3.20ms DONE
+  2026_09_13_030000_create_edu_disciplines_table ................ 10.44ms DONE
+  2026_09_13_030010_create_org_class_groups_table ............... 21.71ms DONE
+  2026_09_13_030020_create_org_class_group_members_table ........ 13.39ms DONE
+  2026_09_13_030030_create_idt_class_subjects_table ............. 21.58ms DONE
+  2026_09_13_030040_create_sch_bell_schedules_table .............. 8.08ms DONE
+  2026_09_13_030050_create_sch_periods_table .................... 12.59ms DONE
+  2026_09_13_030060_create_sch_timetable_entries_table .......... 45.10ms DONE
+  2026_09_13_030070_create_sch_lesson_changes_table ............. 29.45ms DONE
+  2026_09_13_030080_create_jrn_class_sessions_table ............. 29.35ms DONE
+  2026_09_13_040100_create_jrn_grade_scales_table ................ 8.04ms DONE
+  2026_09_13_040101_create_jrn_grade_categories_table ............ 6.75ms DONE
+  2026_09_13_040102_create_lsn_assignments_table ................ 22.26ms DONE
+  2026_09_13_040103_create_jrn_submissions_table ................ 17.55ms DONE
+  2026_09_13_040104_create_jrn_marks_table ...................... 35.93ms DONE
+  2026_09_13_040105_create_jrn_mark_disputes_table .............. 12.86ms DONE
+  2026_09_13_040106_create_jrn_attendance_table ................. 15.35ms DONE
+  2026_09_13_040107_create_jrn_behavior_notes_table ............. 13.07ms DONE
+  2026_09_13_040108_add_mark_fk_to_jrn_submissions_table ......... 5.75ms DONE
+  2026_09_13_040109_add_scale_fk_to_idt_class_subjects_table ..... 2.95ms DONE
+  2026_09_13_040200_fix_jrn_mark_correction_constraints .......... 5.60ms DONE
+  2026_09_14_000100_add_interval_to_org_class_group_members_table  18.92ms DONE
+  2026_09_14_040400_create_jrn_absence_episodes_table ........... 38.16ms DONE
+  2026_09_14_040500_add_class_subject_to_lsn_assignments_table ... 5.41ms DONE
+  2026_09_14_051020_add_school_territory ......................... 6.57ms DONE
+  2026_09_14_060100_create_idt_student_expulsions_table ......... 13.92ms DONE
+  2026_09_14_060101_create_org_class_transfers_table ............ 14.28ms DONE
+  2026_09_14_060102_create_idt_staff_verifications_table ........ 15.54ms DONE
+  2026_09_14_060103_add_school_id_and_open_episode_unique_to_idt_enrollment_leaves  8.31ms DONE
+  2026_09_14_060200_create_idt_enrollment_orders_table .......... 14.21ms DONE
+  2026_09_14_060201_create_idt_education_documents_table ........ 22.80ms DONE
+  2026_09_14_060202_link_order_refs_to_order_registry ........... 11.38ms DONE
+  2026_09_14_060203_create_jrn_academic_debts_table ............. 25.20ms DONE
+  2026_09_14_060204_create_jrn_academic_debt_attempts_table ..... 12.98ms DONE
+  2026_09_14_060205_create_jrn_gia_admissions_table ............. 17.81ms DONE
+  2026_09_14_060206_create_jrn_gia_results_table ................ 16.75ms DONE
+  2026_09_14_060400_add_agreed_date_and_resolution_to_idt_student_transfers  2.63ms DONE
+  2026_09_14_070000_add_conditional_promotion_to_idt_student_enrollments_table  3.23ms DONE
+  2026_09_15_010000_create_org_clubs_table ....................... 7.18ms DONE
+  2026_09_15_010010_create_org_club_staff_table ................. 12.21ms DONE
+  2026_09_15_010020_create_org_club_members_table ............... 12.76ms DONE
+  2026_09_15_010030_create_org_club_schedules_table ............. 13.16ms DONE
+  2026_09_15_010040_create_org_club_sessions_table .............. 18.61ms DONE
+  2026_09_15_010050_create_org_club_attendance_table ............ 10.52ms DONE
+  2026_09_15_020000_create_org_club_staff_verifications_table ... 14.91ms DONE
+  2026_09_15_020010_add_verification_id_to_org_club_staff_table .. 3.32ms DONE
+  2026_09_15_030000_add_temporal_key_to_org_club_schedules ....... 2.06ms DONE
+  2026_09_15_080000_create_idt_promotion_facts_table ............ 13.36ms DONE
+  2026_09_15_090000_add_final_mark_year_context .................. 8.07ms DONE
+  2026_09_15_090010_add_homework_term_context .................... 6.31ms DONE
+  2026_09_15_100000_add_class_group_membership_history ........... 4.83ms DONE
+  2026_09_15_110000_add_prescreen_content_to_idt_staff_verifications  1.57ms DONE
+  2026_09_18_080700_add_ai_task_fk_to_journal_tables ............. 0.41ms DONE
+  2026_09_18_100400_create_jrn_parent_digest_table ............... 8.70ms DONE
+  2026_09_18_100410_create_jrn_school_analytics_daily_table ...... 8.98ms DONE
+  2026_09_19_130170_add_ministry_id_to_org_schools_table ......... 3.10ms DONE
+  2026_09_27_100000_create_finalized_statements ................. 27.01ms DONE
+  2026_09_27_100010_add_class_enrollment_orders .................. 7.88ms DONE
+  2026_09_27_150000_add_staff_reporting_attributes ............... 9.07ms DONE
+  2026_10_01_000000_create_azguard_storage ...................... 67.10ms DONE
+  2026_10_09_000100_bind_statement_purge_to_maintenance_role ..... 1.54ms DONE
+  2026_10_10_100000_create_transport_carriers ................... 21.98ms DONE
+  2026_10_10_100200_delivery_fence_carriers ..................... 11.16ms DONE
+  2026_10_11_120000_k1_canonical_reference_analytics ............. 1.84ms DONE
+  2026_10_11_120000_k1_canonical_reference_clubs ................. 2.60ms DONE
+  2026_10_11_120000_k1_canonical_reference_contingent ............ 3.95ms DONE
+  2026_10_11_120000_k1_canonical_reference_journal ............... 4.18ms DONE
+  2026_10_11_120000_k1_canonical_reference_schoolorg ............. 2.53ms DONE
+  2026_10_11_120000_k1_canonical_reference_timetable ............. 1.93ms DONE
+  2026_10_11_130100_create_policy_snapshot ...................... 13.91ms DONE
+  2026_10_11_130200_widen_carrier_audit_created_at_precision ..... 1.48ms DONE
+  2026_10_14_200000_add_ministry_revision_to_org_schools ......... 2.36ms DONE
+  2026_10_16_100000_preserve_carrier_origin_scope ................ 3.91ms DONE
+  2026_10_17_020000_create_org_wire_commands ..................... 8.24ms DONE
+  2026_10_21_100000_add_revision_to_org_club_staff_verifications . 3.15ms DONE
+  2026_10_22_120000_add_keys_to_policy_snapshot .................. 3.82ms DONE
+  2026_10_22_130000_add_staleness_to_policy_snapshot ............. 2.54ms DONE
+  2026_10_26_120000_expire_policy_snapshots_for_service_owned_invalidation  1.72ms DONE
+  2026_10_27_210000_create_idt_staff_sanctions_table ............ 10.83ms DONE
+  2026_10_27_220000_add_staff_sanction_restore_token ............. 2.80ms DONE
+  2026_10_27_230000_preserve_staff_sanction_provenance_on_profile_updates  1.78ms DONE
+  2026_10_28_000000_add_ai_check_intent_to_jrn_submissions ....... 1.87ms DONE
+  2026_10_28_010000_create_jrn_school_fact_publications .......... 9.50ms DONE
+  2026_10_28_010000_create_staff_sanction_projection_bootstrap .. 21.77ms DONE
+
+db: migrate school exit=0
+
+   INFO  Preparing database.  
+
+  Creating migration table ....................................... 7.74ms DONE
+
+   INFO  Running migrations.  
+
+  0001_01_01_000001_create_cache_table ........................... 7.29ms DONE
+  0001_01_01_000002_create_jobs_table ........................... 12.73ms DONE
+  2026_09_18_100000_create_mod_reportable_types_table ........... 23.62ms DONE
+  2026_09_18_100010_create_mod_reports_table .................... 17.09ms DONE
+  2026_09_18_100020_create_mod_sanctions_table .................. 13.51ms DONE
+  2026_09_18_100030_create_mod_appeals_table ..................... 9.51ms DONE
+  2026_09_18_100040_create_mod_held_content_table ............... 11.77ms DONE
+  2026_09_21_150080_register_marketplace_enum_deltas ............. 3.54ms DONE
+  2026_10_10_100000_create_transport_carriers ................... 20.39ms DONE
+  2026_10_10_100200_delivery_fence_carriers ...................... 9.58ms DONE
+  2026_10_11_120000_k1_canonical_reference_moderation ............ 3.59ms DONE
+  2026_10_11_130000_create_mod_prescreen_verdicts_table ......... 11.17ms DONE
+  2026_10_11_130010_add_source_key_to_mod_reports_table .......... 3.36ms DONE
+  2026_10_11_130100_create_policy_snapshot ...................... 12.93ms DONE
+  2026_10_11_130200_widen_carrier_audit_created_at_precision ..... 1.39ms DONE
+  2026_10_16_100000_preserve_carrier_origin_scope ................ 3.52ms DONE
+  2026_10_16_200000_create_manual_crisis_signals ................. 5.56ms DONE
+  2026_10_17_000000_add_prescreen_preparation .................... 5.54ms DONE
+  2026_10_17_010000_create_mod_wire_commands .................... 17.37ms DONE
+  2026_10_22_120000_add_keys_to_policy_snapshot .................. 2.74ms DONE
+  2026_10_22_130000_add_staleness_to_policy_snapshot ............. 1.77ms DONE
+  2026_10_26_120000_expire_policy_snapshots_for_service_owned_invalidation  1.32ms DONE
+  2026_10_27_200000_add_sanction_revision ........................ 2.78ms DONE
+  2026_10_28_000000_create_sanction_projection_ledger ........... 13.89ms DONE
+
+db: migrate moderation exit=0
+Identity fixtures: 2 canonical accounts under identity_runtime
+
+   FAIL  Contingent\Tests\Feature\Boundary\SanctionOwnerDeliveryTest
+  ⨯ real school outbox delivery is isolated idempotent and recovers aft… 2.35s  
+  ⨯ real platform outbox preserves manual bans and recovers reordered t… 1.90s  
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Contingent\Tests\Feature\Boundary\Sanctio…  ProcessFailedException   
+  The command "'/usr/local/bin/php' '/app/modules/moderation/Moderation/tests/Fixtures/sanction-producer.php' '{"operation":"issue","school":"01a17f5f-bdc3-705b-9a13-c16408f372f2","user":"01920000-0000-7000-8000-0000000000d1","sanction":null}'" failed.
+
+Exit Code: 255(Unknown error)
+
+Working directory: /app
+
+Output:
+================
+
+
+Error Output:
+================
+[27-Oct-2026 21:59:03 UTC] PHP Fatal error:  Uncaught Error: Interface "Edufy\Kernel\Events\EventRegistry" not found in /app/tools/testing/SanctionTransportFixture.php:14
+Stack trace:
+#0 /app/modules/moderation/Moderation/tests/Fixtures/sanction-producer.php(21): require()
+#1 {main}
+  thrown in /app/tools/testing/SanctionTransportFixture.php on line 14
+
+  at /app/apps/school/vendor/symfony/process/Process.php:293
+    289▕      */
+    290▕     public function mustRun(?callable $callback = null, array $env = []): static
+    291▕     {
+    292▕         if (0 !== $this->run($callback, $env)) {
+  ➜ 293▕             throw new ProcessFailedException($this);
+    294▕         }
+    295▕ 
+    296▕         return $this;
+    297▕     }
+
+      [2m+1 vendor frames [22m
+  2   /app/tools/testing/OwnerApplications.php:42
+  3   /app/modules/school/Contingent/tests/Feature/Boundary/SanctionOwnerDeliveryTest.php:179
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Contingent\Tests\Feature\Boundary\Sanctio…  ProcessFailedException   
+  The command "'/usr/local/bin/php' '/app/modules/moderation/Moderation/tests/Fixtures/sanction-producer.php' '{"operation":"issue","school":null,"user":"01920000-0000-7000-8000-0000000000d1","sanction":null}'" failed.
+
+Exit Code: 255(Unknown error)
+
+Working directory: /app
+
+Output:
+================
+
+
+Error Output:
+================
+[27-Oct-2026 21:59:05 UTC] PHP Fatal error:  Uncaught Error: Interface "Edufy\Kernel\Events\EventRegistry" not found in /app/tools/testing/SanctionTransportFixture.php:14
+Stack trace:
+#0 /app/modules/moderation/Moderation/tests/Fixtures/sanction-producer.php(21): require()
+#1 {main}
+  thrown in /app/tools/testing/SanctionTransportFixture.php on line 14
+
+  at /app/apps/school/vendor/symfony/process/Process.php:293
+    289▕      */
+    290▕     public function mustRun(?callable $callback = null, array $env = []): static
+    291▕     {
+    292▕         if (0 !== $this->run($callback, $env)) {
+  ➜ 293▕             throw new ProcessFailedException($this);
+    294▕         }
+    295▕ 
+    296▕         return $this;
+    297▕     }
+
+      [2m+1 vendor frames [22m
+  2   /app/tools/testing/OwnerApplications.php:42
+  3   /app/modules/school/Contingent/tests/Feature/Boundary/SanctionOwnerDeliveryTest.php:179
+
+
+  Tests:    2 failed (4 assertions)
+  Duration: 4.44s
+
+test module Contingent --suite integration: failed (tests 2, passed 0, failed 0, errors 2, skipped 0, deferred 1) exit=1
+

@@ -32625,6 +32625,24 @@
         "note": "PLAN2 P4.11/U4: School's jurisdiction consumer is subscribed through envelope metadata without loading Government PHP; real transport delivery is covered by GovernmentSchoolDeliveryTest."
       },
       {
+        "file": "modules/school/Contingent/tests/Feature/Boundary/SanctionOwnerDeliveryTest.php",
+        "status": "moved",
+        "dependency_scan_exempt": false,
+        "original_sha256": null,
+        "runner_results": [
+          {
+            "suite": "integration",
+            "filter": "SanctionOwnerDeliveryTest",
+            "test_run_id": "p48wire_eeecbcc1",
+            "exit_code": 0,
+            "tests": 2,
+            "assertions": 131,
+            "evidence": "audits/target-architecture/p48-wire-proof-20261028/focused-autoload.json",
+            "note": "Real Moderation runtime producer/outbox to School runtime relay/Contingent consumer, with a test-only subscription overlay. Real owner HTTP projection snapshot/replay permits terminal retry and restoration. Duplicate/stale deliveries, transport revision-gap retry, school/user isolation and legacy manual-ban preservation. Authority and legacy synchronous membership collaborators are explicit producer-side doubles; no production subscription or cutover acceptance."
+          }
+        ]
+      },
+      {
         "file": "modules/school/Contingent/tests/Feature/Boundary/SanctionProjectionBootstrapTest.php",
         "status": "moved",
         "dependency_scan_exempt": false,
