@@ -1,0 +1,120 @@
+{
+  "kind": "module",
+  "target": "Files",
+  "service": "files",
+  "suite": "unit",
+  "run_id": "p46ic_79944889",
+  "skeleton": false,
+  "closure": [
+    "Files"
+  ],
+  "discovered": 2,
+  "deferred": [],
+  "excluded": [],
+  "providers": [
+    "Edufy\\Kernel\\KernelServiceProvider",
+    "Edufy\\Outbox\\OutboxServiceProvider",
+    "Files\\FilesServiceProvider"
+  ],
+  "trace": {
+    "window": {
+      "started": 1793140638.01851,
+      "finished": 1793140642.221034
+    },
+    "revision": null,
+    "inputs": {
+      "sha256": "3953ef6b8f7fc4b5b181664f1dc38395e6bba361b79a191cd28c3c63a3623262",
+      "files": 316,
+      "dirs": [
+        "modules/files/Files",
+        "apps/files",
+        "packages"
+      ]
+    },
+    "storage": "apps/files/storage/framework/testing/runs/p46ic_79944889",
+    "fake_drivers": {
+      "MESSENGER_DRIVER": "fake",
+      "SOCIAL_DRIVER": "fake",
+      "BILLING_PAYMENT_DRIVER": "fake",
+      "AICORE_LLM_DRIVER": "fake",
+      "AICORE_VOICE_DRIVER": "fake"
+    },
+    "contracts": "none: explicit fake drivers in this module contour",
+    "application": {
+      "service": "files",
+      "providers": [
+        "Illuminate\\Events\\EventServiceProvider",
+        "Illuminate\\Log\\LogServiceProvider",
+        "Illuminate\\Log\\Context\\ContextServiceProvider",
+        "Illuminate\\Routing\\RoutingServiceProvider",
+        "Illuminate\\Auth\\AuthServiceProvider",
+        "Illuminate\\Cookie\\CookieServiceProvider",
+        "Illuminate\\Database\\DatabaseServiceProvider",
+        "Illuminate\\Encryption\\EncryptionServiceProvider",
+        "Illuminate\\Filesystem\\FilesystemServiceProvider",
+        "Illuminate\\Foundation\\Providers\\FormRequestServiceProvider",
+        "Illuminate\\Testing\\ParallelTestingServiceProvider",
+        "Illuminate\\Foundation\\Providers\\FoundationServiceProvider",
+        "Illuminate\\Notifications\\NotificationServiceProvider",
+        "Illuminate\\Pagination\\PaginationServiceProvider",
+        "Illuminate\\Session\\SessionServiceProvider",
+        "Illuminate\\View\\ViewServiceProvider",
+        "Edufy\\Kernel\\KernelServiceProvider",
+        "Edufy\\Runtime\\RuntimeServiceProvider",
+        "Edufy\\Outbox\\OutboxServiceProvider",
+        "Files\\FilesServiceProvider",
+        "Illuminate\\Foundation\\Support\\Providers\\EventServiceProvider",
+        "Illuminate\\Broadcasting\\BroadcastServiceProvider",
+        "Illuminate\\Bus\\BusServiceProvider",
+        "Illuminate\\Cache\\CacheServiceProvider",
+        "Illuminate\\Foundation\\Providers\\ArtisanServiceProvider",
+        "Illuminate\\Database\\MigrationServiceProvider",
+        "Illuminate\\Foundation\\Providers\\ComposerServiceProvider",
+        "Illuminate\\Foundation\\Providers\\ConsoleSupportServiceProvider",
+        "Illuminate\\Concurrency\\ConcurrencyServiceProvider",
+        "Illuminate\\Image\\ImageServiceProvider",
+        "Illuminate\\Hashing\\HashServiceProvider",
+        "Illuminate\\Mail\\MailServiceProvider",
+        "Illuminate\\Auth\\Passwords\\PasswordResetServiceProvider",
+        "Illuminate\\Pipeline\\PipelineServiceProvider",
+        "Illuminate\\Queue\\QueueServiceProvider",
+        "Illuminate\\Redis\\RedisServiceProvider",
+        "Illuminate\\Translation\\TranslationServiceProvider",
+        "Illuminate\\Validation\\ValidationServiceProvider"
+      ],
+      "composition": "narrowed",
+      "database": {
+        "host": "127.0.0.1",
+        "port": "1",
+        "database": "edufy_p46ic_79944889_test",
+        "username": "root",
+        "search_path": "files"
+      },
+      "drivers": {
+        "cache": "array",
+        "queue": "sync",
+        "session": "array",
+        "mail": "array",
+        "filesystem": "testing"
+      }
+    }
+  },
+  "runner_exit": 0,
+  "status": "passed",
+  "tests": 45,
+  "passed": 45,
+  "failed": 0,
+  "errors": 0,
+  "skipped": 0,
+  "assertions": 420,
+  "files": {
+    "modules/files/Files/tests/Unit/Clients/Platform/HttpPolicyIntentsTest.php": {
+      "passed": 45,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "messages": [],
+  "exit": 0
+}

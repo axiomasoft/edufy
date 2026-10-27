@@ -74,6 +74,24 @@ caller/school/policy/operation/batch identity, and a verified terminal outcome
 needs an authoritative owner census and batch/execution eligibility evidence;
 the stored policy ancestry and an ACK school list do not establish these facts.
 Until those exist, this protocol is useful only for custody preparation and
-inspection, with unresolved intents continuing to block policy changes. No
-consumer adapter or destructive binding, production credential/grant, scheduler,
-provider call, cross-service database access, deletion or legacy cutover is added.
+inspection, with unresolved intents continuing to block policy changes.
+
+Notifications and Files now have prepared, unbound consumer-local `PolicyIntents`
+ports and `HttpPolicyIntents` adapters. Each exposes only acquire/read for its
+fixed caller and policy: `notifications` / `ntf.retention_days`, and `files` /
+`privacy.att_retention_days`. Neither accepts an arbitrary policy, actor, scope
+or completion assertion. The consumer must persist the exact canonical school,
+intent operation UUID and immutable batch digest before the first acquire and
+reuse that identity after an unavailable or unknown result. The adapter does not
+prove the digest's batch contents or persist the consumer's execution state.
+
+Acquire uses the supplied intent UUID; read uses a fresh transport UUID with the
+original intent UUID in its payload. Both construct exact machine school scope
+owned by Platform and validate every response identity field. Missing owner
+credentials, pending/error replies, incomplete or foreign records and inconsistent
+status/receipt fields fail closed. No cached record or unscoped fallback is used.
+Terminal fields remain observations rather than verified provider evidence.
+These adapters are deliberately not registered in service providers or activated
+as runtime capabilities. No destructive binding, production credential/grant,
+scheduler, provider call, cross-service database access, deletion or legacy cutover
+is added; the operation schemas and live consumer declarations remain unchanged.

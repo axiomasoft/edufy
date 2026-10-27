@@ -32734,6 +32734,22 @@
         "dependency_scan_exempt": false,
         "original_sha256": null,
         "note": "P4.6 additive machine intent custody: authenticated exact school/caller/policy and separate operation grants, durable preparation and retry/read recovery, immutable caller identity, denied unsafe completion. No consumer binding, production grant, provider receipt verification or deletion activation."
+      },
+      {
+        "file": "modules/notifications/Notifications/tests/Unit/Clients/Platform/HttpPolicyIntentsTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null,
+        "note": "P4.6 prepared Notifications intent acquire/read consumer: fixed caller/policy, exact school/operation/batch, immutable retry and unknown outcomes, malformed response refusal, missing credentials, unbound runtime. Registered before first scoped unit run."
+      },
+      {
+        "file": "modules/files/Files/tests/Unit/Clients/Platform/HttpPolicyIntentsTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null,
+        "note": "P4.6 prepared Files intent acquire/read consumer: fixed caller/policy, exact school/operation/batch, immutable retry and unknown outcomes, malformed response refusal, missing credentials, unbound runtime. Registered before first scoped unit run."
       }
     ],
     "dependency_scan_exempt_files": [

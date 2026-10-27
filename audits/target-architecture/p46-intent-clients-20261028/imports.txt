@@ -1,0 +1,53 @@
+modules/notifications/Notifications/src/Application/Ports/Platform/PolicyIntents.php
+modules/notifications/Notifications/src/Infrastructure/Clients/Platform/HttpPolicyIntents.php
+  Edufy\Runtime\CapabilityUnavailable
+  Edufy\Wire\Client\CallContext
+  Edufy\Wire\Client\WireClient
+  Notifications\Application\Ports\Platform\PolicyIntents
+modules/notifications/Notifications/tests/Unit/Clients/Platform/HttpPolicyIntentsTest.php
+  Closure
+  Edufy\Runtime\CapabilityUnavailable
+  Edufy\Testing\ServiceTestCase
+  Edufy\Wire\Client\OwnerEndpoint
+  Edufy\Wire\Client\WireClient
+  Edufy\Wire\Contracts\ContractCatalog
+  GuzzleHttp\Client
+  GuzzleHttp\Exception\ConnectException
+  GuzzleHttp\Exception\RequestException
+  GuzzleHttp\Promise\Create
+  GuzzleHttp\Promise\PromiseInterface
+  GuzzleHttp\Psr7\Request
+  GuzzleHttp\Psr7\Response
+  Notifications\Application\Ports\Platform\PolicyIntents
+  Notifications\Infrastructure\Clients\Platform\HttpPolicyIntents
+  PHPUnit\Framework\Attributes\DataProvider
+  Psr\Http\Message\RequestInterface
+  ReflectionClass
+  Throwable
+modules/files/Files/src/Application/Ports/Platform/PolicyIntents.php
+modules/files/Files/src/Infrastructure/Clients/Platform/HttpPolicyIntents.php
+  Edufy\Runtime\CapabilityUnavailable
+  Edufy\Wire\Client\CallContext
+  Edufy\Wire\Client\WireClient
+  Files\Application\Ports\Platform\PolicyIntents
+modules/files/Files/tests/Unit/Clients/Platform/HttpPolicyIntentsTest.php
+  Closure
+  Edufy\Runtime\CapabilityUnavailable
+  Edufy\Testing\ServiceTestCase
+  Edufy\Wire\Client\OwnerEndpoint
+  Edufy\Wire\Client\WireClient
+  Edufy\Wire\Contracts\ContractCatalog
+  Files\Application\Ports\Platform\PolicyIntents
+  Files\Infrastructure\Clients\Platform\HttpPolicyIntents
+  GuzzleHttp\Client
+  GuzzleHttp\Exception\ConnectException
+  GuzzleHttp\Exception\RequestException
+  GuzzleHttp\Promise\Create
+  GuzzleHttp\Promise\PromiseInterface
+  GuzzleHttp\Psr7\Request
+  GuzzleHttp\Psr7\Response
+  PHPUnit\Framework\Attributes\DataProvider
+  Psr\Http\Message\RequestInterface
+  ReflectionClass
+  Throwable
+PASS: six new PHP files import only their owning module, chassis, third-party classes or PHP builtins.
