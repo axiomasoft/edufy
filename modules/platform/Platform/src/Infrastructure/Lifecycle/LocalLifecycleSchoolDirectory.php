@@ -17,7 +17,50 @@ final class LocalLifecycleSchoolDirectory implements LifecycleSchoolDirectory
         if ($row === null) {
             throw new CapabilityUnavailable('platform.lifecycle_school_directory.school_ids', 'platform', 'no current acknowledgement');
         }
-        $ids = is_array($row->entry_ids) ? $row->entry_ids : json_decode((string) $row->entry_ids, true);
+        // Validate the whole acknowledgement before a caller can act on its first school.
+        yield from $this->validatedIds($row->entry_ids);
+    }
+
+    /**
+     * Continuations are pinned to the current acknowledgement's identity, not its request-local version.
+     * Consumers must buffer all total schools before acting; an unavailable continuation invalidates the traversal.
+     *
+     * @return array{acknowledgement_id: string, version: int, total: int, school_ids: list<string>, next_offset: ?int}
+     */
+    public function readPage(?string $acknowledgementId, int $offset, int $limit): array
+    {
+        if ($offset < 0 || $limit < 1 || $limit > 1000 || ($offset > 0 && $acknowledgementId === null)) {
+            throw new CapabilityUnavailable('platform.lifecycle_school_directory.read', 'platform', 'invalid acknowledgement cursor');
+        }
+        $rows = DB::table('lifecycle_directory_entries')->where('current', true)->limit(2)->get();
+        if ($rows->count() !== 1) {
+            throw new CapabilityUnavailable('platform.lifecycle_school_directory.read', 'platform', 'no unambiguous current acknowledgement');
+        }
+        $row = $rows->first();
+        if ($acknowledgementId !== null && strtolower($acknowledgementId) !== strtolower($row->id)) {
+            throw new CapabilityUnavailable('platform.lifecycle_school_directory.read', 'platform', 'acknowledgement is no longer current');
+        }
+        $ids = $this->validatedIds($row->entry_ids);
+        $total = count($ids);
+        if ($offset >= $total) {
+            throw new CapabilityUnavailable('platform.lifecycle_school_directory.read', 'platform', 'acknowledgement offset out of bounds');
+        }
+        $page = array_slice($ids, $offset, $limit);
+        $next = $offset + count($page);
+
+        return [
+            'acknowledgement_id' => $row->id,
+            'version' => (int) $row->version,
+            'total' => $total,
+            'school_ids' => $page,
+            'next_offset' => $next < $total ? $next : null,
+        ];
+    }
+
+    /** @return non-empty-list<string> */
+    private function validatedIds(mixed $entryIds): array
+    {
+        $ids = is_array($entryIds) ? $entryIds : json_decode((string) $entryIds, true);
         if (! is_array($ids) || ! array_is_list($ids) || $ids === []) {
             throw new CapabilityUnavailable('platform.lifecycle_school_directory.school_ids', 'platform', 'empty list is not success');
         }
@@ -27,7 +70,6 @@ final class LocalLifecycleSchoolDirectory implements LifecycleSchoolDirectory
             }
         }
 
-        // Validate the whole acknowledgement before a caller can act on its first school.
-        yield from $ids;
+        return $ids;
     }
 }

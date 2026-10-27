@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace Platform\Presentation\Internal;
 
+use Edufy\Runtime\CapabilityUnavailable;
 use Edufy\Wire\Client\CallContext;
 use Edufy\Wire\ErrorCode;
 use Edufy\Wire\Server\HandlerResult;
 use Edufy\Wire\Server\OperationRequest;
 use Edufy\Wire\WireException;
 use Platform\Infrastructure\Clients\Owners\HttpTenantPageReader;
+use Platform\Infrastructure\Lifecycle\LocalLifecycleSchoolDirectory;
 
 final readonly class TenantsHandlers
 {
@@ -38,5 +40,22 @@ final readonly class TenantsHandlers
             'tenants' => array_map(static fn (array $row): array => ['id' => $row['id'], 'state' => $row['is_active']], $page['tenants']),
             'next_after_id' => $page['next_after_id'],
         ]]);
+    }
+
+    public function acknowledgedSchools(OperationRequest $request, LocalLifecycleSchoolDirectory $directory): HandlerResult
+    {
+        $grants = config('platform.wire.tenant_directory_machine_grants.'.$request->caller->service, []);
+        if ($request->actorCredential !== null || $request->scope['type'] !== 'platform' || $request->scope['owner'] !== 'platform'
+            || $request->scope['id'] !== null || $request->scope['purpose'] !== 'lifecycle_school_directory.read'
+            || ! is_array($grants) || ! in_array('school', $grants, true)) {
+            throw new WireException(ErrorCode::Forbidden);
+        }
+        try {
+            return new HandlerResult(['result' => $directory->readPage(
+                $request->payload['acknowledgement_id'], $request->payload['offset'], $request->payload['limit'],
+            )]);
+        } catch (CapabilityUnavailable) {
+            throw new WireException(ErrorCode::Unavailable);
+        }
     }
 }

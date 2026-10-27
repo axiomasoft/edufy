@@ -773,6 +773,60 @@
       }
     },
     {
+      "id": "platform.lifecycle_school_directory.read",
+      "method": "POST",
+      "path": "/internal/v1/lifecycle-school-directory/read",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "lifecycle-school-directory.read.request.schema.json",
+      "responses": {
+        "200": "lifecycle-school-directory.read.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "draft",
+      "implemented_in": "contract:platform.lifecycle_school_directory.read",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "platform",
+            "owner": "platform",
+            "id": null,
+            "purpose": "lifecycle_school_directory.read"
+          },
+          "reason": null,
+          "payload": {
+            "acknowledgement_id": null,
+            "offset": 0,
+            "limit": 100
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "acknowledgement_id": "01920000-0000-7000-8000-000000000002",
+              "version": 1,
+              "total": 1,
+              "school_ids": [
+                "01920000-0000-7000-8000-000000000001"
+              ],
+              "next_offset": null
+            }
+          }
+        }
+      }
+    },
+    {
       "id": "platform.tenants.read",
       "method": "POST",
       "path": "/internal/v1/tenants/read",

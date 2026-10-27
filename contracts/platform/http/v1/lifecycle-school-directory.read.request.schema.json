@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/platform/http/v1/lifecycle-school-directory.read.request.schema.json",
+  "title": "platform.lifecycle_school_directory.read request",
+  "description": "Machine-only platform scope with purpose lifecycle_school_directory.read, operation permission and an explicit school tenant_directory_machine_grants grant. Read the stored current ACK, never live tenant inventory. Start at offset 0 with acknowledgement_id null; pin every continuation to the returned acknowledgement_id.",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/command.schema.json"
+    }
+  ],
+  "properties": {
+    "payload": {
+      "type": "object",
+      "required": [
+        "acknowledgement_id",
+        "offset",
+        "limit"
+      ],
+      "properties": {
+        "acknowledgement_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uuid"
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "acknowledgement_id": {
+                "type": "null"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "offset": {
+                "const": 0
+              }
+            }
+          }
+        }
+      ],
+      "additionalProperties": false
+    }
+  },
+  "unevaluatedProperties": false
+}

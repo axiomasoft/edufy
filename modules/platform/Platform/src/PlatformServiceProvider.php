@@ -90,6 +90,8 @@ final class PlatformServiceProvider extends ServiceProvider
             $catalog = $this->app->make(ContractCatalog::class);
             $handlers = new HandlerRegistry($catalog, 'platform');
             $handlers->bind('platform.tenants.read', fn ($request) => $this->app->make(Presentation\Internal\TenantsHandlers::class)->read($request));
+            $handlers->bind('platform.lifecycle_school_directory.read', fn ($request) => $this->app->make(Presentation\Internal\TenantsHandlers::class)
+                ->acknowledgedSchools($request, $this->app->make(LocalLifecycleSchoolDirectory::class)));
             $handler = $this->app->make(PlatformHandlers::class);
             $handlers->bind('platform.settings.snapshot', fn ($request) => $handler->snapshot($request));
             $handlers->bind('platform.settings.snapshot_v2', fn ($request) => $handler->snapshotV2($request));

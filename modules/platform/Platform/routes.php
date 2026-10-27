@@ -20,6 +20,7 @@ foreach ([
     '/internal/v1/lifecycle/submit',
     '/internal/v1/lifecycle/status',
     '/internal/v1/lifecycle/ack',
+    '/internal/v1/lifecycle-school-directory/read',
     '/internal/v1/lifecycle-school-directory/school-ids',
 ] as $path) {
     Route::post($path, PlatformWireController::class);
