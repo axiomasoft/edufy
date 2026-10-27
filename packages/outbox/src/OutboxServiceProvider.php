@@ -36,7 +36,9 @@ final class OutboxServiceProvider extends ServiceProvider
         ));
         $this->app->scoped(EventBus::class, fn (): LocalEventBus => new LocalEventBus($this->app->make(OutboxWriter::class)));
         $this->app->scoped(AuditPort::class, LocalAuditWriter::class);
-        $this->app->singleton(EventRegistry::class, function (): LocalEventRegistry {
+        // The service declaration belongs to this composition root, even when a component supplies a local catalog.
+        $manifest = json_decode((string) file_get_contents($this->app->basePath('service.json')), true, flags: JSON_THROW_ON_ERROR);
+        $this->app->singleton(EventRegistry::class, function () use ($manifest): LocalEventRegistry {
             $documents = [];
             foreach (ServiceCatalog::modules() as $module) {
                 $path = ModulePath::resolve($this->app->basePath(), $module.'/resources/events-registry.json');
@@ -55,7 +57,6 @@ final class OutboxServiceProvider extends ServiceProvider
             }
 
             $imports = [];
-            $manifest = json_decode((string) file_get_contents($this->app->basePath('service.json')), true, flags: JSON_THROW_ON_ERROR);
             if (in_array(PolicySnapshotInvalidator::EVENT_NAME, $manifest['consumes']['events'] ?? [], true)) {
                 $key = PolicySnapshotInvalidator::consumerKey($this->app->make(ServiceIdentity::class)->id);
                 $documents['_carrier'] = ['handlers' => [$key => PolicySnapshotInvalidator::class]];

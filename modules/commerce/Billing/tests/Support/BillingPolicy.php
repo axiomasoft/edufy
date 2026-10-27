@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace Billing\Tests\Support;
 
-use Edufy\Kernel\Tenancy\TenantContext;
-use Edufy\Kernel\Tenancy\TenantKey;
-use Edufy\Outbox\PolicySnapshot;
+use Edufy\Testing\PolicySnapshotFixture;
 
 /**
  * Platform owns the settings; the ledger consume path (capture) reads the platform-scope policy snapshot from the
@@ -15,8 +13,6 @@ use Edufy\Outbox\PolicySnapshot;
  */
 final class BillingPolicy
 {
-    private const FRESH_SECONDS = 10 * 366 * 86_400;
-
     /** @var array<string, mixed> */
     public const DEFAULTS = [
         'billing.grant_rollover' => 'none',
@@ -36,9 +32,8 @@ final class BillingPolicy
     /** @param list<string> $without keys absent from the snapshot (fail-closed cases) */
     public static function forPlatform(array $without = []): void
     {
-        $key = TenantKey::platform();
         $values = array_diff_key(self::DEFAULTS, array_flip($without));
-        app(TenantContext::class)->runFor($key, fn () => app(PolicySnapshot::class)->remember($key->type, $key->id, 1, $values, [], self::FRESH_SECONDS));
+        PolicySnapshotFixture::platform($values);
     }
 
     /**
@@ -49,8 +44,7 @@ final class BillingPolicy
      */
     public static function forSchool(string $schoolId, array $overrides = []): void
     {
-        $key = new TenantKey('school', $schoolId);
         $values = array_replace(self::DEFAULTS, $overrides);
-        app(TenantContext::class)->runFor($key, fn () => app(PolicySnapshot::class)->remember($key->type, $key->id, 1, $values, [], self::FRESH_SECONDS));
+        PolicySnapshotFixture::school($schoolId, $values);
     }
 }

@@ -19,6 +19,8 @@ php tools/bin/fetch-private --check
 docker image inspect edufy/tools:local --format '{{.Id}}'
 ```
 
+В rootless Docker UID контейнера может отображаться в другой host UID. Если запись с `1000:1000` в owned snapshot не проходит, проверьте `0:0` через `EDUFY_TOOLS_UID=0 EDUFY_TOOLS_GID=0 bash helper/tools/docker-smoke.sh`. Используйте подтверждённую writable пару для последующих команд. В локальном preflight 2026-10-27 `0:0` внутри rootless-контейнера соответствовал владельцу checkout `1000:1000` на host; установка host UID внутри такого контейнера давала `Permission denied`.
+
 Если private checkout отсутствуют, выполните `php tools/bin/fetch-private`: команда получает exact pins из manifest. `--bump` меняет pins и относится к обновлению зависимостей. Если образ отсутствует или изменился Dockerfile, соберите его отдельно; затем установите QA tooling и проверьте PHP контейнера.
 
 ```bash

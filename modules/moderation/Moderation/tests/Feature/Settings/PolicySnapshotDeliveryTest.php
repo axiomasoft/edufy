@@ -83,8 +83,8 @@ it('S4: a Platform mutation reaches two service runtime relays and inboxes, with
     expect($inbox->consumer_key)->toBe('moderation.policy_snapshot_invalidator');
 
     // Named transport replay after a committed effect. Retain both inboxes; reset only these two completed deliveries.
-    DB::connection('fixture_admin')->update("UPDATE integration.deliveries SET state = 'pending', available_at = clock_timestamp(), disposition = NULL WHERE event_id = ?::uuid AND consumer_key IN (?, ?)",
-        [$event['id'], 'identity.policy_snapshot_invalidator', 'moderation.policy_snapshot_invalidator']);
+    expect(OwnerRuntimeFixture::replayDeliveries($event['id'],
+        ['identity.policy_snapshot_invalidator', 'moderation.policy_snapshot_invalidator']))->toBe(2);
     // A visible sentinel makes this an inbox proof: even monotonic markStale would change these old-version rows.
     DB::table('carrier_policy_snapshot')->where('scope_type', 'platform')->update(['stale_revision' => null]);
     $this->owners->run('identity', 'modules/identity/Identity/tests/Fixtures/policy-snapshot.php',
@@ -103,9 +103,7 @@ it('S4: a Platform mutation reaches two service runtime relays and inboxes, with
         ['action' => 'relay', 'event_id' => $event['id']]);
     expect($reappend['published'])->toBe(1)->and(OwnerRuntimeFixture::deliveries($event['id']))->toHaveCount(9)
         ->and(app(Relay::class)->sweep())->toBe(0);
-    $oldCatalog = DB::connection('fixture_admin')->selectOne('SELECT array_to_json(recipients)::text AS recipients FROM integration.catalog WHERE producer = ? AND name = ? AND version = 1',
-        ['platform', PolicySnapshotInvalidator::EVENT_NAME]);
-    expect(json_decode($oldCatalog->recipients, true, flags: JSON_THROW_ON_ERROR))->toBe(['platform.policy_snapshot_invalidator'])
+    expect(OwnerRuntimeFixture::catalogRecipients('platform', PolicySnapshotInvalidator::EVENT_NAME, 1))->toBe(['platform.policy_snapshot_invalidator'])
         ->and(array_column(OwnerRuntimeFixture::deliveries($legacy['legacy_event_id']), 'state'))->toBe(['pending']);
 });
 
@@ -174,6 +172,30 @@ it('binds the carrier contract catalog for workspace and deployed image paths wi
     } finally {
         Container::setInstance($container);
         putenv($previous === false ? 'EDUFY_WIRE_CONTRACTS' : 'EDUFY_WIRE_CONTRACTS='.$previous);
+        (new Filesystem)->deleteDirectory($directory);
+    }
+});
+
+it('keeps snapshot event imports bound to the registering service when a component changes the catalog base path', function (): void {
+    $base = $this->app->basePath();
+    $directory = storage_path('framework/testing/policy-snapshot-catalog-'.Str::uuid7());
+    mkdir($directory.'/bootstrap/catalog', 0700, true);
+    foreach (['modules.json', 'data-ownership.json', 'capabilities.json'] as $file) {
+        copy($base.'/bootstrap/catalog/'.$file, $directory.'/bootstrap/catalog/'.$file);
+    }
+    $registry = $this->app->make(EventRegistry::class);
+    $this->app->forgetInstance(EventRegistry::class);
+    (new OutboxServiceProvider($this->app))->register();
+    try {
+        $this->app->setBasePath($directory);
+        expect(is_file($directory.'/service.json'))->toBeFalse()
+            ->and($this->app->make(ServiceIdentity::class)->id)->toBe('moderation')
+            ->and($this->app->make(EventRegistry::class)->definition(
+                PolicySnapshotInvalidator::EVENT_NAME, PolicySnapshotInvalidator::EVENT_VERSION,
+            )['subscribers'])->toBe(['moderation.policy_snapshot_invalidator']);
+    } finally {
+        $this->app->setBasePath($base);
+        $this->app->instance(EventRegistry::class, $registry);
         (new Filesystem)->deleteDirectory($directory);
     }
 });

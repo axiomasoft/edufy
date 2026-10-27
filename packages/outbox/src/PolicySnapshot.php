@@ -91,7 +91,7 @@ final class PolicySnapshot
     /** S4: fresh = before fresh_until and not invalidated by a newer snapshot_changed revision. */
     public function isFresh(object $row): bool
     {
-        return strtotime((string) $row->fresh_until) >= time()
+        return now()->lt((string) $row->fresh_until)
             && ($row->stale_revision === null || (int) $row->stale_revision <= (int) $row->version);
     }
 
@@ -141,7 +141,7 @@ final class PolicySnapshot
         if ($row === null) {
             throw new LogicException('Требуемый снимок политики отсутствует.');
         }
-        if (strtotime((string) $row->fresh_until) < time()) {
+        if (! $this->isFresh($row)) {
             throw new LogicException('Требуемый снимок политики устарел.');
         }
         if ((int) $row->version !== $version) {

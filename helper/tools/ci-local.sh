@@ -147,7 +147,7 @@ if [ "$what" = static ] || [ "$what" = all ]; then
   done
   step contours pgsql-preflight T --entrypoint php test -r '$ip=gethostbyname("pgsql");echo "pgsql=$ip\n";exit(($ip==="pgsql"||str_starts_with($ip,"198.18.")||!@fsockopen($ip,5432,$e,$m,5))?1:0);'
   step contours ledger T -e TEST_RUN_ID=cl_$R test ledger
-  step contours runner T -e TEST_RUN_ID=cr_$R --entrypoint bash test tools/tests/test-runner.sh
+  step contours runner bash -c 'T --entrypoint composer tools -d packages/testing install --prefer-dist --no-interaction --no-progress && T -e TEST_RUN_ID=cr_"$CI_LOCAL_RUN" --entrypoint bash test tools/tests/test-runner.sh'
   step contours independence T -e TEST_RUN_ID=ci_$R --entrypoint bash test tools/tests/module-independence.sh
   for p in kernel runtime testing; do step contours "pkg-$p" T -e TEST_RUN_ID=cp_${p}_$R --entrypoint bash tools -c "cd packages/$p && (test -d vendor || composer install --no-interaction --no-progress) && vendor/bin/phpunit"; done
   step contours pkg-pgsql bash -c 'T -e TEST_RUN_ID=cpr_"$CI_LOCAL_RUN" test package runtime --suite pgsql && T -e TEST_RUN_ID=cpt_"$CI_LOCAL_RUN" test package testing --suite pgsql'

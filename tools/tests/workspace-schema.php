@@ -142,12 +142,15 @@ try {
     $expect(manifestSchemaErrors($temporary) === ['W11 modules/school/Journal/composer.json $.extra.edufy.short: required property is missing'], 'module extra.edufy is validated');
     $put('modules/school/Journal/composer.json', (string) file_get_contents(root().'/modules/school/Journal/composer.json'));
     // P4.6 Platform catalogs: valid passes, schema violation and foreign service id fail W11.
-    $put('contracts/school/platform/v1/settings.json', '{"service":"school","definitions":[{"key":"school.journal.week_start","type":"int","default":1,"levels":["school"],"description":"First weekday"}]}');
+    $catalog = $decode('{"service":"school","definitions":[{"key":"school.journal.week_start","category":"journal","value_type":"int","default_value":1,"constraints":null,"scope_levels":["school"],"value_schema":{"type":"integer"},"schema_version":1,"resolution":"replace","minimum_key":null}]}');
+    $put('contracts/school/platform/v1/settings.json', json_encode($catalog, JSON_THROW_ON_ERROR));
     $put('contracts/school/platform/v1/lifecycle.json', '{"service":"school","policies":[{"model":"Journal\\\\Grade","policy":"retain"}],"erasure":[{"contour":"school","handler":"Journal\\\\Eraser","models":["Journal\\\\Grade"],"retention_basis":null}]}');
     $expect(manifestSchemaErrors($temporary) === [], 'valid platform catalogs conform: '.implode('; ', manifestSchemaErrors($temporary)));
-    $put('contracts/school/platform/v1/settings.json', '{"service":"school","definitions":[{"key":"Bad Key","type":"int","default":1,"levels":[],"description":"x"}]}');
+    $catalog->definitions[0]->key = 'Bad Key';
+    $catalog->definitions[0]->value_type = 'unsupported';
+    $put('contracts/school/platform/v1/settings.json', json_encode($catalog, JSON_THROW_ON_ERROR));
     $errors = manifestSchemaErrors($temporary);
-    $expect($errors === ['W11 contracts/school/platform/v1/settings.json $.definitions[0].key: string does not match pattern ^[a-z][a-z0-9_]*(\\.[a-z0-9_]+)+$', 'W11 contracts/school/platform/v1/settings.json $.definitions[0].levels: expected at least 1 items'], 'invalid settings catalog reports W11: '.implode('; ', $errors));
+    $expect($errors === ['W11 contracts/school/platform/v1/settings.json $.definitions[0].key: string does not match pattern ^[a-z][a-z0-9_]*(\\.[a-z0-9_]+)+$', 'W11 contracts/school/platform/v1/settings.json $.definitions[0].value_type: value is not in enum'], 'invalid settings catalog reports W11: '.implode('; ', $errors));
     $put('contracts/school/platform/v1/settings.json', '{"service":"content","definitions":[]}');
     $expect(manifestSchemaErrors($temporary) === ['W11 contracts/school/platform/v1/settings.json $.service: must equal the owning contracts/<service> directory'], 'catalog service must match directory');
     unlink($temporary.'/contracts/school/platform/v1/settings.json');

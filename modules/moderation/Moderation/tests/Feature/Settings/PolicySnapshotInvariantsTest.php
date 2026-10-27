@@ -31,6 +31,39 @@ it('T1: a fresh row answers only the keys it covers; an uncovered key is a miss,
         ->and($store->fresh('platform', null, ['mod.appeal_window_days', 'mod.pending_ttl_hours']))->toBeNull();
 });
 
+it('S4: freshness ends exactly at fresh_until on the same controlled clock that fetched the snapshot', function (): void {
+    $this->travelTo(now()->startOfSecond());
+    $store = app(PolicySnapshot::class);
+    $store->remember('platform', null, 5, ['a.key' => 1], [], keys: ['a.key'], freshSeconds: 10);
+    $expiry = now()->addSeconds(10);
+
+    $this->travelTo($expiry->copy()->subMicrosecond());
+    expect($store->fresh('platform', null, ['a.key']))->not->toBeNull()
+        ->and((int) $store->assertCurrent('platform', null, 5)->version)->toBe(5);
+    $this->travelTo($expiry);
+    expect($store->fresh('platform', null, ['a.key']))->toBeNull();
+    expect(fn () => $store->assertCurrent('platform', null, 5))->toThrow(LogicException::class, 'устарел');
+    $this->travel(1)->microsecond();
+    expect($store->fresh('platform', null, ['a.key']))->toBeNull();
+    expect(fn () => $store->assertCurrent('platform', null, 5))->toThrow(LogicException::class, 'устарел');
+    $this->travelBack();
+});
+
+it('S4/S7: a newer invalidation closes local override writes until a current snapshot arrives', function (): void {
+    $store = app(PolicySnapshot::class);
+    $store->remember('platform', null, 5, ['a.key' => 10], ['a.key' => 10]);
+    $store->markStale(['a.key'], 6);
+
+    expect(fn () => $store->assertCurrent('platform', null, 5))->toThrow(LogicException::class, 'устарел');
+    expect(fn () => $store->putOverride('platform', null, 'a.key', 20))->toThrow(LogicException::class, 'устарел');
+    expect(DB::table('carrier_policy_override')->where('setting_key', 'a.key')->count())->toBe(0);
+
+    $store->remember('platform', null, 6, ['a.key' => 10], ['a.key' => 10]);
+    expect(fn () => $store->putOverride('platform', null, 'a.key', 5))->toThrow(LogicException::class, 'минимума');
+    $store->putOverride('platform', null, 'a.key', 20);
+    expect(json_decode(DB::table('carrier_policy_override')->where('setting_key', 'a.key')->sole()->value, true))->toBe(20);
+});
+
 it('T2: a late older reply never rolls the snapshot back; the same version merges keysets', function (): void {
     $store = app(PolicySnapshot::class);
     $store->remember('platform', null, 7, ['a.key' => 2], [], keys: ['a.key']);

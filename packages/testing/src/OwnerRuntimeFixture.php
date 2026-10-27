@@ -54,6 +54,26 @@ final class OwnerRuntimeFixture
         self::$administrator->update("UPDATE integration.deliveries SET available_at = clock_timestamp() - interval '1 second' WHERE event_id = ?::uuid AND state = 'pending'", [$eventId]);
     }
 
+    /** Replay only the named completed deliveries while retaining their consumer inboxes. */
+    public static function replayDeliveries(string $eventId, array $consumerKeys): int
+    {
+        return self::$administrator->table('integration.deliveries')->where('event_id', $eventId)
+            ->whereIn('consumer_key', $consumerKeys)->where('state', 'completed')
+            ->update(['state' => 'pending', 'available_at' => DB::raw('clock_timestamp()'), 'disposition' => null]);
+    }
+
+    /** Observe immutable transport catalog bindings without exposing an administrator connection to a module. */
+    public static function catalogRecipients(string $producer, string $name, int $version): array
+    {
+        $row = self::$administrator->selectOne('SELECT array_to_json(recipients)::text AS recipients FROM integration.catalog WHERE producer = ? AND name = ? AND version = ?',
+            [$producer, $name, $version]);
+        if ($row === null) {
+            throw new RuntimeException('The expected integration catalog binding is missing.');
+        }
+
+        return json_decode($row->recipients, true, flags: JSON_THROW_ON_ERROR);
+    }
+
     public static function resetTransport(string $producer): void
     {
         self::$administrator->delete('DELETE FROM integration.deliveries WHERE producer = ?', [$producer]);

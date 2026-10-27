@@ -438,7 +438,7 @@ SH
 put($unionBin.'/bash', <<<'SH'
 #!/bin/sh
 case "$1" in
-  tools/tests/lock-branch-independence.sh|tools/tests/gate-check-selection.sh|tools/tests/impact-native-ledger.sh)
+  tools/tests/lock-branch-independence.sh|tools/tests/gate-check-selection.sh|tools/tests/impact-native-ledger.sh|tools/tests/gate-vendor-freshness.sh)
     printf 'CONTROL bash %s\n' "$*"; exit 0 ;;
 esac
 exec /bin/bash "$@"
@@ -475,6 +475,10 @@ function unionControlEnv(string $name, string $failure = ''): array {
 $controlledTraces = [];
 foreach ($unionFixtures as $name => $d) {
     $g1 = gate('control-union-'.$name.'-g1', $d, ['--item-base='.$item], true, env: unionControlEnv($name.'-g1'));
+    if (in_array('negatives', $g1['stages'], true)) {
+        need(str_contains(stageTrace($g1, 'negatives'), 'CONTROL bash tools/tests/gate-vendor-freshness.sh'), 'vendor freshness fixture must run on host');
+        ok('vendor freshness fixture uses the host route '.$name);
+    }
     $g2 = gate('control-union-'.$name.'-g2', $d, ['--item-base='.$item, '--suites', '--only=school'], true, env: unionControlEnv($name.'-g2'));
     $union = gate('control-union-'.$name.'-combined', $d, ['--item-base='.$item, '--suites', '--suites-for=school'], env: unionControlEnv($name.'-combined'));
     need($union['stages'] === $unionTraces[$name]['combined']['stages'] && $g1['stages'] === $unionTraces[$name]['g1']['stages']
