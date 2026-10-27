@@ -123,6 +123,9 @@ final readonly class LocalEventRegistry implements EventRegistry
                 continue;
             }
             $value = $payload[$name];
+            if ($value === null && ($field['nullable'] ?? false) === true) {
+                continue;
+            }
             $valid = match ($field['type']) {
                 'uuid' => is_string($value) && preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i', $value) === 1,
                 'uuid_list' => is_array($value) && array_is_list($value) && count($value) >= 1 && count($value) <= 100

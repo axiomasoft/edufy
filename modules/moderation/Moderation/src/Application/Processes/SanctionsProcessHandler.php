@@ -18,8 +18,10 @@ use Moderation\Domain\Enums\ReportStatus;
 use Moderation\Domain\Enums\SanctionKind;
 use Moderation\Domain\Enums\SanctionStatus;
 use Moderation\Domain\Events\ModerationAppealResolved;
+use Moderation\Domain\Events\ModerationAppealResolvedV2;
 use Moderation\Domain\Events\ModerationComplaintReported;
 use Moderation\Domain\Events\ModerationSanctionIssued;
+use Moderation\Domain\Events\ModerationSanctionIssuedV2;
 use Moderation\Domain\Models\Appeal;
 use Moderation\Domain\Models\Report;
 use Moderation\Domain\Models\Sanction;
@@ -172,6 +174,12 @@ final readonly class SanctionsProcessHandler
                 ], fn (mixed $value): bool => $value !== null),
                 actor: ['type' => $actorId === null ? 'system' : 'user', 'id' => $actorId],
             ));
+            OwnerAdmission::resolve($this->events, EventBus::class)->publish(new ModerationSanctionIssuedV2(
+                tenant: OwnerAdmission::resolve($this->tenant, TenantContext::class),
+                registry: OwnerAdmission::resolve($this->registry, EventRegistry::class),
+                payload: $this->sanctionEventFacts($sanction),
+                actor: ['type' => $actorId === null ? 'system' : 'user', 'id' => $actorId],
+            ));
 
             return $sanction->id;
         });
@@ -233,6 +241,12 @@ final readonly class SanctionsProcessHandler
             payload: ['appeal_id' => $subject['id'], 'sanction_id' => $subject['sanction_id'], 'user_id' => $sanction->user_id, 'status' => $status->value],
             actor: ['type' => ($payload['_actor_id'] ?? null) === null ? 'system' : 'user', 'id' => $payload['_actor_id'] ?? null],
         ));
+        OwnerAdmission::resolve($this->events, EventBus::class)->publish(new ModerationAppealResolvedV2(
+            tenant: OwnerAdmission::resolve($this->tenant, TenantContext::class),
+            registry: OwnerAdmission::resolve($this->registry, EventRegistry::class),
+            payload: $this->sanctionEventFacts($sanction) + ['appeal_id' => $subject['id'], 'status' => $status->value],
+            actor: ['type' => ($payload['_actor_id'] ?? null) === null ? 'system' : 'user', 'id' => $payload['_actor_id'] ?? null],
+        ));
     }
 
     /**
@@ -242,7 +256,6 @@ final readonly class SanctionsProcessHandler
     public function appealOverturnAction(array $subject, array $payload): void
     {
         OwnerAdmission::require('moderation.application.processes.sanctionsprocesshandler.appealOverturnAction');
-        $this->appealResolveAction(subject: $subject, payload: $payload, status: AppealStatus::Overturned);
         OwnerAdmission::resolve($this->machines, StateMachinePort::class)->fire(
             edge: 'sanctions.revoke',
             subjectType: 'mod_sanction',
@@ -250,6 +263,21 @@ final readonly class SanctionsProcessHandler
             actorId: $this->optionalActorId(payload: $payload),
             payload: $payload,
         );
+        // The nested named transition has now persisted revoked; both event versions share the appeal transaction.
+        $this->appealResolveAction(subject: $subject, payload: $payload, status: AppealStatus::Overturned);
+    }
+
+    /** Facts only: no invented revision or membership restoration instruction. */
+    private function sanctionEventFacts(Sanction $sanction): array
+    {
+        return [
+            'sanction_id' => $sanction->id,
+            'user_id' => $sanction->user_id,
+            'school_id' => $sanction->school_id,
+            'scope' => $sanction->school_id === null ? 'platform' : 'school',
+            'kind' => $sanction->kind->value,
+            'sanction_status' => $sanction->status->value,
+        ];
     }
 
     /**

@@ -1,0 +1,7 @@
+No syntax errors detected in packages/kernel/src/Events/EventRegistry.php
+No syntax errors detected in packages/outbox/src/LocalEventRegistry.php
+No syntax errors detected in modules/moderation/Moderation/src/Domain/Events/ModerationSanctionIssuedV2.php
+No syntax errors detected in modules/moderation/Moderation/src/Domain/Events/ModerationAppealResolvedV2.php
+No syntax errors detected in modules/moderation/Moderation/src/Application/Processes/SanctionsProcessHandler.php
+No syntax errors detected in modules/moderation/Moderation/tests/Feature/Boundary/SanctionEventsV2Test.php
+No syntax errors detected in modules/moderation/Moderation/tests/Feature/Boundary/SanctionEventsV2Test.php

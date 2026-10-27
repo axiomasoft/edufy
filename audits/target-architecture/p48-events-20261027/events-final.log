@@ -1,0 +1,74 @@
+install_app moderation: vendor synced (rsync)
+install_app identity: vendor synced (rsync)
+install_app notifications: vendor synced (rsync)
+install_app platform: vendor synced (rsync)
+install_app school: vendor synced (rsync)
+ Network edufy-suite-s194257473114_tools Creating 
+ Network edufy-suite-s194257473114_tools Creating 
+ Network edufy-suite-s194257473114_tools Created 
+ Network edufy-suite-s194257473114_tools Created 
+ Container edufy-suite-s194257473114-pgsql-1 Creating 
+ Container edufy-suite-s194257473114-pgsql-1 Created 
+ Container edufy-suite-s194257473114-pgsql-1 Starting 
+ Container edufy-suite-s194257473114-pgsql-1 Started 
+ Container edufy-suite-s194257473114-pgsql-1 Waiting 
+ Container edufy-suite-s194257473114-pgsql-1 Healthy 
+ Container edufy-suite-s194257473114-test-run-de1ba52d3c2f Creating 
+ Container edufy-suite-s194257473114-test-run-de1ba52d3c2f Created 
+
+   INFO  Wrote list of tests that would have been run to /app/apps/moderation/storage/framework/testing/runs/s194257473114/harness/owner-fixture-tests.xml.
+
+
+   FAIL  Moderation\Tests\Feature\Boundary\SanctionEventsV2Test
+  ✓ overturn publishes revoked facts after the nested named transition…  0.72s  
+  ✓ uphold keeps the current active or expired sanction status           0.52s  
+  ⨯ v2 outbox failure rolls back issuance v1 and local audit             0.38s  
+  ⨯ v2 outbox failure rolls back the appeal nested revoke and both even… 0.55s  
+  ✓ overturn of an expired sanction cannot publish a false resolution    0.49s  
+  ✓ issuer cannot resolve own appeal and emits neither version           0.42s  
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Moderation\Tests\Feature\Boundary\SanctionEventsV…  LogicException   
+  Raw-доступ к школьному носителю вне allowlist запрещён.
+
+  at /app/apps/moderation/vendor/edufy/runtime/src/Database/Tenancy/TenantSqlGuard.php:107
+    103▕             $owner = $owner || $this->writeOwners->allowsFrame(class: $class !== '' ? $class : null, method: (string) ($frame['function'] ?? ''));
+    104▕         }
+    105▕ 
+    106▕         if (! $eloquent && ! $owner) {
+  ➜ 107▕             throw new LogicException('Raw-доступ к школьному носителю вне allowlist запрещён.');
+    108▕         }
+    109▕ 
+    110▕         $isInsert = preg_match('/^\s*insert\b/i', $sql) === 1;
+    111▕
+
+      [2m+9 vendor frames [22m
+  10  /app/modules/moderation/Moderation/tests/Feature/Boundary/SanctionEventsV2Test.php:137
+      [2m+1 vendor frames [22m
+  12  /app/modules/moderation/Moderation/tests/Support/ModerationTestSupport.php:67
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Moderation\Tests\Feature\Boundary\SanctionEventsV…  LogicException   
+  Raw-доступ к школьному носителю вне allowlist запрещён.
+
+  at /app/apps/moderation/vendor/edufy/runtime/src/Database/Tenancy/TenantSqlGuard.php:107
+    103▕             $owner = $owner || $this->writeOwners->allowsFrame(class: $class !== '' ? $class : null, method: (string) ($frame['function'] ?? ''));
+    104▕         }
+    105▕ 
+    106▕         if (! $eloquent && ! $owner) {
+  ➜ 107▕             throw new LogicException('Raw-доступ к школьному носителю вне allowlist запрещён.');
+    108▕         }
+    109▕ 
+    110▕         $isInsert = preg_match('/^\s*insert\b/i', $sql) === 1;
+    111▕
+
+      [2m+9 vendor frames [22m
+  10  /app/modules/moderation/Moderation/tests/Feature/Boundary/SanctionEventsV2Test.php:161
+      [2m+1 vendor frames [22m
+  12  /app/modules/moderation/Moderation/tests/Support/ModerationTestSupport.php:67
+
+
+  Tests:    2 failed, 4 passed (51 assertions)
+  Duration: 3.20s
+
+test module Moderation --suite application: failed (tests 6, passed 4, failed 0, errors 2, skipped 0, deferred 0) exit=1
+

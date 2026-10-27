@@ -1,0 +1,126 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/moderation/events/moderation.sanction.issued/v2.schema.json",
+  "title": "moderation.sanction.issued",
+  "$comment": "Additive owner facts from named FSM transitions, published atomically beside v1. No membership restore instruction or owner revision is asserted. verdict.revoked remains a separate prescreen contract.",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/event.schema.json"
+    }
+  ],
+  "properties": {
+    "name": {
+      "const": "moderation.sanction.issued"
+    },
+    "version": {
+      "const": 2
+    },
+    "producer": {
+      "const": "moderation"
+    },
+    "payload": {
+      "type": "object",
+      "required": [
+        "sanction_id",
+        "user_id",
+        "school_id",
+        "kind",
+        "scope",
+        "sanction_status"
+      ],
+      "properties": {
+        "sanction_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "user_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "school_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uuid"
+        },
+        "kind": {
+          "enum": [
+            "mute",
+            "post_ban",
+            "messaging_ban",
+            "community_ban",
+            "platform_ban",
+            "warning",
+            "teaching_suspension"
+          ]
+        },
+        "scope": {
+          "enum": [
+            "school",
+            "platform"
+          ]
+        },
+        "sanction_status": {
+          "enum": [
+            "active"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "scope": {
+                "const": "platform"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "school_id": {
+                "type": "null"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "school_id": {
+                "type": "string",
+                "format": "uuid"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "examples": [
+    {
+      "event_id": "01920000-0000-7000-8000-00000000e001",
+      "name": "moderation.sanction.issued",
+      "version": 2,
+      "producer": "moderation",
+      "occurred_at": "2026-10-09T00:00:00Z",
+      "correlation_id": null,
+      "causation_id": null,
+      "scope": {
+        "type": "school",
+        "owner": "moderation",
+        "id": "01920000-0000-7000-8000-000000000001",
+        "purpose": "notification.route"
+      },
+      "aggregate_id": null,
+      "revision": null,
+      "payload": {
+        "sanction_id": "01920000-0000-7000-8000-000000000001",
+        "user_id": "01920000-0000-7000-8000-000000000001",
+        "kind": "teaching_suspension",
+        "school_id": "01920000-0000-7000-8000-000000000001",
+        "scope": "school",
+        "sanction_status": "active"
+      }
+    }
+  ]
+}

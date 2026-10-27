@@ -31821,6 +31821,47 @@
             "note": "Scoped P4.8 owner query test. Earlier RED receipts retained. This is component evidence only; no U1/parent acceptance, events or cutover."
           }
         ]
+      },
+      {
+        "file": "modules/moderation/Moderation/tests/Feature/Boundary/SanctionEventsV2Test.php",
+        "status": "moved",
+        "dependency_scan_exempt": false,
+        "original_sha256": null,
+        "runner_results": [
+          {
+            "application": {
+              "passed": 3,
+              "failed": 1,
+              "errors": 3,
+              "skipped": 0
+            },
+            "receipt": "audits/target-architecture/p48-events-20261027/s194024469017.json",
+            "filter": "SanctionEventsV2Test",
+            "note": "Initial scoped run: 3 passed, 1 assertion failure, 3 errors. Fixtures used sanction issuer as appeal reviewer and audit reads lacked tenant; uphold fixture had another active ground. Existing policies retained; correct test expectations and fixture scope."
+          },
+          {
+            "application": {
+              "passed": 4,
+              "failed": 0,
+              "errors": 2,
+              "skipped": 0
+            },
+            "receipt": "audits/target-architecture/p48-events-20261027/s194257473114.json",
+            "filter": "SanctionEventsV2Test::test_(overturn_|uphold_|v2_outbox_|issuer_)",
+            "note": "Scoped owner v2 facts only. Earlier RED retained. First repair: four passed; two rollback assertions used forbidden raw audit reads. Final repair uses existing owner AuditReadFeed; both rollback tests passed. No delivery/cutover/parent acceptance."
+          },
+          {
+            "application": {
+              "passed": 2,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "receipt": "audits/target-architecture/p48-events-20261027/s194415475670.json",
+            "filter": "SanctionEventsV2Test::test_v2_outbox_failure",
+            "note": "Scoped owner v2 facts only. Earlier RED retained. First repair: four passed; two rollback assertions used forbidden raw audit reads. Final repair uses existing owner AuditReadFeed; both rollback tests passed. No delivery/cutover/parent acceptance."
+          }
+        ]
       }
     ],
     "dependency_scan_exempt_files": [

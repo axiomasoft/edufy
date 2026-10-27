@@ -137,6 +137,148 @@
             "status": "active",
             "deprecated_since": null,
             "replaced_by": null
+        },
+        {
+            "name": "moderation.sanction.issued",
+            "schema_version": 2,
+            "owner_module": "Moderation",
+            "class": "Moderation\\Domain\\Events\\ModerationSanctionIssuedV2",
+            "payload_fields": [
+                {
+                    "name": "sanction_id",
+                    "type": "uuid",
+                    "required": true
+                },
+                {
+                    "name": "user_id",
+                    "type": "uuid",
+                    "required": true
+                },
+                {
+                    "name": "school_id",
+                    "type": "uuid",
+                    "required": true,
+                    "nullable": true
+                },
+                {
+                    "name": "kind",
+                    "type": "enum",
+                    "required": true,
+                    "values": [
+                        "mute",
+                        "post_ban",
+                        "messaging_ban",
+                        "community_ban",
+                        "platform_ban",
+                        "warning",
+                        "teaching_suspension"
+                    ]
+                },
+                {
+                    "name": "scope",
+                    "type": "enum",
+                    "required": true,
+                    "values": [
+                        "school",
+                        "platform"
+                    ]
+                },
+                {
+                    "name": "sanction_status",
+                    "type": "enum",
+                    "required": true,
+                    "values": [
+                        "active"
+                    ]
+                }
+            ],
+            "emitters": [
+                "Moderation"
+            ],
+            "subscribers": [],
+            "cancellable": false,
+            "status": "active",
+            "deprecated_since": null,
+            "replaced_by": null
+        },
+        {
+            "name": "moderation.appeal.resolved",
+            "schema_version": 2,
+            "owner_module": "Moderation",
+            "class": "Moderation\\Domain\\Events\\ModerationAppealResolvedV2",
+            "payload_fields": [
+                {
+                    "name": "appeal_id",
+                    "type": "uuid",
+                    "required": true
+                },
+                {
+                    "name": "sanction_id",
+                    "type": "uuid",
+                    "required": true
+                },
+                {
+                    "name": "user_id",
+                    "type": "uuid",
+                    "required": true
+                },
+                {
+                    "name": "status",
+                    "type": "enum",
+                    "required": true,
+                    "values": [
+                        "upheld",
+                        "overturned"
+                    ]
+                },
+                {
+                    "name": "school_id",
+                    "type": "uuid",
+                    "required": true,
+                    "nullable": true
+                },
+                {
+                    "name": "kind",
+                    "type": "enum",
+                    "required": true,
+                    "values": [
+                        "mute",
+                        "post_ban",
+                        "messaging_ban",
+                        "community_ban",
+                        "platform_ban",
+                        "warning",
+                        "teaching_suspension"
+                    ]
+                },
+                {
+                    "name": "scope",
+                    "type": "enum",
+                    "required": true,
+                    "values": [
+                        "school",
+                        "platform"
+                    ]
+                },
+                {
+                    "name": "sanction_status",
+                    "type": "enum",
+                    "required": true,
+                    "values": [
+                        "active",
+                        "revoked",
+                        "expired"
+                    ]
+                }
+            ],
+            "emitters": [
+                "Moderation"
+            ],
+            "subscribers": [],
+            "cancellable": false,
+            "status": "active",
+            "deprecated_since": null,
+            "replaced_by": null
         }
     ]
 }

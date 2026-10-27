@@ -1,0 +1,110 @@
+ Network edufy-suite-s194024469017_tools Creating 
+ Network edufy-suite-s194024469017_tools Creating 
+ Network edufy-suite-s194024469017_tools Created 
+ Network edufy-suite-s194024469017_tools Created 
+ Container edufy-suite-s194024469017-tools-run-9370729db915 Creating 
+ Container edufy-suite-s194024469017-tools-run-9370729db915 Created 
+install_app moderation: vendor synced (rsync)
+install_app identity: vendor synced (rsync)
+install_app notifications: vendor synced (rsync)
+install_app platform: vendor synced (rsync)
+install_app school: vendor synced (rsync)
+ Container edufy-suite-s194024469017-pgsql-1 Creating 
+ Container edufy-suite-s194024469017-pgsql-1 Created 
+ Container edufy-suite-s194024469017-pgsql-1 Starting 
+ Container edufy-suite-s194024469017-pgsql-1 Started 
+ Container edufy-suite-s194024469017-pgsql-1 Waiting 
+ Container edufy-suite-s194024469017-pgsql-1 Healthy 
+ Container edufy-suite-s194024469017-test-run-384cf91af52b Creating 
+ Container edufy-suite-s194024469017-test-run-384cf91af52b Created 
+
+   INFO  Wrote list of tests that would have been run to /app/apps/moderation/storage/framework/testing/runs/s194024469017/harness/owner-fixture-tests.xml.
+
+
+   FAIL  Moderation\Tests\Feature\Boundary\SanctionEventsV2Test
+  ✓ named issue publishes both versions with canonical school and platf… 0.61s  
+  ⨯ overturn publishes revoked facts after the nested named transition…  0.58s  
+  ⨯ uphold keeps the current active or expired sanction status           0.56s  
+  ⨯ v2 outbox failure rolls back issuance v1 and local audit             0.39s  
+  ⨯ v2 outbox failure rolls back the appeal nested revoke and both even… 0.44s  
+  ✓ direct revoke and expiry do not masquerade as prescreen verdict eve… 0.41s  
+  ✓ nullable v2 school is still required and does not weaken legacy val… 0.37s  
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Moderation\Tests\Feature\Boundary\SanctionEventsV…  LogicException   
+  Policy отклонила переход.
+
+  at /app/apps/moderation/vendor/edufy/runtime/src/StateMachine/NamedStateMachine.php:98
+     94▕                     throw new LogicException('Guard отклонил переход.');
+     95▕                 }
+     96▕ 
+     97▕                 if (($transition->policy)($actorId, $snapshot, $payload) !== true) {
+  ➜  98▕                     throw new StateMachinePolicyDenied('Policy отклонила переход.');
+     99▕                 }
+    100▕ 
+    101▕                 $target = $transition->target($snapshot, $payload);
+    102▕
+
+      [2m+7 vendor frames [22m
+  8   /app/modules/moderation/Moderation/tests/Feature/Boundary/SanctionEventsV2Test.php:223
+      [2m+1 vendor frames [22m
+  10  /app/modules/moderation/Moderation/tests/Support/ModerationTestSupport.php:72
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Moderation\Tests\Feature\Boundary\SanctionEventsV2Test > uphold k…   
+  Failed asserting that false is identical to true.
+
+  at /app/modules/moderation/Moderation/tests/Feature/Boundary/SanctionEventsV2Test.php:121
+    117▕             $this->scope(false, fn () => app(AppealProcess::class)->fire('sanctions.appeal_uphold', $appeal, [], $this->reviewer));
+    118▕             $payload = json_decode($this->event('moderation.appeal.resolved', 2, $id)->payload, true, flags: JSON_THROW_ON_ERROR);
+    119▕             self::assertSame('upheld', $payload['status']);
+    120▕             self::assertSame($expired ? 'expired' : 'active', $payload['sanction_status']);
+  ➜ 121▕             self::assertSame($expired, $this->school->active($this->schoolId, $this->teacher));
+    122▕             $this->assertSchema($this->event('moderation.appeal.resolved', 2, $id));
+    123▕         }
+    124▕     }
+    125▕
+
+  1   /app/modules/moderation/Moderation/tests/Feature/Boundary/SanctionEventsV2Test.php:121
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Moderation\Tests\Feature\Boundary\SanctionEventsV…  LogicException   
+  Школьный или платформенный контекст должен быть задан явно.
+
+  at /app/apps/moderation/vendor/edufy/kernel/src/Tenancy/TenantContextResolver.php:16
+     12▕ 
+     13▕     public function key(): TenantKey
+     14▕     {
+     15▕         if ($this->key === null) {
+  ➜  16▕             throw new LogicException('Школьный или платформенный контекст должен быть задан явно.');
+     17▕         }
+     18▕ 
+     19▕         return $this->key;
+     20▕     }
+
+      [2m+10 vendor frames [22m
+  11  /app/modules/moderation/Moderation/tests/Feature/Boundary/SanctionEventsV2Test.php:136
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Moderation\Tests\Feature\Boundary\SanctionEventsV…  LogicException   
+  Школьный или платформенный контекст должен быть задан явно.
+
+  at /app/apps/moderation/vendor/edufy/kernel/src/Tenancy/TenantContextResolver.php:16
+     12▕ 
+     13▕     public function key(): TenantKey
+     14▕     {
+     15▕         if ($this->key === null) {
+  ➜  16▕             throw new LogicException('Школьный или платформенный контекст должен быть задан явно.');
+     17▕         }
+     18▕ 
+     19▕         return $this->key;
+     20▕     }
+
+      [2m+10 vendor frames [22m
+  11  /app/modules/moderation/Moderation/tests/Feature/Boundary/SanctionEventsV2Test.php:160
+
+
+  Tests:    4 failed, 3 passed (64 assertions)
+  Duration: 3.51s
+
+test module Moderation --suite application: failed (tests 7, passed 3, failed 1, errors 3, skipped 0, deferred 0) exit=1
+
