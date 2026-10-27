@@ -31679,6 +31679,74 @@
         ],
         "dependency_scan_exempt": false,
         "original_sha256": null
+      },
+      {
+        "file": "modules/platform/Platform/tests/Feature/TenantsWireTest.php",
+        "status": "moved",
+        "dependency_scan_exempt": false,
+        "original_sha256": null,
+        "runner_results": [
+          {
+            "application": {
+              "passed": 8,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "receipt": "@plan/artifacts/p46-tenants-20261027/s180849261072.json",
+            "filter": "TenantsWireTest",
+            "note": "P4.6 tenant inventory only. School first attempt: missing owner-boundary fixture registration; original RED retained. No broad or parent acceptance."
+          }
+        ]
+      },
+      {
+        "file": "modules/school/SchoolOrg/tests/Feature/Boundary/TenantDirectoryWireTest.php",
+        "status": "moved",
+        "dependency_scan_exempt": false,
+        "original_sha256": null,
+        "runner_results": [
+          {
+            "application": {
+              "passed": 0,
+              "failed": 0,
+              "errors": 6,
+              "skipped": 0
+            },
+            "receipt": "@plan/artifacts/p46-tenants-20261027/s180927263488.json",
+            "filter": "TenantDirectoryWireTest",
+            "note": "P4.6 tenant inventory only. School first attempt: missing owner-boundary fixture registration; original RED retained. No broad or parent acceptance."
+          },
+          {
+            "application": {
+              "passed": 6,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "receipt": "@plan/artifacts/p46-tenants-20261027/s181031267864.json",
+            "filter": "TenantDirectoryWireTest",
+            "note": "P4.6 tenant inventory only. School first attempt: missing owner-boundary fixture registration; original RED retained. No broad or parent acceptance."
+          }
+        ]
+      },
+      {
+        "file": "modules/government/Government/tests/Feature/Boundary/TenantDirectoryWireTest.php",
+        "status": "moved",
+        "dependency_scan_exempt": false,
+        "original_sha256": null,
+        "runner_results": [
+          {
+            "application": {
+              "passed": 6,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "receipt": "@plan/artifacts/p46-tenants-20261027/s181056273823.json",
+            "filter": "TenantDirectoryWireTest",
+            "note": "P4.6 tenant inventory only. School first attempt: missing owner-boundary fixture registration; original RED retained. No broad or parent acceptance."
+          }
+        ]
       }
     ],
     "dependency_scan_exempt_files": [

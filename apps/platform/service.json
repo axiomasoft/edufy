@@ -44,14 +44,18 @@
       "platform.retention_hold_facts.skip_reason",
       "platform.scope_level_registry.active_levels_for",
       "platform.settings.snapshot",
-      "platform.settings.snapshot_v2"
+      "platform.settings.snapshot_v2",
+      "platform.tenants.read"
     ],
     "events": [
       "platform.settings.snapshot_changed"
     ]
   },
   "consumes": {
-    "http": [],
+    "http": [
+      "government.tenants.read",
+      "school.tenants.read"
+    ],
     "events": []
   }
 }

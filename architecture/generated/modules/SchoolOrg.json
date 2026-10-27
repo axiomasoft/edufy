@@ -16,6 +16,7 @@
   "events_produced": [],
   "handlers": [
     "school.structure.read",
+    "school.tenants.read",
     "school.visibility.check"
   ],
   "module": "SchoolOrg",
@@ -42,7 +43,7 @@
   },
   "service": "school",
   "tests": {
-    "Feature": 11,
+    "Feature": 12,
     "Integration": 0,
     "Unit": 3
   }

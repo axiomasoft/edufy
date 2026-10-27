@@ -1447,6 +1447,59 @@
           }
         }
       }
+    },
+    {
+      "id": "school.tenants.read",
+      "method": "POST",
+      "path": "/internal/v1/tenants/read",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "tenants.read.request.schema.json",
+      "responses": {
+        "200": "tenants.read.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "draft",
+      "implemented_in": "contract:school.tenants.read",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "platform",
+            "owner": "school",
+            "id": null,
+            "purpose": "tenants.read"
+          },
+          "reason": null,
+          "payload": {
+            "after_id": null,
+            "limit": 100
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "tenants": [
+                {
+                  "id": "01920000-0000-7000-8000-000000000001",
+                  "is_active": false
+                }
+              ],
+              "next_after_id": null
+            }
+          }
+        }
+      }
     }
   ],
   "breaking_changes": [

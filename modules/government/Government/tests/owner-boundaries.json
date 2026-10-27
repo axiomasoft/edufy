@@ -129,6 +129,13 @@
       "class": "CurrentModerationObservationOwnerTest",
       "owners": ["identity", "government", "moderation"],
       "runtime_apps": ["identity", "moderation"]
+    },
+    {
+      "class": "TenantDirectoryWireTest",
+      "owners": [
+        "identity",
+        "government"
+      ]
     }
   ],
   "canonical_accounts": [

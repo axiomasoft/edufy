@@ -8,6 +8,7 @@ use SchoolOrg\Presentation\Internal\SchoolWireController;
 // The school wire operations served so far (contracts/school/http/v1/operations.json); one POST
 // path each. Operations not listed here are not served yet and answer 404 like any unknown route.
 foreach ([
+    '/internal/v1/tenants/read',
     '/internal/v1/platform-ban-staff-membership/deactivate-all-for-user',
     '/internal/v1/platform-ban-staff-membership/deactivate-for-school',
     '/internal/v1/platform-ban-staff-membership/restore-all-for-user',

@@ -37,6 +37,7 @@
       "government.jurisdictions.read",
       "government.reports.request",
       "government.reports.status",
+      "government.tenants.read",
       "government.territories.read",
       "government.vetting.approval_status",
       "government.vetting.approve",

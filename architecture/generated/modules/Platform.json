@@ -11,7 +11,8 @@
     "platform.lifecycle_school_directory.school_ids",
     "platform.scope_level_registry.active_levels_for",
     "platform.settings.snapshot",
-    "platform.settings.snapshot_v2"
+    "platform.settings.snapshot_v2",
+    "platform.tenants.read"
   ],
   "module": "Platform",
   "namespace": "Platform\\",
@@ -33,7 +34,7 @@
   },
   "service": "platform",
   "tests": {
-    "Feature": 24,
+    "Feature": 25,
     "Integration": 0,
     "Unit": 4
   }

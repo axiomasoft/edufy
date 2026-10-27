@@ -290,6 +290,7 @@ final class GovernmentServiceProvider extends ServiceProvider
         $this->app->singleton(WireKernel::class, function (): WireKernel {
             $catalog = new ContractCatalog($this->contractsDir());
             $handlers = new HandlerRegistry($catalog, 'government');
+            $handlers->bind('government.tenants.read', fn ($request) => $this->app->make(Presentation\Internal\TenantDirectoryHandlers::class)->read($request));
             $handlers->bind('government.territories.read', fn (OperationRequest $r) => $this->app->make(ReferenceWireHandlers::class)->territory($r));
             $handlers->bind('government.jurisdictions.read', fn (OperationRequest $r) => $this->app->make(ReferenceWireHandlers::class)->jurisdiction($r));
             $handlers->bind('government.visibility.check', fn (OperationRequest $r) => $this->app->make(VisibilityWireHandlers::class)->check($r));

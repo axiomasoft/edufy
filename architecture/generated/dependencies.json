@@ -362,6 +362,18 @@
     },
     {
       "count": 1,
+      "from": "platform",
+      "kind": "http",
+      "to": "government"
+    },
+    {
+      "count": 1,
+      "from": "platform",
+      "kind": "http",
+      "to": "school"
+    },
+    {
+      "count": 1,
       "from": "public",
       "kind": "http",
       "to": "community"
@@ -2341,6 +2353,7 @@
           "government.jurisdictions.read",
           "government.reports.request",
           "government.reports.status",
+          "government.tenants.read",
           "government.territories.read",
           "government.vetting.approval_status",
           "government.vetting.approve",
@@ -2566,7 +2579,14 @@
     "platform": {
       "consumes": {
         "events": {},
-        "http": {}
+        "http": {
+          "government": [
+            "government.tenants.read"
+          ],
+          "school": [
+            "school.tenants.read"
+          ]
+        }
       },
       "modules": [
         "Platform"
@@ -2588,7 +2608,8 @@
           "platform.retention_hold_facts.skip_reason",
           "platform.scope_level_registry.active_levels_for",
           "platform.settings.snapshot",
-          "platform.settings.snapshot_v2"
+          "platform.settings.snapshot_v2",
+          "platform.tenants.read"
         ]
       }
     },
@@ -2749,6 +2770,7 @@
           "school.school_attestation_counts_reader.counts",
           "school.school_ministry_denorm_writer.update_ministry",
           "school.structure.read",
+          "school.tenants.read",
           "school.visibility.check"
         ]
       }

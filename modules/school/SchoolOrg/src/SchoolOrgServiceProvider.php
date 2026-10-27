@@ -185,6 +185,7 @@ final class SchoolOrgServiceProvider extends ServiceProvider
         $this->app->singleton(self::WIRE_HANDLERS, function (): HandlerRegistry {
             $handlers = new HandlerRegistry(new ContractCatalog($this->wireContractsDir()), 'school');
             // one operation, per-object-type resolvers contributed by the owning modules (Journal, Clubs).
+            $handlers->bind('school.tenants.read', fn ($request) => $this->app->make(Presentation\Internal\TenantDirectoryHandlers::class)->read($request));
             $handlers->bind('school.visibility.check', fn (OperationRequest $r): HandlerResult => $this->app->make(VisibilityDispatcher::class)->check($r));
             $handlers->bind('school.structure.read', fn ($request) => $this->app->make(Presentation\Internal\StructureHandlers::class)->read($request));
 

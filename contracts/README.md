@@ -104,3 +104,32 @@ A command keeps one operation ID and immutable input binding across retries. Ano
 Connect failure is not_applied; a timeout or lost/malformed reply is unknown. The client does not retry automatically. Reconcile the same operation before repeating an effect; unknown does not release custody or authorize a new operation. The [error catalogue](_shared/errors.json) defines HTTP/outcome/retryability; client-only errors are never asserted as an owner response.
 
 E1 events carry the owner-declared versioned envelope and typed payload. The owner domain change, audit and outbox commit together; delivery follows commit and consumers deduplicate in their inbox. K1 canonical Identity references and K2 prepared Files bindings are the explicit narrow SQL exceptions in [ADR-006](../docs/03_Dev/ADR/ADR-006_apps_per_service_monorepo.md); neither grants general foreign-table access. Schemas and contract doubles prove shape/mapping, not producer availability or business authorization.
+
+### Tenant inventory (P4.6)
+
+`platform.tenants.read` accepts `scope_type: school|ministry`, `after_id: uuid|null`, and `limit: 1..1000`.
+It routes one page to `school.tenants.read` (SchoolOrg `org_schools`) or
+`government.tenants.read` (Government `org_ministries`). Owners read only their own `id,is_active`;
+Platform returns `{tenants: [{id, state}], next_after_id}` where **state is the owner's boolean is_active**,
+including false. No inferred lifecycle state, projection, cross-schema query or acknowledgement fallback exists.
+Owners order UUID `id ASC`, select `id > after_id`, fetch `limit+1`, and return at most `limit` rows.
+`next_after_id` is the last returned UUID only when another row exists, otherwise null. A cursor need not name an
+existing row. Pages are current owner facts; concurrent changes can affect later pages.
+
+These are machine-only queries: `actor_credential` must be null, scope must be
+`{type: platform, owner: <receiving service>, id: null, purpose: tenants.read}`. Besides the existing per-pair bearer
+and operation allowlist, every receiver requires explicit `wire.tenant_directory_machine_grants` configuration
+(empty by default). On Platform it maps caller service to allowed scope types, for example `ai => [school]`;
+on SchoolOrg `platform => [school]`, on Government `platform => [ministry]`. Owner queries accept only the
+authenticated platform service, even if another caller has both a bearer and a configured grant. These grants
+authorize organisation root inventory only, never school records, ministry membership or user authority.
+
+Platform uses `PLATFORM_SCHOOL_URL`/`PLATFORM_SCHOOL_CREDENTIAL` and
+`PLATFORM_GOVERNMENT_URL`/`PLATFORM_GOVERNMENT_CREDENTIAL`; normal OwnerEndpoint HTTPS and credential checks apply.
+Missing endpoint/grant, denied owner, unavailable DB, timeout, malformed reply or invalid/nonadvancing page fails
+closed (403 for authority denial, 503 for upstream failure), without partial success or automatic retries.
+Owner handlers are leaf local SELECTs with no callbacks to Platform settings/auth or another owner.
+Platform rejects calls whose selected owner equals the caller (`school -> platform -> school`,
+`government -> platform -> government`), preserving the request-cycle prohibition in `audits/arch.md`.
+This additive API does not migrate lifecycle cleanup onto synchronous HTTP. Existing directory consumers and
+retirement remain a separate P4.6 integration obligation; school-local traversal stays local.

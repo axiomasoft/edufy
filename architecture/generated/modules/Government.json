@@ -121,6 +121,7 @@
   ],
   "handlers": [
     "government.jurisdictions.read",
+    "government.tenants.read",
     "government.territories.read",
     "government.vetting.approval_status",
     "government.vetting.approve",
@@ -144,7 +145,7 @@
   },
   "service": "government",
   "tests": {
-    "Feature": 36,
+    "Feature": 37,
     "Integration": 0,
     "Unit": 5
   }

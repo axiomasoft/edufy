@@ -89,6 +89,7 @@ final class PlatformServiceProvider extends ServiceProvider
         $this->app->singleton(WireKernel::class, function (): WireKernel {
             $catalog = $this->app->make(ContractCatalog::class);
             $handlers = new HandlerRegistry($catalog, 'platform');
+            $handlers->bind('platform.tenants.read', fn ($request) => $this->app->make(Presentation\Internal\TenantsHandlers::class)->read($request));
             $handler = $this->app->make(PlatformHandlers::class);
             $handlers->bind('platform.settings.snapshot', fn ($request) => $handler->snapshot($request));
             $handlers->bind('platform.settings.snapshot_v2', fn ($request) => $handler->snapshotV2($request));
