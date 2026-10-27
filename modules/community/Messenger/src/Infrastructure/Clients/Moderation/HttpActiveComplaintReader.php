@@ -18,7 +18,7 @@ use Throwable;
  */
 final readonly class HttpActiveComplaintReader implements ActiveComplaintReader
 {
-    public const string OPERATION = 'moderation.active_complaint_reader.is_active';
+    public const string OPERATION = 'moderation.case_status.read';
 
     /** @param Closure(string, ?string): CallContext $context */
     public function __construct(private WireClient $client, private Closure $context, private TenantContext $tenant) {}
@@ -30,10 +30,10 @@ final readonly class HttpActiveComplaintReader implements ActiveComplaintReader
         } catch (Throwable) {
             $school = null;
         }
-        $result = $this->client->call(self::OPERATION, ['report_id' => $reportId], ($this->context)('active_complaint_reader.is_active', $school));
-        $answer = $result->ok() ? ($result->data['result'] ?? null) : null;
+        $result = $this->client->call(self::OPERATION, ['subject_type' => 'report', 'subject_id' => $reportId], ($this->context)('case_status.read', $school));
+        $answer = $result->ok() ? ($result->data['result']['active'] ?? null) : null;
         if (! is_bool($answer)) {
-            throw new RetentionHoldLookupFailed('moderation.active_complaint_reader.is_active: wire:'.($result->error->value ?? 'contract_violation').':'.$result->outcome->value);
+            throw new RetentionHoldLookupFailed(self::OPERATION.': wire:'.($result->error->value ?? 'contract_violation').':'.$result->outcome->value);
         }
 
         return $answer;

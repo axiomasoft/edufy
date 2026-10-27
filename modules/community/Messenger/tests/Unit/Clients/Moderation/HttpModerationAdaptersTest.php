@@ -182,9 +182,20 @@ it('turns any active complaint lookup failure into a failed retention hold looku
         public function clear(): void {}
     };
     $reader = new HttpActiveComplaintReader($this->client, $this->context, $tenant);
-    $this->double->plan([HttpActiveComplaintReader::OPERATION => ['scenario' => 'success', 'data' => ['result' => true]]]);
-    expect($reader->isActive('01920000-0000-7000-8000-0000000000f1'))->toBeTrue()
-        ->and($this->scopes)->toBe(['01920000-0000-7000-8000-0000000000a1']);
+    foreach ([true, false] as $active) {
+        $this->double->plan([HttpActiveComplaintReader::OPERATION => ['scenario' => 'success', 'data' => ['result' => [
+            'active' => $active, 'has_open_report' => null, 'has_confirmed_violation' => null, 'open_report_count' => null,
+        ]]]]);
+        expect($reader->isActive('01920000-0000-7000-8000-0000000000f1'))->toBe($active);
+    }
+    expect($this->scopes)->toBe(array_fill(0, 2, '01920000-0000-7000-8000-0000000000a1'));
+
+    foreach ([null, 'true'] as $active) {
+        $this->double->plan([HttpActiveComplaintReader::OPERATION => ['scenario' => 'success', 'data' => ['result' => [
+            'active' => $active, 'has_open_report' => null, 'has_confirmed_violation' => null, 'open_report_count' => null,
+        ]]]]);
+        expect(fn () => $reader->isActive('01920000-0000-7000-8000-0000000000f1'))->toThrow(RetentionHoldLookupFailed::class);
+    }
 
     foreach (['unavailable', 'timeout'] as $scenario) {
         $this->double->plan([HttpActiveComplaintReader::OPERATION => ['scenario' => $scenario]]);
