@@ -54,3 +54,37 @@ single Platform recipient for new changes. The v1 definition and its original lo
 remain available for pending legacy deliveries. The upgrade migration expires existing local
 cache rows while preserving their values, floors, versions and strict-key metadata. It never
 rewrites the integration catalog or historical publication recipients.
+
+For the P4.11 School facts and Government jurisdiction rollout, an operator can
+reconcile an existing pinned catalog explicitly. Install the narrow function by
+the normal `tools/bin/db provision` step; provisioning never reconciles data.
+Use the producer's maintenance credential (`EDUFY_DB_PASSWORD_SCHOOL_MAINTENANCE`
+or `EDUFY_DB_PASSWORD_GOVERNMENT_MAINTENANCE`) and the explicit `EDUFY_DB_*` target.
+The command does not need admin credentials. Preview each exact producer/name/version:
+
+```sh
+php tools/bin/db reconcile-recipients school analytics analytics.school_facts.published 1 government.school_fact_inputs
+php tools/bin/db reconcile-recipients government gov gov.school.jurisdiction_changed 1 school.jurisdiction_projection
+```
+
+The default is dry-run; `--dry-run` is also accepted. Inspect the JSON `missing`,
+`recipients_before` and `tombstoned` lists, then repeat the intended command with
+`--apply`. Only supplied, allowlisted keys can be added. The jurisdiction allowlist
+also permits `gov.recalculate_ministry_stats`; it is added only if explicitly
+requested. Other events, versions, producer aliases and recipients are refused.
+Adding to an inactive catalog is refused. An absent catalog reports
+`catalog_exists: false` and stays absent: the first normal append pins the deployed
+registry. Provisioning and relay never invoke reconciliation automatically.
+
+The function authenticates the actual maintenance LOGIN against the producer and
+event prefix. Runtime and migrator roles cannot execute it, and one service's
+maintenance role cannot change the other's catalog. Catalog changes take a row lock
+and commit atomically, preserving all existing recipients, pin metadata and
+tombstones. Tombstoned keys are reported and skipped, including keys absent from the
+recipient array. Repeated apply is idempotent. Only subsequent new publications
+use added recipients; historical publications and deliveries (including completed
+ones) retain their original custody. Historical recovery needs a separate owner
+decision; this command supplies no backfill or invented delivery evidence.
+
+`tools/tests/recipient-reconciliation.sh` provides a focused SQL/CLI proof on a
+run-owned disposable PostgreSQL cluster, without owner app migrations or full suites.

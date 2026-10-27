@@ -31,6 +31,8 @@ declare(strict_types=1);
  *   db grants <service>|all      as <s>_migrator: grants for existing objects (idempotent), PUBLIC revokes
  *   db maintenance <service> <artisan command> [args...]
  *                                php apps/<s>/artisan <command> as <s>_maintenance (DDL/partitions)
+ *   db reconcile-recipients <service> <producer> <name> <version> <key>... [--apply|--dry-run]
+ *                                as producer maintenance: preview P4.11 catalog additions; --apply opts in
  *   db catalog [--out=<file>]    admin: installed objects of every non-system schema as JSON
  *   db verify --catalog=<file> [--out=<file>]
  *                                V1 every object lives in exactly the schema of its data-ownership owner (framework
@@ -252,6 +254,7 @@ function integrationPrincipalAliases(): array
 /** Transport catalog. Tables have no grants; runtime roles get USAGE plus EXECUTE on the narrow functions only. */
 function installIntegration(\PDO $db): void
 {
+    $db->beginTransaction();
     $owner = ident(role('integration', 'owner'));
     $db->exec('SET ROLE '.$owner);
     $db->exec(<<<'SQL'
@@ -704,6 +707,62 @@ BEGIN
     WHERE producer = p_producer AND name = p_name AND version = p_version;
 END;
 $body$;
+CREATE OR REPLACE FUNCTION integration.reconcilerecipients(
+    p_producer text, p_name text, p_version integer, p_recipients text[], p_apply boolean DEFAULT false
+) RETURNS jsonb
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog AS $body$
+DECLARE
+    authorized text[];
+    requested text[];
+    pinned text[];
+    retired text[];
+    missing text[];
+    blocked text[];
+    catalog_status text;
+BEGIN
+    -- Authenticate the actual LOGIN, even after SET ROLE or inside another definer.
+    -- A producer's runtime/migrator and every foreign maintenance LOGIN are excluded.
+    IF session_user !~ '^[a-z0-9_]+_maintenance$'
+        OR NOT EXISTS (SELECT 1 FROM integration.principal_aliases
+            WHERE alias = p_producer AND role_name = regexp_replace(session_user::text, '_maintenance$', '_runtime'))
+        OR NOT EXISTS (SELECT 1 FROM integration.principal_aliases
+            WHERE alias = split_part(p_name, '.', 1) AND role_name = regexp_replace(session_user::text, '_maintenance$', '_runtime')) THEN
+        RAISE EXCEPTION 'reconcilerecipients denied' USING ERRCODE = '42501';
+    END IF;
+    -- Deliberate rollout allowlist, not a generic registry-to-catalog sync. Expanding it is a code change.
+    SELECT a.recipients INTO authorized FROM (VALUES
+        ('analytics', 'analytics.school_facts.published', 1, ARRAY['government.school_fact_inputs']::text[]),
+        ('gov', 'gov.school.jurisdiction_changed', 1, ARRAY['gov.recalculate_ministry_stats', 'school.jurisdiction_projection']::text[])
+    ) AS a(producer, name, version, recipients)
+    WHERE a.producer = p_producer AND a.name = p_name AND a.version = p_version;
+    IF authorized IS NULL OR p_apply IS NULL OR p_recipients IS NULL OR cardinality(p_recipients) = 0
+        OR EXISTS (SELECT 1 FROM unnest(p_recipients) AS r WHERE r IS NULL OR NOT (r = ANY(authorized))) THEN
+        RAISE EXCEPTION 'reconcilerecipients requires a known event and explicitly authorized recipients' USING ERRCODE = '22023';
+    END IF;
+    SELECT ARRAY(SELECT DISTINCT r FROM unnest(p_recipients) AS r ORDER BY r) INTO requested;
+    SELECT c.recipients, c.tombstones, c.status INTO pinned, retired, catalog_status
+    FROM integration.catalog AS c
+    WHERE c.producer = p_producer AND c.name = p_name AND c.version = p_version
+    FOR UPDATE;
+    IF NOT FOUND THEN
+        -- First append will pin the deployed registry. Do not manufacture a catalog or historical delivery.
+        RETURN jsonb_build_object('catalog_exists', false, 'applied', p_apply, 'requested', requested,
+            'missing', ARRAY[]::text[], 'tombstoned', ARRAY[]::text[], 'added', ARRAY[]::text[]);
+    END IF;
+    SELECT ARRAY(SELECT r FROM unnest(requested) AS r WHERE r = ANY(retired)) INTO blocked;
+    SELECT ARRAY(SELECT r FROM unnest(requested) AS r WHERE NOT (r = ANY(pinned)) AND NOT (r = ANY(retired))) INTO missing;
+    IF p_apply AND cardinality(missing) > 0 THEN
+        IF catalog_status IS DISTINCT FROM 'active' THEN
+            RAISE EXCEPTION 'reconcilerecipients requires an active catalog' USING ERRCODE = '22023';
+        END IF;
+        UPDATE integration.catalog AS c SET recipients = pinned || missing
+        WHERE c.producer = p_producer AND c.name = p_name AND c.version = p_version;
+    END IF;
+    RETURN jsonb_build_object('catalog_exists', true, 'status', catalog_status, 'applied', p_apply,
+        'requested', requested, 'recipients_before', pinned, 'missing', missing, 'tombstoned', blocked,
+        'added', CASE WHEN p_apply THEN missing ELSE ARRAY[]::text[] END);
+END;
+$body$;
 SQL);
     $db->exec('RESET ROLE');
     $db->exec('REVOKE ALL ON ALL TABLES IN SCHEMA integration FROM PUBLIC');
@@ -732,7 +791,35 @@ SQL);
             $db->exec('GRANT EXECUTE ON FUNCTION integration.'.$fn.' TO '.$runtime);
         }
     }
+    // Maintenance uses SET ROLE NONE before calling; no runtime or migrator receives this API.
+    foreach (['school', 'government'] as $service) {
+        $maintenance = ident(role(schemas()[$service], 'maintenance'));
+        $db->exec('GRANT USAGE ON SCHEMA integration TO '.$maintenance);
+        $db->exec('GRANT EXECUTE ON FUNCTION integration.reconcilerecipients(text, text, integer, text[], boolean) TO '.$maintenance);
+    }
+    $db->commit();
     echo "db: integration catalog, publications, deliveries, cursors, narrow functions\n";
+}
+
+/** Explicit operator action, separate from provisioning, migrations and normal relay publication. */
+function reconcileRecipients(array $args, array $opts): array
+{
+    $usage = 'Usage: tools/bin/db reconcile-recipients <service> <producer> <name> <version> <key>... [--apply|--dry-run]';
+    if (count($args) < 6 || array_diff(array_keys($opts), ['apply', 'dry-run']) !== []
+        || (isset($opts['apply']) && $opts['apply'] !== true) || (isset($opts['dry-run']) && $opts['dry-run'] !== true)
+        || (isset($opts['apply']) && isset($opts['dry-run'])) || preg_match('/^[1-9][0-9]{0,8}$/D', $args[4]) !== 1) {
+        fail($usage, 64);
+    }
+    $service = $args[1];
+    $schema = schemas()[$service] ?? fail("db: service '{$service}' has no schema", 64);
+    $db = login(role($schema, 'maintenance'));
+    $db->exec('SET ROLE NONE');
+    $recipients = '{'.implode(',', array_map(static fn (string $key): string => '"'.str_replace(['\\', '"'], ['\\\\', '\\"'], $key).'"', array_slice($args, 5))).'}';
+    $query = $db->prepare('SELECT integration.reconcilerecipients(?::text, ?::text, ?::integer, ?::text[], ?::boolean)');
+    $query->execute([$args[2], $args[3], (int) $args[4], $recipients, isset($opts['apply']) ? 'true' : 'false']);
+
+    return ['service' => $service, 'producer' => $args[2], 'name' => $args[3], 'version' => (int) $args[4],
+        'mode' => isset($opts['apply']) ? 'apply' : 'dry-run'] + json_decode($query->fetchColumn(), true, flags: JSON_THROW_ON_ERROR);
 }
 
 /**
@@ -1787,6 +1874,9 @@ try {
             $code = artisan($service, role($schema, 'maintenance'), $rest);
             echo "db: maintenance {$service} exit={$code}\n";
             exit($code === 0 ? 0 : 1);
+        case 'reconcile-recipients':
+            print encodeJson(reconcileRecipients($args, $opts), 1);
+            exit(0);
         case 'matrix':
             $report = matrix();
             if (isset($opts['out'])) {
@@ -1829,7 +1919,7 @@ try {
             }
             exit(0);
         default:
-            fwrite(STDOUT, "Usage: tools/bin/db provision | migrate <service>|all | grants <service>|all | maintenance <service> <command> [args] | catalog [--out=f] | verify --catalog=f [--out=f] | matrix [--out=f] | roles | digest <schema>... | reset <service>\n");
+            fwrite(STDOUT, "Usage: tools/bin/db provision | migrate <service>|all | grants <service>|all | maintenance <service> <command> [args] | reconcile-recipients <service> <producer> <name> <version> <key>... [--apply|--dry-run] | catalog [--out=f] | verify --catalog=f [--out=f] | matrix [--out=f] | roles | digest <schema>... | reset <service>\n");
             exit(64);
     }
 } catch (\PDOException $e) {
