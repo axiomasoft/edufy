@@ -4,13 +4,15 @@ declare(strict_types=1);
 
 namespace ContentStudio\Application\Ports\Commerce;
 
-/** Local consumer copy of Billing/Contracts/GateDecision (owner: commerce); requires the owning protocol configuration. */
+/** Local Commerce decision; reservation metadata comes from commerce.reservations.reserve. */
 final readonly class GateDecision
 {
     public function __construct(
         public string $status,
         public ?string $accountId = null,
         public ?string $reason = null,
+        public ?string $reservationId = null,
+        public ?string $leaseExpiresAt = null,
     ) {
         if (! in_array($status, ['reserved', 'denied'], true)) {
             throw new \InvalidArgumentException('GateDecision status must be reserved or denied.');
@@ -21,9 +23,9 @@ final readonly class GateDecision
         }
     }
 
-    public static function reserved(?string $accountId): self
+    public static function reserved(?string $accountId, ?string $reservationId = null, ?string $leaseExpiresAt = null): self
     {
-        return new self(status: 'reserved', accountId: $accountId);
+        return new self(status: 'reserved', accountId: $accountId, reservationId: $reservationId, leaseExpiresAt: $leaseExpiresAt);
     }
 
     public static function denied(string $reason): self

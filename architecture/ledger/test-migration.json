@@ -30867,6 +30867,24 @@
         "original_sha256": null
       },
       {
+        "file": "modules/content/ContentStudio/tests/Unit/Clients/Commerce/HttpCreditReservationsTest.php",
+        "status": "moved",
+        "runner_results": [
+          {
+            "unit": {
+              "passed": 10,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "run_id": "cst_reserve_u3_70e610",
+            "receipt": "storage/hybrid/suite/cst_reserve_u3_70e610.json"
+          }
+        ],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
         "file": "modules/content/ContentStudio/tests/Unit/Clients/Ai/HttpAgentRunsTest.php",
         "status": "moved",
         "runner_results": [
