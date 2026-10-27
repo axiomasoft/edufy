@@ -22,4 +22,17 @@ final class ActiveTeachingSanctionLookup
             ->whereIn('kind', [SanctionKind::TeachingSuspension->value, SanctionKind::PlatformBan->value])
             ->exists();
     }
+
+    /** Same cross-school, active-status policy as hasBlockingSanction; dates do not override owner status. */
+    public function blockingSanctionIds(string $userId): array
+    {
+        OwnerAdmission::require('moderation.infrastructure.ports.activeteachingsanctionlookup.hasBlockingSanction');
+
+        return DB::table('mod_sanctions')
+            ->where('user_id', $userId)
+            ->where('status', SanctionStatus::Active->value)
+            ->whereIn('kind', [SanctionKind::TeachingSuspension->value, SanctionKind::PlatformBan->value])
+            ->orderBy('id')
+            ->pluck('id')->all();
+    }
 }

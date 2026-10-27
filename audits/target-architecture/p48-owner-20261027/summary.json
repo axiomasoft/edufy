@@ -1,0 +1,109 @@
+{
+  "base_commit": "76223eec4ec5842b401bbf0fbbddaf58be0a1f7f",
+  "status": "partial_owner_code_committed_no_acceptance",
+  "component": "P4.8 U1 additive owner HTTP reads",
+  "checks": {
+    "named_http_tests": {
+      "distinct_passed": 8,
+      "strategy": "5 unchanged green cases from first receipt, 2 corrected fixture cases from third receipt, 1 corrected fixture case from final receipt. Earlier failed attempts retained."
+    },
+    "contracts": {
+      "operations": 2,
+      "valid_examples": 4,
+      "global_checks": false
+    },
+    "pint": {
+      "files": 8,
+      "exit": 0
+    },
+    "old_operations_unchanged": true,
+    "php_syntax": {
+      "files": 8,
+      "exit": 0
+    }
+  },
+  "runs": [
+    {
+      "run_id": "s192826439098",
+      "log": "read-wire.log",
+      "receipt": "s192826439098.json",
+      "status": "failed",
+      "tests": 8,
+      "passed": 5,
+      "failed": 0,
+      "errors": 3,
+      "assertions": 37,
+      "database": "edufy_s192826439098_test"
+    },
+    {
+      "run_id": "s192906441160",
+      "log": "read-wire-repair.log",
+      "receipt": "s192906441160.json",
+      "status": "failed",
+      "tests": 3,
+      "passed": 0,
+      "failed": 0,
+      "errors": 3,
+      "assertions": 8,
+      "database": "edufy_s192906441160_test"
+    },
+    {
+      "run_id": "s193135448064",
+      "log": "read-wire-fixtures.log",
+      "receipt": "s193135448064.json",
+      "status": "failed",
+      "tests": 3,
+      "passed": 2,
+      "failed": 0,
+      "errors": 1,
+      "assertions": 18,
+      "database": "edufy_s193135448064_test"
+    },
+    {
+      "run_id": "s193218450761",
+      "log": "teaching-final.log",
+      "receipt": "s193218450761.json",
+      "status": "passed",
+      "tests": 1,
+      "passed": 1,
+      "failed": 0,
+      "errors": 0,
+      "assertions": 8,
+      "database": "edufy_s193218450761_test"
+    }
+  ],
+  "remaining": [
+    "Versioned sanction events/publication and event revision semantics are not implemented by this component.",
+    "moderation.verdict.revoked currently withdraws a prescreen object revision; it is not a staff-sanction removal event. Preserve this contract; establish the sanction restore event before U6.",
+    "Publishing/messaging/marketplace capability policy has no existing executable mapping: those capability values return unavailable.",
+    "Consumers, final service manifests/export and retirement remain separate; U7 requires independent Grok U8 ACCEPT."
+  ],
+  "source_sha256": {
+    "contracts/moderation/http/v1/operations.json": "9fa72a84bf70b590b08fb70dea189c9a58e96d546903570ab6361f023cedd88a",
+    "contracts/moderation/http/v1/case-status.read.request.schema.json": "41cda5c3207a1dac5f7c963be6c0441d49954569622ef62044982e909eaa8911",
+    "contracts/moderation/http/v1/case-status.read.response.schema.json": "5afdeec0f679414d47fc176dcfe67e228c2c60b40a66d56e41ebac01c56eeeaf",
+    "contracts/moderation/http/v1/sanctions.check.response.schema.json": "b527dfac158a7763ef5d672d6566b7e12fd7ec81fd60835addfed7ece9e2262f",
+    "contracts/moderation/http/v1/sanctions.check.request.schema.json": "b74c823504b2cc942afeac3fe01ddcda5af6d93a30f3a363746e5c8f75092178",
+    "modules/moderation/Moderation/routes.php": "b085aebe3071e26bc981cac43d4e12c3568bb9b55f37ce26fcab60adbe8114dc",
+    "modules/moderation/Moderation/src/ModerationServiceProvider.php": "b4535d300ce3455834e73f4decf34dd62aee674efb9f44763a97b961830e108e",
+    "modules/moderation/Moderation/src/Infrastructure/Ports/ActiveTeachingSanctionLookup.php": "3fa9a12ab198f46eab4a986cc01882265f361b65c80658d8db765ddf71a62730",
+    "modules/moderation/Moderation/src/Infrastructure/Tenancy/ModerationTenantSqlExemption.php": "682e8b537b928ca0c698981a233a5a8727fd6971d543e9eeb76e62cd25878be7",
+    "modules/moderation/Moderation/src/Presentation/Internal/CaseStatusHandlers.php": "3cdec3ec53a8089a0734e0608254b606d1c44019c5cb0ffe2822b6c13d191451",
+    "modules/moderation/Moderation/src/Presentation/Internal/SanctionsHandlers.php": "453a1260016e7ed70cb47265e4210475d7df8d14d7bf8592444ada2d551dbd6f",
+    "modules/moderation/Moderation/src/Presentation/Internal/ModerationQueryScope.php": "2153d6e8f5553efa8fa0f142b6f7a251324eeb57c8a5d91e76d2af642e8ce91c",
+    "modules/moderation/Moderation/tests/Feature/Boundary/ModerationReadWireTest.php": "1b7303779350b1fda38d6effcf5ae5577f813b3be53928a30dab1b6b2fd1be5c"
+  },
+  "constraints": {
+    "db": "unique marked run-owned _test only",
+    "COMPOSE_DISABLE_ENV_FILE": "1",
+    "EDUFY_TOOLS_UID": "0",
+    "EDUFY_TOOLS_GID": "0",
+    "full_gates": false,
+    "snapshots": false,
+    "worktrees": false,
+    "subagents": false,
+    "push": false,
+    "planner_handoff_modified": false,
+    "foreign_CLAUDE_modified": false
+  }
+}

@@ -31,7 +31,7 @@ final class ModerationTenantSqlExemption extends OwnerFrameSqlExemption
             return false;
         }
         foreach ($frames as $frame) {
-            if (($frame['class'] ?? '') === ActiveTeachingSanctionLookup::class && ($frame['function'] ?? '') === 'hasBlockingSanction') {
+            if (($frame['class'] ?? '') === ActiveTeachingSanctionLookup::class && in_array($frame['function'] ?? '', ['hasBlockingSanction', 'blockingSanctionIds'], true)) {
                 return true;
             }
         }

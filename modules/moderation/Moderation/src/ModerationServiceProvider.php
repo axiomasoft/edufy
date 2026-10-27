@@ -79,7 +79,9 @@ use Moderation\Infrastructure\Unavailable\AiCrisisReporter;
 use Moderation\Infrastructure\Unavailable\CommerceEntitlementPort;
 use Moderation\Infrastructure\Unavailable\SchoolPlatformBanStaffMembership;
 use Moderation\Presentation\Console\ReconcileOrphansCommand;
+use Moderation\Presentation\Internal\CaseStatusHandlers;
 use Moderation\Presentation\Internal\ModerationHandlers;
+use Moderation\Presentation\Internal\SanctionsHandlers;
 
 final class ModerationServiceProvider extends ServiceProvider
 {
@@ -185,6 +187,8 @@ final class ModerationServiceProvider extends ServiceProvider
             $authorize = fn (OperationRequest $r): string => $handler->authorizeCommand($r);
             $prepare = fn (OperationRequest $r, string $hash, string $binding) => $handler->prepareCommand($r, $hash, $binding);
             $revalidate = fn (OperationRequest $r): string => $handler->revalidateCommand($r);
+            $handlers->bind('moderation.case_status.read', fn (OperationRequest $r): HandlerResult => $this->app->make(CaseStatusHandlers::class)->read($r));
+            $handlers->bind('moderation.sanctions.check', fn (OperationRequest $r): HandlerResult => $this->app->make(SanctionsHandlers::class)->check($r));
             $handlers->bind('moderation.prescreen.request', fn (OperationRequest $r): HandlerResult => $handler->prescreenRequest($r), $authorize, $prepare, $revalidate);
             $handlers->bind('moderation.prescreen.status', fn (OperationRequest $r): HandlerResult => $this->app->make(ModerationHandlers::class)->prescreenStatus($r));
             $handlers->bind('moderation.verdicts.revoke', fn (OperationRequest $r): HandlerResult => $handler->verdictRevoke($r), $authorize, $prepare, $revalidate);

@@ -31769,6 +31769,58 @@
             "note": "P4.6 tenant inventory only. School first attempt: missing owner-boundary fixture registration; original RED retained. No broad or parent acceptance."
           }
         ]
+      },
+      {
+        "file": "modules/moderation/Moderation/tests/Feature/Boundary/ModerationReadWireTest.php",
+        "status": "moved",
+        "dependency_scan_exempt": false,
+        "original_sha256": null,
+        "runner_results": [
+          {
+            "application": {
+              "passed": 5,
+              "failed": 0,
+              "errors": 3,
+              "skipped": 0
+            },
+            "receipt": "audits/target-architecture/p48-owner-20261027/s192826439098.json",
+            "filter": "ModerationReadWireTest",
+            "note": "Initial P4.8 owner query run: test fixtures attempted Eloquent status changes and hit the existing named FSM guard; original RED retained."
+          },
+          {
+            "application": {
+              "passed": 0,
+              "failed": 0,
+              "errors": 3,
+              "skipped": 0
+            },
+            "receipt": "audits/target-architecture/p48-owner-20261027/s192906441160.json",
+            "filter": "ModerationReadWireTest::test_(report_status|listing_status|teaching_returns)",
+            "note": "Fixture repair still hit the SQL-level named FSM guard. Original RED retained. Replaced status mutation with separate factory states; guards remain unchanged."
+          },
+          {
+            "application": {
+              "passed": 2,
+              "failed": 0,
+              "errors": 1,
+              "skipped": 0
+            },
+            "receipt": "audits/target-architecture/p48-owner-20261027/s193135448064.json",
+            "filter": "ModerationReadWireTest::test_(report_status|listing_status|teaching_returns)",
+            "note": "Scoped P4.8 owner query test. Earlier RED receipts retained. This is component evidence only; no U1/parent acceptance, events or cutover."
+          },
+          {
+            "application": {
+              "passed": 1,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "receipt": "audits/target-architecture/p48-owner-20261027/s193218450761.json",
+            "filter": "ModerationReadWireTest::test_teaching_returns",
+            "note": "Scoped P4.8 owner query test. Earlier RED receipts retained. This is component evidence only; no U1/parent acceptance, events or cutover."
+          }
+        ]
       }
     ],
     "dependency_scan_exempt_files": [

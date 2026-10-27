@@ -717,6 +717,157 @@
           }
         }
       }
+    },
+    {
+      "id": "moderation.case_status.read",
+      "method": "POST",
+      "path": "/internal/v1/case-status/read",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "case-status.read.request.schema.json",
+      "responses": {
+        "200": "case-status.read.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "catalog+consumer_port",
+      "status": "draft",
+      "implemented_in": "contract:moderation.case_status.read",
+      "description": "Additive owner query; existing readers and service bearer/operation grants remain authoritative. Report active preserves the existing cross-school hold lookup. Listing fields use the request school/platform tenant. School count requires subject_id equal to school scope. Irrelevant result fields are null.",
+      "ports": [
+        {
+          "consumer_service": "community",
+          "consumer_module": "Messenger",
+          "port": "Messenger\\Application\\Ports\\Moderation\\ActiveComplaintReader",
+          "method": "isActive",
+          "adapter": "Messenger\\Infrastructure\\Clients\\Moderation\\HttpActiveComplaintReader"
+        },
+        {
+          "consumer_service": "commerce",
+          "consumer_module": "Marketplace",
+          "port": "Marketplace\\Application\\Ports\\Moderation\\ListingReportStatus",
+          "method": "hasConfirmedViolation",
+          "adapter": "Marketplace\\Infrastructure\\Clients\\Moderation\\HttpListingReportStatus"
+        },
+        {
+          "consumer_service": "commerce",
+          "consumer_module": "Marketplace",
+          "port": "Marketplace\\Application\\Ports\\Moderation\\ListingReportStatus",
+          "method": "hasOpenReport",
+          "adapter": "Marketplace\\Infrastructure\\Clients\\Moderation\\HttpListingReportStatus"
+        },
+        {
+          "consumer_service": "school",
+          "consumer_module": "Analytics",
+          "port": "Analytics\\Application\\Ports\\Moderation\\SchoolModerationAnalyticsReader",
+          "method": "openReportCount",
+          "adapter": "Analytics\\Infrastructure\\Clients\\Moderation\\HttpSchoolModerationAnalyticsReader"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "moderation",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "case_status.read"
+          },
+          "reason": null,
+          "payload": {
+            "subject_type": "listing",
+            "subject_id": "01920000-0000-7000-8000-00000000b003"
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "active": null,
+              "has_open_report": false,
+              "has_confirmed_violation": false,
+              "open_report_count": null
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "moderation.sanctions.check",
+      "method": "POST",
+      "path": "/internal/v1/sanctions/check",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "sanctions.check.request.schema.json",
+      "responses": {
+        "200": "sanctions.check.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "catalog+consumer_port",
+      "status": "draft",
+      "implemented_in": "contract:moderation.sanctions.check",
+      "description": "Additive owner query; existing readers and service bearer/operation grants remain authoritative. Teaching preserves the cross-school active-status policy, including expired dates until owner status changes. Other declared capabilities return unavailable until an owner policy is implemented.",
+      "ports": [
+        {
+          "consumer_service": "commerce",
+          "consumer_module": "Marketplace",
+          "port": "Marketplace\\Application\\Ports\\Moderation\\TeachingSanctionLookup",
+          "method": "hasBlockingSanction",
+          "adapter": "Marketplace\\Infrastructure\\Clients\\Moderation\\HttpTeachingSanctionLookup"
+        },
+        {
+          "consumer_service": "school",
+          "consumer_module": "Contingent",
+          "port": "Contingent\\Contracts\\SanctionGate",
+          "method": "permitsFastTrack",
+          "adapter": "Contingent\\Infrastructure\\Clients\\Moderation\\HttpTeachingSanctionLookup"
+        },
+        {
+          "consumer_service": "school",
+          "consumer_module": "Contingent",
+          "port": "Contingent\\Contracts\\TeachingSanctionReader",
+          "method": "hasNoActiveTeachingSanction",
+          "adapter": "Contingent\\Infrastructure\\Clients\\Moderation\\HttpTeachingSanctionLookup"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "moderation",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "sanctions.check"
+          },
+          "reason": null,
+          "payload": {
+            "actor_id": "01920000-0000-7000-8000-0000000000b1",
+            "capability": "teaching"
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "blocked": false,
+              "sanction_ids": []
+            }
+          }
+        }
+      }
     }
   ],
   "breaking_changes": [

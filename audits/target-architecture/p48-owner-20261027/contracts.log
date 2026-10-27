@@ -1,0 +1,15 @@
+ Network edufy-p48-contract-p48contract1793115158452487_tools Creating 
+ Network edufy-p48-contract-p48contract1793115158452487_tools Creating 
+ Network edufy-p48-contract-p48contract1793115158452487_tools Created 
+ Network edufy-p48-contract-p48contract1793115158452487_tools Created 
+ Container edufy-p48-contract-p48contract1793115158452487-tools-run-cb655d6b20a1 Creating 
+ Container edufy-p48-contract-p48contract1793115158452487-tools-run-cb655d6b20a1 Created 
+{
+    "status": "passed",
+    "operations": [
+        "moderation.case_status.read",
+        "moderation.sanctions.check"
+    ],
+    "examples": 4,
+    "scope": "Only the two additive P4.8 owner operations; no global manifest\/export\/gate claim."
+}

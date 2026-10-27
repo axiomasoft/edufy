@@ -1,0 +1,91 @@
+install_app moderation: vendor synced (rsync)
+install_app identity: vendor synced (rsync)
+install_app notifications: vendor synced (rsync)
+install_app platform: vendor synced (rsync)
+install_app school: vendor synced (rsync)
+ Network edufy-suite-s192906441160_tools Creating 
+ Network edufy-suite-s192906441160_tools Creating 
+ Network edufy-suite-s192906441160_tools Created 
+ Network edufy-suite-s192906441160_tools Created 
+ Container edufy-suite-s192906441160-pgsql-1 Creating 
+ Container edufy-suite-s192906441160-pgsql-1 Created 
+ Container edufy-suite-s192906441160-pgsql-1 Starting 
+ Container edufy-suite-s192906441160-pgsql-1 Started 
+ Container edufy-suite-s192906441160-pgsql-1 Waiting 
+ Container edufy-suite-s192906441160-pgsql-1 Healthy 
+ Container edufy-suite-s192906441160-test-run-213ad39ca0eb Creating 
+ Container edufy-suite-s192906441160-test-run-213ad39ca0eb Created 
+
+   INFO  Wrote list of tests that would have been run to /app/apps/moderation/storage/framework/testing/runs/s192906441160/harness/owner-fixture-tests.xml.
+
+
+   FAIL  Moderation\Tests\Feature\Boundary\ModerationReadWireTest
+  ⨯ report status preserves the cross school hold boolean and missing r… 0.53s  
+  ⨯ listing status preserves open confirmed and tenant semantics         0.30s  
+  ⨯ teaching returns all active blocking ids across schools without rei… 0.35s  
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Moderation\Tests\Feature\Boundary\ModerationReadW…  LogicException   
+  Прямой UPDATE status вне именованного ребра запрещён.
+
+  at /app/apps/moderation/vendor/edufy/kernel/src/StateMachine/StateMachineSqlGuard.php:34
+     30▕                     return;
+     31▕                 }
+     32▕             }
+     33▕ 
+  ➜  34▕             throw new LogicException('Прямой UPDATE status вне именованного ребра запрещён.');
+     35▕         }
+     36▕     }
+     37▕ }
+     38▕
+
+      [2m+8 vendor frames [22m
+  9   /app/modules/moderation/Moderation/tests/Feature/Boundary/ModerationReadWireTest.php:50
+      [2m+1 vendor frames [22m
+  11  /app/modules/moderation/Moderation/tests/Support/ModerationTestSupport.php:67
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Moderation\Tests\Feature\Boundary\ModerationReadW…  LogicException   
+  Прямой UPDATE status вне именованного ребра запрещён.
+
+  at /app/apps/moderation/vendor/edufy/kernel/src/StateMachine/StateMachineSqlGuard.php:34
+     30▕                     return;
+     31▕                 }
+     32▕             }
+     33▕ 
+  ➜  34▕             throw new LogicException('Прямой UPDATE status вне именованного ребра запрещён.');
+     35▕         }
+     36▕     }
+     37▕ }
+     38▕
+
+      [2m+8 vendor frames [22m
+  9   /app/modules/moderation/Moderation/tests/Feature/Boundary/ModerationReadWireTest.php:66
+      [2m+1 vendor frames [22m
+  11  /app/modules/moderation/Moderation/tests/Support/ModerationTestSupport.php:67
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Moderation\Tests\Feature\Boundary\ModerationReadW…  LogicException   
+  Прямой UPDATE status вне именованного ребра запрещён.
+
+  at /app/apps/moderation/vendor/edufy/kernel/src/StateMachine/StateMachineSqlGuard.php:34
+     30▕                     return;
+     31▕                 }
+     32▕             }
+     33▕ 
+  ➜  34▕             throw new LogicException('Прямой UPDATE status вне именованного ребра запрещён.');
+     35▕         }
+     36▕     }
+     37▕ }
+     38▕
+
+      [2m+8 vendor frames [22m
+  9   /app/modules/moderation/Moderation/tests/Feature/Boundary/ModerationReadWireTest.php:109
+      [2m+1 vendor frames [22m
+  11  /app/modules/moderation/Moderation/tests/Support/ModerationTestSupport.php:72
+
+
+  Tests:    3 failed (8 assertions)
+  Duration: 1.32s
+
+test module Moderation --suite application: failed (tests 3, passed 0, failed 0, errors 3, skipped 0, deferred 0) exit=1
+

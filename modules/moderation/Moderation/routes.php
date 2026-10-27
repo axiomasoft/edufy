@@ -7,6 +7,8 @@ use Moderation\Presentation\Internal\ModerationWireController;
 
 // every moderation wire operation (contracts/moderation/http/v1/operations.json) is one POST path.
 foreach ([
+    '/internal/v1/case-status/read',
+    '/internal/v1/sanctions/check',
     '/internal/v1/active-complaint-reader/is-active',
     '/internal/v1/held-message-reports/open',
     '/internal/v1/held-prescreen-queue/enqueue',
