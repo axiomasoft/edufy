@@ -97,8 +97,18 @@ try {
     $emptyPortsFile = 'contracts/commerce/http/v1/operations.json';
     $emptyPortsSource = readJson($workspace.'/'.$emptyPortsFile);
     $emptyPortsIndex = array_search([], array_column($emptyPortsSource['operations'], 'ports'), true);
-    $expect($emptyPortsIndex !== false, 'fixture has an operation with no consumers');
-    $withoutPorts = $emptyPortsSource;
+    $emptyPortsBaseline = $emptyPortsSource;
+    $seededEmptyPorts = false;
+    if ($emptyPortsIndex === false) {
+        $emptyPortsIndex = array_key_first($emptyPortsSource['operations']);
+        $expect($emptyPortsIndex !== null, 'commerce catalog has an operation to seed with no consumers');
+        $emptyPortsBaseline['operations'][$emptyPortsIndex]['ports'] = [];
+        $put($emptyPortsFile, encodeJson($emptyPortsBaseline));
+        [$exit, $output] = $run(['--write']);
+        $expect($exit === 0, 'seeded empty consumer list exports: '.$output);
+        $seededEmptyPorts = true;
+    }
+    $withoutPorts = $emptyPortsBaseline;
     unset($withoutPorts['operations'][$emptyPortsIndex]['ports']);
     $put($emptyPortsFile, encodeJson($withoutPorts));
     $before = $snapshot();
@@ -109,6 +119,10 @@ try {
     [$exit, $output] = $run(['--write']);
     $expect($exit === 1 && str_contains($output, 'ports must be a list') && $snapshot() === $before, 'explicit null ports fail before generated writes');
     $put($emptyPortsFile, encodeJson($emptyPortsSource));
+    if ($seededEmptyPorts) {
+        [$exit, $output] = $run(['--write']);
+        $expect($exit === 0, 'restored commerce operations export: '.$output);
+    }
     $first = $snapshot();
     $owners = glob($workspace.'/contracts/*/http/v1/operations.json');
     $eventSources = glob($workspace.'/contracts/*/events/*/v*.schema.json');
@@ -163,6 +177,14 @@ try {
             if (in_array($name, $service['consumes']['events'], true)) {
                 $consumers[] = $service['id'];
             }
+        }
+        if (array_key_exists('x-edufy-consumers', $source)) {
+            $exact = $source['x-edufy-consumers'];
+            $expect(is_array($exact) && array_is_list($exact)
+                && array_filter($exact, static fn (mixed $id): bool => ! is_string($id)) === []
+                && count(array_unique($exact)) === count($exact)
+                && array_diff($exact, $consumers) === [], $key.' exact consumers are unique strings within service consumers');
+            $consumers = $exact;
         }
         sort($consumers, SORT_STRING);
         $expect($api['asyncapi'] === '3.0.0'
