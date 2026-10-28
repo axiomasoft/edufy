@@ -4,42 +4,84 @@
 
 **Registry dependencies:** `Platform`, `Identity`, `Billing`, `Library`, `AiCore`
 
-## Назначение
+## Purpose
 
 B2C tutoring/course boundary and live/video lesson orchestration; AI sessions and
 knowledge state remain owned by AiCore.
 
-## Термины
-
-- Tutoring session is the commercial learning interaction; AI session is an AiCore concern.
-
-## Данные
-
-Owns `tut_*`, `crs_*` and `lsn_*` except `lsn_assignments`; does not own AiCore session/map tables.
-
-## Статус
+### Статус
 
 `structure_ready`; `behavior_status=skeleton_not_implemented`. No served operations and no wire boundary of its own (merged into the content cell; `learning.capabilities.discover` removed via ADR-007 cutover). Foreign ports (Identity/Commerce/Content/Ai) bound to unavailable adapters.
 
-## Публичные порты
+## Ubiquitous language
 
-`modules/content/Tutoring/src/Contracts/` currently contains no stable public port beyond its placeholder.
+- Tutoring session is the commercial learning interaction; AI session is an AiCore concern.
 
-## Зависимости
+## Owner
 
-Uses Platform, Identity, Billing, Library and AiCore Contracts; Loqum is accessed only through AiCore.
+`content` — content-learning
 
-## Инварианты
+## Aggregates
+
+—
+
+нет данных на 2026-10-28
+
+## Invariants
 
 - B2C tutoring data is isolated from school tenancy where specified.
 - Entitlement and billing checks precede paid session effects.
 - Tutoring does not write AiCore-owned knowledge/session tables.
 
-## Точки входа
+## Owned data
 
-`modules/content/Tutoring/src/TutoringServiceProvider.php` and tutoring/course application services.
+Owns `tut_*`, `crs_*` and `lsn_*` except `lsn_assignments`; does not own AiCore session/map tables.
 
-## Тесты
+<!-- generated:contracts -->
+## Public commands
+
+—
+
+нет данных на 2026-10-28
+
+## Public queries
+
+—
+
+нет данных на 2026-10-28
+
+## Published events
+
+—
+
+нет данных на 2026-10-28
+
+## Consumed contracts
+
+- `commerce.entitlements.check` (`commerce`): `Tutoring\Application\Ports\Commerce\EntitlementReader::isEntitled`
+<!-- /generated:contracts -->
+
+**Зависимости.** Uses Platform, Identity, Billing, Library and AiCore Contracts; Loqum is accessed only through AiCore.
+
+## Authorization
+
+—
+
+нет данных на 2026-10-28
+
+## Failure modes
+
+—
+
+нет данных на 2026-10-28
+
+## Entry points
+
+**Публичные порты.** `modules/content/Tutoring/src/Contracts/` currently contains no stable public port beyond its placeholder.
+
+**Точки входа.** `modules/content/Tutoring/src/TutoringServiceProvider.php` and tutoring/course application services.
+
+## Tests
 
 Canonical host runner: `php tools/bin/test content [filter]`.
 
@@ -63,3 +105,21 @@ Verified native C3.2 receipts establish the following skeleton scope:
 These receipts support `structure_ready` and `behavior_status=skeleton_not_implemented`
 only; independent review and mandatory original-closing `--full` remain
 required. Original iteration and full C/D acceptance are not claimed here.
+
+## ADRs
+
+—
+
+нет данных на 2026-10-28
+
+## Non-goals
+
+—
+
+нет данных на 2026-10-28
+
+## Open risks
+
+—
+
+нет данных на 2026-10-28

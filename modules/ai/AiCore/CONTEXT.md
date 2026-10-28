@@ -4,32 +4,27 @@
 
 **Registry dependencies:** `Platform`, `Identity`, `Billing`
 
-## Назначение
+## Purpose
 
 AI agent/task lifecycle, tutoring sessions, voice seam, crisis signals, metering
 and person-level knowledge aggregates.
 
-## Термины
+## Ubiquitous language
 
 - Agent task is a governed lifecycle with explicit confirmation and metering.
 - Knowledge map is person-level derived learning state, not content ownership.
 
-## Данные
+## Owner
 
-Owns registry-listed `ai_*`, `tch_*` and `idt_knowledge_map` tables, including
-`ai_wire_commands` and `ai_run_request_admissions` for durable command and run
-admission custody.
+`ai` — ai
 
-## Публичные порты
+## Aggregates
 
-`modules/ai/AiCore/src/Contracts/`; key ports: `AgentRunner`, `AgentRegistry`,
-`LlmPort`, `VoiceSessionPort`, `CrisisReporter` and `SessionKnowledgePort`.
+—
 
-## Зависимости
+нет данных на 2026-10-28
 
-Uses Platform, Identity and Billing Contracts; owns AgenTools, Loqum and ControLLM adapters.
-
-## Инварианты
+## Invariants
 
 - AI cannot directly write product-domain truth such as marks.
 - Credit/entitlement checks precede billable publication.
@@ -38,16 +33,7 @@ Uses Platform, Identity and Billing Contracts; owns AgenTools, Loqum and ControL
   local policy snapshot. Enum overrides cannot weaken HomeworkCheck or
   ReportDictation below confirmation; configurable autonomy still uses settings.
 
-## Точки входа
-
-`modules/ai/AiCore/src/AiCoreServiceProvider.php`, agent runner, lifecycle jobs,
-voice/tutoring services and crisis handlers.
-
-## Тесты
-
-Run `php tools/bin/test ai [filter]` from the host; it syncs owning path packages and uses a run-owned disposable database.
-
-## Proposal boundary
+### Proposal boundary
 
 `ConfirmAgentRun` confirms an AI proposal only: initiating actor, current personal-data consent for a named student and confirmed capture are required. `AgentTaskReader::isAttested` rechecks consent at the owner command read; it is not domain authorization. Journal `CurrentMarkWriter::recordAiConfirmed` and Content publication commands own product authorization and writes. AI never invokes them from task confirmation. `ConfirmDictation` accepts only local `tch_reports`; Journal/Social routes refuse before a transition or remote command. Owner wire acceptance and consent-event delivery are not certified here (Content owner commands, AI consumer delivery obligations and lifecycle integration).
 
@@ -65,7 +51,7 @@ report effects; Journal/Social routes remain owner-command boundaries.
 
 Tutor offline fixtures ship in `resources/eval/tutor`; `ai:eval:tutor` uses that package-relative path and refuses empty discovery. Inv60 and SocraticGate exercise all three fixtures.
 
-## Identity reads
+### Identity reads
 
 `AI_IDENTITY_URL` and `AI_IDENTITY_CREDENTIAL` select consumer-owned consent, revocation-history and age-fact wire readers. Missing configuration, owner refusal/outage and a response for a different subject/purpose/school fail closed; an empty history is distinct from a failed read. Each protected decision uses a current owner read. AI has no consent mutation port after the relay removal. Membership schoolIds/inSchool now use the existing Identity facade, backed by School facts. AI validates opaque subjects and the explicit school before IO; no positive membership cache. Unused staff-directory methods were removed from the AI port. Privacy authority uses the current Identity granting-role query; denied authority and unavailable facts stay distinct. This fact does not authenticate an end user before an AI effect. Crisis recipient facts also use the current Identity facade backed by School. School confines the subject to its current enrollment; AI accepts only typed UUID lists. Missing or unanswered reads remain unavailable. Live owner delivery is separate acceptance.
 
@@ -73,7 +59,7 @@ Tutor offline fixtures ship in `resources/eval/tutor`; `ai:eval:tutor` uses that
 
 `identity.biometric_consent.revoked` replaces the old in-process ceiling relay (B2b2). Its AI consumer records a carrier intent with the inbox transaction; `ai:consents:apply` runs after commit and rechecks the current ceiling before degrading active sessions. Degradation works when the avatar adapter is down; delayed revocation never overrides a newer current grant. One automatic carrier attempt is allowed; failed/interrupted claims remain operator work and make the command fail. The scheduler invokes the command each minute. Live transport/membership wiring is separate acceptance; this is not evidence of running external services.
 
-## Owner delivery disposition
+### Owner delivery disposition
 
 `EntitlementPort::isAgentEnabled` reads the current Commerce decision through
 `AI_COMMERCE_URL` / `AI_COMMERCE_CREDENTIAL`. Disabled and unanswered decisions
@@ -87,7 +73,7 @@ remain explicitly unavailable pending owner lifecycle integration under the owne
 The existing required local settings policy snapshot is separate and remains
 its current mechanism. These dispositions confer no production or business PASS.
 
-## Credit spend report
+### Credit spend report
 
 `CreditLedgerQuery::entriesFor` uses configured Commerce wire pages with one
 frozen sequence frontier and a bounded read budget. Missing configuration and
@@ -150,21 +136,7 @@ regrant can reveal it without another capture. Unanswered facts fail closed.
 The Commerce read refuses a local transaction before IO, so a caller must check
 paid disclosure outside SQL locks. Stored private output and money history remain.
 
-## Provider availability
-
-The real LLM/voice/interactive provider is absent. `FakeProviderGuard` rejects
-concrete fake LLM, fake voice effects and recording-only transfers in production
-with `production_fake_forbidden`; fake voice selection fails before consent IO.
-Local fixtures remain available for isolated tests. This guard proves refusal,
-not successful provider delivery or sandbox acceptance; no new provider product
-was implemented as part of the architecture migration.
-
-Native lifecycle declaration coverage reads the real chassis
-`LocalLifecycleRegistry`: eight AI personal models have local retention policies
-and erasure contours, registered in the required order. It does not invoke the
-Platform traversal/purge/erasure workflow, whose separate delivery remains pending.
-
-## Crisis enqueue and acknowledgment
+### Crisis enqueue and acknowledgment
 
 `CrisisReporterImpl` atomically commits the native crisis, exact school/source
 correlation and local outbox before optional generation. Enqueue never sets
@@ -188,8 +160,7 @@ explicit transport fixtures; these components do not certify live
 AI→Notifications→AI or Identity/School acceptance. CrisisContour/root acceptance
 and closing full remain pending. Human read and external delivery are separate.
 
-
-## Crisis data access
+### Crisis data access
 
 `ReadCrisisEvent` uses current `CrisisEventPolicy` for each event, fragment and
 review-queue entry. Explicit school context must equal the requested school;
@@ -202,8 +173,7 @@ original root actor/basis/no-transcript audit and unrelated staff denial, with
 explicit Identity doubles, revoke, context negatives and audit-failure order.
 These are native AI component facts, not live owner acceptance.
 
-
-## Native crisis acceptance
+### Native crisis acceptance
 
 `CrisisContourTest` now drives actual separate Identity, School and Notifications
 apps with their runtime LOGINs and guarded run storage. The AI sender publishes
@@ -228,8 +198,7 @@ infers an omitted student only from that owning record. Run admission refuses a
 mismatch before reservation/task creation. This owning object validation does not
 supply initiating-actor custody or implement durable asynchronous session closure.
 
-
-## Native run operation identity
+### Native run operation identity
 
 An optional `AgentRunRequest.operationId` binds the immutable request body to one
 AI task and execution, including after task completion. Paid intents retain that
@@ -241,8 +210,7 @@ callers retain their prior interface. This is orchestration, not actor permissio
 and session close still needs its own durable actor/request/finalization state.
 The schema design is in docs/03_Dev/Database_AI_Run_Custody.md.
 
-
-## Profile authorization before local locks
+### Profile authorization before local locks
 
 `PersonalArtifactWriter` observes current consent/erasure facts outside SQL, then
 runs one AI-local atomic mutation under `PersonalArtifactLock`. Nested writes use
@@ -258,8 +226,94 @@ or instantaneous cross-service revocation is claimed. These are component facts,
 not Platform-wide lifecycle acceptance. Task payload settlement checks remain a
 separate no-IO-under-lock repair; async session closure is still in progress.
 
+### Personal task settlement authorization
 
-## Durable local session closure
+For personal lesson-summary/recommendation output, settlement reads current
+consent/erasure before taking its local execution/task/intent locks. The payload
+writer participates only in that exact active student/school operation; an
+unprepared caller transaction refuses before owner IO. All settlement state is
+rechecked under lock. Capture confirmation stays durable even when current
+consent blocks local output; bounded local retries retain custody without
+release or recapture. Backoff/operator rows do not request a fresh write grant.
+The facts are current observations, not an atomic cross-service revocation
+promise or Platform lifecycle acceptance. Native tests use explicit owner doubles.
+
+## Owned data
+
+Owns registry-listed `ai_*`, `tch_*` and `idt_knowledge_map` tables, including
+`ai_wire_commands` and `ai_run_request_admissions` for durable command and run
+admission custody.
+
+Таблицы (owns_tables карточки модуля): `ai_agents`, `ai_crisis_events`, `ai_cross_border_notifications`, `ai_cross_border_recipients`, `ai_lesson_summaries`, `ai_primary_collections`, `ai_privacy_review_resolutions`, `ai_recommendations`, `ai_run_request_admissions`, `ai_sessions`, `ai_task_payloads`, `ai_task_slots`, `ai_tasks`, `ai_vlm_results`, `ai_wire_commands`, `idt_knowledge_map`.
+
+<!-- generated:contracts -->
+## Public commands
+
+- `ai.runs.decide`
+- `ai.runs.request`
+
+## Public queries
+
+- `ai.agents.read`
+- `ai.crisis_detection_parser.parse`
+- `ai.runs.read`
+
+## Published events
+
+- `aicore.credit.bijection_repair`
+- `aicore.crisis.detected`
+- `aicore.run.completed`
+
+## Consumed contracts
+
+- `commerce.entitlements.check` (`commerce`): `AiCore\Application\Ports\Commerce\EntitlementPort::isAgentEnabled`
+- `commerce.ledger.read` (`commerce`): `AiCore\Application\Ports\Commerce\CreditLedgerQuery::entriesFor`
+- `commerce.reservations.capture` (`commerce`): `AiCore\Application\Ports\Commerce\CommerceReservations::capture`
+- `commerce.reservations.release` (`commerce`): `AiCore\Application\Ports\Commerce\CommerceReservations::release`
+- `commerce.reservations.renew` (`commerce`): `AiCore\Application\Ports\Commerce\CommerceReservations::renew`
+- `commerce.reservations.reserve` (`commerce`): `AiCore\Application\Ports\Commerce\CommerceReservations::reserve`
+- `commerce.reservations.status` (`commerce`): `AiCore\Application\Ports\Commerce\CommerceReservations::status`
+- `identity.consent.read` (`identity`): `AiCore\Application\Ports\Identity\ConsentHistory::revocations`
+- `identity.consent.read` (`identity`): `AiCore\Application\Ports\Identity\ConsentService::current`
+- `identity.consent.read` (`identity`): `AiCore\Application\Ports\Identity\ConsentService::isGranted`
+- `identity.global_grants.evaluate` (`identity`): `AiCore\Application\Ports\Identity\PrivacyReviewAuthority::authorize`
+- `identity.principal.resolve` (`identity`): `AiCore\Application\Ports\Identity\StudentAgeReader::ageYears`
+- `platform.erasure_review_source.requests` (`platform`): `AiCore\Application\Ports\Platform\ErasureReviewSource::requests`
+- `platform.lifecycle_school_directory.read` (`platform`): `AiCore\Application\Ports\Platform\LifecycleSchoolDirectory::schoolIds`
+- `platform.partition_retention_port.account_groups` (`platform`): `AiCore\Application\Ports\Platform\PartitionRetentionPort::accountGroups`
+- `platform.partition_retention_port.groups` (`platform`): `AiCore\Application\Ports\Platform\PartitionRetentionPort::groups`
+- `platform.retention_hold_facts.skip_reason` (`platform`): `AiCore\Application\Ports\Platform\RetentionHoldFacts::skipReason`
+- `platform.settings.snapshot_v2` (`platform`): `AiCore\Application\Ports\Platform\SettingsPort::resolveMany`
+- `school.actor_context.resolve` (`school`): `AiCore\Application\Ports\School\SchoolMembershipReader::inSchool`
+- `school.actor_context.resolve` (`school`): `AiCore\Application\Ports\School\SchoolMembershipReader::schoolIds`
+- `school.audience.resolve` (`school`): `AiCore\Application\Ports\School\CrisisStakeholderReader::recipientUserIds`
+<!-- /generated:contracts -->
+
+**Зависимости.** Uses Platform, Identity and Billing Contracts; owns AgenTools, Loqum and ControLLM adapters.
+
+## Authorization
+
+—
+
+нет данных на 2026-10-28
+
+## Failure modes
+
+### Provider availability
+
+The real LLM/voice/interactive provider is absent. `FakeProviderGuard` rejects
+concrete fake LLM, fake voice effects and recording-only transfers in production
+with `production_fake_forbidden`; fake voice selection fails before consent IO.
+Local fixtures remain available for isolated tests. This guard proves refusal,
+not successful provider delivery or sandbox acceptance; no new provider product
+was implemented as part of the architecture migration.
+
+Native lifecycle declaration coverage reads the real chassis
+`LocalLifecycleRegistry`: eight AI personal models have local retention policies
+and erasure contours, registered in the required order. It does not invoke the
+Platform traversal/purge/erasure workflow, whose separate delivery remains pending.
+
+### Durable local session closure
 
 `StartSession` saves the initiating actor from the trusted FSM argument. End/abort
 policies compare the actual actor with that saved owner binding, including before
@@ -273,21 +327,7 @@ admission/finalization are separate unfinished work, and pending historical
 session tests remain pending. This local binding does not supply the deferred
 cross-owner user/deferred principal protocol or outer actor authentication.
 
-
-## Personal task settlement authorization
-
-For personal lesson-summary/recommendation output, settlement reads current
-consent/erasure before taking its local execution/task/intent locks. The payload
-writer participates only in that exact active student/school operation; an
-unprepared caller transaction refuses before owner IO. All settlement state is
-rechecked under lock. Capture confirmation stays durable even when current
-consent blocks local output; bounded local retries retain custody without
-release or recapture. Backoff/operator rows do not request a fresh write grant.
-The facts are current observations, not an atomic cross-service revocation
-promise or Platform lifecycle acceptance. Native tests use explicit owner doubles.
-
-
-## Session worker recovery
+### Session worker recovery
 
 `ai:sessions:process <schoolId>` processes at most100 due retained closures;
 `ai:runs:work <schoolId>` separately executes their durable runs, then the next
@@ -316,8 +356,7 @@ The separate global lifecycle adapters retain their owner-approved unavailable
 disposition. The earlier local-intent-only paragraph describes its checkpoint;
 worker components now exist, while full AI owner acceptance still requires its remaining work.
 
-
-## Static-review repairs (2026-10-16)
+### Static-review repairs (2026-10-16)
 
 `StartSession` refuses an enclosing transaction before any owner observation.
 Membership, consent, context and media selection precede the FSM transaction;
@@ -339,7 +378,7 @@ HTTP adapters and runtime LOGINs, including same-operation replay and changed-bo
 refusal. It proves account-reference compatibility, not holder authorization,
 the generic wire registry, or a real LLM/voice provider.
 
-## In-flight reservation maintenance
+### In-flight reservation maintenance
 
 `ai:runs:leases {schoolId?}` runs independently of `ai:runs:work`; the scheduler
 starts it every minute in the background. An explicit school uses only its
@@ -380,3 +419,33 @@ monthly reset, custody, owner outbox and AI audit/settlement behavior. Commerce
 consume retains its existing ledger event and does not gain an invented audit
 event. No real LLM availability, inbound `ai.runs.*` implementation, holder
 admission, payout or complete reservation-maintenance/AI owner acceptance is claimed.
+
+## Entry points
+
+**Публичные порты.** `modules/ai/AiCore/src/Contracts/`; key ports: `AgentRunner`, `AgentRegistry`,
+`LlmPort`, `VoiceSessionPort`, `CrisisReporter` and `SessionKnowledgePort`.
+
+**Точки входа.** `modules/ai/AiCore/src/AiCoreServiceProvider.php`, agent runner, lifecycle jobs,
+voice/tutoring services and crisis handlers.
+
+## Tests
+
+Run `php tools/bin/test ai [filter]` from the host; it syncs owning path packages and uses a run-owned disposable database.
+
+## ADRs
+
+—
+
+нет данных на 2026-10-28
+
+## Non-goals
+
+—
+
+нет данных на 2026-10-28
+
+## Open risks
+
+—
+
+нет данных на 2026-10-28

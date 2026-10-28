@@ -105,6 +105,12 @@ expect "missing module card (W8)" 1 "W8 architecture/generated/modules/Journal.j
 d=$(copy); cp "$d/architecture/generated/modules/Journal.json" "$d/architecture/generated/modules/Removed.json"
 expect "obsolete module card (W8)" 1 "W8 architecture/generated/modules/Removed.json is obsolete" "$d"
 
+d=$(copy); php -r '$f=$argv[1]; $t=file_get_contents($f); file_put_contents($f, str_replace("<!-- generated:contracts -->\n", "<!-- generated:contracts -->\n- `journal.hand.edited`\n", $t));' "$d/modules/school/Journal/CONTEXT.md"
+expect "hand edit of the generated:contracts passport block (W8)" 1 "W8 modules/school/Journal/CONTEXT.md is out of date" "$d"
+
+d=$(copy); php -r '$f=$argv[1]; file_put_contents($f, str_replace("## Non-goals", "## Goals", file_get_contents($f)));' "$d/modules/school/Journal/CONTEXT.md"
+expect "passport without the 17 fixed sections (W8)" 1 "W8 modules/school/Journal/CONTEXT.md: sections must be exactly" "$d"
+
 # P13: a hand edit of a generated app file is W10 drift against tools/bin/new-service.
 d=$(copy); echo "// hand edit" >> "$d/apps/school/bootstrap/app.php"
 expect "generated app file drift (W10)" 1 "W10 apps/school/bootstrap/app.php" "$d"

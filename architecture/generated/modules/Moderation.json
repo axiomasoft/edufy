@@ -140,7 +140,7 @@
   },
   "service": "moderation",
   "tests": {
-    "Feature": 24,
+    "Feature": 25,
     "Integration": 0,
     "Unit": 4
   }

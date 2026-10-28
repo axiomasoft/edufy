@@ -53,7 +53,7 @@
   },
   "service": "public",
   "tests": {
-    "Feature": 3,
+    "Feature": 4,
     "Integration": 0,
     "Unit": 2
   }

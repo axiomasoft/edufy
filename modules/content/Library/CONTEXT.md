@@ -4,37 +4,99 @@
 
 **Registry dependencies:** `Platform`, `Files`
 
-## Назначение
+## Purpose
 
 Textbook/library ingestion, digitization, segments and embedding storage.
 
-## Термины
+## Ubiquitous language
 
 - Library segment is a citable fragment of an owned learning source.
 
-## Данные
+## Owner
 
-Owns `lib_*` tables.
+`content` — content-learning
 
-## Публичные порты
+## Aggregates
 
-`modules/content/Library/src/Contracts/` is reserved for typed source/segment access;
-the current directory contains no stable public port beyond its placeholder.
+—
 
-## Зависимости
+нет данных на 2026-10-28
 
-Uses Platform infrastructure and Files-owned object lifecycle.
-
-## Инварианты
+## Invariants
 
 - Stored content retains source/provenance identity.
 - File visibility and retention remain owned by Files.
 
-## Точки входа
+## Owned data
 
-`modules/content/Library/src/LibraryServiceProvider.php` and library ingestion/read services.
+Owns `lib_*` tables.
 
-## Тесты
+<!-- generated:contracts -->
+## Public commands
+
+—
+
+нет данных на 2026-10-28
+
+## Public queries
+
+—
+
+нет данных на 2026-10-28
+
+## Published events
+
+—
+
+нет данных на 2026-10-28
+
+## Consumed contracts
+
+—
+
+нет данных на 2026-10-28
+<!-- /generated:contracts -->
+
+**Зависимости.** Uses Platform infrastructure and Files-owned object lifecycle.
+
+## Authorization
+
+—
+
+нет данных на 2026-10-28
+
+## Failure modes
+
+—
+
+нет данных на 2026-10-28
+
+## Entry points
+
+**Публичные порты.** `modules/content/Library/src/Contracts/` is reserved for typed source/segment access;
+the current directory contains no stable public port beyond its placeholder.
+
+**Точки входа.** `modules/content/Library/src/LibraryServiceProvider.php` and library ingestion/read services.
+
+## Tests
 
 Run `TEST_RUN_ID=<id> make test-module MODULE=Library`. Current expected result is
 `NO TESTS`; owner `Library`, reason "no attributed registered tests", P5 gap required.
+
+## ADRs
+
+—
+
+нет данных на 2026-10-28
+
+## Non-goals
+
+—
+
+нет данных на 2026-10-28
+
+## Open risks
+
+—
+
+нет данных на 2026-10-28

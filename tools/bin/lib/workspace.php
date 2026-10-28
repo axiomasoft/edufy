@@ -625,6 +625,127 @@ function contextArtifacts(string $root, array $services, array $modules, array $
     return ['dependencies' => $graph, 'modules' => $cards];
 }
 
+const PASSPORT_SECTIONS = ['Purpose', 'Ubiquitous language', 'Owner', 'Aggregates', 'Invariants', 'Owned data', 'Public commands',
+    'Public queries', 'Published events', 'Consumed contracts', 'Authorization', 'Failure modes', 'Entry points', 'Tests', 'ADRs',
+    'Non-goals', 'Open risks'];
+const PASSPORT_BLOCK_BEGIN = '<!-- generated:contracts -->';
+const PASSPORT_BLOCK_END = '<!-- /generated:contracts -->';
+const PASSPORT_NO_DATA = "—\n\nнет данных на 2026-10-28";
+
+/**
+ * The generated:contracts block of a module passport: Public commands, Public queries, Published events and
+ * Consumed contracts, rendered only from the module card (architecture/generated/modules/<Module>.json) and the
+ * operation kind (command|query) of its handlers in contracts/<owner>/http/v1/operations.json.
+ *
+ * @param array<string, array{owner: string, catalog: string, operation: array}> $operations
+ */
+function passportContractsBlock(array $card, array $operations): string
+{
+    $commands = [];
+    $queries = [];
+    foreach ($card['handlers'] ?? [] as $id) {
+        $kind = $operations[$id]['operation']['kind'] ?? null;
+        if ($kind === 'command') {
+            $commands[] = "- `{$id}`";
+        } elseif ($kind === 'query') {
+            $queries[] = "- `{$id}`";
+        } else {
+            throw new \RuntimeException("passport: handler {$id} of {$card['module']} has no command|query kind in contracts/*/http/v1/operations.json");
+        }
+    }
+    $events = array_map(static fn (string $event): string => "- `{$event}`", $card['events_produced'] ?? []);
+    $consumed = array_map(static fn (array $edge): string => "- `{$edge['operation']}` (`{$edge['owner']}`): `{$edge['port']}::{$edge['method']}`",
+        $card['consumes_http'] ?? []);
+    $sections = ['Public commands' => $commands, 'Public queries' => $queries, 'Published events' => $events, 'Consumed contracts' => $consumed];
+    $parts = [];
+    foreach ($sections as $title => $lines) {
+        $parts[] = "## {$title}\n\n".($lines === [] ? PASSPORT_NO_DATA : implode("\n", $lines))."\n";
+    }
+
+    return PASSPORT_BLOCK_BEGIN."\n".implode("\n", $parts).PASSPORT_BLOCK_END;
+}
+
+/** Passport skeleton shared by tools/bin/new-module: 17 sections, the generated block taken from the (empty) card. */
+function passportTemplate(string $name, string $short, string $service, string $displayName, array $card = []): string
+{
+    $card += ['module' => $name, 'handlers' => [], 'events_produced' => [], 'consumes_http' => [], 'owns_tables' => []];
+    $body = [
+        'Purpose' => "TODO: ответственность модуля в сервисе `{$service}`.",
+        'Ubiquitous language' => PASSPORT_NO_DATA,
+        'Owner' => "`{$service}` — {$displayName}",
+        'Aggregates' => PASSPORT_NO_DATA,
+        'Invariants' => PASSPORT_NO_DATA,
+        'Owned data' => passportOwnedData('', $card['owns_tables']),
+    ];
+    $tail = [
+        'Authorization' => PASSPORT_NO_DATA,
+        'Failure modes' => PASSPORT_NO_DATA,
+        'Entry points' => "`modules/{$service}/{$name}/src/Contracts/` — пока пусто. Другие сервисы — только через `contracts/{$service}`.",
+        'Tests' => PASSPORT_NO_DATA,
+        'ADRs' => PASSPORT_NO_DATA,
+        'Non-goals' => PASSPORT_NO_DATA,
+        'Open risks' => PASSPORT_NO_DATA,
+    ];
+    $out = "# {$name} — паспорт модуля\n\n**Registry:** `{$name}` · `{$short}` · `{$name}\\` · `modules/{$service}/{$name}/src/`\n\n**Registry dependencies:** —\n\n";
+    foreach ($body as $title => $text) {
+        $out .= "## {$title}\n\n{$text}\n\n";
+    }
+    $out .= passportContractsBlock($card, [])."\n\n";
+    foreach ($tail as $title => $text) {
+        $out .= "## {$title}\n\n{$text}\n\n";
+    }
+
+    return rtrim($out)."\n";
+}
+
+/** Owned data: the hand-written text, then the owns_tables of the module card. */
+function passportOwnedData(string $text, array $tables): string
+{
+    $list = $tables === [] ? '' : 'Таблицы (owns_tables карточки модуля): '.implode(', ', array_map(static fn (string $t): string => "`{$t}`", $tables)).'.';
+    $text = trim($text);
+    $joined = trim($text.($text !== '' && $list !== '' ? "\n\n" : '').$list);
+
+    return $joined === '' ? PASSPORT_NO_DATA : $joined;
+}
+
+/** Current passport with its generated block replaced (null block position: the file is returned unchanged). */
+function passportSync(string $root, array $card, array $operations, array $services): string
+{
+    $path = $root.'/'.$card['passport'];
+    $block = passportContractsBlock($card, $operations);
+    if (! is_file($path)) {
+        return passportTemplate($card['module'], strtolower($card['module']), $card['service'], (string) ($services[$card['service']]['display_name'] ?? $card['service']), $card);
+    }
+    $current = (string) file_get_contents($path);
+    $begin = strpos($current, PASSPORT_BLOCK_BEGIN);
+    $end = strpos($current, PASSPORT_BLOCK_END);
+    if ($begin === false || $end === false || $end < $begin) {
+        return $current;
+    }
+
+    return substr($current, 0, $begin).$block.substr($current, $end + strlen(PASSPORT_BLOCK_END));
+}
+
+/** @return list<string> structural errors of a passport: the 17 `## ` headings in order and one generated block */
+function passportErrors(string $root, array $records): array
+{
+    $errors = [];
+    foreach ($records as $record) {
+        $path = $record['passport'];
+        $text = is_file($root.'/'.$path) ? (string) file_get_contents($root.'/'.$path) : '';
+        preg_match_all('/^## (.+?)\s*$/m', $text, $match);
+        if ($match[1] !== PASSPORT_SECTIONS) {
+            $errors[] = "W8 {$path}: sections must be exactly '## ".implode("', '## ", PASSPORT_SECTIONS)."' in this order";
+        }
+        if (substr_count($text, PASSPORT_BLOCK_BEGIN) !== 1 || substr_count($text, PASSPORT_BLOCK_END) !== 1
+            || strpos($text, PASSPORT_BLOCK_BEGIN) > strpos($text, PASSPORT_BLOCK_END)) {
+            $errors[] = "W8 {$path}: exactly one ".PASSPORT_BLOCK_BEGIN.' ... '.PASSPORT_BLOCK_END.' block is required';
+        }
+    }
+
+    return $errors;
+}
+
 /** Extra cards left behind after a module was removed or renamed are also drift. */
 function obsoleteContextCards(string $root, array $generated): array
 {

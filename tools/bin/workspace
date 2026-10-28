@@ -20,6 +20,7 @@ declare(strict_types=1);
  *      sha1(composer.json . serialize(options + relative)) of the current package (Composer reference=config).
  *   W7 third-party versions aligned across app locks unless listed in architecture/manifests/version-exceptions.json.
  *   W8 architecture/manifests/{profiles,modules}.json, architecture/generated/* (+ 19_MODULE_MAP view) equal `manifest --write` output.
+ *      Module passports (CONTEXT.md): the 17 sections in fixed order; the generated:contracts block equals `manifest --write` output.
  *   W9 module migrations reference only tables created by the module itself or by modules it requires.
  *   W10 apps/<s> generated files (composer.json, bootstrap, config, …) and the compose profiles equal
  *      `tools/bin/new-service --check` output (P13; needs the pinned private checkouts like W4).
@@ -416,6 +417,7 @@ function check(string $root): array
     foreach (obsoleteContextCards($root, $generated) as $path) {
         $errors[] = "W8 {$path} is obsolete (run tools/bin/workspace manifest --write)";
     }
+    array_push($errors, ...passportErrors($root, readJson($root.'/architecture/manifests/modules.json')['modules']));
 
     return $errors;
 }
@@ -552,8 +554,10 @@ function manifests(string $root): array
     ];
     $context = contextArtifacts($root, $services, $modules, $records);
     $out['architecture/generated/dependencies.json'] = contextJson($context['dependencies']);
+    $operations = contextOperations($root);
     foreach ($context['modules'] as $name => $card) {
         $out['architecture/generated/modules/'.$name.'.json'] = contextJson($card);
+        $out[$card['passport']] = passportSync($root, $card, $operations, $services);
     }
     // Per-app module catalog: the service's own slice of modules.json + data-ownership.json, shipped with
     // apps/<s> (and its image) so runtime readers never need the workspace-wide architecture/ directory.

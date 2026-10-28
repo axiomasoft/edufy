@@ -4,34 +4,27 @@
 
 **Registry dependencies:** `Journal`, `Platform`, `Identity`, `Files`, `SchoolOrg`, `Contingent`, `Analytics`
 
-## Назначение
+## Purpose
 
 Country/region/ministry hierarchy, ministry staff authority, school jurisdiction history
 and privacy-filtered government read models.
 
-## Термины
+## Ubiquitous language
 
 - Jurisdiction is time-bounded ministry authority over a school.
 - Ministry view is a filtered aggregate, not direct access to school/person tables.
 
-## Данные
+## Owner
 
-Owns registry-listed `org_*` government tables, ministry staff tables and `gov_*` projections.
-`gov_school_fact_inputs` and `gov_school_fact_backfills` retain Government's
-accepted school facts and backfill request custody; producer source tables
-retain their existing owners.
+`government` — government
 
-## Публичные порты
+## Aggregates
 
-`modules/government/Government/src/Contracts/`; `MinistryJurisdiction`,
-`MinistryVisibilityTarget`, `MinistrySeeLevel` and `MinistryVettingProcess`.
+—
 
-## Зависимости
+нет данных на 2026-10-28
 
-Uses declared Platform, Identity, Files, SchoolOrg, Contingent and Analytics Contracts.
-Files owns private documentary attachments; Contingent supplies the prescreen port.
-
-## Инварианты
+## Invariants
 
 - Jurisdiction history is temporal and non-overlapping.
 - Ministry views expose no direct PII and apply suppression/visibility levels.
@@ -39,164 +32,7 @@ Files owns private documentary attachments; Contingent supplies the prescreen po
 - FSM-23 approvals atomically create bounded, verified ministry membership, audit and outbox.
 - Renewal preserves closed history; expiry is enforced on every authorization request and by the nightly job.
 
-## Точки входа
-
-`modules/government/Government/src/GovernmentServiceProvider.php`, jurisdiction readers,
-ministry access policies and snapshot/projection jobs.
-
-## Тесты
-
-Run `TEST_RUN_ID=<id> make test-module MODULE=Government`.
-
-
-## Static-review repairs (2026-10-16)
-
-K2 approval replay checks current reviewer authority before receipt lookup.
-Government derives the command hash from the object, operation, actor and
-approval body; a supplied `request_hash` grants no identity. Receipt lookup is
-bound to the specific operation. Generic wire replay remains separate.
-
-Daily projections retain School's source metadata in `source_provenance` and
-expose it through the ministry reader. Legacy rows without it remain missing;
-a finished local generation never upgrades partial source history to complete.
-The new provenance column refuses destructive downgrade once used. Government
-worker fencing/pointers, real vetting boundaries and resumable Files export
-remain open in the vetting, projection and export protocols; this repair does not certify those protocols.
-
-Vetting basis has an owner-local `basis_revision` (legacy/default zero). Each
-resubmission advances it atomically with the documentary basis and resets the
-prescreen. SQL rejects unversioned basis edits. Moderation receives that revision
-with the existing snapshot/hash format; the adapter and local FSM reject results
-for a different revision. A used revision refuses destructive schema downgrade.
-Human-resolution delivery and Files actor/object prepare/K2 remain separate documentary-vetting work.
-
-Files prepare authority for `ministry_staff_verification` is an authenticated
-Files-only `government.visibility.check` callback. Its Government scope ID is
-the verification's ministry ID; purpose is exactly `attachments.prepare`.
-Only the current non-candidate platform reviewer of an in-review documentary
-basis with stored completed prescreen is allowed; the response carries
-`basis_revision`. This grants no download, replace, approval or membership.
-Actor-bound input/prepare before locks and complete K2 integration remain documentary-vetting work.
-
-## Historical reviewer admission audit (F08c2)
-
-The audit below records the pre-admission baseline. The implemented preparation, status
-and locked approval boundaries are described at the end of this passport.
-
-Source audit on 2026-10-16 at `eb4bf1261c996d86df484d61674655fdbb26ec5a`:
-there is no existing Government vetting command/user admission that supplies an
-opaque `audience=files` credential for the same canonical reviewer. Documentary
-approval prepare before SQL locks is blocked on that contract. This audit does
-not implement the actor context, prepare, or K2 recovery.
-
-### Existing boundaries
-
-- `src/Contracts/MinistryVettingProcess.php:10` and `:22`: `submit` and `fire`
-  accept an actor ID and payload, with no credential/context argument.
-  `src/Application/Vetting/MinistryVettingProcessHandler.php:50` and `:60`
-  implement those signatures. Existing reviewer checks establish current platform
-  administrator facts for that ID; they do not establish possession of a user's
-  credential (`src/Domain/Fsm/Policies/MinistryVettingPolicy.php:47`).
-- `routes.php:9` and `src/GovernmentServiceProvider.php:260` register only
-  territories/read, jurisdictions/read and visibility/check. The Government
-  operation catalog (`contracts/government/http/v1/operations.json`) and service
-  provides (`apps/government/service.json:25`) contain no vetting command.
-  `government.vetting.execute` is an available local capability, not a user
-  admission or a credential delegation protocol. The ministry authorization
-  panel (`src/Authorization/MinistryPanelProvider.php:20`) supplies roles/scopes,
-  not a vetting transport or an Identity session.
-- Identity's exchange requires its current owner-local session and account:
-  `modules/identity/Identity/src/Presentation/Internal/IdentityWireController.php:23`,
-  `IdentityServiceProvider.php:88`, and
-  `src/Presentation/Internal/PrincipalHandlers.php:25` in that module.
-  `src/Application/Principals/ExchangeActorCredential.php:16` additionally checks
-  session audience, expiry/revocation and current account state. Its request
-  schema accepts only `payload.audience`; an actor ID, service bearer or existing
-  audience credential cannot replace this session. `PrincipalClient::exchange`
-  sends that existing request; it adds no delegation. Identity cookies/CSRF
-  belong to Identity's routes (`modules/identity/Identity/routes.php:10`).
-- Files requires the opaque credential and resolves its account online with
-  `audience=files` before prepare:
-  `modules/files/Files/src/Infrastructure/Clients/HttpCanonicalActor.php:17` and
-  `src/Presentation/Internal/FilesHandlers.php:44` / `:106` in that module.
-  Government's `filesContext()` supplies no credential, uses random operation
-  IDs and scope `government/null` (`src/GovernmentServiceProvider.php:223`).
-  Government does not yet declare consumption of `files.attachments.prepare` or
-  `identity.principals.validate` (`apps/government/service.json:39`).
-- The existing replacement path is still incompatible with prepare:
-  `HttpFilesReplaceAttachments::replace` uses `files.replace_attachments.replace`
-  and purpose `replace_attachments.replace`; `replaceBasis()` sends a PHP FQCN.
-  Approval calls it from `transitionAction()` after `fireLocked()` has taken
-  the verification row lock (`MinistryVettingProcessHandler.php:105`, `:234`,
-  `:350`). Submit creates the row and replaces its basis inside the creation
-  action (`:187`); a callback on another connection cannot see an uncommitted
-  row. Forwarding a credential alone would not repair these paths.
-
-### Contract needed to resume
-
-The owner must identify an existing trusted admission with the missing delivery
-semantics, or approve an admission/delegation contract defining how the current
-reviewer and that same account's opaque Files credential reach Government.
-No endpoint, service principal, cookie forwarding or new exchange behavior is
-selected by this audit. A caller-supplied actor ID or credential in the durable
-command payload is not a substitute.
-
-After that contract is available, the bounded approval implementation must use
-an explicit ephemeral actor context, validate same-account identity, and obtain
-the exact file version set and `basis_revision` from the committed owner snapshot.
-It must call `files.attachments.prepare` with a stable operation ID,
-`expected_revision=basis_revision`, target `ministry_staff_verification`, and
-Files scope `ministry/ministry_id`, purpose `attachments.prepare`, before SQL
-locks. Under the final FSM lock it must recheck the current reviewer, revision
-and exact binding. Credentials must stay out of models, audit/outbox, receipts,
-command body/hash and logs. Owning consumer registration and deployment caller
-permissions must cover the agreed operations before real distributed acceptance.
-Full K2 commit/recovery and submit/resubmit staging remain separate work.
-
-## Vetting owner reads outside FSM locks (partial)
-
-`MinistryVettingProcessHandler` prepares Identity account/reviewer facts, administrator
-recipients and appointment settings before its FSM transaction. `VettingOwnerReads`
-retains these observations only for that invocation and clears them on success or
-failure. Guards and policies consume the `Contracts\VettingOwnerFacts` interface;
-its container alias resolves the same scoped `VettingOwnerReads` instance used by
-the command handler. The final guard/policy checks use the observed account IDs plus current
-Government-owned ministry/membership facts. User commands retain their actor and
-payload in local closures; the locked verification must still match its candidate,
-ministry, submitter, basis/revision, request, case and prescreen completion. Repeated
-approval refreshes reviewer authority before returning an existing result.
-The actual settings adapter uses a local policy snapshot and can pull Platform on
-a miss. Preparation binds its snapshot version/value/freshness and appointment
-override; final SQL checks reject a changed or expired binding before approval.
-
-Submit, user transitions, prescreen entry and moderation resolutions reject ambient
-caller transactions before owner IO. Direct guard/policy reads under SQL also refuse
-an absent observation. Expiry, membership grants, audit and notification outbox
-publication remain local SQL operations; K1/K2 retain their existing SQL semantics.
-
-Prescreen captures its request and basis in the same short transaction. Moderation
-and administrator discovery run after that transaction. A pending `prescreen` state
-can resume after a process/local-finalization failure; the HTTP adapter reuses its
-persisted request UUID as the existing wire operation ID. Finalization rechecks the
-captured binding, and a completed request cannot emit the same transition again.
-Unavailable/incomplete moderation retains the existing fail-closed behavior and
-cannot authorize approval. The owner tests use named collaborator fixtures and a
-Moderation HTTP contract double, with actual `government_runtime` LOGIN, independent
-connection locks, stale-basis/request checks and atomic audit/outbox rollback.
-
-**Still open:** Files replacement in submit/resubmit/approval remains in FSM actions.
-The actual HTTP replacement adapter refuses any active transaction before building
-its call context or invoking transport; outside SQL its existing wire behavior is
-preserved. This precondition prevents forbidden IO and rolls back an attempted
-FSM replacement; it supplies no Files prepare, staging or approval authority.
-The actor-ID-only entry supplies no same-account opaque Files credential; the
-documentary reviewer admission prerequisite above also blocks locked Files replacement. Moving
-that mutation outside SQL without its accepted prepare/staging and recovery inputs
-would retain remote-success/local-rollback risk. Existing fixtures do not establish
-real Files preparation, exact-set K2 pending/used custody or distributed acceptance.
-Government owner-IO separation remains open until those original criteria are proved.
-
-## Contingent export intent and Files callback
+### Contingent export intent and Files callback
 
 The existing trusted `ContingentExportPublisher::publish` admission receives the
 official account and its ephemeral Files credential. An optional request key
@@ -258,7 +94,7 @@ fixture checks an actual owner LOGIN and rejects a surrounding transaction
 the missing admission. The documentary visibility callback remains implemented, but its
 prior green evidence does not establish reviewer admission or distributed prepare/K2.
 
-## Documentary prepare intent and status
+### Documentary prepare intent and status
 
 The adopted interactive Identity relay supplies distinct ephemeral Government and Files
 credentials for the same canonical reviewer. `ReviewerAdmission` validates both online,
@@ -303,7 +139,7 @@ after the final owner response; the next admission/status rechecks it online.
 At that predecessor boundary, approval deliberately remained unavailable. The following
 section supersedes its 501/effect limits; the wider parent remains OPEN.
 
-## Locked documentary approval
+### Locked documentary approval
 
 After durable S/P preparation/status, Government refreshes both credentials, current
 reviewer/candidate and appointment policy outside SQL. Invocation-local facts expire
@@ -335,3 +171,229 @@ Parent OPEN: broader approved-result/custody recovery, applicant staging, curren
 Moderation producer/resolution, remaining documentary vetting/export/owner-IO and independent
 acceptance. Deployment still requires real scoped pair credentials/allowlists, HTTPS,
 current policy and ingress/APM redaction. Q05's no-antivirus baseline is preserved.
+
+## Owned data
+
+Owns registry-listed `org_*` government tables, ministry staff tables and `gov_*` projections.
+`gov_school_fact_inputs` and `gov_school_fact_backfills` retain Government's
+accepted school facts and backfill request custody; producer source tables
+retain their existing owners.
+
+Таблицы (owns_tables карточки модуля): `gov_school_fact_backfills`, `gov_school_fact_inputs`, `idt_ministry_staff`, `idt_ministry_staff_verifications`, `org_countries`, `org_ministries`, `org_regions`, `org_school_ministry_history`.
+
+<!-- generated:contracts -->
+## Public commands
+
+- `government.vetting.approve`
+
+## Public queries
+
+- `government.jurisdictions.read`
+- `government.tenants.read`
+- `government.territories.read`
+- `government.vetting.approval_status`
+- `government.visibility.check`
+
+## Published events
+
+- `gov.school.jurisdiction_changed`
+- `gov.vetting_notification.requested`
+
+## Consumed contracts
+
+- `files.attach_file.attach` (`files`): `Government\Application\Ports\Files\StoreGeneratedFile::attach`
+- `files.downloads.authorize` (`files`): `Government\Application\Ports\Files\ResolveDownload::resolve`
+- `files.replace_attachments.replace` (`files`): `Government\Application\Ports\Files\ReplaceAttachments::replace`
+- `files.uploads.create` (`files`): `Government\Application\Ports\Files\StoreGeneratedFile::create`
+- `identity.global_grants.holders` (`identity`): `Government\Application\Ports\Identity\PlatformAdministratorDirectory::administratorIds`
+- `identity.principal.resolve` (`identity`): `Government\Application\Ports\Identity\AccountReader::exists`
+- `identity.principal.resolve` (`identity`): `Government\Application\Ports\Identity\AccountReader::isPlatformAdministrator`
+- `moderation.prescreen.request` (`moderation`): `Government\Application\Ports\School\PrescreenPort::start`
+- `moderation.prescreen.status` (`moderation`): `Government\Application\Ports\Moderation\CurrentPrescreen::current`
+- `platform.lifecycle_school_directory.read` (`platform`): `Government\Application\Ports\Platform\LifecycleSchoolDirectory::schoolIds`
+- `platform.settings.snapshot_v2` (`platform`): `Government\Application\Ports\Platform\SettingsPort::resolveMany`
+<!-- /generated:contracts -->
+
+**Зависимости.** Uses declared Platform, Identity, Files, SchoolOrg, Contingent and Analytics Contracts.
+Files owns private documentary attachments; Contingent supplies the prescreen port.
+
+## Authorization
+
+—
+
+нет данных на 2026-10-28
+
+## Failure modes
+
+### Static-review repairs (2026-10-16)
+
+K2 approval replay checks current reviewer authority before receipt lookup.
+Government derives the command hash from the object, operation, actor and
+approval body; a supplied `request_hash` grants no identity. Receipt lookup is
+bound to the specific operation. Generic wire replay remains separate.
+
+Daily projections retain School's source metadata in `source_provenance` and
+expose it through the ministry reader. Legacy rows without it remain missing;
+a finished local generation never upgrades partial source history to complete.
+The new provenance column refuses destructive downgrade once used. Government
+worker fencing/pointers, real vetting boundaries and resumable Files export
+remain open in the vetting, projection and export protocols; this repair does not certify those protocols.
+
+Vetting basis has an owner-local `basis_revision` (legacy/default zero). Each
+resubmission advances it atomically with the documentary basis and resets the
+prescreen. SQL rejects unversioned basis edits. Moderation receives that revision
+with the existing snapshot/hash format; the adapter and local FSM reject results
+for a different revision. A used revision refuses destructive schema downgrade.
+Human-resolution delivery and Files actor/object prepare/K2 remain separate documentary-vetting work.
+
+Files prepare authority for `ministry_staff_verification` is an authenticated
+Files-only `government.visibility.check` callback. Its Government scope ID is
+the verification's ministry ID; purpose is exactly `attachments.prepare`.
+Only the current non-candidate platform reviewer of an in-review documentary
+basis with stored completed prescreen is allowed; the response carries
+`basis_revision`. This grants no download, replace, approval or membership.
+Actor-bound input/prepare before locks and complete K2 integration remain documentary-vetting work.
+
+## Entry points
+
+**Публичные порты.** `modules/government/Government/src/Contracts/`; `MinistryJurisdiction`,
+`MinistryVisibilityTarget`, `MinistrySeeLevel` and `MinistryVettingProcess`.
+
+**Точки входа.** `modules/government/Government/src/GovernmentServiceProvider.php`, jurisdiction readers,
+ministry access policies and snapshot/projection jobs.
+
+## Tests
+
+Run `TEST_RUN_ID=<id> make test-module MODULE=Government`.
+
+## ADRs
+
+—
+
+нет данных на 2026-10-28
+
+## Non-goals
+
+—
+
+нет данных на 2026-10-28
+
+## Open risks
+
+### Historical reviewer admission audit (F08c2)
+
+The audit below records the pre-admission baseline. The implemented preparation, status
+and locked approval boundaries are described at the end of this passport.
+
+Source audit on 2026-10-16 at `eb4bf1261c996d86df484d61674655fdbb26ec5a`:
+there is no existing Government vetting command/user admission that supplies an
+opaque `audience=files` credential for the same canonical reviewer. Documentary
+approval prepare before SQL locks is blocked on that contract. This audit does
+not implement the actor context, prepare, or K2 recovery.
+
+#### Existing boundaries
+
+- `src/Contracts/MinistryVettingProcess.php:10` and `:22`: `submit` and `fire`
+  accept an actor ID and payload, with no credential/context argument.
+  `src/Application/Vetting/MinistryVettingProcessHandler.php:50` and `:60`
+  implement those signatures. Existing reviewer checks establish current platform
+  administrator facts for that ID; they do not establish possession of a user's
+  credential (`src/Domain/Fsm/Policies/MinistryVettingPolicy.php:47`).
+- `routes.php:9` and `src/GovernmentServiceProvider.php:260` register only
+  territories/read, jurisdictions/read and visibility/check. The Government
+  operation catalog (`contracts/government/http/v1/operations.json`) and service
+  provides (`apps/government/service.json:25`) contain no vetting command.
+  `government.vetting.execute` is an available local capability, not a user
+  admission or a credential delegation protocol. The ministry authorization
+  panel (`src/Authorization/MinistryPanelProvider.php:20`) supplies roles/scopes,
+  not a vetting transport or an Identity session.
+- Identity's exchange requires its current owner-local session and account:
+  `modules/identity/Identity/src/Presentation/Internal/IdentityWireController.php:23`,
+  `IdentityServiceProvider.php:88`, and
+  `src/Presentation/Internal/PrincipalHandlers.php:25` in that module.
+  `src/Application/Principals/ExchangeActorCredential.php:16` additionally checks
+  session audience, expiry/revocation and current account state. Its request
+  schema accepts only `payload.audience`; an actor ID, service bearer or existing
+  audience credential cannot replace this session. `PrincipalClient::exchange`
+  sends that existing request; it adds no delegation. Identity cookies/CSRF
+  belong to Identity's routes (`modules/identity/Identity/routes.php:10`).
+- Files requires the opaque credential and resolves its account online with
+  `audience=files` before prepare:
+  `modules/files/Files/src/Infrastructure/Clients/HttpCanonicalActor.php:17` and
+  `src/Presentation/Internal/FilesHandlers.php:44` / `:106` in that module.
+  Government's `filesContext()` supplies no credential, uses random operation
+  IDs and scope `government/null` (`src/GovernmentServiceProvider.php:223`).
+  Government does not yet declare consumption of `files.attachments.prepare` or
+  `identity.principals.validate` (`apps/government/service.json:39`).
+- The existing replacement path is still incompatible with prepare:
+  `HttpFilesReplaceAttachments::replace` uses `files.replace_attachments.replace`
+  and purpose `replace_attachments.replace`; `replaceBasis()` sends a PHP FQCN.
+  Approval calls it from `transitionAction()` after `fireLocked()` has taken
+  the verification row lock (`MinistryVettingProcessHandler.php:105`, `:234`,
+  `:350`). Submit creates the row and replaces its basis inside the creation
+  action (`:187`); a callback on another connection cannot see an uncommitted
+  row. Forwarding a credential alone would not repair these paths.
+
+#### Contract needed to resume
+
+The owner must identify an existing trusted admission with the missing delivery
+semantics, or approve an admission/delegation contract defining how the current
+reviewer and that same account's opaque Files credential reach Government.
+No endpoint, service principal, cookie forwarding or new exchange behavior is
+selected by this audit. A caller-supplied actor ID or credential in the durable
+command payload is not a substitute.
+
+After that contract is available, the bounded approval implementation must use
+an explicit ephemeral actor context, validate same-account identity, and obtain
+the exact file version set and `basis_revision` from the committed owner snapshot.
+It must call `files.attachments.prepare` with a stable operation ID,
+`expected_revision=basis_revision`, target `ministry_staff_verification`, and
+Files scope `ministry/ministry_id`, purpose `attachments.prepare`, before SQL
+locks. Under the final FSM lock it must recheck the current reviewer, revision
+and exact binding. Credentials must stay out of models, audit/outbox, receipts,
+command body/hash and logs. Owning consumer registration and deployment caller
+permissions must cover the agreed operations before real distributed acceptance.
+Full K2 commit/recovery and submit/resubmit staging remain separate work.
+
+### Vetting owner reads outside FSM locks (partial)
+
+`MinistryVettingProcessHandler` prepares Identity account/reviewer facts, administrator
+recipients and appointment settings before its FSM transaction. `VettingOwnerReads`
+retains these observations only for that invocation and clears them on success or
+failure. Guards and policies consume the `Contracts\VettingOwnerFacts` interface;
+its container alias resolves the same scoped `VettingOwnerReads` instance used by
+the command handler. The final guard/policy checks use the observed account IDs plus current
+Government-owned ministry/membership facts. User commands retain their actor and
+payload in local closures; the locked verification must still match its candidate,
+ministry, submitter, basis/revision, request, case and prescreen completion. Repeated
+approval refreshes reviewer authority before returning an existing result.
+The actual settings adapter uses a local policy snapshot and can pull Platform on
+a miss. Preparation binds its snapshot version/value/freshness and appointment
+override; final SQL checks reject a changed or expired binding before approval.
+
+Submit, user transitions, prescreen entry and moderation resolutions reject ambient
+caller transactions before owner IO. Direct guard/policy reads under SQL also refuse
+an absent observation. Expiry, membership grants, audit and notification outbox
+publication remain local SQL operations; K1/K2 retain their existing SQL semantics.
+
+Prescreen captures its request and basis in the same short transaction. Moderation
+and administrator discovery run after that transaction. A pending `prescreen` state
+can resume after a process/local-finalization failure; the HTTP adapter reuses its
+persisted request UUID as the existing wire operation ID. Finalization rechecks the
+captured binding, and a completed request cannot emit the same transition again.
+Unavailable/incomplete moderation retains the existing fail-closed behavior and
+cannot authorize approval. The owner tests use named collaborator fixtures and a
+Moderation HTTP contract double, with actual `government_runtime` LOGIN, independent
+connection locks, stale-basis/request checks and atomic audit/outbox rollback.
+
+**Still open:** Files replacement in submit/resubmit/approval remains in FSM actions.
+The actual HTTP replacement adapter refuses any active transaction before building
+its call context or invoking transport; outside SQL its existing wire behavior is
+preserved. This precondition prevents forbidden IO and rolls back an attempted
+FSM replacement; it supplies no Files prepare, staging or approval authority.
+The actor-ID-only entry supplies no same-account opaque Files credential; the
+documentary reviewer admission prerequisite above also blocks locked Files replacement. Moving
+that mutation outside SQL without its accepted prepare/staging and recovery inputs
+would retain remote-success/local-rollback risk. Existing fixtures do not establish
+real Files preparation, exact-set K2 pending/used custody or distributed acceptance.
+Government owner-IO separation remains open until those original criteria are proved.

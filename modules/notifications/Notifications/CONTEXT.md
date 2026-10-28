@@ -4,11 +4,11 @@
 
 **Registry dependencies:** `Identity`, `Journal`, `Platform`, `Clubs`
 
-## Назначение
+## Purpose
 
 Notification categories, preferences, delivery channels/digests and mandatory crisis floor.
 
-## Термины
+## Ubiquitous language
 
 - Delivery intent is durable channel work derived from a notification.
 - Crisis floor is the minimum notification behavior that user preferences cannot disable.
@@ -17,13 +17,78 @@ Notification categories, preferences, delivery channels/digests and mandatory cr
   acquire event emission rights. The only current declaration is AI crisis → School,
   preserving the historical bearer-authenticated School HTTP route.
 
-## Данные
+## Owner
+
+`notifications` — notifications
+
+## Aggregates
+
+—
+
+нет данных на 2026-10-28
+
+## Invariants
+
+- Recipient and school scope are validated before a row is created.
+- Inbox replay does not duplicate event-addressed notifications.
+- Crisis-floor delivery cannot be disabled below the mandatory minimum.
+
+## Owned data
 
 Owns `ntf_*`, `notifications` and `notification_delivery_intents`.
 
-## Публичные порты
+Таблицы (owns_tables карточки модуля): `notification_delivery_intents`, `notifications`.
 
-`modules/notifications/Notifications/src/Contracts/`; `NotificationBus`, `ChannelDriver`,
+<!-- generated:contracts -->
+## Public commands
+
+- `notifications.intents.submit`
+
+## Public queries
+
+- `notifications.intents.status`
+
+## Published events
+
+—
+
+нет данных на 2026-10-28
+
+## Consumed contracts
+
+- `identity.principal.resolve` (`identity`): `Notifications\Application\Ports\Identity\AccountReader::notificationRecipientIds`
+- `platform.lifecycle_school_directory.read` (`platform`): `Notifications\Application\Ports\Platform\LifecycleSchoolDirectory::schoolIds`
+- `platform.partition_retention_port.account_groups` (`platform`): `Notifications\Application\Ports\Platform\PartitionRetentionPort::accountGroups`
+- `platform.partition_retention_port.groups` (`platform`): `Notifications\Application\Ports\Platform\PartitionRetentionPort::groups`
+- `platform.policy_intents.acquire` (`platform`): `Notifications\Application\Ports\Platform\PolicyIntents::acquire`
+- `platform.policy_intents.read` (`platform`): `Notifications\Application\Ports\Platform\PolicyIntents::read`
+- `platform.settings.snapshot_v2` (`platform`): `Notifications\Application\Ports\Platform\SettingsPort::resolveMany`
+- `school.actor_context.resolve` (`school`): `Notifications\Application\Ports\School\SchoolMembershipReader::schoolIds`
+- `school.audience.resolve` (`school`): `Notifications\Application\Ports\Academy\ClubVettingAudienceReader::recipientIds`
+- `school.audience.resolve` (`school`): `Notifications\Application\Ports\School\CrisisStakeholderReader::recipientUserIds`
+- `school.audience.resolve` (`school`): `Notifications\Application\Ports\School\ManualCrisisStaffAudience::currentAdminIds`
+- `school.parent_visibility.check` (`school`): `Notifications\Application\Ports\School\ParentVisibility::behavior`
+- `school.parent_visibility.check` (`school`): `Notifications\Application\Ports\School\ParentVisibility::marks`
+<!-- /generated:contracts -->
+
+**Зависимости.** Uses declared Contracts and documented versioned producer events. It does not read
+Contingent tables or broaden the reverse-port exception.
+
+## Authorization
+
+—
+
+нет данных на 2026-10-28
+
+## Failure modes
+
+—
+
+нет данных на 2026-10-28
+
+## Entry points
+
+**Публичные порты.** `modules/notifications/Notifications/src/Contracts/`; `NotificationBus`, `ChannelDriver`,
 `PreferenceResolver`, `CategoryRegistry` and delivery/category DTOs. Module owners declare release JSON in `contracts/<service>/notifications/v1/categories.json`;
 `notifications:catalog:sync` updates the owner-local projection after migrations and before HTTP/workers switch.
 New keys use `CategoryKey`, while the twelve starter enum cases remain compatible.
@@ -32,23 +97,10 @@ Emission derives the producer from an owned source class or the event registry; 
 checks the category owner before creating notifications or delivery intents. It also implements Contingent's
 `TransferNotifier` reverse port as the exact documented adapter.
 
-## Зависимости
-
-Uses declared Contracts and documented versioned producer events. It does not read
-Contingent tables or broaden the reverse-port exception.
-
-## Инварианты
-
-- Recipient and school scope are validated before a row is created.
-- Inbox replay does not duplicate event-addressed notifications.
-- Crisis-floor delivery cannot be disabled below the mandatory minimum.
-
-## Точки входа
-
-`modules/notifications/Notifications/src/NotificationsServiceProvider.php`, `Notify`, channel/digest jobs,
+**Точки входа.** `modules/notifications/Notifications/src/NotificationsServiceProvider.php`, `Notify`, channel/digest jobs,
 event routing listener and the Contingent transfer adapter.
 
-## Тесты
+## Tests
 
 Run `TEST_RUN_ID=<id> make test-module MODULE=Notifications`. The P4.2 transfer
 consumer contract is also selected once by `MODULE=Contingent INCLUDE_CONSUMERS=1`.
@@ -100,3 +152,21 @@ envelopes use the single trusted registry emitter; no payload grants identity.
 Legacy registrars, consumer CategoryRegistry ports and registry/module_catalog
 remote operations are retired. Native delivery requires the release-synced floor
 and never creates category rows.
+
+## ADRs
+
+—
+
+нет данных на 2026-10-28
+
+## Non-goals
+
+—
+
+нет данных на 2026-10-28
+
+## Open risks
+
+—
+
+нет данных на 2026-10-28

@@ -4,35 +4,99 @@
 
 **Registry dependencies:** `Platform`, `Identity`, `SchoolOrg`, `Social`, `Contingent`, `Files`
 
-## Назначение
+## Purpose
 
 Public school pages/news and enrollment lead/funnel surfaces.
 
-## Термины
+## Ubiquitous language
 
 - Public news is a Showcase-owned projection from an explicitly promoted Social item.
 
-## Данные
+## Owner
 
-Owns `pub_*` tables.
+`public` — public-showcase
 
-## Публичные порты
+## Aggregates
 
-`modules/public/Showcase/src/Contracts/`; `ShowcaseWriter` and `EnrollmentFunnelReader`.
+—
 
-## Зависимости
+нет данных на 2026-10-28
 
-Uses registry-declared Contracts for school, promotion, contingent and files.
-
-## Инварианты
+## Invariants
 
 - Only explicitly promoted and permitted content becomes public.
 - Public requests do not bypass enrollment authorization.
 
-## Точки входа
+## Owned data
 
-`modules/public/Showcase/src/ShowcaseServiceProvider.php`, public writers/readers and enrollment FSM.
+Owns `pub_*` tables.
 
-## Тесты
+<!-- generated:contracts -->
+## Public commands
+
+—
+
+нет данных на 2026-10-28
+
+## Public queries
+
+—
+
+нет данных на 2026-10-28
+
+## Published events
+
+- `showcase.enrollment_request.created`
+- `showcase.enrollment_request.decided`
+
+## Consumed contracts
+
+- `community.public_posts.read` (`community`): `Showcase\Application\Ports\Community\NewsFeed::newsPostRefs`
+- `community.public_posts.read` (`community`): `Showcase\Application\Ports\Community\SocialPort::hydrate`
+- `community.public_posts.read` (`community`): `Showcase\Application\Ports\Community\SocialPort::publicPostRefs`
+- `identity.guardianship.read` (`identity`): `Showcase\Application\Ports\Identity\ParentRelationshipReader::childrenAmong`
+- `school.actor_context.resolve` (`school`): `Showcase\Application\Ports\School\SchoolMembershipReader::inSchool`
+- `school.enrollment.activate` (`school`): `Showcase\Application\Ports\School\EnrollmentService::activate`
+<!-- /generated:contracts -->
+
+**Зависимости.** Uses registry-declared Contracts for school, promotion, contingent and files.
+
+## Authorization
+
+—
+
+нет данных на 2026-10-28
+
+## Failure modes
+
+—
+
+нет данных на 2026-10-28
+
+## Entry points
+
+**Публичные порты.** `modules/public/Showcase/src/Contracts/`; `ShowcaseWriter` and `EnrollmentFunnelReader`.
+
+**Точки входа.** `modules/public/Showcase/src/ShowcaseServiceProvider.php`, public writers/readers and enrollment FSM.
+
+## Tests
 
 Run `TEST_RUN_ID=<id> make test-module MODULE=Showcase`.
+
+## ADRs
+
+—
+
+нет данных на 2026-10-28
+
+## Non-goals
+
+—
+
+нет данных на 2026-10-28
+
+## Open risks
+
+—
+
+нет данных на 2026-10-28

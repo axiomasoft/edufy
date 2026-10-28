@@ -10,7 +10,7 @@ declare(strict_types=1);
  * (requires only php + laravel/framework; chassis/same-service modules are added by hand when used),
  * extra.edufy {service, module, short, depends_on: [], packages: []}, extra.laravel.providers,
  * src/<Name>ServiceProvider.php, src/{Contracts,Application,Domain,Infrastructure,Presentation}/,
- * CONTEXT.md passport, tests/Unit/<Name>ServiceProviderTest.php; appends <Name> to
+ * CONTEXT.md passport (17 sections, generated:contracts block; passportTemplate in lib/workspace.php), tests/Unit/<Name>ServiceProviderTest.php; appends <Name> to
  * apps/<service>/service.json modules. Never overwrites: an existing module of that name in ANY
  * service is an error (a module belongs to exactly one service).
  * Then: tools/bin/new-service <service> --force; composer -d apps/<service> update edufy/<kebab>;
@@ -122,34 +122,7 @@ $files = [
         }
 
         PHP,
-    'CONTEXT.md' => <<<MD
-        # {$name} — паспорт модуля
-
-        **Registry:** `{$name}` · `{$short}` · `{$name}\\` · `modules/{$service}/{$name}/src/`
-
-        **Registry dependencies:** —
-
-        ## Назначение
-
-        TODO: ответственность модуля в сервисе `{$service}`.
-
-        ## Термины
-
-        ## Данные
-
-        TODO: таблицы/префиксы в schema сервиса `{$service}` (architecture/manifests/data-ownership.json).
-
-        ## Публичные порты
-
-        `modules/{$service}/{$name}/src/Contracts/` — пока пусто. Другие сервисы — только через `contracts/{$service}`.
-
-        ## Зависимости
-
-        Только chassis (`edufy/kernel`, `edufy/runtime`) и модули сервиса `{$service}`.
-
-        ## Инварианты
-
-        MD,
+    'CONTEXT.md' => passportTemplate($name, $short, $service, (string) ($manifest['display_name'] ?? $service)),
 ];
 foreach (['Contracts', 'Application', 'Domain', 'Infrastructure', 'Presentation'] as $layer) {
     $files["src/{$layer}/.gitkeep"] = '';

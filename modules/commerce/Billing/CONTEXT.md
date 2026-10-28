@@ -4,44 +4,32 @@
 
 **Registry dependencies:** `Platform`, `Identity`
 
-## Назначение
+## Purpose
 
 Subscriptions, entitlements, AI-credit ledger, invoices, payments and reconciliation.
 
-## Термины
+## Ubiquitous language
 
 - Credit entry is immutable ledger evidence; balance is derived from the chain.
 - Entitlement is a current permission derived from product/payment state.
 
-## Данные
+## Owner
 
-Owns `bil_*` tables.
+`commerce` — commerce
 
-## Публичные порты
+## Aggregates
 
-`modules/commerce/Billing/src/Contracts/`; key ports: `CreditLedger`, `CreditGate`,
-`EntitlementPort`, `CreditAccountResolver` and `PaymentProviderPort`.
+—
 
-## Зависимости
+нет данных на 2026-10-28
 
-Uses Platform and Identity Contracts; owns the Tariffler package adapter.
-
-## Инварианты
+## Invariants
 
 - Ledger writes are append-only and sequenced.
 - One AI run consumes credits at most once.
 - Payment/webhook replay is idempotent.
 
-## Точки входа
-
-`modules/commerce/Billing/src/BillingServiceProvider.php`, payment webhooks, ledger services
-and reconciliation jobs.
-
-## Тесты
-
-Run `TEST_RUN_ID=<id> make test-module MODULE=Billing`.
-
-## School credit activity wire reads
+### School credit activity wire reads
 
 `credit_account_resolver.resolve` serves an explicit school subject matching its
 envelope. `credit_ledger_query.entries_for` returns bounded pages (1..500) of
@@ -51,8 +39,7 @@ logical school/account binding is checked for every page before reading.
 No consumer SQL or collection/callback object crosses the boundary. Other
 contours of this draft resolver are not implemented by this school endpoint.
 
-
-## Reservation custody (static review, 2026-10-16)
+### Reservation custody (static review, 2026-10-16)
 
 Commerce resolves `school:<uuid>` using its own account holder mapping; ambiguous
 or absent holders refuse. The reservation stores the opaque account UUID.
@@ -78,3 +65,78 @@ proved. A used command store refuses downgrade. Retention is a minimum; unresolv
 records are not automatically deleted. This guarantee requires SQL-enabled handlers;
 old process-memory workers must be drained for rollout/rollback. Holder admission authority and
 worker renewal remain open; other owners’ durable command registries are separate pending work.
+
+## Owned data
+
+Owns `bil_*` tables.
+
+<!-- generated:contracts -->
+## Public commands
+
+- `commerce.reservations.capture`
+- `commerce.reservations.release`
+- `commerce.reservations.renew`
+- `commerce.reservations.reserve`
+
+## Public queries
+
+- `commerce.credit_accounts.resolve`
+- `commerce.entitlements.check`
+- `commerce.ledger.read`
+- `commerce.reservations.status`
+
+## Published events
+
+- `billing.balance.low`
+- `billing.burn.threshold`
+- `billing.chain.break`
+- `billing.reservation.expired`
+
+## Consumed contracts
+
+- `platform.settings.snapshot_v2` (`platform`): `Billing\Application\Ports\Platform\SettingsPort::resolveMany`
+<!-- /generated:contracts -->
+
+**Зависимости.** Uses Platform and Identity Contracts; owns the Tariffler package adapter.
+
+## Authorization
+
+—
+
+нет данных на 2026-10-28
+
+## Failure modes
+
+—
+
+нет данных на 2026-10-28
+
+## Entry points
+
+**Публичные порты.** `modules/commerce/Billing/src/Contracts/`; key ports: `CreditLedger`, `CreditGate`,
+`EntitlementPort`, `CreditAccountResolver` and `PaymentProviderPort`.
+
+**Точки входа.** `modules/commerce/Billing/src/BillingServiceProvider.php`, payment webhooks, ledger services
+and reconciliation jobs.
+
+## Tests
+
+Run `TEST_RUN_ID=<id> make test-module MODULE=Billing`.
+
+## ADRs
+
+—
+
+нет данных на 2026-10-28
+
+## Non-goals
+
+—
+
+нет данных на 2026-10-28
+
+## Open risks
+
+—
+
+нет данных на 2026-10-28

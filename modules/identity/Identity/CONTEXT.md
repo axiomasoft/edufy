@@ -4,32 +4,27 @@
 
 **Registry dependencies:** `Platform`
 
-## Назначение
+## Purpose
 
 Accounts, profiles, consent history, parent relationships, onboarding and the
 authorization adapter for school/platform roles.
 
-## Термины
+## Ubiquitous language
 
 - Account is the authenticated identity; membership-derived roles are not stored as identity truth.
 - Consent is append-only evidence scoped to subject, purpose and authority.
 
-## Данные
+## Owner
 
-Owns `users`, auth session/reset tables, `idt_student_profiles`, `idt_parent_links`
-and `idt_consents`.
+`identity` — identity
 
-## Публичные порты
+## Aggregates
 
-`modules/identity/Identity/src/Contracts/`; key ports: `AccountReader`, `ConsentService`,
-`SchoolContextResolver`, `SchoolMembershipReader`, `ParentRelationshipReader`,
-`CanonicalAccountResolver` (effective ID, historical subject IDs and write guard).
+—
 
-## Зависимости
+нет данных на 2026-10-28
 
-Uses Platform tenancy/audit Contracts and owns the AzGuard integration.
-
-## Инварианты
+## Invariants
 
 - Consent history is append-only.
 - Duplicate merge requires an explicit platform actor, confirmed pair and atomic
@@ -42,23 +37,13 @@ Uses Platform tenancy/audit Contracts and owns the AzGuard integration.
 - Role authority follows active membership and explicit school context.
 - Parent access is proven by an active relationship, never by guessed identity fields.
 
-## Точки входа
-
-`modules/identity/Identity/src/IdentityServiceProvider.php`, authorization providers,
-onboarding services and account/consent readers.
-
-## Тесты
-
-Run `TEST_RUN_ID=<id> make test-module MODULE=Identity`; architecture ownership
-adds the append-only consent and parent-consent gates once.
-
-## Consent read boundary
+### Consent read boundary
 
 `consent_service.current/current_scoped/is_granted` and `consent_history.revocations` are owner HTTP reads. Credential allowlists admit the caller; the payload cannot select a different school from the envelope. Responses omit IP/user-agent/evidence fields. Consent writes and cross-service revocation delivery remain separate work.
 
 A platform `ai_video_biometric` revoke writes `identity.biometric_consent.revoked` to the local outbox in the consent/audit transaction. Its payload is only the consent and student IDs. AI owns the consumer and the session mode changes; Identity loads no AI code. Other consent types do not produce this purpose-specific event.
 
-## Membership read boundary
+### Membership read boundary
 
 `identity.school_membership_reader.*` preserves the existing reader as a facade.
 Its consumer adapter reads authoritative `school.school_membership_reader.*` via
@@ -67,7 +52,7 @@ owner read raises CapabilityUnavailable. A directory is only a selector; fact
 and staff reads require an explicit school context. Parent links stay Identity
 facts and are never inferred from profile fields.
 
-## Permission and privacy facts
+### Permission and privacy facts
 
 The configured School connection also supplies current roleFor/actorIdsFor
 permission facts. Identity serves these and its existing native
@@ -83,3 +68,84 @@ The crisis recipient wire facade delegates to the School owner through
 UUID recipient facts for an explicit school. School verifies the subject
 against its current enrollment; Identity reconstructs neither memberships nor
 legal relationships locally. Missing/unanswered School reads stay unavailable.
+
+## Owned data
+
+Owns `users`, auth session/reset tables, `idt_student_profiles`, `idt_parent_links`
+and `idt_consents`.
+
+Таблицы (owns_tables карточки модуля): `idt_consents`, `idt_parent_links`, `idt_student_profiles`, `password_reset_tokens`, `sessions`, `users`.
+
+<!-- generated:contracts -->
+## Public commands
+
+- `identity.consent.grant`
+- `identity.consent.revoke`
+
+## Public queries
+
+- `identity.consent.read`
+- `identity.contacts.resolve`
+- `identity.global_grants.evaluate`
+- `identity.global_grants.holders`
+- `identity.guardianship.read`
+- `identity.principal.resolve`
+- `identity.principals.exchange`
+- `identity.principals.validate`
+
+## Published events
+
+- `identity.biometric_consent.revoked`
+
+## Consumed contracts
+
+- `platform.settings.snapshot_v2` (`platform`): `Identity\Application\Ports\Platform\SettingsPort::resolveMany`
+- `school.actor_context.resolve` (`school`): `Identity\Application\Ports\School\SchoolMembershipReader::schoolIds`
+- `school.actor_context.resolve` (`school`): `Identity\Contracts\SchoolPermissionReader::roleFor`
+<!-- /generated:contracts -->
+
+**Зависимости.** Uses Platform tenancy/audit Contracts and owns the AzGuard integration.
+
+## Authorization
+
+—
+
+нет данных на 2026-10-28
+
+## Failure modes
+
+—
+
+нет данных на 2026-10-28
+
+## Entry points
+
+**Публичные порты.** `modules/identity/Identity/src/Contracts/`; key ports: `AccountReader`, `ConsentService`,
+`SchoolContextResolver`, `SchoolMembershipReader`, `ParentRelationshipReader`,
+`CanonicalAccountResolver` (effective ID, historical subject IDs and write guard).
+
+**Точки входа.** `modules/identity/Identity/src/IdentityServiceProvider.php`, authorization providers,
+onboarding services and account/consent readers.
+
+## Tests
+
+Run `TEST_RUN_ID=<id> make test-module MODULE=Identity`; architecture ownership
+adds the append-only consent and parent-consent gates once.
+
+## ADRs
+
+—
+
+нет данных на 2026-10-28
+
+## Non-goals
+
+—
+
+нет данных на 2026-10-28
+
+## Open risks
+
+—
+
+нет данных на 2026-10-28
