@@ -33000,6 +33000,20 @@
         "dependency_scan_exempt": false,
         "original_sha256": null,
         "note": "P5.5 crisis signal contour: unavailable or unconfigured School keeps the crisis inbox intent uncertain with no fake parent and no receipt, recovery delivers once; a crisis signal carrying content is refused and its content never reaches logs, exception text or stored rows."
+      },
+      {
+        "file": "modules/commerce/Billing/tests/Feature/Contours/ReservationContourTest.php",
+        "status": "moved",
+        "runner_results": [
+          {
+            "integration": {"passed": 4, "failed": 0, "errors": 0, "skipped": 0},
+            "filter": "ReservationContourTest",
+            "note": "tools/bin/suite commerce Billing integration --filter=ReservationContourTest exit 0. 4 cases, 61 assertions. EDUFY_TOOLS_UID=0 because host uid 1000 is uid 0 in the tools userns. Other Billing files were not rerun."
+          }
+        ],
+        "dependency_scan_exempt": false,
+        "original_sha256": null,
+        "note": "P5.6 payment reservation contour: reserve, status, renew, capture and release stay inside Billing with no HTTP and no payment provider call; the idempotency key stays stored with its input, a retry replays without a second ledger effect, a refused settlement and an expired lease change neither the hold nor the ledger."
       }
     ],
     "dependency_scan_exempt_files": [
