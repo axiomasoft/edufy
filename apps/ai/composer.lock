@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "5a40b1d3d8bcc44d5e5a4c2c18ec1569",
+    "content-hash": "e9db07c84e543498489411a18b3beed2",
     "packages": [
         {
             "name": "brick/math",
@@ -450,7 +450,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../modules/ai/AiCore",
-                "reference": "2c8ce30a50a585a6b283d2ddc3d5884d96a28fcd"
+                "reference": "54e821fecda1530f616b988933044e314c33a1e0"
             },
             "require": {
                 "edufy/kernel": "dev-main",
@@ -458,6 +458,7 @@
                 "edufy/runtime": "dev-main",
                 "edufy/wire": "dev-main",
                 "ext-bcmath": "*",
+                "ext-filter": "*",
                 "ext-mbstring": "*",
                 "laravel/framework": "^13.8",
                 "nesbot/carbon": "^3.13",
@@ -9909,6 +9910,7 @@
     "platform": {
         "php": "~8.5.0",
         "ext-bcmath": "*",
+        "ext-filter": "*",
         "ext-mbstring": "*"
     },
     "platform-dev": {},
