@@ -16,16 +16,24 @@ use Edufy\Kernel\Tenancy\TenantSqlWriteOwnerRegistry;
 use Edufy\Runtime\Auth\OnlinePrincipalResolver;
 use Edufy\Runtime\Auth\PrincipalGuard;
 use Edufy\Runtime\Auth\PrincipalResolver;
+use Edufy\Runtime\Console\MetricsCommand;
 use Edufy\Runtime\Database\ConnectionHygiene;
 use Edufy\Runtime\Database\ScopeAncestrySqlGuard;
 use Edufy\Runtime\Database\Tenancy\TenantSchoolColumnMetadataCache;
 use Edufy\Runtime\Database\Tenancy\TenantSqlGuard;
 use Edufy\Runtime\Http\HealthController;
+use Edufy\Runtime\Http\Middleware\CorrelationId;
+use Edufy\Runtime\Http\ReadinessController;
+use Edufy\Runtime\Logging\CorrelationContext;
+use Edufy\Runtime\Logging\CorrelationProcessor;
+use Edufy\Runtime\Logging\JsonFormatter;
+use Edufy\Runtime\Logging\RedactionProcessor;
 use Edufy\Runtime\StateMachine\NamedStateMachine;
 use Edufy\Runtime\Unavailable\UnavailableAuditPort;
 use Edufy\Runtime\Unavailable\UnavailableEventBus;
 use Edufy\Runtime\Unavailable\UnavailableEventRegistry;
 use Illuminate\Contracts\Foundation\CachesRoutes;
+use Illuminate\Contracts\Http\Kernel as HttpKernel;
 use Illuminate\Database\Connection;
 use Illuminate\Database\DatabaseManager;
 use Illuminate\Database\Events\ConnectionEstablished;
@@ -36,6 +44,7 @@ use Illuminate\Queue\Events\JobProcessing;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
+use Monolog\Handler\StreamHandler;
 
 final class RuntimeServiceProvider extends ServiceProvider
 {
@@ -66,11 +75,26 @@ final class RuntimeServiceProvider extends ServiceProvider
         $id = $this->app->make(ServiceIdentity::class)->id;
         $config = $this->app['config'];
         $schema = $this->schema($id);
+        // readiness/metrics read this: a service without a schema (admin BFF) reports process liveness only.
+        $config->set('runtime.schema', $schema);
         foreach (self::DEFAULTS as $key => [$env, $value]) {
             $override = getenv($env);
             // The env override is applied explicitly: not every key is read from env by the framework config
             // (database.connections.pgsql.search_path is hard-coded to 'public' there).
             $config->set($key, $override === false || $override === '' ? str_replace(['{id}', '{schema}'], [$id, $schema ?? $id], $value) : $override);
+        }
+        $this->app->scoped(CorrelationContext::class);
+        // Structured logs: channel `json` (stderr), the default in production unless LOG_CHANNEL says otherwise.
+        $config->set('logging.channels.json', [
+            'driver' => 'monolog',
+            'level' => getenv('LOG_LEVEL') ?: 'info',
+            'handler' => StreamHandler::class,
+            'with' => ['stream' => 'php://stderr'],
+            'formatter' => JsonFormatter::class,
+            'processors' => [CorrelationProcessor::class, RedactionProcessor::class],
+        ]);
+        if (getenv('LOG_CHANNEL') === false && $this->app->environment('production')) {
+            $config->set('logging.default', 'json');
         }
         if ($schema !== null) {
             // The SQL guards below read the kernel registries (owner exemptions, write owners, carrier policies); a
@@ -123,6 +147,14 @@ final class RuntimeServiceProvider extends ServiceProvider
         $this->app['events']->listen(JobProcessing::class, function (): void {
             ConnectionHygiene::resetAll($this->app->make(DatabaseManager::class));
         });
+        if ($this->app->runningInConsole()) {
+            $this->commands([MetricsCommand::class]);
+        }
+        // Services are built without a middleware stack of their own: the correlation id wraps every request, including /up, /ready and the wire routes.
+        $kernel = $this->app->make(HttpKernel::class);
+        if (method_exists($kernel, 'prependMiddleware')) {
+            $kernel->prependMiddleware(CorrelationId::class);
+        }
         Auth::extend('principal', fn ($app): PrincipalGuard => new PrincipalGuard($app->make(PrincipalResolver::class)));
         if ($this->app instanceof CachesRoutes && $this->app->routesAreCached()) {
             // services are built without withRouting(), so no RouteServiceProvider loads the compiled cache
@@ -132,6 +164,7 @@ final class RuntimeServiceProvider extends ServiceProvider
             });
         } else {
             Route::get('/up', HealthController::class)->name('runtime.health');
+            Route::get('/ready', ReadinessController::class)->name('runtime.ready');
         }
     }
 
