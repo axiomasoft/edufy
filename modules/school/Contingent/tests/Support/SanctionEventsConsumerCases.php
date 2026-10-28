@@ -636,7 +636,10 @@ trait SanctionEventsConsumerCases
         $previous = DB::selectOne('SHOW lock_timeout')->lock_timeout;
         DB::select("SELECT set_config('lock_timeout', '100ms', false)");
         try {
-            $this->deliverSanction($this->terminalSanction($last));
+            // The delivery is supposed to die on the user lock. deliverSanction would publish this
+            // terminal into the projection first, so a lock failure would look like a committed release.
+            $terminal = $this->terminalSanction($last);
+            $this->schoolScope($school, fn () => app(SanctionEventsConsumer::class)->handle($terminal));
             self::fail('A different sanction must wait for the user restoration decision.');
         } catch (QueryException $error) {
             self::assertSame('55P03', $error->errorInfo[0]);

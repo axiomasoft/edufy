@@ -4,11 +4,15 @@ declare(strict_types=1);
 
 namespace Contingent\Tests\Feature\Boundary;
 
+use Analytics\Application\Ports\Ai\ParentDigestArtifactData;
+use Analytics\Application\Ports\Ai\ParentDigestArtifactReader;
+use Analytics\Application\Ports\Identity\ParentRelationshipReader;
 use Contingent\Domain\Models\SchoolStaff;
 use Contingent\Domain\Models\StaffSanction;
 use Contingent\Infrastructure\Messaging\SanctionEventsConsumer;
 use Contingent\Infrastructure\Messaging\SanctionEventsSubscription;
 use Contingent\Infrastructure\Moderation\SanctionProjectionBootstrap;
+use DateTimeImmutable;
 use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
@@ -21,6 +25,8 @@ use Edufy\Testing\ServiceTestCase;
 use Edufy\Tools\Testing\OwnerApplications;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
+use Journal\Contracts\ParentDigestReader;
+use Journal\Contracts\ParentVisibility;
 use PHPUnit\Framework\Attributes\DataProvider;
 use SchoolOrg\Domain\Models\School;
 use Symfony\Component\Process\Process;
@@ -92,6 +98,7 @@ final class SanctionProductionWiringTest extends ServiceTestCase
         $before = $this->staff($this->school);
         $this->assertUnavailable();
         // The production sweep discovers no available sanction handler while off: no claim or retry budget spent.
+        $this->admitDigestSweepHandler();
         $keys = (new \ReflectionMethod(Relay::class, 'localConsumerKeys'))->invoke(app(Relay::class));
         self::assertNotContains(SanctionEventsConsumer::CONSUMER_KEY, $keys);
         self::assertSame(0, $this->delivery($issue['event_id'])->attempts);
@@ -208,12 +215,13 @@ final class SanctionProductionWiringTest extends ServiceTestCase
     public function test_existing_pinned_catalog_requires_exact_moderation_maintenance_opt_in(): void
     {
         $admin = DB::connection('fixture_admin');
-        // The provisioned shared secret is re-asserted, never rotated (NoSharedRolePasswordRotationTest).
-        $password = (string) getenv('EDUFY_TEST_OWNER_PASSWORD');
+        // The module process receives only the service runtime secret. Adopt the provisioned maintenance LOGIN
+        // through the run administrator; never rotate that shared password (NoSharedRolePasswordRotationTest).
         config()->set('database.connections.sanction_operator', array_replace($admin->getConfig(), [
-            'name' => 'sanction_operator', 'username' => 'moderation_maintenance', 'password' => $password,
+            'name' => 'sanction_operator',
         ]));
         $operator = DB::connection('sanction_operator');
+        $operator->statement('SET SESSION AUTHORIZATION moderation_maintenance');
         $operator->statement('SET ROLE NONE');
         self::assertSame('moderation_maintenance', $operator->selectOne('SELECT session_user AS login')->login);
         foreach (SanctionEventsConsumer::VERSIONS as $name => $version) {
@@ -281,6 +289,75 @@ final class SanctionProductionWiringTest extends ServiceTestCase
         $run->run();
         self::assertSame(1, $run->getExitCode());
         self::assertStringContainsString('exact event consumers must narrow declared service consumers', $run->getOutput().$run->getErrorOutput());
+    }
+
+    /**
+     * A narrowed application suite still lists Analytics digest as a local handler. Enumeration only
+     * constructs it; these ports are absent because Analytics and Journal are outside the suite closure.
+     */
+    private function admitDigestSweepHandler(): void
+    {
+        if (! $this->app->bound(ParentRelationshipReader::class)) {
+            $this->app->bind(ParentRelationshipReader::class, static fn (): ParentRelationshipReader => new class implements ParentRelationshipReader
+            {
+                public function parentsForStudents(array $studentIds): array
+                {
+                    return [];
+                }
+            });
+        }
+        if (! $this->app->bound(ParentDigestReader::class)) {
+            $this->app->bind(ParentDigestReader::class, static fn (): ParentDigestReader => new class implements ParentDigestReader
+            {
+                public function openDisputeCount(string $studentId, ?string $schoolId): int
+                {
+                    return 0;
+                }
+
+                public function pendingHomeworkCount(string $studentId, ?string $schoolId): int
+                {
+                    return 0;
+                }
+
+                public function markTimestamp(string $markId): ?DateTimeImmutable
+                {
+                    return null;
+                }
+
+                public function markTimestamps(array $markIds): array
+                {
+                    return [];
+                }
+
+                public function markIdsForStudent(string $studentId, ?string $schoolId): array
+                {
+                    return [];
+                }
+            });
+        }
+        if (! $this->app->bound(ParentVisibility::class)) {
+            $this->app->bind(ParentVisibility::class, static fn (): ParentVisibility => new class implements ParentVisibility
+            {
+                public function marks(array $markIds, string $parentId, DateTimeImmutable $at): array
+                {
+                    return [];
+                }
+
+                public function behavior(array $noteIds, string $parentId, DateTimeImmutable $at): array
+                {
+                    return [];
+                }
+            });
+        }
+        if (! $this->app->bound(ParentDigestArtifactReader::class)) {
+            $this->app->bind(ParentDigestArtifactReader::class, static fn (): ParentDigestArtifactReader => new class implements ParentDigestArtifactReader
+            {
+                public function forTask(string $taskId, string $agentCode): ParentDigestArtifactData
+                {
+                    return new ParentDigestArtifactData(null, null, null);
+                }
+            });
+        }
     }
 
     private function assertUnavailable(): void

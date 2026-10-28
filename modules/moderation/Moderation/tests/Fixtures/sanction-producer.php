@@ -11,7 +11,6 @@ use Edufy\Tools\Testing\OwnerApplications;
 use Edufy\Tools\Testing\SanctionTransportFixture;
 use Illuminate\Support\Facades\DB;
 use Moderation\Application\Ports\Identity\PlatformModerationReader;
-use Moderation\Application\Ports\School\PlatformBanStaffMembership;
 use Moderation\Application\Ports\School\SchoolPermissionReader;
 use Moderation\Application\Processes\SanctionProcess;
 use Moderation\Application\Processes\AppealProcess;
@@ -26,15 +25,14 @@ require_once dirname(__DIR__).'/Support/ScriptedSchool.php';
 $input = json_decode($argv[1], true, flags: JSON_THROW_ON_ERROR);
 $actor = json_decode(getenv('EDUFY_TEST_CANONICAL_ACCOUNTS'), true, flags: JSON_THROW_ON_ERROR)[0];
 $reviewer = json_decode(getenv('EDUFY_TEST_CANONICAL_ACCOUNTS'), true, flags: JSON_THROW_ON_ERROR)[1];
-// Isolate the prepared event path from legacy synchronous membership commands.
-// These authority/membership collaborators are explicit doubles, not part of this wire proof.
+// Authority doubles only. Staff-membership effects are applied by the School consumer of these events.
 $school = new ScriptedSchool(app(TenantContext::class));
 if ($input['school'] !== null) {
     $school->addReviewer($input['school'], $actor);
     $school->addReviewer($input['school'], $reviewer);
 }
 $school->platformModerators = [$actor, $reviewer];
-foreach ([PlatformBanStaffMembership::class, SchoolPermissionReader::class, PlatformModerationReader::class] as $port) {
+foreach ([SchoolPermissionReader::class, PlatformModerationReader::class] as $port) {
     app()->instance($port, $school);
 }
 $productionSubscribers = app(EventRegistry::class)->definition('moderation.sanction.issued', 2)['subscribers'];

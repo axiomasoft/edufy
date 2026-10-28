@@ -57,8 +57,7 @@ final class ModerationWireBoundaryTest extends TestCase
             'caller' => 'community',
             'sha256' => hash('sha256', self::BEARER),
             'operations' => ['moderation.prescreen.request', 'moderation.prescreen.status', 'moderation.verdicts.revoke',
-                'moderation.held_message_reports.open', 'moderation.reports.submit', 'moderation.held_prescreen_queue.enqueue',
-                'moderation.listing_report_status.has_open_report', 'moderation.school_moderation_analytics_reader.open_report_count'],
+                'moderation.held_message_reports.open', 'moderation.reports.submit', 'moderation.held_prescreen_queue.enqueue'],
             'testing' => true,
         ]]);
         $this->app->forgetInstance(WireKernel::class);
@@ -229,7 +228,6 @@ final class ModerationWireBoundaryTest extends TestCase
         self::assertNotSame($first->json('data.result.report_id'), $submit(str_repeat('b', 64))->json('data.result.report_id'));
         self::assertError($this->wire('reports/submit', ['subject_type' => 'unknown_type', 'subject_id' => $listing,
             'content_hash' => str_repeat('a', 64), 'reason_code' => 'spam'], actor: 'member-token'), 422, 'invalid');
-        self::assertTrue($this->wire('listing-report-status/has-open-report', ['listing_id' => $listing])->json('data.result'));
 
         $key = $this->uuid();
         $open = fn (string $key, ?string $school = null): TestResponse => $this->wire('held-message-reports/open',
@@ -239,7 +237,6 @@ final class ModerationWireBoundaryTest extends TestCase
         self::assertNotSame($held, $open($this->uuid())->json('data.result'));
         self::assertError($open($this->uuid(), $this->schoolB), 403, 'forbidden');
         self::assertSame(4, $this->inSchool($this->schoolA, fn (): int => Report::query()->count()));
-        self::assertSame(4, $this->wire('school-moderation-analytics-reader/open-report-count', ['school_id' => $this->schoolA])->json('data.result'));
         self::assertSame(0, $this->inSchool($this->schoolB, fn (): int => Report::query()->count()));
     }
 

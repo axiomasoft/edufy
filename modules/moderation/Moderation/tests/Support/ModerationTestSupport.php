@@ -12,7 +12,6 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Moderation\Application\Ports\Commerce\EntitlementPort;
 use Moderation\Application\Ports\Identity\PlatformModerationReader;
-use Moderation\Application\Ports\School\PlatformBanStaffMembership;
 use Moderation\Application\Ports\School\SchoolPermissionReader;
 use Moderation\Application\Ports\School\SchoolStaffDirectory;
 
@@ -33,7 +32,7 @@ trait ModerationTestSupport
     protected function scriptOwners(): ScriptedSchool
     {
         $this->school = new ScriptedSchool(app(TenantContext::class));
-        foreach ([SchoolStaffDirectory::class, PlatformBanStaffMembership::class, SchoolPermissionReader::class, PlatformModerationReader::class] as $port) {
+        foreach ([SchoolStaffDirectory::class, SchoolPermissionReader::class, PlatformModerationReader::class] as $port) {
             $this->app->instance($port, $this->school);
         }
         $this->app->instance(EntitlementPort::class, new class implements EntitlementPort

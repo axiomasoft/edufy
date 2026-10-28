@@ -11,16 +11,6 @@
       "runtime_apps": ["moderation"]
     },
     {
-      "class": "SchoolCommandRuntimeTest",
-      "owners": [
-        "identity",
-        "school"
-      ],
-      "runtime_apps": [
-        "identity"
-      ]
-    },
-    {
       "class": "EnrollmentActivateWireTest",
       "owners": [
         "identity",

@@ -70,7 +70,7 @@ it('SC-VETTING-002 denies fast track while the moderation sanction owner does no
     // sanctions are moderation facts behind a wire client; an unreachable owner fails closed, nothing is created.
     app(TenantContext::class)->runFor(new TenantKey('school', $school), function () use ($school, $applicant): void {
         expect(fn () => app(VettingProcess::class)->fastTrack(payload: ['school_id' => $school, 'user_id' => $applicant], actorId: $applicant))
-            ->toThrow(CapabilityUnavailable::class, 'moderation.teaching_sanction_lookup.has_blocking_sanction');
+            ->toThrow(CapabilityUnavailable::class, 'school.moderation.sanctions.check');
         expect(StaffVerification::query()->count())->toBe(0);
     });
 });

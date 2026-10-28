@@ -78,8 +78,8 @@ final class SanctionEventsV2Test extends TestCase
             $this->assertSchema($v1);
             $this->assertSchema($v2);
         }
-        // The new version has no duplicate notification subscription or consumer cutover.
-        self::assertSame([], app(EventRegistry::class)->definition('moderation.sanction.issued', 2)['subscribers']);
+        // v2 is the School staff-sanction consumer. v1 keeps the notification route and does not gain that subscriber.
+        self::assertSame(['contingent.staff_sanctions'], app(EventRegistry::class)->definition('moderation.sanction.issued', 2)['subscribers']);
         self::assertSame(['notify.route_event'], app(EventRegistry::class)->definition('moderation.sanction.issued', 1)['subscribers']);
     }
 

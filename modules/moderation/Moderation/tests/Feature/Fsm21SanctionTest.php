@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Moderation\Tests\Feature;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use LogicException;
 use Moderation\Application\Processes\ComplaintProcess;
 use Moderation\Application\Processes\SanctionProcess;
@@ -14,8 +15,8 @@ use Moderation\Tests\Support\ModerationTestSupport;
 use Tests\TestCase;
 
 /**
- * staff membership effects are asserted on the scripted School owner (PlatformBanStaffMembership port) instead
- * of SchoolStaff rows; school admins / platform moderators come from the scripted Identity owner. Assertions kept.
+ * Issuance publishes moderation.sanction.issued v1 and v2. Staff membership effects belong to the School
+ * consumer of those events; school admins / platform moderators come from the scripted owner doubles.
  */
 final class Fsm21SanctionTest extends TestCase
 {
@@ -44,7 +45,7 @@ final class Fsm21SanctionTest extends TestCase
         $this->policy('platform', null);
     }
 
-    public function test_ac1_teaching_suspension_and_expire_restores_membership(): void
+    public function test_ac1_teaching_suspension_publishes_issued_events_then_expires(): void
     {
         $this->inSchool($this->schoolA, function (): void {
             $reportId = $this->openAndReview();
@@ -55,9 +56,8 @@ final class Fsm21SanctionTest extends TestCase
                 actorId: $this->reviewer,
             );
             $sanctionId = (string) Sanction::query()->where('report_id', $reportId)->value('id');
-            self::assertFalse($this->school->active($this->schoolA, $this->teacher));
+            $this->assertIssued($sanctionId, SanctionKind::TeachingSuspension->value, $this->schoolA);
             self::assertSame('expired', app(SanctionProcess::class)->fire(edge: 'sanctions.expire', sanctionId: $sanctionId, payload: [], actorId: null));
-            self::assertTrue($this->school->active($this->schoolA, $this->teacher));
         });
     }
 
@@ -84,13 +84,13 @@ final class Fsm21SanctionTest extends TestCase
                 payload: ['user_id' => $this->teacher, 'kind' => SanctionKind::TeachingSuspension->value],
                 actorId: $this->reviewer,
             );
+            $sanctionId = (string) Sanction::query()->where('report_id', $reportId)->value('id');
+            $this->assertIssued($sanctionId, SanctionKind::TeachingSuspension->value, $this->schoolA);
         });
-        self::assertFalse($this->school->active($this->schoolA, $this->teacher));
-        self::assertTrue($this->school->active($this->schoolB, $this->teacher));
         $this->inSchool($this->schoolB, fn (): mixed => self::assertSame(0, Sanction::query()->count()));
     }
 
-    public function test_platform_ban_deactivates_all_schools(): void
+    public function test_platform_ban_publishes_issued_events_without_a_school(): void
     {
         $moderator = $this->uuid();
         $this->school->platformModerators[] = $moderator;
@@ -105,10 +105,11 @@ final class Fsm21SanctionTest extends TestCase
                 actorId: $moderator,
             );
         });
-        self::assertFalse($this->school->active($this->schoolA, $this->teacher));
-        self::assertFalse($this->school->active($this->schoolB, $this->teacher));
         $this->inPlatform(function (): void {
-            self::assertNull(Sanction::query()->where('user_id', $this->teacher)->value('school_id'));
+            $sanctionId = (string) Sanction::query()->where('user_id', $this->teacher)->value('id');
+            self::assertNotSame('', $sanctionId);
+            self::assertNull(Sanction::query()->whereKey($sanctionId)->value('school_id'));
+            $this->assertIssued($sanctionId, SanctionKind::PlatformBan->value, null);
         });
     }
 
@@ -118,6 +119,31 @@ final class Fsm21SanctionTest extends TestCase
         app(ComplaintProcess::class)->fire(edge: 'sanctions.take_in_review', reportId: $id, payload: [], actorId: $this->reviewer);
 
         return $id;
+    }
+
+    private function assertIssued(string $sanctionId, string $kind, ?string $schoolId): void
+    {
+        $payloads = [];
+        foreach ([1, 2] as $version) {
+            $rows = DB::table('carrier_outbox')->where('name', 'moderation.sanction.issued')->where('schema_version', $version)
+                ->where('payload->sanction_id', $sanctionId)->get();
+            self::assertCount(1, $rows, 'moderation.sanction.issued v'.$version);
+            $payloads[$version] = json_decode((string) $rows->first()->payload, true, flags: JSON_THROW_ON_ERROR);
+        }
+        $v1 = ['sanction_id' => $sanctionId, 'user_id' => $this->teacher, 'kind' => $kind];
+        if ($schoolId !== null) {
+            $v1['school_id'] = $schoolId;
+        }
+        self::assertEquals($v1, $payloads[1]);
+        self::assertEquals([
+            'sanction_id' => $sanctionId,
+            'user_id' => $this->teacher,
+            'school_id' => $schoolId,
+            'scope' => $schoolId === null ? 'platform' : 'school',
+            'kind' => $kind,
+            'sanction_status' => 'active',
+            'sanction_revision' => 1,
+        ], $payloads[2]);
     }
 
     private function rejected(callable $operation): void
