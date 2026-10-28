@@ -9,6 +9,8 @@ use Contingent\Domain\Models\SanctionProjectionRun;
 use Contingent\Domain\Models\SchoolStaff;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use LogicException;
@@ -41,12 +43,10 @@ final readonly class StaffSanctionAudit
             $school = SanctionProjectionRun::query()->find($schoolId);
             $verified = $this->verified($platform, $school);
             $blockedUsers = $verified && $staff->isNotEmpty()
-                ? SanctionProjectionRecord::query()->whereIn('user_id', $staff->pluck('user_id'))
-                    ->where('sanction_status', 'active')->where('deleted', false)
-                    ->where(fn ($query) => $query
-                        ->where(fn ($query) => $query->whereNull('school_id')->where('snapshot_id', $platform->snapshot_id))
-                        ->orWhere(fn ($query) => $query->where('school_id', $schoolId)->where('snapshot_id', $school->snapshot_id)))
-                    ->distinct()->pluck('user_id')->all()
+                ? array_values(array_unique([
+                    ...$this->activeBlockers($staff->pluck('user_id'))->whereNull('school_id')->where('snapshot_id', $platform->snapshot_id)->distinct()->pluck('user_id')->all(),
+                    ...$this->activeBlockers($staff->pluck('user_id'))->where('school_id', $schoolId)->where('snapshot_id', $school->snapshot_id)->distinct()->pluck('user_id')->all(),
+                ]))
                 : [];
 
             return [
@@ -64,6 +64,12 @@ final readonly class StaffSanctionAudit
                 'page_exhausted' => ! $more,
             ];
         });
+    }
+
+    /** @param Collection<int, mixed> $userIds */
+    private function activeBlockers(Collection $userIds): Builder
+    {
+        return SanctionProjectionRecord::query()->whereIn('user_id', $userIds)->where('sanction_status', 'active')->where('deleted', false);
     }
 
     private function verified(?SanctionProjectionRun $platform, ?SanctionProjectionRun $school): bool

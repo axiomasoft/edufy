@@ -171,10 +171,7 @@ final class SanctionProductionWiringTest extends ServiceTestCase
         if ($operation === 'appeal') {
             // Overturn also emits a revoke at the same owner revision. Exercise appeal first;
             // the sibling is a legitimate later stale delivery, not another membership effect.
-            DB::connection('fixture_admin')->table('integration.deliveries')
-                ->whereIn('event_id', fn ($query) => $query->select('event_id')->from('integration.publications')
-                    ->where('name', 'moderation.sanction.revoked')->where('aggregate_id', $issue['sanction']))
-                ->where('consumer_key', SanctionEventsConsumer::CONSUMER_KEY)->update(['available_at' => now()->addHour()]);
+            OwnerRuntimeFixture::postponeDeliveriesOf('moderation.sanction.revoked', $issue['sanction'], SanctionEventsConsumer::CONSUMER_KEY, now()->addHour()->toDateTimeString());
         }
         $this->consume($terminal['event_id'], 'pending');
         self::assertSame(1, $this->inboxCount());
@@ -211,8 +208,8 @@ final class SanctionProductionWiringTest extends ServiceTestCase
     public function test_existing_pinned_catalog_requires_exact_moderation_maintenance_opt_in(): void
     {
         $admin = DB::connection('fixture_admin');
-        $password = bin2hex(random_bytes(24));
-        $admin->statement("ALTER ROLE moderation_maintenance PASSWORD '".$password."'");
+        // The provisioned shared secret is re-asserted, never rotated (NoSharedRolePasswordRotationTest).
+        $password = (string) getenv('EDUFY_TEST_OWNER_PASSWORD');
         config()->set('database.connections.sanction_operator', array_replace($admin->getConfig(), [
             'name' => 'sanction_operator', 'username' => 'moderation_maintenance', 'password' => $password,
         ]));
@@ -220,7 +217,7 @@ final class SanctionProductionWiringTest extends ServiceTestCase
         $operator->statement('SET ROLE NONE');
         self::assertSame('moderation_maintenance', $operator->selectOne('SELECT session_user AS login')->login);
         foreach (SanctionEventsConsumer::VERSIONS as $name => $version) {
-            $admin->statement("INSERT INTO integration.catalog (producer, name, version, recipients) VALUES ('moderation', ?, ?, '{}') ON CONFLICT (producer, name, version) DO UPDATE SET recipients = '{}'", [$name, $version]);
+            OwnerRuntimeFixture::resetCatalogRecipients('moderation', $name, $version);
             $sql = 'SELECT integration.reconcilerecipients(?, ?, ?::integer, ?::text[], ?::boolean)::text AS result';
             $args = ['moderation', $name, $version, '{'.SanctionEventsConsumer::CONSUMER_KEY.'}', 'false'];
             $dry = json_decode($operator->selectOne($sql, $args)->result, true, flags: JSON_THROW_ON_ERROR);

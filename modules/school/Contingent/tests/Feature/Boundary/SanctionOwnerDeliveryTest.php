@@ -140,8 +140,7 @@ final class SanctionOwnerDeliveryTest extends ServiceTestCase
         $issue = $this->produce('issue', null);
         $terminal = $this->produce('revoke', null, $issue['sanction']);
         // Only delivery scheduling changes: payload, owner revision and publication remain untouched.
-        DB::connection('fixture_admin')->table('integration.deliveries')->where('event_id', $issue['event_id'])
-            ->where('consumer_key', SanctionEventsConsumer::CONSUMER_KEY)->update(['available_at' => now()->addHour()]);
+        OwnerRuntimeFixture::postponeDelivery($issue['event_id'], SanctionEventsConsumer::CONSUMER_KEY, now()->addHour()->toDateTimeString());
         self::assertSame(1, app(Relay::class)->consumeLocal(SanctionEventsConsumer::CONSUMER_KEY));
         self::assertSame('pending', $this->delivery($terminal['event_id'])->state);
         self::assertSame(0, $this->inboxCount());

@@ -39,7 +39,6 @@ use Moderation\Application\Ports\Platform\DataLifecycleRegistry;
 use Moderation\Application\Ports\Platform\SettingsPort;
 use Moderation\Application\Ports\PrescreenPortAdapter;
 use Moderation\Application\Ports\SanctionGateAdapter;
-use Moderation\Application\Ports\School\PlatformBanStaffMembership;
 use Moderation\Application\Ports\School\PrescreenPort;
 use Moderation\Application\Ports\School\SanctionGate;
 use Moderation\Application\Ports\School\SchoolPermissionReader;
@@ -80,7 +79,6 @@ use Moderation\Infrastructure\Unavailable\AiAgentTaskReader;
 use Moderation\Infrastructure\Unavailable\AiCrisisDetectionParser;
 use Moderation\Infrastructure\Unavailable\AiCrisisReporter;
 use Moderation\Infrastructure\Unavailable\CommerceEntitlementPort;
-use Moderation\Infrastructure\Unavailable\SchoolPlatformBanStaffMembership;
 use Moderation\Presentation\Console\ReconcileOrphansCommand;
 use Moderation\Presentation\Internal\CaseStatusHandlers;
 use Moderation\Presentation\Internal\ModerationHandlers;
@@ -205,7 +203,6 @@ final class ModerationServiceProvider extends ServiceProvider
         $this->app->bind(EntitlementPort::class, CommerceEntitlementPort::class);
         $this->app->bind(PrivacyReviewAuthority::class, HttpPrivacyReviewAuthority::class);
         $this->app->bind(DataLifecycleRegistry::class, LocalDataLifecycleRegistry::class);
-        $this->app->bind(PlatformBanStaffMembership::class, SchoolPlatformBanStaffMembership::class);
         $this->app->bind(PlatformModerationReader::class, HttpPlatformModerationReader::class);
         $this->app->scoped(IdentityPrincipals::class, fn (): IdentityPrincipals => new IdentityPrincipals($this->identityClient()));
     }
@@ -243,11 +240,6 @@ final class ModerationServiceProvider extends ServiceProvider
             $handlers->bind('moderation.held_prescreen_queue.enqueue', fn (OperationRequest $r): HandlerResult => $handler->enqueueHeld($r), $authorize, $prepare, $revalidate);
             $handlers->bind('moderation.held_message_reports.open', fn (OperationRequest $r): HandlerResult => $handler->openHeldMessageReport($r), $authorize, $prepare, $revalidate);
             $handlers->bind('moderation.reports.submit', fn (OperationRequest $r): HandlerResult => $handler->submitReport($r), $authorize, $prepare, $revalidate);
-            $handlers->bind('moderation.active_complaint_reader.is_active', fn (OperationRequest $r): HandlerResult => $this->app->make(ModerationHandlers::class)->complaintIsActive($r));
-            $handlers->bind('moderation.listing_report_status.has_open_report', fn (OperationRequest $r): HandlerResult => $this->app->make(ModerationHandlers::class)->listingHasOpenReport($r));
-            $handlers->bind('moderation.listing_report_status.has_confirmed_violation', fn (OperationRequest $r): HandlerResult => $this->app->make(ModerationHandlers::class)->listingHasConfirmedViolation($r));
-            $handlers->bind('moderation.teaching_sanction_lookup.has_blocking_sanction', fn (OperationRequest $r): HandlerResult => $this->app->make(ModerationHandlers::class)->hasBlockingSanction($r));
-            $handlers->bind('moderation.school_moderation_analytics_reader.open_report_count', fn (OperationRequest $r): HandlerResult => $handler->openReportCount($r), $authorize, $prepare, $revalidate);
 
             return new WireKernel(
                 catalog: $catalog,

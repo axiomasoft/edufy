@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Moderation\Presentation\Internal;
 
-use Edufy\Kernel\Lifecycle\RetentionHoldLookupFailed;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Runtime\CapabilityUnavailable;
@@ -21,12 +20,9 @@ use Moderation\Application\Boundary\CommandAdmission;
 use Moderation\Application\Boundary\NamedReports;
 use Moderation\Application\Boundary\PrescreenDecisions;
 use Moderation\Application\Ports\Identity\ActorPrincipals;
-use Moderation\Contracts\ActiveComplaintReader;
 use Moderation\Contracts\PrescreenGate;
-use Moderation\Contracts\SchoolModerationAnalyticsReader;
 use Moderation\Domain\Fsm\Policies\SanctionsPolicy;
 use Moderation\Domain\Models\WireCommand;
-use Moderation\Infrastructure\Ports\ActiveTeachingSanctionLookup;
 use WeakMap;
 
 /**
@@ -36,8 +32,6 @@ use WeakMap;
  */
 final readonly class ModerationHandlers
 {
-    private const LISTING_TYPE = 'mkt_listings';
-
     /** @var WeakMap<OperationRequest, array> Facts belong to this immutable request only; no credential is persisted. */
     private WeakMap $commands;
 
@@ -191,40 +185,6 @@ final readonly class ModerationHandlers
             payload: $request->payload,
             preparation: $facts['report'] ?? null,
         )]]));
-    }
-
-    public function complaintIsActive(OperationRequest $request): HandlerResult
-    {
-        return $this->run($request, function () use ($request): HandlerResult {
-            try {
-                return new HandlerResult(['result' => app(ActiveComplaintReader::class)->isActive((string) $request->payload['report_id'])]);
-            } catch (RetentionHoldLookupFailed) {
-                throw new WireException(ErrorCode::Unavailable);
-            }
-        });
-    }
-
-    public function listingHasOpenReport(OperationRequest $request): HandlerResult
-    {
-        return $this->run($request, fn (): HandlerResult => new HandlerResult(['result' => $this->reports->hasOpenReport(self::LISTING_TYPE, (string) $request->payload['listing_id'])]));
-    }
-
-    public function listingHasConfirmedViolation(OperationRequest $request): HandlerResult
-    {
-        return $this->run($request, fn (): HandlerResult => new HandlerResult(['result' => $this->reports->hasConfirmedViolation(self::LISTING_TYPE, (string) $request->payload['listing_id'])]));
-    }
-
-    public function hasBlockingSanction(OperationRequest $request): HandlerResult
-    {
-        return $this->run($request, fn (): HandlerResult => new HandlerResult(['result' => app(ActiveTeachingSanctionLookup::class)->hasBlockingSanction((string) $request->payload['user_id'])]));
-    }
-
-    public function openReportCount(OperationRequest $request): HandlerResult
-    {
-        $schoolId = (string) $request->payload['school_id'];
-        $this->assertSchool($request, $schoolId);
-
-        return $this->run($request, fn (): HandlerResult => new HandlerResult(['result' => app(SchoolModerationAnalyticsReader::class)->openReportCount($schoolId)]));
     }
 
     /** A school object is moderated only inside its own school scope; platform objects only in the platform scope. */

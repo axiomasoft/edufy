@@ -79,7 +79,6 @@ use Contingent\Infrastructure\Settings\PolicySnapshotSettings;
 use Contingent\Infrastructure\StudentEducationLifecycleReader;
 use Contingent\Infrastructure\Tenancy\ContingentTenantSqlCarrierRule;
 use Contingent\Infrastructure\Tenancy\ContingentTenantSqlExemption;
-use Contingent\Presentation\Internal\StaffMembershipWireHandlers;
 use Edufy\Kernel\Attachments\AttachmentRegistrar;
 use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
 use Edufy\Kernel\StateMachine\NamedStateCarrier;
@@ -126,11 +125,6 @@ final class ContingentServiceProvider extends ServiceProvider
         ));
         // operations of the school wire boundary served by Contingent (registry owned by SchoolOrg).
         $this->callAfterResolving(SchoolOrgServiceProvider::WIRE_HANDLERS, function (HandlerRegistry $handlers): void {
-            $staff = fn (): StaffMembershipWireHandlers => $this->app->make(StaffMembershipWireHandlers::class);
-            $handlers->bind('school.platform_ban_staff_membership.deactivate_all_for_user', fn (OperationRequest $r): HandlerResult => $staff()->deactivateAllForUser($r), fn (OperationRequest $r): string => $staff()->authorizeCommand($r), revalidate: fn (OperationRequest $r): string => $staff()->revalidateCommand($r));
-            $handlers->bind('school.platform_ban_staff_membership.deactivate_for_school', fn (OperationRequest $r): HandlerResult => $staff()->deactivateForSchool($r), fn (OperationRequest $r): string => $staff()->authorizeCommand($r), revalidate: fn (OperationRequest $r): string => $staff()->revalidateCommand($r));
-            $handlers->bind('school.platform_ban_staff_membership.restore_all_for_user', fn (OperationRequest $r): HandlerResult => $staff()->restoreAllForUser($r), fn (OperationRequest $r): string => $staff()->authorizeCommand($r), revalidate: fn (OperationRequest $r): string => $staff()->revalidateCommand($r));
-            $handlers->bind('school.platform_ban_staff_membership.restore_for_school', fn (OperationRequest $r): HandlerResult => $staff()->restoreForSchool($r), fn (OperationRequest $r): string => $staff()->authorizeCommand($r), revalidate: fn (OperationRequest $r): string => $staff()->revalidateCommand($r));
             $handlers->bind('school.actor_context.resolve', fn (OperationRequest $r): HandlerResult => $this->app->make(Presentation\Internal\ActorContextHandlers::class)->resolve($r));
             $handlers->bind('school.audience.resolve', fn (OperationRequest $r): HandlerResult => $this->app->make(Presentation\Internal\AudienceHandlers::class)->resolve($r));
             $handlers->bind('school.enrollment.verify', fn (OperationRequest $r): HandlerResult => $this->app->make(Presentation\Internal\EnrollmentVerifyHandlers::class)->verify($r));

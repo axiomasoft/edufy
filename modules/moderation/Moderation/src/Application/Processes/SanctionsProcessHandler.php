@@ -12,7 +12,6 @@ use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Support\Facades\DB;
 use LogicException;
 use Moderation\Application\Crisis\ManualCrisisEscalation;
-use Moderation\Application\Ports\School\PlatformBanStaffMembership;
 use Moderation\Domain\Enums\AppealStatus;
 use Moderation\Domain\Enums\ReportResolution;
 use Moderation\Domain\Enums\ReportStatus;
@@ -38,7 +37,6 @@ final readonly class SanctionsProcessHandler
         private EventRegistry|false|null $registry = null,
         private TenantContext|false|null $tenant = null,
         private ManualCrisisEscalation|false|null $crisisEscalation = null,
-        private PlatformBanStaffMembership|false|null $platformBanStaffMembership = null,
     ) {}
 
     /** @param array<string, mixed> $payload */
@@ -159,14 +157,6 @@ final readonly class SanctionsProcessHandler
                 'ends_at' => $payload['ends_at'] ?? null,
             ]);
 
-            if ($kind === SanctionKind::TeachingSuspension && is_string($schoolId)) {
-                OwnerAdmission::resolve($this->platformBanStaffMembership, PlatformBanStaffMembership::class)->deactivateForSchool(userId: $userId, schoolId: $schoolId);
-            }
-
-            if ($kind === SanctionKind::PlatformBan) {
-                OwnerAdmission::resolve($this->platformBanStaffMembership, PlatformBanStaffMembership::class)->deactivateAllForUser(userId: $userId);
-            }
-
             OwnerAdmission::resolve($this->events, EventBus::class)->publish(new ModerationSanctionIssued(
                 tenant: OwnerAdmission::resolve($this->tenant, TenantContext::class),
                 registry: OwnerAdmission::resolve($this->registry, EventRegistry::class),
@@ -199,7 +189,8 @@ final readonly class SanctionsProcessHandler
      */
     public function expireAction(array $subject, array $payload): void
     {
-        $this->restoreMembershipIfAllowed(sanction: $this->requireSanction(subject: $subject));
+        // School restores staff membership itself from the sanction events (ADR-007 P4.8).
+        $this->requireSanction(subject: $subject);
     }
 
     /**
@@ -211,7 +202,7 @@ final readonly class SanctionsProcessHandler
         $sanctionId = $this->stringField(data: $subject, key: 'id');
         OwnerAdmission::require('moderation.application.processes.sanctionsprocesshandler.revokeAction');
         Sanction::query()->whereKey($sanctionId)->update(['revoked_at' => now('UTC')]);
-        $this->restoreMembershipIfAllowed(sanction: $this->requireSanction(subject: $subject));
+        $this->requireSanction(subject: $subject);
     }
 
     /** @param array<string, mixed> $payload */
@@ -373,44 +364,5 @@ final readonly class SanctionsProcessHandler
         $value = $payload['_actor_id'] ?? null;
 
         return is_string($value) ? $value : null;
-    }
-
-    private function restoreMembershipIfAllowed(Sanction $sanction): void
-    {
-        OwnerAdmission::require('moderation.application.processes.sanctionsprocesshandler.restoreMembershipIfAllowed');
-        if ($sanction->kind === SanctionKind::PlatformBan) {
-            if (! Sanction::query()
-                ->where('user_id', $sanction->user_id)
-                ->where('status', SanctionStatus::Active)
-                ->where('kind', SanctionKind::PlatformBan)
-                ->whereKeyNot($sanction->id)
-                ->exists()) {
-                OwnerAdmission::resolve($this->platformBanStaffMembership, PlatformBanStaffMembership::class)->restoreAllForUser(userId: $sanction->user_id);
-            }
-
-            return;
-        }
-
-        if ($sanction->kind !== SanctionKind::TeachingSuspension || $sanction->school_id === null) {
-            return;
-        }
-
-        $hasBlocker = Sanction::query()
-            ->where('user_id', $sanction->user_id)
-            ->where('status', SanctionStatus::Active)
-            ->whereKeyNot($sanction->id)
-            ->where('kind', SanctionKind::PlatformBan)
-            ->exists()
-            || Sanction::query()
-                ->where('user_id', $sanction->user_id)
-                ->where('status', SanctionStatus::Active)
-                ->whereKeyNot($sanction->id)
-                ->where('kind', SanctionKind::TeachingSuspension)
-                ->where('school_id', $sanction->school_id)
-                ->exists();
-
-        if (! $hasBlocker) {
-            OwnerAdmission::resolve($this->platformBanStaffMembership, PlatformBanStaffMembership::class)->restoreForSchool(userId: $sanction->user_id, schoolId: $sanction->school_id);
-        }
     }
 }
