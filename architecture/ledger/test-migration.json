@@ -18828,7 +18828,18 @@
       {
         "file": "modules/school/SchoolOrg/tests/Feature/Boundary/PreparedPlatformCensusWireTest.php",
         "status": "moved",
-        "runner_results": [],
+        "runner_results": [
+          {
+            "application": {
+              "passed": 9,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "run_id": "s2016483220764",
+            "filter": "PreparedPlatformCensusWireTest"
+          }
+        ],
         "dependency_scan_exempt": false,
         "original_sha256": null,
         "note": "P4.6 actual prepared Platform consumer over the SchoolOrg HTTP kernel: complete multi-page census and final proof validation, empty versus unavailable, committed mutation fencing, separate default-denied machine grants and explicit lost-response retries. Only consumer source is loaded by tools/testing; no foreign app or ORM. Registered before first focused application run."
@@ -18836,7 +18847,18 @@
       {
         "file": "modules/platform/Platform/tests/Feature/Lifecycle/SchoolTenantCensusClientTest.php",
         "status": "moved",
-        "runner_results": [],
+        "runner_results": [
+          {
+            "application": {
+              "passed": 56,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "run_id": "s2005513071985",
+            "filter": "SchoolTenantCensusClientTest"
+          }
+        ],
         "dependency_scan_exempt": false,
         "original_sha256": null,
         "note": "P4.6 prepared public SchoolOrg census client: bounded complete buffering, chained count/digest and identity/order, mandatory terminal proof revalidation, explicit later currentness checks, fail-closed partial/stale/invalid/foreign proof and missing credentials. Scripted public Wire transport only; registered before first scoped application run."
@@ -18916,7 +18938,18 @@
       {
         "file": "modules/school/SchoolOrg/tests/Feature/Government/JurisdictionChangedTest.php",
         "status": "moved",
-        "runner_results": [],
+        "runner_results": [
+          {
+            "application": {
+              "passed": 21,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "run_id": "s2009123123951",
+            "filter": "JurisdictionChangedTest"
+          }
+        ],
         "dependency_scan_exempt": false,
         "original_sha256": null,
         "note": "PLAN2 P4.11/U3: durable tenant-scoped jurisdiction consumer; duplicate/stale delivery, atomic rollback, invalid input and authorization isolation. Existing writer and event subscriptions retained pending parent integration and U2 review."
@@ -18945,7 +18978,18 @@
       {
         "file": "modules/school/Analytics/tests/Feature/Boundary/SourceCompletenessCheckpointTest.php",
         "status": "moved",
-        "runner_results": [],
+        "runner_results": [
+          {
+            "application": {
+              "passed": 4,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "run_id": "s2006003074803",
+            "filter": "SourceCompletenessCheckpointTest"
+          }
+        ],
         "dependency_scan_exempt": false,
         "original_sha256": null,
         "note": "Analytics source-observation CLI consumes only owner Contracts and value arrays: exact JSON and errors, bounded options, tenant context and no fact publication. Owner persistence cases live in Journal and Contingent."
@@ -18953,7 +18997,18 @@
       {
         "file": "modules/school/Journal/tests/Feature/Boundary/SourceCompletenessCheckpointTest.php",
         "status": "moved",
-        "runner_results": [],
+        "runner_results": [
+          {
+            "application": {
+              "passed": 5,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "run_id": "s2007453101160",
+            "filter": "SourceCompletenessCheckpointTest"
+          }
+        ],
         "dependency_scan_exempt": false,
         "original_sha256": null,
         "note": "Journal-owned source observation cases moved from Analytics: public value-array contract, exact daily revisions, truncation and tenant refusal, partial-only persistence and guarded rollback."
@@ -18961,7 +19016,18 @@
       {
         "file": "modules/school/Contingent/tests/Feature/Boundary/SourceCompletenessCheckpointTest.php",
         "status": "moved",
-        "runner_results": [],
+        "runner_results": [
+          {
+            "application": {
+              "passed": 5,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "run_id": "s2007193094276",
+            "filter": "SourceCompletenessCheckpointTest"
+          }
+        ],
         "dependency_scan_exempt": false,
         "original_sha256": null,
         "note": "Contingent-owned source observation cases moved from Analytics: public value-array contract, exact bounded interval, undated employment gaps, truncation and tenant refusal, partial-only persistence and guarded rollback."
@@ -30518,7 +30584,18 @@
       {
         "file": "modules/school/Journal/tests/Feature/Homework/HomeworkAiRequestTransactionTest.php",
         "status": "moved",
-        "runner_results": [],
+        "runner_results": [
+          {
+            "application": {
+              "passed": 12,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "run_id": "s2007563104399",
+            "filter": "HomeworkAiRequestTransactionTest"
+          }
+        ],
         "dependency_scan_exempt": false,
         "original_sha256": null
       },
@@ -32421,7 +32498,18 @@
         "status": "moved",
         "dependency_scan_exempt": false,
         "original_sha256": null,
-        "runner_results": [],
+        "runner_results": [
+          {
+            "application": {
+              "passed": 10,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "run_id": "s2008493117855",
+            "filter": "TenantCensusWireTest"
+          }
+        ],
         "note": "P4.6 owner census: bounded signed continuation, transactional generation, concurrent mutation and retry, complete versus unavailable, explicit machine authority. Registered before its first scoped application run."
       },
       {
@@ -32796,7 +32884,18 @@
       {
         "file": "modules/platform/Platform/tests/Feature/Lifecycle/RetentionPolicyLockTest.php",
         "status": "moved",
-        "runner_results": [],
+        "runner_results": [
+          {
+            "application": {
+              "passed": 8,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "run_id": "s2005333067499",
+            "filter": "RetentionPolicyLockTest"
+          }
+        ],
         "dependency_scan_exempt": false,
         "original_sha256": null,
         "note": "P4.6 owner-local policy callback hardening: bounded contention refusal, writer-session locks across callback, inherited floors and absent overrides, transaction and replica refusal, session replacement and cleanup failures. No remote lock claim, destructive capability activation, tenant census claim or legacy retirement."
@@ -32937,7 +33036,18 @@
       {
         "file": "modules/school/SchoolOrg/tests/Feature/Government/JurisdictionDeliveryReadinessTest.php",
         "status": "moved",
-        "runner_results": [],
+        "runner_results": [
+          {
+            "application": {
+              "passed": 2,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "run_id": "s2009233127048",
+            "filter": "JurisdictionDeliveryReadinessTest"
+          }
+        ],
         "dependency_scan_exempt": false,
         "original_sha256": null,
         "note": "PLAN2 P4.11/U4: School's jurisdiction consumer is subscribed through envelope metadata without loading Government PHP; real transport delivery is covered by GovernmentSchoolDeliveryTest."
@@ -32947,7 +33057,18 @@
         "status": "moved",
         "dependency_scan_exempt": false,
         "original_sha256": null,
-        "runner_results": []
+        "runner_results": [
+          {
+            "application": {
+              "passed": 7,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "run_id": "s2006103077506",
+            "filter": "SanctionProductionWiringTest"
+          }
+        ]
       },
       {
         "file": "modules/school/Contingent/tests/Feature/Boundary/SanctionOwnerDeliveryTest.php",
@@ -32972,7 +33093,18 @@
         "status": "moved",
         "dependency_scan_exempt": false,
         "original_sha256": null,
-        "runner_results": []
+        "runner_results": [
+          {
+            "application": {
+              "passed": 32,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "run_id": "s2006403084858",
+            "filter": "SanctionProjectionBootstrapTest"
+          }
+        ]
       },
       {
         "file": "modules/moderation/Moderation/tests/Feature/Boundary/SanctionProjectionWireTest.php",
@@ -32997,7 +33129,18 @@
         "status": "moved",
         "dependency_scan_exempt": false,
         "original_sha256": null,
-        "runner_results": []
+        "runner_results": [
+          {
+            "application": {
+              "passed": 7,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "run_id": "s2007293097220",
+            "filter": "StaffSanctionAuditTest"
+          }
+        ]
       },
       {
         "file": "modules/platform/Platform/tests/Feature/Lifecycle/PolicyDestructiveIntentsTest.php",
