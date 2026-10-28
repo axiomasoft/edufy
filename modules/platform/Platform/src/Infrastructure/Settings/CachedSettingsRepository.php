@@ -16,6 +16,7 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use LogicException;
 use Platform\Application\Settings\SettingsCatalog;
+use Platform\Application\Settings\SettingsCatalogCompatibility;
 use Platform\Domain\Events\SettingsSnapshotChanged;
 use Platform\Domain\Models\SetDefinition;
 use Platform\Domain\Models\SetScopeLevel;
@@ -25,7 +26,7 @@ use Platform\Domain\Settings\SettingsValueValidator;
 use Platform\Infrastructure\Outbox\OutboxWriter;
 use Throwable;
 
-final readonly class CachedSettingsRepository
+final readonly class CachedSettingsRepository implements SettingsCatalogCompatibility
 {
     public function __construct(
         private Repository $cache,

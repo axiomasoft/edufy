@@ -12,7 +12,6 @@ use Platform\Domain\Models\SetDefinition;
 use Platform\Domain\Models\SetScopeLevel;
 use Platform\Domain\Settings\SettingsJsonCast;
 use Platform\Domain\Settings\SettingsValueValidator;
-use Platform\Infrastructure\Settings\CachedSettingsRepository;
 use stdClass;
 
 /** Release catalogs are authoritative; database definitions are a searchable projection. */
@@ -50,7 +49,7 @@ final readonly class SettingsCatalog
         }
         DB::transaction(function () use ($entries, $byKey): void {
             DB::select(query: 'SELECT pg_advisory_xact_lock(hashtextextended(?, 0))', bindings: ['settings-catalog']);
-            app(CachedSettingsRepository::class)->assertCompatible(entries: $entries);
+            app(SettingsCatalogCompatibility::class)->assertCompatible(entries: $entries);
             $known = SetDefinition::query()->pluck('key')->flip()->all();
             foreach ($entries as $entry) {
                 $values = $entry;
