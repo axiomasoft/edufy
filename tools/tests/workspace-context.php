@@ -53,13 +53,32 @@ try {
     }
     $modules = [];
     $records = [];
+    $passport = static function (string $name): string {
+        $section = static function (string $title): string {
+            return "## {$title}\n\n—\n\nнет данных на 2026-10-28\n";
+        };
+        $text = '# '.$name."\n\n";
+        foreach (['Purpose', 'Ubiquitous language', 'Owner', 'Aggregates', 'Invariants', 'Owned data'] as $title) {
+            $text .= $section($title)."\n";
+        }
+        $text .= "<!-- generated:contracts -->\n";
+        foreach (['Public commands', 'Public queries', 'Published events', 'Consumed contracts'] as $title) {
+            $text .= $section($title)."\n";
+        }
+        $text .= "<!-- /generated:contracts -->\n\n";
+        foreach (['Authorization', 'Failure modes', 'Entry points', 'Tests', 'ADRs', 'Non-goals', 'Open risks'] as $title) {
+            $text .= $section($title)."\n";
+        }
+
+        return rtrim($text)."\n";
+    };
     foreach (['Journal' => 'school', 'SchoolOrg' => 'school', 'Identity' => 'identity'] as $name => $service) {
         $source = readJson(root().'/modules/'.$service.'/'.$name.'/composer.json');
         $directory = 'modules/'.$service.'/'.$name;
         $source['require'] = $name === 'Journal' ? ['edufy/school-org' => 'dev-main', 'edufy/kernel' => 'dev-main', 'edufy/identity' => 'dev-main'] : [];
         $source['require-dev'] = ['edufy/journal' => 'dev-main'];
         $json($directory.'/composer.json', $source);
-        $put($directory.'/CONTEXT.md', '# '.$name."\nFixture passport.\n");
+        $put($directory.'/CONTEXT.md', $passport($name));
         $modules[$name] = ['name' => $source['name'], 'service' => $service, 'dir' => $directory, 'composer' => $source];
         $records[] = ['name' => $name, 'service' => $service, 'namespace' => $name.'\\', 'path' => $directory.'/src/',
             'module_short' => strtolower($name), 'provider' => ['class' => $name.'\\'.$name.'ServiceProvider', 'path' => $directory.'/src/'.$name.'ServiceProvider.php'],
@@ -83,7 +102,7 @@ PHP);
         ['consumer_service' => 'school', 'consumer_module' => 'SchoolOrg', 'port' => 'SchoolOrg\\Application\\Ports\\Identity\\AccountReader', 'method' => 'exists'],
     ];
     foreach (['identity' => ['identity.account_reader.exists', [...$ports, $ports[0]]], 'school' => ['school.visibility.check', []]] as $owner => [$id, $consumers]) {
-        $operation = ['id' => $id, 'request' => 'request.schema.json', 'responses' => ['200' => 'response.schema.json', 'error' => '../../../_shared/error.schema.json'], 'ports' => $consumers];
+        $operation = ['id' => $id, 'kind' => 'query', 'request' => 'request.schema.json', 'responses' => ['200' => 'response.schema.json', 'error' => '../../../_shared/error.schema.json'], 'ports' => $consumers];
         $json('contracts/'.$owner.'/http/v1/operations.json', ['owner' => $owner, 'operations' => [$operation]]);
         foreach (['request', 'response'] as $kind) {
             $json('contracts/'.$owner.'/http/v1/'.$kind.'.schema.json', new stdClass);
