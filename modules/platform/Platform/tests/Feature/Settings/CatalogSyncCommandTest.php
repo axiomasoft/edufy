@@ -10,13 +10,13 @@ use Edufy\Wire\Contracts\ContractCatalog;
 use Edufy\Wire\Server\WireKernel;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use Platform\Application\Settings\SettingsCatalog;
 use Platform\Contracts\SettingsPort;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
 use Platform\Domain\Models\SetDefinition;
 use Platform\Infrastructure\Erasure\RegistryBinding;
 use Platform\Infrastructure\Lifecycle\LifecycleCatalog;
 use Platform\Infrastructure\Lifecycle\RegistryImpl;
-use Platform\Infrastructure\Settings\SettingsCatalog;
 
 use function Platform\Tests\Support\catalogDefinitions;
 use function Platform\Tests\Support\clearCatalogFiles;

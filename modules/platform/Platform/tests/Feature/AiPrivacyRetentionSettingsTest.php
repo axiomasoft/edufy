@@ -6,9 +6,9 @@ use Database\Seeders\SetDefinitionsSeeder;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Validation\ValidationException;
+use Platform\Application\Settings\SettingsCatalog;
 use Platform\Contracts\SettingsPort;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
-use Platform\Infrastructure\Settings\SettingsCatalog;
 
 // Owning successor of AiPersonalDataLifecycleTest's original settings predicate; no AI import or policy change.
 it('rejects zero AI task and prescreen retention days through the canonical Platform catalog and writer', function (): void {

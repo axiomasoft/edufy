@@ -8,7 +8,6 @@ use Illuminate\Support\Facades\DB;
 use LogicException;
 use Notifications\Contracts\NotificationChannel;
 use Notifications\Domain\Models\NotificationCategoryRecord;
-use Notifications\Infrastructure\Categories\CategoryCatalog;
 
 final readonly class SynchronizeCategoryCatalog
 {

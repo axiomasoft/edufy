@@ -10,10 +10,10 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
 use LogicException;
+use Platform\Application\Settings\SettingsCatalog;
 use Platform\Contracts\SettingsPort;
 use Platform\Domain\Models\RetentionPolicyIntent;
 use Platform\Domain\Settings\SettingsScopeRegistry;
-use Platform\Infrastructure\Settings\SettingsCatalog;
 
 /**
  * @internal Platform-owned policy custody only; no provider call or deletion permission.

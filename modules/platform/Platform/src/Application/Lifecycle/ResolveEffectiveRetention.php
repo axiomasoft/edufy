@@ -6,9 +6,9 @@ namespace Platform\Application\Lifecycle;
 
 use Illuminate\Support\Facades\DB;
 use LogicException;
+use Platform\Application\Settings\SettingsCatalog;
 use Platform\Contracts\RetentionDays;
 use Platform\Contracts\SettingsPort;
-use Platform\Infrastructure\Settings\SettingsCatalog;
 use Throwable;
 
 final readonly class ResolveEffectiveRetention implements RetentionDays

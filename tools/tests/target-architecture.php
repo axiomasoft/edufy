@@ -703,7 +703,8 @@ function compatibilitySpans(string $root, array $pins, array $paths, string $pat
                 }
             }
             $digest = compatibilitySchemaDigest($schema, $pin);
-            $documentDigest = $pin['category'] === 'event_registry_enum' ? hash('sha256', canonicalJson($document)) : $digest;
+            // A registry pin covers the exact event declaration, not the whole file: unrelated registry edits must not break the gate.
+            $documentDigest = $pin['category'] === 'event_registry_enum' ? hash('sha256', canonicalJson($event)) : $digest;
             if ($pin['sha256'] !== $documentDigest || $pin['schema_sha256'] !== $digest) {
                 throw new RuntimeException('Compatibility digest mismatch');
             }

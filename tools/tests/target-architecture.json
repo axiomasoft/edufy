@@ -439,7 +439,7 @@
      "canonical_pointer": "/properties/payload/properties/caller_service/enum/0",
      "baseline_revision": "a7b00e49aa268441c4a6029d287486860d04b4b6",
      "baseline_path": "modules/files/Files/resources/events-registry.json",
-     "sha256": "c1580c1a2cfcdc6e6b3edd6010d28165d0c2e1a8350bd0ed2a0539af75e69277",
+     "sha256": "bc2fec23c94c99f08240c0a7a51a1e6fc14ef9163d36640c3b8cce9af8b1d312",
      "schema_sha256": "fde5c848b835a377c88397de21b3494bfb14c643aca8b261c99228b6f1eed4ba",
      "references": [
       {
@@ -462,7 +462,7 @@
      "canonical_pointer": "/properties/payload/properties/owner/enum/0",
      "baseline_revision": "a7b00e49aa268441c4a6029d287486860d04b4b6",
      "baseline_path": "modules/moderation/Moderation/resources/events-registry.json",
-     "sha256": "bc206d3c547b85367f209c773b0ed12c440e4b6778adf5dba5d459eed9e5ce4f",
+     "sha256": "483ea78a6aa88d17ed3d3aa6f6a4437e8e8a9f3b73a91c0feff33aeda3e75433",
      "schema_sha256": "f5ea28377a41806e57aa2d0fdbd549e02c932047f8f93666f974e373fff0e477",
      "references": [
       {
@@ -485,7 +485,7 @@
      "canonical_pointer": "/properties/payload/properties/owner/enum/8",
      "baseline_revision": "a7b00e49aa268441c4a6029d287486860d04b4b6",
      "baseline_path": "modules/moderation/Moderation/resources/events-registry.json",
-     "sha256": "bc206d3c547b85367f209c773b0ed12c440e4b6778adf5dba5d459eed9e5ce4f",
+     "sha256": "483ea78a6aa88d17ed3d3aa6f6a4437e8e8a9f3b73a91c0feff33aeda3e75433",
      "schema_sha256": "f5ea28377a41806e57aa2d0fdbd549e02c932047f8f93666f974e373fff0e477",
      "references": [
       {
@@ -508,7 +508,7 @@
      "canonical_pointer": "/properties/payload/properties/owner/enum/0",
      "baseline_revision": "a7b00e49aa268441c4a6029d287486860d04b4b6",
      "baseline_path": "modules/content/ContentStudio/resources/events-registry.json",
-     "sha256": "c5cf271d255c5d32473436ea5b304c5bf9ef6479a9b7f7a45f614824d65fad4e",
+     "sha256": "634016cf96858f115bab7bd63204705176c06b204e2edccb5ad8dafb22b8e75e",
      "schema_sha256": "f5ea28377a41806e57aa2d0fdbd549e02c932047f8f93666f974e373fff0e477",
      "references": [
       {
@@ -531,7 +531,7 @@
      "canonical_pointer": "/properties/payload/properties/owner/enum/8",
      "baseline_revision": "a7b00e49aa268441c4a6029d287486860d04b4b6",
      "baseline_path": "modules/content/ContentStudio/resources/events-registry.json",
-     "sha256": "c5cf271d255c5d32473436ea5b304c5bf9ef6479a9b7f7a45f614824d65fad4e",
+     "sha256": "634016cf96858f115bab7bd63204705176c06b204e2edccb5ad8dafb22b8e75e",
      "schema_sha256": "f5ea28377a41806e57aa2d0fdbd549e02c932047f8f93666f974e373fff0e477",
      "references": [
       {

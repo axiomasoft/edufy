@@ -47,6 +47,8 @@ it('keeps module queries conjunctive so TenantSqlGuard can verify the school sco
         'modules/identity/Identity/src/Application/Users/MergeDuplicateAccounts.php: orWhereIn',
         'modules/identity/Identity/src/Infrastructure/CanonicalAccountReader.php: orWhere',
         'modules/platform/Platform/src/Infrastructure/Settings/CachedSettingsRepository.php: orWhere',
+        // platform-owned set_definitions catalog (no school carrier): null-or-different minimum_key during catalog sync
+        'modules/platform/Platform/src/Application/Settings/SettingsCatalog.php: orWhere',
         'modules/school/Contingent/src/Domain/Detectors/CompletedTransferHistoricalMismatchQuery.php: orWhere',
         'modules/school/Contingent/src/Domain/Detectors/CompletedTransferHistoricalMismatchQuery.php: orWhereColumn',
         'modules/school/Contingent/src/Domain/Models/StudentTransfer.php: orWhere',

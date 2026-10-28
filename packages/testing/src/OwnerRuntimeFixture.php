@@ -54,6 +54,38 @@ final class OwnerRuntimeFixture
         self::$administrator->update("UPDATE integration.deliveries SET available_at = clock_timestamp() - interval '1 second' WHERE event_id = ?::uuid AND state = 'pending'", [$eventId]);
     }
 
+    /** Postpone only the scheduling of one consumer's delivery; payload, owner revision and publication stay untouched. */
+    public static function postponeDelivery(string $eventId, string $consumerKey, string $until): void
+    {
+        self::$administrator->table('integration.deliveries')->where('event_id', $eventId)
+            ->where('consumer_key', $consumerKey)->update(['available_at' => $until]);
+    }
+
+    /** Postpone the deliveries of a named event type for one aggregate (e.g. a sibling revoke of the same sanction). */
+    public static function postponeDeliveriesOf(string $eventName, string $aggregateId, string $consumerKey, string $until): void
+    {
+        self::$administrator->table('integration.deliveries')
+            ->whereIn('event_id', fn ($query) => $query->select('event_id')->from('integration.publications')
+                ->where('name', $eventName)->where('aggregate_id', $aggregateId))
+            ->where('consumer_key', $consumerKey)->update(['available_at' => $until]);
+    }
+
+    /** Reset a transport catalog binding to an empty recipient list (the state a pinned catalog starts from). */
+    public static function resetCatalogRecipients(string $producer, string $name, int $version): void
+    {
+        self::$administrator->statement("INSERT INTO integration.catalog (producer, name, version, recipients) VALUES (?, ?, ?, '{}') ON CONFLICT (producer, name, version) DO UPDATE SET recipients = '{}'", [$producer, $name, $version]);
+    }
+
+    /** Foreign-denial probe: a runtime LOGIN must not read another service's table. @return list<object> */
+    public static function foreignRead(string $qualifiedTable): array
+    {
+        if (preg_match('/^[a-z_]+\.[a-z_]+$/D', $qualifiedTable) !== 1) {
+            throw new RuntimeException('A qualified schema.table name is required.');
+        }
+
+        return DB::select('SELECT 1 FROM '.$qualifiedTable.' LIMIT 1');
+    }
+
     /** Replay only the named completed deliveries while retaining their consumer inboxes. */
     public static function replayDeliveries(string $eventId, array $consumerKeys): int
     {

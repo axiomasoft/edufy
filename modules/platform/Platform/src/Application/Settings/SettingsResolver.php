@@ -16,7 +16,6 @@ use Platform\Domain\Models\SetScopeLevel;
 use Platform\Domain\Settings\SettingsScopeRegistry;
 use Platform\Domain\Settings\SettingsValueValidator;
 use Platform\Infrastructure\Settings\CachedSettingsRepository;
-use Platform\Infrastructure\Settings\SettingsCatalog;
 
 /** Своя реализация по D18/D202; паттерн Platform-портов заимствован из research/03-ecosystem-alignment.md §2. */
 final readonly class SettingsResolver implements SettingsPort

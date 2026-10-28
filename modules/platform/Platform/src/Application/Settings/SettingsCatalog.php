@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Platform\Infrastructure\Settings;
+namespace Platform\Application\Settings;
 
 use Edufy\Wire\Contracts\ContractCatalog;
 use Illuminate\Database\Eloquent\ModelNotFoundException;

@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\DB;
+use Notifications\Application\Categories\CategoryCatalog;
 use Notifications\Application\Categories\SynchronizeCategoryCatalog;
 use Notifications\Domain\Models\NotificationCategoryRecord;
-use Notifications\Infrastructure\Categories\CategoryCatalog;
 use Notifications\Tests\Support\CategoryCatalogFiles;
 use Opis\JsonSchema\Validator;
 

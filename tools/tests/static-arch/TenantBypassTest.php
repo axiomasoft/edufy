@@ -13,6 +13,10 @@ it('allows tenancy bypass and raw settings access only at named Platform write s
         'packages/runtime/src/StateMachine/NamedStateMachine.php' => ['toBase'],
         // Session hygiene of a pooled PostgreSQL connection (RESET ALL / unlock / search_path); no tenant rows
         'packages/runtime/src/Database/ConnectionHygiene.php' => ['getRawPdo', 'unprepared', 'getPdo'],
+        // Pins one PostgreSQL session across a retention resolution (same-session identity check); reads no tenant rows.
+        'modules/platform/Platform/src/Application/Lifecycle/ResolveEffectiveRetention.php' => ['getPdo'],
+        // Moderation-owned history projection: DISTINCT ON in the select list only, tenant scope stays in the WHERE builder.
+        'modules/moderation/Moderation/src/Presentation/Internal/SanctionProjectionHandlers.php' => ['selectRaw'],
     ];
     $settingsWriter = 'modules/platform/Platform/src/Infrastructure/Settings/CachedSettingsRepository.php';
     $parser = (new ParserFactory)->createForNewestSupportedVersion();

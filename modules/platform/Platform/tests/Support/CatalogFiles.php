@@ -7,8 +7,8 @@ namespace Platform\Tests\Support;
 use Edufy\Wire\Contracts\ContractCatalog;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Str;
+use Platform\Application\Settings\SettingsCatalog;
 use Platform\Infrastructure\Lifecycle\LifecycleCatalog;
-use Platform\Infrastructure\Settings\SettingsCatalog;
 
 /** Test-owned release files exercise the production loader, including changes between syncs. */
 function catalogDefinitions(?array $entries = null): array

@@ -19,6 +19,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Platform\Application\Settings\SettingsCatalog;
 use Platform\Application\Settings\SettingsResolver;
 use Platform\Contracts\SettingsPort;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
@@ -28,7 +29,6 @@ use Platform\Domain\Models\SetDefinition;
 use Platform\Domain\Settings\SettingsScopeRegistry;
 use Platform\Infrastructure\Audit\AuditProjector;
 use Platform\Infrastructure\Outbox\OutboxWriter;
-use Platform\Infrastructure\Settings\SettingsCatalog;
 
 const SNAPSHOT_BEARER = 'platform-school-bearer-secret-32b';
 

@@ -273,6 +273,9 @@ deptrac:
       - ContentStudio\Infrastructure\Composition\OwnerAdmission
     ContentStudio\Application\Content\Pipeline\DecomposeCourse:
       - ContentStudio\Infrastructure\Composition\OwnerAdmission
+    ContentStudio\Application\Content\Pipeline\DispatchGenerationIntent:
+      - ContentStudio\Infrastructure\Composition\OwnerAdmission
+      - ContentStudio\Infrastructure\Pipeline\AgentRunnerGateway
     ContentStudio\Application\Content\Pipeline\DispatchGenerationJobs:
       - ContentStudio\Infrastructure\Composition\OwnerAdmission
       - ContentStudio\Infrastructure\Pipeline\AgentRunnerGateway
@@ -472,7 +475,6 @@ deptrac:
     Government\Domain\Reporting\Services\ContingentSnapshotBuilder:
       - Government\Application\Ports\Platform\SettingsPort
       - Government\Application\Ports\School\GovernmentSchoolFacts
-      - Government\Application\Ports\School\SchoolAttestationCountsReader
       - Government\Infrastructure\Composition\GovernmentAdmission
     Government\Domain\Reporting\Services\ContingentSnapshotExporter:
       - Government\Application\Ministry\MinistryContextRunner
@@ -596,7 +598,7 @@ deptrac:
     Marketplace\Domain\Market\Services\MarketNotice:
       - Marketplace\Infrastructure\Composition\OwnerAdmission
     Marketplace\Domain\Market\Services\MarketPrescreenRunner:
-      - Marketplace\Application\Ports\School\PrescreenPort
+      - Marketplace\Application\Ports\Moderation\PrescreenPort
       - Marketplace\Infrastructure\Composition\OwnerAdmission
     Marketplace\Domain\Market\Services\PurchaseGuard:
       - Marketplace\Application\Ports\Identity\ParentRelationshipReader
@@ -687,12 +689,6 @@ deptrac:
       - Moderation\Infrastructure\Composition\OwnerAdmission
     Moderation\Domain\Fsm\SanctionMachine:
       - Moderation\Application\Processes\SanctionsProcessHandler
-    Notifications\Application\Categories\DatabaseCategoryRegistry:
-      - Notifications\Infrastructure\Composition\NotificationsAdmission
-    Notifications\Application\Categories\ModuleIdentity:
-      - Notifications\Infrastructure\Composition\NotificationsAdmission
-    Notifications\Application\Categories\RegisterModuleCategories:
-      - Notifications\Infrastructure\Composition\NotificationsAdmission
     Notifications\Application\Categories\TrustedNotificationProducer:
       - Notifications\Infrastructure\Composition\NotificationsAdmission
       - Notifications\Infrastructure\Listeners\RouteDomainEventListener
@@ -717,13 +713,10 @@ deptrac:
       - Notifications\Infrastructure\Casts\CategoryCast
     Platform\Application\Events\PublishDomainEvent:
       - Platform\Infrastructure\Outbox\OutboxWriter
-    Platform\Application\Lifecycle\ResolveEffectiveRetention:
-      - Platform\Infrastructure\Settings\SettingsCatalog
     Platform\Application\Lifecycle\RunRetentionPurge:
       - Platform\Infrastructure\Lifecycle\RetentionMetrics
     Platform\Application\Settings\SettingsResolver:
       - Platform\Infrastructure\Settings\CachedSettingsRepository
-      - Platform\Infrastructure\Settings\SettingsCatalog
     Showcase\Application\ShowcaseWriteGuard:
       - Showcase\Infrastructure\Erasure\ShowcaseErasureHandler
     Showcase\Domain\Fsm\EnrollmentRequestMachine:

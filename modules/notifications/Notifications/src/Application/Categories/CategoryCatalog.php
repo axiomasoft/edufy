@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Notifications\Infrastructure\Categories;
+namespace Notifications\Application\Categories;
 
 use Edufy\Wire\Contracts\ContractCatalog;
 use LogicException;

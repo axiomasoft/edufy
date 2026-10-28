@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Platform\Presentation\Console;
 
 use Illuminate\Console\Command;
+use Platform\Application\Settings\SettingsCatalog;
 use Platform\Infrastructure\Composition\OwnerAdmission;
 use Platform\Infrastructure\Lifecycle\LifecycleCatalog;
-use Platform\Infrastructure\Settings\SettingsCatalog;
 
 /**
  * PLAN2.P4.6: release-job entry point for the Platform catalogs. Idempotent: an unchanged catalog is a no-op,

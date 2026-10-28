@@ -18,9 +18,9 @@ use Illuminate\Support\Str;
 use LogicException;
 use PDOException;
 use Platform\Application\Lifecycle\PolicyDestructiveIntents;
+use Platform\Application\Settings\SettingsCatalog;
 use Platform\Contracts\SettingsPort;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
-use Platform\Infrastructure\Settings\SettingsCatalog;
 use RuntimeException;
 use Symfony\Component\Process\Process;
 
@@ -124,9 +124,9 @@ final class PolicyDestructiveIntentsTest extends ServiceTestCase
             ["UPDATE set_definitions SET default_value = '1000'::jsonb WHERE key = 'privacy.att_retention_days'"],
             ["UPDATE set_definitions SET is_active = false WHERE key = 'privacy.att_retention_floor_days'"],
             ["UPDATE set_scope_levels SET is_active = false WHERE key = 'region'"],
-            ["DELETE FROM set_scope_ancestry WHERE id = ?", [$schoolEdge]],
-            ["UPDATE set_scope_ancestry SET child_id = ? WHERE id = ?", [$other, $schoolEdge]],
-            ["UPDATE set_scope_ancestry SET child_id = ? WHERE id = ?", [$this->school, $otherEdge]],
+            ['DELETE FROM set_scope_ancestry WHERE id = ?', [$schoolEdge]],
+            ['UPDATE set_scope_ancestry SET child_id = ? WHERE id = ?', [$other, $schoolEdge]],
+            ['UPDATE set_scope_ancestry SET child_id = ? WHERE id = ?', [$this->school, $otherEdge]],
             ["INSERT INTO set_scope_ancestry (id, child_level, child_id, parent_level, parent_id) VALUES (?, 'country', ?, 'region', ?)", [(string) Str::uuid(), $country, $other]],
             ["INSERT INTO set_values (id, definition_key, scope_level, scope_type, scope_id, value, schema_version, revision) VALUES (?, 'privacy.att_retention_floor_days', 'region', 'regions', ?, '1000', 1, nextval('set_value_revisions'))", [(string) Str::uuid(), $region]],
         ] as $case) {
@@ -246,8 +246,8 @@ final class PolicyDestructiveIntentsTest extends ServiceTestCase
         $this->acquire();
         foreach ([
             ["UPDATE retention_policy_intents SET guards = '[]'::jsonb WHERE operation_id = ?", [$this->operation]],
-            ["UPDATE retention_policy_intents SET school_id = ? WHERE operation_id = ?", [(string) Str::uuid(), $this->operation]],
-            ["DELETE FROM retention_policy_intents WHERE operation_id = ?", [$this->operation]],
+            ['UPDATE retention_policy_intents SET school_id = ? WHERE operation_id = ?', [(string) Str::uuid(), $this->operation]],
+            ['DELETE FROM retention_policy_intents WHERE operation_id = ?', [$this->operation]],
             ['TRUNCATE retention_policy_intents'],
             ['TRUNCATE set_values'],
         ] as $case) {

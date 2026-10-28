@@ -12,7 +12,6 @@ use Edufy\Wire\WireException;
 use LogicException;
 use Notifications\Contracts\CategoryKey;
 use Notifications\Contracts\CategoryRegistry;
-use Notifications\Infrastructure\Categories\CategoryCatalog;
 
 /**
  * Owner-local admission for HTTP intents and domain-event routing.
