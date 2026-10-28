@@ -86,6 +86,8 @@ final class GovernmentServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->mergeConfigFrom(dirname(__DIR__).'/config/school-facts.php', 'government.school_facts');
+        $this->schoolFactsOfflineOnly();
         $this->app->make(TenantSqlOwnerExemptions::class)->register(new Infrastructure\Tenancy\AnnualJurisdictionSqlExemption);
         $this->registerWire();
         $this->app->bind(PreparedFileBinding::class, K2Binding::class);
@@ -212,11 +214,16 @@ final class GovernmentServiceProvider extends ServiceProvider
         $this->app->bind(HttpGovernmentSchoolFacts::class, fn () => new HttpGovernmentSchoolFacts($this->schoolClient(),
             fn (string $schoolId, string $purpose): CallContext => new CallContext(CallContext::uuid(), CallContext::uuid(), ['type' => 'school', 'owner' => 'school', 'id' => $schoolId, 'purpose' => $purpose]),
             fn (): int => $this->app->make(AggregateSuppressor::class)->effectiveThreshold()));
-        $this->app->bind(GovernmentSchoolFacts::class, fn () => new Infrastructure\SchoolFacts\DeliveredGovernmentSchoolFacts(
-            $this->app->make(Infrastructure\SchoolFacts\SchoolFactInputs::class),
-            $this->app->make(Infrastructure\SchoolFacts\LocalGovernmentSchoolFacts::class),
-            fn (): GovernmentSchoolFacts => $this->app->make(HttpGovernmentSchoolFacts::class),
-            fn (): int => $this->app->make(AggregateSuppressor::class)->effectiveThreshold()));
+        $this->app->bind(GovernmentSchoolFacts::class, function (): GovernmentSchoolFacts {
+            $offlineOnly = $this->schoolFactsOfflineOnly();
+
+            return new Infrastructure\SchoolFacts\DeliveredGovernmentSchoolFacts(
+                $this->app->make(Infrastructure\SchoolFacts\SchoolFactInputs::class),
+                $this->app->make(Infrastructure\SchoolFacts\LocalGovernmentSchoolFacts::class),
+                fn (): GovernmentSchoolFacts => $this->app->make(HttpGovernmentSchoolFacts::class),
+                fn (): int => $this->app->make(AggregateSuppressor::class)->effectiveThreshold(),
+                offlineOnly: $offlineOnly);
+        });
         $this->app->bind(Infrastructure\SchoolFacts\SchoolFactInputs::class, fn () => new Infrastructure\SchoolFacts\SchoolFactInputs(
             $this->app->make(TenantContext::class), new ContractCatalog($this->contractsDir())));
         $this->app->bind(Infrastructure\Messaging\SchoolFactsConsumer::class, fn () => new Infrastructure\Messaging\SchoolFactsConsumer(
@@ -224,6 +231,16 @@ final class GovernmentServiceProvider extends ServiceProvider
         $this->app->bind(Application\Reporting\SchoolFactsBackfill::class, fn () => new Application\Reporting\SchoolFactsBackfill(
             $this->schoolClient(), $this->app->make(Infrastructure\SchoolFacts\SchoolFactInputs::class),
             $this->app->make(TenantContext::class), new ContractCatalog($this->contractsDir())));
+    }
+
+    private function schoolFactsOfflineOnly(): bool
+    {
+        $enabled = $this->app['config']->get('government.school_facts.offline_only') === true;
+        if ($enabled && ! $this->app->environment('local', 'testing')) {
+            throw new \LogicException('Government offline-only school facts require local or testing; production/staging need acceptance and complete backfill.');
+        }
+
+        return $enabled;
     }
 
     private function filesClient(): WireClient

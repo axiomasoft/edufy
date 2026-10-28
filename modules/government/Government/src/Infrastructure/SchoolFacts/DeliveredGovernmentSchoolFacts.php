@@ -8,7 +8,7 @@ use Closure;
 use Edufy\Runtime\CapabilityUnavailable;
 use Government\Application\Ports\School\GovernmentSchoolFacts;
 
-/** Prefer complete delivered inputs; keep the legacy owner read available during backfill. */
+/** Prefer complete delivered inputs; offline-only reads fail closed instead of using the legacy owner. */
 final readonly class DeliveredGovernmentSchoolFacts implements GovernmentSchoolFacts
 {
     /** @param Closure(): GovernmentSchoolFacts $fallback @param Closure(): int $minCell */
@@ -17,6 +17,7 @@ final readonly class DeliveredGovernmentSchoolFacts implements GovernmentSchoolF
         private LocalGovernmentSchoolFacts $local,
         private Closure $fallback,
         private Closure $minCell,
+        private bool $offlineOnly = false,
     ) {}
 
     public function dailyFacts(string $schoolId, string $day): array
@@ -26,14 +27,14 @@ final readonly class DeliveredGovernmentSchoolFacts implements GovernmentSchoolF
             return [...$result['facts'], 'source_provenance' => $result['meta']];
         }
 
-        return ($this->fallback)()->dailyFacts($schoolId, $day);
+        return $this->fallback('daily_dashboard')->dailyFacts($schoolId, $day);
     }
 
     public function academicYearOn(string $schoolId, string $date): ?array
     {
         $result = $this->complete($schoolId, 'academic_year', $date, $date);
 
-        return $result !== null ? $result['facts'] : ($this->fallback)()->academicYearOn($schoolId, $date);
+        return $result !== null ? $result['facts'] : $this->fallback('academic_year')->academicYearOn($schoolId, $date);
     }
 
     public function contingentCounts(string $schoolId, string $snapshotDate, string $yearStart): array
@@ -49,7 +50,7 @@ final readonly class DeliveredGovernmentSchoolFacts implements GovernmentSchoolF
     public function contingentCountsWithMeta(string $schoolId, string $snapshotDate, string $yearStart): array
     {
         return $this->complete($schoolId, 'contingent_counts', $yearStart, $snapshotDate)
-            ?? ($this->fallback)()->contingentCountsWithMeta($schoolId, $snapshotDate, $yearStart);
+            ?? $this->fallback('contingent_counts')->contingentCountsWithMeta($schoolId, $snapshotDate, $yearStart);
     }
 
     public function reportCountsWithMeta(string $schoolId, string $academicYearId, string $snapshotDate, string $yearStart): array
@@ -59,7 +60,16 @@ final readonly class DeliveredGovernmentSchoolFacts implements GovernmentSchoolF
             return $this->local->reportCountsWithMeta($schoolId, $academicYearId, $snapshotDate, $yearStart);
         }
 
-        return ($this->fallback)()->reportCountsWithMeta($schoolId, $academicYearId, $snapshotDate, $yearStart);
+        return $this->fallback('report_counts')->reportCountsWithMeta($schoolId, $academicYearId, $snapshotDate, $yearStart);
+    }
+
+    private function fallback(string $form): GovernmentSchoolFacts
+    {
+        if ($this->offlineOnly) {
+            throw new CapabilityUnavailable('government.school.fact_inputs.'.$form, 'school', 'local_facts_incomplete');
+        }
+
+        return ($this->fallback)();
     }
 
     private function complete(string $schoolId, string $form, string $from, string $to): ?array
@@ -67,7 +77,7 @@ final readonly class DeliveredGovernmentSchoolFacts implements GovernmentSchoolF
         try {
             $result = $this->inputs->read($schoolId, $form, $from, $to);
         } catch (CapabilityUnavailable $error) {
-            if ($error->operation !== 'government.school.fact_inputs.'.$form) {
+            if ($this->offlineOnly || $error->operation !== 'government.school.fact_inputs.'.$form) {
                 throw $error;
             }
 

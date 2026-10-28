@@ -12,6 +12,7 @@ use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Runtime\CapabilityUnavailable;
 use Edufy\Testing\ServiceTestCase;
 use Edufy\Tools\Testing\CanonicalReferenceDouble;
+use Edufy\Wire\Client\CallContext;
 use Edufy\Wire\Client\WireClient;
 use Edufy\Wire\Contracts\ContractCatalog;
 use Edufy\Wire\Testing\DoubleServer;
@@ -31,6 +32,7 @@ use Government\Domain\Showcase\Jobs\RebuildMinistryStatsDailyJob;
 use Government\Domain\Showcase\Services\AggregateSuppressor;
 use Government\Domain\Showcase\Services\JurisdictionFilter;
 use Government\Domain\Showcase\Services\MinistryDashboardBuilder;
+use Government\GovernmentServiceProvider;
 use Government\Infrastructure\Clients\School\HttpGovernmentSchoolFacts;
 use Government\Infrastructure\Messaging\SchoolFactsConsumer;
 use Government\Infrastructure\SchoolFacts\DeliveredGovernmentSchoolFacts;
@@ -568,6 +570,238 @@ final class GovernmentReportContourTest extends ServiceTestCase
                 }
             }
         });
+    }
+
+    public function test_offline_only_provider_reads_complete_forms_and_preserves_suppression_and_year_binding(): void
+    {
+        $reader = $this->offlineFacts();
+        $this->school(function () use ($reader): void {
+            foreach (['daily_dashboard', 'academic_year', 'contingent_counts', 'report_counts'] as $form) {
+                $this->deliver($this->withSourceCoverage($this->factsEnvelope($form)));
+            }
+            $daily = $reader->dailyFacts(self::SCHOOL, self::DAY);
+            self::assertNull($daily['students_active_count']);
+            self::assertNull($daily['students_active_by_class'][self::YEAR]);
+            self::assertEquals($this->withSourceCoverage($this->factsEnvelope())['meta'], $daily['source_provenance']);
+            self::assertSame(self::YEAR, $reader->academicYearOn(self::SCHOOL, self::DAY)['id']);
+            self::assertSame(0, $reader->contingentCounts(self::SCHOOL, self::DAY, '2026-09-01')['students_total']);
+            self::assertEquals($this->withSourceCoverage($this->factsEnvelope('contingent_counts')),
+                $reader->contingentCountsWithMeta(self::SCHOOL, self::DAY, '2026-09-01'));
+            self::assertSame(0, $reader->reportCounts(self::SCHOOL, self::YEAR, self::DAY, '2026-09-01')['certificates_issued_count']);
+            self::assertEquals($this->withSourceCoverage($this->factsEnvelope('report_counts')),
+                $reader->reportCountsWithMeta(self::SCHOOL, self::YEAR, self::DAY, '2026-09-01'));
+            $this->expectExceptionMessage('Report facts do not belong to the requested academic year.');
+            $reader->reportCounts(self::SCHOOL, self::OTHER, self::DAY, '2026-09-01');
+        });
+    }
+
+    public function test_offline_only_provider_rejects_absent_partial_and_missing_forms_without_http(): void
+    {
+        $reader = $this->offlineFacts();
+        $this->school(function () use ($reader): void {
+            foreach ([null, 'partial', 'missing'] as $i => $completeness) {
+                if ($completeness !== null) {
+                    foreach (['daily_dashboard', 'academic_year', 'contingent_counts', 'report_counts'] as $form) {
+                        $result = $this->factsEnvelope($form, generation: $i);
+                        $result['meta']['completeness'] = $completeness;
+                        $this->deliver($result);
+                    }
+                }
+                foreach ($this->schoolFactReads($reader) as $read) {
+                    $this->assertOfflineUnavailable($read, $completeness === null ? 'local_facts_missing' : 'local_facts_incomplete');
+                }
+            }
+            // A complete report cannot authorize an incomplete academic-year dependency.
+            $this->deliver($this->withSourceCoverage($this->factsEnvelope('report_counts', generation: 3)));
+            $this->assertOfflineUnavailable(fn () => $reader->reportCounts(self::SCHOOL, self::YEAR, self::DAY, '2026-09-01'));
+            $year = $this->withSourceCoverage($this->factsEnvelope('academic_year', generation: 3));
+            $year['facts'] = null;
+            $this->deliver($year);
+            self::assertNull($reader->academicYearOn(self::SCHOOL, self::DAY));
+            $this->expectExceptionMessage('Report facts do not belong to the requested academic year.');
+            $reader->reportCountsWithMeta(self::SCHOOL, self::YEAR, self::DAY, '2026-09-01');
+        });
+    }
+
+    public function test_offline_only_provider_keeps_source_proof_generation_and_suppression_checks(): void
+    {
+        $reader = $this->offlineFacts();
+        $this->school(function () use ($reader): void {
+            foreach (['daily_dashboard', 'contingent_counts'] as $form) {
+                $complete = $this->withSourceCoverage($this->factsEnvelope($form));
+                $unknownGeneration = $complete;
+                $unknownGeneration['meta']['generation'] = 0;
+                $unknownFreshness = $complete;
+                $unknownFreshness['meta']['as_of'] = null;
+                $unproven = $complete;
+                unset($unproven['meta']['source_coverage']);
+                $invalid = [$unknownGeneration, $unknownFreshness, $unproven];
+                foreach (array_keys($complete['meta']['source_coverage']) as $source) {
+                    foreach (['completeness' => 'partial', 'school_id' => self::OTHER,
+                        'period' => ['from' => '2026-09-02', 'to' => self::DAY],
+                        'facts_revision' => 'sha256:'.str_repeat('b', 64)] as $field => $value) {
+                        $wrong = $complete;
+                        $wrong['meta']['source_coverage'][$source][$field] = $value;
+                        $invalid[] = $wrong;
+                    }
+                }
+                foreach ($invalid as $i => $result) {
+                    $result['meta']['generation'] = $i;
+                    $this->deliver($result);
+                    $this->assertOfflineUnavailable($this->schoolFactReads($reader)[$form]);
+                }
+                $complete['meta']['generation'] = count($invalid);
+                $this->deliver($complete);
+            }
+            self::assertSame(0, $reader->contingentCounts(self::SCHOOL, self::DAY, '2026-09-01')['students_total']);
+            $reader = $this->offlineFacts(minCell: 7);
+            $this->assertOfflineUnavailable(fn () => $reader->dailyFacts(self::SCHOOL, self::DAY));
+            // A changed platform threshold can admit the same already-suppressed facts, without rewriting them.
+            $reader = $this->offlineFacts(minCell: 5);
+            self::assertNull($reader->dailyFacts(self::SCHOOL, self::DAY)['students_active_count']);
+        });
+    }
+
+    public function test_offline_only_provider_preserves_tenant_errors_without_http(): void
+    {
+        $reader = $this->offlineFacts();
+        $this->school(function (): void {
+            foreach (['daily_dashboard', 'academic_year', 'contingent_counts', 'report_counts'] as $form) {
+                $this->deliver($this->withSourceCoverage($this->factsEnvelope($form)));
+            }
+        });
+        app(TenantContext::class)->runFor(new TenantKey('school', self::OTHER), function () use ($reader): void {
+            foreach ($this->schoolFactReads($reader) as $read) {
+                try {
+                    $read();
+                    self::fail('Offline school facts crossed the active tenant.');
+                } catch (LogicException) {
+                    self::addToAssertionCount(1);
+                }
+            }
+        });
+    }
+
+    public function test_offline_only_provider_blocks_production_staging_and_other_nonlocal_environments(): void
+    {
+        $this->offlineFacts();
+        $environment = $this->app['env'];
+        try {
+            foreach (['production', 'staging', 'development'] as $environmentName) {
+                $this->app['env'] = $environmentName;
+                foreach ([fn () => app(GovernmentSchoolFacts::class),
+                    fn () => (new GovernmentServiceProvider($this->app))->register()] as $resolve) {
+                    try {
+                        $resolve();
+                        self::fail('Offline-only facts were enabled outside local/testing.');
+                    } catch (LogicException $error) {
+                        self::assertSame('Government offline-only school facts require local or testing; production/staging need acceptance and complete backfill.', $error->getMessage());
+                    }
+                }
+            }
+            foreach (['local', 'testing'] as $environmentName) {
+                $this->app['env'] = $environmentName;
+                self::assertInstanceOf(DeliveredGovernmentSchoolFacts::class, app(GovernmentSchoolFacts::class));
+            }
+        } finally {
+            $this->app['env'] = $environment;
+        }
+    }
+
+    public function test_default_provider_keeps_school_http_fallback_and_unavailable_errors(): void
+    {
+        self::assertFalse(config('government.school_facts.offline_only'));
+        $catalog = new ContractCatalog(dirname(__DIR__, 6).'/contracts');
+        $autoload = dirname((string) (new \ReflectionClass(ClassLoader::class))->getFileName(), 2).'/autoload.php';
+        $this->double = (new DoubleServer($catalog->contractsDir, 'school', 'government',
+            sys_get_temp_dir().'/government-default-'.bin2hex(random_bytes(6)), $autoload))->start();
+        $this->app->instance(HttpGovernmentSchoolFacts::class, new HttpGovernmentSchoolFacts(
+            new WireClient($catalog, $this->double->endpoint(), ['default' => 0.5]),
+            fn (string $school, string $purpose) => new CallContext(CallContext::uuid(), CallContext::uuid(),
+                ['type' => 'school', 'owner' => 'school', 'id' => $school, 'purpose' => $purpose]), fn () => 5));
+        $this->school(function (): void {
+            $responses = $plan = [];
+            foreach (['daily_dashboard' => 'daily_facts', 'academic_year' => 'academic_year_on',
+                'contingent_counts' => 'contingent_counts', 'report_counts' => 'report_counts'] as $form => $operation) {
+                $responses[$form] = $this->factsEnvelope($form);
+                // The HTTP double decodes its plan as arrays; keep map fields nonempty through that round trip.
+                if ($form === 'contingent_counts') {
+                    $responses[$form]['facts']['students_by_grade'] = ['5' => 0];
+                } elseif ($form === 'report_counts') {
+                    $responses[$form]['facts']['staff_by_category'] = [
+                        'qualification_category' => ['unknown' => 0], 'education_level' => ['unknown' => 0],
+                    ];
+                }
+                $plan['school.government_school_facts.'.$operation] = ['scenario' => 'success',
+                    'data' => ['result' => app(SchoolFactInputs::class)->validate($responses[$form])]];
+            }
+            $this->double->plan($plan);
+            $expected = [
+                'daily_dashboard' => [...$responses['daily_dashboard']['facts'], 'source_provenance' => $responses['daily_dashboard']['meta']],
+                'academic_year' => $responses['academic_year']['facts'],
+                'contingent_counts' => $responses['contingent_counts']['facts'], 'contingent_counts_meta' => $responses['contingent_counts'],
+                'report_counts' => $responses['report_counts']['facts'], 'report_counts_meta' => $responses['report_counts'],
+            ];
+            $reader = app(GovernmentSchoolFacts::class);
+            foreach ([null, 'partial', 'missing'] as $i => $completeness) {
+                if ($completeness !== null) {
+                    foreach ($responses as $result) {
+                        $result['meta']['generation'] = $i;
+                        $result['meta']['completeness'] = $completeness;
+                        $this->deliver($result);
+                    }
+                }
+                foreach ($this->schoolFactReads($reader) as $form => $read) {
+                    self::assertEquals($expected[$form], $read());
+                }
+            }
+            $this->double->plan(array_map(static fn () => ['scenario' => 'unavailable'], $plan));
+            foreach ($this->schoolFactReads($reader) as $read) {
+                try {
+                    $read();
+                    self::fail('Unavailable School HTTP must remain a capability error.');
+                } catch (CapabilityUnavailable $error) {
+                    self::assertSame('school', $error->owner);
+                    self::assertStringStartsWith('government.school.government_school_facts.', $error->operation);
+                }
+            }
+        });
+    }
+
+    private function offlineFacts(int $minCell = 5): GovernmentSchoolFacts
+    {
+        config(['government.school_facts.offline_only' => true]);
+        $settings = $this->createMock(SettingsPort::class);
+        $settings->method('resolve')->willReturn($minCell);
+        $this->app->instance(SettingsPort::class, $settings);
+        $this->app->forgetInstance(AggregateSuppressor::class);
+        $this->app->bind(HttpGovernmentSchoolFacts::class, static fn () => self::fail('Offline-only facts resolved School HTTP.'));
+
+        return app(GovernmentSchoolFacts::class);
+    }
+
+    private function schoolFactReads(GovernmentSchoolFacts $reader): array
+    {
+        return [
+            'daily_dashboard' => fn () => $reader->dailyFacts(self::SCHOOL, self::DAY),
+            'academic_year' => fn () => $reader->academicYearOn(self::SCHOOL, self::DAY),
+            'contingent_counts' => fn () => $reader->contingentCounts(self::SCHOOL, self::DAY, '2026-09-01'),
+            'contingent_counts_meta' => fn () => $reader->contingentCountsWithMeta(self::SCHOOL, self::DAY, '2026-09-01'),
+            'report_counts' => fn () => $reader->reportCounts(self::SCHOOL, self::YEAR, self::DAY, '2026-09-01'),
+            'report_counts_meta' => fn () => $reader->reportCountsWithMeta(self::SCHOOL, self::YEAR, self::DAY, '2026-09-01'),
+        ];
+    }
+
+    private function assertOfflineUnavailable(callable $read, string $reason = 'local_facts_incomplete'): void
+    {
+        try {
+            $read();
+            self::fail('Offline-only facts accepted unavailable inputs.');
+        } catch (CapabilityUnavailable $error) {
+            self::assertSame('school', $error->owner);
+            self::assertStringStartsWith('government.school.fact_inputs.', $error->operation);
+            self::assertSame($reason, $error->reason);
+        }
     }
 
     /** Test-only source attestations. Observations collected by the real sources never create these. */

@@ -32654,7 +32654,7 @@
         "runner_results": [],
         "dependency_scan_exempt": false,
         "original_sha256": null,
-        "note": "PLAN2 P4.11/U2-U4: Government-local school facts inputs, transactional inbox and ordering, whole/empty envelope replacement, tenant isolation, resumable backfill and safe rollback; U4 selects complete local inputs with legacy HTTP fallback and keeps incomplete backfill pending."
+        "note": "PLAN2 P4.11/U2-U4: Government-local school facts inputs, transactional inbox and ordering, whole/empty envelope replacement, tenant isolation, resumable backfill and safe rollback; U4 selects complete local inputs with legacy HTTP fallback and keeps incomplete backfill pending. P4.11 offline-only: test_offline_only_provider_* and test_default_provider_keeps_school_http_fallback_and_unavailable_errors are registered for the Government application suite; explicit local/testing opt-in, no HTTP for complete/absent/partial inputs, source proofs/generation/suppression/tenant checks, production/staging refusal and default HTTP compatibility."
       },
       {
         "file": "modules/government/Government/tests/Feature/Boundary/GovernmentSchoolDeliveryTest.php",
