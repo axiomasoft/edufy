@@ -44,6 +44,16 @@ Process role не создаёт нового владельца данных и
 запускается console job с migrator-ролью БД. Domain, module, application,
 service cell и process role не используются как взаимозаменяемые слова.
 
+## Уже сделано
+
+Оценщик [`php tools/tests/target-architecture.php`](../../../tools/tests/target-architecture.php)
+проходит по всем 17 секциям: `selftest`, `foundation-docs`, `transition-tools`,
+`cells`, `school-core`, `school-clubs-showcase`, `identity`, `settings`,
+`platform-registries`, `notifications`, `moderation`, `ai`, `commerce`,
+`government`, `contours`, `ops-supply-chain`, `passports`. Паспорта модулей
+(секция `passports`, `modules/*/*/CONTEXT.md`) и восемь контуров (секция
+`contours`) закрыты. Раздел «Отложено с триггерами» этим не закрывается.
+
 # Финальная карта
 
 ## Логические контексты

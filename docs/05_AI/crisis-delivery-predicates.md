@@ -111,5 +111,6 @@ No shared test helper, owner grouping, dependency or production implementation
 changed, so there is no new full-owner trigger. Existing broad AI472 evidence
 remains historical; it is not extended to changed inputs. No broad/full/ALL15
 gate or schema acceptance is claimed. Privacy/homework/retention/binding and
-interactive batches were not replayed. The closest independent remaining work
-is the Commerce paid-policy/credit-gate predicate gap, for coordinator selection.
+interactive batches were not replayed. `commerce.credit_gate.reserve` and
+`commerce.credit_gate.release` are removed from the live operation catalog and
+recorded in `contracts/_cutover/adr-007.json`.

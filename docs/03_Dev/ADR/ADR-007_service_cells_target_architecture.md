@@ -220,3 +220,31 @@ Tutoring только у новых владельцев; K2 grants только
 и каталог; отсутствие HTTP внутри транзакций; доказанные опасные зоны и восемь
 контуров на уровне component/application. Production load, restore, SLO и системный
 multi-service compose-прогон требуют отдельных доказательств при своих триггерах.
+
+## Реализация
+
+Числа сняты с дерева.
+
+| Объект | Число | Где смотреть |
+|---|---:|---|
+| Приложения | 13 | каталоги `apps/*` |
+| Модули | 21 | каталоги `modules/*/*` |
+| Операции | 97 | поле `id` в `contracts/*/http/v1/operations.json` |
+| События | 54 | каталоги `contracts/*/events/<name>` |
+| Записи cutover | 173 | `contracts/_cutover/adr-007.json`: 168 `operations` и 5 `events` |
+
+У трёх событий рядом лежат `v1.schema.json` и `v2.schema.json`
+(`moderation.appeal.resolved`, `moderation.sanction.issued`,
+`platform.settings.snapshot_changed`) — всего 57 файлов схем. В реестре отдельно
+перечислены снятые владельцы `academy` и `learning` (`owners_removed`).
+
+`commerce.credit_gate.reserve` и `commerce.credit_gate.release` в живом каталоге
+операций отсутствуют. Обе записи cutover заменяют их на
+`commerce.reservations.reserve` и `commerce.reservations.release`.
+
+Все 17 секций оценщика
+(`selftest`, `foundation-docs`, `transition-tools`, `cells`, `school-core`,
+`school-clubs-showcase`, `identity`, `settings`, `platform-registries`,
+`notifications`, `moderation`, `ai`, `commerce`, `government`, `contours`,
+`ops-supply-chain`, `passports`) проходят. Паспорта (`modules/*/*/CONTEXT.md`)
+и восемь контуров закрыты.

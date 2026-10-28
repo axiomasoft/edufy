@@ -616,10 +616,27 @@ jobs:
         if: github.event_name == 'pull_request'
         uses: actions/dependency-review-action@a1d282b36b6f3519aa1f3fc636f609c47dddb294 # v5.0.0
 
+  # ADR-007 target-architecture oracle. Blocking structural check; no continue-on-error.
+  target-architecture:
+    runs-on: ubuntu-latest
+    name: Target architecture
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: '8.5'
+          coverage: none
+
+      - name: Target architecture oracle
+        run: php tools/tests/target-architecture.php
+
   # Review F4: the ONE required check. `skipped` counts as success for branch protection and the matrix jobs have
   # dynamic names, so protection requires only this job (rules and negatives: tools/tests/ci-gate.php, ci-negatives B9).
   ci-gate:
-    needs: [impact, workspace, isolation, db-clean-install, test-contours, contracts, service-suites, quality, ci-negatives, composer-audit, secret-scan, dependency-review]
+    needs: [impact, workspace, isolation, db-clean-install, test-contours, contracts, service-suites, quality, ci-negatives, composer-audit, secret-scan, dependency-review, target-architecture]
     if: always()
     runs-on: ubuntu-latest
     name: CI gate
