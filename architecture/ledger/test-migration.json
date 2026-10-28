@@ -32697,6 +32697,14 @@
         "note": "P4.6 additive acknowledged school directory: complete validation before paging, identity-pinned currentness, ordered duplicates, bounded offsets, explicit unavailable and machine authorization. Existing lifecycle binding and live tenant inventory remain independent."
       },
       {
+        "file": "modules/notifications/Notifications/tests/Unit/Clients/Platform/LifecycleSchoolDirectoryBindingTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null,
+        "note": "P4.6 Notifications default-off local/testing ACK binding: notifications-owned exact-operation approval, dedicated notifications-to-platform credential, invalid opt-in and production/staging refusal, unavailable default with unchanged lifecycle admission, complete buffering and chassis transaction guard on every page. Registered before first focused unit run; prior 45 green client cases are reused without rerunning."
+      },
+      {
         "file": "modules/notifications/Notifications/tests/Unit/Clients/Platform/HttpAcknowledgedLifecycleSchoolDirectoryTest.php",
         "status": "moved",
         "runner_results": [],
