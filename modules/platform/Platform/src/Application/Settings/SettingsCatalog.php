@@ -12,6 +12,7 @@ use Platform\Domain\Models\SetDefinition;
 use Platform\Domain\Models\SetScopeLevel;
 use Platform\Domain\Settings\SettingsJsonCast;
 use Platform\Domain\Settings\SettingsValueValidator;
+use Platform\Infrastructure\Settings\CachedSettingsRepository;
 use stdClass;
 
 /** Release catalogs are authoritative; database definitions are a searchable projection. */
