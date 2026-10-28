@@ -6,6 +6,7 @@ namespace Government\Tests\Feature\Boundary;
 
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Runtime\CapabilityUnavailable;
 use Edufy\Outbox\PolicySnapshot;
 use Edufy\Outbox\Relay;
 use Edufy\Testing\OwnerRuntimeFixture;
@@ -108,17 +109,22 @@ final class GovernmentSchoolDeliveryTest extends ServiceTestCase
 
         $secret = bin2hex(random_bytes(24));
         $url = $this->owners->serve('school', [['caller' => 'government', 'sha256' => hash('sha256', $secret), 'testing' => true,
-            'operations' => ['school.facts.read', 'school.government_school_facts.daily_facts']]]);
+            'operations' => ['school.facts.read']]]);
         foreach (['GOVERNMENT_SCHOOL_URL' => $url, 'GOVERNMENT_SCHOOL_CREDENTIAL' => $secret] as $key => $value) {
             $this->environment[$key] = getenv($key);
             putenv($key.'='.$value);
         }
         app(TenantContext::class)->runFor(TenantKey::platform(),
             fn () => app(PolicySnapshot::class)->remember('platform', null, 1, ['gov.aggregate_suppression_k' => 5], []));
-        // The current owner feed explicitly lacks attested historical coverage: fallback and backfill retain partial.
+        // The current owner feed explicitly lacks attested historical coverage: the local reader fails closed and backfill stays partial.
         $this->tenant($school, function () use ($school, $day): void {
-            $facts = app(GovernmentSchoolFacts::class)->dailyFacts($school, $day);
-            self::assertSame('partial', $facts['source_provenance']['completeness']);
+            try {
+                app(GovernmentSchoolFacts::class)->dailyFacts($school, $day);
+                self::fail('Incomplete local facts were served.');
+            } catch (CapabilityUnavailable $error) {
+                self::assertSame('government.school.fact_inputs.daily_dashboard', $error->operation);
+                self::assertSame('local_facts_incomplete', $error->reason);
+            }
             $request = ['school_id' => $school, 'form' => 'daily_dashboard', 'day' => $day, 'min_cell' => 5];
             self::assertSame('partial', app(SchoolFactsBackfill::class)->run($request));
             $checkpoint = GovSchoolFactBackfill::query()->where('school_id', $school)->sole();
@@ -151,9 +157,7 @@ final class GovernmentSchoolDeliveryTest extends ServiceTestCase
         self::assertSame('school_runtime', $this->school(['operation' => 'create', 'school' => $school])['login']);
         $secret = bin2hex(random_bytes(24));
         $url = $this->owners->serve('school', [['caller' => 'government', 'sha256' => hash('sha256', $secret), 'testing' => true,
-            'operations' => ['school.facts.read', 'school.government_school_facts.daily_facts',
-                'school.government_school_facts.academic_year_on', 'school.government_school_facts.contingent_counts',
-                'school.government_school_facts.report_counts']]]);
+            'operations' => ['school.facts.read']]]);
         foreach (['GOVERNMENT_SCHOOL_URL' => $url, 'GOVERNMENT_SCHOOL_CREDENTIAL' => $secret] as $key => $value) {
             $this->environment[$key] = getenv($key);
             putenv($key.'='.$value);
@@ -238,12 +242,21 @@ final class GovernmentSchoolDeliveryTest extends ServiceTestCase
             self::assertSame([], $emptyCounts['students_by_grade']);
             self::assertSame(0, $emptyCounts['staff_total']);
 
-            // The production binding still consults the legacy owner boundary for incomplete delivered forms.
+            // Incomplete delivered forms fail closed. There is no School HTTP read fallback.
             $reader = app(GovernmentSchoolFacts::class);
             self::assertInstanceOf(DeliveredGovernmentSchoolFacts::class, $reader);
-            self::assertSame('partial', $reader->dailyFacts($school, $day)['source_provenance']['completeness']);
-            self::assertSame('partial', $reader->contingentCountsWithMeta($school, $day, '2024-09-01')['meta']['completeness']);
-            self::assertSame('partial', $reader->reportCountsWithMeta($school, $history['year'], $day, '2024-09-01')['meta']['completeness']);
+            foreach ([
+                fn () => $reader->dailyFacts($school, $day),
+                fn () => $reader->contingentCountsWithMeta($school, $day, '2024-09-01'),
+                fn () => $reader->reportCountsWithMeta($school, $history['year'], $day, '2024-09-01'),
+            ] as $read) {
+                try {
+                    $read();
+                    self::fail('Incomplete local facts were served.');
+                } catch (CapabilityUnavailable $error) {
+                    self::assertSame('local_facts_incomplete', $error->reason);
+                }
+            }
             $this->assertSame(5, GovSchoolFactBackfill::query()->whereNull('completed_at')->count());
         });
 
@@ -260,13 +273,13 @@ final class GovernmentSchoolDeliveryTest extends ServiceTestCase
         $this->artisan('government:facts:backfill', $options)->expectsOutput('2024-10-09 complete')->assertSuccessful();
         $this->tenant($school, function () use ($school): void {
             self::assertSame('2024/2025 corrected', app(GovernmentSchoolFacts::class)->academicYearOn($school, '2024-10-09')['name']);
-            $reader = new DeliveredGovernmentSchoolFacts(app(SchoolFactInputs::class), app(LocalGovernmentSchoolFacts::class),
-                static fn () => throw new LogicException('Incomplete history still requires owner fallback.'), static fn () => 5);
+            $reader = new DeliveredGovernmentSchoolFacts(app(SchoolFactInputs::class), app(LocalGovernmentSchoolFacts::class), static fn (): int => 5);
             try {
                 $reader->dailyFacts($school, '2024-10-10');
                 self::fail('Partial history was authorized as locally complete.');
-            } catch (LogicException $error) {
-                self::assertSame('Incomplete history still requires owner fallback.', $error->getMessage());
+            } catch (CapabilityUnavailable $error) {
+                self::assertSame('government.school.fact_inputs.daily_dashboard', $error->operation);
+                self::assertSame('local_facts_incomplete', $error->reason);
             }
         });
         try {

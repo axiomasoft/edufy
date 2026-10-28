@@ -85,7 +85,6 @@ final class GovernmentServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->mergeConfigFrom(dirname(__DIR__).'/config/lifecycle-school-directory.php', 'government.lifecycle_school_directory');
-        $this->schoolFactsOfflineOnly();
         $this->app->make(TenantSqlOwnerExemptions::class)->register(new Infrastructure\Tenancy\AnnualJurisdictionSqlExemption);
         $this->registerWire();
         $this->app->bind(PreparedFileBinding::class, K2Binding::class);

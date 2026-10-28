@@ -12,14 +12,12 @@ use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Runtime\CapabilityUnavailable;
 use Edufy\Testing\ServiceTestCase;
 use Edufy\Tools\Testing\CanonicalReferenceDouble;
-use Edufy\Wire\Client\CallContext;
 use Edufy\Wire\Client\WireClient;
 use Edufy\Wire\Contracts\ContractCatalog;
 use Edufy\Wire\Testing\DoubleServer;
 use Government\Application\Ports\Platform\LifecycleSchoolDirectory;
 use Government\Application\Ports\Platform\SettingsPort;
 use Government\Application\Ports\School\GovernmentSchoolFacts;
-use Government\Application\Ports\School\SchoolAttestationCountsReader;
 use Government\Application\Reporting\SchoolFactsBackfill;
 use Government\Application\SchoolFacts\SchoolFactInputs;
 use Government\Domain\Models\GovMinistrySchoolStatsDaily;
@@ -33,8 +31,6 @@ use Government\Domain\Showcase\Jobs\RebuildMinistryStatsDailyJob;
 use Government\Domain\Showcase\Services\AggregateSuppressor;
 use Government\Domain\Showcase\Services\JurisdictionFilter;
 use Government\Domain\Showcase\Services\MinistryDashboardBuilder;
-use Government\GovernmentServiceProvider;
-use Government\Infrastructure\Clients\School\HttpGovernmentSchoolFacts;
 use Government\Infrastructure\Messaging\SchoolFactsConsumer;
 use Government\Infrastructure\SchoolFacts\DeliveredGovernmentSchoolFacts;
 use Government\Infrastructure\SchoolFacts\LocalGovernmentSchoolFacts;
@@ -278,10 +274,9 @@ final class GovernmentReportContourTest extends ServiceTestCase
         self::assertTrue(Schema::hasTable('gov_school_fact_inputs'));
     }
 
-    public function test_report_reader_uses_delivered_inputs_and_keeps_the_legacy_adapter(): void
+    public function test_report_reader_uses_delivered_inputs(): void
     {
         self::assertInstanceOf(DeliveredGovernmentSchoolFacts::class, app(GovernmentSchoolFacts::class));
-        self::assertInstanceOf(HttpGovernmentSchoolFacts::class, app(HttpGovernmentSchoolFacts::class));
         self::assertInstanceOf(LocalGovernmentSchoolFacts::class, app(LocalGovernmentSchoolFacts::class));
     }
 
@@ -391,7 +386,6 @@ final class GovernmentReportContourTest extends ServiceTestCase
 
     public function test_bound_reader_uses_complete_local_forms_without_http_and_rejects_wrong_year(): void
     {
-        $this->app->bind(HttpGovernmentSchoolFacts::class, fn () => throw new LogicException('Unexpected School HTTP'));
         $settings = $this->createMock(SettingsPort::class);
         $settings->method('resolve')->willReturn(5);
         $this->app->instance(SettingsPort::class, $settings);
@@ -413,25 +407,26 @@ final class GovernmentReportContourTest extends ServiceTestCase
         });
     }
 
-    public function test_bound_reader_falls_back_for_missing_partial_or_insufficiently_suppressed_inputs(): void
+    public function test_bound_reader_rejects_missing_partial_or_insufficiently_suppressed_inputs_without_http(): void
     {
-        $fallback = $this->createMock(GovernmentSchoolFacts::class);
-        $fallback->expects(self::exactly(4))->method('dailyFacts')->with(self::SCHOOL, self::DAY)->willReturn(['fallback' => true]);
-        $this->school(function () use ($fallback): void {
-            $reader = new DeliveredGovernmentSchoolFacts(app(SchoolFactInputs::class), app(LocalGovernmentSchoolFacts::class), fn () => $fallback, fn () => 7);
-            self::assertTrue($reader->dailyFacts(self::SCHOOL, self::DAY)['fallback']);
+        $this->school(function (): void {
+            $reader = new DeliveredGovernmentSchoolFacts(app(SchoolFactInputs::class), app(LocalGovernmentSchoolFacts::class), fn (): int => 7);
+            $this->assertOfflineUnavailable(fn () => $reader->dailyFacts(self::SCHOOL, self::DAY), 'local_facts_missing');
             $this->deliver($this->factsEnvelope());
-            self::assertTrue($reader->dailyFacts(self::SCHOOL, self::DAY)['fallback']);
+            $this->assertOfflineUnavailable(fn () => $reader->dailyFacts(self::SCHOOL, self::DAY));
             $missing = $this->factsEnvelope(generation: 2);
             $missing['meta']['completeness'] = 'missing';
             $this->deliver($missing);
-            self::assertTrue($reader->dailyFacts(self::SCHOOL, self::DAY)['fallback']);
-            $complete = $this->factsEnvelope(generation: 3);
-            $complete = $this->withSourceCoverage($complete);
+            $this->assertOfflineUnavailable(fn () => $reader->dailyFacts(self::SCHOOL, self::DAY));
+            $complete = $this->withSourceCoverage($this->factsEnvelope(generation: 3));
             $this->deliver($complete);
-            self::assertTrue($reader->dailyFacts(self::SCHOOL, self::DAY)['fallback']);
-            $this->expectException(LogicException::class);
-            $reader->dailyFacts(self::OTHER, self::DAY);
+            $this->assertOfflineUnavailable(fn () => $reader->dailyFacts(self::SCHOOL, self::DAY));
+            try {
+                $reader->dailyFacts(self::OTHER, self::DAY);
+                self::fail('School facts crossed the active tenant.');
+            } catch (LogicException) {
+                self::addToAssertionCount(1);
+            }
         });
     }
 
@@ -453,9 +448,7 @@ final class GovernmentReportContourTest extends ServiceTestCase
             $row = $daily->buildRow($ministry, self::SCHOOL, new DateTimeImmutable(self::DAY));
             self::assertSame(4, $row['staff_active_count']);
             self::assertEquals($this->factsEnvelope()['meta'], $row['source_provenance']);
-            $attestation = $this->createMock(SchoolAttestationCountsReader::class);
-            $attestation->method('counts')->willReturn(['gia_participants_count' => 0, 'gia_passed_count' => 0]);
-            $annual = new ContingentSnapshotBuilder(jurisdiction: $jurisdiction, settings: $settings, attestation: $attestation, schoolFacts: $local);
+            $annual = new ContingentSnapshotBuilder(jurisdiction: $jurisdiction, settings: $settings, schoolFacts: $local);
             $snapshot = $annual->prepareAnnual(self::SCHOOL, self::DAY);
             self::assertSame(0, $snapshot->students_total);
             self::assertSame('partial', $snapshot->completeness);
@@ -475,10 +468,8 @@ final class GovernmentReportContourTest extends ServiceTestCase
 
     public function test_daily_local_selection_requires_each_source_to_prove_the_exact_school_period_and_revision(): void
     {
-        $fallback = $this->createMock(GovernmentSchoolFacts::class);
-        $fallback->method('dailyFacts')->willReturn(['fallback' => true]);
-        $this->school(function () use ($fallback): void {
-            $reader = new DeliveredGovernmentSchoolFacts(app(SchoolFactInputs::class), app(LocalGovernmentSchoolFacts::class), fn () => $fallback, fn () => 5);
+        $this->school(function (): void {
+            $reader = new DeliveredGovernmentSchoolFacts(app(SchoolFactInputs::class), app(LocalGovernmentSchoolFacts::class), fn (): int => 5);
             $complete = $this->withSourceCoverage($this->factsEnvelope());
             $unproven = $complete;
             unset($unproven['meta']['source_coverage']);
@@ -504,7 +495,7 @@ final class GovernmentReportContourTest extends ServiceTestCase
             foreach ($invalid as $i => $result) {
                 $result['meta']['computed_at'] = (new DateTimeImmutable('2026-10-12T09:00:00Z'))->modify('+'.$i.' seconds')->format(DATE_ATOM);
                 $this->deliver($result);
-                self::assertTrue($reader->dailyFacts(self::SCHOOL, self::DAY)['fallback']);
+                $this->assertOfflineUnavailable(fn () => $reader->dailyFacts(self::SCHOOL, self::DAY));
             }
             $complete['meta']['generation'] = count($invalid) + 1;
             $this->deliver($complete);
@@ -514,10 +505,8 @@ final class GovernmentReportContourTest extends ServiceTestCase
 
     public function test_contingent_selection_requires_both_sources_and_never_reuses_a_daily_or_narrower_proof(): void
     {
-        $fallback = $this->createMock(GovernmentSchoolFacts::class);
-        $fallback->method('contingentCountsWithMeta')->willReturn(['facts' => ['fallback' => true], 'meta' => []]);
-        $this->school(function () use ($fallback): void {
-            $reader = new DeliveredGovernmentSchoolFacts(app(SchoolFactInputs::class), app(LocalGovernmentSchoolFacts::class), fn () => $fallback, fn () => 5);
+        $this->school(function (): void {
+            $reader = new DeliveredGovernmentSchoolFacts(app(SchoolFactInputs::class), app(LocalGovernmentSchoolFacts::class), fn (): int => 5);
             $complete = $this->withSourceCoverage($this->factsEnvelope('contingent_counts'));
             $invalid = [];
             foreach (['contingent', 'school_org'] as $source) {
@@ -535,7 +524,7 @@ final class GovernmentReportContourTest extends ServiceTestCase
             foreach ($invalid as $i => $result) {
                 $result['meta']['generation'] = $i + 1;
                 $this->deliver($result);
-                self::assertTrue($reader->contingentCounts(self::SCHOOL, self::DAY, '2026-09-01')['fallback']);
+                $this->assertOfflineUnavailable(fn () => $reader->contingentCounts(self::SCHOOL, self::DAY, '2026-09-01'));
             }
             $complete['meta']['generation'] = count($invalid) + 1;
             $this->deliver($complete);
@@ -682,96 +671,9 @@ final class GovernmentReportContourTest extends ServiceTestCase
         });
     }
 
-    public function test_offline_only_provider_blocks_production_staging_and_other_nonlocal_environments(): void
-    {
-        $this->offlineFacts();
-        $environment = $this->app['env'];
-        try {
-            foreach (['production', 'staging', 'development'] as $environmentName) {
-                $this->app['env'] = $environmentName;
-                foreach ([fn () => app(GovernmentSchoolFacts::class),
-                    fn () => (new GovernmentServiceProvider($this->app))->register()] as $resolve) {
-                    try {
-                        $resolve();
-                        self::fail('Offline-only facts were enabled outside local/testing.');
-                    } catch (LogicException $error) {
-                        self::assertSame('Government offline-only school facts require local or testing; production/staging need acceptance and complete backfill.', $error->getMessage());
-                    }
-                }
-            }
-            foreach (['local', 'testing'] as $environmentName) {
-                $this->app['env'] = $environmentName;
-                self::assertInstanceOf(DeliveredGovernmentSchoolFacts::class, app(GovernmentSchoolFacts::class));
-            }
-        } finally {
-            $this->app['env'] = $environment;
-        }
-    }
-
-    public function test_default_provider_keeps_school_http_fallback_and_unavailable_errors(): void
-    {
-        self::assertFalse(config('government.school_facts.offline_only'));
-        $catalog = new ContractCatalog(dirname(__DIR__, 6).'/contracts');
-        $autoload = dirname((string) (new \ReflectionClass(ClassLoader::class))->getFileName(), 2).'/autoload.php';
-        $this->double = (new DoubleServer($catalog->contractsDir, 'school', 'government',
-            sys_get_temp_dir().'/government-default-'.bin2hex(random_bytes(6)), $autoload))->start();
-        $this->app->instance(HttpGovernmentSchoolFacts::class, new HttpGovernmentSchoolFacts(
-            new WireClient($catalog, $this->double->endpoint(), ['default' => 0.5]),
-            fn (string $school, string $purpose) => new CallContext(CallContext::uuid(), CallContext::uuid(),
-                ['type' => 'school', 'owner' => 'school', 'id' => $school, 'purpose' => $purpose]), fn () => 5));
-        $this->school(function (): void {
-            $responses = $plan = [];
-            foreach (['daily_dashboard' => 'daily_facts', 'academic_year' => 'academic_year_on',
-                'contingent_counts' => 'contingent_counts', 'report_counts' => 'report_counts'] as $form => $operation) {
-                $responses[$form] = $this->factsEnvelope($form);
-                // The HTTP double decodes its plan as arrays; keep map fields nonempty through that round trip.
-                if ($form === 'contingent_counts') {
-                    $responses[$form]['facts']['students_by_grade'] = ['5' => 0];
-                } elseif ($form === 'report_counts') {
-                    $responses[$form]['facts']['staff_by_category'] = [
-                        'qualification_category' => ['unknown' => 0], 'education_level' => ['unknown' => 0],
-                    ];
-                }
-                $plan['school.government_school_facts.'.$operation] = ['scenario' => 'success',
-                    'data' => ['result' => app(SchoolFactInputs::class)->validate($responses[$form])]];
-            }
-            $this->double->plan($plan);
-            $expected = [
-                'daily_dashboard' => [...$responses['daily_dashboard']['facts'], 'source_provenance' => $responses['daily_dashboard']['meta']],
-                'academic_year' => $responses['academic_year']['facts'],
-                'contingent_counts' => $responses['contingent_counts']['facts'], 'contingent_counts_meta' => $responses['contingent_counts'],
-                'report_counts' => $responses['report_counts']['facts'], 'report_counts_meta' => $responses['report_counts'],
-            ];
-            $reader = app(GovernmentSchoolFacts::class);
-            foreach ([null, 'partial', 'missing'] as $i => $completeness) {
-                if ($completeness !== null) {
-                    foreach ($responses as $result) {
-                        $result['meta']['generation'] = $i;
-                        $result['meta']['completeness'] = $completeness;
-                        $this->deliver($result);
-                    }
-                }
-                foreach ($this->schoolFactReads($reader) as $form => $read) {
-                    self::assertEquals($expected[$form], $read());
-                }
-            }
-            $this->double->plan(array_map(static fn () => ['scenario' => 'unavailable'], $plan));
-            foreach ($this->schoolFactReads($reader) as $read) {
-                try {
-                    $read();
-                    self::fail('Unavailable School HTTP must remain a capability error.');
-                } catch (CapabilityUnavailable $error) {
-                    self::assertSame('school', $error->owner);
-                    self::assertStringStartsWith('government.school.government_school_facts.', $error->operation);
-                }
-            }
-        });
-    }
-
     public function test_offline_annual_build_uses_delivered_gia_without_resolving_school_clients(): void
     {
         $reader = $this->offlineFacts();
-        $this->app->bind(SchoolAttestationCountsReader::class, static fn () => self::fail('Annual report resolved School attestation HTTP.'));
         $settings = $this->createMock(SettingsPort::class);
         $settings->method('resolve')->willReturn('2025-09-01');
         $this->school(function () use ($reader, $settings): void {
@@ -854,7 +756,7 @@ final class GovernmentReportContourTest extends ServiceTestCase
         self::assertSame(0, DB::table('carrier_inbox')->where('consumer_key', SchoolFactsConsumer::CONSUMER_KEY)->count());
     }
 
-    public function test_old_report_envelopes_keep_backfill_pending_and_the_legacy_attestation_path_available(): void
+    public function test_old_report_envelopes_without_gia_keep_backfill_pending_and_fail_closed(): void
     {
         $backfill = $this->backfill();
         $this->school(function () use ($backfill): void {
@@ -866,15 +768,12 @@ final class GovernmentReportContourTest extends ServiceTestCase
                 'academic_year_id' => self::YEAR, 'year_start' => '2026-09-01', 'snapshot_date' => self::DAY]));
             self::assertNull(GovSchoolFactBackfill::query()->sole()->completed_at);
             $this->deliver($this->withSourceCoverage($this->factsEnvelope('academic_year')));
-            $fallback = $this->createMock(GovernmentSchoolFacts::class);
-            $fallback->expects(self::once())->method('reportCountsWithMeta')
-                ->with(self::SCHOOL, self::YEAR, self::DAY, '2026-09-01')->willReturn($old);
-            $reader = new DeliveredGovernmentSchoolFacts(app(SchoolFactInputs::class), app(LocalGovernmentSchoolFacts::class), fn () => $fallback, fn () => 5);
-            self::assertSame($old, $reader->reportCountsWithMeta(self::SCHOOL, self::YEAR, self::DAY, '2026-09-01'));
+            $reader = new DeliveredGovernmentSchoolFacts(app(SchoolFactInputs::class), app(LocalGovernmentSchoolFacts::class), fn (): int => 5);
+            $this->assertOfflineUnavailable(fn () => $reader->reportCountsWithMeta(self::SCHOOL, self::YEAR, self::DAY, '2026-09-01'));
         });
     }
 
-    public function test_legacy_annual_builder_keeps_attestation_for_envelopes_without_gia(): void
+    public function test_annual_builder_leaves_gia_empty_when_the_envelope_has_none(): void
     {
         $this->school(function (): void {
             foreach (['academic_year', 'contingent_counts', 'report_counts'] as $form) {
@@ -889,25 +788,20 @@ final class GovernmentReportContourTest extends ServiceTestCase
             SchoolMinistryHistory::factory()->create(['school_id' => self::SCHOOL, 'ministry_id' => $ministry, 'valid_from' => '2026-09-01']);
             $settings = $this->createMock(SettingsPort::class);
             $settings->method('resolve')->willReturn('2025-09-01');
-            $attestation = $this->createMock(SchoolAttestationCountsReader::class);
-            $attestation->expects(self::once())->method('counts')->with(self::SCHOOL, self::YEAR, '2026-09-01', self::DAY)
-                ->willReturn(['gia_participants_count' => 8, 'gia_passed_count' => 6]);
-            $snapshot = (new ContingentSnapshotBuilder(settings: $settings, attestation: $attestation,
-                schoolFacts: app(LocalGovernmentSchoolFacts::class)))->prepareAnnual(self::SCHOOL, self::DAY);
-            self::assertSame(8, $snapshot->gia_participants_count);
-            self::assertSame(6, $snapshot->gia_passed_count);
+            $snapshot = (new ContingentSnapshotBuilder(settings: $settings, schoolFacts: app(LocalGovernmentSchoolFacts::class)))
+                ->prepareAnnual(self::SCHOOL, self::DAY);
+            self::assertNull($snapshot->gia_participants_count);
+            self::assertNull($snapshot->gia_passed_count);
             self::assertSame('partial', $snapshot->completeness);
         });
     }
 
     private function offlineFacts(int $minCell = 5): GovernmentSchoolFacts
     {
-        config(['government.school_facts.offline_only' => true]);
         $settings = $this->createMock(SettingsPort::class);
         $settings->method('resolve')->willReturn($minCell);
         $this->app->instance(SettingsPort::class, $settings);
         $this->app->forgetInstance(AggregateSuppressor::class);
-        $this->app->bind(HttpGovernmentSchoolFacts::class, static fn () => self::fail('Offline-only facts resolved School HTTP.'));
 
         return app(GovernmentSchoolFacts::class);
     }

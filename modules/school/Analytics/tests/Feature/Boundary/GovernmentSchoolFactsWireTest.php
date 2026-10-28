@@ -17,7 +17,7 @@ use SchoolOrg\Domain\Models\School;
 uses(RefreshDatabase::class);
 
 /**
- * Producer boundary: school.government_school_facts.* over the real HTTP kernel. The raw school-local counts are a
+ * Producer boundary: school.facts.read over the real HTTP kernel. The raw school-local counts are a
  * scripted GovernmentSchoolFacts (their SQL is unchanged); here: suppression before the wire, provenance meta,
  * stale/incomplete period and the school scope.
  */
@@ -25,8 +25,7 @@ const GOV_FACTS_BEARER = 'school-government-facts-bearer-0001';
 
 beforeEach(function (): void {
     config()->set('school.wire.credentials', [['caller' => 'government', 'sha256' => hash('sha256', GOV_FACTS_BEARER), 'testing' => true,
-        'operations' => ['school.government_school_facts.daily_facts', 'school.government_school_facts.academic_year_on',
-            'school.government_school_facts.contingent_counts', 'school.government_school_facts.report_counts']]]);
+        'operations' => ['school.facts.read']]]);
     app()->forgetInstance(WireKernel::class);
     app()->forgetInstance(CredentialStore::class);
     CarbonImmutable::setTestNow('2026-10-12T09:00:00Z');
@@ -61,11 +60,11 @@ beforeEach(function (): void {
 afterEach(fn () => CarbonImmutable::setTestNow());
 
 /** @param array<string, mixed> $payload */
-function govFactsWire(string $op, array $payload, ?string $scopeSchool): TestResponse
+function govFactsWire(array $payload, ?string $scopeSchool): TestResponse
 {
-    return test()->withToken(GOV_FACTS_BEARER)->postJson('/internal/v1/government-school-facts/'.$op, [
+    return test()->withToken(GOV_FACTS_BEARER)->postJson('/internal/v1/facts/read', [
         'operation_id' => (string) Str::uuid7(), 'correlation_id' => (string) Str::uuid7(), 'causation_id' => null, 'actor_credential' => null,
-        'scope' => ['type' => 'school', 'owner' => 'school', 'id' => $scopeSchool, 'purpose' => 'government_school_facts'],
+        'scope' => ['type' => 'school', 'owner' => 'school', 'id' => $scopeSchool, 'purpose' => 'school.facts.read'],
         'reason' => null, 'payload' => $payload, 'expected_revision' => null,
     ]);
 }
@@ -81,7 +80,7 @@ it('suppresses small classes and their rates before the facts leave the school',
     $this->raw->byClass = [$small => 2, $big => 20];
     analyticsRow($school, '2026-10-10', '2026-10-11T02:00:00Z');
 
-    $r = govFactsWire('daily-facts', ['school_id' => $school, 'day' => '2026-10-10', 'min_cell' => 5], $school);
+    $r = govFactsWire(['form' => 'daily_dashboard', 'school_id' => $school, 'day' => '2026-10-10', 'min_cell' => 5], $school);
     expect($r->status())->toBe(200, (string) $r->getContent());
     $facts = $r->json('data.result.facts');
     $meta = $r->json('data.result.meta');
@@ -98,7 +97,7 @@ it('suppresses small classes and their rates before the facts leave the school',
         ->and($meta['revision'])->toStartWith('sha256:');
 
     // same inputs → same revision; nothing person-level in the answer
-    expect(govFactsWire('daily-facts', ['school_id' => $school, 'day' => '2026-10-10', 'min_cell' => 5], $school)->json('data.result.meta.revision'))->toBe($meta['revision'])
+    expect(govFactsWire(['form' => 'daily_dashboard', 'school_id' => $school, 'day' => '2026-10-10', 'min_cell' => 5], $school)->json('data.result.meta.revision'))->toBe($meta['revision'])
         ->and(json_encode($r->json('data.result')))->not->toContain('student_id')->not->toContain('name');
 });
 
@@ -106,7 +105,7 @@ it('answers an empty cohort with zero and no rates', function (): void {
     $school = School::factory()->create()->id;
     analyticsRow($school, '2026-10-10', '2026-10-11T02:00:00Z');
 
-    $facts = govFactsWire('daily-facts', ['school_id' => $school, 'day' => '2026-10-10', 'min_cell' => 5], $school)->json('data.result.facts');
+    $facts = govFactsWire(['form' => 'daily_dashboard', 'school_id' => $school, 'day' => '2026-10-10', 'min_cell' => 5], $school)->json('data.result.facts');
     expect($facts['students_active_count'])->toBe(0)->and($facts['students_active_by_class'])->toBe([])
         ->and($facts['attendance_rate'])->toBeNull()->and($facts['avg_mark'])->toBeNull();
 });
@@ -116,18 +115,18 @@ it('never infers complete source history from a closed date or projection timest
     $this->raw->byClass = ['01920000-0000-7000-8000-0000000007c3' => 30];
     analyticsRow($school, '2026-10-11', '2026-10-11T12:00:00Z');
 
-    $partial = govFactsWire('daily-facts', ['school_id' => $school, 'day' => '2026-10-11', 'min_cell' => 5], $school)->json('data.result.meta');
-    $missing = govFactsWire('daily-facts', ['school_id' => $school, 'day' => '2026-10-09', 'min_cell' => 5], $school)->json('data.result.meta');
+    $partial = govFactsWire(['form' => 'daily_dashboard', 'school_id' => $school, 'day' => '2026-10-11', 'min_cell' => 5], $school)->json('data.result.meta');
+    $missing = govFactsWire(['form' => 'daily_dashboard', 'school_id' => $school, 'day' => '2026-10-09', 'min_cell' => 5], $school)->json('data.result.meta');
     expect($partial['completeness'])->toBe('partial')->and($partial['as_of'])->toBe('2026-10-11T12:00:00.000+00:00')
         ->and($missing['completeness'])->toBe('missing')->and($missing['as_of'])->toBeNull()->and($missing['generation'])->toBe(0);
 
-    $open = govFactsWire('contingent-counts', ['school_id' => $school, 'snapshot_date' => '2026-10-12', 'year_start' => '2026-09-01'], $school)->json('data.result');
-    $closed = govFactsWire('report-counts', ['school_id' => $school, 'academic_year_id' => '01920000-0000-7000-8000-0000000007a1', 'snapshot_date' => '2026-10-11', 'year_start' => '2026-09-01'], $school)->json('data.result.meta');
+    $open = govFactsWire(['form' => 'contingent_counts', 'school_id' => $school, 'snapshot_date' => '2026-10-12', 'year_start' => '2026-09-01'], $school)->json('data.result');
+    $closed = govFactsWire(['form' => 'report_counts', 'school_id' => $school, 'academic_year_id' => '01920000-0000-7000-8000-0000000007a1', 'snapshot_date' => '2026-10-11', 'year_start' => '2026-09-01'], $school)->json('data.result.meta');
     expect($open['meta']['completeness'])->toBe('partial')->and($open['meta']['form'])->toBe('contingent_counts')
         ->and($open['facts']['students_total'])->toBe(2)
         ->and($closed['completeness'])->toBe('partial')->and($closed['period'])->toBe(['from' => '2026-09-01', 'to' => '2026-10-11']);
 
-    $noYear = govFactsWire('academic-year-on', ['school_id' => $school, 'date' => '2026-08-01'], $school)->json('data.result');
+    $noYear = govFactsWire(['form' => 'academic_year', 'school_id' => $school, 'date' => '2026-08-01'], $school)->json('data.result');
     expect($noYear['facts'])->toBeNull()->and($noYear['meta']['completeness'])->toBe('missing');
 });
 
@@ -135,8 +134,8 @@ it('answers only for the school of the scope', function (): void {
     $school = School::factory()->create()->id;
     $other = School::factory()->create()->id;
 
-    expect(govFactsWire('daily-facts', ['school_id' => $other, 'day' => '2026-10-10', 'min_cell' => 5], $school)->status())->toBe(403)
-        ->and(govFactsWire('daily-facts', ['school_id' => $school, 'day' => '2026-10-10', 'min_cell' => 0], $school)->status())->toBe(422);
+    expect(govFactsWire(['form' => 'daily_dashboard', 'school_id' => $other, 'day' => '2026-10-10', 'min_cell' => 5], $school)->status())->toBe(403)
+        ->and(govFactsWire(['form' => 'daily_dashboard', 'school_id' => $school, 'day' => '2026-10-10', 'min_cell' => 0], $school)->status())->toBe(422);
 });
 
 it('distinguishes a recomputed generation from a changed facts revision without claiming completeness', function (): void {
@@ -144,7 +143,7 @@ it('distinguishes a recomputed generation from a changed facts revision without 
     $class = '01920000-0000-7000-8000-0000000007c4';
     $this->raw->byClass = [$class => 30];
     analyticsRow($school, '2026-10-10', '2026-10-11T02:00:00Z');
-    $read = fn (): array => govFactsWire('daily-facts', ['school_id' => $school, 'day' => '2026-10-10', 'min_cell' => 5], $school)
+    $read = fn (): array => govFactsWire(['form' => 'daily_dashboard', 'school_id' => $school, 'day' => '2026-10-10', 'min_cell' => 5], $school)
         ->assertOk()->json('data.result.meta');
     $first = $read();
     app(TenantContext::class)->runFor(new TenantKey('school', $school), fn () => SchoolAnalyticsDaily::query()

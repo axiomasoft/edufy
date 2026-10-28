@@ -31,9 +31,7 @@ beforeEach(function (): void {
     $this->sources = ScriptedOwnerSources::bind();
     config()->set('school.wire.credentials', [[
         'caller' => 'government', 'sha256' => hash('sha256', SCHOOL_FACTS_TOKEN), 'testing' => true,
-        'operations' => ['school.facts.read', 'school.government_school_facts.daily_facts',
-            'school.government_school_facts.academic_year_on', 'school.government_school_facts.contingent_counts',
-            'school.government_school_facts.report_counts'],
+        'operations' => ['school.facts.read'],
     ]]);
     app()->forgetInstance(WireKernel::class);
     app()->forgetInstance(CredentialStore::class);
@@ -68,10 +66,10 @@ beforeEach(function (): void {
 });
 
 dataset('school facts forms', [
-    'daily' => ['daily_dashboard', 'daily-facts', ['day' => '2026-10-11', 'min_cell' => 5]],
-    'academic year' => ['academic_year', 'academic-year-on', ['date' => '2026-10-11']],
-    'contingent' => ['contingent_counts', 'contingent-counts', ['snapshot_date' => '2026-10-11', 'year_start' => '2026-09-01']],
-    'report' => ['report_counts', 'report-counts', ['academic_year_id' => '01920000-0000-7000-8000-0000000000a1',
+    'daily' => ['daily_dashboard', ['day' => '2026-10-11', 'min_cell' => 5]],
+    'academic year' => ['academic_year', ['date' => '2026-10-11']],
+    'contingent' => ['contingent_counts', ['snapshot_date' => '2026-10-11', 'year_start' => '2026-09-01']],
+    'report' => ['report_counts', ['academic_year_id' => '01920000-0000-7000-8000-0000000000a1',
         'snapshot_date' => '2026-10-11', 'year_start' => '2026-09-01']],
 ]);
 
@@ -104,13 +102,10 @@ function schoolFactsFeed(string $school, string $form): array
     });
 }
 
-it('serves each form through the same suppressed result as its legacy handler without publishing on reads', function (string $form, string $legacy, array $parameters): void {
+it('serves each form through school.facts.read without publishing on reads', function (string $form, array $parameters): void {
     $school = School::factory()->create()->id;
-    $payload = ['school_id' => $school] + $parameters;
-    $old = schoolFactsCall('government-school-facts/'.$legacy, $payload, $school)->assertOk()->json('data.result');
-    $response = schoolFactsCall('facts/read', ['form' => $form] + $payload, $school)->assertOk();
-    expect($response->json('data.result'))->toBe($old)
-        ->and($response->json('data.result.meta.form'))->toBe($form)
+    $response = schoolFactsCall('facts/read', ['form' => $form, 'school_id' => $school] + $parameters, $school)->assertOk();
+    expect($response->json('data.result.meta.form'))->toBe($form)
         ->and(DB::table('carrier_outbox')->where('name', SchoolFactsPublisher::NAME)->count())->toBe(0);
 })->with('school facts forms');
 
@@ -146,7 +141,7 @@ it('rejects unknown forms, mixed form arguments, invalid thresholds and undeclar
 
 it('requires an authenticated caller authorized for the new operation', function (): void {
     $school = School::factory()->create()->id;
-    config()->set('school.wire.credentials.0.operations', ['school.government_school_facts.daily_facts']);
+    config()->set('school.wire.credentials.0.operations', ['school.facts.read.denied']);
     app()->forgetInstance(WireKernel::class);
     app()->forgetInstance(CredentialStore::class);
     schoolFactsCall('facts/read', ['form' => 'daily_dashboard', 'school_id' => $school, 'day' => '2026-10-11', 'min_cell' => 5], $school)->assertForbidden();

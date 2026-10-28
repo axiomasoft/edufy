@@ -8,7 +8,6 @@ use Edufy\Testing\TestResourceGuard;
 use Government\Application\Ports\Platform\LifecycleSchoolDirectory;
 use Government\Application\Ports\Platform\SettingsPort;
 use Government\Application\Ports\School\GovernmentSchoolFacts;
-use Government\Application\Ports\School\SchoolAttestationCountsReader;
 use Illuminate\Database\Events\TransactionCommitted;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\ServiceProvider;
@@ -71,13 +70,6 @@ final class AnnualConsoleFixtureProvider extends ServiceProvider
                 return $key === 'gov.contingent_wave_rollout_date' ? '2025-09-01' : null;
             });
             $this->app->instance(SettingsPort::class, $settings);
-            $attestation = Mockery::mock(SchoolAttestationCountsReader::class);
-            $attestation->shouldReceive('counts')->andReturnUsing(static function () use ($pause): array {
-                $pause('attestation');
-
-                return ['gia_participants_count' => 3, 'gia_passed_count' => 2];
-            });
-            $this->app->instance(SchoolAttestationCountsReader::class, $attestation);
             $facts = Mockery::mock(GovernmentSchoolFacts::class);
             $facts->shouldReceive('academicYearOn')->andReturnUsing(static function (string $schoolId) use ($fixture, $pause): ?array {
                 $pause('facts:'.$schoolId);
@@ -96,7 +88,8 @@ final class AnnualConsoleFixtureProvider extends ServiceProvider
             $facts->shouldReceive('reportCountsWithMeta')->andReturnUsing(static function () use ($fixture, $pause, $meta): array {
                 $pause('report');
 
-                return ['facts' => ['certificates_issued_count' => 2, 'certificates_with_honors_count' => 1, 'staff_by_category' => []],
+                return ['facts' => ['certificates_issued_count' => 2, 'certificates_with_honors_count' => 1, 'staff_by_category' => [],
+                    'gia_participants_count' => 3, 'gia_passed_count' => 2],
                     'meta' => $meta($fixture['report_completeness'] ?? 'complete')];
             });
             $this->app->instance(GovernmentSchoolFacts::class, $facts);

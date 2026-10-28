@@ -12,7 +12,6 @@ use Edufy\Testing\ServiceTestCase;
 use Government\Application\Ports\Identity\MinistryAuthorization;
 use Government\Application\Ports\Platform\SettingsPort;
 use Government\Application\Ports\School\GovernmentSchoolFacts;
-use Government\Application\Ports\School\SchoolAttestationCountsReader;
 use Government\Domain\Ministry\Actions\ChangeSchoolJurisdiction;
 use Government\Domain\Models\GovMinistrySchoolStatsDaily;
 use Government\Domain\Models\GovSchoolContingentSnapshot;
@@ -198,9 +197,6 @@ final class ContingentProvenanceTest extends ServiceTestCase
             default => null,
         });
         $this->app->instance(SettingsPort::class, $settings);
-        $attestation = $this->createMock(SchoolAttestationCountsReader::class);
-        $attestation->method('counts')->willReturn(['gia_participants_count' => 3, 'gia_passed_count' => 3]);
-        $this->app->instance(SchoolAttestationCountsReader::class, $attestation);
         $test = $this;
         $this->app->instance(GovernmentSchoolFacts::class, new class($test) implements GovernmentSchoolFacts
         {
@@ -234,7 +230,8 @@ final class ContingentProvenanceTest extends ServiceTestCase
 
             public function reportCountsWithMeta(string $schoolId, string $academicYearId, string $snapshotDate, string $yearStart): array
             {
-                return ['facts' => ['certificates_issued_count' => 0, 'certificates_with_honors_count' => 0, 'staff_by_category' => []],
+                return ['facts' => ['certificates_issued_count' => 0, 'certificates_with_honors_count' => 0, 'staff_by_category' => [],
+                    'gia_participants_count' => 3, 'gia_passed_count' => 3],
                     'meta' => $this->meta($this->test->reportCompleteness, 'b')];
             }
 

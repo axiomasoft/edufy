@@ -1117,7 +1117,7 @@ final class DailyGenerationTest extends ServiceTestCase
             public function dailyFacts(string $schoolId, string $day): array
             {
                 if ($schoolId === $this->test->failFor) {
-                    throw new CapabilityUnavailable('government.school.government_school_facts.daily_facts', 'school', 'wire:unavailable:not_applied');
+                    throw new CapabilityUnavailable('government.school.fact_inputs.daily_dashboard', 'school', 'local_facts_incomplete');
                 }
                 $this->test->fetches[$schoolId] = ($this->test->fetches[$schoolId] ?? 0) + 1;
 
