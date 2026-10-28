@@ -160,17 +160,17 @@
     "government.school.contingent_projection": {
       "available": true,
       "owner": "government",
-      "reason": "Snapshot builder reads school aggregates (school.government_school_facts.*, school.school_attestation_counts_reader.counts) with provenance; incomplete periods stay marked incomplete"
+      "reason": "Snapshot builder reads school aggregates (school.facts.read) with provenance; incomplete periods stay marked incomplete"
     },
     "government.school.daily_projection": {
       "available": true,
       "owner": "government",
-      "reason": "Daily stats rebuilt from school.government_school_facts.daily_facts into durable generations (checkpointed, resumable; visible only when complete)"
+      "reason": "Daily stats rebuilt from school.facts.read into durable generations (checkpointed, resumable; visible only when complete)"
     },
     "government.vetting.execute": {
       "available": true,
       "owner": "government",
-      "reason": "Vetting reads online Identity (identity.account_reader.*), Files prepare/K2, and the current moderation request; prescreen transport is pending moderation owner transport and fails closed as incomplete (never an approval)"
+      "reason": "Vetting reads online Identity (identity.principal.resolve), Files prepare/K2, and the current moderation request; prescreen transport is pending moderation owner transport and fails closed as incomplete (never an approval)"
     },
     "government.vetting.guard_expiry": {
       "available": true,

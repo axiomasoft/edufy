@@ -142,11 +142,6 @@
       "owner": "school",
       "reason": "owner_tooling_scope_pending"
     },
-    "school.billing.consumer": {
-      "available": false,
-      "owner": "school",
-      "reason": "Prepared Analytics owner reads (commerce.credit_accounts.resolve and commerce.ledger.read) require explicit default-off opt-in and school-owned ServiceCatalog approval. P4.10 ACCEPT is absent; production/staging remain blocked. No owner grants are activated."
-    },
     "school.business": {
       "available": false,
       "owner": "school",
@@ -220,12 +215,12 @@
     "school.contingent.vetting.fast_track": {
       "available": true,
       "owner": "school",
-      "reason": "Fast-track asks the moderation owner (moderation.teaching_sanction_lookup.has_blocking_sanction, wire client) and the school's own approved verification; an unanswered lookup fails closed."
+      "reason": "Fast-track asks the moderation owner (moderation.sanctions.check, wire client) and the school's own approved verification; an unanswered lookup fails closed."
     },
     "school.detectors.parent_age": {
       "available": true,
       "owner": "school",
-      "reason": "Minor flag via identity.student_age_reader.is_minor (served); an unavailable identity fails the run"
+      "reason": "Minor flag via identity.principal.resolve (served); an unavailable identity fails the run"
     },
     "school.detectors.run": {
       "available": false,
@@ -295,7 +290,7 @@
     "school.membership.parent_relationship": {
       "available": true,
       "owner": "school",
-      "reason": "Parent links via identity.parent_relationship_reader.* (served); age via the student age port, unavailable fails closed"
+      "reason": "Parent links via identity.guardianship.read (served); age via the student age port, unavailable fails closed"
     },
     "school.membership.settings": {
       "available": true,

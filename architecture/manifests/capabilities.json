@@ -354,12 +354,12 @@
     "school.contingent.vetting.fast_track": {
       "available": true,
       "owner": "school",
-      "reason": "Fast-track asks the moderation owner (moderation.teaching_sanction_lookup.has_blocking_sanction, wire client) and the school's own approved verification; an unanswered lookup fails closed."
+      "reason": "Fast-track asks the moderation owner (moderation.sanctions.check, wire client) and the school's own approved verification; an unanswered lookup fails closed."
     },
     "government.vetting.execute": {
       "available": true,
       "owner": "government",
-      "reason": "Vetting reads online Identity (identity.account_reader.*), Files prepare/K2, and the current moderation request; prescreen transport is pending moderation owner transport and fails closed as incomplete (never an approval)"
+      "reason": "Vetting reads online Identity (identity.principal.resolve), Files prepare/K2, and the current moderation request; prescreen transport is pending moderation owner transport and fails closed as incomplete (never an approval)"
     },
     "government.vetting.guard_expiry": {
       "available": true,
@@ -394,12 +394,12 @@
     "government.school.daily_projection": {
       "available": true,
       "owner": "government",
-      "reason": "Daily stats rebuilt from school.government_school_facts.daily_facts into durable generations (checkpointed, resumable; visible only when complete)"
+      "reason": "Daily stats rebuilt from school.facts.read into durable generations (checkpointed, resumable; visible only when complete)"
     },
     "government.school.contingent_projection": {
       "available": true,
       "owner": "government",
-      "reason": "Snapshot builder reads school aggregates (school.government_school_facts.*, school.school_attestation_counts_reader.counts) with provenance; incomplete periods stay marked incomplete"
+      "reason": "Snapshot builder reads school aggregates (school.facts.read) with provenance; incomplete periods stay marked incomplete"
     },
     "government.identity.ministry_context": {
       "available": true,
@@ -549,7 +549,7 @@
     "school.membership.parent_relationship": {
       "available": true,
       "owner": "school",
-      "reason": "Parent links via identity.parent_relationship_reader.* (served); age via the student age port, unavailable fails closed"
+      "reason": "Parent links via identity.guardianship.read (served); age via the student age port, unavailable fails closed"
     },
     "school.membership.settings": {
       "available": true,
@@ -624,7 +624,7 @@
     "school.detectors.parent_age": {
       "available": true,
       "owner": "school",
-      "reason": "Minor flag via identity.student_age_reader.is_minor (served); an unavailable identity fails the run"
+      "reason": "Minor flag via identity.principal.resolve (served); an unavailable identity fails the run"
     },
     "school.detectors.school_calendar": {
       "available": true,
@@ -645,11 +645,6 @@
       "available": false,
       "owner": "school",
       "reason": "Clubs is a school-local consumer; Notifications category registry protocol admission remains pending."
-    },
-    "school.billing.consumer": {
-      "available": false,
-      "owner": "school",
-      "reason": "Prepared Analytics owner reads (commerce.credit_accounts.resolve and commerce.ledger.read) require explicit default-off opt-in and school-owned ServiceCatalog approval. P4.10 ACCEPT is absent; production/staging remain blocked. No owner grants are activated."
     },
     "school.commerce.entitlement": {
       "available": false,
