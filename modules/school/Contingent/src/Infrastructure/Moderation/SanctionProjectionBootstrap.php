@@ -35,7 +35,8 @@ final readonly class SanctionProjectionBootstrap
                 'attempt_id' => (string) Str::uuid7(),
                 'snapshot_id' => null, 'source_epoch' => null, 'snapshot_watermark' => null,
                 'target_watermark' => null, 'position' => null, 'last_sanction_id' => null,
-                'expires_at' => null, 'continuation' => null, 'cursor' => null, 'pages' => 0])->save();
+                'expires_at' => null, 'continuation' => null, 'cursor' => null, 'pages' => 0,
+                'reconciliation_after_id' => null, 'reconciliation_complete' => false])->save();
         });
     }
 
@@ -60,6 +61,8 @@ final readonly class SanctionProjectionBootstrap
                 if ($run->phase === 'complete') {
                     $run->phase = 'replay';
                     $run->target_watermark = null;
+                    $run->reconciliation_after_id = null;
+                    $run->reconciliation_complete = false;
                     $run->save();
                 }
 
@@ -217,7 +220,7 @@ final readonly class SanctionProjectionBootstrap
                 throw new LogicException('Sanction identity or tenant changed.');
             }
             if ($known !== null && $known->sanction_revision === $facts['sanction_revision']
-                && ($known->sanction_status !== $facts['sanction_status'] || ($known instanceof SanctionProjectionRecord && $known->deleted !== $facts['deleted']))) {
+                && ($known->sanction_status !== $facts['sanction_status'] || $known->deleted !== $facts['deleted'])) {
                 throw new LogicException('Conflicting facts for the same sanction revision.');
             }
         }

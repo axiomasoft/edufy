@@ -24,6 +24,6 @@ interface GovernmentSchoolFactsFeed
     /** @return array{facts: array<string, mixed>, meta: array<string, mixed>} statutory contingent counts at the snapshot */
     public function contingent(string $schoolId, string $snapshotDate, string $yearStart): array;
 
-    /** @return array{facts: array<string, mixed>, meta: array<string, mixed>} statutory report counts at the snapshot */
+    /** @return array{facts: array<string, mixed>, meta: array<string, mixed>} statutory report counts, including Journal GIA counts, at the snapshot */
     public function report(string $schoolId, string $academicYearId, string $snapshotDate, string $yearStart): array;
 }

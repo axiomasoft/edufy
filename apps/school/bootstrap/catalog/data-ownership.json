@@ -12266,6 +12266,26 @@
       "effect": "schema"
     },
     {
+      "path": "modules/school/Contingent/database/migrations/2026_10_28_040000_add_sanction_reconciliation_progress.php",
+      "sha256": "323f98744b54130ab53640b7dbf000fad3f88129b346c9f82d126ea73698b514",
+      "module": "Contingent",
+      "service": "school",
+      "origin": "module",
+      "load_state": "module_discovery",
+      "creates": [],
+      "alters": [
+        "table:idt_staff_sanctions",
+        "table:idt_sanction_projection_runs",
+        "constraint:idt_staff_sanctions_status_check"
+      ],
+      "references": [],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
       "path": "modules/school/Contingent/database/migrations/2026_10_28_020001_create_idt_reporting_source_observations.php",
       "sha256": "a795ede5282cf8faf996b75c99c5157161661b581afa41c1a34a1a8213aec466",
       "module": "Contingent",

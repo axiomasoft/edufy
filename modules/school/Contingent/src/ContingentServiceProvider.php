@@ -177,6 +177,7 @@ final class ContingentServiceProvider extends ServiceProvider
         $this->commands([
             Presentation\Console\AuditStaffSanctionsCommand::class,
             Presentation\Console\BootstrapSanctionProjectionCommand::class,
+            Presentation\Console\ReconcileStaffSanctionsCommand::class,
             Presentation\Console\ExpirePrescreenHoldCommand::class,
             Presentation\Console\RunTransitionDetectorsCommand::class,
         ]);

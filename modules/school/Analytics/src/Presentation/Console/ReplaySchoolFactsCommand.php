@@ -16,7 +16,8 @@ final class ReplaySchoolFactsCommand extends Command
 {
     protected $signature = 'analytics:school-facts-replay
         {--school= : School UUID} {--from= : First historical date, inclusive} {--to= : Last historical date, inclusive}
-        {--form=daily_dashboard : daily_dashboard or contingent_counts} {--year-start= : Contingent period start}
+        {--form=daily_dashboard : daily_dashboard, academic_year, contingent_counts or report_counts}
+        {--year-start= : Annual period start} {--academic-year-id= : Report academic year UUID}
         {--min-cell=5 : Daily suppression threshold (1-100)} {--limit=31 : Maximum dates in this batch (1-366)}
         {--after= : Resume after this date, exclusive} {--refresh : Republish previously checkpointed requests}
         {--dry-run : Print validated requests without SQL or publication} {--confirm : Confirm local publication writes}';
@@ -28,8 +29,8 @@ final class ReplaySchoolFactsCommand extends Command
         try {
             $school = (string) $this->option('school');
             $form = (string) $this->option('form');
-            if (! Str::isUuid($school) || ! in_array($form, ['daily_dashboard', 'contingent_counts'], true)) {
-                throw new InvalidArgumentException('A school UUID and a daily or contingent form are required.');
+            if (! Str::isUuid($school) || ! in_array($form, ['daily_dashboard', 'academic_year', 'contingent_counts', 'report_counts'], true)) {
+                throw new InvalidArgumentException('A school UUID and a supported form are required.');
             }
             $from = $this->date((string) $this->option('from'));
             $to = $this->date((string) $this->option('to'));
@@ -48,18 +49,26 @@ final class ReplaySchoolFactsCommand extends Command
                 }
                 $start = $after->addDay();
             }
+            $extra = [];
             if ($form === 'daily_dashboard') {
                 $threshold = filter_var($this->option('min-cell'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 100]]);
                 if ($threshold === false) {
                     throw new InvalidArgumentException('min-cell must be between 1 and 100.');
                 }
                 $extra = ['min_cell' => $threshold];
-            } else {
+            } elseif (in_array($form, ['contingent_counts', 'report_counts'], true)) {
                 $yearStart = $this->date((string) $this->option('year-start'));
                 if ($yearStart > $from) {
                     throw new InvalidArgumentException('year-start must not follow the first snapshot.');
                 }
                 $extra = ['year_start' => $yearStart->toDateString()];
+                if ($form === 'report_counts') {
+                    $yearId = (string) $this->option('academic-year-id');
+                    if (! Str::isUuid($yearId)) {
+                        throw new InvalidArgumentException('A report academic year UUID is required.');
+                    }
+                    $extra['academic_year_id'] = $yearId;
+                }
             }
             $dryRun = (bool) $this->option('dry-run');
             if (! $dryRun && ! $this->option('confirm')) {
@@ -67,7 +76,9 @@ final class ReplaySchoolFactsCommand extends Command
             }
             $requests = [];
             for ($date = $start; $date <= $to && count($requests) < $limit; $date = $date->addDay()) {
-                $field = $form === 'daily_dashboard' ? 'day' : 'snapshot_date';
+                $field = match ($form) {
+                    'daily_dashboard' => 'day', 'academic_year' => 'date', default => 'snapshot_date',
+                };
                 $request = ['school_id' => $school, 'form' => $form, $field => $date->toDateString()] + $extra;
                 $replay->validate($request);
                 $requests[$date->toDateString()] = $request;

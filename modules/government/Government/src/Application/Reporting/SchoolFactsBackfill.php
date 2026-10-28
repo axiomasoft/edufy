@@ -82,6 +82,7 @@ final readonly class SchoolFactsBackfill
         }
 
         return SchoolSourceCoverage::proves($result['meta'], $request['school_id'], $request['form'], $from, $to)
-            && ($request['form'] !== 'daily_dashboard' || $result['meta']['suppression']['min_cell'] >= $request['min_cell']);
+            && ($request['form'] !== 'daily_dashboard' || $result['meta']['suppression']['min_cell'] >= $request['min_cell'])
+            && ($request['form'] !== 'report_counts' || isset($result['facts']['gia_participants_count'], $result['facts']['gia_passed_count']));
     }
 }

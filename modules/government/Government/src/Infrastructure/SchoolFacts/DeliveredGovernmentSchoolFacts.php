@@ -56,7 +56,8 @@ final readonly class DeliveredGovernmentSchoolFacts implements GovernmentSchoolF
     public function reportCountsWithMeta(string $schoolId, string $academicYearId, string $snapshotDate, string $yearStart): array
     {
         if ($this->complete($schoolId, 'academic_year', $snapshotDate, $snapshotDate) !== null
-            && $this->complete($schoolId, 'report_counts', $yearStart, $snapshotDate) !== null) {
+            && ($report = $this->complete($schoolId, 'report_counts', $yearStart, $snapshotDate)) !== null
+            && isset($report['facts']['gia_participants_count'], $report['facts']['gia_passed_count'])) {
             return $this->local->reportCountsWithMeta($schoolId, $academicYearId, $snapshotDate, $yearStart);
         }
 

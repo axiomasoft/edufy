@@ -91,18 +91,6 @@
       "port": "Contingent\\Application\\Ports\\Moderation\\SanctionProjectionSource"
     },
     {
-      "method": "permitsFastTrack",
-      "operation": "moderation.teaching_sanction_lookup.has_blocking_sanction",
-      "owner": "moderation",
-      "port": "Contingent\\Contracts\\SanctionGate"
-    },
-    {
-      "method": "hasNoActiveTeachingSanction",
-      "operation": "moderation.teaching_sanction_lookup.has_blocking_sanction",
-      "owner": "moderation",
-      "port": "Contingent\\Contracts\\TeachingSanctionReader"
-    },
-    {
       "method": "notifyRecipients",
       "operation": "notifications.intents.submit",
       "owner": "notifications",

@@ -20,6 +20,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $sanction_status
  * @property int $sanction_revision
  * @property bool $restoration_pending
+ * @property bool $deleted
  */
 #[PersonalData(subject: 'user_id')]
 #[Table(name: 'idt_staff_sanctions')]
@@ -41,6 +42,6 @@ final class StaffSanction extends Model
 
     protected function casts(): array
     {
-        return ['sanction_revision' => 'integer', 'restoration_pending' => 'boolean'];
+        return ['sanction_revision' => 'integer', 'restoration_pending' => 'boolean', 'deleted' => 'boolean'];
     }
 }

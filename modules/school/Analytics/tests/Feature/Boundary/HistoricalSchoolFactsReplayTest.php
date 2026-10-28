@@ -17,7 +17,10 @@ use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Journal\Domain\Models\GiaAdmission;
+use Journal\Domain\Models\GiaResult;
 use SchoolOrg\Domain\Models\AcademicYear;
+use SchoolOrg\Domain\Models\Discipline;
 use SchoolOrg\Domain\Models\School;
 use SchoolOrg\Domain\Models\SchoolClass;
 
@@ -199,7 +202,7 @@ it('rejects unsafe replay arguments before any SQL', function (array $change): v
     'empty batch' => [['--limit' => 0]],
     'oversized batch' => [['--limit' => 367]],
     'bad threshold' => [['--min-cell' => 0]],
-    'unknown form' => [['--form' => 'report_counts']],
+    'unknown form' => [['--form' => 'unknown']],
     'missing annual start' => [['--form' => 'contingent_counts']],
     'late annual start' => [['--form' => 'contingent_counts', '--year-start' => '2024-10-10']],
     'early resume' => [['--after' => '2024-10-08']],
@@ -234,4 +237,65 @@ it('rejects malformed direct replay requests and protects populated checkpoints 
         expect(fn () => $migration->down())->toThrow(QueryException::class);
         expect(SchoolFactPublication::query()->count())->toBe(1);
     });
+});
+
+it('replays annual forms with real Journal counts and refreshes corrections without certifying history', function (): void {
+    $school = School::factory()->create()->id;
+    $year = historicalReplayTenant($school, function () use ($school): string {
+        $year = AcademicYear::factory()->create(['school_id' => $school, 'starts_on' => '2024-09-01', 'ends_on' => '2025-08-31']);
+        $admission = GiaAdmission::factory()->admitted()->create(['school_id' => $school, 'academic_year_id' => $year->id, 'decided_on' => '2024-10-08']);
+        $discipline = Discipline::factory()->create();
+        GiaResult::factory()->create(['school_id' => $school, 'student_id' => $admission->student_id,
+            'admission_id' => $admission->id, 'discipline_id' => $discipline->id, 'held_on' => '2024-10-09', 'passed' => true]);
+
+        return $year->id;
+    });
+    $options = historicalReplayOptions($school) + ['--limit' => 1];
+    $this->artisan('analytics:school-facts-replay', $options + ['--form' => 'academic_year'])
+        ->expectsOutput('2024-10-09 published complete')->expectsOutput('Next batch: --after=2024-10-09')->assertSuccessful();
+    $reportOptions = $options + ['--form' => 'report_counts', '--year-start' => '2024-09-01', '--academic-year-id' => $year];
+    $this->artisan('analytics:school-facts-replay', $reportOptions)->expectsOutput('2024-10-09 published partial')->assertSuccessful();
+    $first = historicalReplayEvents($school)[1];
+    expect($first['facts']['gia_participants_count'])->toBe(1)->and($first['facts']['gia_passed_count'])->toBe(1)
+        ->and($first['meta']['completeness'])->toBe('partial')->and($first['meta'])->not->toHaveKey('source_coverage');
+    $this->artisan('analytics:school-facts-replay', $reportOptions)->expectsOutput('2024-10-09 skipped partial')->assertSuccessful();
+    historicalReplayTenant($school, fn () => GiaResult::query()->update(['passed' => false]));
+    $this->travel(1)->seconds();
+    $this->artisan('analytics:school-facts-replay', $reportOptions + ['--refresh' => true])->assertSuccessful();
+    $events = historicalReplayEvents($school);
+    $updated = $events[2];
+    expect($events)->toHaveCount(3)->and($updated['facts']['gia_passed_count'])->toBe(0)
+        ->and($updated['meta']['revision'])->not->toBe($first['meta']['revision'])
+        ->and($updated['meta']['generation'])->toBeGreaterThan($first['meta']['generation'])
+        ->and($updated['meta']['completeness'])->toBe('partial');
+});
+
+it('rejects annual replay with a wrong year binding without publishing or retaining a checkpoint', function (): void {
+    $school = School::factory()->create()->id;
+    $year = historicalReplayTenant($school, fn () => AcademicYear::factory()->create([
+        'school_id' => $school, 'starts_on' => '2024-09-01', 'ends_on' => '2025-08-31',
+    ])->id);
+    $options = historicalReplayOptions($school) + ['--form' => 'report_counts', '--year-start' => '2024-09-01', '--academic-year-id' => $year, '--limit' => 1];
+    foreach ([['--academic-year-id' => (string) Str::uuid7()], ['--year-start' => '2024-08-01']] as $change) {
+        $this->artisan('analytics:school-facts-replay', array_replace($options, $change))
+            ->expectsOutput('Report facts do not belong to the requested academic year.')->assertFailed();
+    }
+    expect(historicalReplayEvents($school))->toBe([]);
+    historicalReplayTenant($school, fn () => expect(SchoolFactPublication::query()->count())->toBe(0));
+});
+
+it('previews annual replay forms and rejects missing report arguments without SQL', function (): void {
+    $school = (string) Str::uuid7();
+    $year = (string) Str::uuid7();
+    $queries = [];
+    DB::listen(function ($query) use (&$queries): void { $queries[] = $query->sql; });
+    $options = historicalReplayOptions($school) + ['--limit' => 1, '--dry-run' => true];
+    $this->artisan('analytics:school-facts-replay', $options + ['--form' => 'academic_year'])
+        ->expectsOutput(json_encode(['school_id' => $school, 'form' => 'academic_year', 'date' => '2024-10-09']))->assertSuccessful();
+    $this->artisan('analytics:school-facts-replay', $options + ['--form' => 'report_counts', '--year-start' => '2024-09-01', '--academic-year-id' => $year])
+        ->expectsOutput(json_encode(['school_id' => $school, 'form' => 'report_counts', 'snapshot_date' => '2024-10-09', 'year_start' => '2024-09-01', 'academic_year_id' => $year]))->assertSuccessful();
+    foreach ([[], ['--year-start' => '2024-09-01'], ['--year-start' => '2024-09-01', '--academic-year-id' => 'bad']] as $extra) {
+        $this->artisan('analytics:school-facts-replay', $options + ['--form' => 'report_counts'] + $extra)->assertFailed();
+    }
+    expect($queries)->toBe([]);
 });

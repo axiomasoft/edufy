@@ -10,6 +10,8 @@ use Analytics\Domain\Government\CellSuppression;
 use Analytics\Domain\Models\SchoolAnalyticsDaily;
 use Carbon\CarbonImmutable;
 use DateTimeInterface;
+use Journal\Contracts\SchoolAttestationCountsReader;
+use LogicException;
 
 /**
  * Wraps the school-local reader with suppression and provenance.
@@ -20,7 +22,7 @@ use DateTimeInterface;
  */
 final readonly class GovernmentSchoolFactsFeedReader implements GovernmentSchoolFactsFeed
 {
-    public function __construct(private GovernmentSchoolFacts $facts) {}
+    public function __construct(private GovernmentSchoolFacts $facts, private SchoolAttestationCountsReader $attestation) {}
 
     public function daily(string $schoolId, string $day, int $minCell): array
     {
@@ -57,7 +59,14 @@ final readonly class GovernmentSchoolFactsFeedReader implements GovernmentSchool
 
     public function report(string $schoolId, string $academicYearId, string $snapshotDate, string $yearStart): array
     {
-        return $this->envelope($schoolId, $yearStart, $snapshotDate, 'report_counts', $this->facts->reportCounts($schoolId, $academicYearId, $snapshotDate, $yearStart),
+        $year = $this->facts->academicYearOn($schoolId, $snapshotDate);
+        if (($year['id'] ?? null) !== $academicYearId || ($year['starts_on'] ?? null) !== $yearStart) {
+            throw new LogicException('Report facts do not belong to the requested academic year.');
+        }
+        $facts = [...$this->facts->reportCounts($schoolId, $academicYearId, $snapshotDate, $yearStart),
+            ...$this->attestation->counts($schoolId, $academicYearId, $yearStart, $snapshotDate)];
+
+        return $this->envelope($schoolId, $yearStart, $snapshotDate, 'report_counts', $facts,
             CarbonImmutable::now('UTC'), 'partial', null, []);
     }
 

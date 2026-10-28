@@ -26,6 +26,6 @@ final class SanctionProjectionRun extends Model
 
     protected function casts(): array
     {
-        return ['expires_at' => 'immutable_datetime', 'pages' => 'integer'];
+        return ['expires_at' => 'immutable_datetime', 'pages' => 'integer', 'reconciliation_complete' => 'boolean'];
     }
 }

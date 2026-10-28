@@ -18,6 +18,7 @@ final class SchoolSourceCoverage
         $required = match ($form) {
             'daily_dashboard' => ['journal', 'contingent', 'school_org'],
             'contingent_counts' => ['contingent', 'school_org'],
+            'report_counts' => ['journal', 'contingent', 'school_org'],
             default => [],
         };
         foreach ($required as $source) {

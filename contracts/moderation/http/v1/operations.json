@@ -625,20 +625,6 @@
           "port": "Marketplace\\Application\\Ports\\Moderation\\TeachingSanctionLookup",
           "method": "hasBlockingSanction",
           "adapter": "Marketplace\\Infrastructure\\Clients\\Moderation\\HttpTeachingSanctionLookup"
-        },
-        {
-          "consumer_service": "school",
-          "consumer_module": "Contingent",
-          "port": "Contingent\\Contracts\\SanctionGate",
-          "method": "permitsFastTrack",
-          "adapter": "Contingent\\Infrastructure\\Clients\\Moderation\\HttpTeachingSanctionLookup"
-        },
-        {
-          "consumer_service": "school",
-          "consumer_module": "Contingent",
-          "port": "Contingent\\Contracts\\TeachingSanctionReader",
-          "method": "hasNoActiveTeachingSanction",
-          "adapter": "Contingent\\Infrastructure\\Clients\\Moderation\\HttpTeachingSanctionLookup"
         }
       ],
       "examples": {

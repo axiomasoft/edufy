@@ -768,6 +768,138 @@ final class GovernmentReportContourTest extends ServiceTestCase
         });
     }
 
+    public function test_offline_annual_build_uses_delivered_gia_without_resolving_school_clients(): void
+    {
+        $reader = $this->offlineFacts();
+        $this->app->bind(SchoolAttestationCountsReader::class, static fn () => self::fail('Annual report resolved School attestation HTTP.'));
+        $settings = $this->createMock(SettingsPort::class);
+        $settings->method('resolve')->willReturn('2025-09-01');
+        $this->school(function () use ($reader, $settings): void {
+            foreach (['academic_year', 'contingent_counts', 'report_counts'] as $form) {
+                $result = $this->withSourceCoverage($this->factsEnvelope($form));
+                if ($form === 'report_counts') {
+                    $result['facts']['gia_participants_count'] = 12;
+                    $result['facts']['gia_passed_count'] = 11;
+                }
+                $this->deliver($result);
+            }
+            CanonicalReferenceDouble::accept();
+            $ministry = Ministry::factory()->federal()->create()->id;
+            SchoolMinistryHistory::factory()->create(['school_id' => self::SCHOOL, 'ministry_id' => $ministry, 'valid_from' => '2026-09-01']);
+            $builder = new ContingentSnapshotBuilder(settings: $settings, schoolFacts: $reader);
+            $snapshot = $builder->buildAnnual(self::SCHOOL, self::DAY);
+            self::assertSame(12, $snapshot->gia_participants_count);
+            self::assertSame(11, $snapshot->gia_passed_count);
+            self::assertSame('complete', $snapshot->completeness);
+            self::assertEquals($this->withSourceCoverage($this->factsEnvelope('report_counts'))['meta'], $snapshot->source_provenance['report_counts']);
+            self::assertTrue($snapshot->is($builder->buildAnnual(self::SCHOOL, self::DAY)));
+        });
+    }
+
+    public function test_report_selection_requires_all_bound_source_proofs_and_delivered_gia(): void
+    {
+        $reader = $this->offlineFacts();
+        $this->school(function () use ($reader): void {
+            $this->deliver($this->withSourceCoverage($this->factsEnvelope('academic_year')));
+            $complete = $this->withSourceCoverage($this->factsEnvelope('report_counts'));
+            $old = $complete;
+            unset($old['facts']['gia_participants_count'], $old['facts']['gia_passed_count']);
+            $unproven = $complete;
+            unset($unproven['meta']['source_coverage']);
+            $invalid = [$old, $unproven];
+            foreach (['journal', 'contingent', 'school_org'] as $source) {
+                $missing = $complete;
+                unset($missing['meta']['source_coverage'][$source]);
+                $invalid[] = $missing;
+                foreach (['completeness' => 'partial', 'school_id' => self::OTHER,
+                    'period' => ['from' => self::DAY, 'to' => self::DAY],
+                    'facts_revision' => 'sha256:'.str_repeat('b', 64)] as $field => $value) {
+                    $wrong = $complete;
+                    $wrong['meta']['source_coverage'][$source][$field] = $value;
+                    $invalid[] = $wrong;
+                }
+            }
+            foreach ($invalid as $i => $result) {
+                $result['meta']['generation'] = $i + 1;
+                $this->deliver($result);
+                $this->assertOfflineUnavailable(fn () => $reader->reportCountsWithMeta(self::SCHOOL, self::YEAR, self::DAY, '2026-09-01'));
+            }
+            $complete['meta']['generation'] = count($invalid) + 1;
+            $this->deliver($complete);
+            self::assertSame(0, $reader->reportCounts(self::SCHOOL, self::YEAR, self::DAY, '2026-09-01')['gia_passed_count']);
+        });
+    }
+
+    public function test_report_schema_refuses_unpaired_and_negative_gia_before_inbox_custody(): void
+    {
+        $this->school(function (): void {
+            foreach ([['gia_participants_count' => null], ['gia_passed_count' => null],
+                ['gia_participants_count' => -1], ['gia_passed_count' => -1]] as $change) {
+                $result = $this->factsEnvelope('report_counts');
+                foreach ($change as $field => $value) {
+                    if ($value === null) {
+                        unset($result['facts'][$field]);
+                    } else {
+                        $result['facts'][$field] = $value;
+                    }
+                }
+                try {
+                    $this->deliver($result);
+                    self::fail('Invalid GIA facts were accepted.');
+                } catch (LogicException $error) {
+                    self::assertSame('Invalid school facts envelope.', $error->getMessage());
+                }
+            }
+        });
+        self::assertSame(0, DB::table('carrier_inbox')->where('consumer_key', SchoolFactsConsumer::CONSUMER_KEY)->count());
+    }
+
+    public function test_old_report_envelopes_keep_backfill_pending_and_the_legacy_attestation_path_available(): void
+    {
+        $backfill = $this->backfill();
+        $this->school(function () use ($backfill): void {
+            $old = $this->withSourceCoverage($this->factsEnvelope('report_counts'));
+            unset($old['facts']['gia_participants_count'], $old['facts']['gia_passed_count']);
+            $old['facts']['staff_by_category'] = ['qualification_category' => ['unknown' => 0], 'education_level' => ['unknown' => 0]];
+            $this->double->plan(['school.facts.read' => ['scenario' => 'success', 'data' => ['result' => app(SchoolFactInputs::class)->validate($old)]]]);
+            self::assertSame('partial', $backfill->run(['school_id' => self::SCHOOL, 'form' => 'report_counts',
+                'academic_year_id' => self::YEAR, 'year_start' => '2026-09-01', 'snapshot_date' => self::DAY]));
+            self::assertNull(GovSchoolFactBackfill::query()->sole()->completed_at);
+            $this->deliver($this->withSourceCoverage($this->factsEnvelope('academic_year')));
+            $fallback = $this->createMock(GovernmentSchoolFacts::class);
+            $fallback->expects(self::once())->method('reportCountsWithMeta')
+                ->with(self::SCHOOL, self::YEAR, self::DAY, '2026-09-01')->willReturn($old);
+            $reader = new DeliveredGovernmentSchoolFacts(app(SchoolFactInputs::class), app(LocalGovernmentSchoolFacts::class), fn () => $fallback, fn () => 5);
+            self::assertSame($old, $reader->reportCountsWithMeta(self::SCHOOL, self::YEAR, self::DAY, '2026-09-01'));
+        });
+    }
+
+    public function test_legacy_annual_builder_keeps_attestation_for_envelopes_without_gia(): void
+    {
+        $this->school(function (): void {
+            foreach (['academic_year', 'contingent_counts', 'report_counts'] as $form) {
+                $result = $this->factsEnvelope($form);
+                if ($form === 'report_counts') {
+                    unset($result['facts']['gia_participants_count'], $result['facts']['gia_passed_count']);
+                }
+                $this->deliver($result);
+            }
+            CanonicalReferenceDouble::accept();
+            $ministry = Ministry::factory()->federal()->create()->id;
+            SchoolMinistryHistory::factory()->create(['school_id' => self::SCHOOL, 'ministry_id' => $ministry, 'valid_from' => '2026-09-01']);
+            $settings = $this->createMock(SettingsPort::class);
+            $settings->method('resolve')->willReturn('2025-09-01');
+            $attestation = $this->createMock(SchoolAttestationCountsReader::class);
+            $attestation->expects(self::once())->method('counts')->with(self::SCHOOL, self::YEAR, '2026-09-01', self::DAY)
+                ->willReturn(['gia_participants_count' => 8, 'gia_passed_count' => 6]);
+            $snapshot = (new ContingentSnapshotBuilder(settings: $settings, attestation: $attestation,
+                schoolFacts: app(LocalGovernmentSchoolFacts::class)))->prepareAnnual(self::SCHOOL, self::DAY);
+            self::assertSame(8, $snapshot->gia_participants_count);
+            self::assertSame(6, $snapshot->gia_passed_count);
+            self::assertSame('partial', $snapshot->completeness);
+        });
+    }
+
     private function offlineFacts(int $minCell = 5): GovernmentSchoolFacts
     {
         config(['government.school_facts.offline_only' => true]);
@@ -811,6 +943,7 @@ final class GovernmentReportContourTest extends ServiceTestCase
         $sources = match ($result['meta']['form']) {
             'daily_dashboard' => ['journal', 'contingent', 'school_org'],
             'contingent_counts' => ['contingent', 'school_org'],
+            'report_counts' => ['journal', 'contingent', 'school_org'],
             default => [],
         };
         foreach ($sources as $source) {
@@ -846,7 +979,8 @@ final class GovernmentReportContourTest extends ServiceTestCase
                 'students_active_by_class' => [self::YEAR => null], 'classes_count' => 1, 'staff_active_count' => 4],
             'academic_year' => ['id' => self::YEAR, 'name' => '2026/2027', 'starts_on' => '2026-09-01'],
             'contingent_counts' => ['students_total' => 0, 'students_by_grade' => [], 'admissions_count' => 0, 'withdrawals_count' => 0, 'graduates_count' => 0, 'staff_total' => 0],
-            'report_counts' => ['certificates_issued_count' => 0, 'certificates_with_honors_count' => 0,
+            'report_counts' => ['gia_participants_count' => 0, 'gia_passed_count' => 0,
+                'certificates_issued_count' => 0, 'certificates_with_honors_count' => 0,
                 'staff_by_category' => ['qualification_category' => [], 'education_level' => []]],
         };
 

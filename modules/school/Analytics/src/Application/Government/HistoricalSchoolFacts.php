@@ -28,11 +28,10 @@ final readonly class HistoricalSchoolFacts
 
     public function validate(array $request): void
     {
-        if ($this->contracts->validator()->validate($request, SchemaValidator::BASE.'school/http/v1/facts.read.request.schema.json#/properties/payload') !== []
-            || ! in_array($request['form'], ['daily_dashboard', 'contingent_counts'], true)) {
-            throw new InvalidArgumentException('A daily or contingent school facts request is required.');
+        if ($this->contracts->validator()->validate($request, SchemaValidator::BASE.'school/http/v1/facts.read.request.schema.json#/properties/payload') !== []) {
+            throw new InvalidArgumentException('A school facts request is required.');
         }
-        $day = $request['day'] ?? $request['snapshot_date'];
+        $day = $request['day'] ?? $request['date'] ?? $request['snapshot_date'];
         if ($day >= CarbonImmutable::now('UTC')->toDateString()
             || ($request['year_start'] ?? $day) > $day) {
             throw new InvalidArgumentException('Only historical dates and ordered periods may be replayed.');
@@ -58,9 +57,12 @@ final readonly class HistoricalSchoolFacts
                 return ['outcome' => 'skipped', 'completeness' => $checkpoint->result_meta['completeness']];
             }
             // These feed methods read school-owned local data only. Never run the cross-owner daily job here.
-            $result = $request['form'] === 'daily_dashboard'
-                ? $this->facts->daily($school, $request['day'], $request['min_cell'])
-                : $this->facts->contingent($school, $request['snapshot_date'], $request['year_start']);
+            $result = match ($request['form']) {
+                'daily_dashboard' => $this->facts->daily($school, $request['day'], $request['min_cell']),
+                'academic_year' => $this->facts->academicYear($school, $request['date']),
+                'contingent_counts' => $this->facts->contingent($school, $request['snapshot_date'], $request['year_start']),
+                'report_counts' => $this->facts->report($school, $request['academic_year_id'], $request['snapshot_date'], $request['year_start']),
+            };
             $this->publisher->publish($result);
             $checkpoint->update(['result_meta' => $result['meta'], 'published_at' => now('UTC')]);
 

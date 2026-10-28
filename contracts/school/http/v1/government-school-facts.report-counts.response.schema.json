@@ -30,7 +30,20 @@
                 "staff_by_category"
               ],
               "additionalProperties": false,
+              "$comment": "GIA counts are optional for compatibility with historical envelopes; prepared annual reports require both. Counts remain partial until every source attests coverage.",
+              "dependentRequired": {
+                "gia_participants_count": ["gia_passed_count"],
+                "gia_passed_count": ["gia_participants_count"]
+              },
               "properties": {
+                "gia_participants_count": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "gia_passed_count": {
+                  "type": "integer",
+                  "minimum": 0
+                },
                 "certificates_issued_count": {
                   "type": "integer",
                   "minimum": 0
@@ -81,6 +94,9 @@
               ],
               "additionalProperties": false,
               "properties": {
+                "source_coverage": {
+                  "$ref": "https://contracts.edufy.internal/school/http/v1/government-school-facts.daily-facts.response.schema.json#/$defs/sourceCoverage"
+                },
                 "school_id": {
                   "type": "string",
                   "format": "uuid"

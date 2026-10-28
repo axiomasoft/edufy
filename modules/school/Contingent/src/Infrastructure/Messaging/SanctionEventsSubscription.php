@@ -50,13 +50,15 @@ final readonly class SanctionEventsSubscription
             ])));
             $facts->id = $event->payload['sanction_id'] ?? null;
             $owner = SanctionProjectionRecord::query()->find($facts->id);
+            $deleted = false;
             if ($owner !== null && $owner->sanction_revision > $facts->sanction_revision) {
                 // Catch-up can precede old deliveries. Verify current coverage, then let the consumer
                 // acknowledge the older fact as stale; otherwise an old issue would strand its terminal.
                 $facts->sanction_revision = $owner->sanction_revision;
                 $facts->sanction_status = $owner->sanction_status;
+                $deleted = $owner->deleted;
             }
-            (new SanctionProjectionCoverage)->assertRestorable($facts);
+            (new SanctionProjectionCoverage)->assertRestorable($facts, $deleted);
 
             return $this->consumer->handle($event);
         });

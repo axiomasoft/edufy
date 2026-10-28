@@ -82,8 +82,25 @@ final readonly class SanctionEventsConsumer
         return $result;
     }
 
+    /** Apply a retained owner fact without inventing an event or an inbox claim. */
+    public function reconcile(SanctionProjectionRecord $record): string
+    {
+        $this->tenant->assertKey(new TenantKey($record->school_id === null ? 'platform' : 'school', $record->school_id));
+
+        return DB::transaction(function () use ($record): string {
+            SanctionProjectionCoverage::lock();
+            $facts = ['sanction_id' => $record->id, 'user_id' => $record->user_id, 'school_id' => $record->school_id,
+                'kind' => $record->kind, 'sanction_status' => $record->sanction_status, 'sanction_revision' => $record->sanction_revision];
+            $sanction = new StaffSanction(array_diff_key($facts, ['sanction_id' => true]));
+            $sanction->id = $record->id;
+            (new SanctionProjectionCoverage)->assertRestorable($sanction, $record->deleted);
+
+            return $this->apply($facts, $record->deleted);
+        });
+    }
+
     /** @param array{sanction_id: string, user_id: string, school_id: ?string, kind: string, sanction_status: string, sanction_revision: int} $facts */
-    private function apply(array $facts): string
+    private function apply(array $facts, bool $deleted = false): string
     {
         // Different grounds for one user must serialize across school/platform deliveries too.
         $this->lockUser($facts['user_id']);
@@ -95,14 +112,15 @@ final readonly class SanctionEventsConsumer
             if ($owner->sanction_revision > $facts['sanction_revision']) {
                 return 'stale';
             }
-            if ($owner->sanction_revision === $facts['sanction_revision'] && ($owner->deleted || $owner->sanction_status !== $facts['sanction_status'])) {
+            if ($owner->sanction_revision === $facts['sanction_revision'] && ($owner->deleted !== $deleted || $owner->sanction_status !== $facts['sanction_status'])) {
                 throw new LogicException('Conflicting facts for the same sanction revision.');
             }
         }
         $values = [
             'id' => $facts['sanction_id'], 'user_id' => $facts['user_id'], 'school_id' => $facts['school_id'],
             'kind' => $facts['kind'], 'sanction_status' => $facts['sanction_status'],
-            'sanction_revision' => $facts['sanction_revision'], 'restoration_pending' => $facts['sanction_status'] !== 'active',
+            'deleted' => $deleted,
+            'sanction_revision' => $facts['sanction_revision'], 'restoration_pending' => $deleted || $facts['sanction_status'] !== 'active',
             'created_at' => now(), 'updated_at' => now(),
         ];
         // Unique owner ID serializes first delivery too; the subsequent row lock serializes revisions.
@@ -117,11 +135,11 @@ final readonly class SanctionEventsConsumer
                 return 'stale';
             }
             if ($facts['sanction_revision'] === $sanction->sanction_revision) {
-                if ($facts['sanction_status'] !== $sanction->sanction_status) {
+                if ($facts['sanction_status'] !== $sanction->sanction_status || $sanction->deleted !== $deleted) {
                     throw new LogicException('Conflicting facts for the same sanction revision.');
                 }
                 if ($sanction->restoration_pending) {
-                    return $this->restore($sanction);
+                    return $this->restore($sanction, $deleted);
                 }
 
                 // Appeal and direct revoke can legitimately carry the same owner revision.
@@ -129,11 +147,12 @@ final readonly class SanctionEventsConsumer
             }
             $sanction->update([
                 'sanction_status' => $facts['sanction_status'], 'sanction_revision' => $facts['sanction_revision'],
-                'restoration_pending' => $facts['sanction_status'] !== 'active',
+                'deleted' => $deleted,
+                'restoration_pending' => $deleted || $facts['sanction_status'] !== 'active',
             ]);
         }
-        if ($facts['sanction_status'] !== 'active') {
-            return $this->restore($sanction);
+        if ($deleted || $facts['sanction_status'] !== 'active') {
+            return $this->restore($sanction, $deleted);
         }
         if ($facts['kind'] === 'platform_ban') {
             $this->memberships->deactivateAllForUser($facts['user_id']);
@@ -149,10 +168,10 @@ final readonly class SanctionEventsConsumer
         DB::select('SELECT pg_advisory_xact_lock(hashtextextended(?, 0))', [self::CONSUMER_KEY.':'.$userId]);
     }
 
-    private function restore(StaffSanction $sanction): string
+    private function restore(StaffSanction $sanction, bool $deleted = false): string
     {
         $coverage = new SanctionProjectionCoverage;
-        $snapshots = $coverage->assertRestorable($sanction);
+        $snapshots = $coverage->assertRestorable($sanction, $deleted);
         // Same predicate as SanctionsProcessHandler::restoreMembershipIfAllowed:
         // platform release ignores teaching suspensions; school release sees platform + own school.
         $blocked = $coverage->blocked($sanction, $snapshots);

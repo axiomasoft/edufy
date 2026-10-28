@@ -85,8 +85,12 @@ final readonly class ContingentSnapshotBuilder
             $contingent = $this->facts()->contingentCountsWithMeta(schoolId: $schoolId, snapshotDate: $snapshotDate, yearStart: $yearStart);
             $report = $this->facts()->reportCountsWithMeta(schoolId: $schoolId, academicYearId: $academicYear['id'], snapshotDate: $snapshotDate, yearStart: $yearStart);
             $counts = $contingent['facts'];
-            $reportCounts = [...$this->attestation()->counts(schoolId: $schoolId, academicYearId: $academicYear['id'], yearStart: $yearStart, snapshotDate: $snapshotDate),
-                ...$report['facts']];
+            $reportCounts = $report['facts'];
+            // Older owner responses predate delivered GIA counts. Keep their legacy path until retirement.
+            if (! isset($reportCounts['gia_participants_count'], $reportCounts['gia_passed_count'])) {
+                $reportCounts = [...$this->attestation()->counts(schoolId: $schoolId, academicYearId: $academicYear['id'], yearStart: $yearStart, snapshotDate: $snapshotDate),
+                    ...$reportCounts];
+            }
             // The snapshot is only as complete as its weakest school source; nothing is reconstructed by assumption.
             $rank = ['complete' => 2, 'partial' => 1, 'missing' => 0];
             foreach ([$contingent, $report] as $source) {

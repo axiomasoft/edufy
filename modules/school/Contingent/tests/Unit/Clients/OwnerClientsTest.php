@@ -108,17 +108,34 @@ it('answers fast-track and teaching sanction from the owner and fails closed whe
     $this->doubles = [$double];
     $lookup = new HttpTeachingSanctionLookup(new WireClient($this->catalog, $double->endpoint()), contingentContext('moderation'));
 
-    $double->plan([HttpTeachingSanctionLookup::OPERATION => ['scenario' => 'success', 'data' => ['result' => false]]]);
+    $double->plan([HttpTeachingSanctionLookup::OPERATION => ['scenario' => 'success', 'data' => ['result' => ['blocked' => false, 'sanction_ids' => []]]]]);
     expect($lookup->permitsFastTrack(CONTINGENT_USER))->toBeTrue()
         ->and($lookup->hasNoActiveTeachingSanction(CONTINGENT_USER))->toBeTrue();
 
-    $double->plan([HttpTeachingSanctionLookup::OPERATION => ['scenario' => 'success', 'data' => ['result' => true]]]);
+    $double->plan([HttpTeachingSanctionLookup::OPERATION => ['scenario' => 'success', 'data' => ['result' => ['blocked' => true, 'sanction_ids' => [CONTINGENT_VERIFICATION]]]]]);
     expect($lookup->permitsFastTrack(CONTINGENT_USER))->toBeFalse()
         ->and($lookup->hasNoActiveTeachingSanction(CONTINGENT_USER))->toBeFalse();
 
     $double->plan([HttpTeachingSanctionLookup::OPERATION => ['scenario' => 'unavailable']]);
     expect(fn () => $lookup->permitsFastTrack(CONTINGENT_USER))
-        ->toThrow(CapabilityUnavailable::class, 'school.moderation.teaching_sanction_lookup.has_blocking_sanction');
+        ->toThrow(CapabilityUnavailable::class, 'school.moderation.sanctions.check');
+});
+
+it('rejects contradictory sanction facts and preserves unknown outcomes for teaching admission', function (): void {
+    $double = contingentDouble('moderation');
+    $this->doubles = [$double];
+    $lookup = new HttpTeachingSanctionLookup(new WireClient($this->catalog, $double->endpoint(), ['default' => 0.2]), contingentContext('moderation'));
+    foreach ([['blocked' => false, 'sanction_ids' => [CONTINGENT_VERIFICATION]], ['blocked' => true, 'sanction_ids' => []]] as $facts) {
+        $double->plan([HttpTeachingSanctionLookup::OPERATION => ['scenario' => 'success', 'data' => ['result' => $facts]]]);
+        expect(fn () => $lookup->hasNoActiveTeachingSanction(CONTINGENT_USER))->toThrow(CapabilityUnavailable::class);
+    }
+    $double->plan([HttpTeachingSanctionLookup::OPERATION => ['scenario' => 'timeout', 'delay_ms' => 400]]);
+    try {
+        $lookup->permitsFastTrack(CONTINGENT_USER);
+        $this->fail('A timeout must never allow teaching.');
+    } catch (CapabilityUnavailable $error) {
+        expect($error->reason)->toBe('wire:timeout:unknown');
+    }
 });
 
 it('submits a notification intent and fails closed on reject', function (): void {

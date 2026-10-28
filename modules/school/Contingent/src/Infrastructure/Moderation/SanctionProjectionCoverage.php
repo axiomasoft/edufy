@@ -26,11 +26,27 @@ final class SanctionProjectionCoverage
     }
 
     /** @return list<string> current owner snapshot IDs required by this terminal's kind-specific policy */
-    public function assertRestorable(StaffSanction $sanction): array
+    public function assertRestorable(StaffSanction $sanction, bool $deleted = false): array
+    {
+        $snapshots = $this->snapshots($sanction->school_id);
+        $record = SanctionProjectionRecord::query()->where('snapshot_id', $snapshots[array_key_last($snapshots)])->find($sanction->id);
+        // Events carry no source cursor: an unseen terminal cannot extend the verified fence.
+        if ($record === null || $record->sanction_revision !== $sanction->sanction_revision
+            || $record->sanction_status !== $sanction->sanction_status || $record->deleted !== $deleted
+            || $record->school_id !== $sanction->school_id
+            || $record->user_id !== $sanction->user_id || $record->kind !== $sanction->kind) {
+            $this->incomplete();
+        }
+
+        return $snapshots;
+    }
+
+    /** @return list<string> current, complete platform and exact-school generations */
+    public function snapshots(?string $schoolId): array
     {
         $epoch = DB::table('idt_sanction_projection_source')->where('id', 1)->value('epoch');
         $platform = SanctionProjectionRun::query()->find('platform');
-        $school = $sanction->school_id === null ? $platform : SanctionProjectionRun::query()->find($sanction->school_id);
+        $school = $schoolId === null ? $platform : SanctionProjectionRun::query()->find($schoolId);
         foreach ([$platform, $school] as $run) {
             if ($epoch === null || $run === null || $run->phase !== 'complete' || $run->source_epoch !== $epoch
                 || $run->expires_at === null || now('UTC')->gte($run->expires_at)
@@ -40,13 +56,6 @@ final class SanctionProjectionCoverage
         }
         // A school pass cannot outrun its platform coverage. A single school or actor proves neither.
         if (self::compare($platform->target_watermark, $school->target_watermark) < 0) {
-            $this->incomplete();
-        }
-        $record = SanctionProjectionRecord::query()->where('snapshot_id', $school->snapshot_id)->find($sanction->id);
-        // Events carry no source cursor: an unseen terminal cannot extend the verified fence.
-        if ($record === null || $record->sanction_revision !== $sanction->sanction_revision
-            || $record->sanction_status !== $sanction->sanction_status || $record->deleted
-            || $record->user_id !== $sanction->user_id || $record->kind !== $sanction->kind) {
             $this->incomplete();
         }
 
