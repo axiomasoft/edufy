@@ -16,6 +16,13 @@
         "identity",
         "school"
       ]
+    },
+    {
+      "class": "EnrollmentContourTest",
+      "owners": [
+        "identity",
+        "school"
+      ]
     }
   ],
   "canonical_accounts": [

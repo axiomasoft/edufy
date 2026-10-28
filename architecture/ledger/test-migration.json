@@ -32860,6 +32860,48 @@
         "runner_results": [],
         "dependency_scan_exempt": false,
         "original_sha256": null
+      },
+      {
+        "file": "modules/school/Contingent/tests/Feature/Contours/EnrollmentContourTest.php",
+        "status": "moved",
+        "runner_results": [
+          {
+            "application": {"passed": 3, "failed": 0, "errors": 0, "skipped": 0},
+            "filter": "EnrollmentContourTest",
+            "note": "tools/bin/suite school Contingent application --filter=EnrollmentContourTest exit 0. 3 cases, 11 assertions. Other Contingent application files were not rerun."
+          }
+        ],
+        "dependency_scan_exempt": false,
+        "original_sha256": null,
+        "note": "P5.1 enrollment contour: one contingent.enrollment.activated per school.enrollment.activate; denial and same-operation replay add none."
+      },
+      {
+        "file": "modules/public/Showcase/tests/Feature/Contours/EnrollmentActivationContourTest.php",
+        "status": "moved",
+        "runner_results": [
+          {
+            "application": {"passed": 4, "failed": 0, "errors": 0, "skipped": 0},
+            "filter": "EnrollmentActivationContourTest",
+            "note": "tools/bin/suite public Showcase application --filter=EnrollmentActivationContourTest exit 0. 4 cases, 20 assertions. Other Showcase application files were not rerun."
+          }
+        ],
+        "dependency_scan_exempt": false,
+        "original_sha256": null,
+        "note": "P5.1 enrollment contour: an approved Showcase request is enrolled only after a confirmed school.enrollment.activate; timeout and unavailable leave it approved and are not retried."
+      },
+      {
+        "file": "modules/notifications/Notifications/tests/Feature/Contours/EnrollmentNotificationContourTest.php",
+        "status": "moved",
+        "runner_results": [
+          {
+            "application": {"passed": 2, "failed": 0, "errors": 0, "skipped": 0},
+            "filter": "EnrollmentNotificationContour",
+            "note": "tools/bin/suite notifications Notifications application --filter=EnrollmentNotificationContour exit 0. 2 cases, 7 assertions. Other Notifications application files were not rerun."
+          }
+        ],
+        "dependency_scan_exempt": false,
+        "original_sha256": null,
+        "note": "P5.1 enrollment contour: contingent.enrollment.activated stays on category enrollment; closed notifications.events.route writes no notification, including a repeat."
       }
     ],
     "dependency_scan_exempt_files": [
