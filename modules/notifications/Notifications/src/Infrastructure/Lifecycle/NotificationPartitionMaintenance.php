@@ -6,24 +6,52 @@ namespace Notifications\Infrastructure\Lifecycle;
 
 use Carbon\CarbonImmutable;
 use Edufy\Kernel\Lifecycle\RetentionResult;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Support\Facades\DB;
 use LogicException;
 use Notifications\Domain\Models\NotificationPartitionStep;
 
-/** DETACH CONCURRENTLY and FINALIZE for notifications partitions, and only as notifications_maintenance. */
+/**
+ * Local DDL recovery, only as notifications_maintenance in platform context.
+ * Lifecycle admission must remain closed until RetentionDays::during can hold authoritative
+ * effective-retention/crisis-floor policy locks through DROP and every tenant can be validated.
+ * Catalog identity checks do not make the legacy platform-only cutoff a policy authorization.
+ */
 final class NotificationPartitionMaintenance
 {
+    public function __construct(private readonly TenantContext $tenant) {}
+
     public function purge(CarbonImmutable $at): RetentionResult
     {
         $this->assertMaintenance();
+        if (! $this->tenant->isPlatform()) {
+            throw new LogicException('Partition retention requires platform context.');
+        }
         if (DB::transactionLevel() !== 0) {
             throw new LogicException('Partition retention requires no outer transaction.');
         }
         $days = $this->days();
         $result = new RetentionResult;
-        $this->capture();
-        foreach (NotificationPartitionStep::query()->where('status', '!=', 'dropped')->orderBy('id')->get() as $step) {
-            $this->step(step: $step, at: $at, days: $days, result: $result);
+        $timeout = DB::selectOne('SHOW lock_timeout')->lock_timeout;
+        DB::statement("SET lock_timeout = '3s'");
+        try {
+            $this->capture();
+            foreach (NotificationPartitionStep::query()->where('parent_table', 'notifications')->where('status', '!=', 'dropped')->orderBy('id')->lazyById(100) as $step) {
+                $key = 'partition-retention:notifications:'.$step->partition_name;
+                $locked = DB::selectOne('SELECT pg_try_advisory_lock(hashtextextended(?, 0)) AS locked', [$key])->locked;
+                if (! $locked) {
+                    $result->skip('busy');
+
+                    continue;
+                }
+                try {
+                    $this->step(step: $step, at: $at, days: $days, result: $result);
+                } finally {
+                    DB::select('SELECT pg_advisory_unlock(hashtextextended(?, 0))', [$key]);
+                }
+            }
+        } finally {
+            DB::select("SELECT set_config('lock_timeout', ?, false)", [$timeout]);
         }
 
         return $result;
@@ -38,6 +66,9 @@ final class NotificationPartitionMaintenance
         }
         if ($login !== 'notifications_maintenance') {
             throw new LogicException('Partition DDL requires session_user notifications_maintenance.');
+        }
+        if (DB::selectOne('SELECT current_schema() AS schema')->schema !== 'notifications') {
+            throw new LogicException('Partition retention requires the notifications schema.');
         }
     }
 
@@ -62,12 +93,10 @@ final class NotificationPartitionMaintenance
             if ($row->bounds === 'DEFAULT') {
                 continue;
             }
-            if (! preg_match("/^FOR VALUES FROM \('([^']+)'\) TO \('([^']+)'\)$/", (string) $row->bounds, $matches) && ! preg_match("/^FOR VALUES FROM \(\('([^']+)'\)\) TO \(\('([^']+)'\)\)$/", (string) $row->bounds, $matches)) {
-                throw new LogicException('Unbounded or unsupported retention partition.');
-            }
+            [$lower, $upper] = $this->bounds((string) $row->bounds);
             NotificationPartitionStep::query()->firstOrCreate(
                 ['parent_table' => 'notifications', 'partition_name' => $row->relname, 'relation_oid' => (int) $row->oid],
-                ['lower_bound' => CarbonImmutable::parse($matches[1]), 'upper_bound' => CarbonImmutable::parse($matches[2]), 'status' => 'attached'],
+                ['lower_bound' => $lower, 'upper_bound' => $upper, 'status' => 'attached'],
             );
         }
     }
@@ -75,15 +104,19 @@ final class NotificationPartitionMaintenance
     private function step(NotificationPartitionStep $step, CarbonImmutable $at, int $days, RetentionResult $result): void
     {
         $step->refresh();
+        if ($step->status === 'dropped') {
+            return;
+        }
         $name = $this->identifier($step->partition_name);
+        $this->assertIdentity($step);
         $inherited = $this->inheritance($name);
         if ($step->upper_bound > $at->subDays($days)) {
             if (in_array($step->status, ['detaching', 'detached'], true) && $inherited === null) {
-                $this->reattach(name: $name, step: $step);
+                $this->recover($name, $step);
             }
             if ($inherited !== null && $inherited->inhdetachpending) {
                 DB::statement('ALTER TABLE notifications DETACH PARTITION "'.$name.'" FINALIZE');
-                $this->reattach(name: $name, step: $step);
+                $this->recover($name, $step);
             }
 
             return;
@@ -95,8 +128,9 @@ final class NotificationPartitionMaintenance
             DB::transaction(function () use ($name, $step): void {
                 DB::statement('LOCK TABLE notifications IN ACCESS EXCLUSIVE MODE');
                 DB::statement('LOCK TABLE "'.$name.'" IN ACCESS EXCLUSIVE MODE');
+                $this->assertIdentity($step);
                 if ($this->inheritance($name) === null) {
-                    return;
+                    throw new LogicException('Partition attachment changed before DROP.');
                 }
                 DB::statement('ALTER TABLE notifications DETACH PARTITION "'.$name.'"');
                 DB::statement('DROP TABLE "'.$name.'"');
@@ -118,9 +152,66 @@ final class NotificationPartitionMaintenance
         if ($this->inheritance($name) !== null) {
             throw new LogicException('Partition detach did not finish.');
         }
-        DB::statement('DROP TABLE "'.$name.'"');
-        $step->update(['status' => 'dropped']);
+        DB::transaction(function () use ($name, $step): void {
+            DB::statement('LOCK TABLE "'.$name.'" IN ACCESS EXCLUSIVE MODE');
+            $this->assertIdentity($step);
+            if ($this->inheritance($name) !== null) {
+                throw new LogicException('Partition attachment changed before DROP.');
+            }
+            DB::statement('DROP TABLE "'.$name.'"');
+            $step->update(['status' => 'dropped']);
+        });
         $result->purged++;
+    }
+
+    private function recover(string $name, NotificationPartitionStep $step): void
+    {
+        DB::transaction(function () use ($name, $step): void {
+            DB::statement('LOCK TABLE "'.$name.'" IN ACCESS EXCLUSIVE MODE');
+            $this->assertIdentity($step);
+            $this->reattach(name: $name, step: $step);
+        });
+    }
+
+    /** The journal is recovery authority only for the same local relation, never a replacement or another parent's child. */
+    private function assertIdentity(NotificationPartitionStep $step): void
+    {
+        $name = $this->identifier($step->partition_name);
+        $row = DB::selectOne(<<<'SQL'
+SELECT c.oid, c.relkind, i.inhparent, pg_get_expr(c.relpartbound, c.oid) AS bounds
+FROM pg_class c
+JOIN pg_namespace n ON n.oid = c.relnamespace
+LEFT JOIN pg_inherits i ON i.inhrelid = c.oid
+WHERE c.relname = ? AND n.nspname = 'notifications'
+SQL, [$name]);
+        if ($step->parent_table !== 'notifications' || $row === null || (int) $row->oid !== $step->relation_oid || $row->relkind !== 'r') {
+            throw new LogicException('Unsafe notification partition identity: missing relation, replacement OID or unsupported relation.');
+        }
+        if ($row->inhparent === null) {
+            if (! in_array($step->status, ['detaching', 'detached'], true)) {
+                throw new LogicException('An attached notification partition lost its parent.');
+            }
+
+            return;
+        }
+        $parent = DB::selectOne("SELECT 'notifications.notifications'::regclass::oid AS oid");
+        if ((int) $row->inhparent !== (int) $parent->oid) {
+            throw new LogicException('Notification partition belongs to another parent.');
+        }
+        [$lower, $upper] = $this->bounds((string) $row->bounds);
+        if (! $lower->equalTo($step->lower_bound) || ! $upper->equalTo($step->upper_bound)) {
+            throw new LogicException('Notification partition bounds differ from the recovery journal.');
+        }
+    }
+
+    /** @return array{CarbonImmutable, CarbonImmutable} */
+    private function bounds(string $bounds): array
+    {
+        if (! preg_match("/^FOR VALUES FROM \('([^']+)'\) TO \('([^']+)'\)$/", $bounds, $matches) && ! preg_match("/^FOR VALUES FROM \(\('([^']+)'\)\) TO \(\('([^']+)'\)\)$/", $bounds, $matches)) {
+            throw new LogicException('Unbounded or unsupported retention partition.');
+        }
+
+        return [CarbonImmutable::parse($matches[1]), CarbonImmutable::parse($matches[2])];
     }
 
     private function reattach(string $name, NotificationPartitionStep $step): void
