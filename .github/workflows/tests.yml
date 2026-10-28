@@ -583,7 +583,7 @@ jobs:
 
       - name: composer audit
         working-directory: ${{ matrix.directory }}
-        run: composer audit
+        run: composer audit --locked
 
   # OSS gitleaks CLI (gitleaks-action is under a commercial EULA). --no-git scans the checkout tree.
   secret-scan:
@@ -616,7 +616,7 @@ jobs:
         if: github.event_name == 'pull_request'
         uses: actions/dependency-review-action@a1d282b36b6f3519aa1f3fc636f609c47dddb294 # v5.0.0
 
-  # ADR-007 target-architecture oracle. Blocking structural check; no continue-on-error.
+  # ADR-007 target-architecture oracle. Blocking structural check; a failure is not ignored.
   target-architecture:
     runs-on: ubuntu-latest
     name: Target architecture
