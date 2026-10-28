@@ -32930,6 +32930,20 @@
         "dependency_scan_exempt": false,
         "original_sha256": null,
         "note": "P5.2 mark publication contour: journal.mark.published stays on category grades; closed notifications.events.route writes no notification, including a repeat."
+      },
+      {
+        "file": "modules/community/Social/tests/Feature/Contours/SocialModerationContourTest.php",
+        "status": "moved",
+        "runner_results": [
+          {
+            "application": {"passed": 2, "failed": 0, "errors": 0, "skipped": 0},
+            "filter": "SocialModerationContourTest",
+            "note": "tools/bin/suite community Social application --filter=SocialModerationContourTest exit 0. 2 cases, 14 assertions. Other Social application files were not rerun."
+          }
+        ],
+        "dependency_scan_exempt": false,
+        "original_sha256": null,
+        "note": "P5.3 social moderation contour: closed actorresolver.resolve and promotepost.confirm write no social.post.published or social.post.promoted; an unconfigured driver publishes nothing."
       }
     ],
     "dependency_scan_exempt_files": [
